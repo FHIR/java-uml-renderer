@@ -1,0 +1,18 @@
+== parse
+* one
+** nested **bold**
+* two
+# first
+# second
+text after
+----expected----
+item level=1 ordered=false "one"
+item level=2 ordered=false "nested " "bold"{b}
+item level=1 ordered=false "two"
+item level=1 ordered=true "first"
+item level=1 ordered=true "second"
+line default "text after"
+== parse
+**not a list**
+----expected----
+line default "not a list"{b}

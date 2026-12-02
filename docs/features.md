@@ -24,7 +24,7 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 **Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
 
-Everything is `Not started` as of 2026-12-02.
+Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session).
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
 
@@ -88,25 +88,25 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| TXT-01 | Text measurement behind an interface | all | Every layout depends on text width and height. See [plan.md](plan.md) §6.4. | P0 | M1 | Not started |
-| TXT-02 | `\n` line breaks in labels; `\l`, `\r` aligned variants | ~748 / 116 | In 43% of files. | P0 | M1 | Not started |
-| TXT-03 | Links `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | 458 / 75 (label ~300, tooltip ~41) | IG diagrams link to profile and artifact pages. A lost link is a functional regression, not a cosmetic one. | P0 | M1 | Not started |
-| TXT-04 | Link on a whole element (`class X [[url]]`, `participant P [[url]]`) | ~283 | Same. | P0 | M1 | Not started |
-| TXT-05 | `url of X is [[…]]` | ~15 | Older link form. | P1 | M3 | Not started |
-| TXT-06 | Bold `**x**`, italic `//x//`, monospace `""x""`, underline `__x__`, strike `--x--`, wave `~~x~~` | 268 / 57 (bold ~233, italic ~46, mono ~43) | Common emphasis. | P0 | M1 | Not started |
-| TXT-07 | HTML-like tags `<b> <i> <u> <s> <color> <back> <size> <font>` | 180 / 44 (`b` 112, `color` 42, `back` 19, `i` 15, `font` 13, `size` 7) | Same role as TXT-06. | P0 | M1 | Not started |
-| TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | Not started |
-| TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | Not started |
-| TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | Not started |
+| TXT-01 | Text measurement behind an interface | all | Every layout depends on text width and height. See [plan.md](plan.md) §6.4. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-02 | `\n` line breaks in labels; `\l`, `\r` aligned variants | ~748 / 116 | In 43% of files. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-03 | Links `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | 458 / 75 (label ~300, tooltip ~41) | IG diagrams link to profile and artifact pages. A lost link is a functional regression, not a cosmetic one. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-04 | Link on a whole element (`class X [[url]]`, `participant P [[url]]`) | ~283 | Same. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-05 | `url of X is [[…]]` | ~15 | Older link form. | P1 | M3 | In progress (library done in WP-1.4; official output pending) |
+| TXT-06 | Bold `**x**`, italic `//x//`, monospace `""x""`, underline `__x__`, strike `--x--`, wave `~~x~~` | 268 / 57 (bold ~233, italic ~46, mono ~43) | Common emphasis. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-07 | HTML-like tags `<b> <i> <u> <s> <color> <back> <size> <font>` | 180 / 44 (`b` 112, `color` 42, `back` 19, `i` 15, `font` 13, `size` 7) | Same role as TXT-06. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-11 | Tree drawing `\|_` | 65 / 14 (M0) | All real: `\|_ name 0..*` lines in class and object bodies that show nested FHIR element paths (`pharm-*`, `smart-ig-starter-kit`, `medication`, `fhir-cow-ig`). Consider pulling it into M3 with class bodies. | P1 | M5 | Not started |
-| TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | Not started |
+| TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
 | TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started |
 | TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | Not started |
 | TXT-16 | `<img …>` | ~1 | Reads a file or URL; blocked by the sandbox today. Reject with an error. | P2 | M5 | Not started |
 | TXT-17 | `<code>`, `<sub>`, `<sup>`, `<plain>` | ~2 | Rare. | P2 | M5 | Not started |
-| TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | Not started |
-| TXT-19 | Escapes: `~` escape character, quoted names, `<<`/`>>` guillemets | — | Parser correctness. | P0 | M1 | Not started |
+| TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-19 | Escapes: `~` escape character, quoted names, `<<`/`>>` guillemets | — | Parser correctness. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-20 | Emoji `<:name:>`, LaTeX, AsciiMath | 0 | Not used. | X | — | Won't do |
 
 ## 4. Colour and styling

@@ -1,0 +1,15 @@
+== parse
+|= Name |= Type |
+| a | **b** |
+<#FFFFAA>| c |<#red> d |
+----expected----
+table
+  row
+    cell header "Name"{b}
+    cell header "Type"{b}
+  row
+    cell "a"
+    cell "b"{b}
+  row bg=#FFA
+    cell "c"
+    cell bg=#F00 "d"

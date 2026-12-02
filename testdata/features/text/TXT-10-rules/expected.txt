@@ -1,0 +1,16 @@
+== parse
+----
+====
+....
+____
+== Title ==
+-- Section --
+.. dots ..
+----expected----
+rule -
+rule =
+rule .
+rule _
+rule = "Title"
+rule - "Section"
+rule . "dots"

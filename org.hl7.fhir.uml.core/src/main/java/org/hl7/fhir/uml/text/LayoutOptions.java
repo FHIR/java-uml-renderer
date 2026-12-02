@@ -1,0 +1,62 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.text;
+
+/**
+ * Inputs to text-block layout.
+ *
+ * @param base the role's base font (participant name, note text, ...)
+ * @param align alignment of lines whose own alignment is {@link Align#DEFAULT}; never DEFAULT
+ * @param wrapWidth maximum line width in px for wrapping, or 0 for no wrapping
+ * @param listIndent indent per list level in px (provisional until a lists spec exists)
+ * @param cellPadX horizontal padding inside table cells (provisional)
+ * @param cellPadY vertical padding inside table cells (provisional)
+ * @param ruleHeight height of a plain horizontal rule (provisional)
+ */
+public record LayoutOptions(
+    FontSpec base,
+    Align align,
+    double wrapWidth,
+    double listIndent,
+    double cellPadX,
+    double cellPadY,
+    double ruleHeight) {
+
+  public LayoutOptions {
+    if (align == null || align == Align.DEFAULT) {
+      align = Align.LEFT;
+    }
+    if (wrapWidth < 0 || Double.isNaN(wrapWidth)) {
+      wrapWidth = 0;
+    }
+  }
+
+  public static LayoutOptions of(FontSpec base, Align align) {
+    return new LayoutOptions(base, align, 0, 12, 2, 2, 8);
+  }
+
+  public LayoutOptions withWrapWidth(double w) {
+    return new LayoutOptions(base, align, w, listIndent, cellPadX, cellPadY, ruleHeight);
+  }
+}

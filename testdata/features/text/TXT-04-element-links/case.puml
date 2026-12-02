@@ -1,0 +1,4 @@
+@startuml
+participant "Patient profile" as P [[http://example.org/StructureDefinition-patient.html]]
+class Observation [[http://example.org/StructureDefinition-observation.html{Observation profile}]]
+@enduml

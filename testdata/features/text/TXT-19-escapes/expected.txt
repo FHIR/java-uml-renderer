@@ -1,0 +1,12 @@
+== label
+a~-a a~_a a~/a a~*a a~\a a~~a
+----expected----
+line default "a-a a_a a/a a*a a~\a a~~a"
+== label
+~**not bold** ~<b>tag
+----expected----
+line default "**not bold** <b>tag"
+== label
+<<svc>> stays
+----expected----
+line default "<<svc>> stays"

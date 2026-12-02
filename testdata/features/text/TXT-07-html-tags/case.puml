@@ -1,0 +1,4 @@
+@startuml
+Alice -> Bob : <b>b</b> <i>i</i> <u>u</u> <s>s</s> <w>w</w>
+Alice -> Bob : <color:red>r</color> <back:yellow>y</back> <size:20>big</size> <font:serif>serif</font>
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+class Patient
+url of Patient is [[http://example.org/patient.html{Patient}]]
+@enduml

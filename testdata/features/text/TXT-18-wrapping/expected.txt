@@ -1,0 +1,19 @@
+== wrap 70 13
+aaaa bbbb cccc dddd
+----expected----
+aaaa bbbb
+cccc dddd
+== wrap 70 13
+xxxxxxxxxxxxxxxxxx yy
+----expected----
+xxxxxxxxxxxxxxxxxx
+yy
+== wrap 70 13
+aaaa bbbb\ncccc
+----expected----
+aaaa bbbb
+cccc
+== wrap 0 13
+aaaa bbbb cccc dddd eeee ffff gggg
+----expected----
+aaaa bbbb cccc dddd eeee ffff gggg

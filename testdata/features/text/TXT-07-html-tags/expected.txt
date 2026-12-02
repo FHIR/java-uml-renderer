@@ -1,0 +1,22 @@
+== label
+<b>x</b> <i>y</i> <u>u</u> <s>s</s> <w>w</w>
+----expected----
+line default "x"{b} " " "y"{i} " " "u"{u} " " "s"{s} " " "w"{w}
+== label
+<color:red>r</color> <back:yellow>b</back> <size:20>big</size> <font:serif>s</font> <font color=blue size=9>f</font>
+----expected----
+line default "r"{c=#F00} " " "b"{bg=#FF0} " " "big"{sz=20} " " "s"{f=serif} " " "f"{c=#00F,sz=9}
+== label
+<b>bold <i>both</i> bold</b> plain
+----expected----
+line default "bold "{b} "both"{b,i} " bold"{b} " plain"
+== label
+<foo>x</foo> <color:nosuchcolour>y</color>
+----expected----
+line default "<foo>x</foo> <color:nosuchcolour>y</color>"
+== label
+<b>spans
+lines</b>
+----expected----
+line default "spans"{b}
+line default "lines"{b}

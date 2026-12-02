@@ -1,0 +1,9 @@
+@startuml
+note as N
+* one
+** nested
+* two
+# first
+# second
+end note
+@enduml
