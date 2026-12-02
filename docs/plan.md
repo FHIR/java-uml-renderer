@@ -4,7 +4,7 @@ A clean Java library that renders the PlantUML diagrams FHIR implementation guid
 
 Related: [features.md](features.md) (what to build, with evidence) · [roadmap.md](roadmap.md) (order and gates).
 
-Status: **draft for manual review, 2026-12-02.** No renderer code exists yet. The corpus manifest and fetch script do (see [§4](#4-test-data-structure-and-location)). Seven of the decisions in [§12](#12-open-decisions) were answered on 2026-12-02; the rest have a recommendation, and the plan is written assuming it is accepted.
+Status: **draft for manual review, 2026-12-02.** No renderer code exists yet. The corpus manifest and fetch script do (see [§4](#4-test-data-structure-and-location)). Nine of the decisions in [§12](#12-open-decisions) were answered on 2026-12-02; the rest have a recommendation, and the plan is written assuming it is accepted.
 
 Contents: [1 Goal](#1-goal-and-constraints) · [2 Clean-room rules](#2-clean-room-rules) · [3 Sources of truth](#3-sources-of-truth) · [4 Test data layout](#4-test-data-structure-and-location) · [5 What "match" means](#5-what-match-means) · [6 Architecture](#6-architecture) · [7 Tooling](#7-tooling) · [8 Work packages](#8-work-packages) · [9 Integration](#9-integration-into-the-publisher-and-core) · [10 Orchestration handoff](#10-orchestration-handoff) · [11 Risks](#11-risks) · [12 Open decisions](#12-open-decisions)
 
@@ -602,6 +602,8 @@ For the agent that will coordinate implementation.
 | D9 | Is AI-agent implementation acceptable under the clean-room requirement? | Yes. The owners do a full manual analysis after implementation to confirm the code is clean. |
 | D11 | Which PlantUML version is the reference? | Whatever is installed, provided it is 1.2026.1 or later. 1.2026.1 is the version the publisher ships and is the minimum. |
 | D4 | Name and Maven coordinates. | Approved for now, provided they fit the publisher's namespace, which they do: group `org.hl7.fhir.uml`, modules `org.hl7.fhir.uml.core` / `.cli` / `.conformance`, package `org.hl7.fhir.uml` ([§6.1](#61-modules)). Reviewed again when socialising. |
+| D7 | Fonts. | JDK measurement (`java.awt.Font`, headless) for 1.0 behind `TextMeasurer`; built-in metrics as an opt-in in M7 (WP-7.4). Accepted 2026-12-02. |
+| D8 | Unsupported input. | Unknown statements are errors with a line number and no image; unknown or unsupported cosmetic settings are ignored with a warning issue. Accepted 2026-12-02. |
 | D12 | Licence of this project. | MIT for now. The manual review after implementation determines whether that stands. |
 
 ### Still open
@@ -613,6 +615,4 @@ Each needs an answer before the work package that depends on it. Recommendations
 | D2 | Graph layout: write our own, or depend on Eclipse ELK (EPL-2.0)? | Our own. ELK would be the only runtime dependency, is several megabytes, and brings a second licence into two Apache-2.0 projects. Keep the `LayoutEngine` interface so the choice can be revisited if R2 materialises. | WP-3.2 |
 | D4b | Delivery: a separately released artifact, or source copied into `org.hl7.fhir.core`? | Separate artifact consumed by both projects. The code is written so copying it in stays possible. | WP-6.1 |
 | D6 | Standard library (`!include <C4/…>`, `<material/…>`, `<archimate/…>`): about 12 files in 4 repositories. Supporting it means bundling third-party libraries from their own upstreams and implementing the full macro language. | Not in 1.0. Fail with a clear error naming the library. Revisit with usage data. | WP-5.6 |
-| D7 | Fonts: measure with the JDK (matches the oracle, varies by machine), or ship built-in metrics (identical everywhere, differs slightly from the oracle)? | JDK measurement for 1.0, built-in metrics as an opt-in in M7. | WP-1.4 (interface), WP-7.4 |
-| D8 | Unsupported input: fail or degrade? | Unknown *statements* are errors with a line number and no image (as today). Unknown or unsupported *cosmetic settings* (a skinparam, `handwritten`) are ignored with a warning issue. | WP-1.1 |
 | D10 | Is Salt (1 file) out of scope? Are the roughly 12 standard-library files and any files using fetched URLs acceptable losses? | Yes to all three. | Before M5 |

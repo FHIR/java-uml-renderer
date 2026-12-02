@@ -1,6 +1,6 @@
 # 0003 Comparator tolerances: calibration and proposal
 
-Date: 2026-12-02. Work package: WP-0.4. For sign-off at gate M0. Design: `0002-comparator-design.md`.
+Date: 2026-12-02. Work package: WP-0.4. **Status: ACCEPTED for the first pass at gate M0 (2026-12-02), explicitly provisional.** For sign-off at gate M0. Design: `0002-comparator-design.md`.
 
 ## What was measured
 
@@ -119,3 +119,20 @@ Two further proposals:
 - The graph T2 bar is checked on shape, not on ours: the oracle's alternative layout is a proxy for a
   clean-room layout, and a clean-room layout may differ more than Graphviz does from Smetana.
 - Per-edge direction hints are not checked (need the source); `linkDirectionAgreement` is recorded only.
+
+## Revision record (provisional acceptance)
+
+The numbers in "Proposed final numbers" are accepted as working values only. They were calibrated on one
+machine, one oracle version (1.2026.10) and a 214-file sample. They MUST be revisited:
+
+1. After the first real scorecard exists (end of M1), against our renderer's actual deviations.
+2. At every milestone gate (M1-M5), alongside the plan's D1 re-examination.
+3. After the owners' manual review of the finished renderer (WP-7.5), and after the cross-platform run (WP-7.3),
+   which supplies the second machine/font set this calibration lacked.
+
+Any change to a tolerance is made here (dated entry below) and in the comparator defaults in the same commit,
+and the baseline scorecard is re-approved with the reason stated. Never loosen a tolerance silently to pass a file.
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-02 | Initial values accepted | Gate M0 |
