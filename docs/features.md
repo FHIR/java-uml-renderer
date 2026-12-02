@@ -24,7 +24,7 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 **Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
 
-Everything is `Not started` as of 2026-12-02.
+Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session).
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
 
@@ -88,44 +88,44 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| TXT-01 | Text measurement behind an interface | all | Every layout depends on text width and height. See [plan.md](plan.md) §6.4. | P0 | M1 | Not started |
-| TXT-02 | `\n` line breaks in labels; `\l`, `\r` aligned variants | ~748 / 116 | In 43% of files. | P0 | M1 | Not started |
-| TXT-03 | Links `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | 458 / 75 (label ~300, tooltip ~41) | IG diagrams link to profile and artifact pages. A lost link is a functional regression, not a cosmetic one. | P0 | M1 | Not started |
-| TXT-04 | Link on a whole element (`class X [[url]]`, `participant P [[url]]`) | ~283 | Same. | P0 | M1 | Not started |
-| TXT-05 | `url of X is [[…]]` | ~15 | Older link form. | P1 | M3 | Not started |
-| TXT-06 | Bold `**x**`, italic `//x//`, monospace `""x""`, underline `__x__`, strike `--x--`, wave `~~x~~` | 268 / 57 (bold ~233, italic ~46, mono ~43) | Common emphasis. | P0 | M1 | Not started |
-| TXT-07 | HTML-like tags `<b> <i> <u> <s> <color> <back> <size> <font>` | 180 / 44 (`b` 112, `color` 42, `back` 19, `i` 15, `font` 13, `size` 7) | Same role as TXT-06. | P0 | M1 | Not started |
-| TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | Not started |
-| TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | Not started |
-| TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | Not started |
+| TXT-01 | Text measurement behind an interface | all | Every layout depends on text width and height. See [plan.md](plan.md) §6.4. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-02 | `\n` line breaks in labels; `\l`, `\r` aligned variants | ~748 / 116 | In 43% of files. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-03 | Links `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | 458 / 75 (label ~300, tooltip ~41) | IG diagrams link to profile and artifact pages. A lost link is a functional regression, not a cosmetic one. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-04 | Link on a whole element (`class X [[url]]`, `participant P [[url]]`) | ~283 | Same. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-05 | `url of X is [[…]]` | ~15 | Older link form. | P1 | M3 | In progress (library done in WP-1.4; official output pending) |
+| TXT-06 | Bold `**x**`, italic `//x//`, monospace `""x""`, underline `__x__`, strike `--x--`, wave `~~x~~` | 268 / 57 (bold ~233, italic ~46, mono ~43) | Common emphasis. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-07 | HTML-like tags `<b> <i> <u> <s> <color> <back> <size> <font>` | 180 / 44 (`b` 112, `color` 42, `back` 19, `i` 15, `font` 13, `size` 7) | Same role as TXT-06. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-11 | Tree drawing `\|_` | 65 / 14 (M0) | All real: `\|_ name 0..*` lines in class and object bodies that show nested FHIR element paths (`pharm-*`, `smart-ig-starter-kit`, `medication`, `fhir-cow-ig`). Consider pulling it into M3 with class bodies. | P1 | M5 | Not started |
-| TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | Not started |
+| TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
 | TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started |
 | TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | Not started |
 | TXT-16 | `<img …>` | ~1 | Reads a file or URL; blocked by the sandbox today. Reject with an error. | P2 | M5 | Not started |
 | TXT-17 | `<code>`, `<sub>`, `<sup>`, `<plain>` | ~2 | Rare. | P2 | M5 | Not started |
-| TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | Not started |
-| TXT-19 | Escapes: `~` escape character, quoted names, `<<`/`>>` guillemets | — | Parser correctness. | P0 | M1 | Not started |
+| TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
+| TXT-19 | Escapes: `~` escape character, quoted names, `<<`/`>>` guillemets | — | Parser correctness. | P0 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-20 | Emoji `<:name:>`, LaTeX, AsciiMath | 0 | Not used. | X | — | Won't do |
 
 ## 4. Colour and styling
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| STY-01 | Colours: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, named colours, `transparent` | 516 / 99 (named ~330 / 49) | A third of files colour elements inline. | P0 | M1 | Not started |
+| STY-01 | Colours: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, named colours, `transparent` | 516 / 99 (named ~330 / 49) | A third of files colour elements inline. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-02 | Gradients `#a/#b`, `#a\|#b`, `#a-#b`, `#a\\#b` | ~39 | Emitted as SVG gradients. | P1 | M3 | Not started |
 | STY-03 | Inline element style `#back;line:red;line.dashed;text:blue` | ~12 | Small but visible. | P1 | M3 | Not started |
-| STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | Not started |
-| STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | Not started |
+| STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
+| STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-06 | Stereotype-scoped skinparams `BackgroundColor<<x>>` | ~179 | The standard way IG class diagrams colour profiles, extensions and resources differently. | P0 | M3 | Not started |
 | STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Not started |
-| STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | Not started |
-| STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | Not started |
+| STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
+| STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | Not started |
 | STY-11 | `skinparam monochrome true/reverse` | 4 / 2 (M0) | Changes every colour. | P1 | M5 | Not started |
 | STY-12 | `skinparam handwritten true` | 4 / 4 (M0) | Jittered lines. Proposal: ignore with a warning (D8). | P2 | M5 | Not started |
-| STY-13 | `skinparam shadowing` on/off | 115 / 36 (M0) | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | Not started |
+| STY-13 | `skinparam shadowing` on/off | 115 / 36 (M0) | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-14 | `hide` / `show` / `remove` framework | 698 / 116 | Used in 40% of files; per-diagram meanings listed below. | P0 | M1 | Not started |
 | STY-15 | Stereotypes `<<x>>` on elements, shown or hidden | 296 / 62 | Drives STY-06. | P0 | M3 | Not started |
 

@@ -1,0 +1,11 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 12
+skinparam noteBackgroundColor #FFFFCC
+skinparam ParticipantBackgroundColor lightblue
+skinparam roundCorner 10
+participant Alice
+Alice -> Bob : hello
+note over Bob : text
+@enduml

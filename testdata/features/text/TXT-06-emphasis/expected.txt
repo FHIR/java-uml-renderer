@@ -1,0 +1,12 @@
+== label
+**b** //i// ""m"" __u__ --s-- ~~w~~ plain
+----expected----
+line default "b"{b} " " "i"{i} " " "m"{m} " " "u"{u} " " "s"{s} " " "w"{w} " plain"
+== label
+**bold //both// bold**
+----expected----
+line default "bold "{b} "both"{b,i} " bold"{b}
+== label
+unclosed **marker and a -- b
+----expected----
+line default "unclosed **marker and a -- b"

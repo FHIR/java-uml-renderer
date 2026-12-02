@@ -1,0 +1,3 @@
+@startuml
+Alice -> Bob : caf<U+00E9> &#233; &#x41; &#0;
+@enduml

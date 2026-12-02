@@ -1,0 +1,21 @@
+@startuml
+skinparam sequence {
+  ParticipantBackgroundColor #D0E0F0
+  ParticipantBorderColor navy
+  ArrowColor #336699
+  LifeLineBorderColor gray
+}
+skinparam note {
+  BackgroundColor #FFFFCC
+  BorderColor #999999
+}
+skinparam class<<Resource>> {
+  BackgroundColor #C8E6C9
+}
+skinparam class {
+  BackgroundColor<<Profile>> #BBDEFB
+}
+skinparam classBackgroundColor<<Extension>> #FFE0B2
+participant Alice
+Alice -> Bob : hello
+@enduml

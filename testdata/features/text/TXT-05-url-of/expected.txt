@@ -1,0 +1,4 @@
+== label
+[[http://example.org/patient.html{Patient}]]
+----expected----
+line default "http://example.org/patient.html"{link=http://example.org/patient.html|Patient}

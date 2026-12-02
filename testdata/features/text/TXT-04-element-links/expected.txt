@@ -1,0 +1,8 @@
+== label
+[[http://example.org/StructureDefinition-patient.html]]
+----expected----
+line default "http://example.org/StructureDefinition-patient.html"{link=http://example.org/StructureDefinition-patient.html|}
+== label
+[[http://example.org/o.html{Observation profile}]]
+----expected----
+line default "http://example.org/o.html"{link=http://example.org/o.html|Observation profile}

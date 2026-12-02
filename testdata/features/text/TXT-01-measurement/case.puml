@@ -1,0 +1,5 @@
+@startuml
+participant Alice
+Alice -> Bob : hello world
+note over Bob : bold <b>text</b> and <font:monospaced>mono</font>
+@enduml

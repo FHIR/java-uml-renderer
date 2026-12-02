@@ -1,0 +1,193 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.text;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class TextBlockLayoutTest {
+
+  private final TextMeasurer m = new JdkTextMeasurer();
+  private final FontSpec f14 = FontSpec.of(14);
+
+  private TextLayout layout(String src, Align align) {
+    return TextBlockLayout.layout(CreoleParser.parse(src), m, LayoutOptions.of(f14, align));
+  }
+
+  @Test
+  void singleLineMatchesHeadGeometry() {
+    // spec 4.1: text width + 14 = head width; line height 16.488; baseline 13.535 below the top
+    TextLayout t = layout("Alice", Align.CENTER);
+    assertEquals(32.724, t.width(), 0.001);
+    assertEquals(16.488, t.height(), 0.001);
+    TextLayout.Text r = t.texts().get(0);
+    assertEquals(0, r.x(), 1e-9);
+    assertEquals(13.535, r.baseline(), 0.001);
+    assertEquals(32.724, r.width(), 0.001);
+  }
+
+  @Test
+  void multiLineStacksAtLinePitchAndCentres() {
+    // spec 4.1: two-line head is 46.977 = 2 * 16.488 + 14
+    TextLayout t = layout("Alice\nBo", Align.CENTER);
+    assertEquals(2 * 16.488, t.height(), 0.002);
+    TextLayout.Text a = t.texts().get(0);
+    TextLayout.Text b = t.texts().get(1);
+    assertEquals(16.488, b.baseline() - a.baseline(), 0.001);
+    assertEquals((t.width() - b.width()) / 2, b.x(), 1e-6);
+  }
+
+  @Test
+  void explicitAlignmentOverridesBlockDefault() {
+    // the terminator ends the line it follows: x\l, x\r, a wide line, then x with the default
+    TextLayout t = layout("x\\lx\\rlong long long\\nx", Align.CENTER);
+    double w = t.width();
+    List<TextLayout.Text> ts = t.texts();
+    assertEquals(0, ts.get(0).x(), 1e-9); // \l
+    assertEquals(w - ts.get(1).width(), ts.get(1).x(), 1e-6); // \r
+    assertEquals(0, ts.get(2).x(), 1e-9); // widest line
+    assertEquals((w - ts.get(3).width()) / 2, ts.get(3).x(), 1e-6); // default = centre
+  }
+
+  @Test
+  void mixedFontSizesShareABaseline() {
+    TextLayout t = layout("a<size:28>B</size>c", Align.LEFT);
+    assertEquals(3, t.texts().size());
+    double base = t.texts().get(0).baseline();
+    for (TextLayout.Text x : t.texts()) {
+      assertEquals(base, x.baseline(), 1e-9);
+    }
+    assertEquals(m.lineHeight(f14.withSize(28)), t.height(), 1e-6);
+  }
+
+  @Test
+  void runWidthsAreAdditiveAndMeasuredWithTheRunFont() {
+    TextLayout t = layout("x**y**z", Align.LEFT);
+    double wx = m.width("x", f14);
+    double wy = m.width("y", f14.withBold(true));
+    assertEquals(wy, t.texts().get(1).width(), 1e-9);
+    assertEquals(wx, t.texts().get(1).x(), 1e-9);
+    assertEquals(wx + wy + m.width("z", f14), t.width(), 1e-6);
+  }
+
+  @Test
+  void emptyTextHasNoSize() {
+    TextLayout t = layout("", Align.LEFT);
+    assertEquals(0, t.width());
+    assertEquals(0, t.height());
+  }
+
+  @Test
+  void emptyLineKeepsItsHeight() {
+    TextLayout t = layout("a\n\nb", Align.LEFT);
+    assertEquals(3 * 16.488, t.height(), 0.002);
+  }
+
+  @Test
+  void tableHasCellBoxesInAGrid() {
+    TextLayout t = layout("|= H1 |= Header two |\n| a | b |\n<#FFFFAA>| ccc |", Align.LEFT);
+    assertEquals(6, t.boxes().size());
+    TextLayout.Box h1 = t.boxes().get(0);
+    TextLayout.Box h2 = t.boxes().get(1);
+    TextLayout.Box a = t.boxes().get(2);
+    assertEquals(h1.x() + h1.width(), h2.x(), 1e-9);
+    assertEquals(h1.width(), Math.max(h1.width(), a.width()), 1e-9); // column width is the widest cell
+    assertEquals(a.x(), h1.x(), 1e-9);
+    assertEquals(h1.y() + h1.height(), a.y(), 1e-9);
+    assertEquals(h1.width() + h2.width(), t.width(), 1e-9);
+    // short last row still gets a box per column
+    assertEquals(null, t.boxes().get(5).fill());
+  }
+
+  @Test
+  void headerCellsAreMeasuredBold() {
+    TextLayout t = layout("|= Name |", Align.LEFT);
+    TextLayout.Text r = t.texts().get(0);
+    assertTrue(r.font().bold());
+    assertEquals(m.width("Name", f14.withBold(true)), r.width(), 1e-9);
+  }
+
+  @Test
+  void listsIndentByLevelAndNumberOrderedItems() {
+    TextLayout t = layout("* a\n** b\n# one\n# two", Align.LEFT);
+    // markers are emitted as texts of their own
+    List<String> all = t.texts().stream().map(TextLayout.Text::text).toList();
+    assertTrue(all.contains("•"));
+    assertTrue(all.contains("1."));
+    assertTrue(all.contains("2."));
+    TextLayout.Text a = t.texts().stream().filter(x -> x.text().equals("a")).findFirst().orElseThrow();
+    TextLayout.Text b = t.texts().stream().filter(x -> x.text().equals("b")).findFirst().orElseThrow();
+    assertTrue(b.x() > a.x());
+  }
+
+  @Test
+  void rulesSpanTheBlockWidth() {
+    TextLayout t = layout("some wide enough text\n----\nx\n== T ==", Align.LEFT);
+    TextLayout.RuleLine plain = t.rules().get(0);
+    assertEquals(0, plain.x1(), 1e-9);
+    assertEquals(t.width(), plain.x2(), 1e-9);
+    // titled rule: two segments around the centred title
+    assertEquals(3, t.rules().size());
+    assertEquals('=', t.rules().get(1).kind());
+  }
+
+  @Test
+  void wrappingBreaksAtSpacesOnly() {
+    String src = "aaaa bbbb cccc dddd";
+    double w4 = m.width("aaaa bbbb", f14.withSize(13));
+    LayoutOptions o = LayoutOptions.of(FontSpec.of(13), Align.LEFT).withWrapWidth(w4 + 1);
+    TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel(src), m, o);
+    assertEquals("aaaa bbbb\ncccc dddd\n", FeatureCaseExpectationsTest.lines(t));
+    assertTrue(t.width() <= w4 + 1);
+    // no trailing space is kept on a wrapped line
+    assertFalse(t.texts().get(0).text().endsWith(" "));
+  }
+
+  @Test
+  void wrappingKeepsStylesAcrossBreaks() {
+    LayoutOptions o = LayoutOptions.of(FontSpec.of(13), Align.LEFT).withWrapWidth(40);
+    TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel("**aaa bbb ccc**"), m, o);
+    assertEquals(3, t.texts().size());
+    for (TextLayout.Text x : t.texts()) {
+      assertTrue(x.style().bold());
+    }
+  }
+
+  @Test
+  void hostileInputDoesNotThrow() {
+    String[] inputs = {
+      "[[", "]]", "<", "<<<<", "&#", "~", "**", "|", "|=|", "<#>", "<size:>", "<font=>", "* ", "\\", "\\n\\n\\l",
+      "[[a{", "<U+", "<b><b><b></i></b>", "x".repeat(20000), "<b>".repeat(2000), "**a** ".repeat(3000)
+    };
+    for (String in : inputs) {
+      TextLayout t = TextBlockLayout.layout(CreoleParser.parse(in), m, LayoutOptions.of(f14, Align.LEFT).withWrapWidth(80));
+      assertTrue(t.height() >= 0);
+      CreoleParser.parseLabel(in);
+    }
+  }
+}

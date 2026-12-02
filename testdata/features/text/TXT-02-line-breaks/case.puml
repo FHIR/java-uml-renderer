@@ -1,0 +1,4 @@
+@startuml
+Alice -> Bob : first\nsecond
+note left of Alice : left\lline\rright
+@enduml

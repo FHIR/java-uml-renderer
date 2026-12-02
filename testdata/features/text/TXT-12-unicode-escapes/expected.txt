@@ -1,0 +1,8 @@
+== label
+caf<U+00E9> &#233; &#x41;
+----expected----
+line default "café é A"
+== label
+bad &#0; &#xD800; <U+110000> &#99999999;
+----expected----
+line default "bad &#0; &#xD800; <U+110000> &#99999999;"

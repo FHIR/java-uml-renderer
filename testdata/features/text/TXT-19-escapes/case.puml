@@ -1,0 +1,4 @@
+@startuml
+Alice -> Bob : a~-a a~_a a~/a a~*a
+class "X" <<svc>>
+@enduml

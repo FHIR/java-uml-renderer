@@ -1,0 +1,3 @@
+@startuml
+Alice -> Bob : see [[http://example.org/a]] and [[http://example.org/b label]] and [[http://example.org/c{tip text} labelled **bold**]]
+@enduml

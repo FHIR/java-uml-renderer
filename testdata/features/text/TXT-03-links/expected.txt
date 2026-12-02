@@ -1,0 +1,16 @@
+== label
+see [[http://example.org/a]] now
+----expected----
+line default "see " "http://example.org/a"{link=http://example.org/a|} " now"
+== label
+[[http://example.org/b a label]]
+----expected----
+line default "a label"{link=http://example.org/b|}
+== label
+[[http://example.org/c{tip text} labelled **bold**]]!
+----expected----
+line default "labelled "{link=http://example.org/c|tip text} "bold"{b,link=http://example.org/c|tip text} "!"
+== label
+[[unclosed
+----expected----
+line default "[[unclosed"

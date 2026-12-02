@@ -1,0 +1,562 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.text;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.hl7.fhir.uml.style.Color;
+
+/**
+ * Parses the Creole-like and HTML-like markup used in diagram labels into a {@link RichText}.
+ *
+ * <p>Inline: {@code **bold**}, {@code //italic//}, {@code ""monospace""}, {@code __underline__},
+ * {@code --strike--}, {@code ~~wave~~}; tags {@code <b> <i> <u> <s> <w>}, {@code <color:c>},
+ * {@code <back:c>}, {@code <size:n>}, {@code <font:name>} and {@code <font color=.. size=..>}
+ * with matching close tags; links {@code [[url]]}, {@code [[url label]]},
+ * {@code [[url{tip} label]]}; escapes {@code ~x} for a few special characters; {@code <U+XXXX>}
+ * and {@code &#NNN;} character references. A marker without a closing partner on the same line is
+ * literal text. {@code <<} stays literal (stereotype brackets are the caller's concern).
+ *
+ * <p>Lines: real newlines and the two-character sequences {@code \n}, {@code \l} and {@code \r}
+ * end a line; {@code \l} and {@code \r} also set left and right alignment of that line.
+ *
+ * <p>Blocks ({@link #parse}): lines starting with {@code |} form tables ({@code |=} header cells,
+ * {@code <#colour>} row and cell colours); {@code * item}, {@code ** nested}, {@code # item} are
+ * list items; {@code ----}, {@code ====}, {@code ....}, {@code ____} and titled forms such as
+ * {@code == title ==} are rules. {@link #parseLabel} reads inline syntax only.
+ *
+ * <p>Input is untrusted: parsing never throws and is linear in practice.
+ */
+public final class CreoleParser {
+
+  /** Characters that {@code ~} escapes (evidence: DEF-12/a; others are kept with their tilde). */
+  private static final String ESCAPABLE = "*/_-\"<[|#=&{}";
+
+  private static final String[] MARKS = {"**", "//", "\"\"", "__", "--", "~~"};
+
+  private static final Pattern TAG = Pattern.compile("<(/)?([a-zA-Z]+)(?:[: ]([^<>]*))?>");
+  private static final Pattern ATTR = Pattern.compile("([a-zA-Z]+)\\s*=\\s*\"?([^\"\\s>]+)\"?");
+  private static final Pattern CHARREF = Pattern.compile("&#([xX][0-9a-fA-F]{1,6}|[0-9]{1,7});");
+  private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
+  private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
+  private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
+  private static final Pattern LIST = Pattern.compile("^\\s*([*#]+)\\s+(.*)$");
+  private static final Pattern ROW_COLOUR = Pattern.compile("^\\s*<#([^>]+)>\\s*(\\|.*)$");
+  private static final Pattern CELL_COLOUR = Pattern.compile("^<#([^>]+)>\\s*(.*)$");
+
+  private static final int MAX_LINK_DEPTH = 4;
+
+  private CreoleParser() {}
+
+  /** Parses text with block syntax (tables, lists, rules) and inline syntax. */
+  public static RichText parse(String source) {
+    return parse(source, true);
+  }
+
+  /** Parses a label: inline syntax and line breaks only. */
+  public static RichText parseLabel(String source) {
+    return parse(source, false);
+  }
+
+  /** Parses one line of inline markup into runs (no line splitting). */
+  public static List<Run> parseInline(String line) {
+    return new Inline().line(line, 0);
+  }
+
+  private record Segment(String text, Align align) {}
+
+  private static RichText parse(String source, boolean blocks) {
+    List<Segment> segs = split(source == null ? "" : source);
+    Inline inline = new Inline();
+    List<RichText.Block> out = new ArrayList<>();
+    int i = 0;
+    while (i < segs.size()) {
+      String text = segs.get(i).text();
+      Align align = segs.get(i).align();
+      if (blocks) {
+        if (isTableLine(text)) {
+          List<RichText.Row> rows = new ArrayList<>();
+          while (i < segs.size() && isTableLine(segs.get(i).text())) {
+            rows.add(tableRow(segs.get(i).text(), inline));
+            i++;
+          }
+          out.add(new RichText.Table(rows));
+          continue;
+        }
+        Matcher lm = LIST.matcher(text);
+        if (lm.matches()) {
+          String marks = lm.group(1);
+          out.add(
+              new RichText.ListItem(
+                  marks.length(), marks.charAt(0) == '#', inline.line(lm.group(2), 0)));
+          i++;
+          continue;
+        }
+        Matcher rm = RULE.matcher(text);
+        if (rm.matches()) {
+          out.add(new RichText.Rule(rm.group(1).charAt(0), List.of()));
+          i++;
+          continue;
+        }
+        Matcher tm = TITLED_RULE.matcher(text);
+        if (tm.matches()) {
+          out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(tm.group(2), 0)));
+          i++;
+          continue;
+        }
+      }
+      out.add(new RichText.Line(inline.line(text, 0), align));
+      i++;
+    }
+    return new RichText(out);
+  }
+
+  private static boolean isTableLine(String text) {
+    return text.stripLeading().startsWith("|") || ROW_COLOUR.matcher(text).matches();
+  }
+
+  private static RichText.Row tableRow(String text, Inline inline) {
+    Color rowColor = null;
+    Matcher rc = ROW_COLOUR.matcher(text);
+    String body = text.strip();
+    if (rc.matches()) {
+      rowColor = Color.parse(rc.group(1)).orElse(null);
+      body = rc.group(2).strip();
+    }
+    // body starts with '|'; cells are separated by '|' (a '~|' is a literal bar)
+    List<String> cells = new ArrayList<>();
+    StringBuilder cur = new StringBuilder();
+    for (int k = 1; k < body.length(); k++) {
+      char c = body.charAt(k);
+      if (c == '~' && k + 1 < body.length() && body.charAt(k + 1) == '|') {
+        cur.append("~|");
+        k++;
+      } else if (c == '|') {
+        cells.add(cur.toString());
+        cur.setLength(0);
+      } else {
+        cur.append(c);
+      }
+    }
+    if (cur.toString().strip().length() > 0) {
+      cells.add(cur.toString());
+    }
+    List<RichText.Cell> out = new ArrayList<>();
+    for (String raw : cells) {
+      String t = raw.strip();
+      boolean header = false;
+      if (t.startsWith("=")) {
+        header = true;
+        t = t.substring(1).strip();
+      }
+      Color bg = null;
+      Matcher cc = CELL_COLOUR.matcher(t);
+      if (cc.matches()) {
+        Optional<Color> c = Color.parse(cc.group(1));
+        if (c.isPresent()) {
+          bg = c.get();
+          t = cc.group(2);
+        }
+      }
+      List<Run> runs = inline.line(t, 0);
+      if (header) {
+        List<Run> bold = new ArrayList<>();
+        for (Run r : runs) {
+          bold.add(new Run(r.text(), r.style().withBold(true)));
+        }
+        runs = bold;
+      }
+      out.add(new RichText.Cell(runs, header, bg));
+    }
+    return new RichText.Row(rowColor, out);
+  }
+
+  /** Splits into lines at real newlines and at the sequences \n, \l, \r (unless tilde-escaped). */
+  private static List<Segment> split(String s) {
+    List<Segment> out = new ArrayList<>();
+    StringBuilder cur = new StringBuilder();
+    int n = s.length();
+    boolean terminated = false;
+    for (int i = 0; i < n; i++) {
+      char c = s.charAt(i);
+      terminated = false;
+      if (c == '\r' && i + 1 < n && s.charAt(i + 1) == '\n') {
+        continue;
+      }
+      if (c == '\n' || c == '\r') {
+        out.add(new Segment(cur.toString(), Align.DEFAULT));
+        cur.setLength(0);
+        terminated = true;
+        continue;
+      }
+      if (c == '~' && i + 2 < n && s.charAt(i + 1) == '\\' && "nlr".indexOf(s.charAt(i + 2)) >= 0) {
+        cur.append('\\').append(s.charAt(i + 2));
+        i += 2;
+        continue;
+      }
+      if (c == '\\' && i + 1 < n && "nlr".indexOf(s.charAt(i + 1)) >= 0) {
+        char k = s.charAt(i + 1);
+        out.add(new Segment(cur.toString(), k == 'l' ? Align.LEFT : k == 'r' ? Align.RIGHT : Align.DEFAULT));
+        cur.setLength(0);
+        i++;
+        terminated = true;
+        continue;
+      }
+      cur.append(c);
+    }
+    if (cur.length() > 0 || !terminated) {
+      out.add(new Segment(cur.toString(), Align.DEFAULT));
+    }
+    if (out.size() == 1 && out.get(0).text().isEmpty() && s.isEmpty()) {
+      return new ArrayList<>();
+    }
+    return out;
+  }
+
+  /** Inline parser; keeps open tags across lines of one parse. */
+  private static final class Inline {
+    private TextStyle cur = TextStyle.PLAIN;
+    private final Deque<Object[]> tags = new ArrayDeque<>();
+
+    List<Run> line(String s, int depth) {
+      List<Run> out = new ArrayList<>();
+      StringBuilder buf = new StringBuilder();
+      boolean[] active = new boolean[MARKS.length];
+      int n = s.length();
+      int i = 0;
+      while (i < n) {
+        char c = s.charAt(i);
+        // escapes
+        if (c == '~' && i + 1 < n && ESCAPABLE.indexOf(s.charAt(i + 1)) >= 0) {
+          buf.append(s.charAt(i + 1));
+          i += 2;
+          continue;
+        }
+        // character references
+        if (c == '&' && i + 1 < n && s.charAt(i + 1) == '#') {
+          Matcher m = CHARREF.matcher(s).region(i, n);
+          if (m.lookingAt()) {
+            int cp = codePoint(m.group(1));
+            if (cp > 0) {
+              buf.appendCodePoint(cp);
+              i = m.end();
+              continue;
+            }
+          }
+        }
+        // markers
+        int mk = marker(s, i);
+        if (mk >= 0) {
+          if (active[mk]) {
+            flush(out, buf);
+            cur = toggle(cur, mk, false);
+            active[mk] = false;
+            i += 2;
+            continue;
+          }
+          if (s.indexOf(MARKS[mk], i + 3) > 0) {
+            flush(out, buf);
+            cur = toggle(cur, mk, true);
+            active[mk] = true;
+            i += 2;
+            continue;
+          }
+          buf.append(MARKS[mk]);
+          i += 2;
+          continue;
+        }
+        if (c == '<') {
+          if (i + 1 < n && s.charAt(i + 1) == '<') {
+            buf.append("<<");
+            i += 2;
+            continue;
+          }
+          Matcher um = UNICODE.matcher(s).region(i, n);
+          if (um.lookingAt()) {
+            int cp = codePoint("x" + um.group(1));
+            if (cp > 0) {
+              buf.appendCodePoint(cp);
+              i = um.end();
+              continue;
+            }
+          }
+          Matcher tm = TAG.matcher(s).region(i, n);
+          if (tm.lookingAt() && applyTag(tm, out, buf)) {
+            i = tm.end();
+            continue;
+          }
+        }
+        if (c == '[' && i + 1 < n && s.charAt(i + 1) == '[' && depth < MAX_LINK_DEPTH) {
+          int end = s.indexOf("]]", i + 2);
+          if (end > 0 && link(s.substring(i + 2, end), out, buf, depth)) {
+            i = end + 2;
+            continue;
+          }
+        }
+        buf.append(c);
+        i++;
+      }
+      flush(out, buf);
+      return merge(out);
+    }
+
+    private boolean link(String body, List<Run> out, StringBuilder buf, int depth) {
+      String t = body.strip();
+      int k = 0;
+      while (k < t.length() && !Character.isWhitespace(t.charAt(k)) && t.charAt(k) != '{') {
+        k++;
+      }
+      if (k == 0) {
+        return false;
+      }
+      String url = t.substring(0, k);
+      String tip = null;
+      String rest = t.substring(k);
+      if (rest.startsWith("{")) {
+        int close = rest.indexOf('}');
+        if (close < 0) {
+          return false;
+        }
+        tip = rest.substring(1, close);
+        rest = rest.substring(close + 1);
+      }
+      String label = rest.strip();
+      if (label.isEmpty()) {
+        label = url;
+      }
+      flush(out, buf);
+      TextStyle saved = cur;
+      cur = cur.withLink(new TextStyle.Link(url, tip));
+      out.addAll(line(label, depth + 1));
+      cur = saved;
+      return true;
+    }
+
+    private boolean applyTag(Matcher m, List<Run> out, StringBuilder buf) {
+      boolean closing = m.group(1) != null;
+      String name = m.group(2).toLowerCase(Locale.ROOT);
+      String arg = m.group(3);
+      if (closing) {
+        if (arg != null || !isTagName(name)) {
+          return false;
+        }
+        Object[] found = null;
+        for (Object[] t : tags) {
+          if (t[0].equals(name)) {
+            found = t;
+            break;
+          }
+        }
+        if (found == null) {
+          return false;
+        }
+        flush(out, buf);
+        while (!tags.isEmpty()) {
+          Object[] top = tags.pop();
+          if (top == found) {
+            cur = (TextStyle) top[1];
+            break;
+          }
+        }
+        return true;
+      }
+      TextStyle next;
+      switch (name) {
+        case "b":
+          next = arg == null ? cur.withBold(true) : null;
+          break;
+        case "i":
+          next = arg == null ? cur.withItalic(true) : null;
+          break;
+        case "u":
+          next = arg == null ? cur.withUnderline(true) : null;
+          break;
+        case "s":
+          next = arg == null ? cur.withStrike(true) : null;
+          break;
+        case "w":
+          next = arg == null ? cur.withWave(true) : null;
+          break;
+        case "color":
+          next = arg == null ? null : colorOf(arg).map(cur::withColor).orElse(null);
+          break;
+        case "back":
+          next = arg == null ? null : colorOf(arg).map(cur::withBackground).orElse(null);
+          break;
+        case "size":
+          next = arg == null ? null : sizeOf(arg).map(cur::withSize).orElse(null);
+          break;
+        case "font":
+          next = arg == null ? null : fontOf(arg);
+          break;
+        default:
+          next = null;
+      }
+      if (next == null) {
+        return false;
+      }
+      flush(out, buf);
+      if (tags.size() < 256) {
+        tags.push(new Object[] {name, cur});
+      }
+      cur = next;
+      return true;
+    }
+
+    private TextStyle fontOf(String arg) {
+      if (arg.indexOf('=') < 0) {
+        String f = arg.strip();
+        return f.isEmpty() ? null : cur.withFamily(f);
+      }
+      TextStyle s = cur;
+      boolean any = false;
+      Matcher am = ATTR.matcher(arg);
+      while (am.find()) {
+        String key = am.group(1).toLowerCase(Locale.ROOT);
+        String val = am.group(2);
+        if (key.equals("color")) {
+          Optional<Color> c = colorOf(val);
+          if (c.isPresent()) {
+            s = s.withColor(c.get());
+            any = true;
+          }
+        } else if (key.equals("size")) {
+          Optional<Double> d = sizeOf(val);
+          if (d.isPresent()) {
+            s = s.withSize(d.get());
+            any = true;
+          }
+        } else if (key.equals("face")) {
+          s = s.withFamily(val);
+          any = true;
+        }
+      }
+      return any ? s : null;
+    }
+
+    private static Optional<Color> colorOf(String arg) {
+      return Color.parse(arg.strip());
+    }
+
+    private static Optional<Double> sizeOf(String arg) {
+      try {
+        double d = Double.parseDouble(arg.strip());
+        return d > 0 && d <= 1000 ? Optional.of(d) : Optional.empty();
+      } catch (NumberFormatException e) {
+        return Optional.empty();
+      }
+    }
+
+    private static boolean isTagName(String n) {
+      switch (n) {
+        case "b":
+        case "i":
+        case "u":
+        case "s":
+        case "w":
+        case "color":
+        case "back":
+        case "size":
+        case "font":
+          return true;
+        default:
+          return false;
+      }
+    }
+
+    private static int marker(String s, int i) {
+      if (i + 1 >= s.length()) {
+        return -1;
+      }
+      char c = s.charAt(i);
+      if (s.charAt(i + 1) != c) {
+        return -1;
+      }
+      for (int k = 0; k < MARKS.length; k++) {
+        if (MARKS[k].charAt(0) == c) {
+          return k;
+        }
+      }
+      return -1;
+    }
+
+    private static TextStyle toggle(TextStyle st, int mark, boolean on) {
+      switch (mark) {
+        case 0:
+          return st.withBold(on);
+        case 1:
+          return st.withItalic(on);
+        case 2:
+          return st.withMono(on);
+        case 3:
+          return st.withUnderline(on);
+        case 4:
+          return st.withStrike(on);
+        default:
+          return st.withWave(on);
+      }
+    }
+
+    private void flush(List<Run> out, StringBuilder buf) {
+      if (buf.length() > 0) {
+        out.add(new Run(buf.toString(), cur));
+        buf.setLength(0);
+      }
+    }
+
+    private static List<Run> merge(List<Run> runs) {
+      List<Run> out = new ArrayList<>();
+      for (Run r : runs) {
+        if (!out.isEmpty() && out.get(out.size() - 1).style().equals(r.style())) {
+          Run prev = out.remove(out.size() - 1);
+          out.add(new Run(prev.text() + r.text(), prev.style()));
+        } else {
+          out.add(r);
+        }
+      }
+      return out;
+    }
+
+    private static int codePoint(String ref) {
+      try {
+        int cp =
+            ref.startsWith("x") || ref.startsWith("X")
+                ? Integer.parseInt(ref.substring(1), 16)
+                : Integer.parseInt(ref);
+        if (cp <= 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+          return -1;
+        }
+        return cp;
+      } catch (NumberFormatException e) {
+        return -1;
+      }
+    }
+  }
+}

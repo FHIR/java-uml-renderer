@@ -1,0 +1,17 @@
+== label
+a\nb\lc\rd
+----expected----
+line default "a"
+line left "b"
+line right "c"
+line default "d"
+== label
+x
+y
+----expected----
+line default "x"
+line default "y"
+== label
+tilde~\nstays
+----expected----
+line default "tilde\nstays"

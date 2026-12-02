@@ -1,0 +1,4 @@
+@startuml
+Alice -> Bob : **bold** //italic// ""mono"" __under__ --strike-- ~~wave~~
+Alice -> Bob : **bold //both// bold**
+@enduml
