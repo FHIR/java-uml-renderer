@@ -1,0 +1,173 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package org.hl7.fhir.uml.conformance.compare;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
+import org.hl7.fhir.uml.conformance.Json;
+
+/** Finds the cases of a suite, compares each, and gathers the scorecard. */
+public final class SuiteRunner {
+
+  /** Outcome of a whole run. */
+  public record Run(Scorecard scorecard, List<CaseResult> results, List<String> warnings) {}
+
+  private final Tolerances tol;
+  private final boolean raster;
+  private final boolean allPictures;
+  private final int threads;
+
+  public SuiteRunner(Tolerances tol, boolean raster, boolean allPictures, int threads) {
+    this.tol = tol;
+    this.raster = raster;
+    this.allPictures = allPictures;
+    this.threads = Math.max(1, threads);
+  }
+
+  /** A case located on disk. */
+  record Located(String id, Path official, Path ours) {}
+
+  /**
+   * Finds every directory below {@code officialRoot} that holds an oracle.json. For the corpus layout
+   * our directory is the same relative path below {@code oursRoot}; for the feature and publisher
+   * layout the official directory is named {@code official} and ours is its sibling {@code ours}
+   * (relative to {@code oursRoot}).
+   */
+  static List<Located> discover(Path officialRoot, Path oursRoot, String only) throws IOException {
+    List<Located> out = new ArrayList<>();
+    try (Stream<Path> s = Files.walk(officialRoot)) {
+      for (Path p : (Iterable<Path>) s.filter(x -> x.getFileName().toString().equals("oracle.json") && !x.getParent().getFileName().toString().equals("ours"))::iterator) {
+        Path dir = p.getParent();
+        Path rel = officialRoot.relativize(dir);
+        Located l;
+        if (dir.getFileName().toString().equals("official") && rel.getNameCount() > 0 && dir != officialRoot) {
+          Path caseRel = rel.getParent() == null ? Path.of("") : rel.getParent();
+          l = new Located(unix(caseRel), dir, oursRoot.resolve(caseRel).resolve("ours"));
+        } else {
+          l = new Located(unix(rel), dir, oursRoot.resolve(rel));
+        }
+        if (only == null || l.id().contains(only)) {
+          out.add(l);
+        }
+      }
+    }
+    out.sort(Comparator.comparing(Located::id));
+    return out;
+  }
+
+  private static String unix(Path p) {
+    return p.toString().replace('\\', '/');
+  }
+
+  public Run run(String suite, Path officialRoot, Path oursRoot, Path diffRoot, String only) throws IOException {
+    List<Located> cases = new ArrayList<>();
+    int duplicates = 0;
+    for (Located l : discover(officialRoot, oursRoot, only)) {
+      // A duplicate source is rendered once, under the file it duplicates; it is not a case of its own.
+      String st = String.valueOf(Json.parseObject(Files.readString(l.official().resolve("oracle.json"))).get("status"));
+      if (st.equals("duplicate")) {
+        duplicates++;
+      } else {
+        cases.add(l);
+      }
+    }
+    List<String> warnings = new ArrayList<>();
+    Set<String> versions = new TreeSet<>();
+    Set<String> fonts = new TreeSet<>();
+    Set<String> engines = new TreeSet<>();
+    if (duplicates > 0) {
+      warnings.add(duplicates + " duplicate sources skipped (scored under the file they duplicate)");
+    }
+    ExecutorService pool = Executors.newFixedThreadPool(threads);
+    List<Future<CaseResult>> fs = new ArrayList<>();
+    try {
+      for (Located l : cases) {
+        fs.add(
+            pool.submit(
+                () -> {
+                  CaseComparator cc = new CaseComparator(tol, raster);
+                  Path diff = diffRoot == null ? null : diffRoot.resolve(l.id());
+                  try {
+                    return cc.compare(l.id(), l.official(), l.ours(), diff, allPictures);
+                  } catch (IOException | RuntimeException e) {
+                    CaseResult r = new CaseResult(l.id());
+                    r.t0 = new TierResult("T0").fail("comparator error: " + e);
+                    return r;
+                  }
+                }));
+      }
+      List<CaseResult> results = new ArrayList<>();
+      for (Future<CaseResult> f : fs) {
+        try {
+          results.add(f.get());
+        } catch (Exception e) {
+          throw new IOException(e);
+        }
+      }
+      for (Located l : cases) {
+        Path oj = l.official().resolve("oracle.json");
+        Map<String, Object> m = Json.parseObject(Files.readString(oj));
+        if (m.get("version") != null) {
+          versions.add(String.valueOf(m.get("version")));
+        }
+        if (m.get("font_list_hash") != null) {
+          fonts.add(String.valueOf(m.get("font_list_hash")));
+        }
+        if (m.get("layout_engine") != null) {
+          engines.add(String.valueOf(m.get("layout_engine")));
+        }
+      }
+      Map<String, Object> oracle = new LinkedHashMap<>();
+      oracle.put("version", String.join(",", versions));
+      oracle.put("fontListHash", String.join(",", fonts));
+      oracle.put("layoutEngine", String.join(",", engines));
+      if (versions.size() > 1) {
+        warnings.add("official output was made by several oracle versions: " + versions);
+      }
+      if (fonts.size() > 1) {
+        warnings.add("official output was made with several font sets");
+      }
+      Scorecard sc = new Scorecard(suite, oracle);
+      for (CaseResult r : results) {
+        sc.add(r);
+      }
+      return new Run(sc, results, warnings);
+    } finally {
+      pool.shutdown();
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "status": "error",
+  "images": [],
+  "errors": [{"line": 2, "message": "Syntax Error?"}]
+}

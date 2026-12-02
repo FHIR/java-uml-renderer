@@ -1,0 +1,12 @@
+@startuml probe-class
+package Model {
+  class Patient {
+    +name : String
+    +birthDate : Date
+  }
+  class Encounter
+}
+Patient "1" --> "*" Encounter : has
+Encounter ..> Provider
+class Provider #E0F0FF
+@enduml

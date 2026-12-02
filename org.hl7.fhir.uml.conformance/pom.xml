@@ -14,10 +14,20 @@
   <name>org.hl7.fhir.uml.conformance</name>
   <description>Comparator, scorecard and report. Test tooling, never shipped.</description>
 
+  <properties>
+    <batik.version>1.19</batik.version>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.hl7.fhir.uml</groupId>
       <artifactId>org.hl7.fhir.uml.core</artifactId>
+    </dependency>
+    <!-- Test tooling only: rasterises SVG for the T3 appearance tier. Never reaches the core library. -->
+    <dependency>
+      <groupId>org.apache.xmlgraphics</groupId>
+      <artifactId>batik-transcoder</artifactId>
+      <version>${batik.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

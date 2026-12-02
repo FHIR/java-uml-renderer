@@ -1,0 +1,121 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package org.hl7.fhir.uml.conformance;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.hl7.fhir.uml.conformance.compare.Scorecard;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ScorecardAndCliTest {
+
+  @TempDir Path tmp;
+
+  @Test
+  void jsonRoundTrip() {
+    Map<String, Object> m = Json.parseObject("{\"a\": [1, 2.5, true, null, \"x\\n\\u0041\"], \"b\": {}}");
+    assertEquals(List.of(1.0, 2.5, true, "x\nA").size() + 1, ((List<?>) m.get("a")).size());
+    assertEquals(m, Json.parseObject(Json.write(m)));
+  }
+
+  private static Scorecard card(Object... kv) {
+    Scorecard s = new Scorecard("t", Map.of());
+    for (int i = 0; i < kv.length; i += 2) {
+      boolean[] t = (boolean[]) kv[i + 1];
+      s.cases.put(
+          (String) kv[i],
+          new java.util.LinkedHashMap<>(Map.of("t0", t[0], "t1", t[1], "t2", t[2], "t3", t[3])));
+    }
+    return s;
+  }
+
+  @Test
+  void ratchetReportsDroppedTiersAndMissingCases() {
+    Scorecard base = card("a", new boolean[] {true, true, true, false}, "b", new boolean[] {true, false, false, false});
+    Scorecard better = card("a", new boolean[] {true, true, true, true}, "b", new boolean[] {true, true, false, false});
+    assertTrue(better.regressions(base, true).isEmpty(), "improvements are not regressions");
+    Scorecard worse = card("a", new boolean[] {true, false, false, false});
+    List<String> r = worse.regressions(base, true);
+    assertEquals(3, r.size(), r.toString());
+    assertTrue(r.stream().anyMatch(x -> x.contains("a") && x.contains("T1")));
+    assertTrue(r.stream().anyMatch(x -> x.startsWith("b") && x.contains("missing")));
+    assertEquals(2, worse.regressions(base, false).size(), "partial runs ignore absent cases");
+  }
+
+  @Test
+  void cliWritesScorecardReportAndEnforcesRatchet() throws Exception {
+    // Feature-suite layout: <case>/official and <case>/ours; here ours is a copy of the official output.
+    Path src = Path.of(getClass().getResource("/fixtures").toURI());
+    Path fixtures = tmp.resolve("suite");
+    try (var walk = Files.walk(src)) {
+      for (Path p : (Iterable<Path>) walk::iterator) {
+        Path rel = src.relativize(p);
+        if (Files.isDirectory(p) || !rel.toString().contains("official")) {
+          continue;
+        }
+        for (String side : new String[] {"official", "ours"}) {
+          if (side.equals("ours") && p.getFileName().toString().equals("oracle.json")) {
+            // our renderer writes result.json instead
+            Path r = fixtures.resolve(rel.toString().replace("official/oracle.json", "ours/result.json"));
+            Files.createDirectories(r.getParent());
+            Files.copy(p, r);
+            continue;
+          }
+          Path to = fixtures.resolve(rel.toString().replace("official", side));
+          Files.createDirectories(to.getParent());
+          Files.copy(p, to);
+        }
+      }
+    }
+    Path out = tmp.resolve("out");
+    Path baseline = tmp.resolve("baseline.json");
+    String[] common = {"--suite", "features", "--official", fixtures.toString(), "--ours", fixtures.toString(), "--out", out.toString(), "--baseline", baseline.toString()};
+    assertEquals(0, ConformanceCli.run(concat(common, "--approve")));
+    Scorecard sc = Scorecard.read(baseline);
+    assertEquals(4, sc.cases.size());
+    assertEquals(Boolean.TRUE, sc.cases.get("sequence").get("t3"));
+    assertTrue(Files.exists(out.resolve("report/index.html")));
+    assertTrue(Files.readString(out.resolve("report/index.html")).contains("sequence"));
+    assertEquals(0, ConformanceCli.run(common), "unchanged run keeps the ratchet");
+
+    // A baseline that expects a case we do not have: regression.
+    Scorecard bigger = Scorecard.read(baseline);
+    bigger.cases.put("ghost", new java.util.LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true)));
+    bigger.write(baseline, org.hl7.fhir.uml.conformance.compare.Tolerances.defaults());
+    assertEquals(1, ConformanceCli.run(common));
+  }
+
+  private static String[] concat(String[] a, String... b) {
+    String[] r = java.util.Arrays.copyOf(a, a.length + b.length);
+    System.arraycopy(b, 0, r, a.length, b.length);
+    return r;
+  }
+}

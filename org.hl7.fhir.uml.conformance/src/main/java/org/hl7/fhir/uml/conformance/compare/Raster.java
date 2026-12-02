@@ -1,0 +1,255 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package org.hl7.fhir.uml.conformance.compare;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Path;
+import org.apache.batik.transcoder.TranscoderException;
+import org.apache.batik.transcoder.TranscoderInput;
+import org.apache.batik.transcoder.TranscoderOutput;
+import org.apache.batik.transcoder.image.ImageTranscoder;
+import org.hl7.fhir.uml.conformance.svg.SvgModel;
+
+/** Tier T3: rasterises two SVGs, scores their similarity and draws the side-by-side picture. */
+public final class Raster {
+
+  /** Longest side of the raster in pixels; larger diagrams are scaled down. */
+  public static final int MAX_SIDE = 1000;
+
+  private static final int DILATE = 2;
+  private static final int INK_DISTANCE = 60;
+
+  private Raster() {}
+
+  /**
+   * Renders an SVG at the scale that fits {@link #MAX_SIDE}; {@code model} supplies the canvas size.
+   * If Batik cannot read an embedded bitmap, the picture is drawn again without embedded bitmaps.
+   */
+  public static BufferedImage render(Path svg, SvgModel model, double scale) throws IOException {
+    try {
+      return render(svg, model, scale, false);
+    } catch (IOException e) {
+      if (java.nio.file.Files.readString(svg).contains("<image")) {
+        return render(svg, model, scale, true);
+      }
+      throw e;
+    }
+  }
+
+  private static BufferedImage render(Path svg, SvgModel model, double scale, boolean dropImages) throws IOException {
+    // Batik rejects the SVG 2 value "wavy underline"; draw it as a plain underline for the picture only.
+    Path source = svg;
+    Path temp = null;
+    String text = java.nio.file.Files.readString(svg);
+    if (dropImages || text.contains("wavy underline")) {
+      temp = java.nio.file.Files.createTempFile("raster", ".svg");
+      String fixed = text.replace("wavy underline", "underline");
+      if (dropImages) {
+        fixed = fixed.replaceAll("<image\\b[^>]*/>", "");
+      }
+      java.nio.file.Files.writeString(temp, fixed);
+      source = temp;
+    }
+    Capture t = new Capture();
+    t.setErrorHandler(
+        new org.apache.batik.transcoder.ErrorHandler() {
+          @Override
+          public void error(TranscoderException e) throws TranscoderException {
+            throw e;
+          }
+
+          @Override
+          public void fatalError(TranscoderException e) throws TranscoderException {
+            throw e;
+          }
+
+          @Override
+          public void warning(TranscoderException e) {
+            // ignored: Batik warns about SVG features that do not matter for the similarity score
+          }
+        });
+    t.addTranscodingHint(ImageTranscoder.KEY_WIDTH, (float) Math.max(1, model.width * scale));
+    t.addTranscodingHint(ImageTranscoder.KEY_HEIGHT, (float) Math.max(1, model.height * scale));
+    try {
+      t.transcode(new TranscoderInput(source.toUri().toString()), new TranscoderOutput(new ByteArrayOutputStream()));
+    } catch (TranscoderException e) {
+      throw new IOException("Cannot rasterise " + svg + ": " + e.getMessage(), e);
+    } finally {
+      if (temp != null) {
+        java.nio.file.Files.deleteIfExists(temp);
+      }
+    }
+    BufferedImage png = t.image;
+    BufferedImage rgb = new BufferedImage(png.getWidth(), png.getHeight(), BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = rgb.createGraphics();
+    g.setColor(Color.WHITE);
+    g.fillRect(0, 0, rgb.getWidth(), rgb.getHeight());
+    g.drawImage(png, 0, 0, null);
+    g.dispose();
+    return rgb;
+  }
+
+  /** Transcoder that keeps the bitmap in memory instead of encoding a file. */
+  private static final class Capture extends ImageTranscoder {
+    BufferedImage image;
+
+    @Override
+    public BufferedImage createImage(int w, int h) {
+      return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    @Override
+    public void writeImage(BufferedImage img, TranscoderOutput output) {
+      this.image = img;
+    }
+  }
+
+  public static double scaleFor(SvgModel a, SvgModel b) {
+    double side = Math.max(Math.max(a.width, a.height), Math.max(b.width, b.height));
+    return side <= MAX_SIDE || side == 0 ? 1.0 : MAX_SIDE / side;
+  }
+
+  /** Outcome of the similarity measure. */
+  public record Score(double similarity, double precision, double recall, boolean[] officialInk, boolean[] oursInk, int w, int h) {}
+
+  /**
+   * Similarity of two rasters: images are padded top-left to a common size, "ink" is every pixel that
+   * differs clearly from the image's own background, and the score is the F-measure of ink matched
+   * within a {@value #DILATE} px neighbourhood. 1.0 means identical drawing; a size mismatch lowers it.
+   */
+  public static Score similarity(BufferedImage official, BufferedImage ours) {
+    int w = Math.max(official.getWidth(), ours.getWidth());
+    int h = Math.max(official.getHeight(), ours.getHeight());
+    boolean[] a = ink(official, w, h);
+    boolean[] b = ink(ours, w, h);
+    boolean[] da = dilate(a, w, h);
+    boolean[] db = dilate(b, w, h);
+    long ia = 0;
+    long ib = 0;
+    long ma = 0;
+    long mb = 0;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i]) {
+        ia++;
+        if (db[i]) {
+          ma++;
+        }
+      }
+      if (b[i]) {
+        ib++;
+        if (da[i]) {
+          mb++;
+        }
+      }
+    }
+    if (ia == 0 && ib == 0) {
+      return new Score(1.0, 1.0, 1.0, a, b, w, h);
+    }
+    double precision = ib == 0 ? 0 : mb / (double) ib;
+    double recall = ia == 0 ? 0 : ma / (double) ia;
+    double f = precision + recall == 0 ? 0 : 2 * precision * recall / (precision + recall);
+    return new Score(f, precision, recall, a, b, w, h);
+  }
+
+  private static boolean[] ink(BufferedImage img, int w, int h) {
+    boolean[] out = new boolean[w * h];
+    int bg = img.getRGB(0, 0);
+    int br = (bg >> 16) & 255;
+    int bgc = (bg >> 8) & 255;
+    int bb = bg & 255;
+    for (int y = 0; y < img.getHeight(); y++) {
+      for (int x = 0; x < img.getWidth(); x++) {
+        int p = img.getRGB(x, y);
+        int d = Math.abs(((p >> 16) & 255) - br) + Math.abs(((p >> 8) & 255) - bgc) + Math.abs((p & 255) - bb);
+        out[y * w + x] = d > INK_DISTANCE;
+      }
+    }
+    return out;
+  }
+
+  private static boolean[] dilate(boolean[] in, int w, int h) {
+    boolean[] tmp = new boolean[in.length];
+    boolean[] out = new boolean[in.length];
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        if (in[y * w + x]) {
+          for (int k = Math.max(0, x - DILATE); k <= Math.min(w - 1, x + DILATE); k++) {
+            tmp[y * w + k] = true;
+          }
+        }
+      }
+    }
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        if (tmp[y * w + x]) {
+          for (int k = Math.max(0, y - DILATE); k <= Math.min(h - 1, y + DILATE); k++) {
+            out[k * w + x] = true;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Three panels: official, ours, and an overlay (red = only official ink, blue = only ours, grey = both). */
+  public static BufferedImage sideBySide(BufferedImage official, BufferedImage ours, Score s) {
+    int w = s.w();
+    int h = s.h();
+    int pad = 8;
+    int head = 20;
+    BufferedImage out = new BufferedImage(3 * w + 4 * pad, h + head + 2 * pad, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setColor(Color.WHITE);
+    g.fillRect(0, 0, out.getWidth(), out.getHeight());
+    g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+    String[] labels = {"official", "ours", String.format("overlay (similarity %.3f)", s.similarity())};
+    BufferedImage overlay = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        boolean a = s.officialInk()[y * w + x];
+        boolean b = s.oursInk()[y * w + x];
+        overlay.setRGB(x, y, a && b ? 0x808080 : a ? 0xd03030 : b ? 0x3050e0 : 0xffffff);
+      }
+    }
+    BufferedImage[] panels = {official, ours, overlay};
+    for (int i = 0; i < 3; i++) {
+      int x = pad + i * (w + pad);
+      g.setColor(Color.DARK_GRAY);
+      g.drawString(labels[i], x, head - 5 + pad / 2);
+      g.drawImage(panels[i], x, head + pad, null);
+      g.setColor(Color.LIGHT_GRAY);
+      g.drawRect(x - 1, head + pad - 1, w + 1, h + 1);
+    }
+    g.dispose();
+    return out;
+  }
+}

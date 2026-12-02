@@ -1,0 +1,8 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "status": "ok",
+  "images": [{"name": "probe-seq.svg"}]
+}

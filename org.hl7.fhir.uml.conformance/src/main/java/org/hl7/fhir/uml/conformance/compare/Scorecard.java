@@ -1,0 +1,148 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package org.hl7.fhir.uml.conformance.compare;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Per-case tier results of one run, and the ratchet against a committed baseline. */
+public final class Scorecard {
+
+  public static final int SCHEMA = 1;
+
+  public final String suite;
+  public final Map<String, Object> oracle;
+  public final Map<String, Map<String, Object>> cases = new TreeMap<>();
+
+  public Scorecard(String suite, Map<String, Object> oracle) {
+    this.suite = suite;
+    this.oracle = oracle;
+  }
+
+  public void add(CaseResult r) {
+    Map<String, Object> m = new LinkedHashMap<>();
+    m.put("rendered", r.rendered());
+    m.put("family", r.family);
+    m.put("diagramType", r.diagramType);
+    m.put("images", r.images.size());
+    m.put("t0", r.t0());
+    m.put("t1", r.t1());
+    m.put("t2", r.t2());
+    m.put("t3", r.t3());
+    double s = r.minT3Score();
+    if (!Double.isNaN(s)) {
+      m.put("t3Score", s);
+    }
+    m.put("level", r.level());
+    cases.put(r.id, m);
+  }
+
+  public Map<String, Object> totals() {
+    Map<String, Object> t = new LinkedHashMap<>();
+    t.put("cases", cases.size());
+    int rendered = 0;
+    int[] pass = new int[4];
+    for (Map<String, Object> c : cases.values()) {
+      if (Boolean.TRUE.equals(c.get("rendered"))) {
+        rendered++;
+      }
+      for (int i = 0; i < 4; i++) {
+        if (Boolean.TRUE.equals(c.get("t" + i))) {
+          pass[i]++;
+        }
+      }
+    }
+    t.put("rendered", rendered);
+    for (int i = 0; i < 4; i++) {
+      t.put("t" + i, pass[i]);
+    }
+    return t;
+  }
+
+  public Map<String, Object> toJson(Tolerances tol) {
+    Map<String, Object> m = new LinkedHashMap<>();
+    m.put("schema", SCHEMA);
+    m.put("suite", suite);
+    m.put("oracle", oracle);
+    Map<String, Object> t = new LinkedHashMap<>();
+    t.put("canvasRule", tol.canvasRule());
+    t.put("positionPx", tol.positionPx());
+    t.put("orderPx", tol.orderPx());
+    t.put("areaMin", tol.areaMin());
+    t.put("areaMax", tol.areaMax());
+    t.put("t3Pass", tol.t3Pass());
+    m.put("tolerances", t);
+    m.put("totals", totals());
+    m.put("cases", cases);
+    return m;
+  }
+
+  public void write(Path file, Tolerances tol) throws IOException {
+    Files.createDirectories(file.toAbsolutePath().getParent());
+    Files.writeString(file, org.hl7.fhir.uml.conformance.Json.write(toJson(tol)));
+  }
+
+  @SuppressWarnings("unchecked")
+  public static Scorecard read(Path file) throws IOException {
+    Map<String, Object> m = org.hl7.fhir.uml.conformance.Json.parseObject(Files.readString(file));
+    Scorecard s = new Scorecard(String.valueOf(m.get("suite")), (Map<String, Object>) m.getOrDefault("oracle", Map.of()));
+    Map<String, Object> cs = (Map<String, Object>) m.getOrDefault("cases", Map.of());
+    for (Map.Entry<String, Object> e : cs.entrySet()) {
+      s.cases.put(e.getKey(), (Map<String, Object>) e.getValue());
+    }
+    return s;
+  }
+
+  /**
+   * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
+   * in the baseline but absent from this run counts as a regression only when {@code complete} is true
+   * (the run covered the whole suite).
+   */
+  public List<String> regressions(Scorecard baseline, boolean complete) {
+    List<String> out = new ArrayList<>();
+    for (Map.Entry<String, Map<String, Object>> e : baseline.cases.entrySet()) {
+      Map<String, Object> now = cases.get(e.getKey());
+      if (now == null) {
+        if (complete) {
+          out.add(e.getKey() + ": in baseline, missing from this run");
+        }
+        continue;
+      }
+      for (int i = 0; i < 4; i++) {
+        String k = "t" + i;
+        if (Boolean.TRUE.equals(e.getValue().get(k)) && !Boolean.TRUE.equals(now.get(k))) {
+          out.add(e.getKey() + ": dropped " + k.toUpperCase());
+        }
+      }
+    }
+    return out;
+  }
+}

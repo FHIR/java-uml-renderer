@@ -1,0 +1,12 @@
+@startuml probe-seq
+participant "Client" as C
+participant "Server" as S #LightBlue
+C -> S : request [[https://example.org/doc tip]]
+S --> C : response
+note right of S : audit entry
+alt ok
+  C -> S : again
+else failure
+  S -> C : error
+end
+@enduml
