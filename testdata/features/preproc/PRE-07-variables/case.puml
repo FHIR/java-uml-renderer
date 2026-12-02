@@ -1,0 +1,10 @@
+@startuml
+!$white = "#fff"
+!$alias = $white
+!$grey ?= "#ccc"
+!$grey ?= "#000"
+BackgroundColor $white
+FontColor $alias
+BorderColor $grey
+BoxColor $undefined
+@enduml

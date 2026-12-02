@@ -31,12 +31,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
+import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.source.SourceText;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -51,6 +55,15 @@ import org.junit.jupiter.api.TestFactory;
  *
  * <pre>
  * block KIND START-END IMAGE     a complete block, the lines of its markers, and the name of its (first) image
+ * issue SEVERITY FILE:LINE | MESSAGE
+ * </pre>
+ *
+ * {@code expected-preproc.txt} (optional) describes the preprocessing stage: for each block, the same
+ * {@code block} line, then
+ *
+ * <pre>
+ * out FILE:LINE | TEXT           an expanded line and where it came from (included files are named relative to the case)
+ * pragma NAME=VALUE              a !pragma setting, sorted by name
  * issue SEVERITY FILE:LINE | MESSAGE
  * </pre>
  *
@@ -84,6 +97,31 @@ class FeatureCaseTest {
       assertEquals(normalise(Files.readAllLines(expected)), normalise(describeSource(dir)),
           "source stage of " + dir.getFileName());
     }
+    Path pre = dir.resolve("expected-preproc.txt");
+    if (Files.exists(pre)) {
+      assertEquals(normalise(Files.readAllLines(pre)), normalise(describePreproc(dir)),
+          "preprocessing of " + dir.getFileName());
+    }
+  }
+
+  /** What preprocessing makes of every block of the case, in order. */
+  static List<String> describePreproc(Path dir) throws IOException {
+    String text = SourceText.decode(Files.readAllBytes(dir.resolve(FILE)));
+    Limits limits = Limits.defaults();
+    BlockSplitter.Result split = BlockSplitter.split(FILE, text, limits);
+    List<ImageNames.BlockName> names = ImageNames.assign(FILE, split.blocks());
+    Preprocessor pre = new Preprocessor(FILE, new DirectoryResolver(dir), limits);
+    List<String> out = new ArrayList<>();
+    for (int b = 0; b < split.blocks().size(); b++) {
+      out.add(blockHeader(split.blocks().get(b), names.get(b)));
+      PreprocessResult r = pre.preprocess(split.blocks().get(b));
+      for (SourceLine l : r.lines()) {
+        out.add("out " + l.file() + ":" + l.line() + " | " + l.text());
+      }
+      new TreeMap<>(r.pragmas()).forEach((k, v) -> out.add("pragma " + k + "=" + v));
+      r.issues().forEach(i -> out.add(issue(i)));
+    }
+    return out;
   }
 
   static List<String> normalise(List<String> lines) {

@@ -1,0 +1,7 @@
+' header comment
+@startuml
+/' a block comment
+   spanning lines '/
+!include one.iuml
+a -> b
+@enduml

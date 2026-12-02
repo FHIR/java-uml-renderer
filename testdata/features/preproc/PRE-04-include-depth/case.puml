@@ -1,0 +1,4 @@
+@startuml
+!include loop1.iuml
+a -> b
+@enduml

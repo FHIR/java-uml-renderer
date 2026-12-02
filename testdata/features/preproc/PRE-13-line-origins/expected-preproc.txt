@@ -1,0 +1,7 @@
+# removed comments, nested includes and blank lines all leave the surviving lines with the right file and line
+block uml 2-7 case.svg
+out two.iuml:2 | skinparam two true
+out one.iuml:3 | skinparam one true
+out one.iuml:4 |
+out one.iuml:5 | skinparam one2 true
+out case.puml:6 | a -> b

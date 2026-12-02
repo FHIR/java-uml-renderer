@@ -1,0 +1,5 @@
+@startuml
+!define ICONURL https://example.org/icons
+!includeurl ICONURL/common.puml
+a -> b
+@enduml

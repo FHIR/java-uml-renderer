@@ -1,0 +1,8 @@
+# comments are removed after the blocks are found: a line starting with ' goes; an apostrophe later in a line is
+# text; /' ... '/ starting a line goes, and what follows the closing '/ on its line stays
+block uml 1-3 hidden.svg
+out case.puml:2 | a -> b : the block markers sit in a comment
+block uml 5-12 visible.svg
+out case.puml:7 | a -> b ' this apostrophe is part of the line
+out case.puml:10 | c -> d
+out case.puml:11 |  e -> f

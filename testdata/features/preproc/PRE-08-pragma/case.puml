@@ -1,0 +1,6 @@
+@startuml
+!pragma layout smetana ' you can use the internal engine instead of graphviz
+!pragma teoz true
+!pragma futurething on
+a -> b
+@enduml

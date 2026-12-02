@@ -1,0 +1,4 @@
+# an error inside an included file is reported on the including diagram, line 0, naming the file and line
+block uml 1-4 case.svg
+out bad.iuml:1 | skinparam ok true
+issue error case.puml:0 | The preprocessor statement !frobnicate is not supported (at line 2 of bad.iuml)

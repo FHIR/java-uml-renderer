@@ -1,0 +1,5 @@
+' comment in include
+!include two.iuml
+skinparam one true
+
+skinparam one2 true

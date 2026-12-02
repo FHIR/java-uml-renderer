@@ -1,0 +1,7 @@
+# a local include is replaced by the included file's lines (here whole files, as they hold no @start);
+# a leading ./ and quotes around the path make no difference; every line keeps its own file and line
+block uml 1-5 case.svg
+out style.iuml:1 | skinparam shadowing false
+out style.iuml:2 | skinparam monochrome false
+out parts/second.puml:1 | title Included title
+out case.puml:4 | Alice -> Bob : hello

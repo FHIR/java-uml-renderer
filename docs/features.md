@@ -60,7 +60,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | SRC-04 | `newpage` producing several images from one block | 2 / 1 | Same naming contract. | P2 | M5 | In progress |
 | SRC-05 | Other block kinds: `@startmindmap`, `@startjson`, `@startyaml`, `@startwbs` | ~97 / 26 | Selects the diagram type. | P0 | M2 | In progress |
 | SRC-06 | Files with no `@start` line | ~7 / 5 | The oracle decides what happens (likely no image); we must do the same, not crash. | P2 | M1 | Done |
-| SRC-07 | Comments: `'` line comments and `/' … '/` block comments | ~427 / 82 | Very common; a parser that trips on them fails a quarter of the corpus. | P0 | M1 | Not started |
+| SRC-07 | Comments: `'` line comments and `/' … '/` block comments | ~427 / 82 | Very common; a parser that trips on them fails a quarter of the corpus. | P0 | M1 | Done |
 | SRC-08 | Encodings and line endings: UTF-8, BOM, CRLF | ~340 / 67 non-ASCII | A fifth of files contain non-ASCII text. | P0 | M1 | Done |
 | SRC-09 | Diagram-type detection for `@startuml` blocks | 1,730 | One block keyword covers nine diagram types; the type is inferred from content. A wrong guess renders nothing useful. | P0 | M1–M4 | Not started |
 | SRC-10 | File extensions `.plantuml`, `.puml` rendered; `.pu`, `.wsd`, `.iuml`, `.txt` only as include targets | 1,922 + 109 rendered; 34 others | Matches what the publisher renders today. | P0 | M6 | Not started |
@@ -70,19 +70,19 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| PRE-01 | `!include` of a local file, through a caller-supplied resolver | 84 / 19 (`./style.iuml` alone: ~52 / 8) | Shared styling files are the main use. The resolver replaces the publisher's own expansion code and keeps file access confined to the image-source folders. | P0 | M1 | Not started |
-| PRE-02 | `!include_once`, `!include_many` | ~7 / 1 | Same mechanism, different repeat rule. | P2 | M1 | Not started |
-| PRE-03 | Include only the `@startuml…@enduml` part of an included file | — | Existing publisher behaviour. | P0 | M1 | Not started |
-| PRE-04 | Include depth limit and cycle protection | — | Untrusted input must not loop. Current limit is 20. | P0 | M1 | Not started |
-| PRE-05 | URL includes (`!include https://…`, `!includeurl`) rejected with a clear error | ~24 / 5 | Network access is deliberately blocked. The diagram must fail the same way it does today, with a message naming the include. | P0 | M1 | Not started |
-| PRE-06 | `!define NAME value` constants (no arguments) | ~73 / 15 | Mostly defines icon-library base URLs; needed to recognise the URL include and report it properly. | P0 | M1 | Not started |
-| PRE-07 | `!$var = value` and `$var` substitution | ~3 / 1 | Small; shares code with PRE-06. | P2 | M1 | Not started |
-| PRE-08 | `!pragma` (accept and ignore `layout smetana`; honour `teoz true`) | 25 / 8 | Must not be an error. See SEQ-40 for teoz. | P1 | M1 | Not started |
+| PRE-01 | `!include` of a local file, through a caller-supplied resolver | 84 / 19 (`./style.iuml` alone: ~52 / 8) | Shared styling files are the main use. The resolver replaces the publisher's own expansion code and keeps file access confined to the image-source folders. | P0 | M1 | Done |
+| PRE-02 | `!include_once`, `!include_many` | ~7 / 1 | Same mechanism, different repeat rule. | P2 | M1 | Done |
+| PRE-03 | Include only the `@startuml…@enduml` part of an included file | — | Existing publisher behaviour. | P0 | M1 | Done |
+| PRE-04 | Include depth limit and cycle protection | — | Untrusted input must not loop. Current limit is 20. | P0 | M1 | Done |
+| PRE-05 | URL includes (`!include https://…`, `!includeurl`) rejected with a clear error | ~24 / 5 | Network access is deliberately blocked. The diagram must fail the same way it does today, with a message naming the include. | P0 | M1 | Done |
+| PRE-06 | `!define NAME value` constants (no arguments) | ~73 / 15 | Mostly defines icon-library base URLs; needed to recognise the URL include and report it properly. | P0 | M1 | Done |
+| PRE-07 | `!$var = value` and `$var` substitution | ~3 / 1 | Small; shares code with PRE-06. | P2 | M1 | Done |
+| PRE-08 | `!pragma` (accept and ignore `layout smetana`; honour `teoz true`) | 25 / 8 | Must not be an error. See SEQ-40 for teoz. | P1 | M1 | Done |
 | PRE-09 | `!theme <name>` built-in themes | 24 / 8 (`plain` 21 / 5; `spacelab`, `toy`, `vibrant` 1 each) | `plain` changes every colour in the diagram. | P1 | M5 | Not started |
 | PRE-10 | `!theme <name> from <path>` local theme file | ~5 / 1 | A local include by another name. | P2 | M5 | Not started |
 | PRE-11 | Standard-library includes `!include <lib/file>` | ~12 / 4 (`material` 9 / 1, `archimate` 2 / 2, `C4` 1 / 1) | Needs a decision (D6). Each library has its own licence and C4 needs the full macro language. | P2 | M5 | Not started |
 | PRE-12 | `!procedure`, `!function`, `!if`, `!while`, `%builtin()` | 0–1 | Not used directly; only needed if PRE-11 is approved. | P3 | — | Not started |
-| PRE-13 | Line-origin map: every expanded line knows its file and line | — | Error messages must point at the author's file and line, as they do today. | P0 | M1 | Not started |
+| PRE-13 | Line-origin map: every expanded line knows its file and line | — | Error messages must point at the author's file and line, as they do today. | P0 | M1 | Done |
 
 ## 3. Text and Creole
 
@@ -372,10 +372,10 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 | API-05 | Nothing written to stdout or stderr | — | The current code has to redirect both to silence the renderer. | P0 | M1 | Not started |
 | API-06 | Command-line runner | — | For authors and for the conformance harness. | P1 | M1 | Not started |
 | ERR-01 | Syntax errors reported with file and line, no image produced | ~40–105 corpus files fail today | The publisher turns each into a build error on the right line of the right file. | P0 | M1 | Not started |
-| ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | Not started |
+| ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | In progress |
 | ERR-03 | Warnings for accepted-but-ignored features | — | New capability: tells authors what was not honoured (D8). | P1 | M1 | Not started |
 | ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | In progress |
-| SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | Not started |
+| SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | In progress |
 | SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | In progress |
 | SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Not started |
 | SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Not started |

@@ -1,0 +1,8 @@
+@startuml
+!include once.iuml
+!include once.iuml
+!include_once once.iuml
+!include_many many.iuml
+!include_many many.iuml
+a -> b
+@enduml

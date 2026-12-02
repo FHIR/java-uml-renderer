@@ -1,0 +1,7 @@
+# the publisher includes a file once per source, whichever of !include / !include_once is used,
+# unless it is !include_many, which includes it every time
+block uml 1-8 case.svg
+out once.iuml:1 | skinparam once true
+out many.iuml:1 | skinparam many true
+out many.iuml:1 | skinparam many true
+out case.puml:7 | a -> b
