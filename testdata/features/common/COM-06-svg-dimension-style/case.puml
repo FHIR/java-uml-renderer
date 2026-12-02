@@ -1,0 +1,12 @@
+@startuml a-default
+@enduml
+@startuml b-false
+skinparam svgDimensionStyle false
+@enduml
+@startuml c-false-with-background
+skinparam svgDimensionStyle false
+skinparam backgroundColor #f5f5f5
+@enduml
+@startuml d-true
+skinparam svgDimensionStyle true
+@enduml

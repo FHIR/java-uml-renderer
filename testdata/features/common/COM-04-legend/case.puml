@@ -1,0 +1,32 @@
+@startuml a-default
+legend
+ Key
+end legend
+@enduml
+@startuml b-left-sequence
+legend left
+ Key
+end legend
+@enduml
+@startuml c-top
+legend top
+ Key
+end legend
+@enduml
+@startuml d-right-graph
+legend right
+ Key
+end legend
+@enduml
+@startuml e-left-graph
+legend left
+ Key
+end legend
+@enduml
+@startuml f-all-bottom
+legend
+ Key
+end legend
+caption Fig
+footer F
+@enduml

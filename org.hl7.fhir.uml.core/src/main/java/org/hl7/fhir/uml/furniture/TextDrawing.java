@@ -1,0 +1,112 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.furniture;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.hl7.fhir.uml.draw.Anchor;
+import org.hl7.fhir.uml.draw.Decoration;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Line;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.TextRun;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
+import org.hl7.fhir.uml.text.TextStyle;
+
+/**
+ * Turns a {@link TextLayout} (block-local coordinates) into display-list elements at an origin.
+ * Applies the oracle's text rules (decision 0012): one {@code TextRun} per styled run, blank runs
+ * dropped, leading and trailing blanks of a run stripped with the start moved past them, link runs
+ * wrapped in an {@link Anchor} and drawn blue and underlined.
+ */
+public final class TextDrawing {
+
+  private static final Paint LINK_COLOUR = Paint.of("#00F");
+
+  private TextDrawing() {}
+
+  /**
+   * The elements for {@code layout} placed with its top-left at {@code (ox, oy)}; text without its
+   * own colour uses {@code defaultFill}.
+   */
+  public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
+      TextMeasurer measurer) {
+    List<Element> out = new ArrayList<>();
+    for (TextLayout.Box b : layout.boxes()) {
+      if (b.fill() != null && !b.fill().isTransparent()) {
+        out.add(Rect.of(ox + b.x(), oy + b.y(), b.width(), b.height(),
+            Paint.orElse(b.fill().toSvg(), Paint.NONE), Stroke.of(Paint.NONE, 0)));
+      }
+    }
+    for (TextLayout.RuleLine r : layout.rules()) {
+      out.add(new Line(ox + r.x1(), oy + r.y(), ox + r.x2(), oy + r.y(),
+          Stroke.of(Paint.BLACK, 1)));
+    }
+    for (TextLayout.Text t : layout.texts()) {
+      String s = t.text();
+      String core = s.strip();
+      if (core.isEmpty()) {
+        continue;
+      }
+      FontSpec font = t.font();
+      int lead = 0;
+      while (lead < s.length() && Character.isWhitespace(s.charAt(lead))) {
+        lead++;
+      }
+      boolean trimmed = !core.equals(s);
+      double x = ox + t.x() + (lead > 0 ? measurer.width(s.substring(0, lead), font) : 0);
+      double width = trimmed ? measurer.width(core, font) : t.width();
+      TextStyle st = t.style();
+      Paint fill = st.color() == null ? defaultFill
+          : Paint.orElse(st.color().toSvg(), defaultFill);
+      Decoration deco = Decoration.NONE;
+      if (st.underline()) {
+        deco = Decoration.UNDERLINE;
+      } else if (st.strike()) {
+        deco = Decoration.LINE_THROUGH;
+      } else if (st.wave()) {
+        deco = Decoration.WAVY_UNDERLINE;
+      }
+      if (st.link() != null) {
+        fill = LINK_COLOUR;
+        deco = Decoration.UNDERLINE;
+      }
+      String family = FontSpec.DEFAULT_FAMILY.equals(font.family()) ? null : font.family();
+      TextRun run = new TextRun(x, oy + t.baseline(), core, family, font.size(), fill, font.bold(),
+          font.italic(), deco, width);
+      if (st.link() != null) {
+        String tip = st.link().tooltip() == null || st.link().tooltip().isEmpty()
+            ? st.link().url() : st.link().tooltip();
+        out.add(new Anchor(st.link().url(), tip, "_top", List.of(run)));
+      } else {
+        out.add(run);
+      }
+    }
+    return out;
+  }
+}

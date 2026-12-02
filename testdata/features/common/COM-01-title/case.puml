@@ -1,0 +1,16 @@
+@startuml a-single
+title Hello
+@enduml
+@startuml b-block
+title
+ Line one
+ Line two
+end title
+@enduml
+@startuml c-escaped
+title One\nTwo
+@enduml
+@startuml d-with-header
+header Top
+title Hi
+@enduml

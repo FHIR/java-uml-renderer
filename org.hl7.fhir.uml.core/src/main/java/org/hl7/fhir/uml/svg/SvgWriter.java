@@ -83,6 +83,8 @@ public final class SvgWriter {
     double height = size(list.height(), "height");
     String w = Numbers.format(width);
     String h = Numbers.format(height);
+    String attrW = list.exactWidth() > 0 ? Numbers.format(list.exactWidth()) : w;
+    String attrH = list.exactHeight() > 0 ? Numbers.format(list.exactHeight()) : h;
     out.append("<svg xmlns=\"").append(SVG_NS).append("\" xmlns:xlink=\"").append(XLINK_NS)
         .append("\" version=\"1.1\"");
     String type = token(list.diagramType());
@@ -98,8 +100,8 @@ public final class SvgWriter {
         style.append("background:").append(background).append(';');
       }
       rawAttr("style", style.toString());
-      rawAttr("width", w + "px");
-      rawAttr("height", h + "px");
+      rawAttr("width", attrW + "px");
+      rawAttr("height", attrH + "px");
     } else if (background != null) {
       rawAttr("style", "background:" + background + ";");
     }

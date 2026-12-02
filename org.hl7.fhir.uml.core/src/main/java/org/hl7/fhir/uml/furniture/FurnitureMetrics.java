@@ -1,0 +1,51 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.furniture;
+
+/**
+ * Per-family constants of the furniture layout, measured on the oracle (see decision 0013). Two
+ * presets exist because the oracle frames sequence diagrams and graph-layout diagrams (class,
+ * description, state, activity) differently: sequence diagrams inset header, footer and title by 5
+ * and round the width differently.
+ *
+ * @param inset distance of header and footer from the left and right edge and of the header from
+ *     the top (sequence 5, graph 0)
+ * @param frameTrim canvas width of a body minus this is its frame width, the width furniture is
+ *     centred over (sequence 1, graph 7)
+ * @param widthTrail canvas width is {@code floor(frame width + widthTrail)} (sequence 2, graph 7)
+ * @param bodyBottomGap distance from the body canvas bottom to the legend (sequence 6.287, graph 6)
+ * @param legendAlignHonoured whether {@code legend left/right} moves the legend; the oracle
+ *     ignores it on sequence diagrams (the box stays centred) and honours it on graph diagrams
+ * @param legendSideMargin distance of a left or right legend from the frame edge when honoured
+ */
+public record FurnitureMetrics(double inset, double frameTrim, double widthTrail,
+    double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin) {
+
+  /** Sequence diagrams (DEF-08 a, b; DEF-19 h). */
+  public static final FurnitureMetrics SEQUENCE =
+      new FurnitureMetrics(5, 1, 2, 6.287, false, 0);
+
+  /** Class, description, state and activity diagrams (DEF-08 c; corpus legends). */
+  public static final FurnitureMetrics GRAPH = new FurnitureMetrics(0, 7, 7, 6, true, 12);
+}

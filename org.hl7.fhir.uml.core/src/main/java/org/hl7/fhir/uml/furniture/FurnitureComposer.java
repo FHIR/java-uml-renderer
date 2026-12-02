@@ -1,0 +1,313 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.furniture;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalDouble;
+import org.hl7.fhir.uml.draw.DisplayList;
+import org.hl7.fhir.uml.draw.DisplayTransform;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Group;
+import org.hl7.fhir.uml.draw.Markers;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.model.CommonCommands;
+import org.hl7.fhir.uml.model.CommonCommands.FurnitureText;
+import org.hl7.fhir.uml.model.CommonCommands.HAlign;
+import org.hl7.fhir.uml.model.CommonCommands.Legend;
+import org.hl7.fhir.uml.model.CommonCommands.VAlign;
+import org.hl7.fhir.uml.model.CommonSettings;
+import org.hl7.fhir.uml.style.ResolvedFont;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.LayoutOptions;
+import org.hl7.fhir.uml.text.TextBlockLayout;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Pipeline step 7: takes the drawn body of a diagram and the common commands and produces the
+ * final display list: header, title, body, legend, caption and footer in the oracle's positions,
+ * the canvas rounded to whole pixels, {@code scale} applied, {@code topurl} applied, background
+ * set. The numbers come from decision 0013 and {@code docs/spec/defaults.md} section 5.
+ *
+ * <p>Order in the output: header, title, body, legend, caption, footer (the oracle's order).
+ */
+public final class FurnitureComposer {
+
+  // Measured on DEF-08 / DEF-19 (see decision 0013).
+  private static final double TITLE_PAD = 5;
+  private static final double HEADER_TO_TITLE = 11;
+  private static final double TITLE_TO_BODY = 6;
+  private static final double LEGEND_PAD = 5;
+  private static final double LEGEND_RADIUS = 7.5;
+  private static final double LEGEND_FRAME_EXTRA = 4;
+  private static final double SIDE_PAD = 15;
+  private static final double CAPTION_GAP = 14;
+  private static final double CAPTION_TO_FOOTER = 2;
+  private static final double LEGEND_TO_FOOTER = 13;
+  private static final double BOTTOM_TRAIL = 7;
+  private static final double EPS = 1e-6;
+
+  private FurnitureComposer() {}
+
+  /**
+   * Composes the final image.
+   *
+   * @param diagramType value for {@code data-diagram-type}
+   * @param body the drawn body
+   * @param commands the common commands (use {@link CommonCommands#NONE} for none)
+   * @param settings the document-level skinparams
+   * @param style resolver including the default look
+   * @param measurer text measurer
+   * @param metrics {@link FurnitureMetrics#SEQUENCE} or {@link FurnitureMetrics#GRAPH}
+   */
+  public static FurnitureResult compose(String diagramType, Body body, CommonCommands commands,
+      CommonSettings settings, StyleResolver style, TextMeasurer measurer,
+      FurnitureMetrics metrics) {
+    double inset = metrics.inset();
+    FurnitureText title = commands.title();
+    FurnitureText header = commands.header();
+    FurnitureText footer = commands.footer();
+    FurnitureText caption = commands.caption();
+    Legend legend = commands.legend();
+    boolean any = title != null || header != null || footer != null || caption != null
+        || legend != null;
+
+    double canvasW = body.canvasWidth();
+    double canvasH = body.canvasHeight();
+    double slackW = body.canvasWidth() - body.naturalWidth();
+    double slackH = body.canvasHeight() - body.naturalHeight();
+    List<Element> elements = new ArrayList<>();
+
+    if (!any) {
+      elements.addAll(body.elements());
+    } else {
+      Look titleLook = look(style, "title", 14, true);
+      Look headerLook = look(style, "header", 10, false);
+      Look footerLook = look(style, "footer", 10, false);
+      Look captionLook = look(style, "caption", 14, false);
+      Look legendLook = look(style, "legend", 14, false);
+
+      Align headerAlign = align(header == null ? null : header.align(), Align.RIGHT);
+      Align footerAlign = align(footer == null ? null : footer.align(), Align.CENTER);
+      TextLayout tl = title == null ? null
+          : layout(title.text(), titleLook.font, Align.CENTER, measurer);
+      TextLayout hl = header == null ? null
+          : layout(header.text(), headerLook.font, headerAlign, measurer);
+      TextLayout fl = footer == null ? null
+          : layout(footer.text(), footerLook.font, footerAlign, measurer);
+      TextLayout cl = caption == null ? null
+          : layout(caption.text(), captionLook.font, Align.CENTER, measurer);
+      TextLayout ll = legend == null ? null
+          : layout(legend.text(), legendLook.font, Align.LEFT, measurer);
+      double legendW = ll == null ? 0 : ll.width() + 2 * LEGEND_PAD;
+      double legendH = ll == null ? 0 : ll.height() + 2 * LEGEND_PAD;
+
+      // Frame width: what furniture is centred over.
+      double bodyFrame = canvasW - metrics.frameTrim();
+      double frame = bodyFrame;
+      if (tl != null) {
+        frame = Math.max(frame, tl.width() + 2 * SIDE_PAD);
+      }
+      if (cl != null) {
+        frame = Math.max(frame, cl.width() + 2 * SIDE_PAD);
+      }
+      if (hl != null) {
+        frame = Math.max(frame, hl.width() + 2 * inset);
+      }
+      if (fl != null) {
+        frame = Math.max(frame, fl.width() + 2 * inset);
+      }
+      if (ll != null) {
+        frame = Math.max(frame, legendW + LEGEND_FRAME_EXTRA + 2 * SIDE_PAD);
+      }
+      double shiftX = Math.max(0, (frame - bodyFrame) / 2);
+
+      // Top: header, title, then the body.
+      double headerBottom = 0;
+      if (hl != null) {
+        double top = inset;
+        double x = switch (headerAlign) {
+          case LEFT -> inset;
+          case CENTER -> (frame - hl.width()) / 2;
+          default -> frame - inset - hl.width();
+        };
+        elements.add(group("header", header.sourceLine(),
+            TextDrawing.draw(hl, x, top, headerLook.fill, measurer)));
+        headerBottom = top + hl.height();
+      }
+      double shiftY = 0;
+      double bodyTop = 0;
+      if (tl != null) {
+        double top = hl != null ? headerBottom + HEADER_TO_TITLE : 10 + inset;
+        elements.add(group("title", title.sourceLine(),
+            TextDrawing.draw(tl, (frame - tl.width()) / 2, top, titleLook.fill, measurer)));
+        bodyTop = top + tl.height() + TITLE_TO_BODY + (5 - inset);
+      } else if (hl != null) {
+        bodyTop = headerBottom + TITLE_TO_BODY + (5 - inset);
+      }
+      shiftY = bodyTop;
+      Group topLegend = null;
+      if (legend != null && legend.vertical() == VAlign.TOP) {
+        topLegend = legendGroup(legend, ll, legendW, legendH, frame, shiftY, metrics, legendLook,
+            style, measurer);
+        shiftY += legendH + 10;
+      }
+      if (topLegend != null) {
+        elements.add(topLegend);
+      }
+      elements.addAll(DisplayTransform.translate(body.elements(), shiftX, shiftY));
+
+      // Bottom: legend, caption, footer.
+      double cursor = shiftY + canvasH + metrics.bodyBottomGap();
+      double maxBottom = Double.NaN;
+      boolean captionLast = false;
+      if (legend != null && legend.vertical() == VAlign.BOTTOM) {
+        elements.add(legendGroup(legend, ll, legendW, legendH, frame, cursor, metrics, legendLook,
+            style, measurer));
+        cursor += legendH;
+        maxBottom = cursor;
+      }
+      if (cl != null) {
+        double top = cursor + CAPTION_GAP;
+        elements.add(group("caption", caption.sourceLine(),
+            TextDrawing.draw(cl, (frame - cl.width()) / 2, top, captionLook.fill, measurer)));
+        cursor = top + cl.height();
+        maxBottom = cursor;
+        captionLast = true;
+      }
+      if (fl != null) {
+        double top = cursor + (captionLast ? CAPTION_TO_FOOTER : LEGEND_TO_FOOTER);
+        double x = switch (footerAlign) {
+          case LEFT -> inset;
+          case RIGHT -> frame - inset - fl.width();
+          default -> (frame - fl.width()) / 2;
+        };
+        elements.add(group("footer", footer.sourceLine(),
+            TextDrawing.draw(fl, x, top, footerLook.fill, measurer)));
+        maxBottom = top + fl.height();
+      }
+      double w = Math.max(Math.floor(frame + metrics.widthTrail() + EPS),
+          Math.ceil(shiftX + canvasW - EPS));
+      double h = Math.ceil(shiftY + canvasH - EPS);
+      if (!Double.isNaN(maxBottom)) {
+        h = Math.max(Math.floor(maxBottom + BOTTOM_TRAIL + EPS), h);
+      }
+      canvasW = w;
+      canvasH = h;
+    }
+
+    double naturalW = canvasW - slackW;
+    double naturalH = canvasH - slackH;
+    double exactW = 0;
+    double exactH = 0;
+    if (commands.scale() != null) {
+      double f = commands.scale().factor(naturalW, naturalH);
+      if (f != 1) {
+        elements = new ArrayList<>(DisplayTransform.scale(elements, f));
+        exactW = canvasW * f;
+        exactH = canvasH * f;
+        canvasW = Math.max(1, Math.floor(exactW + EPS));
+        canvasH = Math.max(1, Math.floor(exactH + EPS));
+      }
+    }
+    List<Element> finalElements = TopUrl.apply(elements, settings.topUrl());
+    Paint bg = settings.background();
+    if (!settings.fixedDimensions() && settings.backgroundIsDefault()) {
+      bg = Paint.NONE;
+    }
+    DisplayList list = new DisplayList(diagramType, canvasW, canvasH, bg, finalElements, exactW,
+        exactH);
+    return new FurnitureResult(list, settings.fixedDimensions());
+  }
+
+  // ---- helpers ----
+
+  private record Look(FontSpec font, Paint fill) {}
+
+  private static Look look(StyleResolver style, String prefix, double defaultSize,
+      boolean defaultBold) {
+    ResolvedFont rf = style.font(prefix, Selector.NONE);
+    OptionalDouble own = style.number(prefix + "fontsize", Selector.NONE);
+    double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
+    boolean bold = style.string(prefix + "fontstyle").isPresent() ? rf.bold() : defaultBold;
+    FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());
+    Paint fill = rf.color() == null ? Paint.BLACK
+        : Paint.orElse(rf.color().toSvg(), Paint.BLACK);
+    return new Look(font, fill);
+  }
+
+  private static Align align(HAlign a, Align dflt) {
+    if (a == null) {
+      return dflt;
+    }
+    return switch (a) {
+      case LEFT -> Align.LEFT;
+      case RIGHT -> Align.RIGHT;
+      default -> Align.CENTER;
+    };
+  }
+
+  private static TextLayout layout(String text, FontSpec font, Align align, TextMeasurer m) {
+    String src = text.replace("\\n", "\n");
+    return TextBlockLayout.layout(CreoleParser.parse(src), m, LayoutOptions.of(font, align));
+  }
+
+  private static Group group(String cssClass, int line, List<Element> children) {
+    Markers mk = Markers.of(cssClass);
+    if (line > 0) {
+      mk.sourceLine(line);
+    }
+    return new Group(mk, null, children);
+  }
+
+  private static Group legendGroup(Legend legend, TextLayout ll, double w, double h, double frame,
+      double top, FurnitureMetrics metrics, Look look, StyleResolver style, TextMeasurer m) {
+    double x;
+    HAlign a = legend.horizontal();
+    if (metrics.legendAlignHonoured() && a == HAlign.LEFT) {
+      x = metrics.legendSideMargin();
+    } else if (metrics.legendAlignHonoured() && a == HAlign.RIGHT) {
+      x = frame - metrics.legendSideMargin() - w;
+    } else {
+      x = (frame - w) / 2;
+    }
+    Paint fill = style.color("legendbackgroundcolor", Selector.NONE)
+        .map(c -> Paint.orElse(c.toSvg(), Paint.of("#DDD"))).orElse(Paint.of("#DDD"));
+    Paint border = style.color("legendbordercolor", Selector.NONE)
+        .map(c -> Paint.orElse(c.toSvg(), Paint.BLACK)).orElse(Paint.BLACK);
+    double thickness = style.number("legendborderthickness", Selector.NONE).orElse(1);
+    List<Element> kids = new ArrayList<>();
+    kids.add(Rect.rounded(x, top, w, h, LEGEND_RADIUS, LEGEND_RADIUS, fill,
+        Stroke.of(border, thickness)));
+    kids.addAll(TextDrawing.draw(ll, x + LEGEND_PAD, top + LEGEND_PAD, look.fill, m));
+    return group("legend", legend.sourceLine(), kids);
+  }
+}

@@ -1,0 +1,5 @@
+@startuml a-prefix
+skinparam topurl Prefix-
+@enduml
+@startuml b-none
+@enduml
