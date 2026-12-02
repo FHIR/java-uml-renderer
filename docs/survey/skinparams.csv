@@ -1,0 +1,186 @@
+skinparam,files,repos,by_oracle_type
+linetype,255,57,CLASS:214; DESCRIPTION:45; SEQUENCE:5; STATE:2
+svgdimensionstyle,183,50,ACTIVITY:2; CLASS:24; DESCRIPTION:24; MINDMAP:5; SEQUENCE:127; STATE:2
+classbackgroundcolor,167,34,CLASS:329; DESCRIPTION:2
+shadowing,115,36,ACTIVITY:2; CLASS:14; DESCRIPTION:21; DESCRIPTION/SEQUENCE:2; MINDMAP:1; SEQUENCE:74; STATE:1; unknown:1
+roundcorner,100,10,ACTIVITY:3; CLASS:10; DESCRIPTION:8; DESCRIPTION/SEQUENCE:2; SEQUENCE:77; STATE:1
+defaultfontname,95,18,ACTIVITY:2; CLASS:12; DESCRIPTION:12; DESCRIPTION/SEQUENCE:2; SEQUENCE:67; STATE:1
+backgroundcolor,83,24,ACTIVITY:4; CLASS:18; DESCRIPTION:10; DESCRIPTION/SEQUENCE:2; SEQUENCE:50
+notebackgroundcolor,69,15,ACTIVITY:4; CLASS:4; DESCRIPTION:5; DESCRIPTION/SEQUENCE:1; SEQUENCE:54; STATE:1
+defaultfontsize,67,18,ACTIVITY:2; CLASS:7; DESCRIPTION:13; SEQUENCE:44; STATE:1
+responsemessagebelowarrow,66,8,SEQUENCE:66
+notebordercolor,63,14,ACTIVITY:4; CLASS:3; DESCRIPTION:5; DESCRIPTION/SEQUENCE:1; SEQUENCE:49; STATE:1
+sequencearrowcolor,58,14,SEQUENCE:58
+boxpadding,57,6,ACTIVITY:1; CLASS:1; SEQUENCE:55
+ranksep,48,22,CLASS:25; DESCRIPTION:17; SEQUENCE:5; STATE:1
+sequencearrowthickness,47,4,SEQUENCE:47
+sequenceparticipantbordercolor,45,5,SEQUENCE:45
+sequencemessagealign,44,9,CLASS:1; SEQUENCE:43
+notefontcolor,43,6,ACTIVITY:1; CLASS:2; DESCRIPTION:1; DESCRIPTION/SEQUENCE:1; SEQUENCE:38
+sequenceparticipantfontcolor,42,4,SEQUENCE:42
+bordercolor,41,3,ACTIVITY:1; CLASS:2; SEQUENCE:38
+defaultfontcolor,41,3,ACTIVITY:1; CLASS:2; SEQUENCE:38
+sequenceparticipantbackgroundcolor,40,5,SEQUENCE:40
+hyperlinkcolor,39,3,ACTIVITY:1; SEQUENCE:39
+hyperlinkunderline,39,3,ACTIVITY:1; SEQUENCE:39
+noteborderthickness,39,3,ACTIVITY:1; SEQUENCE:38
+notepadding,39,3,ACTIVITY:1; SEQUENCE:38
+noteroundcorner,39,3,ACTIVITY:1; SEQUENCE:38
+noteshadowing,39,3,ACTIVITY:1; SEQUENCE:38
+sequencegroupbackgroundcolor,39,4,CLASS:1; SEQUENCE:38
+sequencearrowfontcolor,38,3,SEQUENCE:38
+sequencearrowfontsize,38,3,SEQUENCE:38
+sequencegroupbordercolor,38,3,SEQUENCE:38
+sequencegroupborderthickness,38,3,SEQUENCE:38
+sequenceparticipantfontsize,38,3,SEQUENCE:38
+sequenceparticipantpadding,38,3,SEQUENCE:38
+style,38,2,DESCRIPTION:1; SEQUENCE:37
+boxbordercolor,37,3,ACTIVITY:1; SEQUENCE:36
+classbordercolor,37,19,CLASS:35; DESCRIPTION:2
+participantpadding,36,5,ACTIVITY:2; DESCRIPTION:1; SEQUENCE:33
+nodesep,35,21,CLASS:10; DESCRIPTION:19; SEQUENCE:5; STATE:1
+padding,35,9,ACTIVITY:3; CLASS:1; DESCRIPTION:4; SEQUENCE:27
+classattributeiconsize,33,8,CLASS:33
+topurl,31,5,MINDMAP:31
+lifelinestrategy,30,3,ACTIVITY:3; SEQUENCE:27
+actorstyle,27,9,DESCRIPTION:2; SEQUENCE:24; unknown:1
+componentstyle,26,17,CLASS:4; DESCRIPTION:18; SEQUENCE:4
+defaulttextalignment,24,15,ACTIVITY:2; CLASS:1; DESCRIPTION:10; SEQUENCE:11
+notefontsize,23,12,ACTIVITY:1; CLASS:4; DESCRIPTION:4; SEQUENCE:14
+classarrowcolor,22,11,CLASS:22
+notetextalignment,22,4,ACTIVITY:1; CLASS:1; SEQUENCE:20
+activitydiamondbackgroundcolor,21,3,ACTIVITY:1; CLASS:15; SEQUENCE:5
+packagestyle,21,13,CLASS:12; DESCRIPTION:8; unknown:1
+sequencelifelinebordercolor,21,12,CLASS:1; SEQUENCE:20
+dpi,17,2,CLASS:2; DESCRIPTION:1; SEQUENCE:18
+titlefontsize,17,3,CLASS:2; SEQUENCE:14; STATE:1
+arrowfontsize,16,2,CLASS:1; DESCRIPTION:1; SEQUENCE:23
+sequenceactorbordercolor,16,10,SEQUENCE:16
+activitydiamondbordercolor,15,2,ACTIVITY:1; CLASS:14
+classborderthickness,15,2,CLASS:15
+rectanglebackgroundcolor,15,13,CLASS:1; DESCRIPTION:29
+sequencemessagealignment,15,2,SEQUENCE:15
+objectbackgroundcolor,14,1,CLASS:14
+objectbordercolor,14,1,CLASS:14
+sameclasswidth,14,3,CLASS:14
+arrowcolor,13,7,CLASS:3; DESCRIPTION:3; SEQUENCE:6; STATE:1
+classfontstyle,13,3,CLASS:8; SEQUENCE:5
+usecasebackgroundcolor,13,5,DESCRIPTION:6; DESCRIPTION/SEQUENCE:1; SEQUENCE:5; unknown:1
+rectanglebordercolor,12,11,CLASS:1; DESCRIPTION:11
+usecasebordercolor,12,4,DESCRIPTION:5; DESCRIPTION/SEQUENCE:1; SEQUENCE:5; unknown:1
+rectangleroundcorner,11,6,CLASS:1; DESCRIPTION:10
+sequencegroupbodybackgroundcolor,11,2,CLASS:1; SEQUENCE:10
+classfontsize,10,6,CLASS:3; DESCRIPTION:2; SEQUENCE:5
+componentbackgroundcolor,10,5,CLASS:2; DESCRIPTION:4; SEQUENCE:4
+maxmessagesize,10,2,SEQUENCE:10
+participantbackgroundcolor,10,4,DESCRIPTION:1; DESCRIPTION/SEQUENCE:1; SEQUENCE:8
+participantbordercolor,10,4,DESCRIPTION:1; DESCRIPTION/SEQUENCE:1; SEQUENCE:8
+sequenceboxfontsize,10,2,CLASS:1; SEQUENCE:9
+sequencegroupfontsize,10,2,CLASS:1; SEQUENCE:9
+usecasearrowcolor,10,3,DESCRIPTION:5; SEQUENCE:5
+actorfontsize,9,1,SEQUENCE:9
+componentbordercolor,9,4,DESCRIPTION:5; SEQUENCE:4
+databasefontsize,9,1,SEQUENCE:9
+entityfontsize,9,1,SEQUENCE:9
+legendbackgroundcolor,9,3,CLASS:3; SEQUENCE:5; STATE:1
+participantfontsize,9,1,SEQUENCE:9
+sequencestyle,9,1,SEQUENCE:9
+participantfontname,8,2,DESCRIPTION:1; SEQUENCE:7
+participantstyle,8,2,DESCRIPTION:1; SEQUENCE:7
+arrowfontcolor,7,2,CLASS:1; DESCRIPTION:1; SEQUENCE:5
+arrowmessagealignment,6,1,CLASS:1; SEQUENCE:5
+classheaderbackgroundcolor,6,2,CLASS:6
+classstereotypefontsize,6,1,CLASS:1; SEQUENCE:5
+footerfontsize,6,1,CLASS:1; SEQUENCE:5
+footerfontstyle,6,1,CLASS:1; SEQUENCE:5
+legendfontname,6,1,CLASS:1; SEQUENCE:5
+legendfontsize,6,1,CLASS:1; SEQUENCE:5
+actorbordercolor,5,8,DESCRIPTION:3; DESCRIPTION/SEQUENCE:2; SEQUENCE:1
+agentbackgroundcolor,5,2,DESCRIPTION:31
+agentbordercolor,5,2,DESCRIPTION:31
+agentfontcolor,5,2,DESCRIPTION:5
+componentfontname,5,1,DESCRIPTION:1; SEQUENCE:4
+packagebackgroundcolor,5,7,CLASS:5; DESCRIPTION:3
+activitybackgroundcolor,4,4,ACTIVITY:4
+activitybordercolor,4,4,ACTIVITY:4
+agentborderthickness,4,1,DESCRIPTION:4
+classattributefontsize,4,5,CLASS:4
+handwritten,4,4,CLASS:3; DESCRIPTION:1
+monochrome,4,2,CLASS:3; MINDMAP:1
+packagebordercolor,4,5,CLASS:1; DESCRIPTION:3
+packagetitlealignment,4,3,SEQUENCE:4
+agentmargin,3,3,DESCRIPTION:3
+agentpadding,3,3,DESCRIPTION:3
+minclasswidth,3,3,DESCRIPTION:3
+packagefontsize,3,4,CLASS:1; DESCRIPTION:2
+rectanglefontcolor,3,2,DESCRIPTION:3
+sequenceactorbackgroundcolor,3,1,SEQUENCE:3
+sequenceactorfontcolor,3,1,SEQUENCE:3
+wrapwidth,3,7,DESCRIPTION:3
+activityfontsize,2,2,ACTIVITY:2
+agentminimumwidth,2,3,DESCRIPTION:2
+classfontcolor,2,2,CLASS:2
+folderbordercolor,2,2,DESCRIPTION:2
+folderfontcolor,2,2,DESCRIPTION:2
+participantfontcolor,2,2,DESCRIPTION/SEQUENCE:1; SEQUENCE:1
+activityarrowcolor,1,1,ACTIVITY:1
+activityarrowthickness,1,1,ACTIVITY:1
+activitybarcolor,1,1,STATE:1
+activityborderthickness,1,1,ACTIVITY:1
+activitydiagramarrowcolor,1,1,ACTIVITY:1
+activitydiagrambackgroundcolor,1,1,ACTIVITY:1
+activitydiagrambordercolor,1,1,ACTIVITY:1
+activitydiamondfontcolor,1,1,ACTIVITY:1
+activityendcolor,1,1,ACTIVITY:1
+activityfontcolor,1,1,ACTIVITY:1
+activitystartcolor,1,1,ACTIVITY:1
+actorbackgroundcolor,1,1,DESCRIPTION/SEQUENCE:2
+actorfontcolor,1,1,DESCRIPTION/SEQUENCE:2
+actorfontstyle,1,4,DESCRIPTION:1
+agentshadowing,1,1,DESCRIPTION:1
+arrowthickness,1,1,CLASS:1
+classattributefontcolor,1,1,CLASS:1
+componentfontcolor,1,1,DESCRIPTION:1
+componentfontstyle,1,1,DESCRIPTION:1
+decisionbackgroundcolor,1,1,ACTIVITY:1
+decisionbordercolor,1,1,ACTIVITY:1
+decisionfontsize,1,1,ACTIVITY:1
+headerfontsize,1,1,CLASS:1
+legendbordercolor,1,1,STATE:1
+lifelinebordercolor,1,1,SEQUENCE:1
+nodebordercolor,1,1,DESCRIPTION:1
+nodefontcolor,1,1,DESCRIPTION:1
+notefont,1,1,CLASS:1
+notefontstyle,1,1,CLASS:1
+packagefontcolor,1,1,CLASS:1
+packagefontstyle,1,1,CLASS:1
+packageshadowing,1,1,DESCRIPTION:1
+partitionbackgroundcolor,1,1,ACTIVITY:1
+partitionbordercolor,1,1,ACTIVITY:1
+partitionfontname,1,1,ACTIVITY:1
+partitionstyle,1,1,ACTIVITY:1
+rectangleborderthickness,1,1,DESCRIPTION:1
+rectanglefontsize,1,1,DESCRIPTION:1
+rectanglefontstyle,1,1,DESCRIPTION:1
+rectanglepadding,1,1,DESCRIPTION:1
+rectangleshadowing,1,1,DESCRIPTION:1
+sequenceboxbackgroundcolor,1,1,CLASS:1
+sequenceboxbordercolor,1,1,CLASS:1
+sequenceboxfontcolor,1,1,CLASS:1
+sequencedividerbackgroundcolor,1,1,CLASS:1
+sequencedividerbordercolor,1,1,CLASS:1
+sequencedividerfontcolor,1,1,CLASS:1
+sequencedividerfontsize,1,1,CLASS:1
+sequencegroupheaderfontcolor,1,1,CLASS:1
+sequencegroupheaderfontsize,1,1,CLASS:1
+statebackgroundcolor,1,1,STATE:1
+statebordercolor,1,1,STATE:1
+stateborderthickness,1,1,STATE:1
+statefontcolor,1,1,STATE:1
+statestartcolor,1,1,STATE:1
+titlebordercolor,1,1,STATE:1
+titleborderthickness,1,1,STATE:1
+usecaseactorfontname,1,1,DESCRIPTION:1
+usecaseborderthickness,1,4,DESCRIPTION:1
+usecasefontcolor,1,1,DESCRIPTION/SEQUENCE:1
+usecasefontsize,1,4,DESCRIPTION:1

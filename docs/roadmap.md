@@ -60,7 +60,7 @@ Nothing further is needed to start M0.
 - Oracle runner that produces official renderings locally for the whole corpus, the way the publisher produces them today.
 - Comparator, scorecard, ratchet and HTML gallery.
 - Measured description of the reference default look.
-- The open evidence questions in [features.md §18](features.md#18-items-to-confirm-in-m0) answered.
+- The open evidence questions in [features.md §18](features.md#18-items-settled-in-m0) answered.
 
 **Gate**
 

@@ -26,6 +26,8 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 Everything is `Not started` as of 2026-12-02.
 
+Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
+
 ## Summary by diagram type
 
 | Diagram type | Unique files | Repos | Share of corpus | Layout family | Milestone |
@@ -37,7 +39,7 @@ Everything is `Not started` as of 2026-12-02.
 | Mindmap | 91 | 35 | 5% | Tree | M2 |
 | Activity, new syntax | 50 | 29 | 3% | Structured flow | M2 |
 | Use case | 28 | 14 | 2% | Graph (layered) | M4 |
-| Unclassified by the survey | 26 | — | 2% | Mostly graph | M4 (triage in M0) |
+| Unclassified by the survey | 26 | — | 2% | Classified in M0 (decision 0002): 12 sequence, 9 component / use case, 3 old-syntax activity, 2 empty or fragment | M1 / M4 |
 | State | 14 | 16 | 1% | Graph (layered, nested) | M4 |
 | Activity, old syntax | 8 | 5 | <1% | Graph (layered) | M4 |
 | JSON / YAML | 5 | — | <1% | Tree-table | M2 |
@@ -96,7 +98,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | Not started |
 | TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | Not started |
 | TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | Not started |
-| TXT-11 | Tree drawing `\|_` | <68 (pattern over-matches) | Confirm real count in M0. | P2 | M5 | Not started |
+| TXT-11 | Tree drawing `\|_` | 65 / 14 (M0) | All real: `\|_ name 0..*` lines in class and object bodies that show nested FHIR element paths (`pharm-*`, `smart-ig-starter-kit`, `medication`, `fhir-cow-ig`). Consider pulling it into M3 with class bodies. | P1 | M5 | Not started |
 | TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | Not started |
 | TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
 | TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started |
@@ -117,13 +119,13 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | Not started |
 | STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | Not started |
 | STY-06 | Stereotype-scoped skinparams `BackgroundColor<<x>>` | ~179 | The standard way IG class diagrams colour profiles, extensions and resources differently. | P0 | M3 | Not started |
-| STY-07 | `<style>` blocks (CSS-like) | 21 / 13 | Mostly mindmap and activity. | P1 | M2 | Not started |
+| STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Not started |
 | STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | Not started |
 | STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | Not started |
-| STY-10 | Skinparams in use (files / repos): `linetype` 255/51, `class*` 197/35, `svgDimensionStyle` 177/40, `shadowing` 115/35, `roundCorner` 100/10, `defaultFontName` 95/18, `backgroundColor` 83/18, `defaultFontSize` 67/14, `responseMessageBelowArrow` 66/7, `note*` 65/14, `sequence*` 59/14, `boxPadding` 57/6, `ranksep` 50/20, `sequenceMessageAlign` 43/8, `style strictuml` 38/2, `participantPadding` 36/5, `nodesep` 35/19, `padding` 35/8, `classAttributeIconSize` 33/5, `rectangle*` 32/18, `topurl` 31/5, `lifelineStrategy` 30/3, `actorStyle` 27/8, `defaultTextAlignment` 24/13, `noteTextAlignment` 22/4, `componentStyle` 21/14, `packageStyle` 21/11, `dpi` 17/2, `sameClassWidth` 16/3, `usecase*` 14/6, `arrowColor` 13/7 | ~871 | This list is the skinparam backlog in priority order. Each one gets a feature case. Full list regenerated in M0. | P0–P1 | M1–M4 | Not started |
-| STY-11 | `skinparam monochrome true/reverse` | ~22 / 12 | Changes every colour. | P1 | M5 | Not started |
-| STY-12 | `skinparam handwritten true` | ~9 | Jittered lines. Proposal: ignore with a warning (D8). | P2 | M5 | Not started |
-| STY-13 | `skinparam shadowing` on/off | ~123 / 41 | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | Not started |
+| STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | Not started |
+| STY-11 | `skinparam monochrome true/reverse` | 4 / 2 (M0) | Changes every colour. | P1 | M5 | Not started |
+| STY-12 | `skinparam handwritten true` | 4 / 4 (M0) | Jittered lines. Proposal: ignore with a warning (D8). | P2 | M5 | Not started |
+| STY-13 | `skinparam shadowing` on/off | 115 / 36 (M0) | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | Not started |
 | STY-14 | `hide` / `show` / `remove` framework | 698 / 116 | Used in 40% of files; per-diagram meanings listed below. | P0 | M1 | Not started |
 | STY-15 | Stereotypes `<<x>>` on elements, shown or hidden | 296 / 62 | Drives STY-06. | P0 | M3 | Not started |
 
@@ -162,7 +164,7 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 | SEQ-10 | Incoming/outgoing `[->`, `->]`, short `?->` | ~1 | — | P2 | Not started |
 | SEQ-11 | Arrow colour and style `-[#red]>`, `-[bold]>` | ~41 | — | P1 | Not started |
 | SEQ-12 | `activate` / `deactivate`, nested activations, activation colour | 369 / 65 (colour ~8) | Half of sequence files. Also generated by the core library. | P0 | Not started |
-| SEQ-13 | Shortcuts `++`, `--`, `**`, `!!` on messages | ~100 (pattern over-matches) | — | P0 | Not started |
+| SEQ-13 | Shortcuts `++`, `--`, `**`, `!!` on messages | 16 / 10 (M0): `++` 12, `--` 14, `**` 1, `!!` 0 | Written as `A -> B ++ : text` or `B --> A -- : text`. | P1 | Not started |
 | SEQ-14 | `autoactivate on` | 26 / 5 | — | P1 | Not started |
 | SEQ-15 | `return` | ~36 / 11 | Needs the activation stack. | P1 | Not started |
 | SEQ-16 | `create`, `destroy` | 2 / 1, 3 / 2 | — | P2 | Not started |
@@ -199,13 +201,13 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 | CLS-01 | `class`, with alias, quoted name, colour, stereotype, link | 368 / 67 | Core. | P0 | Not started |
 | CLS-02 | Class body `{ … }` with fields and methods | ~206 | — | P0 | Not started |
 | CLS-03 | Members added by `Class : member` | ~132 | — | P0 | Not started |
-| CLS-04 | Body separators `--`, `..`, `==`, `__`, with titles | <145 (over-matches) | — | P0 | Not started |
+| CLS-04 | Body separators `--`, `..`, `==`, `__`, with titles | 48 / 25 (M0): `--` 34, `..` 16 (nine of them `...` ellipsis lines), `==` 0, `__` 0; with a title 3 | Only inside `{ }` bodies; `--` lines are most common. | P1 | Not started |
 | CLS-05 | Visibility markers `+ - # ~` and `skinparam classAttributeIconSize` | ~64 / 25; 33 / 5 | Icon or plain character. | P0 | Not started |
 | CLS-06 | `{static}`, `{abstract}`, `{field}`, `{method}` | ~7 | — | P2 | Not started |
 | CLS-07 | `abstract`, `interface`, `enum`, `annotation`, `struct`, `entity` | 16/9, 3/3, 2/2, 1, 1, 15/5 | Different header glyph and style. | P1 | Not started |
 | CLS-08 | Generics `class X<T>`; `extends` / `implements` keywords | ~4 | — | P2 | Not started |
 | CLS-09 | Relations: `--`, `..`, `-->`, `<\|--`, `*--`, `o--`, `--#`, `--x`, `--^`, `--+`, both ends | all (extension ~42, composition ~47, aggregation ~42) | Core. | P0 | Not started |
-| CLS-10 | Crow's-foot ends `}o`, `\|\|`, `\|{` | <80 (over-matches); `entity` ~9 | ER-style diagrams. Confirm count in M0. | P1 | Not started |
+| CLS-10 | Crow's-foot ends `}o`, `\|\|`, `\|{` | 7 / 3 (M0); `entity` declarations 5 / 5 | ER-style diagrams: `\|\|--\|{`, `}\|..\|\|`, `\|\|--o{`. Rare. | P2 | Not started |
 | CLS-11 | Relation labels and end labels (multiplicities) `A "1" -- "0..*" B : label` | ~291 / 58 | In most class diagrams; FHIR cardinalities are the point of the diagram. | P0 | Not started |
 | CLS-12 | Label direction arrows `: label >` | ~21 | — | P1 | Not started |
 | CLS-13 | Direction hints `-up->`, `-l->`, `-right->` | 178 / 54 (all graph types) | Authors use these to fix layout; ignoring them rearranges the diagram. | P0 | Not started |
@@ -269,7 +271,7 @@ One element model and one layout for all three: boxes of different shapes, neste
 | STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | Not started |
 | STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | Not started |
 | STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | Not started |
-| STA-06 | Concurrent regions `--`, `\|\|` | few (pattern over-matches) | Confirm in M0. | P2 | Not started |
+| STA-06 | Concurrent regions `--`, `\|\|` | 0 (M0) | Not used in any of the 15 state diagrams. | P3 | Not started |
 | STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | Not started |
 
 ## 11. Activity diagrams, new syntax — 50 files, 29 repos (M2)
@@ -288,7 +290,7 @@ One element model and one layout for all three: boxes of different shapes, neste
 | ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | Not started |
 | ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | Not started |
 | ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | Not started |
-| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | few (pattern over-matches) | Confirm in M0. | P2 | Not started |
+| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | Not started |
 | ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | Not started |
 | ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | Not started |
 | ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | Not started |
@@ -300,22 +302,22 @@ One element model and one layout for all three: boxes of different shapes, neste
 | ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | Not started |
 | ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | Not started |
 | ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | Not started |
-| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | — | Confirm in M0. | P3 | Not started |
+| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | bars 0; `partition` 4 / 2 (M0) | Counted over the 20 activity files that use no `start`. | P2 | Not started |
 
 ## 13. Mindmap, WBS, JSON, YAML (M2)
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
 | MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | Not started |
-| MM-02 | `+` / `-` hierarchy (branches on right and left) | present (count unreliable) | Decides which side a branch is on. | P0 | Not started |
-| MM-03 | Indentation (markdown-style) hierarchy | ~24 | — | P1 | Not started |
-| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | — | Confirm in M0. | P1 | Not started |
-| MM-05 | Boxless nodes `*_` | ~36 | — | P1 | Not started |
-| MM-06 | Node colour `*[#color]` | ~16 | — | P1 | Not started |
+| MM-02 | `+` / `-` hierarchy (branches on right and left) | 11 / 8 (M0): `+` 8, `-` 8; 3 mix them with `*` | Decides which side a branch is on. | P1 | Not started |
+| MM-03 | Indentation (markdown-style) hierarchy | 1 (M0) | — | P2 | Not started |
+| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | 0 (M0) | Not used. Default layout only. | P3 | Not started |
+| MM-05 | Boxless nodes `*_` | 34 / 13 (M0) | — | P1 | Not started |
+| MM-06 | Node colour `*[#color]` | 15 (M0) | — | P1 | Not started |
 | MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | Not started |
 | MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | Not started |
 | MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Not started |
-| MM-10 | `skinparam` on mindmaps | 37 | Find out which in M0. | P1 | Not started |
+| MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | Not started |
 | WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Not started |
 | JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Not started |
 | JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Not started |
@@ -334,8 +336,8 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 | LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | Not started |
 | LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | Not started |
 | LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | Not started |
-| LAY-08 | Polyline routing | ~97 | — | P0 | M3 | Not started |
-| LAY-09 | Orthogonal routing | ~205 | — | P0 | M3 | Not started |
+| LAY-08 | Polyline routing | 80 / 25 (M0): 66 class/object, 14 component | — | P0 | M3 | Not started |
+| LAY-09 | Orthogonal routing | 180 / 42 (M0): 148 class/object (122 class, 11 object by the survey's label), 25 component/use case, 2 state; 5 sequence files set it to no effect | Mainly class diagrams, so it is on the M3 critical path, not M4. | P0 | M3 | Not started |
 | LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | Not started |
 | LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | Not started |
 | LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | Not started |
@@ -391,13 +393,15 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 | Coordinate-identical graph layouts | — | Would require reproducing the reference layout algorithm exactly, which cannot be done without its source. See [plan.md](plan.md) §5. |
 | Standard library (C4, Material, ArchiMate, AWS, …) | ~12 files / 4 repos | Pending decision D6. Default position: not in the first release; diagrams using it get a clear error. |
 
-## 18. Items to confirm in M0
+## 18. Items settled in M0
 
-The regex scan was too loose for these. The corpus tooling built in M0 (WP-0.2) regenerates this grid's evidence column from real parses and settles them:
+Every open question from the first draft was answered by the corpus triage (WP-0.5); the answers are in the rows above (marked **(M0)**) and in [decisions/0002-corpus-triage.md](decisions/0002-corpus-triage.md). Nothing remains to confirm.
 
-- Real counts for sequence `++`/`--` shortcuts, class body separators, crow's-foot ends, state concurrent regions, activity SDL shapes, mindmap `+`/`-` syntax, and Creole tree drawing.
-- What the 26 "unknown"-type files are.
-- Which skinparams mindmaps use (37 files).
-- The full skinparam list beyond the top 31 shown in STY-10.
-- Whether `linetype ortho` appears mainly in class or in component diagrams (decides whether LAY-09 is on the M3 or M4 critical path).
-- How many files fail in the oracle once includes are expanded the way the publisher does it (the report says about 54 of the 105 failures were include problems that are now fixed).
+| Question | Answer | Where |
+|---|---|---|
+| Real counts: sequence shortcuts, class body separators, crow's-foot, state regions, SDL shapes, mindmap `+`/`-`, Creole tree | 16, 48, 7, 0, 2, 11, 65 files | SEQ-13, CLS-04, CLS-10, STA-06, ACT-13, MM-02, TXT-11 |
+| What the 26 "unknown" files are | 12 sequence, 9 component / use case, 3 old-syntax activity, 2 empty or fragment | Summary table; decision 0002 |
+| Skinparams on mindmaps | `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | MM-10 |
+| Full skinparam list | 185 names | STY-10; [survey/skinparams.csv](survey/skinparams.csv) |
+| `linetype ortho`: class or component? | Class and object (148 of 180 files) | LAY-09 (stays on M3) |
+| Oracle failures with includes expanded as the publisher does | 41 of 1,700 files: 23 errors, 18 no-diagram | Decision 0002 |
