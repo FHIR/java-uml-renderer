@@ -133,14 +133,14 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| COM-01 | `title` (single and multi-line) | 599 / 82 | A third of files. | P0 | M1 | Not started |
-| COM-02 | `header`, `footer` with alignment | 94 / 11 (with caption) | — | P0 | M1 | Not started |
-| COM-03 | `caption` | ~37 | — | P1 | M1 | Not started |
-| COM-04 | `legend` with position (`top/bottom`, `left/right/center`) | 172 / 30 (positioned ~142) | Usually holds a Creole table explaining colours. | P0 | M1 | Not started |
-| COM-05 | `scale` factor, `scale N width/height`, `scale max N` | 95 / 16 (ratio ~21, constrained ~74) | Sets the SVG size; pages embed at that size. | P0 | M1 | Not started |
-| COM-06 | `skinparam svgDimensionStyle false` (no fixed width/height on the root `<svg>`) | ~199 / 40 | Makes diagrams responsive in the IG page. Heavily used. | P0 | M1 | Not started |
-| COM-07 | `skinparam topurl` (prefix for relative links) | 31 / 5 | Link correctness. | P1 | M1 | Not started |
-| COM-08 | `skinparam backgroundColor`, incl. `transparent` | 83 / 18 | — | P0 | M1 | Not started |
+| COM-01 | `title` (single and multi-line) | 599 / 82 | A third of files. | P0 | M1 | Done (WP-1.6: parsed and placed; validated on DEF-08, DEF-19 h) |
+| COM-02 | `header`, `footer` with alignment | 94 / 11 (with caption) | — | P0 | M1 | Done (WP-1.6; sequence and class positions validated on DEF-08) |
+| COM-03 | `caption` | ~37 | — | P1 | M1 | Done (WP-1.6; DEF-08 a, c) |
+| COM-04 | `legend` with position (`top/bottom`, `left/right/center`) | 172 / 30 (positioned ~142) | Usually holds a Creole table explaining colours. | P0 | M1 | Done (WP-1.6; bottom/centre validated, left/right/top partly assumed, see decision 0013) |
+| COM-05 | `scale` factor, `scale N width/height`, `scale max N` | 95 / 16 (ratio ~21, constrained ~74) | Sets the SVG size; pages embed at that size. | P0 | M1 | Done (WP-1.6; width/height/factor forms from corpus numbers, box form unverified) |
+| COM-06 | `skinparam svgDimensionStyle false` (no fixed width/height on the root `<svg>`) | ~199 / 40 | Makes diagrams responsive in the IG page. Heavily used. | P0 | M1 | Done (WP-1.6; corpus roots) |
+| COM-07 | `skinparam topurl` (prefix for relative links) | 31 / 5 | Link correctness. | P1 | M1 | Done (WP-1.6; corpus hrefs) |
+| COM-08 | `skinparam backgroundColor`, incl. `transparent` | 83 / 18 | — | P0 | M1 | Done (WP-1.6; transparent and default validated on corpus roots) |
 | COM-09 | `skinparam dpi` | 17 / 2 | Scales the output. | P1 | M5 | Not started |
 | COM-10 | `left to right direction` / `top to bottom direction` | 97 / 38 | Rotates graph layouts. | P0 | M3 | Not started |
 | COM-11 | `mainframe` | 0 | — | P3 | — | Not started |

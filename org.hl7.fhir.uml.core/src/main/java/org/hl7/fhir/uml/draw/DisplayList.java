@@ -34,12 +34,22 @@ import java.util.List;
  * @param height canvas height in user units
  * @param background page background, or null for none
  * @param elements the drawing, back to front
+ * @param exactWidth the unrounded width written in the {@code width} attribute when positive (a
+ *     scaled image: the oracle writes the exact product there and the whole-pixel value in
+ *     {@code style} and {@code viewBox}); zero means "same as {@code width}"
+ * @param exactHeight the same for the height
  */
 public record DisplayList(String diagramType, double width, double height, Paint background,
-    List<Element> elements) {
+    List<Element> elements, double exactWidth, double exactHeight) {
 
   /** Canonical constructor: copies the list. */
   public DisplayList {
     elements = List.copyOf(elements);
+  }
+
+  /** An image whose attributes equal its canvas size. */
+  public DisplayList(String diagramType, double width, double height, Paint background,
+      List<Element> elements) {
+    this(diagramType, width, height, background, elements, 0, 0);
   }
 }

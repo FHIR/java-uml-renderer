@@ -1,0 +1,230 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.hl7.fhir.uml.model.CommonCommands.FurnitureText;
+import org.hl7.fhir.uml.model.CommonCommands.HAlign;
+import org.hl7.fhir.uml.model.CommonCommands.Legend;
+import org.hl7.fhir.uml.model.CommonCommands.VAlign;
+import org.hl7.fhir.uml.model.CommonCommands.Visibility;
+
+/**
+ * Recognises the common commands one expanded line at a time (the dispatcher offers every line
+ * here, as it does to the skinparam reader). {@link #accept} returns true when it consumed the
+ * line, including every line of a block such as {@code legend ... end legend}. Later statements of
+ * the same kind replace earlier ones. {@code skinparam} lines are not handled here; the
+ * {@code style} package reads them.
+ */
+public final class CommonCommandParser {
+
+  private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
+  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:\\s+(.*?))?\\s*$", FLAGS);
+  private static final Pattern CAPTION = Pattern.compile("^\\s*caption(?:\\s+(.*?))?\\s*$", FLAGS);
+  private static final Pattern HEADER_FOOTER = Pattern
+      .compile("^\\s*(?:(left|right|center)\\s+)?(header|footer)(?:\\s+(.*?))?\\s*$", FLAGS);
+  private static final Pattern LEGEND = Pattern.compile(
+      "^\\s*legend(?:\\s+(top|bottom))?(?:\\s+(left|right|center))?\\s*$", FLAGS);
+  private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+(.*?)\\s*$", FLAGS);
+  private static final Pattern HIDE_SHOW = Pattern.compile("^\\s*(hide|show)\\s+(.+?)\\s*$", FLAGS);
+  private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
+  private static final Pattern SCALE_FORM = Pattern.compile(
+      "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s*(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
+          + "))?$", FLAGS);
+
+  /** A warning about a command that could not be used. */
+  public record CommandWarning(int line, String message) {}
+
+  private FurnitureText title;
+  private FurnitureText header;
+  private FurnitureText footer;
+  private FurnitureText caption;
+  private Legend legend;
+  private ScaleSpec scale;
+  private final List<Visibility> visibilities = new ArrayList<>();
+  private final List<CommandWarning> warnings = new ArrayList<>();
+
+  // open block
+  private String blockKind;
+  private int blockLine;
+  private HAlign blockAlign;
+  private VAlign blockVertical;
+  private final List<String> blockLines = new ArrayList<>();
+
+  /** Offers one line; true when it belongs to a common command. */
+  public boolean accept(int lineNo, String line) {
+    if (blockKind != null) {
+      if (isBlockEnd(line)) {
+        closeBlock();
+      } else {
+        blockLines.add(line.strip());
+      }
+      return true;
+    }
+    Matcher m = TITLE.matcher(line);
+    if (m.matches()) {
+      single("title", lineNo, null, null, m.group(1));
+      return true;
+    }
+    m = CAPTION.matcher(line);
+    if (m.matches()) {
+      single("caption", lineNo, null, null, m.group(1));
+      return true;
+    }
+    m = HEADER_FOOTER.matcher(line);
+    if (m.matches()) {
+      single(m.group(2).toLowerCase(Locale.ROOT), lineNo, align(m.group(1)), null, m.group(3));
+      return true;
+    }
+    m = LEGEND.matcher(line);
+    if (m.matches()) {
+      open("legend", lineNo, align(m.group(2)), vertical(m.group(1)));
+      return true;
+    }
+    m = SCALE.matcher(line);
+    if (m.matches()) {
+      parseScale(lineNo, m.group(1));
+      return true;
+    }
+    m = HIDE_SHOW.matcher(line);
+    if (m.matches()) {
+      visibilities.add(new Visibility(m.group(1).equalsIgnoreCase("show"),
+          m.group(2).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
+      return true;
+    }
+    return false;
+  }
+
+  /** Call at the end of input; reports an unterminated block and keeps what it collected. */
+  public void finish() {
+    if (blockKind != null) {
+      warnings.add(new CommandWarning(blockLine, blockKind + " block is not closed"));
+      closeBlock();
+    }
+  }
+
+  /** The commands collected so far. */
+  public CommonCommands build() {
+    return new CommonCommands(title, header, footer, caption, legend, scale, visibilities);
+  }
+
+  public List<CommandWarning> warnings() {
+    return List.copyOf(warnings);
+  }
+
+  private void single(String kind, int lineNo, HAlign align, VAlign vertical, String text) {
+    if (text == null || text.isEmpty()) {
+      open(kind, lineNo, align, vertical);
+    } else {
+      store(kind, new FurnitureText(text, align, lineNo));
+    }
+  }
+
+  private void open(String kind, int lineNo, HAlign align, VAlign vertical) {
+    blockKind = kind;
+    blockLine = lineNo;
+    blockAlign = align;
+    blockVertical = vertical;
+    blockLines.clear();
+  }
+
+  private boolean isBlockEnd(String line) {
+    String t = line.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+    return t.equals("end " + blockKind) || t.equals("end" + blockKind);
+  }
+
+  private void closeBlock() {
+    int from = 0;
+    int to = blockLines.size();
+    while (from < to && blockLines.get(from).isEmpty()) {
+      from++;
+    }
+    while (to > from && blockLines.get(to - 1).isEmpty()) {
+      to--;
+    }
+    String text = String.join("\n", blockLines.subList(from, to));
+    if (blockKind.equals("legend")) {
+      legend = new Legend(text, blockVertical == null ? VAlign.BOTTOM : blockVertical,
+          blockAlign == null ? HAlign.CENTER : blockAlign, blockLine);
+    } else {
+      store(blockKind, new FurnitureText(text, blockAlign, blockLine));
+    }
+    blockKind = null;
+    blockLines.clear();
+  }
+
+  private void store(String kind, FurnitureText t) {
+    switch (kind) {
+      case "title":
+        title = t;
+        break;
+      case "header":
+        header = t;
+        break;
+      case "footer":
+        footer = t;
+        break;
+      default:
+        caption = t;
+        break;
+    }
+  }
+
+  private void parseScale(int lineNo, String body) {
+    Matcher m = SCALE_FORM.matcher(body);
+    if (!m.matches()) {
+      warnings.add(new CommandWarning(lineNo, "scale not understood; ignored: " + body));
+      return;
+    }
+    boolean max = m.group(1) != null;
+    double a = Double.parseDouble(m.group(2));
+    ScaleSpec.Kind kind;
+    double b = 0;
+    if (m.group(3) != null) {
+      kind = m.group(3).equalsIgnoreCase("width") ? ScaleSpec.Kind.WIDTH : ScaleSpec.Kind.HEIGHT;
+    } else if (m.group(4) != null) {
+      kind = ScaleSpec.Kind.BOX;
+      b = Double.parseDouble(m.group(4));
+    } else {
+      kind = ScaleSpec.Kind.FACTOR;
+    }
+    if (!(a > 0) || kind == ScaleSpec.Kind.BOX && !(b > 0)) {
+      warnings.add(new CommandWarning(lineNo, "scale must be positive; ignored: " + body));
+      return;
+    }
+    scale = new ScaleSpec(kind, max, a, b);
+  }
+
+  private static HAlign align(String s) {
+    return s == null ? null : HAlign.valueOf(s.toUpperCase(Locale.ROOT));
+  }
+
+  private static VAlign vertical(String s) {
+    return s == null ? null : VAlign.valueOf(s.toUpperCase(Locale.ROOT));
+  }
+}

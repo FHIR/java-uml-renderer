@@ -1,0 +1,14 @@
+@startuml a-default
+header H1
+footer F1
+@enduml
+@startuml b-aligned
+left header Left
+right footer Right
+@enduml
+@startuml c-block
+header
+ Two
+ Lines
+end header
+@enduml

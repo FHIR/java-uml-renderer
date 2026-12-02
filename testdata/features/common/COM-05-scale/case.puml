@@ -1,0 +1,22 @@
+@startuml a-factor
+scale 2
+@enduml
+@startuml b-width
+scale 600 width
+@enduml
+@startuml c-max-not-exceeded
+scale max 800 width
+@enduml
+@startuml d-max-shrinks
+scale max 50 width
+@enduml
+@startuml e-box
+scale 300*500
+@enduml
+@startuml f-last-wins
+scale 320 width
+scale 320 height
+@enduml
+@startuml g-invalid
+scale abc
+@enduml

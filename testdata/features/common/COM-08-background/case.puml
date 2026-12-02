@@ -1,0 +1,17 @@
+@startuml a-hex
+skinparam backgroundColor #f5f5f5
+@enduml
+@startuml b-transparent
+skinparam backgroundColor transparent
+@enduml
+@startuml c-white
+skinparam backgroundColor white
+@enduml
+@startuml d-gradient
+skinparam backgroundColor #ff0000-#0000ff
+@enduml
+@startuml e-named
+skinparam backgroundColor LightBlue
+@enduml
+@startuml f-default
+@enduml

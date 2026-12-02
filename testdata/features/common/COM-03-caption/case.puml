@@ -1,0 +1,11 @@
+@startuml a-alone
+caption Fig
+@enduml
+@startuml b-with-title
+title T
+caption Fig
+@enduml
+@startuml c-with-footer
+caption Fig
+footer F
+@enduml
