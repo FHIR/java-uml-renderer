@@ -1,0 +1,7 @@
+# the name after @startuml becomes the file name: quotes and spaces kept as written,
+# directories dropped, a trailing .svg ignored; a name that is only a folder falls back to the source name
+block uml 1-3 flow.svg
+block uml 4-6 quoted name.svg
+block uml 7-9 name with spaces.svg
+block uml 10-12 picture.svg
+block uml 13-15 case.svg

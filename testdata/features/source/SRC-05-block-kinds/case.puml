@@ -1,0 +1,19 @@
+@startmindmap
+* root
+** child
+@endmindmap
+@startjson
+{"a": 1}
+@endjson
+@startyaml
+a: 1
+@endyaml
+@startwbs
+* project
+@endwbs
+@startuml
+a -> b
+@enduml
+@startMindmap Mixed Case
+* root
+@endmindmap

@@ -1,0 +1,1 @@
+# a stray @enduml is ignored; a block that is never closed yields nothing and no issue

@@ -1,0 +1,14 @@
+@startuml
+!define ACCENT #3366CC
+!define NAME_ACCENT other
+!definelong BANNER
+title Banner
+title second
+!enddefinelong
+!define GONE x
+!undef GONE
+skinparam BackgroundColor ACCENT
+skinparam Border ACCENT2 NAME_ACCENT
+BANNER
+GONE stays
+@enduml

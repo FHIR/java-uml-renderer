@@ -1,0 +1,15 @@
+@startuml flow
+a -> b
+@enduml
+@startuml "quoted name"
+a -> b
+@enduml
+@startuml name with spaces
+a -> b
+@enduml
+@startuml sub/folder/picture.svg
+a -> b
+@enduml
+@startuml some/folder/
+a -> b
+@enduml

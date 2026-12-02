@@ -1,0 +1,3 @@
+# blocks are found before comments are read: a start line behind /' still opens a block
+block uml 1-3 hidden.svg
+block uml 5-12 visible.svg

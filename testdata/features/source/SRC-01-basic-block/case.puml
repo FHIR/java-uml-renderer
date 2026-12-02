@@ -1,0 +1,6 @@
+This text is outside any block and is ignored.
+@startuml
+Alice -> Bob : hello
+Bob --> Alice : hi
+@enduml
+Text after the block is ignored too.

@@ -1,0 +1,4 @@
+# from an included file that has a block, only what is between its @startuml and @enduml is used
+block uml 1-4 case.svg
+out part.iuml:3 | title Only this part
+out case.puml:3 | a -> b

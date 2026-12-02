@@ -1,0 +1,8 @@
+# pragmas are accepted, removed from the lines and recorded (teoz is honoured later, layout is ignored);
+# a trailing ' comment is not part of the value; an unknown pragma is a warning, not an error
+block uml 1-6 case.svg
+out case.puml:5 | a -> b
+pragma futurething=on
+pragma layout=smetana
+pragma teoz=true
+issue warning case.puml:4 | !pragma futurething is ignored

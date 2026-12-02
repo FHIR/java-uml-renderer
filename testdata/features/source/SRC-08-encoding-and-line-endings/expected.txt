@@ -1,0 +1,3 @@
+# UTF-8 with a byte-order mark, CRLF line endings, no newline after the last line, non-ASCII text:
+# the block is found as on any other file; the decoded text is checked in the unit tests
+block uml 1-4 case.svg

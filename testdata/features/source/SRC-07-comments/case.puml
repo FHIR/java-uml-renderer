@@ -1,0 +1,12 @@
+/' @startuml hidden
+a -> b : the block markers sit in a comment
+@enduml
+ '/
+@startuml visible
+' a line comment
+a -> b ' this apostrophe is part of the line
+/' a block
+   comment '/
+c -> d
+/' one-liner '/ e -> f
+@enduml

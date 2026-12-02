@@ -1,0 +1,4 @@
+@startuml
+!include bad.iuml
+a -> b
+@enduml

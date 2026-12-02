@@ -1,0 +1,4 @@
+# the pattern of the corpus files that failed with "Cannot open URL": a define holds the base URL, !includeurl
+# uses it. The URL is never fetched; the error names it, on the include line
+block uml 1-5 case.svg
+issue error case.puml:3 | Cannot include https://example.org/icons/common.puml: includes of URLs are not allowed

@@ -1,0 +1,7 @@
+# !$name = value: quotes around a value are dropped, a value may use another variable, ?= assigns only if the
+# variable is not set yet; a $name that was never assigned is left alone
+block uml 1-10 case.svg
+out case.puml:6 | BackgroundColor #fff
+out case.puml:7 | FontColor #fff
+out case.puml:8 | BorderColor #ccc
+out case.puml:9 | BoxColor $undefined
