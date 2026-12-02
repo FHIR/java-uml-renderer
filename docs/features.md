@@ -1,0 +1,403 @@
+# Feature grid
+
+Every feature the renderer needs, why it is needed, and where it stands. This is the working checklist for implementation: the orchestrating agent updates the **Status** column as work packages land (see [plan.md](plan.md) §10).
+
+Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each feature gets built and tested).
+
+## How to read this
+
+**Evidence** is the number of unique diagram files / repositories that use the feature, out of 1,730 unique files in 232 FHIR IG repositories.
+
+- Plain numbers (`785 / 139`) come from the survey in [survey/uml-repos.csv](survey/uml-repos.csv).
+- Numbers with a tilde (`~157`) come from a regex scan of the 1,714 files that could still be downloaded on 2026-12-02. They are estimates: good enough to rank work, not exact. Where a pattern is known to over-match, the row says so.
+- `—` means the feature was not measured or does not occur.
+
+**Priority**
+
+| Code | Meaning |
+|---|---|
+| P0 | Needed by 50+ files, or a whole diagram type or the publisher integration cannot work without it |
+| P1 | 10–49 files |
+| P2 | 1–9 files |
+| P3 | Not seen in the corpus; build only if it falls out of other work |
+| X | Out of scope (see [§17](#17-out-of-scope)) |
+
+**Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
+
+Everything is `Not started` as of 2026-12-02.
+
+## Summary by diagram type
+
+| Diagram type | Unique files | Repos | Share of corpus | Layout family | Milestone |
+|---|---:|---:|---:|---|---|
+| Sequence | 785 | 139 | 45% | Rule-based (lifelines) | M1 |
+| Class | 372 | 74 | 22% | Graph (layered) | M3 |
+| Component / deployment | 255 | 119 | 15% | Graph (layered, nested) | M4 |
+| Object (incl. `map`) | 94 | 18 | 5% | Graph (layered) | M3 |
+| Mindmap | 91 | 35 | 5% | Tree | M2 |
+| Activity, new syntax | 50 | 29 | 3% | Structured flow | M2 |
+| Use case | 28 | 14 | 2% | Graph (layered) | M4 |
+| Unclassified by the survey | 26 | — | 2% | Mostly graph | M4 (triage in M0) |
+| State | 14 | 16 | 1% | Graph (layered, nested) | M4 |
+| Activity, old syntax | 8 | 5 | <1% | Graph (layered) | M4 |
+| JSON / YAML | 5 | — | <1% | Tree-table | M2 |
+| WBS | 1 | — | <1% | Tree | M2 |
+| Salt | 1 | — | <1% | — | Out of scope |
+
+Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON, WBS) cover 54% of files and can be matched closely. Graph-layout types cover 46% and are matched on structure and layout constraints, not coordinates. See [plan.md](plan.md) §5 for what "match" means in each case.
+
+---
+
+## 1. Source handling
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| SRC-01 | `@startuml` … `@enduml` blocks | ~1,607 / 194 | The basic container. Everything outside a block is ignored. | P0 | M1 | Not started |
+| SRC-02 | Named blocks: `@startuml name` sets the output file name | ~333 / 47 | The publisher writes `name.svg` into `_includes`; pages reference that name. A wrong name is a broken include in the IG. | P0 | M1 | Not started |
+| SRC-03 | Several blocks in one file, numbered `_001`, `_002` | ~3 / 1 | Output naming contract of the current publisher code. | P2 | M1 | Not started |
+| SRC-04 | `newpage` producing several images from one block | 2 / 1 | Same naming contract. | P2 | M5 | Not started |
+| SRC-05 | Other block kinds: `@startmindmap`, `@startjson`, `@startyaml`, `@startwbs` | ~97 / 26 | Selects the diagram type. | P0 | M2 | Not started |
+| SRC-06 | Files with no `@start` line | ~7 / 5 | The oracle decides what happens (likely no image); we must do the same, not crash. | P2 | M1 | Not started |
+| SRC-07 | Comments: `'` line comments and `/' … '/` block comments | ~427 / 82 | Very common; a parser that trips on them fails a quarter of the corpus. | P0 | M1 | Not started |
+| SRC-08 | Encodings and line endings: UTF-8, BOM, CRLF | ~340 / 67 non-ASCII | A fifth of files contain non-ASCII text. | P0 | M1 | Not started |
+| SRC-09 | Diagram-type detection for `@startuml` blocks | 1,730 | One block keyword covers nine diagram types; the type is inferred from content. A wrong guess renders nothing useful. | P0 | M1–M4 | Not started |
+| SRC-10 | File extensions `.plantuml`, `.puml` rendered; `.pu`, `.wsd`, `.iuml`, `.txt` only as include targets | 1,922 + 109 rendered; 34 others | Matches what the publisher renders today. | P0 | M6 | Not started |
+| SRC-11 | Mixed diagram elements (`allowmixing`) | ~20 / 7 | Class and component elements in one diagram. | P1 | M4 | Not started |
+
+## 2. Preprocessor
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| PRE-01 | `!include` of a local file, through a caller-supplied resolver | 84 / 19 (`./style.iuml` alone: ~52 / 8) | Shared styling files are the main use. The resolver replaces the publisher's own expansion code and keeps file access confined to the image-source folders. | P0 | M1 | Not started |
+| PRE-02 | `!include_once`, `!include_many` | ~7 / 1 | Same mechanism, different repeat rule. | P2 | M1 | Not started |
+| PRE-03 | Include only the `@startuml…@enduml` part of an included file | — | Existing publisher behaviour. | P0 | M1 | Not started |
+| PRE-04 | Include depth limit and cycle protection | — | Untrusted input must not loop. Current limit is 20. | P0 | M1 | Not started |
+| PRE-05 | URL includes (`!include https://…`, `!includeurl`) rejected with a clear error | ~24 / 5 | Network access is deliberately blocked. The diagram must fail the same way it does today, with a message naming the include. | P0 | M1 | Not started |
+| PRE-06 | `!define NAME value` constants (no arguments) | ~73 / 15 | Mostly defines icon-library base URLs; needed to recognise the URL include and report it properly. | P0 | M1 | Not started |
+| PRE-07 | `!$var = value` and `$var` substitution | ~3 / 1 | Small; shares code with PRE-06. | P2 | M1 | Not started |
+| PRE-08 | `!pragma` (accept and ignore `layout smetana`; honour `teoz true`) | 25 / 8 | Must not be an error. See SEQ-40 for teoz. | P1 | M1 | Not started |
+| PRE-09 | `!theme <name>` built-in themes | 24 / 8 (`plain` 21 / 5; `spacelab`, `toy`, `vibrant` 1 each) | `plain` changes every colour in the diagram. | P1 | M5 | Not started |
+| PRE-10 | `!theme <name> from <path>` local theme file | ~5 / 1 | A local include by another name. | P2 | M5 | Not started |
+| PRE-11 | Standard-library includes `!include <lib/file>` | ~12 / 4 (`material` 9 / 1, `archimate` 2 / 2, `C4` 1 / 1) | Needs a decision (D6). Each library has its own licence and C4 needs the full macro language. | P2 | M5 | Not started |
+| PRE-12 | `!procedure`, `!function`, `!if`, `!while`, `%builtin()` | 0–1 | Not used directly; only needed if PRE-11 is approved. | P3 | — | Not started |
+| PRE-13 | Line-origin map: every expanded line knows its file and line | — | Error messages must point at the author's file and line, as they do today. | P0 | M1 | Not started |
+
+## 3. Text and Creole
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| TXT-01 | Text measurement behind an interface | all | Every layout depends on text width and height. See [plan.md](plan.md) §6.4. | P0 | M1 | Not started |
+| TXT-02 | `\n` line breaks in labels; `\l`, `\r` aligned variants | ~748 / 116 | In 43% of files. | P0 | M1 | Not started |
+| TXT-03 | Links `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | 458 / 75 (label ~300, tooltip ~41) | IG diagrams link to profile and artifact pages. A lost link is a functional regression, not a cosmetic one. | P0 | M1 | Not started |
+| TXT-04 | Link on a whole element (`class X [[url]]`, `participant P [[url]]`) | ~283 | Same. | P0 | M1 | Not started |
+| TXT-05 | `url of X is [[…]]` | ~15 | Older link form. | P1 | M3 | Not started |
+| TXT-06 | Bold `**x**`, italic `//x//`, monospace `""x""`, underline `__x__`, strike `--x--`, wave `~~x~~` | 268 / 57 (bold ~233, italic ~46, mono ~43) | Common emphasis. | P0 | M1 | Not started |
+| TXT-07 | HTML-like tags `<b> <i> <u> <s> <color> <back> <size> <font>` | 180 / 44 (`b` 112, `color` 42, `back` 19, `i` 15, `font` 13, `size` 7) | Same role as TXT-06. | P0 | M1 | Not started |
+| TXT-08 | Creole tables `\|a\|b\|`, header cells `\|=`, cell colours | ~86–133 / 23 | Used in class bodies, notes and legends. (The survey counted these as "swimlanes".) | P0 | M1 | Not started |
+| TXT-09 | Lists `*`, `#`, nested | ~73 / — | Notes and legends. | P0 | M1 | Not started |
+| TXT-10 | Horizontal rules `----`, `====`, `....`, titled separators | ~24 / 5 | Notes and class bodies. | P1 | M1 | Not started |
+| TXT-11 | Tree drawing `\|_` | <68 (pattern over-matches) | Confirm real count in M0. | P2 | M5 | Not started |
+| TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | Not started |
+| TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
+| TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started |
+| TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | Not started |
+| TXT-16 | `<img …>` | ~1 | Reads a file or URL; blocked by the sandbox today. Reject with an error. | P2 | M5 | Not started |
+| TXT-17 | `<code>`, `<sub>`, `<sup>`, `<plain>` | ~2 | Rare. | P2 | M5 | Not started |
+| TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | Not started |
+| TXT-19 | Escapes: `~` escape character, quoted names, `<<`/`>>` guillemets | — | Parser correctness. | P0 | M1 | Not started |
+| TXT-20 | Emoji `<:name:>`, LaTeX, AsciiMath | 0 | Not used. | X | — | Won't do |
+
+## 4. Colour and styling
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| STY-01 | Colours: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, named colours, `transparent` | 516 / 99 (named ~330 / 49) | A third of files colour elements inline. | P0 | M1 | Not started |
+| STY-02 | Gradients `#a/#b`, `#a\|#b`, `#a-#b`, `#a\\#b` | ~39 | Emitted as SVG gradients. | P1 | M3 | Not started |
+| STY-03 | Inline element style `#back;line:red;line.dashed;text:blue` | ~12 | Small but visible. | P1 | M3 | Not started |
+| STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | Not started |
+| STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | Not started |
+| STY-06 | Stereotype-scoped skinparams `BackgroundColor<<x>>` | ~179 | The standard way IG class diagrams colour profiles, extensions and resources differently. | P0 | M3 | Not started |
+| STY-07 | `<style>` blocks (CSS-like) | 21 / 13 | Mostly mindmap and activity. | P1 | M2 | Not started |
+| STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | Not started |
+| STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | Not started |
+| STY-10 | Skinparams in use (files / repos): `linetype` 255/51, `class*` 197/35, `svgDimensionStyle` 177/40, `shadowing` 115/35, `roundCorner` 100/10, `defaultFontName` 95/18, `backgroundColor` 83/18, `defaultFontSize` 67/14, `responseMessageBelowArrow` 66/7, `note*` 65/14, `sequence*` 59/14, `boxPadding` 57/6, `ranksep` 50/20, `sequenceMessageAlign` 43/8, `style strictuml` 38/2, `participantPadding` 36/5, `nodesep` 35/19, `padding` 35/8, `classAttributeIconSize` 33/5, `rectangle*` 32/18, `topurl` 31/5, `lifelineStrategy` 30/3, `actorStyle` 27/8, `defaultTextAlignment` 24/13, `noteTextAlignment` 22/4, `componentStyle` 21/14, `packageStyle` 21/11, `dpi` 17/2, `sameClassWidth` 16/3, `usecase*` 14/6, `arrowColor` 13/7 | ~871 | This list is the skinparam backlog in priority order. Each one gets a feature case. Full list regenerated in M0. | P0–P1 | M1–M4 | Not started |
+| STY-11 | `skinparam monochrome true/reverse` | ~22 / 12 | Changes every colour. | P1 | M5 | Not started |
+| STY-12 | `skinparam handwritten true` | ~9 | Jittered lines. Proposal: ignore with a warning (D8). | P2 | M5 | Not started |
+| STY-13 | `skinparam shadowing` on/off | ~123 / 41 | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | Not started |
+| STY-14 | `hide` / `show` / `remove` framework | 698 / 116 | Used in 40% of files; per-diagram meanings listed below. | P0 | M1 | Not started |
+| STY-15 | Stereotypes `<<x>>` on elements, shown or hidden | 296 / 62 | Drives STY-06. | P0 | M3 | Not started |
+
+## 5. Common diagram furniture
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| COM-01 | `title` (single and multi-line) | 599 / 82 | A third of files. | P0 | M1 | Not started |
+| COM-02 | `header`, `footer` with alignment | 94 / 11 (with caption) | — | P0 | M1 | Not started |
+| COM-03 | `caption` | ~37 | — | P1 | M1 | Not started |
+| COM-04 | `legend` with position (`top/bottom`, `left/right/center`) | 172 / 30 (positioned ~142) | Usually holds a Creole table explaining colours. | P0 | M1 | Not started |
+| COM-05 | `scale` factor, `scale N width/height`, `scale max N` | 95 / 16 (ratio ~21, constrained ~74) | Sets the SVG size; pages embed at that size. | P0 | M1 | Not started |
+| COM-06 | `skinparam svgDimensionStyle false` (no fixed width/height on the root `<svg>`) | ~199 / 40 | Makes diagrams responsive in the IG page. Heavily used. | P0 | M1 | Not started |
+| COM-07 | `skinparam topurl` (prefix for relative links) | 31 / 5 | Link correctness. | P1 | M1 | Not started |
+| COM-08 | `skinparam backgroundColor`, incl. `transparent` | 83 / 18 | — | P0 | M1 | Not started |
+| COM-09 | `skinparam dpi` | 17 / 2 | Scales the output. | P1 | M5 | Not started |
+| COM-10 | `left to right direction` / `top to bottom direction` | 97 / 38 | Rotates graph layouts. | P0 | M3 | Not started |
+| COM-11 | `mainframe` | 0 | — | P3 | — | Not started |
+| COM-12 | Footer variables `%page%`, `%date%` | ~1 | — | P2 | M5 | Not started |
+
+## 6. Sequence diagrams — 785 files, 139 repos (M1)
+
+Also the only diagram type the FHIR core library generates itself (`ExampleScenarioRenderer`), so it is on the critical path for removing the dependency.
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| SEQ-01 | `participant`, with `as` alias and quoted names | 722 / 110 | Core. | P0 | Not started |
+| SEQ-02 | `actor` | 315 / 54 | Core; also generated by the core library. | P0 | Not started |
+| SEQ-03 | `database` 41/14, `control` 15/6, `entity` 7/4, `boundary` 6/4, `collections` 4/2, `queue` | ~70 | Participant shapes. | P0 | Not started |
+| SEQ-04 | Implicit participants (declared by first use) | most | Core. | P0 | Not started |
+| SEQ-05 | Participant colour, stereotype, `order N` | ~178 colour, 8 stereotype, ~7 order | — | P0 | Not started |
+| SEQ-06 | Multi-line participant body `participant X [ … ]` | ~15 | — | P1 | Not started |
+| SEQ-07 | Messages `->`, `-->`, reversed `<-`, `<--` | all (reversed ~184) | Core. | P0 | Not started |
+| SEQ-08 | Self messages | ~448 / 90 | Over half of sequence files. | P0 | Not started |
+| SEQ-09 | Arrow heads: thin `->>`, bidirectional `<->`, half `-\`, `-/`, lost/found `->x`, `->o` | ~20, ~46, ~9, ~25 | — | P1 | Not started |
+| SEQ-10 | Incoming/outgoing `[->`, `->]`, short `?->` | ~1 | — | P2 | Not started |
+| SEQ-11 | Arrow colour and style `-[#red]>`, `-[bold]>` | ~41 | — | P1 | Not started |
+| SEQ-12 | `activate` / `deactivate`, nested activations, activation colour | 369 / 65 (colour ~8) | Half of sequence files. Also generated by the core library. | P0 | Not started |
+| SEQ-13 | Shortcuts `++`, `--`, `**`, `!!` on messages | ~100 (pattern over-matches) | — | P0 | Not started |
+| SEQ-14 | `autoactivate on` | 26 / 5 | — | P1 | Not started |
+| SEQ-15 | `return` | ~36 / 11 | Needs the activation stack. | P1 | Not started |
+| SEQ-16 | `create`, `destroy` | 2 / 1, 3 / 2 | — | P2 | Not started |
+| SEQ-17 | `autonumber` plain | 283 / 44 | A third of sequence files. | P0 | Not started |
+| SEQ-18 | `autonumber` with start, increment, format string; `stop`, `resume`, `inc` | ~100 with arguments; ~14 stop/resume | — | P0 | Not started |
+| SEQ-19 | Grouping: `alt`/`else`, `opt`, `loop`, `group`, `par`, `break`, `critical`, nested | 314 / 79 (`group` 148, `alt` 121, `loop` 69, `opt` 31, `par` 4) | Also generated by the core library (`group`). | P0 | Not started |
+| SEQ-20 | Group header with secondary label `group Title [label]` and links in the title | — | The core library puts a `[[link]]` in group titles. | P0 | Not started |
+| SEQ-21 | Notes `note left/right/over`, multi-line, coloured | 248 / 62 (`over` ~157) | — | P0 | Not started |
+| SEQ-22 | `note across`, `hnote`, `rnote`, notes aligned with `/` | ~5, ~1 | — | P2 | Not started |
+| SEQ-23 | `ref over` | ~18 / 3 | — | P1 | Not started |
+| SEQ-24 | Dividers `== text ==` | ~109 / 34 | — | P0 | Not started |
+| SEQ-25 | Delays `...`, `... text ...` | ~66 / 23 | — | P0 | Not started |
+| SEQ-26 | Spacing `\|\|\|`, `\|\|45\|\|` | ~49 / 13 | — | P1 | Not started |
+| SEQ-27 | `box "name" #colour` … `end box` | 93 / 21 | — | P0 | Not started |
+| SEQ-28 | `hide footbox` | ~382 | Half of sequence files. | P0 | Not started |
+| SEQ-29 | `hide unlinked` | 0 | — | P3 | Not started |
+| SEQ-30 | `skinparam responseMessageBelowArrow` | 66 / 7 | Moves labels. | P0 | Not started |
+| SEQ-31 | `skinparam sequenceMessageAlign` (incl. `direction`, `center`) | 43 / 8 (+15 as `…Alignment`) | Moves labels. | P1 | Not started |
+| SEQ-32 | `skinparam lifelineStrategy solid/nosolid` | 30 / 3 | — | P1 | Not started |
+| SEQ-33 | `skinparam boxPadding`, `participantPadding` | 57 / 6, 36 / 5 | Changes widths. | P0 | Not started |
+| SEQ-34 | `skinparam style strictuml` | 38 / 2 | Changes arrow heads and removes actor footers. | P1 | Not started |
+| SEQ-35 | `skinparam maxMessageSize` | ~10 | Wraps message labels. | P1 | Not started |
+| SEQ-36 | `skinparam sequence { … }` block: arrow, lifeline, participant, actor, group colours, fonts, thickness | ~59 / 14 | — | P0 | Not started |
+| SEQ-37 | `skinparam actorStyle awesome/hollow` | 27 / 8 (all types) | Different actor glyph. | P1 | Not started |
+| SEQ-38 | Links in messages, notes, participants | 124 files | — | P0 | Not started |
+| SEQ-39 | `newpage` in a sequence | 1 | — | P2 | Not started |
+| SEQ-40 | `!pragma teoz true`: parallel messages `&`, anchors `{start}`/`{end}`, nested boxes | 18 / 4 (anchors ~29, over-matches) | A different layout mode in the reference tool. Plan: one engine, with teoz-only syntax added in M5. | P1 | Not started |
+| SEQ-41 | Legend, header, footer, caption around a sequence | 12 legend, 50 header/footer | Covered by COM-*. | P0 | Not started |
+
+## 7. Class diagrams — 372 files, 74 repos (M3)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| CLS-01 | `class`, with alias, quoted name, colour, stereotype, link | 368 / 67 | Core. | P0 | Not started |
+| CLS-02 | Class body `{ … }` with fields and methods | ~206 | — | P0 | Not started |
+| CLS-03 | Members added by `Class : member` | ~132 | — | P0 | Not started |
+| CLS-04 | Body separators `--`, `..`, `==`, `__`, with titles | <145 (over-matches) | — | P0 | Not started |
+| CLS-05 | Visibility markers `+ - # ~` and `skinparam classAttributeIconSize` | ~64 / 25; 33 / 5 | Icon or plain character. | P0 | Not started |
+| CLS-06 | `{static}`, `{abstract}`, `{field}`, `{method}` | ~7 | — | P2 | Not started |
+| CLS-07 | `abstract`, `interface`, `enum`, `annotation`, `struct`, `entity` | 16/9, 3/3, 2/2, 1, 1, 15/5 | Different header glyph and style. | P1 | Not started |
+| CLS-08 | Generics `class X<T>`; `extends` / `implements` keywords | ~4 | — | P2 | Not started |
+| CLS-09 | Relations: `--`, `..`, `-->`, `<\|--`, `*--`, `o--`, `--#`, `--x`, `--^`, `--+`, both ends | all (extension ~42, composition ~47, aggregation ~42) | Core. | P0 | Not started |
+| CLS-10 | Crow's-foot ends `}o`, `\|\|`, `\|{` | <80 (over-matches); `entity` ~9 | ER-style diagrams. Confirm count in M0. | P1 | Not started |
+| CLS-11 | Relation labels and end labels (multiplicities) `A "1" -- "0..*" B : label` | ~291 / 58 | In most class diagrams; FHIR cardinalities are the point of the diagram. | P0 | Not started |
+| CLS-12 | Label direction arrows `: label >` | ~21 | — | P1 | Not started |
+| CLS-13 | Direction hints `-up->`, `-l->`, `-right->` | 178 / 54 (all graph types) | Authors use these to fix layout; ignoring them rearranges the diagram. | P0 | Not started |
+| CLS-14 | Hidden relations `-[hidden]-` | 225 / 56 (all graph types; 148 in class) | Same: pure layout control. | P0 | Not started |
+| CLS-15 | Arrow length `--`, `---`, `-` (rank distance) | ~15 explicit; implicit everywhere | `-` vs `--` decides same-rank or next-rank. | P0 | Not started |
+| CLS-16 | Arrow colour and style `-[#red,dashed,thickness=2]->` | 80 / 29 (all types) | — | P1 | Not started |
+| CLS-17 | `hide circle`, `hide empty members/fields/methods`, `hide stereotype`, `hide <<x>> stereotype`, `hide members` | ~244, ~120, ~167, ~219 | In three quarters of class diagrams. | P0 | Not started |
+| CLS-18 | Custom spot `<< (X,#color) name >>` | ~1 | — | P2 | Not started |
+| CLS-19 | `package` (styles: default, `<<Frame>>`, `<<Rectangle>>`, `<<Folder>>`, `<<Node>>`, `<<Cloud>>`, `<<Database>>`), nested | 59 / 19 (styled ~17); `packageStyle` 21 / 11 | Needs cluster layout. | P0 | Not started |
+| CLS-20 | `namespace`, `set separator` | 0 | — | P3 | Not started |
+| CLS-21 | Notes: `note left of X`, `note "…" as N`, `note on link`, on members | 80 / 24 | — | P0 | Not started |
+| CLS-22 | `together { … }` | ~8 / 4 (all types) | Layout control. | P2 | Not started |
+| CLS-23 | Links in members and on classes | 175 files; in-body ~53 | — | P0 | Not started |
+| CLS-24 | Lollipop interfaces `()-`, association classes `(A, B) .. C`, qualified associations `[q]` | ~6; — | — | P2 | Not started |
+| CLS-25 | `skinparam linetype ortho` / `polyline` | ~205, ~97 | Changes every edge in the diagram. Needs its own routing. | P0 | Not started |
+| CLS-26 | `skinparam nodesep`, `ranksep` | 35 / 19, 50 / 20 | Spacing. | P0 | Not started |
+| CLS-27 | `skinparam sameClassWidth`, `minClassWidth` | 16 / 3 | — | P1 | Not started |
+| CLS-28 | `skinparam class { … }` and stereotype variants | 197 / 35; block `BackgroundColor` 163 / 26 | See STY-06. | P0 | Not started |
+| CLS-29 | `diamond`, `circle` elements; n-ary associations | 2 / 1, 2 / 1 | — | P2 | Not started |
+
+## 8. Object diagrams — 94 files, 18 repos (M3)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | Not started |
+| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Not started |
+| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | Not started |
+| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Not started |
+| OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Not started |
+
+## 9. Component, deployment and use-case diagrams — 283 files (M4)
+
+One element model and one layout for all three: boxes of different shapes, nested containers, edges.
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| CMP-01 | `agent` | 117 / 43 | The most-used element here. | P0 | Not started |
+| CMP-02 | `rectangle` (also as container) | 85 / 36 | — | P0 | Not started |
+| CMP-03 | `component` and `[Name]` shorthand; `skinparam componentStyle` (`uml1`, `uml2`, `rectangle`) | 25 / 17, shorthand within ~80; 21 / 14 | — | P0 | Not started |
+| CMP-04 | `package`, `node`, `cloud`, `folder`, `frame`, `database`, `card`, `storage`, `artifact`, `file`, `collections`, `queue`, `stack`, `hexagon`, `person`, `label` | package 36/21, node 22/12, cloud 17/13, card 14/5, storage 9/3, database 8/7, artifact 8/5, file 5/3, others ≤3 | Each has its own outline. | P0–P2 | Not started |
+| CMP-05 | Nested containers, any depth | ~62 | Needs compound-graph layout. The hardest layout feature. | P0 | Not started |
+| CMP-06 | `actor` and `:Name:` shorthand; `actorStyle` | 30 / 13; 27 / 8 | — | P0 | Not started |
+| CMP-07 | `usecase` and `(Name)` shorthand | 37 / 12 | — | P0 | Not started |
+| CMP-08 | `interface` and `()` shorthand | 3 / 3, ~6 | — | P2 | Not started |
+| CMP-09 | `port`, `portin`, `portout` | ~2 / 2 | — | P2 | Not started |
+| CMP-10 | Edges: `-->`, `..>`, `--`, `-(0)-`, labels, direction hints, hidden, length, colour/style | hints 75 + 7, hidden 41, styling 20 | Shared with CLS-09…16. | P0 | Not started |
+| CMP-11 | Edges to and from containers | — | Clipped at the container border. | P1 | Not started |
+| CMP-12 | `left to right direction` | 38 + 23 | Nearly every use-case diagram. | P0 | Not started |
+| CMP-13 | Notes | 20 + 4 | — | P1 | Not started |
+| CMP-14 | `together { … }` | 8 / 4 | — | P2 | Not started |
+| CMP-15 | Sprites and icons inside elements | 6 definitions | See TXT-15. | P2 | Not started |
+| CMP-16 | ArchiMate elements (`archimate #color "x" <<type>>`) | ~8 / 2 | Tied to the stdlib decision (D6). | P2 | Not started |
+| CMP-17 | `skinparam rectangle/component/usecase/agent { … }`, `roundCorner` | 32/18, —, 14/6, —; 100/10 | — | P0 | Not started |
+
+## 10. State diagrams — 14 files, 16 repos (M4)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| STA-01 | `state`, with alias and description lines `State : text` | 14 / 11 | Core. | P1 | Not started |
+| STA-02 | Start and end `[*]` | ~13 | — | P1 | Not started |
+| STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | Not started |
+| STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | Not started |
+| STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | Not started |
+| STA-06 | Concurrent regions `--`, `\|\|` | few (pattern over-matches) | Confirm in M0. | P2 | Not started |
+| STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | Not started |
+
+## 11. Activity diagrams, new syntax — 50 files, 29 repos (M2)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | Not started |
+| ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | Not started |
+| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | Not started |
+| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | Not started |
+| ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | Not started |
+| ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | Not started |
+| ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | Not started |
+| ACT-08 | Swimlanes `\|Name\|`, coloured | 6 (the survey's 97 is mostly Creole tables) | Changes the whole layout when present. | P2 | Not started |
+| ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | Not started |
+| ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | Not started |
+| ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | Not started |
+| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | Not started |
+| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | few (pattern over-matches) | Confirm in M0. | P2 | Not started |
+| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | Not started |
+| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | Not started |
+| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | Not started |
+
+## 12. Activity diagrams, old syntax — 8 files, 5 repos (M4)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | Not started |
+| ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | Not started |
+| ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | Not started |
+| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | — | Confirm in M0. | P3 | Not started |
+
+## 13. Mindmap, WBS, JSON, YAML (M2)
+
+| ID | Feature | Evidence | Why it is needed | Pri | Status |
+|---|---|---|---|---|---|
+| MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | Not started |
+| MM-02 | `+` / `-` hierarchy (branches on right and left) | present (count unreliable) | Decides which side a branch is on. | P0 | Not started |
+| MM-03 | Indentation (markdown-style) hierarchy | ~24 | — | P1 | Not started |
+| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | — | Confirm in M0. | P1 | Not started |
+| MM-05 | Boxless nodes `*_` | ~36 | — | P1 | Not started |
+| MM-06 | Node colour `*[#color]` | ~16 | — | P1 | Not started |
+| MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | Not started |
+| MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | Not started |
+| MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Not started |
+| MM-10 | `skinparam` on mindmaps | 37 | Find out which in M0. | P1 | Not started |
+| WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Not started |
+| JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Not started |
+| JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Not started |
+| JSN-03 | `#highlight` in JSON | — | — | P3 | Not started |
+
+## 14. Graph layout engine (M3–M4)
+
+Shared by class, object, component, deployment, use-case, state and old-activity diagrams: about 800 files, 46% of the corpus. No diagram of these types can be drawn without it.
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| LAY-01 | Layered layout: cycle removal, ranking, crossing reduction, coordinate assignment | ~800 files | Core. | P0 | M3 | Not started |
+| LAY-02 | Rank constraints from arrow length (`-` same rank, `--` next, `---` two) | all | Authors rely on this. | P0 | M3 | Not started |
+| LAY-03 | Direction hints (`up`, `down`, `left`, `right`) reverse or flatten an edge | 178 / 54 | See CLS-13. | P0 | M3 | Not started |
+| LAY-04 | Hidden edges take part in layout but are not drawn | 225 / 56 | See CLS-14. | P0 | M3 | Not started |
+| LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | Not started |
+| LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | Not started |
+| LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | Not started |
+| LAY-08 | Polyline routing | ~97 | — | P0 | M3 | Not started |
+| LAY-09 | Orthogonal routing | ~205 | — | P0 | M3 | Not started |
+| LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | Not started |
+| LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | Not started |
+| LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | Not started |
+| LAY-13 | `together` groups | 8 / 4 | — | P2 | M4 | Not started |
+| LAY-14 | Notes attached to nodes and edges | 100+ | — | P0 | M3 | Not started |
+| LAY-15 | Ports and row-anchored edges (map rows, component ports) | ~50 | — | P1 | M4 | Not started |
+| LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | Not started |
+| LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | Not started |
+
+## 15. SVG output
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| OUT-01 | SVG 1.1 output, UTF-8, no embedded source or metadata | all | The publisher writes it into `_includes` and pages inline it. | P0 | M1 | Not started |
+| OUT-02 | Safe to inline in HTML: no XML declaration problems, no DOCTYPE, ids unique per image | all | Several diagrams are inlined on one page; duplicate ids break gradients and filters. | P0 | M1 | Not started |
+| OUT-03 | Links as `<a href target title>` | 458 / 75 | See TXT-03. | P0 | M1 | Not started |
+| OUT-04 | Text as real `<text>` (searchable, selectable), with measured length | all | Accessibility and search; also how the reference output behaves. | P0 | M1 | Not started |
+| OUT-05 | Root sizing: `width`/`height`/`viewBox`/`style`, honouring COM-05 and COM-06 | all | — | P0 | M1 | Not started |
+| OUT-06 | Byte-stable output: fixed number formatting, ordering, ids | — | Lets the publisher skip unchanged files and makes regression tests possible. | P0 | M1 | Not started |
+| OUT-07 | Gradients, shadows (filter), dashed and dotted strokes, rounded corners | ~39, few, common, 100 | — | P1 | M3 | Not started |
+| OUT-08 | Structural markers in the SVG (element kind and name on groups) | — | Makes automated comparison and later tooling possible. Kept compatible with the reference output where that is observable. | P1 | M1 | Not started |
+| OUT-09 | PNG and other formats | 0 | The publisher only produces SVG. | X | — | Won't do |
+
+## 16. Library API, errors and security
+
+| ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
+|---|---|---|---|---|---|---|
+| API-01 | Java 17 library, no runtime dependencies beyond the JDK, Apache-2.0 | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. | P0 | M0 | Not started |
+| API-02 | Render source text to a list of named SVG images plus a list of issues | — | Replaces `SourceStringReader` use in `ImageSourceRenderer` (publisher) and `ExampleScenarioRenderer` (core, two copies). | P0 | M1 | Not started |
+| API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | Not started |
+| API-04 | Thread-safe, no global state, no system properties | — | The current code has to set a global security property before anything else runs; the replacement should not need that. | P0 | M1 | Not started |
+| API-05 | Nothing written to stdout or stderr | — | The current code has to redirect both to silence the renderer. | P0 | M1 | Not started |
+| API-06 | Command-line runner | — | For authors and for the conformance harness. | P1 | M1 | Not started |
+| ERR-01 | Syntax errors reported with file and line, no image produced | ~40–105 corpus files fail today | The publisher turns each into a build error on the right line of the right file. | P0 | M1 | Not started |
+| ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | Not started |
+| ERR-03 | Warnings for accepted-but-ignored features | — | New capability: tells authors what was not honoured (D8). | P1 | M1 | Not started |
+| ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | Not started |
+| SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | Not started |
+| SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | Not started |
+| SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Not started |
+| SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Not started |
+
+## 17. Out of scope
+
+| Feature | Evidence | Why not |
+|---|---|---|
+| Ditaa, ELK layout, external Graphviz | 0 | Not used anywhere. `!pragma layout smetana` is accepted and ignored. |
+| Gantt, timing, network (nwdiag), EBNF, regex, chronology, Chen ER, git, board, files, math, LaTeX | 0 | Not used anywhere. |
+| Salt wireframes | 1 file | One file does not justify a separate layout system. Reported as an unsupported-diagram error. Revisit if usage grows. |
+| PNG, PDF, EPS, ASCII-art output | 0 | The publisher only produces SVG. |
+| Emoji, LaTeX and AsciiMath in text | 0 | Not used. |
+| `<img>` and URL includes actually fetching content | ~25 files | Blocked today on purpose; they stay blocked and produce the same kind of error. |
+| Coordinate-identical graph layouts | — | Would require reproducing the reference layout algorithm exactly, which cannot be done without its source. See [plan.md](plan.md) §5. |
+| Standard library (C4, Material, ArchiMate, AWS, …) | ~12 files / 4 repos | Pending decision D6. Default position: not in the first release; diagrams using it get a clear error. |
+
+## 18. Items to confirm in M0
+
+The regex scan was too loose for these. The corpus tooling built in M0 (WP-0.2) regenerates this grid's evidence column from real parses and settles them:
+
+- Real counts for sequence `++`/`--` shortcuts, class body separators, crow's-foot ends, state concurrent regions, activity SDL shapes, mindmap `+`/`-` syntax, and Creole tree drawing.
+- What the 26 "unknown"-type files are.
+- Which skinparams mindmaps use (37 files).
+- The full skinparam list beyond the top 31 shown in STY-10.
+- Whether `linetype ortho` appears mainly in class or in component diagrams (decides whether LAY-09 is on the M3 or M4 critical path).
+- How many files fail in the oracle once includes are expanded the way the publisher does it (the report says about 54 of the 105 failures were include problems that are now fixed).
