@@ -1,0 +1,7 @@
+@startuml
+skinparam sequenceMessageFontSize 20
+skinparam thisIsNotAParameter blue
+skinparam shadowing false
+participant Alice
+Alice -> Bob : still renders
+@enduml

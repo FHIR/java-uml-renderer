@@ -1,0 +1,6 @@
+@startuml
+title Default look
+participant Alice
+Alice -> Bob : hello
+note over Bob : text
+@enduml

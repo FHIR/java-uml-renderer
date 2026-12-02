@@ -1,0 +1,9 @@
+@startuml
+skinparam backgroundColor #EEEEEE
+participant "Named" as A #pink
+participant "Long hex" as B #AB1234
+participant "Short hex" as C #0f0
+participant "Alpha" as D #FF000080
+participant "Gone" as E #transparent
+A -> B : hello
+@enduml
