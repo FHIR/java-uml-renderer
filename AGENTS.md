@@ -24,8 +24,9 @@ output (the "oracle") is the target, but its source code is forbidden
 input (see [Architectural invariants](#architectural-invariants)). Scope is
 set by corpus evidence: features nobody uses are not built.
 
-Status (2026-12-02): planning only. No renderer code, POM, or Maven wrapper
-exists yet; work package WP-0.1 creates them.
+Status (2026-12-02): scaffold only (WP-0.1 done). The Maven reactor, wrapper,
+and CI exist; the modules hold placeholder code (`Version`, `Main`). No
+renderer code yet.
 
 ---
 
@@ -41,7 +42,9 @@ exists yet; work package WP-0.1 creates them.
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` *(planned)* | Oracle runner script, outside the Maven reactor |
-| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` *(planned)* | Library, CLI, conformance tooling (see plan §6.1) |
+| `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
+| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI, conformance tooling (see plan §6.1) |
+| `.github/workflows/ci.yml` | CI: `./mvnw verify` on push and PR (Temurin 17) |
 | `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
 
 Ignored by `.gitignore`: `target/`, `__pycache__/`, `.DS_Store`,
@@ -53,18 +56,21 @@ agents, and `scratch/` are ignored locally via `.git/info/exclude`.
 ## Toolchain pins
 
 - **Java 17** is the target release (plan §1; both consumer projects are
-  Java 17). It will be pinned in the parent `pom.xml` by WP-0.1; not yet
-  pinned anywhere. The development machine currently has JDK 21 on the
+  Java 17). Pinned in the parent `pom.xml` (`maven.compiler.release=17`);
+  the enforcer requires Java 17+. The development machine currently has JDK 21 on the
   path, which can compile for release 17.
 - **No runtime dependencies beyond the JDK** for the shipped library.
 - **Maven via wrapper** (`./mvnw`) — Maven is not assumed installed (and is
-  not on this machine's path). The wrapper does not exist yet.
+  not on this machine's path). The wrapper pins Maven 3.9.11 (downloaded from Maven
+  Central on first use into `~/.m2/wrapper`).
 - **Python 3** (stdlib only) for `tools/corpus/`. Not pinned.
 - **Oracle**: the `plantuml` command on the path, version **1.2026.1 or
   later** (decision D11). Used only by spec work and the oracle runner.
 - **`gh` CLI** is needed only for `build_manifest.py --licenses`.
 
-Whether warnings are errors: not yet decided (no build exists).
+Warnings are not errors (no `-Werror`, no `failOnWarning`); revisit when
+there is real code. Enforcer rules (Java 17+, Maven 3.9+, PlantUML ban,
+duplicate/convergence checks) do fail the build.
 
 ### Read-only readiness
 
@@ -91,17 +97,21 @@ Whether warnings are errors: not yet decided (no build exists).
 
 ## Build
 
-**Not yet runnable** — no POM or wrapper exists until WP-0.1. The planned
-command (plan §7) is:
-
 ```sh
 ./mvnw verify
 ```
 
-Scoped to a single module: {TBD: confirm once the reactor exists; expected
-`./mvnw verify -pl <module>`}.
+Scoped to a single module (add `-am` if it depends on another module):
 
-The expected baseline is {TBD: set when WP-0.1 lands}. If you see anything
+```sh
+./mvnw verify -pl org.hl7.fhir.uml.core
+```
+
+Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
+`org.hl7.fhir.uml.cli`, `org.hl7.fhir.uml.conformance`.
+
+The expected baseline is `BUILD SUCCESS` for all four reactor entries, with
+2 tests passing (`VersionTest`, `MainTest`). If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
 a regression.
@@ -110,10 +120,10 @@ a regression.
 
 ## Test
 
-{TBD: test framework and runner (and so the valid filter syntax) are not
-chosen yet; record them when WP-0.1 lands.}
+JUnit 5 (Jupiter, via `junit-bom`) run by maven-surefire; tests live in
+`src/test/java` of each module.
 
-### Full suite (planned, plan §7)
+### Full suite (plan §7; only the first line exists today)
 
 ```sh
 ./mvnw verify                                   # unit + feature + publisher suites
@@ -126,11 +136,20 @@ chosen yet; record them when WP-0.1 lands.}
 
 ### Scoped — one module
 
-{TBD: once the reactor exists.}
+```sh
+./mvnw verify -pl org.hl7.fhir.uml.core
+```
 
 ### Focused — one class or one test
 
-{TBD: once the test runner is chosen.}
+```sh
+./mvnw verify -Dtest=VersionTest -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw verify -pl org.hl7.fhir.uml.core -Dtest='VersionTest#versionIsExposed'
+```
+
+`-Dtest` takes a class name, a `Class#method` selector, or a glob. In a
+multi-module run, modules with no match fail unless
+`-Dsurefire.failIfNoSpecifiedTests=false` is set (or `-pl` picks the module).
 
 ### Corpus tooling (works today)
 
@@ -160,8 +179,10 @@ and says why (plan §5).
 
 ## Lint / format
 
-No lint or format step exists. Do not invent one. (WP-0.1 adds a
-build-enforced MIT licence-header check.)
+No lint or formatter exists. The one build-enforced check is the MIT
+licence header on every `.java` file (`com.mycila:license-maven-plugin`,
+`validate` phase; template `etc/license-header.txt`). `./mvnw license:format`
+adds missing headers. See `docs/decisions/0001-build-scaffold.md`.
 
 ---
 

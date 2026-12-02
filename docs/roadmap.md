@@ -141,7 +141,7 @@ Nothing further is needed to start M0.
 
 | Stage | State | Gate passed | Notes |
 |---|---|---|---|
-| M0 | Started | — | Corpus manifest and fetch script done (part of WP-0.2) |
+| M0 | Started | — | Scaffold (WP-0.1) and corpus manifest and fetch script (part of WP-0.2) done |
 | M1 | Not started | — | — |
 | M2 | Not started | — | — |
 | M3 | Not started | — | — |
