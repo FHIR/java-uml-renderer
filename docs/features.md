@@ -351,14 +351,14 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| OUT-01 | SVG 1.1 output, UTF-8, no embedded source or metadata | all | The publisher writes it into `_includes` and pages inline it. | P0 | M1 | Not started |
-| OUT-02 | Safe to inline in HTML: no XML declaration problems, no DOCTYPE, ids unique per image | all | Several diagrams are inlined on one page; duplicate ids break gradients and filters. | P0 | M1 | Not started |
-| OUT-03 | Links as `<a href target title>` | 458 / 75 | See TXT-03. | P0 | M1 | Not started |
-| OUT-04 | Text as real `<text>` (searchable, selectable), with measured length | all | Accessibility and search; also how the reference output behaves. | P0 | M1 | Not started |
-| OUT-05 | Root sizing: `width`/`height`/`viewBox`/`style`, honouring COM-05 and COM-06 | all | — | P0 | M1 | Not started |
-| OUT-06 | Byte-stable output: fixed number formatting, ordering, ids | — | Lets the publisher skip unchanged files and makes regression tests possible. | P0 | M1 | Not started |
+| OUT-01 | SVG 1.1 output, UTF-8, no embedded source or metadata | all | The publisher writes it into `_includes` and pages inline it. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| OUT-02 | Safe to inline in HTML: no XML declaration problems, no DOCTYPE, ids unique per image | all | Several diagrams are inlined on one page; duplicate ids break gradients and filters. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| OUT-03 | Links as `<a href target title>` | 458 / 75 | See TXT-03. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| OUT-04 | Text as real `<text>` (searchable, selectable), with measured length | all | Accessibility and search; also how the reference output behaves. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| OUT-05 | Root sizing: `width`/`height`/`viewBox`/`style`, honouring COM-05 and COM-06 | all | — | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| OUT-06 | Byte-stable output: fixed number formatting, ordering, ids | — | Lets the publisher skip unchanged files and makes regression tests possible. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
 | OUT-07 | Gradients, shadows (filter), dashed and dotted strokes, rounded corners | ~39, few, common, 100 | — | P1 | M3 | Not started |
-| OUT-08 | Structural markers in the SVG (element kind and name on groups) | — | Makes automated comparison and later tooling possible. Kept compatible with the reference output where that is observable. | P1 | M1 | Not started |
+| OUT-08 | Structural markers in the SVG (element kind and name on groups) | — | Makes automated comparison and later tooling possible. Kept compatible with the reference output where that is observable. | P1 | M1 | Partly (WP-1.5: `Markers` in the display list and writer; emitted per diagram family later) |
 | OUT-09 | PNG and other formats | 0 | The publisher only produces SVG. | X | — | Won't do |
 
 ## 16. Library API, errors and security
@@ -377,8 +377,8 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 | ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | Not started |
 | SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | Not started |
 | SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | Not started |
-| SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Not started |
-| SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Not started |
+| SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
+| SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
 
 ## 17. Out of scope
 

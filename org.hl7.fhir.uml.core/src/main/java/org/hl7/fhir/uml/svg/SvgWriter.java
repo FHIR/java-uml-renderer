@@ -1,0 +1,400 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.svg;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.hl7.fhir.uml.draw.Anchor;
+import org.hl7.fhir.uml.draw.DisplayList;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Ellipse;
+import org.hl7.fhir.uml.draw.Group;
+import org.hl7.fhir.uml.draw.Line;
+import org.hl7.fhir.uml.draw.Markers;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.draw.PathShape;
+import org.hl7.fhir.uml.draw.Point;
+import org.hl7.fhir.uml.draw.Polygon;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.TextRun;
+
+/**
+ * Writes a {@link DisplayList} as SVG 1.1.
+ *
+ * <p>The output is deterministic: attribute order is fixed per element kind, numbers go through one
+ * formatter, elements are written in list order, and nothing depends on time, locale, randomness or
+ * map iteration. The same display list and options always give the same bytes.
+ *
+ * <p>What is never written: XML declaration, DOCTYPE, processing instructions, comments, scripts,
+ * {@code foreignObject}, event handler attributes, external references. Every string value is escaped;
+ * colours, font families, targets and numbers are validated or restricted to safe alphabets first.
+ */
+public final class SvgWriter {
+
+  private static final String SVG_NS = "http://www.w3.org/2000/svg";
+  private static final String XLINK_NS = "http://www.w3.org/1999/xlink";
+  private static final int MAX_DEPTH = 64;
+
+  private final SvgOptions options;
+  private final StringBuilder out = new StringBuilder(4096);
+  private final List<String> warnings = new ArrayList<>();
+
+  private SvgWriter(SvgOptions options) {
+    this.options = options;
+  }
+
+  /** Writes with default options (fixed dimensions, no id prefix). */
+  public static SvgDocument write(DisplayList list) {
+    return write(list, SvgOptions.defaults());
+  }
+
+  /** Writes with the given options. */
+  public static SvgDocument write(DisplayList list, SvgOptions options) {
+    SvgWriter w = new SvgWriter(options == null ? SvgOptions.defaults() : options);
+    w.root(list);
+    return new SvgDocument(w.out.toString(), w.warnings);
+  }
+
+  private void root(DisplayList list) {
+    double width = size(list.width(), "width");
+    double height = size(list.height(), "height");
+    String w = Numbers.format(width);
+    String h = Numbers.format(height);
+    out.append("<svg xmlns=\"").append(SVG_NS).append("\" xmlns:xlink=\"").append(XLINK_NS)
+        .append("\" version=\"1.1\"");
+    String type = token(list.diagramType());
+    if (!type.isEmpty()) {
+      attr("data-diagram-type", type);
+    }
+    String background = list.background() == null || list.background().isNone() ? null
+        : list.background().text();
+    if (options.fixedDimensions()) {
+      StringBuilder style = new StringBuilder();
+      style.append("width:").append(w).append("px;height:").append(h).append("px;");
+      if (background != null) {
+        style.append("background:").append(background).append(';');
+      }
+      rawAttr("style", style.toString());
+      rawAttr("width", w + "px");
+      rawAttr("height", h + "px");
+    } else if (background != null) {
+      rawAttr("style", "background:" + background + ";");
+    }
+    rawAttr("viewBox", "0 0 " + w + " " + h);
+    rawAttr("zoomAndPan", "magnify");
+    rawAttr("preserveAspectRatio", "none");
+    rawAttr("contentStyleType", "text/css");
+    out.append(">\n<defs/>\n<g font-family=\"sans-serif\" lengthAdjust=\"spacing\">\n");
+    for (Element e : list.elements()) {
+      element(e, 0);
+    }
+    out.append("</g>\n</svg>");
+  }
+
+  private double size(double v, String what) {
+    if (Double.isNaN(v) || Double.isInfinite(v) || v < 1) {
+      warnings.add("canvas " + what + " is not a positive finite number; written as 1");
+      return 1;
+    }
+    return v;
+  }
+
+  private void element(Element e, int depth) {
+    if (depth > MAX_DEPTH) {
+      warnings.add("element nesting deeper than " + MAX_DEPTH + " dropped");
+      return;
+    }
+    if (e == null) {
+      return;
+    }
+    if (e instanceof Rect r) {
+      rect(r);
+    } else if (e instanceof Line l) {
+      line(l);
+    } else if (e instanceof Polygon p) {
+      polygon(p);
+    } else if (e instanceof Ellipse el) {
+      ellipse(el);
+    } else if (e instanceof PathShape p) {
+      path(p);
+    } else if (e instanceof TextRun t) {
+      text(t);
+    } else if (e instanceof Group g) {
+      group(g, depth);
+    } else if (e instanceof Anchor a) {
+      anchor(a, depth);
+    }
+  }
+
+  private void rect(Rect r) {
+    out.append("<rect");
+    num("x", r.x());
+    num("y", r.y());
+    num("width", Math.max(0, r.width()));
+    num("height", Math.max(0, r.height()));
+    fill(r.fill());
+    if (r.fillOpacity() != 1) {
+      num("fill-opacity", Math.max(0, Math.min(1, r.fillOpacity())));
+    }
+    stroke(r.stroke());
+    if (r.rx() > 0) {
+      num("rx", r.rx());
+    }
+    if (r.ry() > 0) {
+      num("ry", r.ry());
+    }
+    out.append("/>\n");
+  }
+
+  private void line(Line l) {
+    out.append("<line");
+    num("x1", l.x1());
+    num("y1", l.y1());
+    num("x2", l.x2());
+    num("y2", l.y2());
+    stroke(l.stroke());
+    out.append("/>\n");
+  }
+
+  private void polygon(Polygon p) {
+    out.append("<polygon");
+    StringBuilder sb = new StringBuilder();
+    for (Point pt : p.points()) {
+      if (sb.length() > 0) {
+        sb.append(',');
+      }
+      sb.append(Numbers.format(pt.x())).append(',').append(Numbers.format(pt.y()));
+    }
+    rawAttr("points", sb.toString());
+    fill(p.fill());
+    stroke(p.stroke());
+    out.append("/>\n");
+  }
+
+  private void ellipse(Ellipse e) {
+    out.append("<ellipse");
+    num("cx", e.cx());
+    num("cy", e.cy());
+    num("rx", Math.max(0, e.rx()));
+    num("ry", Math.max(0, e.ry()));
+    fill(e.fill());
+    stroke(e.stroke());
+    out.append("/>\n");
+  }
+
+  private void path(PathShape p) {
+    out.append("<path");
+    StringBuilder sb = new StringBuilder();
+    for (PathData.Command c : p.data().commands()) {
+      if (sb.length() > 0) {
+        sb.append(' ');
+      }
+      sb.append(c.letter());
+      double[] a = c.args();
+      for (int i = 0; i < a.length; i++) {
+        if (i > 0) {
+          sb.append(',');
+        }
+        sb.append(Numbers.format(a[i]));
+      }
+    }
+    rawAttr("d", sb.toString());
+    fill(p.fill());
+    stroke(p.stroke());
+    out.append("/>\n");
+  }
+
+  private void text(TextRun t) {
+    out.append("<text");
+    num("x", t.x());
+    num("y", t.y());
+    rawAttr("fill", t.fill().text());
+    num("font-size", t.fontSize() > 0 ? t.fontSize() : 0);
+    boolean single = t.text().codePointCount(0, t.text().length()) == 1;
+    if (!single && !Double.isNaN(t.textLength()) && !Double.isInfinite(t.textLength())) {
+      num("textLength", Math.max(0, t.textLength()));
+    }
+    if (t.bold()) {
+      rawAttr("font-weight", "700");
+    }
+    if (t.italic()) {
+      rawAttr("font-style", "italic");
+    }
+    if (t.decoration().svg() != null) {
+      rawAttr("text-decoration", t.decoration().svg());
+    }
+    String family = family(t.fontFamily());
+    if (!family.isEmpty()) {
+      attr("font-family", family);
+    }
+    out.append('>').append(Xml.text(t.text())).append("</text>\n");
+  }
+
+  private void group(Group g, int depth) {
+    out.append("<g");
+    Markers m = g.markers();
+    optional("class", m.cssClass());
+    optional("data-qualified-name", m.qualifiedName());
+    optional("data-entity-uid", m.entityUid());
+    optional("data-entity-1", m.entity1());
+    optional("data-entity-2", m.entity2());
+    optional("data-link-type", m.linkType());
+    optional("data-visibility-modifier", m.visibilityModifier());
+    if (m.id() != null) {
+      attr("id", options.idPrefix() + m.id());
+    }
+    if (m.sourceLine() != null) {
+      rawAttr("data-source-line", Integer.toString(m.sourceLine()));
+    }
+    out.append(">\n");
+    if (g.tooltip() != null) {
+      out.append("<title>").append(Xml.text(g.tooltip())).append("</title>\n");
+    }
+    for (Element c : g.children()) {
+      element(c, depth + 1);
+    }
+    out.append("</g>\n");
+  }
+
+  private void anchor(Anchor a, int depth) {
+    String href = LinkPolicy.sanitize(a.href());
+    if (href == null) {
+      warnings.add("link refused (scheme or form not allowed): " + describe(a.href()));
+      for (Element c : a.children()) {
+        element(c, depth + 1);
+      }
+      return;
+    }
+    out.append("<a");
+    String target = target(a.target());
+    if (!target.isEmpty()) {
+      attr("target", target);
+    }
+    attr("href", href);
+    attr("xlink:href", href);
+    rawAttr("xlink:type", "simple");
+    rawAttr("xlink:actuate", "onRequest");
+    rawAttr("xlink:show", "new");
+    if (a.tooltip() != null) {
+      attr("title", a.tooltip());
+      attr("xlink:title", a.tooltip());
+    }
+    out.append(">\n");
+    for (Element c : a.children()) {
+      element(c, depth + 1);
+    }
+    out.append("</a>\n");
+  }
+
+  private static String describe(String href) {
+    if (href == null) {
+      return "(null)";
+    }
+    String s = href.length() > 60 ? href.substring(0, 60) + "..." : href;
+    StringBuilder sb = new StringBuilder();
+    for (char c : s.toCharArray()) {
+      sb.append(c < 0x20 || c == 0x7F ? '?' : c);
+    }
+    return sb.toString();
+  }
+
+  private void fill(Paint p) {
+    rawAttr("fill", p == null ? "none" : p.text());
+  }
+
+  private void stroke(Stroke s) {
+    if (s == null || s.paint().isNone()) {
+      return;
+    }
+    StringBuilder sb = new StringBuilder();
+    sb.append("stroke:").append(s.paint().text()).append(";stroke-width:")
+        .append(Numbers.format(Math.max(0, s.width()))).append(';');
+    List<String> parts = new ArrayList<>();
+    for (double d : s.dash()) {
+      if (!Double.isNaN(d) && !Double.isInfinite(d) && d >= 0) {
+        parts.add(Numbers.format(d));
+      }
+    }
+    if (!parts.isEmpty()) {
+      sb.append("stroke-dasharray:").append(String.join(",", parts)).append(';');
+    }
+    if (s.miterJoin()) {
+      sb.append("stroke-linejoin:miter;stroke-miterlimit:10;");
+    }
+    rawAttr("style", sb.toString());
+  }
+
+  private void num(String name, double v) {
+    rawAttr(name, Numbers.format(v));
+  }
+
+  private void optional(String name, String value) {
+    if (value != null) {
+      attr(name, value);
+    }
+  }
+
+  private void attr(String name, String value) {
+    out.append(' ').append(name).append("=\"").append(Xml.attribute(value)).append('"');
+  }
+
+  /** For values built only from safe alphabets (numbers, validated colours, fixed words). */
+  private void rawAttr(String name, String value) {
+    out.append(' ').append(name).append("=\"").append(value).append('"');
+  }
+
+  private static String token(String s) {
+    if (s == null) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder();
+    for (char c : s.toCharArray()) {
+      if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_'
+          || c == '-') {
+        sb.append(c);
+      }
+    }
+    return sb.toString();
+  }
+
+  private static String family(String s) {
+    if (s == null) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder();
+    for (char c : s.toCharArray()) {
+      if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == ' '
+          || c == '_' || c == '-' || c == ',' || c == '.') {
+        sb.append(c);
+      }
+    }
+    return sb.toString().strip();
+  }
+
+  private static String target(String s) {
+    return s == null ? "" : token(s);
+  }
+}

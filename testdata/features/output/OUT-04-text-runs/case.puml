@@ -1,0 +1,4 @@
+@startuml text
+Alice -> Bob : A
+Alice -> Bob : plain <b>bold</b> <i>italic</i> <u>under</u> <s>strike</s> <w>wavy</w> ""mono""
+@enduml

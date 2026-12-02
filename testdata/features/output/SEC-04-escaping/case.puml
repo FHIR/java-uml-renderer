@@ -1,0 +1,4 @@
+@startuml escaping
+Alice -> Bob : <script>alert("x")</script> & 'q' ]]>
+note over Bob : a "quoted" <name> & more
+@enduml

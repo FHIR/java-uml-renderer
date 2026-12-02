@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:200px;height:280px;background:#FFF;" width="200px" height="280px" viewBox="0 0 200 280" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<a target="_top" href="https://example.org/a?b=1&amp;c=2" xlink:href="https://example.org/a?b=1&amp;c=2" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
+<text x="10" y="20" fill="#000" font-size="12">ok1</text>
+</a>
+<a target="_top" href="mailto:x@example.org" xlink:href="mailto:x@example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
+<text x="10" y="40" fill="#000" font-size="12">ok2</text>
+</a>
+<a target="_top" href="Patient.html" xlink:href="Patient.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
+<text x="10" y="60" fill="#000" font-size="12">ok3</text>
+</a>
+<a target="_top" href="#frag" xlink:href="#frag" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
+<text x="10" y="80" fill="#000" font-size="12">ok4</text>
+</a>
+<a target="_top" href="../x/y.html" xlink:href="../x/y.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
+<text x="10" y="100" fill="#000" font-size="12">ok5</text>
+</a>
+<text x="10" y="120" fill="#000" font-size="12">bad1</text>
+<text x="10" y="140" fill="#000" font-size="12">bad2</text>
+<text x="10" y="160" fill="#000" font-size="12">bad3</text>
+<text x="10" y="180" fill="#000" font-size="12">bad4</text>
+<text x="10" y="200" fill="#000" font-size="12">bad5</text>
+<text x="10" y="220" fill="#000" font-size="12">bad6</text>
+<text x="10" y="240" fill="#000" font-size="12">bad7</text>
+<text x="10" y="260" fill="#000" font-size="12">bad8</text>
+</g>
+</svg>
