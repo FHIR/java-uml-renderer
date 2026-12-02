@@ -1,0 +1,114 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml;
+
+import java.time.Duration;
+import java.util.Objects;
+
+/**
+ * Resource limits that bound the work done for untrusted input. Exceeding a limit is an error issue, never an
+ * exception or an unbounded computation. Immutable; use the {@code with...} methods to change a value.
+ */
+public final class Limits {
+
+  private static final Limits DEFAULTS = new Limits(1 << 20, 100_000, 20, 20_000, Duration.ofSeconds(30));
+
+  private final int maxSourceChars;
+  private final int maxExpandedLines;
+  private final int maxIncludeDepth;
+  private final int maxElements;
+  private final Duration layoutBudget;
+
+  private Limits(int maxSourceChars, int maxExpandedLines, int maxIncludeDepth, int maxElements,
+      Duration layoutBudget) {
+    this.maxSourceChars = positive(maxSourceChars, "maxSourceChars");
+    this.maxExpandedLines = positive(maxExpandedLines, "maxExpandedLines");
+    this.maxIncludeDepth = positive(maxIncludeDepth, "maxIncludeDepth");
+    this.maxElements = positive(maxElements, "maxElements");
+    this.layoutBudget = Objects.requireNonNull(layoutBudget, "layoutBudget");
+    if (layoutBudget.isNegative() || layoutBudget.isZero()) {
+      throw new IllegalArgumentException("layoutBudget must be positive");
+    }
+  }
+
+  private static int positive(int v, String name) {
+    if (v <= 0) {
+      throw new IllegalArgumentException(name + " must be positive");
+    }
+    return v;
+  }
+
+  /**
+   * The defaults: 1 Mi characters of source, 100,000 expanded lines, includes nested at most 20 deep (the publisher's
+   * limit), 20,000 diagram elements, 30 seconds of layout.
+   */
+  public static Limits defaults() {
+    return DEFAULTS;
+  }
+
+  /** Longest source text accepted, in characters (the diagram file and each included file). */
+  public int maxSourceChars() {
+    return maxSourceChars;
+  }
+
+  /** Most lines a diagram may have after includes are expanded. */
+  public int maxExpandedLines() {
+    return maxExpandedLines;
+  }
+
+  /** How many files may be nested: an include at this depth or deeper is refused. */
+  public int maxIncludeDepth() {
+    return maxIncludeDepth;
+  }
+
+  /** Most elements (participants, classes, messages, ...) one diagram may hold. */
+  public int maxElements() {
+    return maxElements;
+  }
+
+  /** Wall-clock budget for laying out one diagram. */
+  public Duration layoutBudget() {
+    return layoutBudget;
+  }
+
+  public Limits withMaxSourceChars(int v) {
+    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget);
+  }
+
+  public Limits withMaxExpandedLines(int v) {
+    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements, layoutBudget);
+  }
+
+  public Limits withMaxIncludeDepth(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements, layoutBudget);
+  }
+
+  public Limits withMaxElements(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v, layoutBudget);
+  }
+
+  public Limits withLayoutBudget(Duration v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v);
+  }
+}

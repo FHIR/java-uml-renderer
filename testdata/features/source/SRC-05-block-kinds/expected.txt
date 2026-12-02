@@ -1,0 +1,7 @@
+# the keyword after @start is the block kind (lower case); a block ends at the next @end line
+block mindmap 1-4 case.svg
+block json 5-7 case_001.svg
+block yaml 8-10 case_002.svg
+block wbs 11-13 case_003.svg
+block uml 14-16 case_004.svg
+block mindmap 17-19 Mixed Case.svg

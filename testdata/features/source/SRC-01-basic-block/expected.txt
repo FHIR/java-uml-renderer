@@ -1,0 +1,2 @@
+# one block, markers on lines 2 and 5; the image takes the source file's name
+block uml 2-5 case.svg

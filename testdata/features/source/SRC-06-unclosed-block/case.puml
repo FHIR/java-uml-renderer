@@ -1,0 +1,4 @@
+@enduml
+@startuml truncated
+a -> b : the file ends before the @enduml
+b -> a

@@ -1,0 +1,15 @@
+@startuml
+a -> b : first
+@enduml
+
+@startuml
+a -> b : second
+@enduml
+
+@startuml named
+a -> b : third
+@enduml
+
+@startuml
+a -> b : fourth
+@enduml

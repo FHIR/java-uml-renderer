@@ -54,14 +54,14 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| SRC-01 | `@startuml` … `@enduml` blocks | ~1,607 / 194 | The basic container. Everything outside a block is ignored. | P0 | M1 | Not started |
-| SRC-02 | Named blocks: `@startuml name` sets the output file name | ~333 / 47 | The publisher writes `name.svg` into `_includes`; pages reference that name. A wrong name is a broken include in the IG. | P0 | M1 | Not started |
-| SRC-03 | Several blocks in one file, numbered `_001`, `_002` | ~3 / 1 | Output naming contract of the current publisher code. | P2 | M1 | Not started |
-| SRC-04 | `newpage` producing several images from one block | 2 / 1 | Same naming contract. | P2 | M5 | Not started |
-| SRC-05 | Other block kinds: `@startmindmap`, `@startjson`, `@startyaml`, `@startwbs` | ~97 / 26 | Selects the diagram type. | P0 | M2 | Not started |
-| SRC-06 | Files with no `@start` line | ~7 / 5 | The oracle decides what happens (likely no image); we must do the same, not crash. | P2 | M1 | Not started |
+| SRC-01 | `@startuml` … `@enduml` blocks | ~1,607 / 194 | The basic container. Everything outside a block is ignored. | P0 | M1 | Done |
+| SRC-02 | Named blocks: `@startuml name` sets the output file name | ~333 / 47 | The publisher writes `name.svg` into `_includes`; pages reference that name. A wrong name is a broken include in the IG. | P0 | M1 | Done |
+| SRC-03 | Several blocks in one file, numbered `_001`, `_002` | ~3 / 1 | Output naming contract of the current publisher code. | P2 | M1 | Done |
+| SRC-04 | `newpage` producing several images from one block | 2 / 1 | Same naming contract. | P2 | M5 | In progress |
+| SRC-05 | Other block kinds: `@startmindmap`, `@startjson`, `@startyaml`, `@startwbs` | ~97 / 26 | Selects the diagram type. | P0 | M2 | In progress |
+| SRC-06 | Files with no `@start` line | ~7 / 5 | The oracle decides what happens (likely no image); we must do the same, not crash. | P2 | M1 | Done |
 | SRC-07 | Comments: `'` line comments and `/' … '/` block comments | ~427 / 82 | Very common; a parser that trips on them fails a quarter of the corpus. | P0 | M1 | Not started |
-| SRC-08 | Encodings and line endings: UTF-8, BOM, CRLF | ~340 / 67 non-ASCII | A fifth of files contain non-ASCII text. | P0 | M1 | Not started |
+| SRC-08 | Encodings and line endings: UTF-8, BOM, CRLF | ~340 / 67 non-ASCII | A fifth of files contain non-ASCII text. | P0 | M1 | Done |
 | SRC-09 | Diagram-type detection for `@startuml` blocks | 1,730 | One block keyword covers nine diagram types; the type is inferred from content. A wrong guess renders nothing useful. | P0 | M1–M4 | Not started |
 | SRC-10 | File extensions `.plantuml`, `.puml` rendered; `.pu`, `.wsd`, `.iuml`, `.txt` only as include targets | 1,922 + 109 rendered; 34 others | Matches what the publisher renders today. | P0 | M6 | Not started |
 | SRC-11 | Mixed diagram elements (`allowmixing`) | ~20 / 7 | Class and component elements in one diagram. | P1 | M4 | Not started |
@@ -367,16 +367,16 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 |---|---|---|---|---|---|---|
 | API-01 | Java 17 library, no runtime dependencies beyond the JDK, MIT-licensed | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. MIT is compatible with both. | P0 | M0 | Not started |
 | API-02 | Render source text to a list of named SVG images plus a list of issues | — | Replaces `SourceStringReader` use in `ImageSourceRenderer` (publisher) and `ExampleScenarioRenderer` (core, two copies). | P0 | M1 | Not started |
-| API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | Not started |
+| API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | In progress |
 | API-04 | Thread-safe, no global state, no system properties | — | The current code has to set a global security property before anything else runs; the replacement should not need that. | P0 | M1 | Not started |
 | API-05 | Nothing written to stdout or stderr | — | The current code has to redirect both to silence the renderer. | P0 | M1 | Not started |
 | API-06 | Command-line runner | — | For authors and for the conformance harness. | P1 | M1 | Not started |
 | ERR-01 | Syntax errors reported with file and line, no image produced | ~40–105 corpus files fail today | The publisher turns each into a build error on the right line of the right file. | P0 | M1 | Not started |
 | ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | Not started |
 | ERR-03 | Warnings for accepted-but-ignored features | — | New capability: tells authors what was not honoured (D8). | P1 | M1 | Not started |
-| ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | Not started |
+| ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | In progress |
 | SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | Not started |
-| SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | Not started |
+| SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | In progress |
 | SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Not started |
 | SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Not started |
 

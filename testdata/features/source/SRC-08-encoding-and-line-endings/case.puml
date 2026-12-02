@@ -1,0 +1,4 @@
+﻿@startuml
+Alice -> Bob : héllo wörld 日本語
+Bob -> Alice
+@enduml

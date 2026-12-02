@@ -1,0 +1,5 @@
+@startuml
+a -> b : page one
+newpage
+b -> a : page two
+@enduml
