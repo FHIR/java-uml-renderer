@@ -1,0 +1,72 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f85c4cd2a4a016e076956182a30db9b31d03a7d35df99d8b327d7ace7580d433",
+  "expanded_sha256": "0ef0de670e40eebfce3f57ea84316027706ab535dfb4f2719c3d0174234a1610",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-two-lines.svg",
+      "bytes": 2276,
+      "sha256": "2120c8c3774178375ce3dca4458674e050beeddf6cec556969a796a6ff72af1f"
+    },
+    {
+      "name": "b-creole.svg",
+      "bytes": 2901,
+      "sha256": "33fffb058261827b525e2dafb85bf0962da6ced10d2b29e9ec0214266fe0c431"
+    },
+    {
+      "name": "d-kind-body.svg",
+      "bytes": 1428,
+      "sha256": "49695ab5c9692fb9ffbe87e919015e2a95e20054aa8c29a446715807f0994601"
+    },
+    {
+      "name": "g-body-actor.svg",
+      "bytes": 1358,
+      "sha256": "fe902cc6acbc1da666a4e8aebe85f699e058e6b9a14edce80c7f357bf161cf10"
+    },
+    {
+      "name": "h-body-stereotype.svg",
+      "bytes": 2374,
+      "sha256": "4ea427985719038b41efd131c61131a351c071090e80e7185738a45fd322b38c"
+    },
+    {
+      "name": "i-body-colour.svg",
+      "bytes": 2157,
+      "sha256": "6ca74f399eae63d01b278d2bed31e59b08583e9159361e3d19fbecfdb2704219"
+    },
+    {
+      "name": "j-body-one-line.svg",
+      "bytes": 1976,
+      "sha256": "ca7fe17afe77a666321bdddf9030ead1f5946682a6b8dbb6e78a8dc28fb62432"
+    }
+  ],
+  "errors": [
+    {
+      "line": 17,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 33,
+      "message": "PlantUML: You should send a mail to plantuml@gmail.com with this log (V1.2026.10) java.lang.IllegalArgumentException (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 64,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 71,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.2
+}

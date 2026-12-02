@@ -1,0 +1,62 @@
+@startuml a-four-basic
+A -> B : solid
+B --> A : dotted
+B <- A : rev solid
+B <-- A : rev dotted
+@enduml
+@startuml b-no-spaces
+A->B:tight
+B-->A:tight2
+A->B
+B-->A
+@enduml
+@startuml c-label-forms
+A -> B: colon no space
+A -> B :   spaces
+A -> B : with \n newline
+A -> B : with <b>bold</b> and //it//
+@enduml
+@startuml d-long-chain
+A -> B : 1
+B -> C : 2
+C -> D : 3
+D -> A : 4
+@enduml
+@startuml e-skip-participant
+A -> D : spans
+B -> C : inner
+@enduml
+@startuml f-multi-return-order
+A -> B : go
+B --> A : back
+A -> C : go2
+C --> A : back2
+@enduml
+@startuml g-error-bad-arrow
+A - > B : x
+@enduml
+@startuml h-error-double-colon
+A -> B : x : y
+@enduml
+@startuml i-wide-label-adjacent
+A -> B : a label that is wide enough to push the participants apart
+B -> C : s
+@enduml
+@startuml j-reverse-label-pos
+B <- A : reversed label position
+A -> B : forward label position
+@enduml
+@startuml k-label-with-colon-end
+A -> B :
+B -> A : after empty
+@enduml
+@startuml l-multiline-label-escape
+A -> B : line1\nline2\nline3
+B -> A : x
+@enduml
+@startuml m-arrow-lengthen
+A ->> B : x
+A --> B : y
+A ---> B : longer dotted
+A -----> B : longest
+@enduml

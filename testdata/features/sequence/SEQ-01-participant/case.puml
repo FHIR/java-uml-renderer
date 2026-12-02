@@ -1,0 +1,57 @@
+@startuml a-plain
+participant Alpha
+participant Beta
+Alpha -> Beta : hi
+@enduml
+@startuml b-alias
+participant "Long Name" as L
+participant M as "Other Name"
+participant N as O
+L -> M : x
+M -> O : y
+O -> N : z
+@enduml
+@startuml c-order-decl
+participant C
+participant A
+participant B
+A -> B : x
+B -> C : y
+@enduml
+@startuml d-redeclare
+participant A
+participant B
+A -> B : x
+participant A as Z
+B -> Z : y
+@enduml
+@startuml e-quoted-multiline
+participant "Two\nLines" as T
+participant "x y z" as X
+T -> X : go
+@enduml
+@startuml f-quoted-in-message
+"My Svc" -> "Other Svc" : call
+"Other Svc" --> "My Svc" : ret
+@enduml
+@startuml g-keywordlike-names
+participant note1
+participant end1
+participant Title
+note1 -> end1 : a
+end1 -> Title : b
+@enduml
+@startuml h-unicode-punct
+participant "Q&A <svc>" as Q
+participant "a/b-c.d" as P
+Q -> P : go
+@enduml
+@startuml i-empty-name-error
+participant ""
+A -> B
+@enduml
+@startuml j-dup-alias-error
+participant A as X
+participant B as X
+X -> A : x
+@enduml

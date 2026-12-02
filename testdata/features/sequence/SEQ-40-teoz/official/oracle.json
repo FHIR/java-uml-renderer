@@ -1,0 +1,120 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "271b1317b23a0fe61ce5ffb2c14ddcae1df567b726441da0ad393e504d51c697",
+  "expanded_sha256": "e3f9c16717fe699d29997cb05658741019540bbecd538ba9b93e44fd0ebdfac0",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-baseline-no-pragma.svg",
+      "bytes": 4729,
+      "sha256": "cdb71fa901f1bf564443292d6fb8ee77cf166bbb95ce9bedae07ff1d0b7c9d0c"
+    },
+    {
+      "name": "b-teoz-plain.svg",
+      "bytes": 4729,
+      "sha256": "5cbcb03a96c4edada4f70b1f699519c18333402455a83b2ab85a27acd6530759"
+    },
+    {
+      "name": "c-parallel.svg",
+      "bytes": 4743,
+      "sha256": "c32aa53a9e0a6ba0441f0071790b6cfe8a8d32a2a26869543b7f1b19688790ec"
+    },
+    {
+      "name": "d-anchors.svg",
+      "bytes": 5787,
+      "sha256": "5d62693bd191159e89f03e4629c99acf11e96fd62856aa358e783955d70c6142"
+    },
+    {
+      "name": "e-nested-boxes.svg",
+      "bytes": 3267,
+      "sha256": "2af3cad7c813bab95cac2567aa228e7ca8216db28451c2e5b801a0bbf2ba8793"
+    },
+    {
+      "name": "f-teoz-notes.svg",
+      "bytes": 3583,
+      "sha256": "866c4e65b6a16cc1b61d3216d0b2b77f0e80c2cf5e7a0f0f71edb15e4c9a0d90"
+    },
+    {
+      "name": "g-teoz-groups.svg",
+      "bytes": 4004,
+      "sha256": "dcd242bfb0992f44222d4746bf36d66f5a1bb51a48afb4417c0f444412883e45"
+    },
+    {
+      "name": "h-teoz-activation.svg",
+      "bytes": 3383,
+      "sha256": "e0f943466e566017f8037c87967a940bcf1656dc90c6169eda35130e3a274818"
+    },
+    {
+      "name": "i-teoz-self.svg",
+      "bytes": 3410,
+      "sha256": "050204f412b4e8db14e385d6f5e5859c53e1effc10ffc33de1a422ff4b2876bc"
+    },
+    {
+      "name": "j-teoz-false.svg",
+      "bytes": 2802,
+      "sha256": "4596ec1faeea07d1631adde20cc267a3d274f17c87d247859161249cbbfc4dae"
+    },
+    {
+      "name": "k-teoz-parallel-three.svg",
+      "bytes": 5675,
+      "sha256": "8d0f1fd1735f22738532006a4ed999573a800f75dd45d486563417fe3c265ecf"
+    },
+    {
+      "name": "l-teoz-delay-divider.svg",
+      "bytes": 4377,
+      "sha256": "03431c6338ae4af9f945fa473a28ed6f8585edbc35e7bd0ddc7323f691a812f6"
+    },
+    {
+      "name": "m-teoz-lifeline-anchor-gap.svg",
+      "bytes": 4781,
+      "sha256": "d48bb97031768df4473ff948a8d6ccf280539cf1c3cfd2acba30f990b6c2f0a4"
+    },
+    {
+      "name": "n-teoz-parallel-no-pragma.svg",
+      "bytes": 4282,
+      "sha256": "002086c859adba95181c6b3be18988fa074d881f38447c6d3b35d5649d2bbb4d"
+    },
+    {
+      "name": "o-teoz-self-parallel.svg",
+      "bytes": 3473,
+      "sha256": "62c914153131267b6d5d4862aabeeff44fad011b5aa58f680a0e40d7570b47aa"
+    },
+    {
+      "name": "p-teoz-ref.svg",
+      "bytes": 3190,
+      "sha256": "711c250089420c184b1dab001442795b09452722eaf2a63eee25566cef46251b"
+    },
+    {
+      "name": "q-teoz-create.svg",
+      "bytes": 4277,
+      "sha256": "012d0662df7cbf974503eabb3fdb9ac094eb6f9f669de536cc9788fc2bd57c21"
+    },
+    {
+      "name": "r-anchors-no-pragma.svg",
+      "bytes": 4781,
+      "sha256": "1d8c94717121d64fca2bbb5b168b3c35337df0e92d7fb55574e4153666be25fb"
+    },
+    {
+      "name": "s-parallel-notes.svg",
+      "bytes": 3555,
+      "sha256": "6602a15433b57c80b3de5f09ac2bd826a5e13dec6aa8d6969f7478a0cb93cc7d"
+    },
+    {
+      "name": "t-parallel-no-pragma-self.svg",
+      "bytes": 3481,
+      "sha256": "9dc818b673e765961c3e072287259103d7b3793efb40fa6342c86f07f373e2c6"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.02
+}

@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "a833f241860d754b22433d97488519d6cb4fc5d8b6f1f738a1a73344a437c375",
+  "expanded_sha256": "064c3361c1eb7975e5472fd9fa2dcc5eec4f56915c3f4c96c778535737fac33c",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-create.svg",
+      "bytes": 4755,
+      "sha256": "62a57361b694c1a8c3de9720ad7a77eed6be4776c316886857d4359cc3cf6087"
+    },
+    {
+      "name": "b-destroy.svg",
+      "bytes": 4848,
+      "sha256": "2fec3e9c1a9daf739021cf46a3f1d1249244b8bc3fb2112d23a71c986ea011d9"
+    },
+    {
+      "name": "c-create-kinds.svg",
+      "bytes": 8284,
+      "sha256": "c1551eeb890c50db537f5d5023a22a1d10335ba915e336aee0d67df3b8171d95"
+    },
+    {
+      "name": "d-create-destroy.svg",
+      "bytes": 4960,
+      "sha256": "97efdd9330bd3899baf4a404f53caa946337e3ffb24c3395c4dae2418fda03d9"
+    },
+    {
+      "name": "e-destroy-active.svg",
+      "bytes": 4815,
+      "sha256": "8b6c6d666104b0cabb088ec514b99137828a7782001f17ac1edcb9064d82ba10"
+    },
+    {
+      "name": "f-create-first.svg",
+      "bytes": 2830,
+      "sha256": "f6b2596c20f8f082dc24a28ee8ddfd4a33e2dff7ae503ccf2dcdfd9fad47d748"
+    },
+    {
+      "name": "h-destroy-twice.svg",
+      "bytes": 2918,
+      "sha256": "6eb1c41ca89fd378e602dd2d9585ff29715e7428d77834e0c8ff4d5ad6277f9c"
+    },
+    {
+      "name": "i-message-to-destroyed.svg",
+      "bytes": 3377,
+      "sha256": "bebef1d28388e1fc81dc484d7c2bb23d454548ddb71864f06f00d9707ad2674f"
+    },
+    {
+      "name": "j-create-aliased.svg",
+      "bytes": 3380,
+      "sha256": "8514b1c14124b1662ddf109460c0f5025f5e786508d2ef03cf1efdc798969f3c"
+    },
+    {
+      "name": "k-destroy-self.svg",
+      "bytes": 3577,
+      "sha256": "3dde3c89930e35df35635ba9452bccc426371cbbfff3f335099c57549c8f9873"
+    }
+  ],
+  "errors": [
+    {
+      "line": 42,
+      "message": "PlantUML: After create command, you have to send a message to \"C\" (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.11
+}

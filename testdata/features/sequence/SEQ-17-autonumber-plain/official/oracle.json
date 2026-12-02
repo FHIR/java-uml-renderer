@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "07dad422b95c025600924425ea2280dc1a2aa5bbb4b6a0d37124e9bd64c8aaa2",
+  "expanded_sha256": "28fa97f19325432aeafc495ed45a5636eaf288f1652158d0eafaf955284a2816",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-basic.svg",
+      "bytes": 4164,
+      "sha256": "31c9e55ffdf9e94e6ff7d467cf8ca2964109cd38685d9c4001e2ba0cf53e63fd"
+    },
+    {
+      "name": "b-wide-numbers.svg",
+      "bytes": 4549,
+      "sha256": "be01368535a91f8317a8bb27d6c02e5df6f4de0411e32585b3c0f19eec06a616"
+    },
+    {
+      "name": "c-hundreds.svg",
+      "bytes": 3969,
+      "sha256": "fdab028b380147d1de028dae1d32acd4173e5f6e398134d27ddc81758e2da9bd"
+    },
+    {
+      "name": "d-no-label.svg",
+      "bytes": 3397,
+      "sha256": "1cb642805a7abf210b01ac6ce0f53be6003d562849dad98fb52cd190a00b1c5e"
+    },
+    {
+      "name": "e-multiline.svg",
+      "bytes": 3507,
+      "sha256": "9d9deb5ff1b838d6ede051e1efa3c01fd4420f1ac18ba6f7c3eae5dc8db387ca"
+    },
+    {
+      "name": "f-with-groups-notes.svg",
+      "bytes": 5562,
+      "sha256": "019b8c471007ee477aabc3c8b14b4bd8c88b62578f7b2704b5b8d0449b62c379"
+    },
+    {
+      "name": "g-incoming.svg",
+      "bytes": 2462,
+      "sha256": "71f5f18b56be1e075775f62066a8e2b4075c38f5e53b892b3c371f49a193bb8b"
+    },
+    {
+      "name": "h-mid-diagram.svg",
+      "bytes": 3899,
+      "sha256": "5670093f3952b335619a5d8f8974f5d4a8feac796329597959323ce7a315440d"
+    },
+    {
+      "name": "i-self-label-width.svg",
+      "bytes": 3618,
+      "sha256": "517065ae4aed566bc59ed661b15f27af8ea4179d65a6b97ffad58beb6b0b8107"
+    },
+    {
+      "name": "j-dividers-delays.svg",
+      "bytes": 5065,
+      "sha256": "b569dbe603c7c0cb5aa872037028fae493d943e29086a24636bb11af93268632"
+    },
+    {
+      "name": "k-with-activation.svg",
+      "bytes": 3545,
+      "sha256": "b10c2c1ecc4ceb1f3daa1a6d11859d7dd2a963ac59aca8da8112468341639a77"
+    },
+    {
+      "name": "l-reversed.svg",
+      "bytes": 3466,
+      "sha256": "4c78bafae45062b19bf20ed714f7d4a858d3b17832214111db61f30a8db471a8"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.16
+}

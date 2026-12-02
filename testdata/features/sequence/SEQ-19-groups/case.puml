@@ -1,0 +1,174 @@
+@startuml a-alt-else
+A -> B : req
+alt success
+B --> A : ok
+else failure
+B --> A : error
+else timeout
+B --> A : late
+end
+A -> B : after
+@enduml
+@startuml b-opt
+opt maybe
+A -> B : x
+end
+@enduml
+@startuml c-loop
+loop 10 times
+A -> B : x
+B --> A : y
+end
+@enduml
+@startuml d-group
+group my group
+A -> B : x
+end
+@enduml
+@startuml e-par-err-and
+par
+A -> B : x
+and
+A -> C : y
+end
+@enduml
+@startuml e2-par-else
+par
+A -> B : x
+else
+A -> C : y
+end
+@enduml
+@startuml f-break
+A -> B : x
+break failed
+B --> A : stop
+end
+@enduml
+@startuml g-critical
+critical section
+A -> B : x
+end
+@enduml
+@startuml h-nested
+alt outer
+loop inner
+opt deeper
+A -> B : x
+end
+end
+else other
+A -> B : y
+end
+@enduml
+@startuml i-no-label
+alt
+A -> B : x
+else
+A -> B : y
+end
+@enduml
+@startuml j-empty
+alt nothing
+end
+A -> B : x
+@enduml
+@startuml k-span-subset
+A -> B : x
+B -> C : y
+opt only AB
+A -> B : z
+end
+A -> C : w
+@enduml
+@startuml l-with-self
+loop l
+A -> A : s
+end
+A -> B : x
+@enduml
+@startuml m-long-label
+alt a really long condition text that makes the tab wide
+A -> B : x
+end
+@enduml
+@startuml n-first-and-last
+group first
+A -> B : x
+end
+group last
+B -> A : y
+end
+@enduml
+@startuml o-three-levels-same-edge
+group g1
+group g2
+group g3
+A -> B : x
+end
+end
+end
+@enduml
+@startuml p-par-three
+par t1
+A -> B : x
+else t2
+A -> C : y
+else t3
+A -> D : z
+end
+@enduml
+@startuml q-else-label-long
+alt first
+A -> B : x
+else a longer second condition label
+A -> B : y
+end
+@enduml
+@startuml r-note-in-group
+alt c
+note over A : n
+A -> B : x
+end
+@enduml
+@startuml s-unclosed-error
+alt c
+A -> B : x
+@enduml
+@startuml t-stray-end-error
+A -> B : x
+end
+@enduml
+@startuml u-else-outside-error
+A -> B : x
+else y
+A -> B : z
+@enduml
+@startuml v-group-on-single-participant
+group g
+A -> A : x
+end
+@enduml
+@startuml w-group-wide-content
+group g
+A -> B : a very long message label inside the group frame
+end
+A -> B : o
+@enduml
+@startuml x-group-with-activation
+A -> B ++ : x
+alt c
+B -> C : y
+end
+B --> A -- : z
+@enduml
+@startuml y-and-outside-par-error
+A -> B : x
+and y
+A -> B : z
+@enduml
+@startuml z-keywords-case
+Alt c
+A -> B : x
+End
+@enduml

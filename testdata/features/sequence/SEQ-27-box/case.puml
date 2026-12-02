@@ -1,0 +1,243 @@
+@startuml a-basic
+box "Group One"
+participant A
+participant B
+end box
+participant C
+A -> C : x
+@enduml
+@startuml b-colour
+box "Coloured" #lightblue
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml c-two-boxes
+box "One" #pink
+participant A
+end box
+box "Two" #lightgreen
+participant B
+participant C
+end box
+A -> C : x
+@enduml
+@startuml d-no-title
+box #lightblue
+participant A
+end box
+participant B
+A -> B : x
+@enduml
+@startuml e-long-title
+box "A very long box title that is wider than its participants" #pink
+participant A
+end box
+participant B
+A -> B : x
+@enduml
+@startuml f-multiline-title
+box "Line one\nLine two" #pink
+participant A
+end box
+participant B
+A -> B : x
+@enduml
+@startuml g-implicit-inside
+box "Box"
+A -> B : x
+end box
+B -> C : y
+@enduml
+@startuml h-transparent
+box "T" #transparent
+participant A
+end box
+A -> A : x
+@enduml
+@startuml i-nested-error
+box "Outer"
+box "Inner"
+participant A
+end box
+end box
+A -> A : x
+@enduml
+@startuml j-kinds-in-box
+box "Mixed" #lightyellow
+actor A
+database B
+participant C
+end box
+A -> B : x
+B -> C : y
+@enduml
+@startuml k-box-footbox-hidden
+hide footbox
+box "B" #pink
+participant A
+end box
+A -> A : x
+@enduml
+@startuml l-title-only-colour-name
+box "Named" red
+participant A
+end box
+A -> A : x
+@enduml
+@startuml m-box-end-only-error
+end box
+A -> B : x
+@enduml
+@startuml o-two-short-title
+box "T" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml p-two-no-msg
+box "A title" #pink
+participant A
+participant B
+end box
+participant C
+@enduml
+@startuml q-three-no-msg
+box "Title" #pink
+participant A
+participant B
+participant C
+end box
+@enduml
+@startuml r-title-wide-two
+box "Wide title for two participants" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s0-title-sweep-1
+box "x" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s1-title-sweep-3
+box "xxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s2-title-sweep-5
+box "xxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s3-title-sweep-7
+box "xxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s4-title-sweep-9
+box "xxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s5-title-sweep-11
+box "xxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s6-title-sweep-13
+box "xxxxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s7-title-sweep-16
+box "xxxxxxxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml s8-title-sweep-20
+box "xxxxxxxxxxxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml t0-sweep-nomsg-xxxxxxxxxxxxxx
+box "xxxxxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+@enduml
+@startuml t1-sweep-space
+box "xxxxxx xxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml t2-sweep-one-part
+box "xxxxxxxxxxxxxx" #pink
+participant A
+end box
+participant B
+A -> B : x
+@enduml
+@startuml t3-sweep-one-part-nomsg
+box "xxxxxxxxxxxxxx" #pink
+participant A
+end box
+@enduml
+@startuml t4-sweep-two-msg-label
+box "xxxxxxxxxxxxxx" #pink
+participant A
+participant B
+end box
+A -> B : a much longer label here
+@enduml
+@startuml t5-sweep-regular-chars
+box "abcdefghijklmn" #pink
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml u0-three-long-title
+box "xxxxxxxxxxxxxxxxxxxxxxxxxxxx" #pink
+participant A
+participant B
+participant C
+end box
+@enduml
+@startuml u1-four-long-title
+box "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" #pink
+participant A
+participant B
+participant C
+participant D
+end box
+@enduml
+@startuml n-box-with-title-creole
+box "**bold** //it//" #pink
+participant A
+end box
+A -> A : x
+@enduml

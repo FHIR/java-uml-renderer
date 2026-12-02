@@ -1,0 +1,120 @@
+@startuml a-basic
+A -> B
+activate B
+B -> A
+deactivate B
+@enduml
+@startuml b-nested
+A -> B
+activate B
+B -> B
+activate B
+B -> B
+activate B
+B -> A
+deactivate B
+deactivate B
+deactivate B
+@enduml
+@startuml c-colour
+A -> B
+activate B #pink
+B -> C
+activate C #lightblue
+C -> B
+deactivate C
+B -> A
+deactivate B
+@enduml
+@startuml d-spans-others
+A -> B
+activate B
+B -> C : c
+C -> D : d
+D -> B : e
+B -> A : f
+deactivate B
+@enduml
+@startuml e-unclosed
+A -> B
+activate B
+B -> C
+@enduml
+@startuml f-deactivate-without-activate
+A -> B
+deactivate B
+A -> B
+@enduml
+@startuml g-activate-first
+activate A
+A -> B
+deactivate A
+@enduml
+@startuml h-activate-adjacent
+A -> B
+activate B
+deactivate B
+B -> A
+@enduml
+@startuml i-two-participants
+A -> B
+activate A
+activate B
+B -> A
+deactivate A
+deactivate B
+@enduml
+@startuml j-with-notes
+A -> B
+activate B
+note right of B : note
+note left of B : note l
+B -> A
+deactivate B
+@enduml
+@startuml k-self-activation-layout
+A -> A
+activate A
+A -> A : in
+deactivate A
+A -> B
+@enduml
+@startuml l-activate-then-message-order
+A -> B : one
+activate B
+A -> B : two
+B -> A : three
+deactivate B
+@enduml
+@startuml m-activate-undeclared
+activate X
+X -> Y
+deactivate X
+@enduml
+@startuml n-line-colour-err
+A -> B
+activate B #FFBBBB;line:red
+B -> A
+deactivate B
+@enduml
+@startuml o-activate-kind-colour
+A -> B
+activate B #FFBBBB
+B -> A
+deactivate B
+A -> B
+activate B #red
+B -> A
+deactivate B
+@enduml
+@startuml p-nested-colour
+A -> B
+activate B #pink
+B -> B
+activate B #lightblue
+B -> B
+activate B #lightgreen
+deactivate B
+deactivate B
+deactivate B
+@enduml

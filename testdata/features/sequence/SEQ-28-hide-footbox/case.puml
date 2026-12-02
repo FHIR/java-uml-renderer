@@ -1,0 +1,53 @@
+@startuml a-hide
+hide footbox
+A -> B : x
+B -> C : y
+C --> A : z
+@enduml
+@startuml b-show
+show footbox
+A -> B : x
+B -> C : y
+C --> A : z
+@enduml
+@startuml c-hide-then-show
+hide footbox
+show footbox
+A -> B : x
+B -> C : y
+C --> A : z
+@enduml
+@startuml d-hide-late
+A -> B : x
+hide footbox
+B -> A : y
+@enduml
+@startuml e-hide-actor
+hide footbox
+actor A
+A -> B : x
+@enduml
+@startuml f-hide-skinparam
+skinparam style strictuml
+hide footbox
+A -> B : x
+@enduml
+@startuml g-no-footbox-plain
+A -> B : x
+@enduml
+@startuml h-hide-with-activation
+hide footbox
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml i-hide-with-delay
+hide footbox
+A -> B : x
+...
+B -> A : y
+@enduml
+@startuml j-hide-with-destroy
+hide footbox
+A -> B : x
+destroy B
+@enduml

@@ -1,0 +1,31 @@
+@startuml a-unlinked
+hide unlinked
+participant A
+participant B
+participant C
+A -> B : x
+@enduml
+@startuml b-without
+participant A
+participant B
+participant C
+A -> B : x
+@enduml
+@startuml c-note-only
+hide unlinked
+participant A
+participant B
+A -> A : x
+note over B : n
+@enduml
+@startuml d-all-unlinked-err
+hide unlinked
+participant A
+participant B
+@enduml
+@startuml e-unlinked-after
+participant A
+participant B
+A -> A : x
+hide unlinked
+@enduml

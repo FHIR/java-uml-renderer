@@ -1,0 +1,47 @@
+@startuml a-plus
+A -> B ++ : call
+B --> A : r
+@enduml
+@startuml b-minus
+A -> B ++ : call
+B --> A -- : r
+@enduml
+@startuml c-create
+A -> B ** : make
+B -> B : hi
+@enduml
+@startuml d-destroy
+A -> B : x
+A -> B !! : kill
+@enduml
+@startuml e-plus-colour
+A -> B ++ #lightblue : call
+B --> A -- : r
+@enduml
+@startuml f-double
+A -> B ++ : c1
+B -> C ++ : c2
+C --> B -- : r2
+B --> A -- : r1
+@enduml
+@startuml g-minus-plus
+A -> B ++ : c
+B -> C ++ : c2
+C -> B --++ : ret and again
+B -> A -- : r
+@enduml
+@startuml h-reverse
+B <- A ++ : rev
+B --> A -- : r
+@enduml
+@startuml i-no-label
+A -> B ++
+B --> A --
+@enduml
+@startuml j-self
+A -> A ++ : s
+A --> A -- : e
+@enduml
+@startuml k-error-minus-nothing
+A -> B -- : x
+@enduml

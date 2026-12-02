@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "58f61d97cab52310e3f9d26ce17fdf459dd0568aadd2ec5dbe247be85a4ee84a",
+  "expanded_sha256": "57a8fcbc6afc4b7a70e77ccfde71f0a71bd234e8d11855f5d88ddd81bd508fff",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 2894,
+      "sha256": "87c28fe12f664bbc01f6ca5663d2ccad51e08a096dab7e98b492f2a7f176333d"
+    },
+    {
+      "name": "b-wrap-100.svg",
+      "bytes": 4313,
+      "sha256": "1a46cec122f3f020914fb4ae51d7af2e9a2d3fc9ee979dc5ddfbfeb009f6a55a"
+    },
+    {
+      "name": "c-wrap-60.svg",
+      "bytes": 3975,
+      "sha256": "880ee212f87e3970b1e1940eba3da0b0f5d8c886885f65f2cc5236fdcb1da25f"
+    },
+    {
+      "name": "d-wrap-self.svg",
+      "bytes": 3095,
+      "sha256": "2c893e297be91cd75224e0896a4cc397359ae4210645bc24071539421c44a6c5"
+    },
+    {
+      "name": "e-wrap-no-spaces.svg",
+      "bytes": 3039,
+      "sha256": "2e05a1af48baa65e23ca4793c020e69816ae97a063f8c7d980226d6b4306b167"
+    },
+    {
+      "name": "f-wrap-explicit-newlines.svg",
+      "bytes": 3950,
+      "sha256": "b3aa2aecd5b0da496e58ce21000fba6b68316c49c7223f822b3d16d8e6681cae"
+    },
+    {
+      "name": "g-wrap-reverse.svg",
+      "bytes": 4329,
+      "sha256": "e5ced90c6945aa850668311f4270467e704434966514e7a5e1729259d0b3352e"
+    },
+    {
+      "name": "h-wrap-0.svg",
+      "bytes": 2901,
+      "sha256": "a609ed4a05db0098b3990be614e5977df7db932349498817e0f67ff0d8595fe4"
+    },
+    {
+      "name": "i-wrap-not-notes.svg",
+      "bytes": 3245,
+      "sha256": "4cd88f6d95718d4fc4dee8c49d3c9b426c7dfa6e1c96f97fb29e8be46e5d4aaf"
+    },
+    {
+      "name": "j-wrap-big.svg",
+      "bytes": 4636,
+      "sha256": "6170deb4d6a4fd04115c02ceaab6ee30322454a21608d909615686c1e478041f"
+    },
+    {
+      "name": "k-wrap-numbered.svg",
+      "bytes": 4407,
+      "sha256": "60c5c4e4b05315bfdb1ba5c5d8c5593b46d672bd71e307f75d2e17b1abee134f"
+    },
+    {
+      "name": "l-note-max-width.svg",
+      "bytes": 4518,
+      "sha256": "d956203d9b726125030efbe55710a0bbe41f177ff8d481bec81b837fd65b3980"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.02
+}

@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ab54cba793ec3db76faa49cf7574e74a19e6f0cab4c1b01d4123548269661d27",
+  "expanded_sha256": "197552411257486a13edfd072e8ec78e5f64123804404da5d1ee9fdd1a04f8fb",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-basic.svg",
+      "bytes": 3703,
+      "sha256": "66a7a9c70025db22fb318135bc94249c476924045776e358dbdc0fe8492876e7"
+    },
+    {
+      "name": "b-first-last.svg",
+      "bytes": 3772,
+      "sha256": "978d626182c1982ad75f19403135491e077b9f926b7ba29d6fe3135952cf82dd"
+    },
+    {
+      "name": "c-long.svg",
+      "bytes": 3770,
+      "sha256": "e5edf767861c751d331f1b24a7eed16450b05a5ad75a57c61f50b5b4ef437c1c"
+    },
+    {
+      "name": "d-no-text-error.svg",
+      "bytes": 3510,
+      "sha256": "20cf95ef42d96efa5758c6d28b3ea4caf25110372862ad321ff69fe0a50fd252"
+    },
+    {
+      "name": "e-creole.svg",
+      "bytes": 3998,
+      "sha256": "4f16141fcf568606f0c910533fe10d07111e8a2b56793f1d3197214428fb8648"
+    },
+    {
+      "name": "f-consecutive.svg",
+      "bytes": 4197,
+      "sha256": "0cb51459d2f243f0f3974d2934a91c68d651c9c359908170ce4bbbcb5e0c7014"
+    },
+    {
+      "name": "g-in-group.svg",
+      "bytes": 4281,
+      "sha256": "88140e65dec9ce1a90e2a7c9404a48af1d049e174618c836531ab9723b0f590f"
+    },
+    {
+      "name": "h-multi-eq.svg",
+      "bytes": 3725,
+      "sha256": "91efd661e05195a9ce463eab140d2fcb17c96e8593bf93dd1a6dca65c6b5b31b"
+    },
+    {
+      "name": "i-wide-diagram.svg",
+      "bytes": 3715,
+      "sha256": "d4dd0aeec1a72765dd2f9fdb7ad3b1b8e2fde732a3c13069672889a74ab5d990"
+    },
+    {
+      "name": "j-colour.svg",
+      "bytes": 3706,
+      "sha256": "ce202f2265cc1649ca068bc9cf1e2d8f95313262a5d78b84f5cbd38fecb247fb"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.11
+}

@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0f9d1d0ca42afbb69107546932b96b1c1042a32222761b53326c5c3cf9fe4893",
+  "expanded_sha256": "d8c0d4c7486591532ba2fd35afc8549d343e0594bdfae69008aa6914301f1cfc",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-basic.svg",
+      "bytes": 3447,
+      "sha256": "b42e131491327a947d5a44596ef42683abb9cc1313a3b864b7c51186034b037a"
+    },
+    {
+      "name": "b-rightmost.svg",
+      "bytes": 3484,
+      "sha256": "aac69bf6ccd00ebce71f1e5cc086ab216c67b96dd9559e74ff281dddd84d06ce"
+    },
+    {
+      "name": "c-dotted.svg",
+      "bytes": 2706,
+      "sha256": "c6f14eb12e5fd9336f85712ca45438619d97d3728c8bee95de74c83ccffa3252"
+    },
+    {
+      "name": "d-multiline.svg",
+      "bytes": 3633,
+      "sha256": "d26b6bf4117797bed1eefcb44259b9eca54ed87dd83eeb324c654dd02b04b090"
+    },
+    {
+      "name": "e-nolabel.svg",
+      "bytes": 3271,
+      "sha256": "23ef153d51faf87a58bc402e683f9054196ea82c5002b7969caab9840c47148c"
+    },
+    {
+      "name": "f-reverse.svg",
+      "bytes": 3431,
+      "sha256": "1e59a9447c1e6ce5838774b68808922dd2aebacfeb2a56006158d02c201c105d"
+    },
+    {
+      "name": "g-thin-and-others.svg",
+      "bytes": 4834,
+      "sha256": "d272deadf55e9b2026d1374eba4c13b75a601a5c366b92472eaccf0af2f7630a"
+    },
+    {
+      "name": "h-long-label-mid.svg",
+      "bytes": 4975,
+      "sha256": "cf208bebdf11ca26099d9f8df3ceafa815e0ab9784d5239993fb7fb8a6b2c87b"
+    },
+    {
+      "name": "i-with-activation.svg",
+      "bytes": 4281,
+      "sha256": "bde037749f251a1e0895356895d8f0c0bf12c9117f4c4c97b0ac824877c02f65"
+    },
+    {
+      "name": "j-self-then-note.svg",
+      "bytes": 2757,
+      "sha256": "8582268964686748a89a01ed2f0fef213c5723df79ac11f0329c43f696af813d"
+    },
+    {
+      "name": "k-self-adjacent-wide.svg",
+      "bytes": 3506,
+      "sha256": "4d91fcde8ad2794023dd09230a6bc4dc4122d8530016d9eb0d43d16d2730a078"
+    },
+    {
+      "name": "l-two-selfs.svg",
+      "bytes": 4277,
+      "sha256": "594b1e4a260398d7723742ad7aeaf2dca77ca56f56d887e2b8d2f02eca967be3"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.13
+}

@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ba0a57d2ae9587ff443bf622280b128712e98b7b840af9f34bdee910cfee59f7",
+  "expanded_sha256": "f24ecc503203184c8eb65abf8ab26a6ec8fefb3fa56d55162b76f3d0e82c7fb6",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-plain.svg",
+      "bytes": 3910,
+      "sha256": "10172d0c37926edd3f0bc4e22068da2c7f03f0eea06a76936a4a861747ca7a58"
+    },
+    {
+      "name": "b-text.svg",
+      "bytes": 4025,
+      "sha256": "2bffc905ef223a47a6f926ef48263ddd7e9e588b76e84797101b6120a4647104"
+    },
+    {
+      "name": "c-first-last.svg",
+      "bytes": 4153,
+      "sha256": "85ae7c6f2fe6320efb8579e7e067ec2b17580d9814a5c70f440dab5542377345"
+    },
+    {
+      "name": "d-consecutive.svg",
+      "bytes": 4154,
+      "sha256": "203a796ff2e3a7dec28048a70400e240414676f0d7b3a955114a70b43ab41015"
+    },
+    {
+      "name": "e-long-text.svg",
+      "bytes": 4125,
+      "sha256": "d93c4fd494b8cc109dffd4519f88ecdd658d59d28738e849073efefaec94924c"
+    },
+    {
+      "name": "f-in-group.svg",
+      "bytes": 4441,
+      "sha256": "0afb16181cc395f8e46a9f8e8f165da75d64944e3ef14ffd6dc264e0f0d8a5f4"
+    },
+    {
+      "name": "g-with-activation.svg",
+      "bytes": 4757,
+      "sha256": "d679734f6907be0a62ba47f47f1ba4cebbbc7c9e5f2ba2e5b2328f1314807bc8"
+    },
+    {
+      "name": "h-multiline-text.svg",
+      "bytes": 4090,
+      "sha256": "3b96411894809d3c2396a4ae27701214a286fef0aebaf6c5b1f5e3bcb93a29fd"
+    },
+    {
+      "name": "i-four-dots-error.svg",
+      "bytes": 2634,
+      "sha256": "e7bc56f9971550e1984c9c5127af6d736ae93b51492588149305f85c1865ab8e"
+    },
+    {
+      "name": "j-creole.svg",
+      "bytes": 4314,
+      "sha256": "337a86f9b2904143c7282e7cda264af7aeacd11a25e910cb3e80a4dbe18653a7"
+    },
+    {
+      "name": "k-delay-only.svg",
+      "bytes": 923,
+      "sha256": "bc53508032180f389f2d5a180ccb96e75aaaa3a5e996faeae723ddcfd2f61b25"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.95
+}

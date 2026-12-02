@@ -1,0 +1,56 @@
+@startuml a-plain
+A -> B : x
+...
+B -> A : y
+@enduml
+@startuml b-text
+A -> B : x
+... some time passes ...
+B -> A : y
+@enduml
+@startuml c-first-last
+...
+A -> B : x
+...
+@enduml
+@startuml d-consecutive
+A -> B : x
+...
+...
+B -> A : y
+@enduml
+@startuml e-long-text
+A -> B : x
+... a long delay description that is wider than the diagram ...
+B -> A : y
+@enduml
+@startuml f-in-group
+alt c
+A -> B : x
+...
+B -> A : y
+end
+@enduml
+@startuml g-with-activation
+A -> B ++ : x
+...
+B --> A -- : y
+@enduml
+@startuml h-multiline-text
+A -> B : x
+... line one\nline two ...
+B -> A : y
+@enduml
+@startuml i-four-dots-error
+A -> B : x
+....
+B -> A : y
+@enduml
+@startuml j-creole
+A -> B : x
+... **bold** //it// ...
+B -> A : y
+@enduml
+@startuml k-delay-only
+...
+@enduml

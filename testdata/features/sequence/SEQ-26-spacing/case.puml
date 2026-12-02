@@ -1,0 +1,53 @@
+@startuml a-triple-bar
+A -> B : x
+|||
+B -> A : y
+@enduml
+@startuml b-numeric
+A -> B : x
+||45||
+B -> A : y
+@enduml
+@startuml c-consecutive
+A -> B : x
+|||
+|||
+B -> A : y
+@enduml
+@startuml d-zero
+A -> B : x
+||0||
+B -> A : y
+@enduml
+@startuml e-large
+A -> B : x
+||200||
+B -> A : y
+@enduml
+@startuml f-first-last
+|||
+A -> B : x
+|||
+@enduml
+@startuml g-in-group
+alt c
+A -> B : x
+|||
+B -> A : y
+end
+@enduml
+@startuml h-with-activation
+A -> B ++ : x
+||30||
+B --> A -- : y
+@enduml
+@startuml i-one
+A -> B : x
+||1||
+B -> A : y
+@enduml
+@startuml j-error-spaced
+A -> B : x
+|| 45 ||
+B -> A : y
+@enduml

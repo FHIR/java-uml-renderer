@@ -1,0 +1,52 @@
+@startuml a-ref-two
+A -> B : x
+ref over A, B : see other
+B -> A : y
+@enduml
+@startuml b-ref-one
+A -> B : x
+ref over B : single
+B -> A : y
+@enduml
+@startuml c-ref-multiline
+A -> B : x
+ref over A, B
+line one
+line two
+end ref
+@enduml
+@startuml d-ref-wide
+A -> B : x
+ref over A, B : a reference body text that is quite long
+B -> A : y
+@enduml
+@startuml e-ref-three
+A -> C : x
+ref over A, B, C : spanning three
+@enduml
+@startuml f-ref-creole
+A -> B : x
+ref over A, B : **bold** and //it//
+@enduml
+@startuml g-ref-in-group
+alt c
+A -> B : x
+ref over A, B : inside
+end
+@enduml
+@startuml h-ref-colour-err
+A -> B : x
+ref over A, B #lightblue : coloured
+@enduml
+@startuml h2-ref-colour-before
+A -> B : x
+ref over A, B : plain
+@enduml
+@startuml i-ref-first
+ref over A, B : first
+A -> B : x
+@enduml
+@startuml j-ref-link
+A -> B : x
+ref over A, B : [[https://example.org/a go here]]
+@enduml

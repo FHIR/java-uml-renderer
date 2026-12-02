@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0b285afbf1b6d112b20cfebf4e32f6a5a852165227437507a7048d1bd2eaafb6",
+  "expanded_sha256": "fad39d5d0e5e3d0444d5dd990235c24aa98e1c6ae97d2a300beefa6e38607c97",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-left.svg",
+      "bytes": 3295,
+      "sha256": "28386e274c5d596623756d252507fba7bb385f3627e0eaef02e7999d2857d742"
+    },
+    {
+      "name": "b-center.svg",
+      "bytes": 3296,
+      "sha256": "0c28718cbf8d3c49ea237982afdbec57f3e0ea4c4aee96d7d178a62318a19461"
+    },
+    {
+      "name": "c-right.svg",
+      "bytes": 3304,
+      "sha256": "499b09d9625519af2af6f1d005f6a6be4f2de86b4ac479da08cc6e92fc7ed5d9"
+    },
+    {
+      "name": "d-direction.svg",
+      "bytes": 3304,
+      "sha256": "1b68aa6959da2f35d815eb9fe93548881515ad90c8521b74bce0fd12a240dee4"
+    },
+    {
+      "name": "e-alignment-name.svg",
+      "bytes": 3304,
+      "sha256": "1206ba62dd0acb65ad042f88ce3a20daf57fb6bd47df73598ffff553a8789cfd"
+    },
+    {
+      "name": "f-self-center.svg",
+      "bytes": 3442,
+      "sha256": "a88d0b64f683e452aa95c83ade30a66e2ab5d46985e1298a8a5c739237c59681"
+    },
+    {
+      "name": "g-multiline-right.svg",
+      "bytes": 3369,
+      "sha256": "0e511a44512bbf00f0ab7c4f9ac6b5bcca9db054c7fe869cee39c3e13966d62a"
+    },
+    {
+      "name": "h-wide-gap.svg",
+      "bytes": 4730,
+      "sha256": "f1932697adc2ef3185e20ee09cb61e6f5d61a63d0453727d2141ce2508f12f83"
+    },
+    {
+      "name": "i-direction-reversed.svg",
+      "bytes": 3300,
+      "sha256": "1620f56bb4c7dfac1cd591de1ff085253a1146d7bc59300f8b1b54ef4fb420be"
+    },
+    {
+      "name": "j-bad-value.svg",
+      "bytes": 2848,
+      "sha256": "a4d2af863846c2f2ac755324f190cecc083018074a01859730760f350b3131d1"
+    },
+    {
+      "name": "k-reply-align.svg",
+      "bytes": 3325,
+      "sha256": "991debfac8cb9fa230fdf8c7f89974a07e0064d97a7a60bbaec9dfad5ac98384"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.11
+}

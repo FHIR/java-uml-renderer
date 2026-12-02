@@ -1,0 +1,55 @@
+@startuml a-left
+skinparam sequenceMessageAlign left
+A -> B : a label here
+B -> A : back
+@enduml
+@startuml b-center
+skinparam sequenceMessageAlign center
+A -> B : a label here
+B -> A : back
+@enduml
+@startuml c-right
+skinparam sequenceMessageAlign right
+A -> B : a label here
+B -> A : back
+@enduml
+@startuml d-direction
+skinparam sequenceMessageAlign direction
+A -> B : a label here
+B -> A : back
+@enduml
+@startuml e-alignment-name
+skinparam sequenceMessageAlignment center
+A -> B : a label here
+B -> A : back
+@enduml
+@startuml f-self-center
+skinparam sequenceMessageAlign center
+A -> A : self label
+A -> B : x
+@enduml
+@startuml g-multiline-right
+skinparam sequenceMessageAlign right
+A -> B : first\nsecond line longer
+B -> A : x
+@enduml
+@startuml h-wide-gap
+skinparam sequenceMessageAlign center
+A -> B : x
+A -> C : a far message with a long label
+C -> A : y
+@enduml
+@startuml i-direction-reversed
+skinparam sequenceMessageAlign direction
+B <- A : reversed
+B -> A : forward
+@enduml
+@startuml j-bad-value
+skinparam sequenceMessageAlign diagonal
+A -> B : a label here
+@enduml
+@startuml k-reply-align
+skinparam sequenceReplyMessageAlign right
+A -> B : a label here
+B --> A : reply
+@enduml

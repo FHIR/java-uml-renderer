@@ -1,0 +1,51 @@
+@startuml a-default
+actor A
+A -> B : x
+@enduml
+@startuml b-awesome
+skinparam actorStyle awesome
+actor A
+A -> B : x
+@enduml
+@startuml c-hollow
+skinparam actorStyle hollow
+actor A
+A -> B : x
+@enduml
+@startuml d-awesome-colour
+skinparam actorStyle awesome
+actor A #pink
+A -> B : x
+@enduml
+@startuml e-hollow-colour
+skinparam actorStyle hollow
+actor A #pink
+A -> B : x
+@enduml
+@startuml f-awesome-multi
+skinparam actorStyle awesome
+actor "Two\nLines" as A
+actor B
+A -> B : x
+@enduml
+@startuml g-bad-style
+skinparam actorStyle bogus
+actor A
+A -> B : x
+@enduml
+@startuml h-awesome-footbox-hidden
+skinparam actorStyle awesome
+hide footbox
+actor A
+A -> B : x
+@enduml
+@startuml i-explicit-stick
+skinparam actorStyle stick
+actor A
+A -> B : x
+@enduml
+@startuml j-awesome-stereotype
+skinparam actorStyle awesome
+actor A <<human>>
+A -> B : x
+@enduml

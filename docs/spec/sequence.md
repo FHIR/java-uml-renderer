@@ -1,0 +1,551 @@
+# Sequence diagrams: observable behaviour
+
+Status: measured 2026-12-02 on the pinned oracle (PlantUML 1.2026.10, Smetana layout pragma, SANDBOX
+profile, SVG without metadata, macOS, Java 21; see each `oracle.json`). Written for WP-1.7. This
+describes what the output looks like and what input the oracle accepts, not how it is produced.
+Clean-room: every statement comes from probes we wrote (`testdata/features/sequence/`), from the corpus,
+and from the public language documentation used only as a list of feature names.
+
+Related: [defaults.md](defaults.md) (palette, fonts, widths, canvas), [oracle-svg-structure.md](oracle-svg-structure.md)
+(markers). Numbers already settled in defaults.md are repeated only where this document adds a condition
+or a correction. Corrections to defaults.md found while writing this spec are listed in section 13.
+
+## 0. Conventions
+
+- Lengths are SVG user units, absolute, as in the oracle output. "Lifeline x" is the x of the dashed line
+  (the centre of the head box). `M` is the y of a message shaft. `Mp` is the `M` of the previous message.
+  `w` is a measured text width (the oracle's `textLength`); `wB13` is the width in bold 13 px.
+- A probe is cited as `SEQ-nn/image`: folder `testdata/features/sequence/SEQ-nn-<slug>/`, source `case.puml`
+  (one `@startuml <image>` block per variant), output `official/<image>.svg`. A block the oracle rejects has
+  no SVG; `official/oracle.json` lists the error. Those blocks are deliberate cases: our parser must fail on
+  them too. Case folders are indexed in section 15.
+- "Exact" means every probe checked agrees to within 0.01. Other fits state a residual.
+- Numbers that depend on text width are for the probe machine's sans-serif (defaults.md section 2).
+- Line heights: 13 px line `L13` = 15.311; 14 px line = 16.488; 12 px line = 14.133; 11 px line = 12.96.
+- `headBottom` = 40.488 for a one line plain participant (heads of other kinds: section 2.2).
+
+## 1. Source recognition and errors
+
+### 1.1 General rules
+
+- Keywords are case-insensitive (`Alt` / `End`, SEQ-19/z). Participant names are case-sensitive (SEQ-04/i).
+- One statement per line, except bodies between `[` and `]` (SEQ-06) and `note ... end note` / `ref ... end ref` blocks.
+- A label starts after the first `:`; later colons belong to the label (`A -> B : x : y` shows `x : y`, SEQ-07/h).
+  An empty label equals no label (SEQ-07/k). Spaces around arrows and colons are optional (SEQ-07/b).
+- `\n` inside a label, note, divider, delay, group title or participant name is a line break
+  (SEQ-07/l, SEQ-21/p, SEQ-25/h, SEQ-01/e). Label text is Creole (bold, italic, links, lists).
+- Arrow length is irrelevant: `->`, `--->` draw the same; two or more dashes make the shaft dotted (SEQ-07/m).
+- Colours are `#name` or `#rgb` / `#rrggbb`. They are written in the shortest hex form (`red` becomes `#F00`,
+  `lightblue` `#ADD8E6`, `pink` `#FFC0CB`, `orange` `#F80`, `lightgreen` `#90EE90`, `Crimson` `#DC143C`).
+  An unknown name is the error `No such color` (SEQ-05/j).
+
+### 1.2 Which kind of diagram it is
+
+The input carries no kind marker (the corpus uses `@startuml`). The oracle decides from the statements:
+
+| Source | Result | Probe |
+|---|---|---|
+| Only message lines between words of letters, digits, `_`, `.` or non-ASCII letters (`Äpfel`, `1`, `my_a`, `a.b`) | sequence | SEQ-04/e, g, q, s |
+| `my-a -> my-b` (hyphen in an unquoted name) | CLASS diagram, no error | SEQ-04/h, r |
+| `Svc:One -> Svc:Two` (colon in an unquoted name) | STATE diagram | SEQ-04/d |
+| The same names in double quotes | sequence | SEQ-04/n, o |
+| `A -[dashed]> B`, `A -[thickness=3]> B` with undeclared names | CLASS diagram | SEQ-11/c-dashed-dotted-undeclared-is-class |
+| The same lines after `participant A` / `participant B` | sequence | SEQ-11/c2, e2 |
+| `participant my-svc` (unquoted hyphen, even in a declaration) | error `Syntax Error?` at that line | SEQ-04/m |
+| `...` as the only statement | DESCRIPTION diagram | SEQ-25/k |
+| `hide unlinked` and then declarations only | error `Syntax Error?` (assumed type: class) | SEQ-29/d |
+
+For the corpus, declarations are nearly always present. The implementation rule: any sequence-only statement
+(participant keywords, `activate`, notes over participants, groups, `autonumber`, ...) makes the diagram a sequence
+diagram; a diagram of bare messages is a sequence diagram only when both names pass the pattern in row 1. The decision for
+mixed input is unmeasured (section 14). A bare name `A` alone is an error (SEQ-04/j, l).
+
+### 1.3 Errors the oracle reports
+
+`oracle.json` gives the 1-based file line of the offending statement and a message. No image is written for that block.
+
+| Message | Cause (probe) |
+|---|---|
+| `Syntax Error?` | no rule matches: bare name `A` (SEQ-04/j, l); `participant ""` (SEQ-01/i); `A - > B` (SEQ-07/g); `A -->>> B` (SEQ-09/g); `A ->\ B` (SEQ-09/c2); `A ?-> B`, `? -> A` (SEQ-10/d, d2, d3); `A --> ] -- : x` with a space before `]` (SEQ-10/g2); `-[bogus]>` and `-[thickness=0.5]>` (SEQ-11/j, e3); `activate B #FFBBBB;line:red` (SEQ-12/n); `autonumber abc` (SEQ-18/o); `par` + `and` (SEQ-19/e-par-err-and); `and` outside a group (SEQ-19/y); `note over : text` (SEQ-21/f2); `note right of B` without text (SEQ-21/t); `ref over A, B #c : text` (SEQ-23/h); `\|\| 45 \|\|` (SEQ-26/j); `participant "n" as Y [` body (SEQ-06/c, k); `participant X [` never closed (SEQ-06/f) |
+| `No such color` | unknown colour name; also every `;line:..`, `;text:..`, `;line.bold`, `;line.dashed` suffix on a participant colour (SEQ-05/c, c2-c5, j) and `-[plain]>` and `-[thickness=3]>` in a sequence (SEQ-11/c3, e2) |
+| `Cannot create group` | `end` or `else` with no open group (SEQ-19/t, u) |
+| `Missing starting box` | `end box` with no `box` (SEQ-27/m) |
+| `Nowhere to return to.` | `return` before any message (SEQ-15/h) |
+| `After create command, you have to send a message to "C"` | `create C` not followed by a message to C (SEQ-16/g) |
+| `You should send a mail to plantuml@gmail.com with this log (V1.2026.10) java.lang.IllegalArgumentException` | `participant X [` followed directly by `]` (SEQ-06/e) |
+
+Not errors (they render): `deactivate` of something not active (SEQ-12/f); a second `destroy` (SEQ-16/h); a message to a destroyed
+participant (SEQ-16/i); an unclosed `activate` or group (SEQ-12/e, SEQ-19/s); a group with no messages (SEQ-19/j); `||0||`
+(SEQ-26/d); `====` with no text (SEQ-24/d); `....` (SEQ-25/i); a bad value of `sequenceMessageAlign`, `lifelineStrategy` or
+`actorStyle` (ignored, SEQ-31/j, SEQ-32/g, SEQ-37/g); `A ->` with no target (an 18 long stub with a head, SEQ-04/k);
+`A -> B -- : x` when nothing is active (SEQ-13/k); `note right of Zed` with an undeclared name (creates `Zed`, SEQ-21/u).
+
+### 1.4 Warning banners drawn into the diagram
+
+Three inputs are accepted but the oracle draws a notice at the top of the image:
+
+- Geometry: a `rect` at (8, 8), height `5 + 11.64 n` for `n` lines, width = widest line + 10, `fill="#FFC"`,
+  `stroke:#FD8;stroke-width:3`, `rx=ry=2.5`. Each line is a 10 px `text` with `font-family="monospace"` at x=15, first baseline
+  y=18.64, pitch 11.64. Everything else is shifted down by `height + 5` (21.64 for one line, 79.84 for six).
+- `skinparam ParticipantPadding N` (any case; the corpus uses it in 36 places): ignored, with six lines:
+  `'skinparam ParticipantPadding' is ignored: use a style instead`, `<style>`, `participant {`, `Padding N`, `}`, `</style>`
+  (SEQ-33/b, d, e, f, h, j). Participant spacing is unchanged.
+- A note written with a leading `/` (`/ note right of B : x`): one line, `The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.`
+  The note is placed on the previous note's row (section 8.2). SEQ-22/d, h.
+
+## 2. Participants (SEQ-01 to SEQ-06)
+
+### 2.1 Declaration forms (SEQ-01, SEQ-02, SEQ-03)
+
+Keywords: `participant`, `actor`, `database`, `control`, `entity`, `boundary`, `collections`, `queue`.
+
+- `participant Name`; `participant "Any text" as Alias`; `participant Alias as "Any text"`. The unquoted form `participant N as O`
+  displays `N` and names it `O` (SEQ-01/b). A name that is neither declared nor an alias creates a new participant (SEQ-01/b: `N` in `O -> N`).
+- A second declaration reusing an existing alias is ignored (first wins; SEQ-01/j renders `A`, `A`: the first `A` and the implicit `A` of `X -> A`).
+  Declaring the same display name with another alias adds a participant (SEQ-01/d).
+- Page order is the order of first appearance in a declaration, a message or a note (SEQ-01/c, SEQ-04/a, b, SEQ-07/e: `A -> D` then `B -> C` gives A, D, B, C), then modified by `order` (2.3).
+- Names like `note1`, `end1`, `Title` are fine (SEQ-01/g). Unquoted names: letters, digits, `_`, `.`, non-ASCII letters. Anything else must be quoted
+  (SEQ-01/h: `"Q&A <svc>"`, `"a/b-c.d"`; SEQ-04/o, p). A quoted name may hold `:` and `-`.
+- `"Two\nLines"` makes a two line name (SEQ-01/e, SEQ-02/d). Display text is Creole; a `[[url text]]` link makes only its text the link (section 9).
+- Every kind takes the same colour, stereotype, alias and `order` parts (SEQ-02/b, c, SEQ-03/i, k).
+- `create` accepts a kind (`create actor C`, SEQ-16/c).
+
+### 2.2 Head and tail geometry (SEQ-02, SEQ-03)
+
+Plain `participant`: defaults.md 4.1 (box `w + 14` wide, `L14 + 14` = 30.488 high, text 7 in, baseline 20.535 below the top, neighbours at least 10 apart).
+Head and tail (footbox) are the same drawing. Outlines are stroke 0.5 `#181818`, fill `#E2E2F0` unless coloured. The lifeline passes
+through the centre of the glyph and starts 1 below the head's drawn bottom.
+
+| Kind | Drawing | Probe |
+|---|---|---|
+| `actor` | circle r=8 at the top; body: vertical 27 long, arms 26 wide, legs 15 down and 13 out (one `path`, `fill none`); name 14 px, left edge at the glyph centre minus half the text; whole head 69 high | SEQ-02/a |
+| `boundary` | vertical bar 24 high, horizontal bar 17 long, circle r=12 to the right; name under the glyph | SEQ-03/d |
+| `control` | circle r=12 with a small filled arrow polygon (6 wide, 10 high) on its top | SEQ-03/b |
+| `entity` | circle r=12 with a 24 long line 14 under its centre | SEQ-03/c |
+| `database` | cylinder 36 wide, 46 high, top arc `path` 20 below the top (stroke only) | SEQ-03/a |
+| `collections` | two `rect`s offset (4, 4), both `w + 14` wide (36.33 for `Col`), no `rx`; the text on the front one | SEQ-03/e |
+| `queue` | rounded tube `path`, end arc 5 wide, second arc stroke only; name on the tube | SEQ-03/f |
+
+In a diagram that mixes kinds a plain box is lowered until all heads share one bottom edge (SEQ-03/h: box top y=55 next to an actor). A colour `#c` fills the glyph shape only
+(SEQ-03/i, SEQ-02/c). The text of actor, control, entity, boundary and database is under or beside the glyph and has no box. Multi-line names stack 16.488 apart (SEQ-02/d).
+A stereotype adds an italic `«name»` line above the name (SEQ-03/k).
+
+### 2.3 Colour, stereotype, order, spot (SEQ-05)
+
+- `#colour` fills the head and tail (SEQ-05/a). `#c1/c2`, `#c1|c2`, `#c1\c2` are two-stop linear gradients, `fill="url(#id)"` with a random id: `/` runs from top left to bottom right (`x1=0% y1=0% x2=100% y2=100%`), `|` left to right (`y1=y2=50%`), `\` from bottom left to top right (`y1=100% y2=0%`). SEQ-05/b.
+- `;line:red`, `;text:blue`, `;line.bold`, `;line.dashed` after a participant colour are all `No such color` errors on this oracle (SEQ-05/c, c2-c5).
+- `<<name>>` after the name adds a first line `«name»` (guillemets, 14 px, same weight as the name). The box is 46.977 high (one stereotype line plus a one line name); a two line name gives 63.465 (SEQ-05/d, h).
+  The stereotype is centred over the longer line. On an `actor` the stereotype is drawn above the name, under the figure (SEQ-05/k).
+- `<< (C,#ADD1B2) text >>` draws a spot: circle r=11 with the glyph outline path, left of the text, then `«text»` (SEQ-05/g). `<< (X,orange) >>` draws the spot with no text.
+- `order N`: participants are sorted by `order` ascending; participants without `order` count as 0 and keep declaration order among themselves; ties keep declaration order; negative values sort first
+  (SEQ-05/e, f, l, m, n). Implicit participants take part in the same sort.
+- All parts together: `participant A as "Name" <<s>> order 5 #lightgreen` (SEQ-05/i).
+
+### 2.4 Multi-line body (SEQ-06)
+
+`participant X [` ... `]` (closing bracket alone on its line): lines centred, pitch 16.488; box width = widest line + 14 (SEQ-06/a: 91.22 for `second line`). Creole is interpreted
+(`=Title` a bold 18 px line, `----` a rule across the box, SEQ-06/b). Colour and stereotype may precede `[` (SEQ-06/h, i); `actor X [..]` works (SEQ-06/g). **`database X [..]` is not sequence
+syntax: the diagram becomes a description diagram (SEQ-06/d).** A body after `"n" as Y` is an error (SEQ-06/c, k); an empty body an internal error (SEQ-06/e).
+
+### 2.5 Implicit participants (SEQ-04)
+
+A name used in a message, a note position or `activate` and not declared is created in order of first use and drawn as a plain `participant` (SEQ-04/a-c, SEQ-21/u, SEQ-12/m).
+
+## 3. Messages (SEQ-07 to SEQ-11)
+
+### 3.1 Vertical placement (exact)
+
+- First message line: `M1 = headBottom + 15 + 15.311 L` (`L` = label lines, 0 if unlabelled): 70.80 one line, 55.49 unlabelled, 101.42 three lines (SEQ-07/l, SEQ-08/d, SEQ-07/b). With an actor head (bottom 85.49): 115.80.
+- Next message line: `M = Mp + 15.311 L + 14` (29.311 for one line, 14 unlabelled, 44.622 for two). The last label line's baseline is 4.742 above the shaft; further lines are 15.311 apart above it (SEQ-07/l).
+- A self message adds 13 after its own line: `M = Mp + 13 + 15.311 L + 14` (SEQ-08/a, d, l).
+- `|||`, `||N||` add 25, N before the next message; `...` adds 28 and more (sections 8.4, 8.5).
+- A hidden message (`-[hidden]>`) keeps its row (SEQ-11/k: 70.8 then 129.42 with one hidden in between) and draws nothing.
+- A hidden label keeps the row: label-less message pitch is 14, not 0 (SEQ-07/b).
+
+### 3.2 Horizontal placement
+
+- First participant: lifeline `10 + w/2` (21.83 for a 23.66 head). Between neighbours: `d = max(w1/2 + w2/2 + 10, wMax + 24)`, `wMax` the widest single-line label of messages **between that pair**. Exact on 47 plain probes (max residual 0.001, section 12 F1).
+  The 24 is 7 before and 17 after the label.
+- When the target lifeline carries an activation bar the label-driven distance grows by 5 (SEQ-12/l, SEQ-15/a: +5.00; the head-driven minimum is not changed, SEQ-12/a).
+- A message over several lifelines (`A -> D`) needs the sum of the gaps to be at least `w + 24`; the shortfall is spread over the gaps (SEQ-07/e; defaults DEF-19/a).
+- Label start x: left-to-right message: left lifeline + 7 (bar right edge + 7 when the left end is activated). Right-to-left message (head at the left): left lifeline + 17 (SEQ-07/a `B --> A`: 38.83 for a lifeline at 21.83; SEQ-07/j: 38.03 for 21.03).
+  This depends on direction on the page, not on spelling: `B <-- A` drawn left to right starts at +7 (SEQ-07/a `rev dotted`).
+- Shafts: filled head: shaft ends 6 before the target lifeline (tip 2 before); with a bar on the target the tip is the bar's left edge. Open heads end the shaft at the tip + 1 (thin) (section 3.4).
+  A right-to-left shaft starts 4 after the head tip (tip at lifeline + 1, shaft start at lifeline + 5). Leaving an activated lifeline the shaft starts at the bar's edge (+0 right edge going right; bar left edge minus 1 going left, SEQ-12/a: 26.83 = 16.83 + 10; 48.69 = 49.69 - 1).
+
+### 3.3 Self messages (SEQ-08)
+
+- Shape: three `line`s: out to `x0 + 42`, down 13, back to `x0 + 1` (the head on the return, tip at `x0 + 1`). `x0` is the lifeline x, or the right edge of the active bar. Dotted self messages dash all three lines (SEQ-08/c, i).
+- Label above the first line at `x0 + 7`; multi-line labels grow upward (SEQ-08/d). Pitch: 3.1.
+- Extent: the next lifeline is at least `x0 + 50` away, or `labelEnd + 7` when the label is longer than the loop (SEQ-08/l: loop 63.83, next lifeline 71.83; SEQ-08/k: label ends 367.41, next lifeline 374.42; SEQ-08/h: label ends 260.14, next lifeline 267.14).
+  For the right-most participant `maxX = max(x0 + 50, labelEnd + 7)` feeds the canvas formula (SEQ-08/b: 160 wide).
+- Reversed (`A <- A`): the loop is drawn **left** of the lifeline (shaft 62.42 to 102.42 for a lifeline at 103.42, head on the right end), the label starts at x=17 (margin + 7) and participants move right to make room (SEQ-08/f).
+- With activation (SEQ-08/i, `A -> A ++` twice, then `--` twice): the out line starts at the right edge of the bar active before the message (21.83, 26.83, 31.83, 26.83) and is 42 long, or 47 when the message creates a bar (5 more for the new bar: 21.83 to 68.83, 26.83 to 73.83).
+  The return line ends at the right edge of the bar that is active afterwards (27.83 and 32.83 for the two created bars, 26.83 and 21.83 for the two that end).
+- Any arrow head may be used on a self message with the loop unchanged (SEQ-08/g: thin, half, lost, circle, both).
+- A self message with no label has the 13 drop and no label height (SEQ-08/e).
+
+### 3.4 Head shapes (SEQ-09)
+
+Coordinates relative to the head's left end at the message line; polygons `fill="#181818"`, stroke 1, miter joins.
+
+| Syntax | Drawing | Probe |
+|---|---|---|
+| `->` | four point polygon (0,-4) (10,0) (0,4) (4,0) | SEQ-07/a |
+| `->>` `-->>` | two `line`s from the tip, 10 back and 4 off axis; shaft extends 1 past the tip | SEQ-09/a |
+| `-\` | upper half head: polygon (0,-4) (10,0) (0,0) | SEQ-09/c |
+| `-/` | lower half head: (0,0) (10,0) (0,4) | SEQ-09/c |
+| `-\\` `-//` | the same halves as thin `line`s | SEQ-09/c |
+| `/-` `/--`, `\-` `\--` | at the left end: `/` upper half, `\` lower half (polygons) | SEQ-09/h |
+| `//-` `//--`, `\\-` | thin half heads at the left end (`//` upper, `\\` lower) | SEQ-09/c |
+| `->x` | two crossing `line`s, stroke-width 2, 10 square, centre 5 before the lifeline; the shaft ends at the centre | SEQ-09/d |
+| `->o` | `ellipse` r=4, `fill #000`, stroke `#181818` 1.5, centre 5 before the lifeline minus...; then a filled head 4 further in | SEQ-09/d |
+| `o->o`, `x->x`, `<->x`, `<->o` | the above at each end | SEQ-09/b, d, e |
+| `<->`, `<-->`, `<->>` | an arrow head at each end | SEQ-09/b |
+| `<<-`, `x<-`, `o<-` | reversed forms, mirrored | SEQ-09/a, h |
+| `->\` , `-->>>` | syntax errors | SEQ-09/c2, g |
+
+Dotted adds `stroke-dasharray:2,2` to the shaft only. `strictuml` removes the notch of filled heads (10.4).
+
+### 3.5 Incoming and outgoing (SEQ-10)
+
+- `[-> A : text`: the shaft starts at the left margin x=10 and ends 6 before A's lifeline. The label's **right edge** is 17 before A's lifeline; A is placed at `10 + wMax + 24` where `wMax` is the widest incoming label (SEQ-10/a: 134.41 = 10 + 100.41 + 24; the shorter label is right aligned, 62.43 to 117.41). Dotted `[-->` as usual. Works in the middle of a diagram (SEQ-10/e, f).
+- `A ->] : text`: label at lifeline + 7; the shaft ends at the same x for every outgoing message: tip = lifeline + 7 + wMax + 15 (SEQ-10/b: 136.33); canvas width `floor(tip + 12) + 1`.
+- `A <-] : text`, `[<- A : text`: mirror forms with the head at the left (SEQ-10/c).
+- `A ->? : text` is accepted (51 long stub, defaults); `A ?-> B` and `? -> A` are syntax errors (SEQ-10/d, d2, d3). `A ->` with no target is an 18 long stub with a head (SEQ-04/k).
+- With activation (`[-> A ++`, `A ->] --`) bars behave as for a normal message (SEQ-10/g3).
+
+### 3.6 Arrow colour and style (SEQ-11)
+
+- `-[#red]>`, `-[#0000FF]->`, `-[#Crimson]>`: shaft, head fill and head stroke take the colour; label stays black (SEQ-11/a, f, i). Also on reversed arrows, half heads and `->x` crosses (SEQ-11/g), and on self messages (SEQ-11/h).
+- `-[dashed]>` and `-[dotted]>` both draw `2,2`; they combine with a colour in either order (`-[dashed,#red]>`, `-[#red,dotted]>`, SEQ-11/c2).
+- `-[bold]>` and `-[#red,bold]>` are accepted with no visible effect (SEQ-11/b).
+- `-[hidden]>` draws nothing and keeps its row (SEQ-11/d, k).
+- `-[thickness=N]>` and `-[plain]>` are errors in a sequence diagram (`No such color`, SEQ-11/c3, e2); `-[bogus]>` a syntax error (SEQ-11/j). Without declarations these lines are class links (1.2).
+- Default arrow colour comes from the skinparams (10.7); an explicit colour wins (SEQ-36/q).
+
+## 4. Activation, return, create, destroy (SEQ-12 to SEQ-16)
+
+### 4.1 Bars (SEQ-12)
+
+- Geometry: `rect` 10 wide, `fill="#FFF"`, stroke 1 `#181818`, centred on the lifeline; nested bars shift 5 right per level (SEQ-12/b: x = 49.69, 54.69, 59.69; heights 68, 41, 14).
+- A bar starts at the shaft y of the message that activates it (SEQ-12/a). `activate X` before any message touching X starts the bar at `headBottom + 9` = 49.49 (6 above the first unlabelled message line, SEQ-12/g, m).
+- `deactivate X` ends the bar at the y of the last message drawn before it (SEQ-12/a). `activate` directly followed by `deactivate` gives a bar 13 high (SEQ-12/h). A bar still open at the end stops 18 below the last message line (SEQ-12/e: 69.49 + 18).
+  A bar spans every message and nested element between its ends (SEQ-12/d).
+- `activate X #colour` fills the bar (SEQ-12/c, o, p; each nesting level has its own colour). `;line:` forms are errors (SEQ-12/n).
+- `activate` on an active participant nests (SEQ-12/b, i); the bar of a participant with a self message: 3.3.
+- Notes beside an activated participant: right note starts at the bar's right edge + 5 (lifeline + 10); the left note keeps ending 5 before the lifeline (SEQ-12/j).
+- A delay cuts the bar into two `rect`s with `fill #FFF` and a white stroke around the gap (SEQ-25/g).
+
+### 4.2 Shortcuts (SEQ-13)
+
+`A -> B ++ : text` activates B; `B --> A -- : text` deactivates the sender B; `A -> B ** : text` creates B (head moved to the message, 4.4); `A -> B !! : text` destroys B (4.4). `++ #colour` colours the bar
+(SEQ-13/e); `--++` deactivates and re-activates on one message (SEQ-13/g: bars at 52.49 and 57.49 on B); the shortcuts work on reversed arrows (`B <- A ++` activates B, SEQ-13/h), self messages (SEQ-13/j) and without a label (SEQ-13/i).
+`--` with nothing active is ignored (SEQ-13/k).
+
+### 4.3 autoactivate and return (SEQ-14, SEQ-15)
+
+- `autoactivate on`: every message activates its target and the matching `return` or reply deactivates; a message never replied to leaves its bar open (ends 18 below the last message, SEQ-14/f); `autoactivate off` stops it (SEQ-14/c). Explicit `activate` / `deactivate` still work (SEQ-14/g).
+- `return text`: a dotted message from the callee back to the caller of the innermost open activation, label `text` (SEQ-15/a); `return` alone has no label (SEQ-15/b); nesting pairs innermost first (SEQ-15/c); with two callers the second caller is answered first (SEQ-15/g).
+  After a message with no activation `return` answers the sender (SEQ-15/d); after a self message it returns to the same participant (SEQ-15/e). `return` before any message is an error (SEQ-15/h).
+- A `return` deactivates the bar it answers.
+
+### 4.4 create and destroy (SEQ-16)
+
+- `create [kind] Name` must be followed by a message to Name. The head of Name is drawn at that message: head top = `M - 21.31`, head left edge 6 after the shaft end (SEQ-16/a: shaft ends 123.33, head x=129.33); the lifeline starts at the head's top; the tail is drawn at the normal bottom.
+  `create` first in the source puts the created participant leftmost, head at its message (SEQ-16/f); an actor created is drawn at its message too (SEQ-16/c).
+- `destroy X`: two `line`s 18 square (`stroke:#A80036;stroke-width:2`) centred on X's lifeline at the y of X's last message; X's lifeline ends 8 below the cross centre; **the tail box is still drawn at the bottom** (SEQ-16/b, d).
+  A destroyed active participant's bar ends at the cross (SEQ-16/e). A second `destroy` is ignored (SEQ-16/h). A message to a destroyed participant is drawn to the lifeline x (SEQ-16/i).
+- `**` and `!!` after the arrow are the shortcuts (SEQ-13/c, d).
+
+## 5. Autonumber (SEQ-17, SEQ-18)
+
+### 5.1 Plain
+
+- The number is a separate **bold** 13 px `text` at the label's start x; the label follows at `xNumber + wNumber + 4` (SEQ-17/a: 28.83 + 8.58 + 4 = 41.41; two digits `w` = 17.15, label at 49.98; three digits `w` = 25.73).
+  Bold digits are 8.576 wide at 13 px (a single digit has no `textLength`).
+- The number counts as part of the label width for spacing (F1 with `wLabel = wNumber + 4 + w`).
+- A message with no label shows the number followed by a non-breaking space run and keeps the one line pitch (SEQ-17/d: pitch 29.311, x = 41.41).
+- Multi-line labels: the number's baseline is the mean of the first and last label baselines (SEQ-35/k: 104.33 for baselines 66.06 and 142.61); the label lines start after the number.
+- Numbers apply to every message, including self, incoming, outgoing, reversed and `return` messages (SEQ-17/g, i, k, l). They do not apply to notes, groups, dividers, delays (SEQ-17/f, j). `autonumber` in the middle of a diagram starts there (SEQ-17/h).
+
+### 5.2 Arguments
+
+| Syntax | Effect | Probe |
+|---|---|---|
+| `autonumber N` | start at N | SEQ-17/b, SEQ-18/h |
+| `autonumber S I` | start S, step I (10 5 gives 10, 15, 20); `autonumber 1 3` gives 1, 4, 7 | SEQ-18/a, k |
+| `autonumber "fmt"` | format: each `0` is a digit (zero padded, `"000"` gives `001`), `#` is a digit, other characters literal (`"(#)"` gives `(1)`, `"A-00"` gives `A-01`); the whole text is one `text` run; **bold only if the format contains `<b>`** (SEQ-18/b); `<font color=red>` colours the run (SEQ-18/l) | SEQ-18/b, i, j, l, m |
+| `autonumber S "fmt"` | both | SEQ-18/c, n |
+| `autonumber stop` | following messages unnumbered | SEQ-18/d, e, n |
+| `autonumber resume` | continue after the last used number | SEQ-18/d |
+| `autonumber resume "fmt"` | continue with a new format; a number before the format is ignored (SEQ-18/e shows 11 after 10 although 20 was given) | SEQ-18/e, n |
+| `autonumber 1.1.1`, `autonumber inc A`, `inc B` | multi-level numbers: `inc A` raises the first level and resets the rest (2.1.1), `inc B` raises the second (2.2.1) | SEQ-18/f |
+| `autonumber abc` | syntax error | SEQ-18/o |
+| `autonumber N` again | restarts, also inside a group (SEQ-18/h, p) | |
+
+Format characters other than digits, `#` and tags are literal, but a `.` between placeholders and text behaves as a level separator: `"No. 00"` with start 5 gave `No5.00`; `"##.00"` gave `1.00` (SEQ-18/c, g). Avoid relying on `.` in formats.
+
+## 6. Groups (SEQ-19, SEQ-20)
+
+### 6.1 Syntax
+
+`alt`, `opt`, `loop`, `group`, `par`, `break`, `critical` open a frame; `end` closes it; `else` adds a branch (any group kind takes it; `par` uses `else`, not `and`: SEQ-19/e2, p valid, e-par-err-and error). `end` or `else`
+without an open group is `Cannot create group` (SEQ-19/t, u). An unclosed group renders (SEQ-19/s). Nesting is unlimited (SEQ-19/h, o). Corpus counts: `group` 389, `else` 326, `alt` 247, `loop` 132, `opt` 57, `par` 5.
+
+Title text after the keyword:
+
+- `alt`, `opt`, `loop`, `par`, `break`, `critical`: the keyword is the tab text; the title is the secondary label `[title]` (bold 11 px) (SEQ-19/a, c, f, g).
+- `group`: the title replaces the keyword in the tab (`group my group` shows `my group`, SEQ-19/d); a `[text]` after the title is the secondary label (`group Title [secondary label]`, SEQ-20/a). `group Order [[#node1{tip} details]]`
+  (the publisher form) shows `Order` in the tab and the link text `details` as the secondary label `[`, link, `]` (SEQ-20/j, k; the publisher suite).
+- `group#pink g` fills the tab (SEQ-20/i). `loop #lightblue 3 times` colours the frame **body** with a `rect` under it (fill and stroke `#ADD8E6`) and the label is `[3 times]` (SEQ-20/g).
+- `alt [cond]` is interpreted as a link to `cond` (SEQ-20/f); no corpus file writes titles that way.
+- Creole in titles works (SEQ-20/h); `group [just secondary]` and `group [[url text]]` (no tab title) draw a degenerate tab (6.3).
+
+### 6.2 Geometry (exact on SEQ-19 a, d, h, i, j, k, l, m, o, p, v, w, x)
+
+- Frame top: `Mp + 12`; 53.49 when first; a nested frame directly after its parent's tab is 14 below that tab's bottom (SEQ-19/h: 70.8 then 84.8).
+- Tab: `path` 17.311 high, the lower right corner cut by 10, `fill #EEE`, stroke `#000` 1.5; width `45 + wB13(tab text)` (alt 62.139, opt 67.185, loop 74.447, par 67.166, break 83.01, critical 90.341; `my group` 109.41); tab text at frame x + 15, baseline frame top + 13.57.
+- Secondary label (bold 11 px): at tab right + 15, baseline frame top + 12.63; the text includes its brackets.
+- First message in the frame: `tabBottom + 31.311` for a one line label (frame top + 48.62). Else line: previous message line + 9, `stroke:#000;stroke-width:1;stroke-dasharray:2,2`, full frame width; the first message of the branch is 26.311 below it, or 39.27 when the else carries a condition (SEQ-19/a: 140.42 to 179.69; SEQ-19/i: 111.11 to 137.42).
+  The condition text (bold 11 px) is at frame x + 5, baseline else line + 12.64.
+- Frame bottom: last inner message line + 8; a parent frame ends 14 below a nested frame's bottom (SEQ-19/h: 172.73, 186.73). After a frame the next one-line message is `bottom + 35.311` (SEQ-19/a, k). An empty frame is 27.31 high (SEQ-19/j).
+- Horizontal: left edge = leftmost lifeline of messages **inside** the frame - 16, but the participants move right until the frame starts at x >= 13 (SEQ-19/a: A at 29). Each nesting level is 19 further in on the left (13, 32, 51) and ends 25 before its parent on the right (246.25, 221.25, 196.25).
+  Right edge = max(right-most involved lifeline, self loop right, any message label end) + 16, tab right + 16, secondary or else label right + 16 (SEQ-19/d: 122.41 + 16 = 138.41; SEQ-19/w: 364.49 + 16; SEQ-19/l: 71 + 16 = 87).
+  A frame around A and B only stops at B even if C exists (SEQ-19/k: 13 to 162.23).
+- Content: notes in a frame start at frame left + 21 (SEQ-19/r); a ref at frame left + 18 (SEQ-23/g); a divider keeps starting at x=10 and ends 9 past the frame's right edge (SEQ-24/g: 10 to 136.86, frame to 127.86).
+- The outline is a `rect` `fill="none"`, stroke `#000` 1.5, written both before and after the tab `path` in the output; else lines and texts follow.
+
+### 6.3 Degenerate titles (SEQ-20)
+
+`group [[https://example.org/a link text]]` and `group [just secondary]` have no tab text: the tab is 45 wide and 2 high (`M13,53.488 L58,53.488 L58,45.488 L48,55.488 L13,55.488`), the frame is 41.31 high with the first message 31.31 below the frame top, and the secondary label is at tab + 15 (SEQ-20/b, d).
+The publisher always puts a title before the link, so this form is rare.
+
+## 7. ref (SEQ-23)
+
+- `ref over A, B : text` and the block form `ref over A, B` / `end ref`: a `rect` (`fill none`, stroke `#000` 1.5) with a tab `path` (63 wide, 17 high, cut 10, `fill #EEE`, stroke width 2) holding bold 13 px `ref` at frame x + 13. The body is 12 px, centred, first baseline tab bottom + 15.6, pitch 14.133 (SEQ-23/a, c).
+- Width `max(63.92, w12 + 8)`. For two or more participants the frame runs from `max(12, leftLifeline - 9.83)` to `rightLifeline + 9.03` and the participants are pushed apart to fit a wide text (SEQ-23/a: 12 to 75.92; SEQ-23/d: 235.59 wide; SEQ-23/e). For one participant the frame starts at `lifeline - 9.03` and extends right by the width (SEQ-23/b: 45.66 to 109.58).
+- Height 39.44 for one body line, +14.133 per line. Top `Mp + 8`; the next one-line message is `bottom + 26.311` (SEQ-23/a: 118.24, 144.55). A ref first in the diagram starts at 49.49 (SEQ-23/i).
+- Creole and links in the body (SEQ-23/f, j). A colour after the participants is a syntax error (SEQ-23/h); `skinparam sequenceReference` (10.7).
+
+## 8. Notes, dividers, delays, spacing, boxes, pages, footbox
+
+### 8.1 Notes (SEQ-21)
+
+Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil(w + 20)`, text 6 right of the box, baseline top + 17.57, lines 15.311 apart).
+
+- Syntax: `note left of X`, `note right of X`, `note over X`, `note over X, Y`; text after `:` or in a block ending `end note`. The old form `note right of B: text` (no space) works (SEQ-21/n). `note over` with no participant and `note right of B` with no text are syntax errors (SEQ-21/f2, t).
+  A colour (`#lightblue`) after the position fills the note (SEQ-21/d). Creole, `\n`, lists work; a blank line in a block is kept as a non-breaking space line (SEQ-21/h, p, q).
+- Short form (directly after a message): `note right : t` is right of the right-most participant of the previous message, `note left : t` left of the left-most (SEQ-21/e, f, v, w). A short-form note is on the **same row** as that message: top `M - 16.31`, no added pitch (SEQ-21/e: 54.49 against M 70.8). Right notes start at lifeline + 5.
+- Vertical (long form): first note top = `M + 13`; consecutive notes' tops are `h + 10` apart with `h = 10 + 15.311 L` (25.311 for one line, 40.622 for two; the drawn path is 25 and 40); the next one-line message is at `noteTop + h + 26.311` (SEQ-21/a, g, o). Before the first message: top 54.49, message at 106.11 (SEQ-21/l).
+- Horizontal: `over X` is centred on X; `over X, Y` is centred on the midpoint of the two lifelines and may be wider than their distance (SEQ-21/j: 15 to 209 for lifelines 95.49 and 129.16 with a 173.65 text). `right of X` starts 5 after the lifeline; `left of X` ends 5.64 before it for the left-most participant (SEQ-21/a: 15 to 56, lifeline 61.64). No note starts left of x=15: participants move right until it fits.
+- A note on the right-most participant: canvas `noteRight + 16`. A note after a self message starts at the loop's right extent + 5 (lifeline + 55, SEQ-08/j). A note in a group: 8.1 and 6.2.
+- Lifeline end after a last note: `noteTop + h + 15` (SEQ-21/a: 215.04 + 15 = 230.04).
+- A note is two `path`s (body, fold) plus text runs. Notes before any message, or a note only (`note over A` alone), are valid (SEQ-21/l, m).
+
+### 8.2 Note variants (SEQ-22)
+
+- `note across : t`: spans from first lifeline - 6.84 to last lifeline + 6.44; text starts 7.46 after the left edge (SEQ-22/a, e).
+- `hnote`: hexagon `polygon` with 10 wide points at each end, 23 high, text 12 right of the left tip. `rnote`: plain `rect` (no fold), 23 high, `w + 8` wide, text 4 in. Colours as for notes (SEQ-22/b, c, f, g, i). They advance like a normal note (25.311).
+- `/ note ...` (leading slash): the note is on the previous note's row at the same top; the banner of 1.4 is drawn (SEQ-22/d, h).
+
+### 8.3 Dividers (SEQ-24)
+
+- `== text ==`: two full-width `line`s (stroke 1 `#000`, 3 apart, at `M + 28.65` and `M + 31.65`) over a `rect` 3 high (`fill #EEE`, stroke `#EEE`), and a centred box (`rect` `fill #EEE`, stroke `#000` 2, top `M + 18`, 23.311 high, width `wB13 + 18.29`) holding the bold 13 px text 6 in from the box's left (baseline top + 16.57).
+  The next one-line message is at `M + 72.62`. Two dividers in a row are 43.31 apart. The lines span x=10 to the right edge of the diagram; the box is centred on that span (SEQ-24/a, b, c, f).
+- `====` (no text): only the double line (SEQ-24/d). `=== text ===` renders as a heading (text `text =`, 17 px): do not rely on it (SEQ-24/h).
+- A wide divider text widens the canvas but does not move participants (SEQ-24/c). In a group: 6.2.
+
+### 8.4 Delays (SEQ-25)
+
+- `...` or `... text ...`: the lifelines are cut: the band starts `M + 8` and is 28 high with no text, 40.95 with one 11 px line, + 12.96 per further line; band segments use `stroke-dasharray:1,4`, the ordinary `5,5` resumes after. The next one-line message line is `M + 29.311 + band` (SEQ-25/a, b, d, h).
+- Text is centred over the whole diagram; a text wider than the diagram moves the participants so that they are centred on it (SEQ-25/e: lifelines 143.44 and 175.29 for a 292.77 text).
+- At the start or end of the diagram a delay keeps its 28 (SEQ-25/c). In a group it continues the frame (SEQ-25/f). `....` is accepted (SEQ-25/i). Creole in the text (SEQ-25/j).
+
+### 8.5 Spacing (SEQ-26)
+
+`|||` adds 25 to the pitch, `||N||` adds N (0 adds none, 200 adds 200); consecutive ones add up; at the start or end the lifelines are longer by the amount (SEQ-26/a-f); in groups too (SEQ-26/g). `|| 45 ||` is a syntax error.
+
+### 8.6 Boxes (SEQ-27)
+
+- `box ["title"] [#colour]` ... `end box` encloses the participants declared or first used inside it. `rect` fill `#DDD` (a colour as given, `none` for `#transparent`), stroke 0.5 `#181818`; left edge x = 16 (margin + 6, plus `boxPadding`), top y = 11; title bold 13 px centred, baseline 23.57; the heads move down 20.31 (head top 30.31; +15.31 per extra title line; no title: 4.0, SEQ-27/d). The colour must start with `#` (`box "Named" red` makes `"Named" red` the title, SEQ-27/l).
+- Width (exact on 14 probes): `max(headsSpan + 8, wB13(title) + 14 + 10 n)`, `n` = participants in the box (+24 for one, +34 for two, +44 for three, +54 for four; SEQ-27/s0-s8, t0-t5, u0, u1, o, p, q); `headsSpan` from the first head's left edge to the last head's right edge.
+  A self message inside covers its loop plus 12 on the right (SEQ-27/h, k, l, n).
+- Height: from y=11 to the lifeline end + 8, footbox included (135.6 with one message and a footbox, SEQ-27/a). Between two boxes 12; from a box to the next head 16 (the default 10 plus 6).
+- Boxes nest (`box` in `box` draws a second `rect`, SEQ-27/i, SEQ-40/e). `end box` alone is `Missing starting box`. Multi-line (`\n`) and Creole titles work (SEQ-27/f, n). `hide footbox` shortens the box (SEQ-27/k).
+- `boxPadding N`: 10.5.
+
+### 8.7 hide footbox, hide unlinked, newpage (SEQ-28, SEQ-29, SEQ-39)
+
+- `hide footbox` removes the tail boxes of every kind. The canvas is `floor(lifelineEnd + 10) + 1`, the lifeline ends 18 below the last element. It may appear anywhere (SEQ-28/d). `show footbox` restores (SEQ-28/b, c). Default: shown.
+- `hide unlinked` removes participants that appear in no message and no note (SEQ-29/a, c: a note keeps its participant); position independent (SEQ-29/e). Declarations only is the error of 1.2.
+- `newpage [title]` splits the diagram: images are `<name>`, `<name>_001`, ...; **every page draws all participants of the whole diagram** (SEQ-39/h). Page boundaries are marked with a `line` (stroke 0.5, `2,2`) from x=10 to the right edge: at the bottom of every page but the last (at `lastMessage + 18`) and at the top of every page but the first (y=51.49); the first message of such a page is 13 lower than normal (83.8). A title after `newpage` is the next page's title; the first page's title is the `title` command (SEQ-39/b, d). A bar open at the break is drawn on both pages (SEQ-39/e). A leading `newpage` makes an empty first page (SEQ-39/g). Header and footer repeat (SEQ-39/f).
+
+## 9. Links in sequence text (SEQ-38)
+
+`[[url text]]` and `[[url{tooltip} text]]` work in message labels, notes, participant names (head and tail), group tab and secondary labels, dividers, delays, refs, box titles.
+
+- The linked run is wrapped in `<a target="_top" href xlink:href xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title xlink:title>`; its `text` is `fill="#00F"` `text-decoration="underline"`. The tooltip is the `{...}` text, else the URL. Text outside the markup stays separate runs (SEQ-38/f).
+  Several links in one label are several `a`s (SEQ-38/k). A link with no text shows its URL (SEQ-38/e). Relative and fragment targets are kept (`page.html`, `#node1`, SEQ-38/g, r).
+- **A `javascript:` target is written as `href=""`** with the original in `title` (SEQ-38/n): the sandbox refuses it. Our allow-list rule (SEC-03) corresponds.
+- A participant whose whole name is a link keeps the box and links only the text, in head and tail; the lifeline `data-qualified-name` is the plain text (SEQ-38/c, h, q).
+- Publisher anchors (`#a_X{Tip} Name X`, `#node1{tip} details`) are ordinary targets (SEQ-38/q, r, SEQ-20/j).
+
+## 10. Skinparams (SEQ-30 to SEQ-37)
+
+### 10.1 responseMessageBelowArrow (SEQ-30)
+
+`true`: a message written with a **reversed arrow** (`B <- A`, `B <-- A`) has its label below the shaft: the shaft is `Mp + 12.0` for the first message (53.49 first: no label height above the shaft, so `M = Mp + 29.311 - 17.31`..., measured 53.49 and 82.8), label baseline `M + 13.57`, further lines stacking down (SEQ-30/e).
+**Messages written with a forward arrow keep the default placement even when drawn right to left** (`B --> A`, SEQ-30/b, c, d, h, k) and so do incoming messages (SEQ-30/h). SEQ-30/l is the discriminating probe (`A <- B`, `A <-- B`, `B -> A`, `B --> A`). `false` equals absent (SEQ-30/f).
+
+### 10.2 sequenceMessageAlign (SEQ-31)
+
+`sequenceMessageAlign` and `sequenceMessageAlignment` are the same (SEQ-31/e). Values:
+
+- `left`: default.
+- `center`: label centred on the midpoint of the two lifelines (SEQ-31/b: centre 70.53 for lifelines 21.83 and 119.23, both directions). Self-message labels stay at `x0 + 7` (SEQ-31/f).
+- `right`: label right edge at the right lifeline - 17 for left-to-right messages and - 7 for right-to-left messages written with a forward arrow (SEQ-31/c: `back` ends 112.23 = 119.23 - 7); multi-line labels align as a block (SEQ-31/g).
+- `direction`: left-to-right is `left`, right-to-left (forward spelling) is `right` (SEQ-31/d); `<-` spelling stays left aligned at lifeline + 17 (SEQ-31/i).
+- Unknown values are ignored (SEQ-31/j); `sequenceReplyMessageAlign` is accepted with no effect on `-->` (SEQ-31/k).
+
+### 10.3 lifelineStrategy (SEQ-32)
+
+`solid` and `nosolid` are accepted and change nothing: lifelines stay `5,5` dashed in all nine probes. Ignore.
+
+### 10.4 style strictuml (SEQ-34)
+
+- Filled heads lose the notch: polygon (0,-4) (10,0) (0,4) (SEQ-34/b, c, e, f). Other heads and groups, notes, bars unchanged (SEQ-34/g, h, c).
+- No footbox for any participant kind (SEQ-34/b, e, i); actor figures and glyphs are as usual. `hide footbox` has nothing to remove (SEQ-28/f).
+
+### 10.5 boxPadding, participantPadding (SEQ-33)
+
+`boxPadding N`: the first box starts at `16 + N`, the gap from a box to the next head is `16 + 2N`, between boxes `12 + 2N` (SEQ-33/c N=20, SEQ-33/i N=50: 112; SEQ-33/g N=0 equals the default). `participantPadding`: ignored with a banner (1.4).
+
+### 10.6 maxMessageSize (SEQ-35)
+
+`maxMessageSize N` wraps each message label line (after explicit `\n`) greedily: a word moves to the next line when the line plus space plus word would exceed N (SEQ-35/b: `a message` 66.4, adding ` label` gives 100.6 > 100). A word longer than N stays alone (SEQ-35/e). `0` or a large N: no wrapping (SEQ-35/h, j).
+Wrapped lines are separate `text`s (each word its own run, a `&#160;` run between words) at the label start, pitch 15.311; the shaft is 4.742 under the last line. The participant gap uses the widest wrapped line + 24 (SEQ-35/b observed 122.50, predicted 120.53: a +1.97 residual, unexplained). Self messages wrap too (SEQ-35/d). Notes and refs are not wrapped by it; `wrapWidth` wraps notes (SEQ-35/i, l). The autonumber stays one run (SEQ-35/k).
+
+### 10.7 `sequence { }` block and flat names (SEQ-36)
+
+`skinparam sequence { Name Value }` equals `skinparam sequenceName Value` (SEQ-36/i). Observed to act:
+
+| Name | Effect | Probe |
+|---|---|---|
+| `ArrowColor`, `ArrowThickness` | shaft stroke colour and width; head fill follows colour (`ArrowThickness 3` gives `stroke-width:3`) | SEQ-36/a, i |
+| `ArrowFontColor`, `ArrowFontSize`, `ArrowFontStyle`, `ArrowFontName` | message label font; the pitch follows the line height (18 px bold: baseline 70.2, shaft 76.44) | SEQ-36/h |
+| `LifeLineBorderColor` | lifeline `line` stroke colour | SEQ-36/b, j |
+| `ParticipantBackgroundColor`, `ParticipantBorderColor`, `ParticipantFontColor`, `ParticipantFontSize`, `ParticipantFontStyle` | head and tail box, text; 18 px gives a 35.2 high box | SEQ-36/c |
+| `ParticipantBorderThickness` | head and tail outline width | SEQ-36/l |
+| `ActorBackgroundColor`, `ActorBorderColor`, `ActorFontColor` | actor figure fill, outline, name | SEQ-36/d |
+| `GroupBackgroundColor` (tab fill), `GroupBorderColor` (frame, tab, else line), `GroupHeaderFontColor` (tab text), `GroupFontColor` (secondary and else text) | | SEQ-36/e |
+| `GroupBorderThickness` | the frame only (tab stays 1.5) | SEQ-36/l |
+| `DividerBackgroundColor`, `DividerBorderColor`, `DividerFontColor`, `DelayFontColor` | divider and delay | SEQ-36/f |
+| `BoxBackgroundColor`, `BoxBorderColor`, `BoxFontColor` | box | SEQ-36/g |
+| `skinparam note { BackgroundColor BorderColor FontColor }` | note | SEQ-36/k |
+| `skinparam sequenceReference { BackgroundColor BorderColor FontColor HeaderBackgroundColor }` | ref | SEQ-36/k |
+| flat `participantBackgroundColor`, `participantBorderColor`, `actorBackgroundColor` | same as the block names | SEQ-36/n |
+| `participant<<svc>> { BackgroundColor }` | participants with that stereotype only | SEQ-36/m |
+| `roundCorner N` | head `rx=ry=N/2` | SEQ-36/p |
+| `ParticipantShadowing true` | shadow filter on heads | SEQ-36/o |
+| `skinparam activation { BackgroundColor BorderColor }` | **no effect** on the bar | SEQ-36/j |
+| `LifeLineBorderThickness`, `BoxBorderThickness` | no visible change in the probe | SEQ-36/l |
+
+### 10.8 actorStyle (SEQ-37)
+
+`awesome`: filled head circle r=16 on a rounded body `path` 54 wide, head 72 high (canvas +2); `hollow`: small figure (head circle r=4.5, body `path` shaped as a cross with a hollow base), name above the glyph (canvas -54 at a footbox); `stick` and unknown values: the default figure (SEQ-37/b, c, g, i). Colour fills head and body (SEQ-37/d, e); multi-line names and stereotypes work in all styles (SEQ-37/f, j); `hide footbox` works (SEQ-37/h).
+
+## 11. teoz and parallel messages (SEQ-40)
+
+- `!pragma teoz true`: on every probe where both can be compared the output equals classic mode apart from ids and `data-source-line` (SEQ-40/a with b; also e, f, g, h, i, p, q). A renderer that ignores the pragma matches the oracle on everything probed. Whether the oracle's configuration honours teoz is unknown.
+- `&` at the start of a line puts that message on the previous message's row (`M` equal, pitch of one row): SEQ-40/c, k (three in a row), n. It works without the pragma (SEQ-40/n, t) and on notes (SEQ-40/s). When the second message is a self message the first is lowered by 2.5 (73.3 against 70.8, SEQ-40/o).
+- `{name}` before a message and `{a} <-> {b} : text`: a vertical arrow with heads at both ends (notched polygons) spanning from `M_a + 2` to `M_b - 2`, label to its right at the vertical middle; the right-hand message ends are +5 further (SEQ-40/d, m, r). The arrow x was 57.19 (SEQ-40/d) and 55.46 (SEQ-40/m); the rule is not fitted.
+- Nested boxes: outer 16 to 112.73, inner 53.82 to 112.73, heads inset (SEQ-40/e); same output without the pragma (SEQ-27/i).
+- `!pragma teoz false` is accepted (SEQ-40/j).
+
+## 12. Formulae and residuals
+
+| # | Quantity | Formula | Residual | Probes |
+|---|---|---|---|---|
+| F1 | Lifeline distance of neighbours | `max(w1/2 + w2/2 + 10, wMax + 24)` (+5 if the target is activated and label-driven) | max 0.001 on 47 plain pairs; the 15 non-conforming probes are explained: bars (+5), hidden labels, create, links split into runs, other newpage pages | SEQ-07, 08, 10, 17, 30, 31 |
+| F2 | First message line | `40.488 + 15 + 15.311 L` | 0.005 | SEQ-07/b, l, SEQ-08/d |
+| F3 | Message pitch | `15.311 L + 14`, `+ 13` after a self message | 0.01 | SEQ-07, 08 |
+| F4 | Note height and next message | `h = 10 + 15.311 L`; next `M = noteTop + h + 26.311` | 0.005 | SEQ-21/a, g, o |
+| F5 | Group frame | tab `45 + wB13`; frame bottom `M_last + 8`; next message `bottom + 35.311`; right = max(...) + 16 | 0.01 | SEQ-19 |
+| F6 | Box | `max(headsSpan + 8, wB13 + 14 + 10 n)` | 0.01 on 14 probes | SEQ-27 |
+| F7 | Autonumber label x | `xNumber + wNumber + 4` | 0.1 | SEQ-17, 18 |
+| F8 | Divider | box `wB13 + 18.29` wide, 23.311 high, top `M + 18`, next message `M + 72.62` | 0.005 | SEQ-24 |
+| F9 | Ref | width `max(63.92, w12 + 8)`, height `39.44 + 14.133 (L - 1)` | 0.01 | SEQ-23 |
+| F10 | Delay | band 28 or 40.95 (+ 12.96 per extra line) | 0.01 | SEQ-25 |
+| F11 | Banner | height `5 + 11.64 n`, content shift `height + 5` | 0.01 | SEQ-22/d, SEQ-33/b |
+| F12 | Canvas | width `floor(maxX + 10) + 1`, height `floor(maxY + 10) + 1` (defaults.md 3) | exact | all |
+
+## 13. Corrections to defaults.md
+
+- A right-to-left message's label starts at the left lifeline + 17, not +12 (3.2). The "12 after the tip" statement was a mis-reading of one case.
+- A frame's `group` tab shows the title, not the keyword; the 49.284 mystery of the tab width is `45 + wB13(title)` (6.2).
+- `lifelineStrategy` has no visible effect on this oracle (10.3); `participantPadding` is ignored with a banner (1.4).
+- `destroy` keeps the tail box (4.4).
+
+## 14. Unmeasured and open
+
+- Full diagram-type inference for input that mixes sequence statements with the statements of other kinds; names with other punctuation (`+`, `/`, `@`) unquoted.
+- Autonumber formats with HTML other than `<b>` and `<font color>`; the exact meaning of `.` in a format; `inc` with letters beyond A and B; `autonumber stop` combined with multi-level numbers.
+- Skinparam names not in 10.7 (fonts of dividers, delays, groups, notes, refs, boxes; `Shadowing` of groups and notes; `ActivationBackgroundColor` style names), stereotype-scoped forms beyond `participant<<svc>>`, themes.
+- `note over` with four or more participants; `note across` width rule beyond SEQ-22/a; notes on `create` and `destroy` rows; `wrapWidth` inside groups.
+- Footbox of kinds with tall tails under `hide footbox` beyond actor and database; `hide unlinked` with groups and boxes.
+- Activation: bars across newpage pages beyond SEQ-39/e; bars with notes `over` the participant; `return` inside groups.
+- `create` with an unlabelled message (the 21.31 head offset is measured with a label only); `create` and `destroy` inside groups.
+- Delay with groups deeper than one level; spacing inside boxes; dividers in nested groups.
+- `maxMessageSize` exactly equal to a line width (tie rule); non-Latin text; the +1.97 residual in 10.6; the `.` in autonumber formats.
+- Teoz proper: all probes were identical to classic; anchor arrow x and vertical rules are not fitted.
+- Reversed-arrow and alignment interactions beyond SEQ-30 and SEQ-31 (`center` with `<-`; the below-arrow rule for `-->>` reversed).
+- Legend, header, footer, caption, title around a sequence (SEQ-41, COM-*); `scale`, `dpi`, themes (STY-*, PRE-*). Limits and untrusted input (SEC-*, ERR-*): only accept or reject is recorded here.
+
+## 15. Case index
+
+All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are named in the cell.
+
+| Feature | Folder | Images |
+|---|---|---|
+| SEQ-01 | `SEQ-01-participant` | a-plain, b-alias, c-order-decl, d-redeclare, e-quoted-multiline, f-quoted-in-message, g-keywordlike-names, h-unicode-punct, i-empty-name-error (error), j-dup-alias-error |
+| SEQ-02 | `SEQ-02-actor` | a-actor, b-actor-alias, c-actor-colour, d-actor-multiline, e-actor-only |
+| SEQ-03 | `SEQ-03-participant-kinds` | a-database, b-control, c-entity, d-boundary, e-collections, f-queue, g-long-names, h-mixed-heights, i-kind-colour, j-kind-multiline, k-kind-stereotype, l-no-footbox-kinds |
+| SEQ-04 | `SEQ-04-implicit-participants` | a-s; j, l, m errors; d (state), h, r (class) are other kinds |
+| SEQ-05 | `SEQ-05-participant-colour-stereo-order` | a, b, d-i, k-n valid; c, c2-c5, j errors |
+| SEQ-06 | `SEQ-06-participant-multiline-body` | a, b, g-j valid; d description; c, e, f, k errors |
+| SEQ-07 | `SEQ-07-messages` | a-m (g error) |
+| SEQ-08 | `SEQ-08-self-messages` | a-l |
+| SEQ-09 | `SEQ-09-arrow-heads` | a-h; c2, g errors |
+| SEQ-10 | `SEQ-10-incoming-outgoing` | a-i, g3; d, d2, d3, g2 errors |
+| SEQ-11 | `SEQ-11-arrow-colour-style` | a, b, c2, d, e3 (error), f-i, k; c3, e2, j errors; two `-undeclared-is-class` cases |
+| SEQ-12 | `SEQ-12-activation` | a-m, o, p (n error) |
+| SEQ-13 | `SEQ-13-activation-shortcuts` | a-k |
+| SEQ-14 | `SEQ-14-autoactivate` | a-g |
+| SEQ-15 | `SEQ-15-return` | a-g (h error) |
+| SEQ-16 | `SEQ-16-create-destroy` | a-f, h-k (g error) |
+| SEQ-17 | `SEQ-17-autonumber-plain` | a-l |
+| SEQ-18 | `SEQ-18-autonumber-formats` | a-n, p (o error) |
+| SEQ-19 | `SEQ-19-groups` | a-z (e-par-err-and, t, u, y errors) |
+| SEQ-20 | `SEQ-20-group-secondary-label` | a-l |
+| SEQ-21 | `SEQ-21-notes` | a-w (f2, t errors) |
+| SEQ-22 | `SEQ-22-note-variants` | a-i |
+| SEQ-23 | `SEQ-23-ref` | a-j (h-ref-colour-err) |
+| SEQ-24 | `SEQ-24-dividers` | a-j |
+| SEQ-25 | `SEQ-25-delays` | a-k (k is a description diagram) |
+| SEQ-26 | `SEQ-26-spacing` | a-i (j error) |
+| SEQ-27 | `SEQ-27-box` | a-r, s0-s8, t0-t5, u0, u1 (m error) |
+| SEQ-28 | `SEQ-28-hide-footbox` | a-j |
+| SEQ-29 | `SEQ-29-hide-unlinked` | a-c, e (d-all-unlinked-err error) |
+| SEQ-30 | `SEQ-30-response-below-arrow` | a-l |
+| SEQ-31 | `SEQ-31-message-align` | a-k |
+| SEQ-32 | `SEQ-32-lifeline-strategy` | a-i |
+| SEQ-33 | `SEQ-33-padding` | a-j (banner on every participantPadding image) |
+| SEQ-34 | `SEQ-34-strictuml` | a-i |
+| SEQ-35 | `SEQ-35-max-message-size` | a-l |
+| SEQ-36 | `SEQ-36-sequence-skinparams` | a-q |
+| SEQ-37 | `SEQ-37-actor-style` | a-j |
+| SEQ-38 | `SEQ-38-links` | a-r |
+| SEQ-39 | `SEQ-39-newpage` | a-h (several images each) |
+| SEQ-40 | `SEQ-40-teoz` | a-t |
+| SEQ-41 | covered by COM-* | not probed |

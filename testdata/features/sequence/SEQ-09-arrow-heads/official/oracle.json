@@ -1,0 +1,64 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "d442a6a42e3af09f430647841bfcafb861429fb6a123a1163b94a3898e9adae8",
+  "expanded_sha256": "9c6b9e597678ac4e55da18c77feb21b3294125f9a225c1d76d3a89504737122e",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-thin.svg",
+      "bytes": 3818,
+      "sha256": "ffd6cf7d0efbddec8362ba35152481a1c2f87cf06a7a92e96d7201727b014789"
+    },
+    {
+      "name": "b-bidirectional.svg",
+      "bytes": 4303,
+      "sha256": "48d835dd0ae5e4461f120f755d03c239d2978fe94bb5602efc6ffe75a27a748c"
+    },
+    {
+      "name": "c-half.svg",
+      "bytes": 4422,
+      "sha256": "65b3fc2ff41d60c582cdc92c188f915e7d4b4198681ee8b4f2569c3a6ebdf008"
+    },
+    {
+      "name": "d-lost-found.svg",
+      "bytes": 6210,
+      "sha256": "a95f9b645a131f0ee68797a89ca6bcd166f5a68537949d50f758ca12d2b7071d"
+    },
+    {
+      "name": "e-x-both.svg",
+      "bytes": 3679,
+      "sha256": "227750eddce8a4f684a8560254315e0b8c26b926c3cbdff7404ee3a86fee7222"
+    },
+    {
+      "name": "f-return-arrow.svg",
+      "bytes": 3330,
+      "sha256": "dcf451e86941a185363874ad44307d294927df3039158d90b41b02ff9cd1dcc8"
+    },
+    {
+      "name": "h-all-reversed.svg",
+      "bytes": 4715,
+      "sha256": "b889a854e2abe886df5f3745aaaca5c9b39105b46f4b4c538be5700f25887196"
+    }
+  ],
+  "errors": [
+    {
+      "line": 19,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 39,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.17
+}

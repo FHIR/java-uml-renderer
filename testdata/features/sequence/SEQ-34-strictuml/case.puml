@@ -1,0 +1,53 @@
+@startuml a-default
+actor A
+A -> B : x
+B --> A : y
+A ->> B : thin
+@enduml
+@startuml b-strict
+skinparam style strictuml
+actor A
+A -> B : x
+B --> A : y
+A ->> B : thin
+@enduml
+@startuml c-strict-activation
+skinparam style strictuml
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml d-strict-kinds
+skinparam style strictuml
+actor A
+boundary B
+control C
+entity D
+database E
+A -> B : x
+@enduml
+@startuml e-strict-self
+skinparam style strictuml
+A -> A : s
+@enduml
+@startuml f-strict-lost
+skinparam style strictuml
+A ->x B : lost
+A ->o B : circle
+@enduml
+@startuml g-strict-groups
+skinparam style strictuml
+alt c
+A -> B : x
+end
+@enduml
+@startuml h-strict-notes
+skinparam style strictuml
+A -> B : x
+note over A : n
+@enduml
+@startuml i-strict-no-footbox-actor
+skinparam style strictuml
+actor A
+actor B
+A -> B : x
+@enduml

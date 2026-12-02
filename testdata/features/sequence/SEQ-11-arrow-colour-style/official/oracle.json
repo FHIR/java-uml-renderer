@@ -1,0 +1,92 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "31f28ecb4ded9979455a5dd9db990f2e7675d5ee8a5715944049f00e91e26c88",
+  "expanded_sha256": "1b4a6fccf2af51d8f701cded7a484a4c937e512fd74dc9031c8d9154926a42b6",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-colour.svg",
+      "bytes": 3772,
+      "sha256": "063141ac5f404fdc58a3d80159ae30d4a5b6f056090a380897c3d11f41f6e519"
+    },
+    {
+      "name": "b-bold.svg",
+      "bytes": 3273,
+      "sha256": "10abc63ad9a4a4ddebf768626d3f370e1e7a49817d3cd293962997969d576dcd"
+    },
+    {
+      "name": "c-dashed-dotted-undeclared-is-class.svg",
+      "bytes": 4185,
+      "sha256": "2ff39023087ffd2efc96f9933830a5fffcb356973b2a47b769fc61e24ac09d79"
+    },
+    {
+      "name": "c2-dashed-dotted.svg",
+      "bytes": 4255,
+      "sha256": "38675605ea37a8aef4f4e00d5cef6f6489bd851da232eb8e3e2713750e90398b"
+    },
+    {
+      "name": "d-hidden.svg",
+      "bytes": 2830,
+      "sha256": "8bd27f3eb1a60d1b685bc1608811adadf17ed98c81633b776d9b99ff15d6fd10"
+    },
+    {
+      "name": "e-thickness-undeclared-is-class.svg",
+      "bytes": 3656,
+      "sha256": "1eeba1b6e523940096bad85ddec1bc106cafd31f2888f22631909838be8e9ea8"
+    },
+    {
+      "name": "f-name-colour.svg",
+      "bytes": 3293,
+      "sha256": "031cae613263f42a81206584fda59b4db82ccb03c4b077709fda95828e9b0626"
+    },
+    {
+      "name": "g-reverse-colour.svg",
+      "bytes": 3732,
+      "sha256": "e606a639f7094bd2070c7ea8c2fc5224173e3c344d3f275637a66c6c1c8c35c0"
+    },
+    {
+      "name": "h-self-colour.svg",
+      "bytes": 1994,
+      "sha256": "9ebd2c606771dde7af7be853f1bc7c6178a582fd0a7f16280e7f377a358dae1c"
+    },
+    {
+      "name": "i-label-unaffected.svg",
+      "bytes": 2844,
+      "sha256": "2e800b168088146c82296bd479d911feb4fc3105e8561de633c80fca81bb6599"
+    },
+    {
+      "name": "k-hidden-spacing.svg",
+      "bytes": 3267,
+      "sha256": "e7f45fc8bbf5e1e6f63ba94724ba1afd200faaa8c24afd19c7864cc7821696f0"
+    }
+  ],
+  "errors": [
+    {
+      "line": 34,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 39,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 45,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 71,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.95
+}

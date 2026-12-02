@@ -1,0 +1,195 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0babf0208073561a455a5c5caa645684b257536407cfd6f813761316d54e3802",
+  "expanded_sha256": "afc2cbc7b0d243169bc2ee14b2d16567077263a59752c07d0d877dce74d98084",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-basic.svg",
+      "bytes": 4059,
+      "sha256": "0295a50b0e94e99d9ee181599a73bb7707cd6e158c4a81d034b71419cd51fd5e"
+    },
+    {
+      "name": "b-colour.svg",
+      "bytes": 3042,
+      "sha256": "1832588d93c4d2a9dc574ea5018e6027675ed950ce018461debf13dec87e212b"
+    },
+    {
+      "name": "c-two-boxes.svg",
+      "bytes": 4277,
+      "sha256": "7de5e939a143fe8cfa9e28f093c2a9b1323b7f30f3f827f0cc9395de3329fc89"
+    },
+    {
+      "name": "d-no-title.svg",
+      "bytes": 2911,
+      "sha256": "49d88513c180f61a0c96ad9bf4e258a47d5155921f9970a9bd50b358f7684a00"
+    },
+    {
+      "name": "e-long-title.svg",
+      "bytes": 3123,
+      "sha256": "bb801cd03d0bfa70ba9349f632268ebe4f1742a6119b32383634f4db30969fa1"
+    },
+    {
+      "name": "f-multiline-title.svg",
+      "bytes": 3164,
+      "sha256": "728d9461b674f6780288e2d08a54a9cacbeb8aa299cdbeb8e91bb312059c940a"
+    },
+    {
+      "name": "g-implicit-inside.svg",
+      "bytes": 4462,
+      "sha256": "38d9a9a2fbb60fbde64535c5970cf4928919bb05e8c59bd9b6116246571856ac"
+    },
+    {
+      "name": "h-transparent.svg",
+      "bytes": 2210,
+      "sha256": "04e3d20d622f2496d982a35d34e2e2ffb1f3da3d339faf97953d4bf8d1e8c2a2"
+    },
+    {
+      "name": "i-nested-error.svg",
+      "bytes": 2444,
+      "sha256": "5a0d8885da43b3fd09c6f78a8a261ba5bc13e069911d85fcb2f15d4e18ac6d21"
+    },
+    {
+      "name": "j-kinds-in-box.svg",
+      "bytes": 5199,
+      "sha256": "bba4284415cc3d63e2cc0f942f74573494fe35df339f336a51f7e665948c3282"
+    },
+    {
+      "name": "k-box-footbox-hidden.svg",
+      "bytes": 1884,
+      "sha256": "e9020677e1df42ab26f272b7b77df6a9259e0da3130d68106ef0740bb0db92bb"
+    },
+    {
+      "name": "l-title-only-colour-name.svg",
+      "bytes": 2224,
+      "sha256": "ccd2a79bdad5a17a0d6ff6936e4f172838bb01cc46230cbcff4458bc7ab973a7"
+    },
+    {
+      "name": "n-box-with-title-creole.svg",
+      "bytes": 2442,
+      "sha256": "2600622587d627e2a20cae1d16c9648bfa07ef3e987f86022815615293fb6516"
+    },
+    {
+      "name": "o-two-short-title.svg",
+      "bytes": 3004,
+      "sha256": "5c7efff25047af38c857354261990d64e935e777b7dec2b9413c09809f1fb220"
+    },
+    {
+      "name": "p-two-no-msg.svg",
+      "bytes": 3624,
+      "sha256": "35bf681359bf128295523224d00a53dcd3968bdcb17a40de5df6e000da4e07db"
+    },
+    {
+      "name": "q-three-no-msg.svg",
+      "bytes": 3602,
+      "sha256": "6f49d081256ae6287583a9b92697c71ae697ba1198024deb0c081e82292c0e18"
+    },
+    {
+      "name": "r-title-wide-two.svg",
+      "bytes": 3104,
+      "sha256": "c275e54485d0f3ab142835e5e2eb2f0459ebbdea40a1d207efbe91d789248d3e"
+    },
+    {
+      "name": "s0-title-sweep-1.svg",
+      "bytes": 3011,
+      "sha256": "90f951980c5ac7e62974b732d84df124095141f9ffa5073d8424fb9973ebd6b8"
+    },
+    {
+      "name": "s1-title-sweep-3.svg",
+      "bytes": 3033,
+      "sha256": "2e902f42084813117772b56a2c1fac8da9b66550730b41f2c49ea2993f4af2e1"
+    },
+    {
+      "name": "s2-title-sweep-5.svg",
+      "bytes": 3055,
+      "sha256": "683b071b00ac8fc409ed2393b4eae10cab315748f152e78347cdbdb953f0365b"
+    },
+    {
+      "name": "s3-title-sweep-7.svg",
+      "bytes": 3057,
+      "sha256": "c203ce06a180afa431491fe38e6ec618b6d3cf099b72cbb499591eb40756a7f9"
+    },
+    {
+      "name": "s4-title-sweep-9.svg",
+      "bytes": 3060,
+      "sha256": "21f18641fd9e68c508ad79439a7ac9b603fdc4303b4637cb8c9ed10532de8406"
+    },
+    {
+      "name": "s5-title-sweep-11.svg",
+      "bytes": 3062,
+      "sha256": "40ca9f6e638a67d1650ff9351853e57d53495843d5d291912aa8ac4e45384f02"
+    },
+    {
+      "name": "s6-title-sweep-13.svg",
+      "bytes": 3064,
+      "sha256": "ecf9215330f537fe810e53e709805c38b1faada8478073cc669af72482c1a557"
+    },
+    {
+      "name": "s7-title-sweep-16.svg",
+      "bytes": 3078,
+      "sha256": "563068661a3ced600a4538d1d05cb7c77897a80744fca1301cc2121bf8f3b961"
+    },
+    {
+      "name": "s8-title-sweep-20.svg",
+      "bytes": 3076,
+      "sha256": "7e1c1c5402ae63f3acfb148ff8cc871902795657b834ead2064aec3c60788b44"
+    },
+    {
+      "name": "t0-sweep-nomsg-xxxxxxxxxxxxxx.svg",
+      "bytes": 2628,
+      "sha256": "31725c436e74cdb1bb7954e1ddeeed7100629fd43cd5ab95182c3bbf6e20aa47"
+    },
+    {
+      "name": "t1-sweep-space.svg",
+      "bytes": 3059,
+      "sha256": "752e16d5aa19fddf72aceb2a821364397cd0e42e331d56a41e819a3164eae88b"
+    },
+    {
+      "name": "t2-sweep-one-part.svg",
+      "bytes": 3078,
+      "sha256": "6e982723d0d8870f0d1facb5ca283196c81212462e421a339cc29dc3bf8026c6"
+    },
+    {
+      "name": "t3-sweep-one-part-nomsg.svg",
+      "bytes": 1621,
+      "sha256": "4954e5001d070a7e5167bfbfc584b684fcfe233c7629446c4f259a0e0adeaecd"
+    },
+    {
+      "name": "t4-sweep-two-msg-label.svg",
+      "bytes": 3127,
+      "sha256": "d342e3c02502b104f7aa14f231f56fe7a66d8d7f5e61319e8057cdf878992775"
+    },
+    {
+      "name": "t5-sweep-regular-chars.svg",
+      "bytes": 3068,
+      "sha256": "24114506bcbc78072570dfe6659a33ba283f884a0d9d32aa0e7498b51976c771"
+    },
+    {
+      "name": "u0-three-long-title.svg",
+      "bytes": 3657,
+      "sha256": "056a697becf4be071b7aea12d1882cdd5030c6668f8e45e049117fa37bb87749"
+    },
+    {
+      "name": "u1-four-long-title.svg",
+      "bytes": 4675,
+      "sha256": "f4a3d29417697723a853c7506829b76ca686eb678090e750f22b36cabcd653be"
+    }
+  ],
+  "errors": [
+    {
+      "line": 90,
+      "message": "PlantUML: Missing starting box (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.91
+}

@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "681b111fa12832de25cf5103a3158c30fb6ce4d787c35e53842838b79c374585",
+  "expanded_sha256": "726d095e932ee10b33f1c4ec5ad13c1dab5fe4c34fd1050913db8e410df7e54b",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-unlinked.svg",
+      "bytes": 2795,
+      "sha256": "1bc139fb2ef3f53c65f06d6f4b6bdc4df20d4634a618bccfc229f2f8f2be6c79"
+    },
+    {
+      "name": "b-without.svg",
+      "bytes": 3800,
+      "sha256": "843f4e29ed3331cd2e21948678f2479408f726143169edcc1e508a8ca9b0f198"
+    },
+    {
+      "name": "c-note-only.svg",
+      "bytes": 3338,
+      "sha256": "27798d52c78d4e0d9d9ac68134563b721f2e628e6484937de54657a78a8c4a62"
+    },
+    {
+      "name": "e-unlinked-after.svg",
+      "bytes": 1982,
+      "sha256": "a30a12db5956fdc33c43f03eca64c5c0716b75a009b6a0bea819d9a4aa0bf5b8"
+    }
+  ],
+  "errors": [
+    {
+      "line": 23,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 0.91
+}

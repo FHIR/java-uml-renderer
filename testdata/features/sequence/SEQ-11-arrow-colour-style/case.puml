@@ -1,0 +1,73 @@
+@startuml a-colour
+A -[#red]> B : red
+A -[#0000FF]-> B : blue dotted
+A -[#00ff00]->> B : green thin
+@enduml
+@startuml b-bold
+A -[bold]> B : bold
+A -[#red,bold]> B : red bold
+@enduml
+@startuml c-dashed-dotted-undeclared-is-class
+A -[dashed]> B : dashed
+A -[dotted]> B : dotted
+A -[plain]> B : plain
+@enduml
+@startuml d-hidden
+A -[hidden]> B : hidden
+A -> B : shown
+@enduml
+@startuml e-thickness-undeclared-is-class
+A -[thickness=3]> B : thick
+A -[#blue,thickness=4]> B : thick blue
+@enduml
+@startuml c2-dashed-dotted
+participant A
+participant B
+A -[dashed]> B : dashed
+A -[dotted]> B : dotted
+A -[dashed,#red]> B : both
+A -[#red,dotted]> B : both2
+@enduml
+@startuml c3-plain-err
+participant A
+participant B
+A -[plain]> B : plain
+@enduml
+@startuml e2-thickness
+participant A
+participant B
+A -[thickness=3]> B : thick
+A -[#blue,thickness=4]> B : thick blue
+@enduml
+@startuml e3-thickness-fraction
+participant A
+participant B
+A -[thickness=0.5]> B : thin
+A -[thickness=1]> B : one
+@enduml
+@startuml k-hidden-spacing
+participant A
+participant B
+A -> B : one
+A -[hidden]> B : hidden
+A -> B : three
+@enduml
+@startuml f-name-colour
+A -[#blue]> B : named
+A -[#Crimson]> B : x11 name
+@enduml
+@startuml g-reverse-colour
+A <-[#red]- B : rev red
+B -[#red]\ A : half red
+A -[#red]>x B : lost red
+@enduml
+@startuml h-self-colour
+A -[#red]> A : self red
+@enduml
+@startuml i-label-unaffected
+A -[#red]> B : label stays black
+@enduml
+@startuml j-error-bad-style
+A -[bogus]> B : x
+A -[#notacolor]> B : y
+@enduml

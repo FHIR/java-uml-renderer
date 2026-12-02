@@ -1,0 +1,158 @@
+@startuml a-block-arrow
+skinparam sequence {
+ArrowColor red
+ArrowThickness 3
+}
+A -> B : x
+B --> A : y
+@enduml
+@startuml b-block-lifeline
+skinparam sequence {
+LifeLineBorderColor blue
+LifeLineBackgroundColor yellow
+}
+A -> B : x
+@enduml
+@startuml c-block-participant
+skinparam sequence {
+ParticipantBackgroundColor lightgreen
+ParticipantBorderColor darkgreen
+ParticipantFontColor red
+ParticipantFontSize 18
+ParticipantFontStyle bold
+}
+A -> B : x
+@enduml
+@startuml d-block-actor
+skinparam sequence {
+ActorBackgroundColor pink
+ActorBorderColor red
+ActorFontColor blue
+}
+actor A
+A -> B : x
+@enduml
+@startuml e-block-group
+skinparam sequence {
+GroupBackgroundColor lightblue
+GroupBorderColor red
+GroupHeaderFontColor green
+GroupFontColor blue
+}
+alt c
+A -> B : x
+else d
+A -> B : y
+end
+@enduml
+@startuml f-block-divider-delay
+skinparam sequence {
+DividerBackgroundColor pink
+DividerBorderColor red
+DividerFontColor blue
+DelayFontColor red
+}
+A -> B : x
+== d ==
+... t ...
+B -> A : y
+@enduml
+@startuml g-block-box-title
+skinparam sequence {
+BoxBackgroundColor pink
+BoxBorderColor red
+BoxFontColor blue
+}
+box "t"
+participant A
+end box
+A -> A : x
+@enduml
+@startuml h-block-message-font
+skinparam sequence {
+MessageAlign right
+ArrowFontColor red
+ArrowFontSize 18
+ArrowFontStyle bold
+ArrowFontName Courier
+}
+A -> B : x
+@enduml
+@startuml i-flat-form
+skinparam sequenceArrowColor red
+skinparam sequenceLifeLineBorderColor blue
+skinparam sequenceParticipantBackgroundColor pink
+A -> B : x
+@enduml
+@startuml j-activation
+skinparam sequence {
+LifeLineBorderColor red
+}
+skinparam activation {
+BackgroundColor pink
+BorderColor red
+}
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml k-note-and-ref
+skinparam note {
+BackgroundColor pink
+BorderColor red
+FontColor blue
+}
+skinparam sequenceReference {
+BackgroundColor lightgreen
+BorderColor red
+FontColor blue
+HeaderBackgroundColor yellow
+}
+A -> B : x
+note over A : n
+ref over A, B : r
+@enduml
+@startuml l-group-thickness
+skinparam sequence {
+GroupBorderThickness 3
+LifeLineBorderThickness 2
+ParticipantBorderThickness 3
+BoxBorderThickness 2
+}
+alt c
+A -> B : x
+end
+@enduml
+@startuml m-stereotype-scoped
+skinparam participant<<svc>> {
+BackgroundColor pink
+}
+participant A <<svc>>
+participant B
+A -> B : x
+@enduml
+@startuml n-flat-participant
+skinparam participantBackgroundColor pink
+skinparam participantBorderColor red
+skinparam actorBackgroundColor lightblue
+participant A
+actor B
+A -> B : x
+@enduml
+@startuml o-shadowing-participant
+skinparam sequence {
+ParticipantShadowing true
+}
+A -> B : x
+@enduml
+@startuml p-round-and-font
+skinparam roundCorner 20
+skinparam sequence {
+MessageTextAlignment center
+}
+A -> B : x
+@enduml
+@startuml q-arrow-colour-with-style-override
+skinparam sequenceArrowColor red
+A -> B : plain
+A -[#blue]> B : override
+@enduml

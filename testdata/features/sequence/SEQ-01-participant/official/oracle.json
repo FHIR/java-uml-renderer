@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "85724082ec1a2a599543d00ee815da2409dd31917558008ae026101ec227f524",
+  "expanded_sha256": "6d1b704681194ce07d3fb755246e9cdac1af50d203662721a8fbf6db6922c136",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-plain.svg",
+      "bytes": 2942,
+      "sha256": "3af343b0cd901aa058245bb5872fa9927cdef1c46beb75fc96013caab6832794"
+    },
+    {
+      "name": "b-alias.svg",
+      "bytes": 5835,
+      "sha256": "b713c09783fad8fa55cf9d379de21c1e5ec43ce6d12420738afb227f7e18c49f"
+    },
+    {
+      "name": "c-order-decl.svg",
+      "bytes": 4250,
+      "sha256": "f98904d7c79e64d6453da2124bd24daa21b92c6c9c3f60ef1f8f2c102c6a15e6"
+    },
+    {
+      "name": "d-redeclare.svg",
+      "bytes": 4245,
+      "sha256": "3461483ffddbeeb4c83166061ddf6b0563b73d26599e798f3fd825b07550b7d6"
+    },
+    {
+      "name": "e-quoted-multiline.svg",
+      "bytes": 3112,
+      "sha256": "ed9874cdfb172fa759f7bf955e8fd6e718d642ddda2678fec275f0cb7a6bef5a"
+    },
+    {
+      "name": "f-quoted-in-message.svg",
+      "bytes": 3461,
+      "sha256": "ed977b3de11ce7a4e5394eb32d43c2c7782b13fb10cb3858c3114c3ad1f3d8e6"
+    },
+    {
+      "name": "g-keywordlike-names.svg",
+      "bytes": 4441,
+      "sha256": "d7b82582c6b004854aab5785f6de49299d40c22be31732f87a4b627a7bd9ba07"
+    },
+    {
+      "name": "h-unicode-punct.svg",
+      "bytes": 2979,
+      "sha256": "e912e58529eb56ac3320db4e4c1bbb6a90ffb7028b6ac075f1520e53717df4a6"
+    },
+    {
+      "name": "j-dup-alias-error.svg",
+      "bytes": 2802,
+      "sha256": "c6742878b04c3ee923a323a7ed3a9b6542abbdfc6d88d381b1e790ca03d86fd5"
+    }
+  ],
+  "errors": [
+    {
+      "line": 50,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.16
+}

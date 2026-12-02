@@ -1,0 +1,55 @@
+@startuml a-incoming
+[-> A : from left
+[--> A : dotted from left
+@enduml
+@startuml b-outgoing
+A ->] : to right
+A -->] : dotted to right
+@enduml
+@startuml c-reverse
+A <-] : from right
+[<- A : to left
+@enduml
+@startuml d-short
+A ->? : short
+A ?-> B
+@enduml
+@startuml d2-short-err
+? -> A : from short
+@enduml
+@startuml d3-short-from
+? -> A
+A ->? : x
+B ->? : y
+@enduml
+@startuml e-between
+A -> B : x
+[-> B : in B
+B ->] : out B
+@enduml
+@startuml f-first-participant-mid
+A -> B : x
+[-> A : in A
+B ->] : out
+@enduml
+@startuml g-heads
+[->> A : thin
+[->x A : lost
+A ->x] : lost out
+[-> A ++ : act
+@enduml
+@startuml g2-err-spaced-bracket
+A --> ] -- : return
+@enduml
+@startuml g3-in-activate
+[-> A ++ : act
+A ->] -- : out
+@enduml
+@startuml h-labelless
+[-> A
+A ->]
+@enduml
+@startuml i-long-labels
+[-> A : a very long label coming in from the left
+A ->] : a very long label going out right
+@enduml

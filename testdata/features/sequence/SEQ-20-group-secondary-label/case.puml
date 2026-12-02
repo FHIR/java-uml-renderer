@@ -1,0 +1,70 @@
+@startuml a-group-label
+group Title [secondary label]
+A -> B : x
+end
+@enduml
+@startuml b-group-link
+group [[https://example.org/a link text]]
+A -> B : x
+end
+@enduml
+@startuml c-alt-link
+alt [[https://example.org/a]] cond
+A -> B : x
+end
+@enduml
+@startuml d-group-only-secondary
+group [just secondary]
+A -> B : x
+end
+@enduml
+@startuml e-group-link-secondary
+group Title [[[https://example.org/a{tip} label]]]
+A -> B : x
+end
+@enduml
+@startuml f-alt-brackets
+alt [cond]
+A -> B : x
+else [other]
+A -> B : y
+end
+@enduml
+@startuml g-loop-label-colour
+loop #lightblue 3 times
+A -> B : x
+end
+@enduml
+@startuml h-group-title-creole
+group **bold** and //it//
+A -> B : x
+end
+@enduml
+@startuml j-publisher-group
+participant A
+participant B
+group Order [[#node1{Placing an order} details]]
+A -> B : x
+end
+@enduml
+@startuml k-publisher-group-long
+participant A
+participant B
+group Long exchange (with parentheses, commas) [[#node1{Description, with commas; and (parentheses)} details]]
+A -> B : x
+end
+@enduml
+@startuml l-alt-publisher-link
+participant A
+participant B
+alt Cond [[#n2{tip} details]]
+A -> B : x
+else Other [[#n3{tip2} more]]
+A -> B : y
+end
+@enduml
+@startuml i-group-color
+group#pink g
+A -> B : x
+end
+@enduml

@@ -1,0 +1,72 @@
+@startuml a-default
+box "b"
+participant A
+participant B
+end box
+participant C
+A -> B : x
+B -> C : y
+@enduml
+@startuml b-participant-padding
+skinparam participantPadding 30
+A -> B : x
+B -> C : y
+@enduml
+@startuml c-box-padding
+skinparam boxPadding 20
+box "b"
+participant A
+participant B
+end box
+participant C
+A -> B : x
+B -> C : y
+@enduml
+@startuml d-both
+skinparam participantPadding 20
+skinparam boxPadding 10
+box "b"
+participant A
+participant B
+end box
+participant C
+A -> B : x
+B -> C : y
+@enduml
+@startuml e-padding-zero
+skinparam participantPadding 0
+A -> B : x
+B -> C : y
+@enduml
+@startuml f-padding-with-labels
+skinparam participantPadding 40
+A -> B : a long label for the arrow
+B -> C : y
+@enduml
+@startuml g-padding-small-box
+skinparam boxPadding 0
+box "b"
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml h-padding-negative
+skinparam participantPadding -5
+A -> B : x
+@enduml
+@startuml i-padding-big-box
+skinparam boxPadding 50
+box "b" #pink
+participant A
+end box
+box "c" #lightblue
+participant B
+end box
+A -> B : x
+@enduml
+@startuml j-padding-self
+skinparam participantPadding 30
+A -> A : s
+B -> B : t
+@enduml

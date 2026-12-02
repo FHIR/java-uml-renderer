@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "399c281d1dc481ebc4fc42d5112217e470f7513dd22ec219595ae9f0fc611b49",
+  "expanded_sha256": "a352d4564b0b9e0c4253b1f0e80af1ae96d1fdc8d23235b0ea7cc70878611316",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 3306,
+      "sha256": "f1704c85bcb814cb7081198d9174c51e059e80f201d49d90903ed57588a98bfc"
+    },
+    {
+      "name": "b-below.svg",
+      "bytes": 3306,
+      "sha256": "6d6ca85e3ab84a32faead4a8603b55ff3b97d15cdadc1a40a799f9654f0c4199"
+    },
+    {
+      "name": "c-below-multiline.svg",
+      "bytes": 3386,
+      "sha256": "9e7295ae78bc06bd5f1d5a96d02b7c85b56e94ba1e49040ad3acaff664583ecd"
+    },
+    {
+      "name": "d-below-self.svg",
+      "bytes": 2716,
+      "sha256": "f89cd85fb2b6f84e24088b10522a3b411186ee08ad6bef849c6d19a1422cdbf2"
+    },
+    {
+      "name": "e-below-reverse.svg",
+      "bytes": 3321,
+      "sha256": "d9e6477dc5f336b1209e20b5d9ba4f354a57c7b0c2055c0f4675c6e9a0db06d7"
+    },
+    {
+      "name": "f-below-false.svg",
+      "bytes": 3314,
+      "sha256": "3531ef0b6a771cc3b87ebd972b024d1195c60fa569b8cc01c2737dea68c1bdf2"
+    },
+    {
+      "name": "g-below-with-number.svg",
+      "bytes": 3485,
+      "sha256": "e4c4a413daea64823427f5bdd25bcd000bc59db04ad6061cd7539682b5d111b2"
+    },
+    {
+      "name": "h-below-incoming.svg",
+      "bytes": 2317,
+      "sha256": "3b44806dd0ce22693b5fd8715033f87ccd31ee6ec4e4d2b5e6d33881dd48517c"
+    },
+    {
+      "name": "i-below-align-center.svg",
+      "bytes": 3315,
+      "sha256": "be52419d0bd224c206361f1fd6435733b02b8893c6551d2d6cd356cb38bde69d"
+    },
+    {
+      "name": "j-below-no-label.svg",
+      "bytes": 3113,
+      "sha256": "f92c301f304f08e192d7063d88645770292a31d8389bfea5aa79e43119279e54"
+    },
+    {
+      "name": "k-below-thin.svg",
+      "bytes": 3331,
+      "sha256": "24f91affa22c7bd6f4de47e539805fc205ba791b26585af2b1e0cc0c5944ff30"
+    },
+    {
+      "name": "l-below-left-arrows.svg",
+      "bytes": 5145,
+      "sha256": "3f3a857f7a57d9acc313227df04db3c4af2efa4433416617575e4cc0a7128167"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.02
+}

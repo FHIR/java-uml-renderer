@@ -1,0 +1,74 @@
+@startuml a-two-lines
+participant X [
+first line
+second line
+]
+X -> X : go
+@enduml
+@startuml b-creole
+participant X [
+=Title
+----
+**bold** and //italic//
+]
+X -> X : go
+@enduml
+@startuml c-with-alias
+participant "n" as Y [
+line one
+line two
+line three
+]
+Y -> Y
+@enduml
+@startuml d-kind-body
+database D [
+store
+layer
+]
+D -> D
+@enduml
+@startuml e-empty-body-err
+participant X [
+]
+X -> X
+@enduml
+@startuml g-body-actor
+actor X [
+first
+second
+]
+X -> X
+@enduml
+@startuml h-body-stereotype
+participant X <<s>> [
+first
+second
+]
+X -> X
+@enduml
+@startuml i-body-colour
+participant X #pink [
+first
+second
+]
+X -> X
+@enduml
+@startuml j-body-one-line
+participant X [
+only
+]
+X -> X
+@enduml
+@startuml k-body-quoted-alias-order
+participant "nm" as Y order 1 [
+first
+second
+]
+Y -> Y
+@enduml
+@startuml f-unterminated-error
+participant X [
+first
+X -> X
+@enduml

@@ -1,0 +1,66 @@
+@startuml a-default
+A -> B : request
+B --> A : response
+@enduml
+@startuml b-below
+skinparam responseMessageBelowArrow true
+A -> B : request
+B --> A : response
+@enduml
+@startuml c-below-multiline
+skinparam responseMessageBelowArrow true
+A -> B : request
+B --> A : first\nsecond
+@enduml
+@startuml d-below-self
+skinparam responseMessageBelowArrow true
+A -> A : self
+A --> A : self back
+@enduml
+@startuml e-below-reverse
+skinparam responseMessageBelowArrow true
+B <- A : rev
+B <-- A : rev dotted
+@enduml
+@startuml f-below-false
+skinparam responseMessageBelowArrow false
+A -> B : request
+B --> A : response
+@enduml
+@startuml g-below-with-number
+skinparam responseMessageBelowArrow true
+autonumber
+A -> B : request
+B --> A : response
+@enduml
+@startuml h-below-incoming
+skinparam responseMessageBelowArrow true
+[-> A : in
+[--> A : dotted in
+@enduml
+@startuml i-below-align-center
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign center
+A -> B : request
+B --> A : response
+@enduml
+@startuml j-below-no-label
+skinparam responseMessageBelowArrow true
+A -> B
+B --> A
+@enduml
+@startuml l-below-left-arrows
+participant A
+participant B
+A <- B : one
+A <-- B : two
+B -> A : three
+B --> A : four
+A -> B : five
+A --> B : six
+@enduml
+@startuml k-below-thin
+skinparam responseMessageBelowArrow true
+A ->> B : req
+B -->> A : resp
+@enduml

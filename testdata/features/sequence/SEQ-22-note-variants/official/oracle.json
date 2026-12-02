@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "42079d0aed6d2740f1f7bf8632cc714fda8a4cfac6c75e01b35c22a5affa0b1f",
+  "expanded_sha256": "f15736261e47c13019327a5122778ff7138fa5b3ebb1b64aca1955cdb20b766a",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-across.svg",
+      "bytes": 4617,
+      "sha256": "cf18d686e5343b59b945413d11036d668b3987b7767cbc353b662d1702d374ed"
+    },
+    {
+      "name": "b-hnote.svg",
+      "bytes": 3096,
+      "sha256": "f4ece73514ab33333b4458c44f146be935e59ed6cd648ef79367722602d26402"
+    },
+    {
+      "name": "c-rnote.svg",
+      "bytes": 3009,
+      "sha256": "3398ff919aeb06c3407ca66249ecde482db619b20b5ffe553c38b0d4083b04f2"
+    },
+    {
+      "name": "d-aligned.svg",
+      "bytes": 3904,
+      "sha256": "bdd1ff07d8757a956c9545e29ba92220165658350cf52b3a3430e7db85aef277"
+    },
+    {
+      "name": "e-across-multiline.svg",
+      "bytes": 4712,
+      "sha256": "53bcb675453b8ff7bc5ac7f776a11b3c964d9de1c90354d4990cc422d864fe62"
+    },
+    {
+      "name": "f-rnote-over.svg",
+      "bytes": 3008,
+      "sha256": "2ba12e80e4ded4d80f59877af0a5640fbef835ea83aae2a55e916c1db5feaa53"
+    },
+    {
+      "name": "g-hnote-multiline.svg",
+      "bytes": 3205,
+      "sha256": "c6a250f522db02f5a1f156e43e3c23be934bb08461345258a8051856b6a65a0d"
+    },
+    {
+      "name": "h-aligned-over.svg",
+      "bytes": 3904,
+      "sha256": "d4e4e7d7d2cf70aa652e85bd1a4a8b44508c2b79eb628001a5ef290d2f6108c7"
+    },
+    {
+      "name": "i-colour-variants.svg",
+      "bytes": 3269,
+      "sha256": "eda503bf7e7d764d0e76d330200b7a60840665c5909053b10681892555d891b8"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.08
+}

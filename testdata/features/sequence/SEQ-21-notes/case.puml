@@ -1,0 +1,128 @@
+@startuml a-left-right-over
+A -> B : x
+note left of A : left
+note right of B : right
+note over A : over A
+note over B : over B
+@enduml
+@startuml b-over-two
+A -> B : x
+note over A, B : spans both
+@enduml
+@startuml c-multiline
+A -> B : x
+note right of B
+first
+second
+third
+end note
+@enduml
+@startuml d-colour
+A -> B : x
+note right of B #lightblue : blue
+note left of A #FF8800 : orange
+@enduml
+@startuml e-short-form
+A -> B : x
+note right : after message
+note left : left of source
+@enduml
+@startuml f-short-reversed
+B -> A : x
+note right : r
+note left : l
+@enduml
+@startuml f2-note-over-short-err
+B -> A : x
+note over : o
+@enduml
+@startuml g-long-note
+A -> B : x
+note right of B : this is a long note text that does not wrap by default at all
+A -> B : y
+@enduml
+@startuml h-creole
+A -> B : x
+note right of B
+**bold** //italic// __underline__
+* bullet
+end note
+@enduml
+@startuml i-note-after-self
+A -> A : self
+note right : r
+note over A : o
+@enduml
+@startuml j-over-wide-three
+A -> C : x
+note over A, C : spanning three participants
+note over B : mid
+@enduml
+@startuml k-note-lifeline-dependency
+A -> B : x
+note left of A : a
+note left of B : b
+note right of A : c
+@enduml
+@startuml l-note-top
+note over A : first thing
+A -> B : x
+@enduml
+@startuml m-note-only
+note over A : only
+@enduml
+@startuml n-old-form
+A -> B : x
+note right of B: tight colon
+@enduml
+@startuml o-multi-note-over-multi
+A -> B : x
+note over A, B
+line a
+line b
+end note
+A -> B : y
+@enduml
+@startuml p-note-escape-newline
+A -> B : x
+note right : one\ntwo
+@enduml
+@startuml q-note-with-empty-line
+A -> B : x
+note right of B
+one
+
+three
+end note
+@enduml
+@startuml r-note-on-three-wide-labelled-arrow
+A -> B : a pretty wide label on the arrow
+note over A, B : short
+@enduml
+@startuml s-note-left-second
+A -> B : x
+note left of B : left of B
+@enduml
+@startuml t-note-error-no-text
+A -> B : x
+note right of B
+@enduml
+@startuml v-note-right-short-on-reversed
+participant A
+participant B
+B -> A : x
+note right : r
+note left : l
+@enduml
+@startuml w-note-right-short-three
+participant A
+participant B
+participant C
+A -> C : x
+note right : r
+note left : l
+@enduml
+@startuml u-note-bad-participant
+A -> B : x
+note right of Zed : who
+@enduml

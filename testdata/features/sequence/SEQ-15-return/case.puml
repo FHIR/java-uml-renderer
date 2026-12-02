@@ -1,0 +1,37 @@
+@startuml a-basic
+A -> B ++ : call
+return result
+@enduml
+@startuml b-no-label
+A -> B ++ : call
+return
+@enduml
+@startuml c-nested
+A -> B ++ : c1
+B -> C ++ : c2
+return r2
+return r1
+@enduml
+@startuml d-without-activation
+A -> B : call
+return x
+@enduml
+@startuml e-after-self
+A -> A ++ : s
+return r
+@enduml
+@startuml f-label-width
+A -> B ++ : c
+B -> C ++ : d
+return a very long return label here
+return
+@enduml
+@startuml g-multi-callers
+A -> B ++ : c
+C -> B ++ : d
+return to C
+return to A
+@enduml
+@startuml h-stray-return
+return x
+@enduml

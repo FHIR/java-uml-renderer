@@ -1,0 +1,53 @@
+@startuml a-basic
+A -> B : x
+== phase ==
+B -> A : y
+@enduml
+@startuml b-first-last
+== start ==
+A -> B : x
+== end ==
+@enduml
+@startuml c-long
+A -> B : x
+== a long divider caption text that is wider than participants ==
+B -> A : y
+@enduml
+@startuml d-no-text-error
+A -> B : x
+====
+B -> A : y
+@enduml
+@startuml e-creole
+A -> B : x
+== **bold** //it// ==
+B -> A : y
+@enduml
+@startuml f-consecutive
+A -> B : x
+== one ==
+== two ==
+B -> A : y
+@enduml
+@startuml g-in-group
+alt c
+A -> B : x
+== inside ==
+B -> A : y
+end
+@enduml
+@startuml h-multi-eq
+A -> B : x
+=== triple ===
+B -> A : y
+@enduml
+@startuml i-wide-diagram
+A -> D : x
+== caption ==
+D -> A : y
+@enduml
+@startuml j-colour
+A -> B : x
+== red ==
+B -> A : y
+@enduml

@@ -1,0 +1,113 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b7222e70b19432119c2a4d048c2619f2a8132606f3b0b652c48d4ed1d8ecd322",
+  "expanded_sha256": "58913a6aa1c0edab92de1f2bf3491f953c6234fb6fce68f2a1d9a0ff9502db99",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-first-use-order.svg",
+      "bytes": 4286,
+      "sha256": "49f1a02b2905110a3404dc45d359713e8c194483c565a8b30819b21005cecece"
+    },
+    {
+      "name": "b-mixed-with-declared.svg",
+      "bytes": 4285,
+      "sha256": "772f74b549cfa97711ccb0ee2417ba0abebc9387f22df3cd1de996b33eae0c4f"
+    },
+    {
+      "name": "c-quoted-implicit.svg",
+      "bytes": 3432,
+      "sha256": "67efe3c4e6f177307d9a611abbc16758a60893dd1253a94b30a431bbbf5bb85a"
+    },
+    {
+      "name": "d-with-colon-names.svg",
+      "bytes": 1640,
+      "sha256": "378cf1cc1151bcf1b47df9ccf9c4d04272995d1ec25a2251e4adc565ce83a4e4"
+    },
+    {
+      "name": "e-numeric-names.svg",
+      "bytes": 4294,
+      "sha256": "132647d1572481f20111a93c17889f77f26448ea62a21287169e444806371cde"
+    },
+    {
+      "name": "f-self-only.svg",
+      "bytes": 2006,
+      "sha256": "b024136fc300c9ad6d78c7fc99ac2fb22bb8e6d99a43589a73eeb37d9295f8a9"
+    },
+    {
+      "name": "g-unicode-names.svg",
+      "bytes": 2961,
+      "sha256": "d458703df58c7223b9a503cf13ae34418e4d95f423ed3bd5d230be651e62a67b"
+    },
+    {
+      "name": "h-hyphen-names.svg",
+      "bytes": 3078,
+      "sha256": "ad964723df5ede31a47bb4996e6ed3ac4c0bdf6d403f05ed1246b67660e8ec11"
+    },
+    {
+      "name": "i-case-sensitive.svg",
+      "bytes": 3244,
+      "sha256": "715465d39e6019a67e98c827ee82318ffea99b1745c6cd3bdc8f356ba1dbf67c"
+    },
+    {
+      "name": "k-message-no-target-error.svg",
+      "bytes": 1729,
+      "sha256": "941128905fac118107a37106f9c01a2019ba8df8ffac4fa6ad15e883fd61e945"
+    },
+    {
+      "name": "n-quoted-hyphen-undeclared.svg",
+      "bytes": 2986,
+      "sha256": "833e6442c7b87b890a589bcb0074fd850ab04d6c105968f7a5506fe8713f45d5"
+    },
+    {
+      "name": "o-quoted-colon-undeclared.svg",
+      "bytes": 2991,
+      "sha256": "1de9e8ad1e6c95bef1bd69e10f4c59844e52a33aaecce28c4f80663ca88ad98b"
+    },
+    {
+      "name": "p-declared-colon-aliased.svg",
+      "bytes": 2081,
+      "sha256": "3867c0b4f7332372615370f5ea07a25a85385bc8ca45d97f7f23486bdcbd4d3a"
+    },
+    {
+      "name": "q-underscore-only.svg",
+      "bytes": 2947,
+      "sha256": "c7e3a5a52490b0ba1d8416062f8647a9636451e70e2c4ba92333b6102141376f"
+    },
+    {
+      "name": "r-hyphen-only.svg",
+      "bytes": 3067,
+      "sha256": "cc11579b5a9957c192078ed754cf7644d68ec45fab9f1783acac342a121bfd2e"
+    },
+    {
+      "name": "s-dot-names.svg",
+      "bytes": 2935,
+      "sha256": "b2b876f53276cc6a4a80d1ce91db02e8c3604fd845af246bdf92d88fe3314cf5"
+    }
+  ],
+  "errors": [
+    {
+      "line": 36,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 42,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 45,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.28
+}

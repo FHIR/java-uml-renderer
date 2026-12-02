@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "a374c7526541295bb73072791c79e8adf8af6d0495170d725e9764945a7f57db",
+  "expanded_sha256": "db82e727f7ce6949f3ff1280c25f3b7c341f7ec70a155d722b58d56ec9bd3f91",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 3984,
+      "sha256": "1b4e41d8319a56e25525d1957b272e5a9a86472aa883cf40c6ea405ba8584b0d"
+    },
+    {
+      "name": "b-strict.svg",
+      "bytes": 3160,
+      "sha256": "f390c2328d07a1f2662ba780b164fbad4ba4c1f8292b4ac7db8abab1dcf98216"
+    },
+    {
+      "name": "c-strict-activation.svg",
+      "bytes": 2705,
+      "sha256": "a1c785ac6b76986bf6f7900194db05578d4a74fd41339cb364c0181479fa3d54"
+    },
+    {
+      "name": "d-strict-kinds.svg",
+      "bytes": 4657,
+      "sha256": "157474f53108b0fa82f370e4997052197d28d6968d1924155b7bffe066470769"
+    },
+    {
+      "name": "e-strict-self.svg",
+      "bytes": 1648,
+      "sha256": "16de6f6d2ed15fbdbbcdf9bb0916f44d573ae6ea9d6c3e5f82a6f6c91dfc8916"
+    },
+    {
+      "name": "f-strict-lost.svg",
+      "bytes": 2740,
+      "sha256": "badfd37478d02a5bd0b55733b471f17e55ed650f063e5033a8610ef7fd17d68a"
+    },
+    {
+      "name": "g-strict-groups.svg",
+      "bytes": 2695,
+      "sha256": "ac35d49b4ec0c88b24d1eb6f5861ff9f7710fe328d66b4af64b6cbf5e437d957"
+    },
+    {
+      "name": "h-strict-notes.svg",
+      "bytes": 2454,
+      "sha256": "8c351c15d010027c1952bf45407e8c82b90e2e7bee566c0d71a25bbc23f97efb"
+    },
+    {
+      "name": "i-strict-no-footbox-actor.svg",
+      "bytes": 2376,
+      "sha256": "0e96c9c3bb2629cec92a0ad7aa2e24e2284c7115a9008cb3749a5b4707cb4c69"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.11
+}

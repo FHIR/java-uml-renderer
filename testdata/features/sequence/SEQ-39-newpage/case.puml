@@ -1,0 +1,44 @@
+@startuml a-basic
+A -> B : one
+newpage
+B -> A : two
+@enduml
+@startuml b-titled
+A -> B : one
+newpage Second page
+B -> A : two
+@enduml
+@startuml c-three
+A -> B : one
+newpage
+B -> A : two
+newpage
+A -> B : three
+@enduml
+@startuml d-with-title
+title Main
+A -> B : one
+newpage Next
+B -> A : two
+@enduml
+@startuml e-activation-across
+A -> B ++ : one
+newpage
+B --> A -- : two
+@enduml
+@startuml f-footer-header
+header H
+footer F
+A -> B : one
+newpage
+B -> A : two
+@enduml
+@startuml g-first
+newpage
+A -> B : one
+@enduml
+@startuml h-participants-differ
+A -> B : one
+newpage
+C -> D : two
+@enduml

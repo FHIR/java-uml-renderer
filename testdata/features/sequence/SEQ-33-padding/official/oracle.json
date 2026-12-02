@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "a3f294992e3d5395673dcb3f59fc682a0213504e7a63f52034d9e0214c1d7595",
+  "expanded_sha256": "6c972771904f9a3c514bd134db6abe070b3f496cf8ad5d8b1139f8b050d33d02",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 4430,
+      "sha256": "5e65a38369a43cf0e1d4f4614d04a413083b90555f5e04c6811e0db7ce5487a1"
+    },
+    {
+      "name": "b-participant-padding.svg",
+      "bytes": 5103,
+      "sha256": "c50be3993ada5f707506be5bc835e1b58a18eb56e19eda59b5e08c482ba03413"
+    },
+    {
+      "name": "c-box-padding.svg",
+      "bytes": 4446,
+      "sha256": "2b417ff3ff03f80ac259a707686dd841d0ef6f7d7a6206d9a165fd43257a1dc4"
+    },
+    {
+      "name": "d-both.svg",
+      "bytes": 5312,
+      "sha256": "647b8e74ff1d33af161910fac5321cbfa530c20387f8d78351ccc062ed592469"
+    },
+    {
+      "name": "e-padding-zero.svg",
+      "bytes": 5102,
+      "sha256": "d5b524320bd7fd29b38351f856d41e1b1997604123a475fd361a8aa011f31d1b"
+    },
+    {
+      "name": "f-padding-with-labels.svg",
+      "bytes": 5175,
+      "sha256": "1259cfbe8b00ddc990bfc042e0aa65aac60b2a40823efb987061a1c929083898"
+    },
+    {
+      "name": "g-padding-small-box.svg",
+      "bytes": 3001,
+      "sha256": "e7773f527fa66c34c1cf6e753a6a21d1d6ded7f9efde2e9f37d92a3cf0aca30c"
+    },
+    {
+      "name": "h-padding-negative.svg",
+      "bytes": 3658,
+      "sha256": "f6aac8633458f7b3acc4e20939bf560866c1eec33c7ee9bc92bcf69e448b95c3"
+    },
+    {
+      "name": "i-padding-big-box.svg",
+      "bytes": 3232,
+      "sha256": "06c68c92e2b1c7b10a18ecc0c58dfe8fc2f780439e095a87dcc7ec22079d2141"
+    },
+    {
+      "name": "j-padding-self.svg",
+      "bytes": 4460,
+      "sha256": "191e58b3711bdd1d6b24163667d2a030f09c6d6e9148c3e1fa0272c8de63af8c"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.1
+}

@@ -1,0 +1,51 @@
+@startuml a-default
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml b-wrap-100
+skinparam maxMessageSize 100
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml c-wrap-60
+skinparam maxMessageSize 60
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml d-wrap-self
+skinparam maxMessageSize 100
+A -> A : a self message label with several words that would wrap
+@enduml
+@startuml e-wrap-no-spaces
+skinparam maxMessageSize 50
+A -> B : averylongwordwithoutanyspacesatall and more
+@enduml
+@startuml f-wrap-explicit-newlines
+skinparam maxMessageSize 80
+A -> B : first line\nsecond line is longer than the limit here
+@enduml
+@startuml g-wrap-reverse
+skinparam maxMessageSize 100
+B <- A : a message label with several words that would be long enough to wrap
+@enduml
+@startuml h-wrap-0
+skinparam maxMessageSize 0
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml i-wrap-not-notes
+skinparam maxMessageSize 80
+A -> B : x
+note right of B : a note with several words that would be long enough to wrap
+@enduml
+@startuml j-wrap-big
+skinparam maxMessageSize 500
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml k-wrap-numbered
+skinparam maxMessageSize 100
+autonumber
+A -> B : a message label with several words that would be long enough to wrap
+@enduml
+@startuml l-note-max-width
+skinparam maxMessageSize 80
+skinparam wrapWidth 80
+A -> B : x
+note right of B : a note with several words that would be long enough to wrap
+@enduml

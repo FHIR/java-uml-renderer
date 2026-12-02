@@ -1,0 +1,95 @@
+@startuml a-colour-named
+participant A #lightblue
+participant B #FF8800
+participant C #red
+A -> B
+B -> C
+@enduml
+@startuml b-colour-gradient
+participant A #white/lightblue
+participant B #lightblue|white
+participant C #red\yellow
+A -> B
+B -> C
+@enduml
+@startuml c-colour-line-err
+participant A #lightblue;line:red;line.bold
+A -> A
+@enduml
+@startuml c2-colour-line
+participant A #yellow;line:red
+A -> A
+@enduml
+@startuml c3-colour-line-bold
+participant A #yellow;line.bold
+A -> A
+@enduml
+@startuml c4-colour-text
+participant A #yellow;text:blue
+A -> A
+@enduml
+@startuml c5-colour-line-dashed
+participant A #yellow;line.dashed
+A -> A
+@enduml
+@startuml d-stereotype
+participant A <<svc>>
+participant B <<db>> #pink
+A -> B
+@enduml
+@startuml e-order
+participant A order 30
+participant B order 10
+participant C order 20
+A -> B
+B -> C
+@enduml
+@startuml l-order-mixed
+participant X
+participant Y order 5
+participant Z
+participant W order 1
+X -> Y
+Z -> W
+@enduml
+@startuml m-order-negative
+participant X order 5
+participant Y order -1
+participant Z order 0
+X -> Y
+Z -> Y
+@enduml
+@startuml n-order-implicit
+participant B order 2
+A -> B : x
+C -> A : y
+@enduml
+@startuml f-order-ties
+participant A order 10
+participant B order 10
+participant C
+A -> B
+B -> C
+@enduml
+@startuml g-spot
+participant A << (C,#ADD1B2) Thing >>
+participant B << (X,orange) >>
+A -> B
+@enduml
+@startuml h-stereo-multiline-name
+participant "Two\nLines" as T <<svc>>
+T -> T
+@enduml
+@startuml i-all-combined
+participant A as "Name" <<s>> order 5 #lightgreen
+participant B
+A -> B
+@enduml
+@startuml j-bad-colour
+participant A #notacolour
+A -> A
+@enduml
+@startuml k-actor-stereo
+actor A <<human>>
+A -> A
+@enduml

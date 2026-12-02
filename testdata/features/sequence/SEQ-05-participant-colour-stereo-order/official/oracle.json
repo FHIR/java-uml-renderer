@@ -1,0 +1,105 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e7232acefd9e9c2376695b7fb452ade870e0ae3b24af2dac2965aff5df661785",
+  "expanded_sha256": "02c60c706fc9a180d4b9b6bf73442d5bb854436a5e22388c230588f9b3fa95df",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-colour-named.svg",
+      "bytes": 4074,
+      "sha256": "7a9280f7858de1d9d5535258e072dfb19ffb045e318e85550156b7761a221308"
+    },
+    {
+      "name": "b-colour-gradient.svg",
+      "bytes": 4676,
+      "sha256": "bb9026c0e2035dbd58c0037fa2abcd5b9b936014be12f698b033d34a522e6ac2"
+    },
+    {
+      "name": "d-stereotype.svg",
+      "bytes": 3170,
+      "sha256": "7780085b37f0d2ea584cb74d1c6a6cbe3871097e9fff49e2ef4233097d4c1e8a"
+    },
+    {
+      "name": "e-order.svg",
+      "bytes": 4101,
+      "sha256": "4fc0cdd0001c9b78fc64ada72b08bc08edcf26b80a01fd4df98cd0e7c9443583"
+    },
+    {
+      "name": "f-order-ties.svg",
+      "bytes": 4101,
+      "sha256": "e485b1fc6d7d49106c6dff95f12b9f2e8bdddd5f9e9485537f2b612ccd32d590"
+    },
+    {
+      "name": "g-spot.svg",
+      "bytes": 4887,
+      "sha256": "886ffe4c89458d1145f15f7b3aa1cfaf2a3002b819d39fbeb0013589e5db58c7"
+    },
+    {
+      "name": "h-stereo-multiline-name.svg",
+      "bytes": 2375,
+      "sha256": "e2a6b867f5162c50d6fc9d5338fbe66fa8c6156edc7d2322be7be7492e64d3d3"
+    },
+    {
+      "name": "i-all-combined.svg",
+      "bytes": 3004,
+      "sha256": "854418864f92a0cf9a71f5ea80aa81e5dae67566c4c5c57d5a0b1a628337526e"
+    },
+    {
+      "name": "k-actor-stereo.svg",
+      "bytes": 2482,
+      "sha256": "87e64446677ff73f832f30499dd3da68b36165739cd43028070d22321c4d72f9"
+    },
+    {
+      "name": "l-order-mixed.svg",
+      "bytes": 5110,
+      "sha256": "60dfdb3a7c833f60293de4e4f5cf9d0c31cd9951068e1703842abaf7efdf10c7"
+    },
+    {
+      "name": "m-order-negative.svg",
+      "bytes": 4101,
+      "sha256": "83108489e90434c37945b27a319f44aa7a3a0bb65706413e5394f1f9ddae67d3"
+    },
+    {
+      "name": "n-order-implicit.svg",
+      "bytes": 4239,
+      "sha256": "69c6acdd3c2d60803d8145fbbed9ccd214f61092c0109a1d8253c8cc9b1c2658"
+    }
+  ],
+  "errors": [
+    {
+      "line": 16,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 20,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 24,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 28,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 32,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 89,
+      "message": "PlantUML: No such color (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.24
+}

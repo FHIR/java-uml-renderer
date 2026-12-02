@@ -1,0 +1,73 @@
+@startuml a-message-link
+A -> B : [[https://example.org/m click]]
+B -> A : plain
+@enduml
+@startuml b-note-link
+A -> B : x
+note over A : see [[https://example.org/n here]]
+@enduml
+@startuml c-participant-link
+participant "[[https://example.org/p Linked]]" as L
+L -> L : x
+@enduml
+@startuml d-link-tooltip
+A -> B : [[https://example.org/t{tooltip text} label]]
+@enduml
+@startuml e-link-no-text
+A -> B : [[https://example.org/u]]
+@enduml
+@startuml f-link-partial
+A -> B : before [[https://example.org/u mid]] after
+@enduml
+@startuml g-relative-link
+A -> B : [[page.html rel]]
+@enduml
+@startuml h-actor-link
+actor "[[https://example.org/a Actor]]" as A
+A -> A : x
+@enduml
+@startuml i-group-link
+group [[https://example.org/g titled]]
+A -> B : x
+end
+@enduml
+@startuml j-ref-link
+A -> B : x
+ref over A, B : [[https://example.org/r ref]]
+@enduml
+@startuml k-two-links
+A -> B : [[https://example.org/1 one]] and [[https://example.org/2 two]]
+@enduml
+@startuml l-link-in-multiline-note
+A -> B : x
+note right of B
+line [[https://example.org/n one]]
+line2
+end note
+@enduml
+@startuml m-divider-link
+A -> B : x
+== [[https://example.org/d link]] ==
+B -> A : y
+@enduml
+@startuml n-link-bad-scheme
+A -> B : [[javascript:alert(1) bad]]
+@enduml
+@startuml o-link-in-box-title
+box "[[https://example.org/b boxlink]]"
+participant A
+end box
+A -> A : x
+@enduml
+@startuml q-anchor-participant
+participant "[[#a_X{Tip text} Name X]]" as X
+participant "[[#a_Y{Other tip} Name Y]]" as Y
+X -> Y : go
+Y -> X : back
+@enduml
+@startuml r-anchor-link-message
+A -> B : [[#node1{tip} anchor]]
+@enduml
+@startuml p-link-self
+A -> A : [[https://example.org/s self]]
+@enduml

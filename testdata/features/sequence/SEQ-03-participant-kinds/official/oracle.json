@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "5ca2ca94845ec440beb1dfe38c652530c8bc8b5ee28678a776a9c12f099a3f90",
+  "expanded_sha256": "038f86066b877bdd5432999370c2e4bc67718a7701a12e27b55b1381ab4ece7e",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-database.svg",
+      "bytes": 3864,
+      "sha256": "85fbdadba20d609fa43db7b5f14d74c5d3ec1b96569b0b13eca810e45fe9c1f6"
+    },
+    {
+      "name": "b-control.svg",
+      "bytes": 3149,
+      "sha256": "cae1e4fdacbe141607d0d5c891cc3cdb79948b13e40a5d607764cd489ae51e3e"
+    },
+    {
+      "name": "c-entity.svg",
+      "bytes": 2988,
+      "sha256": "f802adf00fd7ea0bbc2c51c3dbea14e0bc5cc977d8d7c563568a8a110258855d"
+    },
+    {
+      "name": "d-boundary.svg",
+      "bytes": 3041,
+      "sha256": "f897286621b669a4efce9c76c3ecd2e4daac47b87b5a38408a0a007030e9d247"
+    },
+    {
+      "name": "e-collections.svg",
+      "bytes": 3046,
+      "sha256": "685c77dfe12db334b6c77bdae4d30897494f9c9d28bb395ee394811064808819"
+    },
+    {
+      "name": "f-queue.svg",
+      "bytes": 3423,
+      "sha256": "18554a5c24da006e818dea946935e5b4347952e9e9059d236f8bccdc75b154eb"
+    },
+    {
+      "name": "g-long-names.svg",
+      "bytes": 6062,
+      "sha256": "146ce3c3a0285c6512a1a2a6ff6103cc13c8e98dc560885f03f583e34a4ac181"
+    },
+    {
+      "name": "h-mixed-heights.svg",
+      "bytes": 6720,
+      "sha256": "978ec0cac313df357545cba403adff9d332b436aff643fbd842c73670c66a924"
+    },
+    {
+      "name": "i-kind-colour.svg",
+      "bytes": 8815,
+      "sha256": "5fdad6243e21fd44d32c84edd770f08587f35100410c860490c1c08ecbba0da3"
+    },
+    {
+      "name": "j-kind-multiline.svg",
+      "bytes": 3968,
+      "sha256": "c50a49d4a697a2c87171b491ab693c24362cd99cf83ba1d06906b6cd1198cf07"
+    },
+    {
+      "name": "k-kind-stereotype.svg",
+      "bytes": 4597,
+      "sha256": "cc4392c1627afe9c78b5914f782e6f8a3451ea73b8ca60fe07a470a627082d82"
+    },
+    {
+      "name": "l-no-footbox-kinds.svg",
+      "bytes": 2398,
+      "sha256": "d2990490546f29b90a4394dc9423ea9d30d0a215a35494389b3b37ead0a5cd6c"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.12
+}

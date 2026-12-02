@@ -1,0 +1,60 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "906956a3e3b8b510e7aa398e20382ff95e9f2e5206321258d8e6815eb98909ab",
+  "expanded_sha256": "c3223c181a3afeaf025d7c36e3644f5e89714aaa7c6f0f89c3bf80e8a2a4f2eb",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-basic.svg",
+      "bytes": 3422,
+      "sha256": "ed6560f42ef7b982a58059d40dfc1055d81734f42ffd42479c9561332967a33d"
+    },
+    {
+      "name": "b-no-label.svg",
+      "bytes": 3327,
+      "sha256": "a1eccc8948540ade45995ce2afb7721252959fd025c007ae5a23dd0cca3e8ddd"
+    },
+    {
+      "name": "c-nested.svg",
+      "bytes": 5482,
+      "sha256": "b88323bd225af9237334e44fc4846e5869b8cfb558f65889ee0044f2d0aed67b"
+    },
+    {
+      "name": "d-without-activation.svg",
+      "bytes": 3277,
+      "sha256": "a49c8215b04fb999e56c2f02396b48902c1e2139f4664b37c33e022a0aae416c"
+    },
+    {
+      "name": "e-after-self.svg",
+      "bytes": 2790,
+      "sha256": "e498c8015fea2e515e1a72af427350e75a8e1ed0150db8de28214e08ad0fca37"
+    },
+    {
+      "name": "f-label-width.svg",
+      "bytes": 5395,
+      "sha256": "7de419925a7b2a66cecf0b2ce656b7aaee4f709afb54680847191f0958177cd9"
+    },
+    {
+      "name": "g-multi-callers.svg",
+      "bytes": 5435,
+      "sha256": "b24315f3eed05589bfa1685daf7c315cb90afba1e2ebfc9ad7056c0ed31ed8cd"
+    }
+  ],
+  "errors": [
+    {
+      "line": 36,
+      "message": "PlantUML: Nowhere to return to. (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.08
+}

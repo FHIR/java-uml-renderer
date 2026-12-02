@@ -1,0 +1,139 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "54ccd1ebaeba1fc51cf5ac9131168ca2028c90b14bc627ee8e538625b00171de",
+  "expanded_sha256": "151d48902eb2ba8779be18f1b7b8d0cbbe1f1700b8e702ddfaad1bcb814e78b9",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-left-right-over.svg",
+      "bytes": 4297,
+      "sha256": "1e1bc566c564f43e38cdd5194022bba7562b95842f56dea48e22237b03fc149c"
+    },
+    {
+      "name": "b-over-two.svg",
+      "bytes": 3161,
+      "sha256": "b9e233de26b1f62289906db36434d93da3fab18baf4c1902c80a14cc3d747bb8"
+    },
+    {
+      "name": "c-multiline.svg",
+      "bytes": 3365,
+      "sha256": "1dbab344c3358f6677d89a24d46fe957161b01f0957c75bf91bcc8a8d3f51359"
+    },
+    {
+      "name": "d-colour.svg",
+      "bytes": 3540,
+      "sha256": "641668dfe606e5082208827f3daadca915047340b24ba642d39b89b20a93907e"
+    },
+    {
+      "name": "e-short-form.svg",
+      "bytes": 3580,
+      "sha256": "832e07f3c840f924ce36517e12a43e697dc63a5d158ec83f8aabe410c29d3408"
+    },
+    {
+      "name": "f-short-reversed.svg",
+      "bytes": 3479,
+      "sha256": "4e9df40f2249496cbc4a755c928094340c58f94a41cfbffc6a3b9c6ec9c23a2b"
+    },
+    {
+      "name": "g-long-note.svg",
+      "bytes": 3672,
+      "sha256": "459693a2e05cabac75a4e6f8c55eecbca998f9cf611352e349e8fd874ff2497c"
+    },
+    {
+      "name": "h-creole.svg",
+      "bytes": 3716,
+      "sha256": "c025834ba6bcd868997b314e37b87b77463b4e319c8879fae0986db8286bc2e3"
+    },
+    {
+      "name": "i-note-after-self.svg",
+      "bytes": 2701,
+      "sha256": "dc1a66dcde734c7ebf2768342fe4a0aeed6e61bd12ed573433219e5d26de7f58"
+    },
+    {
+      "name": "j-over-wide-three.svg",
+      "bytes": 4588,
+      "sha256": "b223bd8c64d6c7034c7d654332b3994816ceadd2da0ab39867c72457773417f9"
+    },
+    {
+      "name": "k-note-lifeline-dependency.svg",
+      "bytes": 3836,
+      "sha256": "caeae102f183a2694ead3acc97c515f5bdabcf04297c6cec53b6b43ec651d907"
+    },
+    {
+      "name": "l-note-top.svg",
+      "bytes": 3166,
+      "sha256": "f44e0ece9f95fcaadc5384ddcfa47b4b363a1b3d2c3de18075e8df48996ee3e4"
+    },
+    {
+      "name": "m-note-only.svg",
+      "bytes": 1720,
+      "sha256": "173e68cbfdb8c236ba923a3d3a54b7dcdd1fcf17f7a181b356e8139900e7e3f7"
+    },
+    {
+      "name": "n-old-form.svg",
+      "bytes": 3196,
+      "sha256": "67781e005b6bf8ad8c9f000eaa92f25c5f47263acb47ce02fa28bc595c841a62"
+    },
+    {
+      "name": "o-multi-note-over-multi.svg",
+      "bytes": 3670,
+      "sha256": "4443a82a34e9f7bf3108cee77756101153071d1e3d990fcc61194f8e9cc5bc2c"
+    },
+    {
+      "name": "p-note-escape-newline.svg",
+      "bytes": 3266,
+      "sha256": "3dda32c58950cde07dd0e00d23916389350f607a5bda176d34263107899d9c10"
+    },
+    {
+      "name": "q-note-with-empty-line.svg",
+      "bytes": 3339,
+      "sha256": "fa9c4765d5c6871d32cfb4e88090fae4f9c0c9d124592fbb8f3c2bd6456587a2"
+    },
+    {
+      "name": "r-note-on-three-wide-labelled-arrow.svg",
+      "bytes": 3255,
+      "sha256": "f8e5fe5aa4884c5082fefa13bf5abd1c264eb48d674658a5505ea3e353592d50"
+    },
+    {
+      "name": "s-note-left-second.svg",
+      "bytes": 3171,
+      "sha256": "964bec114fca9fe9e7b928ea0eab659bd3834fdf56f8d82de5b3990e4906d19b"
+    },
+    {
+      "name": "u-note-bad-participant.svg",
+      "bytes": 4256,
+      "sha256": "16fc84e703787eedb0624b17d26c4a4574f1bc5bc07b08bf0ae9143886fd5380"
+    },
+    {
+      "name": "v-note-right-short-on-reversed.svg",
+      "bytes": 3486,
+      "sha256": "799f7cb88a69582845f46b5d8516d86798920f1b92da9319085a1001eb9e0f1f"
+    },
+    {
+      "name": "w-note-right-short-three.svg",
+      "bytes": 4502,
+      "sha256": "132e73f8a068f27731dbea597ac5765638434cf53bec37c8c1a420941477008c"
+    }
+  ],
+  "errors": [
+    {
+      "line": 37,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 108,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.07
+}

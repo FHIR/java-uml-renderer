@@ -1,0 +1,46 @@
+@startuml a-default
+A -> B : x
+B -> A : y
+@enduml
+@startuml b-solid
+skinparam lifelineStrategy solid
+A -> B : x
+B -> A : y
+@enduml
+@startuml c-nosolid
+skinparam lifelineStrategy nosolid
+A -> B : x
+B -> A : y
+@enduml
+@startuml d-solid-activation
+skinparam lifelineStrategy solid
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml e-solid-delay
+skinparam lifelineStrategy solid
+A -> B : x
+...
+B -> A : y
+@enduml
+@startuml f-solid-actor
+skinparam lifelineStrategy solid
+actor A
+A -> B : x
+@enduml
+@startuml g-bad-value
+skinparam lifelineStrategy dashed
+A -> B : x
+@enduml
+@startuml h-solid-hide-footbox
+skinparam lifelineStrategy solid
+hide footbox
+A -> B : x
+@enduml
+@startuml i-solid-create-destroy
+skinparam lifelineStrategy solid
+A -> B : x
+create C
+B -> C : mk
+destroy C
+@enduml

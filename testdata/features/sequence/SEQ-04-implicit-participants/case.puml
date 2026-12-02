@@ -1,0 +1,67 @@
+@startuml a-first-use-order
+B -> A : one
+C -> B : two
+@enduml
+@startuml b-mixed-with-declared
+participant Z
+B -> A : one
+A -> Z : two
+@enduml
+@startuml c-quoted-implicit
+"Sys One" -> Sys2 : go
+Sys2 -> "Sys One" : back
+@enduml
+@startuml d-with-colon-names
+Svc:One -> Svc:Two : go
+@enduml
+@startuml e-numeric-names
+1 -> 2 : go
+2 -> 3 : go
+@enduml
+@startuml f-self-only
+A -> A : alone
+@enduml
+@startuml g-unicode-names
+Äpfel -> Birne : go
+@enduml
+@startuml h-hyphen-names
+my-svc -> your_svc : go
+@enduml
+@startuml i-case-sensitive
+a -> A : x
+A -> a : y
+@enduml
+@startuml j-bare-no-message
+participant A
+A
+@enduml
+@startuml k-message-no-target-error
+A ->
+@enduml
+@startuml l-single-name-error
+A
+@enduml
+@startuml m-declared-hyphen
+participant my-svc
+participant your_svc
+my-svc -> your_svc : go
+@enduml
+@startuml n-quoted-hyphen-undeclared
+"my-svc" -> "your_svc" : go
+@enduml
+@startuml o-quoted-colon-undeclared
+"Svc:One" -> "Svc:Two" : go
+@enduml
+@startuml p-declared-colon-aliased
+participant "Svc:One" as S1
+S1 -> S1 : go
+@enduml
+@startuml q-underscore-only
+my_a -> my_b : go
+@enduml
+@startuml r-hyphen-only
+my-a -> my-b : go
+@enduml
+@startuml s-dot-names
+a.b -> c.d : go
+@enduml

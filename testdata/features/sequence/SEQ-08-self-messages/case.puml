@@ -1,0 +1,56 @@
+@startuml a-basic
+A -> A : self
+A -> B : out
+@enduml
+@startuml b-rightmost
+A -> B : out
+B -> B : self on last
+@enduml
+@startuml c-dotted
+A -> A : solid
+A --> A : dotted
+@enduml
+@startuml d-multiline
+A -> A : first\nsecond\nthird
+A -> B : next
+@enduml
+@startuml e-nolabel
+A -> A
+A -> B
+@enduml
+@startuml f-reverse
+A <- A : reversed self
+A -> B
+@enduml
+@startuml g-thin-and-others
+A ->> A : thin
+A -\ A : half
+A ->x A : lost
+A ->o A : circle
+A <-> A : both
+@enduml
+@startuml h-long-label-mid
+A -> B : go
+B -> B : a long self message label here
+B -> C : go on
+@enduml
+@startuml i-with-activation
+A -> A ++ : up
+A -> A ++ : up2
+A --> A -- : down
+A --> A -- : down2
+@enduml
+@startuml j-self-then-note
+A -> A : self
+note right : after self
+note left : left after self
+@enduml
+@startuml k-self-adjacent-wide
+A -> A : a self message label that is much longer than the gap
+A -> B : x
+@enduml
+@startuml l-two-selfs
+A -> A : one
+A -> A : two
+B -> B : three
+@enduml

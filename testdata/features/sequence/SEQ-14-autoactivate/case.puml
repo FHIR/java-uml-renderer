@@ -1,0 +1,42 @@
+@startuml a-basic
+autoactivate on
+A -> B : call
+B --> A : r
+@enduml
+@startuml b-nested
+autoactivate on
+A -> B : c1
+B -> C : c2
+C --> B : r2
+B --> A : r1
+@enduml
+@startuml c-off-midway
+autoactivate on
+A -> B : c1
+B --> A : r
+autoactivate off
+A -> B : c2
+B --> A : r
+@enduml
+@startuml d-with-return
+autoactivate on
+A -> B : c
+return done
+@enduml
+@startuml e-self
+autoactivate on
+A -> A : s
+A --> A : e
+@enduml
+@startuml f-no-return
+autoactivate on
+A -> B : c
+B -> C : d
+@enduml
+@startuml g-explicit-too
+autoactivate on
+A -> B : c
+deactivate B
+A -> B : d
+B --> A : e
+@enduml

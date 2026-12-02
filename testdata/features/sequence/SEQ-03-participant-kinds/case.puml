@@ -1,0 +1,72 @@
+@startuml a-database
+participant A
+database Db
+A -> Db : q
+Db --> A : r
+@enduml
+@startuml b-control
+participant A
+control Ctl
+A -> Ctl : q
+@enduml
+@startuml c-entity
+participant A
+entity Ent
+A -> Ent : q
+@enduml
+@startuml d-boundary
+participant A
+boundary Bnd
+A -> Bnd : q
+@enduml
+@startuml e-collections
+participant A
+collections Col
+A -> Col : q
+@enduml
+@startuml f-queue
+participant A
+queue Q
+A -> Q : q
+@enduml
+@startuml g-long-names
+database "A rather long database name" as D
+queue "Long queue name" as Q
+collections "Long collection name" as C
+D -> Q : x
+Q -> C : y
+@enduml
+@startuml h-mixed-heights
+actor A
+participant B
+database C
+boundary D
+A -> B : 1
+B -> C : 2
+C -> D : 3
+@enduml
+@startuml i-kind-colour
+database Db #lightgreen
+control Ct #pink
+entity En #aqua
+boundary Bo #yellow
+collections Co #orange
+queue Qu #lightblue
+Db -> Ct : x
+@enduml
+@startuml j-kind-multiline
+database "Two\nLines" as D
+entity "Two\nLines" as E
+D -> E : x
+@enduml
+@startuml k-kind-stereotype
+database Db <<store>>
+queue Qu <<mq>>
+Db -> Qu : x
+@enduml
+@startuml l-no-footbox-kinds
+hide footbox
+actor A
+database B
+A -> B : x
+@enduml

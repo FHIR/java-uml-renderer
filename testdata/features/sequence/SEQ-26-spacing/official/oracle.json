@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "4598459c1f43a263f08eb69aae5f734d7323a9547a662d3019a58ed4ee286adb",
+  "expanded_sha256": "ea94d7c2cd58470a23a00eaf6ff12248cf39ab829394f67016bb772a853f9f64",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-triple-bar.svg",
+      "bytes": 3229,
+      "sha256": "81467a95c18873b37ad583feb2f311222082bca7c59938e46751ecccfc012f42"
+    },
+    {
+      "name": "b-numeric.svg",
+      "bytes": 3229,
+      "sha256": "7386366049010a6e7c19e5cf694eeff9d1d05dfe920cb8bf266797acab205fd4"
+    },
+    {
+      "name": "c-consecutive.svg",
+      "bytes": 3237,
+      "sha256": "1528f5c7e54751f5e1e25d18ff8e20fc7bfcc649639da643c60a72a4e09772d6"
+    },
+    {
+      "name": "d-zero.svg",
+      "bytes": 3233,
+      "sha256": "ca583fd82fa5949d329ff8a9f043a566cf3da419b86988f3bc06c75bc6b8c667"
+    },
+    {
+      "name": "e-large.svg",
+      "bytes": 3237,
+      "sha256": "d2ad99334098019f5d246d6afcf0a8bd3be60a30ef46c5725c8533a27e6e9a92"
+    },
+    {
+      "name": "f-first-last.svg",
+      "bytes": 2806,
+      "sha256": "218106c31842945474123ecefdf1fa3e8bfa4f6fb3308b35185313ef8bfb0049"
+    },
+    {
+      "name": "g-in-group.svg",
+      "bytes": 3769,
+      "sha256": "1c66386a2f44bb6cb85f319492c9f053b5163e66cfe95e7818ea610a2d4297c2"
+    },
+    {
+      "name": "h-with-activation.svg",
+      "bytes": 3387,
+      "sha256": "57606b50e15597bbea34e748fb611a797a8c10ed4fb6c1839a184dec66665362"
+    },
+    {
+      "name": "i-one.svg",
+      "bytes": 3233,
+      "sha256": "28ab3bd8e21c0f879ffdc2ccb093bafa28ab18c6e81eed8e8136e29953282bbb"
+    }
+  ],
+  "errors": [
+    {
+      "line": 51,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.93
+}

@@ -1,0 +1,74 @@
+@startuml a-basic
+autonumber
+A -> B : one
+B --> A : two
+A -> A : three
+@enduml
+@startuml b-wide-numbers
+autonumber 8
+A -> B : eight
+B -> A : nine
+A -> B : ten
+B -> A : eleven
+@enduml
+@startuml c-hundreds
+autonumber 98
+A -> B : x
+B -> A : y
+A -> B : z
+@enduml
+@startuml d-no-label
+autonumber
+A -> B
+B -> A
+@enduml
+@startuml e-multiline
+autonumber
+A -> B : first\nsecond
+B -> A : x
+@enduml
+@startuml f-with-groups-notes
+autonumber
+A -> B : x
+alt ok
+B -> A : y
+else bad
+B -> A : z
+end
+note over A : n
+A -> B : w
+@enduml
+@startuml g-incoming
+autonumber
+[-> A : in
+A ->] : out
+@enduml
+@startuml h-mid-diagram
+A -> B : before
+autonumber
+B -> A : after1
+A -> B : after2
+@enduml
+@startuml i-self-label-width
+autonumber
+A -> A : self label
+A -> B : x
+@enduml
+@startuml j-dividers-delays
+autonumber
+A -> B : x
+== divide ==
+A -> B : y
+...
+A -> B : z
+@enduml
+@startuml k-with-activation
+autonumber
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml l-reversed
+autonumber
+B <- A : rev
+B --> A : back
+@enduml

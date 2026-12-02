@@ -1,0 +1,100 @@
+@startuml a-start-step
+autonumber 10 5
+A -> B : a
+B -> A : b
+A -> B : c
+@enduml
+@startuml b-format-bold
+autonumber "<b>[000]"
+A -> B : a
+B -> A : b
+@enduml
+@startuml c-format-text
+autonumber 5 "No. 00"
+A -> B : a
+B -> A : b
+@enduml
+@startuml d-stop-resume
+autonumber
+A -> B : a
+autonumber stop
+B -> A : b
+autonumber resume
+A -> B : c
+@enduml
+@startuml e-resume-args
+autonumber 10
+A -> B : a
+autonumber stop
+A -> B : b
+autonumber resume 20 "<i>(0)</i>"
+A -> B : c
+@enduml
+@startuml f-inc
+autonumber 1.1.1
+A -> B : a
+autonumber inc A
+A -> B : b
+autonumber inc B
+A -> B : c
+@enduml
+@startuml g-multi-level
+autonumber "##.00"
+A -> B : a
+B -> A : b
+@enduml
+@startuml h-restart
+autonumber 5
+A -> B : a
+autonumber 20
+B -> A : b
+autonumber
+A -> B : c
+@enduml
+@startuml i-padding
+autonumber "000"
+A -> B : a
+B -> A : b
+@enduml
+@startuml j-letters-format
+autonumber "A-00"
+A -> B : a
+B -> A : b
+@enduml
+@startuml k-step-only
+autonumber 1 3
+A -> B : a
+B -> A : b
+A -> B : c
+@enduml
+@startuml l-colour-format
+autonumber "<font color=red><b>00"
+A -> B : a
+B -> A : b
+@enduml
+@startuml m-parens-hash
+autonumber "(#)"
+A -> B : a
+B -> A : b
+@enduml
+@startuml n-stop-restart-format
+autonumber 3 "[0]"
+A -> B : a
+autonumber stop
+A -> B : s
+autonumber resume "{0}"
+A -> B : b
+@enduml
+@startuml o-error-bad-arg
+autonumber abc
+A -> B : a
+@enduml
+@startuml p-in-group-reset
+autonumber
+A -> B : a
+loop x
+autonumber 50
+B -> A : b
+end
+A -> B : c
+@enduml

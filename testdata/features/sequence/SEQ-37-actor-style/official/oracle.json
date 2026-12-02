@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "568c981fafbb963efd47de91564f5e7323b01b3e3ad821372282492f6bbdb59e",
+  "expanded_sha256": "fd184b7286fb1519255cf891fc92ade6a0d2ddd7b11a70a6498b70b362d772b0",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 3063,
+      "sha256": "1ed9b9f6db557b5bb2b628c481a1b6175160afe87aee2bfb4ce727b3f381956a"
+    },
+    {
+      "name": "b-awesome.svg",
+      "bytes": 3402,
+      "sha256": "f073cdfb7e079a7aec2b5bb888bfc4d05856a25948efbe310630fe5022e2c22b"
+    },
+    {
+      "name": "c-hollow.svg",
+      "bytes": 3212,
+      "sha256": "a59831c85bcf4705118273828e7e10c02dd785ec38088e451ffb9a072d477620"
+    },
+    {
+      "name": "d-awesome-colour.svg",
+      "bytes": 3409,
+      "sha256": "eefc6fc9798b4f7f3a300f250b0f80f413d441ef4c8149439ae6524972bc9942"
+    },
+    {
+      "name": "e-hollow-colour.svg",
+      "bytes": 3212,
+      "sha256": "738d6c4f70af6a64709956722661ffd82fb70b663dcbe356623a3b793b0326c0"
+    },
+    {
+      "name": "f-awesome-multi.svg",
+      "bytes": 4311,
+      "sha256": "59c2034c61bc424356977006684f2aa8e1f541163670dabadf2a206ac53970e8"
+    },
+    {
+      "name": "g-bad-style.svg",
+      "bytes": 3070,
+      "sha256": "24a190766b670a938a211ebbb2234f89dd852b6868a865a7e19336600ea6dc9b"
+    },
+    {
+      "name": "h-awesome-footbox-hidden.svg",
+      "bytes": 2427,
+      "sha256": "56f20cdd902a24011dec4041d4bd4ab62abbe84222aa164750b089dd89e14e55"
+    },
+    {
+      "name": "i-explicit-stick.svg",
+      "bytes": 3070,
+      "sha256": "b3f4b2642fdccf151da3c1f0d22833a027b9e653324cb1c0ad76fd9374e4eab1"
+    },
+    {
+      "name": "j-awesome-stereotype.svg",
+      "bytes": 3763,
+      "sha256": "e32a683c32be00694fd44c9da8c4d316d6dc0778f74eb95becae2139734d85ed"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

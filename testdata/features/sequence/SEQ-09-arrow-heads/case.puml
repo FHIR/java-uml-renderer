@@ -1,0 +1,47 @@
+@startuml a-thin
+A ->> B : thin
+A <<- B : thin rev
+A -->> B : thin dotted
+@enduml
+@startuml b-bidirectional
+A <-> B : both
+A <--> B : both dotted
+A <->> B : both thin
+@enduml
+@startuml c-half
+A -\ B : half up
+A -/ B : half down
+A \\- B : r1
+A //-- B : r2
+A -\\ B : thin half up
+@enduml
+@startuml c2-half-err
+A ->\ B : x
+@enduml
+@startuml d-lost-found
+A ->x B : lost
+A x<- B : found rev
+A -->x B : lost dotted
+A ->o B : circle
+A o<- B : circle rev
+A o->o B : both circles
+A ->>o B : thin circle
+@enduml
+@startuml e-x-both
+A x->x B : both lost
+A <->x B : half
+@enduml
+@startuml f-return-arrow
+A -> B : req
+B <-- A : dotted back
+@enduml
+@startuml g-error-combo
+A -->>> B : too many
+@enduml
+@startuml h-all-reversed
+A <<-- B : a
+A x<-- B : b
+A o<-- B : c
+A /-- B : d
+A \-- B : e
+@enduml

@@ -1,0 +1,63 @@
+@startuml a-create
+A -> B : first
+create C
+B -> C : make
+C -> B : ok
+@enduml
+@startuml b-destroy
+A -> B : x
+B -> C : y
+destroy C
+A -> B : z
+@enduml
+@startuml c-create-kinds
+A -> B : x
+create actor C
+A -> C : make
+create database D
+A -> D : make
+create participant E
+A -> E : make
+@enduml
+@startuml d-create-destroy
+A -> B : x
+create C
+B -> C : make
+C --> B : ok
+destroy C
+@enduml
+@startuml e-destroy-active
+A -> B ++ : x
+B -> C ++ : y
+destroy C
+B --> A -- : r
+@enduml
+@startuml f-create-first
+create A
+B -> A : make
+@enduml
+@startuml g-create-no-message
+participant B
+create C
+B -> B
+@enduml
+@startuml h-destroy-twice
+A -> B
+destroy B
+destroy B
+@enduml
+@startuml i-message-to-destroyed
+A -> B
+destroy B
+A -> B : after
+@enduml
+@startuml j-create-aliased
+create participant "Long Name" as L
+A -> L : make
+L -> A : done
+@enduml
+@startuml k-destroy-self
+A -> B
+B -> B : self
+destroy B
+@enduml

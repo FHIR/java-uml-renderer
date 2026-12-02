@@ -1,0 +1,117 @@
+@startuml a-baseline-no-pragma
+A -> B : one
+B -> C : two
+A -> C : three
+@enduml
+@startuml b-teoz-plain
+!pragma teoz true
+A -> B : one
+B -> C : two
+A -> C : three
+@enduml
+@startuml c-parallel
+!pragma teoz true
+A -> B : one
+& B -> C : two
+A -> C : three
+@enduml
+@startuml d-anchors
+!pragma teoz true
+{start} A -> B : one
+B -> C : two
+{end} C -> A : three
+{start} <-> {end} : span
+@enduml
+@startuml e-nested-boxes
+!pragma teoz true
+box "Outer" #pink
+participant A
+box "Inner" #lightblue
+participant B
+end box
+end box
+A -> B : x
+@enduml
+@startuml f-teoz-notes
+!pragma teoz true
+A -> B : x
+note over A, B : note
+B -> A : y
+@enduml
+@startuml g-teoz-groups
+!pragma teoz true
+alt c
+A -> B : x
+else d
+A -> B : y
+end
+@enduml
+@startuml h-teoz-activation
+!pragma teoz true
+A -> B ++ : x
+B --> A -- : y
+@enduml
+@startuml i-teoz-self
+!pragma teoz true
+A -> A : s
+A -> B : x
+@enduml
+@startuml j-teoz-false
+!pragma teoz false
+A -> B : x
+@enduml
+@startuml k-teoz-parallel-three
+!pragma teoz true
+A -> B : a
+& B -> C : b
+& C -> D : c
+@enduml
+@startuml l-teoz-delay-divider
+!pragma teoz true
+A -> B : x
+...
+== d ==
+B -> A : y
+@enduml
+@startuml m-teoz-lifeline-anchor-gap
+!pragma teoz true
+{a} A -> B : first
+B -> A : middle
+{b} A -> B : last
+{a} <-> {b} : gap
+@enduml
+@startuml n-teoz-parallel-no-pragma
+A -> B : one
+& B -> C : two
+@enduml
+@startuml o-teoz-self-parallel
+!pragma teoz true
+A -> B : one
+& B -> B : two
+@enduml
+@startuml p-teoz-ref
+!pragma teoz true
+A -> B : x
+ref over A, B : r
+@enduml
+@startuml r-anchors-no-pragma
+{a} A -> B : first
+B -> A : middle
+{b} A -> B : last
+{a} <-> {b} : gap
+@enduml
+@startuml s-parallel-notes
+A -> B : x
+note left of A : first
+& note right of B : parallel
+@enduml
+@startuml t-parallel-no-pragma-self
+A -> B : one
+& B -> B : two
+@enduml
+@startuml q-teoz-create
+!pragma teoz true
+A -> B : x
+create C
+B -> C : mk
+@enduml

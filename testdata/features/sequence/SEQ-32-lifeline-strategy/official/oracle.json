@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "7dfef387638e4078b8b65cf0f671d073592ca070c3dafa10e96777a4e54f0a99",
+  "expanded_sha256": "41cb9a36ce671e5653e9512f1ae0fc4c2ebab5dd8f3fd9d9b153a93eb15e72d1",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 3225,
+      "sha256": "64755eb1fb95e4fedd48cf9405f3538b6002e9b3fed0a3d97bf70a026cc55e71"
+    },
+    {
+      "name": "b-solid.svg",
+      "bytes": 3225,
+      "sha256": "8114875e4af0027386553015283cf8f58df78aa44e3403fc52a404f75211ce21"
+    },
+    {
+      "name": "c-nosolid.svg",
+      "bytes": 3233,
+      "sha256": "f953876a904cf4c76cc7130c4311403ab0576d888b246ec6168705cfca03dc1b"
+    },
+    {
+      "name": "d-solid-activation.svg",
+      "bytes": 3383,
+      "sha256": "cb70229a0fc804f1c4f4917fb0dbda34027053674149ef960d0c73294ee869b8"
+    },
+    {
+      "name": "e-solid-delay.svg",
+      "bytes": 3918,
+      "sha256": "1f09f38a49045b42e25a6a443c01819347c274f861d237d1955718693a389440"
+    },
+    {
+      "name": "f-solid-actor.svg",
+      "bytes": 3070,
+      "sha256": "25af7cea94e02d5d4dbf5084c0763dffbe410338e69b266e1a5f92169c13c281"
+    },
+    {
+      "name": "g-bad-value.svg",
+      "bytes": 2802,
+      "sha256": "2c6b513b15d26b0268d85cfeb72c906333b9afd017fe71e52aa5044aa70bcb2b"
+    },
+    {
+      "name": "h-solid-hide-footbox.svg",
+      "bytes": 2151,
+      "sha256": "fb945331f82bd8930c54e0a7df28f5b24ea98d8e33a6eeb49fff52534e3e46d5"
+    },
+    {
+      "name": "i-solid-create-destroy.svg",
+      "bytes": 4460,
+      "sha256": "29fbe9b10320e685ad1be009a4068e6e5b26cec0710a7702113059229cbbc157"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.08
+}

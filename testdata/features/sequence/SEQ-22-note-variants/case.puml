@@ -1,0 +1,47 @@
+@startuml a-across
+A -> B : x
+B -> C : y
+note across : spans all
+@enduml
+@startuml b-hnote
+A -> B : x
+hnote over A, B : hex note
+@enduml
+@startuml c-rnote
+A -> B : x
+rnote right of B : rect note
+@enduml
+@startuml d-aligned
+A -> B : x
+note left of A : first
+/ note right of B : parallel
+@enduml
+@startuml e-across-multiline
+A -> B : x
+B -> C : y
+note across
+line1
+line2
+end note
+@enduml
+@startuml f-rnote-over
+A -> B : x
+rnote over A : r over
+@enduml
+@startuml g-hnote-multiline
+A -> B : x
+hnote right of B
+first
+second
+end note
+@enduml
+@startuml h-aligned-over
+A -> B : x
+note over A : first
+/ note over B : second
+@enduml
+@startuml i-colour-variants
+A -> B : x
+hnote right of B #pink : h
+rnote left of A #aqua : r
+@enduml

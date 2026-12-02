@@ -1,0 +1,22 @@
+@startuml a-actor
+actor User
+participant System
+User -> System : login
+@enduml
+@startuml b-actor-alias
+actor "End User" as U
+actor Admin as A
+U -> A : ask
+@enduml
+@startuml c-actor-colour
+actor U #pink
+actor V #lightblue
+U -> V : x
+@enduml
+@startuml d-actor-multiline
+actor "Two\nLines" as U
+U -> U : self
+@enduml
+@startuml e-actor-only
+actor U
+@enduml

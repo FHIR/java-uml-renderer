@@ -1,0 +1,152 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f97baeaec7504a7a757fd28498fa22a8fa0e6409e6a0d94bb992cd97e600f62e",
+  "expanded_sha256": "3bd128d064b7e0c78b0a5863bf53f8b20305f05a7388683aa7fbaf014d777886",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-alt-else.svg",
+      "bytes": 5617,
+      "sha256": "adb41dbb91746a39086bbe86b82d5be5497f927a02407786e82bb5e316632ae0"
+    },
+    {
+      "name": "b-opt.svg",
+      "bytes": 3368,
+      "sha256": "d94b8421faa7d7e257d38b1c65792145f55be66daacea83c7f9d5d435eeecccd"
+    },
+    {
+      "name": "c-loop.svg",
+      "bytes": 3797,
+      "sha256": "f4643fd18526c44ee083e69f43e16cefc712474d8e6588ab6c0989d06fc97b77"
+    },
+    {
+      "name": "d-group.svg",
+      "bytes": 3263,
+      "sha256": "005a88be36702f4ab551e90437bb630b5f9b8b216dacf143ab98ab7a5f4cbf30"
+    },
+    {
+      "name": "e2-par-else.svg",
+      "bytes": 4791,
+      "sha256": "d70e9bdef9b3697c18ea3d27c587a91f1af840db8fb866df1b0bcb92a1f9fc31"
+    },
+    {
+      "name": "f-break.svg",
+      "bytes": 3811,
+      "sha256": "e4e07c8c4c38d630502e7c809b6d53bec4adf7762321ab739903f4585745a7cc"
+    },
+    {
+      "name": "g-critical.svg",
+      "bytes": 3378,
+      "sha256": "085159cc68e1585c7aa6e449613e8e81663f0a6577fd0ee36927169c9bf23b63"
+    },
+    {
+      "name": "h-nested.svg",
+      "bytes": 5146,
+      "sha256": "ff031edcc0411f708c6555f80d9747cd2d3c364a0e7641f8b52534b9acb4ffd0"
+    },
+    {
+      "name": "i-no-label.svg",
+      "bytes": 3788,
+      "sha256": "379510a33d12fdcfab35c38d3dd198685140d0d6914a7a8031a87c0b96cd5fcb"
+    },
+    {
+      "name": "j-empty.svg",
+      "bytes": 3377,
+      "sha256": "0e115244cdf92cca4f4c4aaec91d2c5903b2ed32917e6018cf0af5f4f3a3d443"
+    },
+    {
+      "name": "k-span-subset.svg",
+      "bytes": 5676,
+      "sha256": "6577036dbb6253f6be06545bc7e63eb4d933baecce789728fef602844cb4844a"
+    },
+    {
+      "name": "l-with-self.svg",
+      "bytes": 3957,
+      "sha256": "b0248a91cf76157e133956feb2fedf45bbfafabfbb05079d0ef818209604cd7b"
+    },
+    {
+      "name": "m-long-label.svg",
+      "bytes": 3416,
+      "sha256": "bdc3f800388dea22698fb5cb98cfb175b31167a6f6150d8ce00c761b5a1c052a"
+    },
+    {
+      "name": "n-first-and-last.svg",
+      "bytes": 4121,
+      "sha256": "4da5c5b4e1fd73834411e85217f4a9deba2f6bb591f078b7a6d1a555aaac34ad"
+    },
+    {
+      "name": "o-three-levels-same-edge.svg",
+      "bytes": 4176,
+      "sha256": "7e3812fd9a3870143b987feb19f39037b1e160fcb8c0f9a3c1c902d6f75e0cd9"
+    },
+    {
+      "name": "p-par-three.svg",
+      "bytes": 6681,
+      "sha256": "8716f2273369652d0be2f05b82dd3f45b5388324b48f8c36f7f93cc0c18ba4d9"
+    },
+    {
+      "name": "q-else-label-long.svg",
+      "bytes": 4047,
+      "sha256": "f57f580a81fa5f977acce96a29f96ee8dbb4107c30e669771c6db0191dd935a7"
+    },
+    {
+      "name": "r-note-in-group.svg",
+      "bytes": 3689,
+      "sha256": "2274afd6aa232a916b866908ec44289f66c88650b9e598f7a722e225464d20a0"
+    },
+    {
+      "name": "s-unclosed-error.svg",
+      "bytes": 3371,
+      "sha256": "56c8539d618bc2f340aea31479b0e8e851fcdfab8c51f42ea288d84d39e223e5"
+    },
+    {
+      "name": "v-group-on-single-participant.svg",
+      "bytes": 2392,
+      "sha256": "a654981f2d9160f10d9c0c0e905175567438fdb04f30c53f7f74447d109711ee"
+    },
+    {
+      "name": "w-group-wide-content.svg",
+      "bytes": 3755,
+      "sha256": "dbe30544e33f8a3733ec0a60c63139263af63ff35f97672a645a315a0934e577"
+    },
+    {
+      "name": "x-group-with-activation.svg",
+      "bytes": 5408,
+      "sha256": "252c7067af2859f3245ddaec4bedb7f232463970759afbde3ad01507efc2a5f2"
+    },
+    {
+      "name": "z-keywords-case.svg",
+      "bytes": 3371,
+      "sha256": "f549ed0d566e3a338ee41afd64c91dcb37f5d4468978d34cffda1e9a0056d8db"
+    }
+  ],
+  "errors": [
+    {
+      "line": 31,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 140,
+      "message": "PlantUML: Cannot create group (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 144,
+      "message": "PlantUML: Cannot create group (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 167,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.24
+}

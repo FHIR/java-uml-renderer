@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "360411dc7143845bb647f79a43e275398f7698e5a8b500805a0f7b52984e1a5b",
+  "expanded_sha256": "79d5eff4464e0f3f75d805c340838e366d2af64ff5d112c6b7fdaa19eceba4f9",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-plus.svg",
+      "bytes": 3398,
+      "sha256": "a42d894a3068c505999fc333454b1c485149b4491dc441b2c5529f4daf513faf"
+    },
+    {
+      "name": "b-minus.svg",
+      "bytes": 3398,
+      "sha256": "43dbe69bdd65d9dc205b754ee5605a6614f3e6449a83e4eaaeabdf48b1c717bd"
+    },
+    {
+      "name": "c-create.svg",
+      "bytes": 3482,
+      "sha256": "41dfd2ec1ced755afd7c593b6bbc060f9c0e15857f039c2a34364a1e74267966"
+    },
+    {
+      "name": "d-destroy.svg",
+      "bytes": 3450,
+      "sha256": "8aa9a1ff2f6d90566a2d48c8a9e6456a65a6a45353d8145ba85c79105862ab2e"
+    },
+    {
+      "name": "e-plus-colour.svg",
+      "bytes": 3409,
+      "sha256": "a3f5afc3779a670d076a81c644660920a88da5cfbb10c0caedb900d759b84828"
+    },
+    {
+      "name": "f-double.svg",
+      "bytes": 5489,
+      "sha256": "c6d76fb48d2fb800a79107291872621c6e9b88bdd2e37cef9a1d48eb964b544f"
+    },
+    {
+      "name": "g-minus-plus.svg",
+      "bytes": 5549,
+      "sha256": "e289be9bf017be5a29c0963ff80df9c51ffbb3f532ccf0646d43351d0c4b8cf7"
+    },
+    {
+      "name": "h-reverse.svg",
+      "bytes": 3416,
+      "sha256": "ddecc2e987f9eec89fb66a3320010e3d2f26c794579e20fc17eb79a88b29dda2"
+    },
+    {
+      "name": "i-no-label.svg",
+      "bytes": 3238,
+      "sha256": "4986b188263e727e4ef8193b8b1ab4b47e0fd71d3636c781a209a81877c57a12"
+    },
+    {
+      "name": "j-self.svg",
+      "bytes": 2790,
+      "sha256": "d70c5666e703ec60f176cff3e01c1cc85de554323d704113e02c5486fddc9e2f"
+    },
+    {
+      "name": "k-error-minus-nothing.svg",
+      "bytes": 2802,
+      "sha256": "204ee99d8406eeabd8e7e1f8613b46b51d399e90e8217c5ee6e00c2e6e8af994"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.06
+}
