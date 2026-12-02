@@ -1,0 +1,33 @@
+@startuml a-regular-13
+A -> B : start
+A -> B : a a
+A -> B : a~-a
+A -> B : a~_a
+A -> B : a~/a
+A -> B : a~\a
+A -> B : a"a
+A -> B : a#a
+A -> B : a=a
+A -> B : a|a
+A -> B : a~~a
+A -> B : a~`a
+A -> B : a~*a
+A -> B : aéa
+A -> B : aüa
+A -> B : aña
+A -> B : a—a
+A -> B : a–a
+A -> B : a…a
+A -> B : a“a
+A -> B : a”a
+A -> B : a€a
+A -> B : a→a
+A -> B : a✓a
+A -> B : a°a
+A -> B : a©a
+A -> B : a×a
+A -> B : aµa
+A -> B : aßa
+A -> B : aΩa
+A -> B : a日a
+@enduml

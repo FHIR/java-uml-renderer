@@ -1,0 +1,32 @@
+@startuml a-kinds
+participant P1
+actor A1
+boundary B1
+control C1
+entity E1
+database D1
+collections L1
+queue Q1
+P1 -> A1
+A1 -> B1
+B1 -> C1
+C1 -> E1
+E1 -> D1
+D1 -> L1
+L1 -> Q1
+@enduml
+@startuml b-alias-and-body
+participant "Long Name" as LN
+participant X [
+ line one
+ line two
+]
+LN -> X : go
+@enduml
+@startuml c-colour-stereotype
+participant P1 #pink
+participant P2 <<svc>>
+participant P3 #lightblue
+P1 -> P2
+P2 -> P3
+@enduml

@@ -1,0 +1,51 @@
+@startuml a-span-three
+participant A
+participant B
+participant C
+A -> C : a long label that spans two lifelines
+B -> C : short
+@enduml
+@startuml b-self-rightmost
+A -> B : go
+B -> B : a self message with a long label
+@enduml
+@startuml c-note-left-of-first
+A -> B : go
+note left of A : a rather long note on the left side
+@enduml
+@startuml d-note-right-of-last
+A -> B : go
+note right of B : a rather long note on the right side
+@enduml
+@startuml e-long-label-no-wrap
+A -> B : this is a very long message label with many words that goes on and on and on and on and on
+@enduml
+@startuml f-spacing-between-messages
+A -> B : one
+B -> A : two
+A -> B
+B -> A
+A -> A : self
+A -> A
+@enduml
+@startuml g-note-two-lines-between
+A -> B : go
+note over A, B : note text one
+note over A, B : note text two
+A -> B : again
+@enduml
+@startuml h-title-only
+title Only a title
+participant A
+@enduml
+@startuml i-group-minimal
+group g
+A -> B : x
+end
+@enduml
+@startuml j-empty-group-box
+box
+participant A
+end box
+participant B
+@enduml

@@ -1,0 +1,24 @@
+@startuml a-arrowfontsize
+skinparam ArrowFontSize 20
+A -> B : hello
+@enduml
+@startuml b-sequence-block
+skinparam sequence {
+ ArrowThickness 3
+ ArrowColor red
+ LifeLineBorderColor blue
+ ParticipantBackgroundColor yellow
+ ParticipantBorderColor green
+ ParticipantFontSize 20
+}
+A -> B : hello
+@enduml
+@startuml c-roundcorner
+skinparam roundCorner 15
+A -> B : hello
+note over A : n
+@enduml
+@startuml d-sequencemessagefontsize
+skinparam sequenceMessageFontSize 20
+A -> B : hello
+@enduml

@@ -1,0 +1,49 @@
+@startuml a-class-members
+class Patient {
+ +id : string
+ -name : string
+ #age : int
+ ~flag : boolean
+ {static} count : int
+ +getName() : string
+ -secret()
+ {abstract} run()
+}
+@enduml
+@startuml b-class-kinds
+interface I
+abstract class Ab
+enum E {
+ ONE
+ TWO
+}
+annotation An
+class C <<stereo>>
+class Empty
+@enduml
+@startuml c-relations
+A <|-- B : extends
+C *-- D : composition
+E o-- F : aggregation
+G --> H : association
+I ..> J : dependency
+K ..|> L : realization
+M -- N
+O "1" -- "0..*" P : label
+@enduml
+@startuml d-package-note
+package "Pkg" {
+ class Inner
+}
+class Outside
+Inner --> Outside
+note right of Outside : a class note
+@enduml
+@startuml e-hide-members
+hide empty members
+class A {
+ +x : int
+}
+class B
+A --> B
+@enduml

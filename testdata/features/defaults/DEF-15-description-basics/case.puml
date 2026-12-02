@@ -1,0 +1,37 @@
+@startuml a-components
+component Comp1
+[Comp2] as C2
+interface Iface
+node Node1
+database Db1
+cloud Cl
+folder Fo
+frame Fr
+package Pk
+rectangle Rect
+artifact Art
+queue Qu
+storage St
+Comp1 --> C2
+C2 ..> Iface
+Node1 -- Db1
+@enduml
+@startuml b-usecase
+actor User
+usecase "Do thing" as UC1
+(Other) as UC2
+User --> UC1
+UC1 .> UC2 : include
+rectangle Sys {
+ usecase UC3
+}
+@enduml
+@startuml c-nested
+node "Outer" {
+ component Inner
+}
+database "DB" {
+ [Tbl]
+}
+Inner --> Tbl
+@enduml

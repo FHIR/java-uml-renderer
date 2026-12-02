@@ -1,0 +1,19 @@
+@startuml a-notes
+A -> B : m
+note left of A : left note
+note right of B : right note
+note over A : over one
+note over A, B : over two
+note across : across
+hnote over B : hexagon
+rnote over A : rect
+note over A
+ multi
+ line
+end note
+note over B #aqua : coloured
+@enduml
+@startuml b-note-link
+A -> B : m
+note over A : see [[http://example.org/x{tip} label]]
+@enduml

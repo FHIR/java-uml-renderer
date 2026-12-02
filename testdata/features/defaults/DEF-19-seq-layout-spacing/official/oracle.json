@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bc66a476accc788969f65fac2d641ed77fe97f26aeb61251e04cb89ccfedcc33",
+  "expanded_sha256": "45469df54f9fd6cfdf5aee8fb1b987bd44cf9ed139afb52738ad4e3cf2b67c29",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-span-three.svg",
+      "bytes": 4332,
+      "sha256": "f272c681ee7cc417b4e0ffa215e9124fd1d74947093a508d5878d227f7541ba3"
+    },
+    {
+      "name": "b-self-rightmost.svg",
+      "bytes": 3504,
+      "sha256": "0e84165e6efbef67a2cf03c64f145f6da621e69f46427fc78d9761a7d0921178"
+    },
+    {
+      "name": "c-note-left-of-first.svg",
+      "bytes": 3240,
+      "sha256": "50e9c03b185828559b506e17f8cfe6de5f32f1cb4171a2b6866c3b53ea9253eb"
+    },
+    {
+      "name": "d-note-right-of-last.svg",
+      "bytes": 3243,
+      "sha256": "fbd689d218890e39e1a7945166339245d58196b40deec60965b99b3eeff0f465"
+    },
+    {
+      "name": "e-long-label-no-wrap.svg",
+      "bytes": 2927,
+      "sha256": "a56b574702cf5fe25fa1d55bdfadccb211a408935045415824545b66a4314269"
+    },
+    {
+      "name": "f-spacing-between-messages.svg",
+      "bytes": 5168,
+      "sha256": "a140f89b1bf7b9315e0499294b79d6b669aebd4fbf45333f01a293ab51e20683"
+    },
+    {
+      "name": "g-note-two-lines-between.svg",
+      "bytes": 4043,
+      "sha256": "e971bcfdedddf47dd3040b796d30fef4b1aba1ed77931b1409513c1ea27d2f6f"
+    },
+    {
+      "name": "h-title-only.svg",
+      "bytes": 1547,
+      "sha256": "e378c794bfe6c7016ddfda79cae7a1bfc5cec421797efcf5c7e3cf228f182024"
+    },
+    {
+      "name": "i-group-minimal.svg",
+      "bytes": 3237,
+      "sha256": "c1b8e862e9db8a6911f9f0f0aa7e7ee5586f7f6e46b5063e8b2436e8dd946367"
+    },
+    {
+      "name": "j-empty-group-box.svg",
+      "bytes": 2471,
+      "sha256": "b97eb0811249e5a65600c90e333d78e1cef361173ac69463e528bc9e9d771ab8"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.85
+}

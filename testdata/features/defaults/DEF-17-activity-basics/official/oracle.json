@@ -1,0 +1,30 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "7349ef9d8d95cc885008c5f026f7bcd2cd7929c91c9e159bb4b9e67c426b025b",
+  "expanded_sha256": "61d32210d65afac800eae37001d100c381365c77c0ec6b91691f509a3eec23f3",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-activity.svg",
+      "bytes": 10204,
+      "sha256": "ebefc9416ffc73b7d06c30d9e8892afc094e75028bec923156f2d42d32f9d322"
+    },
+    {
+      "name": "b-activity-swimlanes.svg",
+      "bytes": 2644,
+      "sha256": "9da24f1715c9638b4d14133e026af45914b60e1474ff78c5074d541b7e7d8aa1"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.97
+}

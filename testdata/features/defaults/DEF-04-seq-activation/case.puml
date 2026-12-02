@@ -1,0 +1,28 @@
+@startuml a-activation
+A -> B : req
+activate B
+B -> C : nested
+activate C
+C -> C : self
+activate C
+deactivate C
+C --> B
+deactivate C
+B --> A
+deactivate B
+@enduml
+@startuml b-create-destroy
+A -> B : hi
+create C
+B -> C : new
+destroy C
+A -> B : bye
+@enduml
+@startuml c-activation-colour
+A -> B : req
+activate B #lightgreen
+B --> A
+deactivate B
+A -> B ++ : shortcut
+B --> A -- : back
+@enduml

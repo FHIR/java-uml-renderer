@@ -1,0 +1,31 @@
+@startuml a-dividers
+A -> B : m1
+== divider ==
+A -> B : m2
+...
+A -> B : m3
+... a delay ...
+A -> B : m4
+|||
+A -> B : m5
+||45||
+A -> B : m6
+@enduml
+@startuml b-box
+box "Group" #lightyellow
+participant A
+participant B
+end box
+participant C
+A -> B
+B -> C
+@enduml
+@startuml c-autonumber
+autonumber
+A -> B : first
+B --> A : second
+autonumber 10 5
+A -> B : third
+autonumber "<b>[000]"
+A -> B : fourth
+@enduml

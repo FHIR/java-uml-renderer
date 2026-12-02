@@ -1,0 +1,19 @@
+@startmindmap a-mindmap
+* Root
+** Child one
+*** Grandchild
+** Child two
+left side
+** Left child
+@endmindmap
+@startmindmap b-mindmap-boxless
+* Root
+**_ Child one
+**_ Child two
+@endmindmap
+@startwbs c-wbs
+* Root
+** A
+** B
+*** B1
+@endwbs

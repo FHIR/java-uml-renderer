@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "32b6f77cb9e9ae66acb3af9d1a58024d07582f14ba1ceed9e0404b78e8a9801c",
+  "expanded_sha256": "be1403a05cac6043ebfc331fc65ebc5a2cdee76f0a55882b4335a01e709b83cd",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-seq-furniture.svg",
+      "bytes": 3736,
+      "sha256": "db4f54d44c52c9b504d1cdfa23250c7f51f645ffc9d8dd4d1c387b30df8ed77b"
+    },
+    {
+      "name": "b-seq-furniture-aligned.svg",
+      "bytes": 3722,
+      "sha256": "57f420105379156fb4adcf2db33847ec30cbfc4c1e88d2673eca76a1d3966da7"
+    },
+    {
+      "name": "c-class-furniture.svg",
+      "bytes": 2145,
+      "sha256": "36954be82b394a315a86ed18858e30cb5c425f64cf1f2292a8c1c36b33330b3c"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.15
+}

@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "11d5fe19ad8a68d5eda318a8f755c44adb7da116d741c29607ed82f5a6fd9e22",
+  "expanded_sha256": "2807f8b6c846def1893fb6223606d25472f68fa932022d543b76c6ba2b3ce8ad",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-mindmap.svg",
+      "bytes": 2143,
+      "sha256": "5f196a7fe5622f3ac11e90f9f113047667d12c9e29f5bee59b2694baf5892aa2"
+    },
+    {
+      "name": "b-mindmap-boxless.svg",
+      "bytes": 1078,
+      "sha256": "ff0fd4c17777615d912ab93dd8f1c20a96f800ec4655e70948434cf108421e9c"
+    },
+    {
+      "name": "c-wbs.svg",
+      "bytes": 1710,
+      "sha256": "441f05e7b858d5aa177ba1106819965c6adb8dc2256283703aa0f9797c8d7535"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.91
+}

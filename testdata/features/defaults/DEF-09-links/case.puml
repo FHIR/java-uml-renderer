@@ -1,0 +1,7 @@
+@startuml a-links
+participant "[[http://example.org/p{participant tip} Linked]]" as A
+participant B
+A -> B : [[http://example.org/m{message tip} message link]] plain
+note over B : [[http://example.org/n note link]]
+A -> B : [[http://example.org/z]]
+@enduml

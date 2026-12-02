@@ -1,0 +1,40 @@
+@startuml a-arrows
+A -> B : solid
+A --> B : dotted
+A ->> B : thin
+A -->> B : thin dotted
+A -\ B : half upper
+A -/ B : half lower
+A ->x B : lost
+A ->o B : circle
+A <-> B : both
+A <- B : reversed
+A <-- B : reversed dotted
+A -> A : self
+A --> A : self dotted
+A -[#red]> B : red
+A -[bold]> B : bold
+A -[dashed]> B : dashed
+@enduml
+@startuml b-inout
+[-> A : from left
+A ->] : to right
+[<- A : to left
+A <-] : from right
+A ->? : short
+@enduml
+@startuml c-labels
+A -> B : one line
+A -> B : two\nlines
+A -> B : with <b>bold</b> and <i>italic</i>
+A -> B : ""mono"" and //it// and **b**
+B -> A
+@enduml
+@startuml d-return
+A -> B : call
+activate B
+B -> C : inner
+activate C
+return done
+return finished
+@enduml

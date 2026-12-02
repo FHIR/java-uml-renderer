@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "a98b7528226e7a2eac4a927eb6c01b085e206c5fc5c47b3d3f44d4402b15c282",
+  "expanded_sha256": "76b601a54072175d73a5392bbd3c970576f134d2ae90f026d3daca61e745b132",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-activation.svg",
+      "bytes": 6093,
+      "sha256": "0d964526be16d23ab8f54cf12bd934f705b3553bab1f0d97ba04f1535aa49676"
+    },
+    {
+      "name": "b-create-destroy.svg",
+      "bytes": 4951,
+      "sha256": "9eaa529d521cc41cafb5c4dd5d8ca7e63dea0f62cd3b149b8e197017aa6744f9"
+    },
+    {
+      "name": "c-activation-colour.svg",
+      "bytes": 4380,
+      "sha256": "13e3da79be55a4d48288b11198e03a5100ebcb2b96b2fae5e67c97a9398c15e9"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.09
+}

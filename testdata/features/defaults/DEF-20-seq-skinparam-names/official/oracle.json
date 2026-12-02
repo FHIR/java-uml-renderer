@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e74687c518922466ecb89102914ab192577ca61a8078194d84bf8bfaa7d5823d",
+  "expanded_sha256": "e6cdd7d2c6f05cda032ad142c6303f55d4c566f01060437789d0002913a6982b",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-arrowfontsize.svg",
+      "bytes": 2822,
+      "sha256": "5b8d9b800228bcc56f405694faa368b1ceb1c97983b5bceae06b3a80c6d7478c"
+    },
+    {
+      "name": "b-sequence-block.svg",
+      "bytes": 2807,
+      "sha256": "9eb25e82b28f9a450c92f60701c323927ad733b0c3a2334e4e5252eb81e42c6e"
+    },
+    {
+      "name": "c-roundcorner.svg",
+      "bytes": 3273,
+      "sha256": "36c7dd296d95f3aaa8fd736be9383a7144f259245147c04a505f0f135b5accda"
+    },
+    {
+      "name": "d-sequencemessagefontsize.svg",
+      "bytes": 2826,
+      "sha256": "7c811d6f3398bed5f3f7424d372daa2b04d605e05129c35f5d7b1fbd6bb550e1"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.82
+}

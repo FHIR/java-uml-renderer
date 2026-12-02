@@ -1,0 +1,30 @@
+@startuml a-activity
+start
+:first action;
+if (cond?) then (yes)
+ :yes branch;
+else (no)
+ :no branch;
+endif
+while (more?) is (yes)
+ :loop body;
+endwhile (no)
+fork
+ :par1;
+fork again
+ :par2;
+end fork
+partition Part {
+ :in partition;
+}
+note right : an note
+stop
+@enduml
+@startuml b-activity-swimlanes
+|Lane1|
+start
+:a;
+|Lane2|
+:b;
+stop
+@enduml

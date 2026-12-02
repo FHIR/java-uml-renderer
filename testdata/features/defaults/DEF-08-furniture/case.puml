@@ -1,0 +1,33 @@
+@startuml a-seq-furniture
+title My Title
+header My Header
+footer My Footer
+caption My Caption
+legend
+ Legend text
+ second line
+end legend
+A -> B : m
+@enduml
+@startuml b-seq-furniture-aligned
+title <b>Bold</b> Title\nsecond line
+header
+ left header
+end header
+left footer lfooter
+right header rheader
+legend left
+ Legend L
+end legend
+A -> B : m
+@enduml
+@startuml c-class-furniture
+title T
+caption C
+header H
+footer F
+legend
+ L
+end legend
+class X
+@enduml

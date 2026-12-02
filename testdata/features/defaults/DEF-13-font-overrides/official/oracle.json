@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "1cb99fa499a8b61dd82168cdb5942b7a15f72b73154b06209e60783908b52b32",
+  "expanded_sha256": "2b76e360fe219591f13c329fad4b855e555874a23c292e7676475f3a3d5a7222",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-defaultfontname-arial.svg",
+      "bytes": 3432,
+      "sha256": "46a5eb67a8a01139642bf088baa8b46bf4f06013e001d6dd9ae9211b34533c69"
+    },
+    {
+      "name": "b-defaultfontname-courier.svg",
+      "bytes": 3045,
+      "sha256": "bf91dc2f7660418152ccd656545ce227d83c71945ff634fbf84b6887da37899e"
+    },
+    {
+      "name": "c-defaultfontsize-20.svg",
+      "bytes": 3340,
+      "sha256": "70afb1aa13bc2a2515f0a3c28046432ebc57150898269a2845645db073961ca2"
+    },
+    {
+      "name": "d-sequence-fonts.svg",
+      "bytes": 3333,
+      "sha256": "c3632ace1cda7b482e40788c20ecf021fe61c1f3a3b76af2ca0314291ccf354f"
+    },
+    {
+      "name": "e-fontname-serif-unknown.svg",
+      "bytes": 3090,
+      "sha256": "d1c208daa67132d73ffaf07c6b26df1ffefe40d1be3566a850b9b2f83b34fe6a"
+    },
+    {
+      "name": "f-fontcolor.svg",
+      "bytes": 3339,
+      "sha256": "cc3e0449aa4306217b8f2c05e21ac470feec24d835143a6ee5bd814c1fe5c1b5"
+    },
+    {
+      "name": "g-font-tags.svg",
+      "bytes": 4195,
+      "sha256": "22e6da28e72723a1b97419e507016cd405a00aaff846039961f99bac8cdb81b9"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.82
+}

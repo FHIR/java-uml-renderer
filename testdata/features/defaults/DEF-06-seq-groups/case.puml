@@ -1,0 +1,38 @@
+@startuml a-groups
+A -> B : start
+alt cond one
+ B -> A : x
+else cond two
+ B -> A : y
+end
+opt maybe
+ A -> B : z
+end
+loop 10 times
+ A -> B : l
+end
+group My group [label here]
+ A -> B : g
+end
+par
+ A -> B : p1
+else
+ A -> B : p2
+end
+break stop
+ A -> B : b
+end
+critical sect
+ A -> B : c
+end
+@enduml
+@startuml b-nested
+loop outer
+ alt inner
+  A -> B : x
+ else
+  A -> B : y
+ end
+end
+ref over A, B : a reference
+@enduml

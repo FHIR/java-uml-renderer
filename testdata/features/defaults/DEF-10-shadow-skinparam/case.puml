@@ -1,0 +1,10 @@
+@startuml a-shadowing-on
+skinparam shadowing true
+participant A
+A -> B : m
+note over A : n
+@enduml
+@startuml b-monochrome-baseline
+skinparam handwritten false
+A -> B : m
+@enduml

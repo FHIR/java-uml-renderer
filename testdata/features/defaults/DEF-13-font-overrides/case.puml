@@ -1,0 +1,41 @@
+@startuml a-defaultfontname-arial
+skinparam defaultFontName Arial
+participant Alice
+Alice -> Bob : hello
+note over Bob : note text
+@enduml
+@startuml b-defaultfontname-courier
+skinparam defaultFontName Courier
+participant Alice
+Alice -> Bob : hello
+@enduml
+@startuml c-defaultfontsize-20
+skinparam defaultFontSize 20
+participant Alice
+Alice -> Bob : hello
+note over Bob : note text
+@enduml
+@startuml d-sequence-fonts
+skinparam sequenceMessageFontSize 20
+skinparam sequenceParticipantFontSize 10
+skinparam noteFontSize 9
+participant Alice
+Alice -> Bob : hello
+note over Bob : note text
+@enduml
+@startuml e-fontname-serif-unknown
+skinparam defaultFontName NoSuchFontXyz
+participant Alice
+Alice -> Bob : hello
+@enduml
+@startuml f-fontcolor
+skinparam defaultFontColor red
+skinparam sequenceMessageFontColor blue
+participant Alice
+Alice -> Bob : hello
+note over Bob : note text
+@enduml
+@startuml g-font-tags
+participant Alice
+Alice -> Bob : <size:20>big</size> <color:red>red</color> <font:serif>serif</font> <back:yellow>back</back> <u>under</u> <s>strike</s> <w>wave</w>
+@enduml

@@ -1,0 +1,14 @@
+@startuml a-state
+[*] --> Idle
+Idle --> Running : start
+Running --> Idle : stop
+state Running {
+ [*] --> Sub1
+ Sub1 --> Sub2
+}
+Running --> [*]
+state Choice <<choice>>
+state Fork <<fork>>
+Idle : entry / hello
+note right of Idle : state note
+@enduml

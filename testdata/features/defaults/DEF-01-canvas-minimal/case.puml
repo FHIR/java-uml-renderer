@@ -1,0 +1,13 @@
+@startuml a-two-participants
+Alice -> Bob : hello
+@enduml
+@startuml b-no-footbox
+hide footbox
+Alice -> Bob : hello
+@enduml
+@startuml c-empty-label
+Alice -> Bob
+@enduml
+@startuml d-one-participant
+participant Alice
+@enduml

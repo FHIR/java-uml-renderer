@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "383efcf1a3d85a860289de9573fc9f76bea503cc2d7c287cf59f3347137d2523",
+  "expanded_sha256": "2114f949088984c530a44d2212c2e533ce4fc3bf3b2c880c2389dba0a53f25bb",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-dividers.svg",
+      "bytes": 7010,
+      "sha256": "3c4223dd754e641864a42d4e4813966e9eafd453c3041a242494aa522dcac85f"
+    },
+    {
+      "name": "b-box.svg",
+      "bytes": 4341,
+      "sha256": "d02b55557adbf7d8a9ee1a3affbe1165256c9c32eb0da66ab83d2ab08da6f36d"
+    },
+    {
+      "name": "c-autonumber.svg",
+      "bytes": 4601,
+      "sha256": "2cf336cf1fadb3b4ff42417688a95703b6be3e20052388bdf1dbd732aa404fea"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.07
+}
