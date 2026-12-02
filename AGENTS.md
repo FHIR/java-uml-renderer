@@ -1,0 +1,418 @@
+# AGENTS.md
+
+Canonical, machine-readable conventions for automated agents working in
+**java-uml-renderer**. This file is the single source of truth that the
+`.github/skills/dev-*` skills read before naming any build, test, or lint
+command.
+
+**Precedence.** This file is authoritative for commands, conventions, and
+invariants an agent must follow. [`docs/plan.md`](docs/plan.md) is
+authoritative for rationale, architecture, test-data layout, and work
+packages; [`docs/features.md`](docs/features.md) and
+[`docs/roadmap.md`](docs/roadmap.md) for scope and order. If this file
+contradicts the repository itself, the repository wins — fix this file.
+
+---
+
+## What this repository is
+
+A clean-room Java library that renders the PlantUML diagrams FHIR
+implementation guides actually use, to SVG, so that `fhir-ig-publisher`
+and `org.hl7.fhir.core` can drop their PlantUML dependency. The framing
+fact: **this is a clean-room re-implementation** — PlantUML's observable
+output (the "oracle") is the target, but its source code is forbidden
+input (see [Architectural invariants](#architectural-invariants)). Scope is
+set by corpus evidence: features nobody uses are not built.
+
+Status (2026-12-02): planning only. No renderer code, POM, or Maven wrapper
+exists yet; work package WP-0.1 creates them.
+
+---
+
+## Repository layout
+
+| Path | Contents |
+|-|-|
+| `docs/plan.md`, `docs/features.md`, `docs/roadmap.md` | Plan, feature grid with evidence, milestones and gates |
+| `docs/survey/` | Usage survey of PlantUML in FHIR IG repositories |
+| `docs/spec/` *(planned)* | Behaviour specs, one per area, written in the spec step |
+| `docs/decisions/` *(planned)* | One short record per design decision |
+| `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
+| `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
+| `tools/corpus/` | `fetch.py`, `build_manifest.py`, `corpus_common.py` (Python 3, stdlib only) |
+| `tools/oracle/` *(planned)* | Oracle runner script, outside the Maven reactor |
+| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` *(planned)* | Library, CLI, conformance tooling (see plan §6.1) |
+| `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
+
+Ignored by `.gitignore`: `target/`, `__pycache__/`, `.DS_Store`,
+`testdata/corpus/src/`, `testdata/corpus/official/`. The `dev-*` skills,
+agents, and `scratch/` are ignored locally via `.git/info/exclude`.
+
+---
+
+## Toolchain pins
+
+- **Java 17** is the target release (plan §1; both consumer projects are
+  Java 17). It will be pinned in the parent `pom.xml` by WP-0.1; not yet
+  pinned anywhere. The development machine currently has JDK 21 on the
+  path, which can compile for release 17.
+- **No runtime dependencies beyond the JDK** for the shipped library.
+- **Maven via wrapper** (`./mvnw`) — Maven is not assumed installed (and is
+  not on this machine's path). The wrapper does not exist yet.
+- **Python 3** (stdlib only) for `tools/corpus/`. Not pinned.
+- **Oracle**: the `plantuml` command on the path, version **1.2026.1 or
+  later** (decision D11). Used only by spec work and the oracle runner.
+- **`gh` CLI** is needed only for `build_manifest.py --licenses`.
+
+Whether warnings are errors: not yet decided (no build exists).
+
+### Read-only readiness
+
+- Probes: `java -version`, `python3 --version`, `plantuml -version`
+  (oracle work only), `./mvnw -v` once the wrapper exists. Do not install or
+  upgrade any of these to discover requirements.
+- Generated paths that matter: `testdata/corpus/src/` and
+  `testdata/corpus/official/` are expensive to regenerate (network fetch /
+  oracle runs). Never delete them without explicit approval;
+  `fetch.py --check` verifies them read-only.
+- Host: macOS development machine; oracle output depends on OS and installed
+  fonts (recorded in each `oracle.json`).
+- **Do not provision to discover requirements.** Check only prerequisites
+  for the owned scope. Installation, pin-policy changes, elevation, and
+  generated-path resets need applicable authorization. A reset also needs
+  a resolved in-scope path, preservation decision, and explicit approval.
+- **Separate environment recovery from code failure.** Record
+  `readiness-blocked` and one bounded unblock action. Retry only after a
+  changed prerequisite or new diagnostic evidence; recheck affected
+  prerequisites, not unrelated tools. Never spend code-attempt budgets
+  on unchanged environment failures.
+
+---
+
+## Build
+
+**Not yet runnable** — no POM or wrapper exists until WP-0.1. The planned
+command (plan §7) is:
+
+```sh
+./mvnw verify
+```
+
+Scoped to a single module: {TBD: confirm once the reactor exists; expected
+`./mvnw verify -pl <module>`}.
+
+The expected baseline is {TBD: set when WP-0.1 lands}. If you see anything
+else, investigate before attributing it — it may be environmental or
+pre-existing. Confirm against a clean checkout or `HEAD` before calling it
+a regression.
+
+---
+
+## Test
+
+{TBD: test framework and runner (and so the valid filter syntax) are not
+chosen yet; record them when WP-0.1 lands.}
+
+### Full suite (planned, plan §7)
+
+```sh
+./mvnw verify                                   # unit + feature + publisher suites
+./mvnw verify -Pcorpus                          # adds corpus run, scorecard, ratchet
+./mvnw verify -Pcorpus -Dconformance.approve    # rewrite snapshots/baseline after an intended change
+```
+
+`-Pcorpus` needs the corpus present: `python3 tools/corpus/fetch.py`, then
+`tools/oracle/run corpus` (needs `plantuml`).
+
+### Scoped — one module
+
+{TBD: once the reactor exists.}
+
+### Focused — one class or one test
+
+{TBD: once the test runner is chosen.}
+
+### Corpus tooling (works today)
+
+```sh
+python3 tools/corpus/fetch.py                  # fetch everything not present
+python3 tools/corpus/fetch.py --repo HL7/cdmh  # one repository
+python3 tools/corpus/fetch.py --check          # verify on-disk files, no download
+```
+
+`build_manifest.py` moves every pin to the current branch head; run it only
+when asked, and review the diff.
+
+**Prefer the smallest command that covers the change.** Escalate to the full
+suite only when the focused run indicates you need to.
+Combine related selectors in one sanctioned runner. Validation receipts
+record relevant-input identity (including uncommitted changes), command,
+selectors, tool/dependency versions, host/target platform, timestamp,
+result/skips, limitations, and durable evidence location. Reuse only when
+inputs and freshness remain valid; unknown or changed inputs invalidate
+reuse. Required final, deployment, and cross-platform gates still run.
+
+**Ratchet.** The committed corpus scorecard only moves forward; a change
+that drops any file a tier fails unless the same change edits the baseline
+and says why (plan §5).
+
+---
+
+## Lint / format
+
+No lint or format step exists. Do not invent one. (WP-0.1 adds a
+build-enforced MIT licence-header check.)
+
+---
+
+## Run
+
+Nothing to run yet. A thin CLI (`org.hl7.fhir.uml.cli`) is planned.
+
+---
+
+## Code style
+
+No `.editorconfig` or formatter config exists yet.
+
+- Every source file carries the MIT licence header (will be build-enforced).
+- Java package root `org.hl7.fhir.uml`; Maven group `org.hl7.fhir.uml`
+  (decision D4).
+- **Our own design, our own names.** Package, class, and method names follow
+  `docs/plan.md`, never the reference tool's structure.
+- Match the surrounding file. Consistency with neighbouring code beats any
+  general preference.
+
+### Architectural invariants
+
+These are decisions, not preferences. Violating one is a review Blocker.
+
+- **Clean-room rules (plan §2) bind every agent.** Forbidden: PlantUML
+  source code in any form or licence variant (including Smetana, themes,
+  standard library); decompiling, unpacking, or listing any PlantUML jar;
+  code from PlantUML ports/forks; Graphviz source code; code snippets from
+  PlantUML's issues, forum, PRs, or history; copying PlantUML documentation
+  text or examples into this repo. Allowed: plantuml.com documentation,
+  running the oracle as a separate process and observing its output, the
+  corpus, UML/SVG specs and graph-drawing literature, and HL7's own
+  Apache-licensed code.
+- **Spec first, separate sessions.** Spec work packages (x.1, 0.7, 1.7) may
+  run the oracle and write `docs/spec/<area>.md` describing *what* the
+  output looks like. Implementation work packages work only from specs,
+  feature cases, and stored official output — never run the oracle.
+- **No PlantUML in the reactor.** `net.sourceforge.plantuml:*` is banned by
+  the Maven enforcer; the oracle runner lives outside the reactor.
+- **Library has no dependencies beyond the JDK; SVG output only; input is
+  untrusted.**
+- **Corpus files are never committed** — only the manifest and baseline.
+- **Documentation exploration stays documentation-only.** `dev-explore`
+  may write its own slot artifacts and manifest-listed documentation
+  output, never application code, dependencies, configuration, or git
+  history. Static HTML assets are part of the documentation deliverable.
+  Exploration and implementation slots are separate.
+
+---
+
+## Commit conventions
+
+- **Not conventional commits.** Existing history uses a plain imperative
+  subject (≤ 72 characters, no type prefix), a blank line, then a short
+  `- ` bullet list of what changed.
+- Required trailers: none repository-wide. Agent commits carry the
+  harness's `Co-Authored-By:` attribution trailer.
+- One logical change per commit.
+- When the GitHub integration below is on **and** the slot carries an
+  `Issue` binding, `dev-do` adds an `Issue: #N` trailer to each phase
+  commit, in addition to every trailer required above. When the
+  integration is off or the slot is unbound, nothing is added.
+- Agents **do not push** and **do not open pull requests** unless the user
+  explicitly asks.
+
+---
+
+## GitHub Integration
+
+**Off by default, in two independent ways.** A repository whose
+`AGENTS.md` has **no** `## GitHub Integration` section is off. A section
+whose `Enabled` row says **`no`** is equally off. In either case no skill
+prompts about GitHub, and the `dev-*` loop behaves exactly as it did
+before this feature existed.
+
+The block below is **machine-managed**. This section is the **normative
+definition** of both sentinel strings: every skill that reads or writes
+the block reproduces the opener and the closer byte-for-byte from here,
+and no skill re-derives, paraphrases, or reformats them.
+
+<!-- >>> dev-* github integration (managed by dev-* skills) >>> -->
+| Setting | Value |
+|-|-|
+| Enabled | no |
+| Repository | n/a |
+| Label — feature request | n/a |
+| Label — bug report | n/a |
+| Label — docs-only (additive) | n/a |
+| Changelog file | n/a |
+| Changelog entry format | n/a |
+| PR opens as draft | n/a |
+<!-- <<< dev-* github integration (managed by dev-* skills) <<< -->
+
+**These sentinels are not `dev-setup`'s ignore-file sentinels.** The
+ignore-file block that `dev-setup` maintains in `.gitignore` or
+`.git/info/exclude` is delimited by
+`# >>> dev-* skills (managed by dev-setup) >>>` and
+`# <<< dev-* skills (managed by dev-setup) <<<`. That is a **different
+block in a different file**, with a `#` comment prefix rather than an
+HTML comment. Do not conflate the two, and never substitute one pair for
+the other.
+
+Rules for the block:
+
+- Only `dev-setup`, `dev-issue`, and `dev-pr-open` may rewrite it, and
+  only **in place** — never a second copy, never appended to the end of
+  the file.
+- Hand-written text outside the sentinels is never touched. Everything a
+  human writes in this section survives every rewrite.
+- A recorded value of `no`, `none`, or `n/a` is a **resolved answer**, not
+  a missing one. It must never re-trigger a prompt on a later run.
+- When `Enabled` is `no`, every other row is `n/a`.
+
+---
+
+## Scratch / slot convention
+
+Local inner-loop work is organized into **slots** under `scratch/`:
+
+```
+scratch/<MMDD>-<##>/
+  featurerequest.md    # authored by the dev-request skill
+  bugreport.md         # authored by the dev-report skill
+  approach-a.md        # authored by dev-approach (minimum change)
+  approach-b.md        # authored by dev-approach (cleanest architecture)
+  approach-c.md        # authored by dev-approach (unconstrained)
+  approach.md          # authored by dev-approach (the judge's selection)
+  plan.md              # authored by dev-plan, updated by dev-do
+  review.md            # authored by dev-review
+```
+
+Use a **separate exploration slot** for `dev-explore`:
+
+```text
+scratch/<MMDD>-<##>/
+  request.md           # Workflow: dev-explore; options, state, manifest
+  approaches.md        # competing documentation shapes and selection
+  sources.md           # source inventory and evidence map
+  outline.md           # pages, sections, and question coverage
+  review.md            # review of the current deliverable
+  output/              # default generated documentation directory
+    README.md          # Markdown entry, or index.html for HTML
+```
+
+`dev-explore` owns these artifacts, never calls the implementation or
+publishing loop, and never commits. `output` may explicitly name a
+dedicated documentation directory outside scratch; it must be empty or
+already owned by that exploration. Existing manual edits are protected.
+An exploration carries no `Issue` binding.
+
+- `<MMDD>` is the local date (zero-padded month + day); `<##>` is a
+  zero-padded two-digit slot number.
+- `scratch/` is **ignored** (`/scratch/` in `.git/info/exclude`). Nothing
+  in it is ever committed.
+- Because the slot is ignored, **no plan phase may declare a `scratch/` path
+  as an owned path.** `plan.md` is a control file that `dev-do` edits
+  continuously and never stages or commits.
+
+---
+
+## Agent guardrails
+
+- Read this file before proposing any build, test, or lint command. **Never
+  invent a command.** If something you need is not documented here, say so
+  rather than guessing.
+- Subagents follow the **subagent model policy** recorded below.
+- `dev-explore` defaults to automatic decisions and uses the same model
+  policy. Explicit per-run model selections do not rewrite this file.
+  Its concurrency and total-child budgets include rechecks and retries;
+  resuming does not reset cumulative spend.
+- Do not add new linting, building, or testing tooling without being asked.
+- Prefer the smallest targeted verification that covers the change; escalate
+  to the full suite only when the targeted run indicates it is needed.
+- Freeze a short revisioned product contract before alternatives; preserve
+  dated goal deltas and distinguish user decisions from assumptions.
+  Standalone execution checks settled source/plan identity before writes
+  or completion reuse; stale or unknown identity returns to its owner.
+- Route settled maintenance to its direct owner, bounded implementation to
+  phases plus independent final review, and contested architecture or
+  requested alternatives to authors and a judge. Preserve safety gates;
+  extra review cycles need new evidence, stated risk, or an explicit
+  request.
+- Resume from existing status, relevant input fingerprints, and known
+  owner/task handles; do not duplicate active or unchanged completed stages.
+  Revise only affected sections and preserve execution history.
+  Retained retired decisions need current owner evidence before
+  source-only planning. Invalidated final evidence resumes final
+  verification without reopening completed implementation phases.
+- Link compact readiness/validation evidence instead of replaying ledgers.
+  Keep sensitive paths and any aggregate usage/timing in supported private
+  local session storage, never prompts or secrets. Missing measurements
+  remain unavailable; do not invent cache settings or switch models from
+  unmatched aggregates.
+- Use repository-relative paths and safe service IDs/routes in bug
+  reports. Keep exact sensitive or outside locations private and mark
+  necessary privacy redactions without otherwise rewriting evidence.
+- **Clean room first.** Never fetch, open, or quote PlantUML or Graphviz
+  source, or open a PlantUML jar — not even to "check" behaviour. Run the
+  oracle instead (spec sessions only).
+- Keep `docs/features.md` Status and `docs/spec/` current with each work
+  package (plan §10 definition of done); design choices not covered by the
+  plan get a record in `docs/decisions/`.
+- Never commit corpus files or oracle output under `testdata/corpus/`.
+
+### Subagent model policy
+
+Every `dev-*` skill reads this policy before dispatch. Each fanning-out
+skill classifies its roles by task and by **reasoning** / **mechanical**
+tier. **An absent or unreadable policy means `uniform`.** Resolve
+assignments with the installed skills' shared
+`dev-plan\references\model-assignment.md` contract; missing explicit
+assignments or unavailable capabilities block dispatch, not fall back.
+
+| Setting | Value |
+|-|-|
+| Policy | role-based |
+| Mechanical-tier model | n/a |
+
+- **`uniform`** — every sub-agent runs the spawning agent's model
+  configuration, whatever its role.
+- **`tiered`** — a sub-agent in a **reasoning** role runs the spawning
+  agent's configuration; a sub-agent in a **mechanical** role runs the
+  recorded mechanical-tier model.
+- **`role-based`** (alias **`role`**) — use the confirmed role assignments
+  below. Match the specific task role first, then its engineering or
+  documentation domain, then `default`. Multiple review models each
+  independently cover every required review track.
+- **`auto`** — use the harness's documented automatic-selection mechanism.
+  An omitted model field counts only if it requests auto, not inheritance.
+
+#### Role assignments
+
+| Role | Selection |
+|-|-|
+| orchestration | claude-sonnet-5-5 |
+| planning | claude-opus-5-5 |
+| review | claude-opus-5-5, codex:gpt-6.2-sol |
+| engineering | claude-sonnet-5-5 |
+| documentation | claude-sonnet-5-5 |
+| discovery | claude-haiku-5-5 |
+| verification | claude-haiku-5-5 |
+| default | claude-opus-5-5 |
+
+`codex:gpt-6.2-sol` is provider `codex`, model `gpt-6.2-sol` (dispatched
+cross-provider through T3 Code's `delegate_task`); the Claude models run on
+the `claudeAgent` provider. Judging between approaches has no row and
+resolves to `default`.
+
+Keep model IDs here, never in portable skills or agent front matter.
+Preserve concurrency and total-child budgets; count each review-model
+invocation and recheck. An assignment cannot change a running caller:
+launch the orchestrator or other in-process owner with the selected
+configuration, and report a mismatch rather than pretending to switch.
