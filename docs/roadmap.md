@@ -4,13 +4,13 @@ The order of work for replacing PlantUML in the FHIR IG tooling, and what must b
 
 Related: [features.md](features.md) (what, with evidence) · [plan.md](plan.md) (how: architecture, test data, work packages).
 
-Status: **draft for manual review, 2026-12-02.** No stage has started.
+Status: **draft for manual review, 2026-12-02.** Only the corpus manifest and fetch script (part of M0) exist.
 
 ## At a glance
 
 | Stage | Delivers | Corpus files covered | Cumulative | Depends on |
 |---|---|---:|---:|---|
-| **M0 Foundations** | Pinned corpus, official renderings, comparison harness, default-look spec | — | — | Decisions D1, D3, D4, D5, D9 |
+| **M0 Foundations** | Pinned corpus, official renderings, comparison harness, default-look spec | — | — | — |
 | **M1 Sequence** | Shared pipeline (preprocessor, text, style, SVG) and sequence diagrams | 785 | 45% | M0 |
 | **M2 Trees and flows** | Mindmap, new-syntax activity, JSON/YAML, WBS | 147 | 54% | M1 shared pipeline |
 | **M3 Class and object** | Graph layout engine; class and object diagrams | 466 | 81% | M1 shared pipeline; D2 |
@@ -35,23 +35,29 @@ No dates are given. Relative size, for planning: M0 medium · M1 large · M2 med
 
 ## Before anything starts
 
-Answers are needed to the decisions in [plan.md §12](plan.md#12-open-decisions). Three shape everything:
+Answered on 2026-12-02 (details in [plan.md §12](plan.md#12-open-decisions)):
 
-- **D1** — accept that graph diagrams (class, component, and so on) are matched on structure and layout constraints, not coordinates.
-- **D5** — confirm PlantUML may be run as an isolated, out-of-process test oracle.
-- **D9** — confirm that AI-agent implementation with the stated safeguards meets the clean-room requirement.
+- **D1** — the tiered definition of "match" is accepted for the first pass; the owners review results manually.
+- **D3** — the corpus file list and pull script are checked in; the files themselves are git-ignored. Done: see [testdata/corpus](../testdata/corpus/README.md).
+- **D5** — PlantUML may be run; its source may not be copied.
+- **D9** — AI-agent implementation is accepted; the owners do a manual clean-room analysis after implementation.
+- **D11** — the reference is the installed PlantUML, version 1.2026.1 or later (the version the publisher ships is the minimum).
+- **D12** — MIT licence for now; the manual review decides whether it stands.
+- **D4** — names approved for now: Maven group `org.hl7.fhir.uml`, modules `org.hl7.fhir.uml.core` / `.cli` / `.conformance`, Java package `org.hl7.fhir.uml`. Reviewed again when socialising.
+
+Nothing further is needed to start M0.
 
 ## Stages
 
 ### M0 — Foundations
 
-**Why first.** Nothing can be judged without the official renderings and a way to compare against them, and the survey's branch references are already going stale (16 files gone as of 2026-12-02).
+**Why first.** Nothing can be judged without the official renderings and a way to compare against them.
 
 **Delivers**
 
 - Build scaffold with the clean-room guard rails wired into the build.
-- Corpus pinned to commits, with include targets and licences.
-- Official renderings for the whole corpus, produced the way the publisher produces them today.
+- Corpus pinned to commits, with include targets and licences. **Done:** 2,061 of 2,065 survey files pinned, plus 6 include-only files; pulled on demand by `tools/corpus/fetch.py`.
+- Oracle runner that produces official renderings locally for the whole corpus, the way the publisher produces them today.
 - Comparator, scorecard, ratchet and HTML gallery.
 - Measured description of the reference default look.
 - The open evidence questions in [features.md §18](features.md#18-items-to-confirm-in-m0) answered.
@@ -60,7 +66,7 @@ Answers are needed to the decisions in [plan.md §12](plan.md#12-open-decisions)
 
 - Oracle compared with itself scores 100% at every tier.
 - The oracle's success and failure counts are reconciled with the survey report (1,625 clean of 1,730 in-process; 1,797 images in-publisher).
-- A human signs off the fidelity tiers and tolerances.
+- A human reviews the tolerances.
 
 ### M1 — Shared pipeline and sequence diagrams
 
@@ -123,9 +129,9 @@ Answers are needed to the decisions in [plan.md §12](plan.md#12-open-decisions)
 
 ### M7 — Hardening and release
 
-**Delivers:** performance check against the oracle, fuzzing, Linux/macOS/Windows run, optional built-in font metrics, the independent similarity scan against PlantUML source, user documentation of supported syntax and known differences, release 1.0.
+**Delivers:** performance check against the oracle, fuzzing, Linux/macOS/Windows run, optional built-in font metrics, support for the owners' manual clean-room and licence analysis, user documentation of supported syntax and known differences, release 1.0.
 
-**Gate:** release bar met; scan result filed; M6b merged.
+**Gate:** release bar met; owners' analysis complete; M6b merged.
 
 ## Progress tracking
 
@@ -135,7 +141,7 @@ Answers are needed to the decisions in [plan.md §12](plan.md#12-open-decisions)
 
 | Stage | State | Gate passed | Notes |
 |---|---|---|---|
-| M0 | Not started | — | — |
+| M0 | Started | — | Corpus manifest and fetch script done (part of WP-0.2) |
 | M1 | Not started | — | — |
 | M2 | Not started | — | — |
 | M3 | Not started | — | — |

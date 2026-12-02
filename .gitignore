@@ -1,0 +1,8 @@
+target/
+__pycache__/
+.DS_Store
+
+# Corpus files are third-party content, pulled on demand by tools/corpus/fetch.py.
+# Their list and pinned commits are in testdata/corpus/manifest.csv, which is checked in.
+testdata/corpus/src/
+testdata/corpus/official/

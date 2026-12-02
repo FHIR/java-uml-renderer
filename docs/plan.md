@@ -1,10 +1,10 @@
 # Implementation plan
 
-A clean, Apache-2.0 Java library that renders the PlantUML diagrams FHIR implementation guides actually use, so that `fhir-ig-publisher` and `org.hl7.fhir.core` can drop their PlantUML dependency.
+A clean Java library that renders the PlantUML diagrams FHIR implementation guides actually use, so that `fhir-ig-publisher` and `org.hl7.fhir.core` can drop their PlantUML dependency.
 
 Related: [features.md](features.md) (what to build, with evidence) · [roadmap.md](roadmap.md) (order and gates).
 
-Status: **draft for manual review, 2026-12-02.** Nothing is implemented. The decisions in [§12](#12-open-decisions) need an answer before work starts; each has a recommendation, and the plan is written assuming the recommendation is accepted.
+Status: **draft for manual review, 2026-12-02.** No renderer code exists yet. The corpus manifest and fetch script do (see [§4](#4-test-data-structure-and-location)). Seven of the decisions in [§12](#12-open-decisions) were answered on 2026-12-02; the rest have a recommendation, and the plan is written assuming it is accepted.
 
 Contents: [1 Goal](#1-goal-and-constraints) · [2 Clean-room rules](#2-clean-room-rules) · [3 Sources of truth](#3-sources-of-truth) · [4 Test data layout](#4-test-data-structure-and-location) · [5 What "match" means](#5-what-match-means) · [6 Architecture](#6-architecture) · [7 Tooling](#7-tooling) · [8 Work packages](#8-work-packages) · [9 Integration](#9-integration-into-the-publisher-and-core) · [10 Orchestration handoff](#10-orchestration-handoff) · [11 Risks](#11-risks) · [12 Open decisions](#12-open-decisions)
 
@@ -29,7 +29,8 @@ The publisher's own `ClassDiagramRenderer` (the `generate-uml` option) does not 
 **Constraints**
 
 - Clean implementation. The PlantUML source may not be used as a reference ([§2](#2-clean-room-rules)).
-- Java 17, no runtime dependencies beyond the JDK, Apache-2.0. Both target projects are Java 17 and Apache-2.0.
+- Java 17, no runtime dependencies beyond the JDK. Both target projects are Java 17.
+- Open source under the MIT licence for now (decision D12); the owners' later manual review confirms it fits. Both target projects are Apache-2.0, which can include MIT-licensed code.
 - SVG output only.
 - Input is untrusted: IG repositories are built on shared infrastructure.
 - Scope is set by evidence: the 1,730 unique diagrams in 232 IG repositories, plus what the core library generates. Features nobody uses are not built.
@@ -43,7 +44,7 @@ These rules bind every person and agent that works on this repository. WP-0.1 co
 **Allowed inputs**
 
 1. PlantUML's published documentation: the Language Reference Guide and the pages on plantuml.com.
-2. The reference tool's observable behaviour: what SVG it produces for a given input, run as a separate process ([§7.2](#72-oracle-runner)).
+2. The reference tool's observable behaviour: what SVG it produces for a given input. Running PlantUML is allowed; copying its source is not. It is run as a separate process ([§7.2](#72-oracle-runner)).
 3. The diagram sources in the corpus.
 4. General references: the UML specification, the SVG specification, and published papers and textbooks on graph drawing ([§6.5](#65-graph-layout)).
 5. HL7's own Apache-licensed code in `fhir-ig-publisher` and `org.hl7.fhir.core`.
@@ -68,9 +69,9 @@ Each feature goes through two steps, done by different agent sessions:
 
 - The Maven enforcer bans `net.sourceforge.plantuml:*` from every module in the reactor. The oracle runner lives outside the reactor ([§7.2](#72-oracle-runner)).
 - Our own design, our own names. Package, class and method names follow this plan, not the reference tool's structure.
-- Every source file carries the Apache-2.0 header; a build check fails without it.
+- Every source file carries the MIT licence header; a build check fails without it.
 
-**A point for the reviewers to weigh (decision D9).** The implementation will be written largely by AI agents. A model may have seen PlantUML source during training, and instructions cannot fully rule out recall. The mitigations are the spec-first split, our own architecture, and an independent similarity scan of the finished code against the PlantUML source by someone outside the implementing team before first release (WP-7.5). Whether that is sufficient for your purposes is a legal judgement, not an engineering one.
+**AI-agent implementation (decision D9, answered).** The implementation will be written largely by AI agents. A model may have seen PlantUML source during training, and instructions cannot fully rule out recall. The owners have accepted this: the safeguards are the spec-first split and our own architecture, and the owners will run a full manual analysis of the finished code after implementation to confirm it is clean (WP-7.5). To make that analysis easy, the code keeps its own structure and names, and every feature traces to a spec and a test case.
 
 ---
 
@@ -93,15 +94,19 @@ Documentation and observed behaviour sometimes disagree. Observed behaviour of t
 
 ### 3.2 Corpus
 
-The survey ([survey/uml-repos.csv](survey/uml-repos.csv)) lists 2,065 files in 232 repositories, 1,730 with unique content. It identifies files by branch name, and branches move: on 2026-12-02, 16 of the 1,730 could no longer be fetched (in `HL7/FHIR-us-pq-cmc-fda`, `HL7/Vulcan-schedule-ig`, `HL7/bulk-data`). WP-0.2 pins every file to a commit.
+The survey ([survey/uml-repos.csv](survey/uml-repos.csv)) lists 2,065 files in 232 repositories, 1,730 with unique content. It identifies files by branch or tag name, and branches move, so the corpus is pinned to commits.
 
-The corpus also needs files the survey does not list: the include targets (`style.iuml`, `*.plantuml.txt`, local theme files). So WP-0.2 mirrors each repository's whole image-source folder, not single files.
+This is done. [testdata/corpus/manifest.csv](../testdata/corpus/manifest.csv), built on 2026-12-02, pins 2,061 of the 2,065 files (1,728 unique) plus 6 include-only files the survey did not list, found by following `!include` lines. Four files are gone: their branch in `HL7/bulk-data` was deleted.
+
+The files themselves are not in this repository (decision D3). They are third-party content, and GitHub reports no licence for 130 of the 232 repositories (49 are CC-BY-4.0, 26 MIT, 20 CC0-1.0, 7 other). Anyone who wants to run the corpus reviews the manifest and pulls the files with `python3 tools/corpus/fetch.py`.
 
 ### 3.3 Oracle
 
-The **oracle** is the reference renderer whose output we compare against: `plantuml-mit` 1.2026.1, configured exactly as the publisher configures it today (includes expanded by the publisher's rules, `!pragma layout smetana`, SANDBOX profile, SVG without metadata). That is the output IG authors currently get, so it is the output to match.
+The **oracle** is the reference renderer whose output we compare against: PlantUML, configured as the publisher configures it today (includes expanded by the publisher's rules, `!pragma layout smetana`, SANDBOX profile, SVG without metadata). That is the output IG authors currently get, so it is the output to match.
 
-Its output is stored in the repository's test data and treated as data. Measurements taken from it (default font sizes, paddings, colours, arrow-head geometry) go into `docs/spec/`.
+Running PlantUML is permitted (decision D5). The runner uses the `plantuml` command on the path and requires version **1.2026.1 or later** (decision D11): 1.2026.1 is what the publisher ships, so it is the minimum. The development machine has Homebrew's 1.2026.10. The runner refuses to run with an older version and records the version it used.
+
+Its output is treated as data. Measurements taken from it (default font sizes, paddings, colours, arrow-head geometry) go into `docs/spec/`.
 
 ---
 
@@ -117,7 +122,7 @@ testdata/
 │   └── <area>/<FEATURE-ID>-<slug>/       e.g. sequence/SEQ-12-activation-nested/
 │       ├── case.puml                     source
 │       ├── case.md                       optional: doc page it was derived from, what to look at
-│       ├── official/
+│       ├── official/                     committed
 │       │   ├── <image>.svg               oracle output, one per image
 │       │   └── oracle.json               oracle status, errors, version, config, source hash
 │       └── ours/
@@ -129,15 +134,22 @@ testdata/
 │       ├── official/ …
 │       └── ours/ …
 │
-└── corpus/                           SUITE 3 — real IG diagrams (separate repo, mounted here; D3)
-    ├── manifest.csv                      one row per file; see below
-    ├── LICENSES.md                       licence of each source repository
-    ├── src/<owner>/<repo>/<path-in-repo>             source, at its original path, so that
-    │                                                 relative !include works unchanged
-    ├── official/<owner>/<repo>/<path-in-repo>/       a folder named after the source file
-    │   ├── <image>.svg                               oracle output
-    │   └── oracle.json
-    └── baseline/scorecard.json           last accepted result of our renderer, per file and tier
+└── corpus/                           SUITE 3 — real IG diagrams
+    ├── README.md                         committed. How to pull the files.
+    ├── manifest.csv                      committed. One row per file: repo, pinned commit, path,
+    │                                     sha256, licence. See below.
+    ├── src/<owner>/<repo>/<path-in-repo>             GIT-IGNORED. Source, pulled by
+    │                                                 tools/corpus/fetch.py, at its original path
+    │                                                 so that relative !include works unchanged
+    ├── official/<owner>/<repo>/<path-in-repo>/       GIT-IGNORED. Produced locally by
+    │   ├── <image>.svg                               tools/oracle/run; a folder named after
+    │   └── oracle.json                               the source file
+    └── baseline/scorecard.json           committed. Last accepted result of our renderer, per
+                                          file and tier, and the oracle version it was scored against
+
+tools/corpus/
+├── fetch.py                          pull the files the manifest lists (exists)
+└── build_manifest.py                 rebuild the manifest from the survey (exists)
 
 target/conformance/                   NOT committed; produced by every run, uploaded by CI
 ├── ours/<suite>/<same relative path>/
@@ -156,7 +168,9 @@ Example: the corpus file `IHE/ITI.MHD` · `input/images-source/ITI-65-seq.plantu
 - official: `testdata/corpus/official/IHE/ITI.MHD/input/images-source/ITI-65-seq.plantuml/ITI-65-seq.svg`
 - ours: `target/conformance/ours/corpus/IHE/ITI.MHD/input/images-source/ITI-65-seq.plantuml/ITI-65-seq.svg`
 
-**Why "ours" is committed for two suites and not the third.** For the feature and publisher suites (a few hundred small files) a committed snapshot makes every rendering change visible in the pull-request diff. For the corpus (about 1,800 images) that would be tens of megabytes of churn per change; instead the committed `baseline/scorecard.json` records the accepted result, the build fails on any regression against it, and the images are a CI artifact.
+**What is committed and what is not.** The feature and publisher suites are written by us, so their source, official output and `ours/` snapshot are all committed; every rendering change shows up in the pull-request diff. For the corpus only the manifest and the scorecard baseline are committed. The sources are other people's content, the official images derive from them, and our images would be tens of megabytes of churn per change. Setting up a full corpus run on a new machine is three steps: `tools/corpus/fetch.py`, `tools/oracle/run corpus`, `./mvnw verify -Pcorpus`.
+
+Because corpus official output is produced locally, two machines can disagree (PlantUML version, installed fonts). The scorecard baseline records the oracle version and a font fingerprint, and the corpus run warns when the local oracle output was made with a different one.
 
 **Image names.** `<image>` follows the publisher's rule: the name after `@startuml` if there is one, otherwise the source file name; `_001`, `_002` for further images from the same file.
 
@@ -166,16 +180,16 @@ Example: the corpus file `IHE/ITI.MHD` · `input/images-source/ITI-65-seq.plantu
 |---|---|
 | `id` | Stable short id (hash of repo and path) |
 | `repo`, `path` | Where the file came from |
-| `ref`, `commit` | Branch at survey time; pinned commit |
-| `sha256`, `bytes`, `lines` | Content identity |
-| `role` | `diagram` (rendered) or `include` (only included by others) |
+| `ref`, `commit` | Branch or tag at survey time; pinned commit |
+| `role` | `diagram` (listed in the survey) or `include` (found by following `!include`) |
 | `rendered_by_publisher` | `true` for `.plantuml`/`.puml`; `false` for `.pu`, `.wsd`, `.iuml`, `.txt` |
-| `duplicate_of` | `id` of the first file with the same expanded content; duplicates are stored but rendered once |
+| `status` | `ok`, or `gone` if the survey's branch no longer exists |
+| `sha256`, `bytes`, `lines` | Content identity |
+| `duplicate_of` | `id` of an earlier file with identical content; duplicates are fetched but rendered once |
 | `diagram_type`, `features` | From the survey, then replaced by our own parser's classification once it exists |
-| `license` | SPDX id of the source repository, or `unknown` |
-| `oracle_status` | `ok`, `error`, or `no-image` |
+| `license` | SPDX id GitHub reports for the source repository, or `none` |
 
-**`oracle.json`** records: oracle artifact and version, layout engine, security profile, container image digest, font list hash, source `sha256` after include expansion, status, error messages with line, and the list of images produced. Anyone can tell from it exactly how an official image was made and whether it is stale.
+**`oracle.json`** records: oracle artifact and version, layout engine, security profile, operating system, Java version, font list hash, source `sha256` after include expansion, status, error messages with line, and the list of images produced. Anyone can tell from it exactly how an official image was made and whether it is stale.
 
 **Where the oracle's failures go.** A source the oracle cannot render gets `official/oracle.json` with `status: error` and no SVG. That is a test case too: we must also report an error for it ([§5](#5-what-match-means), tier T0).
 
@@ -221,13 +235,13 @@ java-uml-renderer/
 ├── pom.xml                 parent; Java 17; enforcer rules; licence-header check
 ├── mvnw, .mvn/             Maven wrapper (Maven is not assumed to be installed)
 ├── AGENTS.md               clean-room rules and working conventions for agents
-├── LICENSE, NOTICE         Apache-2.0
-├── renderer/               the library. No dependencies. This is what ships.
-├── cli/                    thin command line over the library
-├── conformance/            comparator, scorecard, report. Test-scope tools; never shipped.
+├── LICENSE                 MIT (exists)
+├── org.hl7.fhir.uml.core/          the library. No dependencies. This is what ships.
+├── org.hl7.fhir.uml.cli/           thin command line over the library
+├── org.hl7.fhir.uml.conformance/   comparator, scorecard, report. Test tooling; never shipped.
 ├── tools/
-│   ├── corpus/             fetch and pin the corpus, build the manifest
-│   └── oracle/             oracle runner. Own build, outside the reactor, runs in a container.
+│   ├── corpus/             fetch.py, build_manifest.py (exist)
+│   └── oracle/             oracle runner. A script outside the reactor; calls the installed plantuml.
 ├── testdata/               see §4
 └── docs/
     ├── features.md, roadmap.md, plan.md
@@ -236,7 +250,15 @@ java-uml-renderer/
     └── survey/             the usage survey
 ```
 
-Working coordinates: `org.hl7.fhir:uml-renderer`, root package `org.hl7.fhir.uml` (decision D4).
+Names (decision D4, approved for now, to be reviewed when the project is socialised) follow the publisher's own pattern, where the group and parent are `org.hl7.fhir.publisher` and the modules are `org.hl7.fhir.publisher.core` and `.cli`:
+
+| | Value |
+|---|---|
+| Maven group and parent artifact | `org.hl7.fhir.uml` |
+| Modules | `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`, `org.hl7.fhir.uml.conformance` |
+| Root Java package | `org.hl7.fhir.uml` |
+
+No package of that name exists in `fhir-ig-publisher` (which uses `org.hl7.fhir.igtools`) or in `org.hl7.fhir.core` (`org.hl7.fhir.r5`, `org.hl7.fhir.utilities`, …), so the code can be consumed as an artifact or copied into either project without a clash.
 
 ### 6.2 Pipeline
 
@@ -263,7 +285,7 @@ blocks ──2 preprocess──► expanded lines, each with file and line of or
 
 Each stage has a plain data structure as its output and can be tested alone. Stage 6 is the only part that differs much between diagram families; everything else is shared.
 
-### 6.3 Packages (in `renderer/`)
+### 6.3 Packages (in `org.hl7.fhir.uml.core/`)
 
 | Package | Holds |
 |---|---|
@@ -289,7 +311,7 @@ Parsers are hand-written and line-oriented, one command recogniser per statement
 Every layout needs the width and height of text. The reference tool measures with the Java font system and writes the measured length into the SVG, which lets the comparator check our measurements directly.
 
 - `TextMeasurer` is an interface. The default implementation uses `java.awt.Font` in headless mode. This is JDK-only and gives the same numbers as the oracle when the same fonts are installed.
-- Fonts differ between machines, so positions differ between machines, for the oracle as much as for us. The conformance run therefore happens in a pinned container image with a fixed font set (WP-0.3). The same image runs the oracle and our renderer.
+- Fonts differ between machines, so positions differ between machines, for the oracle as much as for us. A conformance run therefore always compares oracle output and our output produced on the same machine, and `oracle.json` records the font fingerprint so a mismatch is detected rather than misread as a regression.
 - A second implementation with built-in metrics tables for a small set of fonts would make output identical on every platform. It is an option for M7 (decision D7), not needed for parity.
 
 ### 6.5 Graph layout
@@ -343,21 +365,24 @@ Rules: `render` never throws for bad input, never prints, never touches a file, 
 
 ### 7.1 Corpus tool (`tools/corpus/`)
 
-Reads the survey CSV; resolves each repository and branch to a commit; downloads the image-source folders at that commit into `testdata/corpus/src/`; records the repository licence; computes hashes and duplicates; writes `manifest.csv`. Re-runnable: with the manifest present it fetches exactly the pinned commits. Reports files that have disappeared.
+Two Python scripts, standard library only. Both exist and have been run.
 
-It also produces the feature census: once our parser exists, it re-derives the evidence column of [features.md](features.md) from real parses instead of regular expressions.
+- `fetch.py` reads `manifest.csv`, downloads each file from GitHub at its pinned commit into `testdata/corpus/src/`, and verifies the sha256. It skips files already present. `--repo` limits it to one repository; `--check` verifies without downloading.
+- `build_manifest.py` rebuilds the manifest from the survey: resolves each branch or tag to a commit, downloads, follows local `!include` and `!theme … from` lines to pick up include targets, computes hashes and duplicates, and looks up each repository's licence. Rerunning it moves the pins, so its output is reviewed before committing.
+
+Still to add (WP-0.2), the feature census: once our parser exists, it re-derives the evidence column of [features.md](features.md) from real parses instead of regular expressions.
 
 ### 7.2 Oracle runner (`tools/oracle/`)
 
-A small standalone program with its own build file, **not** part of the Maven reactor and never a dependency of anything else. It fetches the pinned `plantuml-mit` jar from Maven Central at run time, renders a source tree, and writes `official/` folders and `oracle.json`.
+A standalone script, **not** part of the Maven reactor and never a dependency of anything else. It runs the `plantuml` command found on the path (or the jar named by `PLANTUML_JAR`), checks that it is version 1.2026.1 or later, renders a source tree, and writes `official/` folders and `oracle.json`.
 
-It reproduces the publisher's configuration: the include expansion logic is taken from the publisher's `ImageSourceRenderer` (HL7's own Apache-licensed code), and the same pragma, profile and format options are set.
+It reproduces the publisher's configuration: includes are expanded first by the same rules as the publisher's `ImageSourceRenderer` (HL7's own Apache-licensed code), and the same layout pragma, security profile and SVG options are set.
 
-It runs in a pinned container image (JDK 17 and a fixed font package). The image digest goes into every `oracle.json`.
+It records the PlantUML version, operating system, Java version and font fingerprint in every `oracle.json`.
 
 The jar is used as a black box: run it, read its output. Nothing in this tool or anywhere else opens it.
 
-### 7.3 Comparator (`conformance/`)
+### 7.3 Comparator (`org.hl7.fhir.uml.conformance/`)
 
 1. **Extract.** Parse an SVG into a normalised model: text runs (string, position, size, weight, style, colour, measured length), links (target, tooltip, the text or shape they wrap), shapes (kind, bounding box, fill, stroke, dash), paths (start, end, bounding box, marker), nesting. One extractor serves both the official and our SVG.
 2. **Interpret.** Group the model into diagram-level objects (participant, message, class box, edge, container) using whatever structural markers the SVG carries, then geometry. WP-0.4 begins by characterising what the oracle's SVG offers for this.
@@ -373,10 +398,10 @@ Dependencies of this module (an SVG rasteriser such as Apache Batik, a test fram
 | `./mvnw verify` | Unit tests; feature and publisher suites against committed official output; snapshot check of `ours/` |
 | `./mvnw verify -Pcorpus` | Adds the corpus run, scorecard and ratchet check. Needs `testdata/corpus` present. |
 | `./mvnw verify -Pcorpus -Dconformance.approve` | Rewrites snapshots and baseline after an intended change |
-| `tools/corpus/fetch` | Fetch or refresh corpus sources |
-| `tools/oracle/run <suite>` | Regenerate official output for a suite (container required) |
+| `python3 tools/corpus/fetch.py` | Pull the corpus sources the manifest lists |
+| `tools/oracle/run <suite>` | Produce official output for a suite (needs `plantuml` installed) |
 
-CI runs the first on every push and the second nightly and on pull requests labelled for it, and publishes `target/conformance/report` as an artifact.
+CI runs the first on every push. The corpus run needs the pulled files and a local oracle run, so it is a developer and gate activity; whether CI may pull the corpus too is a follow-up for the owners.
 
 ---
 
@@ -388,15 +413,15 @@ Each work package (WP) is sized to be handed to one agent session with a written
 
 | WP | Deliverable | Depends on | Acceptance |
 |---|---|---|---|
-| 0.1 | Repository scaffold: parent POM, wrapper, modules, licence files, header check, enforcer ban on PlantUML artifacts, CI workflow, `.gitignore`, `AGENTS.md` from [§2](#2-clean-room-rules) and [§10](#10-orchestration-handoff) | — | `./mvnw verify` green on an empty library; CI green |
-| 0.2 | Corpus tool; pinned `manifest.csv`; `src/` populated; licences recorded; missing files listed | 0.1, D3 | Every survey row is `pinned` or `gone`; re-fetch reproduces identical hashes |
-| 0.3 | Oracle runner and container image; `official/` for the whole corpus | 0.2, D5 | Count of `ok` files is explained against the report's figures (1,625 clean in-process; 1,797 images in-publisher); every failure has its message in `oracle.json` |
-| 0.4 | Comparator: extractor, tier checks, scorecard, ratchet, HTML report. Tolerance calibration by comparing oracle output from two environments | 0.3 | Oracle-vs-itself scores 100% at all tiers; a deliberately altered SVG is caught at the right tier; proposed tolerances written up |
+| 0.1 | Repository scaffold: parent POM, wrapper, modules, MIT header check, enforcer ban on PlantUML artifacts, CI workflow, `.gitignore`, `AGENTS.md` from [§2](#2-clean-room-rules) and [§10](#10-orchestration-handoff) | — | `./mvnw verify` green on an empty library; CI green |
+| 0.2 | Corpus tool. **Done 2026-12-02:** `fetch.py`, `build_manifest.py`, pinned `manifest.csv` with licences, `.gitignore`. **Remaining:** feature census from real parses (needs the M1 parser) | — | Every survey row is `ok` or `gone` (met); re-fetch reproduces identical hashes (met) |
+| 0.3 | Oracle runner with the minimum-version check (1.2026.1); `official/` produced locally for the whole corpus | 0.2 | Count of `ok` files is explained against the report's figures (1,625 clean in-process; 1,797 images in-publisher); every failure has its message in `oracle.json` |
+| 0.4 | Comparator: extractor, tier checks, scorecard, ratchet, HTML report. Tolerance calibration by comparing oracle output from two machines or two PlantUML versions | 0.3 | Oracle-vs-itself scores 100% at all tiers; a deliberately altered SVG is caught at the right tier; proposed tolerances written up |
 | 0.5 | Corpus triage: the open questions in [features.md §18](features.md#18-items-to-confirm-in-m0); the 26 unknown-type files classified; failure list categorised | 0.3 | features.md evidence updated; no "confirm in M0" items left |
 | 0.6 | Feature-suite conventions, `testdata/README.md`, and the publisher suite: ExampleScenario sources captured from `org.hl7.fhir.core` test resources | 0.3 | At least 10 ExampleScenario cases with official output |
 | 0.7 | `docs/spec/defaults.md`: the default look of the pinned oracle (fonts, sizes, colours, paddings, radii, arrow heads), by measurement | 0.4 | Each number cites the probe case it came from |
 
-**Gate M0:** tolerances and the fidelity definition signed off by a human. First baseline scorecard committed (everything failing).
+**Gate M0:** tolerances reviewed by a human. The tiered fidelity definition is accepted for the first pass (D1) and is re-examined at each gate against real results. First baseline scorecard committed (everything failing).
 
 ### M1 — Shared pipeline and sequence diagrams
 
@@ -491,7 +516,7 @@ See [§9](#9-integration-into-the-publisher-and-core).
 | 7.2 | Fuzzing: mutated corpus files and generated input | No exception escapes `render`; limits hold; no unsafe output |
 | 7.3 | Cross-platform run (Linux, macOS, Windows) | T0 and T1 identical everywhere; T2 differences explained by fonts |
 | 7.4 | Optional built-in font metrics (D7) | Byte-identical output across platforms |
-| 7.5 | Independent similarity scan against PlantUML source, by someone outside the implementing team | Written result, filed in `docs/decisions/` |
+| 7.5 | Support the owners' manual clean-room analysis: hand over the code with its spec and test-case traceability; fix anything it finds | Owners record the outcome in `docs/decisions/` |
 | 7.6 | Documentation: supported syntax, known differences, how to report a diagram that renders wrongly | Published with the release |
 | 7.7 | Release 1.0 | Release bar met; M6 switch merged |
 
@@ -503,7 +528,7 @@ Order matters because the publisher depends on core, and core has its own PlantU
 
 | WP | Change | Notes |
 |---|---|---|
-| 6.1 | Publish the library where both projects can resolve it (or vendor it, per D4) | — |
+| 6.1 | Publish the library where both projects can resolve it (or copy it in, per D4b) | — |
 | 6.2 | `org.hl7.fhir.core`: `ExampleScenarioRenderer.renderDiagram` (r5 and services copies) calls the new API; remove the stray import in `TemplatePackageWrangler`; drop `plantuml-mit` from `org.hl7.fhir.r5` and `org.hl7.fhir.model` POMs | Possible after gate M1. Core's existing ExampleScenario tests are the check. |
 | 6.3 | `fhir-ig-publisher`: `ImageSourceRenderer` keeps its public shape (`render(folders, issues)`, `RenderedImage`, `ImageIssue`, `isPlantUml`) and its file listing and folder confinement; its `expand` logic moves behind an `IncludeResolver`; the PlantUML calls become one `UmlRenderer.render` call | The stdout/stderr redirection and `initPlantUmlSecurity` are deleted. `PublisherGenerator.renderImageSources` does not change. |
 | 6.4 | A/B run: build a sample of IGs (the publisher's reference set plus the 20 heaviest PlantUML users) with the old and new publisher; diff `temp/_includes/*.svg` with the comparator and compare QA output | The real acceptance test. Findings go back into the burn-down. |
@@ -517,7 +542,7 @@ An interim option if the full switch has to wait for M4: after M1 the publisher 
 
 For the agent that will coordinate implementation.
 
-**Before starting.** Confirm that the decisions in [§12](#12-open-decisions) have recorded answers in `docs/decisions/`. If any is missing, stop and ask; do not assume the recommendation.
+**Before starting.** Confirm that the decisions in [§12](#12-open-decisions) that your work package depends on appear in the "Answered" table there. If one is still open, stop and ask; do not assume the recommendation.
 
 **Order.** Follow the milestones in [roadmap.md](roadmap.md). Within a milestone, start any work package whose dependencies are merged. Typical parallel lanes:
 
@@ -553,11 +578,12 @@ For the agent that will coordinate implementation.
 |---|---|---|---|---|
 | R1 | Graph layouts look noticeably different from today's, and IG authors who tuned diagrams with hidden arrows and hints get worse results | High | High | Invariants in T2 target exactly those controls. Human review at gates M3/M4. A/B run on real IGs (WP-6.4). Publish a "known differences" note. |
 | R2 | The layout engine takes much longer than planned (orthogonal routing and nested clusters are each substantial) | Medium | High | Engine behind an interface; D2 keeps a fallback open. Polyline before orthogonal. M1 and M2 deliver value without it. |
-| R3 | The clean-room position is challenged | Low | Very high | Rules in §2, spec-first split, enforcer ban, independent scan (WP-7.5), decision D9 taken up front. |
-| R4 | Font differences make geometry comparison noisy | High | Medium | Pinned container for all comparisons; tolerance calibration (WP-0.4); optional built-in metrics (D7). |
+| R3 | The owners' post-implementation analysis finds code too close to PlantUML's | Low | Very high | Rules in §2, spec-first split, enforcer ban, own architecture and names, traceability to specs. Affected parts are rewritten from the spec by a fresh session. |
+| R4 | Font differences make geometry comparison noisy | High | Medium | Both sides of a comparison rendered on the same machine; font fingerprint recorded; tolerance calibration (WP-0.4); optional built-in metrics (D7). |
 | R5 | Behaviour that only the source could explain: undocumented defaults and edge cases | High | Medium | Black-box probing in the spec step; the corpus is the arbiter of what matters; exceptions list for the rest. |
 | R6 | Complex scripts (Arabic, CJK) measure or render differently | Medium | Low (44 files) | Dedicated WP-5.5; accept T2 exceptions for right-to-left text if needed. |
-| R7 | The corpus drifts or cannot be redistributed | Medium | Medium | Pin commits (WP-0.2); record licences; keep the corpus in a separate repository (D3). |
+| R7 | Corpus files disappear upstream (a pinned commit is garbage-collected after a force-push or a repository is deleted) | Medium | Low | The manifest records hashes, so loss is detected; affected rows are marked `gone` and re-pinned. Files are not redistributed (D3). |
+| R11 | Two machines produce different official output (PlantUML version, fonts), so scorecards disagree | High | Medium | `oracle.json` and the baseline record version and font fingerprint; the corpus run warns on mismatch; D11 sets a minimum version. |
 | R8 | The oracle version is not what authors compare against (they often preview with Graphviz layout locally) | Medium | Low | The target is what the publisher produces today. Note it in user documentation. |
 | R9 | Long-tail syntax consumes the schedule | High | Medium | Priorities come from evidence; burn-down stops at the gate number; unsupported syntax fails cleanly with a line number. |
 | R10 | Malicious input causes long layouts or huge output | Medium | Medium | `Limits`, time budget, fuzzing (WP-7.2). |
@@ -566,17 +592,27 @@ For the agent that will coordinate implementation.
 
 ## 12. Open decisions
 
-Each needs an answer from the project owners before the work package that depends on it. Recommendations are what this plan assumes.
+### Answered (2026-12-02)
+
+| ID | Decision | Answer |
+|---|---|---|
+| D1 | Is the tiered definition of "match" in [§5](#5-what-match-means) acceptable, in particular that graph diagrams are matched on constraints rather than coordinates? | Accepted for the first pass. The owners review results manually to judge whether it is good enough. |
+| D3 | Where does the corpus live? | The list of files and the script that pulls them are checked in (`testdata/corpus/manifest.csv`, `tools/corpus/fetch.py`). The files go in a git-ignored directory. Anyone who wants to run the corpus evaluates the list and pulls the files. |
+| D5 | May PlantUML be run as a test oracle? | Yes. Running it is fine; copying its source is not. `plantuml` is installed through Homebrew. |
+| D9 | Is AI-agent implementation acceptable under the clean-room requirement? | Yes. The owners do a full manual analysis after implementation to confirm the code is clean. |
+| D11 | Which PlantUML version is the reference? | Whatever is installed, provided it is 1.2026.1 or later. 1.2026.1 is the version the publisher ships and is the minimum. |
+| D4 | Name and Maven coordinates. | Approved for now, provided they fit the publisher's namespace, which they do: group `org.hl7.fhir.uml`, modules `org.hl7.fhir.uml.core` / `.cli` / `.conformance`, package `org.hl7.fhir.uml` ([§6.1](#61-modules)). Reviewed again when socialising. |
+| D12 | Licence of this project. | MIT for now. The manual review after implementation determines whether that stands. |
+
+### Still open
+
+Each needs an answer before the work package that depends on it. Recommendations are what this plan assumes.
 
 | ID | Decision | Recommendation | Needed by |
 |---|---|---|---|
-| D1 | Is the tiered definition of "match" in [§5](#5-what-match-means) acceptable, in particular that graph diagrams are matched on constraints rather than coordinates? | Yes. There is no clean way to get coordinate-identical graph layouts. | Before M0 ends |
 | D2 | Graph layout: write our own, or depend on Eclipse ELK (EPL-2.0)? | Our own. ELK would be the only runtime dependency, is several megabytes, and brings a second licence into two Apache-2.0 projects. Keep the `LayoutEngine` interface so the choice can be revisited if R2 materialises. | WP-3.2 |
-| D3 | Where does the corpus live? The sources are third-party content under mixed licences (HL7 repositories are largely CC0; others vary or state none), and with official images it is tens of megabytes. | A separate repository mounted at `testdata/corpus` as a git submodule, private if any licence is unclear. Feature and publisher suites stay in this repository. | WP-0.2 |
-| D4 | Name, Maven coordinates, and delivery: a separately released artifact, or source vendored into `org.hl7.fhir.core`? | Separate artifact `org.hl7.fhir:uml-renderer`, package `org.hl7.fhir.uml`, consumed by both projects. Needs HL7 agreement on the namespace. The code is written so vendoring stays possible. | WP-0.1 (names), WP-6.1 (delivery) |
-| D5 | May `plantuml-mit` be run as an out-of-process test oracle on developer machines and CI, never shipped and never opened? The whole comparison approach depends on it. | Yes, with the isolation in [§7.2](#72-oracle-runner). If no: official images would have to be produced once by a third party and committed as fixed data. | WP-0.3 |
+| D4b | Delivery: a separately released artifact, or source copied into `org.hl7.fhir.core`? | Separate artifact consumed by both projects. The code is written so copying it in stays possible. | WP-6.1 |
 | D6 | Standard library (`!include <C4/…>`, `<material/…>`, `<archimate/…>`): about 12 files in 4 repositories. Supporting it means bundling third-party libraries from their own upstreams and implementing the full macro language. | Not in 1.0. Fail with a clear error naming the library. Revisit with usage data. | WP-5.6 |
 | D7 | Fonts: measure with the JDK (matches the oracle, varies by machine), or ship built-in metrics (identical everywhere, differs slightly from the oracle)? | JDK measurement for 1.0, built-in metrics as an opt-in in M7. | WP-1.4 (interface), WP-7.4 |
 | D8 | Unsupported input: fail or degrade? | Unknown *statements* are errors with a line number and no image (as today). Unknown or unsupported *cosmetic settings* (a skinparam, `handwritten`) are ignored with a warning issue. | WP-1.1 |
-| D9 | Is AI-agent implementation, with the mitigations in [§2](#2-clean-room-rules), acceptable under your clean-room requirement? | For the owners and their counsel to decide. | Before M1 |
 | D10 | Is Salt (1 file) out of scope? Are the roughly 12 standard-library files and any files using fetched URLs acceptable losses? | Yes to all three. | Before M5 |

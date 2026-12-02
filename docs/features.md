@@ -9,7 +9,7 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 **Evidence** is the number of unique diagram files / repositories that use the feature, out of 1,730 unique files in 232 FHIR IG repositories.
 
 - Plain numbers (`785 / 139`) come from the survey in [survey/uml-repos.csv](survey/uml-repos.csv).
-- Numbers with a tilde (`~157`) come from a regex scan of the 1,714 files that could still be downloaded on 2026-12-02. They are estimates: good enough to rank work, not exact. Where a pattern is known to over-match, the row says so.
+- Numbers with a tilde (`~157`) come from a regex scan of 1,714 of those files on 2026-12-02. They are estimates: good enough to rank work, not exact. Where a pattern is known to over-match, the row says so.
 - `—` means the feature was not measured or does not occur.
 
 **Priority**
@@ -363,7 +363,7 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| API-01 | Java 17 library, no runtime dependencies beyond the JDK, Apache-2.0 | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. | P0 | M0 | Not started |
+| API-01 | Java 17 library, no runtime dependencies beyond the JDK, MIT-licensed | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. MIT is compatible with both. | P0 | M0 | Not started |
 | API-02 | Render source text to a list of named SVG images plus a list of issues | — | Replaces `SourceStringReader` use in `ImageSourceRenderer` (publisher) and `ExampleScenarioRenderer` (core, two copies). | P0 | M1 | Not started |
 | API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | Not started |
 | API-04 | Thread-safe, no global state, no system properties | — | The current code has to set a global security property before anything else runs; the replacement should not need that. | P0 | M1 | Not started |
