@@ -1,0 +1,3 @@
+@startuml utf8
+Alice -> Bob : Zoë 漢字
+@enduml

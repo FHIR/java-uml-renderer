@@ -1,0 +1,5 @@
+@startuml links
+participant "[[Patient.html{Patient resource} Patient]]" as P
+participant Other
+P -> Other : [[https://example.org/spec spec]]
+@enduml

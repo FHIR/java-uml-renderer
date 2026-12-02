@@ -1,0 +1,8 @@
+link refused (scheme or form not allowed): javascript:alert(1)
+link refused (scheme or form not allowed):  JaVaScRiPt:alert(1)
+link refused (scheme or form not allowed): java?script:alert(1)
+link refused (scheme or form not allowed): data:text/html;base64,AAAA
+link refused (scheme or form not allowed): vbscript:x
+link refused (scheme or form not allowed): file:///etc/passwd
+link refused (scheme or form not allowed): //evil.example/x
+link refused (scheme or form not allowed): ftp://x.example/f

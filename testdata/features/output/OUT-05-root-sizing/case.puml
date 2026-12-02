@@ -1,0 +1,8 @@
+@startuml fixed
+class Patient
+@enduml
+
+@startuml responsive
+skinparam svgDimensionStyle false
+class Patient
+@enduml

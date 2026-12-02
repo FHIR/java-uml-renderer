@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:300px;height:140px;background:#FFF;" width="300px" height="140px" viewBox="0 0 300 140" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<text x="10" y="20" fill="#000" font-size="14" textLength="32.724">Alice</text>
+<text x="10" y="40" fill="#000" font-size="13">A</text>
+<text x="10" y="60" fill="#000" font-size="13" textLength="30.5" font-weight="700">Bold</text>
+<text x="10" y="80" fill="#000" font-size="12" textLength="48.832" font-style="italic">italic</text>
+<text x="10" y="100" fill="#F00" font-size="13" textLength="40" text-decoration="line-through">strike</text>
+<text x="10" y="120" fill="#000" font-size="13" textLength="39.5" text-decoration="wavy underline">wavy</text>
+<text x="100" y="120" fill="#000" font-size="13" textLength="23.481" font-family="monospace">x y</text>
+<text x="150" y="120" fill="#000" font-size="13" font-weight="700" font-style="italic">no length</text>
+</g>
+</svg>

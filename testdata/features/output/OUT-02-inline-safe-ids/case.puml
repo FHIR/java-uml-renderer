@@ -1,0 +1,7 @@
+@startuml a
+class Patient
+@enduml
+
+@startuml b
+class Patient
+@enduml

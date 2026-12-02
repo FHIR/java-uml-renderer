@@ -1,0 +1,13 @@
+@startuml links
+Alice -> Bob : [[https://example.org/a?b=1&c=2 ok1]]
+Alice -> Bob : [[mailto:x@example.org ok2]]
+Alice -> Bob : [[Patient.html ok3]]
+Alice -> Bob : [[#frag ok4]]
+Alice -> Bob : [[../x/y.html ok5]]
+Alice -> Bob : [[javascript:alert(1) bad1]]
+Alice -> Bob : [[data:text/html;base64,AAAA bad4]]
+Alice -> Bob : [[vbscript:x bad5]]
+Alice -> Bob : [[file:///etc/passwd bad6]]
+Alice -> Bob : [[//evil.example/x bad7]]
+Alice -> Bob : [[ftp://x.example/f bad8]]
+@enduml

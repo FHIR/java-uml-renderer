@@ -1,0 +1,115 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.draw;
+
+import java.util.Locale;
+
+/**
+ * A colour or "no paint". Only {@code none} and {@code #rgb} / {@code #rrggbb} are representable, so a
+ * value can never carry markup, a {@code url(...)} reference or a style-attribute injection.
+ */
+public final class Paint {
+
+  /** No paint ({@code none}). */
+  public static final Paint NONE = new Paint("none");
+  /** Black, {@code #000}. */
+  public static final Paint BLACK = new Paint("#000");
+  /** White, {@code #FFF}. */
+  public static final Paint WHITE = new Paint("#FFF");
+
+  private final String text;
+
+  private Paint(String text) {
+    this.text = text;
+  }
+
+  /**
+   * Parses {@code none}, {@code #rgb} or {@code #rrggbb} (any case). The result is upper-case, and the
+   * six digit form is shortened when each pair repeats ({@code #FFAA00} gives {@code #FA0}).
+   *
+   * @throws IllegalArgumentException if the text is anything else
+   */
+  public static Paint of(String value) {
+    Paint p = parse(value);
+    if (p == null) {
+      throw new IllegalArgumentException("not a supported colour");
+    }
+    return p;
+  }
+
+  /** As {@link #of}, but returns {@code fallback} instead of throwing. */
+  public static Paint orElse(String value, Paint fallback) {
+    Paint p = parse(value);
+    return p == null ? fallback : p;
+  }
+
+  private static Paint parse(String value) {
+    if (value == null) {
+      return null;
+    }
+    String v = value.trim().toLowerCase(Locale.ROOT);
+    if (v.equals("none")) {
+      return NONE;
+    }
+    if (v.length() != 4 && v.length() != 7 || v.charAt(0) != '#') {
+      return null;
+    }
+    for (int i = 1; i < v.length(); i++) {
+      char c = v.charAt(i);
+      if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'f')) {
+        return null;
+      }
+    }
+    if (v.length() == 7 && v.charAt(1) == v.charAt(2) && v.charAt(3) == v.charAt(4)
+        && v.charAt(5) == v.charAt(6)) {
+      v = "#" + v.charAt(1) + v.charAt(3) + v.charAt(5);
+    }
+    return new Paint(v.toUpperCase(Locale.ROOT));
+  }
+
+  /** True for {@link #NONE}. */
+  public boolean isNone() {
+    return text.equals("none");
+  }
+
+  /** The SVG text of the paint. */
+  public String text() {
+    return text;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    return o instanceof Paint p && p.text.equals(text);
+  }
+
+  @Override
+  public int hashCode() {
+    return text.hashCode();
+  }
+
+  @Override
+  public String toString() {
+    return text;
+  }
+}
