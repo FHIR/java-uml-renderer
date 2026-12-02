@@ -1,0 +1,20 @@
+@startuml
+Title Activated Receiver
+
+participant "[[#a_A{First system} Alpha]]" as A
+participant "[[#a_B{Second system} Beta]]" as B
+
+group Lock [[#node1{B is active while locked} details]]
+activate B
+A -> B: [[#node2{Alpha locks beta} Lock]] ([[#i_l1 payload]])
+activate B
+B --> A: [[#node2{Alpha locks beta} response]] ([[#i_l2 payload]])
+deactivate B
+A -> B: [[#node3{Alpha unlocks beta} Unlock]] ([[#i_u1 payload]])
+activate B
+B --> A: [[#node3{Alpha unlocks beta} response]] ([[#i_u2 payload]])
+deactivate B
+deactivate B
+end
+
+@enduml

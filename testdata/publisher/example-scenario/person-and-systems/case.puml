@@ -1,0 +1,24 @@
+@startuml
+Title Medication Administration
+
+actor "[[#a_Nurse{The Nurse} Nurse]]" as Nurse
+participant "[[#a_MAP{The entity that receives the Administration Requests to show the nurse to perform them} Nurse's Tablet]]" as MAP
+participant "[[#a_EHR{Electronic health record system} EHR]]" as EHR
+
+group Get plan [[#node1{Fetch planned administrations} details]]
+MAP -> EHR: [[#node3{Tablet queries the EHR} Query requests]] ([[#i_iherx001 payload]])
+activate EHR
+EHR --> MAP: [[#node3{Tablet queries the EHR} response]] ([[#i_iherx001v_iherx001v1 payload]])
+deactivate EHR
+Nurse -> MAP: [[#node4{Nurse views the list} View requests]]
+end
+
+group Record [[#node2{Record administrations} details]]
+Nurse -> MAP: [[#node5{Nurse records the dose} Record dose]] ([[#i_adm1 payload]])
+MAP -> EHR: [[#node6{Tablet uploads the record} Upload record]] ([[#i_adm1 payload]])
+activate EHR
+EHR --> MAP: [[#node6{Tablet uploads the record} response]] ([[#i_ack1 payload]])
+deactivate EHR
+end
+
+@enduml

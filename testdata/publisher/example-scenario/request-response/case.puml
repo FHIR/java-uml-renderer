@@ -1,0 +1,14 @@
+@startuml
+Title Request and Response
+
+participant "[[#a_Client{Requesting client} Client]]" as Client
+participant "[[#a_Server{Responding server} Server]]" as Server
+
+group Read [[#node1{Read a resource} details]]
+Client -> Server: [[#node2{Client reads a patient} GET Patient]] ([[#i_q1 payload]])
+activate Server
+Server --> Client: [[#node2{Client reads a patient} response]] ([[#i_p1 payload]])
+deactivate Server
+end
+
+@enduml

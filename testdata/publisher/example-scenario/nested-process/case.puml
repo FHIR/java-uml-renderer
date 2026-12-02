@@ -1,0 +1,20 @@
+@startuml
+Title Nested Process
+
+actor "[[#a_Nurse{The Nurse} Nurse]]" as Nurse
+participant "[[#a_MAP{The entity that receives the Administration Requests to show the nurse to perform them} Nurse's Tablet]]" as MAP
+participant "[[#a_EHR{Electronic health record system} EHR]]" as EHR
+
+group Outer [[#node1{Outer process} details]]
+Nurse -> MAP: [[#node2{Start work} Begin]] ([[#i_o1 payload]])
+group Inner [[#node5{Inner process} details]]
+MAP -> EHR: [[#node6{Synchronise} Sync]] ([[#i_i1 payload]])
+activate EHR
+EHR --> MAP: [[#node6{Synchronise} response]] ([[#i_i2 payload]])
+deactivate EHR
+end
+
+MAP -> Nurse: [[#node4{Work finished} Finish]] ([[#i_o2 payload]])
+end
+
+@enduml

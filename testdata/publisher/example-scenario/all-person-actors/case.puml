@@ -1,0 +1,17 @@
+@startuml
+Title People Only
+
+actor "[[#a_A{Alice} Alice]]" as A
+actor "[[#a_B{Bob} Bob]]" as B
+actor "[[#a_C{Carol} Carol]]" as C
+
+group Chat [[#node1{Conversation} details]]
+A -> B: [[#node2{Alice greets Bob} Hello]] ([[#i_m1 payload]])
+B -> C: [[#node3{Bob tells Carol} Relay]] ([[#i_m2 payload]])
+C -> A: [[#node4{Carol answers Alice} Reply]] ([[#i_m3 payload]])
+activate A
+A --> C: [[#node4{Carol answers Alice} response]] ([[#i_m4 payload]])
+deactivate A
+end
+
+@enduml

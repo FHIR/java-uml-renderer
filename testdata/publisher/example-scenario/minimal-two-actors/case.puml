@@ -1,0 +1,11 @@
+@startuml
+Title Minimal Exchange
+
+actor "[[#a_Nurse{The Nurse} Nurse]]" as Nurse
+participant "[[#a_MAP{The entity that receives the Administration Requests to show the nurse to perform them} Nurse's Tablet]]" as MAP
+
+group Exchange [[#node1{One request} details]]
+Nurse -> MAP: [[#node2{Nurse asks the tablet} Ask]] ([[#i_r1 payload]])
+end
+
+@enduml

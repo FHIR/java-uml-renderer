@@ -1,0 +1,14 @@
+@startuml
+Title Long Labels
+
+participant "[[#a_Sender{A sender whose title is long enough to widen the lifeline header} Sending Application With a Long Name]]" as Sender
+participant "[[#a_Receiver{A receiver with a long title} Receiving Application With a Long Name]]" as Receiver
+
+group Long exchange (with parentheses, commas) [[#node1{Description, with commas; and (parentheses)} details]]
+Sender -> Receiver: [[#node2{Submit message} Submit a rather long message title, including commas]] ([[#i_big payload]])
+activate Receiver
+Receiver --> Sender: [[#node2{Submit message} response]] ([[#i_bigack payload]])
+deactivate Receiver
+end
+
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+Title Three Processes
+
+actor "[[#a_P{The patient} Patient]]" as P
+actor "[[#a_D{The doctor} Doctor]]" as D
+participant "[[#a_EHR{Electronic health record system} EHR]]" as EHR
+
+group Register [[#node1{Registration} details]]
+P -> EHR: [[#node4{Patient registers} Register]] ([[#i_reg payload]])
+end
+
+group Consult [[#node2{Consultation} details]]
+P -> D: [[#node5{Patient describes symptoms} Describe]]
+D -> EHR: [[#node6{Doctor orders tests} Order]] ([[#i_ord payload]])
+activate EHR
+EHR --> D: [[#node6{Doctor orders tests} response]] ([[#i_res payload]])
+deactivate EHR
+end
+
+group Discharge [[#node3{Discharge} details]]
+D -> P: [[#node7{Doctor advises} Advise]] ([[#i_adv payload]])
+end
+
+@enduml

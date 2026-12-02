@@ -1,0 +1,16 @@
+@startuml
+Title Actor Key Escaping
+
+participant "[[#a_Lab-System{Laboratory system} Lab System]]" as Lab_System
+participant "[[#a_Order Placer{Places orders} Order Placer]]" as Order_Placer
+actor "[[#a_Dr.Who@x{A doctor} Dr Who]]" as Dr.Who@x
+
+group Order [[#node1{Placing an order} details]]
+Dr.Who@x -> Order_Placer: [[#node2{Doctor places order} Place]] ([[#i_o-1 payload]])
+Order_Placer -> Lab_System: [[#node3{Order forwarded} Forward]] ([[#i_o-1v_v-2 payload]])
+activate Lab_System
+Lab_System --> Order_Placer: [[#node3{Order forwarded} response]] ([[#i_rep-1 payload]])
+deactivate Lab_System
+end
+
+@enduml

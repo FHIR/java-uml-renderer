@@ -1,0 +1,15 @@
+@startuml
+Title Pauses
+
+actor "[[#a_Nurse{The Nurse} Nurse]]" as Nurse
+participant "[[#a_MAP{The entity that receives the Administration Requests to show the nurse to perform them} Nurse's Tablet]]" as MAP
+
+group Wait [[#node1{Steps with pauses} details]]
+Nurse -> MAP: [[#node2{Begin} Start]] ([[#i_a payload]])
+... time passes ...
+MAP -> Nurse: [[#node3{Reminder} Remind]] ([[#i_b payload]])
+... time passes ...
+Nurse -> MAP: [[#node4{Finish} Done]] ([[#i_c payload]])
+end
+
+@enduml

@@ -1,0 +1,2 @@
+# case.puml is byte-exact generator output (CRLF line endings, no trailing newline).
+**/case.puml -text

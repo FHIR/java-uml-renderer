@@ -1,0 +1,15 @@
+@startuml
+Title Versioned Instances
+
+participant "[[#a_S{Source system} Source]]" as S
+participant "[[#a_T{Target system} Target]]" as T
+
+group Update [[#node1{Send versions} details]]
+S -> T: [[#node2{First version} Send v1]] ([[#i_docv_doc-v1 payload]])
+S -> T: [[#node3{Second version} Send v2]] ([[#i_docv_doc-v2 payload]])
+activate T
+T --> S: [[#node3{Second version} response]] ([[#i_ack payload]])
+deactivate T
+end
+
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+Title Activated Initiator
+
+participant "[[#a_A{First system} Alpha]]" as A
+participant "[[#a_B{Second system} Beta]]" as B
+
+group Session [[#node1{A stays active across steps} details]]
+activate A
+A -> B: [[#node2{Alpha opens} Open]] ([[#i_s1 payload]])
+A -> B: [[#node3{Alpha works} Work]] ([[#i_s2 payload]])
+A -> B: [[#node4{Alpha closes} Close]] ([[#i_s3 payload]])
+deactivate A
+end
+
+@enduml
