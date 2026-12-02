@@ -43,7 +43,7 @@ Options: `-j N` workers (default: half the CPUs), `--timeout S` per file (defaul
 
 `artifact`, `version`, `command`, `os`, `java`, `font_list_hash` (hash of `plantuml -printfonts`),
 `layout_engine`, `security_profile`, `source`, `source_sha256`, `expanded_sha256` (after include
-expansion), `status` (`ok`, `error`, `timeout`, `duplicate`), `images` (name, bytes, sha256),
+expansion), `status` (`ok`, `error`, `timeout`, `duplicate`, `no-diagram`: no complete `@startuml`..`@enduml` block, so the publisher emits neither image nor issue), `images` (name, bytes, sha256),
 `errors` (`line`, `message`; line 0 when unknown), `seconds`, plus `corpus_id`/`repo` for the corpus.
 
 A diagram with an error in any block gets `status: error`; blocks that did render keep their SVG.

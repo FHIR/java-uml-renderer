@@ -240,6 +240,10 @@ def render(source, exp, timeout, cmd):
                     with open(os.path.join(dirpath, fn), "rb") as f:
                         result["images"].append((fn, f.read()))
         result["images"].sort()
+        if not errs and rc == 100 and not result["images"]:
+            # No complete @startuml..@enduml block: the publisher gets no blocks, so no image and no issue.
+            result["status"] = "no-diagram"
+            return result
         if not errs and rc not in (0,):
             msg = {50: "no file found", 100: "no diagram found in the source"}.get(
                 rc, "PlantUML exited with code %s" % rc)
