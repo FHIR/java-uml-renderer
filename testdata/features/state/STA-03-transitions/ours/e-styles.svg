@@ -2,9 +2,9 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="28">
-<rect x="108" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="108" y1="38.488" x2="158" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="128.17" y="30.535" fill="#000" font-size="14">A</text>
+<rect x="100" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="100" y1="38.488" x2="150" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="120.17" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="29">
 <rect x="6" y="98" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
@@ -27,20 +27,20 @@
 <text x="231.206" y="116.535" fill="#000" font-size="14">E</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk6">
-<polygon points="56,101.922,60.302,93.062,59.823,98.699,65.459,99.178,56,101.922" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M108,58.078 C103.667,61.732,90.03,73.23,82,80 C73.97,86.77,63.519,95.582,59.823,98.699" fill="none" style="stroke:#181818;stroke-width:2;"/>
+<polygon points="56,98.155,59.564,88.974,59.547,94.631,65.203,94.648,56,98.155" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M100,58.19 C95.711,61.825,81.011,73.927,74.269,80 C67.527,86.073,62,92.192,59.547,94.631" fill="none" style="stroke:#181818;stroke-width:2;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk7">
-<polygon points="108.884,98,108.473,88.16,110.722,93.35,115.912,91.101,108.884,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M123.116,62 C121.93,65,118.066,74.775,116,80 C113.934,85.225,111.602,91.125,110.722,93.35" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+<polygon points="104.389,98,102.375,88.359,105.442,93.112,110.195,90.045,104.389,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M115.273,62 C114.105,65,109.907,74.815,108.269,80 C106.63,85.185,105.913,90.927,105.442,93.112" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0004" data-link-type="dependency" id="lnk8">
-<polygon points="157.116,98,150.088,91.101,155.278,93.35,157.527,88.16,157.116,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M142.884,62 C144.07,65,147.934,74.775,150,80 C152.066,85.225,154.398,91.125,155.278,93.35" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:1,3;"/>
+<polygon points="152.621,98,144.667,92.193,150.129,93.666,151.602,88.204,152.621,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M135.04,62 C136.245,65,139.754,74.722,142.269,80 C144.784,85.278,148.819,91.388,150.129,93.666" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:1,3;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0005" data-link-type="dependency" id="lnk9">
-<polygon points="210,101.922,200.541,99.178,206.177,98.699,205.698,93.062,210,101.922" fill="#F00" style="stroke:#F00;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M158,58.078 C162.333,61.732,175.97,73.23,184,80 C192.03,86.77,202.481,95.582,206.177,98.699" fill="none" style="stroke:#F00;stroke-width:1;"/>
+<polygon points="210,104.696,200.375,102.607,205.966,101.743,205.101,96.152,210,104.696" fill="#F00" style="stroke:#F00;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M150,57.968 C154.378,61.64,166.941,72.704,176.269,80 C185.596,87.296,201.016,98.119,205.966,101.743" fill="none" style="stroke:#F00;stroke-width:1;"/>
 </g>
 </g>
 </svg>

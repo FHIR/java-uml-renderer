@@ -358,11 +358,11 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 | LAY-15 | Ports and row-anchored edges (map rows, component ports) | ~50 | — | P1 | M4 | Spec |
 | LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | In progress |
 | LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | In progress |
-| LAY-18 | Same-rank constraints as soft flat edges: hub conflicts (lowest-rank partner wins), median-rounded-up ties | 81 of 162 failing graph T2 files (M5) | Authors rely on `-` and `<|.` with hidden chains (graph-layout.md 16.1). | P0 | M5 | Spec |
-| LAY-19 | Order inside a rank: node creation order, then crossing removal only | all graph files | Decides which nodes line up; was mis-specified as edge order (16.5). | P0 | M5 | Spec |
-| LAY-20 | Vertical alignment: parents over one child, long edges straight | all graph files | Centre-x equality is what the comparator measures on 273 files (16.7). | P0 | M5 | Spec |
-| LAY-21 | One rank grid across containers: flat edges and left/right hints between packages | 26 failing files (M5) | Actors and use cases in two packages (16.6). | P0 | M5 | Spec |
-| LAY-22 | Parallel edges between one pair collapse (flat wins, else longest); `[norank]` has no effect | 26 HL7-cz files (M5) | Hidden-edge families put all nodes on one row (16.3). | P0 | M5 | Spec |
+| LAY-18 | Same-rank constraints as soft flat edges: hub conflicts (lowest-rank partner wins), median-rounded-up ties | 81 of 162 failing graph T2 files (M5) | Authors rely on `-` and `<|.` with hidden chains (graph-layout.md 16.1). | P0 | M5 | Done, bar the LAY-18 q/y/z/zc/k probes ([decision 1325](decisions/1325-same-rank-engine.md)) |
+| LAY-19 | Order inside a rank: node creation order, then crossing removal only | all graph files | Decides which nodes line up; was mis-specified as edge order (16.5). | P0 | M5 | Done, bar the LAY-18 q/y/z/zc/k probes ([decision 1325](decisions/1325-same-rank-engine.md)) |
+| LAY-20 | Vertical alignment: parents over one child, long edges straight | all graph files | Centre-x equality is what the comparator measures on 273 files (16.7). | P0 | M5 | Done, bar the LAY-18 q/y/z/zc/k probes ([decision 1325](decisions/1325-same-rank-engine.md)) |
+| LAY-21 | One rank grid across containers: flat edges and left/right hints between packages | 26 failing files (M5) | Actors and use cases in two packages (16.6). | P0 | M5 | Done, bar the LAY-18 q/y/z/zc/k probes ([decision 1325](decisions/1325-same-rank-engine.md)) |
+| LAY-22 | Parallel edges between one pair collapse (flat wins, else longest); `[norank]` has no effect | 26 HL7-cz files (M5) | Hidden-edge families put all nodes on one row (16.3). | P0 | M5 | Done, bar the LAY-18 q/y/z/zc/k probes ([decision 1325](decisions/1325-same-rank-engine.md)) |
 
 **Engine status (WP-3.2, 3.3, 3.4, 3.6, 2026-12-02).** `org.hl7.fhir.uml.layout` implements the rows marked *In progress*
 behind `LayoutEngine` (decision [0500](decisions/0500-layered-layout-engine.md)): ranking with lengths, hints, hidden

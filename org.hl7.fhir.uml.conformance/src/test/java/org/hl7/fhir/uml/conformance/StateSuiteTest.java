@@ -47,7 +47,7 @@ class StateSuiteTest {
   /** Accepted corpus results (15 files drawn as state diagrams, decision 1316). */
   private static final int CORPUS_T0 = 15;
   private static final int CORPUS_T1 = 11;
-  private static final int CORPUS_T2 = 11;
+  private static final int CORPUS_T2 = 12;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();

@@ -411,66 +411,66 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/emsAttach-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/emsBody-map-cs.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/emsBody-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/emsHead-map-cs.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/emsHead-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/cz-ems/input/images-source/header-mindmap-cs.plantuml": {
@@ -543,22 +543,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/elp/input/images-source/elpHead-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/elp/input/images-source/elpHead_CIM-cs.plantuml": {
@@ -642,11 +642,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/hdr/input/images-source/BirthSummary-map.plantuml": {
@@ -950,22 +950,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img-order/input/images-source/imgOrderAttach-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img-order/input/images-source/imgOrderBody-map-cs.plantuml": {
@@ -1016,22 +1016,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img-order/input/images-source/imgOrderHead-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img-order/input/images-source/imgOrderHead_CIM-CZ.plantuml": {
@@ -1115,22 +1115,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img/input/images-source/imgReportAttach-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img/input/images-source/imgReportBody-map-cs.plantuml": {
@@ -1181,22 +1181,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img/input/images-source/imgReportHead-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/img/input/images-source/imgReportHead_CIM-cs.plantuml": {
@@ -1467,22 +1467,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_CarePlan-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_Header-map.plantuml": {
@@ -1544,11 +1544,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_PatientProvidedData-map.plantuml": {
@@ -1599,11 +1599,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_Prilohy.plantuml": {
@@ -1621,11 +1621,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_SocialHistory-map.plantuml": {
@@ -1841,22 +1841,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/szz/input/images-source/szzHead-map.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/CardX-CIED/input/images-source/connectivity-sequence.plantuml": {
@@ -2314,11 +2314,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/davinci-pct/input/images-source/gfe_coordination.plantuml": {
@@ -3506,7 +3506,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": true,
+      "t2": false,
       "t3": true
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/ndjsonflow.plantuml": {
@@ -4041,11 +4041,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-sdoh-clinicalcare/input/images-source/CapacityStatusQueryLight.plantuml": {
@@ -4206,11 +4206,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-sdoh-clinicalcare/input/images-source/ReferralForFurtherAssessmentWorkflow.plantuml": {
@@ -4624,11 +4624,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml": {
@@ -4723,11 +4723,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-us-ndh/input/images-source/Query-Information-flow.plantuml": {
@@ -4767,11 +4767,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-us-ndh/input/images-source/RelResource.plantuml": {
@@ -4789,11 +4789,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-us-ndh/input/images-source/Update-Information-flow.plantuml": {
@@ -4859,7 +4859,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-us-ndh/input/images-source/insuranceplan.plantuml": {
@@ -5966,11 +5966,11 @@
       "diagramType": "STATE",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE-Germany/fachbereich/input/images-source/info_model.plantuml": {
@@ -6234,7 +6234,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.DSUBm/input/images-source/model_MHD2.plantuml": {
@@ -7143,11 +7143,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.PMIR/input/images-source/ITI-93-seq.plantuml": {
@@ -9204,7 +9204,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/multiline-singleline.plantuml": {
@@ -9255,11 +9255,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/pharm-6.plantuml": {
@@ -9816,11 +9816,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "Minsal-CL/R2BO/input/images-source/recuperacion-resumen.plantuml": {
@@ -10630,11 +10630,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 3,
+      "level": 1,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": true,
+      "t2": false,
       "t3": true
     },
     "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_environnement_ressources.plantuml": {
@@ -10652,11 +10652,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_evenement.plantuml": {
@@ -10696,22 +10696,22 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_sejours.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/donnees_admin.plantuml": {
@@ -11928,11 +11928,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "euridice-org/eu-health-data-api/input/images-source/patient-summary-auth-sequence.plantuml": {
@@ -11950,11 +11950,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "euridice-org/eu-health-data-api/input/images-source/resource-transactions-sequence.plantuml": {
@@ -12258,33 +12258,33 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "frankoemig/bloodpressure/input/images-source/its_CDA.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "frankoemig/bloodpressure/input/images-source/its_FHIR.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "frankoemig/bloodpressure/input/images-source/its_v2.plantuml": {
@@ -12676,11 +12676,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-be/patient-monitoring/input/images-source/profile-layers.plantuml": {
@@ -13736,7 +13736,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml": {
@@ -13831,11 +13831,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/hn-cancer-stage-group_target.plantuml": {
@@ -13853,11 +13853,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/sarcoma-cancer-stage-group_target.plantuml": {
@@ -14220,7 +14220,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": true,
+      "t2": false,
       "t3": true
     },
     "hl7-eu/medtechlabel-wp2-im/input/images-source/leg2dle.plantuml": {
@@ -14557,11 +14557,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7ch/ch-emr/input/images-source/dependencies.plantuml": {
@@ -15283,11 +15283,11 @@
       "diagramType": "ACTIVITY",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7dk/kl-gateway/puml/GatewayModel.puml": {
@@ -15800,11 +15800,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationForwardMessage.puml": {
@@ -16075,11 +16075,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotification.puml": {
@@ -16768,11 +16768,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-overview-transactions.plantuml": {
@@ -17076,11 +17076,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nw-gmsa/nw-gmsa.github.com/input/images-source/orders-activity.plantuml": {
@@ -17208,11 +17208,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "sfaassn2025-source/VFS-IG/input/images-source/sequence-cra.plantuml": {
@@ -17252,11 +17252,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "sfaassn2025-source/VFS-IG/input/images-source/vfs-benefit-feedback-fhir-flow-draft.plantuml": {
@@ -17344,7 +17344,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": true,
+      "t2": false,
       "t3": true
     },
     "tewhatuora/fhir-sdhr/input/images-source/get-before-put.plantuml": {
@@ -17714,11 +17714,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure.plantuml": {
@@ -18512,7 +18512,7 @@
     "rendered": 1658,
     "t0": 1678,
     "t1": 1604,
-    "t2": 1430,
+    "t2": 1485,
     "t3": 1678
   }
 }

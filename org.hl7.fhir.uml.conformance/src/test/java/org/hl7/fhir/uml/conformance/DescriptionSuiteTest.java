@@ -49,7 +49,7 @@ class DescriptionSuiteTest {
   /** Accepted corpus results (description files with oracle output). */
   private static final int CORPUS_T0 = 245;
   private static final int CORPUS_T1 = 216;
-  private static final int CORPUS_T2 = 191;
+  private static final int CORPUS_T2 = 204;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -64,9 +64,14 @@ class DescriptionSuiteTest {
     return ((Number) run.scorecard().totals().get(key)).intValue();
   }
 
-  /** Accepted results per probe family (a file passes a tier when all its images do). */
+  /**
+   * Accepted results per probe family (a file passes a tier when all its images do). The preproc T2 floor is 34, not 35:
+   * PRE-12 draws {@code a -[hidden]R- b} beside two directed edges between the same pair, and the oracle keeps the nodes on
+   * two ranks where the same-rank model (decision 1325, spec 16.3: any flat edge makes the pair flat) puts them on one
+   * (spec 16.9).
+   */
   @ParameterizedTest
-  @CsvSource({ "description, 16, 15, 14", "preproc, 35, 27, 35" })
+  @CsvSource({ "description, 16, 15, 14", "preproc, 35, 27, 34" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

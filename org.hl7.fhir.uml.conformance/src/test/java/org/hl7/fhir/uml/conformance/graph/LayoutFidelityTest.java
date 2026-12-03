@@ -194,6 +194,21 @@ class LayoutFidelityTest {
           official.height, ours.width, ours.height,
           GraphInvariants.ranks(official, pg.ltr).values().stream().mapToInt(i -> i).max().orElse(0),
           GraphInvariants.ranks(ours, pg.ltr).values().stream().mapToInt(i -> i).max().orElse(0));
+      official.nodes.forEach((nm, v) -> System.out.println("   " + nm + " off " + v + " ours " + ours.nodes.get(nm)));
+    }
+    if (System.getProperty("fidelity.ranks") != null) {
+      Map<String, Integer> ro = GraphInvariants.ranks(official, pg.ltr);
+      Map<String, Integer> ru = GraphInvariants.ranks(ours, pg.ltr);
+      boolean same = true;
+      for (Map.Entry<String, Integer> en : ro.entrySet()) {
+        same &= en.getValue().equals(ru.get(en.getKey()));
+      }
+      if (!same) {
+        System.out.println("RANKDIFF " + id + " official " + ro + " ours " + ru);
+        if (System.getProperty("fidelity.ranks").equals("boxes")) {
+          official.nodes.forEach((nm, v) -> System.out.println("   " + nm + " off " + v + " ours " + ours.nodes.get(nm)));
+        }
+      }
     }
     return new Outcome(id, GraphInvariants.newViolations(official, ours, constraints, pg.ltr));
   }
@@ -357,6 +372,14 @@ class LayoutFidelityTest {
     System.out.printf("layout fidelity: %d probe blocks checked, %d clean, %d skipped; new violations by invariant %s%n",
         all.size(), clean, skipped.size(), byInvariant);
     failures.forEach(f -> System.out.println("  " + f));
+    if (System.getProperty("fidelity.pending") != null) {
+      long pending = all.stream().filter(o -> PENDING.stream().anyMatch(o.id()::startsWith)).count();
+      long pendingClean = all.stream()
+          .filter(o -> PENDING.stream().anyMatch(o.id()::startsWith) && o.violations().isEmpty()).count();
+      System.out.printf("pending probe blocks: %d, clean %d%n", pending, pendingClean);
+      all.stream().filter(o -> PENDING.stream().anyMatch(o.id()::startsWith))
+          .forEach(o -> System.out.println("  PENDING " + o.id() + ": " + o.violations()));
+    }
     if (System.getProperty("fidelity.skipped") != null) {
       skipped.forEach(f -> System.out.println("  skipped " + f));
     }
@@ -366,11 +389,16 @@ class LayoutFidelityTest {
   }
 
   /**
-   * Probe folders written for M5 (decision 1320) that the engine does not match yet: same-rank conflicts, rank order,
-   * alignment, same rank across containers, parallel edges. The implementation session removes a prefix when its probes
-   * pass.
+   * Probe blocks written for M5 (decision 1320) that the engine does not match yet; decision 1325 lists the rest. The
+   * LAY-18 q, y, z and zc blocks put the second hub on the first hub's rank for a reason the probes do not explain (spec
+   * 16.9); k puts a right hint 0.1 px off after positioning. Entries are block ids; remove one when its block passes.
    */
-  static final List<String> PENDING = List.of("LAY-18-", "LAY-19-", "LAY-20-", "LAY-21-", "LAY-22-");
+  static final List<String> PENDING = List.of(
+      "LAY-18-same-rank-conflicts/k-hub-right-hint-partners",
+      "LAY-18-same-rank-conflicts/q-three-hubs-one-chain",
+      "LAY-18-same-rank-conflicts/y-q-reversed-edge-order",
+      "LAY-18-same-rank-conflicts/z-q-hub-edge-first",
+      "LAY-18-same-rank-conflicts/zc-q-long-arrow");
 
   /** Probe blocks with accepted differences, each with the reason (see decision 0500). */
   static final Map<String, String> KNOWN = new TreeMap<>(Map.of(

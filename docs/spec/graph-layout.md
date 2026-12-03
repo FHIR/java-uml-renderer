@@ -506,10 +506,13 @@ conflict, which is what LAY-02/s, u, v and x showed. Corpus: the 10 `Head-map` f
 (one hub `<|.` to 5 to 8 profiles that a hidden `-d[hidden]->` chain separates) are this case; ours puts the hub with
 the **first-declared** partner (62 px, one rank pitch, off in all ten).
 
-**Ties.** When several ranks give the same total length the oracle takes the **median of the tied range, rounded up**:
-LAY-18/u H1 in {1, 2} takes 2, /x H2 in {2, 3} takes 3, /za {1, 2} takes 2, /zd a free node between A (rank 0) and D
-(rank 3) on a four-node chain, tied over {1, 2}, takes 2, /zf tied over {1, 2, 3} takes 2, and LAY-02/s A in {1, 2} takes
-2. Never the earliest.
+**Ties.** When several ranks give the same total length, the fit of the probes is: among the feasible ranks of a
+balanced node take the one with the **fewest nodes**, and among equals the **median of the tied range, rounded up**
+(the balancing step of Gansner et al. 1993, section 2.3). LAY-18/u H1 in {1, 2} takes 2, /x H2 in {2, 3} takes 3, /za
+{1, 2} takes 2, /zd a free node between A (rank 0) and D (rank 3) on a four-node chain, tied over {1, 2}, takes 2, /zf
+tied over {1, 2, 3} takes 2, and LAY-02/s A in {1, 2} takes 2. Never the earliest. The "fewest nodes" part was added in
+the implementation (decision 1325): the median alone failed a corpus file (`bloc_identification`), and trying the
+variants over the probes and 1681 corpus files gave the fewest rank differences for fewest-nodes-then-median.
 
 ### 16.2 Left and right hints
 
@@ -527,6 +530,10 @@ Several edges between the same two nodes, in either direction, with any mix of l
   `-right->`; /za, /zb `---` with `-right->`; /zc, /zd `.>` with `-d->`; /zz and /zy the same in LTR as one column);
 - otherwise the **longest** wins (LAY-22/p, q: `--` with `---` is 2 ranks apart, 121 high at the default; /u `P -- A` with
   `A -- P` is one rank, A below P);
+- one refinement from the corpus (decision 1325): a flat edge that touches a **container** (an item that is a cluster) is
+  weak and loses to a directed edge between the same pair (`concept-mappings`: the directed edges between a package and a
+  node decide the direction and the flat edge only orders); and a flat edge that would close a cycle with directed edges is
+  dropped, the later statement losing (as in LAY-02/w and LAY-18/n);
 - `[norank]` has **no** effect on ranks: `-[norank]->` alone is one rank like `-->` (LAY-22/p-norank), and beside a flat edge it is
   absorbed (LAY-22/r-composition, /v-norank).
 
@@ -555,6 +562,10 @@ Measured (LAY-19):
 - The order is then improved only by removing crossings: LAY-19/j (P2, P1 declared; P1 - X, P2 - X, P2 - Y) draws P1 P2 /
   X Y with no crossing, against the creation order P2 P1; LAY-19/h (a complete 2 by 2) keeps the creation order (the
   crossing cannot be removed); /i keeps B before C (declared) although the edge to C came first.
+- Implementation notes (decision 1325): the order is seeded by node creation order (a long edge's dummy nodes sit just after
+  the node above them), crossing removal sweeps only the real-node layers and re-derives the dummy layers from them, and a
+  hint or flat edge puts its target right beside its source in statement order; a plain flat edge whose tail is alone and
+  whose head already stands in a block goes right before the head (LAY-22/c, the `Attachment-map` file).
 - The statement in section 10 that siblings follow the order of the edges was wrong (LAY-01/b, k had edges and nodes in one
   order); the corrected rule above is what LAY-01 shows too (LAY-01/k declares A5 first and gets A5 on the left).
 
@@ -574,6 +585,10 @@ two nodes on the same rank, which shifts the whole container down:
 
 Corpus: with the rank axis read correctly 26 of the 76 failing files have the failing pair across containers (usually
 `-right->`/`-r-` between actors or use cases in two packages) and 1 more has both kinds (16.7).
+
+Implementation note: a container that holds the endpoint of a flat or left/right edge is aligned on that member, not
+on its top edge, so that a container whose first member is not on the shared row hangs lower (LAY-21 all pass);
+fractional rank positions are rounded to the nearest pixel (the oracle's band tops are, floor was 1 px off).
 
 ### 16.7 Vertical alignment (straight edges) and what "same rank" means to the comparator
 
@@ -633,6 +648,11 @@ as one box (decision 0500 deviation); they belong with 16.6.
 
 ### 16.9 Not explained
 
+- Status after decision 1325: LAY-18/q, y, z, zc and k are the only probe blocks of LAY-18 to LAY-22 the engine does not
+  match (k: a right hint 0.1 px off after positioning). PRE-12 (`a -[hidden]R- b` beside `a --> b` and `b ..> a`) is the
+  one probe the new model moved away from the oracle: the oracle keeps the two nodes on two ranks, which 16.3 ("any flat
+  edge makes the pair flat") does not predict; the headless hidden edge with an initial after the bracket may not be a
+  hint at all.
 - LAY-18/q, y, z, zc: a hub H1 with two lower partners and a second hub H2 on a flat edge to H1: the oracle puts H1 on
   H2's rank (one rank above the optimum of 16.1, total length +1). Edge order does not matter (q, y, z). It looks as if
   a flat edge between two hubs is honoured at the expense of the hub's other flat edges; /u (one partner) and /t do not

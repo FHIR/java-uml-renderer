@@ -49,7 +49,7 @@ class ClassSuiteTest {
   /** Accepted corpus results (422 files drawn as class diagrams, decision 1316: the 371 class-typed plus 51). */
   private static final int CORPUS_T0 = 422;
   private static final int CORPUS_T1 = 358;
-  private static final int CORPUS_T2 = 333;
+  private static final int CORPUS_T2 = 370;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();

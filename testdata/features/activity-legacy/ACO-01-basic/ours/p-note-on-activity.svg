@@ -16,12 +16,12 @@
 <ellipse cx="88" cy="153" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="88.686,72,84.448,63.109,88.553,67.002,92.445,62.897,88.686,72" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M88.083,36 C88.104,39,88.129,48.833,88.208,54 C88.286,59.167,88.496,64.835,88.553,67.002" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="88.687,72,84.45,63.109,88.555,67.002,92.447,62.897,88.687,72" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M88.084,36 C88.105,39,88.132,48.833,88.21,54 C88.288,59.167,88.497,64.835,88.555,67.002" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0007" data-link-type="dependency" id="lnk8">
-<polygon points="88.083,142,84.146,132.972,88.118,137,92.145,133.028,88.083,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M88.685,106.133 C88.606,109.122,88.302,118.922,88.208,124.066 C88.113,129.211,88.133,134.845,88.118,137" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="88.084,142,84.147,132.972,88.119,137,92.147,133.028,88.084,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M88.686,106.133 C88.607,109.122,88.305,118.922,88.21,124.066 C88.115,129.211,88.134,134.845,88.119,137" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

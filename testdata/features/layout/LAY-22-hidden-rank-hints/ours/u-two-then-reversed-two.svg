@@ -18,10 +18,10 @@
 <line x1="7" y1="136" x2="46.659" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="association" id="lnk3">
-<path d="M23.43,60 C23,63,20.853,72,20.85,78 C20.847,84,22.986,93,23.413,96" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M23.515,60 C23.096,63,21.003,72,21,78 C20.997,84,23.082,93,23.498,96" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="association" id="lnk4">
-<path d="M30.441,96 C30.893,93,33.147,84,33.15,78 C33.153,72,30.907,63,30.458,60" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M30.527,96 C30.989,93,33.297,84,33.3,78 C33.303,72,31.003,63,30.544,60" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

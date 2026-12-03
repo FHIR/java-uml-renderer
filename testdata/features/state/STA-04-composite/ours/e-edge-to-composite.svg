@@ -18,12 +18,12 @@
 <text x="38.618" y="168.535" fill="#000" font-size="14">X</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0001" data-link-type="dependency" id="lnk4">
-<polygon points="38.561,114.488,41.679,123.831,38.082,119.465,33.716,123.063,38.561,114.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M39.404,150 C38.978,147.041,37.07,137.333,36.85,132.244 C36.63,127.155,37.876,121.595,38.082,119.465" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="38.673,114.488,41.811,123.824,38.204,119.466,33.846,123.073,38.673,114.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M39.492,150 C39.076,147.041,37.215,137.333,37,132.244 C36.785,127.155,38.003,121.596,38.204,119.466" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
-<polygon points="46.596,150,43.918,140.522,47.308,145.051,51.837,141.661,46.596,150" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M47.696,114.488 C47.938,117.448,49.215,127.15,49.15,132.244 C49.085,137.338,47.615,142.916,47.308,145.051" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="46.684,150,44.038,140.513,47.413,145.053,51.953,141.679,46.684,150" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M47.807,114.488 C48.056,117.448,49.366,127.15,49.3,132.244 C49.234,137.338,47.727,142.919,47.413,145.053" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
