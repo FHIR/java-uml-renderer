@@ -131,6 +131,8 @@ final class Placed {
     double selfLoopMaxX;
     /** The label hangs under the shaft (responseMessageBelowArrow with a reversed arrow). */
     boolean below;
+    /** The label is {@code ..text..}: its text sits between two short dotted rules. */
+    boolean ruleLabel;
     boolean reversed;
 
     boolean reversedSpelling() {

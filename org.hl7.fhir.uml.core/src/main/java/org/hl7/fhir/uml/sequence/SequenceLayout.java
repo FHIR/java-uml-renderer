@@ -312,7 +312,9 @@ final class SequenceLayout {
       } else {
         text.append(p.display());
       }
-      TextLayout lay = tx.block(text.toString(), f, Align.CENTER, 0);
+      // a name written between double angle brackets is shown with guillemets (corpus)
+      String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
+      TextLayout lay = tx.block(shown, f, Align.CENTER, 0);
       h.name = lay;
       String tt = text.toString();
       int tb = 0;
@@ -580,13 +582,20 @@ final class SequenceLayout {
     messageCommon(pm, r.label(), frame, List.of(), false);
   }
 
+  /** {@code ..text..}: the text between two short dotted rules (corpus). */
+  private static final java.util.regex.Pattern DOTTED_RULE = java.util.regex.Pattern.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
+  static final double RULE_ARM = 7;
+
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
       boolean reversed) {
     boolean labelled = labelRaw != null && !labelRaw.isBlank();
     // number
     String number = nextNumber();
     pm.number = number;
-    TextLayout label = labelled ? tx.label(labelRaw, msgFont, Align.LEFT, wrapWidth) : null;
+    java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
+    pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
+    TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont, Align.LEFT,
+        wrapWidth) : null;
     double numW = 0;
     if (number != null) {
       boolean bold = numberFormat == null || numberFormat.toLowerCase(Locale.ROOT).contains("<b>");
@@ -601,7 +610,7 @@ final class SequenceLayout {
     if (label != null && number != null) {
       labelH = Math.max(labelH, lh);
     }
-    double labelW = label == null ? 0 : label.width();
+    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel ? 2 * RULE_ARM : 0);
     double totalW = number == null ? labelW : (numW + (label == null ? 0 : 4 + labelW));
     boolean below = responseBelow && reversed && !pm.self;
     pm.below = below;

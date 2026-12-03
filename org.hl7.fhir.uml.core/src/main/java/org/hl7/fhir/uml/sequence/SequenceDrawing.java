@@ -427,8 +427,8 @@ final class SequenceDrawing {
           kids.add(new Ellipse(cx, cy, 12, 12, fill, stroke));
           if (h.kind == ParticipantKind.CONTROL) {
             kids.add(new Polygon(List.of(new Point(cx - 4, cy - 12), new Point(cx + 2, cy - 17),
-                new Point(cx, cy - 12), new Point(cx + 2, cy - 7), new Point(cx - 4, cy - 12)), LINE,
-                Stroke.of(LINE, 1).mitred()));
+                new Point(cx, cy - 12), new Point(cx + 2, cy - 7), new Point(cx - 4, cy - 12)), border,
+                Stroke.of(border, 1).mitred()));
           } else {
             kids.add(new Line(cx - 12, cy + 14, cx + 12, cy + 14, stroke));
           }
@@ -605,7 +605,15 @@ final class SequenceDrawing {
         top = y + 13.57 - SeqText.firstBaseline(lab);
       }
       double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
-      List<Element> lt = text(lab, lx, top, look.fill());
+      if (m.ruleLabel) {
+        double base = top + SeqText.firstBaseline(lab) - 4.413;
+        double w = lab.width();
+        kids.add(new Line(lx, base, lx + SequenceLayout.RULE_ARM, base, Stroke.dashed(color, 1, 1, 2)));
+        kids.add(new Line(lx + SequenceLayout.RULE_ARM + w, base, lx + 2 * SequenceLayout.RULE_ARM + w, base,
+            Stroke.dashed(color, 1, 1, 2)));
+        lx += SequenceLayout.RULE_ARM;
+      }
+      List<Element> lt = withBlanks(lab, text(lab, lx, top, look.fill()), lx, top, look.fill(), false, 0);
       kids.addAll(p.wrapped ? splitWords(lt) : lt);
     }
     Markers mk = mk("message", m.sourceLine);
@@ -732,7 +740,7 @@ final class SequenceDrawing {
     Paint fill = n.item().color() == null ? st.paint("notebackgroundcolor", sel, Paint.of("#FEFFDD"))
         : paintOf(n.item().color(), Paint.of("#FEFFDD"));
     Paint border = st.paint("notebordercolor", sel, LINE);
-    Stroke s = Stroke.of(border, 0.5);
+    Stroke s = Stroke.of(border, st.number("noteborderthickness", sel, 0.5));
     SeqStyle.Look look = st.look("note", sel, 13, false);
     List<Element> kids = new ArrayList<>();
     double x = n.x();

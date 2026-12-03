@@ -910,8 +910,9 @@ public final class SequenceParser {
         }
         text = List.of(s.substring(p + 1).strip());
       } else {
-        // in a block note a written \n stays text (SEQ-21/p only breaks the one-line form)
-        text = readBlock(sl, "note", "hnote", "rnote").stream().map(x -> x.replace("\\n", "~\\n")).toList();
+        // in a block note a written \n stays text (SEQ-21/p only breaks the one-line form and table rows)
+        text = readBlock(sl, "note", "hnote", "rnote").stream()
+            .map(x -> x.stripLeading().startsWith("|") ? x : x.replace("\\n", "~\\n")).toList();
       }
       boolean shortForm = names.isEmpty() && pos != Item.NotePosition.ACROSS;
       append(new Item.Note(kind, pos, names, shortForm, color, stereotype, text, parallel, slash, sl));

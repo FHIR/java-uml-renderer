@@ -129,11 +129,11 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        if (text.length() > 1 && text.charAt(0) == '=' && text.charAt(1) != '=' && text.charAt(1) != ' ') {
+        if (text.length() > 1 && text.charAt(0) == '=' && text.charAt(1) != '=' && !text.substring(1).isBlank()) {
           // a heading: bold, four larger than the base (participant bodies; spec/sequence 2.4)
           Inline h = new Inline();
           h.cur = TextStyle.PLAIN.withBold(true).withSize(-4.0);
-          out.add(new RichText.Line(h.line(text.substring(1), 0), align));
+          out.add(new RichText.Line(h.line(text.substring(1).strip(), 0), align));
           i++;
           continue;
         }
