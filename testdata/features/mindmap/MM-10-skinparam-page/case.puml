@@ -1,0 +1,128 @@
+@startmindmap a
+skinparam topurl http://x.example/
+* R
+** A
+@endmindmap
+@startmindmap b
+skinparam shadowing true
+* R
+** A
+@endmindmap
+@startmindmap c
+skinparam monochrome true
+* R
+** A
+@endmindmap
+@startmindmap d
+skinparam svgDimensionStyle false
+* R
+** A
+@endmindmap
+@startmindmap e
+title My Title
+* R
+** A
+@endmindmap
+@startmindmap f
+header H
+footer F
+caption C
+* R
+** A
+@endmindmap
+@startmindmap g
+legend
+ Some legend
+end legend
+* R
+** A
+@endmindmap
+@startmindmap h
+skinparam defaultFontName Arial
+* R
+** A
+@endmindmap
+@startmindmap i
+skinparam defaultFontSize 20
+* R
+** A
+@endmindmap
+@startmindmap j
+skinparam BackgroundColor lightyellow
+* R
+** A
+@endmindmap
+@startmindmap k
+skinparam roundCorner 0
+skinparam ArrowColor red
+skinparam NodeBackgroundColor pink
+* R
+** A
+@endmindmap
+@startmindmap l
+!theme spacelab
+* R
+** A
+@endmindmap
+@startmindmap m
+!theme plain
+* R
+** A
+@endmindmap
+@startmindmap n
+scale 2
+* R
+** A
+@endmindmap
+@startmindmap o
+skinparam handwritten true
+* R
+** A
+@endmindmap
+@startmindmap p
+skinparam mindmapBackgroundColor pink
+skinparam rectangleBackgroundColor pink
+skinparam rectangleBorderColor red
+* R
+** A
+@endmindmap
+@startmindmap q
+skinparam padding 20
+* R
+** A
+@endmindmap
+@startmindmap r
+skinparam NodeBackgroundColor pink
+* R
+** A
+@endmindmap
+@startmindmap s
+skinparam ArrowColor red
+* R
+** A
+@endmindmap
+@startmindmap t
+skinparam roundCorner 0
+* R
+** A
+@endmindmap
+@startmindmap u
+skinparam NodeBorderColor red
+skinparam NodeFontColor blue
+* R
+** A
+@endmindmap
+@startmindmap v
+skinparam RoundCorner 20
+skinparam ArrowThickness 3
+skinparam NodeFontSize 20
+* R
+** A
+@endmindmap
+@startmindmap w
+skinparam shadowing false
+skinparam DefaultFontColor red
+skinparam ArrowFontColor blue
+* R
+** A
+@endmindmap

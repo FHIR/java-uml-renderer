@@ -1,0 +1,141 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "858ba5ad0b19216c102d0cdec5fe8b239e67228725f936f4db8f58689787024d",
+  "expanded_sha256": "122167d832840ae084e631ffb71571027f0b838b33463344852f97ce80481ee2",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 577,
+      "sha256": "2a13ad8be7a5ed6539379b5c5efc7055a952e4c7d95b5ecc9494f32f2487892e"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1039,
+      "sha256": "628bec48fdc551439cdff834ce7349fd4bc541b659101fb419027a743959a397"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1554,
+      "sha256": "d6fe0083ceaa1218ddfdac7b396c7d0693940f1f39b811e3567c4f49c77195fb"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 693,
+      "sha256": "bfb4e86739930314bc413b1558489b12df517b6b5a52e6840c744d9ac22a1f62"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 680,
+      "sha256": "bf65b5ed7b4ce56af5d0eec2c568974eb0ea5bf80ecb6cf53fedc5eedde236d5"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 2085,
+      "sha256": "dd4ae1367dada53edba3f6a6c344a2625046fdf207ec999d8dd929010f6addb9"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1112,
+      "sha256": "90007a9d7023bacb1554c19c5f561b6c08915bb6032c613ac73dfdc6107a7552"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1152,
+      "sha256": "2e65416434349d043285a1b2895aef58028ef5156df81daa09b543540a722aba"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1050,
+      "sha256": "dda615ff6a55c5a996e4b0f8663ebe0ebe8e67b694c9e304f2f97a4d675a1e5c"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 1117,
+      "sha256": "b912417489bf02f876619f6b2b5baea84a5ade99d2e3658c1c3185d39d616800"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 657,
+      "sha256": "178513d1933b7d38c17728d6b4d81612ee76f62f48599958589c97be1f3ec5a0"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 637,
+      "sha256": "fb29ab296cf75904b83f193d44bbc4a9ba73e3fbbe78592dbbef6dd6fe53c487"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 578,
+      "sha256": "bc7c6aeaa4f485fd75037fe7e3b8c6c40b8dbcff28c2bcaa7946576e70775e25"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1046,
+      "sha256": "88b8edd61e7e9590d9f723a8f93c1b389e1419c0256bf6e87228795a48c5a278"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 3094,
+      "sha256": "c467cb663b3944615d96258779048d487862d122c800c25595dec0cc6180c551"
+    },
+    {
+      "name": "t.svg",
+      "bytes": 941,
+      "sha256": "3f4efebe751eb3cc81cbab18e2f82cc073c22bfad4129e44f48b9baca4fffd28"
+    },
+    {
+      "name": "u.svg",
+      "bytes": 941,
+      "sha256": "0b8bb35a34a3770879ecc4931d74d3c0516fb7c86a4dd43bcb4ac8b73ca81c1b"
+    },
+    {
+      "name": "v.svg",
+      "bytes": 935,
+      "sha256": "1bdc85e76a988e6de401c718a79a60bcd58dbb0328be5a07f1643e705acb7ed9"
+    },
+    {
+      "name": "w.svg",
+      "bytes": 2171,
+      "sha256": "dfc398daf57bae76993fde76dc9d40008ff090e868ed79f1451d76677b79feb7"
+    },
+    {
+      "name": "x.svg",
+      "bytes": 901,
+      "sha256": "081134a926258b9a4dbd34725078f6d0107f7edc72b53193fff890c22b4f987e"
+    }
+  ],
+  "errors": [
+    {
+      "line": 31,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: activity)"
+    },
+    {
+      "line": 73,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: activity)"
+    },
+    {
+      "line": 76,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 79,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 100,
+      "message": "PlantUML: No such color (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 0.88
+}

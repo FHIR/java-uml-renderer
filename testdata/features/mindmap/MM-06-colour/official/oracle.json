@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "03e58cb542d65d10d684d4ce5311d2ed2d6e0fa3f39331a81fa2bdd35beae4ff",
+  "expanded_sha256": "1f4567af01f5ecd5df3a4809bbf90f31fba5fc6865da571e8626df6aa5e651ea",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1993,
+      "sha256": "769698265ef04b166e0e7da97b95c6f282ce59a22ffa075e03621bd6a816e8f7"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 993,
+      "sha256": "723fca09b05653e4ec824c21c630efd8b1e21c500cadfab82e23868bb2d22702"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1685,
+      "sha256": "0f008fb802a35cb17d536c5bd60f147b022d92f41953e115d29eeff3d22282a4"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1386,
+      "sha256": "64b79af73e731fc3b59c4038435c6b44ad526d7c2eda690d6ace81eefcdcfa8e"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 1395,
+      "sha256": "ec54e043d5b29ee2050e31fba39fa85321651717ab281789c34cdd96b731bb24"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 2214,
+      "sha256": "2c44ccfd70e3dee3119295e7dcb6d597faba6ca6fa3b8bf70da492e017a592b1"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 1274,
+      "sha256": "ba51c439ef9c5e9269417b255a9b38714674efa5377a4b0094c3446136c3e94b"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1319,
+      "sha256": "f246809cf16f2c92229283356506aa6c569c49ba35bed46a4354f2cdf4ac3cfe"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1692,
+      "sha256": "8749ef31ab571e13be48bc6d1a0138dd11c353028e538d946f934b321e98cf56"
+    }
+  ],
+  "errors": [
+    {
+      "line": 26,
+      "message": "PlantUML: No such color (Assumed diagram type: mindmap)"
+    }
+  ],
+  "seconds": 1.39
+}

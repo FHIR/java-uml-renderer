@@ -1,0 +1,102 @@
+@startyaml a
+a: b
+@endyaml
+@startyaml b
+name: Alice
+age: 30
+ok: true
+none: null
+@endyaml
+@startyaml c
+a:
+  b: c
+  d: 1
+e:
+  - 1
+  - 2
+  - 3
+@endyaml
+@startyaml d
+- 1
+- 2
+- 3
+@endyaml
+@startyaml e
+- a: 1
+  b: 2
+- c: 3
+@endyaml
+@startyaml f
+list: [x, y, z]
+map: {k: v, k2: v2}
+@endyaml
+@startyaml g
+a: "quoted"
+b: 'single'
+c: plain text with spaces
+@endyaml
+@startyaml h
+a: |
+  literal
+  block
+b: >
+  folded
+  block
+@endyaml
+@startyaml i
+segment: v2 message
+1: MSH
+2: ..
+3:
+  field: PID-segment
+  3: identifier
+_: involved
+@endyaml
+@startyaml j
+# comment
+a: 1 # trailing
+@endyaml
+@startyaml k
+title Y Title
+a: 1
+@endyaml
+@startyaml l
+a:
+  b:
+    c:
+      d: 1
+@endyaml
+@startyaml m
+a: [
+@endyaml
+@startyaml n
+a: 1
+a: 2
+@endyaml
+@startyaml o
+a: <b>bold</b>
+b: "[[http://example.org/ link]]"
+@endyaml
+@startyaml p
+#highlight "a"
+a: 1
+b: 2
+@endyaml
+@startyaml q
+a:
+  - x: 1
+    y: 2
+  - z
+@endyaml
+@startyaml r
+---
+a: 1
+@endyaml
+@startyaml s
+a:   spaced   value  
+@endyaml
+@startyaml t
+a: ~
+b: ""
+c:
+@endyaml

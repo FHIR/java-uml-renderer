@@ -1,0 +1,105 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bab62edb56a7c1f5dadc773d9a7515f265be756fd24eca7838f434d7096df0bc",
+  "expanded_sha256": "aa31288214fc8b141971bb2e85da2d045b4fa7927a6deb72abb9220f62e1ecc6",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 2823,
+      "sha256": "9963a7f96be0d84ba23a31a17c836337a2ec71231adc6ae648ba650cbdd5c57b"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 3545,
+      "sha256": "7716ce71bc30352a34ed6b05f7db140321177a4eca85d5a097aeaf110ab4a5aa"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 3094,
+      "sha256": "dded84676e68100fe709b0d910088573dd9ffd2b7fd4a303462af3905ce7dc09"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 3393,
+      "sha256": "feae42d4c09723f8d0a7d6078f1e292041736f19f16de2f2c3eb75dc391c4315"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 2772,
+      "sha256": "85a73c89e51ee51c081096d7c97f367313d146fe77c0c2aae138f44e03f7059c"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 3500,
+      "sha256": "a75d6097a1d78f889972200027d770af03734bfd731101e2d47237ba91b47e4d"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 2911,
+      "sha256": "67b6b22bdb3995e10090fefee55fc25c1d102b865047723ad6dbaca59e65c038"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 2910,
+      "sha256": "4a5be03d8488bd51522568717d95a6441b457a900b6d2222b5338c1e5d4fc2dd"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 3530,
+      "sha256": "b62f6cec98d4dbdec4506111dbe0088f00d6a2d2b233d6f91c0324b73cac3579"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 2916,
+      "sha256": "0b557424da4677f7e40b1d004b9d5b9bd0b471645c1521fddcf26a6ac30ecd65"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 2103,
+      "sha256": "c07840566438151d20020797d4bf2e5e7526a1429485478ade3407cbb8df7b0e"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 2055,
+      "sha256": "ddf413a882cbfb2fee179e598a3f71041f0412ce5ccee843139b2cb1878f48f3"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 4344,
+      "sha256": "eec30f71be3ad59d0556cfddb87a48bfb9c575a0dfb71ec3a574ce48ae1b9484"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1676,
+      "sha256": "81d2f1101ca90c0c0ddffb3ae05defb312ef0096a0839865cbc2751d2a89ba87"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 3269,
+      "sha256": "1ff97d598e75b9bb4e0e087aab894e64cdb1b47c0c8a34d01f3e12b0050185d9"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 5687,
+      "sha256": "cd6781de915a22db604da0440b00900f6ac1f0fab20317fa15969ba762466f69"
+    }
+  ],
+  "errors": [
+    {
+      "line": 118,
+      "message": "PlantUML: Cannot find fork (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 1.01
+}

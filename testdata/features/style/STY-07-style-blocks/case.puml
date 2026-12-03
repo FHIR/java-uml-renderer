@@ -1,0 +1,296 @@
+@startmindmap a
+<style>
+mindmapDiagram {
+  node {
+    backgroundcolor lightblue
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap b
+<style>
+mindmapDiagram {
+  node {
+    BackGroundColor lightblue
+    LINECOLOR red
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap c
+<style>
+mindmapDiagram {
+  node, boxless {
+    FontColor red
+  }
+}
+</style>
+* R
+**_ A
+** B
+@endmindmap
+@startmindmap d
+<style>
+mindmapDiagram {
+  node { BackgroundColor lightblue }
+}
+</style>
+<style>
+mindmapDiagram {
+  node { LineColor red }
+}
+</style>
+* R
+@endmindmap
+@startmindmap e
+* R
+** A
+<style>
+mindmapDiagram {
+  node { BackgroundColor pink }
+}
+</style>
+@endmindmap
+@startmindmap f
+<style>
+mindmapDiagram {
+  node {
+    ' comment line
+    BackgroundColor pink  ' trailing comment
+    /' block '/ LineColor red
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap g
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor #pink
+    LineColor #FF0000
+    FontColor #00F
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap h
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor nosuchcolour
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap i
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+  node {
+    LineColor red
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap j
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor red
+  }
+  node {
+    BackgroundColor green
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap k
+<style>
+legend {
+  Padding 20
+}
+</style>
+legend
+ L
+end legend
+* R
+@endmindmap
+@startmindmap l
+<style>
+title {
+  FontSize 24
+  FontColor blue
+  HorizontalAlignment right
+}
+header {
+  HorizontalAlignment center
+  FontSize 18
+}
+footer {
+  FontColor red
+}
+caption {
+  FontSize 20
+}
+</style>
+title T
+header H
+footer F
+caption C
+* R
+@endmindmap
+@startmindmap m
+<style>
+root {
+  FontName Courier
+  FontSize 20
+  FontColor red
+  BackgroundColor lightyellow
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap n
+<style>
+mindmapDiagram {
+  node { BackgroundColor lightblue }
+</style>
+* R
+@endmindmap
+@startmindmap o
+<style>
+mindmapDiagram {
+  node { BackgroundColor lightblue }
+}
+@endmindmap
+@startmindmap p
+<style>
+mindmapDiagram node { BackgroundColor lightblue }
+</style>
+* R
+@endmindmap
+@startmindmap q
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+    LineThickness 5
+    FontSize 20
+    Padding 30
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap r
+<style>
+node {
+  FontSize 20
+}
+mindmapDiagram {
+  node {
+    FontSize 10
+  }
+}
+</style>
+* R
+@endmindmap
+@startmindmap s
+<style>
+mindmapDiagram {
+  .a { BackgroundColor pink }
+  .A { LineColor red }
+}
+</style>
+* R <<a>>
+** B <<A>>
+@endmindmap
+@startmindmap t
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+    FontColor $x
+  }
+}
+</style>
+* R
+@endmindmap
+@startuml u
+<style>
+participant {
+  BackgroundColor lightblue
+  LineColor red
+  FontColor blue
+  Padding 20
+}
+</style>
+participant A
+participant B
+A -> B : x
+@enduml
+@startuml v
+<style>
+sequenceDiagram {
+  participant { BackgroundColor pink }
+  arrow { LineColor red }
+  note { BackgroundColor lightgreen }
+  lifeLine { LineColor blue }
+  group { BackgroundColor yellow }
+}
+</style>
+participant A
+participant B
+A -> B : x
+note over A : n
+alt c
+  B -> A : y
+end
+@enduml
+@startuml w
+<style>
+classDiagram {
+  class { BackgroundColor pink  LineColor red }
+}
+</style>
+class A
+class B
+A --> B
+@enduml
+@startuml x
+<style>
+rectangle { BackgroundColor pink }
+</style>
+rectangle R
+@enduml
+@startuml y
+<style>
+element { MinimumWidth 150 }
+</style>
+start
+:A;
+:Longer;
+stop
+@enduml
+@startuml z
+<style>
+element { HorizontalAlignment center }
+</style>
+start
+:A line
+a second longer line;
+stop
+@enduml

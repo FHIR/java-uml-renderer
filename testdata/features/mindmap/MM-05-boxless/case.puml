@@ -1,0 +1,49 @@
+@startmindmap a
+* R
+**_ A
+**_ B
+@endmindmap
+@startmindmap b
+*_ R
+** A
+** B
+@endmindmap
+@startmindmap c
+* R
+** A
+***_ A1
+***_ A2
+** B
+@endmindmap
+@startmindmap d
+* R
+**_ A
+*** A1
+*** A2
+**_ B
+@endmindmap
+@startmindmap e
++ R
+++_ A
+++_ B
+--_ C
+--_ D
+@endmindmap
+@startmindmap f
+* R
+**_ Alpha longer label
+**_ B
+@endmindmap
+@startmindmap g
+* R
+** A
+** B
+@endmindmap
+@startmindmap h
+*_ Only root boxless
+@endmindmap
+@startmindmap i
+* R
+**_
+** B
+@endmindmap

@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cd7ef5b59a05fc833966c8796c2c70cbcead8a03e25a53bf7f3e69f5050a9989",
+  "expanded_sha256": "dfb11ea91c07454c85f87f1f3f0a33e2ca01ca249218c54e8854d9e0630dd824",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1366,
+      "sha256": "7e684ed7349afc9d2f85d263d183c9d44f0f1e8dd83c49f199702095c81e095b"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1460,
+      "sha256": "58d4500413faf8d1dbf00a0edcebd609b9bff0496aab7ecfb662787d5dc5b8ed"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 876,
+      "sha256": "bea7f34d201f041b51f040ee70d6d87c3dc5248d96c173313b41a85f9ed4a156"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 480,
+      "sha256": "ac31fe5061831a01c070a0d618383aedeb9476a8c575ad3451cf88efda1d0131"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 568,
+      "sha256": "763ae2905cb64196e2e1677eb1d75e9880f6fe92181e829240473ab7547a7975"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 909,
+      "sha256": "e0b7f8ae890ce004393ef72ee18024e38f415ba8cd1614e26589cf64a68fd778"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1032,
+      "sha256": "98ce982c08d02ed0aed0994ffd7b23b99d76c7c34f7df82e0aa9b1c2e6a484c3"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 2391,
+      "sha256": "521d073d9c1e889c38a02c600ba3f76d632132e7ef7b82b9c71fd451bcdf77e5"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1654,
+      "sha256": "d7c456b2ce8cf9455d7aa05eee656278e71d827f104707bb1c7783717107d39d"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1366,
+      "sha256": "7e684ed7349afc9d2f85d263d183c9d44f0f1e8dd83c49f199702095c81e095b"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 788,
+      "sha256": "1bbde445bee26cc2bad4b8b64d671e6762cb1fd761128aee5ca9379e97aacfe8"
+    }
+  ],
+  "errors": [
+    {
+      "line": 53,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.91
+}

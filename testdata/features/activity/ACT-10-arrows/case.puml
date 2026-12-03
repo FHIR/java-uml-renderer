@@ -1,0 +1,125 @@
+@startuml a
+start
+:A;
+-> label;
+:B;
+stop
+@enduml
+@startuml b
+start
+:A;
+-[#red]->
+:B;
+stop
+@enduml
+@startuml c
+start
+:A;
+-[dashed]->
+:B;
+stop
+@enduml
+@startuml d
+start
+:A;
+-[bold]->
+:B;
+stop
+@enduml
+@startuml e
+start
+:A;
+-[dotted]->
+:B;
+stop
+@enduml
+@startuml f
+start
+:A;
+-[hidden]->
+:B;
+stop
+@enduml
+@startuml g
+start
+:A;
+-[#blue,bold]-> a label;
+:B;
+stop
+@enduml
+@startuml h
+start
+:A;
+->
+:B;
+stop
+@enduml
+@startuml i
+start
+:A;
+-> two\nlines;
+:B;
+stop
+@enduml
+@startuml j
+start
+:A;
+-[#green,dashed]->
+:B;
+stop
+@enduml
+@startuml k
+start
+:A;
+-[plain]->
+:B;
+stop
+@enduml
+@startuml l
+start
+if (C?) then (y)
+  -> label in branch;
+  :A;
+else (n)
+  -[#red]->
+  :B;
+endif
+stop
+@enduml
+@startuml m
+start
+:A;
+-[thickness=3]->
+:B;
+stop
+@enduml
+@startuml n
+start
+:A;
+--> label;
+:B;
+stop
+@enduml
+@startuml o
+start
+:A;
+-[#red,bold]->
+:B;
+-[#blue,dashed]-> with label;
+:C;
+stop
+@enduml
+@startuml p
+start
+:A;
+-[#nosuch]->
+:B;
+stop
+@enduml
+@startuml q
+start
+:A;
+-> <color:red>red</color> **bold**;
+:B;
+stop
+@enduml

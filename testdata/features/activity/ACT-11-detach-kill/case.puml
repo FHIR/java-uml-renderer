@@ -1,0 +1,76 @@
+@startuml a
+start
+:A;
+detach
+@enduml
+@startuml b
+start
+:A;
+kill
+@enduml
+@startuml c
+start
+if (C?) then (y)
+  :A;
+  detach
+else (n)
+  :B;
+endif
+:After;
+stop
+@enduml
+@startuml d
+start
+if (C?) then (y)
+  :A;
+  kill
+else (n)
+  :B;
+endif
+:After;
+stop
+@enduml
+@startuml e
+start
+:A;
+detach
+:B;
+stop
+@enduml
+@startuml f
+start
+if (C?) then (y)
+  :A;
+  detach
+else (n)
+  :B;
+  detach
+endif
+@enduml
+@startuml g
+start
+:A;
+end
+@enduml
+@startuml h
+start
+if (C?) then (y)
+  :A;
+  end
+else (n)
+  :B;
+endif
+:After;
+stop
+@enduml
+@startuml i
+start
+if (C?) then (y)
+  :A;
+  stop
+else (n)
+  :B;
+endif
+:After;
+stop
+@enduml

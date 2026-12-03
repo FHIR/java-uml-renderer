@@ -1,0 +1,83 @@
+@startuml a
+start
+while (more?) is (yes)
+  :A;
+endwhile (no)
+stop
+@enduml
+@startuml b
+start
+while (more?)
+  :A;
+endwhile
+stop
+@enduml
+@startuml c
+start
+while (more?) is (yes)
+  :A;
+  :B;
+endwhile (no)
+:After;
+stop
+@enduml
+@startuml d
+start
+while (more?) is (yes)
+  :A;
+endwhile
+stop
+@enduml
+@startuml e
+start
+while (more?)
+  :A;
+  backward :Back;
+endwhile
+stop
+@enduml
+@startuml f
+start
+while (outer?) is (yes)
+  while (inner?) is (y)
+    :A;
+  endwhile (n)
+endwhile (no)
+stop
+@enduml
+@startuml g
+start
+while (more?)
+  :A;
+  break
+endwhile
+:After;
+stop
+@enduml
+@startuml h
+start
+while (a long loop condition text?) is (yes)
+  :A;
+endwhile (no)
+stop
+@enduml
+@startuml i
+start
+while (more?)
+endwhile
+stop
+@enduml
+@startuml j
+start
+while (more?) not (done)
+  :A;
+endwhile
+stop
+@enduml
+@startuml k
+start
+while (more?)
+  :A;
+end while
+stop
+@enduml

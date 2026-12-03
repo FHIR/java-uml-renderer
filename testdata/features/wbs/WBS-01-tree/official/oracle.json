@@ -1,0 +1,93 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "2fc0f64382638a0a41e6230077e97027cf37e28426ae2adb0aec84bce5306e2c",
+  "expanded_sha256": "7b7dc5b930b3aad658807d125165dd5c5cf7ffb1dcc2ed2352148cf357c64f31",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1296,
+      "sha256": "59ba45e8ab713810e165a98356a5a2645058cfa9d0b57db280f90c718ee330fe"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 2427,
+      "sha256": "0a35ae3be5663bc0df710c2b23a7e1d5c66bbaed442f736e7bc79f04a4cafe54"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 2791,
+      "sha256": "9e6fbb6e5549e96e3b04d1ad5f8d411aaf1d78f3ef96ae0840635600d38c27c0"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1065,
+      "sha256": "1329b02a33fc9814a17d2eece82215c56a01768ec04e773d4bd31ea5501bf472"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 1302,
+      "sha256": "3f5268fefef1018366b52bacb9684b9cec732e6c8e38c5a407e0622dcade3cc6"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1296,
+      "sha256": "04cb1308adf3ee4ec27cb9d27a0a7231bb565d730a07b36515c98cd16f6e27a3"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 2284,
+      "sha256": "e3a9ad8a07f4b2eecb61d15ae5812fdb50def35b82ac647f496862a9a32e1f5e"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 674,
+      "sha256": "3b09c0b1224ea9d75da2b5121bcab8d820fccede3a9b9bf8c765cefcf6ec08c8"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 1017,
+      "sha256": "5cb6435f64a3097f496ad67632c88572a9c9c4e53cbe2ac50281d3fcf285d298"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 1414,
+      "sha256": "6c5413eb10acd64a2f0c762684f63ada09d936db9450d81bfff5157058d74ea7"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 1149,
+      "sha256": "e6ecee03305e68c5699ebfeba74ac2474ad992d301341033b72541127d91670a"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1595,
+      "sha256": "cb12f404beb13e1c8f548bf3ecaba4cddc8ce9727570d5e7752e4eb9fe0bd20b"
+    }
+  ],
+  "errors": [
+    {
+      "line": 32,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: wbs)"
+    },
+    {
+      "line": 59,
+      "message": "PlantUML: Bad tree structure (Assumed diagram type: wbs)"
+    },
+    {
+      "line": 65,
+      "message": "PlantUML: WBS diagram only accepts one root first declared. (Assumed diagram type: wbs)"
+    }
+  ],
+  "seconds": 0.86
+}

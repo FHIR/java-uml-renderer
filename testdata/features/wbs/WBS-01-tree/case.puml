@@ -1,0 +1,93 @@
+@startwbs a
+* R
+** A
+** B
+@endwbs
+@startwbs b
+* Träger
+** Krankenhaus
+*** Fachabteilung
+** Zentrum
+** Institut
+** Krankenhausabteilung
+@endwbs
+@startwbs c
+* R
+** A
+*** A1
+*** A2
+** B
+*** B1
+**** B11
+@endwbs
+@startwbs d
+* R
+**_ A
+**_ B
+@endwbs
+@startwbs e
+* R
+** A
+** B
+left side
+** C
+@endwbs
+@startwbs f
++ R
+++ A
+-- B
+@endwbs
+@startwbs g
+* R
+**[#pink] A
+** B
+@endwbs
+@startwbs h
+* R
+** A
+*** A1
+*** A2
+*** A3
+** B
+@endwbs
+@startwbs i
+* Only
+@endwbs
+@startwbs j
+* R
+** A
+**** skip
+** B
+@endwbs
+@startwbs k
+* R1
+** A
+* R2
+@endwbs
+@startwbs l
+<style>
+wbsDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+}
+</style>
+* R
+** A
+@endwbs
+@startwbs m
+* R
+**: multi
+line;
+** B
+@endwbs
+@startwbs n
+title T
+* R
+** A
+@endwbs
+@startwbs o
+* R
+** [[http://x.example/ link]]
+** **bold**
+@endwbs

@@ -1,0 +1,111 @@
+@startjson a
+{"a": "b"}
+@endjson
+@startjson b
+{
+  "name": "Alice",
+  "age": 30,
+  "ok": true,
+  "none": null
+}
+@endjson
+@startjson c
+{
+  "a": {"b": "c", "d": 1},
+  "e": [1, 2, 3]
+}
+@endjson
+@startjson d
+[1, 2, 3]
+@endjson
+@startjson e
+"just a string"
+@endjson
+@startjson f
+{
+  "list": ["x", "y", {"k": "v"}],
+  "empty": {},
+  "emptyArr": []
+}
+@endjson
+@startjson g
+{
+  "a": "a rather long string value for width",
+  "b": "s"
+}
+@endjson
+@startjson h
+{ "a": [ [1,2], [3,4] ] }
+@endjson
+@startjson i
+{
+  "k": 1.5,
+  "n": -2,
+  "e": 1e3,
+  "s": "with \"quotes\" and \\ backslash",
+  "u": "é\n"
+}
+@endjson
+@startjson j
+{ "a": 1,
+@endjson
+@startjson k
+{ "a": 1, "a": 2 }
+@endjson
+@startjson l
+42
+@endjson
+@startjson m
+{ "title": "<b>bold</b> and **cr** //it//", "link": "[[http://example.org/ text]]" }
+@endjson
+@startjson n
+title A Title
+{ "a": 1 }
+@endjson
+@startjson o
+#highlight "a"
+{ "a": 1, "b": 2 }
+@endjson
+@startjson p
+#highlight "a" / "b"
+{ "a": {"b": 1, "c": 2}, "d": 3 }
+@endjson
+@startjson q
+<style>
+jsonDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+}
+</style>
+{ "a": 1 }
+@endjson
+@startjson r
+{ "a": {"b": {"c": {"d": 1}}} }
+@endjson
+@startjson s
+{ "a": 1, "b": 2, "c": 3, "d": 4, "e": 5 }
+@endjson
+@startjson t
+{ "multi\nline": "v" }
+@endjson
+@startjson u
+{ "a": "line1\nline2" }
+@endjson
+@startjson v
+{ "": "emptykey", "k": "" }
+@endjson
+@startjson w
+{ "a": true, "b": false, "c": null }
+@endjson
+@startjson x
+{"a":[{"b":1},{"c":2}]}
+@endjson
+@startjson y
+{ "a": 1 }
+{ "b": 2 }
+@endjson
+@startjson z
+skinparam backgroundColor lightyellow
+{ "a": 1 }
+@endjson

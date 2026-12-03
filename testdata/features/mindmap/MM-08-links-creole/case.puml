@@ -1,0 +1,56 @@
+@startmindmap a
+* R
+** [[http://example.org/a Linked]]
+** [[http://example.org/b{tip text} Tipped]]
+** [[http://example.org/c]]
+** plain [[http://example.org/d part]] rest
+@endmindmap
+@startmindmap b
+* R
+** **bold** text
+** //italic// text
+** ""mono"" text
+** --strike-- text
+** __under__ text
+** ~~wave~~ text
+@endmindmap
+@startmindmap c
+* R
+** <b>bold</b> tag
+** <i>it</i> tag
+** <color:red>red</color> text
+** <size:20>big</size> text
+** <u>under</u>
+** <back:yellow>back</back>
+@endmindmap
+@startmindmap d
+* R
+** line1\nline2
+** a<&star>b
+** &#9731; unicode
+** tab	here
+@endmindmap
+@startmindmap e
+skinparam topurl http://base.example/
+* R
+** [[page.html Rel]]
+** [[http://abs.example/x Abs]]
+** [[/root/x Slash]]
+@endmindmap
+@startmindmap f
+* **Bold root**
+** **A** and //B//
+*** [[u.html **bold link**]]
+@endmindmap
+@startmindmap g
+* R
+** * bullet text
+** 1. numbered
+** ----
+@endmindmap
+@startmindmap h
+* R
+** a & b < c > d
+** "quoted"
+** 'single'
+@endmindmap

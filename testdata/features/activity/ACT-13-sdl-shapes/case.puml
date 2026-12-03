@@ -1,0 +1,115 @@
+@startuml a
+start
+:A|
+:B;
+stop
+@enduml
+@startuml b
+start
+:A<
+:B;
+stop
+@enduml
+@startuml c
+start
+:A>
+:B;
+stop
+@enduml
+@startuml d
+start
+:A/
+:B;
+stop
+@enduml
+@startuml e
+start
+:A]
+:B;
+stop
+@enduml
+@startuml f
+start
+:A}
+:B;
+stop
+@enduml
+@startuml g
+start
+:A;
+:B|
+:C<
+:D>
+:E/
+:F]
+:G}
+stop
+@enduml
+@startuml h
+start
+:Multi
+line|
+stop
+@enduml
+@startuml i
+start
+:A; <<input>>
+:B; <<output>>
+:C; <<procedure>>
+:D; <<load>>
+:E; <<save>>
+:F; <<continuous>>
+:G; <<task>>
+stop
+@enduml
+@startuml j
+start
+:A; <<input>>
+stop
+@enduml
+@startuml k
+start
+:A; <<output>>
+stop
+@enduml
+@startuml l
+start
+:A; <<procedure>>
+stop
+@enduml
+@startuml m
+start
+:A; <<load>>
+stop
+@enduml
+@startuml n
+start
+:A; <<save>>
+stop
+@enduml
+@startuml o
+start
+:A; <<continuous>>
+stop
+@enduml
+@startuml p
+start
+:A; <<task>>
+stop
+@enduml
+@startuml q
+start
+:A; <<unknown>>
+stop
+@enduml
+@startuml r
+start
+:A; <<input>> <<task>>
+stop
+@enduml
+@startuml s
+start
+:A
+B; <<input>>
+stop
+@enduml

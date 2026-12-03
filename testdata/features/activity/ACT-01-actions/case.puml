@@ -1,0 +1,101 @@
+@startuml a
+:A;
+@enduml
+@startuml b
+:A;
+:B;
+@enduml
+@startuml c
+:A;
+:Second action;
+:C;
+@enduml
+@startuml d
+:line one
+line two;
+@enduml
+@startuml e
+:one\ntwo;
+@enduml
+@startuml f
+#pink:A;
+:B;
+#FF0000:C;
+@enduml
+@startuml g
+:Wide action with a rather long label text;
+:B;
+@enduml
+@startuml h
+:A;
+;
+:B;
+@enduml
+@startuml i
+:a
+b
+c;
+:d;
+@enduml
+@startuml j
+:A text; <<task>>
+:B;
+@enduml
+@startuml k
+:  leading spaces;
+:trailing spaces   ;
+@enduml
+@startuml l
+:A:
+B;
+@enduml
+@startuml m
+:A
+;
+@enduml
+@startuml n
+:;
+@enduml
+@startuml o
+: ;
+:B;
+@enduml
+@startuml p
+:A| pipe;
+:B/ slash;
+:C] bracket;
+:D> gt;
+:E< lt;
+:F} brace;
+@enduml
+@startuml q
+:A;
+A text without colon
+@enduml
+@startuml r
+#pink;line:red;line.bold;text:blue:A;
+@enduml
+@startuml s
+#pink;line:red:A;
+@enduml
+@startuml t
+#lightblue/pink:A;
+@enduml
+@startuml u
+#lightblue|pink:A;
+@enduml
+@startuml v
+#nosuchcolor:A;
+@enduml
+@startuml w
+:A; <<#pink>>
+:B; <<#pink;line:red>>
+:C; <<#pink;line:red;line.bold;text:blue>>
+:D; <<#pink|lightblue>>
+@enduml
+@startuml x
+#pink:A; <<task>>
+@enduml
+@startuml y
+:A; <<#nosuchcolor>>
+@enduml

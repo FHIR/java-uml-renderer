@@ -1,0 +1,54 @@
+@startuml a
+start
+:A;
+stop
+@enduml
+@startuml b
+start
+:A;
+end
+@enduml
+@startuml c
+start
+stop
+@enduml
+@startuml d
+start
+@enduml
+@startuml e
+stop
+@enduml
+@startuml f
+start
+:A;
+@enduml
+@startuml g
+:A;
+stop
+@enduml
+@startuml h
+start
+:A;
+stop
+start
+:B;
+stop
+@enduml
+@startuml i
+start
+:A;
+end
+stop
+@enduml
+@startuml j
+Start
+:A;
+STOP
+@enduml
+@startuml k
+start
+start
+@enduml
+@startuml l
+#pink:start
+@enduml

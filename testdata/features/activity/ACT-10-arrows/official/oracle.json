@@ -1,0 +1,103 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bf775bf9fedc587cd3dd40812d08e539aedb84beef710eea365a28006925ae1d",
+  "expanded_sha256": "c3b6b64f42c24d73ee059f9a97131ea2ed2340599b37e2a91c1460e980ef84eb",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1921,
+      "sha256": "45ef7d0bca54ac7a2bc16115b299c229b27cf8b2bc0601f3a2ee0516e5589b6c"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1824,
+      "sha256": "c9788bc2c1db96fa6b544778d34e4415c6cd92b54a332983474fa4d8173de5a2"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1856,
+      "sha256": "1d06180540f2a69a39619a58736bc4ba5d0dc01baa1e9f9d33e926ec99f9dc3d"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1833,
+      "sha256": "dc058b0610aceb1511e90c17e14964e07176f345907d2f0f2c0364737526847f"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 1856,
+      "sha256": "3ed437292d2f6d64b7d6b41f112da5e4e105fed6ea41a221330713961db7e1bf"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 1569,
+      "sha256": "3a1c2d319e4459ff869b8a764af9a7e645b4634c56eb80d735be4dfbc7d686c2"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1914,
+      "sha256": "7db5928e76f8857b32bf4c951de7f85b74895e5be60657e4ff1088913f5c1014"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 1833,
+      "sha256": "f9b75dff05bb3e013917b2d7f1482e7f021fb074666de483b29892d09cce651c"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 2007,
+      "sha256": "b021f6c33e84e3f4fcbaff2ddc11b10711ed706f23d98f3cf64a73b62da7b019"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1856,
+      "sha256": "8755b54543ca284b838783b063f800896fd04dd6225e5a7f082274b9c1754e99"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 3575,
+      "sha256": "9e4714e42154b222bf52b3c593a353cf145fe533b42157eea164d8abd8647708"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 2354,
+      "sha256": "d99b0c46683fbdfcf3442a9da90f1835d22058241afb07824b4f1d6698b3c475"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 2424,
+      "sha256": "4bff760cdde90cf1c890b6887198cc4c8b37a84e06920c06d6ca0eb2aa580162"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 2091,
+      "sha256": "5580995a053cae60538f6f28c6b5004b2906ea46db0cf16fdcd004640a40123a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 74,
+      "message": "PlantUML: No such color (Assumed diagram type: activity)"
+    },
+    {
+      "line": 92,
+      "message": "PlantUML: No such color (Assumed diagram type: activity)"
+    },
+    {
+      "line": 115,
+      "message": "PlantUML: No such color (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 0.99
+}

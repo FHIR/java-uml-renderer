@@ -1,0 +1,167 @@
+@startuml a
+start
+fork
+  :A;
+fork again
+  :B;
+end fork
+stop
+@enduml
+@startuml b
+start
+fork
+  :A;
+fork again
+  :B;
+fork again
+  :C;
+end fork
+stop
+@enduml
+@startuml c
+start
+fork
+  :A;
+fork again
+  :B;
+end merge
+stop
+@enduml
+@startuml d
+start
+fork
+  :A1;
+  :A2;
+fork again
+  :B;
+end fork
+stop
+@enduml
+@startuml e
+start
+split
+  :A;
+split again
+  :B;
+end split
+stop
+@enduml
+@startuml f
+start
+split
+  :A;
+split again
+  :B;
+split again
+  :C;
+end split
+stop
+@enduml
+@startuml g
+start
+fork
+  :A;
+fork again
+  :B;
+end fork {and}
+stop
+@enduml
+@startuml h
+start
+fork
+  :A;
+fork again
+  :B;
+end fork {or}
+stop
+@enduml
+@startuml i
+start
+fork
+  :A;
+  stop
+fork again
+  :B;
+end fork
+:After;
+stop
+@enduml
+@startuml j
+start
+fork
+  :A;
+fork again
+  :A much longer label than the others;
+end fork
+stop
+@enduml
+@startuml k
+start
+fork
+  :A;
+end fork
+stop
+@enduml
+@startuml l
+start
+split
+  :A;
+end split
+stop
+@enduml
+@startuml m
+start
+split
+  :A;
+split again
+  :B;
+end merge
+stop
+@enduml
+@startuml n
+start
+fork
+  fork
+    :A;
+  fork again
+    :B;
+  end fork
+fork again
+  :C;
+end fork
+stop
+@enduml
+@startuml o
+start
+split
+  :A;
+  detach
+split again
+  :B;
+  detach
+end split
+@enduml
+@startuml p
+start
+split
+  :A;
+split again
+  :B;
+end split
+:After;
+stop
+@enduml
+@startuml q
+start
+fork
+  :A;
+  if (C?) then (y)
+    :X;
+  else (n)
+    :Y;
+  endif
+fork again
+  :B;
+end fork
+stop
+@enduml

@@ -1,0 +1,142 @@
+@startuml a
+start
+partition P {
+  :A;
+  :B;
+}
+stop
+@enduml
+@startuml b
+start
+partition "Long partition name" {
+  :A;
+}
+:After;
+stop
+@enduml
+@startuml c
+start
+group G
+  :A;
+end group
+stop
+@enduml
+@startuml d
+start
+package Pk {
+  :A;
+}
+stop
+@enduml
+@startuml e
+start
+rectangle R {
+  :A;
+}
+stop
+@enduml
+@startuml f
+start
+partition #pink P {
+  :A;
+}
+stop
+@enduml
+@startuml g
+start
+partition Outer {
+  partition Inner {
+    :A;
+  }
+}
+stop
+@enduml
+@startuml h
+start
+partition P {
+  if (C?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+}
+stop
+@enduml
+@startuml i
+start
+partition P1 {
+  :A;
+}
+partition P2 {
+  :B;
+}
+stop
+@enduml
+@startuml j
+start
+partition P {
+}
+stop
+@enduml
+@startuml k
+start
+card C {
+  :A;
+}
+stop
+@enduml
+@startuml l
+start
+partition "P" #lightblue {
+  :A;
+}
+stop
+@enduml
+@startuml m
+start
+group "Group with text"
+  :A;
+end group
+stop
+@enduml
+@startuml n
+start
+package "Pk" #pink {
+  :A;
+}
+stop
+@enduml
+@startuml o
+start
+rectangle "R" #pink {
+  :A;
+}
+stop
+@enduml
+@startuml p
+start
+partition P {
+  :A;
+  stop
+}
+@enduml
+@startuml q
+start
+partition P #pink;line:red {
+  :A;
+}
+stop
+@enduml
+@startuml r
+start
+partition P {
+  :Very wide action label inside the partition;
+}
+stop
+@enduml
+@startuml s
+partition P {
+  start
+  :A;
+}
+@enduml

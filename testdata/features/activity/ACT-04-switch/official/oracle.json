@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c5006822e51c22962f7ce55a1fbb34cf56398706a3cd580ab15887647a38efcd",
+  "expanded_sha256": "fc0fcbcf941a5453726a7f10b37438fc1cfa167124b598247f517e1db261a559",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 4896,
+      "sha256": "3189fbb760c4e5fcee7119c300bb5be1d71fd4a4625b9096fcd4560699973d4c"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 3701,
+      "sha256": "93fd7c7ee9d8368e7194034e37158c234bbcaa2d67fb3a972f4d721546adb213"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 4811,
+      "sha256": "8e90a8cd6c8258850c39aa6d59e5a55896ea95e8d6e40ad5aac68378c5e5ab92"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 4710,
+      "sha256": "d1b024fedeac24de30d94a9af68091a6548c25d2915b3ae72aaf467289e369c7"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 2503,
+      "sha256": "42251dff8fd9d5d3dc7aa4db3267bc8041dcd8e2e3907cfa51befea9a4d61aee"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 3796,
+      "sha256": "e5d60c5baa62543f288d32f3f91f12c5666f9d82ee1d509e7353ad3d9b4bdb1e"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 3701,
+      "sha256": "93fd7c7ee9d8368e7194034e37158c234bbcaa2d67fb3a972f4d721546adb213"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 3753,
+      "sha256": "c915a5f6d100d57f87e00cb4aee4e9f0fced4e70158de9c76c55c53a2f6cacf7"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 14540,
+      "sha256": "994071611733a25ce9dc5cd9653b49086c7e10bf24742b108d8e39e3cdffe279"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 2108,
+      "sha256": "fefd28e272c4b3c57397e0d26ed8e40c4ca4e3fb0a5557e7d688b285e53c9a57"
+    }
+  ],
+  "errors": [
+    {
+      "line": 104,
+      "message": "PlantUML: Cannot find if (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 1.05
+}

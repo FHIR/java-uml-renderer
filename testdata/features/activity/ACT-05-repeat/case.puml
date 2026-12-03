@@ -1,0 +1,102 @@
+@startuml a
+start
+repeat
+  :A;
+repeat while (more?) is (yes)
+stop
+@enduml
+@startuml b
+start
+repeat
+  :A;
+repeat while (more?) is (yes) not (no)
+stop
+@enduml
+@startuml c
+start
+repeat :Start action;
+  :A;
+repeat while (more?)
+stop
+@enduml
+@startuml d
+start
+repeat
+  :A;
+  backward :Back;
+repeat while (more?) is (yes)
+stop
+@enduml
+@startuml e
+start
+repeat
+  :A;
+  :B;
+repeat while (more?)
+stop
+@enduml
+@startuml f
+start
+repeat
+  :A;
+repeat while
+stop
+@enduml
+@startuml g
+start
+repeat
+  :A;
+repeat
+stop
+@enduml
+@startuml h
+start
+repeat
+  repeat
+    :A;
+  repeat while (inner?)
+repeat while (outer?)
+stop
+@enduml
+@startuml i
+start
+repeat
+  :A;
+repeat while (A much longer condition text?) is (yes) not (no)
+stop
+@enduml
+@startuml j
+start
+repeat
+  if (C?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+repeat while (more?)
+stop
+@enduml
+@startuml k
+start
+repeat
+  :A;
+  break
+repeat while (more?)
+:After;
+stop
+@enduml
+@startuml l
+start
+repeat
+repeat while (more?)
+stop
+@enduml
+@startuml m
+start
+repeat
+  :A;
+  backward :Back one;
+  backward :Back two;
+repeat while (more?)
+stop
+@enduml

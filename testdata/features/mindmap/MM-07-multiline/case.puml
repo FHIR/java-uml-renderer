@@ -1,0 +1,45 @@
+@startmindmap a
+* R
+**: First line
+second line;
+** B
+@endmindmap
+@startmindmap b
+*: Root line 1
+line 2
+line 3;
+** A
+@endmindmap
+@startmindmap c
+* R
+**:  one;
+** B
+@endmindmap
+@startmindmap d
+* R
+**_: free
+text;
+** B
+@endmindmap
+@startmindmap e
+* R
+**: not closed
+** B
+@endmindmap
+@startmindmap f
+* R
+**: A
+***: nested
+multi;
+@endmindmap
+@startmindmap g
+* R
+** line1\nline2
+** B
+@endmindmap
+@startmindmap h
+* R
+**: Long first
+a
+longest line of this node is here;
+@endmindmap

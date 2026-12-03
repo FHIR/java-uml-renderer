@@ -121,7 +121,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-06 | Stereotype-scoped skinparams `BackgroundColor<<x>>` | ~179 | The standard way IG class diagrams colour profiles, extensions and resources differently. | P0 | M3 | Not started |
-| STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Not started |
+| STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Spec |
 | STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | In progress (the sequence parameters act since WP-1.10) |
@@ -283,22 +283,22 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | Not started |
-| ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | Not started |
-| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | Not started |
-| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | Not started |
-| ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | Not started |
-| ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | Not started |
-| ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | Not started |
-| ACT-08 | Swimlanes `\|Name\|`, coloured | 6 (the survey's 97 is mostly Creole tables) | Changes the whole layout when present. | P2 | Not started |
-| ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | Not started |
-| ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | Not started |
-| ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | Not started |
-| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | Not started |
-| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | Not started |
-| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | Not started |
-| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | Not started |
-| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | Not started |
+| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | Spec |
+| ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | Spec |
+| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | Spec |
+| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | Spec |
+| ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | Spec |
+| ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | Spec |
+| ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | Spec |
+| ACT-08 | Swimlanes `\|Name\|`, coloured | 6 (the survey's 97 is mostly Creole tables) | Changes the whole layout when present. | P2 | Spec |
+| ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | Spec |
+| ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | Spec |
+| ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | Spec |
+| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | Spec |
+| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | Spec |
+| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | Spec |
+| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | Spec |
+| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | Spec |
 
 ## 12. Activity diagrams, old syntax — 8 files, 5 repos (M4)
 
@@ -313,20 +313,20 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | Not started |
-| MM-02 | `+` / `-` hierarchy (branches on right and left) | 11 / 8 (M0): `+` 8, `-` 8; 3 mix them with `*` | Decides which side a branch is on. | P1 | Not started |
-| MM-03 | Indentation (markdown-style) hierarchy | 1 (M0) | — | P2 | Not started |
-| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | 0 (M0) | Not used. Default layout only. | P3 | Not started |
-| MM-05 | Boxless nodes `*_` | 34 / 13 (M0) | — | P1 | Not started |
-| MM-06 | Node colour `*[#color]` | 15 (M0) | — | P1 | Not started |
-| MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | Not started |
-| MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | Not started |
-| MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Not started |
-| MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | Not started |
-| WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Not started |
-| JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Not started |
-| JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Not started |
-| JSN-03 | `#highlight` in JSON | — | — | P3 | Not started |
+| MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | Spec |
+| MM-02 | `+` / `-` hierarchy (branches on right and left) | 11 / 8 (M0): `+` 8, `-` 8; 3 mix them with `*` | Decides which side a branch is on. | P1 | Spec |
+| MM-03 | Indentation (markdown-style) hierarchy | 1 (M0) | — | P2 | Spec |
+| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | 0 (M0) | Not used. Default layout only. | P3 | Spec |
+| MM-05 | Boxless nodes `*_` | 34 / 13 (M0) | — | P1 | Spec |
+| MM-06 | Node colour `*[#color]` | 15 (M0) | — | P1 | Spec |
+| MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | Spec |
+| MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | Spec |
+| MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Spec |
+| MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | Spec |
+| WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Spec |
+| JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Spec |
+| JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Spec |
+| JSN-03 | `#highlight` in JSON | — | — | P3 | Spec |
 
 ## 14. Graph layout engine (M3–M4)
 

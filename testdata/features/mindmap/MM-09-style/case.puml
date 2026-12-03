@@ -1,0 +1,329 @@
+@startmindmap a
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+}
+</style>
+* R
+** A
+*** A1
+@endmindmap
+@startmindmap b
+<style>
+mindmapDiagram {
+  .green {
+    BackgroundColor lightgreen
+  }
+  .red {
+    BackgroundColor LightPink
+  }
+}
+</style>
+* R
+** A <<green>>
+** B <<red>>
+** C
+@endmindmap
+@startmindmap c
+<style>
+mindmapDiagram {
+  :depth(1) {
+    BackgroundColor yellow
+  }
+  :depth(2) {
+    BackgroundColor pink
+  }
+}
+</style>
+* R
+** A
+*** A1
+**** A11
+@endmindmap
+@startmindmap d
+<style>
+mindmapDiagram {
+  node {
+    LineColor red
+    LineThickness 3
+    FontColor blue
+    FontSize 20
+    Padding 12
+    Margin 5
+    RoundCorner 0
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap e
+<style>
+mindmapDiagram {
+  rootNode {
+    BackgroundColor orange
+  }
+  leafNode {
+    BackgroundColor lightgreen
+  }
+  node {
+    BackgroundColor lightblue
+  }
+}
+</style>
+* R
+** A
+*** A1
+** B
+@endmindmap
+@startmindmap f
+<style>
+mindmapDiagram {
+  boxless {
+    FontColor green
+  }
+}
+</style>
+* R
+**_ A
+** B
+@endmindmap
+@startmindmap g
+<style>
+mindmapDiagram {
+  arrow {
+    LineColor red
+    LineThickness 3
+  }
+}
+</style>
+* R
+** A
+** B
+@endmindmap
+@startmindmap h
+<style>
+mindmapDiagram {
+  .a { BackgroundColor pink }
+  .b { LineColor red }
+}
+</style>
+* R
+** A <<a>>
+** B <<a,b>>
+** C <<b>><<a>>
+@endmindmap
+@startmindmap i
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+  .green {
+    BackgroundColor lightgreen
+  }
+}
+</style>
+* R
+**[#pink] A
+** B <<green>>
+** C
+@endmindmap
+@startmindmap j
+<style>
+root {
+  BackgroundColor pink
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap k
+<style>
+node {
+  BackgroundColor pink
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap l
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue
+  }
+  rootNode {
+    BackgroundColor orange
+  }
+  leafNode {
+    BackgroundColor lightgreen
+  }
+}
+</style>
+* R
+** A
+*** A1
+** B
+@endmindmap
+@startmindmap m
+<style>
+mindmapDiagram {
+  :depth(1) {
+    BackgroundColor yellow
+  }
+  .x {
+    BackgroundColor pink
+  }
+  node {
+    BackgroundColor lightblue
+  }
+}
+</style>
+* R
+** A
+** B <<x>>
+@endmindmap
+@startmindmap n
+<style>
+mindmapDiagram {
+  node {
+    MaximumWidth 60
+  }
+}
+</style>
+* R
+** This is a long label that should wrap
+@endmindmap
+@startmindmap o
+<style>
+mindmapDiagram {
+  node {
+    HorizontalAlignment center
+  }
+}
+</style>
+* R
+**: wide first line
+x;
+@endmindmap
+@startmindmap p
+<style>
+mindmapDiagram {
+  node {
+    LineStyle 5
+    Shadowing 3
+    FontStyle bold
+    FontName monospace
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap q
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor #pink
+    BackgroundColor: lightblue
+    FontSize: 16
+  }
+  boxless {
+    Margin 0
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap r
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightblue;
+    LineColor red;
+    Unknown 12
+  }
+  bogusElement {
+    BackgroundColor red
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap s
+<style>
+mindmapDiagram {
+  node {
+    Margin 20
+  }
+}
+</style>
+* R
+** A
+** B
+@endmindmap
+@startmindmap t
+<style>
+mindmapDiagram {
+  node {
+    Padding 0
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap u
+<style>
+mindmapDiagram {
+  node {
+    Margin 10 20 30 40
+    Padding 1 2 3 4
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap v
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor red
+  }
+  :depth(1) {
+    BackgroundColor blue
+  }
+}
+</style>
+* R
+** A
+@endmindmap
+@startmindmap w
+<style>
+mindmapDiagram {
+  .z {
+    BackgroundColor pink
+  }
+}
+</style>
+*[#lightblue] R <<z>>
+**_ A <<z>>
+@endmindmap
+@startmindmap x
+<style>
+mindmapDiagram {
+  :depth(0) { BackgroundColor gold }
+  boxless { Margin 5 }
+  node { FontStyle italic }
+}
+</style>
+*_ R
+**_ A
+** B
+@endmindmap

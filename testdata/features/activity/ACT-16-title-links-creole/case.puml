@@ -1,0 +1,102 @@
+@startuml a
+title My Title
+start
+:A;
+stop
+@enduml
+@startuml b
+start
+:[[http://example.org/ A link]];
+stop
+@enduml
+@startuml c
+start
+:**bold** //italic// ""mono"";
+stop
+@enduml
+@startuml d
+start
+:<color:red>red</color> and <b>bold</b>;
+stop
+@enduml
+@startuml e
+start
+:Line one
+* bullet
+* bullet two;
+stop
+@enduml
+@startuml f
+header H
+footer F
+caption C
+title T
+start
+:A;
+stop
+@enduml
+@startuml g
+legend right
+ L text
+end legend
+start
+:A;
+stop
+@enduml
+@startuml h
+start
+:[[http://example.org/{tip} Tipped]];
+if ([[http://example.org/ link in cond]]?) then ([[http://example.org/ yes]])
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml i
+title Two\nline title
+start
+:A;
+stop
+@enduml
+@startuml j
+scale 2
+start
+:A;
+stop
+@enduml
+@startuml k
+scale 800 width
+start
+:A;
+stop
+@enduml
+@startuml l
+scale max 100 width
+start
+:A;
+stop
+@enduml
+@startuml m
+start
+:Action with <&star> icon;
+stop
+@enduml
+@startuml n
+start
+:Action with <size:20>big</size>;
+stop
+@enduml
+@startuml o
+skinparam svgDimensionStyle false
+start
+:A;
+stop
+@enduml
+@startuml p
+start
+:a table:
+|= H1 |= H2 |
+| c1 | c2 |;
+stop
+@enduml

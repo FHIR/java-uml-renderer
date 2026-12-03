@@ -1,0 +1,58 @@
+@startmindmap a
+* R
+** A
+** B
+left side
+** C
+** D
+@endmindmap
+@startmindmap b
+* R
+** A
+** B
+right side
+** C
+@endmindmap
+@startmindmap c
+left to right direction
+* R
+** A
+** B
+@endmindmap
+@startmindmap d
+top to bottom direction
+* R
+** A
+** B
+*** B1
+** C
+@endmindmap
+@startmindmap e
+top to bottom direction
+* R
+++ A
+++ B
+-- C
+-- D
+@endmindmap
+@startmindmap f
+right to left direction
+* R
+** A
+** B
+@endmindmap
+@startmindmap g
+* R
+** A
+left side
+** B
+*** B1
+right side
+** C
+@endmindmap
+@startmindmap h
+bottom to top direction
+* R
+** A
+** B
+@endmindmap

@@ -1,0 +1,54 @@
+@startuml a
+start
+label L1
+:A;
+goto L1
+@enduml
+@startuml b
+start
+:A;
+label L1
+:B;
+if (C?) then (y)
+  goto L1
+else (n)
+  :C;
+endif
+stop
+@enduml
+@startuml c
+start
+(A)
+:B;
+(A)
+stop
+@enduml
+@startuml d
+start
+:A;
+goto L9
+@enduml
+@startuml e
+start
+label L1
+label L1
+stop
+@enduml
+@startuml f
+start
+:A;
+(X)
+detach
+(X)
+:B;
+stop
+@enduml
+@startuml g
+start
+:A;
+goto L2
+:B;
+label L2
+:C;
+stop
+@enduml

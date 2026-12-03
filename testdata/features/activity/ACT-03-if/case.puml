@@ -1,0 +1,199 @@
+@startuml a
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml b
+start
+if (Cond?) then (yes)
+  :A;
+endif
+stop
+@enduml
+@startuml c
+start
+if (C1?) then (yes)
+  :A;
+elseif (C2?) then (maybe)
+  :B;
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml d
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml e
+start
+if (Cond?) then
+  :A;
+else
+  :B;
+endif
+stop
+@enduml
+@startuml f
+start
+if (Cond?) then (yes)
+  :Short;
+else (no)
+  :A much longer action label here;
+endif
+:After;
+stop
+@enduml
+@startuml g
+start
+if (Cond?) then (yes)
+  :A1;
+  :A2;
+  :A3;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml h
+start
+if (Cond?) is (yes) then
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml i
+start
+if (A very long condition text here?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml j
+start
+if (Cond?) then (yes)
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml k
+start
+if (Cond?) then (yes)
+  :A;
+  stop
+else (no)
+  :B;
+endif
+:After;
+stop
+@enduml
+@startuml l
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+end if
+stop
+@enduml
+@startuml m
+start
+if (Line one\nline two) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml n
+start
+if () then (yes)
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
+@startuml o
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (b)
+  :B;
+elseif (C3?) then (c)
+  :C;
+endif
+stop
+@enduml
+@startuml p
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  if (Inner?) then (y)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml q
+start
+if (Cond?)
+  :A;
+endif
+stop
+@enduml
+@startuml r
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+@enduml
+@startuml s
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+@enduml
+@startuml t
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+if (Second?) then (yes)
+  :C;
+endif
+stop
+@enduml
+@startuml u
+start
+if (Cond?) then (yes)
+  #pink:A;
+else (no)
+  :B;
+endif
+stop
+@enduml

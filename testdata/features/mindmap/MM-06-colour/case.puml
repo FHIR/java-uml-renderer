@@ -1,0 +1,57 @@
+@startmindmap a
+*[#pink] R
+**[#lightblue] A
+**[#FF0000] B
+**[#F80] C
+** D
+@endmindmap
+@startmindmap b
+* R
+**[#lightgreen]_ A
+**[#red]_ B
+@endmindmap
+@startmindmap c
+* R
+**[#pink] A
+***[#yellow] A1
+*** A2
+@endmindmap
+@startmindmap d
+*[#a-b] R
+**[#red-blue] A
+**[#red/blue] B
+@endmindmap
+@startmindmap e
+* R
+**[#nosuchcolour] A
+** B
+@endmindmap
+@startmindmap f
+* R
+**[#pink]: Multi
+line;
+** B
+@endmindmap
+@startmindmap g
+* R
+** #pink A
+**[pink] B
+**[#pink;line:red] C
+**[#pink;text:blue] D
+@endmindmap
+@startmindmap h
++[#lightblue] R
+++[#pink] A
+--[#yellow] B
+@endmindmap
+@startmindmap i
+* R
+**[#pink]  A with two spaces
+**[#pink]A
+@endmindmap
+@startmindmap j
+* R
+**[#FF000080] A
+**[#transparent] B
+**[#F00;line.dashed] C
+@endmindmap

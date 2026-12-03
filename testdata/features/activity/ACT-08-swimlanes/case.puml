@@ -1,0 +1,133 @@
+@startuml a
+|Lane1|
+start
+:A;
+|Lane2|
+:B;
+|Lane1|
+:C;
+stop
+@enduml
+@startuml b
+|#pink|Lane1|
+start
+:A;
+|#lightblue|Lane2|
+:B;
+stop
+@enduml
+@startuml c
+|Lane1|
+start
+:A;
+|Lane2|
+:B;
+|Lane3|
+:C;
+stop
+@enduml
+@startuml d
+|A long swimlane name|
+start
+:A;
+|B|
+:B;
+stop
+@enduml
+@startuml e
+|Lane1|
+start
+:Wide action with a rather long label;
+|Lane2|
+:B;
+stop
+@enduml
+@startuml f
+|Lane1|
+start
+if (C?) then (yes)
+  :A;
+  |Lane2|
+  :B;
+else (no)
+  :C;
+endif
+|Lane1|
+stop
+@enduml
+@startuml g
+|L1|
+start
+:A;
+|L2|
+stop
+@enduml
+@startuml h
+|Lane1|
+:A;
+|Lane2|
+:B;
+@enduml
+@startuml i
+|Lane 1\nsecond line|
+start
+:A;
+|Lane2|
+:B;
+stop
+@enduml
+@startuml j
+|#AntiqueWhite|Lane1|
+start
+:A;
+|Lane2|
+:B;
+stop
+@enduml
+@startuml k
+|Lane1|
+start
+:A;
+|Lane2|
+:B;
+|Lane1|
+:C;
+|Lane2|
+:D;
+stop
+@enduml
+@startuml l
+|Lane1|
+start
+:A;
+|Lane1|
+:B;
+stop
+@enduml
+@startuml m
+|[[http://example.org/ Lane1]]|
+start
+:A;
+stop
+@enduml
+@startuml n
+|#pink|Lane1|
+start
+:A;
+|Lane2|
+:B;
+|#pink|Lane1|
+:C;
+stop
+@enduml
+@startuml o
+|Lane1|
+start
+fork
+  :A;
+fork again
+  |Lane2|
+  :B;
+end fork
+stop
+@enduml

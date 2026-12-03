@@ -1,0 +1,108 @@
+@startuml a
+start
+switch (Test?)
+case (one)
+  :A;
+case (two)
+  :B;
+case (three)
+  :C;
+endswitch
+stop
+@enduml
+@startuml b
+start
+switch (Test?)
+case (one)
+  :A;
+case (two)
+  :B;
+endswitch
+stop
+@enduml
+@startuml c
+start
+switch (Test?)
+case (one)
+  :A;
+case (two)
+  :B;
+case ()
+  :Z;
+endswitch
+stop
+@enduml
+@startuml d
+start
+switch (Test?)
+case (one)
+  :A1;
+  :A2;
+case (two)
+  :B;
+endswitch
+:After;
+stop
+@enduml
+@startuml e
+start
+switch (Test?)
+case (only)
+  :A;
+endswitch
+stop
+@enduml
+@startuml f
+start
+switch (Test?)
+case (one)
+  :A;
+  stop
+case (two)
+  :B;
+endswitch
+stop
+@enduml
+@startuml g
+start
+switch (Test?)
+case (one)
+  :A;
+case (two)
+  :B;
+endswitch
+stop
+@enduml
+@startuml h
+start
+switch (A very long test condition?)
+case (a long case label)
+  :A;
+case (b)
+  :B;
+endswitch
+stop
+@enduml
+@startuml i
+start
+switch (T)
+endswitch
+stop
+@enduml
+@startuml j
+start
+switch (T)
+case (x)
+endswitch
+stop
+@enduml
+@startuml k
+start
+switch (T)
+case (x)
+  :A;
+else
+  :B;
+endswitch
+stop
+@enduml

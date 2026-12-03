@@ -1,0 +1,98 @@
+@startmindmap a
+* Root
+  * Sub1
+    * Sub1a
+    * Sub1b
+  * Sub2
+@endmindmap
+@startmindmap b
+* Root
+    * Sub1
+        * Sub1a
+    * Sub2
+@endmindmap
+@startmindmap c
+* Root
+	* Sub1
+		* Sub1a
+	* Sub2
+@endmindmap
+@startmindmap d
+* Root
+ * Sub1
+  * Sub1a
+ * Sub2
+@endmindmap
+@startmindmap e
+* Root
+** A
+  ** A1
+** B
+@endmindmap
+@startmindmap f
++ Root
+  + Sub1
+    + Sub1a
+  - Sub2
+@endmindmap
+@startmindmap g
+- Root
+  - Sub1
+  - Sub2
+@endmindmap
+@startmindmap h
+* Root
+  * Sub1
+      * Deep
+  * Sub2
+@endmindmap
+@startmindmap i
+* Root
+  * Sub1
+ * Odd
+@endmindmap
+@startmindmap j
+Root
+  Sub1
+  Sub2
+@endmindmap
+@startmindmap k
+* Root
+  * A
+    * A1
+  * B
+@endmindmap
+@startmindmap l
+* Root
+    * A
+      * A1
+@endmindmap
+@startmindmap m
+* Root
+  * A
+  * B
+    * C
+  * D
+@endmindmap
+@startmindmap n
+* Root
+  * A
+    * A1
+      * A11
+  * B
+@endmindmap
+@startmindmap o
+* Root
+** A
+ ** A1
+@endmindmap
+@startmindmap p
+* Root
+  * A
+** B
+@endmindmap
+@startmindmap q
+* Root
+  ** A
+  ** B
+@endmindmap

@@ -1,0 +1,92 @@
+@startmindmap a
++ R
+++ A
+++ B
+@endmindmap
+@startmindmap b
+- R
+-- A
+-- B
+@endmindmap
+@startmindmap c
+* R
+++ A
+++ B
+-- C
+-- D
+@endmindmap
+@startmindmap d
+* R
+** A
+-- B
+** C
+-- D
+** E
+@endmindmap
+@startmindmap e
++ R
+++ A
++++ A1
++++ A2
+-- B
+--- B1
+-- C
+@endmindmap
+@startmindmap f
+* R
+++ A
+-- B
+** C
+@endmindmap
+@startmindmap g
+* R
++ A
+- B
+@endmindmap
+@startmindmap h
++ R
+- L
+@endmindmap
+@startmindmap i
+* R
+** A
+** B
+-- C
+-- D
+-- E
+@endmindmap
+@startmindmap j
+* R
+++ A
+++ B
+++ C
+-- D
+@endmindmap
+@startmindmap k
+* R
+** A
+** B
+*** B1
+*** B2
+*** B3
+*** B4
+-- C
+@endmindmap
+@startmindmap l
+* R
+** A
+-- B
+--- B1
+--- B2
+--- B3
+--- B4
+@endmindmap
+@startmindmap m
+* R
+++ A
++++ A1
++++ A2
++++ A3
+-- B
+-- C
+@endmindmap

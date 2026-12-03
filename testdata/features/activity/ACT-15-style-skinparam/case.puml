@@ -1,0 +1,277 @@
+@startuml a
+<style>
+activityDiagram {
+  BackgroundColor lightblue
+}
+</style>
+start
+:A;
+stop
+@enduml
+@startuml b
+<style>
+activityDiagram {
+  activity {
+    BackgroundColor lightblue
+    LineColor red
+    FontColor blue
+    FontSize 16
+  }
+}
+</style>
+start
+:A;
+stop
+@enduml
+@startuml c
+<style>
+activityDiagram {
+  diamond {
+    BackgroundColor pink
+    LineColor red
+  }
+}
+</style>
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml
+@startuml d
+<style>
+activityDiagram {
+  arrow {
+    LineColor red
+    LineThickness 3
+  }
+}
+</style>
+start
+:A;
+:B;
+stop
+@enduml
+@startuml e
+<style>
+activityDiagram {
+  partition {
+    BackgroundColor pink
+    LineColor red
+  }
+}
+</style>
+start
+partition P {
+  :A;
+}
+stop
+@enduml
+@startuml f
+<style>
+activityDiagram {
+  swimlane {
+    BackgroundColor pink
+    LineColor red
+  }
+}
+</style>
+|L1|
+start
+:A;
+|L2|
+:B;
+stop
+@enduml
+@startuml g
+<style>
+activityDiagram {
+  note {
+    BackgroundColor pink
+  }
+}
+</style>
+start
+:A;
+note right: n
+stop
+@enduml
+@startuml h
+<style>
+element {
+  MinimumWidth 150
+}
+</style>
+start
+:A;
+:B;
+stop
+@enduml
+@startuml i
+<style>
+activityDiagram {
+  start { BackgroundColor red }
+  end { BackgroundColor red }
+}
+</style>
+start
+:A;
+stop
+@enduml
+@startuml j
+<style>
+activityDiagram {
+  .task {
+    BackgroundColor pink
+  }
+}
+</style>
+start
+:A; <<task>>
+:B;
+stop
+@enduml
+@startuml k
+<style>
+activityDiagram {
+  fork { BackgroundColor red }
+}
+</style>
+start
+fork
+  :A;
+fork again
+  :B;
+end fork
+stop
+@enduml
+@startuml l
+skinparam ActivityBackgroundColor lightblue
+skinparam ActivityBorderColor red
+skinparam ActivityFontColor blue
+skinparam ActivityFontSize 16
+start
+:A;
+stop
+@enduml
+@startuml m
+skinparam ActivityDiamondBackgroundColor pink
+skinparam ActivityDiamondBorderColor red
+skinparam ActivityDiamondFontColor blue
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml
+@startuml n
+skinparam ArrowColor red
+skinparam ActivityStartColor green
+skinparam ActivityEndColor blue
+start
+:A;
+stop
+@enduml
+@startuml o
+skinparam ActivityBarColor red
+skinparam PartitionBackgroundColor pink
+skinparam PartitionBorderColor red
+start
+fork
+  :A;
+fork again
+  :B;
+end fork
+partition P {
+  :C;
+}
+stop
+@enduml
+@startuml p
+skinparam roundCorner 0
+skinparam shadowing true
+start
+:A;
+stop
+@enduml
+@startuml q
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+start
+:A;
+stop
+@enduml
+@startuml r
+skinparam SwimlaneBorderColor red
+skinparam SwimlaneTitleBackgroundColor pink
+skinparam SwimlaneTitleFontColor blue
+|L1|
+start
+:A;
+|L2|
+:B;
+stop
+@enduml
+@startuml s
+skinparam NoteBackgroundColor pink
+skinparam NoteBorderColor red
+start
+:A;
+note right: n
+stop
+@enduml
+@startuml t
+skinparam monochrome true
+start
+:A;
+if (C?) then (y)
+  :B;
+else (n)
+  :D;
+endif
+stop
+@enduml
+@startuml u
+skinparam conditionStyle inside
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml
+@startuml v
+skinparam conditionStyle diamond
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml
+@startuml w
+skinparam conditionEndStyle hline
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml
+@startuml x
+skinparam ConditionEndStyle diamond
+start
+if (C?) then (y)
+  :A;
+else (n)
+  :B;
+endif
+stop
+@enduml

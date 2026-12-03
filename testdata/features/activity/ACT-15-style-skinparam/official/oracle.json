@@ -1,0 +1,140 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "97d8d2eb26d97e305205d94eb8e818bcb4f48bb8dd9ffc221ed03c4def8126ca",
+  "expanded_sha256": "3f894fcdd6d7e111544a9e22fd09e3b2732d0321bb9703f8a200b061319774ff",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1451,
+      "sha256": "9689cffd295029e0b43d35902359b82a92610f25deef9c7865d2c46f6a1690c6"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1365,
+      "sha256": "5cf9f71f1e449d413b2679692dafeafcceceb2a8de3930ae939d1470d6d2c8ba"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 3500,
+      "sha256": "2f52247ffe9c61d9315bd85a2272daddbbe91ed5616ec948be586f3b8de7e4b5"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1806,
+      "sha256": "8f45f2f1a5df9cf86125f5e2bcf513836b27bedec7272291d8337220a9ce35d0"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 1670,
+      "sha256": "e6a50be383d01b9b0ff6a567f5e3874d0965fa986ffce0d073ab083245de2a43"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 2621,
+      "sha256": "6015a428276f1e058d24b3722e16d34cf9404c4b157b3c825b0b0e1efa1e8618"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1836,
+      "sha256": "0fa7caab7ed9527004f3b8afff638880d38a37fc90f9cdb11f8524a27ec5bc08"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 1759,
+      "sha256": "a6441b9fe62a6874408d67547429a317a1ae40c842e02e225bb4aad30d9aa0e9"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1366,
+      "sha256": "449432cefcebc51e4b60cd4a66bb94f47b2e66f25e5d45472bc07c43cf2a1a80"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1813,
+      "sha256": "0413c8629c815b6d7ea48d44ebfc3b1c74e7e044d0598ab6a9749470d541503b"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 2823,
+      "sha256": "9963a7f96be0d84ba23a31a17c836337a2ec71231adc6ae648ba650cbdd5c57b"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 1365,
+      "sha256": "5cf9f71f1e449d413b2679692dafeafcceceb2a8de3930ae939d1470d6d2c8ba"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 3500,
+      "sha256": "c7a22141f0ae37c1dcf353721788c47c22b4c56d732facf260da56d613690ce6"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 1351,
+      "sha256": "12472e454dc7ff36ad2288cacb549baac478bec709c812af87762fffe6abee4f"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 3599,
+      "sha256": "c5fa89f223bd8caeb3ae0199f9627eb9a5d67f304156c24e5039fe5b2614be27"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 1797,
+      "sha256": "ff7b4ea5e16f6eee12c7f2106d6413ef633da5e702523f9766101619666b143c"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 1403,
+      "sha256": "5b085166a41b0518187090049fbb403c0478c196f91cf12f3c77028076366f66"
+    },
+    {
+      "name": "r.svg",
+      "bytes": 2621,
+      "sha256": "05a865ff2cfca125d863d93ae716227392a5216e26c79a2acc6573efe5155051"
+    },
+    {
+      "name": "s.svg",
+      "bytes": 1830,
+      "sha256": "851889de3ff3348d12a4c5cbae57e1c25da0e44079e0289f3eee39fd7bde932c"
+    },
+    {
+      "name": "t.svg",
+      "bytes": 4159,
+      "sha256": "170bcfaded6b41171b974e70e2aff93890f8320be3ef375aaddb4597a1604ecd"
+    },
+    {
+      "name": "u.svg",
+      "bytes": 3506,
+      "sha256": "34f89fc7e36f157cc5a6bc8eab1013f2b28421da3d1971a725f5a4af47d11297"
+    },
+    {
+      "name": "v.svg",
+      "bytes": 3600,
+      "sha256": "c07157e17a94c9eb337d9a956453bcd73546c14283751410b4746edbac968e21"
+    },
+    {
+      "name": "w.svg",
+      "bytes": 3225,
+      "sha256": "18a747366c5ed2f3dcb5033ffca5beffc62697e973ce679392c941746c448d41"
+    },
+    {
+      "name": "x.svg",
+      "bytes": 3506,
+      "sha256": "34f89fc7e36f157cc5a6bc8eab1013f2b28421da3d1971a725f5a4af47d11297"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.1
+}

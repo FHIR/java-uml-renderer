@@ -1,0 +1,147 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9b83066ebde58646293b60c4c4953bdb2cc3fd9604917cd19ac20a05b1f2f793",
+  "expanded_sha256": "d696bb02fb52a898db00daa75c4df3df1e05b73360fc3fe900302d0cf00f44b9",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 579,
+      "sha256": "531f0ba89b6b5e9c434fa09b702ab0058607577bf6bed848f90de20019ef35f7"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 924,
+      "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1281,
+      "sha256": "880aa7b9266df2df49bc33dc7781ae3961a3bf36c70ca741ba29b10a0fc23f34"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1636,
+      "sha256": "b87d89133a361b72066974c64f7f2b82fa95b0cbddf44f6600ade129a4b530c8"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 3202,
+      "sha256": "950221fa8504089c040048a6cc179e24812e9897318bd89827e8bfd64718a66e"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 2772,
+      "sha256": "a555469af49085bf0382fc0e4c36f6b132c864e5d988e8cc914b60dc4188a152"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 983,
+      "sha256": "5173d914114e4c7bd1e997b9d24d07f05d423430a0095c6a8c05722a4f0cc89d"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1513,
+      "sha256": "837099d1c571b1eee23d3b1b9d6a51da34998887133f78b9b600b68cbf148c7f"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1802,
+      "sha256": "00fb92af9812f61f40dc99479d24699b528b14fad10d610c86ecace02fea370c"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 1281,
+      "sha256": "e2aa6e43566026f0eb6880fd402d5457688aa3cb28a7505594a48f7355e9a9af"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 1119,
+      "sha256": "d6108b8c551856388d59d3f348e9a2b4e39640741a6b71e53823ddc3b4dcedaa"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 924,
+      "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 1281,
+      "sha256": "880aa7b9266df2df49bc33dc7781ae3961a3bf36c70ca741ba29b10a0fc23f34"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1636,
+      "sha256": "b87d89133a361b72066974c64f7f2b82fa95b0cbddf44f6600ade129a4b530c8"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 3115,
+      "sha256": "a3944623e23c5b4e4ff2e6efa27f8504e2738cb14881f5e582f30d76fcd879a2"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 3189,
+      "sha256": "bbf7a57c79089b4cde9f00331c9aabcbab8f3a35a57a1503296b994d2b63def2"
+    },
+    {
+      "name": "r.svg",
+      "bytes": 3180,
+      "sha256": "397222b62cbf862e19a0d0a0f0a4ed2ee3eaf34f999c1967b1812a57bdc9f31c"
+    },
+    {
+      "name": "s.svg",
+      "bytes": 4740,
+      "sha256": "3b2dfa0bd987baf7b5150a95b99ea5d0d624c431d546161cffaf92c8eb80ba16"
+    },
+    {
+      "name": "t.svg",
+      "bytes": 3214,
+      "sha256": "d07041bb1dc3395a6af23dc63b9abd13474edd488b28233293917da8f68633c4"
+    },
+    {
+      "name": "u.svg",
+      "bytes": 632,
+      "sha256": "04de6c5a9867ba9b440f2a3db7f2a384d1853c3a9b8184110c29278e7afe4c67"
+    },
+    {
+      "name": "v.svg",
+      "bytes": 4736,
+      "sha256": "e473accce45fccc0217a9cd38dd33e861937926413fc37287d081cade01d8c35"
+    },
+    {
+      "name": "w.svg",
+      "bytes": 1280,
+      "sha256": "e6c4eb316b1ffab3947d77c403dd6fb3fe80233b14b00cae7f707a343e53bc7a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 41,
+      "message": "PlantUML: Bad indentation (Assumed diagram type: mindmap)"
+    },
+    {
+      "line": 166,
+      "message": "PlantUML: error42L (Assumed diagram type: mindmap)"
+    },
+    {
+      "line": 172,
+      "message": "PlantUML: error42L (Assumed diagram type: mindmap)"
+    },
+    {
+      "line": 178,
+      "message": "PlantUML: Bad indentation (Assumed diagram type: mindmap)"
+    }
+  ],
+  "seconds": 0.9
+}

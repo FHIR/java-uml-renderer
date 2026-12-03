@@ -1,0 +1,180 @@
+@startmindmap a
+* R
+@endmindmap
+@startmindmap b
+* R
+** A
+@endmindmap
+@startmindmap c
+* R
+** A
+** B
+@endmindmap
+@startmindmap d
+* R
+** A
+** B
+** C
+@endmindmap
+@startmindmap e
+* R
+** A
+*** A1
+*** A2
+** B
+*** B1
+**** B11
+***** B111
+@endmindmap
+@startmindmap f
+* R
+** A
+** B
+*** B1
+*** B2
+*** B3
+** C
+@endmindmap
+@startmindmap g
+* R
+*** Skipped
+** Normal
+@endmindmap
+@startmindmap h
+** Not a root
+** Second
+@endmindmap
+@startmindmap i
+* R1
+** A
+* R2
+** B
+@endmindmap
+@startmindmap j
+* Root with a rather long label here
+** short
+** a considerably longer child label than the others
+*** x
+@endmindmap
+@startmindmap k
+* R
+**
+** B
+@endmindmap
+@startmindmap l
+* R
+** A
+* 
+@endmindmap
+@startmindmap m
+*R
+**A
+@endmindmap
+@startmindmap n
+* R
+ ** A
+	** B
+@endmindmap
+@startmindmap o
+* R
+** A
+
+** B
+
+
+** C
+@endmindmap
+@startmindmap p
+* Row 1
+** a
+** b
+** c
+** d
+** e
+** f
+** g
+@endmindmap
+@startmindmap q
+* R
+** A
+*** A1
+**** x1
+**** x2
+**** x3
+*** A2
+** B
+@endmindmap
+@startmindmap r
+* R
+** A
+*** A1
+*** A2
+**** y1
+**** y2
+**** y3
+** B
+@endmindmap
+@startmindmap s
+* R
+** A
+*** A1
+**** x1
+**** x2
+**** x3
+*** A2
+**** y1
+**** y2
+**** y3
+** B
+*** z1
+@endmindmap
+@startmindmap t
+* R
+** A
+** B
+*** B1
+**** b11
+**** b12
+**** b13
+**** b14
+@endmindmap
+@startmindmap u
+* Long root text for width probing
+@endmindmap
+@startmindmap v
+* R
+** A
+*** A1
+**** x1
+**** x2
+**** x3
+*** A2
+** B
+*** B1
+**** y1
+**** y2
+**** y3
+@endmindmap
+@startmindmap w
+* R
+*** S
+*** T
+@endmindmap
+@startmindmap x
+* R
+** A
+**** B
+** C
+@endmindmap
+@startmindmap y
+* R
+** A
+**** B
+*** C
+@endmindmap
+@startmindmap z
+* R
+*** S
+**** T
+** U
+@endmindmap

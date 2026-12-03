@@ -1,0 +1,140 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ae1810659d28160b8842d5694252f144025a800d9b596be640b791e042f1ed45",
+  "expanded_sha256": "34f2874d2b0ffcd452f4b6b3850ad2cbb09235822e84083ef1462c7adf285c38",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1298,
+      "sha256": "8cc8380c4093b02c4182cc412e9e03f69d212ea3fb0e818307767aff47cca26f"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1636,
+      "sha256": "de3f35d02f67e1ef5506ee34b4529b946ce1d5717d53a602a075dcc359660051"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1670,
+      "sha256": "e688e12be0dc7359872a913ba2d76dd4f460129c806137896b6ce6fff9cd2246"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 874,
+      "sha256": "c3b3119603a8dab5adf5f6ee477f85e6f8f2274298c2d53bf6264fc4604fa1a0"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 1655,
+      "sha256": "2aeaa909305d0badb913df302ee5f0fe3cd5c1eca33dd824930ba09aabf7b87d"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 1148,
+      "sha256": "f11ac3842cf9abfd4fac2f13f580cf514de30ed5e66f2b92850c604b1bb2daad"
+    },
+    {
+      "name": "g.svg",
+      "bytes": 1275,
+      "sha256": "4af13b71b08505473bde4ee72ae274ee5af687d7918f82b87562f19d1c7d894f"
+    },
+    {
+      "name": "h.svg",
+      "bytes": 1633,
+      "sha256": "2c2a8a3b3136dabfece40dd07adc2a51ae5b1a0e5dcd45a541b706bb20803eb9"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 1636,
+      "sha256": "265e6364cfcd9d66859d6a84e8893df31ef26f363304382d5b98ddbc781fbf6d"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1003,
+      "sha256": "1354ec1d94b0175f56ddda7bd5b77fdcc08d3f9c1ae6e035f7fa7a56c48a86e8"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 924,
+      "sha256": "bae18d311153e61abcdf817e27d34dadcdca1289ea3393abdc11de5807488788"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 1655,
+      "sha256": "6b48f4d7b6b9eed48dc85e4442d3acf36fecd77fa27676481946ea97f8936bb9"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 1281,
+      "sha256": "ceed79167c00812c0fb1028a8060dafc53b090ce8f5c86ebbad10b007beb41f7"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 1662,
+      "sha256": "035eca00b33324c0845d2e9586c6f6f665c49cd8ff781ef742b0fa623ae1665f"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1028,
+      "sha256": "8a086d55e64e36b0d3b2b5b48999d3009d526a50fda9cb110a9479807be99acc"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 1468,
+      "sha256": "a4916206251fc17f04889b61200d083f14d9dee9348231af194a5184e7a9445c"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 925,
+      "sha256": "384232ea59f08b392a951bf3a3e83eb91bf47637d7d0457bab7a476687d5319f"
+    },
+    {
+      "name": "r.svg",
+      "bytes": 918,
+      "sha256": "31fff96af9b7aa623dd40c856e52cd7f6050f50836ec9fa634e20c4f006a1031"
+    },
+    {
+      "name": "s.svg",
+      "bytes": 1291,
+      "sha256": "27ac45226bca009451ee06c04eef510708fcba165c4a2528c1a3f30f29de575f"
+    },
+    {
+      "name": "t.svg",
+      "bytes": 919,
+      "sha256": "c325a77c7b4b4b3a08e7d58eccbbd42d4f80134efb45c6eee13dfd0e95b3ad68"
+    },
+    {
+      "name": "u.svg",
+      "bytes": 928,
+      "sha256": "89242e7a31bab92f4be24a25d9279de24e99ed95f9dd9f12b80638d05883fc9f"
+    },
+    {
+      "name": "v.svg",
+      "bytes": 918,
+      "sha256": "c739437e4e1a4f6f20e240b6a7e34fe8c3fd22542c53f880f2d86f92ffa0f3e1"
+    },
+    {
+      "name": "w.svg",
+      "bytes": 792,
+      "sha256": "52e756853ab56dcf7aee514e3e507526b6fcd0f28090e701a553b4190d585a0f"
+    },
+    {
+      "name": "x.svg",
+      "bytes": 1073,
+      "sha256": "6048bd2f9b06e228f272a1180f6f3f0fb2d9c2c8ae9c838bbf4b0f411885a5a0"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.9
+}

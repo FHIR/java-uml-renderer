@@ -1,0 +1,114 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9c3e50105e924a90ed742e1b3d5a57b8dd69b660239a41339d83bf511b050e31",
+  "expanded_sha256": "37b316a97e85e46a0e8be10d4b21b19d05d36ab112c693d22fe9038abd926563",
+  "status": "error",
+  "images": [
+    {
+      "name": "a.svg",
+      "bytes": 1485,
+      "sha256": "0511b8c451da0b1c85c02dfc5188fe87a3ea7593a292dd10aaaac297a8937318"
+    },
+    {
+      "name": "b.svg",
+      "bytes": 1488,
+      "sha256": "f3fac97aed9c327e7beb18830fa87b7eb0c48ddcb9d37e965f00cdf2efd53cad"
+    },
+    {
+      "name": "c.svg",
+      "bytes": 1485,
+      "sha256": "9e84966945312ca2e52509a441007daeddec9eea85f9de2e781942ed428151aa"
+    },
+    {
+      "name": "d.svg",
+      "bytes": 1485,
+      "sha256": "a9dd55ba019eab9a93e7187f6ca72b73237f464f806c9223c95b84b5453e8b6f"
+    },
+    {
+      "name": "e.svg",
+      "bytes": 1485,
+      "sha256": "c109285d5dc8b59388504147ce1392060211b06b2348a73b2e0f349ef1073efa"
+    },
+    {
+      "name": "f.svg",
+      "bytes": 1485,
+      "sha256": "0ad0cb271884987ec42fcfdb7fe8a917362198beefee1d4e763e3ac2856d96aa"
+    },
+    {
+      "name": "i.svg",
+      "bytes": 4569,
+      "sha256": "1f114433766a26e45aefc559ad5815349186da414102c2de7a26058e50343594"
+    },
+    {
+      "name": "j.svg",
+      "bytes": 1410,
+      "sha256": "f80baa5d409b3516ade2bd68855209255a14d25b5e88ecd4cf9f61ab9cf1bed1"
+    },
+    {
+      "name": "k.svg",
+      "bytes": 1410,
+      "sha256": "ea722cbc32d91d5e5c25668b674c8add406d72a6f412b26526ea23a0c470df3c"
+    },
+    {
+      "name": "l.svg",
+      "bytes": 1522,
+      "sha256": "6fa47e53f9a016a74f215422d8642af73c757dd6165b68ca4aeecd1711b25754"
+    },
+    {
+      "name": "m.svg",
+      "bytes": 1396,
+      "sha256": "bf23df5e292ab6ec6130ff1b5dd5830717ad3d4b5681607e24002a495e235d26"
+    },
+    {
+      "name": "n.svg",
+      "bytes": 1396,
+      "sha256": "ecc975b99df298ae0d70f57e6980e68bf151259af845d31ce20dec54fe85514e"
+    },
+    {
+      "name": "o.svg",
+      "bytes": 1375,
+      "sha256": "4b52304fdcf6193a6eb3de2a4c543d4ed93e19987adec91d4e957dafe99f776e"
+    },
+    {
+      "name": "p.svg",
+      "bytes": 1346,
+      "sha256": "5b6f4672dab2362b7bd45d26840a56a1c2129a5e28ad36901ed6604af433b62d"
+    },
+    {
+      "name": "q.svg",
+      "bytes": 1366,
+      "sha256": "7e684ed7349afc9d2f85d263d183c9d44f0f1e8dd83c49f199702095c81e095b"
+    },
+    {
+      "name": "r.svg",
+      "bytes": 1410,
+      "sha256": "f80baa5d409b3516ade2bd68855209255a14d25b5e88ecd4cf9f61ab9cf1bed1"
+    },
+    {
+      "name": "s.svg",
+      "bytes": 1474,
+      "sha256": "d4c467049881ab708cef419bb7fa474a7b2ccf29087eeec72d21117559a2076d"
+    }
+  ],
+  "errors": [
+    {
+      "line": 40,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: activity)"
+    },
+    {
+      "line": 50,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 0.9
+}
