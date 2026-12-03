@@ -1419,6 +1419,7 @@ final class SequenceLayout {
       dv.boxX = MARGIN + (maxX - MARGIN - dv.boxWidth) / 2;
     }
     // boxes
+    out.lifeEnd = lifeEnd;
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
       maxX = Math.max(maxX, bf.x2);
@@ -1470,6 +1471,12 @@ final class SequenceLayout {
       }
       bf.x1 = h1.left - 4;
       bf.x2 = bf.x1 + w;
+      for (Placed.Message m : out.messages) {
+        if (m.self && m.fromIndex >= first && m.fromIndex <= last) {
+          double end = Math.max(m.loopOut + 8, m.label == null ? 0 : m.labelX + m.labelWidth);
+          bf.x2 = Math.max(bf.x2, end + 12);
+        }
+      }
       bf.y1 = top0 + 1;
       bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 8;
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
