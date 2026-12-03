@@ -63,6 +63,15 @@ public final class TextDrawing {
   /** As above; the small squares of tree items are filled with {@code backdrop} (the block's background). */
   public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
       TextMeasurer measurer, Paint backdrop) {
+    return draw(layout, ox, oy, defaultFill, measurer, backdrop, false);
+  }
+
+  /**
+   * As above; with {@code edgeSpaces} the blanks stripped from either end of a run are drawn as one-space texts of
+   * their own (the reference output does this in word-wrapped labels, decision 0070).
+   */
+  public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
+      TextMeasurer measurer, Paint backdrop, boolean edgeSpaces) {
     List<Element> out = new ArrayList<>();
     for (TextLayout.Box b : layout.boxes()) {
       if (b.fill() != null && !b.fill().isTransparent()) {
@@ -114,12 +123,18 @@ public final class TextDrawing {
       String family = FontSpec.DEFAULT_FAMILY.equals(font.family()) ? null : font.family();
       TextRun run = new TextRun(x, oy + t.baseline(), core, family, font.size(), fill, font.bold(),
           font.italic(), deco, width);
+      if (edgeSpaces && lead > 0 && s.charAt(0) == ' ') {
+        out.add(blank(ox + t.x(), oy + t.baseline(), family, font, defaultFill));
+      }
       if (st.link() != null) {
         String tip = st.link().tooltip() == null || st.link().tooltip().isEmpty()
             ? st.link().url() : st.link().tooltip();
         out.add(new Anchor(st.link().url(), tip, "_top", List.of(run)));
       } else {
         out.add(run);
+      }
+      if (edgeSpaces && s.endsWith(" ")) {
+        out.add(blank(x + width, oy + t.baseline(), family, font, defaultFill));
       }
     }
     for (TextLayout.Bullet b : layout.bullets()) {
@@ -134,5 +149,9 @@ public final class TextDrawing {
       out.add(new Line(x + 8, oy + t.fromY(), x + 8, cy, thin));
     }
     return out;
+  }
+
+  private static TextRun blank(double x, double y, String family, FontSpec font, Paint fill) {
+    return new TextRun(x, y, " ", family, font.size(), fill, font.bold(), font.italic(), Decoration.NONE, Double.NaN);
   }
 }

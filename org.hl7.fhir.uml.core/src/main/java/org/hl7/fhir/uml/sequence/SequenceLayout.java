@@ -235,12 +235,13 @@ final class SequenceLayout {
     Selector sel = st.plain();
     msgFont = st.look("arrow", sel, 13, false).font();
     noteFont = st.look("note", sel, 13, false).font();
-    groupFont = st.look("group", sel, 13, false).font();
-    groupSmallFont = st.look("groupheader", sel, 11, true).font();
+    // the tab text reads GroupHeaderFont*, the secondary label and the else text GroupFont* (decision 0070)
+    groupFont = st.look("groupheader", sel, 13, true).font();
+    groupSmallFont = st.look("group", sel, 11, true).font();
     dividerFont = st.look("divider", sel, 13, true).font();
     delayFont = st.look("delay", sel, 11, false).font();
     refFont = st.look("reference", sel, 12, false).font();
-    numberFont = st.look("autonumber", sel, 13, true).font();
+    numberFont = msgFont; // the number takes the message font (corpus tewhatuora ArrowFontSize 16)
     boxFont = st.look("box", sel, 13, true).font();
     pad = st.number("padding", sel, 0);
     out.pad = pad;
@@ -319,7 +320,17 @@ final class SequenceLayout {
       h.sourceLine = p.source() == null ? 0 : p.source().line();
       Selector sel = st.selector(p.stereotype());
       boolean actor = p.kind() == ParticipantKind.ACTOR;
-      SeqStyle.Look look = st.look(actor ? "actor" : "participant", sel, 14, false);
+      // control, entity, boundary and database read their own font skinparams, not the participant ones (corpus
+      // tewhatuora: ParticipantFontSize 16 leaves a control name at 14, decision 0070)
+      String fontKey = switch (p.kind()) {
+        case ACTOR -> "actor";
+        case CONTROL -> "control";
+        case ENTITY -> "entity";
+        case BOUNDARY -> "boundary";
+        case DATABASE -> "database";
+        default -> "participant";
+      };
+      SeqStyle.Look look = st.look(fontKey, sel, 14, false);
       FontSpec f = look.font();
       StringBuilder text = new StringBuilder();
       String stereo = stereotypeText(p.stereotype());
@@ -333,6 +344,8 @@ final class SequenceLayout {
       }
       // a name written between double angle brackets is shown with guillemets (corpus)
       String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
+      // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
+      shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
       TextLayout lay = tx.block(shown, f, Align.CENTER, 0);
       h.name = lay;
       String tt = text.toString();
@@ -1118,6 +1131,11 @@ final class SequenceLayout {
     }
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
+    if (!raw.contains("|")) {
+      // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q)
+      raw = String.join("\n", java.util.Arrays.stream(raw.split("\n", -1)).map(l -> l.isEmpty() ? SeqText.NOTE_BLANK : l)
+          .toList());
+    }
     FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
@@ -1391,7 +1409,8 @@ final class SequenceLayout {
     double w = Math.max(63.92, pr.textWidth + 8);
     pr.minWidth = w;
     if (hi > lo) {
-      constraints.add(new Constraint(lo, hi, w - 18.86));
+      // the frame runs from 2 inside the left head to 2 inside the right head (decision 0070)
+      constraints.add(new Constraint(lo, hi, w - out.heads.get(lo).width / 2 - out.heads.get(hi).width / 2 + 4));
     }
     minX[lo] = Math.max(minX[lo], 12 + 9.83);
     out.order.add(pr);
@@ -1479,7 +1498,16 @@ final class SequenceLayout {
     for (int i = 0; i + 1 < n; i++) {
       gap[i] = out.heads.get(i).width / 2 + out.heads.get(i + 1).width / 2 + 10;
     }
+    boxPadding(gap);
     // adjacent constraints first, then wider spans
+    // a note right of the right-most participant a frame touches keeps the next lifeline outside the frame, which
+    // ends 21 beyond the note (corpus davinci-epdx; decision 0070)
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
+          && ns.frame.maxIndex <= ns.i1) {
+        gap[ns.i1] = Math.max(gap[ns.i1], 5 + ns.tw + 20 + 30.5);
+      }
+    }
     List<Constraint> cs = new ArrayList<>(constraints);
     // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
     for (Placed.Message m : allMessages) {
@@ -1502,7 +1530,6 @@ final class SequenceLayout {
         gap[c.hi - 1] += c.dist - sum;
       }
     }
-    boxPadding(gap);
     // pairwise note needs (over two participants)
     for (NoteSpec ns : noteSpecs) {
       if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1 && ns.pairNeed > 0) {
@@ -1523,7 +1550,7 @@ final class SequenceLayout {
           // a note left of a participant starts 30 after the previous lifeline (evidence: corpus notes left of
           // the second participant)
           for (NoteSpec ns : noteSpecs) {
-            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i) {
+            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1) {
               x[i] = Math.max(x[i], x[i - 1] + 36 + ns.tw + 20);
             }
           }
@@ -1668,8 +1695,8 @@ final class SequenceLayout {
       Placed.Head h2 = out.heads.get(r.index2);
       double w = Math.max(63.92, r.textWidth + 8);
       if (r.index2 > r.index1) {
-        r.x1 = Math.max(12, h1.x - 9.83);
-        r.x2 = Math.max(h2.x + 9.03, r.x1 + w);
+        r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
+        r.x2 = Math.max(h2.x + h2.width / 2 - 2, r.x1 + w);
       } else {
         r.x1 = h1.x - 9.03;
         r.x2 = r.x1 + w;
@@ -1812,7 +1839,7 @@ final class SequenceLayout {
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + 15
+        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
             + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
         any = true;
       } else if (o instanceof Placed.Ref r) {
