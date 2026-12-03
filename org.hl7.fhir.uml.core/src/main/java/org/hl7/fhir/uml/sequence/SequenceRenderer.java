@@ -1,0 +1,245 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.sequence;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.draw.DisplayList;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.FurnitureComposer;
+import org.hl7.fhir.uml.furniture.FurnitureMetrics;
+import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.model.CommonCommandParser;
+import org.hl7.fhir.uml.model.CommonCommands;
+import org.hl7.fhir.uml.model.CommonSettings;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.style.SkinparamReader;
+import org.hl7.fhir.uml.style.SkinparamStore;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.svg.SvgDocument;
+import org.hl7.fhir.uml.svg.SvgWriter;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Renders one preprocessed block as a sequence diagram: parse, style, layout, drawing, furniture, SVG. Never throws;
+ * every problem becomes an {@link Issue}. A block that is not a sequence diagram comes back with
+ * {@link ParseResult.Outcome#NOT_SEQUENCE} and no pages (the type detector owns that decision).
+ */
+public final class SequenceRenderer {
+
+  /** One image of the block (a diagram with {@code newpage} has several). */
+  public record Page(int index, String svg) {
+  }
+
+  /** The outcome: pages (empty on error or for another kind) and the issues found. */
+  public record Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues) {
+    public Result {
+      pages = List.copyOf(pages);
+      issues = List.copyOf(issues);
+    }
+  }
+
+  private SequenceRenderer() {
+  }
+
+  /** Renders with the JDK measurer. */
+  public static Result render(PreprocessResult pre, Limits limits) {
+    return render(pre, limits, new JdkTextMeasurer());
+  }
+
+  /** Renders a preprocessed block. */
+  public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    ParseResult pr = SequenceParser.parse(pre, limits);
+    if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
+      return new Result(pr.outcome(), List.of(), pr.issues());
+    }
+    List<Issue> issues = new ArrayList<>(pr.issues());
+    SequenceDiagram d = pr.diagram().get();
+    List<SvgDocument> docs = new ArrayList<>();
+    try {
+      SkinparamStore sp = new SkinparamStore();
+      SkinparamReader reader = new SkinparamReader(sp);
+      CommonCommandParser common = new CommonCommandParser();
+      replay(d.directives(), reader, common);
+      reader.finish();
+      common.finish();
+      StyleResolver style = StyleResolver.withDefaults(null, sp);
+      SeqStyle seq = new SeqStyle(style);
+      SeqText text = new SeqText(measurer);
+      CommonCommands commands = common.build();
+      CommonSettings settings = CommonSettings.from(style);
+      List<String> banner = banner(sp, d);
+      int blockStart = pre.block() == null ? 0 : pre.block().startLine();
+      int pages = Math.max(1, d.pageCount());
+      for (int page = 0; page < pages; page++) {
+        double offset = 0;
+        Placed.Banner b = null;
+        if (!banner.isEmpty()) {
+          double w = 0;
+          for (String l : banner) {
+            w = Math.max(w, measurer.width(l, new org.hl7.fhir.uml.text.FontSpec("monospace", 10, false, false)));
+          }
+          double h = 5 + 11.64 * banner.size();
+          b = new Placed.Banner(banner, w + 10, h);
+          offset = h + 5;
+        }
+        Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset);
+        placed.banner = b;
+        Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart);
+        CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
+        FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
+            FurnitureMetrics.SEQUENCE);
+        DisplayList list = fr.list();
+        docs.add(SvgWriter.write(list, fr.options("")));
+      }
+    } catch (SequenceLayout.LayoutTimeout e) {
+      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0, "layout budget exceeded"));
+      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
+    } catch (RuntimeException e) {
+      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0,
+          "internal error while drawing the sequence diagram: " + e));
+      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
+    }
+    List<Page> out = new ArrayList<>();
+    for (int i = 0; i < docs.size(); i++) {
+      out.add(new Page(i, docs.get(i).text()));
+    }
+    return new Result(ParseResult.Outcome.SEQUENCE, out, issues);
+  }
+
+  private static CommonCommands pageCommands(CommonCommands c, SequenceDiagram d, int page) {
+    int k = 0;
+    CommonCommands.FurnitureText title = null;
+    for (Item it : d.items()) {
+      if (it instanceof Item.NewPage np) {
+        k++;
+        if (k == page) {
+          title = np.title() == null || np.title().isBlank() ? null
+              : new CommonCommands.FurnitureText(np.title(), null, 0);
+          break;
+        }
+      }
+    }
+    return new CommonCommands(title, c.header(), c.footer(), c.caption(), c.legend(), c.scale(),
+        c.visibilities());
+  }
+
+  private static List<String> banner(SkinparamStore sp, SequenceDiagram d) {
+    List<String> lines = new ArrayList<>();
+    var pad = sp.get("participantpadding");
+    if (pad.isPresent()) {
+      lines.add("'skinparam ParticipantPadding' is ignored: use a style instead");
+      lines.add("<style>");
+      lines.add("participant {");
+      lines.add("Padding " + pad.get());
+      lines.add("}");
+      lines.add("</style>");
+    } else if (hasLegacySlashNote(d.items())) {
+      lines.add("The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.");
+    }
+    return lines;
+  }
+
+  private static boolean hasLegacySlashNote(List<Item> items) {
+    for (Item it : items) {
+      if (it instanceof Item.Note n && n.legacySlash()) {
+        return true;
+      }
+      if (it instanceof Item.Group g) {
+        for (Item.Branch b : g.branches()) {
+          if (hasLegacySlashNote(b.items())) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Feeds the parser's raw directives to the style and common-command readers as the lines they were written as. Each
+   * line is offered to the skinparam reader first, then to the common-command reader (decisions 0012 and 0013).
+   */
+  static void replay(List<Directive> directives, SkinparamReader reader, CommonCommandParser common) {
+    for (Directive dv : directives) {
+      int line = dv.source() == null ? 0 : dv.source().line();
+      for (String l : lines(dv)) {
+        if (!reader.accept(line, l)) {
+          common.accept(line, l);
+        }
+      }
+    }
+  }
+
+  private static List<String> lines(Directive dv) {
+    List<String> out = new ArrayList<>();
+    String kw = dv.keyword();
+    switch (kw) {
+      case "title", "caption", "header", "footer" -> {
+        String align = dv.option().isEmpty() ? "" : dv.option() + " ";
+        if (!dv.body().isEmpty() || dv.text().isEmpty()) {
+          out.add(align + kw);
+          out.addAll(dv.body());
+          out.add("end " + kw);
+        } else {
+          out.add(align + kw + " " + dv.text());
+        }
+      }
+      case "legend" -> {
+        String opt = dv.option().strip();
+        String vertical = "";
+        String horizontal = "";
+        for (String w : opt.split("\\s+")) {
+          String x = w.toLowerCase(Locale.ROOT);
+          if (x.equals("top") || x.equals("bottom")) {
+            vertical = x;
+          } else if (x.equals("left") || x.equals("right") || x.equals("center")) {
+            horizontal = x;
+          }
+        }
+        out.add(("legend " + vertical + " " + horizontal).strip());
+        out.addAll(dv.body());
+        out.add("end legend");
+      }
+      case "skinparam" -> {
+        if (!dv.option().isEmpty()) {
+          out.add("skinparam " + dv.option() + " {");
+          out.addAll(dv.body());
+          out.add("}");
+        } else {
+          out.add("skinparam " + dv.text());
+        }
+      }
+      case "hide", "show", "scale" -> out.add(kw + " " + dv.text());
+      default -> {
+        // style, theme, sprite, mainframe, skin, direction: not handled by the sequence engine yet
+      }
+    }
+    return out;
+  }
+}

@@ -297,8 +297,8 @@ Title text after the keyword:
 
 - `alt`, `opt`, `loop`, `par`, `break`, `critical`: the keyword is the tab text; the title is the secondary label `[title]` (bold 11 px) (SEQ-19/a, c, f, g).
 - `group`: the title replaces the keyword in the tab (`group my group` shows `my group`, SEQ-19/d); a `[text]` after the title is the secondary label (`group Title [secondary label]`, SEQ-20/a). `group Order [[#node1{tip} details]]`
-  (the publisher form) shows `Order` in the tab and the link text `details` as the secondary label `[`, link, `]` (SEQ-20/j, k; the publisher suite).
-- `group#pink g` fills the tab (SEQ-20/i). `loop #lightblue 3 times` colours the frame **body** with a `rect` under it (fill and stroke `#ADD8E6`) and the label is `[3 times]` (SEQ-20/g).
+  (the publisher form) shows `Order` in the tab and the link text `details` as the secondary label, drawn as written: a link with **no** brackets (SEQ-20/j, k; the publisher suite). The secondary label of every other form is wrapped in `[` `]` as source text: `group Title [label]` is one text `[label]` (SEQ-20/a), `group Title [[[url{tip} text]]]` is `[`, link, `]` (SEQ-20/e), `alt [[url]] cond` is `[`, link, `cond]` (SEQ-20/c) and `alt [cond]` becomes the link `cond` (SEQ-20/f). Measured in WP-1.10; decision 0016.
+- `group#pink g` (colour attached to the keyword) fills the tab (SEQ-20/i); `group #Pink title` (with a space) colours the frame body like `loop #lightblue` (corpus; WP-1.10). `loop #lightblue 3 times` colours the frame **body** with a `rect` under it (fill and stroke `#ADD8E6`) and the label is `[3 times]` (SEQ-20/g).
 - `alt [cond]` is interpreted as a link to `cond` (SEQ-20/f); no corpus file writes titles that way.
 - Creole in titles works (SEQ-20/h); `group [just secondary]` and `group [[url text]]` (no tab title) draw a degenerate tab (6.3).
 
@@ -359,7 +359,7 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 ### 8.4 Delays (SEQ-25)
 
 - `...` or `... text ...`: the lifelines are cut: the band starts `M + 8` and is 28 high with no text, 40.95 with one 11 px line, + 12.96 per further line; band segments use `stroke-dasharray:1,4`, the ordinary `5,5` resumes after. The next one-line message line is `M + 29.311 + band` (SEQ-25/a, b, d, h).
-- Text is centred over the whole diagram; a text wider than the diagram moves the participants so that they are centred on it (SEQ-25/e: lifelines 143.44 and 175.29 for a 292.77 text).
+- Text is centred between the first and the last lifeline, its top at band top + 14 (publisher `pause-steps`); a text wider than the diagram moves the participants so that they are centred on it (SEQ-25/e: lifelines 143.44 and 175.29 for a 292.77 text). A bar that a delay crosses is drawn as separate open boxes: each piece is a `rect` with the fill as stroke plus border `line`s on the two sides and, on the outer edge only, a top or bottom line; the lifeline hit `rect` is split at the same places (SEQ-25/g).
 - At the start or end of the diagram a delay keeps its 28 (SEQ-25/c). In a group it continues the frame (SEQ-25/f). `....` is accepted (SEQ-25/i). Creole in the text (SEQ-25/j).
 
 ### 8.5 Spacing (SEQ-26)
@@ -388,7 +388,7 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 - The linked run is wrapped in `<a target="_top" href xlink:href xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title xlink:title>`; its `text` is `fill="#00F"` `text-decoration="underline"`. The tooltip is the `{...}` text, else the URL. Text outside the markup stays separate runs (SEQ-38/f).
   Several links in one label are several `a`s (SEQ-38/k). A link with no text shows its URL (SEQ-38/e). Relative and fragment targets are kept (`page.html`, `#node1`, SEQ-38/g, r).
 - **A `javascript:` target is written as `href=""`** with the original in `title` (SEQ-38/n): the sandbox refuses it. Our allow-list rule (SEC-03) corresponds.
-- A participant whose whole name is a link keeps the box and links only the text, in head and tail; the lifeline `data-qualified-name` is the plain text (SEQ-38/c, h, q).
+- A participant whose whole name is a link keeps the box and links only the text, in head and tail; the lifeline `data-qualified-name` is the participant id (the alias), never the display text, with `@` and `/` written as `.` (SEQ-38/c, h, q; corpus). A link written after the declaration (`participant X as Y [[url text]]`) wraps the whole head and tail shape in the link and draws no link text (corpus).
 - Publisher anchors (`#a_X{Tip} Name X`, `#node1{tip} details`) are ordinary targets (SEQ-38/q, r, SEQ-20/j).
 
 ## 10. Skinparams (SEQ-30 to SEQ-37)

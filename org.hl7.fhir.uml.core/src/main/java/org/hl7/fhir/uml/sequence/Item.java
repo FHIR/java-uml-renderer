@@ -135,9 +135,11 @@ public sealed interface Item {
    * @param tabText text in the tab, raw (empty for a degenerate title)
    * @param label   the text drawn between {@code [ ]} after the tab, raw ({@code [[link]]} keeps its markup), or null
    * @param color   raw colour (frame body for most kinds, tab for {@code group#c}), or null
+   * @param tabColor whether the colour fills the tab (written attached to the keyword) rather than the frame body
    * @param branches at least one; a branch with a null condition is the main one
    */
-  record Group(GroupKind kind, String tabText, String label, String color, List<Branch> branches, SourceLine source)
+  record Group(GroupKind kind, String tabText, String label, String color, boolean tabColor, List<Branch> branches,
+      SourceLine source)
       implements Item {
     public Group {
       Objects.requireNonNull(kind, "kind");

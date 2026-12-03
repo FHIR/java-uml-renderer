@@ -1,0 +1,1788 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.sequence;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextLayout;
+
+/**
+ * Sequence layout (WP-1.9): turns a {@link SequenceDiagram} into a {@link Placed} model. The numbers come from
+ * {@code docs/spec/sequence.md}. Vertical positions depend only on text heights and are computed in one walk over the
+ * item tree (the cursor {@code cur} is the y of the previous message line, spec 3.1); horizontal positions come from
+ * a constraint list (spec 3.2, formula F1) solved left to right.
+ */
+final class SequenceLayout {
+
+  private static final double MARGIN = 10;
+  private static final double HEAD_PAD = 7;
+  private static final double BAR_W = 10;
+  private static final int MAX_DEPTH = 120;
+
+  private final SequenceDiagram d;
+  private final SeqStyle st;
+  private final SeqText tx;
+  private final Limits limits;
+  private final long deadline;
+  private final Placed out = new Placed();
+
+  private final List<Participant> parts = new ArrayList<>();
+  private final Map<String, Integer> index = new HashMap<>();
+  private int n;
+
+  // ---- fonts
+  private FontSpec msgFont;
+  private FontSpec noteFont;
+  private FontSpec groupFont;
+  private FontSpec groupSmallFont;
+  private FontSpec dividerFont;
+  private FontSpec delayFont;
+  private FontSpec refFont;
+  private FontSpec numberFont;
+  private FontSpec boxFont;
+  private double wrapWidth;
+  private boolean responseBelow;
+  private String align;
+
+  // ---- walk state
+  private double cur;
+  private double lastMsgY = Double.NaN;
+  private boolean autoActivate;
+  private int pendingReturn = -1;
+  private int msgCount;
+  private Placed.Message lastMessage;
+  private final List<Bar> openBars = new ArrayList<>();
+  private final List<Deque<Bar>> stacks = new ArrayList<>();
+  private final List<Bar> doneBars = new ArrayList<>();
+  private final Deque<int[]> callStack = new ArrayDeque<>();
+  private final List<Constraint> constraints = new ArrayList<>();
+  private double[] minX;
+  private double[] floorX;
+  private final List<Placed.Frame> frameStack = new ArrayList<>();
+  private final Set<Integer> createdPending = new HashSet<>();
+  private int createPendingIdx = -1;
+  private int numberMode;
+  private long[] numbers = {1};
+  private long numberStep = 1;
+  private String numberFormat;
+  private boolean numbering;
+  private long lastNumber;
+  private double headBottom;
+  private double top0;
+  private double lastBottom;
+  private final List<Placed.Message> allMessages = new ArrayList<>();
+  private final List<Object> frameContent = new ArrayList<>();
+  private final Map<Integer, Double> outgoingMax = new HashMap<>();
+  private double incomingMax;
+  private boolean hasIncoming;
+  private final List<Placed.Note> pendingNotes = new ArrayList<>();
+  private final List<NoteSpec> noteSpecs = new ArrayList<>();
+  private final List<DividerSpec> dividerSpecs = new ArrayList<>();
+  private double bottomExtra;
+  private int pageLimit;
+
+  /** A bar under construction. */
+  private static final class Bar {
+    final int idx;
+    final int level;
+    final double y1;
+    final String color;
+    double y2 = Double.NaN;
+
+    Bar(int idx, int level, double y1, String color) {
+      this.idx = idx;
+      this.level = level;
+      this.y1 = y1;
+      this.color = color;
+    }
+  }
+
+  private record Constraint(int lo, int hi, double dist) {
+  }
+
+  private static final class NoteSpec {
+    Item.Note item;
+    int i1;
+    int i2;
+    double y;
+    double h;
+    double tw;
+    TextLayout text;
+    int afterSelfLoop;
+    double w;
+    Placed.Frame frame;
+    boolean sameRow;
+    int sourceLine;
+    double loopRight;
+    int level;
+    double pairNeed;
+  }
+
+  private static final class DividerSpec {
+    Placed.Divider div;
+    Placed.Frame frame;
+  }
+
+  private SequenceLayout(SequenceDiagram d, SeqStyle st, SeqText tx, Limits limits) {
+    this.d = d;
+    this.st = st;
+    this.tx = tx;
+    this.limits = limits;
+    this.deadline = System.nanoTime() + limits.layoutBudget().toNanos();
+  }
+
+  /** Lays out one page of the diagram: the items between {@code newpage} statements numbered {@code page}. */
+  static Placed layout(SequenceDiagram d, SeqStyle style, SeqText text, Limits limits, int page, double yOffset) {
+    double[] floor = null;
+    if (d.pageCount() > 1) {
+      // every page draws all participants at the same places: the widest page decides
+      for (int p = 0; p < d.pageCount(); p++) {
+        SequenceLayout pre = new SequenceLayout(d, style, text, limits);
+        pre.pageLimit = p;
+        pre.top0 = MARGIN + yOffset;
+        pre.run();
+        List<Placed.Head> hs = pre.out.heads;
+        if (floor == null) {
+          floor = new double[hs.size()];
+        }
+        for (int i = 0; i < hs.size() && i < floor.length; i++) {
+          double g = i == 0 ? hs.get(0).x : hs.get(i).x - hs.get(i - 1).x;
+          floor[i] = Math.max(floor[i], g);
+        }
+      }
+    }
+    SequenceLayout l = new SequenceLayout(d, style, text, limits);
+    l.pageLimit = page;
+    l.top0 = MARGIN + yOffset;
+    l.floorX = floor;
+    l.run();
+    return l.out;
+  }
+
+  // ---------------------------------------------------------------------------------------------- setup
+
+  private void checkBudget() {
+    if (System.nanoTime() > deadline) {
+      throw new LayoutTimeout();
+    }
+  }
+
+  /** Thrown when the layout budget is exhausted. */
+  static final class LayoutTimeout extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    LayoutTimeout() {
+      super("layout budget exceeded", null, false, false);
+    }
+  }
+
+  private void run() {
+    Selector sel = st.plain();
+    msgFont = st.look("arrow", sel, 13, false).font();
+    noteFont = st.look("note", sel, 13, false).font();
+    groupFont = st.look("group", sel, 13, false).font();
+    groupSmallFont = st.look("groupheader", sel, 11, true).font();
+    dividerFont = st.look("divider", sel, 13, true).font();
+    delayFont = st.look("delay", sel, 11, false).font();
+    refFont = st.look("reference", sel, 12, false).font();
+    numberFont = st.look("autonumber", sel, 13, true).font();
+    boxFont = st.look("box", sel, 13, true).font();
+    double mm = st.number("maxmessagesize", sel, 0);
+    wrapWidth = mm > 0 ? mm : 0;
+    out.wrapped = wrapWidth > 0;
+    out.footbox = d.footbox() && !"strictuml".equalsIgnoreCase(st.string("style", st.plain()));
+    responseBelow = st.bool("responsemessagebelowarrow", sel, false);
+    out.responseBelow = responseBelow;
+    String a = st.string("messagealign", sel);
+    if (a == null) {
+      a = st.string("messagealignment", sel);
+    }
+    align = a == null ? "left" : a.strip().toLowerCase(Locale.ROOT);
+
+    chooseParticipants();
+    n = parts.size();
+    minX = new double[n];
+    for (int i = 0; i < n; i++) {
+      stacks.add(new ArrayDeque<>());
+    }
+    buildHeads();
+    walkPage();
+    solveAndPlace();
+  }
+
+  private void chooseParticipants() {
+    Set<String> used = new HashSet<>();
+    if (d.hideUnlinked()) {
+      collectUsed(d.items(), used);
+    }
+    for (Participant p : d.participants()) {
+      if (d.hideUnlinked() && !used.contains(p.id())) {
+        continue;
+      }
+      index.put(p.id(), parts.size());
+      parts.add(p);
+    }
+  }
+
+  private void collectUsed(List<Item> items, Set<String> used) {
+    ArrayDeque<List<Item>> work = new ArrayDeque<>();
+    work.add(items);
+    while (!work.isEmpty()) {
+      for (Item it : work.poll()) {
+        if (it instanceof Item.Message m) {
+          if (m.from() != null) {
+            used.add(m.from());
+          }
+          if (m.to() != null) {
+            used.add(m.to());
+          }
+        } else if (it instanceof Item.Note nt) {
+          used.addAll(nt.participants());
+        } else if (it instanceof Item.Ref r) {
+          used.addAll(r.participants());
+        } else if (it instanceof Item.Group g) {
+          for (Item.Branch b : g.branches()) {
+            work.add(b.items());
+          }
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- heads
+
+  private void buildHeads() {
+    double maxH = 0;
+    for (int i = 0; i < n; i++) {
+      Participant p = parts.get(i);
+      Placed.Head h = new Placed.Head();
+      h.index = i;
+      h.participant = p;
+      h.kind = p.kind();
+      h.sourceLine = p.source() == null ? 0 : p.source().line();
+      Selector sel = st.selector(p.stereotype());
+      boolean actor = p.kind() == ParticipantKind.ACTOR;
+      SeqStyle.Look look = st.look(actor ? "actor" : "participant", sel, 14, false);
+      FontSpec f = look.font();
+      StringBuilder text = new StringBuilder();
+      String stereo = stereotypeText(p.stereotype());
+      if (stereo != null) {
+        text.append("<i>«").append(stereo).append("»</i>").append('\n');
+      }
+      if (!p.body().isEmpty()) {
+        text.append(String.join("\n", p.body()));
+      } else {
+        text.append(p.display());
+      }
+      TextLayout lay = tx.block(text.toString(), f, Align.CENTER, 0);
+      h.name = lay;
+      String tt = text.toString();
+      int tb = 0;
+      while (tt.endsWith("\\n") || tt.endsWith("\n")) {
+        tt = tt.substring(0, tt.length() - (tt.endsWith("\n") ? 1 : 2));
+        tb++;
+      }
+      h.trailingBlank = tb;
+      h.nameWidth = lay.width();
+      h.plainName = p.id().replace('@', '.').replace('/', '.');
+      h.tooltip = plain(p.display());
+      h.stereotype = p.stereotype();
+      double tw = lay.width();
+      double th = lay.height();
+      switch (p.kind()) {
+        case ACTOR -> {
+          h.width = Math.max(tw + 6, 27);
+          h.height = 59 + th;
+        }
+        case BOUNDARY -> {
+          h.width = Math.max(tw + 6, 49);
+          h.height = 31 + th;
+        }
+        case CONTROL, ENTITY -> {
+          h.width = Math.max(tw + 6, 32);
+          h.height = 31 + th;
+        }
+        case DATABASE -> {
+          h.width = Math.max(tw + 6, 36);
+          h.height = 45 + th;
+        }
+        case COLLECTIONS -> {
+          h.width = tw + 2 * HEAD_PAD + 4;
+          h.height = th + 2 * HEAD_PAD + 4;
+        }
+        case QUEUE -> {
+          h.width = tw + 20;
+          h.height = th + 2 * HEAD_PAD;
+        }
+        default -> {
+          h.width = tw + 2 * HEAD_PAD;
+          h.height = th + 2 * HEAD_PAD;
+        }
+      }
+      h.hasTail = out.footbox;
+      out.heads.add(h);
+      if (!p.created()) {
+        maxH = Math.max(maxH, h.height);
+      }
+    }
+    // boxes shift the heads down
+    double boxShift = 0;
+    for (Box b : d.boxes()) {
+      boxShift = Math.max(boxShift, boxHeaderHeight(b));
+    }
+    headBottom = top0 + boxShift + maxH;
+    for (Placed.Head h : out.heads) {
+      h.top = h.participant.created() ? Double.NaN : headBottom - h.height;
+    }
+    cur = n == 0 ? top0 + 31.488 : headBottom + 1;
+    lastBottom = headBottom;
+  }
+
+  private double boxHeaderHeight(Box b) {
+    if (b.title() == null || b.title().isBlank()) {
+      return 4;
+    }
+    TextLayout t = tx.label(b.title(), boxFont, Align.CENTER, 0);
+    return t.height() + 5;
+  }
+
+  private static String stereotypeText(String s) {
+    if (s == null) {
+      return null;
+    }
+    String t = s.strip();
+    if (t.startsWith("(")) {
+      int q = t.indexOf(')');
+      if (q > 0) {
+        t = t.substring(q + 1).strip();
+      }
+    }
+    return t.isEmpty() ? null : t;
+  }
+
+  private static String plain(String raw) {
+    return org.hl7.fhir.uml.text.CreoleParser.parse(raw == null ? "" : raw).plainText().strip();
+  }
+
+  // ---------------------------------------------------------------------------------------------- walk
+
+  private int idx(String id) {
+    if (id == null) {
+      return -1;
+    }
+    Integer i = index.get(id);
+    return i == null ? -1 : i;
+  }
+
+  private void walkPage() {
+    // Items of the requested page.
+    List<Item> items = pageItems();
+    boolean firstPage = pageLimit == 0;
+    boolean lastPage = pageLimit >= d.pageCount() - 1;
+    if (!firstPage && n > 0) {
+      out.pageLines.add(new double[] {headBottom + 11});
+      cur += 13;
+    }
+    walk(items, null, 0);
+    if (!lastPage && n > 0) {
+      out.pageLines.add(new double[] {cur + 18});
+      cur += 12;
+    }
+    // close open bars
+    for (int i = 0; i < n; i++) {
+      for (Bar b : stacks.get(i)) {
+        b.y2 = Double.isNaN(lastMsgY) ? cur + 18 : Math.max(lastMsgY, cur) + 18;
+        b.y2 = cur + 18;
+        doneBars.add(b);
+      }
+      stacks.get(i).clear();
+    }
+  }
+
+  private List<Item> pageItems() {
+    List<Item> all = d.items();
+    if (d.pageCount() <= 1) {
+      return all;
+    }
+    List<Item> page = new ArrayList<>();
+    int p = 0;
+    for (Item it : all) {
+      if (it instanceof Item.NewPage) {
+        p++;
+        continue;
+      }
+      if (p == pageLimit) {
+        page.add(it);
+      }
+    }
+    return page;
+  }
+
+  private void walk(List<Item> items, Placed.Frame frame, int depth) {
+    for (Item it : items) {
+      checkBudget();
+      if (it instanceof Item.Message m) {
+        message(m, frame);
+      } else if (it instanceof Item.Return r) {
+        returnMessage(r, frame);
+      } else if (it instanceof Item.Lifecycle l) {
+        lifecycle(l);
+      } else if (it instanceof Item.Note nt) {
+        note(nt, frame);
+      } else if (it instanceof Item.Group g) {
+        if (depth >= MAX_DEPTH) {
+          for (Item.Branch b : g.branches()) {
+            walk(b.items(), frame, depth);
+          }
+        } else {
+          group(g, frame, depth);
+        }
+      } else if (it instanceof Item.Ref r) {
+        ref(r, frame);
+      } else if (it instanceof Item.Divider dv) {
+        divider(dv, frame);
+      } else if (it instanceof Item.Delay dl) {
+        delay(dl, frame);
+      } else if (it instanceof Item.Spacing sp) {
+        cur += sp.pixels();
+      } else if (it instanceof Item.AutoNumber an) {
+        autonumber(an);
+      } else if (it instanceof Item.AutoActivate aa) {
+        autoActivate = aa.on();
+      }
+    }
+  }
+
+  // ---- messages
+
+  private void message(Item.Message it, Placed.Frame frame) {
+    if (it.hidden() && it.from() == null && it.to() == null) {
+      return;
+    }
+    int a = it.from() == null ? -1 : idx(it.from());
+    int b = it.to() == null ? -1 : idx(it.to());
+    if (it.from() != null && a < 0 || it.to() != null && b < 0) {
+      return; // participant removed (hide unlinked cannot do this, but be safe)
+    }
+    Placed.Message pm = new Placed.Message();
+    pm.item = it;
+    pm.fromIndex = a;
+    pm.toIndex = b;
+    pm.leftTip = it.fromTip();
+    pm.rightTip = it.toTip();
+    pm.dotted = it.dotted();
+    pm.hidden = it.hidden();
+    pm.color = it.color();
+    pm.reversed = it.reversed();
+    pm.self = a >= 0 && a == b;
+    pm.sourceLine = it.source() == null ? 0 : it.source().line();
+    pm.idFrom = a >= 0 ? "part" + (parts.get(a).declarationIndex() + 1) : null;
+    pm.idTo = b >= 0 ? "part" + (parts.get(b).declarationIndex() + 1) : null;
+    messageCommon(pm, it.label(), frame, it.shortcuts(), it.reversed());
+  }
+
+  private void returnMessage(Item.Return r, Placed.Frame frame) {
+    int from;
+    int to;
+    int[] top = callStack.peek();
+    if (top != null) {
+      callStack.pop();
+      from = top[0];
+      to = top[1];
+      if (from == to && lastMessage != null && lastMessage.toIndex == from && lastMessage.fromIndex >= 0) {
+        to = lastMessage.fromIndex; // the caller was not known when the bar was opened
+      }
+      pendingReturn = from;
+    } else if (lastMessage != null && lastMessage.fromIndex >= 0 && lastMessage.toIndex >= 0) {
+      from = lastMessage.toIndex;
+      to = lastMessage.fromIndex;
+    } else {
+      return;
+    }
+    Placed.Message pm = new Placed.Message();
+    pm.fromIndex = from;
+    pm.toIndex = to;
+    pm.leftTip = Tip.NONE;
+    pm.rightTip = new Tip(Head.FILLED, Tip.Marker.NONE);
+    pm.dotted = true;
+    pm.self = from == to;
+    pm.sourceLine = r.source() == null ? 0 : r.source().line();
+    pm.idFrom = "part" + (parts.get(from).declarationIndex() + 1);
+    pm.idTo = "part" + (parts.get(to).declarationIndex() + 1);
+    pm.item = new Item.Message(parts.get(from).id(), parts.get(to).id(), End.PARTICIPANT, End.PARTICIPANT, Tip.NONE,
+        pm.rightTip, true, null, false, false, false, r.label(), List.of(), false, null, r.source());
+    messageCommon(pm, r.label(), frame, List.of(), false);
+  }
+
+  private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
+      boolean reversed) {
+    boolean labelled = labelRaw != null && !labelRaw.isBlank();
+    // number
+    String number = nextNumber();
+    pm.number = number;
+    TextLayout label = labelled ? tx.label(labelRaw, msgFont, Align.LEFT, wrapWidth) : null;
+    double numW = 0;
+    if (number != null) {
+      boolean bold = numberFormat == null || numberFormat.toLowerCase(Locale.ROOT).contains("<b>");
+      FontSpec nf = numberFont.withBold(bold);
+      pm.numberBold = bold;
+      numW = tx.width(number, nf);
+      pm.numberWidth = numW;
+    }
+    double lh = tx.lineHeight(msgFont);
+    double labelH = label == null ? (number != null ? lh : 0) : label.height();
+    if (label != null && number != null) {
+      labelH = Math.max(labelH, lh);
+    }
+    double labelW = label == null ? 0 : label.width();
+    double totalW = number == null ? labelW : (numW + (label == null ? 0 : 4 + labelW));
+    boolean below = responseBelow && reversed && !pm.self;
+    double y;
+    if (below) {
+      y = cur + 12 + (frame == null ? 0 : 0);
+      y = cur + 14 + labelH - 17.311 + 0;
+      y = Math.max(y, cur + 12);
+    } else {
+      y = cur + 14 + labelH;
+    }
+    // created participant: head at this message
+    int a = pm.fromIndex;
+    int b = pm.toIndex;
+    if (createPendingIdx >= 0 && b == createPendingIdx) {
+      Placed.Head h = out.heads.get(b);
+      h.top = y - (labelH + 6);
+      h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0);
+      h.tail = true;
+    }
+    pm.y = y;
+    pm.label = label == null ? null : new Placed.Block(label, 0, 0);
+    // levels before the shortcuts
+    int srcBefore = a >= 0 ? stacks.get(a).size() : 0;
+    int dstBefore = b >= 0 ? stacks.get(b).size() : 0;
+    boolean wasReturn = pendingReturn >= 0;
+    if (wasReturn) {
+      deactivateAt(pendingReturn, y);
+      pendingReturn = -1;
+    }
+    for (Shortcut s : shortcuts) {
+      int pi = idx(s.participant());
+      if (pi < 0) {
+        continue;
+      }
+      switch (s.action()) {
+        case ACTIVATE -> {
+          activate(pi, pm.self ? y + 13 : y, s.color());
+          callStack.push(new int[] {pi, a == pi ? b : a});
+        }
+        case DEACTIVATE -> deactivateAt(pi, y);
+        case DESTROY -> destroy(pi, y);
+        case CREATE -> {
+          // handled through createPendingIdx
+        }
+      }
+    }
+    if (autoActivate && !wasReturn && b >= 0 && a >= 0 && shortcuts.stream().noneMatch(s -> s.action() == LifecycleAction.ACTIVATE)) {
+      int[] top = callStack.peek();
+      if (pm.dotted && top != null && top[0] == a && top[1] == b) {
+        // a dotted reply to the caller ends the call
+        callStack.pop();
+        deactivateAt(a, y);
+      } else {
+        activate(b, pm.self ? y + 13 : y, null);
+        callStack.push(new int[] {b, a});
+      }
+    }
+    pm.srcLevel = srcBefore;
+    pm.srcLevelAfter = a >= 0 ? stacks.get(a).size() : 0;
+    pm.dstLevel = b >= 0 ? stacks.get(b).size() : 0;
+    if (pm.dstLevel < dstBefore && a != b) {
+      pm.dstLevel = dstBefore;
+    }
+    if (createPendingIdx >= 0 && b == createPendingIdx) {
+      pm.createdTarget = true;
+      createPendingIdx = -1;
+    }
+    // vertical pitch
+    cur = y + (pm.self ? 13 : 0);
+    lastMsgY = y;
+    lastMessage = pm;
+    msgCount++;
+    out.messages.add(pm);
+    allMessages.add(pm);
+    pm.labelWidth = totalW;
+    pm.labelHeight = labelH;
+    if (frame != null) {
+      frame.contents.add(pm);
+      noteFrameIndices(frame, a, b);
+    }
+    addMessageConstraints(pm, totalW, reversed);
+  }
+
+  private void noteFrameIndices(Placed.Frame f, int a, int b) {
+    for (Placed.Frame x = f; x != null; x = x.parent) {
+      for (int i : new int[] {a, b}) {
+        if (i >= 0) {
+          x.minIndex = Math.min(x.minIndex, i);
+          x.maxIndex = Math.max(x.maxIndex, i);
+        }
+      }
+    }
+  }
+
+  private void addMessageConstraints(Placed.Message pm, double w, boolean reversed) {
+    int a = pm.fromIndex;
+    int b = pm.toIndex;
+    if (pm.hidden && w == 0) {
+      return;
+    }
+    if (a >= 0 && b >= 0 && a != b) {
+      int lo = Math.min(a, b);
+      int hi = Math.max(a, b);
+      double need = w + 24;
+      if (w == 0 && pm.number == null) {
+        need = 0;
+      }
+      // target activated: label-driven distance grows by 5
+      need += 5 * pm.dstLevel + (a < b ? 0 : pm.srcLevel > 0 ? 5 : 0);
+      if (parts.get(hi).created() && b == hi && lo == hi - 1) {
+        need += out.heads.get(hi).width / 2;
+        constraints.add(new Constraint(lo, hi, need));
+      } else if (need > 0) {
+        constraints.add(new Constraint(lo, hi, need));
+      }
+    } else if (a >= 0 && a == b) {
+      // self message: next lifeline is at least x0 + 50 or label end + 7 away
+      double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
+      double loop = 42 + (pm.srcLevelAfter > pm.srcLevel ? 5 : 0);
+      double need = Math.max(x0off + loop + 8, x0off + 7 + w + 7);
+      if (a + 1 < n) {
+        constraints.add(new Constraint(a, a + 1, need));
+      }
+      pm.selfNeed = need;
+    } else if (a < 0 && b >= 0 && pm.item.fromEnd() == End.LEFT_BORDER) {
+      // incoming: A at >= 10 + w + 24
+      minX[b] = Math.max(minX[b], MARGIN + w + 24);
+      pm.incoming = true;
+      hasIncoming = true;
+    } else if (b < 0 && a >= 0 && pm.item.toEnd() == End.RIGHT_BORDER) {
+      outgoingMax.merge(a, w, Math::max);
+      pm.outgoing = true;
+    } else if (b < 0 && a >= 0) {
+      pm.stub = true;
+    } else if (a < 0 && b >= 0) {
+      pm.stub = true;
+    }
+  }
+
+  // ---- numbering
+
+  private void autonumber(Item.AutoNumber an) {
+    switch (an.mode()) {
+      case STOP -> numbering = false;
+      case RESUME -> {
+        numbering = true;
+        if (an.format() != null) {
+          numberFormat = an.format();
+        }
+        if (an.step() != null) {
+          numberStep = an.step();
+        }
+        numbers = new long[] {lastNumber + numberStep};
+      }
+      case INC -> {
+        numbering = true;
+      }
+      default -> {
+        numbering = true;
+        long start = 1;
+        if (an.start() != null) {
+          try {
+            String s = an.start();
+            int dot = s.indexOf('.');
+            start = Long.parseLong(dot >= 0 ? s.substring(0, dot) : s);
+          } catch (NumberFormatException e) {
+            start = 1;
+          }
+        }
+        numbers = new long[] {start};
+        numberStep = an.step() == null ? 1 : an.step();
+        numberFormat = an.format();
+      }
+    }
+  }
+
+  private String nextNumber() {
+    if (!numbering) {
+      return null;
+    }
+    long v = numbers[0];
+    lastNumber = v;
+    numbers[0] = v + numberStep;
+    return formatNumber(v);
+  }
+
+  private String formatNumber(long v) {
+    if (numberFormat == null) {
+      return Long.toString(v);
+    }
+    String f = numberFormat.replaceAll("<[^>]*>", "");
+    int s = -1;
+    int e = -1;
+    for (int i = 0; i < f.length(); i++) {
+      char c = f.charAt(i);
+      if (c == '0' || c == '#') {
+        if (s < 0) {
+          s = i;
+        }
+        e = i + 1;
+      } else if (s >= 0) {
+        break;
+      }
+    }
+    if (s < 0) {
+      return f;
+    }
+    String run = f.substring(s, e);
+    String digits = Long.toString(v);
+    int width = run.length();
+    boolean zero = run.indexOf('0') >= 0;
+    StringBuilder sb = new StringBuilder();
+    if (zero) {
+      for (int i = digits.length(); i < width; i++) {
+        sb.append('0');
+      }
+    }
+    sb.append(digits);
+    return f.substring(0, s) + sb + f.substring(e);
+  }
+
+  // ---- activation and lifecycle
+
+  private void lifecycle(Item.Lifecycle l) {
+    int i = l.participant() == null ? lastIndex() : idx(l.participant());
+    if (i < 0) {
+      return;
+    }
+    switch (l.action()) {
+      case ACTIVATE -> {
+        double y = Double.isNaN(lastMsgY) ? cur + 8 : lastMsgY;
+        activate(i, y, l.color());
+        if (lastMessage != null && lastMessage.toIndex == i && lastMessage.fromIndex >= 0 && lastMessage.fromIndex != i
+            && lastMessage.y == y && !lastMessage.hidden) {
+          int lo = Math.min(i, lastMessage.fromIndex);
+          int hi = Math.max(i, lastMessage.fromIndex);
+          lastMessage.dstLevel = stacks.get(i).size();
+          constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel));
+        }
+        int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
+        callStack.push(new int[] {i, caller < 0 ? i : caller});
+      }
+      case DEACTIVATE -> deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case DESTROY -> destroy(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case CREATE -> createPendingIdx = i;
+    }
+  }
+
+  private int lastIndex() {
+    if (lastMessage == null) {
+      return -1;
+    }
+    return lastMessage.toIndex >= 0 ? lastMessage.toIndex : lastMessage.fromIndex;
+  }
+
+  private void activate(int i, double y, String color) {
+    Deque<Bar> s = stacks.get(i);
+    s.push(new Bar(i, s.size() + 1, y, color));
+  }
+
+  private void deactivateTop(int i) {
+    deactivateAt(i, Double.isNaN(lastMsgY) ? cur : cur + 0);
+  }
+
+  private void deactivateAt(int i, double y) {
+    Deque<Bar> s = stacks.get(i);
+    if (s.isEmpty()) {
+      return;
+    }
+    Bar b = s.pop();
+    b.y2 = y;
+    if (b.y2 <= b.y1) {
+      b.y2 = b.y1 + 13;
+    }
+    doneBars.add(b);
+  }
+
+  private void destroy(int i, double y) {
+    Placed.Head h = out.heads.get(i);
+    if (h.destroyed) {
+      return;
+    }
+    h.destroyed = true;
+    h.destroyY = y;
+    Deque<Bar> s = stacks.get(i);
+    while (!s.isEmpty()) {
+      Bar b = s.pop();
+      b.y2 = y;
+      doneBars.add(b);
+    }
+  }
+
+  // ---- notes
+
+  private void note(Item.Note it, Placed.Frame frame) {
+    NoteSpec ns = new NoteSpec();
+    ns.item = it;
+    ns.sourceLine = it.source() == null ? 0 : it.source().line();
+    List<Integer> ids = new ArrayList<>();
+    for (String p : it.participants()) {
+      int i = idx(p);
+      if (i >= 0) {
+        ids.add(i);
+      }
+    }
+    if (it.position() == Item.NotePosition.ACROSS) {
+      ns.i1 = 0;
+      ns.i2 = n - 1;
+    } else if (ids.isEmpty()) {
+      if (lastMessage == null) {
+        return;
+      }
+      int a = lastMessage.fromIndex;
+      int b = lastMessage.toIndex;
+      if (a < 0) {
+        a = b;
+      }
+      if (b < 0) {
+        b = a;
+      }
+      if (a < 0) {
+        return;
+      }
+      ns.i1 = it.position() == Item.NotePosition.LEFT ? Math.min(a, b) : Math.max(a, b);
+      ns.i2 = ns.i1;
+    } else {
+      ns.i1 = Collections2.min(ids);
+      ns.i2 = Collections2.max(ids);
+    }
+    if (n == 0) {
+      return;
+    }
+    String raw = String.join("\n", it.text());
+    FontSpec f = noteFont;
+    TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
+    ns.text = lay;
+    double th = lay.height();
+    double w;
+    double h;
+    switch (it.kind()) {
+      case HNOTE -> {
+        w = lay.width() + 24 + 0;
+        h = th + 8;
+      }
+      case RNOTE -> {
+        w = lay.width() + 8;
+        h = th + 8;
+      }
+      default -> {
+        w = Math.ceil(lay.width() + 20);
+        h = Math.floor(th + 10);
+      }
+    }
+    ns.w = w;
+    ns.h = h;
+    ns.tw = lay.width();
+    double spacing = th + 10;
+    boolean sameRow = it.shortForm() && lastMessage != null && !Double.isNaN(lastMsgY) || it.sameRow();
+    if (it.shortForm() && lastMessage != null && lastMessage.self) {
+      ns.afterSelfLoop = 1;
+    }
+    double yTop;
+    if (sameRow && lastMessage != null) {
+      yTop = lastMsgY - 16.311 - (lastMessage.labelHeight > 15.311 ? lastMessage.labelHeight - 15.311 : 0);
+      ns.sameRow = true;
+      if (it.sameRow() && !it.shortForm() && lastNoteTop != Double.NaN) {
+        yTop = lastNoteTop;
+      }
+    } else if (it.sameRow() && !Double.isNaN(lastNoteTop)) {
+      yTop = lastNoteTop;
+      cur = yTop + spacing - 3;
+      ns.sameRow = true;
+    } else {
+      yTop = cur + 13;
+      cur = yTop + spacing - 3;
+    }
+    lastNoteTop = yTop;
+    ns.y = yTop;
+    ns.frame = frame;
+    ns.h = h;
+    // level of activation to the right edge of bar
+    if (it.position() == Item.NotePosition.RIGHT || it.position() == Item.NotePosition.LEFT) {
+      ns.level = stacks.get(ns.i1).size();
+    }
+    noteSpecs.add(ns);
+    if (frame != null) {
+      frame.contents.add(ns);
+      noteFrameIndices(frame, ns.i1, ns.i2);
+    }
+    // horizontal constraints
+    double wExact = ns.tw + 20;
+    switch (it.position()) {
+      case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], 15 + wExact + 6);
+      case OVER -> {
+        if (ns.i1 == ns.i2) {
+          minX[ns.i1] = Math.max(minX[ns.i1], 15 + ns.tw / 2 + 10.5);
+        } else {
+          // centre between the two: left edge at midpoint - wExact/2 - 0.5
+          constraints.add(new Constraint(ns.i1, ns.i2, 0));
+          ns.pairNeed = wExact;
+        }
+      }
+      default -> {
+      }
+    }
+    lastBottom = Math.max(lastBottom, yTop + spacing);
+  }
+
+  private double lastNoteTop = Double.NaN;
+
+  // ---- groups
+
+  private void group(Item.Group g, Placed.Frame parent, int depth) {
+    Placed.Frame f = new Placed.Frame();
+    f.item = g;
+    f.parent = parent;
+    f.level = depth;
+    f.sourceLine = g.source() == null ? 0 : g.source().line();
+    out.frames.add(f);
+    if (parent != null) {
+      parent.children.add(f);
+      parent.contents.add(f);
+    }
+    double top = cur + 12;
+    f.y1 = top;
+    String tabText = g.tabText() == null ? g.kind().name().toLowerCase(Locale.ROOT) : g.tabText();
+    if (tabText.isBlank()) {
+      f.degenerate = true;
+    }
+    FontSpec tf = groupFont.withBold(true);
+    TextLayout tab = tx.label(tabText, tf, Align.LEFT, 0);
+    f.tabText = new Placed.Block(tab, 0, 0);
+    double spaceW = g.kind() == Item.GroupKind.GROUP && g.label() != null && !g.label().isBlank() && !f.degenerate
+        ? tx.width(" ", tf) : 0;
+    f.tabWidth = f.degenerate ? 45 : 45 + tab.width() + spaceW;
+    double lh = tx.lineHeight(tf);
+    f.tabHeight = lh + 2;
+    if (g.label() != null && !g.label().isBlank()) {
+      f.label = new Placed.Block(bracketLabel(g.label(), g.kind() == Item.GroupKind.GROUP), 0, 0);
+    }
+    cur = top + f.tabHeight + 2;
+    boolean first = true;
+    for (Item.Branch br : g.branches()) {
+      if (!first) {
+        double elseY = cur + 9;
+        f.elseLines.add(new double[] {elseY});
+        String cond = br.condition();
+        if (cond != null && !cond.isBlank()) {
+          TextLayout cl = tx.label("[" + cond + "]", groupSmallFont, Align.LEFT, 0);
+          f.elseTexts.add(new Placed.Block(cl, 0, elseY));
+          cur = elseY - 3 + cl.height();
+        } else {
+          f.elseTexts.add(null);
+          cur = elseY - 3;
+        }
+      }
+      first = false;
+      walk(br.items(), f, depth + 1);
+    }
+    f.y2 = cur + 8;
+    cur = f.y2 + 6;
+    lastBottom = Math.max(lastBottom, f.y2);
+    if (f.minIndex == Integer.MAX_VALUE) {
+      f.minIndex = 0;
+      f.maxIndex = Math.max(0, n - 1);
+    }
+    if (parent != null) {
+      for (Placed.Frame x = parent; x != null; x = x.parent) {
+        x.minIndex = Math.min(x.minIndex, f.minIndex);
+        x.maxIndex = Math.max(x.maxIndex, f.maxIndex);
+      }
+    }
+    if (n > 0) {
+      // frame must start at x >= 13: terms (k, c)
+      frameTerms(f, 0);
+    }
+    out.order.add(f);
+  }
+
+  /** The secondary label "[text]"; when the text is a link the oracle draws the link text only, after a bracket gap. */
+  /** The secondary label is wrapped in square brackets as source text, so link syntax inside it still applies. */
+  private TextLayout bracketLabel(String label, boolean group) {
+    // the parser keeps a group's link-style label (double brackets) as written, so it is drawn as it stands
+    boolean asWritten = group && label.startsWith("[[") && label.endsWith("]]");
+    String wrapped = asWritten ? label : "[" + label + "]";
+    if (wrapped.startsWith("[[[")) {
+      // a bracket in front of link syntax is plain text, the link starts after it
+      List<org.hl7.fhir.uml.text.Run> runs = new ArrayList<>();
+      runs.add(new org.hl7.fhir.uml.text.Run("[", org.hl7.fhir.uml.text.TextStyle.PLAIN));
+      runs.addAll(org.hl7.fhir.uml.text.CreoleParser.parseInline(wrapped.substring(1)));
+      org.hl7.fhir.uml.text.RichText rt = new org.hl7.fhir.uml.text.RichText(
+          List.of(new org.hl7.fhir.uml.text.RichText.Line(runs, Align.LEFT)));
+      return org.hl7.fhir.uml.text.TextBlockLayout.layout(rt, tx.measurer(),
+          org.hl7.fhir.uml.text.LayoutOptions.of(groupSmallFont, Align.LEFT));
+    }
+    return tx.label(wrapped, groupSmallFont, Align.LEFT, 0);
+  }
+
+  private void frameTerms(Placed.Frame f, int levelsBelow) {
+    // only called for top-level frames' terms; deeper terms are accumulated recursively
+    if (f.parent != null) {
+      return;
+    }
+    collectTerms(f, 0);
+  }
+
+  private void collectTerms(Placed.Frame f, int extra) {
+    int direct = Integer.MAX_VALUE;
+    boolean directBar = false;
+    for (Object o : f.contents) {
+      if (o instanceof Placed.Message m) {
+        for (int i : new int[] {m.fromIndex, m.toIndex}) {
+          if (i >= 0 && i <= direct) {
+            if (i < direct) {
+              directBar = false;
+            }
+            direct = i;
+            int lv = i == m.fromIndex ? Math.max(m.srcLevel, m.srcLevelAfter) : m.dstLevel;
+            directBar |= lv > 0;
+          }
+        }
+      } else if (o instanceof NoteSpec ns) {
+        direct = Math.min(direct, ns.i1);
+      } else if (o instanceof Placed.Ref r) {
+        direct = Math.min(direct, r.index1);
+      }
+    }
+    if (direct != Integer.MAX_VALUE) {
+      minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
+    }
+    for (Placed.Frame c : f.children) {
+      collectTerms(c, extra + 19);
+    }
+  }
+
+  // ---- refs, dividers, delays
+
+  private void ref(Item.Ref r, Placed.Frame frame) {
+    if (n == 0) {
+      return;
+    }
+    Placed.Ref pr = new Placed.Ref();
+    pr.item = r;
+    pr.sourceLine = r.source() == null ? 0 : r.source().line();
+    int lo = n;
+    int hi = -1;
+    for (String p : r.participants()) {
+      int i = idx(p);
+      if (i >= 0) {
+        lo = Math.min(lo, i);
+        hi = Math.max(hi, i);
+      }
+    }
+    if (hi < 0) {
+      lo = 0;
+      hi = 0;
+    }
+    pr.index1 = lo;
+    pr.index2 = hi;
+    TextLayout lay = tx.block(String.join("\n", r.text()), refFont, Align.CENTER, 0);
+    pr.text = new Placed.Block(lay, 0, 0);
+    pr.textWidth = lay.width();
+    double h = 39.44 + (Math.max(1, Math.round(lay.height() / 14.133)) - 1) * 14.133;
+    pr.y1 = cur + 8;
+    pr.y2 = pr.y1 + h;
+    cur = pr.y2 - 3;
+    lastBottom = Math.max(lastBottom, pr.y2);
+    out.refs.add(pr);
+    if (frame != null) {
+      frame.contents.add(pr);
+      noteFrameIndices(frame, lo, hi);
+    }
+    double w = Math.max(63.92, pr.textWidth + 8);
+    pr.minWidth = w;
+    if (hi > lo) {
+      constraints.add(new Constraint(lo, hi, w - 18.86));
+    }
+    minX[lo] = Math.max(minX[lo], 12 + 9.83);
+    out.order.add(pr);
+  }
+
+  private void divider(Item.Divider dv, Placed.Frame frame) {
+    Placed.Divider pd = new Placed.Divider();
+    pd.item = dv;
+    pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
+    String t = dv.text() == null ? "" : dv.text();
+    double boxTop = cur + 18;
+    pd.y = boxTop;
+    if (!t.isBlank()) {
+      TextLayout lay = tx.label(t, dividerFont, Align.CENTER, 0);
+      pd.text = new Placed.Block(lay, 0, 0);
+      pd.boxWidth = lay.width() + 18.29;
+      pd.boxHeight = lay.height() + 8;
+      cur = boxTop + pd.boxHeight + 2;
+    } else {
+      pd.boxHeight = 0;
+      cur = boxTop + 23.311 + 2;
+      pd.boxHeight = 23.311;
+    }
+    lastBottom = Math.max(lastBottom, cur);
+    out.dividers.add(pd);
+    DividerSpec ds = new DividerSpec();
+    ds.div = pd;
+    ds.frame = frame;
+    dividerSpecs.add(ds);
+    if (frame != null) {
+      frame.contents.add(pd);
+    }
+    out.order.add(pd);
+  }
+
+  private void delay(Item.Delay dl, Placed.Frame frame) {
+    Placed.Delay pd = new Placed.Delay();
+    pd.item = dl;
+    pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
+    double band = 28;
+    if (dl.text() != null && !dl.text().isBlank()) {
+      TextLayout lay = tx.label(dl.text(), delayFont, Align.CENTER, 0);
+      pd.text = new Placed.Block(lay, 0, 0);
+      pd.textWidth = lay.width();
+      band = 28 + lay.height() - 0.01;
+    }
+    pd.y1 = cur + 8;
+    pd.y2 = pd.y1 + band;
+    cur = cur + band;
+    lastBottom = Math.max(lastBottom, pd.y2);
+    out.delays.add(pd);
+    if (frame != null) {
+      frame.contents.add(pd);
+    }
+    out.order.add(pd);
+  }
+
+  // ---------------------------------------------------------------------------------------------- horizontal
+
+  private void solveAndPlace() {
+    double[] gap = new double[Math.max(0, n - 1)];
+    for (int i = 0; i + 1 < n; i++) {
+      gap[i] = out.heads.get(i).width / 2 + out.heads.get(i + 1).width / 2 + 10;
+    }
+    // adjacent constraints first, then wider spans
+    List<Constraint> cs = new ArrayList<>(constraints);
+    cs.sort((p, q) -> Integer.compare(p.hi - p.lo, q.hi - q.lo));
+    for (Constraint c : cs) {
+      if (c.hi <= c.lo || c.hi >= n || c.lo < 0) {
+        continue;
+      }
+      double sum = 0;
+      for (int i = c.lo; i < c.hi; i++) {
+        sum += gap[i];
+      }
+      if (sum < c.dist) {
+        double extra = (c.dist - sum) / (c.hi - c.lo);
+        for (int i = c.lo; i < c.hi; i++) {
+          gap[i] += extra;
+        }
+      }
+    }
+    // pairwise note needs (over two participants)
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1 && ns.pairNeed > 0) {
+        // centred on the midpoint: needs x_mid >= 15 + w/2 + 0.5 handled below via minX of the left one
+        minX[ns.i1] = Math.max(minX[ns.i1], 0);
+      }
+    }
+    double[] x = new double[n];
+    for (int round = 0; round < 3; round++) {
+      for (int i = 0; i < n; i++) {
+        double base = i == 0 ? MARGIN + out.heads.get(0).width / 2 : x[i - 1] + gap[i - 1];
+        double fl = 0;
+        if (floorX != null && i < floorX.length) {
+          fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
+        }
+        x[i] = Math.max(Math.max(base, minX[i]), fl);
+      }
+      boolean changed = false;
+      // over-two notes and wide delays/dividers may need more room on the left
+      for (NoteSpec ns : noteSpecs) {
+        if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
+          double mid = (x[ns.i1] + x[ns.i2]) / 2;
+          double left = mid - (ns.tw + 20) / 2 - 0.5;
+          if (left < 15) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (15 - left));
+            changed = true;
+          }
+        }
+      }
+      if (!changed) {
+        break;
+      }
+    }
+    for (int i = 0; i < n; i++) {
+      Placed.Head h = out.heads.get(i);
+      h.x = x[i];
+      h.left = x[i] - h.width / 2;
+    }
+    placeEverything();
+  }
+
+  private double barRight(int lvl) {
+    return 5 * lvl;
+  }
+
+  private void placeEverything() {
+    double maxX = 0;
+    double maxY = 0;
+    // heads and lifelines
+    double lifeEnd = Math.max(cur + 18, lastBottom + 15);
+    if (!Double.isNaN(lastMsgY) || !noteSpecs.isEmpty()) {
+      lifeEnd = cur + 18;
+    }
+    for (Placed.Frame f : out.frames) {
+      lifeEnd = Math.max(lifeEnd, cur + 18);
+    }
+    double tailBottom = lifeEnd;
+    for (Placed.Head h : out.heads) {
+      boolean created = h.participant.created() && !Double.isNaN(h.top);
+      if (Double.isNaN(h.top)) {
+        h.top = headBottom - h.height;
+      }
+      h.lifeStart = created ? h.top : headBottom + 1;
+      h.lifeEnd = h.destroyed ? h.destroyY + 8 : lifeEnd;
+      h.tailTop = lifeEnd;
+      maxX = Math.max(maxX, h.left + h.width);
+      if (h.hasTail) {
+        tailBottom = Math.max(tailBottom, lifeEnd + h.height);
+      }
+    }
+    // bars
+    for (Bar b : doneBars) {
+      Placed.Head h = out.heads.get(b.idx);
+      double bx = h.x - 5 + 5 * (b.level - 1);
+      out.bars.add(new Placed.Bar(b.idx, b.level, bx, b.y1, b.y2, b.color));
+      maxX = Math.max(maxX, bx + BAR_W);
+    }
+    for (Placed.Head h : out.heads) {
+      if (h.destroyed) {
+        out.crosses.add(new Placed.Cross(h.x, h.destroyY));
+      }
+    }
+    // messages
+    Map<Integer, Double> outTip = new HashMap<>();
+    for (Placed.Message m : out.messages) {
+      placeMessage(m, outTip);
+      maxX = Math.max(maxX, messageMaxX(m));
+    }
+    // notes
+    for (NoteSpec ns : noteSpecs) {
+      Placed.Note pn = placeNote(ns);
+      out.notes.add(pn);
+      double right = pn.x() + pn.width();
+      maxX = Math.max(maxX, right + 6 - 0.5);
+      if (ns.item.position() == Item.NotePosition.RIGHT) {
+        maxX = Math.max(maxX, right + 5.5);
+      }
+    }
+    // refs
+    for (Placed.Ref r : out.refs) {
+      Placed.Head h1 = out.heads.get(r.index1);
+      Placed.Head h2 = out.heads.get(r.index2);
+      double w = Math.max(63.92, r.textWidth + 8);
+      if (r.index2 > r.index1) {
+        r.x1 = Math.max(12, h1.x - 9.83);
+        r.x2 = Math.max(h2.x + 9.03, r.x1 + w);
+      } else {
+        r.x1 = h1.x - 9.03;
+        r.x2 = r.x1 + w;
+      }
+      maxX = Math.max(maxX, r.x2 + 9);
+    }
+    // frames: x extents, outermost last so children are known first
+    List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
+    byDepth.sort((p, q) -> Integer.compare(q.level, p.level));
+    for (Placed.Frame f : byDepth) {
+      frameExtent(f);
+      maxX = Math.max(maxX, f.x2 + 9);
+    }
+    // dividers and delays
+    double right = Math.max(maxX, 0);
+    for (Placed.Divider dv : out.dividers) {
+      if (dv.text != null) {
+        right = Math.max(right, MARGIN + dv.boxWidth + MARGIN - 1 + 0);
+      }
+    }
+    for (Placed.Delay dl : out.delays) {
+      right = Math.max(right, dl.textWidth + 2 * MARGIN);
+    }
+    maxX = Math.max(maxX, right);
+    for (Placed.Divider dv : out.dividers) {
+      dv.boxX = MARGIN + (maxX - MARGIN - dv.boxWidth) / 2;
+    }
+    // boxes
+    placeBoxes();
+    for (Placed.BoxFrame bf : out.boxes) {
+      maxX = Math.max(maxX, bf.x2);
+    }
+    out.maxX = maxX;
+    maxY = tailBottom;
+    out.maxY = maxY;
+    out.lowestIsTail = out.footbox;
+    out.lifeEnd = lifeEnd;
+    // delays cut lifelines
+    for (Placed.Delay dl : out.delays) {
+      for (Placed.Head h : out.heads) {
+        h.cuts.add(new double[] {dl.y1, dl.y2});
+      }
+    }
+  }
+
+  private void placeBoxes() {
+    List<Box> boxes = d.boxes();
+    for (int bi = 0; bi < boxes.size(); bi++) {
+      Box b = boxes.get(bi);
+      Placed.BoxFrame bf = new Placed.BoxFrame();
+      bf.box = b;
+      bf.index = bi;
+      int first = Integer.MAX_VALUE;
+      int last = -1;
+      for (int i = 0; i < n; i++) {
+        int pb = parts.get(i).boxIndex();
+        for (int cur = pb; cur >= 0; cur = boxes.get(cur).parent()) {
+          if (cur == bi) {
+            first = Math.min(first, i);
+            last = Math.max(last, i);
+          }
+        }
+      }
+      if (last < 0) {
+        continue;
+      }
+      Placed.Head h1 = out.heads.get(first);
+      Placed.Head h2 = out.heads.get(last);
+      bf.first = first;
+      bf.last = last;
+      int nIn = last - first + 1;
+      TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.CENTER, 0);
+      double span = h2.left + h2.width - h1.left + 8;
+      double w = span;
+      if (tl != null) {
+        w = Math.max(span, tl.width() + 14 + 10 * nIn);
+      }
+      bf.x1 = h1.left - 4;
+      bf.x2 = bf.x1 + w;
+      bf.y1 = top0 + 1;
+      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 8;
+      bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
+      out.boxes.add(bf);
+    }
+  }
+
+  private void frameExtent(Placed.Frame f) {
+    if (n == 0) {
+      return;
+    }
+    double leftTerm = Double.MAX_VALUE;
+    double rightTerm = 0;
+    boolean any = false;
+    for (Object o : f.contents) {
+      if (o instanceof Placed.Message m) {
+        for (int i : new int[] {m.fromIndex, m.toIndex}) {
+          if (i >= 0) {
+            int lv = i == m.fromIndex ? Math.max(m.srcLevel, m.srcLevelAfter) : m.dstLevel;
+            leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 ? 5 : 0));
+            if (lv > 0) {
+              rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
+            }
+            any = true;
+          }
+        }
+        rightTerm = Math.max(rightTerm, messageMaxX(m) + 16);
+      } else if (o instanceof NoteSpec ns) {
+        leftTerm = Math.min(leftTerm, noteX(ns) - 21);
+        rightTerm = Math.max(rightTerm, noteX(ns) + ns.w + 16);
+        any = true;
+      } else if (o instanceof Placed.Ref r) {
+        leftTerm = Math.min(leftTerm, r.x1 - 18);
+        rightTerm = Math.max(rightTerm, r.x2 + 16);
+        any = true;
+      } else if (o instanceof Placed.Delay) {
+        any = true;
+      }
+    }
+    for (Placed.Frame c : f.children) {
+      leftTerm = Math.min(leftTerm, c.x1 - 19);
+      rightTerm = Math.max(rightTerm, c.x2 + 25);
+      any = true;
+    }
+    if (!any) {
+      leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
+      rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
+    }
+    if (leftTerm == Double.MAX_VALUE) {
+      leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
+    }
+    f.x1 = leftTerm;
+    f.x2 = Math.max(rightTerm, f.x1 + f.tabWidth + 16);
+    if (f.label != null) {
+      f.x2 = Math.max(f.x2, f.x1 + f.tabWidth + 15 + f.label.layout().width() + 16);
+    }
+    for (int i = 0; i < f.elseTexts.size(); i++) {
+      Placed.Block b = f.elseTexts.get(i);
+      if (b != null) {
+        f.x2 = Math.max(f.x2, f.x1 + 5 + b.layout().width() + 16);
+      }
+    }
+  }
+
+  // ---- messages geometry
+
+  private double messageMaxX(Placed.Message m) {
+    double mx = Math.max(m.x1, m.x2);
+    if (!Double.isNaN(m.tipRight)) {
+      mx = Math.max(mx, m.tipRight);
+    }
+    if (m.label != null) {
+      mx = Math.max(mx, m.labelX + m.labelWidth);
+    }
+    if (m.self) {
+      Placed.Head h = out.heads.get(m.fromIndex);
+      mx = Math.max(mx, Math.max(m.loopOut + 8, m.labelX + m.labelWidth + 7));
+    }
+    return mx;
+  }
+
+  private void placeMessage(Placed.Message m, Map<Integer, Double> outTip) {
+    int a = m.fromIndex;
+    int b = m.toIndex;
+    double xa = a >= 0 ? out.heads.get(a).x : Double.NaN;
+    double xb = b >= 0 ? out.heads.get(b).x : Double.NaN;
+    boolean thinOrOpen;
+    double w = m.labelWidth;
+    // number x and label x are set per case
+    if (m.self) {
+      placeSelf(m, xa);
+      return;
+    }
+    boolean ltr;
+    double x1;
+    double x2;
+    Tip tl = m.leftTip;
+    Tip tr = m.rightTip;
+    // endpoints as drawn on the page
+    double ax;
+    double bx;
+    if (a >= 0 && b >= 0) {
+      ltr = a < b;
+    } else if (a < 0 && b >= 0) {
+      ltr = m.item.fromEnd() != End.RIGHT_BORDER;
+    } else {
+      ltr = m.item.toEnd() != End.LEFT_BORDER;
+    }
+    // map from/to tips to page left/right
+    Tip pageLeft = ltr ? tl : tr;
+    Tip pageRight = ltr ? tr : tl;
+    Tip tipL = pageLeft;
+    Tip tipR = pageRight;
+    int leftIdx = ltr ? a : b;
+    int rightIdx = ltr ? b : a;
+    int levL = ltr ? m.srcLevel : m.dstLevel;
+    int levR = ltr ? m.dstLevel : m.srcLevel;
+    double lx;
+    double rx;
+    if (leftIdx >= 0) {
+      lx = out.heads.get(leftIdx).x;
+    } else {
+      lx = MARGIN;
+    }
+    if (rightIdx >= 0) {
+      rx = out.heads.get(rightIdx).x;
+    } else if (m.outgoing) {
+      double ow = outgoingMax.getOrDefault(a, w);
+      rx = lx + 7 + ow + 15 + 2;
+    } else {
+      rx = lx + (m.item.toEnd() == End.UNSPECIFIED && b < 0 && a >= 0 && m.item.label() != null ? 51 : 51);
+      rx = lx + 18 + 2;
+    }
+    boolean leftIsSource = ltr;
+    // shaft start (left) and end (right), with heads
+    double tipLx = Double.NaN;
+    double tipRx = Double.NaN;
+    double startX;
+    double endX;
+    // right end
+    boolean hasR = !tipR.isNone();
+    boolean hasL = !tipL.isNone();
+    double rEdge;
+    if (rightIdx >= 0) {
+      if (levR > 0) {
+        rEdge = rx - 5 + 5 * (levR - 1);
+        if (!leftIsSource) {
+          rEdge = rx - 5 - 1; // leaving a bar on the right going left: bar left edge minus 1
+          rEdge = rx - 6 + 5 * (levR - 1);
+        }
+      } else {
+        rEdge = rx;
+      }
+    } else {
+      rEdge = rx;
+    }
+    double lEdge;
+    if (leftIdx >= 0) {
+      if (levL > 0) {
+        lEdge = lx + 5 * levL;
+        if (!leftIsSource) {
+          lEdge = lx + 5 * levL;
+        }
+      } else {
+        lEdge = lx;
+      }
+    } else {
+      lEdge = lx;
+    }
+    // right tip
+    double rTip = rEdge - 2;
+    if (rightIdx >= 0 && levR > 0 && leftIsSource) {
+      rTip = rEdge - 2;
+    }
+    if (rightIdx < 0) {
+      rTip = rx - 2;
+    }
+    if (rightIdx >= 0 && parts.get(rightIdx).created() && m.createdTarget && leftIsSource) {
+      Placed.Head h = out.heads.get(rightIdx);
+      rTip = h.left - 6 + 4;
+    }
+    double lTip = lEdge + 1;
+    m.shaftLeftBase = lEdge;
+    // compute shaft ends
+    startX = lEdge;
+    endX = rEdge - 1;
+    if (hasR) {
+      endX = shaftEndAtTip(tipR, rTip, true);
+      if (tipR.marker() == Tip.Marker.CROSS) {
+        rTip = rEdge - 13 + 0;
+        endX = rTip;
+      } else if (tipR.marker() == Tip.Marker.CIRCLE) {
+        rTip = rTip - 5.5;
+        endX = shaftEndAtTip(tipR, rTip, true);
+      }
+    } else if (rightIdx >= 0) {
+      endX = rEdge - 1;
+      if (leftIsSource) {
+        endX = rEdge - 1;
+      }
+    }
+    if (hasL) {
+      if (levL > 0 && !leftIsSource) {
+        lTip = lEdge + 1;
+      }
+      startX = shaftStartAtTip(tipL, lTip);
+      if (tipL.marker() == Tip.Marker.CROSS) {
+        lTip = lEdge + 12;
+        startX = lTip;
+      } else if (tipL.marker() == Tip.Marker.CIRCLE) {
+        lTip = lTip + 5.5;
+        startX = shaftStartAtTip(tipL, lTip);
+        if (tipL.head() == Head.NONE) {
+          startX = lEdge + 4;
+        }
+      }
+    }
+    if (leftIdx >= 0 && leftIsSource && levL > 0) {
+      startX = Math.max(startX, lEdge);
+    }
+    if (rightIdx >= 0 && !leftIsSource && levR > 0) {
+      endX = rx - 5 - 1;
+    }
+    m.x1 = startX;
+    m.x2 = endX;
+    m.tipLeft = hasL ? lTip : Double.NaN;
+    m.tipRight = hasR ? rTip : Double.NaN;
+    m.leftTip = tipL;
+    m.rightTip = tipR;
+    m.ltr = ltr;
+    m.markerL = tipL.marker();
+    m.markerR = tipR.marker();
+    m.lx = lx;
+    m.rx = rx;
+    // label
+    placeLabel(m, lx, rx, ltr, levL, levR);
+  }
+
+  private static double shaftEndAtTip(Tip t, double tip, boolean right) {
+    return switch (t.head()) {
+      case FILLED -> tip - 4;
+      case NONE -> tip;
+      default -> tip + 1;
+    };
+  }
+
+  private static double shaftStartAtTip(Tip t, double tip) {
+    return switch (t.head()) {
+      case FILLED -> tip + 4;
+      case NONE -> tip;
+      default -> tip - 1;
+    };
+  }
+
+  private void placeLabel(Placed.Message m, double lx, double rx, boolean ltr, int levL, int levR) {
+    double w = m.labelWidth;
+    double x;
+    if (m.incoming) {
+      x = rx - 17 - w;
+    } else if (m.outgoing) {
+      x = lx + 7;
+    } else if (ltr) {
+      x = lx + 7 + (levL > 0 && m.item != null && m.srcLevel > 0 ? 5 * levL : 0);
+    } else {
+      x = lx + 17 + 5 * levL;
+    }
+    boolean aligned = false;
+    switch (align) {
+      case "center" -> {
+        x = (lx + rx) / 2 - w / 2;
+        aligned = true;
+      }
+      case "right" -> {
+        if (!m.incoming && !m.outgoing) {
+          x = rx - (ltr ? 17 : 7) - w;
+          aligned = true;
+        }
+      }
+      case "direction" -> {
+        if (!ltr && !m.reversedSpelling()) {
+          x = rx - 7 - w;
+          aligned = true;
+        }
+      }
+      default -> {
+      }
+    }
+    m.labelX = x;
+    m.labelWidth = w;
+    if (m.number != null) {
+      m.numberX = x;
+    }
+  }
+
+  private void placeSelf(Placed.Message m, double x) {
+    double x0 = m.srcLevel > 0 ? x + 5 * m.srcLevel : x;
+    double out42 = 42 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+    double back = m.srcLevelAfter > 0 ? x + 5 * m.srcLevelAfter : x;
+    if (m.srcLevelAfter < m.srcLevel) {
+      back = m.srcLevelAfter > 0 ? x + 5 * m.srcLevelAfter : x;
+    }
+    m.x1 = x0;
+    m.loopOut = x0 + out42;
+    m.loopBack = m.srcLevelAfter < m.srcLevel ? back : back + 1;
+    m.x2 = m.loopBack;
+    m.tipRight = m.loopBack;
+    m.tipLeft = Double.NaN;
+    m.labelX = x0 + 7 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+    m.numberX = m.labelX;
+    m.lx = x;
+    m.rx = x;
+    m.ltr = false;
+    m.selfLoopMaxX = Math.max(m.loopOut, m.labelX + m.labelWidth);
+  }
+
+  private double noteX(NoteSpec ns) {
+    Placed.Head h1 = out.heads.get(ns.i1);
+    Placed.Head h2 = out.heads.get(ns.i2);
+    double wExact = ns.tw + 20;
+    switch (ns.item.position()) {
+      case LEFT:
+        return h1.x - 6 - wExact - (ns.level > 0 ? 0 : 0);
+      case RIGHT: {
+        double base = h1.x + 5;
+        if (ns.level > 0) {
+          base = h1.x + 5 * ns.level + 5;
+        }
+        if (ns.afterSelfLoop == 1) {
+          base = h1.x + 55;
+        }
+        return base;
+      }
+      case ACROSS:
+        return h1.x - 6.84;
+      default: {
+        double mid = (h1.x + h2.x) / 2;
+        return mid - wExact / 2 - 0.5;
+      }
+    }
+  }
+
+  private Placed.Note placeNote(NoteSpec ns) {
+    double x = noteX(ns);
+    double w = ns.w;
+    if (ns.item.position() == Item.NotePosition.ACROSS) {
+      Placed.Head h1 = out.heads.get(ns.i1);
+      Placed.Head h2 = out.heads.get(ns.i2);
+      w = Math.max(w, h2.x + 6.44 - x);
+    }
+    String shape = ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
+    double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6);
+    double textY = ns.y + (shape.equals("note") ? 5 : 4);
+    return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
+        ns.item.position() == Item.NotePosition.LEFT);
+  }
+
+  /** Small replacement for java.util.Collections to keep imports tidy. */
+  private static final class Collections2 {
+    static int min(List<Integer> l) {
+      int m = Integer.MAX_VALUE;
+      for (int i : l) {
+        m = Math.min(m, i);
+      }
+      return m;
+    }
+
+    static int max(List<Integer> l) {
+      int m = Integer.MIN_VALUE;
+      for (int i : l) {
+        m = Math.max(m, i);
+      }
+      return m;
+    }
+  }
+}

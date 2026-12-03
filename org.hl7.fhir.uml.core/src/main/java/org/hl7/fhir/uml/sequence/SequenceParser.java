@@ -137,6 +137,7 @@ public final class SequenceParser {
     final String color;
     final SourceLine source;
     final List<Item.Branch> done = new ArrayList<>();
+    boolean tabColor;
     String condition;
     SourceLine branchSource;
     List<Item> items = new ArrayList<>();
@@ -152,7 +153,7 @@ public final class SequenceParser {
 
     Item.Group close() {
       done.add(new Item.Branch(condition, items, branchSource));
-      return new Item.Group(kind, tab, label, color, done, source);
+      return new Item.Group(kind, tab, label, color, tabColor, done, source);
     }
   }
 
@@ -1050,8 +1051,10 @@ public final class SequenceParser {
     private void group(Matcher m, SourceLine sl) {
       Item.GroupKind kind = Item.GroupKind.valueOf(m.group(1).toUpperCase(Locale.ROOT));
       String color = null;
+      boolean attachedColor = false;
       if (m.group(2) != null) {
         color = colourOrFail(m.group(2));
+        attachedColor = true;
       }
       String title = m.group(3) == null ? "" : m.group(3).strip();
       if (color == null && title.startsWith("#")) {
@@ -1082,7 +1085,9 @@ public final class SequenceParser {
         label = blankToNull(title);
       }
       count();
-      groups.push(new GB(kind, tab, label, color, sl));
+      GB gb = new GB(kind, tab, label, color, sl);
+      gb.tabColor = attachedColor;
+      groups.push(gb);
     }
 
     // ------------------------------------------------------------------------------------------ autonumber
