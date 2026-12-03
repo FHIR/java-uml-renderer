@@ -20,3 +20,10 @@ scale 320 height
 @startuml g-invalid
 scale abc
 @enduml
+@startuml h-dpi
+skinparam dpi 192
+@enduml
+@startuml i-dpi-with-max-scale
+skinparam dpi 192
+scale max 50 width
+@enduml

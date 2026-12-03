@@ -73,6 +73,8 @@ public final class FurnitureComposer {
   private static final double CAPTION_TO_FOOTER = 2;
   private static final double LEGEND_TO_FOOTER = 13;
   private static final double BOTTOM_TRAIL = 7;
+  /** Footer top relative to the unrounded body bottom when no legend or caption sits between. */
+  private static final double FOOTER_ONLY_OFFSET = -5;
   private static final double EPS = 1e-6;
 
   private FurnitureComposer() {}
@@ -204,7 +206,8 @@ public final class FurnitureComposer {
         captionLast = true;
       }
       if (fl != null) {
-        double top = cursor + (captionLast ? CAPTION_TO_FOOTER : LEGEND_TO_FOOTER);
+        double top = !Double.isNaN(maxBottom) ? cursor + (captionLast ? CAPTION_TO_FOOTER : LEGEND_TO_FOOTER)
+            : shiftY + (canvasH - slackH) + FOOTER_ONLY_OFFSET;
         double x = switch (footerAlign) {
           case LEFT -> inset;
           case RIGHT -> frame - inset - fl.width();
@@ -214,8 +217,11 @@ public final class FurnitureComposer {
             TextDrawing.draw(fl, x, top, footerLook.fill, measurer)));
         maxBottom = top + fl.height();
       }
-      double w = Math.max(Math.floor(frame + metrics.widthTrail() + EPS),
-          Math.ceil(shiftX + canvasW - EPS));
+      double w = Math.ceil(shiftX + canvasW - EPS);
+      if (frame > bodyFrame + EPS) {
+        // furniture wider than the body: the frame (not the body) sets the canvas
+        w = Math.max(Math.floor(frame + metrics.widthTrail() + EPS), w);
+      }
       double h = Math.ceil(shiftY + canvasH - EPS);
       if (!Double.isNaN(maxBottom)) {
         h = Math.max(Math.floor(maxBottom + BOTTOM_TRAIL + EPS), h);
@@ -228,8 +234,14 @@ public final class FurnitureComposer {
     double naturalH = canvasH - slackH;
     double exactW = 0;
     double exactH = 0;
-    if (commands.scale() != null) {
-      double f = commands.scale().factor(naturalW, naturalH);
+    double f = commands.scale() != null ? commands.scale().factor(naturalW, naturalH) : 1;
+    // skinparam dpi multiplies on top of the scale command (decision 0050); the max / box
+    // comparisons above use the undpi'd natural size.
+    OptionalDouble dpi = style.number("dpi", Selector.NONE);
+    if (dpi.isPresent() && dpi.getAsDouble() > 0 && dpi.getAsDouble() <= MAX_DPI) {
+      f *= dpi.getAsDouble() / DEFAULT_DPI;
+    }
+    {
       if (f != 1) {
         elements = new ArrayList<>(DisplayTransform.scale(elements, f));
         exactW = canvasW * f;
@@ -249,6 +261,9 @@ public final class FurnitureComposer {
   }
 
   // ---- helpers ----
+
+  private static final double DEFAULT_DPI = 96;
+  private static final double MAX_DPI = 2400;
 
   private record Look(FontSpec font, Paint fill) {}
 
