@@ -3506,7 +3506,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/ndjsonflow.plantuml": {
@@ -18512,7 +18512,7 @@
     "rendered": 1658,
     "t0": 1678,
     "t1": 1604,
-    "t2": 1485,
+    "t2": 1486,
     "t3": 1678
   }
 }
