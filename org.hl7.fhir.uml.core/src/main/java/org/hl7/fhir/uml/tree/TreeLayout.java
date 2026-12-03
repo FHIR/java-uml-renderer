@@ -312,8 +312,9 @@ final class TreeLayout {
       minX = Math.min(minX, p.x);
       minY = Math.min(minY, vertical ? p.y : p.y - p.look.margin()[0]);
     }
-    double dx = (vertical ? 20 : 10) - minX;
-    double dy = 10 - minY;
+    double m = style.canvasMargin();
+    double dx = (vertical ? 2 * m : m) - minX;
+    double dy = m - minY;
     double maxRight = 0;
     double maxBottom = 0;
     for (Placed p : all) {
@@ -325,11 +326,11 @@ final class TreeLayout {
     double nw;
     double nh;
     if (vertical) {
-      nw = maxRight + 30;
-      nh = maxBottom + 10;
+      nw = maxRight + 3 * m;
+      nh = maxBottom + m;
     } else {
-      nw = maxRight + (all.size() == roots.size() ? 70 : 20);
-      nh = maxBottom + 10;
+      nw = maxRight + (all.size() == roots.size() ? 60 + m : 10 + m);
+      nh = maxBottom + m;
     }
     return new Result(roots, Math.ceil(nw), Math.ceil(nh), nw, nh);
   }

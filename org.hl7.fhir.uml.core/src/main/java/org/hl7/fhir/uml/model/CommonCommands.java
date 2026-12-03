@@ -48,6 +48,18 @@ public record CommonCommands(
     visibilities = List.copyOf(visibilities);
   }
 
+  /**
+   * These commands with the scale of a theme added when the document sets none: a theme that scales ({@code spacelab})
+   * is a {@code scale} of its factor written at the top of the diagram (decision 1100).
+   */
+  public CommonCommands withThemeScale(org.hl7.fhir.uml.style.Theme theme) {
+    if (theme == null || !theme.scales() || scale != null) {
+      return this;
+    }
+    return new CommonCommands(title, header, footer, caption, legend,
+        new ScaleSpec(ScaleSpec.Kind.FACTOR, false, theme.scale(), 0), visibilities);
+  }
+
   /** Horizontal placement of furniture. */
   public enum HAlign {
     LEFT,

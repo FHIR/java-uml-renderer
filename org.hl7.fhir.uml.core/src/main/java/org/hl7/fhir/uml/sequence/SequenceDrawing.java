@@ -588,8 +588,10 @@ final class SequenceDrawing {
   }
 
   private void bar(Placed.Bar b) {
-    Paint fill = b.color() == null ? WHITE
+    Selector barSel = st.plain();
+    Paint fill = b.color() == null ? st.paint("themeactivationbackgroundcolor", barSel, WHITE)
         : paintOf(b.color(), WHITE);
+    Paint barLine = st.paint("themeactivationbordercolor", barSel, LINE);
     List<double[]> cuts = new ArrayList<>();
     for (Placed.Delay dl : p.delays) {
       if (dl.y1 > b.y1() && dl.y2 < b.y2() + 0.001 && dl.y1 < b.y2()) {
@@ -597,14 +599,14 @@ final class SequenceDrawing {
       }
     }
     if (cuts.isEmpty()) {
-      Rect r = Rect.of(b.x(), b.y1(), 10, Math.max(0, b.y2() - b.y1()), fill, Stroke.of(LINE, 1));
+      Rect r = Rect.of(b.x(), b.y1(), 10, Math.max(0, b.y2() - b.y1()), fill, Stroke.of(barLine, 1));
       out.add(new Group(Markers.none(), "", List.of(r)));
       return;
     }
     // a bar that crosses a delay is drawn as open boxes: the cut edges have no border line
     cuts.sort((a, c) -> Double.compare(a[0], c[0]));
     List<Element> kids = new ArrayList<>();
-    Stroke line = Stroke.of(LINE, 1);
+    Stroke line = Stroke.of(barLine, 1);
     double y = b.y1();
     for (int i = 0; i <= cuts.size(); i++) {
       double end = i < cuts.size() ? cuts.get(i)[0] : b.y2();

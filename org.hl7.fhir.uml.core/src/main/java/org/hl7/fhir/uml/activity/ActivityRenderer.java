@@ -45,6 +45,8 @@ import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.Theme;
+import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -91,17 +93,20 @@ public final class ActivityRenderer {
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
+      Theme theme = null;
       for (SourceLine sl : d.directives()) {
-        if (!reader.accept(sl.line(), sl.text())) {
+        if (Themes.isThemeLine(sl.text())) {
+          theme = Themes.apply(sl.text(), sp, Theme.Family.ACTIVITY).orElse(theme);
+        } else if (!reader.accept(sl.line(), sl.text())) {
           common.accept(sl.line(), sl.text());
         }
       }
       reader.finish();
       common.finish();
       ActStyle.applyStyleBlocks(d.styleLines(), sp);
-      StyleResolver style = StyleResolver.withDefaults(d.plainTheme() ? ActStyle.plainTheme() : null, sp);
+      StyleResolver style = StyleResolver.withDefaults(null, sp);
       ActStyle as = new ActStyle(style, d.plainTheme());
-      CommonCommands commands = common.build();
+      CommonCommands commands = common.build().withThemeScale(theme);
       CommonSettings settings = CommonSettings.from(style);
       double bannerH = 0;
       double bannerW = 0;

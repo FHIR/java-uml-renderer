@@ -42,6 +42,7 @@ import org.hl7.fhir.uml.sequence.SequenceRenderer;
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
+import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.hl7.fhir.uml.text.TextMeasurer;
 import org.hl7.fhir.uml.tree.TreeRenderer;
@@ -140,7 +141,7 @@ public final class UmlRenderer {
       List<RenderedImage> images, List<Issue> issues) {
     PreprocessResult pr = pre.preprocess(block);
     issues.addAll(pr.issues());
-    if (pr.hasErrors()) {
+    if (pr.hasErrors() || themeError(pr, block, issues)) {
       return;
     }
     if (block.kind().equals("json") || block.kind().equals("yaml")) {
@@ -194,6 +195,26 @@ public final class UmlRenderer {
       }
       default -> throw new IllegalStateException(String.valueOf(r.outcome()));
     }
+  }
+
+  /**
+   * A {@code !theme} line that names no built-in theme, or uses the {@code from} form, is an error at that line and
+   * the diagram has no image (docs/spec/themes.md sections 2 and 7; nothing is read from a directory). Reports the
+   * first such line and returns true.
+   */
+  private static boolean themeError(PreprocessResult pr, SourceBlock block, List<Issue> issues) {
+    for (var sl : pr.lines()) {
+      if (!Themes.isThemeLine(sl.text())) {
+        continue;
+      }
+      var ref = Themes.parse(sl.text());
+      var problem = ref.flatMap(Themes::problem);
+      if (problem.isPresent()) {
+        issues.add(sl.report(Issue.Severity.ERROR, block.file(), problem.get()));
+        return true;
+      }
+    }
+    return false;
   }
 
   private void renderData(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim,
