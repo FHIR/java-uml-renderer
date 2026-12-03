@@ -1,0 +1,30 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "df8cf8cbdbcd5dc0536a5b9b7b610c839a25d4526b36832945d5e1723600fd2b",
+  "expanded_sha256": "b0497b00fcba6d8f8a5483ce1ecbb237b61af310bc0c3ab6b6a4e726206597da",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-pixel-block.svg",
+      "bytes": 1337,
+      "sha256": "f516575a99b0ec8e6b76f28626b393c58fcc2615d6ba0095add782beafe5a76a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 10,
+      "message": "PlantUML: Cannot read: [2x2/16] 0123 (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.21
+}

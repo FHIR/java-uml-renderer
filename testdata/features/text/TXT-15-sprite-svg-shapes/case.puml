@@ -1,0 +1,84 @@
+@startuml a-elements
+sprite $rect <svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8"/></svg>
+sprite $circ <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>
+sprite $ell <svg viewBox="0 0 10 10"><ellipse cx="5" cy="5" rx="4" ry="2"/></svg>
+sprite $poly <svg viewBox="0 0 10 10"><polygon points="0,0 10,0 5,10"/></svg>
+sprite $pl <svg viewBox="0 0 10 10"><polyline points="0,0 10,0 5,10"/></svg>
+sprite $line <svg viewBox="0 0 10 10"><line x1="0" y1="0" x2="10" y2="10" stroke="black"/></svg>
+sprite $text <svg viewBox="0 0 10 10"><text x="0" y="8">A</text></svg>
+sprite $multi <svg viewBox="0 0 10 10"><path d="M0 0 H4 V4 H0 Z"/><path d="M6 6 H10 V10 H6 Z" fill="#ff00ff"/></svg>
+agent "<$rect> rect" as a1
+agent "<$circ> circ" as a2
+agent "<$ell> ell" as a3
+agent "<$poly> poly" as a4
+agent "<$pl> pl" as a5
+agent "<$line> line" as a6
+agent "<$text> text" as a7
+agent "<$multi> multi" as a8
+@enduml
+@startuml b-paint
+sprite $fill <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z" fill="#ff0000"/></svg>
+sprite $fillname <svg viewBox="0 0 10 10"><path fill="red" d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $svgfill <svg viewBox="0 0 10 10" fill="#00ff00"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $stroke <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z" fill="none" stroke="#0000ff" stroke-width="2"/></svg>
+sprite $none <svg viewBox="0 0 10 10"><path fill="none" d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $fcc <svg viewBox="0 0 10 10"><path fill="currentColor" d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $style <svg viewBox="0 0 10 10"><path style="fill:#abcdef" d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $cls <svg viewBox="0 0 10 10"><style>.a{fill:#123456}</style><path class="a" d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $opac <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z" fill-opacity="0.5"/></svg>
+sprite $eo <svg viewBox="0 0 10 10"><path fill-rule="evenodd" d="M0 0 H10 V10 H0 Z M2 2 H8 V8 H2 Z"/></svg>
+agent "<$fill> fill" as b1
+agent "<$fillname> fillname" as b2
+agent "<$svgfill> svgfill" as b3
+agent "<$stroke> stroke" as b4
+agent "<$none> none" as b5
+agent "<$fcc> fcc" as b6
+agent "<$style> style" as b7
+agent "<$cls> cls" as b8
+agent "<$opac> opac" as b9
+agent "<$eo> evenodd" as b10
+agent "<$fill,color=blue> fillblue" as b11
+agent "<$stroke,color=blue> strokeblue" as b12
+agent "<$fcc,color=blue> fccblue" as b13
+@enduml
+@startuml c-transform
+sprite $tr <svg viewBox="0 0 10 10"><path transform="translate(1 2)" d="M0 0 H5 V5 H0 Z"/></svg>
+sprite $gtr <svg viewBox="0 0 10 10"><g transform="translate(2 3)"><path d="M0 0 H5 V5 H0 Z"/></g></svg>
+sprite $sc <svg viewBox="0 0 10 10"><g transform="scale(2)"><path d="M0 0 H5 V5 H0 Z"/></g></svg>
+sprite $rot <svg viewBox="0 0 10 10"><g transform="rotate(90 5 5)"><path d="M0 0 H5 V2 H0 Z"/></g></svg>
+sprite $mat <svg viewBox="0 0 10 10"><path transform="matrix(1 0 0 2 0 0)" d="M0 0 H5 V2 H0 Z"/></svg>
+sprite $nest <svg viewBox="0 0 10 10"><g transform="translate(1 1)"><g transform="translate(2 2)"><path d="M0 0 H1 V1 H0 Z"/></g></g></svg>
+agent "<$tr> tr" as c1
+agent "<$gtr> gtr" as c2
+agent "<$sc> sc" as c3
+agent "<$rot> rot" as c4
+agent "<$mat> mat" as c5
+agent "<$nest> nest" as c6
+@enduml
+@startuml d-path-commands
+sprite $rel <svg viewBox="0 0 10 10"><path d="M1 1 h4 a2 2 0 0 1 2 2 v3 q1 1 0 2 t-2 0 s-1 -1 -2 0 c0 1 1 1 2 2 z m1 1 l1 1 z"/></svg>
+sprite $abs <svg viewBox="0 0 10 10"><path d="M1 1 L3 1 3 3 H5 V5 Q6 6 7 5 T9 5 C9 7 8 7 7 8 S5 9 4 8 A1 1 0 1 0 2 8 Z"/></svg>
+sprite $multi <svg viewBox="0 0 10 10"><path d="M0 0 H4 V4 H0 Z M6 6 H10 V10 H6 Z"/></svg>
+sprite $implicit <svg viewBox="0 0 10 10"><path d="M1,1 5,1 5,5 1,5 z"/></svg>
+agent "<$rel> rel" as d1
+agent "<$abs> abs" as d2
+agent "<$multi> multi" as d3
+agent "<$implicit> implicit" as d4
+@enduml
+@startuml e-group-paint
+sprite $gfill <svg viewBox="0 0 10 10"><g fill="#ff0000"><path d="M0 0 H10 V10 H0 Z"/></g></svg>
+sprite $cfill <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#ff0000"/></svg>
+sprite $cstroke <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="#0000ff" stroke-width="2"/></svg>
+sprite $estroke <svg viewBox="0 0 10 10"><ellipse cx="5" cy="5" rx="4" ry="2" fill="#00ff00" stroke="#0000ff"/></svg>
+sprite $pstroke <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z" fill="#00ff00" stroke="#0000ff"/></svg>
+sprite $psw <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z" stroke-width="3"/></svg>
+sprite $ccol <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>
+agent "<$gfill> gfill" as e1
+agent "<$cfill> cfill" as e2
+agent "<$cstroke> cstroke" as e3
+agent "<$estroke> estroke" as e4
+agent "<$pstroke> pstroke" as e5
+agent "<$psw> psw" as e6
+agent "<$ccol,color=red> ccol" as e7
+agent "<$ccol> circle" as e8
+@enduml

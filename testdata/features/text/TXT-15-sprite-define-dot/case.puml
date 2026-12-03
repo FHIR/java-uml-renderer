@@ -1,0 +1,4 @@
+@startuml
+sprite $a.b <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "<$a.b> dot" as A1
+@enduml

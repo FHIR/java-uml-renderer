@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0a67fb3ad6554b6c5511aedeb21758d556c6d6ebf31a0dd4c147185b7b707f82",
+  "expanded_sha256": "c400a2e69913caba09d1d077bf815ce76f3408dcd973ecfd1e181338b49a1c49",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: No such internal sprite: archimate/no-such-thing (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.09
+}

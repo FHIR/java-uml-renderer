@@ -1,0 +1,7 @@
+@startuml a-colour-after-stereotype
+rectangle "B1" as b1 <<this >>#Business
+rectangle "B2" as b2 <<this>>#Business
+rectangle "B3" as b3 <<this>> #Business
+rectangle "B4" as b4 <<this >> #Business
+rectangle "B5" as b5 #Business
+@enduml

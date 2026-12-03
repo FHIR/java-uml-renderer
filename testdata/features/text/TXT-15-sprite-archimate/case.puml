@@ -1,0 +1,80 @@
+@startuml a-defined-unused
+sprite $a0 jar:archimate/business-process
+sprite $a1 jar:archimate/application-service
+sprite $a2 jar:archimate/business-service
+sprite $a3 jar:archimate/application-component
+sprite $a4 jar:archimate/technology-service
+sprite $a5 jar:archimate/technology-system-software
+sprite $a6 jar:archimate/application-process
+sprite $a7 jar:archimate/technology-artifact
+rectangle "Business" as bus
+rectangle "Application" as app
+bus -right-> app
+@enduml
+@startuml b-stereotype
+sprite $a0 jar:archimate/business-process
+sprite $a1 jar:archimate/application-service
+sprite $a2 jar:archimate/business-service
+sprite $a3 jar:archimate/application-component
+sprite $a4 jar:archimate/technology-service
+sprite $a5 jar:archimate/technology-system-software
+sprite $a6 jar:archimate/application-process
+sprite $a7 jar:archimate/technology-artifact
+rectangle "business-process" as e0 <<$a0>>
+rectangle "application-service" as e1 <<$a1>>
+rectangle "business-service" as e2 <<$a2>>
+rectangle "application-component" as e3 <<$a3>>
+rectangle "technology-service" as e4 <<$a4>>
+rectangle "technology-system-software" as e5 <<$a5>>
+rectangle "application-process" as e6 <<$a6>>
+rectangle "technology-artifact" as e7 <<$a7>>
+@enduml
+@startuml c-label
+sprite $a0 jar:archimate/business-process
+sprite $a1 jar:archimate/application-service
+sprite $a2 jar:archimate/business-service
+sprite $a3 jar:archimate/application-component
+sprite $a4 jar:archimate/technology-service
+sprite $a5 jar:archimate/technology-system-software
+sprite $a6 jar:archimate/application-process
+sprite $a7 jar:archimate/technology-artifact
+agent "<$a0> business-process" as e0
+agent "<$a1> application-service" as e1
+agent "<$a2> business-service" as e2
+agent "<$a3> application-component" as e3
+agent "<$a4> technology-service" as e4
+agent "<$a5> technology-system-software" as e5
+agent "<$a6> application-process" as e6
+agent "<$a7> technology-artifact" as e7
+@enduml
+@startuml d-alias-stereotype
+sprite $a0 jar:archimate/application-data-object
+sprite $a1 jar:archimate/physical-equipment
+sprite $a2 jar:archimate/physical-facility
+sprite $a3 jar:archimate/physical-material
+sprite $a4 jar:archimate/strategy-course-of-action
+sprite $a5 jar:archimate/technology-communication-network
+sprite $a6 jar:archimate/technology-distribution-network
+rectangle "application-data-object" as e0 <<$a0>>
+rectangle "physical-equipment" as e1 <<$a1>>
+rectangle "physical-facility" as e2 <<$a2>>
+rectangle "physical-material" as e3 <<$a3>>
+rectangle "strategy-course-of-action" as e4 <<$a4>>
+rectangle "technology-communication-network" as e5 <<$a5>>
+rectangle "technology-distribution-network" as e6 <<$a6>>
+@enduml
+@startuml e-size-scale
+sprite $bp jar:archimate/business-process
+agent "<$bp> plain" as a1
+agent "<$bp{scale=2}> two" as a2
+agent "<$bp,color=red> red" as a3
+rectangle R <<$bp{scale=2}>>
+@enduml
+@startuml f-redefine-and-alias
+sprite $bp jar:archimate/business-process
+sprite $bp2 jar:archimate/technology-systemsoftware
+sprite $bp3 jar:archimate/technology-system-software
+agent "<$bp> a" as a1
+agent "<$bp2> b" as a2
+agent "<$bp3> c" as a3
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+sprite $s jar:archimate/no-such-thing
+agent "<$s> X" as A
+@enduml

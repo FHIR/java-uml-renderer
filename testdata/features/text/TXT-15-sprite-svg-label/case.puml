@@ -1,0 +1,90 @@
+@startuml a-placement
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "<$s>" as A1
+agent "<$s> X" as A2
+agent "X <$s>" as A3
+agent "X <$s> Y" as A4
+agent "X<$s>Y" as A5
+agent "<$s><$s>" as A6
+agent "<$s> <$s>" as A7
+@enduml
+@startuml b-sizes
+sprite $v10 <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $wide <svg viewBox="0 0 30 8"><path d="M0 0 H30 V8 H0 Z"/></svg>
+sprite $frac <svg viewBox="0 0 10.3 10.7"><path d="M0 0 H10.3 V10.7 H0 Z"/></svg>
+sprite $wh20 <svg width="20" height="20" viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $wh <svg width="20" height="12"><path d="M0 0 H20 V12 H0 Z"/></svg>
+sprite $px <svg width="12px" height="14px"><path d="M0 0 H12 V14 H0 Z"/></svg>
+sprite $org <svg viewBox="5 5 10 10"><path d="M5 5 H15 V15 H5 Z"/></svg>
+agent "<$v10>" as B1
+agent "<$wide>" as B2
+agent "<$frac>" as B3
+agent "<$wh20>" as B4
+agent "<$wh>" as B5
+agent "<$px>" as B6
+agent "<$org>" as B7
+@enduml
+@startuml c-font-size
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontSize 20
+agent "<$s> Big" as C1
+@enduml
+@startuml d-font-size-small
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontSize 10
+agent "<$s> Small" as D1
+agent "Small <$s>" as D2
+@enduml
+@startuml e-size-markup
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "<size:28><$s> big</size>" as E1
+agent "<size:10><$s> small</size> normal" as E2
+@enduml
+@startuml f-options
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "<$s> plain" as F0
+agent "<$s{scale=2}> brace2" as F1
+agent "<$s,scale=2> comma2" as F2
+agent "<$s{scale=0.5}> half" as F3
+agent "<$s{scale=2.5}> twohalf" as F4
+agent "<$s,color=red> red" as F5
+agent "<$s{color=red}> redbrace" as F6
+agent "<$s{scale=2,color=red}> both" as F7
+agent "<$s,scale=2,color=#00ff00> hex" as F8
+agent "<$s,color=lightblue> named" as F9
+agent "<$s,color=blue> blue" as F10
+agent "<$s,color=nosuchcolour> badcolour" as F11
+@enduml
+@startuml g-option-errors
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "<$s,scale=big> badscale" as G1
+agent "<$s,foo=bar> unknownkey" as G2
+agent "<$s{scale=2}{color=red}> twobraces" as G3
+agent "<$s,scale=-1> negative" as G4
+agent "<$S> uppercase" as G5
+agent "<$nosuch> undefined" as G6
+agent "undefined" as G7
+@enduml
+@startuml h-multiline
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "WWWWWWWWWW\nB\n<$s>\nB <$s>\n<$s> B" as H1
+note as N1
+WWWWWWWWWW
+B
+<$s>
+end note
+@enduml
+@startuml i-colour-inherit
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontColor #008000
+agent "<$s> green" as I1
+agent "<color:blue><$s> blue</color>" as I2
+agent "<font color=red><$s></font> red" as I3
+agent "<$s,color=red> opt" as I4
+@enduml
+@startuml j-creole
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent "**bold** <$s> //it//" as J1
+agent "<b><$s></b>" as J2
+agent "<u><$s> u</u>" as J3
+@enduml

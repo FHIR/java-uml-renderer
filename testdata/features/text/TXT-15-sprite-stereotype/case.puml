@@ -1,0 +1,75 @@
+@startuml a-sizes
+sprite $v10 <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $wh <svg width="20" height="12"><path d="M0 0 H20 V12 H0 Z"/></svg>
+sprite $frac <svg viewBox="0 0 10.3 10.7"><path d="M0 0 H10.3 V10.7 H0 Z"/></svg>
+sprite $wh20 <svg width="20" height="20" viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $org <svg viewBox="5 5 10 10"><path d="M5 5 H15 V15 H5 Z"/></svg>
+rectangle R1 <<$v10>>
+rectangle R2 <<$wh>>
+rectangle R3 <<$frac>>
+rectangle R4 <<$wh20>>
+rectangle R5 <<$org>>
+rectangle "A longer name" as R6 <<$v10>>
+agent A1 <<$v10>>
+@enduml
+@startuml b-options
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+agent A1 <<$s{scale=3}>>
+agent A2 <<$s,scale=3>>
+agent A3 <<$s,color=red>>
+agent A4 <<$s{color=red}>>
+agent A5 <<$s{scale=2,color=red}>>
+@enduml
+@startuml c-several
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $t <svg viewBox="0 0 6 6"><path d="M0 0 H6 V6 H0 Z"/></svg>
+agent A1 <<$s>><<$t>>
+agent A2 <<$s>><<foo>>
+agent A3 <<foo>><<$s>>
+agent A4 <<foo>>
+agent A5 <<foo $s>>
+agent A6 <<$undefined>>
+agent A7 <<$s>> #lightblue
+@enduml
+@startuml d-hide
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+hide stereotype
+hide circle
+rectangle "Process" as P1 <<$s>><<behavior>> #Application
+rectangle "Plain" as P2 <<behavior>> #Application
+rectangle "Undefined" as P3 <<$nosuch>><<behavior>>
+@enduml
+@startuml e-colour
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontColor #008000
+skinparam agentStereotypeFontColor #0000aa
+agent "<$s> label" as G <<$s>>
+@enduml
+@startuml f-containers
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+package "P <$s>" as P {
+  [X]
+}
+folder F <<$s>> {
+  [Y]
+}
+rectangle "R <$s>" as R {
+  rectangle "In <$s>" as I
+}
+@enduml
+@startuml g-component-usecase
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+component C <<$s>>
+usecase U <<$s>>
+node N <<$s>>
+@enduml
+@startuml h-font-size
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontSize 10
+rectangle R10 <<$s>>
+@enduml
+@startuml i-font-size-large
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+skinparam defaultFontSize 20
+rectangle R20 <<$s>>
+@enduml

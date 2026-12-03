@@ -1,0 +1,12 @@
+@startuml a-pixel-block
+sprite $g [2x2/16] {
+0F
+F0
+}
+agent "<$g> G" as G
+rectangle R <<$g>>
+@enduml
+@startuml b-pixel-inline-invalid
+sprite $g [2x2/16] 0123
+agent "<$g> G" as G
+@enduml

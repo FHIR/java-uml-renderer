@@ -1,0 +1,91 @@
+@startuml a-class
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+title T <$s> title
+header H <$s> head
+footer F <$s> foot
+caption C <$s> cap
+legend
+L <$s> legend
+end legend
+class "<$s> Name" as A <<$s>> {
+  +field <$s> f
+  +method() <$s>
+  --
+  <$s> sect
+}
+class B <<st>>
+A -> B : lab <$s>
+note right of A : note <$s> x
+note "floating <$s>" as N
+@enduml
+@startuml b-object
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+object "<$s> O1" as o1 {
+  a = <$s> v
+}
+object O2 <<$s>>
+o1 --> O2 : lab <$s>
+note right of o1 : note <$s> x
+@enduml
+@startuml c-state
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+state "S <$s> x" as s1
+state s2 : desc <$s> line
+state s3 <<$s>>
+state "comp <$s>" as s4 {
+  [*] --> s5
+}
+[*] --> s1
+s1 --> s2 : ev <$s>
+note right of s1 : note <$s> x
+@enduml
+@startuml d-activity
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+start
+:act <$s> x;
+if (c <$s> ?) then (y <$s>)
+  :a;
+else (n)
+  :b;
+endif
+partition "P <$s>" {
+  :c;
+}
+note right: note <$s> x
+stop
+@enduml
+@startuml e-legacy-activity
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+(*) --> "act <$s> x"
+"act <$s> x" --> (*)
+@enduml
+@startuml f-mindmap
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+* root <$s> x
+** child <$s>
+@enduml
+@startuml g-sequence
+sprite $s10 <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+sprite $s16 <svg viewBox="0 0 16 16"><path d="M0 0 H16 V16 H0 Z"/></svg>
+sprite $s40 <svg viewBox="0 0 40 40"><path d="M0 0 H40 V40 H0 Z"/></svg>
+participant "P <$s10>" as A
+participant B
+A -> B : m <$s10> a
+B -> A : m <$s16> b
+A -> B : m <$s40> c
+A -> B : m <$s16{scale=2}> d
+A -> B : m <$s16,color=red> e
+note over A : n <$s16> x
+@enduml
+@startuml h-component
+sprite $s <svg viewBox="0 0 10 10"><path d="M0 0 H10 V10 H0 Z"/></svg>
+[Comp <$s> x] as c1
+component "C <$s>" as c2 <<$s>>
+usecase "U <$s>" as u1
+actor "Act <$s>" as a1
+node "N <$s>" as n1
+database "D <$s>" as d1
+cloud "Cl <$s>" as cl1
+c1 --> c2 : lab <$s>
+note right of c1 : note <$s> x
+@enduml
