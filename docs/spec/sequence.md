@@ -757,3 +757,28 @@ All under `testdata/features/sequence/`; images are the block names.
 | `SEQ-21-note-comment-lines` | a-d |
 | `SEQ-41-legend-canvas` | a-h |
 | `SEQ-07-tab-stops` | a-k |
+
+### 17.13 Corrections and additions found while building round 7 (decision 1323)
+
+These replace or sharpen the matching statements above; the numbers are checked by the round 7 cases.
+
+- **Boxes (17.5).** A self message's label widens its box to `loopOut + 12` (not 20). A box that holds other boxes takes
+  its padding from the natural gaps inside it and surrounds all of them; an inner box that holds the outer box's last
+  head ends at the outer box's right edge. Each nesting level lowers every head by 20.311.
+- **Create (17.6).** The gap before a created participant needs only the head's half width beyond the label (no extra
+  constant). A created head is written at its creating message in walk order, not with the other heads. Its lifeline ends
+  at least 11 below the head's bottom, and a created head taller than the rest (an actor) makes the head row taller.
+- **Destroy (17.6).** `destroy X` takes the last message only when no group edge, divider, delay or reference came in
+  between; the cross on its own row is centred 17 below the cursor and the lifeline ends 8 below it.
+- **Group labels (17.7).** The tab height grows with the lines of the name. A multi-line secondary label places the first
+  inner row at `max(tab, 2.31 + labelHeight)` below the frame top; a one-line 14 px label keeps the old `+1.098`. The two
+  `defaultFontSize 18` probes (SEQ-19 f, g) are not reduced: the label offset is not linear in the font size (2.31 at
+  11 px, about 3.1 at 14 px, about 6.0 at 18 px) and stay open.
+- **Legend (17.8).** In a sequence `legend top` is placed like a titled block (17 down, body 8 below), and `legend right`
+  puts the rect's right edge 17 inside the frame (TXT-08 e-sequence: x=50.364).
+- **Anchors (17.4).** The lifelines end 20 below the lower end of the arrow. A self message's arrow end sits 50 right of
+  its lifeline in the x mean. The canvas ends 0.6 past the right edge of the span label.
+- **Tabs (17.9).** The stop is 32.906 in a plain run and 36.914 in a bold one (a title). A trailing tab does count: it
+  moves to the next stop (this replaces the round 3 "trailing tab does not widen" rule; the corpus is unaffected). A
+  multi-line `title`, `header`, `footer`, `caption` or `legend` block drops the leading whitespace its lines share, counted
+  in characters, and then draws the remaining tabs (SEQ-07 k; a tab only on the first line does not move it).

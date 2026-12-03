@@ -2963,11 +2963,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/subscriptions-multiple-claim-task-at-placer.plantuml": {
@@ -4437,22 +4437,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4b.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-symptoms-ig/input/images-source/SymptomDiagnosis.plantuml": {
@@ -7517,11 +7517,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.VHL/input/images-source/ITI-YY1.plantuml": {
@@ -9277,11 +9277,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/pharm-8.plantuml": {
@@ -9299,11 +9299,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/presc-use-case-1.plantuml": {
@@ -15426,22 +15426,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "litlfred/ddcc/input/images-source/digi_imm_paper.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "litlfred/ddcc/input/images-source/fhir_workflows.plantuml": {
@@ -16878,11 +16878,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/localization-internist-registration.plantuml": {
@@ -16922,11 +16922,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/overview-task-negotiation-1-2.plantuml": {
@@ -18512,7 +18512,7 @@
     "rendered": 1658,
     "t0": 1676,
     "t1": 1604,
-    "t2": 1419,
+    "t2": 1429,
     "t3": 1676
   }
 }
