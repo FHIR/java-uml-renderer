@@ -185,46 +185,77 @@ final class SequenceLayout {
     Placed.Frame frame;
   }
 
-  private SequenceLayout(SequenceDiagram d, SeqStyle st, SeqText tx, Limits limits) {
+  private SequenceLayout(SequenceDiagram d, SeqStyle st, SeqText tx, Limits limits, long deadline) {
     this.d = d;
     this.st = st;
     this.tx = tx;
     this.limits = limits;
-    this.deadline = System.nanoTime() + limits.layoutBudget().toNanos();
+    this.deadline = deadline;
   }
 
-  /** Lays out one page of the diagram: the items between {@code newpage} statements numbered {@code page}. */
-  static Placed layout(SequenceDiagram d, SeqStyle style, SeqText text, Limits limits, int page, double yOffset) {
+  /** The deadline for a layout that starts now. */
+  static long deadlineFor(Limits limits) {
+    return System.nanoTime() + limits.layoutBudget().toNanos();
+  }
+
+  /**
+   * What every page of a multi-page diagram shares: the minimum gaps between participants (the widest page decides)
+   * and the activations carried over each page break. Worked out once per diagram, in one pass over the pages, under
+   * one deadline (decision 1200: it used to be redone for every page, which was quadratic in the page count).
+   */
+  static final class PagePlan {
+    private final double[] floor;
+    private final List<List<List<String>>> carriedAfter;
+
+    private PagePlan(double[] floor, List<List<List<String>>> carriedAfter) {
+      this.floor = floor;
+      this.carriedAfter = carriedAfter;
+    }
+  }
+
+  /** The plan for a diagram of more than one page; null for a single page. */
+  static PagePlan plan(SequenceDiagram d, SeqStyle style, SeqText text, Limits limits, double yOffset,
+      long deadline) {
+    if (d.pageCount() <= 1) {
+      return null;
+    }
     double[] floor = null;
-    List<List<String>> carry = null;
-    if (d.pageCount() > 1) {
-      // every page draws all participants at the same places: the widest page decides
-      List<List<String>> carried = null;
-      for (int p = 0; p < d.pageCount(); p++) {
-        SequenceLayout pre = new SequenceLayout(d, style, text, limits);
-        pre.pageLimit = p;
-        pre.top0 = MARGIN + yOffset;
-        pre.carryIn = carried;
-        pre.run();
-        carried = pre.carryOut;
-        if (p == page - 1) {
-          carry = carried;
-        }
-        List<Placed.Head> hs = pre.out.heads;
-        if (floor == null) {
-          floor = new double[hs.size()];
-        }
-        for (int i = 0; i < hs.size() && i < floor.length; i++) {
-          double g = i == 0 ? hs.get(0).x : hs.get(i).x - hs.get(i - 1).x;
-          floor[i] = Math.max(floor[i], g);
-        }
+    List<List<List<String>>> after = new ArrayList<>();
+    List<List<String>> carried = null;
+    for (int p = 0; p < d.pageCount(); p++) {
+      SequenceLayout pre = new SequenceLayout(d, style, text, limits, deadline);
+      pre.pageLimit = p;
+      pre.top0 = MARGIN + yOffset;
+      pre.carryIn = carried;
+      pre.run();
+      carried = pre.carryOut;
+      after.add(carried);
+      List<Placed.Head> hs = pre.out.heads;
+      if (floor == null) {
+        floor = new double[hs.size()];
+      }
+      for (int i = 0; i < hs.size() && i < floor.length; i++) {
+        double g = i == 0 ? hs.get(0).x : hs.get(i).x - hs.get(i - 1).x;
+        floor[i] = Math.max(floor[i], g);
       }
     }
-    SequenceLayout l = new SequenceLayout(d, style, text, limits);
+    return new PagePlan(floor, after);
+  }
+
+  /**
+   * Lays out one page of the diagram: the items between {@code newpage} statements numbered {@code page}. {@code plan}
+   * is {@link #plan} of the same diagram (null for a single page); {@code deadline} is shared by all pages.
+   */
+  static Placed layout(SequenceDiagram d, SeqStyle style, SeqText text, Limits limits, int page, double yOffset,
+      PagePlan plan, long deadline) {
+    SequenceLayout l = new SequenceLayout(d, style, text, limits, deadline);
     l.pageLimit = page;
     l.top0 = MARGIN + yOffset;
-    l.floorX = floor;
-    l.carryIn = carry;
+    if (plan != null) {
+      // every page draws all participants at the same places: the widest page decides
+      l.floorX = plan.floor;
+      l.carryIn = page >= 1 ? plan.carriedAfter.get(page - 1) : null;
+    }
     l.run();
     return l.out;
   }

@@ -111,7 +111,8 @@ public final class DataRenderer {
     } catch (DataLayout.TooLarge e) {
       return new Result(null, List.of(Issue.error(file, 0, "The diagram has too many elements")));
     } catch (RuntimeException | StackOverflowError e) {
-      return new Result(null, List.of(Issue.error(file, 0, "Internal error while drawing the data diagram: " + e)));
+      return new Result(null, List.of(Issue.error(file, 0, e instanceof StackOverflowError
+          ? "The data is nested too deeply to draw" : "Internal error while drawing the data diagram: " + e)));
     }
   }
 }

@@ -55,7 +55,7 @@ import org.hl7.fhir.uml.style.Color;
  */
 public final class ClassParser {
 
-  private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
+  private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
@@ -63,7 +63,7 @@ public final class ClassParser {
   private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final String NOTE_EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
-  private static final String NOTE_REF = "(\"[^\"]*\"|(?:[^\\s:#\"]|::)+)";
+  private static final String NOTE_REF = "(\"[^\"]*\"|(?:[^\\s:#\"]++|::)+)";
   private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
       + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"

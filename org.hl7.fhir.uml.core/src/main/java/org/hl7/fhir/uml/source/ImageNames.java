@@ -80,7 +80,22 @@ public final class ImageNames {
     String n = sourceFile.replace('\\', '/');
     n = n.substring(n.lastIndexOf('/') + 1);
     int dot = n.lastIndexOf('.');
-    return dot > 0 ? n.substring(0, dot) : n;
+    return clean(dot > 0 ? n.substring(0, dot) : n);
+  }
+
+  /** Control characters (NUL included) cannot be in a file name; they become underscores. */
+  private static String clean(String s) {
+    StringBuilder b = null;
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (c < 0x20 || c == 0x7f) {
+        if (b == null) {
+          b = new StringBuilder(s);
+        }
+        b.setCharAt(i, '_');
+      }
+    }
+    return b == null ? s : b.toString();
   }
 
   /** The usable name in what follows {@code @startuml}, or null if the source file's name is to be used. */
@@ -99,6 +114,6 @@ public final class ImageNames {
     if (lower.endsWith(".svg") || lower.endsWith(".png")) {
       s = s.substring(0, s.length() - 4);
     }
-    return s.isEmpty() || s.equals(".") || s.equals("..") ? null : s;
+    return s.isEmpty() || s.equals(".") || s.equals("..") ? null : clean(s);
   }
 }

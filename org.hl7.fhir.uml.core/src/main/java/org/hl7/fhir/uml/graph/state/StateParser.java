@@ -59,7 +59,7 @@ import org.hl7.fhir.uml.source.SourceLine;
  */
 public final class StateParser {
 
-  private static final String NAME_CHARS = "(?:[\\p{L}\\p{M}\\p{N}_$]|\\.(?=[\\p{L}\\p{M}\\p{N}_$])"
+  private static final String NAME_CHARS = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
   private static final Pattern NAME = Pattern.compile(NAME_CHARS);
   private static final Pattern DECL = Pattern.compile("^state(?=[\\s\"])\\s*(.*)$", Pattern.CASE_INSENSITIVE);

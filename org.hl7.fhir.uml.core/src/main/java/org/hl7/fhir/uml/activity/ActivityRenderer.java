@@ -169,7 +169,8 @@ public final class ActivityRenderer {
       issues.add(Issue.error(file, 0, "layout budget exceeded"));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
     } catch (RuntimeException | StackOverflowError e) {
-      issues.add(Issue.error(file, 0, "internal error while drawing the activity diagram: " + e));
+      issues.add(Issue.error(file, 0, e instanceof StackOverflowError ? "The diagram is nested too deeply to draw"
+          : "internal error while drawing the activity diagram: " + e));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
     }
   }

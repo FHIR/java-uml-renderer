@@ -53,7 +53,7 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
 
   private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*#\\s*highlight\\s+(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+  private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]++|\\\\.)*)\"");
 
   /** Reads a block. {@code yaml} says which language the body is. Never throws. */
   public static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {

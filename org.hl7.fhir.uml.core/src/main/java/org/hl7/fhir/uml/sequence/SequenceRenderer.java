@@ -99,6 +99,8 @@ public final class SequenceRenderer {
       List<String> banner = banner(sp, d);
       int blockStart = pre.block() == null ? 0 : pre.block().startLine();
       int pages = Math.max(1, d.pageCount());
+      long deadline = SequenceLayout.deadlineFor(limits);
+      SequenceLayout.PagePlan plan = null;
       for (int page = 0; page < pages; page++) {
         double offset = 0;
         Placed.Banner b = null;
@@ -111,7 +113,10 @@ public final class SequenceRenderer {
           b = new Placed.Banner(banner, w + 10, h);
           offset = h + 5;
         }
-        Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset);
+        if (page == 0) {
+          plan = SequenceLayout.plan(d, seq, text, limits, offset, deadline);
+        }
+        Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset, plan, deadline);
         placed.banner = b;
         Body body = SequenceDrawing.draw(placed, d, seq, spriteMeasurer, blockStart);
         double shift = seq.number("themeleftshift", seq.plain(), 0);

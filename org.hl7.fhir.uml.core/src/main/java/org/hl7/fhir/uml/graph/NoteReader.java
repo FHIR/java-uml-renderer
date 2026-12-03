@@ -38,7 +38,7 @@ import org.hl7.fhir.uml.source.SourceLine;
 public final class NoteReader {
 
   private static final String EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
-  private static final String REF = "(\"[^\"]*\"|(?:[^\\s:#\"]|::)+)";
+  private static final String REF = "(\"[^\"]*\"|(?:[^\\s:#\"]++|::)+)";
   private static final String KW = "^(?:floating\\s+)?(?:note|hnote|rnote)";
   private static final Pattern OF = Pattern.compile(
       KW + "\\s+(left|right|top|bottom)\\s+of\\s+" + REF + EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);

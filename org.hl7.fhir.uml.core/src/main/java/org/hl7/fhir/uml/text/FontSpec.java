@@ -31,13 +31,18 @@ public record FontSpec(String family, double size, boolean bold, boolean italic)
 
   public static final String DEFAULT_FAMILY = "sans-serif";
 
+  /** The largest size kept; a larger one is clamped to it (decision 1200). */
+  public static final double MAX_SIZE = 10000;
+
   public FontSpec {
     if (family == null || family.isBlank()) {
       family = DEFAULT_FAMILY;
     }
-    if (!(size > 0) || size > 10000) {
+    if (!(size > 0) || Double.isInfinite(size)) {
       throw new IllegalArgumentException("font size out of range: " + size);
     }
+    // a size from the source can be anything; beyond this the text is meaningless and the geometry overflows
+    size = Math.min(size, MAX_SIZE);
   }
 
   public static FontSpec of(double size) {
