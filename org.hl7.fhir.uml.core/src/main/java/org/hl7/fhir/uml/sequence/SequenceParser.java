@@ -670,6 +670,7 @@ public final class SequenceParser {
       if (created) {
         pendingCreateId = pb.id;
         pendingCreateLine = sl;
+        append(new Item.Lifecycle(LifecycleAction.CREATE, pb.id, null, sl));
       }
     }
 
