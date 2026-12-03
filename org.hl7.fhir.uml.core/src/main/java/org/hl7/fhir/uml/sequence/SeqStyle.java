@@ -67,7 +67,7 @@ final class SeqStyle {
   /** The font of a role. {@code defaultBold} applies when the style names no font style. */
   Look look(String prefix, Selector sel, double defaultSize, boolean defaultBold) {
     ResolvedFont rf = r.font(prefix, sel);
-    OptionalDouble own = r.number(prefix + "fontsize", sel);
+    OptionalDouble own = r.userNumber(prefix + "fontsize", "defaultfontsize", sel);
     double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
     boolean bold = r.string(prefix + "fontstyle", sel).isPresent() ? rf.bold() : defaultBold;
     FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());

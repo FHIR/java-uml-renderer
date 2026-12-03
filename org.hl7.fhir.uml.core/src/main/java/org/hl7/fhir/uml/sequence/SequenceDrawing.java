@@ -144,7 +144,35 @@ final class SequenceDrawing {
   // ---- text helpers
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill) {
-    return TextDrawing.draw(l, ox, oy, fill, m);
+    return restyleLinks(TextDrawing.draw(l, ox, oy, fill, m));
+  }
+
+  /** Applies {@code HyperlinkColor} and {@code HyperlinkUnderline} to the runs inside anchors. */
+  private List<Element> restyleLinks(List<Element> in) {
+    Paint colour = st.paintOrNull("hyperlinkcolor", Selector.NONE);
+    boolean underline = st.bool("hyperlinkunderline", Selector.NONE, true);
+    if (colour == null && underline) {
+      return in;
+    }
+    List<Element> out2 = new ArrayList<>();
+    for (Element e : in) {
+      if (e instanceof Anchor a) {
+        List<Element> kids = new ArrayList<>();
+        for (Element k : a.children()) {
+          if (k instanceof TextRun t) {
+            kids.add(new TextRun(t.x(), t.y(), t.text(), t.fontFamily(), t.fontSize(),
+                colour == null ? t.fill() : colour, t.bold(), t.italic(),
+                underline ? t.decoration() : org.hl7.fhir.uml.draw.Decoration.NONE, t.textLength()));
+          } else {
+            kids.add(k);
+          }
+        }
+        out2.add(new Anchor(a.href(), a.tooltip(), a.target(), kids));
+      } else {
+        out2.add(e);
+      }
+    }
+    return out2;
   }
 
   /** A head's name; each empty line is written as a single space, as the reference output does. */
@@ -264,8 +292,8 @@ final class SequenceDrawing {
 
   private void lifeline(Placed.Head h) {
     Selector sel = st.selector(h.stereotype);
-    Paint color = st.paint("lifelinebordercolor", sel, LINE);
-    double thick = st.number("lifelineborderthickness", sel, 0.5);
+    Paint color = st.paint("sequencelifelinebordercolor", sel, LINE);
+    double thick = st.number("sequencelifelineborderthickness", sel, 0.5);
     List<Element> kids = new ArrayList<>();
     Stroke solid = Stroke.dashed(color, thick, 5, 5);
     Stroke gapStroke = Stroke.dashed(color, thick, 1, 4);
@@ -608,6 +636,29 @@ final class SequenceDrawing {
     }
   }
 
+  private static Rect rect(double x, double y, double w, double h, double r, Paint fill, Stroke stroke) {
+    return r > 0 ? Rect.rounded(x, y, w, h, r, r, fill, stroke) : Rect.of(x, y, w, h, fill, stroke);
+  }
+
+  /** The corner radius that {@code skinparam roundCorner N} gives frames, refs and notes: N / 2, or 0 when unset. */
+  private double corner() {
+    double rc = st.number("roundcorner", st.plain(), 0);
+    return rc > 0 ? rc / 2 : 0;
+  }
+
+  /** A tab path whose top-left corner is rounded when {@code r > 0}. */
+  private static PathData tabPath(double x, double y, double w, double h, double cut, double r) {
+    PathData pd = new PathData();
+    if (r > 0) {
+      pd.moveTo(x + r, y).lineTo(x + w, y).lineTo(x + w, y + h - cut).lineTo(x + w - cut, y + h).lineTo(x, y + h)
+          .lineTo(x, y + r).arcTo(r, r, 0, false, true, x + r, y);
+    } else {
+      pd.moveTo(x, y).lineTo(x + w, y).lineTo(x + w, y + h - cut).lineTo(x + w - cut, y + h).lineTo(x, y + h)
+          .lineTo(x, y);
+    }
+    return pd;
+  }
+
   // ---- notes
 
   private void note(Placed.Note n) {
@@ -628,12 +679,24 @@ final class SequenceDrawing {
             new Point(x + w - 10, y + h), new Point(x + 10, y + h), new Point(x, y + h / 2),
             new Point(x + 10, y)), fill, s));
       }
-      case "rnote" -> kids.add(Rect.of(x, y, w, h, fill, s));
+      case "rnote" -> kids.add(rect(x, y, w, h, corner(), fill, s));
       default -> {
-        kids.add(new PathShape(new PathData().moveTo(x, y).lineTo(x, y + h).lineTo(x + w, y + h)
-            .lineTo(x + w, y + 10).lineTo(x + w - 10, y).lineTo(x, y), fill, s));
-        kids.add(new PathShape(new PathData().moveTo(x + w - 10, y).lineTo(x + w - 10, y + 10)
-            .lineTo(x + w, y + 10).lineTo(x + w - 10, y), fill, s));
+        double r = corner();
+        if (r > 0) {
+          kids.add(new PathShape(new PathData().moveTo(x, y + r).lineTo(x, y + h - r)
+              .arcTo(r, r, 0, false, false, x + r, y + h).lineTo(x + w - r, y + h)
+              .arcTo(r, r, 0, false, false, x + w, y + h - r).lineTo(x + w, y + 10).lineTo(x + w - 10, y)
+              .lineTo(x + r, y).arcTo(r, r, 0, false, false, x, y + r), fill, s));
+          double q = r / 2;
+          kids.add(new PathShape(new PathData().moveTo(x + w - 10, y).lineTo(x + w - 10, y + 10 - q)
+              .arcTo(q, q, 0, false, false, x + w - 10 + q, y + 10).lineTo(x + w, y + 10).lineTo(x + w - 10, y),
+              fill, s));
+        } else {
+          kids.add(new PathShape(new PathData().moveTo(x, y).lineTo(x, y + h).lineTo(x + w, y + h)
+              .lineTo(x + w, y + 10).lineTo(x + w - 10, y).lineTo(x, y), fill, s));
+          kids.add(new PathShape(new PathData().moveTo(x + w - 10, y).lineTo(x + w - 10, y + 10)
+              .lineTo(x + w, y + 10).lineTo(x + w - 10, y), fill, s));
+        }
       }
     }
     kids.addAll(text(n.text().layout(), n.textX(), n.textY(), look.fill()));
@@ -649,24 +712,26 @@ final class SequenceDrawing {
     Paint tabFill = st.paint("groupbackgroundcolor", sel, Paint.of("#EEE"));
     SeqStyle.Look head = st.look("groupheader", sel, 13, true);
     SeqStyle.Look body = st.look("group", sel, 13, false);
+    double rad = corner();
+    Paint bodyFill = null;
     if (f.item.color() != null && !f.item.tabColor()) {
-      Paint c = paintOf(f.item.color(), Paint.NONE);
-      out.add(Rect.of(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, c, Stroke.of(c, 1)));
-    } else if (f.item.color() != null) {
-      tabFill = paintOf(f.item.color(), tabFill);
+      bodyFill = paintOf(f.item.color(), Paint.NONE);
+    } else {
+      if (f.item.color() != null) {
+        tabFill = paintOf(f.item.color(), tabFill);
+      }
+      bodyFill = st.paintOrNull("groupbodybackgroundcolor", sel);
+    }
+    if (bodyFill != null) {
+      out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, bodyFill, Stroke.of(bodyFill, 1)));
     }
     Stroke tabStroke = Stroke.of(border, 1.5);
     double tx = f.x1;
     double ty = f.y1;
     double tw = f.tabWidth;
     double th = f.tabHeight;
-    PathData tab = new PathData().moveTo(tx, ty).lineTo(tx + tw, ty).lineTo(tx + tw, ty + th - 8.311 + 0)
-        .lineTo(tx + tw - 10, ty + th + 1.689 - 1.689 + 0).lineTo(tx, ty + th).lineTo(tx, ty);
-    // the cut: right edge stops 10 above the bottom, then slants to 10 left of the corner
-    PathData tab2 = new PathData().moveTo(tx, ty).lineTo(tx + tw, ty).lineTo(tx + tw, ty + th - 10)
-        .lineTo(tx + tw - 10, ty + th).lineTo(tx, ty + th).lineTo(tx, ty);
-    out.add(new PathShape(tab2, tabFill, tabStroke));
-    out.add(Rect.of(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, Paint.NONE, Stroke.of(border, bt)));
+    out.add(new PathShape(tabPath(tx, ty, tw, th, 10, rad), tabFill, tabStroke));
+    out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, Paint.NONE, Stroke.of(border, bt)));
     FontSpec tf = head.font();
     if (!f.degenerate) {
       out.addAll(text(f.tabText.layout(), f.x1 + 15, f.y1 + 13.57 - SeqText.firstBaseline(f.tabText.layout()),
@@ -694,10 +759,9 @@ final class SequenceDrawing {
     SeqStyle.Look look = st.look("reference", sel, 12, false);
     double w = r.x2 - r.x1;
     double h = r.y2 - r.y1;
-    out.add(Rect.of(r.x1, r.y1, w, h, bg, Stroke.of(border, 1.5)));
-    PathData tab = new PathData().moveTo(r.x1, r.y1).lineTo(r.x1 + 63, r.y1).lineTo(r.x1 + 63, r.y1 + 7)
-        .lineTo(r.x1 + 53, r.y1 + 17).lineTo(r.x1, r.y1 + 17).lineTo(r.x1, r.y1);
-    out.add(new PathShape(tab, headBg, Stroke.of(border, 2)));
+    double rad = corner();
+    out.add(rect(r.x1, r.y1, w, h, rad, bg, Stroke.of(border, 1.5)));
+    out.add(new PathShape(tabPath(r.x1, r.y1, 63, 17, 10, rad), headBg, Stroke.of(border, 2)));
     FontSpec bold = look.font().withSize(13).withBold(true);
     TextLayout rl = org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("ref"),
         m, org.hl7.fhir.uml.text.LayoutOptions.of(bold, org.hl7.fhir.uml.text.Align.LEFT));

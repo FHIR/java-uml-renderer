@@ -227,8 +227,8 @@ public final class SequenceRenderer {
         out.add("end legend");
       }
       case "skinparam" -> {
-        if (!dv.option().isEmpty()) {
-          out.add("skinparam " + dv.option() + " {");
+        if (!dv.option().isEmpty() || dv.text().isEmpty()) {
+          out.add(("skinparam " + dv.option()).strip() + " {");
           out.addAll(dv.body());
           out.add("}");
         } else {
