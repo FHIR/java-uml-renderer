@@ -90,7 +90,8 @@ public final class SequenceRenderer {
       common.finish();
       StyleResolver style = StyleResolver.withDefaults(themeOf(d.directives()), sp);
       SeqStyle seq = new SeqStyle(style);
-      SeqText text = new SeqText(measurer);
+      TextMeasurer spriteMeasurer = Sprites.of(d.directives(), measurer);
+      SeqText text = new SeqText(spriteMeasurer);
       CommonCommands commands = common.build();
       CommonSettings settings = CommonSettings.from(style);
       List<String> banner = banner(sp, d);
@@ -110,7 +111,7 @@ public final class SequenceRenderer {
         }
         Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset);
         placed.banner = b;
-        Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart);
+        Body body = SequenceDrawing.draw(placed, d, seq, spriteMeasurer, blockStart);
         CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
             FurnitureMetrics.SEQUENCE);

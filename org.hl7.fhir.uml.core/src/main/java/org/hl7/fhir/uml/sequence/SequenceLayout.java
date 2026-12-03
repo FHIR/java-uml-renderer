@@ -171,6 +171,8 @@ final class SequenceLayout {
     double loopRight;
     int level;
     double pairNeed;
+    /** An rnote holding a list is drawn as an ordinary note (decision 0130). */
+    boolean asNote;
   }
 
   private static final class DividerSpec {
@@ -379,7 +381,8 @@ final class SequenceLayout {
             h.width = Math.max(tw + 6, 26);
             h.height = 33 + th;
           } else {
-            h.width = Math.max(tw + 6, 27);
+            // Padding N widens an actor head by 2N and (corpus ehealthsuisse, decision 0130)
+            h.width = Math.max(tw + 6 + 2 * pad, 27);
             h.height = 59 + th;
           }
         }
@@ -428,11 +431,12 @@ final class SequenceLayout {
   }
 
   private double boxHeaderHeight(Box b) {
+    // Padding N lowers the heads of a box by 4N (corpus ehealthsuisse, decision 0130)
     if (b.title() == null || b.title().isBlank()) {
-      return 5;
+      return 5 + 4 * pad;
     }
     TextLayout t = tx.label(b.title(), boxFont, Align.CENTER, 0);
-    return t.height() + 5;
+    return t.height() + 5 + 4 * pad;
   }
 
   private static String stereotypeText(String s) {
@@ -730,6 +734,7 @@ final class SequenceLayout {
       deactivateAt(pendingReturn, y);
       pendingReturn = -1;
     }
+    int reached = 0; // the highest bar level a shortcut of a self message reaches on its sender
     for (Shortcut s : shortcuts) {
       int pi = idx(s.participant());
       if (pi < 0) {
@@ -738,6 +743,9 @@ final class SequenceLayout {
       switch (s.action()) {
         case ACTIVATE -> {
           activate(pi, pm.self ? y + 13 : y, s.color());
+          if (pm.self && pi == a) {
+            reached = Math.max(reached, stacks.get(pi).size());
+          }
           int[] call = new int[] {pi, a == pi ? b : a};
           callStack.push(call);
           callTips.put(call, callTip(pm));
@@ -770,6 +778,11 @@ final class SequenceLayout {
     }
     pm.srcLevel = srcBefore;
     pm.srcLevelAfter = a >= 0 ? stacks.get(a).size() : 0;
+    if (reached > pm.srcLevelAfter && reached > srcBefore) {
+      // 'A -> A ++--': a bar opened and closed at once still moves the loop, the label and the tip (corpus fhircast)
+      pm.srcLevelAfter = reached;
+      pm.barOpenedAfter = true;
+    }
     pm.dstLevel = b >= 0 ? stacks.get(b).size() : 0;
     if (pm.dstLevel < dstBefore && a != b) {
       pm.dstLevel = dstBefore;
@@ -789,6 +802,7 @@ final class SequenceLayout {
     afterFrameBarY = Double.NaN;
     frameOpenedSinceMessage = false;
     lastMessage = pm;
+    unrelatedDeactivate = false;
     lastNoteTop = Double.NaN;
     msgCount++;
     out.messages.add(pm);
@@ -843,10 +857,11 @@ final class SequenceLayout {
       // self message: next lifeline is at least x0 + 50 or label end + 7 away
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
       double loop = 42 + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel);
-      double need = Math.max(x0off + loop + 8, x0off + 7 + w + 7);
+      double need = Math.max(x0off + loop + 8,
+          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7);
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
-        need = Math.max(50, w + 14);
+        need = Math.max(50, w + 14 + 5 * pm.srcLevel);
         pm.selfNeed = need;
         if (a > 0) {
           constraints.add(new Constraint(a - 1, a, need));
@@ -992,6 +1007,9 @@ final class SequenceLayout {
 
   // ---- activation and lifecycle
 
+  /** A {@code deactivate} of a participant outside the last message came after that message (decision 0130). */
+  private boolean unrelatedDeactivate;
+
   private void lifecycle(Item.Lifecycle l) {
     int i = l.participant() == null ? lastIndex() : idx(l.participant());
     if (i < 0) {
@@ -1004,14 +1022,16 @@ final class SequenceLayout {
         double y = Double.isNaN(lastMsgY) ? cur + 8 : onLastRow ? lastMsgY : cur + 8;
         boolean afterSelf = onLastRow && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
             && lastMessage.y == y;
-        activate(i, afterSelf ? y + 13 : y, l.color());
+        // the oracle drops the colour of a bar opened after a deactivate of a third participant (gh-dicom-2)
+        activate(i, afterSelf ? y + 13 : y, unrelatedDeactivate ? null : l.color());
         if (lastMessage != null && lastMessage.toIndex == i && lastMessage.fromIndex >= 0 && lastMessage.fromIndex != i
             && lastMessage.y == y && !lastMessage.hidden) {
           int lo = Math.min(i, lastMessage.fromIndex);
           int hi = Math.max(i, lastMessage.fromIndex);
           lastMessage.dstLevel = stacks.get(i).size();
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
-              + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)));
+              + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)
+              + (lastMessage.labelWidth > 0 ? (lastMessage.number != null ? 4 : 2) * pad * (hi - lo > 1 ? 2 : 1) : 0)));
         }
         if (lastMessage != null && !lastMessage.self && lastMessage.fromIndex == i && lastMessage.toIndex >= 0
             && lastMessage.y == y && !lastMessage.hidden) {
@@ -1050,6 +1070,8 @@ final class SequenceLayout {
         }
       }
       case DEACTIVATE -> {
+        unrelatedDeactivate |= lastMessage != null && lastMessage.fromIndex != i && lastMessage.toIndex != i
+            && !lastMessage.self;
         deactivateAt(i, !Double.isNaN(afterFrameBarY) ? afterFrameBarY : Double.isNaN(lastMsgY) ? cur
             : lastMsgY + (lastMessage != null && lastMessage.fromIndex != i && lastMessage.toIndex != i
                 && !lastMessage.self ? 8 : 0));
@@ -1163,7 +1185,8 @@ final class SequenceLayout {
     double th = lay.height();
     double w;
     double h;
-    switch (it.kind()) {
+    ns.asNote = it.kind() == Item.NoteKind.RNOTE && !lay.bullets().isEmpty();
+    switch (ns.asNote ? Item.NoteKind.NOTE : it.kind()) {
       case HNOTE -> {
         w = lay.width() + 24 + 0;
         h = th + 8;
@@ -1173,14 +1196,17 @@ final class SequenceLayout {
         h = th + 8;
       }
       default -> {
-        w = Math.ceil(lay.width() + 20);
-        h = Math.floor(th + 10);
+        // Padding N widens and lengthens a note by 2N and moves its text N right and down (decision 0130)
+        w = Math.ceil(lay.width() + 20) + 2 * pad;
+        h = Math.floor(th + 10) + 2 * pad;
       }
     }
     ns.w = w;
     ns.h = h;
     ns.tw = lay.width();
-    double spacing = th + 10;
+    // a short form rnote leaves 2 less than a note (gh-dicom-2: 23.311 high, the next row follows 2 sooner)
+    double spacing = th + (it.kind() == Item.NoteKind.RNOTE && it.shortForm() && !ns.asNote ? 8 : 10
+        + (it.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
     boolean sameRow = it.shortForm() && lastMessage != null && !Double.isNaN(lastMsgY) || it.sameRow();
     if (it.shortForm() && lastMessage != null && lastMessage.self) {
       ns.afterSelfLoop = 1;
@@ -1218,7 +1244,7 @@ final class SequenceLayout {
       noteFrameIndices(frame, ns.i1, ns.i2);
     }
     // horizontal constraints
-    double wExact = ns.tw + 20;
+    double wExact = ns.tw + 20 + ((it.kind() == Item.NoteKind.NOTE || ns.asNote) ? 2 * pad : 0);
     switch (it.position()) {
       case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + wExact + 6);
       case OVER -> {
@@ -1549,7 +1575,14 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
-        gap[ns.i1] = Math.max(gap[ns.i1], 5 + ns.tw + 20 + 30.5);
+        double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
+        if (ns.afterSelfLoop == 1) {
+          start = 55;
+          if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
+            start = Math.max(start, 7 + 5 * ns.selfMsg.srcLevel + ns.selfMsg.labelWidth + 12);
+          }
+        }
+        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + 30.5);
       }
     }
     List<Constraint> cs = new ArrayList<>(constraints);
@@ -1564,6 +1597,14 @@ final class SequenceLayout {
           outer++;
         }
         cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25 + 25 * outer));
+      }
+    }
+    // a reversed self message that is the left-most thing in its frame: the frame starts 16 left of the label and
+    // 9 right of the previous lifeline (corpus comm-rest-request)
+    for (Placed.Message m : allMessages) {
+      if (m.self && m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex > 0
+          && m.frame.minIndex == m.fromIndex) {
+        cs.add(new Constraint(m.fromIndex - 1, m.fromIndex, m.labelWidth + 32 + 5 * m.srcLevel));
       }
     }
     // a frame wider than its lifelines (a long tab label or else text) keeps the next lifeline 9 outside its right
@@ -1685,7 +1726,7 @@ final class SequenceLayout {
       }
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
       if (first > 0 && !prevInBox) {
-        gap[first - 1] += 4 + extra / 2;
+        gap[first - 1] += extra / 2;
       } else if (first > 0) {
         gap[first - 1] += extra / 2;
       }
@@ -1696,7 +1737,7 @@ final class SequenceLayout {
           if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
             double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
             double loop = 42 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
-            double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11);
+            double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11 + 4 * pad);
             gap[last] = Math.max(gap[last], off + 16 + out.heads.get(last + 1).width / 2);
           }
         }
@@ -1876,12 +1917,12 @@ final class SequenceLayout {
       bf.last = last;
       int nIn = last - first + 1;
       TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.CENTER, 0);
-      double span = h2.left + h2.width - h1.left + 8;
+      double span = h2.left + h2.width - h1.left + 8 + 2 * pad;
       double w = span;
       if (tl != null) {
-        w = Math.max(span, tl.width() + 14 + 10 * nIn);
+        w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
       }
-      bf.x1 = h1.left - 4 - (w - span) / 2;
+      bf.x1 = h1.left - 4 - pad - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
@@ -1891,7 +1932,7 @@ final class SequenceLayout {
         }
       }
       bf.y1 = top0 + 1;
-      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 7;
+      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 7 + 2 * pad;
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
     }
@@ -1946,6 +1987,9 @@ final class SequenceLayout {
             leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 && barOpenedInside(f, i) ? 5 : 0));
             // the right-most lifeline of a message inside the frame (spec 6.2); a bar moves it right
             rightTerm = Math.max(rightTerm, out.heads.get(i).x + 16);
+            if (m.self && m.reversed && m.label != null) {
+              leftTerm = Math.min(leftTerm, m.labelX - 16);
+            }
             if (lv > 0 && barOpenedInside(f, i)) {
               rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
             }
@@ -1956,7 +2000,8 @@ final class SequenceLayout {
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
+        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
+            + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
             + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
         any = true;
       } else if (o instanceof Placed.Ref r) {
@@ -2262,13 +2307,15 @@ final class SequenceLayout {
 
   private void placeSelf(Placed.Message m, double x) {
     if (m.reversed) {
-      m.x1 = x - 1;
-      m.loopOut = x - 42;
-      m.loopBack = x - 2;
-      m.x2 = x - 2;
-      m.tipRight = x - 2;
+      // an active bar moves the whole loop and the label left by 5 per level (corpus comm-rest-request)
+      double bar = 5 * m.srcLevel;
+      m.x1 = x - 1 - bar;
+      m.loopOut = x - 42 - bar;
+      m.loopBack = x - 2 - bar;
+      m.x2 = x - 2 - bar;
+      m.tipRight = x - 2 - bar;
       m.tipLeft = Double.NaN;
-      m.labelX = x - 7 - m.labelWidth;
+      m.labelX = x - 7 - bar - m.labelWidth;
       m.numberX = m.labelX;
       m.lx = x;
       m.rx = x;
@@ -2304,7 +2351,7 @@ final class SequenceLayout {
   private double noteX(NoteSpec ns) {
     Placed.Head h1 = out.heads.get(ns.i1);
     Placed.Head h2 = out.heads.get(ns.i2);
-    double wExact = ns.tw + 20;
+    double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
     switch (ns.item.position()) {
       case LEFT:
         return h1.x - 6 - wExact - (ns.level > 0 ? 0 : 0);
@@ -2339,9 +2386,10 @@ final class SequenceLayout {
       Placed.Head h2 = out.heads.get(ns.i2);
       w = Math.max(w, h2.x + 6.44 - x);
     }
-    String shape = ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
-    double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6);
-    double textY = ns.y + (shape.equals("note") ? 5 : 4);
+    String shape = ns.asNote ? "note"
+        : ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
+    double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
+    double textY = ns.y + (shape.equals("note") ? 5 + pad : 4);
     return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
         ns.item.position() == Item.NotePosition.LEFT);
   }

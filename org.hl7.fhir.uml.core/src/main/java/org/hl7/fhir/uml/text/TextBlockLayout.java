@@ -339,7 +339,8 @@ public final class TextBlockLayout {
 
   private Piece piece(String text, TextStyle style) {
     FontSpec f = style.apply(opt.base());
-    return new Piece(text, style, f, measurer.width(text, f), measurer.ascent(f), measurer.lineHeight(f));
+    return new Piece(text, style, f, measurer.width(text, f), measurer.ascent(text, f),
+        measurer.lineHeight(text, f));
   }
 
   private VLine finish(VLine v) {

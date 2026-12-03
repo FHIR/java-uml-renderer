@@ -42,6 +42,11 @@ final class SeqText {
     this.m = measurer;
   }
 
+  /** The text with sprite tokens replaced by their marker characters (when the diagram defines sprites). */
+  private String marked(String s) {
+    return m instanceof Sprites sp ? sp.mark(s) : s;
+  }
+
   TextMeasurer measurer() {
     return m;
   }
@@ -62,7 +67,7 @@ final class SeqText {
 
   /** Inline-only layout (labels). */
   TextLayout label(String raw, FontSpec font, Align align, double wrap) {
-    String src = raw == null ? "" : raw;
+    String src = marked(raw == null ? "" : raw);
     if (src.endsWith("\\n") && !src.endsWith("\\\\n")) {
       src += BLANK_LINE; // a label ending in a line break keeps its empty last line (written as one space)
     }
@@ -72,7 +77,7 @@ final class SeqText {
 
   /** Block layout (notes, refs, bodies: lists, tables and rules are interpreted). */
   TextLayout block(String raw, FontSpec font, Align align, double wrap) {
-    RichText rt = CreoleParser.parse(raw == null ? "" : raw);
+    RichText rt = CreoleParser.parse(marked(raw == null ? "" : raw));
     return TextBlockLayout.layout(rt, m, LayoutOptions.of(font, align).withWrapWidth(wrap));
   }
 
