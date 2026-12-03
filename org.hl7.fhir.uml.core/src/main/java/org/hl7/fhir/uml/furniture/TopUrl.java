@@ -49,8 +49,10 @@ public final class TopUrl {
     List<Element> out = new ArrayList<>(elements.size());
     for (Element e : elements) {
       if (e instanceof Anchor a) {
-        out.add(new Anchor(target(a.href(), prefix), a.tooltip(), a.target(),
-            apply(a.children(), prefix)));
+        String href = target(a.href(), prefix);
+        // a tooltip that is just the written target follows it (the oracle shows the final address, MM-08/e)
+        String tip = a.tooltip() != null && a.tooltip().equals(a.href()) ? href : a.tooltip();
+        out.add(new Anchor(href, tip, a.target(), apply(a.children(), prefix)));
       } else if (e instanceof Group g) {
         out.add(new Group(g.markers(), g.tooltip(), apply(g.children(), prefix)));
       } else {

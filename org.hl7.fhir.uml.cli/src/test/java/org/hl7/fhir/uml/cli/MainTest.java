@@ -111,7 +111,7 @@ class MainTest {
   @Test
   void anUnsupportedDiagramKindIsAnError(@TempDir Path dir) throws IOException {
     Path src = dir.resolve("m.puml");
-    Files.writeString(src, "@startmindmap\n* a\n@endmindmap\n");
+    Files.writeString(src, "@startgantt\n[a] lasts 1 day\n@endgantt\n");
     Outcome r = run("render", src.toString(), "-o", dir.toString());
     assertEquals(1, r.status());
     assertTrue(r.err().contains("m.puml:1: error:") && r.err().contains("not yet supported"), r.err());

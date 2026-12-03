@@ -35,6 +35,7 @@ import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.hl7.fhir.uml.text.TextMeasurer;
+import org.hl7.fhir.uml.tree.TreeRenderer;
 
 /**
  * Renders PlantUML source text to SVG. Immutable and thread-safe: build one and share it.
@@ -133,6 +134,10 @@ public final class UmlRenderer {
     if (pr.hasErrors()) {
       return;
     }
+    if (TreeRenderer.handles(block.kind())) {
+      renderTree(block, name, pr, lim, start, images, issues);
+      return;
+    }
     if (!block.kind().equals("uml")) {
       issues.add(Issue.error(block.file(), block.startLine(),
           "The diagram type '@start" + block.kind() + "' is not yet supported"));
@@ -160,6 +165,21 @@ public final class UmlRenderer {
             "This diagram type is not yet supported (only sequence diagrams can be rendered)"));
       }
       default -> throw new IllegalStateException(String.valueOf(r.outcome()));
+    }
+  }
+
+  /** Mindmap and WBS blocks (the tree family). */
+  private void renderTree(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
+      List<RenderedImage> images, List<Issue> issues) {
+    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    if (left <= 0) {
+      issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+      return;
+    }
+    TreeRenderer.Result r = TreeRenderer.render(pr, lim.withLayoutBudget(Duration.ofNanos(left)), measurer);
+    issues.addAll(r.issues());
+    if (!r.hasErrors()) {
+      images.add(new RenderedImage(name.fileName(0), r.svg()));
     }
   }
 
