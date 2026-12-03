@@ -46,6 +46,23 @@ final class Deadline {
     this.end = now + Math.min(nanos, Long.MAX_VALUE / 4);
   }
 
+  private Deadline(long end, boolean expired) {
+    this.end = end;
+    this.expired = expired;
+  }
+
+  /** A deadline that expires after {@code slice} from now, or when this one does, whichever is first. */
+  Deadline within(Duration slice) {
+    long nanos;
+    try {
+      nanos = slice.toNanos();
+    } catch (ArithmeticException e) {
+      nanos = Long.MAX_VALUE / 4;
+    }
+    long own = System.nanoTime() + Math.min(nanos, Long.MAX_VALUE / 4);
+    return new Deadline(Math.min(end, own), expired);
+  }
+
   boolean expired() {
     if (expired) {
       return true;

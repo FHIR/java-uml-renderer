@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.layout;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -83,6 +84,7 @@ final class Positioning {
         pull(x, it % 2 == 0);
       }
     }
+    optimise(x, deadline);
     snap(x);
     double min = Double.POSITIVE_INFINITY;
     for (int v = 0; v < n; v++) {
@@ -339,6 +341,174 @@ final class Positioning {
         }
       }
     }
+  }
+
+  /** Largest auxiliary graph (vertices plus segments) the exact placement is tried on. */
+  private static final int OPTIMISE_CAP = 6000;
+  private static final double SCALE = 100;
+
+  /** Weight of the segment between two adjacent-layer vertices: 1 real to real, 2 real to dummy, 8 dummy to dummy. */
+  private double weight(int a, int b) {
+    boolean da = g.dummy(a);
+    boolean db = g.dummy(b);
+    if (da && db) {
+      return 8;
+    }
+    if (!da && !db) {
+      return 1;
+    }
+    int d = da ? a : b;
+    boolean single = g.ups[d].length == 1 && g.downs[d].length == 1 && !g.dummy(g.ups[d][0])
+        && !g.dummy(g.downs[d][0]);
+    return single ? 1 : 2;
+  }
+
+  private double cost(double[] x, int[] su, int[] sv, double[] sw) {
+    double c = 0;
+    for (int k = 0; k < su.length; k++) {
+      c += sw[k] * Math.abs(x[su[k]] - x[sv[k]]);
+    }
+    return c;
+  }
+
+  /**
+   * Replaces {@code x} by the placement that minimises the weighted sum of horizontal segment lengths under the
+   * separations (Gansner et al. 1993, section 4.2: a network simplex on an auxiliary graph with one node per segment),
+   * then centres each vertex inside the range that costs the same. The oracle draws such placements: a parent sits
+   * exactly over one child where that costs nothing (graph-layout.md 16.7). Kept only if it is no worse than {@code x}.
+   */
+  private void optimise(double[] x, Deadline deadline) {
+    int segs = 0;
+    for (int v = 0; v < n; v++) {
+      segs += g.downs[v].length;
+    }
+    if (segs == 0 || n + segs > OPTIMISE_CAP || deadline.expired()) {
+      return;
+    }
+    int[] su = new int[segs];
+    int[] sv = new int[segs];
+    double[] sw = new double[segs];
+    int k = 0;
+    for (int v = 0; v < n; v++) {
+      for (int w : g.downs[v]) {
+        su[k] = v;
+        sv[k] = w;
+        sw[k] = weight(v, w);
+        k++;
+      }
+    }
+    // auxiliary graph: node v (vertex), node n + s (segment s); edges seg -> ends (weight w, length 0) and the
+    // separations left -> right (weight 0, length ceil(delta * SCALE))
+    int sepCount = 0;
+    for (int l = 0; l < g.layerCount; l++) {
+      sepCount += Math.max(0, g.order[l].length - 1);
+    }
+    int m = 2 * segs + sepCount;
+    int[] tail = new int[m];
+    int[] head = new int[m];
+    int[] len = new int[m];
+    int[] wt = new int[m];
+    int e = 0;
+    for (int s = 0; s < segs; s++) {
+      tail[e] = n + s;
+      head[e] = su[s];
+      wt[e] = (int) sw[s];
+      e++;
+      tail[e] = n + s;
+      head[e] = sv[s];
+      wt[e] = (int) sw[s];
+      e++;
+    }
+    for (int l = 0; l < g.layerCount; l++) {
+      int[] o = g.order[l];
+      for (int i = 1; i < o.length; i++) {
+        double d = delta(o[i - 1], o[i]);
+        if (!(d < 1e6)) {
+          return;
+        }
+        tail[e] = o[i - 1];
+        head[e] = o[i];
+        len[e] = (int) Math.ceil(d * SCALE - 1e-7);
+        e++;
+      }
+    }
+    boolean[] degraded = new boolean[1];
+    int[] r = NetworkSimplex.rank(n + segs, tail, head, len, wt, deadline.within(Duration.ofMillis(1500)),
+        degraded);
+    double[] y = new double[n];
+    // align the components of the auxiliary graph is not needed: separations tie every layer together
+    for (int v = 0; v < n; v++) {
+      y[v] = r[v] / SCALE;
+    }
+    if (cost(y, su, sv, sw) > cost(x, su, sv, sw) + 1e-6) {
+      return;
+    }
+    System.arraycopy(y, 0, x, 0, n);
+    for (int it = 0; it < 4; it++) {
+      centre(x, su, sv, sw, it % 2 == 0);
+    }
+  }
+
+  /** Moves each vertex to the middle of the range where its weighted segments cost the same, inside its room. */
+  private void centre(double[] x, int[] su, int[] sv, double[] sw, boolean fromAbove) {
+    for (int s = 0; s < g.layerCount; s++) {
+      int l = fromAbove ? s : g.layerCount - 1 - s;
+      int[] o = g.order[l];
+      for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < o.length; i++) {
+          int v = o[i];
+          if (g.dummy(v) != (pass == 0)) {
+            continue;
+          }
+          int[] a = g.ups[v];
+          int[] b = g.downs[v];
+          int k = a.length + b.length;
+          if (k == 0) {
+            continue;
+          }
+          double[] p = new double[k];
+          double[] w = new double[k];
+          for (int j = 0; j < a.length; j++) {
+            p[j] = x[a[j]];
+            w[j] = weight(a[j], v);
+          }
+          for (int j = 0; j < b.length; j++) {
+            p[a.length + j] = x[b[j]];
+            w[a.length + j] = weight(v, b[j]);
+          }
+          double want = weightedMedianMid(p, w);
+          double lo = i > 0 ? x[o[i - 1]] + delta(o[i - 1], v) : Double.NEGATIVE_INFINITY;
+          double hi = i + 1 < o.length ? x[o[i + 1]] - delta(v, o[i + 1]) : Double.POSITIVE_INFINITY;
+          if (lo > hi) {
+            continue;
+          }
+          x[v] = Math.max(lo, Math.min(hi, want));
+        }
+      }
+    }
+  }
+
+  /** Midpoint of the weighted median interval of the points (the minimisers of the sum of weighted distances). */
+  private static double weightedMedianMid(double[] p, double[] w) {
+    int k = p.length;
+    Integer[] idx = new Integer[k];
+    double total = 0;
+    for (int i = 0; i < k; i++) {
+      idx[i] = i;
+      total += w[i];
+    }
+    Arrays.sort(idx, (a, b) -> Double.compare(p[a], p[b]));
+    double acc = 0;
+    for (int i = 0; i < k; i++) {
+      acc += w[idx[i]];
+      if (acc * 2 > total + 1e-9) {
+        return p[idx[i]];
+      }
+      if (Math.abs(acc * 2 - total) <= 1e-9) {
+        return (p[idx[i]] + p[idx[i + 1]]) / 2;
+      }
+    }
+    return p[idx[k - 1]];
   }
 
   /** Real boxes get whole-pixel left edges; separations are re-established after rounding. */
