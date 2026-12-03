@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:352px;height:135px;background:#FFF;" width="352px" height="135px" viewBox="0 0 352 135" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P1" id="ent0001" data-source-line="113">
+<path d="M16.5,4 L34.321,4 A3.75,3.75,0,0,1,36.821,6.5 L43.821,26.488 L85.5,26.488 A2.5,2.5,0,0,1,88,28.988 L88,108.5 A2.5,2.5,0,0,1,85.5,111 L16.5,111 A2.5,2.5,0,0,1,14,108.5 L14,6.5 A2.5,2.5,0,0,1,16.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="14" y1="26.488" x2="43.821" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="18" y="19.535" fill="#000" font-size="14" textLength="17.821" font-weight="700">P1</text>
+</g>
+<g class="cluster" data-qualified-name="A much longer package name" id="ent0003" data-source-line="116">
+<path d="M108.5,4 L321.863,4 A3.75,3.75,0,0,1,324.363,6.5 L331.363,26.488 L341.5,26.488 A2.5,2.5,0,0,1,344,28.988 L344,108.5 A2.5,2.5,0,0,1,341.5,111 L108.5,111 A2.5,2.5,0,0,1,106,108.5 L106,6.5 A2.5,2.5,0,0,1,108.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="106" y1="26.488" x2="331.363" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="110" y="19.535" fill="#000" font-size="14" textLength="213.363" font-weight="700">A much longer package name</text>
+</g>
+<g class="entity" data-qualified-name="P1.A" id="ent0002" data-source-line="114">
+<rect x="30" y="46.988" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="45" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M50.325,68.641 Q48.54,69.438,46.067,69.438 Q43.045,69.438,41.36,67.736 Q39.675,66.035,39.675,62.988 Q39.675,59.884,41.373,58.211 Q43.07,56.539,46.216,56.539 Q48.225,56.539,50.209,57.012 L50.209,59.012 Q47.959,58.224,46.44,58.224 Q44.498,58.224,43.444,59.456 Q42.389,60.689,42.389,62.955 Q42.389,65.18,43.522,66.425 Q44.656,67.67,46.673,67.67 Q48.482,67.67,50.325,66.757 Z" fill="#000"/>
+<text x="59" y="68.279" fill="#000" font-size="14">A</text>
+<line x1="31" y1="78.988" x2="70.659" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="31" y1="86.988" x2="70.659" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="A much longer package name.B" id="ent0004" data-source-line="117">
+<rect x="122" y="46.988" width="40.053" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="137" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M142.325,68.641 Q140.54,69.438,138.067,69.438 Q135.045,69.438,133.36,67.736 Q131.675,66.035,131.675,62.988 Q131.675,59.884,133.373,58.211 Q135.07,56.539,138.216,56.539 Q140.225,56.539,142.209,57.012 L142.209,59.012 Q139.959,58.224,138.44,58.224 Q136.498,58.224,135.444,59.456 Q134.389,60.689,134.389,62.955 Q134.389,65.18,135.522,66.425 Q136.656,67.67,138.673,67.67 Q140.482,67.67,142.325,66.757 Z" fill="#000"/>
+<text x="151" y="68.279" fill="#000" font-size="14">B</text>
+<line x1="123" y1="78.988" x2="161.053" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="123" y1="86.988" x2="161.053" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

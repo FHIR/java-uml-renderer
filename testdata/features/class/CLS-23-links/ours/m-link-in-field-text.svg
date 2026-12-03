@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:104px;height:93px;background:#FFF;" width="104px" height="93px" viewBox="0 0 104 93" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="45">
+<rect x="6" y="12" width="81.638" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="38.99" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M44.315,33.653 Q42.531,34.45,40.057,34.45 Q37.035,34.45,35.35,32.748 Q33.665,31.046,33.665,28 Q33.665,24.896,35.363,23.223 Q37.06,21.55,40.206,21.55 Q42.215,21.55,44.199,22.023 L44.199,24.024 Q41.95,23.235,40.431,23.235 Q38.488,23.235,37.434,24.468 Q36.38,25.701,36.38,27.967 Q36.38,30.191,37.513,31.437 Q38.646,32.682,40.663,32.682 Q42.473,32.682,44.315,31.769 Z" fill="#000"/>
+<text x="56.988" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="86.638" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="61.535" fill="#000" font-size="14" textLength="22.736">see</text>
+<a target="_top" href="http://example.org/z" xlink:href="http://example.org/z" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org/z" xlink:title="http://example.org/z">
+<text x="39.166" y="61.535" fill="#00F" font-size="14" text-decoration="underline">z</text>
+</a>
+<text x="51.621" y="61.535" fill="#000" font-size="14" textLength="30.017">here</text>
+<line x1="7" y1="68.488" x2="86.638" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

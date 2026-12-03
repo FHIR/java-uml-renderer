@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:314px;height:76px;background:#FFF;" width="314px" height="76px" viewBox="0 0 314 76" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="13">
+<rect x="6" y="12" width="120" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="56.92" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M62.245,33.653 Q60.461,34.45,57.987,34.45 Q54.966,34.45,53.281,32.748 Q51.595,31.046,51.595,28 Q51.595,24.896,53.293,23.223 Q54.99,21.55,58.136,21.55 Q60.145,21.55,62.129,22.023 L62.129,24.024 Q59.88,23.235,58.361,23.235 Q56.418,23.235,55.364,24.468 Q54.31,25.701,54.31,27.967 Q54.31,30.191,55.443,31.437 Q56.576,32.682,58.593,32.682 Q60.403,32.682,62.245,31.769 Z" fill="#000"/>
+<text x="77.42" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="125" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="52" x2="125" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="LongerClassName" id="ent0002" data-source-line="14">
+<rect x="144" y="12" width="153.693" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="159" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M164.325,33.653 Q162.54,34.45,160.067,34.45 Q157.045,34.45,155.36,32.748 Q153.675,31.046,153.675,28 Q153.675,24.896,155.373,23.223 Q157.07,21.55,160.216,21.55 Q162.225,21.55,164.209,22.023 L164.209,24.024 Q161.959,23.235,160.44,23.235 Q158.498,23.235,157.444,24.468 Q156.389,25.701,156.389,27.967 Q156.389,30.191,157.522,31.437 Q158.656,32.682,160.673,32.682 Q162.482,32.682,164.325,31.769 Z" fill="#000"/>
+<text x="173" y="33.291" fill="#000" font-size="14" textLength="121.693">LongerClassName</text>
+<line x1="145" y1="44" x2="296.693" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="145" y1="52" x2="296.693" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

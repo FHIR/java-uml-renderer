@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:97px;height:137px;background:#FFF;" width="97px" height="137px" viewBox="0 0 97 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="9">
+<rect x="22" y="73" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="37" cy="89" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M42.325,94.653 Q40.54,95.45,38.067,95.45 Q35.045,95.45,33.36,93.748 Q31.675,92.046,31.675,89 Q31.675,85.896,33.373,84.223 Q35.07,82.55,38.216,82.55 Q40.225,82.55,42.209,83.023 L42.209,85.024 Q39.959,84.235,38.44,84.235 Q36.498,84.235,35.444,85.468 Q34.389,86.701,34.389,88.967 Q34.389,91.191,35.522,92.437 Q36.656,93.682,38.673,93.682 Q40.482,93.682,42.325,92.769 Z" fill="#000"/>
+<text x="51" y="94.291" fill="#000" font-size="14">A</text>
+<line x1="23" y1="105" x2="62.659" y2="105" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="23" y1="113" x2="62.659" y2="113" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="10">
+<path d="M6,12 L6,37.311 L38.83,37.311 L42.83,73 L46.83,37.311 L80.301,37.311 L80.301,22 L70.301,12 L6,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M70.301,12 L70.301,22 L80.301,22 L70.301,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="29.568" fill="#000" font-size="13" textLength="53.301">top note</text>
+</g>
+</g>
+</svg>

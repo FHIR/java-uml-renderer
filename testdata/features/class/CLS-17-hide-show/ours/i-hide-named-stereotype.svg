@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:154px;height:85px;background:#FFF;" width="154px" height="85px" viewBox="0 0 154 85" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="59">
+<rect x="6" y="16" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="32" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,37.653 Q24.54,38.45,22.067,38.45 Q19.045,38.45,17.36,36.748 Q15.675,35.046,15.675,32 Q15.675,28.896,17.373,27.223 Q19.07,25.55,22.216,25.55 Q24.225,25.55,26.209,26.023 L26.209,28.024 Q23.959,27.235,22.44,27.235 Q20.498,27.235,19.444,28.468 Q18.389,29.701,18.389,31.967 Q18.389,34.191,19.522,35.437 Q20.656,36.682,22.673,36.682 Q24.482,36.682,26.325,35.769 Z" fill="#000"/>
+<text x="35" y="37.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="48" x2="46.659" y2="48" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="56" x2="46.659" y2="56" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="60">
+<rect x="66" y="12" width="71.477" height="56.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="81" cy="32.311" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M86.325,37.963 Q84.54,38.76,82.067,38.76 Q79.045,38.76,77.36,37.059 Q75.675,35.357,75.675,32.311 Q75.675,29.206,77.373,27.533 Q79.07,25.861,82.216,25.861 Q84.225,25.861,86.209,26.334 L86.209,28.334 Q83.959,27.546,82.44,27.546 Q80.498,27.546,79.444,28.779 Q78.389,30.011,78.389,32.277 Q78.389,34.502,79.522,35.747 Q80.656,36.992,82.673,36.992 Q84.482,36.992,86.325,36.079 Z" fill="#000"/>
+<text x="93" y="28.602" fill="#000" font-size="12" textLength="43.477" font-style="italic">«other»</text>
+<text x="110.712" y="44.668" fill="#000" font-size="14">B</text>
+<line x1="67" y1="52.621" x2="136.477" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="67" y1="60.621" x2="136.477" y2="60.621" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

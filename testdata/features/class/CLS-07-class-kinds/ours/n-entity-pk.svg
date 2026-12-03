@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:154px;height:126px;background:#FFF;" width="154px" height="126px" viewBox="0 0 154 126" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Order" id="ent0001" data-source-line="64">
+<rect x="6" y="12" width="131.643" height="97.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="48.314" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M44.28,34.143 L44.28,21.857 L51.958,21.857 L51.958,23.542 L46.837,23.542 L46.837,26.971 L51.037,26.971 L51.037,28.614 L46.837,28.614 L46.837,32.399 L52.348,32.399 L52.348,34.143 Z" fill="#000"/>
+<text x="68.384" y="33.291" fill="#000" font-size="14" textLength="38.944">Order</text>
+<line x1="7" y1="44" x2="136.643" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="IE_MANDATORY">
+<ellipse cx="17" cy="57.744" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+<text x="26" y="61.535" fill="#000" font-size="14" textLength="80.097">id : int «PK»</text>
+<line x1="7" y1="68.488" x2="136.643" y2="68.488" style="stroke:#181818;stroke-width:1;"/>
+<g data-visibility-modifier="IE_MANDATORY">
+<ellipse cx="17" cy="82.232" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+<text x="26" y="86.023" fill="#000" font-size="14" textLength="105.643">number : string</text>
+<text x="26" y="102.512" fill="#000" font-size="14" textLength="83.18">note : string</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:68px;height:76px;background:#FFF;" width="68px" height="76px" viewBox="0 0 68 76" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Pr" id="ent0001" data-source-line="39">
+<rect x="6" y="12" width="45.467" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="28" rx="11" ry="11" fill="#F1F1F1" style="stroke:#181818;stroke-width:1;"/>
+<path d="M16.779,34.143 L16.779,21.857 L21.062,21.857 Q23.303,21.857,24.262,22.609 Q25.221,23.36,25.221,25.12 Q25.221,27.112,23.938,28.22 Q22.656,29.328,20.348,29.328 L19.286,29.328 L19.286,34.143 Z M19.286,27.643 L19.784,27.643 Q21.095,27.643,21.855,27.033 Q22.615,26.423,22.615,25.377 Q22.615,23.542,20.282,23.542 L19.286,23.542 Z" fill="#000"/>
+<text x="35" y="33.291" fill="#000" font-size="14" textLength="13.467">Pr</text>
+<line x1="7" y1="44" x2="50.467" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="52" x2="50.467" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

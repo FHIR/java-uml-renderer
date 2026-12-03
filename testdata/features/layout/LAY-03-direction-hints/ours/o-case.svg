@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:125px;height:160px;background:#FFF;" width="125px" height="160px" viewBox="0 0 125 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="132">
+<rect x="6" y="96" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="112" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,117.653 Q24.54,118.45,22.067,118.45 Q19.045,118.45,17.36,116.748 Q15.675,115.046,15.675,112 Q15.675,108.896,17.373,107.223 Q19.07,105.55,22.216,105.55 Q24.225,105.55,26.209,106.023 L26.209,108.024 Q23.959,107.235,22.44,107.235 Q20.498,107.235,19.444,108.468 Q18.389,109.701,18.389,111.967 Q18.389,114.191,19.522,115.437 Q20.656,116.682,22.673,116.682 Q24.482,116.682,26.325,115.769 Z" fill="#000"/>
+<text x="35" y="117.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="128" x2="46.659" y2="128" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="136" x2="46.659" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="133">
+<rect x="7" y="12" width="40.053" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="22" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M27.325,33.653 Q25.54,34.45,23.067,34.45 Q20.045,34.45,18.36,32.748 Q16.675,31.046,16.675,28 Q16.675,24.896,18.373,23.223 Q20.07,21.55,23.216,21.55 Q25.225,21.55,27.209,22.023 L27.209,24.024 Q24.959,23.235,23.44,23.235 Q21.498,23.235,20.444,24.468 Q19.389,25.701,19.389,27.967 Q19.389,30.191,20.522,31.437 Q21.656,32.682,23.673,32.682 Q25.482,32.682,27.325,31.769 Z" fill="#000"/>
+<text x="36" y="33.291" fill="#000" font-size="14">B</text>
+<line x1="8" y1="44" x2="46.053" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="8" y1="52" x2="46.053" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="134">
+<rect x="65.659" y="12" width="41.687" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="80.659" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M85.984,33.653 Q84.199,34.45,81.726,34.45 Q78.704,34.45,77.019,32.748 Q75.334,31.046,75.334,28 Q75.334,24.896,77.032,23.223 Q78.729,21.55,81.875,21.55 Q83.884,21.55,85.868,22.023 L85.868,24.024 Q83.618,23.235,82.099,23.235 Q80.157,23.235,79.103,24.468 Q78.049,25.701,78.049,27.967 Q78.049,30.191,79.182,31.437 Q80.315,32.682,82.332,32.682 Q84.141,32.682,85.984,31.769 Z" fill="#000"/>
+<text x="94.659" y="33.291" fill="#000" font-size="14">C</text>
+<line x1="66.659" y1="44" x2="106.346" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="66.659" y1="52" x2="106.346" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="D" id="ent0004" data-source-line="135">
+<rect x="65.659" y="96" width="42.486" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="80.659" cy="112" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M85.984,117.653 Q84.199,118.45,81.726,118.45 Q78.704,118.45,77.019,116.748 Q75.334,115.046,75.334,112 Q75.334,108.896,77.032,107.223 Q78.729,105.55,81.875,105.55 Q83.884,105.55,85.868,106.023 L85.868,108.024 Q83.618,107.235,82.099,107.235 Q80.157,107.235,79.103,108.468 Q78.049,109.701,78.049,111.967 Q78.049,114.191,79.182,115.437 Q80.315,116.682,82.332,116.682 Q84.141,116.682,85.984,115.769 Z" fill="#000"/>
+<text x="94.659" y="117.291" fill="#000" font-size="14">D</text>
+<line x1="66.659" y1="128" x2="107.146" y2="128" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="66.659" y1="136" x2="107.146" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk6">
+<polygon points="27.011,60,31.006,69.003,27.008,65,23.006,68.997,27.011,60" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M26.927,96 C26.939,93,26.986,83.167,27,78 C27.014,72.833,27.007,67.167,27.008,65" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0004" data-link-type="dependency" id="lnk7">
+<polygon points="86.763,96,82.711,87.023,86.734,91,90.711,86.977,86.763,96" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M86.592,60 C86.603,63,86.635,72.833,86.659,78 C86.683,83.167,86.722,88.833,86.734,91" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
