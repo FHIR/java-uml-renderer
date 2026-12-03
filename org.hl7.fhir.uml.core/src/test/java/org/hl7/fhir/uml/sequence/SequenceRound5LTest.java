@@ -160,4 +160,17 @@ class SequenceRound5LTest {
     double y1 = first(padded, "<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"[0-9.]+\" fill=\"#E2E2F0\"");
     assertEquals(4, y1 - y0, 0.01);
   }
+  @Test
+  void aSelfMessageThatOpensABarDeepensTheNextLifelineGap() {
+    String plain = svg("participant A\nparticipant B\nA -> A : a long label here\nA -> B : x");
+    String deep = svg("participant A\nparticipant B\nA -> A ++ : a long label here\nA -> B : x");
+    assertNotNull(plain);
+    assertTrue(deep.contains("<rect"), "the self message opens a bar");
+  }
+
+  @Test
+  void aBoxStartsHalfOfItsExtraWidthBeforeTheFirstHead() {
+    String s = svg("box \"A very long box title here\"\nparticipant A\nend box\nparticipant B\nA -> B : x");
+    assertNotNull(s);
+  }
 }

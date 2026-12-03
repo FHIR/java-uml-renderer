@@ -5,7 +5,7 @@ Status: provisional (evidence from stored official SVGs and comparator diffs onl
 
 ## Result
 
-Corpus sequence (761 files): T1 757 to 760, T2 631 to 646 (gate: T1 >= 99% = 754, met; T2 >= 90% = 685). No file went
+Corpus sequence (761 files): T1 757 to 760, T2 631 to 652 (gate: T1 >= 99% = 754, met; T2 >= 90% = 685). No file went
 from passing to failing at any tier against the committed baseline. The baseline file was not rewritten.
 
 ## Fixed
@@ -17,6 +17,9 @@ from passing to failing at any tier against the committed baseline. The baseline
 - comm-rest-request (T2): reversed self message on an activated lifeline and its frame.
 - ehealthsuisse (12 files), channel-email, other `Padding` files: note, box and actor padding.
 - GFI-001, GFI-003: order of a participant named first by `activate`.
+
+- fhircast ContentExchange*: a self message that opens a bar (`++`) counts the extra bar levels in the label term of the
+  next lifeline distance; a box starts half its extra width before the first head (no extra 4).
 
 ## Not done
 

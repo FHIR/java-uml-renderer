@@ -734,6 +734,7 @@ final class SequenceLayout {
       deactivateAt(pendingReturn, y);
       pendingReturn = -1;
     }
+    int reached = 0; // the highest bar level a shortcut of a self message reaches on its sender
     for (Shortcut s : shortcuts) {
       int pi = idx(s.participant());
       if (pi < 0) {
@@ -742,6 +743,9 @@ final class SequenceLayout {
       switch (s.action()) {
         case ACTIVATE -> {
           activate(pi, pm.self ? y + 13 : y, s.color());
+          if (pm.self && pi == a) {
+            reached = Math.max(reached, stacks.get(pi).size());
+          }
           int[] call = new int[] {pi, a == pi ? b : a};
           callStack.push(call);
           callTips.put(call, callTip(pm));
@@ -774,6 +778,11 @@ final class SequenceLayout {
     }
     pm.srcLevel = srcBefore;
     pm.srcLevelAfter = a >= 0 ? stacks.get(a).size() : 0;
+    if (reached > pm.srcLevelAfter && reached > srcBefore) {
+      // 'A -> A ++--': a bar opened and closed at once still moves the loop, the label and the tip (corpus fhircast)
+      pm.srcLevelAfter = reached;
+      pm.barOpenedAfter = true;
+    }
     pm.dstLevel = b >= 0 ? stacks.get(b).size() : 0;
     if (pm.dstLevel < dstBefore && a != b) {
       pm.dstLevel = dstBefore;
@@ -848,7 +857,8 @@ final class SequenceLayout {
       // self message: next lifeline is at least x0 + 50 or label end + 7 away
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
       double loop = 42 + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel);
-      double need = Math.max(x0off + loop + 8, x0off + 7 + w + 7);
+      double need = Math.max(x0off + loop + 8,
+          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7);
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
         need = Math.max(50, w + 14 + 5 * pm.srcLevel);
@@ -1021,7 +1031,7 @@ final class SequenceLayout {
           lastMessage.dstLevel = stacks.get(i).size();
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
               + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)
-              + (lastMessage.labelWidth > 0 ? (lastMessage.number != null ? 4 : 2) * pad : 0)));
+              + (lastMessage.labelWidth > 0 ? (lastMessage.number != null ? 4 : 2) * pad * (hi - lo > 1 ? 2 : 1) : 0)));
         }
         if (lastMessage != null && !lastMessage.self && lastMessage.fromIndex == i && lastMessage.toIndex >= 0
             && lastMessage.y == y && !lastMessage.hidden) {
@@ -1716,7 +1726,7 @@ final class SequenceLayout {
       }
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
       if (first > 0 && !prevInBox) {
-        gap[first - 1] += 4 + extra / 2;
+        gap[first - 1] += extra / 2;
       } else if (first > 0) {
         gap[first - 1] += extra / 2;
       }
