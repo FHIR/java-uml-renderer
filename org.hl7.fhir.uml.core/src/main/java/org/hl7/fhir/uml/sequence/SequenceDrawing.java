@@ -345,13 +345,33 @@ final class SequenceDrawing {
     switch (h.kind) {
       case ACTOR -> {
         double gt = tail ? top + th : top;
-        double tyy = tail ? top : top + 60;
+        String as = SeqStyle.lower(st.string("actorstyle", sel));
+        double tyy = tail ? top : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60);
         kids.addAll(nameText(h, left + (w - tw) / 2 - 3 + 0, tyy, look.fill()));
-        kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
-        PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
-            .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)
-            .lineTo(cx + 13, gt + 58.5);
-        kids.add(new PathShape(pd, Paint.NONE, stroke));
+        if (as.equals("awesome")) {
+          kids.add(new Ellipse(cx, gt + 16.5, 16, 16, fill, stroke));
+          PathData pd = new PathData().moveTo(cx, gt + 36.5).cubicTo(cx + 4, gt + 36.5, cx + 7, gt + 36.5, cx + 11, gt + 32.5)
+              .cubicTo(cx + 19, gt + 32.5, cx + 27, gt + 40.5, cx + 27, gt + 48.5).lineTo(cx + 27, gt + 52.5)
+              .cubicTo(cx + 27, gt + 56.5, cx + 23, gt + 60.5, cx + 19, gt + 60.5).lineTo(cx - 19, gt + 60.5)
+              .cubicTo(cx - 23, gt + 60.5, cx - 27, gt + 56.5, cx - 27, gt + 52.5).lineTo(cx - 27, gt + 48.5)
+              .cubicTo(cx - 27, gt + 40.5, cx - 19, gt + 32.5, cx - 11, gt + 32.5)
+              .cubicTo(cx - 7, gt + 36.5, cx - 4, gt + 36.5, cx, gt + 36.5);
+          kids.add(new PathShape(pd, fill, stroke));
+        } else if (as.equals("hollow")) {
+          kids.add(new Ellipse(cx, gt + 5, 4.5, 4.5, fill, stroke));
+          PathData pd = new PathData().moveTo(cx - 12.5, gt + 11.5).lineTo(cx - 12.5, gt + 16.5)
+              .lineTo(cx - 3, gt + 16.5).lineTo(cx - 3, gt + 18.757).lineTo(cx - 12.5, gt + 28.257)
+              .lineTo(cx - 8.257, gt + 32.5).lineTo(cx, gt + 24.243).lineTo(cx + 8.257, gt + 32.5)
+              .lineTo(cx + 12.5, gt + 28.257).lineTo(cx + 3, gt + 18.757).lineTo(cx + 3, gt + 16.5)
+              .lineTo(cx + 12.5, gt + 16.5).lineTo(cx + 12.5, gt + 11.5).lineTo(cx - 12.5, gt + 11.5);
+          kids.add(new PathShape(pd, fill, stroke));
+        } else {
+          kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
+          PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
+              .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)
+              .lineTo(cx + 13, gt + 58.5);
+          kids.add(new PathShape(pd, Paint.NONE, stroke));
+        }
       }
       case BOUNDARY, CONTROL, ENTITY -> {
         double gt = tail ? top + th : top;

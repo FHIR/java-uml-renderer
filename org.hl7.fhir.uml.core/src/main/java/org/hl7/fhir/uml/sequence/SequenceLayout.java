@@ -324,8 +324,17 @@ final class SequenceLayout {
       double th = lay.height();
       switch (p.kind()) {
         case ACTOR -> {
-          h.width = Math.max(tw + 6, 27);
-          h.height = 59 + th;
+          String as = SeqStyle.lower(st.string("actorstyle", sel));
+          if (as.equals("awesome")) {
+            h.width = Math.max(tw + 6, 55);
+            h.height = 60 + th;
+          } else if (as.equals("hollow")) {
+            h.width = Math.max(tw + 6, 26);
+            h.height = 33 + th;
+          } else {
+            h.width = Math.max(tw + 6, 27);
+            h.height = 59 + th;
+          }
         }
         case BOUNDARY -> {
           h.width = Math.max(tw + 6, 49);
@@ -1422,7 +1431,7 @@ final class SequenceLayout {
     out.lifeEnd = lifeEnd;
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
-      maxX = Math.max(maxX, bf.x2);
+      maxX = Math.max(maxX, bf.x2Heads);
     }
     out.maxX = maxX;
     maxY = tailBottom;
@@ -1471,6 +1480,7 @@ final class SequenceLayout {
       }
       bf.x1 = h1.left - 4;
       bf.x2 = bf.x1 + w;
+      bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
         if (m.self && m.fromIndex >= first && m.fromIndex <= last) {
           double end = Math.max(m.loopOut + 8, m.label == null ? 0 : m.labelX + m.labelWidth);

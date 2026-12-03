@@ -201,6 +201,8 @@ final class Placed {
     int index;
     double x1;
     double x2;
+    /** Right edge from the heads and the title alone; self message labels widen the box but not the canvas. */
+    double x2Heads;
     double y1;
     double y2;
     Block title;
