@@ -1,0 +1,170 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.preproc.Preprocessor;
+import org.hl7.fhir.uml.sequence.SequenceRenderer;
+import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.source.ImageNames;
+import org.hl7.fhir.uml.source.SourceBlock;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Renders PlantUML source text to SVG. Immutable and thread-safe: build one and share it.
+ *
+ * <p>
+ * The pipeline per source: split into blocks, preprocess each (includes through the {@link IncludeResolver}),
+ * detect the diagram type, render. {@link #render} never throws, never prints, and touches no file, network, system
+ * property or static mutable state; every problem, including an unexpected internal failure, is an {@link Issue}. A
+ * block with an error produces no image; the other blocks are still rendered.
+ */
+public final class UmlRenderer {
+
+  private final IncludeResolver includeResolver;
+  private final Limits limits;
+  private final TextMeasurer measurer;
+
+  private UmlRenderer(Builder b) {
+    this.includeResolver = b.includeResolver == null ? IncludeResolver.none() : b.includeResolver;
+    this.limits = b.limits == null ? Limits.defaults() : b.limits;
+    this.measurer = b.measurer == null ? new JdkTextMeasurer() : b.measurer;
+  }
+
+  /** A builder with the defaults: no includes resolvable, {@link Limits#defaults()}, the JDK text measurer. */
+  public static Builder builder() {
+    return new Builder();
+  }
+
+  /** Builds a {@link UmlRenderer}. */
+  public static final class Builder {
+    private IncludeResolver includeResolver;
+    private Limits limits;
+    private TextMeasurer measurer;
+
+    private Builder() {
+    }
+
+    /** Where {@code !include} looks files up; the caller decides what is reachable. */
+    public Builder includeResolver(IncludeResolver resolver) {
+      this.includeResolver = Objects.requireNonNull(resolver, "resolver");
+      return this;
+    }
+
+    public Builder limits(Limits newLimits) {
+      this.limits = Objects.requireNonNull(newLimits, "limits");
+      return this;
+    }
+
+    /** Replaces the default text measurer; it must be deterministic and thread-safe. */
+    public Builder textMeasurer(TextMeasurer newMeasurer) {
+      this.measurer = Objects.requireNonNull(newMeasurer, "measurer");
+      return this;
+    }
+
+    public UmlRenderer build() {
+      return new UmlRenderer(this);
+    }
+  }
+
+  /** Renders every diagram block of the request's source. Never throws for any input. */
+  public RenderResult render(RenderRequest request) {
+    Objects.requireNonNull(request, "request");
+    List<RenderedImage> images = new ArrayList<>();
+    List<Issue> issues = new ArrayList<>();
+    String name = request.sourceName();
+    try {
+      Limits lim = request.limits() == null ? limits : request.limits();
+      IncludeResolver resolver = request.includeResolver() == null ? includeResolver : request.includeResolver();
+      renderAll(request.source(), name, lim, resolver, images, issues);
+    } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
+      issues.add(Issue.error(name, 0, internal(t)));
+    }
+    return new RenderResult(images, issues);
+  }
+
+  private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, List<RenderedImage> images,
+      List<Issue> issues) {
+    long start = System.nanoTime();
+    BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
+    issues.addAll(split.issues());
+    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
+    Preprocessor pre = new Preprocessor(name, resolver, lim);
+    for (int b = 0; b < split.blocks().size(); b++) {
+      SourceBlock block = split.blocks().get(b);
+      try {
+        renderBlock(block, names.get(b), pre, lim, start, images, issues);
+      } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
+        issues.add(Issue.error(name, block.startLine(), internal(t)));
+      }
+    }
+  }
+
+  private void renderBlock(SourceBlock block, ImageNames.BlockName name, Preprocessor pre, Limits lim, long start,
+      List<RenderedImage> images, List<Issue> issues) {
+    PreprocessResult pr = pre.preprocess(block);
+    issues.addAll(pr.issues());
+    if (pr.hasErrors()) {
+      return;
+    }
+    if (!block.kind().equals("uml")) {
+      issues.add(Issue.error(block.file(), block.startLine(),
+          "The diagram type '@start" + block.kind() + "' is not yet supported"));
+      return;
+    }
+    // the layout budget is for the whole source: later blocks get what the earlier ones left
+    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    if (left <= 0) {
+      issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+      return;
+    }
+    Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
+    SequenceRenderer.Result r = SequenceRenderer.render(pr, blockLimits, measurer);
+    switch (r.outcome()) {
+      case SEQUENCE -> {
+        issues.addAll(r.issues());
+        for (SequenceRenderer.Page pg : r.pages()) {
+          images.add(new RenderedImage(name.fileName(pg.index()), pg.svg()));
+        }
+      }
+      case ERROR -> issues.addAll(r.issues());
+      case NOT_SEQUENCE -> {
+        issues.addAll(r.issues());
+        issues.add(Issue.error(block.file(), block.startLine(),
+            "This diagram type is not yet supported (only sequence diagrams can be rendered)"));
+      }
+      default -> throw new IllegalStateException(String.valueOf(r.outcome()));
+    }
+  }
+
+  private static String internal(Throwable t) {
+    String detail = t instanceof StackOverflowError ? "the diagram is nested too deeply" : String.valueOf(t);
+    return "Internal error: " + detail;
+  }
+}
