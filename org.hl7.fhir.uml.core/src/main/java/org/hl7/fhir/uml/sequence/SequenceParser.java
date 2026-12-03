@@ -721,6 +721,11 @@ public final class SequenceParser {
 
     private void lifecycle(String word, String rest, SourceLine sl) {
       decide();
+      List<Item> cur = groups.isEmpty() ? root : groups.peek().items;
+      if (!cur.isEmpty() && cur.get(cur.size() - 1) instanceof Item.Delay) {
+        // decision 1323: an activate, deactivate or destroy straight after a '...' is an error
+        throw Fail.of("You cannot Activate/Deactivate just after a ...");
+      }
       String s = rest.strip();
       LifecycleAction act = switch (word) {
       case "activate" -> LifecycleAction.ACTIVATE;
@@ -1237,7 +1242,7 @@ public final class SequenceParser {
       case "title", "caption", "header", "footer" -> headerLike(lw, "", r, sl);
       case "legend" -> {
         String opt = r.toLowerCase(Locale.ROOT);
-        if (!opt.matches("(left|right|center)?\\s*(top|bottom)?")) {
+        if (!opt.matches("((top|bottom)(\\s+(left|right|center))?|(left|right|center)(\\s+(top|bottom))?)?")) {
           throw Fail.syntax();
         }
         List<String> body = readBlock(sl, "legend");
