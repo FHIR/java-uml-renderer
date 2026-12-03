@@ -1,0 +1,80 @@
+@startuml a-text-around
+class A
+legend
+Title line
+| a | b |
+trailing line
+endlegend
+@enduml
+@startuml b-heading
+class A
+legend
+= Heading
+== Sub
+| a | b |
+endlegend
+@enduml
+@startuml c-heading-rows
+class A
+legend
+    = Legende
+    |<#LightGray>      | Abgeleitet |
+    |<#LightGreen>     | Modul |
+endlegend
+@enduml
+@startuml d-two-tables
+class A
+legend
+| a | b |
+| c | d |
+text between
+| e | f |
+endlegend
+@enduml
+@startuml e-adjacent-tables
+class A
+legend
+|a|
+text
+|b|
+endlegend
+@enduml
+@startuml f-rule-and-list
+class A
+legend
+= Heading
+| a | b |
+----
+* item
+endlegend
+@enduml
+@startuml g-rule-forms
+class A
+legend
+a
+--
+b
+---
+c
+----
+d
+-----
+e
+---------
+f
+====
+g
+....
+h
+endlegend
+@enduml
+@startuml h-bold-header-notes
+class A
+legend
+**Notes**
+- first
+**Key**
+|= colour |= meaning |
+| <#pink> | pink |
+endlegend
+@enduml

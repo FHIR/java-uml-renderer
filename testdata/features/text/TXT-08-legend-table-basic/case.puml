@@ -1,0 +1,116 @@
+@startuml a-plain
+class A
+legend
+| a | b |
+| cc | dd |
+endlegend
+@enduml
+@startuml b-no-spaces
+class A
+legend
+|a|b|
+endlegend
+@enduml
+@startuml c-header
+class A
+legend
+|= H1 |= H2 |
+| a | b |
+| cc | dd |
+endlegend
+@enduml
+@startuml d-header-short
+class A
+legend
+|= x |= y |
+| a long cell | another long |
+endlegend
+@enduml
+@startuml e-angle-text
+class A
+legend
+| left | right |
+|< l | > r |
+endlegend
+@enduml
+@startuml f-row-colour
+class A
+legend
+| a | b |
+<#yellow>| c | d |
+endlegend
+@enduml
+@startuml g-cell-colour
+class A
+legend
+| <#red> a | <#lightblue> b |
+| c | d |
+endlegend
+@enduml
+@startuml h-colour-only-cells
+class A
+legend
+| <#FFCC00> | Logical Model |
+|<#CCCCFF>| Profile |
+|<#red> | Spaces |
+endlegend
+@enduml
+@startuml i-empty-cell
+class A
+legend
+| a |  | b |
+| a || b |
+| x | y |
+endlegend
+@enduml
+@startuml j-ragged
+class A
+legend
+| a | b | c |
+| d |
+| e | f |
+endlegend
+@enduml
+@startuml k-empty-row
+class A
+legend
+| a | b |
+||
+| c | d |
+endlegend
+@enduml
+@startuml l-no-trailing-pipe
+class A
+legend
+| a | b
+| c | d |
+endlegend
+@enduml
+@startuml m-newline-escape
+class A
+legend
+| a | b\nline2 |
+| c | d |
+endlegend
+@enduml
+@startuml n-pipe-in-text
+class A
+legend
+| a <|-- b | c |
+endlegend
+@enduml
+@startuml o-indented
+class A
+legend
+      | a | b |
+   | c | d |
+endlegend
+@enduml
+@startuml p-real-newline-is-not-a-cell
+class A
+legend
+| a | b
+c |
+| d | e |
+endlegend
+@enduml

@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "536af0b3c6b3175dfeb4b0c3ed02f47279db3807945f2babbce12b8bd2ef01bd",
+  "expanded_sha256": "2247ec02b7f28d510ffcb432cb5239adec3f9f37ab223f8214f358af72bf1294",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-bold-italic.svg",
+      "bytes": 3027,
+      "sha256": "f6d26743a5e84adc320cee7a21edb3b5a80ce5cd48f03c1ff8a614fec149a8bf"
+    },
+    {
+      "name": "b-header-colour.svg",
+      "bytes": 2648,
+      "sha256": "cde368c3c385d49058041ef34eeb34da02368c844101a72ff08ba8896f0ee533"
+    },
+    {
+      "name": "c-border-colour-ignored.svg",
+      "bytes": 2567,
+      "sha256": "09245086051f827b64d1d70610f7c82e0d0c1d9e5a399dda940ecf9bc939eabb"
+    },
+    {
+      "name": "d-size-mixed.svg",
+      "bytes": 2874,
+      "sha256": "d34781805b97761c401986ff20f4cbae415ab8b0dd2b0879a3efb60b36de7bc8"
+    },
+    {
+      "name": "e-back-forms.svg",
+      "bytes": 2834,
+      "sha256": "e8ac502450db96f3c71618f452179f893a56271c71feacc3037aab937af28d44"
+    },
+    {
+      "name": "f-back-in-cells.svg",
+      "bytes": 3331,
+      "sha256": "e125d870dedfefe54ac4bce674537f4df73c3fab8d1b91c786a5a956c3a4b1a9"
+    },
+    {
+      "name": "g-named-colours.svg",
+      "bytes": 3169,
+      "sha256": "c4e812a36c4fb144c643011153cb9210f643951793067e80f8e56e7f7be38861"
+    },
+    {
+      "name": "h-newline-trailing.svg",
+      "bytes": 2758,
+      "sha256": "bd31ccaccef761bbac569e47f5de1193c7c0e044efe78cf1949d9d4074812018"
+    },
+    {
+      "name": "i-symbol-cell.svg",
+      "bytes": 2329,
+      "sha256": "55b8877ca6207b9279a6670cfd0470608d3a121d6dc893e9a1382a2c3813c040"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.97
+}

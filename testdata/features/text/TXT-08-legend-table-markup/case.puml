@@ -1,0 +1,63 @@
+@startuml a-bold-italic
+class A
+legend
+| **bold** | //it// |
+| <color:red>red</color> | <b>b</b> |
+endlegend
+@enduml
+@startuml b-header-colour
+class A
+legend
+|= <#red> H1 |= <#pink> H2 |
+| a | b |
+endlegend
+@enduml
+@startuml c-border-colour-ignored
+class A
+legend
+| <#red,#blue> a | b |
+|<#red,#blue> c | d |
+endlegend
+@enduml
+@startuml d-size-mixed
+class A
+legend
+| <size:24>big</size> | small |
+| <size:24>big</size> | <b>x</b> |
+endlegend
+@enduml
+@startuml e-back-forms
+class A
+legend
+<back:yellow>a</back> <back:#FFFF00>b</back> <back:#ff0>c</back> <back:#yellow>d</back> <back:#abcdef>e</back>
+<color:#red>f</color> <color:red>g</color> <color:#ff0000>h</color>
+endlegend
+@enduml
+@startuml f-back-in-cells
+class A
+legend
+|<back:#87e887>   </back>| green |
+| <back:yellow>xx</back> | b |
+| <back:#yellow>xx</back> | b |
+endlegend
+@enduml
+@startuml g-named-colours
+class A
+legend
+| <#MediumPurple> | <#Orange> | <#Red> |
+|<#LightGray>|<#LightGreen>|<#Pink>|
+endlegend
+@enduml
+@startuml h-newline-trailing
+class A
+legend
+| <back:#SkyBlue>sky\n | other |
+| <#LightSalmon>salmon\n | other |
+endlegend
+@enduml
+@startuml i-symbol-cell
+class A
+legend
+| <size:20><U+21E2></size> | arrow |
+endlegend
+@enduml

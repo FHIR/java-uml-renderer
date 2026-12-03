@@ -1,0 +1,63 @@
+@startuml a-skinparams
+class A
+skinparam legendBorderColor red
+skinparam legendBackgroundColor lightyellow
+skinparam legendFontColor blue
+skinparam legendFontSize 20
+legend
+| a | b |
+|= h |= i |
+endlegend
+@enduml
+@startuml b-bg-white
+class A
+skinparam legendBackgroundColor white
+legend
+| a | b |
+endlegend
+@enduml
+@startuml c-bg-none
+class A
+skinparam legendBackgroundColor none
+legend
+| a | b |
+endlegend
+@enduml
+@startuml d-bg-hex-white
+class A
+skinparam legendBackgroundColor #FFFFFF
+legend
+| a | b |
+endlegend
+@enduml
+@startuml e-bg-equals-page
+skinparam backgroundColor #FEFEFE
+skinparam legendBackgroundColor #FEFEFE
+class A
+legend
+| a |
+endlegend
+@enduml
+@startuml f-bg-white-on-red-page
+skinparam backgroundColor red
+skinparam legendBackgroundColor white
+class A
+legend
+| a |
+endlegend
+@enduml
+@startuml g-font-name
+class A
+skinparam defaultFontName Courier
+legend
+| a | b |
+x
+endlegend
+@enduml
+@startuml h-scale
+scale 2
+class A
+legend
+| <#red> a | b |
+endlegend
+@enduml

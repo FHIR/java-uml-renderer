@@ -1,0 +1,85 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "02553ac59f02d6830d9f3916a94b52ab48574f1973dda04d50fb7f6430b99e2b",
+  "expanded_sha256": "27c2d06e225f03bf89ca2fc36e4236fc5e7cf082f9b6b9fee1afc5f9fdf3cefb",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-class-left.svg",
+      "bytes": 3770,
+      "sha256": "afab404222bd980473c78d5a9aa1f9501e6d5dfa29bb1a378d8639956917c7ae"
+    },
+    {
+      "name": "b-class-right.svg",
+      "bytes": 3790,
+      "sha256": "6c6b0261bef0ffdde142f546b1973d081a5444223a26bbf107b667d058240724"
+    },
+    {
+      "name": "c-class-center.svg",
+      "bytes": 3804,
+      "sha256": "cb8d409f59ed3b8d9c842745e629d71cf770ce2247e4cd8e7218b7bb5b4687f5"
+    },
+    {
+      "name": "d-class-top-left.svg",
+      "bytes": 3811,
+      "sha256": "6b1c26943e3096ba565ce3244532a6ab6380e86bef0df1d1bcbb15736fb2839c"
+    },
+    {
+      "name": "e-sequence.svg",
+      "bytes": 4065,
+      "sha256": "a148852fef0c1fc810c243fd8e2f9d726c9735c0b27f2f47689e95952bbf3f35"
+    },
+    {
+      "name": "f-activity.svg",
+      "bytes": 2478,
+      "sha256": "2604d3d54bc4404ae88282d0ca39493cca58b28de261d7547ada8a399c3361c9"
+    },
+    {
+      "name": "g-state.svg",
+      "bytes": 2415,
+      "sha256": "0cdded180ba91b1e00f792c092f5a80bbf1a192d160c57a7e212660ecc739843"
+    },
+    {
+      "name": "h-usecase.svg",
+      "bytes": 2585,
+      "sha256": "cbdaf4e421c51b30bf458c56e5753c997766b86fb673beb3eb2d1b9ec0d62790"
+    },
+    {
+      "name": "i-object.svg",
+      "bytes": 1812,
+      "sha256": "5d334ac8a114658a539e243bb142b054cdf26de91911bcade72a38b1904d0f39"
+    },
+    {
+      "name": "j-class-note.svg",
+      "bytes": 2727,
+      "sha256": "3a0f92ed1406ba68c9ed81cf5e8d545ca02a5523e16f3aa7d0144f295f268df1"
+    },
+    {
+      "name": "k-class-note-plain.svg",
+      "bytes": 1859,
+      "sha256": "3b9b4b39383a550fadcdfcdbe68a95675a26715b9f0bdc5f592963b61c71236d"
+    },
+    {
+      "name": "l-sequence-note.svg",
+      "bytes": 4328,
+      "sha256": "89d70dc636fd5160d4b3bd8357c0b130cc590fc2a4a72c0e15913614e2fcbe86"
+    },
+    {
+      "name": "m-sequence-note-plain.svg",
+      "bytes": 3412,
+      "sha256": "6b8a91a382b90af254e5c605d96e06058f1b88aa204faaf23cc79e7f98a1ce3c"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.02
+}

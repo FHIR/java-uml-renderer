@@ -1,0 +1,98 @@
+@startuml a-class-left
+class "A very long class name for width one" as A
+class "A very long class name for width two" as B
+A --> B
+legend left
+| a | b |
+endlegend
+@enduml
+@startuml b-class-right
+class "A very long class name for width one" as A
+class "A very long class name for width two" as B
+A --> B
+legend right
+| a | b |
+endlegend
+@enduml
+@startuml c-class-center
+class "A very long class name for width one" as A
+class "A very long class name for width two" as B
+A --> B
+legend center
+| a | b |
+endlegend
+@enduml
+@startuml d-class-top-left
+class "A very long class name for width one" as A
+class "A very long class name for width two" as B
+A --> B
+legend top left
+| a | b |
+endlegend
+@enduml
+@startuml e-sequence
+Alice -> Bob : hi
+legend right
+|= H |= I |
+| <#lightblue> a | b |
+endlegend
+@enduml
+@startuml f-activity
+start
+:x;
+stop
+legend right
+|= H |= I |
+| <#lightblue> a | b |
+endlegend
+@enduml
+@startuml g-state
+[*] --> S
+legend left
+|= H |= I |
+| <#lightblue> a | b |
+endlegend
+@enduml
+@startuml h-usecase
+actor U
+U --> (x)
+legend left
+|= H |= I |
+| <#lightblue> a | b |
+endlegend
+@enduml
+@startuml i-object
+object o
+legend right
+|= H |= I |
+| <#lightblue> a | b |
+endlegend
+@enduml
+@startuml j-class-note
+class A
+note as N
+|= H1 |= H2 |
+| <#lightblue> a | b |
+end note
+@enduml
+@startuml k-class-note-plain
+class A
+note as N
+ a b
+end note
+@enduml
+@startuml l-sequence-note
+Alice -> Bob : hi
+note right of Bob
+|= H |= I |
+| a | b |
+| c | d |
+end note
+@enduml
+@startuml m-sequence-note-plain
+Alice -> Bob : hi
+note right of Bob
+ a b
+ c d
+end note
+@enduml

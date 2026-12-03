@@ -1,0 +1,100 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "aaf3d07dbf38166dc520462ab5152fa6e89bec749b6be8c7cdef8a616dc02f58",
+  "expanded_sha256": "bb90761501a36bcbd24b9c5856c1de4e61cb78a68772aa277c554f6495cae139",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-plain.svg",
+      "bytes": 2434,
+      "sha256": "df146ea97900597ae3161d9d76c999092863736955192584529d364d4fc9bc01"
+    },
+    {
+      "name": "b-no-spaces.svg",
+      "bytes": 2169,
+      "sha256": "4c8b9eef89c6e3c513c1ad2fe58f09cb4e9765c844d6c960ba34c8d0eb45e901"
+    },
+    {
+      "name": "c-header.svg",
+      "bytes": 2731,
+      "sha256": "c08f3ee556c2138abcefc8974d58366fb004d9cdffbb7e8207c88e55a79d0f40"
+    },
+    {
+      "name": "d-header-short.svg",
+      "bytes": 2508,
+      "sha256": "cc8d9eca1b5b05d89379d2525428ba9d136135212fe1d42c1f460e9c5beb9667"
+    },
+    {
+      "name": "e-angle-text.svg",
+      "bytes": 2473,
+      "sha256": "3250b839a1380753b10a97da57973efd1e22f996fa3a2c662cc23ecb8abec1dc"
+    },
+    {
+      "name": "f-row-colour.svg",
+      "bytes": 2482,
+      "sha256": "71849151c9f87d58b4955f4696ce488bc0545157eca688a745e9b87bc1bae806"
+    },
+    {
+      "name": "g-cell-colour.svg",
+      "bytes": 2569,
+      "sha256": "9f36ca94ce8b6c012a3b619d017eacd3ec8fcdbd62f86b235d9f8c9d50600bb3"
+    },
+    {
+      "name": "h-colour-only-cells.svg",
+      "bytes": 2956,
+      "sha256": "a827aabe1a38c588e09b85b0b90f7572e3bd7db4035bfa0c17faa3b72020aa2f"
+    },
+    {
+      "name": "i-empty-cell.svg",
+      "bytes": 2787,
+      "sha256": "dff2364ac68a053ed46ff7437233b783c56828f9f41bdfcfbfded3a3cb0d354a"
+    },
+    {
+      "name": "j-ragged.svg",
+      "bytes": 2695,
+      "sha256": "9e26432d0f92eceaeb9df8de6ee46496ddae9b8707baef7e95b32ab01e872969"
+    },
+    {
+      "name": "k-empty-row.svg",
+      "bytes": 2481,
+      "sha256": "cc5868e09cbec24d818f0737a75c566b03b3083fb1fd5f057565fb8de5e3bb6a"
+    },
+    {
+      "name": "l-no-trailing-pipe.svg",
+      "bytes": 2285,
+      "sha256": "e45c0c114d79c3cccd099bfa86e466ada104acf6d7be9eae44b72df164ec6550"
+    },
+    {
+      "name": "m-newline-escape.svg",
+      "bytes": 2481,
+      "sha256": "87b28cc3673f15e66d5ef19f8cabc35f1aa48f1616d503332c41b03e2f2ce0a3"
+    },
+    {
+      "name": "n-pipe-in-text.svg",
+      "bytes": 2375,
+      "sha256": "336eea7468f2544c3aabcdd7d7d833b45ab7905eca67a1b43f76726471eeefa4"
+    },
+    {
+      "name": "o-indented.svg",
+      "bytes": 2394,
+      "sha256": "97235de8350ff23131019539eb835a7e968201b6b30cc9d55132d3212cdbff53"
+    },
+    {
+      "name": "p-real-newline-is-not-a-cell.svg",
+      "bytes": 2367,
+      "sha256": "fed4405e4124070be7172bc525cf8b4f915738ebe660ed14337f31e9d39f36f7"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.0
+}
