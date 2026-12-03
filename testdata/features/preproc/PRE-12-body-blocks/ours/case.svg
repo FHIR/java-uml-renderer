@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:189px;height:95px;background:#FFF;" width="189px" height="95px" viewBox="0 0 189 95" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Plain" id="ent0001" data-source-line="20">
+<rect x="6" y="28" width="47.645" height="34.133" fill="#ABC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="49.602" fill="#000" font-size="12" textLength="27.645">Plain</text>
+</g>
+<g class="entity" data-qualified-name="Area" id="ent0002" data-source-line="21">
+<rect x="72" y="12" width="100.398" height="66.398" fill="#ABC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="83" y="33.602" fill="#000" font-size="12" textLength="78.398" font-style="italic">«legendArea»</text>
+<text x="98.738" y="49.734" fill="#000" font-size="12" textLength="20.789">Key</text>
+<text x="126.031" y="49.734" fill="#000" font-size="12"> </text>
+<text x="129.828" y="49.734" fill="#000" font-size="12" font-weight="700">1</text>
+<text x="137.744" y="49.734" fill="#000" font-size="12"> </text>
+<text x="98.738" y="63.867" fill="#000" font-size="12" textLength="23.496">Size</text>
+<text x="126.031" y="63.867" fill="#000" font-size="12"> </text>
+<text x="129.828" y="63.867" fill="#000" font-size="12" textLength="15.832" font-weight="700">12</text>
+<text x="145.66" y="63.867" fill="#000" font-size="12"> </text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:819px;height:334px;background:#FFF;" width="819px" height="334px" viewBox="0 0 819 334" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="s1" id="ent0001" data-source-line="3">
+<rect x="6" y="12" width="149.969" height="49.168" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="17" y="34.064" fill="#000" font-size="12" textLength="127.969" font-style="italic" font-family="Verdana">«strategy-capability»</text>
+<text x="51.257" y="48.648" fill="#000" font-size="12" textLength="59.455" font-family="Verdana">Capability</text>
+</g>
+<g class="entity" data-qualified-name="b1" id="ent0002" data-source-line="4">
+<rect x="213" y="12" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="224" y="34.064" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
+<text x="259.892" y="48.648" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
+</g>
+<g class="entity" data-qualified-name="b2" id="ent0003" data-source-line="5">
+<rect x="445" y="12" width="117.625" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="456" y="34.064" fill="#000" font-size="12" textLength="95.625" font-style="italic" font-family="Verdana">«business-role»</text>
+<text x="490.778" y="48.648" fill="#000" font-size="12" textLength="26.068" font-family="Verdana">Role</text>
+</g>
+<g class="entity" data-qualified-name="b3" id="ent0004" data-source-line="6">
+<rect x="648" y="12" width="137.084" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="659" y="34.064" fill="#000" font-size="12" textLength="115.084" font-style="italic" font-family="Verdana">«business-service»</text>
+<text x="694.408" y="48.648" fill="#000" font-size="12" textLength="44.268" font-family="Verdana">Service</text>
+</g>
+<g class="entity" data-qualified-name="b4" id="ent0005" data-source-line="7">
+<rect x="15" y="97" width="131.799" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="26" y="119.064" fill="#000" font-size="12" textLength="109.799" font-style="italic" font-family="Verdana">«business-object»</text>
+<text x="61.309" y="133.648" fill="#000" font-size="12" textLength="39.182" font-family="Verdana">Object</text>
+</g>
+<g class="entity" data-qualified-name="a1" id="ent0006" data-source-line="8">
+<rect x="188" y="97" width="175.059" height="49.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="199" y="119.064" fill="#000" font-size="12" textLength="153.059" font-style="italic" font-family="Verdana">«application-component»</text>
+<text x="240.95" y="133.648" fill="#000" font-size="12" textLength="69.158" font-family="Verdana">Component</text>
+</g>
+<g class="entity" data-qualified-name="a2" id="ent0007" data-source-line="9">
+<rect x="428" y="97" width="150.326" height="49.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="439" y="119.064" fill="#000" font-size="12" textLength="128.326" font-style="italic" font-family="Verdana">«application-service»</text>
+<text x="481.029" y="133.648" fill="#000" font-size="12" textLength="44.268" font-family="Verdana">Service</text>
+</g>
+<g class="entity" data-qualified-name="a3" id="ent0008" data-source-line="10">
+<rect x="630" y="97" width="171.66" height="49.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="641" y="119.064" fill="#000" font-size="12" textLength="149.66" font-style="italic" font-family="Verdana">«application-dataobject»</text>
+<text x="681.017" y="133.648" fill="#000" font-size="12" textLength="69.627" font-family="Verdana">Data object</text>
+</g>
+<g class="entity" data-qualified-name="t1" id="ent0009" data-source-line="11">
+<rect x="12" y="182" width="138.145" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="23" y="204.064" fill="#000" font-size="12" textLength="116.145" font-style="italic" font-family="Verdana">«technology-node»</text>
+<text x="65.63" y="218.648" fill="#000" font-size="12" textLength="30.885" font-family="Verdana">Node</text>
+</g>
+<g class="entity" data-qualified-name="t2" id="ent0010" data-source-line="12">
+<rect x="174" y="182" width="203.57" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="185" y="204.064" fill="#000" font-size="12" textLength="181.57" font-style="italic" font-family="Verdana">«technology-systemsoftware»</text>
+<text x="225.233" y="218.648" fill="#000" font-size="12" textLength="101.104" font-family="Verdana">System software</text>
+</g>
+<g class="entity" data-qualified-name="t3" id="ent0011" data-source-line="13">
+<rect x="428" y="182" width="151.398" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="439" y="204.064" fill="#000" font-size="12" textLength="129.398" font-style="italic" font-family="Verdana">«technology-artifact»</text>
+<text x="481.823" y="218.648" fill="#000" font-size="12" textLength="43.752" font-family="Verdana">Artifact</text>
+</g>
+<g class="entity" data-qualified-name="p1" id="ent0012" data-source-line="14">
+<rect x="630" y="182" width="172.779" height="49.168" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="641" y="204.064" fill="#000" font-size="12" textLength="150.779" font-style="italic" font-family="Verdana">«technology-equipment»</text>
+<text x="684.104" y="218.648" fill="#000" font-size="12" textLength="64.57" font-family="Verdana">Equipment</text>
+</g>
+<g class="entity" data-qualified-name="m1" id="ent0013" data-source-line="15">
+<rect x="15" y="268" width="132.338" height="49.168" fill="#CCF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="26" y="290.064" fill="#000" font-size="12" textLength="110.338" font-style="italic" font-family="Verdana">«motivation-goal»</text>
+<text x="67.625" y="304.648" fill="#000" font-size="12" textLength="27.088" font-family="Verdana">Goal</text>
+</g>
+<g class="entity" data-qualified-name="m2" id="ent0014" data-source-line="16">
+<rect x="187" y="268" width="177.391" height="49.168" fill="#CCF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="198" y="290.064" fill="#000" font-size="12" textLength="155.391" font-style="italic" font-family="Verdana">«motivation-stakeholder»</text>
+<text x="239.543" y="304.648" fill="#000" font-size="12" textLength="72.305" font-family="Verdana">Stakeholder</text>
+</g>
+<g class="entity" data-qualified-name="i1" id="ent0015" data-source-line="17">
+<rect x="396" y="268" width="216.121" height="49.168" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="407" y="290.064" fill="#000" font-size="12" textLength="194.121" font-style="italic" font-family="Verdana">«implementation-workpackage»</text>
+<text x="461.331" y="304.648" fill="#000" font-size="12" textLength="85.459" font-family="Verdana">Work package</text>
+</g>
+<g class="entity" data-qualified-name="o1" id="ent0016" data-source-line="18">
+<rect x="674" y="268" width="84.402" height="49.168" fill="#EFD1E4" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="685" y="290.064" fill="#000" font-size="12" textLength="62.402" font-style="italic" font-family="Verdana">«location»</text>
+<text x="691.041" y="304.648" fill="#000" font-size="12" textLength="50.32" font-family="Verdana">Location</text>
+</g>
+</g>
+</svg>

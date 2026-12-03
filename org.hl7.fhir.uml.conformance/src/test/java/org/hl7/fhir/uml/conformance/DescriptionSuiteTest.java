@@ -47,9 +47,9 @@ class DescriptionSuiteTest {
   private static final Path OUT = Path.of("target", "conformance");
 
   /** Accepted corpus results (description files with oracle output). */
-  private static final int CORPUS_T0 = 243;
-  private static final int CORPUS_T1 = 210;
-  private static final int CORPUS_T2 = 190;
+  private static final int CORPUS_T0 = 245;
+  private static final int CORPUS_T1 = 216;
+  private static final int CORPUS_T2 = 191;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -66,7 +66,7 @@ class DescriptionSuiteTest {
 
   /** Accepted results per probe family (a file passes a tier when all its images do). */
   @ParameterizedTest
-  @CsvSource({ "description, 15, 13, 13" })
+  @CsvSource({ "description, 16, 15, 14", "preproc, 35, 27, 35" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

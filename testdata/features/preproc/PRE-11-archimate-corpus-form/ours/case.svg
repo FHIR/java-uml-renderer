@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:455px;height:62px;background:#FFF;" width="455.2px" height="62.4px" viewBox="0 0 455 62" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="ev1" id="ent0001" data-source-line="7">
+<rect x="4.8" y="9.6" width="102.791" height="39.334" fill="#FFC" style="stroke:#181818;stroke-width:0.4;" rx="10" ry="10"/>
+<text x="13.6" y="27.252" fill="#000" font-size="9.6" textLength="85.191" font-style="italic" font-family="Verdana">«business-event»</text>
+<text x="34.755" y="38.919" fill="#000" font-size="9.6" textLength="42.881" font-family="Verdana">Evidence</text>
+</g>
+<g class="entity" data-qualified-name="pr1" id="ent0002" data-source-line="8">
+<rect x="168" y="9.6" width="112.452" height="39.334" fill="#FFC" style="stroke:#181818;stroke-width:0.4;" rx="10" ry="10"/>
+<text x="176.8" y="27.252" fill="#000" font-size="9.6" textLength="94.852" font-style="italic" font-family="Verdana">«business-process»</text>
+<text x="199.129" y="38.919" fill="#000" font-size="9.6" textLength="50.194" font-family="Verdana">Treatment</text>
+</g>
+<g class="entity" data-qualified-name="ev2" id="ent0003" data-source-line="9">
+<rect x="339.2" y="9.6" width="102.791" height="39.334" fill="#FFC" style="stroke:#181818;stroke-width:0.4;" rx="10" ry="10"/>
+<text x="348" y="27.252" fill="#000" font-size="9.6" textLength="85.191" font-style="italic" font-family="Verdana">«business-event»</text>
+<text x="356.665" y="38.919" fill="#000" font-size="9.6" textLength="67.861" font-family="Verdana">Follow-up end</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="168,26.283,161.482,28.341,161.736,23.547,168,26.283" fill="#000" style="stroke:#000;stroke-width:0.8;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M107.591,26.378 C112.625,26.095,128.792,24.752,137.795,24.68 C146.798,24.608,157.64,25.733,161.609,25.944" fill="none" style="stroke:#000;stroke-width:0.8;"/>
+<text x="123.418" y="21.4" fill="#000" font-size="8" textLength="28.754" font-family="Verdana">defines</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk5">
+<polygon points="107.59,32.576,114.131,30.592,113.823,35.382,107.59,32.576" fill="#000" style="stroke:#000;stroke-width:0.8;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M168,32.684 C162.966,32.99,146.799,34.47,137.795,34.52 C128.792,34.57,117.947,33.242,113.977,32.987" fill="none" style="stroke:#000;stroke-width:0.8;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk6">
+<polygon points="339.2,29.479,332.81,31.906,332.79,27.106,339.2,29.479" fill="#000" style="stroke:#000;stroke-width:0.8;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M280.452,29.486 C285.347,29.505,301.101,29.597,309.826,29.6 C318.551,29.603,328.971,29.521,332.8,29.505" fill="none" style="stroke:#000;stroke-width:0.8;"/>
+<text x="296.199" y="26.32" fill="#000" font-size="8" textLength="27.254" font-family="Verdana">always</text>
+</g>
+</g>
+</svg>

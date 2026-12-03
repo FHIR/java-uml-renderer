@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:478px;height:306px;background:#FFF;" width="478px" height="306px" viewBox="0 0 478 306" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="5">
+<ellipse cx="48.794" cy="20" rx="8" ry="8" fill="#FFC" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M48.794,28 L48.794,55 M35.794,36 L61.794,36 M48.794,55 L35.794,70 M48.794,55 L61.794,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="33" y="83.564" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
+</g>
+<g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="6">
+<rect x="110" y="24" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="121" y="46.064" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
+<text x="141.921" y="60.648" fill="#000" font-size="12" textLength="61.529" font-family="Verdana">Actor nest</text>
+</g>
+<g class="entity" data-qualified-name="r" id="ent0003" data-source-line="7">
+<path d="M267,22 L303.068,22 C308.068,22,308.068,48.876,308.068,48.876 C308.068,48.876,308.068,75.752,303.068,75.752 L267,75.752 C262,75.752,262,48.876,262,48.876 C262,48.876,262,22,267,22" fill="#FFC" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M303.068,22 C298.068,22,298.068,48.876,298.068,48.876 C298.068,75.752,303.068,75.752,303.068,75.752" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="267" y="39.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="267" y="53.648" fill="#000" font-size="12" textLength="26.068" font-family="Verdana">Role</text>
+<text x="267" y="68.232" fill="#000" font-size="12" font-family="Verdana"> </text>
+</g>
+<g class="entity" data-qualified-name="s" id="ent0004" data-source-line="8">
+<rect x="335" y="24" width="126.145" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="40" ry="40"/>
+<text x="346" y="46.064" fill="#000" font-size="12" textLength="104.145" font-style="italic" font-family="Verdana">«service-special»</text>
+<text x="375.938" y="60.648" fill="#000" font-size="12" textLength="44.268" font-family="Verdana">Service</text>
+</g>
+<g class="entity" data-qualified-name="p" id="ent0005" data-source-line="9">
+<rect x="6" y="122" width="85.691" height="73.752" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<path d="M34.564,122 L34.564,127 L27.564,134 L6,134" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="154.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="21" y="168.648" fill="#000" font-size="12" textLength="45.691" font-family="Verdana">Product</text>
+<text x="21" y="183.232" fill="#000" font-size="12" font-family="Verdana"> </text>
+</g>
+<g class="entity" data-qualified-name="n" id="ent0006" data-source-line="10">
+<polygon points="137,147,147,137,207.885,137,207.885,171.584,197.885,181.584,137,181.584,137,147" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="197.885" y1="147" x2="207.885" y2="137" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="137" y1="147" x2="197.885" y2="147" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="197.885" y1="147" x2="197.885" y2="181.584" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="152" y="169.064" fill="#000" font-size="12" textLength="30.885" font-family="Verdana">Node</text>
+</g>
+<g class="entity" data-qualified-name="f" id="ent0007" data-source-line="11">
+<path d="M253,144.5 L253,174.084 A2.5,2.5,0,0,0,255.5,176.584 L314.252,176.584 A2.5,2.5,0,0,0,316.752,174.084 L316.752,152 L306.752,142 L255.5,142 A2.5,2.5,0,0,0,253,144.5" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M306.752,142 L306.752,149.5 A2.5,2.5,0,0,0,309.252,152 L316.752,152" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="263" y="164.064" fill="#000" font-size="12" textLength="43.752" font-family="Verdana">Artifact</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0008" data-source-line="12">
+<path d="M378.411,142.844 C382.293,136.217,390.124,134,399.971,139.562 C409.67,135.253,417.033,137.107,420.752,143.257 C437.367,143.651,440.098,151.44,432.448,157.872 C441.426,165.906,435.135,172.237,418.651,173.088 C420.752,180.72,412.316,184.33,399.501,182.072 C382.92,184.584,376.606,181.3,379.564,171.899 C366.82,171.192,360.049,165.479,368.235,159.036 C355,151.652,360.146,144.071,378.411,142.844" fill="#CCF" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="373" y="161.064" fill="#000" font-size="12" textLength="50.426" font-family="Verdana">Meaning</text>
+</g>
+<g class="entity" data-qualified-name="v" id="ent0009" data-source-line="13">
+<ellipse cx="48.918" cy="260.504" rx="34.918" ry="28.504" fill="#CCF" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="32.195" y="250.146" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="32.195" y="264.73" fill="#000" font-size="12" textLength="33.445" font-family="Verdana">Value</text>
+<text x="32.195" y="279.314" fill="#000" font-size="12" font-family="Verdana"> </text>
+</g>
+<g class="entity" data-qualified-name="vs" id="ent0010" data-source-line="14">
+<polygon points="112,243,221.793,243,231.793,260.292,221.793,277.584,112,277.584,122,260.292" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="132" y="265.064" fill="#000" font-size="12" textLength="79.793" font-family="Verdana">Value stream</text>
+</g>
+</g>
+</svg>

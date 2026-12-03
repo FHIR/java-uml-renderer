@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:163px;height:179px;background:#FFF;" width="163px" height="179px" viewBox="0 0 163 179" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="ev1" id="ent0001" data-source-line="15">
+<rect x="12" y="12" width="128.488" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="23" y="34.064" fill="#000" font-size="12" textLength="106.488" font-style="italic" font-family="Verdana">«business-event»</text>
+<text x="49.443" y="48.648" fill="#000" font-size="12" textLength="53.602" font-family="Verdana">Evidence</text>
+</g>
+<g class="entity" data-qualified-name="pr1" id="ent0002" data-source-line="16">
+<rect x="6" y="113" width="140.564" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="17" y="135.064" fill="#000" font-size="12" textLength="118.564" font-style="italic" font-family="Verdana">«business-process»</text>
+<text x="44.911" y="149.648" fill="#000" font-size="12" textLength="62.742" font-family="Verdana">Treatment</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="76.145,113,73.1,105.017,79.1,104.983,76.145,113" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M76.125,61.168 C76.104,65.487,76.004,79.779,76,87.084 C75.996,94.389,76.083,102.014,76.1,105" fill="none" style="stroke:#000;stroke-width:1;"/>
+<text x="78" y="91.061" fill="#000" font-size="10" textLength="35.942" font-family="Verdana">defines</text>
+</g>
+</g>
+</svg>

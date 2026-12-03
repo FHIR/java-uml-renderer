@@ -129,7 +129,8 @@ Consequence for the library: `$ARCH_SPECIAL_SHAPES` must be set **before** the i
 default of `$special` (checked on the real library: set after the include, `Business_Actor(a, "A")` is still a box; the per-call
 `$special=%true()` works). Cases PRE-12-variables, PRE-11-archimate-special-shapes.
 
-A call must start the line; text after the closing parenthesis is appended after the expansion
+A procedure may be named with a leading `$` (`!procedure $stakeholder($label, $name="")`, called `$stakeholder("x")`;
+`ArchimateSequenceDiagramSupport.puml`). A call must start the line; text after the closing parenthesis is appended after the expansion
 (`P(x) : foo` gives the expansion followed by ` : foo`), and two calls on one line expand only the first.
 
 ### 3.3 Values and conditions
@@ -357,7 +358,7 @@ against clone comparisons, `exp/` expansions checked against official output, `m
 
 PRE-12 (all with `official/`; the positive ones with `expected-preproc.pending.txt` in the `FeatureCaseTest` format, verified by
 rendering the expansion and comparing it with `official/`; the file is named `.pending` so the unit test does not read it
-before the preprocessor has the subset, and the implementation session renames it to `expected-preproc.txt`): `PRE-12-procedure-args`, `-procedure-overload`, `-function`, `-conditionals`, `-variables`, `-builtins`,
+before the preprocessor has the subset, and the implementation session renamed it to `expected-preproc.txt`, [decision 1324](../decisions/1324-stdlib-implementation.md)): `PRE-12-procedure-args`, `-procedure-overload`, `-function`, `-conditionals`, `-variables`, `-builtins`,
 `-string-literals`, `-body-blocks`, `-local-library`; errors `-error-arity`, `-error-endif`, `-error-return`.
 
 PRE-11 archimate: `-archimate-corpus-form`, `-archimate-corpus-packages`, `-archimate-elements`, `-archimate-relations`,
@@ -370,3 +371,16 @@ in its own `expected-preproc.txt`.
 PRE-11 material: `-material-corpus-form`, `-material-stereotype-shown`, `-material-scale-colour`, `-material-shapes`,
 `-material-labels`, `-material-sprite-direct`, `-material-include-forms`; errors `-error-material-unknown-icon`,
 `-error-material-no-common`, `-error-material-macro-case`.
+
+## 10. Implementation notes (decision 1324)
+
+- Blank lines of an included file or a procedure body are output lines like any other (PRE-13); the expected expansion of
+  `PRE-12-local-library` lists them. They do not change the picture.
+- A standard library file is included once per block, not once per source file.
+- `FeatureCaseTest` reads `expected-lines.txt` (the expansion without origins and leading white space): the four PRE-11 archimate
+  files pass with the unmodified bundled library.
+- Not yet drawn by the description renderer, found while running the library: the arrow words `@-->>`, `--\\` and the tilde
+  family (`~->`, `~~`, `~~|>`, `<-~`, `<~~>` and their direction variants), which 35 of the 75 `Rel_*` macros use (`Rel_Assignment`,
+  `Rel_Association_dir`, `Rel_Realization` and the whole `Rel_Access*` family, each with its `_Up/_Down/_Left/_Right` variants); an anonymous
+  container (`cloud {`) was missing and is now accepted, named `..N` (N = elements made so far + 1); the T1 causes listed in
+  decision 1324 (stereotype icon, 140 minimum width from `element { MinimumWidth }`, link label size, cluster fill).

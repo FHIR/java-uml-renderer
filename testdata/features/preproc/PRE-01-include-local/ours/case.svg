@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:127px;height:169px;background:#FFF;" width="127px" height="169px" viewBox="0 0 127 169" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="1">
+<text x="15" y="28.535" fill="#000" font-size="14" textLength="95.061" font-weight="700">Included title</text>
+</g>
+<g class="participant-lifeline" data-qualified-name="Alice" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
+<g>
+<title>Alice</title>
+<rect x="33.892" y="78.977" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="37.392" y1="78.977" x2="37.392" y2="126.287" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Bob" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>Bob</title>
+<rect x="88.704" y="78.977" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="92.204" y1="78.977" x2="92.204" y2="126.287" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="Alice" data-entity-uid="part1" id="part1-head" data-source-line="3">
+<rect x="14.03" y="47.488" width="46.724" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="21.03" y="68.023" fill="#000" font-size="14" textLength="32.724">Alice</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Bob" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="72.472" y="47.488" width="39.464" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="79.472" y="68.023" fill="#000" font-size="14" textLength="25.464">Bob</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Alice" data-entity-uid="part1" id="part1-tail" data-source-line="3">
+<rect x="14.03" y="126.287" width="46.724" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="21.03" y="146.822" fill="#000" font-size="14" textLength="32.724">Alice</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Bob" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="72.472" y="126.287" width="39.464" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="79.472" y="146.822" fill="#000" font-size="14" textLength="25.464">Bob</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="80.204,104.287,90.204,108.287,80.204,112.287,84.204,108.287" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="37.392" y1="108.287" x2="86.204" y2="108.287" style="stroke:#181818;stroke-width:1;"/>
+<text x="44.392" y="103.545" fill="#000" font-size="13" textLength="30.812">hello</text>
+</g>
+</g>
+</svg>

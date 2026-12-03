@@ -9959,12 +9959,12 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": -1,
+      "level": 0,
       "rendered": true,
-      "t0": false,
+      "t0": true,
       "t1": false,
       "t2": false,
-      "t3": false
+      "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/NutsXzorgviewer.plantuml": {
       "diagramType": "SEQUENCE",
@@ -13303,12 +13303,12 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": -1,
+      "level": 0,
       "rendered": true,
-      "t0": false,
+      "t0": true,
       "t1": false,
-      "t2": false,
-      "t3": false
+      "t2": true,
+      "t3": true
     },
     "hl7-eu/gravitate-health/input/images-source/3-way-focusing.plantuml": {
       "diagramType": "ACTIVITY",
@@ -18510,9 +18510,9 @@
   "totals": {
     "cases": 1681,
     "rendered": 1658,
-    "t0": 1676,
+    "t0": 1678,
     "t1": 1604,
-    "t2": 1429,
-    "t3": 1676
+    "t2": 1430,
+    "t3": 1678
   }
 }

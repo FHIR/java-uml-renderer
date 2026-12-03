@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:490px;height:210px;background:#FFF;" width="490px" height="210px" viewBox="0 0 490 210" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="n1" id="ent0001" data-source-line="13">
+<rect x="13" y="12" width="53.325" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="23" y="35.535" fill="#000" font-size="14" textLength="33.325">plain</text>
+</g>
+<g class="entity" data-qualified-name="n2" id="ent0002" data-source-line="14">
+<rect x="6" y="84" width="68.207" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14" textLength="48.207">second</text>
+</g>
+<g class="entity" data-qualified-name="n3" id="ent0003" data-source-line="15">
+<rect x="118" y="12" width="52.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="128" y="35.535" fill="#000" font-size="14" textLength="32.512">third</text>
+</g>
+<g class="entity" data-qualified-name="n4" id="ent0004" data-source-line="16">
+<rect x="286" y="12" width="53.325" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="296" y="35.535" fill="#000" font-size="14" textLength="33.325">plain</text>
+</g>
+<g class="entity" data-qualified-name="n5" id="ent0005" data-source-line="17">
+<rect x="437" y="12" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="447" y="35.535" fill="#000" font-size="14">3</text>
+</g>
+<g class="entity" data-qualified-name="n6" id="ent0006" data-source-line="18">
+<rect x="120" y="84" width="48.834" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="130" y="107.535" fill="#000" font-size="14" textLength="28.834">1+2</text>
+</g>
+<g class="entity" data-qualified-name="n7" id="ent0007" data-source-line="19">
+<rect x="215" y="84" width="196.354" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="225" y="107.535" fill="#000" font-size="14" textLength="176.354">with, comma (and parens)</text>
+</g>
+<g class="entity" data-qualified-name="n8" id="ent0008" data-source-line="20">
+<rect x="429" y="84" width="44.247" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="439" y="107.535" fill="#000" font-size="14" textLength="24.247">raw</text>
+</g>
+<g class="entity" data-qualified-name="p1" id="ent0009" data-source-line="21">
+<rect x="92" y="157" width="104.308" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="102" y="180.535" fill="#000" font-size="14" textLength="84.308">from pair $a</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0010" data-source-line="21">
+<rect x="286" y="157" width="53.325" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="296" y="180.535" fill="#000" font-size="14" textLength="33.325">plain</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk11">
+<polygon points="40.051,84,36.025,75.012,40.037,79,44.025,74.989,40.051,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M39.834,48.488 C39.861,51.448,39.966,61.159,40,66.244 C40.034,71.329,40.031,76.874,40.037,79" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

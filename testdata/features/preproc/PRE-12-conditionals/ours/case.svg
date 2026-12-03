@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:366px;height:137px;background:#FFF;" width="366px" height="137px" viewBox="0 0 366 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="c2" id="ent0001" data-source-line="8">
+<rect x="23" y="12" width="44.623" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="33" y="35.535" fill="#000" font-size="14" textLength="24.623">two</text>
+</g>
+<g class="entity" data-qualified-name="c4" id="ent0002" data-source-line="13">
+<rect x="118" y="12" width="102.059" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="128" y="35.535" fill="#000" font-size="14" textLength="82.059">zero is false</text>
+</g>
+<g class="entity" data-qualified-name="c5" id="ent0003" data-source-line="16">
+<rect x="284" y="12" width="34.328" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="294" y="35.535" fill="#000" font-size="14" textLength="14.328">or</text>
+</g>
+<g class="entity" data-qualified-name="c6" id="ent0004" data-source-line="19">
+<rect x="6" y="84" width="78.912" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14" textLength="58.912">compare</text>
+</g>
+<g class="entity" data-qualified-name="c8" id="ent0005" data-source-line="24">
+<rect x="103" y="84" width="132" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="113" y="107.535" fill="#000" font-size="14" textLength="112">unset is not true</text>
+</g>
+<g class="entity" data-qualified-name="c10" id="ent0006" data-source-line="30">
+<rect x="253" y="84" width="96.686" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="263" y="107.535" fill="#000" font-size="14" textLength="76.686">nested else</text>
+</g>
+</g>
+</svg>
