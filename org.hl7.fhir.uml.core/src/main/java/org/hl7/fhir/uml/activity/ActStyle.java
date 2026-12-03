@@ -118,6 +118,11 @@ final class ActStyle {
     return r.number(name, Selector.NONE).orElse(fallback);
   }
 
+  /** A number the document sets itself (not the built-in default), or the fallback. */
+  double userNumber(String name, double fallback) {
+    return r.userNumber(name, null, Selector.NONE).orElse(fallback);
+  }
+
   boolean has(String name) {
     return r.string(name, Selector.NONE).isPresent();
   }

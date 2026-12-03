@@ -113,6 +113,7 @@ final class ActivityLayout {
   private final Paint diaLine;
   private final Paint arrowPaint;
   private final double arrowW;
+  private static final Paint RING = Paint.of("#222");
   private final Paint startPaint;
   private final Paint endPaint;
   private final Paint barPaint;
@@ -130,7 +131,7 @@ final class ActivityLayout {
     this.deadline = System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos());
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
-        st.has("activityfontsize") || st.has("defaultfontsize") ? actionLook.font().size() - 1 : 11),
+        st.userNumber("defaultfontsize", 11)),
         st.paint("activitydiamondfontcolor", actionLook.fill()));
     noteLook = st.look("note", 13);
     partLook = st.look("partition", 14);
@@ -142,7 +143,8 @@ final class ActivityLayout {
     arrowPaint = st.paint("arrowcolor", EDGE);
     arrowW = st.number("arrowthickness", 1);
     startPaint = st.paint("activitystartcolor", Paint.of("#222"));
-    endPaint = st.paint("activityendcolor", Paint.of("#222"));
+    // ActivityEndColor does not colour the stop symbol (decision 0321)
+    endPaint = Paint.of("#222");
     barPaint = st.paint("activitybarcolor", Paint.of("#555"));
     noteFill = st.paint("notebackgroundcolor", Paint.of("#FEFFDD"));
     noteLine = st.paint("notebordercolor", Paint.of("#181818"));
@@ -600,7 +602,7 @@ final class ActivityLayout {
   private void emitItem(Item it, double ax, double y, Size s) {
     Node n = it.node;
     if (n instanceof Node.Start) {
-      shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(startPaint, 1)));
+      shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(RING, 1)));
       bound(ax - 10, y, ax + 10, y + 20);
     } else if (n instanceof Node.Stop) {
       emitStop(ax, y);
@@ -632,8 +634,8 @@ final class ActivityLayout {
   }
 
   private void emitStop(double ax, double y) {
-    shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(endPaint, 1)));
-    shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(endPaint, 1)));
+    shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(RING, 1)));
+    shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(RING, 1)));
     bound(ax - 11, y, ax + 11, y + 22);
   }
 

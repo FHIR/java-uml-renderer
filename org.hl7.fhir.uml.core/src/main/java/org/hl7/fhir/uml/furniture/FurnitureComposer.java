@@ -111,11 +111,11 @@ public final class FurnitureComposer {
     if (!any) {
       elements.addAll(body.elements());
     } else {
-      Look titleLook = look(style, "title", 14, true);
-      Look headerLook = look(style, "header", 10, false);
-      Look footerLook = look(style, "footer", 10, false);
-      Look captionLook = look(style, "caption", 14, false);
-      Look legendLook = look(style, "legend", 14, false);
+      Look titleLook = look(style, "title", 14, true, metrics.defaultFontSizeApplies());
+      Look headerLook = look(style, "header", 10, false, metrics.defaultFontSizeApplies());
+      Look footerLook = look(style, "footer", 10, false, metrics.defaultFontSizeApplies());
+      Look captionLook = look(style, "caption", 14, false, metrics.defaultFontSizeApplies());
+      Look legendLook = look(style, "legend", 14, false, metrics.defaultFontSizeApplies());
 
       Align headerAlign = align(header == null ? null : header.align(), Align.RIGHT);
       Align footerAlign = align(footer == null ? null : footer.align(), Align.CENTER);
@@ -274,10 +274,11 @@ public final class FurnitureComposer {
   private record Look(FontSpec font, Paint fill) {}
 
   private static Look look(StyleResolver style, String prefix, double defaultSize,
-      boolean defaultBold) {
+      boolean defaultBold, boolean honourDefaultFontSize) {
     ResolvedFont rf = style.font(prefix, Selector.NONE);
     // the role's own size, else the document's defaultFontSize (decision 0090)
-    OptionalDouble own = style.userNumber(prefix + "fontsize", "defaultfontsize", Selector.NONE);
+    OptionalDouble own = style.userNumber(prefix + "fontsize", honourDefaultFontSize ? "defaultfontsize" : null,
+        Selector.NONE);
     double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
     boolean bold = style.string(prefix + "fontstyle").isPresent() ? rf.bold() : defaultBold;
     FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());

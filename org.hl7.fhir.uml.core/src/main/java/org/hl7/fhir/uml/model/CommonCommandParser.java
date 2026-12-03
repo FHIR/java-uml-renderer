@@ -44,7 +44,7 @@ import org.hl7.fhir.uml.model.CommonCommands.Visibility;
 public final class CommonCommandParser {
 
   private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:\\s+(.*?))?\\s*$", FLAGS);
+  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:(?:\\s*:\\s*|\\s+)(.*?))?\\s*$", FLAGS);
   private static final Pattern CAPTION = Pattern.compile("^\\s*caption(?:\\s+(.*?))?\\s*$", FLAGS);
   private static final Pattern HEADER_FOOTER = Pattern
       .compile("^\\s*(?:(left|right|center)\\s+)?(header|footer)(?:\\s+(.*?))?\\s*$", FLAGS);
