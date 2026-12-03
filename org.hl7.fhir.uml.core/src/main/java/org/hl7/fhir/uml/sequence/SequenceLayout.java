@@ -137,7 +137,7 @@ final class SequenceLayout {
   private static final class Bar {
     final int idx;
     final int level;
-    final double y1;
+    double y1;
     final String color;
     double y2 = Double.NaN;
 
@@ -778,11 +778,15 @@ final class SequenceLayout {
     // created participant: head at this message
     int a = pm.fromIndex;
     int b = pm.toIndex;
+    // what the message does to bars, heads and crosses is tied to its shaft: if a taller member of its '&' row
+    // moves the shaft later, relayoutRow() runs these again with the final y
+    List<Runnable> effects = new ArrayList<>();
     if (createPendingIdx >= 0 && b == createPendingIdx) {
       Placed.Head h = out.heads.get(b);
-      h.top = y - (labelH + 6);
-      h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0) - 2 * pad; // decision 1323
+      final double headRise = 21.311 + (labelH > lh ? labelH - lh : 0) + 2 * pad; // decision 1323
+      h.top = y - headRise;
       h.tail = true;
+      effects.add(() -> h.top = pm.y - headRise);
     }
     boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
         && !pm.below && !below && rowOpen;
@@ -810,7 +814,10 @@ final class SequenceLayout {
     int dstBefore = b >= 0 ? stacks.get(b).size() : 0;
     boolean wasReturn = pendingReturn >= 0;
     if (wasReturn) {
-      deactivateAt(pendingReturn, y);
+      Bar closed = deactivateAt(pendingReturn, y);
+      if (closed != null) {
+        effects.add(() -> closeBar(closed, pm.y));
+      }
       pendingReturn = -1;
     }
     int reached = 0; // the highest bar level a shortcut of a self message reaches on its sender
@@ -821,7 +828,8 @@ final class SequenceLayout {
       }
       switch (s.action()) {
         case ACTIVATE -> {
-          activate(pi, pm.self ? y + 13 : y, s.color());
+          Bar opened = activate(pi, pm.self ? y + 13 : y, s.color());
+          effects.add(() -> opened.y1 = pm.y + (pm.self ? 13 : 0));
           if (pm.self && pi == a) {
             reached = Math.max(reached, stacks.get(pi).size());
           }
@@ -830,10 +838,21 @@ final class SequenceLayout {
           callTips.put(call, callTip(pm));
         }
         case DEACTIVATE -> {
-          deactivateAt(pi, y);
+          Bar closed = deactivateAt(pi, y);
+          if (closed != null) {
+            effects.add(() -> closeBar(closed, pm.y));
+          }
           popCall(pi);
         }
-        case DESTROY -> destroy(pi, y, y + 8);
+        case DESTROY -> {
+          List<Bar> closed = destroy(pi, y, y + 8);
+          Placed.Head dh = out.heads.get(pi);
+          effects.add(() -> {
+            dh.destroyY = pm.y;
+            dh.destroyEnd = pm.y + 8;
+            closed.forEach(bar -> bar.y2 = pm.y);
+          });
+        }
         case CREATE -> {
           // handled through createPendingIdx
         }
@@ -844,11 +863,15 @@ final class SequenceLayout {
       if (pm.dotted && top != null && top[0] == a && top[1] == b) {
         // a dotted reply to the caller ends the call
         callStack.pop();
-        deactivateAt(a, y);
+        Bar closed = deactivateAt(a, y);
+        if (closed != null) {
+          effects.add(() -> closeBar(closed, pm.y));
+        }
       } else if (pm.dotted) {
         // a dotted message answering no open call opens no bar (corpus ClientRegistration-dGA)
       } else {
-        activate(b, pm.self ? y + 13 : y, null);
+        Bar opened = activate(b, pm.self ? y + 13 : y, null);
+        effects.add(() -> opened.y1 = pm.y + (pm.self ? 13 : 0));
         pm.barOpenedAfter = pm.self; // closing it at once keeps the moved loop (corpus ITI.BasicAudit IUA-processflow)
         int[] call = new int[] {b, a};
         callStack.push(call);
@@ -877,6 +900,9 @@ final class SequenceLayout {
     if (below) {
       // the label hangs under the shaft and takes its height plus 2 (evidence: corpus responseMessageBelowArrow)
       cur = y + labelH + 2;
+    }
+    if (!effects.isEmpty()) {
+      rowEffects.put(pm, effects);
     }
     lastMsgY = y;
     lastFrameEndY = Double.NaN;
@@ -908,6 +934,8 @@ final class SequenceLayout {
 
   private final List<Placed.Message> rowMsgs = new ArrayList<>();
   private final List<NoteSpec> rowNotes = new ArrayList<>();
+  /** What each message did to bars, heads and crosses, redone when a taller member of its row moves its shaft. */
+  private final java.util.Map<Placed.Message, List<Runnable>> rowEffects = new java.util.IdentityHashMap<>();
   /** The cursor before the first member of the open row. */
   private double rowCur0;
   /** Whether the last item was a message or an {@code &} note that a further {@code &} joins. */
@@ -956,6 +984,12 @@ final class SequenceLayout {
       ns.y = s - rowNoteHeight(ns) / 2;
       next = Math.max(next, ns.y + rowNoteHeight(ns) - 3);
       lastNoteTop = ns.y;
+    }
+    for (Placed.Message m : rowMsgs) {
+      List<Runnable> fx = rowEffects.get(m);
+      if (fx != null) {
+        fx.forEach(Runnable::run);
+      }
     }
     cur = next;
     lastMsgY = rowMsgs.get(rowMsgs.size() - 1).y;
@@ -1250,35 +1284,44 @@ final class SequenceLayout {
     return lastMessage.toIndex >= 0 ? lastMessage.toIndex : lastMessage.fromIndex;
   }
 
-  private void activate(int i, double y, String color) {
+  private Bar activate(int i, double y, String color) {
     Deque<Bar> s = stacks.get(i);
-    s.push(new Bar(i, s.size() + 1, y, color));
+    Bar b = new Bar(i, s.size() + 1, y, color);
+    s.push(b);
+    return b;
   }
 
   private void deactivateTop(int i) {
     deactivateAt(i, Double.isNaN(lastMsgY) ? cur : cur + 0);
   }
 
-  private void deactivateAt(int i, double y) {
+  private Bar deactivateAt(int i, double y) {
     Deque<Bar> s = stacks.get(i);
     if (s.isEmpty()) {
-      return;
+      return null;
     }
     Bar b = s.pop();
+    closeBar(b, y);
+    doneBars.add(b);
+    return b;
+  }
+
+  private static void closeBar(Bar b, double y) {
     b.y2 = y;
     if (b.y2 <= b.y1) {
       b.y2 = b.y1 + 13;
     }
-    doneBars.add(b);
   }
 
   /** Set by a frame, divider, delay or ref: a later destroy no longer sits on the last message. */
   private boolean rowBreak;
 
-  private void destroy(int i, double y, double end) {
+  /** Destroys the participant; returns the bars it closed. */
+  private List<Bar> destroy(int i, double y, double end) {
     Placed.Head h = out.heads.get(i);
+    List<Bar> closed = new ArrayList<>();
     if (h.destroyed) {
-      return;
+      return closed;
     }
     h.destroyed = true;
     h.destroyY = y;
@@ -1288,7 +1331,9 @@ final class SequenceLayout {
       Bar b = s.pop();
       b.y2 = y;
       doneBars.add(b);
+      closed.add(b);
     }
+    return closed;
   }
 
   // ---- notes
@@ -1503,6 +1548,7 @@ final class SequenceLayout {
     f.y1 = top;
     frameOpenedSinceMessage = true;
     rowBreak = true;
+    rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     String tabText = g.tabText() == null ? g.kind().name().toLowerCase(Locale.ROOT) : g.tabText();
     if (tabText.isBlank()) {
       f.degenerate = true;
@@ -1553,11 +1599,13 @@ final class SequenceLayout {
         // the first branch always moves down 2N, even an empty one (decision 0100); an empty last 'else' too
         cur += 2 * pad;
       }
+      rowOpen = false; // an '&' at the start of a branch does not join the message before the branch
       walk(br.items(), f, depth + 1);
     }
     f.y2 = cur + 8;
     lastFrameEndY = f.y2;
     rowBreak = true;
+    rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
     if (f.minIndex == Integer.MAX_VALUE) {
@@ -1653,6 +1701,7 @@ final class SequenceLayout {
       return;
     }
     rowBreak = true;
+    rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     Placed.Ref pr = new Placed.Ref();
     pr.item = r;
     pr.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -1698,6 +1747,7 @@ final class SequenceLayout {
 
   private void divider(Item.Divider dv, Placed.Frame frame) {
     rowBreak = true;
+    rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     Placed.Divider pd = new Placed.Divider();
     pd.item = dv;
     pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
@@ -1752,6 +1802,7 @@ final class SequenceLayout {
 
   private void delay(Item.Delay dl, Placed.Frame frame) {
     rowBreak = true;
+    rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     Placed.Delay pd = new Placed.Delay();
     pd.item = dl;
     pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
