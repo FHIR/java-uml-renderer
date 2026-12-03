@@ -290,6 +290,9 @@ public final class DescriptionParser {
     }
 
     private void count() {
+      if (frames.size() > limits.maxNestingDepth()) {
+        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+      }
       if (++count > limits.maxElements()) {
         throw new Fail("The diagram has more than " + limits.maxElements() + " elements", current, false);
       }
@@ -325,6 +328,7 @@ public final class DescriptionParser {
         return;
       }
       if (lw.matches("^together\\s*\\{$")) {
+        count();
         frames.push(new Frame(null, new ArrayList<>()));
         return;
       }

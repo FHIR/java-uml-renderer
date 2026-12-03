@@ -190,6 +190,65 @@ class HostileResourceTest {
   }
 
   @Test
+  void deepNestingIsRefusedInTheGraphFamilies() {
+    for (String[] c : new String[][] {{"class package", "package p {"}, {"class namespace", "namespace n {\nclass A"},
+        {"description rectangle", "rectangle r {"}, {"description package", "package p {"},
+        {"description node", "node n {"}, {"object together", "together {\nobject O"}, {"state", "state s {"},
+        {"state with content", "state s {\n[*] --> a"}}) {
+      RenderResult r = contained(c[0] + " 20k deep", uml((c[1] + "\n").repeat(20_000)), null);
+      mustTrip(c[0] + " 20k deep", r, "nested too deeply");
+    }
+    contained("class 50 nested packages", uml("package p {\n".repeat(50) + "class A\n" + "}\n".repeat(50)), null);
+    contained("class dotted name 5k", uml("class " + "a.".repeat(5_000) + "b"), null);
+    contained("description 90 nested rectangles",
+        uml("rectangle r {\n".repeat(90) + "[c]\n" + "}\n".repeat(90)), null);
+  }
+
+  @Test
+  void bigGraphDiagramsAreContained() {
+    // class
+    contained("class 5k chain", uml(repeat("class C%d\nC%d --> C0", 5_000)), null);
+    contained("class 3k classes with relations", uml(repeat("C%d --> C0\nC%d <|-- C1", 3_000)), null);
+    contained("class star 5k", uml(repeat("Hub --> L%d", 5_000)), null);
+    contained("class complete 80", uml(IntStream.range(0, 80).boxed().flatMap(i -> IntStream.range(0, 80)
+        .mapToObj(j -> "N" + i + " --> N" + j)).collect(Collectors.joining("\n"))), null);
+    contained("class 20k members", uml("class K {\n" + repeat("+f%d : int", 20_000) + "\n}"), null);
+    contained("class long labels", uml("class A\nclass B\nA --> B : " + "label ".repeat(100_000) + "\nclass \""
+        + "n".repeat(200_000) + "\" as L"), null);
+    contained("class 2k packages", uml(repeat("package p%d {\nclass K%d\n}", 2_000)), null);
+    contained("class 100 packages with cross links",
+        uml(repeat("package p%d {\nclass K%d\n}", 100) + "\n" + repeat("K%d --> K0", 100)), null);
+    contained("class notes 5k", uml("class A\n" + repeat("note left of A : n%d", 5_000)), null);
+    // object
+    contained("object 5k", uml(repeat("object O%d", 5_000)), null);
+    contained("object 5k links", uml("object A\nobject B\n" + repeat("A --> B", 5_000)), null);
+    contained("object 20k fields", uml("object A {\n" + repeat("f%d = 1", 20_000) + "\n}"), null);
+    contained("object long values", uml("object A {\nk = " + "v".repeat(300_000) + "\n}\nobject \""
+        + "n".repeat(200_000) + "\" as L"), null);
+    contained("map 10k rows", uml("map M {\n" + repeat("k%d => v", 10_000) + "\n}"), null);
+    // description
+    contained("description 5k components", uml(repeat("component C%d", 5_000)), null);
+    contained("description 5k links", uml("[A]\n[B]\n" + repeat("[A] --> [B]", 5_000)), null);
+    contained("description 3k use cases chained", uml(repeat("(U%d) --> (U0)", 3_000)), null);
+    contained("description 1k rectangles", uml(repeat("rectangle R%d {\n[c%d]\n}", 1_000)), null);
+    contained("description long labels", uml("[A] --> [B] : " + "label ".repeat(100_000)
+        + "\ncomponent \"" + "n".repeat(200_000) + "\" as L"), null);
+    contained("description 5k interfaces", uml(repeat("interface I%d\nI%d - [C]", 2_500)), null);
+    // state (parsed; drawing is not implemented yet)
+    contained("state 5k transitions", uml(repeat("S%d --> S0", 5_000)), null);
+    contained("state 20k states in a state", uml("state s {\n" + repeat("state S%d", 20_000) + "\n}"), null);
+    contained("state long labels", uml("S1 --> S2 : " + "label ".repeat(100_000)), null);
+  }
+
+  @Test
+  void anOutputOverTheLimitIsRefused() {
+    String src = uml(repeat("class C%d", 200));
+    RenderRequest req = RenderRequest.of(src).limits(FuzzRunner.limits().withMaxOutputChars(10_000));
+    RenderResult r = UmlRenderer.builder().build().render(req);
+    mustTrip("output limit", r, "too large");
+  }
+
+  @Test
   void hugeCountsPerFamilyAreContained() {
     contained("json 300k items", "@startjson\n[" + IntStream.range(0, 300_000).mapToObj(Integer::toString)
         .collect(Collectors.joining(",")) + "]\n@endjson\n", null);

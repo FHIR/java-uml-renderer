@@ -39,6 +39,9 @@ import java.util.TreeMap;
 public final class LayoutGraph {
 
   private final List<NodeSpec> nodes;
+  /** Deepest cluster nesting kept; a cluster nested deeper (or in a cycle) goes to the top level. */
+  static final int MAX_CLUSTER_DEPTH = 1000;
+
   private final List<ClusterSpec> clusters;
   private final List<EdgeSpec> edges;
   private final List<NoteSpec> notes;
@@ -171,7 +174,7 @@ public final class LayoutGraph {
       for (int i = 0; i < clusters.size(); i++) {
         int steps = 0;
         String p = clusters.get(i).parent();
-        while (p != null && steps <= clusters.size()) {
+        while (p != null && steps <= Math.min(clusters.size(), MAX_CLUSTER_DEPTH)) {
           if (p.equals(clusters.get(i).id())) {
             break;
           }
@@ -179,7 +182,8 @@ public final class LayoutGraph {
           steps++;
         }
         if (p != null) {
-          issues.add("cluster " + clusters.get(i).id() + ": parent cycle, placed at the top level");
+          issues.add("cluster " + clusters.get(i).id() + ": parent cycle or nesting deeper than " + MAX_CLUSTER_DEPTH
+              + ", placed at the top level");
           clusters.set(i, reparent(clusters.get(i), null));
         }
       }

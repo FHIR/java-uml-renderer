@@ -121,6 +121,11 @@ public final class ClassRenderer {
           FurnitureMetrics.GRAPH);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      if (limits != null && doc.text().length() > limits.maxOutputChars()) {
+        issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+            + " characters)"));
+        return new Result("", issues);
+      }
       return new Result(doc.text(), issues);
     } catch (RuntimeException | StackOverflowError e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));

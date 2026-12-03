@@ -60,7 +60,7 @@ import org.hl7.fhir.uml.source.SourceLine;
 public final class StateParser {
 
   private static final String NAME_CHARS = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])"
-      + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
+      + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
   private static final Pattern NAME = Pattern.compile(NAME_CHARS);
   private static final Pattern DECL = Pattern.compile("^state(?=[\\s\"])\\s*(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern DIVIDER = Pattern.compile("^(-{2,}|\\|{2,})$");
@@ -241,6 +241,9 @@ public final class StateParser {
     }
 
     private void count() {
+      if (frames.size() > limits.maxNestingDepth()) {
+        throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", cur.current());
+      }
       if (++elements > limits.maxElements()) {
         throw new GraphFail("The diagram has more than " + limits.maxElements() + " elements", cur.current());
       }
@@ -252,6 +255,7 @@ public final class StateParser {
       SB wasOpenable = openable;
       openable = null;
       if (t.equals("{") && wasOpenable != null) {
+        count();
         frames.push(new Frame(wasOpenable));
         wasOpenable.composite = true;
         return;
@@ -351,6 +355,10 @@ public final class StateParser {
       String parent = scope();
       if (name.indexOf('.') > 0) {
         String[] parts = name.split("\\.");
+        if (parts.length + frames.size() > limits.maxNestingDepth()) {
+          throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth()
+              + " levels)", cur.current());
+        }
         for (int k = 0; k < parts.length - 1; k++) {
           String id = prefix(parent) + parts[k];
           SB c = states.get(id);
