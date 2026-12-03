@@ -85,6 +85,17 @@ final class NoteBox {
     return new Group(markers, null, children);
   }
 
+  /** The note with a pointer to {@code target} but without a group (a note on a member, corpus cancer-common). */
+  List<Element> drawLoose(Box b, Box target) {
+    List<Element> out = new ArrayList<>();
+    Paint fill = look.noteFill(note.colour());
+    Stroke st = look.noteStroke();
+    out.add(new PathShape(outline(b, target), fill, st));
+    out.add(new PathShape(fold(b), fill, st));
+    out.addAll(TextDrawing.draw(text, b.x() + 6, b.y() + 5, look.noteFontColour(), m));
+    return out;
+  }
+
   /** The note without a pointer and without a group (a note on a link). */
   List<Element> drawPlain(Box b) {
     List<Element> out = new ArrayList<>();

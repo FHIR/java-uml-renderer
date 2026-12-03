@@ -733,7 +733,8 @@ public final class ClassParser {
       String right = refId(rightText);
       LabelArrow arrow = LabelArrow.NONE;
       if (label != null) {
-        String[] r = labelArrow(label);
+        // a label broken with \n keeps its arrow character as text (corpus medtechlabel framework3)
+        String[] r = label.contains("\\n") ? new String[] {label, ""} : labelArrow(label);
         label = r[0];
         arrow = r[1].equals(">") ? LabelArrow.RIGHT : r[1].equals("<") ? LabelArrow.LEFT : LabelArrow.NONE;
         // a label written in quotes shows without them (corpus EEHRxF dispense: ': "0..1"' shows 0..1)
@@ -1315,7 +1316,9 @@ public final class ClassParser {
             }
           }
         }
-        if (!markerTried && !rest.isEmpty() && "+-#~".indexOf(rest.charAt(0)) >= 0) {
+        // a doubled marker is text (corpus imaging-r4 example-structured-base: "-- entry: Ultrasound")
+        if (!markerTried && !rest.isEmpty() && "+-#~".indexOf(rest.charAt(0)) >= 0
+            && !(rest.length() > 1 && rest.charAt(1) == rest.charAt(0))) {
           markerTried = true;
           String after = rest.substring(1).strip();
           if (after.length() > 1) {
@@ -1362,7 +1365,7 @@ public final class ClassParser {
         noteAliases.add(m.group(2));
         count();
         notes.add(new Note(Note.Placement.NONE, "", false, m.group(2), m.group(3) == null ? "" : m.group(3), null,
-            List.of(m.group(1)), currentGroup(), sl));
+            List.of(m.group(1)), currentGroup(), "", sl));
         return true;
       }
       m = NOTE_FLOAT_BLOCK.matcher(t);
@@ -1382,7 +1385,11 @@ public final class ClassParser {
       return false;
     }
 
+    /** The member named by the last {@link #noteTarget} call, taken by the next note. */
+    private String noteMember = "";
+
     private String noteTarget(String ref, SourceLine sl) {
+      noteMember = "";
       EB e = find(ref);
       if (e != null) {
         return e.id;
@@ -1404,6 +1411,7 @@ public final class ClassParser {
           String member = ref.substring(k + 2).toLowerCase(Locale.ROOT);
           for (Member mm : base.members) {
             if (mm.kind() == Member.Kind.FIELD && mm.text().toLowerCase(Locale.ROOT).startsWith(member)) {
+              noteMember = ref.substring(k + 2);
               return base.id;
             }
           }
@@ -1450,7 +1458,8 @@ public final class ClassParser {
         checkColour(colour);
       }
       count();
-      notes.add(new Note(pl, target, onLink, alias, colour, link, out, currentGroup(), sl));
+      notes.add(new Note(pl, target, onLink, alias, colour, link, out, currentGroup(), noteMember, sl));
+      noteMember = "";
     }
   }
 }

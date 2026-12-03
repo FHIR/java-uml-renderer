@@ -137,6 +137,34 @@ final class EntityBox {
     }
   }
 
+  /**
+   * The centre of the first field row whose text starts with {@code member} (case ignored), measured from the box
+   * top; -1 when there is none. Tree runs and titled separators are not counted (notes on members name plain rows).
+   */
+  double memberCentre(String member) {
+    String want = member.toLowerCase(java.util.Locale.ROOT);
+    double cy = headerH;
+    FontSpec mf = look.memberFont(e);
+    for (Compartment c : compartments) {
+      double ry = cy + ROW_PAD;
+      if (c.separator != null && !c.separator.text().isEmpty()) {
+        ry += 12.488;
+      } else if (c.separator != null && c.separator.separator() == '=') {
+        ry += 2;
+      }
+      for (int i = 0; i < c.rows.size(); i++) {
+        double rowH = Math.max(c.texts.get(i).height(), m.lineHeight(mf));
+        Member mb = c.rows.get(i);
+        if (mb.kind() == Member.Kind.FIELD && mb.text().toLowerCase(java.util.Locale.ROOT).startsWith(want)) {
+          return ry + rowH / 2;
+        }
+        ry += rowH;
+      }
+      cy += c.height;
+    }
+    return -1;
+  }
+
   NodeShape shape() {
     return switch (e.kind()) {
       case DIAMOND -> NodeShape.DIAMOND;

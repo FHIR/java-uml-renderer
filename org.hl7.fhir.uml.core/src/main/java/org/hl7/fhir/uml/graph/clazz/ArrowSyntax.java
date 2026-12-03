@@ -43,7 +43,9 @@ final class ArrowSyntax {
   private static final String LEFT = "(?:<\\||<<|<|\\*|\\}o|\\}\\||\\|\\||\\|o|o\\||\\(\\)|\\(|o|\\+|#|x|\\^|0|\\}|\\{)";
   private static final String RIGHT = "(?:\\|>|>>|>|\\*|o\\{|\\|\\{|o\\||\\|\\||\\|o|\\(\\)|\\(|o|\\+|#|x|\\^|0|\\{|\\})";
   private static final String SEG = "(?:-+|\\.+)";
-  private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0)";
+  // a direction word is followed by more arrow or a head: "-[hidden]-replyPT" ends at the dash (corpus medcomdk)
+  private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])(?=[-.\\[]|" + RIGHT
+      + ")|\\(0\\)|0\\)|\\(0)";
   private static final Pattern ARROW = Pattern
       .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + MOD + SEG + "?)*)(?<r>" + RIGHT + ")?");
   private static final Pattern MOD_SPLIT = Pattern.compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+");

@@ -105,6 +105,10 @@ public final class ClassRenderer {
       CommonSettings settings = CommonSettings.from(style);
       ClassScene scene = new ClassScene(d, look, measurer, limits);
       Body body = scene.build();
+      if (sp.get("handwritten").isPresent()) {
+        body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
+            + sp.get("handwritten").get().strip() + "' instead", measurer);
+      }
       issues.addAll(scene.issues(file));
       FurnitureResult fr = FurnitureComposer.compose("CLASS", body, commands, settings, style, measurer,
           FurnitureMetrics.GRAPH);
@@ -115,6 +119,29 @@ public final class ClassRenderer {
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
       return new Result("", issues);
     }
+  }
+
+  /** Banner line height: one 10 px monospace line. */
+  private static final double BANNER_LINE = 11.641;
+
+  /**
+   * The oracle's warning banner over the drawing: a pale yellow box at (3, 3) spanning the drawing, one monospace line
+   * in it, and the drawing moved down by the box height plus 5 (corpus imaging-r4, the three class files with
+   * {@code skinparam handwritten}: the box ends 16 short of the canvas).
+   */
+  private static Body withBanner(Body body, String text, TextMeasurer m) {
+    org.hl7.fhir.uml.text.FontSpec mono = new org.hl7.fhir.uml.text.FontSpec("monospace", 10, false, false);
+    double tw = m.width(text, mono);
+    double h = 5 + BANNER_LINE;
+    double w = Math.max(tw + 14, body.naturalWidth() - 15.669);
+    List<Element> els = new ArrayList<>();
+    els.add(Rect.rounded(3, 3, w, h, 2.5, 2.5, Paint.of("#FFC"), Stroke.of(Paint.of("#FD8"), 3)));
+    els.add(new org.hl7.fhir.uml.draw.TextRun(10, 13.641, text, "monospace", 10, Paint.BLACK, false,
+        false, org.hl7.fhir.uml.draw.Decoration.NONE, tw));
+    els.addAll(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), 0, h + 5));
+    double nw = Math.max(body.naturalWidth(), 3 + w);
+    double nh = body.naturalHeight() + h + 5;
+    return new Body(els, Math.ceil(nw), Math.ceil(nh), nw, nh);
   }
 
   /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
