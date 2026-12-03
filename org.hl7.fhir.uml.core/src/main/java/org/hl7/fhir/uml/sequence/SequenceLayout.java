@@ -145,6 +145,8 @@ final class SequenceLayout {
     Placed.Message selfMsg;
     double w;
     Placed.Frame frame;
+    /** The smallest x a note may start at: 15, or 21 inside the left edge of its frame. */
+    double leftMin = 15;
     boolean sameRow;
     int sourceLine;
     double loopRight;
@@ -952,6 +954,7 @@ final class SequenceLayout {
     lastNoteTop = yTop;
     ns.y = yTop;
     ns.frame = frame;
+    ns.leftMin = frame == null ? 15 : 34 + 19 * frame.level;
     ns.h = h;
     // level of activation to the right edge of bar
     if (it.position() == Item.NotePosition.RIGHT || it.position() == Item.NotePosition.LEFT) {
@@ -965,10 +968,10 @@ final class SequenceLayout {
     // horizontal constraints
     double wExact = ns.tw + 20;
     switch (it.position()) {
-      case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], 15 + wExact + 6);
+      case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + wExact + 6);
       case OVER -> {
         if (ns.i1 == ns.i2) {
-          minX[ns.i1] = Math.max(minX[ns.i1], 15 + ns.tw / 2 + 10.5);
+          minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
         } else {
           // centre between the two: left edge at midpoint - wExact/2 - 0.5
           constraints.add(new Constraint(ns.i1, ns.i2, 0));
@@ -1263,8 +1266,8 @@ final class SequenceLayout {
         if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
           double mid = (x[ns.i1] + x[ns.i2]) / 2;
           double left = mid - (ns.tw + 20) / 2 - 0.5;
-          if (left < 15) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (15 - left));
+          if (left < ns.leftMin) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (ns.leftMin - left));
             changed = true;
           }
         }
@@ -1432,6 +1435,16 @@ final class SequenceLayout {
     }
   }
 
+  /** Whether a bar of participant {@code i} starts inside the frame (a bar from before it does not widen it). */
+  private boolean barOpenedInside(Placed.Frame f, int i) {
+    for (Placed.Bar b : out.bars) {
+      if (b.index() == i && b.y1() >= f.y1 - 0.01) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void frameExtent(Placed.Frame f) {
     if (n == 0) {
       return;
@@ -1446,14 +1459,19 @@ final class SequenceLayout {
             int lv = i == m.fromIndex ? Math.max(m.srcLevel, m.srcLevelAfter) : m.dstLevel;
             leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 ? 5 : 0));
             // the right-most lifeline of a message inside the frame (spec 6.2); a bar moves it right
-            rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
+            rightTerm = Math.max(rightTerm, out.heads.get(i).x + 16);
+            if (lv > 0 && barOpenedInside(f, i)) {
+              rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
+            }
             any = true;
           }
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m) + 16);
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteX(ns) - 21);
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + 15);
+        // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
+        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + 15
+            + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
         any = true;
       } else if (o instanceof Placed.Ref r) {
         leftTerm = Math.min(leftTerm, r.x1 - 18);
