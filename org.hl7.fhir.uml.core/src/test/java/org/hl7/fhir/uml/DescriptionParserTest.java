@@ -71,6 +71,19 @@ class DescriptionParserTest {
   }
 
   @Test
+  void anAnonymousContainerNeverTakesTheIdentityOfAnAliasWrittenLikeItsName() {
+    // the anonymous cloud is named ..N after the elements made so far; an alias with that text is another element
+    DescriptionDiagram first = ok("rectangle R as ..2\ncloud {\n[X]\n}");
+    assertTrue(first.element("..2") != null && first.element("..2").kind() == ElementKind.RECTANGLE);
+    assertEquals(3, first.elements().size(), "the rectangle, the anonymous cloud and X");
+    assertEquals(1, first.elements().stream().filter(e -> e.container()).count());
+    // an alias written after the anonymous container does not merge into it, either
+    DescriptionParseResult late = parse("cloud {\n[X]\n}\nrectangle R as ..1");
+    assertTrue(late.issues().stream().anyMatch(Issue::isError), late.issues().toString());
+    assertTrue(late.issues().get(0).message().contains("already defined"), late.issues().toString());
+  }
+
+  @Test
   void containersNestToAnyDepth() {
     DescriptionDiagram d = ok("node A {\n package B {\n  cloud C {\n   [X]\n  }\n }\n}\nA -> X");
     assertEquals("A.B.C", d.element("A.B.C.X").parent());

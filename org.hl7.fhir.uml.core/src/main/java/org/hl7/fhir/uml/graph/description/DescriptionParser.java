@@ -174,6 +174,8 @@ public final class DescriptionParser {
     String parent = "";
     boolean container;
     boolean implicit;
+    /** A container written without a name; its id is generated and never belongs to an explicit alias. */
+    boolean anonymous;
     SourceLine source;
 
     Element build() {
@@ -939,7 +941,13 @@ public final class DescriptionParser {
       }
       if (rest.equals("{") && kind.canContain() && !kindIsClassLike(kind)) {
         // a container without a name (cloud { ... }): it takes the name ..N, N counting the elements made so far
-        EB e = build(kind, word, business, "", "..".concat(Integer.toString(elements.size() + 1)), "{", sl);
+        String parentPrefix = prefix(currentContainer());
+        int n = elements.size() + 1;
+        while (elements.containsKey(parentPrefix + ".." + n)) {
+          n++; // an alias written as ..N is not the anonymous container
+        }
+        EB e = build(kind, word, business, "", "..".concat(Integer.toString(n)), "{", sl);
+        e.anonymous = true;
         if (!archColour.isEmpty()) {
           e.colour = archColour;
         }
@@ -1098,6 +1106,9 @@ public final class DescriptionParser {
     private void register(EB e, SourceLine sl, boolean opensBody) {
       EB old = elements.get(e.id);
       if (old != null) {
+        if (old.anonymous != e.anonymous) {
+          throw new Fail("This element (" + e.display + ") is already defined", sl, false);
+        }
         if (!old.implicit && old.kind != e.kind) {
           throw new Fail("This element (" + e.display + ") is already defined", sl, false);
         }
