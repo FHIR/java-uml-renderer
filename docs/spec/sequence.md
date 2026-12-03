@@ -612,3 +612,11 @@ Evidence: stored official SVGs of the corpus (no oracle runs); each rule names t
 - A participant first named by `activate`/`deactivate` and declared later (`participant X as "Y"`) keeps its plain name but takes the declaration's place in the row (nuts-foundation GFI-001, GFI-003).
 - `skinparam Padding N` (further to round 4): a note is `2N` wider and `2N` taller (the next row moves `2N`), its text moves `N` right and `N` down; a box title moves `N` down, the heads of a box move `4N` lower, the box edge is `N` further from the first head and `2N` wider, its bottom `2N` lower; an actor head is `2N` wider with its label `N` higher; a tail label of an actor is `N` lower; the blank text of a numbered message without label sits `2N` further right; the next lifeline after a self message in a box needs `4N` more; a message into a bar it opens adds the number padding (`4N`) to its lifeline distance (ehealthsuisse ch-epr-fhir, ch-health-dossier; fhir-subscription-backport channel-email).
 - A self message that opens a bar (`A -> A ++`) moves its label and loop by 5 per new level and the next lifeline distance counts it; a box with a wide title starts half of the extra width before its first head (fhircast ContentExchange*).
+
+### Round 5 corrections, lane K (decision 0120)
+
+- 8.1/8.2: a note over two participants or across is max(text + 20, outer head extent - 10) wide, centred 0.5 left of the lifeline midpoint; text stays at the narrow position unless `NoteTextAlignment left`; frames use the narrow width. A note left that does not fit shifts all lifelines.
+- 10.5: `boxPadding N`: first box at 16+N, 2N more between boxes.
+- Blank note lines next to table rows are nbsp lines; a blank between two table rows is empty.
+- A linked line among plain lines of a head is centred. Numbered `..text..` labels keep the text at the plain position, rule in the number gap.
+- `create Name as Alias` places the head at the message row. A self message ending a frame skips the next-lifeline clearance when a `note left` follows.

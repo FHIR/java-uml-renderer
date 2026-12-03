@@ -66,6 +66,8 @@ final class SequenceLayout {
   // ---- fonts
   private FontSpec msgFont;
   private FontSpec noteFont;
+  /** {@code skinparam boxPadding}: the first box starts N later, a box clears its right neighbour by 2N more. */
+  private double boxPad;
   private FontSpec groupFont;
   private FontSpec groupSmallFont;
   private FontSpec dividerFont;
@@ -102,6 +104,8 @@ final class SequenceLayout {
   private final java.util.Map<int[], Tip> callTips = new java.util.IdentityHashMap<>();
   private final List<Constraint> constraints = new ArrayList<>();
   private double[] minX;
+  /** The least x of a lifeline so that a note left of it starts at the margin; met by moving the whole diagram. */
+  private double[] leftNoteMin;
   private double[] floorX;
   /** Bars (colours, outermost first) still open at the end of the previous page, per participant; and of this page. */
   private List<List<String>> carryIn;
@@ -245,6 +249,7 @@ final class SequenceLayout {
     Selector sel = st.plain();
     msgFont = st.look("arrow", sel, 13, false).font();
     noteFont = st.look("note", sel, 13, false).font();
+    noteTextLeft = "left".equalsIgnoreCase(st.string("notetextalignment", sel));
     // the tab text reads GroupHeaderFont*, the secondary label and the else text GroupFont* (decision 0070)
     groupFont = st.look("groupheader", sel, 13, true).font();
     groupSmallFont = st.look("group", sel, 11, true).font();
@@ -254,6 +259,7 @@ final class SequenceLayout {
     numberFont = msgFont; // the number takes the message font (corpus tewhatuora ArrowFontSize 16)
     boxFont = st.look("box", sel, 13, true).font();
     pad = st.number("padding", sel, 0);
+    boxPad = st.number("boxpadding", sel, 0);
     out.pad = pad;
     double mm = st.number("maxmessagesize", sel, 0);
     wrapWidth = mm > 0 ? mm : 0;
@@ -270,6 +276,7 @@ final class SequenceLayout {
     chooseParticipants();
     n = parts.size();
     minX = new double[n];
+    leftNoteMin = new double[n];
     for (int i = 0; i < n; i++) {
       stacks.add(new ArrayDeque<>());
     }
@@ -692,7 +699,7 @@ final class SequenceLayout {
     if (label != null && number != null) {
       labelH = Math.max(labelH, lh);
     }
-    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel ? 2 * RULE_ARM : 0);
+    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel && number == null ? 2 * RULE_ARM : 0);
     // a numbered message without a label still carries a blank text after the number, which counts (SEQ-17/d)
     double totalW = number == null ? labelW : (numW + 4 + (label == null ? tx.width(" ", msgFont) : labelW));
     boolean below = responseBelow && reversed && !pm.self;
@@ -1174,11 +1181,19 @@ final class SequenceLayout {
     }
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
-    if (!raw.contains("|")) {
-      // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q)
-      raw = String.join("\n", java.util.Arrays.stream(raw.split("\n", -1)).map(l -> l.isEmpty() ? SeqText.NOTE_BLANK : l)
-          .toList());
+    // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q); inside a table (rows on both
+    // sides) it stays empty, and one after a last row is still a line of its own (corpus fhir-cow-ig ex4)
+    String[] noteLines = raw.split("\n", -1);
+    for (int li = 0; li < noteLines.length; li++) {
+      if (noteLines[li].isEmpty()) {
+        boolean inTable = li > 0 && li + 1 < noteLines.length && noteLines[li - 1].stripLeading().startsWith("|")
+            && noteLines[li + 1].stripLeading().startsWith("|");
+        if (!inTable) {
+          noteLines[li] = SeqText.NOTE_BLANK;
+        }
+      }
     }
+    raw = String.join("\n", noteLines);
     FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
@@ -1246,7 +1261,7 @@ final class SequenceLayout {
     // horizontal constraints
     double wExact = ns.tw + 20 + ((it.kind() == Item.NoteKind.NOTE || ns.asNote) ? 2 * pad : 0);
     switch (it.position()) {
-      case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + wExact + 6);
+      case LEFT -> leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + wExact + 6);
       case OVER -> {
         if (ns.i1 == ns.i2) {
           minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
@@ -1589,7 +1604,7 @@ final class SequenceLayout {
     // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
     for (Placed.Message m : allMessages) {
       if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
-          && m.frame.maxIndex == m.fromIndex) {
+          && m.frame.maxIndex == m.fromIndex && !noteFollows(m)) {
         double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
         // each enclosing frame that also ends at this participant ends 25 further right (decision 0100)
         int outer = 0;
@@ -1686,7 +1701,14 @@ final class SequenceLayout {
         break;
       }
     }
+    // a note left of a lifeline that does not fit moves every lifeline right, not only the one it belongs to
+    // (corpus gravitate-health e2e-pipeline; decision 0120)
+    double shift = 0;
     for (int i = 0; i < n; i++) {
+      shift = Math.max(shift, leftNoteMin[i] - x[i]);
+    }
+    for (int i = 0; i < n; i++) {
+      x[i] += shift;
       Placed.Head h = out.heads.get(i);
       h.x = x[i];
       h.left = x[i] - h.width / 2;
@@ -1698,6 +1720,19 @@ final class SequenceLayout {
    * Boxes keep their heads at the natural spacing, centre them in a box wider than the heads (a long title), start
    * no further left than x = 16 and sit 16 before the next head or 12 before the next box (evidence: SEQ-27 probes).
    */
+  private static final double BOX_PAD_BEFORE = 2;
+
+  /** Whether a note left of the lifeline directly follows the message inside its frame (corpus pharm-supply usecase1). */
+  private static boolean noteFollows(Placed.Message m) {
+    List<Object> c = m.frame.contents;
+    int i = c.indexOf(m);
+    int j = i + 1;
+    while (i >= 0 && j < c.size() && c.get(j) instanceof LifeRef) {
+      j++;
+    }
+    return i >= 0 && j < c.size() && c.get(j) instanceof NoteSpec ns && ns.item.position() == Item.NotePosition.LEFT;
+  }
+
   private void boxPadding(double[] gap) {
     List<Box> boxes = d.boxes();
     for (int bi = 0; bi < boxes.size(); bi++) {
@@ -1726,12 +1761,12 @@ final class SequenceLayout {
       }
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
       if (first > 0 && !prevInBox) {
-        gap[first - 1] += extra / 2;
+        gap[first - 1] += extra / 2 + BOX_PAD_BEFORE * boxPad;
       } else if (first > 0) {
         gap[first - 1] += extra / 2;
       }
       if (last + 1 < n) {
-        gap[last] += 10 + extra / 2;
+        gap[last] += 10 + extra / 2 + 2 * boxPad;
         // a self message of the last participant widens the box beyond its head: the next head clears it by 16
         for (Placed.Message m : allMessages) {
           if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
@@ -1742,7 +1777,7 @@ final class SequenceLayout {
           }
         }
       }
-      minX[first] = Math.max(minX[first], 20 + extra / 2 + out.heads.get(first).width / 2);
+      minX[first] = Math.max(minX[first], 20 + boxPad + extra / 2 + out.heads.get(first).width / 2);
     }
   }
 
@@ -1998,9 +2033,9 @@ final class SequenceLayout {
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m, false) + 16);
       } else if (o instanceof NoteSpec ns) {
-        leftTerm = Math.min(leftTerm, noteX(ns) - 21);
+        leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
+        rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
             + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
             + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
         any = true;
@@ -2348,7 +2383,18 @@ final class SequenceLayout {
     m.selfLoopMaxX = Math.max(m.loopOut, m.labelX + m.labelWidth);
   }
 
+  private boolean noteTextLeft;
+
+  /** The left edge of a note as the frame computation sees it: a widened note counts at its text's width. */
+  private double noteFrameX(NoteSpec ns) {
+    return noteX(ns, false);
+  }
+
   private double noteX(NoteSpec ns) {
+    return noteX(ns, true);
+  }
+
+  private double noteX(NoteSpec ns, boolean widen) {
     Placed.Head h1 = out.heads.get(ns.i1);
     Placed.Head h2 = out.heads.get(ns.i2);
     double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
@@ -2369,13 +2415,34 @@ final class SequenceLayout {
         }
         return base;
       }
-      case ACROSS:
+      case ACROSS: {
+        double wide = widen ? wideNoteWidth(ns) : -1;
+        if (wide > 0) {
+          return (h1.x + h2.x) / 2 - wide / 2 - 0.5;
+        }
         return h1.x - 6.84;
+      }
       default: {
         double mid = (h1.x + h2.x) / 2;
-        return mid - wExact / 2 - 0.5;
+        double wide = widen ? wideNoteWidth(ns) : -1;
+        return mid - (wide > 0 ? wide : wExact) / 2 - 0.5;
       }
     }
+  }
+
+  /**
+   * The width of a note over two participants or across all of them when the heads make it wider than its text: the
+   * outer extent of the two end heads less 10 (decision 0120); negative when the text sets the width.
+   */
+  private double wideNoteWidth(NoteSpec ns) {
+    Item.NotePosition p = ns.item.position();
+    if (!(p == Item.NotePosition.ACROSS || p == Item.NotePosition.OVER && ns.i2 > ns.i1) || ns.i2 <= ns.i1) {
+      return -1;
+    }
+    Placed.Head h1 = out.heads.get(ns.i1);
+    Placed.Head h2 = out.heads.get(ns.i2);
+    double span = h2.x + h2.width / 2 - (h1.x - h1.width / 2) - 10;
+    return span > ns.w + 0.5 ? span : -1;
   }
 
   private Placed.Note placeNote(NoteSpec ns) {
@@ -2386,9 +2453,18 @@ final class SequenceLayout {
       Placed.Head h2 = out.heads.get(ns.i2);
       w = Math.max(w, h2.x + 6.44 - x);
     }
+    double wide = wideNoteWidth(ns);
+    if (wide > 0) {
+      w = wide;
+    }
     String shape = ns.asNote ? "note"
         : ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
     double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
+    if (wide > 0 && !noteTextLeft) {
+      // a box widened by the heads keeps its text where the box of the text's own width would be (decision 0120)
+      double narrow = ns.tw + 20 + (shape.equals("note") ? 2 * pad : 0);
+      textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - narrow / 2 - 0.5 + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
+    }
     double textY = ns.y + (shape.equals("note") ? 5 + pad : 4);
     return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
         ns.item.position() == Item.NotePosition.LEFT);
