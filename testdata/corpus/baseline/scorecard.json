@@ -4,55 +4,55 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-results.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-status.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-submit.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "EEHRxF/logical-model/input/images-source/EHDSDischargeReport.plantuml": {
@@ -1104,11 +1104,11 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhir-consent-management/input/images-source/consent-provenance-sequence.plantuml": {
@@ -1885,11 +1885,11 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhir-registry-protocols-ig/input/images-source/transaction-CURD-seq.plantuml": {
@@ -3678,11 +3678,11 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "IHE/ITI.Finance/input/images-source/overview.plantuml": {
@@ -7451,44 +7451,44 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "hl7-eu/cancer-common/input/images-source/CancerJourneyData1.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "hl7-eu/cancer-common/input/images-source/CancerJourneyData2.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "hl7-eu/cancer-common/input/images-source/CancerJourneyData3.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "hl7-eu/gravitate-health/input/images-source/3-way-focusing.plantuml": {
@@ -8925,11 +8925,11 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization.plantuml": {
@@ -9976,7 +9976,7 @@
   "rendered": 903,
   "t0": 905,
   "t1": 896,
-  "t2": 783,
+  "t2": 796,
   "t3": 905
  }
 }
