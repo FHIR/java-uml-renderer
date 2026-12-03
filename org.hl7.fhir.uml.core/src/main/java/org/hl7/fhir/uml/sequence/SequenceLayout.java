@@ -88,6 +88,8 @@ final class SequenceLayout {
   private final List<Deque<Bar>> stacks = new ArrayList<>();
   private final List<Bar> doneBars = new ArrayList<>();
   private final Deque<int[]> callStack = new ArrayDeque<>();
+  /** The head a call was drawn with; its return answers with the same kind of head when that is open. */
+  private final java.util.Map<int[], Tip> callTips = new java.util.IdentityHashMap<>();
   private final List<Constraint> constraints = new ArrayList<>();
   private double[] minX;
   private double[] floorX;
@@ -536,12 +538,19 @@ final class SequenceLayout {
     }
   }
 
+  /** The head at the callee end of a call. */
+  private static Tip callTip(Placed.Message pm) {
+    return pm.rightTip;
+  }
+
   private void returnMessage(Item.Return r, Placed.Frame frame) {
     int from;
     int to;
+    Tip callHead = null;
     int[] top = callStack.peek();
     if (top != null) {
       callStack.pop();
+      callHead = callTips.remove(top);
       from = top[0];
       to = top[1];
       if (from == to && lastMessage != null && lastMessage.toIndex == from && lastMessage.fromIndex >= 0) {
@@ -551,6 +560,7 @@ final class SequenceLayout {
     } else if (lastMessage != null && lastMessage.fromIndex >= 0 && lastMessage.toIndex >= 0) {
       from = lastMessage.toIndex;
       to = lastMessage.fromIndex;
+      callHead = callTip(lastMessage);
     } else {
       return;
     }
@@ -558,7 +568,8 @@ final class SequenceLayout {
     pm.fromIndex = from;
     pm.toIndex = to;
     pm.leftTip = Tip.NONE;
-    pm.rightTip = new Tip(Head.FILLED, Tip.Marker.NONE);
+    pm.rightTip = callHead != null && callHead.head() == Head.THIN && callHead.marker() == Tip.Marker.NONE
+        ? callHead : new Tip(Head.FILLED, Tip.Marker.NONE);
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -634,7 +645,9 @@ final class SequenceLayout {
       switch (s.action()) {
         case ACTIVATE -> {
           activate(pi, pm.self ? y + 13 : y, s.color());
-          callStack.push(new int[] {pi, a == pi ? b : a});
+          int[] call = new int[] {pi, a == pi ? b : a};
+          callStack.push(call);
+          callTips.put(call, callTip(pm));
         }
         case DEACTIVATE -> {
           deactivateAt(pi, y);
@@ -654,7 +667,9 @@ final class SequenceLayout {
         deactivateAt(a, y);
       } else {
         activate(b, pm.self ? y + 13 : y, null);
-        callStack.push(new int[] {b, a});
+        int[] call = new int[] {b, a};
+        callStack.push(call);
+        callTips.put(call, callTip(pm));
       }
     }
     pm.srcLevel = srcBefore;
@@ -879,7 +894,11 @@ final class SequenceLayout {
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel));
         }
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
-        callStack.push(new int[] {i, caller < 0 ? i : caller});
+        int[] call = new int[] {i, caller < 0 ? i : caller};
+        callStack.push(call);
+        if (lastMessage != null && lastMessage.toIndex == i) {
+          callTips.put(call, callTip(lastMessage));
+        }
       }
       case DEACTIVATE -> {
         deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);

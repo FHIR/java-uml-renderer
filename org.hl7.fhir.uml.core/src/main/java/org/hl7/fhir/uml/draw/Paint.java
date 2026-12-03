@@ -72,6 +72,17 @@ public final class Paint {
     return new Paint(this, Math.max(0, alpha));
   }
 
+  /**
+   * This colour as a stroke colour that carries its alpha as an eighth hex digit pair ({@code #RRGGBBAA}), the way the
+   * oracle writes a translucent outline; the colour itself when opaque or not a plain {@code #rrggbb}.
+   */
+  public Paint withAlphaInText() {
+    if (opacity >= 1 || isNone() || isGradient() || text.length() != 7) {
+      return this;
+    }
+    return new Paint(text + String.format(Locale.ROOT, "%02X", Math.round(opacity * 255)));
+  }
+
   /** Alpha of a fill in this paint, 1 when opaque. */
   public double opacity() {
     return opacity;
