@@ -127,6 +127,13 @@ final class SequenceDrawing {
     frames.sort((x, y) -> Double.compare(x.y1, y.y1));
     for (Placed.Frame f : frames) {
       events.add(new Object[] {f.sourceLine, 0, f});
+      // the else line and text are written where the else sits in the flow (decision 0100)
+      for (int i = 0; i < f.elseLines.size() && i + 1 < f.item.branches().size(); i++) {
+        Item.Branch br = f.item.branches().get(i + 1);
+        if (br.source() != null) {
+          events.add(new Object[] {br.source().line(), 0, new ElseMark(f, i)});
+        }
+      }
     }
     for (Placed.Divider dv : p.dividers) {
       events.add(new Object[] {dv.sourceLine, 1, dv});
@@ -150,6 +157,8 @@ final class SequenceDrawing {
       Object o = ev[2];
       if (o instanceof Placed.Frame f) {
         frame(f);
+      } else if (o instanceof ElseMark em) {
+        elseMark(em.f(), em.i());
       } else if (o instanceof Placed.Divider dv) {
         divider(dv);
       } else if (o instanceof Placed.Delay dl) {
@@ -867,12 +876,25 @@ final class SequenceDrawing {
       out.addAll(text(f.label.layout(), lx, f.y1 + padN() + smallBaseline(12.63, f.label.layout()) - SeqText.firstBaseline(f.label.layout()), body.fill()));
     }
     for (int i = 0; i < f.elseLines.size(); i++) {
-      double ey = f.elseLines.get(i)[0];
-      out.add(new Line(f.x1, ey, f.x2, ey, Stroke.dashed(border, 1, 2, 2)));
-      Placed.Block b = f.elseTexts.get(i);
-      if (b != null) {
-        out.addAll(text(b.layout(), f.x1 + 5 + padN(), ey + padN() + smallBaseline(12.64, b.layout()) - SeqText.firstBaseline(b.layout()), body.fill()));
+      if (i + 1 >= f.item.branches().size() || f.item.branches().get(i + 1).source() == null) {
+        elseMark(f, i); // no source line to place it by: written here
       }
+    }
+  }
+
+  /** The else of a group written at its place in the flow. */
+  private record ElseMark(Placed.Frame f, int i) {
+  }
+
+  private void elseMark(Placed.Frame f, int i) {
+    Selector sel = st.plain();
+    Paint border = st.paint("groupbordercolor", sel, Paint.BLACK);
+    SeqStyle.Look body = st.look("group", sel, 13, false);
+    double ey = f.elseLines.get(i)[0];
+    out.add(new Line(f.x1, ey, f.x2, ey, Stroke.dashed(border, 1, 2, 2)));
+    Placed.Block b = f.elseTexts.get(i);
+    if (b != null) {
+      out.addAll(text(b.layout(), f.x1 + 5 + padN(), ey + padN() + smallBaseline(12.64, b.layout()) - SeqText.firstBaseline(b.layout()), body.fill()));
     }
   }
 

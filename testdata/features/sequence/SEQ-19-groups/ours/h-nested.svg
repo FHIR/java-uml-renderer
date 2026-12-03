@@ -35,8 +35,6 @@
 <rect x="13" y="53.488" width="233.252" height="195.508" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="28" y="67.058" fill="#000" font-size="13" textLength="17.139" font-weight="700">alt</text>
 <text x="90.139" y="66.118" fill="#000" font-size="11" textLength="38.307" font-weight="700">[outer]</text>
-<line x1="13" y1="201.73" x2="246.252" y2="201.73" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
-<text x="18" y="214.37" fill="#000" font-size="11" textLength="38.307" font-weight="700">[other]</text>
 <path d="M32,84.799 L106.447,84.799 L106.447,92.109 L96.447,102.109 L32,102.109 L32,84.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="32" y="84.799" width="189.252" height="101.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="47" y="98.369" fill="#000" font-size="13" textLength="29.447" font-weight="700">loop</text>
@@ -50,6 +48,8 @@
 <line x1="67" y1="164.73" x2="93.856" y2="164.73" style="stroke:#181818;stroke-width:1;"/>
 <text x="74" y="159.988" fill="#000" font-size="13">x</text>
 </g>
+<line x1="13" y1="201.73" x2="246.252" y2="201.73" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="18" y="214.37" fill="#000" font-size="11" textLength="38.307" font-weight="700">[other]</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="8">
 <polygon points="87.856,236.996,97.856,240.996,87.856,244.996,91.856,240.996" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="67" y1="240.996" x2="93.856" y2="240.996" style="stroke:#181818;stroke-width:1;"/>

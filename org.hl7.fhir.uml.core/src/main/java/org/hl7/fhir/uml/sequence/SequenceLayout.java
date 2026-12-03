@@ -1270,7 +1270,13 @@ final class SequenceLayout {
     if (g.label() != null && !g.label().isBlank()) {
       f.label = new Placed.Block(bracketLabel(g.label(), g.kind() == Item.GroupKind.GROUP), 0, 0);
     }
-    cur = top + f.tabHeight - 2 * pad + 2; // the taller tab is only drawn: it does not push the rows
+    double headBottom = f.tabHeight - 2 * pad; // the taller tab is only drawn: it does not push the rows
+    if (f.label != null && groupSmallFont.size() >= 14) {
+      // a 14 px secondary label hangs 1.098 below the tab and pushes the rows (ELGA, defaultFontSize 14; 12 px
+      // and 11 px labels do not; decision 0100)
+      headBottom += 1.098;
+    }
+    cur = top + headBottom + 2;
     boolean first = true;
     for (Item.Branch br : g.branches()) {
       if (!first) {
@@ -1362,6 +1368,9 @@ final class SequenceLayout {
       } else if (o instanceof Placed.Ref r) {
         direct = Math.min(direct, r.index1);
       }
+    }
+    if (direct != Integer.MAX_VALUE && directBar && !barStartsInside(f, direct)) {
+      directBar = false; // a bar opened before the frame does not widen it (decision 0100)
     }
     if (direct != Integer.MAX_VALUE) {
       // a divider inside the frame makes the frame start 16 left of the head, not of the lifeline (decision 0100)
@@ -1818,6 +1827,21 @@ final class SequenceLayout {
   private boolean barOpenedInside(Placed.Frame f, int i) {
     for (Placed.Bar b : out.bars) {
       if (b.index() == i && b.y1() >= f.y1 - 0.01) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether a bar of participant {@code i} was opened at or below the top of frame {@code f} (finished or open). */
+  private boolean barStartsInside(Placed.Frame f, int i) {
+    for (Bar b : doneBars) {
+      if (b.idx == i && b.y1 >= f.y1 - 0.01) {
+        return true;
+      }
+    }
+    for (Bar b : stacks.get(i)) {
+      if (b.y1 >= f.y1 - 0.01) {
         return true;
       }
     }

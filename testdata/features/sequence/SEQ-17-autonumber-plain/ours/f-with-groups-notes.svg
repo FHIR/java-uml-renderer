@@ -41,14 +41,14 @@
 <rect x="13.534" y="82.799" width="115.278" height="104.887" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="28.534" y="96.369" fill="#000" font-size="13" textLength="17.139" font-weight="700">alt</text>
 <text x="90.673" y="95.429" fill="#000" font-size="11" textLength="22.14" font-weight="700">[ok]</text>
-<line x1="13.534" y1="140.42" x2="128.812" y2="140.42" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
-<text x="18.534" y="153.06" fill="#000" font-size="11" textLength="29.197" font-weight="700">[bad]</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="4">
 <polygon points="40.534,127.42,30.534,131.42,40.534,135.42,36.534,131.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="34.534" y1="131.42" x2="75.126" y2="131.42" style="stroke:#181818;stroke-width:1;"/>
 <text x="46.534" y="126.678" fill="#000" font-size="13" font-weight="700">2</text>
 <text x="59.11" y="126.678" fill="#000" font-size="13">y</text>
 </g>
+<line x1="13.534" y1="140.42" x2="128.812" y2="140.42" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="18.534" y="153.06" fill="#000" font-size="11" textLength="29.197" font-weight="700">[bad]</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg3" data-source-line="6">
 <polygon points="40.534,175.686,30.534,179.686,40.534,183.686,36.534,179.686" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="34.534" y1="179.686" x2="75.126" y2="179.686" style="stroke:#181818;stroke-width:1;"/>

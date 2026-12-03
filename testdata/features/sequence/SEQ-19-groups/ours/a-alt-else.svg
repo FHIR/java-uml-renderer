@@ -40,20 +40,20 @@
 <rect x="13" y="82.799" width="145.33" height="153.152" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="28" y="96.369" fill="#000" font-size="13" textLength="17.139" font-weight="700">alt</text>
 <text x="90.139" y="95.429" fill="#000" font-size="11" textLength="52.191" font-weight="700">[success]</text>
-<line x1="13" y1="140.42" x2="158.33" y2="140.42" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
-<text x="18" y="153.06" fill="#000" font-size="11" textLength="45.004" font-weight="700">[failure]</text>
-<line x1="13" y1="188.686" x2="158.33" y2="188.686" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
-<text x="18" y="201.326" fill="#000" font-size="11" textLength="52.008" font-weight="700">[timeout]</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="3">
 <polygon points="40,127.42,30,131.42,40,135.42,36,131.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="34" y1="131.42" x2="83.186" y2="131.42" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
 <text x="46" y="126.678" fill="#000" font-size="13" textLength="15.583">ok</text>
 </g>
+<line x1="13" y1="140.42" x2="158.33" y2="140.42" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="18" y="153.06" fill="#000" font-size="11" textLength="45.004" font-weight="700">[failure]</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg3" data-source-line="5">
 <polygon points="40,175.686,30,179.686,40,183.686,36,179.686" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="34" y1="179.686" x2="83.186" y2="179.686" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
 <text x="46" y="174.944" fill="#000" font-size="13" textLength="31.186">error</text>
 </g>
+<line x1="13" y1="188.686" x2="158.33" y2="188.686" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="18" y="201.326" fill="#000" font-size="11" textLength="52.008" font-weight="700">[timeout]</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg4" data-source-line="7">
 <polygon points="40,223.951,30,227.951,40,231.951,36,227.951" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="34" y1="227.951" x2="83.186" y2="227.951" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
