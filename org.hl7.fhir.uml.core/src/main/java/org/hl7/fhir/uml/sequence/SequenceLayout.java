@@ -317,7 +317,7 @@ final class SequenceLayout {
       }
       h.trailingBlank = tb;
       h.nameWidth = lay.width();
-      h.plainName = p.id().replace('@', '.').replace('/', '.');
+      h.plainName = p.id().replaceAll("[^A-Za-z0-9_ .-]", ".");
       h.tooltip = plain(p.display());
       h.stereotype = p.stereotype();
       double tw = lay.width();
@@ -559,6 +559,7 @@ final class SequenceLayout {
       boolean bold = numberFormat == null || numberFormat.toLowerCase(Locale.ROOT).contains("<b>");
       FontSpec nf = numberFont.withBold(bold);
       pm.numberBold = bold;
+      pm.numberColor = numberColour();
       numW = tx.width(number, nf);
       pm.numberWidth = numW;
     }
@@ -724,20 +725,29 @@ final class SequenceLayout {
       }
       case INC -> {
         numbering = true;
+        int lv = an.level() == null || an.level().isEmpty() ? 0 : an.level().charAt(0) - 'A';
+        if (lv >= 0 && lv < numbers.length) {
+          numbers[lv]++;
+          for (int i = lv + 1; i < numbers.length; i++) {
+            numbers[i] = 1;
+          }
+        }
       }
       default -> {
         numbering = true;
-        long start = 1;
+        long[] start = {1};
         if (an.start() != null) {
           try {
-            String s = an.start();
-            int dot = s.indexOf('.');
-            start = Long.parseLong(dot >= 0 ? s.substring(0, dot) : s);
+            String[] parts = an.start().split("\\.");
+            start = new long[parts.length];
+            for (int i = 0; i < parts.length; i++) {
+              start[i] = Long.parseLong(parts[i]);
+            }
           } catch (NumberFormatException e) {
-            start = 1;
+            start = new long[] {1};
           }
         }
-        numbers = new long[] {start};
+        numbers = start;
         numberStep = an.step() == null ? 1 : an.step();
         numberFormat = an.format();
       }
@@ -748,10 +758,35 @@ final class SequenceLayout {
     if (!numbering) {
       return null;
     }
-    long v = numbers[0];
+    int last = numbers.length - 1;
+    long v = numbers[last];
     lastNumber = v;
+    if (last > 0) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < numbers.length; i++) {
+        sb.append(i == 0 ? "" : ".").append(numbers[i]);
+      }
+      numbers[last] = v + numberStep;
+      return sb.toString();
+    }
     numbers[0] = v + numberStep;
     return formatNumber(v);
+  }
+
+  private static final java.util.regex.Pattern FORMAT_COLOUR = java.util.regex.Pattern.compile(
+      "<font\\s+color\\s*=\\s*[\"']?([^>\"'\\s]+)|<color[: ]\\s*([^>\\s]+)",
+      java.util.regex.Pattern.CASE_INSENSITIVE);
+
+  /** The colour the number format asks for ({@code <font color=red>} or {@code <color:red>}), else null. */
+  private String numberColour() {
+    if (numberFormat == null) {
+      return null;
+    }
+    java.util.regex.Matcher m = FORMAT_COLOUR.matcher(numberFormat);
+    if (!m.find()) {
+      return null;
+    }
+    return m.group(1) != null ? m.group(1) : m.group(2);
   }
 
   private String formatNumber(long v) {
@@ -773,7 +808,7 @@ final class SequenceLayout {
       }
     }
     if (s < 0) {
-      return f;
+      return f.isBlank() ? Long.toString(v) : f;
     }
     String run = f.substring(s, e);
     String digits = Long.toString(v);
@@ -963,7 +998,7 @@ final class SequenceLayout {
       case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], 15 + wExact + 6);
       case OVER -> {
         if (ns.i1 == ns.i2) {
-          minX[ns.i1] = Math.max(minX[ns.i1], 15 + ns.tw / 2 + 10.5);
+          minX[ns.i1] = Math.max(minX[ns.i1], 15 + frameNoteInset(ns.frame) + ns.tw / 2 + 10.5);
         } else {
           // centre between the two: left edge at midpoint - wExact/2 - 0.5
           constraints.add(new Constraint(ns.i1, ns.i2, 0));
@@ -977,6 +1012,20 @@ final class SequenceLayout {
   }
 
   private double lastNoteTop = Double.NaN;
+
+  /**
+   * How far right of the margin a note must start inside frames: the frame itself starts at x >= 13 and the note
+   * sits 22.08 further in, 19 more per enclosing frame (measured on one corpus file, see spec section 6.2).
+   */
+  private static double frameNoteInset(Placed.Frame f) {
+    double inset = 0;
+    boolean first = true;
+    for (Placed.Frame c = f; c != null; c = c.parent) {
+      inset += first ? 20.08 : 19;
+      first = false;
+    }
+    return inset;
+  }
 
   /** Block lines joined with the leading blanks of each line dropped (the reference output trims them). */
   private static String joinStripped(List<String> lines) {
@@ -1258,8 +1307,9 @@ final class SequenceLayout {
         if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
           double mid = (x[ns.i1] + x[ns.i2]) / 2;
           double left = mid - (ns.tw + 20) / 2 - 0.5;
-          if (left < 15) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (15 - left));
+          double need = 15 + frameNoteInset(ns.frame);
+          if (left < need) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (need - left));
             changed = true;
           }
         }

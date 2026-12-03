@@ -526,7 +526,12 @@ final class SequenceDrawing {
         numBase = (firstBase + (y - 4.742)) / 2;
       }
       FontSpec fnum = look.font().withBold(m.numberBold);
-      kids.add(new TextRun(mm.numberX, numBase, mm.number, null, fnum.size(), look.fill(), fnum.bold(), false,
+      Paint numFill = look.fill();
+      if (mm.numberColor != null) {
+        Paint c = SeqStyle.fromSource(mm.numberColor.startsWith("#") ? mm.numberColor : "#" + mm.numberColor);
+        numFill = c == null ? numFill : c;
+      }
+      kids.add(new TextRun(mm.numberX, numBase, mm.number, null, fnum.size(), numFill, fnum.bold(), false,
           org.hl7.fhir.uml.draw.Decoration.NONE, mm.numberWidth));
       if (lab == null) {
         kids.add(new TextRun(mm.numberX + mm.numberWidth + 4, numBase, " ", null, look.font().size(), look.fill(),
