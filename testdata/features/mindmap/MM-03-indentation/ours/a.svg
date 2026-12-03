@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:298px;height:162px;background:#FFF;" width="298px" height="162px" viewBox="0 0 298 162" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="62.366" width="51.288" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="20" y="85.901" fill="#000" font-size="14" textLength="31.288">Root</text>
+<rect x="111.288" y="48.244" width="53.893" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="121.288" y="71.779" fill="#000" font-size="14" textLength="33.893">Sub1</text>
+<rect x="215.181" y="20" width="61.624" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="225.181" y="43.535" fill="#000" font-size="14" textLength="41.624">Sub1a</text>
+<path d="M165.181,66.488 L175.181,66.488 C190.181,66.488,190.181,38.244,205.181,38.244 L215.181,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="215.181" y="76.488" width="62.704" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="225.181" y="100.023" fill="#000" font-size="14" textLength="42.704">Sub1b</text>
+<path d="M165.181,66.488 L175.181,66.488 C190.181,66.488,190.181,94.732,205.181,94.732 L215.181,94.732" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M61.288,80.61 L71.288,80.61 C86.288,80.61,86.288,66.488,101.288,66.488 L111.288,66.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="111.288" y="104.732" width="53.893" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="121.288" y="128.268" fill="#000" font-size="14" textLength="33.893">Sub2</text>
+<path d="M61.288,80.61 L71.288,80.61 C86.288,80.61,86.288,122.977,101.288,122.977 L111.288,122.977" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</svg>
