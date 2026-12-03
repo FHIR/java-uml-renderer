@@ -178,8 +178,12 @@ final class SequenceDrawing {
   // ---- text helpers
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill) {
+    return text(l, ox, oy, fill, false);
+  }
+
+  private List<Element> text(TextLayout l, double ox, double oy, Paint fill, boolean edgeSpaces) {
     List<Element> drawn = new ArrayList<>();
-    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m))) {
+    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m, Paint.NONE, edgeSpaces))) {
       drawn.add(e instanceof TextRun t && t.text().equals(SeqText.BLANK_LINE)
           ? new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
               t.decoration(), Double.NaN)
@@ -636,7 +640,7 @@ final class SequenceDrawing {
             Stroke.dashed(color, 1, 1, 2)));
         lx += SequenceLayout.RULE_ARM;
       }
-      List<Element> lt = withBlanks(lab, text(lab, lx, top, look.fill()), lx, top, look.fill(), false, 0);
+      List<Element> lt = withBlanks(lab, text(lab, lx, top, look.fill(), p.wrapped), lx, top, look.fill(), false, 0);
       kids.addAll(p.wrapped ? splitWords(lt) : lt);
     }
     Markers mk = mk("message", m.sourceLine);
@@ -809,7 +813,12 @@ final class SequenceDrawing {
         }
       }
     }
-    kids.addAll(TextDrawing.draw(n.text().layout(), n.textX(), n.textY(), look.fill(), m, fill));
+    for (Element e : TextDrawing.draw(n.text().layout(), n.textX(), n.textY(), look.fill(), m, fill)) {
+      kids.add(e instanceof TextRun t && t.text().equals(SeqText.NOTE_BLANK)
+          ? new TextRun(t.x(), t.y(), "\u00A0", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
+              t.decoration(), Double.NaN)
+          : e);
+    }
     out.add(new Group(Markers.none(), "", kids));
   }
 
@@ -850,21 +859,36 @@ final class SequenceDrawing {
     out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, Paint.NONE, Stroke.of(border, bt)));
     FontSpec tf = head.font();
     if (!f.degenerate) {
-      out.addAll(text(f.tabText.layout(), f.x1 + 15, f.y1 + 13.57 - SeqText.firstBaseline(f.tabText.layout()),
+      out.addAll(text(f.tabText.layout(), f.x1 + 15, f.y1 + baselineFor(13.57, 13, f.tabText.layout()) - SeqText.firstBaseline(f.tabText.layout()),
           head.fill()));
     }
     if (f.label != null) {
       double lx = f.x1 + tw + 15;
-      out.addAll(text(f.label.layout(), lx, f.y1 + 12.63 - SeqText.firstBaseline(f.label.layout()), body.fill()));
+      out.addAll(text(f.label.layout(), lx, f.y1 + smallBaseline(12.63, f.label.layout()) - SeqText.firstBaseline(f.label.layout()), body.fill()));
     }
     for (int i = 0; i < f.elseLines.size(); i++) {
       double ey = f.elseLines.get(i)[0];
       out.add(new Line(f.x1, ey, f.x2, ey, Stroke.dashed(border, 1, 2, 2)));
       Placed.Block b = f.elseTexts.get(i);
       if (b != null) {
-        out.addAll(text(b.layout(), f.x1 + 5, ey + 12.64 - SeqText.firstBaseline(b.layout()), body.fill()));
+        out.addAll(text(b.layout(), f.x1 + 5, ey + smallBaseline(12.64, b.layout()) - SeqText.firstBaseline(b.layout()), body.fill()));
       }
     }
+  }
+
+  /**
+   * The baseline offset of a group secondary or else text: measured for 11 px text; larger text sits lower by its
+   * extra ascent (corpus tewhatuora, GroupFontSize 14; decision 0070).
+   */
+  private static double smallBaseline(double at11, TextLayout l) {
+    return baselineFor(at11, 11, l);
+  }
+
+  /** The baseline offset measured for text of {@code refSize} px, moved by the ascent difference of the real size. */
+  private static double baselineFor(double atRef, double refSize, TextLayout l) {
+    double size = l.texts().isEmpty() ? refSize : l.texts().get(0).font().size();
+    double first = SeqText.firstBaseline(l);
+    return size <= 0 ? atRef : atRef + (size - refSize) * first / size;
   }
 
   /**

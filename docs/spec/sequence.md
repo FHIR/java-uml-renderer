@@ -168,9 +168,9 @@ A name used in a message, a note position or `activate` and not declared is crea
 - First participant: lifeline `10 + w/2` (21.83 for a 23.66 head). Between neighbours: `d = max(w1/2 + w2/2 + 10, wMax + 24)`, `wMax` the widest single-line label of messages **between that pair**. Exact on 47 plain probes (max residual 0.001, section 12 F1).
   The 24 is 7 before and 17 after the label.
 - When the target lifeline carries an activation bar the label-driven distance grows by 5 (SEQ-12/l, SEQ-15/a: +5.00; the head-driven minimum is not changed, SEQ-12/a).
-- A message over several lifelines (`A -> D`) needs the sum of the gaps to be at least `w + 24`; the shortfall goes to the **last** gap, so the lifelines before it keep the gaps their own messages need (corpus botswana dataFlow: gap 1 stays 108.75 while gap 2 grows to 155.64; SEQ-07/e had equal defaults so it could not tell; decision 0083).
+- A message over several lifelines (`A -> D`) needs the sum of the gaps to be at least `w + 24`; the shortfall goes to the **last** gap, so the lifelines before it keep the gaps their own messages need (corpus botswana dataFlow: gap 1 stays 108.75 while gap 2 grows to 155.64; SEQ-07/e had equal defaults so it could not tell; decision 0083). Box padding is part of the gaps before the shortfall is computed (corpus hl7ch cds-flow, decision 0070).
 - Label start x: left-to-right message: left lifeline + 7 (bar right edge + 7 when the left end is activated). Right-to-left message (head at the left): left lifeline + 17 (SEQ-07/a `B --> A`: 38.83 for a lifeline at 21.83; SEQ-07/j: 38.03 for 21.03).
-  This depends on direction on the page, not on spelling: `B <-- A` drawn left to right starts at +7 (SEQ-07/a `rev dotted`).
+  This depends on direction on the page, not on spelling: `B <-- A` drawn left to right starts at +7 (SEQ-07/a `rev dotted`). A message with a head at **both** ends starts at +17 as well (`A o<-[#red]->o B`, corpus hl7ch TC*; decision 0070).
 - Shafts: filled head: shaft ends 6 before the target lifeline (tip 2 before); with a bar on the target the tip is the bar's left edge. Open heads end the shaft at the tip + 1 (thin) (section 3.4).
   A right-to-left shaft starts 4 after the head tip (tip at lifeline + 1, shaft start at lifeline + 5). Leaving an activated lifeline the shaft starts at the bar's edge (+0 right edge going right; bar left edge minus 1 going left, SEQ-12/a: 26.83 = 16.83 + 10; 48.69 = 49.69 - 1).
 
@@ -311,13 +311,14 @@ Title text after the keyword:
 
 - Frame top: `Mp + 12`; 53.49 when first; a nested frame directly after its parent's tab is 14 below that tab's bottom (SEQ-19/h: 70.8 then 84.8).
 - Tab: `path` 17.311 high, the lower right corner cut by 10, `fill #EEE`, stroke `#000` 1.5; width `45 + wB13(tab text)` (alt 62.139, opt 67.185, loop 74.447, par 67.166, break 83.01, critical 90.341; `my group` 109.41); tab text at frame x + 15, baseline frame top + 13.57.
-- Secondary label (bold 11 px): at tab right + 15, baseline frame top + 12.63; the text includes its brackets.
+- Secondary label (bold 11 px, `GroupFontSize`; the tab text is `GroupHeaderFontSize`, 13 bold): at tab right + 15, baseline frame top + 12.63 (for a larger size add its extra ascent, about 0.97 per px); the text includes its brackets.
 - First message in the frame: `tabBottom + 31.311` for a one line label (frame top + 48.62). Else line: previous message line + 9, `stroke:#000;stroke-width:1;stroke-dasharray:2,2`, full frame width; the first message of the branch is 26.311 below it, or 39.27 when the else carries a condition (SEQ-19/a: 140.42 to 179.69; SEQ-19/i: 111.11 to 137.42).
   The condition text (bold 11 px) is at frame x + 5, baseline else line + 12.64.
 - Frame bottom: last inner message line + 8; a parent frame ends 14 below a nested frame's bottom (SEQ-19/h: 172.73, 186.73). After a frame the next one-line message is `bottom + 35.311` (SEQ-19/a, k). An empty frame is 27.31 high (SEQ-19/j).
 - Horizontal: left edge = leftmost lifeline of messages **inside** the frame - 16, but the participants move right until the frame starts at x >= 13 (SEQ-19/a: A at 29). Each nesting level is 19 further in on the left (13, 32, 51) and ends 25 before its parent on the right (246.25, 221.25, 196.25).
   Right edge = max(right-most involved lifeline, self loop right, any message label end) + 16, tab right + 16, secondary or else label right + 16 (SEQ-19/d: 122.41 + 16 = 138.41; SEQ-19/w: 364.49 + 16; SEQ-19/l: 71 + 16 = 87).
   A frame around A and B only stops at B even if C exists (SEQ-19/k: 13 to 162.23).
+- A `note over X` in a frame ends the frame 21 past the note's right edge (symmetric with the 21 on the left; corpus tewhatuora consent-sequence, decision 0070). A `note right of` the right-most participant the frame touches keeps the next lifeline outside the frame: its distance is 5 + note width + 30.5 (corpus davinci-epdx credential-consent-flow). A `note left of` the third or a later participant may cover the lifeline before it.
 - Content: notes in a frame start at frame left + 21 (SEQ-19/r); a ref at frame left + 18 (SEQ-23/g); a divider keeps starting at x=10 and ends 9 past the frame's right edge (SEQ-24/g: 10 to 136.86, frame to 127.86).
 - The outline is a `rect` `fill="none"`, stroke `#000` 1.5, written both before and after the tab `path` in the output; else lines and texts follow.
 
@@ -329,7 +330,7 @@ The publisher always puts a title before the link, so this form is rare.
 ## 7. ref (SEQ-23)
 
 - `ref over A, B : text` and the block form `ref over A, B` / `end ref`: a `rect` (`fill none`, stroke `#000` 1.5) with a tab `path` (63 wide, 17 high, cut 10, `fill #EEE`, stroke width 2) holding bold 13 px `ref` at frame x + 13. The body is 12 px, centred, first baseline tab bottom + 15.6, pitch 14.133 (SEQ-23/a, c).
-- Width `max(63.92, w12 + 8)`. For two or more participants the frame runs from `max(12, leftLifeline - 9.83)` to `rightLifeline + 9.03` and the participants are pushed apart to fit a wide text (SEQ-23/a: 12 to 75.92; SEQ-23/d: 235.59 wide; SEQ-23/e). For one participant the frame starts at `lifeline - 9.03` and extends right by the width (SEQ-23/b: 45.66 to 109.58).
+- Width `max(63.92, w12 + 8)`. For two or more participants the frame runs from `max(12, leftHeadLeft + 2)` to `rightHeadRight - 2` (the heads as drawn: 9.83 and 9.03 from the lifelines for the one letter probes; corpus smart-anc and ELGA with actors and long names, decision 0070) and the participants are pushed apart to fit a wide text (SEQ-23/a: 12 to 75.92; SEQ-23/d: 235.59 wide; SEQ-23/e). For one participant the frame starts at `lifeline - 9.03` and extends right by the width (SEQ-23/b: 45.66 to 109.58).
 - Height 39.44 for one body line, +14.133 per line. Top `Mp + 8`; the next one-line message is `bottom + 26.311` (SEQ-23/a: 118.24, 144.55). A ref first in the diagram starts at 49.49 (SEQ-23/i).
 - Creole and links in the body (SEQ-23/f, j). A colour after the participants is a syntax error (SEQ-23/h); `skinparam sequenceReference` (10.7).
 
@@ -442,13 +443,15 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 | Name | Effect | Probe |
 |---|---|---|
 | `ArrowColor`, `ArrowThickness` | shaft stroke colour and width; head fill follows colour (`ArrowThickness 3` gives `stroke-width:3`) | SEQ-36/a, i |
-| `ArrowFontColor`, `ArrowFontSize`, `ArrowFontStyle`, `ArrowFontName` | message label font; the pitch follows the line height (18 px bold: baseline 70.2, shaft 76.44) | SEQ-36/h |
+| `ArrowFontColor`, `ArrowFontSize`, `ArrowFontStyle`, `ArrowFontName` | message label font and the autonumber font; the pitch follows the line height (18 px bold: baseline 70.2, shaft 76.44) | SEQ-36/h |
 | `LifeLineBorderColor` | lifeline `line` stroke colour | SEQ-36/b, j |
 | `ParticipantBackgroundColor`, `ParticipantBorderColor`, `ParticipantFontColor`, `ParticipantFontSize`, `ParticipantFontStyle` | head and tail box, text; 18 px gives a 35.2 high box | SEQ-36/c |
 | `ParticipantBorderThickness` | head and tail outline width | SEQ-36/l |
 | `ActorBackgroundColor`, `ActorBorderColor`, `ActorFontColor` | actor figure fill, outline, name | SEQ-36/d |
 | `GroupBackgroundColor` (tab fill), `GroupBorderColor` (frame, tab, else line), `GroupHeaderFontColor` (tab text), `GroupFontColor` (secondary and else text) | | SEQ-36/e |
 | `GroupBorderThickness` | the frame only (tab stays 1.5) | SEQ-36/l |
+| `GroupHeaderFontSize`, `GroupFontSize` | tab text (13 bold) and secondary or `else` text (11 bold); the secondary text sits lower by its extra ascent (corpus tewhatuora, decision 0070) | corpus |
+| `ControlFontSize`, `EntityFontSize`, `BoundaryFontSize`, `DatabaseFontSize`, `ActorFontSize` | the name of that kind (14 by default); `ParticipantFontSize` does not reach them (corpus tewhatuora, decision 0070) | corpus |
 | `DividerBackgroundColor`, `DividerBorderColor`, `DividerFontColor`, `DelayFontColor` | divider and delay | SEQ-36/f |
 | `BoxBackgroundColor`, `BoxBorderColor`, `BoxFontColor` | box | SEQ-36/g |
 | `skinparam note { BackgroundColor BorderColor FontColor }` | note | SEQ-36/k |

@@ -57,6 +57,9 @@ final class SeqText {
   /** Stand-in for the empty last line of a label; drawn as a single space. */
   static final String BLANK_LINE = "\u200B";
 
+  /** Stand-in for an empty line of a note; drawn as one non-breaking space without a text length. */
+  static final String NOTE_BLANK = "\u2063";
+
   /** Inline-only layout (labels). */
   TextLayout label(String raw, FontSpec font, Align align, double wrap) {
     String src = raw == null ? "" : raw;

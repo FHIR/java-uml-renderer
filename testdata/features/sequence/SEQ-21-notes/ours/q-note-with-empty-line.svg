@@ -41,6 +41,7 @@
 <path d="M59.686,83.799 L59.686,138.799 L112.686,138.799 L112.686,93.799 L102.686,83.799 L59.686,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M102.686,83.799 L102.686,93.799 L112.686,93.799 L102.686,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="65.686" y="101.367" fill="#000" font-size="13" textLength="23.296">one</text>
+<text x="65.686" y="116.678" fill="#000" font-size="13"> </text>
 <text x="65.686" y="131.988" fill="#000" font-size="13" textLength="32.735">three</text>
 </g>
 </g>
