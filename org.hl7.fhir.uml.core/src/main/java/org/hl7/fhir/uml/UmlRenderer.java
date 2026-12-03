@@ -38,8 +38,10 @@ import org.hl7.fhir.uml.graph.object.ObjectParseResult;
 import org.hl7.fhir.uml.graph.object.ObjectParser;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParser;
+import org.hl7.fhir.uml.graph.oldactivity.OldActivityRenderer;
 import org.hl7.fhir.uml.graph.state.StateParseResult;
 import org.hl7.fhir.uml.graph.state.StateParser;
+import org.hl7.fhir.uml.graph.state.StateRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
@@ -191,7 +193,7 @@ public final class UmlRenderer {
       case ERROR -> {
         if (!descriptionBlock(pr, blockLimits, block, issues)
             && !classBlock(pr, blockLimits, block, name, images, issues, !bothAccept(pr, blockLimits))
-            && !graphBlock(pr, blockLimits, block, issues)) {
+            && !graphBlock(pr, blockLimits, block, name, images, issues)) {
           issues.addAll(r.issues());
         }
       }
@@ -199,7 +201,7 @@ public final class UmlRenderer {
         issues.addAll(r.issues());
         if (descriptionBlock(pr, blockLimits, block, issues)
             || classBlock(pr, blockLimits, block, name, images, issues, false)
-            || graphBlock(pr, blockLimits, block, issues)) {
+            || graphBlock(pr, blockLimits, block, name, images, issues)) {
           return;
         }
         issues.add(Issue.error(block.file(), block.startLine(),
@@ -333,18 +335,22 @@ public final class UmlRenderer {
   }
 
   /**
-   * State and legacy activity diagrams are parsed (decisions 0900, 0901) but not drawn yet. Returns true when the
-   * block is one of them, with the parse error or the "not yet supported" error added to {@code issues}.
+   * State and legacy activity diagrams (decisions 0900, 0901, 0910). Returns true when the block is one of them: its
+   * image, or its parse error, is then added.
    */
-  private static boolean graphBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+  private boolean graphBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues) {
     StateParseResult s = StateParser.parse(pr, lim);
     if (s.outcome() == StateParseResult.Outcome.ERROR) {
       issues.addAll(s.issues());
       return true;
     }
     if (s.outcome() == StateParseResult.Outcome.STATE) {
-      issues.add(Issue.error(block.file(), block.startLine(),
-          "State diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+      StateRenderer.Result r = StateRenderer.render(s.diagram().orElseThrow(), pr, lim, measurer);
+      issues.addAll(r.issues());
+      if (!r.hasErrors()) {
+        images.add(new RenderedImage(name.fileName(0), r.svg()));
+      }
       return true;
     }
     OldActivityParseResult o = OldActivityParser.parse(pr, lim);
@@ -353,8 +359,11 @@ public final class UmlRenderer {
       return true;
     }
     if (o.outcome() == OldActivityParseResult.Outcome.OLD_ACTIVITY) {
-      issues.add(Issue.error(block.file(), block.startLine(),
-          "Activity diagrams in the old syntax are not yet supported (the diagram was read but cannot be drawn yet)"));
+      OldActivityRenderer.Result r = OldActivityRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer);
+      issues.addAll(r.issues());
+      if (!r.hasErrors()) {
+        images.add(new RenderedImage(name.fileName(0), r.svg()));
+      }
       return true;
     }
     return false;

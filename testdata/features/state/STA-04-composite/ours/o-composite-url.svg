@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:97px;height:131px;background:#FFF;" width="97px" height="131px" viewBox="0 0 97 131" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="C" id="ent0001" data-source-line="91">
+<a target="_top" href="http://example.org" xlink:href="http://example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org" xlink:title="http://example.org">
+<path d="M18.5,12 L68.5,12 A12.5,12.5,0,0,1,81,24.5 L81,38.488 L6,38.488 L6,24.5 A12.5,12.5,0,0,1,18.5,12" fill="#F1F1F1"/>
+<rect x="6" y="12" width="75" height="102.488" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="38.488" x2="81" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38.657" y="30.535" fill="#000" font-size="14">C</text>
+</a>
+<g class="entity" data-qualified-name="C.A" id="ent0002" data-source-line="92">
+<a target="_top" href="http://example.org" xlink:href="http://example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org" xlink:title="http://example.org">
+<rect x="12" y="49.488" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="12" y1="75.977" x2="62" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="32.17" y="68.023" fill="#000" font-size="14">A</text>
+</a>
+</g>
+</g>
+</g>
+</svg>

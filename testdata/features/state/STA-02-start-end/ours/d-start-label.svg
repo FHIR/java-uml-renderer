@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:81px;height:236px;background:#FFF;" width="81px" height="236px" viewBox="0 0 81 236" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="start_entity" data-qualified-name=".start." id="ent0001" data-source-line="16">
+<ellipse cx="31" cy="22" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0002" data-source-line="16">
+<rect x="6" y="91" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="117.488" x2="56" y2="117.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.17" y="109.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="end_entity" data-qualified-name=".end." id="ent0004" data-source-line="17">
+<ellipse cx="31" cy="207" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="31" cy="207" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="31,91,27,82,31,86,35,82,31,91" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M31,36 C31,40.583,31,55.167,31,63.5 C31,71.833,31,82.25,31,86" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="33" y="68.413" fill="#000" font-size="13" textLength="16.091">go</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk5">
+<polygon points="31,196,27,187,31,191,35,187,31,196" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M31,141 C31,145.583,31,160.167,31,168.5 C31,176.833,31,187.25,31,191" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="33" y="173.413" fill="#000" font-size="13" textLength="31.478">done</text>
+</g>
+</g>
+</svg>

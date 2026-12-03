@@ -312,6 +312,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       params.rankSep = Math.max(opts.rankSep(), 8);
       params.labelSide = ltr ? -1 : 1;
       params.reverseComponents = ltr;
+      params.unlinkedRanked = opts.unlinkedRanked();
       List<Integer> processing = new ArrayList<>(Arrays.asList(orderBox));
       processing.add(root);
       for (int l : processing) {

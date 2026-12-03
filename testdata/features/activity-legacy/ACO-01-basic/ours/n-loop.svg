@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:51px;height:252px;background:#FFF;" width="51px" height="252px" viewBox="0 0 51 252" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="start_entity" data-qualified-name="start" id="ent0001" data-source-line="66">
+<ellipse cx="20" cy="22" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<rect x="6" y="72" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="16" y="93.602" fill="#000" font-size="12">A</text>
+<rect x="7" y="142" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="17" y="163.602" fill="#000" font-size="12">B</text>
+<g class="end_entity" data-qualified-name="end" id="ent0007" data-source-line="69">
+<ellipse cx="20" cy="223" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
+<ellipse cx="20" cy="223" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="20.072,72,16.036,63.016,20.052,67,24.036,62.984,20.072,72" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M20,36 C20,39,19.991,48.833,20,54 C20.009,59.167,20.043,64.833,20.052,67" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk5">
+<polygon points="17.232,142,11.634,133.897,16.306,137.087,19.495,132.415,17.232,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M17.073,106.133 C16.536,109.122,13.978,118.907,13.85,124.066 C13.722,129.225,15.896,134.917,16.306,137.087" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0002" data-link-type="dependency" id="lnk6">
+<polygon points="23.07,106.133,28.536,114.326,23.917,111.061,20.651,115.68,23.07,106.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M23.23,142 C23.717,139.011,26.036,129.223,26.15,124.066 C26.264,118.91,24.289,113.228,23.917,111.061" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0007" data-link-type="dependency" id="lnk8">
+<polygon points="20,212,16,203,20,207,24,203,20,212" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M20.231,176.133 C20.193,179.122,20.039,188.922,20,194.066 C19.961,199.211,20,204.844,20,207" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:133px;height:302px;background:#FFF;" width="133px" height="302px" viewBox="0 0 133 302" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="start_entity" data-qualified-name="start" id="ent0001" data-source-line="1">
+<ellipse cx="59" cy="22" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<rect x="19" y="72" width="80" height="8" fill="#555"/>
+<rect x="6" y="132" width="41.984" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="16" y="153.602" fill="#000" font-size="12" textLength="21.984">Left</text>
+<rect x="66" y="132" width="50.475" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="76" y="153.602" fill="#000" font-size="12" textLength="30.475">Right</text>
+<rect x="19" y="202" width="80" height="8" fill="#555"/>
+<g class="end_entity" data-qualified-name="end" id="ent0011" data-source-line="6">
+<ellipse cx="59" cy="273" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
+<ellipse cx="59" cy="273" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="59.156,72,55.273,62.949,59.221,67,63.272,63.053,59.156,72" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M59.156,36 C59.195,39,59.378,48.833,59.389,54 C59.4,59.167,59.249,64.834,59.221,67" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk5">
+<polygon points="34.944,132,35.12,122.153,37.056,127.468,42.371,125.532,34.944,132" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M52.733,96 C51.166,99,45.945,108.755,43.332,114 C40.719,119.245,38.102,125.223,37.056,127.468" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0006" data-link-type="dependency" id="lnk7">
+<polygon points="83.552,132,76.209,125.436,81.499,127.441,83.504,122.151,83.552,132" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M65.579,96 C67.223,99,72.793,108.76,75.447,114 C78.1,119.24,80.49,125.201,81.499,127.441" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0008" data-link-type="dependency" id="lnk9">
+<polygon points="52.719,202,45.001,195.881,50.4,197.57,52.089,192.171,52.719,202" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M34.96,166.133 C36.355,169.122,40.758,178.827,43.332,184.066 C45.905,189.306,49.222,195.32,50.4,197.57" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0006" data-entity-2="ent0008" data-link-type="dependency" id="lnk10">
+<polygon points="65.593,202,66.421,192.186,68.001,197.618,73.433,196.038,65.593,202" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M83.538,166.133 C82.189,169.122,78.036,178.819,75.447,184.066 C72.857,189.314,69.242,195.359,68.001,197.618" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0008" data-entity-2="ent0011" data-link-type="dependency" id="lnk12">
+<polygon points="59.156,262,55.273,252.949,59.221,257,63.272,253.053,59.156,262" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M59.156,226 C59.195,229,59.378,238.833,59.389,244 C59.4,249.167,59.249,254.834,59.221,257" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

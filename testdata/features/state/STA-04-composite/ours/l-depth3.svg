@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:147px;height:236px;background:#FFF;" width="147px" height="236px" viewBox="0 0 147 236" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="L1" id="ent0001" data-source-line="70">
+<path d="M18.5,12 L118.5,12 A12.5,12.5,0,0,1,131,24.5 L131,38.488 L6,38.488 L6,24.5 A12.5,12.5,0,0,1,18.5,12" fill="#F1F1F1"/>
+<rect x="6" y="12" width="125" height="207.465" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="38.488" x2="131" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="60.341" y="30.535" fill="#000" font-size="14" textLength="16.317">L1</text>
+<g class="entity" data-qualified-name="L1.L2" id="ent0002" data-source-line="71">
+<path d="M24.5,49.488 L99.5,49.488 A12.5,12.5,0,0,1,112,61.988 L112,75.977 L12,75.977 L12,61.988 A12.5,12.5,0,0,1,24.5,49.488" fill="#F1F1F1"/>
+<rect x="12" y="49.488" width="100" height="154.977" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="12" y1="75.977" x2="112" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="53.841" y="68.023" fill="#000" font-size="14" textLength="16.317">L2</text>
+<g class="entity" data-qualified-name="L1.L2.L3" id="ent0003" data-source-line="72">
+<path d="M30.5,86.977 L80.5,86.977 A12.5,12.5,0,0,1,93,99.477 L93,113.465 L18,113.465 L18,99.477 A12.5,12.5,0,0,1,30.5,86.977" fill="#F1F1F1"/>
+<rect x="18" y="86.977" width="75" height="102.488" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="18" y1="113.465" x2="93" y2="113.465" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="47.341" y="105.512" fill="#000" font-size="14" textLength="16.317">L3</text>
+<g class="entity" data-qualified-name="L1.L2.L3.A" id="ent0004" data-source-line="73">
+<rect x="24" y="124.465" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="24" y1="150.953" x2="74" y2="150.953" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="44.17" y="143" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -96,6 +96,7 @@ final class LevelLayout {
     double flatLabelExtra = 4.2;
     double arcStep = 13;
     boolean reverseComponents;
+    boolean unlinkedRanked;
     int maxDummies = 400_000;
     int[] dummyBudget = {400_000};
   }
@@ -173,7 +174,7 @@ final class LevelLayout {
     List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
-      linked[i] = linkedElsewhere[i];
+      linked[i] = linkedElsewhere[i] || p.unlinkedRanked;
     }
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);

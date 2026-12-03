@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:151px;height:78px;background:#FFF;" width="151px" height="78px" viewBox="0 0 151 78" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="5">
+<rect x="85" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="85" y1="38.488" x2="135" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="105.17" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="6">
+<path d="M6,24 L6,49.311 L66.451,49.311 L66.451,42 L85,38 L66.451,34 L66.451,34 L56.451,24 L6,24" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M56.451,24 L56.451,34 L66.451,34 L56.451,24" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="41.568" fill="#000" font-size="13" textLength="39.451">a note</text>
+</g>
+</g>
+</svg>

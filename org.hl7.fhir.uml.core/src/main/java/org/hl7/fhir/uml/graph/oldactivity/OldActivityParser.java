@@ -267,6 +267,8 @@ public final class OldActivityParser {
     private final Deque<IfFrame> ifs = new ArrayDeque<>();
     /** The nodes an arrow without a source continues from. */
     private List<String> open = new ArrayList<>();
+    /** True right after an {@code endif}: the ends it left open are not carried into an enclosing branch end. */
+    private boolean justClosed;
     private String last = "";
     private int decisions;
     /** A {@code "Text" as alias} line of its own, which this syntax does not have. */
@@ -397,7 +399,8 @@ public final class OldActivityParser {
           throw GraphFail.syntax(sl);
         }
         f.hasElse = true;
-        f.thenEnds = open;
+        f.thenEnds = justClosed ? new ArrayList<>() : open;
+        justClosed = false;
         open = new ArrayList<>(List.of(f.decision));
         return;
       }
@@ -407,11 +410,13 @@ public final class OldActivityParser {
           throw GraphFail.syntax(sl);
         }
         List<String> ends = new ArrayList<>(f.hasElse ? f.thenEnds : List.of());
-        for (String o : open) {
+        // a branch that ends in a closed nested if has no open end (probe ACO-02/e)
+        for (String o : justClosed ? List.<String>of() : open) {
           if (!ends.contains(o)) {
             ends.add(o);
           }
         }
+        justClosed = true;
         // a decision that is still the only open end has no branch that continues: keep it
         open = ends;
         return;
@@ -440,6 +445,7 @@ public final class OldActivityParser {
 
     private void decision(String text, String alias, SourceLine sl) {
       count();
+      justClosed = false;
       String id = alias != null ? alias : "if" + (++decisions);
       Node n = new Node(id, text, Kind.DECISION, "", partition(), false, sl);
       nodes.put(id, n);
@@ -453,6 +459,7 @@ public final class OldActivityParser {
 
     private void link(Parsed p, SourceLine sl) {
       count();
+      justClosed = false;
       boolean reversed = p.arrow().reversed();
       Op srcOp = reversed ? p.right() : p.left();
       Op dstOp = reversed ? p.left() : p.right();

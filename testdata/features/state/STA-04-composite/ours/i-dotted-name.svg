@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:166px;height:239px;background:#FFF;" width="166px" height="239px" viewBox="0 0 166 239" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Task" id="ent0003">
+<path d="M26.5,4 L145.5,4 A12.5,12.5,0,0,1,158,16.5 L158,25.488 L14,25.488 L14,16.5 A12.5,12.5,0,0,1,26.5,4" fill="#F1F1F1"/>
+<rect x="14" y="4" width="144" height="211" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="14" y1="25.488" x2="158" y2="25.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="68.667" y="17.535" fill="#000" font-size="14" textLength="34.665" font-weight="700">Task</text>
+</g>
+<g class="cluster" data-qualified-name="Task.status" id="ent0004">
+<path d="M42.5,41.988 L129.5,41.988 A12.5,12.5,0,0,1,142,54.488 L142,63.477 L30,63.477 L30,54.488 A12.5,12.5,0,0,1,42.5,41.988" fill="#F1F1F1"/>
+<rect x="30" y="41.988" width="112" height="157" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="30" y1="63.477" x2="142" y2="63.477" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="63.698" y="55.523" fill="#000" font-size="14" textLength="44.604" font-weight="700">status</text>
+</g>
+<g class="entity" data-qualified-name="Task.status.active" id="ent0001" data-source-line="55">
+<path d="M58.5,79.977 L113.438,79.977 A12.5,12.5,0,0,1,125.938,92.477 L125.938,106.465 L46,106.465 L46,92.477 A12.5,12.5,0,0,1,58.5,79.977" fill="#F1F1F1"/>
+<rect x="46" y="79.977" width="79.938" height="102.488" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="46" y1="106.465" x2="125.938" y2="106.465" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="66.354" y="98.512" fill="#000" font-size="14" textLength="39.231">active</text>
+<g class="entity" data-qualified-name="Task.status.active.Inner" id="ent0002" data-source-line="56">
+<rect x="52" y="117.465" width="54.938" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="52" y1="143.953" x2="106.938" y2="143.953" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="62" y="136" fill="#000" font-size="14" textLength="34.938">Inner</text>
+</g>
+</g>
+</g>
+</svg>

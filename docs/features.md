@@ -32,7 +32,7 @@ The CLS rows are `In progress` as of WP-3.8. The class parser and model agree wi
 
 The OBJ-01 to OBJ-04 rows are `In progress` as of WP-3.9 (parser half): the object parser and model agree with the oracle on every object probe and every corpus object file ([decision 1000](decisions/1000-object-parser-and-model.md)); layout and drawing are not built, so the renderer reports object diagrams as not yet supported.
 
-The STA-01 to STA-07 and ACO-01 to ACO-04 rows are `In progress` as of WP-4.6 and WP-4.7: the state parser and the legacy-activity (`(*)`) parser agree with the oracle on every probe and corpus file of their kind ([decision 0900](decisions/0900-state-parser-and-model.md), [decision 0901](decisions/0901-legacy-activity-parser-and-model.md), dispatch in [decision 0902](decisions/0902-state-and-legacy-dispatch.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported (the three quoted-arrow files keep the placeholder drawing of decision 0320).
+The STA-01 to STA-07 and ACO-01 to ACO-04 rows are `In progress` as of WP-4.6 and WP-4.7 (drawing half): the state and legacy-activity (`(*)`) parsers agree with the oracle on every probe and corpus file of their kind ([decision 0900](decisions/0900-state-parser-and-model.md), [decision 0901](decisions/0901-legacy-activity-parser-and-model.md), dispatch in [decision 0902](decisions/0902-state-and-legacy-dispatch.md)), and `StateRenderer` and `OldActivityRenderer` draw them through the layered layout engine ([decision 0910](decisions/0910-state-renderer.md), [decision 0911](decisions/0911-legacy-activity-renderer.md), shared helpers in [decision 0912](decisions/0912-shared-graph-drawing.md)). Of the 14 corpus state files, T0 14, T1 11 and graph T2 10 pass; of the 8 legacy activity files, T0 8, T1 8 and T2 7. The 8 state probe cases pass T0 8, T1 8, T2 8 and the 4 legacy probe cases T0 4, T1 4, T2 4 (every one of the 98 state and 44 legacy images passes every tier on its own; the oracle's per-folder error status only hides this in the folder totals). The three quoted-arrow files keep the placeholder drawing of decision 0320. A row moves to `Done` once its feature cases pass exact geometry as well.
 The CMP rows are `In progress` as of WP-4.3/4.4: the description parser and model agree with the oracle on every description probe and corpus file, and the shape library reproduces the stored outlines ([decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported.
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
@@ -278,13 +278,13 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| STA-01 | `state`, with alias and description lines `State : text` | 14 / 11 | Core. | P1 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-02 | Start and end `[*]` | ~13 | — | P1 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-06 | Concurrent regions `--`, `\|\|` | 0 (M0) | Not used in any of the 15 state diagrams. | P3 | In progress (parser and model done, decision 0900; drawing pending) |
-| STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | In progress (parser and model done, decision 0900; drawing pending) |
+| STA-01 | `state`, with alias and description lines `State : text` | 14 / 11 | Core. | P1 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-02 | Start and end `[*]` | ~13 | — | P1 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-06 | Concurrent regions `--`, `\|\|` | 0 (M0) | Not used in any of the 15 state diagrams. | P3 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
+| STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | In progress (parser, model and drawing done, decisions 0900, 0910; exact geometry open) |
 
 ## 11. Activity diagrams, new syntax — 50 files, 29 repos (M2)
 
@@ -311,10 +311,10 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | In progress (parser and model done, decision 0901; drawing pending) |
-| ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | In progress (parser and model done, decision 0901; drawing pending) |
-| ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | In progress (parser and model done, decision 0901; drawing pending) |
-| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | bars 0; `partition` 4 / 2 (M0) | Counted over the 20 activity files that use no `start`. | P2 | In progress (parser and model done, decision 0901; drawing pending) |
+| ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | In progress (parser, model and drawing done, decisions 0901, 0911; exact geometry open) |
+| ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | In progress (parser, model and drawing done, decisions 0901, 0911; exact geometry open) |
+| ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | In progress (parser, model and drawing done, decisions 0901, 0911; exact geometry open) |
+| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | bars 0; `partition` 4 / 2 (M0) | Counted over the 20 activity files that use no `start`. | P2 | In progress (parser, model and drawing done, decisions 0901, 0911; exact geometry open) |
 
 ## 13. Mindmap, WBS, JSON, YAML (M2)
 

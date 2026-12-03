@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:190px;height:131px;background:#FFF;" width="190px" height="131px" viewBox="0 0 190 131" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="C" id="ent0001" data-source-line="47">
+<path d="M18.5,12 L68.5,12 A12.5,12.5,0,0,1,81,24.5 L81,38.488 L6,38.488 L6,24.5 A12.5,12.5,0,0,1,18.5,12" fill="#FFC0CB"/>
+<path d="M6,38.488 L81,38.488 L81,101.988 A12.5,12.5,0,0,1,68.5,114.488 L18.5,114.488 A12.5,12.5,0,0,1,6,101.988 L6,38.488" fill="#FFC0CB"/>
+<rect x="6" y="12" width="75" height="102.488" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="38.488" x2="81" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38.657" y="30.535" fill="#000" font-size="14">C</text>
+<g class="entity" data-qualified-name="C.A" id="ent0002" data-source-line="48">
+<rect x="12" y="49.488" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="12" y1="75.977" x2="62" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="32.17" y="68.023" fill="#000" font-size="14">A</text>
+</g>
+</g>
+<g class="entity" data-qualified-name="D" id="ent0003" data-source-line="50">
+<path d="M111.5,12 L161.5,12 A12.5,12.5,0,0,1,174,24.5 L174,38.488 L99,38.488 L99,24.5 A12.5,12.5,0,0,1,111.5,12" fill="#FF0"/>
+<path d="M99,38.488 L174,38.488 L174,101.988 A12.5,12.5,0,0,1,161.5,114.488 L111.5,114.488 A12.5,12.5,0,0,1,99,101.988 L99,38.488" fill="#FF0"/>
+<rect x="99" y="12" width="75" height="102.488" fill="none" style="stroke:#F00;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="99" y1="38.488" x2="174" y2="38.488" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="131.257" y="30.535" fill="#000" font-size="14">D</text>
+<g class="entity" data-qualified-name="D.B" id="ent0004" data-source-line="51">
+<rect x="105" y="49.488" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="105" y1="75.977" x2="155" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="125.974" y="68.023" fill="#000" font-size="14">B</text>
+</g>
+</g>
+</g>
+</svg>
