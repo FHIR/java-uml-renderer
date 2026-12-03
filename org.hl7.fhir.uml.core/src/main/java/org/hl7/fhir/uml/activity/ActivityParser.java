@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.Themes;
 
 /**
  * Hand-written, line-oriented parser for new-syntax activity diagrams (docs/spec/activity.md sections 1 to 14). The
@@ -363,8 +364,10 @@ public final class ActivityParser {
         return true;
       }
       if (l.startsWith("!theme") || l.startsWith("!pragma") || l.startsWith("!")) {
-        if (l.matches("!theme\\s+plain(\\s.*)?")) {
-          plain = true;
+        if (Themes.isThemeLine(t)) {
+          // replayed with the skinparams in source order, so the theme sits at its position (decision 1100)
+          directives.add(sl);
+          plain = Themes.parse(t).flatMap(Themes::resolve).map(th -> th.name().equals("plain")).orElse(plain);
         }
         return true;
       }

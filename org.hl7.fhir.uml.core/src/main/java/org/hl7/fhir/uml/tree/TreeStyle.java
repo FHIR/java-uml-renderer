@@ -133,6 +133,17 @@ final class TreeStyle {
       margin = new double[] {0, 0, 0, 0};
     }
     if (!boxless) {
+      // a theme that pads boxes (spacelab: 15) sets it as a theme-only value; a style block still wins below
+      double tp = number(skin("themenodepadding"), 0);
+      if (tp > 0) {
+        padding = new double[] {tp, tp, tp, tp};
+      }
+      double tm = number(skin("themenodemargin"), -1);
+      if (tm >= 0 && !wbs) {
+        margin = new double[] {tm, tm, tm, tm};
+      }
+    }
+    if (!boxless) {
       Optional<String> pv = sheet.get(q, "padding");
       if (pv.isPresent()) {
         padding = box(pv.get(), padding, true);
@@ -177,6 +188,20 @@ final class TreeStyle {
     double w = number(sheet.get(q, "linethickness").or(() -> skin("arrowthickness")), wbs ? 1.5 : 1);
     double dash = number(sheet.get(q, "linestyle"), 0);
     return dash > 0 ? Stroke.dashed(p, w, dash, dash) : Stroke.of(p, w);
+  }
+
+  /**
+   * The margin around the whole diagram: 10, or the margin of the nodes a theme sets (plain: 5), which the canvas
+   * edge follows (THM-06/plain).
+   */
+  double canvasMargin() {
+    double tm = number(skin("themenodemargin"), -1);
+    return tm >= 0 && !wbs ? tm : 10;
+  }
+
+  /** The colour links are drawn in when the document or a theme sets {@code hyperlinkColor}, else null. */
+  Paint hyperlinkColour() {
+    return skin("hyperlinkcolor").map(this::styleColour).orElse(null);
   }
 
   /** The colour of the canvas from a {@code root} rule, or null when none sets it. */

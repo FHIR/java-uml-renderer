@@ -36,11 +36,13 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.furniture.TextDrawing;
 import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.style.StyleResolver;
 import org.hl7.fhir.uml.style.StyleSheet;
+import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -100,7 +102,12 @@ public final class TreeRenderer {
         TreeLayout.Result lr = new TreeLayout(ts, measurer, vertical).layout(d);
         body = new TreeDrawing(ts, measurer, vertical).draw(lr);
       }
-      var cmd = shiftLines(d.commands());
+      Paint link = ts.hyperlinkColour();
+      if (link != null) {
+        body = new Body(TextDrawing.withLinkColour(body.elements(), link), body.canvasWidth(), body.canvasHeight(),
+            body.naturalWidth(), body.naturalHeight(), body.bottomSlack());
+      }
+      var cmd = shiftLines(d.commands().withThemeScale(Themes.find(d.theme()).orElse(null)));
       if (cmd.title() != null || cmd.header() != null || cmd.footer() != null || cmd.caption() != null
           || cmd.legend() != null) {
         // furniture works from the unrounded body size (the frame it centres over is the natural width minus 1)

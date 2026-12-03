@@ -64,14 +64,6 @@ final class ActStyle {
     return plain;
   }
 
-  /** The built-in {@code plain} theme as seen in the stored output (decision 0322). */
-  static org.hl7.fhir.uml.style.SkinparamStore plainTheme() {
-    return new org.hl7.fhir.uml.style.SkinparamStore()
-        .set("activitybackgroundcolor", "#FFFFFF").set("activitybordercolor", "#000000")
-        .set("activityborderthickness", "1").set("arrowcolor", "#000000")
-        .set("defaultfontname", "Verdana").set("titlefontsize", "22");
-  }
-
   Paint paint(String name, Paint fallback) {
     Optional<Fill> f = r.fill(name, Selector.NONE);
     if (f.isEmpty()) {

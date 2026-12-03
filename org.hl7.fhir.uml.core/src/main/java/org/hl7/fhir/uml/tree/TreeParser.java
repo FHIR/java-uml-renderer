@@ -39,6 +39,8 @@ import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleBlockReader;
 import org.hl7.fhir.uml.style.StyleWarning;
+import org.hl7.fhir.uml.style.Theme;
+import org.hl7.fhir.uml.style.Themes;
 
 /**
  * Parses the lines of a {@code @startmindmap} or {@code @startwbs} block (docs/spec/mindmap.md sections 1 and 11):
@@ -71,7 +73,6 @@ public final class TreeParser {
   private static final Pattern SIDE = Pattern.compile("^(left|right)\\s+side$", Pattern.CASE_INSENSITIVE);
   private static final Pattern DIRECTION = Pattern
       .compile("^(left to right|right to left|top to bottom|bottom to top)\\s+direction$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern THEME = Pattern.compile("^!theme\\s+(\\S+).*$", Pattern.CASE_INSENSITIVE);
 
   private TreeParser() {
   }
@@ -172,9 +173,10 @@ public final class TreeParser {
       if (common.accept(sl.line(), raw)) {
         return i;
       }
-      Matcher th = THEME.matcher(t);
-      if (th.matches()) {
-        theme = th.group(1);
+      if (Themes.isThemeLine(t)) {
+        // a theme applies here: what it sets replaces earlier skinparams and is replaced by later ones (decision 1100)
+        Optional<Theme> th = Themes.apply(t, skin, Theme.Family.MINDMAP);
+        theme = th.map(Theme::name).orElse(theme);
         return i;
       }
       if (t.startsWith("!")) {

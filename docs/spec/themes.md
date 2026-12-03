@@ -159,3 +159,18 @@ rendering them is out of scope unless the sandbox is ever lifted (see style-bloc
 - Gradient colour pairs (`spacelab`) are copied; the rule that derives the top stop from the base is not modelled.
 - `plain` margins (title block, legend) were not measured separately from the Verdana line-height effect.
 - Verdana text widths depend on the host fonts (`font_list_hash` in `oracle.json`).
+
+## 9. Added while implementing (WP-5.1, from stored output; decisions 1100 to 1102)
+
+- `plain` mindmap (THM-06/plain, corpus `mindmap-topics`): node margin **5** instead of 10. The first node starts at x = 5,
+  the top node at y = 10, siblings are 10 apart vertically and parent to child 40 horizontally; the canvas adds 15 on the
+  right and 5 below the last node's margin.
+- `spacelab` mindmap (corpus `IG-fhir-annuaire/.../tests`): node **padding 15** before the 25/24 scale (text at 15.625,
+  box 10.417 wider and higher than with padding 10); links are `#FD7E14` underlined (default `#00F`).
+- `plain` sequence (THM-01/plain): participant heads are text width + 10 and line height + 10 (padding 5 per side instead
+  of 7), every shape sits 10 px further right, and the lifeline spacing is that of the default look (not narrowed by the
+  smaller heads). Verdana text widths match the host's Verdana exactly.
+- Sequence group frame (spacelab, vibrant): the tab keyword and the `[guard]` have separate colours (keyword `#3399F3` /
+  `#454645`, guard `#333` / `#696969`).
+- An unquoted `Verdana` (plain) is written word by word (one `text` per word and per space, single characters without
+  `textLength`); the quoted `'Verdana'` of spacelab is written as whole runs.

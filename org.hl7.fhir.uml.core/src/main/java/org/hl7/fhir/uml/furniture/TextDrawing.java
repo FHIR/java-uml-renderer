@@ -51,6 +51,28 @@ public final class TextDrawing {
 
   private TextDrawing() {}
 
+  /** The elements with the text inside every link drawn in {@code colour} ({@code skinparam hyperlinkColor}). */
+  public static List<Element> withLinkColour(List<Element> in, Paint colour) {
+    List<Element> out = new ArrayList<>(in.size());
+    for (Element e : in) {
+      if (e instanceof Anchor a) {
+        List<Element> kids = new ArrayList<>();
+        for (Element k : a.children()) {
+          kids.add(k instanceof TextRun t
+              ? new TextRun(t.x(), t.y(), t.text(), t.fontFamily(), t.fontSize(), colour, t.bold(), t.italic(),
+                  t.decoration(), t.textLength())
+              : k);
+        }
+        out.add(new Anchor(a.href(), a.tooltip(), a.target(), kids));
+      } else if (e instanceof org.hl7.fhir.uml.draw.Group g) {
+        out.add(new org.hl7.fhir.uml.draw.Group(g.markers(), g.tooltip(), withLinkColour(g.children(), colour)));
+      } else {
+        out.add(e);
+      }
+    }
+    return out;
+  }
+
   /**
    * The elements for {@code layout} placed with its top-left at {@code (ox, oy)}; text without its
    * own colour uses {@code defaultFill}.

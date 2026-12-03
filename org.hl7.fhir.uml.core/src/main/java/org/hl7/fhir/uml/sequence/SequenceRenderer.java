@@ -40,6 +40,8 @@ import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.Theme;
+import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -85,14 +87,14 @@ public final class SequenceRenderer {
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
-      replay(d.directives(), reader, common);
+      Theme theme = replay(d.directives(), reader, common, sp);
       reader.finish();
       common.finish();
-      StyleResolver style = StyleResolver.withDefaults(themeOf(d.directives()), sp);
+      StyleResolver style = StyleResolver.withDefaults(null, sp);
       SeqStyle seq = new SeqStyle(style);
       TextMeasurer spriteMeasurer = Sprites.of(d.directives(), measurer);
       SeqText text = new SeqText(spriteMeasurer);
-      CommonCommands commands = common.build();
+      CommonCommands commands = common.build().withThemeScale(theme);
       CommonSettings settings = CommonSettings.from(style);
       List<String> banner = banner(sp, d);
       int blockStart = pre.block() == null ? 0 : pre.block().startLine();
@@ -112,6 +114,13 @@ public final class SequenceRenderer {
         Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset);
         placed.banner = b;
         Body body = SequenceDrawing.draw(placed, d, seq, spriteMeasurer, blockStart);
+        double shift = seq.number("themeleftshift", seq.plain(), 0);
+        if (shift != 0) {
+          // a theme that indents the whole diagram from the left edge (plain: 10, THM-01/plain)
+          body = new Body(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), shift, 0),
+              body.canvasWidth() + shift, body.canvasHeight(), body.naturalWidth() + shift, body.naturalHeight(),
+              body.bottomSlack());
+        }
         CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
             FurnitureMetrics.SEQUENCE);
@@ -200,26 +209,17 @@ public final class SequenceRenderer {
    * line is offered to the skinparam reader first, then to the common-command reader (decisions 0012 and 0013).
    */
   /**
-   * The built-in theme a {@code !theme} line names: only {@code plain} is known. By the stored output it draws black
-   * outlines and lifelines of width 1 on white shapes (participants and notes); other themes are ignored.
+   * A {@code !theme} line writes the theme's values into {@code sp} at its position, so what was set before it is
+   * replaced and what follows wins (decision 1100). Returns the last theme applied, or null.
    */
-  private static SkinparamStore themeOf(List<Directive> directives) {
+  static Theme replay(List<Directive> directives, SkinparamReader reader, CommonCommandParser common,
+      SkinparamStore sp) {
+    Theme theme = null;
     for (Directive dv : directives) {
-      if (dv.keyword().equals("theme") && dv.text().strip().toLowerCase(Locale.ROOT).matches("plain(\\s.*)?")) {
-        return new SkinparamStore()
-            .set("participantbackgroundcolor", "#FFFFFF").set("participantbordercolor", "#000000")
-            .set("participantborderthickness", "1").set("actorbackgroundcolor", "#FFFFFF")
-            .set("actorbordercolor", "#000000").set("arrowcolor", "#000000")
-            .set("sequencelifelinebordercolor", "#000000").set("sequencelifelineborderthickness", "1")
-            .set("notebackgroundcolor", "#FFFFFF").set("notebordercolor", "#000000")
-            .set("noteborderthickness", "1");
+      if (dv.keyword().equals("theme")) {
+        theme = Themes.apply(dv.text(), sp, Theme.Family.SEQUENCE).orElse(theme);
+        continue;
       }
-    }
-    return null;
-  }
-
-  static void replay(List<Directive> directives, SkinparamReader reader, CommonCommandParser common) {
-    for (Directive dv : directives) {
       int line = dv.source() == null ? 0 : dv.source().line();
       for (String l : lines(dv)) {
         if (!reader.accept(line, l)) {
@@ -227,6 +227,7 @@ public final class SequenceRenderer {
         }
       }
     }
+    return theme;
   }
 
   private static List<String> lines(Directive dv) {

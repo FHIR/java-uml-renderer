@@ -259,7 +259,7 @@ final class SequenceLayout {
     refFont = st.look("reference", sel, 12, false).font();
     numberFont = msgFont; // the number takes the message font (corpus tewhatuora ArrowFontSize 16)
     boxFont = st.look("box", sel, 13, true).font();
-    pad = st.number("padding", sel, 0);
+    pad = st.number("padding", sel, st.number("themeparticipantpadding", sel, 0));
     boxPad = st.number("boxpadding", sel, 0);
     out.pad = pad;
     double mm = st.number("maxmessagesize", sel, 0);
