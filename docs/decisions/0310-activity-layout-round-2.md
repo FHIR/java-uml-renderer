@@ -19,7 +19,8 @@ numbers are in `docs/spec/activity.md` section 16a. Builds on 0301.
 - Unit tests: `ActivityLoopGeometryTest` pins the probe sizes. `ours/` snapshots re-approved after spot checks of
   coordinates against the official SVGs.
 
-Result at this commit: features (16 files) T0 16, T1 14, T2 8 (was 7); images T2 106/135 (was 83); corpus (47) T0 44,
+Empty-then ifs reuse the if-without-else layout; elseif chains with an else lane use 16.698 on the right for the axis but reserve 1 for the canvas.
+
+Result at this commit: features (16 files) T0 16, T1 14, T2 8 (was 7); images T2 110/135 (was 83); corpus (47) T0 44,
 T1 26, T2 9 (was 8). Still open: nested-if spacing (ACT-03/d), the bare `repeat` without `while` (ACT-05/g), `break`
-in loops (ACT-05/k, ACT-06/g), elseif chains (ACT-03/c), goto/label (ACT-14), swimlane probes (ACT-08), switch and
-fork lanes, empty `then` branch (ACT-03/j).
+in loops (ACT-05/k, ACT-06/g), nested while (ACT-06/f: exit joins the outer return line, inner first gap 32.135), `break` and empty while bodies (ACT-06/g, i; ACT-05/k), goto/label (ACT-14), swimlane probes with decisions (ACT-08/f, o), switch (case labels start at the lane axis, multi-line labels shift cases), fork lanes.

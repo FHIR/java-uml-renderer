@@ -174,7 +174,11 @@ final class ActivityLayout {
     // the canvas covers what the root flow reserved, not only what was drawn
     double reserved = 0;
     for (Item i : flow) {
-      reserved = Math.max(reserved, measureItem(i).r() - (i.node instanceof Node.If fi && extraRight(fi) == 0 && !sideBranch(fi) ? 0.5 : 0));
+      double cut = 0;
+      if (i.node instanceof Node.If fi && !sideBranch(fi)) {
+        cut = isChainWithElse(fi) ? 15.698 : extraRight(fi) == 0 ? 0.5 : 0;
+      }
+      reserved = Math.max(reserved, measureItem(i).r() - cut);
     }
     maxX = Math.max(maxX, ax + Math.min(s.r(), Math.max(reserved, 0) + 0.0001));
     maxY = Math.max(maxY, first + offsetY + s.h());
@@ -491,7 +495,7 @@ final class ActivityLayout {
     if (it.node instanceof Node.Partition pp) {
       gap = 10 + (titleDominated(pp) ? 0.453 : 0);
     }
-    if (prev != null && prev.node instanceof Node.If pi && pi.branches().size() == 2 && pi.hasElse() && !hline
+    if (prev != null && prev.node instanceof Node.If pi && effectiveBranches(pi).size() == 2 && pi.hasElse() && !hline
         && !sideBranch(pi)) {
       Size s1 = measureFlow(flow(pi.branches().get(0).body()));
       Size s2 = measureFlow(flow(pi.branches().get(1).body()));
@@ -962,9 +966,22 @@ final class ActivityLayout {
         && !endsDetached(flow(bs.get(1).body())) && !flow(bs.get(0).body()).isEmpty();
   }
 
+  /** An if whose then-branch is empty and whose else-branch is not behaves like an if without else. */
+  private List<Node.Branch> effectiveBranches(Node.If n) {
+    List<Node.Branch> bs = n.branches();
+    if (bs.size() == 2 && n.hasElse() && flow(bs.get(0).body()).isEmpty() && !flow(bs.get(1).body()).isEmpty()) {
+      return List.of(bs.get(1));
+    }
+    return bs;
+  }
+
+  private String emptyThenLabel(Node.If n) {
+    return effectiveBranches(n).size() == 1 && n.branches().size() == 2 ? n.branches().get(0).label() : null;
+  }
+
   private Size measureIf(Item it, Node.If n) {
     Hex hx = hex(n, n.branches().get(0).condition());
-    List<Node.Branch> bs = n.branches();
+    List<Node.Branch> bs = effectiveBranches(n);
     double hh = hx.h;
     if (sideBranch(n)) {
       Size side = measureFlow(flow(bs.get(0).body()));
@@ -1069,7 +1086,7 @@ final class ActivityLayout {
     } else {
       rb = Math.max(rb, axis + c.hexes.get(conds - 1).w / 2 + 12 + 15);
     }
-    rb += n.hasElse() ? 15 : 0;
+    rb += n.hasElse() ? 16.698 : 0;
     c.left = lb;
     c.right = rb;
     c.top = hexH;
@@ -1087,7 +1104,7 @@ final class ActivityLayout {
 
   private void emitIf(Item it, Node.If n, double ax, double y) {
     Hex hx = hex(n, n.branches().get(0).condition());
-    List<Node.Branch> bs = n.branches();
+    List<Node.Branch> bs = effectiveBranches(n);
     double hh = hx.h;
     double hl = ax - hx.w / 2;
     double mid = y + hh / 2;
@@ -1177,6 +1194,9 @@ final class ActivityLayout {
       }
       if (bs.get(0).label() != null) {
         branchLabel(bs.get(0).label(), ax + 4, y + hh + 10.635, false);
+      }
+      if (emptyThenLabel(n) != null) {
+        branchLabel(emptyThenLabel(n), hl + hx.w, mid - 2.32, false);
       }
       emitFlow(f, ax, top, false);
       double bottom = top + b.h();
@@ -1764,8 +1784,13 @@ final class ActivityLayout {
   }
 
   /** An if-else already reserves its two pixels in {@link #measureIf}; other decisions get them from the container. */
-  private static double extraRight(Node.If n) {
-    return n.branches().size() == 2 && n.hasElse() ? 0 : 2;
+  private boolean isChainWithElse(Node.If n) {
+    List<Node.Branch> bs = effectiveBranches(n);
+    return n.hasElse() && bs.size() > 2;
+  }
+
+  private double extraRight(Node.If n) {
+    return effectiveBranches(n).size() == 2 && n.hasElse() ? 0 : 2;
   }
 
   /** Content extent of a frame: a decision inside it asks for 10.86 more on the left and 2 more on the right. */

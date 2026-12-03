@@ -166,6 +166,18 @@ class ActivityLoopGeometryTest {
   }
 
   @Test
+  void anEmptyThenBranchDrawsLikeAnIfWithoutElse() {
+    size(svg("start\nif (Cond?) then (yes)\nelse (no)\n:B;\nendif\nstop"), 128, 243);
+  }
+
+  @Test
+  void anElseifChainWithElseKeepsItsAxis() {
+    String s = svg("start\nif (C1?) then (yes)\n:A;\nelseif (C2?) then (maybe)\n:B;\nelse (no)\n:C;\nendif\nstop");
+    size(s, 215, 228);
+    assertTrue(s.contains("cx=\"113.572\""), s);
+  }
+
+  @Test
   void emptyConditionHexagonIsTwentyFourWide() {
     String s = svg("start\nif () then (yes)\n:A;\nelse (no)\n:B;\nendif\nstop");
     size(s, 115, 215);

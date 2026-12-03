@@ -317,6 +317,8 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - **Decisions.** An empty condition draws a 24 wide hexagon but still spaces the lanes as if it were 30 (ACT-03/n). The right extent of an if-else is 2 more than its widest element (ACT-03/n, k).
   When exactly one branch ends (`stop`, `end`, `kill`, `detach`) there is **no join diamond**: the open branch drops to 5 below the lower end of the branches, bends to the axis, and the next element is 15 below that (ACT-03/k, ACT-11/i, h).
   If the **first** branch ends with `detach`/`kill`, it is drawn beside the hexagon (25.747 right of the right tip, vertically centred on the hexagon) and the other branch runs straight below, labelled like an `if` without `else` (ACT-11/c, d).
+- An if whose `then` branch is empty and whose `else` branch is not draws like an if without else around the `else` branch; the empty path carries the `then` label at the right tip (ACT-03/j).
+- An elseif chain with an else lane: the axis is the centre of the extents with the right extent 16.698 beyond the else lane's right edge, but the canvas only reserves 1 beyond the drawn edge (ACT-03/c, exact).
 - After `detach` or `kill` the next element is 10 below the previous element (ACT-11/e).
 - **Notes in frames.** When the first (last) element of a frame carries a note taller than itself, the frame's content starts at tab + 10 (not tab + 17) plus
   half the excess, and half the excess is added below; the frame is tab + 10 + note height + 12 tall for one element (corpus `cancer-common/CancerJourneyData3`, scale 0.6).
