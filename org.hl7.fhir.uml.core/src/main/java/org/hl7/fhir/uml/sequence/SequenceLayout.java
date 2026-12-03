@@ -85,6 +85,10 @@ final class SequenceLayout {
   private boolean autoActivate;
   /** Bottom of the frame closed since the last message, or NaN (a close after it no longer follows the message). */
   private double lastFrameEndY = Double.NaN;
+  /** Where a deactivation lands when a ref or frame ended after the last message, or NaN. */
+  private double afterFrameBarY = Double.NaN;
+  /** A frame opened after the last message, so an activation is no longer on that message's row. */
+  private boolean frameOpenedSinceMessage;
   private int pendingReturn = -1;
   private int msgCount;
   private Placed.Message lastMessage;
@@ -142,6 +146,10 @@ final class SequenceLayout {
   }
 
   private record Constraint(int lo, int hi, double dist) {
+  }
+
+  /** A lifecycle statement inside a frame: the participant takes part in the frame's extent. */
+  private record LifeRef(int index) {
   }
 
   private static final class NoteSpec {
@@ -523,6 +531,13 @@ final class SequenceLayout {
         returnMessage(r, frame);
       } else if (it instanceof Item.Lifecycle l) {
         lifecycle(l);
+        if (frame != null && n > 0) {
+          int li = l.participant() == null ? lastIndex() : idx(l.participant());
+          if (li >= 0) {
+            frame.contents.add(new LifeRef(li));
+            noteFrameIndices(frame, li, li);
+          }
+        }
       } else if (it instanceof Item.Note nt) {
         note(nt, frame);
       } else if (it instanceof Item.Group g) {
@@ -629,7 +644,7 @@ final class SequenceLayout {
     pm.toIndex = to;
     pm.leftTip = Tip.NONE;
     pm.rightTip = callHead != null && callHead.head() == Head.THIN && callHead.marker() == Tip.Marker.NONE
-        ? callHead : new Tip(Head.FILLED, Tip.Marker.NONE);
+        ? callHead : new Tip(Head.FILLED, callHead != null && callHead.marker() == Tip.Marker.CIRCLE ? Tip.Marker.CIRCLE : Tip.Marker.NONE);
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -747,6 +762,7 @@ final class SequenceLayout {
         // a dotted message answering no open call opens no bar (corpus ClientRegistration-dGA)
       } else {
         activate(b, pm.self ? y + 13 : y, null);
+        pm.barOpenedAfter = pm.self; // closing it at once keeps the moved loop (corpus ITI.BasicAudit IUA-processflow)
         int[] call = new int[] {b, a};
         callStack.push(call);
         callTips.put(call, callTip(pm));
@@ -770,6 +786,8 @@ final class SequenceLayout {
     }
     lastMsgY = y;
     lastFrameEndY = Double.NaN;
+    afterFrameBarY = Double.NaN;
+    frameOpenedSinceMessage = false;
     lastMessage = pm;
     lastNoteTop = Double.NaN;
     msgCount++;
@@ -981,7 +999,8 @@ final class SequenceLayout {
     }
     switch (l.action()) {
       case ACTIVATE -> {
-        boolean onLastRow = lastMessage != null && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
+        boolean onLastRow = lastMessage != null && !frameOpenedSinceMessage
+            && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
         double y = Double.isNaN(lastMsgY) ? cur + 8 : onLastRow ? lastMsgY : cur + 8;
         boolean afterSelf = onLastRow && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
             && lastMessage.y == y;
@@ -1031,9 +1050,11 @@ final class SequenceLayout {
         }
       }
       case DEACTIVATE -> {
-        deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+        deactivateAt(i, !Double.isNaN(afterFrameBarY) ? afterFrameBarY : Double.isNaN(lastMsgY) ? cur
+            : lastMsgY + (lastMessage != null && lastMessage.fromIndex != i && lastMessage.toIndex != i
+                && !lastMessage.self ? 8 : 0));
         if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
-            && !lastMessage.barOpenedAfter && Double.isNaN(lastFrameEndY)
+            && !lastMessage.barOpenedAfter && Double.isNaN(lastFrameEndY) && Double.isNaN(afterFrameBarY)
             && lastMessage.srcLevelAfter > stacks.get(i).size()) {
           // a bar closed right after a self message: the return line ends at the bar left by then
           lastMessage.srcLevelAfter = stacks.get(i).size();
@@ -1255,6 +1276,7 @@ final class SequenceLayout {
     }
     double top = cur + 12;
     f.y1 = top;
+    frameOpenedSinceMessage = true;
     String tabText = g.tabText() == null ? g.kind().name().toLowerCase(Locale.ROOT) : g.tabText();
     if (tabText.isBlank()) {
       f.degenerate = true;
@@ -1309,6 +1331,11 @@ final class SequenceLayout {
     if (n > 0) {
       // frame must start at x >= 13: terms (k, c)
       frameTerms(f, 0);
+      if (parent == null && f.maxIndex + 1 < n) {
+        // a wide tab and label keep the next lifeline 9 clear of the frame (corpus pharm-supply usecase-3)
+        constraints.add(new Constraint(f.minIndex, f.maxIndex + 1,
+            f.tabWidth + 9 + (f.label == null ? 0 : f.label.layout().width() + 15)));
+      }
     }
     out.order.add(f);
   }
@@ -1359,6 +1386,8 @@ final class SequenceLayout {
         direct = Math.min(direct, ns.i1);
       } else if (o instanceof Placed.Ref r) {
         direct = Math.min(direct, r.index1);
+      } else if (o instanceof LifeRef lr) {
+        direct = Math.min(direct, lr.index());
       }
     }
     if (direct != Integer.MAX_VALUE) {
@@ -1400,6 +1429,7 @@ final class SequenceLayout {
     pr.y1 = cur + 8;
     pr.y2 = pr.y1 + h;
     cur = pr.y2 - 3;
+    afterFrameBarY = pr.y2 + 5;
     lastBottom = Math.max(lastBottom, pr.y2);
     out.refs.add(pr);
     if (frame != null) {
@@ -1547,10 +1577,12 @@ final class SequenceLayout {
         }
         x[i] = Math.max(Math.max(base, minX[i]), fl);
         if (i > 0) {
-          // a note left of a participant starts 30 after the previous lifeline (evidence: corpus notes left of
-          // the second participant)
+          // a short-form note left of the second participant starts 30 after the previous lifeline (evidence: corpus
+          // smp-ig, fhir-cow-ig); one written 'left of X' takes no room from it, nor does one beside a wide first head
+          // (150 or more; corpus davinci-epdx bulk-p2p-exchange, gravitate-health wf-list-full)
           for (NoteSpec ns : noteSpecs) {
-            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1) {
+            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1 && ns.item.shortForm()
+                && out.heads.get(0).width < 150) {
               x[i] = Math.max(x[i], x[i - 1] + 36 + ns.tw + 20);
             }
           }
@@ -1677,7 +1709,9 @@ final class SequenceLayout {
     Map<Integer, Double> outTip = new HashMap<>();
     for (Placed.Message m : out.messages) {
       placeMessage(m, outTip);
-      maxX = Math.max(maxX, messageMaxX(m));
+      if (!m.stub || m.fromIndex < 0) {
+        maxX = Math.max(maxX, messageMaxX(m, true));
+      }
     }
     // notes
     for (NoteSpec ns : noteSpecs) {
@@ -1730,6 +1764,19 @@ final class SequenceLayout {
     for (Placed.BoxFrame bf : out.boxes) {
       maxX = Math.max(maxX, bf.x2Heads + 6.1);
       tailBottom = Math.max(tailBottom, bf.y2 + 3);
+    }
+    // a bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply usecase-3 and 8,
+    // RAD.IRA step5); alone it is 22 right of its lifeline (SEQ-04/k)
+    double stubBase = maxX;
+    for (Placed.Message m : out.messages) {
+      if (m.stub && m.fromIndex >= 0 && !Double.isNaN(m.tipRight)) {
+        double want = Math.max(stubBase - 2, out.heads.get(m.fromIndex).x + 22);
+        double d = want - m.tipRight;
+        m.tipRight += d;
+        m.x2 += d;
+        m.rx += d;
+        maxX = Math.max(maxX, want + 2);
+      }
     }
     out.maxX = maxX;
     if (out.footbox) {
@@ -1807,7 +1854,7 @@ final class SequenceLayout {
   /** Whether a bar of participant {@code i} starts inside the frame (a bar from before it does not widen it). */
   private boolean barOpenedInside(Placed.Frame f, int i) {
     for (Placed.Bar b : out.bars) {
-      if (b.index() == i && b.y1() >= f.y1 - 0.01) {
+      if (b.index() == i && b.y1() >= f.y1 - 0.01 && b.y1() <= f.y2) {
         return true;
       }
     }
@@ -1835,7 +1882,7 @@ final class SequenceLayout {
             any = true;
           }
         }
-        rightTerm = Math.max(rightTerm, messageMaxX(m) + 16);
+        rightTerm = Math.max(rightTerm, messageMaxX(m, false) + 16);
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
@@ -1845,6 +1892,10 @@ final class SequenceLayout {
       } else if (o instanceof Placed.Ref r) {
         leftTerm = Math.min(leftTerm, r.x1 - 18);
         rightTerm = Math.max(rightTerm, r.x2 + 16);
+        any = true;
+      } else if (o instanceof LifeRef lr) {
+        leftTerm = Math.min(leftTerm, out.heads.get(lr.index()).x - 16);
+        rightTerm = Math.max(rightTerm, out.heads.get(lr.index()).x + 16);
         any = true;
       } else if (o instanceof Placed.Delay) {
         any = true;
@@ -1859,7 +1910,10 @@ final class SequenceLayout {
       leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
       rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
     }
-    if (leftTerm == Double.MAX_VALUE) {
+    if (leftTerm == Double.MAX_VALUE && any) {
+      // only a delay inside: the frame is a stub centred between the outer lifelines (corpus pharm-supply usecase-8)
+      leftTerm = (out.heads.get(0).x + out.heads.get(n - 1).x) / 2 - 16;
+    } else if (leftTerm == Double.MAX_VALUE) {
       leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
     }
     f.x1 = leftTerm;
@@ -1877,7 +1931,10 @@ final class SequenceLayout {
 
   // ---- messages geometry
 
-  private double messageMaxX(Placed.Message m) {
+  private double messageMaxX(Placed.Message m, boolean canvas) {
+    if (m.stub && m.item != null && m.fromIndex >= 0) {
+      return out.heads.get(m.fromIndex).x; // a bare 'A ->' runs past the frame (corpus pharm-supply usecase-3)
+    }
     double mx = Math.max(m.x1, m.x2);
     if (!Double.isNaN(m.tipRight)) {
       mx = Math.max(mx, m.tipRight);
@@ -1941,8 +1998,8 @@ final class SequenceLayout {
       double ow = outgoingMax.getOrDefault(a, w);
       rx = lx + 7 + ow + 15 + 2;
     } else {
-      rx = lx + (m.item.toEnd() == End.UNSPECIFIED && b < 0 && a >= 0 && m.item.label() != null ? 51 : 51);
-      rx = lx + 18 + 2;
+      // 'A ->' with no target runs to the rightmost lifeline + 22 (corpus pharm-supply usecase-3; SEQ-04/k has one participant)
+      rx = (b < 0 && a >= 0 && n > 0 ? out.heads.get(n - 1).x : lx) + 18 + 2;
     }
     boolean leftIsSource = ltr;
     // shaft start (left) and end (right), with heads
@@ -2225,7 +2282,8 @@ final class SequenceLayout {
    * spaces (evidence: tab-indented notes in the corpus, a deeper line keeps the difference).
    */
   static String dedent(List<String> lines) {
-    String common = null;
+    // the cut is the smallest indentation in characters (a tab counts one, corpus davinci-epdx credential-consent-flow)
+    int minInd = Integer.MAX_VALUE;
     for (String l : lines) {
       if (l.isBlank()) {
         continue;
@@ -2234,17 +2292,9 @@ final class SequenceLayout {
       while (k < l.length() && (l.charAt(k) == ' ' || l.charAt(k) == '\t')) {
         k++;
       }
-      String ind = l.substring(0, k);
-      if (common == null) {
-        common = ind;
-      } else {
-        int c = 0;
-        while (c < common.length() && c < ind.length() && common.charAt(c) == ind.charAt(c)) {
-          c++;
-        }
-        common = common.substring(0, c);
-      }
+      minInd = Math.min(minInd, k);
     }
+    String common = minInd == Integer.MAX_VALUE ? null : " ".repeat(minInd);
     int cut = common == null ? 0 : common.length();
     StringBuilder sb = new StringBuilder();
     for (int n = 0; n < lines.size(); n++) {

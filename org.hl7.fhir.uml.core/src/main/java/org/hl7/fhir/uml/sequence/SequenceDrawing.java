@@ -587,10 +587,10 @@ final class SequenceDrawing {
     } else {
       // markers and heads at the page left end, then the right end
       if (m.markerL != Tip.Marker.NONE || !m.leftTip.isNone()) {
-        endShape(kids, m.leftTip, m.tipLeft, y, false, color, thick, strict, m.lx);
+        endShape(kids, m.leftTip, m.tipLeft, y, false, color, thick, strict, Double.NaN);
       }
       if (m.markerR != Tip.Marker.NONE || !m.rightTip.isNone()) {
-        endShape(kids, m.rightTip, m.tipRight, y, true, color, thick, strict, m.rx);
+        endShape(kids, m.rightTip, m.tipRight, y, true, color, thick, strict, Double.NaN);
       }
       kids.add(new Line(m.x1, y, m.x2, y, shaft));
     }
@@ -718,8 +718,10 @@ final class SequenceDrawing {
         return;
       }
       case CIRCLE -> {
-        double cx = lifeX + (right ? -0.5 : -0.5);
-        kids.add(new Ellipse(cx, y - 0.75 + 0.75, 4, 4, Paint.BLACK, Stroke.of(color, 1.5)));
+        // 7 behind the arrow tip, which already sits beside a bar (corpus mXDE usecase-processflow, SEQ-09/d)
+        // a self message passes the loop's return x instead: the circle is 1.5 left of it (SEQ-08/g)
+        double cx = Double.isNaN(lifeX) ? tip + (right ? 7 : -7) : lifeX - 1.5;
+        kids.add(new Ellipse(cx, y - 0.75, 4, 4, Paint.BLACK, Stroke.of(color, 1.5)));
       }
       default -> {
       }

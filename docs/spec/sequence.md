@@ -77,7 +77,7 @@ mixed input is unmeasured (section 14). A bare name `A` alone is an error (SEQ-0
 Not errors (they render): `deactivate` of something not active (SEQ-12/f); a second `destroy` (SEQ-16/h); a message to a destroyed
 participant (SEQ-16/i); an unclosed `activate` or group (SEQ-12/e, SEQ-19/s); a group with no messages (SEQ-19/j); `||0||`
 (SEQ-26/d); `====` with no text (SEQ-24/d); `....` (SEQ-25/i); a bad value of `sequenceMessageAlign`, `lifelineStrategy` or
-`actorStyle` (ignored, SEQ-31/j, SEQ-32/g, SEQ-37/g); `A ->` with no target (an 18 long stub with a head, SEQ-04/k);
+`actorStyle` (ignored, SEQ-31/j, SEQ-32/g, SEQ-37/g); `A ->` with no target (a stub with a head, SEQ-04/k, section 3.5);
 `A -> B -- : x` when nothing is active (SEQ-13/k); `note right of Zed` with an undeclared name (creates `Zed`, SEQ-21/u).
 
 ### 1.4 Warning banners drawn into the diagram
@@ -203,7 +203,7 @@ Coordinates relative to the head's left end at the message line; polygons `fill=
 | `/-` `/--`, `\-` `\--` | at the left end: `/` upper half, `\` lower half (polygons) | SEQ-09/h |
 | `//-` `//--`, `\\-` | thin half heads at the left end (`//` upper, `\\` lower) | SEQ-09/c |
 | `->x` | two crossing `line`s, stroke-width 2, 10 square, centre 5 before the lifeline; the shaft ends at the centre | SEQ-09/d |
-| `->o` | `ellipse` r=4, `fill #000`, stroke `#181818` 1.5, centre 5 before the lifeline minus...; then a filled head 4 further in | SEQ-09/d |
+| `->o` | `ellipse` r=4, `fill #000`, stroke `#181818` 1.5, centre 7 past the filled head's tip (the tip sits beside a bar, so the circle moves with it), 0.75 above the shaft; a self message puts it 1.5 left of the loop's return x (SEQ-08/g); the `return` of a `->o` call draws the circle at the caller end (corpus mXDE usecase-processflow; decision 0110) | SEQ-09/d |
 | `o->o`, `x->x`, `<->x`, `<->o` | the above at each end | SEQ-09/b, d, e |
 | `<->`, `<-->`, `<->>` | an arrow head at each end | SEQ-09/b |
 | `<<-`, `x<-`, `o<-` | reversed forms, mirrored | SEQ-09/a, h |
@@ -216,7 +216,7 @@ Dotted adds `stroke-dasharray:2,2` to the shaft only. `strictuml` removes the no
 - `[-> A : text`: the shaft starts at the left margin x=10 and ends 6 before A's lifeline. The label's **right edge** is 17 before A's lifeline; A is placed at `10 + wMax + 24` where `wMax` is the widest incoming label (SEQ-10/a: 134.41 = 10 + 100.41 + 24; the shorter label is right aligned, 62.43 to 117.41). Dotted `[-->` as usual. Works in the middle of a diagram (SEQ-10/e, f).
 - `A ->] : text`: label at lifeline + 7; the shaft ends at the same x for every outgoing message: tip = lifeline + 7 + wMax + 15 (SEQ-10/b: 136.33); canvas width `floor(tip + 12) + 1`.
 - `A <-] : text`, `[<- A : text`: mirror forms with the head at the left (SEQ-10/c).
-- `A ->? : text` is accepted (51 long stub, defaults); `A ?-> B` and `? -> A` are syntax errors (SEQ-10/d, d2, d3). `A ->` with no target is an 18 long stub with a head (SEQ-04/k).
+- `A ->? : text` is accepted (51 long stub, defaults); `A ?-> B` and `? -> A` are syntax errors (SEQ-10/d, d2, d3). `A ->` with no target is a stub with a head that runs to the right edge of the other content minus 2 and no less than 22 right of its lifeline (SEQ-04/k is the one-participant case; corpus pharm-supply usecase-3 and 8, RAD.IRA step5; decision 0110). It does not widen a frame.
 - With activation (`[-> A ++`, `A ->] --`) bars behave as for a normal message (SEQ-10/g3).
 
 ### 3.6 Arrow colour and style (SEQ-11)
@@ -234,7 +234,7 @@ Dotted adds `stroke-dasharray:2,2` to the shaft only. `strictuml` removes the no
 
 - Geometry: `rect` 10 wide, `fill="#FFF"`, stroke 1 `#181818`, centred on the lifeline; nested bars shift 5 right per level (SEQ-12/b: x = 49.69, 54.69, 59.69; heights 68, 41, 14).
 - A bar starts at the shaft y of the message that activates it (SEQ-12/a). `activate X` before any message touching X starts the bar at `headBottom + 9` = 49.49 (6 above the first unlabelled message line, SEQ-12/g, m).
-- `deactivate X` ends the bar at the y of the last message drawn before it (SEQ-12/a). `activate` directly followed by `deactivate` gives a bar 13 high (SEQ-12/h). A bar still open at the end stops 18 below the last message line (SEQ-12/e: 69.49 + 18).
+- `deactivate X` ends the bar at the y of the last message drawn before it (SEQ-12/a); 8 lower when that message does not involve X, and 5 below the bottom of a `ref` that follows it (corpus ehi-scenarios, ELGA UC_eMed_02_02; decision 0110). `activate` directly followed by `deactivate` gives a bar 13 high (SEQ-12/h). A bar still open at the end stops 18 below the last message line (SEQ-12/e: 69.49 + 18).
   A bar spans every message and nested element between its ends (SEQ-12/d).
 - `activate X #colour` fills the bar (SEQ-12/c, o, p; each nesting level has its own colour). `;line:` forms are errors (SEQ-12/n).
 - `activate` on an active participant nests (SEQ-12/b, i); the bar of a participant with a self message: 3.3.
@@ -316,6 +316,7 @@ Title text after the keyword:
   The condition text (bold 11 px) is at frame x + 5, baseline else line + 12.64.
 - Frame bottom: last inner message line + 8; a parent frame ends 14 below a nested frame's bottom (SEQ-19/h: 172.73, 186.73). After a frame the next one-line message is `bottom + 35.311` (SEQ-19/a, k). An empty frame is 27.31 high (SEQ-19/j).
 - Horizontal: left edge = leftmost lifeline of messages **inside** the frame - 16, but the participants move right until the frame starts at x >= 13 (SEQ-19/a: A at 29). Each nesting level is 19 further in on the left (13, 32, 51) and ends 25 before its parent on the right (246.25, 221.25, 196.25).
+- Round 4 (decision 0110): a bar opened **inside** the frame (between its top and bottom) is the only one that moves the left edge a further 5; the tab and the label keep the next lifeline 9 clear of the frame (`x(next) - x(min) >= tab + 9`, plus `label + 15` for a label; exact on SEQ-19/k, l); `activate` or `deactivate` inside the frame brings the participant into it; a frame with only a delay inside is a stub 16 left of the middle of the outer lifelines (corpus pharm-supply usecase-8, usecase-9); an `activate` right after the frame opens starts inside it (corpus ehi-scenarios).
   Right edge = max(right-most involved lifeline, self loop right, any message label end) + 16, tab right + 16, secondary or else label right + 16 (SEQ-19/d: 122.41 + 16 = 138.41; SEQ-19/w: 364.49 + 16; SEQ-19/l: 71 + 16 = 87).
   A frame around A and B only stops at B even if C exists (SEQ-19/k: 13 to 162.23).
 - A `note over X` in a frame ends the frame 21 past the note's right edge (symmetric with the 21 on the left; corpus tewhatuora consent-sequence, decision 0070). A `note right of` the right-most participant the frame touches keeps the next lifeline outside the frame: its distance is 5 + note width + 30.5 (corpus davinci-epdx credential-consent-flow). A `note left of` the third or a later participant may cover the lifeline before it.

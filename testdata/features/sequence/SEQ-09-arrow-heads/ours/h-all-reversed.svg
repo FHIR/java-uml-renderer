@@ -44,7 +44,7 @@
 <text x="38.83" y="95.367" fill="#000" font-size="13">b</text>
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg3" data-source-line="3">
-<ellipse cx="21.33" cy="129.42" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>
+<ellipse cx="21.33" cy="128.67" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>
 <polygon points="38.33,125.42,28.33,129.42,38.33,133.42,34.33,129.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="32.33" y1="129.42" x2="53.686" y2="129.42" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
 <text x="38.83" y="124.678" fill="#000" font-size="13">c</text>

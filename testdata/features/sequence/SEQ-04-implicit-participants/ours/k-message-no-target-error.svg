@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:50px;height:115px;background:#FFF;" width="50px" height="115px" viewBox="0 0 50 115" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:56px;height:115px;background:#FFF;" width="56px" height="115px" viewBox="0 0 56 115" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
@@ -17,8 +17,8 @@
 <text x="17" y="94.023" fill="#000" font-size="14">A</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="1">
-<polygon points="29.83,51.488,39.83,55.488,29.83,59.488,33.83,55.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="55.488" x2="35.83" y2="55.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="33.83,51.488,43.83,55.488,33.83,59.488,37.83,55.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="55.488" x2="39.83" y2="55.488" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
