@@ -226,9 +226,10 @@ class OutputCasesTest {
     assertEquals(
         expected("SEC-03-link-sanitising", "warnings.txt").stripTrailing(),
         String.join("\n", doc.warnings()));
+    // a refused target is kept only as the title (the oracle does the same, SEQ-38/n); no attribute navigates to it
     String lower = doc.text().toLowerCase(java.util.Locale.ROOT);
     for (String bad : new String[] {"javascript:", "data:", "vbscript:", "file:", "ftp:", "//evil"}) {
-      assertFalse(lower.contains(bad), bad);
+      assertFalse(lower.contains("href=\"" + bad), bad);
     }
   }
 

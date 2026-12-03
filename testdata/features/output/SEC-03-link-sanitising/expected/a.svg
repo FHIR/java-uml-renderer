@@ -16,13 +16,29 @@
 <a target="_top" href="../x/y.html" xlink:href="../x/y.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new">
 <text x="10" y="100" fill="#000" font-size="12">ok5</text>
 </a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="javascript:alert(1)" xlink:title="javascript:alert(1)">
 <text x="10" y="120" fill="#000" font-size="12">bad1</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="JaVaScRiPt:alert(1)" xlink:title="JaVaScRiPt:alert(1)">
 <text x="10" y="140" fill="#000" font-size="12">bad2</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="java&#9;script:alert(1)" xlink:title="java&#9;script:alert(1)">
 <text x="10" y="160" fill="#000" font-size="12">bad3</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="data:text/html;base64,AAAA" xlink:title="data:text/html;base64,AAAA">
 <text x="10" y="180" fill="#000" font-size="12">bad4</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="vbscript:x" xlink:title="vbscript:x">
 <text x="10" y="200" fill="#000" font-size="12">bad5</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="file:///etc/passwd" xlink:title="file:///etc/passwd">
 <text x="10" y="220" fill="#000" font-size="12">bad6</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="//evil.example/x" xlink:title="//evil.example/x">
 <text x="10" y="240" fill="#000" font-size="12">bad7</text>
+</a>
+<a target="_top" href="" xlink:href="" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="ftp://x.example/f" xlink:title="ftp://x.example/f">
 <text x="10" y="260" fill="#000" font-size="12">bad8</text>
+</a>
 </g>
 </svg>

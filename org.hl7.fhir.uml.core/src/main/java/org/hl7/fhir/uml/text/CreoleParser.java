@@ -68,7 +68,9 @@ public final class CreoleParser {
   private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
   private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
   private static final Pattern LIST = Pattern.compile("^\\s*([*#]+)\\s+(.*)$");
-  private static final Pattern ROW_COLOUR = Pattern.compile("^\\s*<#([^>]+)>\\s*(\\|.*)$");
+  /** A single star with no space after it is a bullet too (corpus gh-dicom-2); doubled stars stay bold. */
+  private static final Pattern LIST_TIGHT = Pattern.compile("^\\s*\\*([^\\s*].*)$");
+  private static final Pattern ROW_COLOUR = Pattern.compile("^\\s*<#([^>]+)>\\s*(\\|.*)$", Pattern.DOTALL);
   private static final Pattern CELL_COLOUR = Pattern.compile("^<#([^>]+)>\\s*(.*)$");
 
   private static final int MAX_LINK_DEPTH = 4;
@@ -114,18 +116,36 @@ public final class CreoleParser {
         if (isTableLine(text)) {
           List<RichText.Row> rows = new ArrayList<>();
           while (i < segs.size() && isTableLine(segs.get(i).text())) {
-            rows.add(tableRow(segs.get(i).text(), inline));
+            String rowText = segs.get(i).text();
             i++;
+            int close = rowEnd(segs, i, rowText);
+            if (close > 0) {
+              // a cell broken with \n: the following lines belong to the row until one ends with a bar
+              StringBuilder sb = new StringBuilder(rowText);
+              for (; close > 0; close--) {
+                sb.append('\n').append(segs.get(i++).text());
+              }
+              rowText = sb.toString();
+            }
+            rows.add(tableRow(rowText, inline));
           }
           out.add(new RichText.Table(rows));
           continue;
         }
         Matcher lm = LIST.matcher(text);
-        if (lm.matches()) {
+        // a blank before doubled stars makes them bold markers, not a nested bullet (corpus usecase-dispense)
+        if (lm.matches() && !(Character.isWhitespace(text.charAt(0)) && lm.group(1).length() > 1
+            && lm.group(1).charAt(0) == '*')) {
           String marks = lm.group(1);
           out.add(
               new RichText.ListItem(
                   marks.length(), marks.charAt(0) == '#', inline.line(lm.group(2), 0)));
+          i++;
+          continue;
+        }
+        Matcher tight = LIST_TIGHT.matcher(text);
+        if (tight.matches()) {
+          out.add(new RichText.ListItem(1, false, inline.line(tight.group(1), 0)));
           i++;
           continue;
         }
@@ -154,6 +174,23 @@ public final class CreoleParser {
       i++;
     }
     return new RichText(out);
+  }
+
+  /** How many following segments continue a row that does not end with a bar; 0 when none or no closing bar. */
+  private static int rowEnd(List<Segment> segs, int from, String row) {
+    if (row.strip().endsWith("|")) {
+      return 0;
+    }
+    for (int k = from; k < segs.size(); k++) {
+      String t = segs.get(k).text();
+      if (isTableLine(t)) {
+        return 0;
+      }
+      if (t.strip().endsWith("|")) {
+        return k - from + 1;
+      }
+    }
+    return 0;
   }
 
   private static boolean isTableLine(String text) {
@@ -203,15 +240,29 @@ public final class CreoleParser {
           t = cc.group(2);
         }
       }
-      List<Run> runs = inline.line(t, 0);
+      String[] lines = t.split("\n", -1);
+      List<Run> runs = inline.line(lines[0].strip(), 0);
+      List<List<Run>> more = new ArrayList<>();
+      for (int k = 1; k < lines.length; k++) {
+        more.add(inline.line(lines[k], 0));
+      }
       if (header) {
         List<Run> bold = new ArrayList<>();
         for (Run r : runs) {
           bold.add(new Run(r.text(), r.style().withBold(true)));
         }
         runs = bold;
+        List<List<Run>> boldMore = new ArrayList<>();
+        for (List<Run> extra : more) {
+          List<Run> b = new ArrayList<>();
+          for (Run r : extra) {
+            b.add(new Run(r.text(), r.style().withBold(true)));
+          }
+          boldMore.add(b);
+        }
+        more = boldMore;
       }
-      out.add(new RichText.Cell(runs, header, bg));
+      out.add(new RichText.Cell(runs, header, bg, more));
     }
     return new RichText.Row(rowColor, out);
   }
@@ -381,7 +432,7 @@ public final class CreoleParser {
     }
 
     private boolean link(String body, List<Run> out, StringBuilder buf, int depth) {
-      String[] h = linkHead(body);
+      String[] h = body.contains("[[") ? null : linkHead(body); // a link cannot hold another opener (corpus)
       if (h == null) {
         return false;
       }
@@ -395,7 +446,7 @@ public final class CreoleParser {
 
     /** Starts a link whose closing brackets are on a later line; the rest of this line is its label. */
     private boolean openLink(String body, List<Run> out, StringBuilder buf) {
-      String[] h = linkHead(body);
+      String[] h = body.contains("[[") ? null : linkHead(body);
       if (h == null) {
         return false;
       }

@@ -288,12 +288,14 @@ public final class SvgWriter {
 
   private void anchor(Anchor a, int depth) {
     String href = LinkPolicy.sanitize(a.href());
+    String tooltip = a.tooltip();
     if (href == null) {
+      // the oracle keeps the anchor and the text, empties the target and keeps the original as the title
       warnings.add("link refused (scheme or form not allowed): " + describe(a.href()));
-      for (Element c : a.children()) {
-        element(c, depth + 1);
+      href = "";
+      if (tooltip == null && a.href() != null) {
+        tooltip = a.href().strip();
       }
-      return;
     }
     out.append("<a");
     String target = target(a.target());
@@ -305,9 +307,9 @@ public final class SvgWriter {
     rawAttr("xlink:type", "simple");
     rawAttr("xlink:actuate", "onRequest");
     rawAttr("xlink:show", "new");
-    if (a.tooltip() != null) {
-      attr("title", a.tooltip());
-      attr("xlink:title", a.tooltip());
+    if (tooltip != null) {
+      attr("title", tooltip);
+      attr("xlink:title", tooltip);
     }
     out.append(">\n");
     for (Element c : a.children()) {

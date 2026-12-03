@@ -74,10 +74,18 @@ public record RichText(List<Block> blocks) {
     }
   }
 
-  /** A table cell; header cells ({@code |=}) already carry bold runs. */
-  public record Cell(List<Run> runs, boolean header, Color background) {
+  /**
+   * A table cell; header cells ({@code |=}) already carry bold runs. {@code more} holds the further lines of a cell
+   * broken with {@code \n}.
+   */
+  public record Cell(List<Run> runs, boolean header, Color background, List<List<Run>> more) {
     public Cell {
       runs = List.copyOf(runs);
+      more = List.copyOf(more);
+    }
+
+    public Cell(List<Run> runs, boolean header, Color background) {
+      this(runs, header, background, List.of());
     }
   }
 
@@ -120,6 +128,10 @@ public record RichText(List<Block> blocks) {
             }
             firstCell = false;
             appendRuns(sb, c.runs());
+            for (List<Run> extra : c.more()) {
+              sb.append('\n');
+              appendRuns(sb, extra);
+            }
           }
         }
       }
