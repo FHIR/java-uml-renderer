@@ -1264,13 +1264,13 @@ final class SequenceLayout {
     f.tabText = new Placed.Block(tab, 0, 0);
     double spaceW = g.kind() == Item.GroupKind.GROUP && g.label() != null && !g.label().isBlank() && !f.degenerate
         ? tx.width(" ", tf) : 0;
-    f.tabWidth = f.degenerate ? 45 : 45 + tab.width() + spaceW;
+    f.tabWidth = (f.degenerate ? 45 : 45 + tab.width() + spaceW) + 2 * pad;
     double lh = tx.lineHeight(tf);
-    f.tabHeight = lh + 2;
+    f.tabHeight = lh + 2 + 2 * pad; // Padding grows the tab 2N both ways (decision 0100)
     if (g.label() != null && !g.label().isBlank()) {
       f.label = new Placed.Block(bracketLabel(g.label(), g.kind() == Item.GroupKind.GROUP), 0, 0);
     }
-    cur = top + f.tabHeight + 2;
+    cur = top + f.tabHeight - 2 * pad + 2; // the taller tab is only drawn: it does not push the rows
     boolean first = true;
     for (Item.Branch br : g.branches()) {
       if (!first) {
@@ -1286,13 +1286,15 @@ final class SequenceLayout {
           cur = elseY - 3;
         }
       }
+      boolean first0 = f.elseLines.isEmpty() && f.elseTexts.isEmpty();
       first = false;
-      if (!br.items().isEmpty()) {
+      if (!br.items().isEmpty() || first0) {
+        // the first branch always moves down 2N, even an empty one (decision 0100)
         cur += 2 * pad;
       }
       walk(br.items(), f, depth + 1);
     }
-    f.y2 = cur + 8 + 2 * pad;
+    f.y2 = cur + 8;
     lastFrameEndY = f.y2;
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
@@ -1362,7 +1364,10 @@ final class SequenceLayout {
       }
     }
     if (direct != Integer.MAX_VALUE) {
-      minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
+      // a divider inside the frame makes the frame start 16 left of the head, not of the lifeline (decision 0100)
+      minX[direct] = hasDivider(f)
+          ? Math.max(minX[direct], 13 + 16 + extra + out.heads.get(direct).width / 2)
+          : Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
     }
     for (Placed.Frame c : f.children) {
       collectTerms(c, extra + 19);
@@ -1698,7 +1703,8 @@ final class SequenceLayout {
         r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
         r.x2 = Math.max(h2.x + h2.width / 2 - 2, r.x1 + w);
       } else {
-        r.x1 = h1.x - 9.03;
+        // one participant: 2 inside the head's left edge, extending right (decision 0100; 9.03 for a 22 px head)
+        r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
         r.x2 = r.x1 + w;
       }
       maxX = Math.max(maxX, r.x2 + 9);
@@ -1814,6 +1820,15 @@ final class SequenceLayout {
     return false;
   }
 
+  private static boolean hasDivider(Placed.Frame f) {
+    for (Object o : f.contents) {
+      if (o instanceof Placed.Divider) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void frameExtent(Placed.Frame f) {
     if (n == 0) {
       return;
@@ -1848,6 +1863,22 @@ final class SequenceLayout {
         any = true;
       } else if (o instanceof Placed.Delay) {
         any = true;
+      }
+    }
+    if (any && hasDivider(f)) {
+      int lo = Integer.MAX_VALUE;
+      for (Object o : f.contents) {
+        if (o instanceof Placed.Message m) {
+          for (int i : new int[] {m.fromIndex, m.toIndex}) {
+            if (i >= 0) {
+              lo = Math.min(lo, i);
+            }
+          }
+        }
+      }
+      if (lo != Integer.MAX_VALUE) {
+        Placed.Head h = out.heads.get(lo);
+        leftTerm = h.x - h.width / 2 - 16;
       }
     }
     for (Placed.Frame c : f.children) {
@@ -2097,6 +2128,10 @@ final class SequenceLayout {
       case "direction" -> {
         if (!ltr && !m.reversedSpelling()) {
           x = rx - 7 - w;
+          if (pad > 0 && m.number != null) {
+            // under skinparam Padding the right-aligned number clears the bar edge and 4N more (decision 0100)
+            x -= 5 * levR + 4 * pad;
+          }
           aligned = true;
         }
       }
@@ -2106,7 +2141,7 @@ final class SequenceLayout {
     m.labelWidth = w;
     if (m.number != null) {
       // skinparam Padding: the number moves right by twice it, the text after it by three times (corpus backport-ig)
-      m.numberX = x + 2 * pad;
+      m.numberX = x + pad;
       m.labelX = x + 3 * pad;
     } else {
       m.labelX = x + pad;
@@ -2143,6 +2178,11 @@ final class SequenceLayout {
     m.tipLeft = Double.NaN;
     m.labelX = x0 + 7 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
     m.numberX = m.labelX;
+    if (pad > 0) {
+      // skinparam Padding on a self message: the number N right, the text 3N right (corpus patient-correction)
+      m.numberX += pad;
+      m.labelX += m.number != null ? 3 * pad : pad;
+    }
     m.lx = x;
     m.rx = x;
     m.ltr = false;

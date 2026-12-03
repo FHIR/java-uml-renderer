@@ -595,7 +595,7 @@ final class SequenceDrawing {
       kids.add(new Line(m.x1, y, m.x2, y, shaft));
     }
     // label
-    double labelY = m.self ? y : y - p.pad;
+    double labelY = y - p.pad;
     TextLayout lab = m.label == null ? null : m.label.layout();
     if (m.number != null) {
       FontSpec nf = look.font().withSize(look.font().size());
@@ -859,19 +859,19 @@ final class SequenceDrawing {
     out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, Paint.NONE, Stroke.of(border, bt)));
     FontSpec tf = head.font();
     if (!f.degenerate) {
-      out.addAll(text(f.tabText.layout(), f.x1 + 15, f.y1 + baselineFor(13.57, 13, f.tabText.layout()) - SeqText.firstBaseline(f.tabText.layout()),
+      out.addAll(text(f.tabText.layout(), f.x1 + 15 + padN(), f.y1 + padN() + baselineFor(13.57, 13, f.tabText.layout()) - SeqText.firstBaseline(f.tabText.layout()),
           head.fill()));
     }
     if (f.label != null) {
-      double lx = f.x1 + tw + 15;
-      out.addAll(text(f.label.layout(), lx, f.y1 + smallBaseline(12.63, f.label.layout()) - SeqText.firstBaseline(f.label.layout()), body.fill()));
+      double lx = f.x1 + tw + 15 + padN();
+      out.addAll(text(f.label.layout(), lx, f.y1 + padN() + smallBaseline(12.63, f.label.layout()) - SeqText.firstBaseline(f.label.layout()), body.fill()));
     }
     for (int i = 0; i < f.elseLines.size(); i++) {
       double ey = f.elseLines.get(i)[0];
       out.add(new Line(f.x1, ey, f.x2, ey, Stroke.dashed(border, 1, 2, 2)));
       Placed.Block b = f.elseTexts.get(i);
       if (b != null) {
-        out.addAll(text(b.layout(), f.x1 + 5, ey + smallBaseline(12.64, b.layout()) - SeqText.firstBaseline(b.layout()), body.fill()));
+        out.addAll(text(b.layout(), f.x1 + 5 + padN(), ey + padN() + smallBaseline(12.64, b.layout()) - SeqText.firstBaseline(b.layout()), body.fill()));
       }
     }
   }
@@ -950,6 +950,11 @@ final class SequenceDrawing {
       out.add(new PathShape(pd, c, Stroke.of(Paint.NONE, 0)));
       k = last;
     }
+  }
+
+  /** The global skinparam Padding. */
+  private double padN() {
+    return p.pad;
   }
 
   private void ref(Placed.Ref r) {
