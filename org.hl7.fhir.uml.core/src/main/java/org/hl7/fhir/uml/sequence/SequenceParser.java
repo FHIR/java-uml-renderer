@@ -1276,9 +1276,30 @@ public final class SequenceParser {
       return true;
     }
 
+    /** Drops the leading whitespace every line of a multi-line block shares, counted in characters (spec 17.9). */
+    private static List<String> dedent(List<String> body) {
+      if (body.size() < 2) {
+        return body;
+      }
+      int common = Integer.MAX_VALUE;
+      for (String l : body) {
+        int k = 0;
+        while (k < l.length() && (l.charAt(k) == '\t' || l.charAt(k) == ' ')) {
+          k++;
+        }
+        common = Math.min(common, k);
+      }
+      List<String> out = new ArrayList<>();
+      for (String l : body) {
+        // a real tab is written as the escape the text layer turns into a tab stop
+        out.add((common == Integer.MAX_VALUE ? l : l.substring(common)).replace("\t", "\\t"));
+      }
+      return out;
+    }
+
     private void headerLike(String kw, String align, String text, SourceLine sl) {
       if (text.isEmpty()) {
-        List<String> body = readBlock(sl, kw);
+        List<String> body = dedent(readBlock(sl, kw));
         directives.add(new Directive(kw, align, "", body, sl));
       } else {
         directives.add(new Directive(kw, align, text, List.of(), sl));

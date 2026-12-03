@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:605px;height:313px;background:#FFF;" width="605px" height="313px" viewBox="0 0 605 313" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="11" width="250.982" height="287.885" fill="#EEF4FA" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="33" y="23.568" fill="#000" font-size="13" textLength="216.982" font-weight="700">Sender side with a long box title</text>
+<rect x="327.01" y="11" width="261.849" height="287.885" fill="#F8EEF8" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="344.01" y="23.568" fill="#000" font-size="13" textLength="227.849" font-weight="700">Receiver side with a long box title</text>
+<g class="participant-lifeline" data-qualified-name="S_EUA_MSH" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>Sender one
+(two lines)</title>
+<rect x="88.281" y="123.287" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="91.781" y1="123.287" x2="91.781" y2="199.908" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="S_AP" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>Sender two</title>
+<rect x="183.934" y="123.287" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="187.434" y1="123.287" x2="187.434" y2="199.908" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="EER" data-entity-uid="part3" id="part3-lifeline" data-source-line="5">
+<g>
+<title>EER</title>
+<rect x="298.496" y="123.287" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="301.996" y1="123.287" x2="301.996" y2="199.908" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="R_AP" data-entity-uid="part4" id="part4-lifeline" data-source-line="7">
+<g>
+<title>Receiver one</title>
+<rect x="403.686" y="123.287" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="407.186" y1="123.287" x2="407.186" y2="199.908" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="R_EUA_MSH" data-entity-uid="part5" id="part5-lifeline" data-source-line="8">
+<g>
+<title>Receiver two
+(two lines)</title>
+<rect x="509.416" y="123.287" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="512.916" y1="123.287" x2="512.916" y2="199.908" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="S_EUA_MSH" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<text x="50.838" y="103.846" fill="#000" font-size="14" textLength="75.886">Sender one</text>
+<text x="53.842" y="120.334" fill="#000" font-size="14" textLength="69.877">(two lines)</text>
+<ellipse cx="91.781" cy="38.811" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M91.781,46.811 L91.781,73.811 M78.781,54.811 L104.781,54.811 M91.781,73.811 L78.781,88.811 M91.781,73.811 L104.781,88.811" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="S_AP" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="142.723" y="91.799" width="89.421" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="149.723" y="112.334" fill="#000" font-size="14" textLength="75.421">Sender two</text>
+</g>
+<g class="participant participant-head" data-qualified-name="EER" data-entity-uid="part3" id="part3-head" data-source-line="5">
+<rect x="282.982" y="91.799" width="38.028" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="289.982" y="112.334" fill="#000" font-size="14" textLength="24.028">EER</text>
+</g>
+<g class="participant participant-head" data-qualified-name="R_AP" data-entity-uid="part4" id="part4-head" data-source-line="7">
+<rect x="357.205" y="91.799" width="99.962" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="364.205" y="112.334" fill="#000" font-size="14" textLength="85.962">Receiver one</text>
+</g>
+<g class="participant participant-head" data-qualified-name="R_EUA_MSH" data-entity-uid="part5" id="part5-head" data-source-line="8">
+<text x="467.167" y="103.846" fill="#000" font-size="14" textLength="85.497">Receiver two</text>
+<text x="474.977" y="120.334" fill="#000" font-size="14" textLength="69.877">(two lines)</text>
+<ellipse cx="512.916" cy="38.811" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M512.916,46.811 L512.916,73.811 M499.916,54.811 L525.916,54.811 M512.916,73.811 L499.916,88.811 M512.916,73.811 L525.916,88.811" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="S_EUA_MSH" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<text x="50.838" y="213.443" fill="#000" font-size="14" textLength="75.886">Sender one</text>
+<text x="53.842" y="229.932" fill="#000" font-size="14" textLength="69.877">(two lines)</text>
+<ellipse cx="91.781" cy="241.385" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M91.781,249.385 L91.781,276.385 M78.781,257.385 L104.781,257.385 M91.781,276.385 L78.781,291.385 M91.781,276.385 L104.781,291.385" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="S_AP" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="142.723" y="199.908" width="89.421" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="149.723" y="220.443" fill="#000" font-size="14" textLength="75.421">Sender two</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="EER" data-entity-uid="part3" id="part3-tail" data-source-line="5">
+<rect x="282.982" y="199.908" width="38.028" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="289.982" y="220.443" fill="#000" font-size="14" textLength="24.028">EER</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="R_AP" data-entity-uid="part4" id="part4-tail" data-source-line="7">
+<rect x="357.205" y="199.908" width="99.962" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="364.205" y="220.443" fill="#000" font-size="14" textLength="85.962">Receiver one</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="R_EUA_MSH" data-entity-uid="part5" id="part5-tail" data-source-line="8">
+<text x="467.167" y="213.443" fill="#000" font-size="14" textLength="85.497">Receiver two</text>
+<text x="474.977" y="229.932" fill="#000" font-size="14" textLength="69.877">(two lines)</text>
+<ellipse cx="512.916" cy="241.385" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M512.916,249.385 L512.916,276.385 M499.916,257.385 L525.916,257.385 M512.916,276.385 L499.916,291.385 M512.916,276.385 L525.916,291.385" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="10">
+<polygon points="175.434,148.598,185.434,152.598,175.434,156.598,179.434,152.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="91.781" y1="152.598" x2="181.434" y2="152.598" style="stroke:#181818;stroke-width:1;"/>
+<text x="98.781" y="147.856" fill="#000" font-size="13" textLength="64.372">Hand over</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part4" id="msg2" data-source-line="11">
+<polygon points="395.186,177.908,405.186,181.908,395.186,185.908,399.186,181.908" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="187.434" y1="181.908" x2="401.186" y2="181.908" style="stroke:#181818;stroke-width:1;"/>
+<text x="194.434" y="177.166" fill="#000" font-size="13" textLength="61.763">Transport</text>
+</g>
+</g>
+</svg>

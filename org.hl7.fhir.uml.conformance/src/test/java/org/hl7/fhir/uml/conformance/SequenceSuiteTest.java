@@ -88,11 +88,12 @@ class SequenceSuiteTest {
     SequenceSuite.renderCases(root, ours);
     SuiteRunner.Run run = SequenceSuite.compare("features-sequence", root, ours, OUT, false);
     assertSnapshots(root, ours);
-    // floors are the accepted result (case files, a file passes when all its images do); T0 stops at 36 and T1 at
-    // 36 because the oracle draws SEQ-04/06/11/25 probes as class, state or description diagrams (decision 0090)
-    assertTrue(total(run, "t0") >= 36, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 36, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 24, "T2 " + run.scorecard().totals());
+    // floors are the accepted result (case files, a file passes when all its images do); T0 and T1 stop at 52 of 56
+    // because the oracle draws SEQ-04/06/11/25 probes as class, state or description diagrams (decision 0090); round 7
+    // (decision 1323) moved T2 to 43 with the 16 new case files
+    assertTrue(total(run, "t0") >= 52, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 52, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 43, "T2 " + run.scorecard().totals());
   }
 
   @Test

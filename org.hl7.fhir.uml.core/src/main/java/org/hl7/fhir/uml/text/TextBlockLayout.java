@@ -433,17 +433,37 @@ public final class TextBlockLayout {
         x += p.width();
         continue;
       }
-      // a tab only advances the pen; it is never written
-      for (String part : p.text().split(String.valueOf(TextMeasurer.TAB), -1)) {
-        if (!part.isEmpty()) {
-          double w = measurer.width(part, p.font());
-          out.add(new TextLayout.Text(x, baseline, part, p.style(), p.font(), w));
-          x += w;
-        }
-        x += measurer.width(String.valueOf(TextMeasurer.TAB), p.font());
-      }
-      x -= measurer.width(String.valueOf(TextMeasurer.TAB), p.font());
+      // a tab only advances the pen to the next tab stop; it is never written
+      x = x0 + tabbed(x - x0, p, out, new double[] {x0, baseline});
     }
+  }
+
+  /** The distance between two tab stops: 32.906 in plain runs, 36.914 in bold ones (spec sequence 17.9). */
+  private static double tabStop(FontSpec f) {
+    return f.bold() ? 36.914 : 32.906;
+  }
+
+  /**
+   * Advances {@code x} (relative to the line start) over a piece holding tabs; with {@code out} the text parts are
+   * written at {@code at = {line x0, baseline}}.
+   */
+  private double tabbed(double x, Piece p, List<TextLayout.Text> out, double[] at) {
+    String[] parts = p.text().split(String.valueOf(TextMeasurer.TAB), -1);
+    double stop = tabStop(p.font());
+    for (int k = 0; k < parts.length; k++) {
+      String part = parts[k];
+      if (!part.isEmpty()) {
+        double w = measurer.width(part, p.font());
+        if (out != null) {
+          out.add(new TextLayout.Text(at[0] + x, at[1], part, p.style(), p.font(), w));
+        }
+        x += w;
+      }
+      if (k < parts.length - 1) {
+        x = (Math.floor(x / stop + 1e-9) + 1) * stop;
+      }
+    }
+    return x;
   }
 
   // ---- lines and wrapping ----
@@ -476,7 +496,7 @@ public final class TextBlockLayout {
     boolean icons = false;
     for (Piece p : v.pieces) {
       v.sprites |= p.style().icon() != null && p.style().icon().isSprite();
-      v.width += p.width();
+      v.width = p.text().indexOf(TextMeasurer.TAB) < 0 ? v.width + p.width() : tabbed(v.width, p, null, null);
       if (p.style().icon() != null) {
         icons |= p.style().icon().known();
         continue;

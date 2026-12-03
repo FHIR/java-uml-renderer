@@ -178,6 +178,9 @@ final class SequenceLayout {
     double pairNeed;
     /** An rnote holding a list is drawn as an ordinary note (decision 0130). */
     boolean asNote;
+    /** The note opened its row of '&' members (decision 1323). */
+    boolean rowFirst;
+    boolean rowClear;
   }
 
   private static final class DividerSpec {
@@ -455,14 +458,14 @@ final class SequenceLayout {
       }
       h.hasTail = out.footbox;
       out.heads.add(h);
-      if (!p.created()) {
-        maxH = Math.max(maxH, h.height);
-      }
+      // a created head taller than the rest (an actor) lowers the heads of all the others too (decision 1323)
+      maxH = Math.max(maxH, h.height);
     }
     // boxes shift the heads down
     double boxShift = 0;
-    for (Box b : d.boxes()) {
-      boxShift = Math.max(boxShift, boxHeaderHeight(b));
+    for (int bi = 0; bi < d.boxes().size(); bi++) {
+      // each level of nesting adds one title row (decision 1323)
+      boxShift = Math.max(boxShift, boxChainHeight(bi, true));
     }
     headBottom = top0 + boxShift + maxH;
     for (Placed.Head h : out.heads) {
@@ -470,6 +473,16 @@ final class SequenceLayout {
     }
     cur = n == 0 ? top0 + 31.488 : headBottom + 1;
     lastBottom = headBottom;
+  }
+
+  /** The title rows of box {@code bi} and, with {@code self}, of the boxes around it. */
+  private double boxChainHeight(int bi, boolean self) {
+    double h = 0;
+    int c = self ? bi : d.boxes().get(bi).parent();
+    for (; c >= 0; c = d.boxes().get(c).parent()) {
+      h += boxHeaderHeight(d.boxes().get(c));
+    }
+    return h;
   }
 
   private double boxHeaderHeight(Box b) {
@@ -721,10 +734,6 @@ final class SequenceLayout {
 
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
       boolean reversed) {
-    // a tab at the end of a label does not count towards its width (corpus pharm-supply)
-    if (labelRaw != null) {
-      labelRaw = labelRaw.replaceAll("(\\\\t|\\t)+$", "");
-    }
     boolean labelled = labelRaw != null && !labelRaw.isBlank();
     // number
     String number = nextNumber();
@@ -772,13 +781,27 @@ final class SequenceLayout {
     if (createPendingIdx >= 0 && b == createPendingIdx) {
       Placed.Head h = out.heads.get(b);
       h.top = y - (labelH + 6);
-      h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0);
+      h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0) - 2 * pad; // decision 1323
       h.tail = true;
     }
     boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
-        && !pm.below && !below;
+        && !pm.below && !below && rowOpen;
+    pm.rowM = y;
     if (parallel) {
-      y = lastMsgY; // '&' shares the row of the previous message (teoz, spec section 11)
+      // '&' shares the row of the previous message; the row is as tall as its tallest member (decision 1323)
+      pm.rowM = rowCur0 + 14 + labelH + 2 * pad;
+      rowMsgs.add(pm);
+      relayoutRow();
+      y = pm.y;
+    } else if (!pm.below && !below) {
+      rowMsgs.clear();
+      rowNotes.clear();
+      rowMsgs.add(pm);
+      rowCur0 = cur;
+      pm.rowM = y;
+      rowOpen = true;
+    } else {
+      rowOpen = false;
     }
     pm.y = y;
     pm.label = label == null ? null : new Placed.Block(label, 0, 0);
@@ -810,7 +833,7 @@ final class SequenceLayout {
           deactivateAt(pi, y);
           popCall(pi);
         }
-        case DESTROY -> destroy(pi, y);
+        case DESTROY -> destroy(pi, y, y + 8);
         case CREATE -> {
           // handled through createPendingIdx
         }
@@ -848,7 +871,9 @@ final class SequenceLayout {
       createPendingIdx = -1;
     }
     // vertical pitch
-    cur = parallel ? Math.max(cur, y + (pm.self ? 13 : 0)) : y + (pm.self ? 13 : 0);
+    if (!parallel) {
+      cur = y + (pm.self ? 13 : 0);
+    }
     if (below) {
       // the label hangs under the shaft and takes its height plus 2 (evidence: corpus responseMessageBelowArrow)
       cur = y + labelH + 2;
@@ -857,6 +882,7 @@ final class SequenceLayout {
     lastFrameEndY = Double.NaN;
     afterFrameBarY = Double.NaN;
     frameOpenedSinceMessage = false;
+    rowBreak = false;
     lastMessage = pm;
     unrelatedDeactivate = false;
     lastNoteTop = Double.NaN;
@@ -875,6 +901,65 @@ final class SequenceLayout {
       noteFrameIndices(frame, a, b);
     }
     addMessageConstraints(pm, totalW, reversed);
+  }
+
+
+  // ---- rows of '&' members (decision 1323)
+
+  private final List<Placed.Message> rowMsgs = new ArrayList<>();
+  private final List<NoteSpec> rowNotes = new ArrayList<>();
+  /** The cursor before the first member of the open row. */
+  private double rowCur0;
+  /** Whether the last item was a message or an {@code &} note that a further {@code &} joins. */
+  private boolean rowOpen;
+
+  /** The height of a note in a row, which is centred on the row's shaft: its text plus 10. */
+  private static double rowNoteHeight(NoteSpec ns) {
+    return ns.text.height() + 10;
+  }
+
+  /**
+   * Places the members of the open row: the shaft {@code S} is the tallest member's own shaft (a self message's loop
+   * starts 2.5 above it, so it counts 2.5 more), a note is centred on it and may lower it; the next row starts after
+   * the self loop or the note.
+   */
+  private void relayoutRow() {
+    double s = Double.NEGATIVE_INFINITY;
+    boolean anySelf = false;
+    for (Placed.Message m : rowMsgs) {
+      s = Math.max(s, m.rowM + (m.self ? 2.5 : 0));
+      anySelf |= m.self;
+    }
+    double msgShaft = s;
+    for (NoteSpec ns : rowNotes) {
+      // a note that opened the row sits where a note alone would (13 below the cursor); one that follows a message
+      // is 16.312 above that message's shaft
+      s = Math.max(s, ns.rowFirst ? rowCur0 + 13 + rowNoteHeight(ns) / 2 : msgShaft - 16.312 + rowNoteHeight(ns) / 2);
+    }
+    double next = anySelf ? s - 2.5 + 13 : s;
+    for (NoteSpec ns : rowNotes) {
+      if (ns.item.position() == Item.NotePosition.RIGHT && !ns.rowClear) {
+        // a message of the row that starts right of the note's participant clears the note by 6
+        for (Placed.Message m : rowMsgs) {
+          int lo = Math.min(m.fromIndex < 0 ? n : m.fromIndex, m.toIndex < 0 ? n : m.toIndex);
+          if (lo > ns.i1 && lo < n) {
+            constraints.add(new Constraint(ns.i1, lo, 5 + ns.w + 6));
+            ns.rowClear = true;
+          }
+        }
+      }
+    }
+    for (Placed.Message m : rowMsgs) {
+      m.y = m.self ? s - 2.5 : s;
+    }
+    for (NoteSpec ns : rowNotes) {
+      ns.y = s - rowNoteHeight(ns) / 2;
+      next = Math.max(next, ns.y + rowNoteHeight(ns) - 3);
+      lastNoteTop = ns.y;
+    }
+    cur = next;
+    lastMsgY = rowMsgs.get(rowMsgs.size() - 1).y;
+    lastBottom = Math.max(lastBottom, cur);
   }
 
   private void noteFrameIndices(Placed.Frame f, int a, int b) {
@@ -903,7 +988,8 @@ final class SequenceLayout {
       }
       // target activated: label-driven distance grows by 5
       need += 5 * pm.dstLevel + (a < b ? 0 : pm.srcLevel > 0 ? 5 : 0);
-      if (parts.get(hi).created() && b == hi && lo == hi - 1) {
+      if (parts.get(hi).created() && b == hi) {
+        // the label clears the created head's half width, however many participants the message skips (decision 1323)
         need += out.heads.get(hi).width / 2;
         constraints.add(new Constraint(lo, hi, need));
       } else if (need > 0) {
@@ -1140,7 +1226,19 @@ final class SequenceLayout {
         }
         popCall(i);
       }
-      case DESTROY -> destroy(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case DESTROY -> {
+        // the cross sits on the shaft of the last message when the participant took part in it; otherwise it has a
+        // row of its own, 17 below the cursor, and the next message is 18 lower (decision 1323)
+        boolean took = lastMessage != null && !rowBreak && !Double.isNaN(lastMsgY)
+            && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
+        if (took) {
+          destroy(i, lastMsgY, cur + 8);
+        } else {
+          destroy(i, cur + 17, cur + 8);
+          cur += 18;
+          lastBottom = Math.max(lastBottom, cur);
+        }
+      }
       case CREATE -> createPendingIdx = i;
     }
   }
@@ -1174,13 +1272,17 @@ final class SequenceLayout {
     doneBars.add(b);
   }
 
-  private void destroy(int i, double y) {
+  /** Set by a frame, divider, delay or ref: a later destroy no longer sits on the last message. */
+  private boolean rowBreak;
+
+  private void destroy(int i, double y, double end) {
     Placed.Head h = out.heads.get(i);
     if (h.destroyed) {
       return;
     }
     h.destroyed = true;
     h.destroyY = y;
+    h.destroyEnd = end;
     Deque<Bar> s = stacks.get(i);
     while (!s.isEmpty()) {
       Bar b = s.pop();
@@ -1282,7 +1384,15 @@ final class SequenceLayout {
       ns.selfMsg = lastMessage;
     }
     double yTop;
-    if (sameRow && lastMessage != null) {
+    boolean rowNote = it.sameRow() && !it.shortForm() && !it.legacySlash() && rowOpen && lastMessage != null
+        && !Double.isNaN(lastMsgY) && Double.isNaN(lastNoteTop);
+    if (rowNote) {
+      // an '&' note joins the row of the message before it and is centred on its shaft (decision 1323)
+      rowNotes.add(ns);
+      ns.sameRow = true;
+      relayoutRow();
+      yTop = ns.y;
+    } else if (sameRow && lastMessage != null) {
       yTop = lastMsgY - 16.311 - (lastMessage.labelHeight > 15.311 ? lastMessage.labelHeight - 15.311 : 0);
       ns.sameRow = true;
       if (it.sameRow() && !it.shortForm() && !Double.isNaN(lastNoteTop)) {
@@ -1300,6 +1410,18 @@ final class SequenceLayout {
     }
     lastNoteTop = yTop;
     ns.y = yTop;
+    if (!rowNote) {
+      boolean opens = !sameRow && !it.sameRow() && !it.shortForm() && lastMessage != null;
+      rowOpen = opens;
+      if (opens) {
+        // a plain note may be joined by a following '&' message (decision 1323)
+        rowMsgs.clear();
+        rowNotes.clear();
+        ns.rowFirst = true;
+        rowNotes.add(ns);
+        rowCur0 = yTop - 13;
+      }
+    }
     ns.frame = frame;
     ns.leftMin = frame == null ? 15 : 34 + 19 * frame.level;
     ns.h = h;
@@ -1321,7 +1443,8 @@ final class SequenceLayout {
       case LEFT -> leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + wExact + 6);
       case OVER -> {
         if (ns.i1 == ns.i2) {
-          minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
+          // a note over one participant that does not fit moves every lifeline right (decision 1323)
+          leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
         } else {
           // centre between the two: left edge at midpoint - wExact/2 - 0.5
           constraints.add(new Constraint(ns.i1, ns.i2, 0));
@@ -1361,6 +1484,9 @@ final class SequenceLayout {
 
   // ---- groups
 
+  /** Where the secondary label of a frame starts below the frame top. */
+  private static final double GROUP_LABEL_TOP = 2.31;
+
   private void group(Item.Group g, Placed.Frame parent, int depth) {
     Placed.Frame f = new Placed.Frame();
     f.item = g;
@@ -1376,6 +1502,7 @@ final class SequenceLayout {
     double top = cur + 12;
     f.y1 = top;
     frameOpenedSinceMessage = true;
+    rowBreak = true;
     String tabText = g.tabText() == null ? g.kind().name().toLowerCase(Locale.ROOT) : g.tabText();
     if (tabText.isBlank()) {
       f.degenerate = true;
@@ -1387,15 +1514,21 @@ final class SequenceLayout {
         ? tx.width(" ", tf) : 0;
     f.tabWidth = (f.degenerate ? 45 : 45 + tab.width() + spaceW) + 2 * pad;
     double lh = tx.lineHeight(tf);
-    f.tabHeight = lh + 2 + 2 * pad; // Padding grows the tab 2N both ways (decision 0100)
+    // a name of several lines makes the tab as many lines tall (decision 1323)
+    f.tabHeight = Math.max(lh, tab.height()) + 2 + 2 * pad; // Padding grows the tab 2N both ways (decision 0100)
     if (g.label() != null && !g.label().isBlank()) {
       f.label = new Placed.Block(bracketLabel(g.label(), g.kind() == Item.GroupKind.GROUP), 0, 0);
     }
     double headBottom = f.tabHeight - 2 * pad; // the taller tab is only drawn: it does not push the rows
-    if (f.label != null && groupSmallFont.size() >= 14) {
-      // a 14 px secondary label hangs 1.098 below the tab and pushes the rows (ELGA, defaultFontSize 14; 12 px
-      // and 11 px labels do not; decision 0100)
-      headBottom += 1.098;
+    if (f.label != null) {
+      // the secondary label hangs 2.31 below the frame top and pushes the rows when it is taller than the tab: a
+      // 14 px label by 1.098 (ELGA, decision 0100), a second 11 px line by 10.91 (decision 1323)
+      double labelH = f.label.layout().height();
+      if (labelH > 1.5 * tx.lineHeight(groupSmallFont)) {
+        headBottom = Math.max(headBottom, GROUP_LABEL_TOP + labelH);
+      } else if (groupSmallFont.size() >= 14) {
+        headBottom += 1.098;
+      }
     }
     cur = top + headBottom + 2;
     boolean first = true;
@@ -1424,6 +1557,7 @@ final class SequenceLayout {
     }
     f.y2 = cur + 8;
     lastFrameEndY = f.y2;
+    rowBreak = true;
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
     if (f.minIndex == Integer.MAX_VALUE) {
@@ -1518,6 +1652,7 @@ final class SequenceLayout {
     if (n == 0) {
       return;
     }
+    rowBreak = true;
     Placed.Ref pr = new Placed.Ref();
     pr.item = r;
     pr.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -1562,6 +1697,7 @@ final class SequenceLayout {
   }
 
   private void divider(Item.Divider dv, Placed.Frame frame) {
+    rowBreak = true;
     Placed.Divider pd = new Placed.Divider();
     pd.item = dv;
     pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
@@ -1615,6 +1751,7 @@ final class SequenceLayout {
   }
 
   private void delay(Item.Delay dl, Placed.Frame frame) {
+    rowBreak = true;
     Placed.Delay pd = new Placed.Delay();
     pd.item = dl;
     pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
@@ -1811,8 +1948,24 @@ final class SequenceLayout {
     return i >= 0 && j < c.size() && c.get(j) instanceof NoteSpec ns && ns.item.position() == Item.NotePosition.LEFT;
   }
 
+  /**
+   * Per box, how much wider its title makes it than its heads at their natural spacing (decision 1323): an outer box
+   * keeps this around its own heads however far the inner boxes push them apart.
+   */
+  private double[] boxExtra = new double[0];
+
+  private boolean hasChildBox(int bi) {
+    for (Box c : d.boxes()) {
+      if (c.parent() == bi) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void boxPadding(double[] gap) {
     List<Box> boxes = d.boxes();
+    boxExtra = new double[boxes.size()];
     for (int bi = 0; bi < boxes.size(); bi++) {
       int first = Integer.MAX_VALUE;
       int last = -1;
@@ -1837,6 +1990,7 @@ final class SequenceLayout {
         double tw = tx.label(b.title(), boxFont, Align.CENTER, 0).width();
         extra = Math.max(0, tw + 14 + 10 * (last - first + 1) - (span + 8));
       }
+      boxExtra[bi] = extra;
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
       if (first > 0 && !prevInBox) {
         gap[first - 1] += extra / 2 + BOX_PAD_BEFORE * boxPad;
@@ -1874,6 +2028,16 @@ final class SequenceLayout {
     for (Placed.Frame f : out.frames) {
       lifeEnd = Math.max(lifeEnd, cur + 18);
     }
+    for (Placed.Head h : out.heads) {
+      if (h.participant.created() && !Double.isNaN(h.top) && !h.destroyed) {
+        // the lifelines run 11 below the bottom of a created head, which can be lower than the last message
+        lifeEnd = Math.max(lifeEnd, h.top + h.height + 11);
+      }
+    }
+    for (Placed.AnchorSpan sp : out.anchorSpans) {
+      // the lifelines run 20 below the lower end of an anchor arrow (decision 1323)
+      lifeEnd = Math.max(lifeEnd, Math.max(sp.y1(), sp.y2()) + 20);
+    }
     double tailBottom = lifeEnd;
     for (Placed.Head h : out.heads) {
       boolean created = h.participant.created() && !Double.isNaN(h.top);
@@ -1881,7 +2045,7 @@ final class SequenceLayout {
         h.top = headBottom - h.height;
       }
       h.lifeStart = created ? h.top : headBottom + 1;
-      h.lifeEnd = h.destroyed ? h.destroyY + 8 : lifeEnd;
+      h.lifeEnd = h.destroyed ? h.destroyEnd : lifeEnd;
       h.tailTop = lifeEnd;
       maxX = Math.max(maxX, h.left + h.width);
       if (h.hasTail) {
@@ -1945,6 +2109,13 @@ final class SequenceLayout {
       maxX = Math.max(maxX, f.x2 + 9);
     }
     // dividers and delays
+    for (Placed.AnchorSpan sp : out.anchorSpans) {
+      double ax = sp.x(out.heads);
+      if (sp.text != null && !Double.isNaN(ax)) {
+        // the span label starts 4 right of the arrow; the canvas ends 0.6 past it (maxX carries a 10 margin)
+        maxX = Math.max(maxX, ax + 4 + sp.text.layout().width() - 9.4);
+      }
+    }
     double right = Math.max(maxX, 0);
     for (Placed.Divider dv : out.dividers) {
       if (dv.text != null) {
@@ -2034,13 +2205,17 @@ final class SequenceLayout {
       double w = span;
       if (tl != null) {
         w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
+        if (hasChildBox(bi)) {
+          // an outer box keeps its title's surplus around its own heads (decision 1323)
+          w = Math.max(w, span + boxExtra[bi]);
+        }
       }
       bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
         if (m.self && !m.reversed && m.fromIndex >= first && m.fromIndex <= last) {
-          double end = Math.max(m.loopOut + 20, m.label == null ? 0 : m.labelX + m.labelWidth + 11);
+          double end = Math.max(m.loopOut + 12, m.label == null ? 0 : m.labelX + m.labelWidth + 11);
           bf.x2 = Math.max(bf.x2, end);
         }
       }
@@ -2053,10 +2228,38 @@ final class SequenceLayout {
         }
       }
       bf.x1 = leftEdge;
-      bf.y1 = top0 + 1;
+      bf.y1 = top0 + 1 + boxChainHeight(bi, false);
       bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height + 7 : 6) + 2 * pad; // 6 without a foot row (corpus)
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
+    }
+    nestBoxes();
+  }
+
+  /**
+   * Nested boxes (decision 1323): an outer box covers the right edge of the boxes in it, and a box that holds the
+   * last head of its outer box ends where the outer box ends.
+   */
+  private void nestBoxes() {
+    Map<Integer, Placed.BoxFrame> byIndex = new HashMap<>();
+    for (Placed.BoxFrame bf : out.boxes) {
+      byIndex.put(bf.index, bf);
+    }
+    List<Placed.BoxFrame> deepFirst = new ArrayList<>(out.boxes);
+    deepFirst.sort((p, q) -> Integer.compare(q.index, p.index));
+    for (Placed.BoxFrame bf : deepFirst) {
+      Placed.BoxFrame outer = byIndex.get(bf.box.parent());
+      if (outer != null) {
+        outer.x2 = Math.max(outer.x2, bf.x2);
+        outer.x2Heads = Math.max(outer.x2Heads, bf.x2Heads);
+      }
+    }
+    for (Placed.BoxFrame bf : out.boxes) {
+      Placed.BoxFrame outer = byIndex.get(bf.box.parent());
+      if (outer != null && bf.last == outer.last) {
+        bf.x2 = outer.x2;
+        bf.x2Heads = Math.max(bf.x2Heads, outer.x2Heads);
+      }
     }
   }
 

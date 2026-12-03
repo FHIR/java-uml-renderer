@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:110px;height:174px;background:#FFF;" width="110px" height="174px" viewBox="0 0 110 174" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="16" y="11" width="95.769" height="148.598" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="42.115" y="23.568" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
-<text x="71.873" y="23.568" fill="#000" font-size="13" font-weight="700"> </text>
-<text x="76.158" y="23.568" fill="#000" font-size="13" textLength="9.496" font-weight="700" font-style="italic">it</text>
+<rect x="16" y="11" width="87.769" height="148.598" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38.115" y="23.568" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
+<text x="67.873" y="23.568" fill="#000" font-size="13" font-weight="700"> </text>
+<text x="72.158" y="23.568" fill="#000" font-size="13" textLength="9.496" font-weight="700" font-style="italic">it</text>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>
 <title>A</title>

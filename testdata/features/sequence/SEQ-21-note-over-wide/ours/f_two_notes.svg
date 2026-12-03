@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:475px;height:201px;background:#FFF;" width="475px" height="201px" viewBox="0 0 475 201" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="197.954" y="41.488" width="8" height="117.932" fill="#000" fill-opacity="0"/>
+<line x1="201.454" y1="41.488" x2="201.454" y2="159.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>B</title>
+<rect x="233.78" y="41.488" width="8" height="117.932" fill="#000" fill-opacity="0"/>
+<line x1="237.28" y1="41.488" x2="237.28" y2="159.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="189.625" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="196.625" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="226.254" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="233.254" y="30.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="189.625" y="159.42" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="196.625" y="179.955" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="226.254" y="159.42" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="233.254" y="179.955" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="225.28,66.799,235.28,70.799,225.28,74.799,229.28,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="201.454" y1="70.799" x2="231.28" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="208.454" y="66.057" fill="#000" font-size="13" textLength="11.826">hi</text>
+</g>
+<g>
+<title></title>
+<path d="M194.026,83.799 L194.026,108.799 L280.026,108.799 L280.026,93.799 L270.026,83.799 L194.026,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M270.026,83.799 L270.026,93.799 L280.026,93.799 L270.026,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="200.026" y="101.367" fill="#000" font-size="13" textLength="65.508">Short note</text>
+</g>
+<g>
+<title></title>
+<path d="M15,119.109 L15,144.109 L459,144.109 L459,129.109 L449,119.109 L15,119.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M449,119.109 L449,129.109 L459,129.109 L449,119.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="136.678" fill="#000" font-size="13" textLength="423.56">A wide note over the second participant that is longer than the gap</text>
+</g>
+</g>
+</svg>

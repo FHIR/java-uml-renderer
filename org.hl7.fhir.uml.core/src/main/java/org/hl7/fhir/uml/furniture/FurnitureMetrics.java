@@ -59,6 +59,22 @@ public record FurnitureMetrics(double inset, double frameTrim, double widthTrail
     double legendFrameExtra, double legendBottomTrail, double captionLift) {
 
   /**
+   * Whether a legend at the top sits 17 below the body top and the body 8 below it even when there is no title or
+   * header (sequence diagrams, whose furniture inset is 5; SEQ-41-legend-canvas, decision 1323).
+   */
+  public boolean legendTopLikeTitled() {
+    return inset == 5;
+  }
+
+  /**
+   * Whether {@code legend right} puts the legend 17 from the right edge of the frame although {@code legend left} is
+   * ignored (sequence diagrams: TXT-08-legend-table-families e-sequence; decision 1323).
+   */
+  public boolean legendRightHonoured() {
+    return inset == 5;
+  }
+
+  /**
    * Eleven-argument form: a legend widens the frame by its box plus 4 plus the side padding twice, and a canvas whose
    * last element is the legend reaches the usual bottom trail beyond it.
    */

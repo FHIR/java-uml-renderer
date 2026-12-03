@@ -157,9 +157,10 @@ class SequenceGeometryRound3Test {
   }
 
   @Test
-  void aTabAtTheEndOfALabelDoesNotWidenTheGap() {
+  void aTabAtTheEndOfALabelWidensTheGapToTheNextTabStop() {
+    // spec sequence 17.9 (round 7): the trailing tab reaches the next 32.906 stop; it replaces the round 3 rule
     List<Double> plain = lifelineXs(svg("participant A\nparticipant B\nA -> B : reply"));
-    List<Double> tabbed = lifelineXs(svg("participant A\nparticipant B\nA -> B : reply\\t\\t"));
-    assertEquals(plain.get(1) - plain.get(0), tabbed.get(1) - tabbed.get(0), 0.01);
+    List<Double> tabbed = lifelineXs(svg("participant A\nparticipant B\nA -> B : reply\\t"));
+    assertTrue(tabbed.get(1) - tabbed.get(0) > plain.get(1) - plain.get(0));
   }
 }

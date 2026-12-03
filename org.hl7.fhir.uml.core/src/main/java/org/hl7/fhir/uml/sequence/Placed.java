@@ -69,6 +69,8 @@ final class Placed {
     String stereotype;
     boolean destroyed;
     double destroyY;
+    /** Where the lifeline of a destroyed participant ends: 8 below the cursor at the destroy (decision 1323). */
+    double destroyEnd;
   }
 
   record Bar(int index, int level, double x, double y1, double y2, String color) {
@@ -84,6 +86,8 @@ final class Placed {
     int toIndex = -1;
     Item.Message item;
     double y;
+    /** The shaft the message has alone in its row (decision 1323). */
+    double rowM;
     double x1;
     double x2;
     /** Tips: x of the head tip at the left end and at the right end (NaN when there is none). */
@@ -212,6 +216,35 @@ final class Placed {
     Message to;
     Block text;
     int sourceLine;
+
+    /** The shaft of an anchored message: a self message's loop starts 2.5 above it (decision 1323). */
+    private static double shaft(Message m) {
+      return m.y + (m.self ? 2.5 : 0);
+    }
+
+    double y1() {
+      return shaft(from) + 2;
+    }
+
+    double y2() {
+      return shaft(to) - 2;
+    }
+
+    /** The arrow's x: the mean of the four ends, a self message ending 50 right of its lifeline. */
+    double x(List<Head> heads) {
+      double sum = 0;
+      int n = 0;
+      for (Message m : new Message[] {from, to}) {
+        for (int k = 0; k < 2; k++) {
+          int i = k == 0 ? m.fromIndex : m.toIndex;
+          if (i >= 0 && i < heads.size()) {
+            sum += heads.get(i).x + (m.self && k == 1 ? 50 : 0);
+            n++;
+          }
+        }
+      }
+      return n == 0 ? Double.NaN : sum / n;
+    }
   }
 
   static final class Delay {

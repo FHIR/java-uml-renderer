@@ -32,9 +32,9 @@
 <text x="65.099" y="122.334" fill="#000" font-size="14">B</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="2">
-<polygon points="57.125,66.799,67.125,70.799,57.125,74.799,61.125,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="70.799" x2="63.125" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.83" y="66.057" fill="#000" font-size="13" textLength="23.296">one</text>
+<polygon points="57.125,69.299,67.125,73.299,57.125,77.299,61.125,73.299" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="73.299" x2="63.125" y2="73.299" style="stroke:#181818;stroke-width:1;"/>
+<text x="28.83" y="68.557" fill="#000" font-size="13" textLength="23.296">one</text>
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part2" id="msg2" data-source-line="3">
 <line x1="69.125" y1="70.799" x2="111.125" y2="70.799" style="stroke:#181818;stroke-width:1;"/>

@@ -107,8 +107,17 @@ final class SequenceDrawing {
     for (Placed.Head h : p.heads) {
       lifeline(h);
     }
+    // the head of a created participant is written where its message is, not with the others (decision 1323)
+    java.util.Map<Placed.Message, Placed.Head> createdAt = new java.util.IdentityHashMap<>();
+    for (Placed.Message msg : p.messages) {
+      if (msg.createdTarget && msg.toIndex >= 0 && !Double.isNaN(p.heads.get(msg.toIndex).top)) {
+        createdAt.put(msg, p.heads.get(msg.toIndex));
+      }
+    }
     for (Placed.Head h : p.heads) {
-      head(h, false);
+      if (!createdAt.containsValue(h)) {
+        head(h, false);
+      }
     }
     if (p.footbox) {
       for (Placed.Head h : p.heads) {
@@ -146,6 +155,9 @@ final class SequenceDrawing {
     int k = 0;
     for (Placed.Message msg : p.messages) {
       events.add(new Object[] {msg.seq, 2, msg});
+      if (createdAt.containsKey(msg)) {
+        events.add(new Object[] {msg.seq, -1, createdAt.get(msg)});
+      }
     }
     for (Placed.Note n : p.notes) {
       events.add(new Object[] {p.noteSeq.getOrDefault(n.item(), 0), 3, n});
@@ -164,6 +176,8 @@ final class SequenceDrawing {
         delay(dl);
       } else if (o instanceof Placed.Ref r) {
         ref(r);
+      } else if (o instanceof Placed.Head ch) {
+        head(ch, false);
       } else if (o instanceof Placed.Message msg) {
         k++;
         message(msg, k);
@@ -1037,26 +1051,16 @@ final class SequenceDrawing {
 
   /** The vertical double arrow of an anchor span: x is the mean of the four end lifelines (SEQ-40/d, m). */
   private void anchorSpan(Placed.AnchorSpan sp) {
-    double sum = 0;
-    int n = 0;
-    for (Placed.Message m : new Placed.Message[] {sp.from, sp.to}) {
-      for (int i : new int[] {m.fromIndex, m.toIndex}) {
-        if (i >= 0 && i < p.heads.size()) {
-          sum += p.heads.get(i).x;
-          n++;
-        }
-      }
-    }
-    if (n == 0) {
+    double x = sp.x(p.heads);
+    if (Double.isNaN(x)) {
       return;
     }
     Selector sel = st.plain();
     Paint color = st.paint("arrowcolor", sel, LINE);
     double thick = st.number("arrowthickness", sel, 1);
     SeqStyle.Look look = st.look("arrow", sel, 13, false);
-    double x = sum / n;
-    double y1 = sp.from.y + 2;
-    double y2 = sp.to.y - 2;
+    double y1 = sp.y1();
+    double y2 = sp.y2();
     out.add(new Line(x, y1, x, y2, Stroke.of(color, thick)));
     out.add(new Polygon(List.of(new Point(x - 4, y1 + 10), new Point(x, y1), new Point(x + 4, y1 + 10),
         new Point(x, y1 + 6)), color, Stroke.of(color, thick)));

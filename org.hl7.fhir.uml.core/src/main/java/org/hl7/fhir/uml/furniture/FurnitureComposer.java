@@ -180,7 +180,7 @@ public final class FurnitureComposer {
       if (legend != null && legend.vertical() == VAlign.TOP) {
         // evidence: corpus medcomdk/ehmiTransitionsModel k1-k9 (title, then 'legend top'): the legend sits 17 below the
         // body top and the body starts 8 below the legend
-        boolean titled = tl != null || hl != null;
+        boolean titled = tl != null || hl != null || metrics.legendTopLikeTitled();
         // activity diagrams: with no title the legend starts 22 down and the body 3 below it (corpus
         // authorization-model-evaluation)
         double legendTop = shiftY + (titled ? 17 : metrics.floorCanvas() ? 22 : 12);
@@ -385,6 +385,8 @@ public final class FurnitureComposer {
       x = metrics.legendSideMargin();
     } else if (metrics.legendAlignHonoured() && a == HAlign.RIGHT) {
       x = frame - metrics.legendSideMargin() - w;
+    } else if (metrics.legendRightHonoured() && a == HAlign.RIGHT) {
+      x = frame - 17 - w;
     } else {
       x = (frame - w) / 2;
     }
