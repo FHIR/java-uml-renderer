@@ -309,6 +309,39 @@ class SequenceRendererTest {
     assertEquals(plain + 2 * 16.489, blank, 0.05);
   }
 
+  @Test
+  void aBoxStartsAtSixteenCentresItsHeadsAndPutsTheTitleAtTheTop() {
+    // evidence: SEQ-27/a (box 16, 106.198 wide, heads at 41.243 and 74.902, title baseline 23.568, C at 138.198)
+    String s = svg("box \"Group One\"\nparticipant A\nparticipant B\nend box\nparticipant C\nA -> C : x");
+    assertTrue(s.contains("<rect x=\"16\" y=\"11\" width=\"106.198\" height=\"135.598\""), s);
+    assertTrue(s.contains("<rect x=\"41.243\" y=\"30.311\""), s);
+    assertTrue(s.contains("<rect x=\"138.198\" y=\"30.311\""), s);
+    assertTrue(s.contains("y=\"23.568\""), s);
+    assertEquals(172, width(s), 0.5);
+    assertEquals(161, height(s), 0.5);
+  }
+
+  @Test
+  void aBoxWithoutATitleLowersTheHeadsByFive() {
+    // evidence: SEQ-27/d (heads at x 20 and y 15)
+    String s = svg("box\nparticipant A\nparticipant B\nend box\nA -> B : x");
+    assertTrue(s.contains("<rect x=\"20\" y=\"15\""), s);
+  }
+
+  private static String polygonPoints(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<polygon points=\"([^\"]*)\"").matcher(svg);
+    assertTrue(m.find(), svg);
+    return m.group(1);
+  }
+
+  @Test
+  void aBarClosedRightAfterASelfMessageEndsTheReturnLineAtTheLifeline() {
+    // evidence: corpus jembi/botswana-hie-fhir-ig labResults (return line ends at the lifeline x)
+    String later = svg("activate A\nA -> A : s\ndeactivate A");
+    String shortcut = svg("activate A\nA -> A -- : s");
+    assertEquals(polygonPoints(shortcut), polygonPoints(later));
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());

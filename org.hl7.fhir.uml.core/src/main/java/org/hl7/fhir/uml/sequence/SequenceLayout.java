@@ -385,7 +385,7 @@ final class SequenceLayout {
 
   private double boxHeaderHeight(Box b) {
     if (b.title() == null || b.title().isBlank()) {
-      return 4;
+      return 5;
     }
     TextLayout t = tx.label(b.title(), boxFont, Align.CENTER, 0);
     return t.height() + 5;
@@ -892,7 +892,14 @@ final class SequenceLayout {
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
         callStack.push(new int[] {i, caller < 0 ? i : caller});
       }
-      case DEACTIVATE -> deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case DEACTIVATE -> {
+        deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+        if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
+            && lastMessage.srcLevelAfter > stacks.get(i).size()) {
+          // a bar closed right after a self message: the return line ends at the bar left by then
+          lastMessage.srcLevelAfter = stacks.get(i).size();
+        }
+      }
       case DESTROY -> destroy(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
       case CREATE -> createPendingIdx = i;
     }
@@ -1336,6 +1343,7 @@ final class SequenceLayout {
         }
       }
     }
+    boxPadding(gap);
     // pairwise note needs (over two participants)
     for (NoteSpec ns : noteSpecs) {
       if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1 && ns.pairNeed > 0) {
@@ -1384,6 +1392,58 @@ final class SequenceLayout {
       h.left = x[i] - h.width / 2;
     }
     placeEverything();
+  }
+
+  /**
+   * Boxes keep their heads at the natural spacing, centre them in a box wider than the heads (a long title), start
+   * no further left than x = 16 and sit 16 before the next head or 12 before the next box (evidence: SEQ-27 probes).
+   */
+  private void boxPadding(double[] gap) {
+    List<Box> boxes = d.boxes();
+    for (int bi = 0; bi < boxes.size(); bi++) {
+      int first = Integer.MAX_VALUE;
+      int last = -1;
+      for (int i = 0; i < n; i++) {
+        for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = boxes.get(cur).parent()) {
+          if (cur == bi) {
+            first = Math.min(first, i);
+            last = Math.max(last, i);
+          }
+        }
+      }
+      if (last < 0) {
+        continue;
+      }
+      Box b = boxes.get(bi);
+      double span = out.heads.get(first).width / 2 + out.heads.get(last).width / 2;
+      for (int i = first; i < last; i++) {
+        span += gap[i];
+      }
+      double extra = 0;
+      if (b.title() != null && !b.title().isBlank()) {
+        double tw = tx.label(b.title(), boxFont, Align.CENTER, 0).width();
+        extra = Math.max(0, tw + 14 + 10 * (last - first + 1) - (span + 8));
+      }
+      boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
+      if (first > 0 && !prevInBox) {
+        gap[first - 1] += 4 + extra / 2;
+      } else if (first > 0) {
+        gap[first - 1] += extra / 2;
+      }
+      if (last + 1 < n) {
+        gap[last] += 10 + extra / 2;
+        // a self message of the last participant widens the box beyond its head: the next head clears it by 16
+        for (Placed.Message m : allMessages) {
+          if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
+            double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
+            double loop = 42 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+            double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11);
+            gap[last] = Math.max(gap[last], off + 16 + out.heads.get(last + 1).width / 2);
+          }
+        }
+      }
+      minX[first] = Math.max(minX[first], 20 + extra / 2 + out.heads.get(first).width / 2);
+    }
   }
 
   private double barRight(int lvl) {
@@ -1482,7 +1542,8 @@ final class SequenceLayout {
     out.lifeEnd = lifeEnd;
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
-      maxX = Math.max(maxX, bf.x2Heads);
+      maxX = Math.max(maxX, bf.x2Heads + 6.1);
+      tailBottom = Math.max(tailBottom, bf.y2 + 3);
     }
     out.maxX = maxX;
     maxY = tailBottom;
@@ -1529,17 +1590,17 @@ final class SequenceLayout {
       if (tl != null) {
         w = Math.max(span, tl.width() + 14 + 10 * nIn);
       }
-      bf.x1 = h1.left - 4;
+      bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
         if (m.self && !m.reversed && m.fromIndex >= first && m.fromIndex <= last) {
-          double end = Math.max(m.loopOut + 8, m.label == null ? 0 : m.labelX + m.labelWidth);
-          bf.x2 = Math.max(bf.x2, end + 12);
+          double end = Math.max(m.loopOut + 20, m.label == null ? 0 : m.labelX + m.labelWidth + 11);
+          bf.x2 = Math.max(bf.x2, end);
         }
       }
       bf.y1 = top0 + 1;
-      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 8;
+      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 7;
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
     }

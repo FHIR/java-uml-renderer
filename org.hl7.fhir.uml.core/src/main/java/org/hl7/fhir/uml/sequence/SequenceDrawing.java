@@ -308,7 +308,7 @@ final class SequenceDrawing {
     if (b.title != null) {
       SeqStyle.Look look = st.look("box", sel, 13, true);
       double ox = b.x1 + ((b.x2 - b.x1) - b.title.layout().width()) / 2;
-      out.addAll(text(b.title.layout(), ox, b.y1 + 5, look.fill()));
+      out.addAll(text(b.title.layout(), ox, b.y1, look.fill()));
     }
   }
 
