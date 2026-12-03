@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:159px;height:65px;background:#FFF;" width="159px" height="65px" viewBox="0 0 159 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:91px;height:65px;background:#FFF;" width="91px" height="65px" viewBox="0 0 91 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="o" id="ent0001" data-source-line="6">
-<rect x="6" y="12" width="136.158" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="13" y="27.535" fill="#000" font-size="14" textLength="122.158">&lt;&amp;person&gt; Name</text>
-<line x1="7" y1="32.488" x2="141.158" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="6" y="12" width="68.707" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M18.667,17.655 C17.383,17.655,16.333,18.962,16.333,20.572 C16.333,22.182,17.383,23.488,18.667,23.488 C19.95,23.488,21,22.182,21,20.572 C21,18.962,19.95,17.655,18.667,17.655 M16.228,23.488 C14.992,23.547,14,24.562,14,25.822 L14,26.988 L23.333,26.988 L23.333,25.822 C23.333,24.562,22.353,23.547,21.105,23.488 C20.475,24.2,19.612,24.655,18.667,24.655 C17.722,24.655,16.858,24.2,16.228,23.488" fill="#000"/>
+<text x="28.763" y="27.535" fill="#000" font-size="14" textLength="38.944">Name</text>
+<line x1="7" y1="32.488" x2="73.707" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 </g>
 </svg>

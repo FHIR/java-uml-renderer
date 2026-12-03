@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:65px;height:85px;background:#FFF;" width="65px" height="85px" viewBox="0 0 65 85" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="B" id="ent0001" data-source-line="17">
+<rect x="6" y="12" width="42.977" height="56.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="9" y="28.602" fill="#000" font-size="12" textLength="16.893" font-style="italic">«st</text>
+<path d="M34.689,20.133 C32.489,20.133,30.689,21.933,30.689,24.133 C30.689,26.333,32.489,28.133,34.689,28.133 C36.889,28.133,38.689,26.333,38.689,24.133 C38.689,21.933,36.889,20.133,34.689,20.133 M34.689,21.133 C36.349,21.133,37.689,22.473,37.689,24.133 C37.689,25.793,36.349,27.133,34.689,27.133 C33.029,27.133,31.689,25.793,31.689,24.133 C31.689,22.473,33.029,21.133,34.689,21.133 M34.189,22.133 L34.189,24.353 L34.349,24.483 L34.849,24.983 L35.189,25.363 L35.909,24.643 L35.529,24.303 L35.189,23.963 L35.189,22.153 L34.189,22.153" fill="#000"/>
+<text x="39.689" y="28.602" fill="#000" font-size="12" font-style="italic">»</text>
+<text x="23.462" y="44.668" fill="#000" font-size="14">B</text>
+<line x1="7" y1="52.621" x2="47.977" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="60.621" x2="47.977" y2="60.621" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

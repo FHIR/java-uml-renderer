@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:145px;height:142px;background:#FFF;" width="145px" height="142px" viewBox="0 0 145 142" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="25">
+<rect x="6" y="12" width="122.092" height="113.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="57.966" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M63.291,33.653 Q61.507,34.45,59.033,34.45 Q56.012,34.45,54.327,32.748 Q52.642,31.046,52.642,28 Q52.642,24.896,54.339,23.223 Q56.037,21.55,59.183,21.55 Q61.191,21.55,63.175,22.023 L63.175,24.024 Q60.926,23.235,59.407,23.235 Q57.464,23.235,56.41,24.468 Q55.356,25.701,55.356,27.967 Q55.356,30.191,56.489,31.437 Q57.622,32.682,59.639,32.682 Q61.449,32.682,63.291,31.769 Z" fill="#000"/>
+<text x="78.466" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="127.092" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M16.5,51.655 L16.5,55.155 L13,55.155 L13,57.488 L16.5,57.488 L16.5,60.988 L18.833,60.988 L18.833,57.488 L22.333,57.488 L22.333,55.155 L18.833,55.155 L18.833,51.655 L16.5,51.655" fill="#000"/>
+<text x="27.763" y="61.535" fill="#000" font-size="14" textLength="68.168">one space</text>
+<path d="M16.5,68.143 L16.5,71.643 L13,71.643 L13,73.977 L16.5,73.977 L16.5,77.477 L18.833,77.477 L18.833,73.977 L22.333,73.977 L22.333,71.643 L18.833,71.643 L18.833,68.143 L16.5,68.143" fill="#000"/>
+<text x="32.193" y="78.023" fill="#000" font-size="14" textLength="74.84">two spaces</text>
+<path d="M16.5,84.632 L16.5,88.132 L13,88.132 L13,90.465 L16.5,90.465 L16.5,93.965 L18.833,93.965 L18.833,90.465 L22.333,90.465 L22.333,88.132 L18.833,88.132 L18.833,84.632 L16.5,84.632" fill="#000"/>
+<text x="36.622" y="94.512" fill="#000" font-size="14" textLength="85.47">three spaces</text>
+<text x="12" y="111" fill="#000" font-size="14" textLength="48.255">trailing</text>
+<path d="M69.185,101.12 L69.185,104.62 L65.685,104.62 L65.685,106.953 L69.185,106.953 L69.185,110.453 L71.518,110.453 L71.518,106.953 L75.018,106.953 L75.018,104.62 L71.518,104.62 L71.518,101.12 L69.185,101.12" fill="#000"/>
+<line x1="7" y1="117.953" x2="127.092" y2="117.953" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

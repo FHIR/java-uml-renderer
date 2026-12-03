@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:159px;height:156px;background:#FFF;" width="159px" height="156px" viewBox="0 0 159 156" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:66px;height:156px;background:#FFF;" width="66px" height="156px" viewBox="0 0 66 156" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="a" id="ent0001" data-source-line="44">
@@ -14,7 +14,8 @@
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
 <polygon points="17.243,103,13.163,94.036,17.198,98,21.163,93.965,17.243,103" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M16.92,48.488 C16.933,53.031,16.954,67.492,17,75.744 C17.046,83.996,17.165,94.291,17.198,98" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="19" y="80.657" fill="#000" font-size="13" textLength="123.392">&lt;&amp;arrow-right&gt; go</text>
+<path d="M25.417,72.566 L25.417,74.733 L20,74.733 L20,75.816 L25.417,75.816 L25.417,77.983 L28.667,75.242 L25.417,72.566" fill="#000"/>
+<text x="33.78" y="80.657" fill="#000" font-size="13" textLength="16.091">go</text>
 </g>
 </g>
 </svg>

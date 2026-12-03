@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:139px;height:87px;background:#FFF;" width="139px" height="87px" viewBox="0 0 139 87" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="N" id="ent0001" data-source-line="7">
+<path d="M6,12 L6,70.287 L122.666,70.287 L122.666,22 L112.666,12 L6,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M112.666,12 L112.666,22 L122.666,22 L112.666,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M28.25,20.394 L28.25,23.644 L25,23.644 L25,25.811 L28.25,25.811 L28.25,29.061 L30.417,29.061 L30.417,25.811 L33.667,25.811 L33.667,23.644 L30.417,23.644 L30.417,20.394 L28.25,20.394" fill="#000"/>
+<text x="38.78" y="29.568" fill="#000" font-size="13" textLength="35.871">bullet</text>
+<text x="12" y="44.879" fill="#000" font-size="13" textLength="12.333">1.</text>
+<path d="M36.389,36.788 L35.641,37.568 L32.63,40.579 L31.752,39.734 L30.972,38.954 L29.445,40.482 L30.225,41.262 L31.85,42.887 L32.597,43.667 L33.377,42.887 L37.169,39.095 L37.949,38.315 L36.389,36.788" fill="#000"/>
+<text x="43.225" y="44.879" fill="#000" font-size="13" textLength="64.441">numbered</text>
+<path d="M16.75,51.537 L16.75,55.287 L13,55.287 L13,57.787 L16.75,57.787 L16.75,61.537 L19.25,61.537 L19.25,57.787 L23,57.787 L23,55.287 L19.25,55.287 L19.25,51.537 L16.75,51.537" fill="#000"/>
+<text x="28.944" y="62.123" fill="#000" font-size="15" textLength="63.875" font-weight="700">Heading</text>
+<ellipse cx="17.5" cy="24.81" rx="2.5" ry="2.5" fill="#000"/>
+</g>
+</g>
+</svg>

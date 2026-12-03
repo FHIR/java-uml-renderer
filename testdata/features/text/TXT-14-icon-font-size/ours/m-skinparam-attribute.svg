@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:89px;height:98px;background:#FFF;" width="89px" height="98px" viewBox="0 0 89 98" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="111">
+<rect x="6" y="12" width="66.311" height="69.588" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34.326" y="30.535" fill="#000" font-size="14">A</text>
+<line x1="7" y1="38.488" x2="71.311" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M15.25,44.838 L15.25,47.088 L13,47.088 L13,48.588 L15.25,48.588 L15.25,50.838 L16.75,50.838 L16.75,48.588 L19,48.588 L19,47.088 L16.75,47.088 L16.75,44.838 L15.25,44.838" fill="#000"/>
+<text x="22.848" y="51.189" fill="#000" font-size="9" textLength="18.787">nine</text>
+<path d="M17.5,53.088 L17.5,57.588 L13,57.588 L13,60.588 L17.5,60.588 L17.5,65.088 L20.5,65.088 L20.5,60.588 L25,60.588 L25,57.588 L20.5,57.588 L20.5,53.088 L17.5,53.088" fill="#000"/>
+<text x="28.848" y="67.689" fill="#000" font-size="9" textLength="37.463">two nine</text>
+<line x1="7" y1="73.588" x2="71.311" y2="73.588" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

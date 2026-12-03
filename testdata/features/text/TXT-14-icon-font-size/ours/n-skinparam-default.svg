@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:121px;height:102px;background:#FFF;" width="121px" height="102px" viewBox="0 0 121 102" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="119">
+<rect x="6" y="12" width="98.036" height="73.109" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="48.119" y="36.336" fill="#000" font-size="20">A</text>
+<line x1="7" y1="45.555" x2="103.036" y2="45.555" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M18,54.776 L18,59.776 L13,59.776 L13,63.109 L18,63.109 L18,68.109 L21.333,68.109 L21.333,63.109 L26.333,63.109 L26.333,59.776 L21.333,59.776 L21.333,54.776 L18,54.776" fill="#000"/>
+<text x="33.661" y="68.891" fill="#000" font-size="20" textLength="64.375">twenty</text>
+<line x1="7" y1="77.109" x2="103.036" y2="77.109" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

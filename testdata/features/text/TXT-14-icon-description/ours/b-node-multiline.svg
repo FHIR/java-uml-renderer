@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:113px;height:91px;background:#FFF;" width="113px" height="91px" viewBox="0 0 113 91" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="N" id="ent0001" data-source-line="7">
+<polygon points="6,22,16,12,96.852,12,96.852,64.977,86.852,74.977,6,74.977,6,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="86.852" y1="22" x2="96.852" y2="12" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="22" x2="86.852" y2="22" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="86.852" y1="22" x2="86.852" y2="74.977" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M25.5,35.655 L25.5,39.155 L22,39.155 L22,41.488 L25.5,41.488 L25.5,44.988 L27.833,44.988 L27.833,41.488 L31.333,41.488 L31.333,39.155 L27.833,39.155 L27.833,35.655 L25.5,35.655" fill="#000"/>
+<text x="36.763" y="45.535" fill="#000" font-size="14" textLength="35.089">multi</text>
+<text x="21" y="62.023" fill="#000" font-size="14" textLength="33.435">line2</text>
+</g>
+</g>
+</svg>

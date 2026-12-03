@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:158px;height:215px;background:#FFF;" width="158px" height="215px" viewBox="0 0 158 215" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="79.094" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<polygon points="57.297,55,100.892,55,112.892,67,100.892,79,57.297,79,45.297,67,57.297,55" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M61.047,63.394 L61.047,66.144 L58.297,66.144 L58.297,67.978 L61.047,67.978 L61.047,70.728 L62.88,70.728 L62.88,67.978 L65.63,67.978 L65.63,66.144 L62.88,66.144 L62.88,63.394 L61.047,63.394" fill="#000"/>
+<text x="70.111" y="71.157" fill="#000" font-size="11" textLength="30.782">cond?</text>
+<path d="M21.876,57.834 L21.243,58.494 L18.695,61.042 L17.953,60.327 L17.293,59.667 L16,60.959 L16.66,61.619 L18.035,62.994 L18.668,63.654 L19.328,62.994 L22.536,59.786 L23.196,59.126 L21.876,57.834" fill="#000"/>
+<text x="27.814" y="64.68" fill="#000" font-size="11" textLength="17.483">yes</text>
+<text x="112.892" y="64.68" fill="#000" font-size="11" textLength="13.583">no</text>
+<rect x="21.983" y="89" width="26.627" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="31.983" y="110.602" fill="#000" font-size="12">a</text>
+<rect x="109.116" y="89" width="27.553" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="119.116" y="110.602" fill="#000" font-size="12">b</text>
+<polygon points="79.094,129.133,91.094,141.133,79.094,153.133,67.094,141.133,79.094,129.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<ellipse cx="79.094" cy="184.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="79.094" cy="184.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="79.094" y1="35" x2="79.094" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="75.094,45,79.094,55,83.094,45,79.094,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.297" y1="67" x2="35.297" y2="67" style="stroke:#181818;stroke-width:1;"/>
+<line x1="35.297" y1="67" x2="35.297" y2="89" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="31.297,79,35.297,89,39.297,79,35.297,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="112.892" y1="67" x2="122.892" y2="67" style="stroke:#181818;stroke-width:1;"/>
+<line x1="122.892" y1="67" x2="122.892" y2="89" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="118.892,79,122.892,89,126.892,79,122.892,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="35.297" y1="123.133" x2="35.297" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
+<line x1="35.297" y1="141.133" x2="67.094" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="57.094,137.133,67.094,141.133,57.094,145.133,61.094,141.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="122.892" y1="123.133" x2="122.892" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
+<line x1="122.892" y1="141.133" x2="91.094" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="101.094,137.133,91.094,141.133,101.094,145.133,97.094,141.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="79.094" y1="153.133" x2="79.094" y2="173.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="75.094,163.133,79.094,173.133,83.094,163.133,79.094,167.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

@@ -276,15 +276,15 @@
    "t3": true
   },
   "FHIR/ig-guidance/input/images-source/plantuml.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "FHIR/ig-guidance/input/images-source/sequence.plantuml": {
    "diagramType": "SEQUENCE",
@@ -1057,37 +1057,37 @@
    "t3": true
   },
   "HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ_bckp.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7-cz/img-order/input/images-source/imgOrder_StatusMan.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7-cz/img/input/images-source/imgReportAttach-map-cs.plantuml": {
    "diagramType": "CLASS",
@@ -2311,15 +2311,15 @@
    "t3": true
   },
   "HL7/fhir-consent-management/input/images-source/consent-network-state.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7/fhir-consent-management/input/images-source/consent-provenance-sequence.plantuml": {
    "diagramType": "SEQUENCE",
@@ -3015,26 +3015,26 @@
    "t3": true
   },
   "HL7/fhir-patient-correction/input/images-source/state-diagram.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 1,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": false,
-   "t3": true,
-   "level": 1
+   "t3": true
   },
   "HL7/fhir-patient-correction/input/images-source/task-comm-request.plantuml": {
    "diagramType": "SEQUENCE",
@@ -5061,15 +5061,15 @@
    "t3": true
   },
   "HL7Austria/ELGA-Core-R4/plantuml/workflow_list_flag.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/read_summary_list.plantuml": {
    "diagramType": "SEQUENCE",
@@ -5457,59 +5457,59 @@
    "t3": true
   },
   "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_list_flag.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_md_status_durchgefuehrteabgabe.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_mr_status_geplanteabgabe.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_mr_status_planeintrag.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_mr_status_planeintrag_mit_completed_.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "HL7Austria/TC-FHIR-AG-Scheduling-R5/input/images/scenarios/sequence-platform-external.plantuml": {
    "diagramType": "SEQUENCE",
@@ -5677,15 +5677,15 @@
    "t3": true
   },
   "IHE-Germany/ITI.XDS.VS/input/images-source/workflow.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 1,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": false,
-   "t3": true,
-   "level": 1
+   "t3": true
   },
   "IHE-Germany/fachbereich/input/images-source/info_model.plantuml": {
    "diagramType": "CLASS",
@@ -6073,15 +6073,15 @@
    "t3": true
   },
   "IHE/ITI.DeIdHandbook/input/images-source/identifiability-levels.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "IHE/ITI.Finance/input/images-source/ActorsAndTransactions.plantuml": {
    "diagramType": "DESCRIPTION",
@@ -8944,15 +8944,15 @@
    "t3": true
   },
   "IHE/pharm-mm/input/images-source/order-statuses.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 0,
+   "rendered": true,
    "t0": true,
    "t1": false,
    "t2": true,
-   "t3": true,
-   "level": 0
+   "t3": true
   },
   "IHE/pharm-mm/input/images-source/overall-model.plantuml": {
    "diagramType": "CLASS",
@@ -9670,15 +9670,15 @@
    "t3": true
   },
   "RIVO-Noord/zorgviewer-ig/input/images-source/Review-Workflow.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "RIVO-Noord/zorgviewer-ig/input/images-source/Security-Design-seq.plantuml": {
    "diagramType": "SEQUENCE",
@@ -9780,15 +9780,15 @@
    "t3": true
   },
   "TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 0,
+   "rendered": true,
    "t0": true,
    "t1": false,
    "t2": true,
-   "t3": true,
-   "level": 0
+   "t3": true
   },
   "TEHIK-EE/ig-ee-medication-scheme/input/images-source/test123.plantuml": {
    "diagramType": "DESCRIPTION",
@@ -10443,10 +10443,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10454,10 +10454,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10465,10 +10465,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10476,10 +10476,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10487,10 +10487,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10498,10 +10498,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10509,10 +10509,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10520,10 +10520,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10531,10 +10531,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10542,10 +10542,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10553,10 +10553,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10564,10 +10564,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10575,10 +10575,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10586,10 +10586,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10597,10 +10597,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10619,10 +10619,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10630,10 +10630,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10641,10 +10641,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10652,10 +10652,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10663,10 +10663,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10674,10 +10674,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10685,10 +10685,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10696,10 +10696,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10707,10 +10707,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10718,10 +10718,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10729,10 +10729,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -10740,10 +10740,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -12552,15 +12552,15 @@
    "t3": true
   },
   "hl7-be/referral/input/images-source/servicerequeststatus.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 3,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": true,
-   "t3": true,
-   "level": 3
+   "t3": true
   },
   "hl7-be/referral/input/images-source/simple.plantuml": {
    "diagramType": "CLASS",
@@ -13564,15 +13564,15 @@
    "t3": true
   },
   "hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 0,
+   "rendered": true,
    "t0": true,
    "t1": false,
    "t2": false,
-   "t3": true,
-   "level": 0
+   "t3": true
   },
   "hl7-eu/laboratory/input/images-source/microbiology/labReport-core-components.plantuml": {
    "diagramType": "",
@@ -14730,15 +14730,15 @@
    "t3": true
   },
   "hl7ch/ch-vacd/input/images-source/verification-status-flow.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
    "images": 1,
+   "level": 1,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": false,
-   "t3": true,
-   "level": 1
+   "t3": true
   },
   "hl7dk/kl-gateway/puml/GatewayModel.puml": {
    "diagramType": "CLASS",
@@ -17007,15 +17007,15 @@
    "t3": true
   },
   "uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml": {
-   "rendered": true,
-   "family": "GRAPH",
    "diagramType": "STATE",
+   "family": "GRAPH",
    "images": 1,
+   "level": 1,
+   "rendered": true,
    "t0": true,
    "t1": true,
    "t2": false,
-   "t3": true,
-   "level": 1
+   "t3": true
   },
   "uzinfocom-org/digital-health-ig/input/images-source/resource-relationships.plantuml": {
    "diagramType": "CLASS",
@@ -17939,7 +17939,7 @@
   "cases": 1629,
   "rendered": 1606,
   "t0": 1624,
-  "t1": 1515,
+  "t1": 1542,
   "t2": 1376,
   "t3": 1624
  }

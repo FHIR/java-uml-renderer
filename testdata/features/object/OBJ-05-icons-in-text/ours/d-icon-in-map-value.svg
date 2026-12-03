@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:118px;height:69px;background:#FFF;" width="118px" height="69px" viewBox="0 0 118 69" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:62px;height:69px;background:#FFF;" width="62px" height="69px" viewBox="0 0 62 69" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="m" id="ent0001" data-source-line="14">
-<rect x="6" y="12" width="95.387" height="40.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="47.158" y="27.535" fill="#000" font-size="14">m</text>
-<line x1="6" y1="32.488" x2="101.387" y2="32.488" style="stroke:#181818;stroke-width:1;"/>
+<rect x="6" y="12" width="39.516" height="40.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="19.223" y="27.535" fill="#000" font-size="14">m</text>
+<line x1="6" y1="32.488" x2="45.516" y2="32.488" style="stroke:#181818;stroke-width:1;"/>
 <text x="11" y="48.023" fill="#000" font-size="14">k</text>
-<text x="29.183" y="48.023" fill="#000" font-size="14" textLength="67.204">&lt;&amp;heart&gt;</text>
+<path d="M32.516,35.655 C31.874,35.655,31.303,35.923,30.871,36.343 C30.451,36.763,30.183,37.335,30.183,37.988 C30.183,38.63,30.451,39.202,30.871,39.633 L34.849,43.612 L38.828,39.633 C39.248,39.213,39.516,38.642,39.516,37.988 C39.516,37.347,39.248,36.775,38.828,36.343 C38.408,35.923,37.836,35.655,37.183,35.655 C36.541,35.655,35.969,35.923,35.538,36.343 C35.118,36.763,34.849,37.335,34.849,37.988 C34.849,37.347,34.581,36.775,34.161,36.343 C33.741,35.923,33.169,35.655,32.516,35.655" fill="#000"/>
 <line x1="24.183" y1="32.488" x2="24.183" y2="52.977" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>

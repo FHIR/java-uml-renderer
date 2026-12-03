@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="JSON" style="width:89px;height:62px;background:#FFF;" width="89px" height="62px" viewBox="0 0 89 62" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="10" width="67.816" height="40.977" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="15" y="25.535" fill="#000" font-size="14" font-weight="700">a</text>
+<path d="M54.307,15.655 L54.307,19.155 L50.807,19.155 L50.807,21.488 L54.307,21.488 L54.307,24.988 L56.64,24.988 L56.64,21.488 L60.14,21.488 L60.14,19.155 L56.64,19.155 L56.64,15.655 L54.307,15.655" fill="#000"/>
+<text x="65.57" y="25.535" fill="#000" font-size="14">v</text>
+<line x1="44.807" y1="10" x2="44.807" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<line x1="10" y1="30.488" x2="77.816" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<path d="M20.667,36.143 C18.1,36.143,16,38.243,16,40.81 C16,43.377,18.1,45.477,20.667,45.477 C23.233,45.477,25.333,43.377,25.333,40.81 C25.333,38.243,23.233,36.143,20.667,36.143 M20.667,37.31 C22.603,37.31,24.167,38.873,24.167,40.81 C24.167,42.747,22.603,44.31,20.667,44.31 C18.73,44.31,17.167,42.747,17.167,40.81 C17.167,38.873,18.73,37.31,20.667,37.31 M20.083,38.477 L20.083,41.067 L20.27,41.218 L20.853,41.802 L21.25,42.245 L22.09,41.405 L21.647,41.008 L21.25,40.612 L21.25,38.5 L20.083,38.5" fill="#000"/>
+<text x="30.948" y="46.023" fill="#000" font-size="14" font-weight="700">k</text>
+<text x="49.807" y="46.023" fill="#000" font-size="14">1</text>
+<line x1="44.807" y1="30.488" x2="44.807" y2="50.977" style="stroke:#000;stroke-width:1;"/>
+<rect x="10" y="10" width="67.816" height="40.977" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+</g>
+</svg>

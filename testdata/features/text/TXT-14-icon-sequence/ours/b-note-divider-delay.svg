@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:125px;height:263px;background:#FFF;" width="125px" height="263px" viewBox="0 0 125 263" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="33.424" y="41.488" width="8" height="86.621" fill="#000" fill-opacity="0"/>
+<line x1="36.924" y1="41.488" x2="36.924" y2="128.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<line x1="36.924" y1="128.109" x2="36.924" y2="169.054" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:1,4;"/>
+<rect x="33.424" y="169.054" width="8" height="52.311" fill="#000" fill-opacity="0"/>
+<line x1="36.924" y1="169.054" x2="36.924" y2="221.365" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="25.094" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="32.094" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="25.094" y="221.365" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="32.094" y="241.9" fill="#000" font-size="14">A</text>
+</g>
+<g>
+<title></title>
+<path d="M15,54.488 L15,79.488 L58,79.488 L58,64.488 L48,54.488 L15,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M48,54.488 L48,64.488 L58,64.488 L48,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M26.333,62.882 C23.95,62.882,22,64.832,22,67.215 C22,69.599,23.95,71.549,26.333,71.549 C28.717,71.549,30.667,69.599,30.667,67.215 C30.667,64.832,28.717,62.882,26.333,62.882 M26.333,63.965 C28.132,63.965,29.583,65.417,29.583,67.215 C29.583,69.014,28.132,70.465,26.333,70.465 C24.535,70.465,23.083,69.014,23.083,67.215 C23.083,65.417,24.535,63.965,26.333,63.965 M25.792,65.049 L25.792,67.454 L25.965,67.595 L26.507,68.136 L26.875,68.548 L27.655,67.768 L27.243,67.4 L26.875,67.031 L26.875,65.07 L25.792,65.07" fill="#000"/>
+<text x="35.78" y="72.057" fill="#000" font-size="13">n</text>
+</g>
+<rect x="10" y="105.454" width="104.158" height="3" fill="#EEE" style="stroke:#EEE;stroke-width:1;"/>
+<line x1="10" y1="105.454" x2="114.158" y2="105.454" style="stroke:#000;stroke-width:1;"/>
+<line x1="10" y1="108.454" x2="114.158" y2="108.454" style="stroke:#000;stroke-width:1;"/>
+<rect x="22" y="94.799" width="80.158" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
+<path d="M32.25,102.193 L32.25,105.443 L29,105.443 L29,107.609 L32.25,107.609 L32.25,110.859 L34.417,110.859 L34.417,107.609 L37.667,107.609 L37.667,105.443 L34.417,105.443 L34.417,102.193 L32.25,102.193" fill="#000"/>
+<text x="42.951" y="111.367" fill="#000" font-size="13" textLength="46.922" font-weight="700">divider</text>
+<path d="M20.24,144.981 L20.24,147.731 L17.49,147.731 L17.49,149.564 L20.24,149.564 L20.24,152.314 L22.074,152.314 L22.074,149.564 L24.824,149.564 L24.824,147.731 L22.074,147.731 L22.074,144.981 L20.24,144.981" fill="#000"/>
+<text x="29.304" y="152.744" fill="#000" font-size="11" textLength="28.053">delay</text>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="5">
+<line x1="36.924" y1="190.365" x2="78.924" y2="190.365" style="stroke:#181818;stroke-width:1;"/>
+<line x1="78.924" y1="190.365" x2="78.924" y2="203.365" style="stroke:#181818;stroke-width:1;"/>
+<line x1="37.924" y1="203.365" x2="78.924" y2="203.365" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="47.924,199.365,37.924,203.365,47.924,207.365,43.924,203.365" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="43.924" y="185.623" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>

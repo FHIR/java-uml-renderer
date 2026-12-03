@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:204px;height:263px;background:#FFF;" width="204px" height="263px" viewBox="0 0 204 263" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:202px;height:263px;background:#FFF;" width="202px" height="263px" viewBox="0 0 202 263" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="10" y="112.977" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
@@ -7,8 +7,10 @@
 <text x="98.853" y="43.535" fill="#000" font-size="14" textLength="33.435">line1</text>
 <text x="98.853" y="60.023" fill="#000" font-size="14" textLength="33.435">line2</text>
 <path d="M38.853,131.221 L48.853,131.221 C63.853,131.221,63.853,46.488,78.853,46.488 L88.853,46.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<rect x="88.853" y="92.977" width="94.396" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
-<text x="98.853" y="116.512" fill="#000" font-size="14" textLength="74.396">a&lt;&amp;star&gt;b</text>
+<rect x="88.853" y="92.977" width="47.876" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="98.853" y="116.512" fill="#000" font-size="14">a</text>
+<path d="M112.251,106.632 L111.084,110.132 L107.584,110.132 L110.501,112.465 L109.334,115.965 L112.251,113.632 L115.167,115.965 L114.001,112.465 L116.917,110.132 L113.417,110.132 L112.251,106.632" fill="#000"/>
+<text x="117.917" y="116.512" fill="#000" font-size="14">b</text>
 <path d="M38.853,131.221 L48.853,131.221 C63.853,131.221,63.853,111.221,78.853,111.221 L88.853,111.221" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <rect x="88.853" y="149.465" width="92.235" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
 <text x="98.853" y="173" fill="#000" font-size="14" textLength="72.235">☃ unicode</text>

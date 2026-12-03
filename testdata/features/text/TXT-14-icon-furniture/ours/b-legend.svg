@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:129px;height:131px;background:#FFF;" width="129px" height="131px" viewBox="0 0 129 131" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="12">
+<rect x="38.902" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="53.902" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M59.227,33.653 Q57.442,34.45,54.969,34.45 Q51.947,34.45,50.262,32.748 Q48.577,31.046,48.577,28 Q48.577,24.896,50.275,23.223 Q51.972,21.55,55.118,21.55 Q57.127,21.55,59.111,22.023 L59.111,24.024 Q56.861,23.235,55.342,23.235 Q53.4,23.235,52.346,24.468 Q51.291,25.701,51.291,27.967 Q51.291,30.191,52.424,31.437 Q53.558,32.682,55.575,32.682 Q57.384,32.682,59.227,31.769 Z" fill="#000"/>
+<text x="67.902" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="39.902" y1="44" x2="79.561" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="39.902" y1="52" x2="79.561" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="9">
+<rect x="22" y="82" width="88.804" height="42.977" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<path d="M31.5,90.655 L31.5,94.155 L28,94.155 L28,96.488 L31.5,96.488 L31.5,99.988 L33.833,99.988 L33.833,96.488 L37.333,96.488 L37.333,94.155 L33.833,94.155 L33.833,90.655 L31.5,90.655" fill="#000"/>
+<text x="42.763" y="100.535" fill="#000" font-size="14" textLength="63.041">in legend</text>
+<text x="27" y="117.023" fill="#000" font-size="14" textLength="77.219">second line</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:130px;height:219px;background:#FFF;" width="130px" height="219px" viewBox="0 0 130 219" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="63.323" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="55" width="94.646" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M30,68.133 L30,71.133 L27,71.133 L27,73.133 L30,73.133 L30,76.133 L32,76.133 L32,73.133 L35,73.133 L35,71.133 L32,71.133 L32,68.133 L30,68.133" fill="#000"/>
+<text x="39.797" y="76.602" fill="#000" font-size="12" textLength="60.85">action one</text>
+<rect x="31.316" y="109.133" width="64.014" height="48.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="41.316" y="130.734" fill="#000" font-size="12" textLength="21.105">two</text>
+<path d="M73.629,123.266 L72.939,123.986 L70.159,126.766 L69.349,125.986 L68.629,125.266 L67.219,126.676 L67.939,127.396 L69.439,128.896 L70.129,129.616 L70.849,128.896 L74.349,125.396 L75.069,124.676 L73.629,123.266" fill="#000"/>
+<path d="M46.316,136.398 C44.116,136.398,42.316,138.198,42.316,140.398 C42.316,142.598,44.116,144.398,46.316,144.398 C48.516,144.398,50.316,142.598,50.316,140.398 C50.316,138.198,48.516,136.398,46.316,136.398 M46.316,137.398 C47.976,137.398,49.316,138.738,49.316,140.398 C49.316,142.058,47.976,143.398,46.316,143.398 C44.656,143.398,43.316,142.058,43.316,140.398 C43.316,138.738,44.656,137.398,46.316,137.398 M45.816,138.398 L45.816,140.618 L45.976,140.748 L46.476,141.248 L46.816,141.628 L47.536,140.908 L47.156,140.568 L46.816,140.228 L46.816,138.418 L45.816,138.418" fill="#000"/>
+<text x="55.113" y="144.867" fill="#000" font-size="12" textLength="30.217">three</text>
+<ellipse cx="63.323" cy="188.398" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="63.323" cy="188.398" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="63.323" y1="35" x2="63.323" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="59.323,45,63.323,55,67.323,45,63.323,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="63.323" y1="89.133" x2="63.323" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="59.323,99.133,63.323,109.133,67.323,99.133,63.323,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="63.323" y1="157.398" x2="63.323" y2="177.398" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="59.323,167.398,63.323,177.398,67.323,167.398,63.323,171.398" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>
