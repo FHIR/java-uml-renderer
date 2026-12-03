@@ -30,6 +30,8 @@ Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked
 
 The CLS rows that describe syntax (CLS-01 to CLS-24 and CLS-29) are `In progress` as of WP-3.7: the class parser and model agree with the oracle on every class probe and every corpus class file ([decision 0600](decisions/0600-class-parser-and-model.md)); layout and drawing are not built, so the renderer reports class diagrams as not yet supported.
 
+The OBJ-01 to OBJ-04 rows are `In progress` as of WP-3.9 (parser half): the object parser and model agree with the oracle on every object probe and every corpus object file ([decision 1000](decisions/1000-object-parser-and-model.md)); layout and drawing are not built, so the renderer reports object diagrams as not yet supported.
+
 The STA-01 to STA-07 and ACO-01 to ACO-04 rows are `In progress` as of WP-4.6 and WP-4.7: the state parser and the legacy-activity (`(*)`) parser agree with the oracle on every probe and corpus file of their kind ([decision 0900](decisions/0900-state-parser-and-model.md), [decision 0901](decisions/0901-legacy-activity-parser-and-model.md), dispatch in [decision 0902](decisions/0902-state-and-legacy-dispatch.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported (the three quoted-arrow files keep the placeholder drawing of decision 0320).
 The CMP rows are `In progress` as of WP-4.3/4.4: the description parser and model agree with the oracle on every description probe and corpus file, and the shape library reproduces the stored outlines ([decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported.
 
@@ -242,10 +244,10 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | Spec |
-| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Spec |
-| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | Spec |
-| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Spec |
+| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
+| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
+| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
+| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
 | OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Spec |
 
 ## 9. Component, deployment and use-case diagrams — 283 files (M4)
