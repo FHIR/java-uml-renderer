@@ -49,6 +49,11 @@ public interface TextMeasurer {
   /** Distance from the top of a line to its baseline in px. */
   double ascent(FontSpec font);
 
+  /** Distance from the baseline to the bottom of the glyphs of this font, without leading, in px. */
+  default double descent(FontSpec font) {
+    return lineHeight(font) - ascent(font);
+  }
+
   /** As {@link #ascent(FontSpec)} for one run of text; a measurer that draws inline objects may raise it. */
   default double ascent(String text, FontSpec font) {
     return ascent(font);

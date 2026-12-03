@@ -67,6 +67,12 @@ public final class TextBlockLayout {
     boolean bullet;
     double markerX;
     double refSize;
+    /** The font of the tallest text run of the line (null when there is none). */
+    FontSpec refFont;
+    /** The line holds a sprite: every text run on it sits on the bottom edge (TXT-15 e-size-markup). */
+    boolean sprites;
+    /** Space added after a line taller than its text because of a sprite, when another line follows. */
+    double gapAfter;
     /** The line holds icons and no text at all: each icon's top is the line's top. */
     boolean iconOnly;
     /** Height added below the text by {@link LayoutOptions#minLineHeight()}; part of {@code descent}. */
@@ -214,6 +220,7 @@ public final class TextBlockLayout {
     List<TextLayout.TreeMark> trees = new ArrayList<>();
     List<TextLayout.Bullet> bullets = new ArrayList<>();
     double y = 0;
+    double gaps = 0; // leading after sprite lines: moves the next lines down, not the block's end
     double lastCy = 0;
     // the lines of a block that is one link sit at its left edge; a linked line among plain ones is centred
     // (corpus smart-trust-phw heads "[[url Holder]]\n(as VHL Holder)"; decision 0120)
@@ -254,6 +261,10 @@ public final class TextBlockLayout {
           bullets.add(new TextLayout.Bullet(v.markerX + 5.5, y + v.ascent - 4.758));
         }
         y += h;
+        if (v.gapAfter > 0 && i + 1 < rows.size()) {
+          y += v.gapAfter;
+          gaps += v.gapAfter;
+        }
       } else if (r instanceof TreeRow tr) {
         VLine v = tr.line();
         boolean first = i == 0 || !(rows.get(i - 1) instanceof TreeRow);
@@ -317,7 +328,7 @@ public final class TextBlockLayout {
         y += rowH;
       }
     }
-    return new TextLayout(width, y, texts, rules, boxes, trees, bullets);
+    return new TextLayout(width, y - gaps, texts, rules, boxes, trees, bullets);
   }
 
   private static boolean isBlankLine(VLine v) {
@@ -341,10 +352,22 @@ public final class TextBlockLayout {
     return true;
   }
 
+  /** Where a sprite's bottom is below the baseline: the font descent of the line's text (no leading). */
+  private double spriteDescent(VLine v) {
+    return v.refFont != null ? measurer.descent(v.refFont) : v.descent;
+  }
+
   private void emit(VLine v, double x0, double lineBaseline, List<TextLayout.Text> out) {
     double x = x0;
     for (Piece p : v.pieces) {
       if (p.style().icon() != null && !p.style().icon().known()) {
+        continue;
+      }
+      if (p.style().icon() != null && p.style().icon().isSprite()) {
+        // a sprite's box sits with its bottom on the bottom of the line and takes no margin (spec/sprites.md 4.4)
+        out.add(new TextLayout.Text(x, lineBaseline, "", p.style(), p.font(), p.width(),
+            lineBaseline + spriteDescent(v) - spriteHeight(p)));
+        x += p.width();
         continue;
       }
       if (p.style().icon() != null) {
@@ -356,8 +379,9 @@ public final class TextBlockLayout {
         continue;
       }
       // runs of the line's size sit on the bottom edge; other sizes share the baseline
-      double baseline = p.font().size() == v.refSize
-          ? lineBaseline + v.descent - v.extra - (p.height() - p.ascent())
+      double baseline = p.font().size() == v.refSize || v.sprites
+          ? (v.sprites ? lineBaseline + spriteDescent(v) - measurer.descent(p.font())
+              : lineBaseline + v.descent - v.extra - (p.height() - p.ascent()))
           : lineBaseline;
       if (p.text().indexOf(TextMeasurer.TAB) < 0) {
         out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width()));
@@ -381,6 +405,9 @@ public final class TextBlockLayout {
 
   private Piece piece(String text, TextStyle style) {
     FontSpec f = style.apply(opt.base());
+    if (style.icon() != null && style.icon().isSprite()) {
+      return new Piece("", style, f, style.icon().sprite().width() * spriteScale(f, style.icon()), 0, 0);
+    }
     if (style.icon() != null) {
       // an icon advances its 8s box plus a 1 px margin on each side; an unknown name takes no room
       return new Piece("", style, f, style.icon().known() ? iconSize(new Piece("", style, f, 0, 0, 0)) + 2 : 0, 0,
@@ -403,6 +430,7 @@ public final class TextBlockLayout {
     boolean text = false;
     boolean icons = false;
     for (Piece p : v.pieces) {
+      v.sprites |= p.style().icon() != null && p.style().icon().isSprite();
       v.width += p.width();
       if (p.style().icon() != null) {
         icons |= p.style().icon().known();
@@ -413,6 +441,7 @@ public final class TextBlockLayout {
       if (p.height() > height) {
         height = p.height();
         v.refSize = p.font().size();
+        v.refFont = p.font();
       }
     }
     if (text && opt.minLineHeight() > height) {
@@ -435,20 +464,42 @@ public final class TextBlockLayout {
       v.descent = height - v.ascent;
       for (Piece p : v.pieces) {
         if (p.style().icon() != null && p.style().icon().known()) {
-          v.ascent = Math.max(v.ascent, iconSize(p) + iconGap(p) - v.descent);
+          if (p.style().icon().isSprite() && v.refFont != null && boxHeight(p) > v.ascent + v.descent) {
+            // a sprite taller than the text: the line is the sprite's box, the baseline a font descent above its bottom
+            double pure = measurer.descent(v.refFont);
+            v.gapAfter = v.descent - pure; // the font's leading: kept below the line only when another line follows
+            v.descent = pure;
+            v.ascent = boxHeight(p) - pure;
+          }
+          v.ascent = Math.max(v.ascent, boxHeight(p) + iconGap(p) - v.descent);
         }
       }
     } else {
       // only icons: the line is as high as the tallest one
       v.iconOnly = true;
       for (Piece p : v.pieces) {
-        if (p.style().icon().known()) {
-          v.ascent = Math.max(v.ascent, iconSize(p));
+        if (p.style().icon() != null && p.style().icon().known()) {
+          v.ascent = Math.max(v.ascent, boxHeight(p));
         }
       }
       v.descent = 0;
     }
     return v;
+  }
+
+  /** The scale of a sprite: the font size over 13 times the {@code scale} option (spec/sprites.md 4.4). */
+  private static double spriteScale(FontSpec f, TextStyle.Icon icon) {
+    return f.size() / 13 * icon.scale();
+  }
+
+  /** The height of a sprite piece's box. */
+  private static double spriteHeight(Piece p) {
+    return p.style().icon().sprite().height() * spriteScale(p.font(), p.style().icon());
+  }
+
+  /** The height of an icon or sprite piece's box. */
+  private static double boxHeight(Piece p) {
+    return p.style().icon().isSprite() ? spriteHeight(p) : iconSize(p);
   }
 
   /** The icon piece's box size {@code 8s}, with {@code s = fontSize / 12 * multiplier}. */
@@ -458,6 +509,9 @@ public final class TextBlockLayout {
 
   /** The gap between an icon's bottom and the bottom of a line that also holds text: multiplier times size / 4. */
   private static double iconGap(Piece p) {
+    if (p.style().icon().isSprite()) {
+      return 0;
+    }
     return p.style().icon().scale() * p.font().size() / 4;
   }
 

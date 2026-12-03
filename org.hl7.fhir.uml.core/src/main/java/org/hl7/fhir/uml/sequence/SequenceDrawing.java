@@ -187,75 +187,13 @@ final class SequenceDrawing {
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill, boolean edgeSpaces) {
     List<Element> drawn = new ArrayList<>();
-    for (Element e : expandSprites(restyleLinks(TextDrawing.draw(l, ox, oy, fill, m, Paint.NONE, edgeSpaces)))) {
+    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m, Paint.NONE, edgeSpaces))) {
       drawn.add(e instanceof TextRun t && t.text().equals(SeqText.BLANK_LINE)
           ? new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
               t.decoration(), Double.NaN)
           : e);
     }
     return drawn;
-  }
-
-  /**
-   * Replaces a run holding sprite markers by the text before it, the sprite's converted paths and the text after it
-   * (decision 0130). The paths sit 13.245 above the baseline of 13 px text, scaled with the font size.
-   */
-  private List<Element> expandSprites(List<Element> in) {
-    if (!(m instanceof Sprites sp)) {
-      return in;
-    }
-    List<Element> res = new ArrayList<>();
-    for (Element e : in) {
-      if (!(e instanceof TextRun t) || t.text().chars().noneMatch(c -> Sprites.isMarker((char) c))) {
-        res.add(e);
-        continue;
-      }
-      FontSpec font = new FontSpec(t.fontFamily() == null ? FontSpec.DEFAULT_FAMILY : t.fontFamily(), t.fontSize(),
-          t.bold(), t.italic());
-      String s = t.text();
-      double x = t.x();
-      int from = 0;
-      for (int i = 0; i <= s.length(); i++) {
-        boolean marker = i < s.length() && Sprites.isMarker(s.charAt(i)) && sp.sprite(s.charAt(i)) != null;
-        if (i < s.length() && !marker) {
-          continue;
-        }
-        String seg = s.substring(from, i);
-        String core = seg.strip();
-        if (!core.isEmpty()) {
-          int lead = seg.length() - seg.stripLeading().length();
-          res.add(new TextRun(x + (lead > 0 ? m.width(seg.substring(0, lead), font) : 0), t.y(), core,
-              t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(), t.decoration(), m.width(core, font)));
-        }
-        x += m.width(seg, font);
-        if (marker) {
-          Sprites.Sprite spr = sp.sprite(s.charAt(i));
-          double top = t.y() - Sprites.RISE * t.fontSize() / 13;
-          for (org.hl7.fhir.uml.draw.PathData pd : spr.paths()) {
-            res.add(new PathShape(shift(pd, x, top), t.fill(), null));
-          }
-          x += spr.width();
-        }
-        from = i + 1;
-      }
-    }
-    return res;
-  }
-
-  private static org.hl7.fhir.uml.draw.PathData shift(org.hl7.fhir.uml.draw.PathData pd, double dx, double dy) {
-    org.hl7.fhir.uml.draw.PathData moved = new org.hl7.fhir.uml.draw.PathData();
-    for (org.hl7.fhir.uml.draw.PathData.Command c : pd.commands()) {
-      double[] a = c.args();
-      switch (c.letter()) {
-        case 'M' -> moved.moveTo(a[0] + dx, a[1] + dy);
-        case 'L' -> moved.lineTo(a[0] + dx, a[1] + dy);
-        case 'C' -> moved.cubicTo(a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy, a[4] + dx, a[5] + dy);
-        case 'Q' -> moved.quadTo(a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy);
-        case 'A' -> moved.arcTo(a[0], a[1], a[2], a[3] != 0, a[4] != 0, a[5] + dx, a[6] + dy);
-        default -> moved.close();
-      }
-    }
-    return moved;
   }
 
   /** Applies {@code HyperlinkColor} and {@code HyperlinkUnderline} to the runs inside anchors. */
@@ -681,7 +619,7 @@ final class SequenceDrawing {
       } else {
         double top = labelY - 4.742 - lastB;
         double firstBase = top + firstB;
-        numBase = (firstBase + (labelY - 4.742)) / 2;
+        numBase = (firstBase + (labelY - 4.742)) / 2 - SeqText.spriteRise(lab, lh);
       }
       FontSpec fnum = look.font().withBold(m.numberBold);
       Paint numFill = look.fill();

@@ -28,7 +28,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,11 +46,6 @@ public final class OpenIconic {
 
   /** The icons are drawn in an 8 x 8 box before scaling. */
   public static final double SIZE = 8;
-
-  private static final Pattern NUM = Pattern.compile("[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?");
-
-  /** One absolute segment: {@code M}, {@code L}, {@code C} or {@code A}, with its operands. */
-  private record Seg(char op, double[] a) {}
 
   private static final class Holder {
     static final Map<String, String> DATA = load();
@@ -80,7 +74,7 @@ public final class OpenIconic {
     }
   }
 
-  private static final Map<String, List<Seg>> PARSED = new java.util.concurrent.ConcurrentHashMap<>();
+  private static final Map<String, List<SvgPath.Seg>> PARSED = new java.util.concurrent.ConcurrentHashMap<>();
 
   private OpenIconic() {}
 
@@ -124,12 +118,12 @@ public final class OpenIconic {
    * Numbers are rounded to three decimals by the writer.
    */
   public static PathData path(String name, double s, double ox, double oy) {
-    List<Seg> segs = segments(name);
+    List<SvgPath.Seg> segs = segments(name);
     if (segs == null) {
       return null;
     }
     PathData out = new PathData();
-    for (Seg g : segs) {
+    for (SvgPath.Seg g : segs) {
       double[] a = g.a();
       switch (g.op()) {
         case 'M' -> out.moveTo(ox + a[0] * s, oy + a[1] * s);
@@ -143,168 +137,11 @@ public final class OpenIconic {
     return out;
   }
 
-  private static List<Seg> segments(String name) {
+  private static List<SvgPath.Seg> segments(String name) {
     String d = Holder.DATA.get(name);
     if (d == null) {
       return null;
     }
-    return PARSED.computeIfAbsent(name, k -> parse(d));
-  }
-
-  // ---- path data to absolute segments
-
-  private static List<Seg> parse(String d) {
-    List<Seg> out = new ArrayList<>();
-    int[] pos = {0};
-    double cx = 0;
-    double cy = 0;
-    double sx = 0;
-    double sy = 0;
-    double lastX = 0; // the second control point of the previous cubic, when there was one
-    double lastY = 0;
-    boolean prevCubic = false;
-    char cmd = ' ';
-    int n = d.length();
-    while (true) {
-      skipSep(d, pos);
-      if (pos[0] >= n) {
-        break;
-      }
-      char c = d.charAt(pos[0]);
-      if (Character.isLetter(c)) {
-        cmd = c;
-        pos[0]++;
-        if (cmd == 'z' || cmd == 'Z') {
-          cx = sx;
-          cy = sy;
-          prevCubic = false;
-          continue;
-        }
-      } else if (cmd == ' ' || cmd == 'z' || cmd == 'Z') {
-        break;
-      }
-      boolean rel = Character.isLowerCase(cmd);
-      char up = Character.toUpperCase(cmd);
-      double[] a = switch (up) {
-        case 'M', 'L' -> nums(d, pos, 2);
-        case 'H', 'V' -> nums(d, pos, 1);
-        case 'C' -> nums(d, pos, 6);
-        case 'S' -> nums(d, pos, 4);
-        case 'A' -> arc(d, pos);
-        default -> null;
-      };
-      if (a == null) {
-        break;
-      }
-      double bx = rel ? cx : 0;
-      double by = rel ? cy : 0;
-      switch (up) {
-        case 'M' -> {
-          cx = bx + a[0];
-          cy = by + a[1];
-          sx = cx;
-          sy = cy;
-          out.add(new Seg('M', new double[] {cx, cy}));
-          cmd = rel ? 'l' : 'L'; // further pairs after a move are line segments
-          prevCubic = false;
-        }
-        case 'L' -> {
-          cx = bx + a[0];
-          cy = by + a[1];
-          out.add(new Seg('L', new double[] {cx, cy}));
-          prevCubic = false;
-        }
-        case 'H' -> {
-          cx = bx + a[0];
-          out.add(new Seg('L', new double[] {cx, cy}));
-          prevCubic = false;
-        }
-        case 'V' -> {
-          cy = by + a[0];
-          out.add(new Seg('L', new double[] {cx, cy}));
-          prevCubic = false;
-        }
-        case 'C' -> {
-          out.add(new Seg('C', new double[] {bx + a[0], by + a[1], bx + a[2], by + a[3], bx + a[4], by + a[5]}));
-          lastX = bx + a[2];
-          lastY = by + a[3];
-          cx = bx + a[4];
-          cy = by + a[5];
-          prevCubic = true;
-        }
-        case 'S' -> {
-          double c2x = bx + a[0];
-          double c2y = by + a[1];
-          // after a cubic the first control point is the reflection of the previous second one; otherwise it
-          // is the segment's own second control point (spec/openiconic.md 1.1 point 3)
-          double c1x = prevCubic ? 2 * cx - lastX : c2x;
-          double c1y = prevCubic ? 2 * cy - lastY : c2y;
-          out.add(new Seg('C', new double[] {c1x, c1y, c2x, c2y, bx + a[2], by + a[3]}));
-          lastX = c2x;
-          lastY = c2y;
-          cx = bx + a[2];
-          cy = by + a[3];
-          prevCubic = true;
-        }
-        default -> { // A
-          out.add(new Seg('A', new double[] {a[0], a[1], a[2], a[3], a[4], bx + a[5], by + a[6]}));
-          cx = bx + a[5];
-          cy = by + a[6];
-          prevCubic = false;
-        }
-      }
-    }
-    return out;
-  }
-
-  private static void skipSep(String d, int[] pos) {
-    while (pos[0] < d.length() && (Character.isWhitespace(d.charAt(pos[0])) || d.charAt(pos[0]) == ',')) {
-      pos[0]++;
-    }
-  }
-
-  private static double[] nums(String d, int[] pos, int count) {
-    double[] v = new double[count];
-    for (int i = 0; i < count; i++) {
-      Double x = number(d, pos);
-      if (x == null) {
-        return null;
-      }
-      v[i] = x;
-    }
-    return v;
-  }
-
-  private static Double number(String d, int[] pos) {
-    skipSep(d, pos);
-    Matcher m = NUM.matcher(d);
-    m.region(pos[0], d.length());
-    if (!m.lookingAt()) {
-      return null;
-    }
-    pos[0] = m.end();
-    return Double.parseDouble(m.group());
-  }
-
-  /** Arc operands: rx ry rotation large-arc sweep x y; the flags may follow each other without separators. */
-  private static double[] arc(String d, int[] pos) {
-    double[] v = new double[7];
-    for (int i = 0; i < 7; i++) {
-      if (i == 3 || i == 4) {
-        skipSep(d, pos);
-        if (pos[0] >= d.length() || d.charAt(pos[0]) != '0' && d.charAt(pos[0]) != '1') {
-          return null;
-        }
-        v[i] = d.charAt(pos[0]) - '0';
-        pos[0]++;
-      } else {
-        Double x = number(d, pos);
-        if (x == null) {
-          return null;
-        }
-        v[i] = x;
-      }
-    }
-    return v;
+    return PARSED.computeIfAbsent(name, k -> SvgPath.parse(d));
   }
 }

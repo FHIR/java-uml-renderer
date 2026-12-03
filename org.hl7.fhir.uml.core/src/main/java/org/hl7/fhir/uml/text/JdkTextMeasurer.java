@@ -81,12 +81,17 @@ public final class JdkTextMeasurer implements TextMeasurer {
     return metrics(font)[1];
   }
 
+  @Override
+  public double descent(FontSpec font) {
+    return metrics(font)[2];
+  }
+
   private double[] metrics(FontSpec font) {
     return vertical.computeIfAbsent(
         font,
         f -> {
           LineMetrics lm = awt(f).getLineMetrics("Ag", FRC);
-          return new double[] {lm.getHeight(), lm.getAscent()};
+          return new double[] {lm.getHeight(), lm.getAscent(), lm.getDescent()};
         });
   }
 

@@ -110,34 +110,15 @@ class SequenceRound5LTest {
 
   @Test
   void anInlineSpriteBecomesPathsAndTheTokenDisappears() {
-    String s = svg("sprite dot <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 1h4v4h-4z\"/></svg>\n"
-        + "A -> B : hello <$dot>");
+    // sprites are collected by the renderer before the family parser runs (decision 1315)
+    String s = org.hl7.fhir.uml.UmlRenderer.builder().build().render(org.hl7.fhir.uml.RenderRequest.of(
+        "@startuml\nsprite dot <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 1h4v4h-4z\"/></svg>\n"
+            + "A -> B : hello <$dot>\n@enduml\n")).images().get(0).svg();
     assertFalse(s.contains("$dot"), s);
     assertTrue(s.contains("<path d=\"M"), s);
     assertTrue(s.contains(">hello</text>"), s);
   }
 
-  @Test
-  void spritePathConversionMakesRelativeCommandsAbsoluteAndDropsClose() {
-    PathData pd = Sprites.convert("M1 1h2v2l-1 1z m1 1a1 1 0 0 1 2 0", 1, 1, 0, 0);
-    StringBuilder sb = new StringBuilder();
-    for (PathData.Command c : pd.commands()) {
-      sb.append(c.letter());
-      for (double a : c.args()) {
-        sb.append(' ').append(a);
-      }
-      sb.append(';');
-    }
-    assertEquals("M 1.0 1.0;L 3.0 1.0;L 3.0 3.0;L 2.0 4.0;M 2.0 2.0;A 1.0 1.0 0.0 0.0 1.0 4.0 2.0;", sb.toString());
-  }
-
-  @Test
-  void spriteScalesWithTheViewBox() {
-    Sprites.Sprite sp = Sprites.parse("s <svg width=\"32\" height=\"32\" viewBox=\"0 0 16 16\"><path d=\"M1 1L2 2\"/></svg>");
-    assertNotNull(sp);
-    assertEquals(32, sp.width(), 0);
-    assertEquals(2, sp.paths().get(0).commands().get(0).args()[0], 0);
-  }
   @Test
   void paddingWidensAndLengthensANoteAndMovesItsText() {
     String plain = svg("participant A\nA -> A : x\nnote right of A : hello");

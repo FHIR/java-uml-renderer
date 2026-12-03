@@ -68,6 +68,13 @@ public final class CreoleParser {
   private static final Pattern ICON = OpenIconic.TOKEN;
   /** The largest icon multiplier kept; a larger one is clamped (decision 1314, untrusted input). */
   private static final double MAX_ICON_SCALE = 1000;
+  /**
+   * {@code <$name>} with the option forms {@code {scale=2,color=red}} and {@code ,scale=2,color=red}
+   * (spec/sprites.md 4.2); the options are checked by {@link #sprite}.
+   */
+  private static final Pattern SPRITE =
+      Pattern.compile("<\\$([A-Za-z0-9_-]+)(?:\\{([^{}<>]*)\\}|,([^{}<>]*))?>");
+  private static final Pattern SPRITE_SCALE = Pattern.compile("\\d+\\.?\\d*|\\.\\d+");
   private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
   private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
   private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
@@ -414,6 +421,11 @@ public final class CreoleParser {
             i = im.end();
             continue;
           }
+          Matcher sm = SPRITE.matcher(s).region(i, n);
+          if (sm.lookingAt() && sprite(sm, out, buf)) {
+            i = sm.end();
+            continue;
+          }
           Matcher um = UNICODE.matcher(s).region(i, n);
           if (um.lookingAt()) {
             int cp = codePoint("x" + um.group(1));
@@ -462,6 +474,40 @@ public final class CreoleParser {
       // into two runs as the reference output does
       flush(out, buf);
       out.add(new Run("", cur.withIcon(new TextStyle.Icon(name, scale))));
+    }
+
+    /**
+     * A sprite run. A well-formed token with an undefined name draws nothing and is dropped; a token whose options
+     * are not understood (an unknown key, a negative or non-numeric scale) is not a token and stays literal text:
+     * false is returned then (spec/sprites.md 4.2).
+     */
+    private boolean sprite(Matcher m, List<Run> out, StringBuilder buf) {
+      double scale = 1;
+      String color = null;
+      String opts = m.group(2) != null ? m.group(2) : m.group(3);
+      if (opts != null) {
+        for (String opt : opts.split(",", -1)) {
+          int eq = opt.indexOf('=');
+          if (eq <= 0) {
+            return false;
+          }
+          String key = opt.substring(0, eq).strip();
+          String val = opt.substring(eq + 1).strip();
+          if (key.equals("scale") && SPRITE_SCALE.matcher(val).matches()) {
+            scale = Math.min(Double.parseDouble(val), MAX_ICON_SCALE);
+          } else if (key.equals("color") && !val.isEmpty()) {
+            color = Sprite.colourOption(val);
+          } else {
+            return false;
+          }
+        }
+      }
+      Sprite sp = SpriteSet.current().find(m.group(1));
+      if (sp != null) {
+        flush(out, buf);
+        out.add(new Run("", cur.withIcon(new TextStyle.Icon(m.group(1), scale, sp, color))));
+      }
+      return true;
     }
 
     /** The index of the {@code ]]} that closes a link, skipping a bracket escaped with a tilde; -1 when none. */

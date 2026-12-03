@@ -80,6 +80,11 @@ final class EntityBox {
   private double mapKeyW;
 
   private final List<TextLayout> stereoLines = new ArrayList<>();
+  /** {@code $name} as a stereotype (a sprite). */
+  private static final java.util.regex.Pattern SPRITE_STEREOTYPE =
+      java.util.regex.Pattern.compile("\\$([A-Za-z0-9_-]+)");
+  /** The defined sprite of a class's sprite stereotype, drawn in place of the spot; else null. */
+  private org.hl7.fhir.uml.text.Sprite spriteStereo;
   private TextLayout name;
   private TextLayout generic;
   private double textW;
@@ -208,7 +213,16 @@ final class EntityBox {
     boolean object = e.kind() == EntityKind.OBJECT || e.kind() == EntityKind.MAP || e.kind() == EntityKind.OTHER;
     icon = !hidden.circle() && !object;
     FontSpec sf = look.stereoFont(e);
-    if (!hidden.stereotype()) {
+    boolean spriteToken = false;
+    for (Stereotype s : e.stereotypes()) {
+      java.util.regex.Matcher sm = SPRITE_STEREOTYPE.matcher(s.text());
+      if (sm.matches()) {
+        // a sprite stereotype replaces the spot in a class head and is not shown on an object (spec/sprites.md 5)
+        spriteToken = true;
+        spriteStereo = object ? null : org.hl7.fhir.uml.text.SpriteSet.current().find(sm.group(1));
+      }
+    }
+    if (!hidden.stereotype() && !spriteToken) {
       for (Stereotype s : e.stereotypes()) {
         if (!s.text().isEmpty()) {
           stereoLines.add(lay("«" + s.text() + "»", sf, Align.CENTER));
@@ -231,7 +245,8 @@ final class EntityBox {
       textH += s.height();
     }
     if (icon) {
-      headerH = Math.max(HEADER_MIN, textH + 10);
+      // without the spot circle the head is as high as its text (TXT-15-sprite-families/a-class)
+      headerH = spriteStereo != null ? textH + 10 : Math.max(HEADER_MIN, textH + 10);
       gap0 = stereoLines.isEmpty() ? 3 : 1;
       minW = 4 + 22 + gap0 + textW + gap0;
       if (stereoLines.isEmpty()) {
@@ -610,12 +625,17 @@ final class EntityBox {
       }
       Paint spotBorder = look.themedSpot(e.kind(), "border");
       double spotR = look.spotRadius();
-      out.add(new Ellipse(cx, cy, spotR, spotR, spotFill,
-          Stroke.of(spotBorder == null ? ClassLook.LINE : spotBorder, 1)));
-      PathData glyph = GlyphOutline.spot(letter, cx, cy);
-      if (glyph != null) {
-        Paint glyphColour = look.themed("themespotglyphcolor");
-        out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));
+      if (spriteStereo != null) {
+        out.addAll(spriteStereo.elements(cx - spriteStereo.width() / 2.0, cy - spriteStereo.height() / 2.0, 1,
+            Paint.BLACK, null));
+      } else {
+        out.add(new Ellipse(cx, cy, spotR, spotR, spotFill,
+            Stroke.of(spotBorder == null ? ClassLook.LINE : spotBorder, 1)));
+        PathData glyph = GlyphOutline.spot(letter, cx, cy);
+        if (glyph != null) {
+          Paint glyphColour = look.themed("themespotglyphcolor");
+          out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));
+        }
       }
       textX = x + left + 22 + gap;
     } else {

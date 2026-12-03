@@ -56,14 +56,24 @@ public record TextStyle(
   public record Link(String url, String tooltip) {}
 
   /**
-   * An Open Iconic icon, written {@code <&name>} or {@code <&name*N>}: {@code scale} is the multiplier N. A run
-   * whose style holds an icon has empty text and draws the icon (decision 1314).
+   * An inline picture: an Open Iconic icon written {@code <&name>} or {@code <&name*N>} ({@code scale} is the
+   * multiplier N, {@code sprite} null), or a sprite written {@code <$name>} with its options ({@code sprite} is the
+   * defined sprite, {@code scale} its {@code scale} option, {@code color} the resolved colour option or null). A run
+   * whose style holds an icon has empty text and draws the icon (decisions 1314, 1315).
    */
-  public record Icon(String name, double scale) {
+  public record Icon(String name, double scale, Sprite sprite, String color) {
+    public Icon(String name, double scale) {
+      this(name, scale, null, null);
+    }
 
-    /** Whether the name is one of the bundled icons; a run with an unknown name is empty and splits its text. */
+    /** Whether this is a sprite rather than an Open Iconic icon. */
+    public boolean isSprite() {
+      return sprite != null;
+    }
+
+    /** Whether it can be drawn: a sprite always, an icon when its name is one of the bundled icons. */
     public boolean known() {
-      return OpenIconic.has(name);
+      return sprite != null || OpenIconic.has(name);
     }
   }
 

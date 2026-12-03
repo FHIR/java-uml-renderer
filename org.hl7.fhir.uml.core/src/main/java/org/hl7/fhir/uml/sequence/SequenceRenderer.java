@@ -45,6 +45,7 @@ import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.SpriteSet;
 import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
@@ -74,8 +75,26 @@ public final class SequenceRenderer {
     return render(pre, limits, new JdkTextMeasurer());
   }
 
-  /** Renders a preprocessed block. */
+  /**
+   * Renders a preprocessed block. Sprite definitions of the block are collected here when the caller has not done so
+   * (the facade does, decision 1315); a caller's own sprite scope is kept when the block defines none.
+   */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file());
+    if (sprites.set().isEmpty() && sprites.issues().isEmpty()) {
+      return renderParsed(pre, limits, measurer);
+    }
+    if (sprites.hasErrors()) {
+      return new Result(ParseResult.Outcome.ERROR, List.of(), sprites.issues());
+    }
+    PreprocessResult parsed = new PreprocessResult(pre.block(), sprites.lines(), pre.pragmas(), pre.issues());
+    Result r = SpriteSet.within(sprites.set(), () -> renderParsed(parsed, limits, measurer));
+    List<Issue> all = new ArrayList<>(sprites.issues());
+    all.addAll(r.issues());
+    return new Result(r.outcome(), r.pages(), all);
+  }
+
+  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
     ParseResult pr = SequenceParser.parse(pre, limits);
     if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
@@ -92,8 +111,7 @@ public final class SequenceRenderer {
       common.finish();
       StyleResolver style = StyleResolver.withDefaults(null, sp);
       SeqStyle seq = new SeqStyle(style);
-      TextMeasurer spriteMeasurer = Sprites.of(d.directives(), measurer);
-      SeqText text = new SeqText(spriteMeasurer);
+      SeqText text = new SeqText(measurer);
       CommonCommands commands = common.build().withThemeScale(theme);
       CommonSettings settings = CommonSettings.from(style);
       List<String> banner = banner(sp, d);
@@ -118,7 +136,7 @@ public final class SequenceRenderer {
         }
         Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset, plan, deadline);
         placed.banner = b;
-        Body body = SequenceDrawing.draw(placed, d, seq, spriteMeasurer, blockStart);
+        Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart);
         double shift = seq.number("themeleftshift", seq.plain(), 0);
         if (shift != 0) {
           // a theme that indents the whole diagram from the left edge (plain: 10, THM-01/plain)

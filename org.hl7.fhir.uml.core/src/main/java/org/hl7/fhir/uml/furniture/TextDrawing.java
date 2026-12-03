@@ -119,7 +119,9 @@ public final class TextDrawing {
       String core = s.strip();
       if (core.isEmpty()) {
         if (s.indexOf(' ') >= 0) {
-          out.add(new TextRun(ox + t.x(), oy + t.baseline(), s,
+          // a blank next to a sprite is written as a no-break space (spec/sprites.md 4.4)
+          boolean besideSprite = idx > 0 && isSprite(all.get(idx - 1)) || idx + 1 < all.size() && isSprite(all.get(idx + 1));
+          out.add(new TextRun(ox + t.x(), oy + t.baseline(), besideSprite ? "\u00A0" : s,
               FontSpec.DEFAULT_FAMILY.equals(t.font().family()) ? null : t.font().family(), t.font().size(),
               defaultFill, t.font().bold(), t.font().italic(), Decoration.NONE,
               s.length() == 1 ? Double.NaN : t.width()));
@@ -180,12 +182,20 @@ public final class TextDrawing {
     return out;
   }
 
+  private static boolean isSprite(TextLayout.Text t) {
+    return t.style() != null && t.style().icon() != null && t.style().icon().isSprite();
+  }
+
   /**
    * One path for an icon (spec/openiconic.md): its box has its left edge at {@code t.x()} and its top at
    * {@code t.iconTop()}; the fill is the colour of the run (the link colour inside a link); no decoration.
    */
   private static void drawIcon(TextLayout.Text t, double ox, double oy, Paint defaultFill, List<Element> out) {
     TextStyle st = t.style();
+    if (st.icon().isSprite()) {
+      drawSprite(t, ox, oy, defaultFill, out);
+      return;
+    }
     PathData pd = OpenIconic.path(st.icon().name(), t.font().size() / 12 * st.icon().scale(), ox + t.x(),
         oy + t.iconTop());
     if (pd == null) {
@@ -202,6 +212,28 @@ public final class TextDrawing {
       out.add(new Anchor(st.link().url(), tip, "_top", List.of(shape)));
     } else {
       out.add(shape);
+    }
+  }
+
+  /**
+   * The shapes of a sprite (spec/sprites.md 3): its box's top-left corner is at {@code t.x()}, {@code t.iconTop()},
+   * the scale is the font size over 13 times the {@code scale} option, and the ink is the colour of the run unless the
+   * {@code color} option says otherwise.
+   */
+  private static void drawSprite(TextLayout.Text t, double ox, double oy, Paint defaultFill, List<Element> out) {
+    TextStyle st = t.style();
+    Paint ink = st.color() == null ? defaultFill : Paint.orElse(st.color().toSvg(), defaultFill);
+    if (st.link() != null) {
+      ink = LINK_COLOUR;
+    }
+    double s = t.font().size() / 13 * st.icon().scale();
+    List<Element> shapes = st.icon().sprite().elements(ox + t.x(), oy + t.iconTop(), s, ink, st.icon().color());
+    if (st.link() != null) {
+      String tip = st.link().tooltip() == null || st.link().tooltip().isEmpty()
+          ? st.link().url() : st.link().tooltip();
+      out.add(new Anchor(st.link().url(), tip, "_top", shapes));
+    } else {
+      out.addAll(shapes);
     }
   }
 

@@ -98,6 +98,8 @@ final class DescriptionScene {
   private final Map<String, Integer> numbers = new HashMap<>();
   private final Map<Integer, Integer> noteNameNumber = new HashMap<>();
   private boolean hideStereotype;
+  /** Elements whose stereotype block is a sprite: their shape is not widened as for stereotype lines. */
+  private final java.util.Set<String> spriteStereotype = new HashSet<>();
   /** {@code url of X is [[...]]} lines: the link text by element name. */
   private final Map<String, String> urls = new HashMap<>();
 
@@ -244,10 +246,17 @@ final class DescriptionScene {
         inked.add(r.y());
       }
     }
+    java.util.Set<Double> spriteLines = new HashSet<>();
+    for (TextLayout.Text tx : t.texts()) {
+      if (tx.isIcon() && tx.style().icon().isSprite()) {
+        spriteLines.add(y + tx.baseline());
+      }
+    }
     List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
     for (org.hl7.fhir.uml.draw.Element e : els) {
       if (e instanceof org.hl7.fhir.uml.draw.TextRun r) {
-        if (r.text().equals(NBSP)) {
+        // a blank beside a sprite stays the no-break space the text drawing wrote (spec/sprites.md 4.4)
+        if (r.text().equals(NBSP) && !spriteLines.contains(r.y())) {
           out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), " ", r.fontFamily(), r.fontSize(), r.fill(),
               r.bold(), r.italic(), r.decoration(), Double.NaN));
           continue;
@@ -280,6 +289,68 @@ final class DescriptionScene {
     return sb.toString();
   }
 
+  /** {@code $name} or {@code $name{scale=N}} as a stereotype: a sprite (spec/sprites.md 5). */
+  private static final java.util.regex.Pattern SPRITE_STEREOTYPE =
+      java.util.regex.Pattern.compile("\\$([A-Za-z0-9_-]+)(?:\\{([^{}]*)\\}|,[^{}]*)?");
+
+  /**
+   * The stereotype block of an element, or null when there is none to show: the lines {@code «name»}, or, when a
+   * stereotype is a sprite, only the last sprite stereotype drawn at its natural size (scaled by its {@code scale}
+   * option), in black, in a row of its own. A sprite stereotype is shown even under {@code hide stereotype}, and one
+   * with an undefined name shows nothing.
+   */
+  private TextLayout stereotypeLayout(Element e) {
+    if (e.stereotypes().isEmpty()) {
+      return null;
+    }
+    String spriteName = null;
+    double scale = 1;
+    boolean sprite = false;
+    for (String st : e.stereotypes()) {
+      java.util.regex.Matcher sm = SPRITE_STEREOTYPE.matcher(st);
+      if (!sm.matches()) {
+        continue;
+      }
+      double n = 1;
+      if (sm.group(2) != null) {
+        // only the scale option is read; a brace group of colour alone is not a sprite stereotype
+        java.util.regex.Matcher scm = java.util.regex.Pattern.compile("(?:^|,)\\s*scale=(\\d+\\.?\\d*|\\.\\d+)\\s*(?:,|$)")
+            .matcher(sm.group(2));
+        if (!scm.find()) {
+          continue;
+        }
+        n = Math.min(Double.parseDouble(scm.group(1)), 1000);
+      }
+      sprite = true;
+      spriteName = sm.group(1);
+      scale = n;
+    }
+    FontSpec f = look.stereotypeFont(e);
+    if (sprite) {
+      org.hl7.fhir.uml.text.Sprite sp = org.hl7.fhir.uml.text.SpriteSet.current().find(spriteName);
+      if (sp == null) {
+        return null;
+      }
+      // the text layer scales a sprite by font size / 13: this icon scale makes the factor exactly the option
+      org.hl7.fhir.uml.text.TextStyle style = org.hl7.fhir.uml.text.TextStyle.PLAIN
+          .withColor(org.hl7.fhir.uml.style.Color.rgb(0, 0, 0))
+          .withIcon(new org.hl7.fhir.uml.text.TextStyle.Icon(spriteName, 13 / f.size() * scale, sp, null));
+      org.hl7.fhir.uml.text.RichText rt = new org.hl7.fhir.uml.text.RichText(List.of(
+          new org.hl7.fhir.uml.text.RichText.Line(List.of(new org.hl7.fhir.uml.text.Run("", style)), Align.CENTER)));
+      spriteStereotype.add(e.id());
+      return TextBlockLayout.layout(rt, m, org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
+    }
+    if (hideStereotype) {
+      return null;
+    }
+    StringBuilder sb = new StringBuilder();
+    for (String st : e.stereotypes()) {
+      sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+    }
+    return TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
+  }
+
   private Label label(Element e) {
     FontSpec f = look.font(e);
     Align align = e.bracketBody() ? Align.LEFT : look.align();
@@ -297,15 +368,7 @@ final class DescriptionScene {
     } else {
       name = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m, opts);
     }
-    TextLayout stereo = null;
-    if (!hideStereotype && !e.stereotypes().isEmpty()) {
-      StringBuilder sb = new StringBuilder();
-      for (String st : e.stereotypes()) {
-        sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
-      }
-      stereo = TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
-          org.hl7.fhir.uml.text.LayoutOptions.of(look.stereotypeFont(e), Align.CENTER));
-    }
+    TextLayout stereo = stereotypeLayout(e);
     double w = Math.max(name.width(), stereo == null ? 0 : stereo.width());
     double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
     if (minW > 0 && (e.kind() == ElementKind.AGENT || e.kind() == ElementKind.RECTANGLE)) {
@@ -387,7 +450,7 @@ final class DescriptionScene {
 
   private Leaf leaf(Element e) {
     Label lb = label(e);
-    ShapeStyle st = look.shape(e, lb.stereo() != null);
+    ShapeStyle st = look.shape(e, lb.stereo() != null && !spriteStereotype.contains(e.id()));
     Shape s = Shapes.entity(shapeKind(e.kind()), lb.width(), lb.height(), st);
     if (e.kind() == ElementKind.PACKAGE) {
       // an empty package without braces: the tab holds the (bold) alias, the quoted label is the body text
@@ -523,15 +586,7 @@ final class DescriptionScene {
     TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
     ContainerShapes.ContainerKind ck = containerKind(effective(e));
-    TextLayout stereo = null;
-    if (!hideStereotype && !e.stereotypes().isEmpty()) {
-      StringBuilder sb = new StringBuilder();
-      for (String st : e.stereotypes()) {
-        sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
-      }
-      stereo = TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
-          org.hl7.fhir.uml.text.LayoutOptions.of(look.stereotypeFont(e), Align.CENTER));
-    }
+    TextLayout stereo = stereotypeLayout(e);
     clusterInfo.put(e.id(), new ClusterInfo(t, stereo, ck));
     double th = Math.max(t.height(), 16.488);
     double top = 26.5 + th + (stereo == null ? 0 : stereo.height());

@@ -53,6 +53,7 @@ import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.SpriteSet;
 import org.hl7.fhir.uml.text.TextMeasurer;
 import org.hl7.fhir.uml.tree.TreeRenderer;
 
@@ -153,6 +154,21 @@ public final class UmlRenderer {
     if (pr.hasErrors() || themeError(pr, block, issues)) {
       return;
     }
+    // the sprites of the diagram are known before any family parser runs (decision 1315)
+    SpriteSet.Collected sprites = SpriteSet.collect(pr.lines(), block.file());
+    issues.addAll(sprites.issues());
+    if (sprites.hasErrors()) {
+      return;
+    }
+    PreprocessResult parsed = new PreprocessResult(pr.block(), sprites.lines(), pr.pragmas(), pr.issues());
+    SpriteSet.within(sprites.set(), () -> {
+      renderParsed(block, name, parsed, lim, start, images, issues);
+      return null;
+    });
+  }
+
+  private void renderParsed(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
+      List<RenderedImage> images, List<Issue> issues) {
     if (block.kind().equals("json") || block.kind().equals("yaml")) {
       renderData(block, name, pr, lim, images, issues);
       return;
