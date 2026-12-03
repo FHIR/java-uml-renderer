@@ -24,8 +24,10 @@
 package org.hl7.fhir.uml.text;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.style.Color;
@@ -35,27 +37,36 @@ import org.hl7.fhir.uml.style.Color;
  * {@code ellipse} elements are drawn; {@code g} carries a transform and a fill, stroke and stroke width down to its
  * shapes; everything else (rect, polygon, text, style, defs...) is skipped without error. The box is
  * {@code ceil(viewBox width) x ceil(viewBox height)}, else {@code ceil(width) x ceil(height)}; an svg with neither
- * cannot be sized and is an error. Input is untrusted: shape and segment counts are bounded.
+ * cannot be sized and is an error.
+ *
+ * <p>
+ * Input is untrusted (decision 1317): the text is read in one linear pass (no backtracking pattern runs over input
+ * of unbounded length), shape, segment and nesting counts are bounded, and a sprite over a bound is an error, not a
+ * truncated drawing. The bounds come from the {@link SpriteSet.Budget} of the diagram.
  */
 final class SpriteSvg {
 
   /** The parse outcome: a sprite, or the reason there is none. */
   record Result(Sprite sprite, String error) {}
 
-  private static final int MAX_SHAPES = 2000;
-  private static final int MAX_SEGMENTS = 100_000;
-  private static final int MAX_SIZE = 10_000;
+  /** The most shapes one sprite may draw. */
+  static final int MAX_SHAPES = 2000;
+  /** The most path segments one sprite may hold (also bounded by the diagram's remaining budget). */
+  static final int MAX_SEGMENTS = 100_000;
+  /** The largest box side, in sprite units. */
+  static final int MAX_SIZE = 10_000;
   private static final double LIMIT = 1e9;
 
-  private static final Pattern TAG = Pattern.compile(
-      "<!--.*?-->|<(/?)([A-Za-z][A-Za-z0-9:_-]*)([^<>]*?)(/?)>", Pattern.DOTALL);
-  private static final Pattern ATTR = Pattern.compile("([A-Za-z_:][A-Za-z0-9:_.-]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')");
-  private static final Pattern NUM = Pattern.compile("[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?");
-  private static final Pattern SIZE = Pattern.compile("\\s*([-+]?(?:\\d+\\.?\\d*|\\.\\d+))\\s*(?:px|%)?\\s*");
-  private static final Pattern TRANSFORM = Pattern.compile("(translate|scale|rotate|matrix|skewX|skewY)\\s*\\(([^()]*)\\)");
+  private static final Pattern ROOT = Pattern.compile("<svg\\b([^<>]*+)>", Pattern.CASE_INSENSITIVE);
+  /** A whole number, possessive: a failing match never retries shorter digit runs. */
+  private static final Pattern NUM = Pattern.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
+  private static final Pattern SIZE = Pattern.compile("([-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++))\\s*+(?:px|%)?+");
+  private static final Pattern TRANSFORM = Pattern.compile("(translate|scale|rotate|matrix|skewX|skewY)\\s*+\\(([^()]*+)\\)");
   private static final List<String> SKIPPED = List.of("defs", "symbol", "style", "clippath", "mask", "pattern",
       "marker", "title", "desc", "metadata", "text", "switch", "foreignobject", "lineargradient", "radialgradient",
       "filter");
+  /** How many tags are read between two looks at the clock. */
+  private static final int CLOCK_EVERY = 256;
 
   private SpriteSvg() {}
 
@@ -89,45 +100,164 @@ final class SpriteSvg {
   /** Inherited paint state down the element stack; {@code null} means "not set here". */
   private record State(Mat m, String fill, String stroke, Double strokeWidth, boolean hidden) {}
 
-  /** Parses {@code svg}, the whole {@code <svg ...>...</svg>} text, into a sprite called {@code name}. */
-  static Result parse(String name, String svg) {
-    Matcher root = Pattern.compile("<svg\\b([^<>]*)>", Pattern.CASE_INSENSITIVE).matcher(svg);
+  /** The attributes of one tag (names lower-cased, the last of a repeated name wins) and its style declarations. */
+  private static final class Attrs {
+    private final Map<String, String> attr = new HashMap<>();
+    private Map<String, String> style;
+
+    /** Reads {@code name="value"} and {@code name='value'} pairs in one pass; anything else is skipped. */
+    Attrs(String s) {
+      int n = s.length();
+      int i = 0;
+      while (i < n) {
+        char c = s.charAt(i);
+        if (!nameStart(c)) {
+          i++;
+          continue;
+        }
+        int b = i;
+        while (i < n && nameChar(s.charAt(i))) {
+          i++;
+        }
+        String name = s.substring(b, i).toLowerCase(Locale.ROOT);
+        int j = i;
+        while (j < n && Character.isWhitespace(s.charAt(j))) {
+          j++;
+        }
+        if (j >= n || s.charAt(j) != '=') {
+          continue;
+        }
+        j++;
+        while (j < n && Character.isWhitespace(s.charAt(j))) {
+          j++;
+        }
+        if (j >= n || s.charAt(j) != '"' && s.charAt(j) != '\'') {
+          i = j;
+          continue;
+        }
+        int close = s.indexOf(s.charAt(j), j + 1);
+        if (close < 0) {
+          return;
+        }
+        attr.put(name, s.substring(j + 1, close));
+        i = close + 1;
+      }
+    }
+
+    private static boolean nameStart(char c) {
+      return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '_' || c == ':';
+    }
+
+    private static boolean nameChar(char c) {
+      return nameStart(c) || c >= '0' && c <= '9' || c == '.' || c == '-';
+    }
+
+    String get(String name) {
+      return attr.get(name);
+    }
+
+    /** The value of a presentation property: the {@code style} declaration wins over the attribute. */
+    String prop(String name) {
+      if (style == null) {
+        style = new HashMap<>();
+        String st = attr.get("style");
+        if (st != null) {
+          for (String decl : st.split(";")) {
+            int c = decl.indexOf(':');
+            if (c > 0) {
+              style.put(decl.substring(0, c).strip().toLowerCase(Locale.ROOT), decl.substring(c + 1).strip());
+            }
+          }
+        }
+      }
+      String found = style.get(name);
+      if (found != null) {
+        return found;
+      }
+      String a = attr.get(name);
+      return a == null ? null : a.strip();
+    }
+  }
+
+  /**
+   * Parses {@code svg}, the whole {@code <svg ...>...</svg>} text, into a sprite called {@code name}, within the
+   * bounds and the clock of {@code budget}.
+   */
+  static Result parse(String name, String svg, SpriteSet.Budget budget) {
+    Matcher root = ROOT.matcher(svg);
     if (!root.find()) {
       return new Result(null, "The sprite is not an <svg> element");
     }
-    String rootAttrs = root.group(1);
-    String wAttr = attr(rootAttrs, "width");
-    String hAttr = attr(rootAttrs, "height");
+    Attrs rootAttrs = new Attrs(root.group(1));
     int w;
     int h;
-    double[] vb = viewBox(attr(rootAttrs, "viewbox"));
+    double[] vb = viewBox(rootAttrs.get("viewbox"));
     if (vb != null) {
       w = size(vb[2]);
       h = size(vb[3]);
     } else {
-      Double dw = sizeAttr(wAttr);
-      Double dh = sizeAttr(hAttr);
+      Double dw = sizeAttr(rootAttrs.get("width"));
+      Double dh = sizeAttr(rootAttrs.get("height"));
       if (dw == null || dh == null) {
         return new Result(null, "Cannot find the size of the sprite: its <svg> needs a viewBox or a width and height");
       }
       w = size(dw);
       h = size(dh);
     }
+    if (w < 0 || h < 0) {
+      return new Result(null, "The sprite is too large (more than " + MAX_SIZE + " units)");
+    }
     List<Sprite.Shape> shapes = new ArrayList<>();
     int[] segs = {0};
     List<State> stack = new ArrayList<>();
     List<String> names = new ArrayList<>();
     State cur = new State(Mat.ID, null, null, null, false);
-    Matcher m = TAG.matcher(svg);
-    m.region(root.end(), svg.length());
-    while (m.find()) {
-      if (m.group(2) == null) {
-        continue; // a comment
+    int n = svg.length();
+    int pos = root.end();
+    int tags = 0;
+    while (pos < n) {
+      int lt = svg.indexOf('<', pos);
+      if (lt < 0) {
+        break;
       }
-      boolean close = !m.group(1).isEmpty();
-      String tag = m.group(2).toLowerCase(Locale.ROOT);
-      String attrs = m.group(3);
-      boolean selfClosing = !m.group(4).isEmpty();
+      if (svg.startsWith("<!--", lt)) {
+        int e = svg.indexOf("-->", lt + 4);
+        if (e < 0) {
+          break; // an unclosed comment runs to the end
+        }
+        pos = e + 3;
+        continue;
+      }
+      int p = lt + 1;
+      boolean close = p < n && svg.charAt(p) == '/';
+      if (close) {
+        p++;
+      }
+      if (p >= n || !tagStart(svg.charAt(p))) {
+        pos = lt + 1;
+        continue;
+      }
+      int ns = p;
+      while (p < n && tagChar(svg.charAt(p))) {
+        p++;
+      }
+      int q = p;
+      while (q < n && svg.charAt(q) != '<' && svg.charAt(q) != '>') {
+        q++;
+      }
+      if (q >= n) {
+        break; // no more tag ends
+      }
+      if (svg.charAt(q) == '<') {
+        pos = q; // this was not a tag
+        continue;
+      }
+      pos = q + 1;
+      if (++tags % CLOCK_EVERY == 0 && budget.timeUp()) {
+        return new Result(null, "The layout time budget was exceeded");
+      }
+      String tag = svg.substring(ns, p).toLowerCase(Locale.ROOT);
+      boolean selfClosing = q > p && svg.charAt(q - 1) == '/';
       if (close) {
         int i = names.lastIndexOf(tag);
         if (i >= 0) {
@@ -143,119 +273,122 @@ final class SpriteSvg {
         continue;
       }
       State inner = cur;
+      boolean drawn = tag.equals("path") || tag.equals("circle") || tag.equals("ellipse");
       if (SKIPPED.contains(tag)) {
         inner = new State(cur.m(), cur.fill(), cur.stroke(), cur.strokeWidth(), true);
-      } else if (tag.equals("g")) {
-        inner = inherit(cur, attrs, false);
-      } else if (!cur.hidden() && shapes.size() < MAX_SHAPES && segs[0] < MAX_SEGMENTS
-          && (tag.equals("path") || tag.equals("circle") || tag.equals("ellipse"))) {
-        Sprite.Shape s = shape(tag, attrs, inherit(cur, attrs, true), segs);
-        if (s != null) {
-          shapes.add(s);
+      } else if (tag.equals("g") || drawn && !cur.hidden()) {
+        Attrs attrs = new Attrs(svg.substring(p, selfClosing ? q - 1 : q));
+        if (tag.equals("g")) {
+          inner = inherit(cur, attrs, false);
+        } else {
+          if (shapes.size() >= MAX_SHAPES) {
+            return new Result(null, "The sprite has too many shapes (the limit is " + MAX_SHAPES + ")");
+          }
+          Sprite.Shape s = shape(tag, attrs, inherit(cur, attrs, true), segs, budget);
+          if (s == null && segs[0] < 0) {
+            return new Result(null, "The sprite is too complex (more than " + Math.min(MAX_SEGMENTS,
+                budget.remaining()) + " path segments)");
+          }
+          if (s != null) {
+            shapes.add(s);
+          }
         }
       }
       if (!selfClosing) {
+        if (names.size() >= budget.maxDepth()) {
+          return new Result(null, "The sprite is nested too deeply (the limit is " + budget.maxDepth() + ")");
+        }
         names.add(tag);
         stack.add(cur);
         cur = inner;
       }
     }
+    if (!budget.charge(1 + shapes.size() + segs[0])) {
+      return new Result(null, "The sprites of the diagram are too complex (more than " + budget.limit()
+          + " shapes and path segments in all)");
+    }
     return new Result(new Sprite(name, w, h, shapes), null);
+  }
+
+  private static boolean tagStart(char c) {
+    return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';
+  }
+
+  private static boolean tagChar(char c) {
+    return tagStart(c) || c >= '0' && c <= '9' || c == ':' || c == '_' || c == '-';
   }
 
   // ---- size
 
+  /** A box side: whole units, 0 for a non-positive value, -1 for one over {@link #MAX_SIZE}. */
   private static int size(double v) {
     if (Double.isNaN(v) || v <= 0) {
       return 0;
     }
-    return (int) Math.min(MAX_SIZE, Math.ceil(v));
+    return v > MAX_SIZE ? -1 : (int) Math.ceil(v);
   }
 
   private static Double sizeAttr(String v) {
     if (v == null) {
       return null;
     }
-    Matcher m = SIZE.matcher(v);
+    Matcher m = SIZE.matcher(v.strip());
     if (!m.matches()) {
       return null;
     }
-    try {
-      return Double.parseDouble(m.group(1));
-    } catch (NumberFormatException e) {
-      return null;
-    }
+    double d = Double.parseDouble(m.group(1));
+    return Double.isFinite(d) ? d : null;
   }
 
+  /** The four finite numbers of a viewBox, separated by blanks or commas and nothing else; null when it is not one. */
   private static double[] viewBox(String v) {
     if (v == null) {
       return null;
     }
-    Matcher n = NUM.matcher(v);
+    String[] parts = v.strip().split("[\\s,]++", -1);
+    if (parts.length != 4) {
+      return null;
+    }
     double[] out = new double[4];
     for (int i = 0; i < 4; i++) {
-      if (!n.find()) {
+      if (!NUM.matcher(parts[i]).matches()) {
         return null;
       }
-      out[i] = Double.parseDouble(n.group());
+      out[i] = Double.parseDouble(parts[i]);
+      if (!Double.isFinite(out[i])) {
+        return null;
+      }
     }
     return out;
   }
 
   // ---- attributes and paint
 
-  private static String attr(String attrs, String name) {
-    Matcher m = ATTR.matcher(attrs);
-    String found = null;
-    while (m.find()) {
-      if (m.group(1).equalsIgnoreCase(name)) {
-        found = m.group(2) != null ? m.group(2) : m.group(3);
-      }
-    }
-    return found;
-  }
-
-  /** The value of a presentation property: the {@code style} declaration wins over the attribute. */
-  private static String prop(String attrs, String name) {
-    String style = attr(attrs, "style");
-    if (style != null) {
-      String found = null;
-      for (String decl : style.split(";")) {
-        int c = decl.indexOf(':');
-        if (c > 0 && decl.substring(0, c).strip().equalsIgnoreCase(name)) {
-          found = decl.substring(c + 1).strip();
-        }
-      }
-      if (found != null) {
-        return found;
-      }
-    }
-    String a = attr(attrs, name);
-    return a == null ? null : a.strip();
-  }
-
   /** The state inside an element: its transform composed and its fill, stroke and stroke width resolved. */
-  private static State inherit(State parent, String attrs, boolean shape) {
+  private static State inherit(State parent, Attrs attrs, boolean shape) {
     String fill = parent.fill();
     String stroke = parent.stroke();
     Double sw = parent.strokeWidth();
-    String f = prop(attrs, "fill");
+    String f = attrs.prop("fill");
     if (f != null) {
       fill = paint(f, shape);
     }
-    String s = prop(attrs, "stroke");
+    String s = attrs.prop("stroke");
     if (s != null) {
       stroke = paint(s, shape);
     }
-    String w = prop(attrs, "stroke-width");
+    String w = attrs.prop("stroke-width");
     if (w != null) {
       Matcher n = NUM.matcher(w);
       if (n.lookingAt()) {
-        sw = Double.parseDouble(n.group());
+        double v = Double.parseDouble(n.group());
+        if (Double.isFinite(v)) {
+          sw = v;
+        }
       }
     }
     Mat m = parent.m();
-    String t = attr(attrs, "transform");
+    String t = attrs.get("transform");
     if (t != null) {
       m = m.mul(transform(t));
     }
@@ -324,7 +457,12 @@ final class SpriteSvg {
 
   // ---- shapes
 
-  private static Sprite.Shape shape(String tag, String attrs, State st, int[] segCount) {
+  /**
+   * The shape of a {@code path}, {@code circle} or {@code ellipse} tag; null when it draws nothing. {@code segCount[0]}
+   * grows by the segments kept and is set to -1 when the sprite goes over its segment bound.
+   */
+  private static Sprite.Shape shape(String tag, Attrs attrs, State st, int[] segCount, SpriteSet.Budget budget) {
+    int room = Math.max(0, Math.min(MAX_SEGMENTS, budget.remaining()) - segCount[0]);
     Mat m = st.m();
     List<SvgPath.Seg> segs;
     boolean circle = false;
@@ -333,11 +471,16 @@ final class SpriteSvg {
     double r = 0;
     switch (tag) {
       case "path" -> {
-        String d = attr(attrs, "d");
+        String d = attrs.get("d");
         if (d == null) {
           return null;
         }
-        segs = transformed(SvgPath.parse(d), m);
+        List<SvgPath.Seg> raw = SvgPath.parse(d, room);
+        if (raw.size() > room) {
+          segCount[0] = -1;
+          return null;
+        }
+        segs = transformed(raw, m);
       }
       case "circle" -> {
         cx = number(attrs, "cx");
@@ -366,6 +509,10 @@ final class SpriteSvg {
         segs = transformed(ellipse(ex, ey, rx, ry), m);
       }
     }
+    if (segs.size() > room) {
+      segCount[0] = -1;
+      return null;
+    }
     segCount[0] += segs.size();
     if (!circle && segs.isEmpty() || !finite(segs) || circle && !(Math.abs(cx) < LIMIT && Math.abs(cy) < LIMIT
         && Math.abs(r) < LIMIT)) {
@@ -375,8 +522,8 @@ final class SpriteSvg {
         ? null : st.stroke(), st.strokeWidth() == null ? Double.NaN : st.strokeWidth());
   }
 
-  private static double number(String attrs, String name) {
-    String v = attr(attrs, name);
+  private static double number(Attrs attrs, String name) {
+    String v = attrs.get(name);
     if (v == null) {
       return 0;
     }

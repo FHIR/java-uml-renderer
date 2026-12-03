@@ -411,10 +411,10 @@ ArchiMate resources. Step (a) alone removes any risk for the 6 corpus files; the
 | `TXT-15-sprite-jar-unknown` | error: `No such internal sprite: archimate/no-such-thing` |
 | `TXT-15-sprite-pixel` | a-pixel-block (ok), b-pixel-inline-invalid (error, `Cannot read`) |
 
-These cases live under `text/` on purpose: none of the conformance suites scans `testdata/features/text`, so they need no
-`ours/` snapshot and cannot break an existing build. An implementation session that wants the snapshot gate for a family
-copies the block into that family's `testdata/features/<family>/` (for example `CMP-15-...`, `OBJ-05-...`) and approves it
-with `-Dconformance.approve`. The probes not stored (private scratch): size variants of `width`/`height` without viewBox
+These cases live under `text/`. The text suite (`TextSuiteTest`, decision 1315) now scans the `TXT-14` and `TXT-15`
+folders: it keeps an `ours/` snapshot of each probe (approve with `-Dconformance.approve`) and enforces the feature score
+floors (T0 23, T1 18, T2 20). A family that wants its own gate for a block copies it into
+`testdata/features/<family>/` (for example `CMP-15-...`, `OBJ-05-...`) and approves it the same way. The probes not stored (private scratch): size variants of `width`/`height` without viewBox
 that crash, `%` sizes, case-folding of library names, the full alias search, the 61-name comparison (quantities in
 section 7.2).
 
@@ -428,12 +428,18 @@ section 7.2).
 - `skewX`/`skewY`, `<use>`/`<defs>`/`<symbol>` indirection, inline `style` other than `fill`, `href`, gradients, `clipPath`.
 - Alpha colours and gradients in the colour option other than the dropped alpha of section 3.4.
 - Exact behaviour of a sprite wider than the available line when text wraps (`maxMessageSize`, `wrapWidth`).
+- Class head stereotype sprites under `hide circle`, a sprite wider than the 22 px spot slot, and `<<$s{scale=N}>>` on a
+  class (description elements honour it); a linked OpenIconic icon under a custom `hyperlinkColor`; wrapping of icon runs
+  (decision 1317).
 
 ## 13. Corrections found by the implementation (decision 1315)
 
 - A sprite's `<text>` is drawn by the oracle (3.1); not built.
 - Blanks beside a sprite count for the line height (4.4).
-- The `blue` quirk applies to the colour option replacing an explicit shape colour, not to ink.
+- The `blue` quirk applies to the colour option replacing an explicit shape colour, not to ink, and only to the name
+  `blue`: a literal `#0000ff` stays `#00F` (3.4; decision 1317).
+- Limits (decision 1317): a sprite over 2000 shapes, 100,000 segments, nesting depth or 10,000 units is an error, not a
+  truncated drawing; a `sprite` line inside a multi-line note, legend, header, footer, title, caption or `ref` body is text.
 - `mindmap` written inside `@startuml` is read by the oracle as an activity-type diagram; ours reports an error (f-mindmap).
 - Usecase and node stereotype sprite geometry (g-component-usecase U, N) and the class head's horizontal offsets are
   approximate in the implementation (section 12).

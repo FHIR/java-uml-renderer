@@ -76,11 +76,16 @@ public final class SequenceRenderer {
   }
 
   /**
-   * Renders a preprocessed block. Sprite definitions of the block are collected here when the caller has not done so
-   * (the facade does, decision 1315); a caller's own sprite scope is kept when the block defines none.
+   * Renders a preprocessed block. Inside a caller's sprite scope (the facade's: it has collected the definitions and
+   * reported what is wrong with them, decision 1315) the block is rendered as it is; otherwise the sprites of the
+   * block are collected here, within the limits and the clock of {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
-    SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file());
+    if (SpriteSet.inScope()) {
+      return renderParsed(pre, limits, measurer);
+    }
+    SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file(), limits,
+        SpriteSet.deadline(System.nanoTime(), limits));
     if (sprites.set().isEmpty() && sprites.issues().isEmpty()) {
       return renderParsed(pre, limits, measurer);
     }
@@ -91,6 +96,11 @@ public final class SequenceRenderer {
     Result r = SpriteSet.within(sprites.set(), () -> renderParsed(parsed, limits, measurer));
     List<Issue> all = new ArrayList<>(sprites.issues());
     all.addAll(r.issues());
+    if (sprites.set().exceeded()) {
+      all.add(Issue.error(pre.block().file(), pre.block().startLine(), "The sprites used by the diagram draw more than "
+          + sprites.set().useLimit() + " shapes and path segments in all"));
+      return new Result(ParseResult.Outcome.ERROR, List.of(), all);
+    }
     return new Result(r.outcome(), r.pages(), all);
   }
 
@@ -148,7 +158,13 @@ public final class SequenceRenderer {
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
             FurnitureMetrics.SEQUENCE);
         DisplayList list = withBackgroundRect(fr.list(), settings);
-        docs.add(SvgWriter.write(list, fr.options("")));
+        SvgDocument doc = SvgWriter.write(list, fr.options(""));
+        if (doc.text().length() > limits.maxOutputChars()) {
+          issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0,
+              "the drawing is too large (more than " + limits.maxOutputChars() + " characters)"));
+          return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
+        }
+        docs.add(doc);
       }
     } catch (SequenceLayout.LayoutTimeout e) {
       issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0, "layout budget exceeded"));

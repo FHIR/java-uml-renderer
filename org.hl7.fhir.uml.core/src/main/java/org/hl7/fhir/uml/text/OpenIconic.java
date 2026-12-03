@@ -79,7 +79,7 @@ public final class OpenIconic {
   private OpenIconic() {}
 
   /** {@code <&name>} or {@code <&name*N>} as the text writes it (also {@link CreoleParser}'s token). */
-  static final Pattern TOKEN = Pattern.compile("<&([A-Za-z0-9_-]+)(?:\\*(\\d+\\.?\\d*|\\.\\d+))?>");
+  static final Pattern TOKEN = Pattern.compile("<&([A-Za-z0-9_-]++)(?:\\*(\\d++\\.?+\\d*+|\\.\\d++))?+>");
 
   /**
    * The index of the {@code >>} that closes a stereotype whose text starts at {@code from}, or -1. An icon token

@@ -87,7 +87,12 @@ final class SpriteLibrary {
     if (svg == null) {
       return null;
     }
-    return CACHE.computeIfAbsent(name, k -> SpriteSvg.parse(k, svg).sprite());
+    return CACHE.computeIfAbsent(name, k -> SpriteSvg.parse(k, svg, SpriteSet.Budget.trusted()).sprite());
+  }
+
+  /** Every name (sprites and aliases) in the library, sorted. */
+  static java.util.List<String> archimateNames() {
+    return Holder.SVG.keySet().stream().sorted().toList();
   }
 
   /** The number of names (sprites and aliases) in the library. */

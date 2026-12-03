@@ -44,8 +44,12 @@ class SpriteTest {
 
   private final TextMeasurer m = new JdkTextMeasurer();
 
+  private static SpriteSvg.Result parse(String svg) {
+    return SpriteSvg.parse("s", svg, SpriteSet.Budget.trusted());
+  }
+
   private static Sprite sprite(String svg) {
-    Sprite s = SpriteSvg.parse("s", svg).sprite();
+    Sprite s = parse(svg).sprite();
     assertNotNull(s, svg);
     return s;
   }
@@ -106,10 +110,10 @@ class SpriteTest {
 
   @Test
   void anSvgWithoutASizeIsAnError() {
-    assertNull(SpriteSvg.parse("s", "<svg><path d=\"M0 0\"/></svg>").sprite());
-    assertNull(SpriteSvg.parse("s", "<svg width=\"10\"/>").sprite());
-    assertNull(SpriteSvg.parse("s", "<svg viewBox=\"0 0 10\"/>").sprite());
-    assertNotNull(SpriteSvg.parse("s", "<svg><path d=\"M0 0\"/></svg>").error());
+    assertNull(parse("<svg><path d=\"M0 0\"/></svg>").sprite());
+    assertNull(parse("<svg width=\"10\"/>").sprite());
+    assertNull(parse("<svg viewBox=\"0 0 10\"/>").sprite());
+    assertNotNull(parse("<svg><path d=\"M0 0\"/></svg>").error());
   }
 
   // ---- shapes and paint
@@ -168,7 +172,7 @@ class SpriteTest {
     List<Element> red = s.elements(0, 0, 1, Paint.BLACK, "#F00");
     assertEquals("#F00", ((PathShape) red.get(0)).fill().text());
     assertEquals("#F00", ((PathShape) red.get(3)).stroke().paint().text());
-    assertEquals("#0000FE", ((PathShape) s.elements(0, 0, 1, Paint.BLACK, "#00F").get(3)).stroke().paint().text());
+    assertEquals("#0000FE", ((PathShape) s.elements(0, 0, 1, Paint.BLACK, Sprite.BLUE).get(3)).stroke().paint().text());
   }
 
   @Test
@@ -230,8 +234,8 @@ class SpriteTest {
 
   @Test
   void everyLibrarySpriteParsesToItsRecordedSizeAndDrawsSomething() {
-    for (String n : List.of("application-process", "technology-artifact", "technology-equipment",
-        "technology-material", "other-grouping", "business-location")) {
+    assertEquals(61 + 8, SpriteLibrary.archimateNames().size());
+    for (String n : SpriteLibrary.archimateNames()) {
       Sprite s = SpriteLibrary.archimate(n);
       assertEquals(SpriteLibrary.archimateSize(n)[0], s.width(), n);
       assertEquals(SpriteLibrary.archimateSize(n)[1], s.height(), n);

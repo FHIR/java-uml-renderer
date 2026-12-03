@@ -74,7 +74,7 @@ public final class CreoleParser {
    */
   private static final Pattern SPRITE =
       Pattern.compile("<\\$([A-Za-z0-9_-]+)(?:\\{([^{}<>]*)\\}|,([^{}<>]*))?>");
-  private static final Pattern SPRITE_SCALE = Pattern.compile("\\d+\\.?\\d*|\\.\\d+");
+  private static final Pattern SPRITE_SCALE = Pattern.compile("\\d++\\.?+\\d*+|\\.\\d++");
   private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
   private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
   private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");

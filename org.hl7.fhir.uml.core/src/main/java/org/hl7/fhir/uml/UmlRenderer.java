@@ -62,8 +62,9 @@ import org.hl7.fhir.uml.tree.TreeRenderer;
  *
  * <p>
  * The pipeline per source: split into blocks, preprocess each (includes through the {@link IncludeResolver}),
- * detect the diagram type, render. {@link #render} never throws, never prints, and touches no file, network, system
- * property or static mutable state; every problem, including an unexpected internal failure, is an {@link Issue}. A
+ * detect the diagram type, render. {@link #render} never throws, never prints, and touches no file, network or system
+ * property; the only static state is caches of bundled resources and a per-render sprite scope that is left before
+ * {@code render} returns (decision 1317); every problem, including an unexpected internal failure, is an {@link Issue}. A
  * block with an error produces no image; the other blocks are still rendered.
  */
 public final class UmlRenderer {
@@ -154,17 +155,32 @@ public final class UmlRenderer {
     if (pr.hasErrors() || themeError(pr, block, issues)) {
       return;
     }
-    // the sprites of the diagram are known before any family parser runs (decision 1315)
-    SpriteSet.Collected sprites = SpriteSet.collect(pr.lines(), block.file());
+    if (block.kind().equals("json") || block.kind().equals("yaml")) {
+      // data blocks have no sprites: their lines are data, whatever they start with
+      renderParsed(block, name, pr, lim, start, images, issues);
+      return;
+    }
+    // the sprites of the diagram are known before any family parser runs (decision 1315); reading them is bounded
+    // by the limits and the layout clock (decision 1317)
+    SpriteSet.Collected sprites = SpriteSet.collect(pr.lines(), block.file(), lim, SpriteSet.deadline(start, lim));
     issues.addAll(sprites.issues());
     if (sprites.hasErrors()) {
       return;
     }
     PreprocessResult parsed = new PreprocessResult(pr.block(), sprites.lines(), pr.pragmas(), pr.issues());
+    int before = images.size();
     SpriteSet.within(sprites.set(), () -> {
       renderParsed(block, name, parsed, lim, start, images, issues);
       return null;
     });
+    if (sprites.set().exceeded()) {
+      // the sprites used would have drawn more than the work limit allows: no image (plan 6.7)
+      while (images.size() > before) {
+        images.remove(images.size() - 1);
+      }
+      issues.add(Issue.error(block.file(), block.startLine(), "The sprites used by the diagram draw more than "
+          + sprites.set().useLimit() + " shapes and path segments in all"));
+    }
   }
 
   private void renderParsed(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,

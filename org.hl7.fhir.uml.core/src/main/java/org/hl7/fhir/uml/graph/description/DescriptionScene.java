@@ -290,6 +290,9 @@ final class DescriptionScene {
   }
 
   /** {@code $name} or {@code $name{scale=N}} as a stereotype: a sprite (spec/sprites.md 5). */
+  /** The scale option inside the braces of a sprite stereotype (possessive: a long digit run is read once). */
+  private static final java.util.regex.Pattern SPRITE_SCALE_OPTION =
+      java.util.regex.Pattern.compile("(?:^|,)\\s*+scale=(\\d++\\.?+\\d*+|\\.\\d++)\\s*+(?:,|$)");
   private static final java.util.regex.Pattern SPRITE_STEREOTYPE =
       java.util.regex.Pattern.compile("\\$([A-Za-z0-9_-]+)(?:\\{([^{}]*)\\}|,[^{}]*)?");
 
@@ -314,8 +317,7 @@ final class DescriptionScene {
       double n = 1;
       if (sm.group(2) != null) {
         // only the scale option is read; a brace group of colour alone is not a sprite stereotype
-        java.util.regex.Matcher scm = java.util.regex.Pattern.compile("(?:^|,)\\s*scale=(\\d+\\.?\\d*|\\.\\d+)\\s*(?:,|$)")
-            .matcher(sm.group(2));
+        java.util.regex.Matcher scm = SPRITE_SCALE_OPTION.matcher(sm.group(2));
         if (!scm.find()) {
           continue;
         }

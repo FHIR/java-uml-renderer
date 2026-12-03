@@ -43,6 +43,9 @@ public final class Sprite {
   /** The ink of a circle's default outline and of a shape without a fill of its own. */
   static final String NONE = "none";
 
+  /** The colour option written as the name {@code blue}: #00F as the ink, #0000FE where it replaces a colour. */
+  static final String BLUE = "blue";
+
   /**
    * One drawn shape. {@code fill} is null for "the ink", {@code "none"}, or a colour; {@code stroke} is null for none;
    * {@code strokeWidth} is NaN when the source gave none. A circle keeps its centre and radius.
@@ -54,12 +57,26 @@ public final class Sprite {
   private final int width;
   private final int height;
   private final List<Shape> shapes;
+  private final int weight;
 
   Sprite(String name, int width, int height, List<Shape> shapes) {
     this.name = name;
     this.width = width;
     this.height = height;
     this.shapes = List.copyOf(shapes);
+    int w = 1 + this.shapes.size();
+    for (Shape s : this.shapes) {
+      w += s.segs().size();
+    }
+    this.weight = w;
+  }
+
+  /**
+   * What one use of the sprite costs the diagram's drawing budget: one, plus each shape and each path segment it
+   * draws ({@link SpriteSet#find}).
+   */
+  int weight() {
+    return weight;
   }
 
   public String name() {
@@ -91,9 +108,10 @@ public final class Sprite {
    */
   public List<Element> elements(double left, double top, double s, Paint ink, String option) {
     List<Element> out = new ArrayList<>();
-    Paint inkPaint = option == null ? ink : Paint.orElse(option, ink);
-    // the colour that replaces a shape's own colour: blue is not the blue of the ink (spec/sprites.md 3.4)
-    Paint explicit = option == null ? null : Paint.orElse(option.equals("#00F") ? "#0000FE" : option, ink);
+    Paint inkPaint = option == null ? ink : Paint.orElse(option.equals(BLUE) ? "#00F" : option, ink);
+    // the colour that replaces a shape's own colour: the name blue is not the blue of the ink (spec/sprites.md 3.4);
+    // a literal #0000ff is kept
+    Paint explicit = option == null ? null : Paint.orElse(option.equals(BLUE) ? "#0000FE" : option, ink);
     for (Shape sh : shapes) {
       Paint fill = sh.fill() == null ? inkPaint
           : sh.fill().equals(NONE) ? Paint.NONE : explicit != null ? explicit : Paint.orElse(sh.fill(), inkPaint);
@@ -131,12 +149,16 @@ public final class Sprite {
   /**
    * The colour of a {@code color=} option as the output writes it (spec/sprites.md 3.4): a hex or named colour
    * normalised ({@code #F00}, alpha dropped), {@code transparent} as {@code none}, and anything unreadable white; the
-   * name {@code blue} stays {@code #00F}; it only becomes {@code #0000FE} where it replaces a shape's own colour.
+   * name {@code blue} is kept as {@link #BLUE} (#00F as the ink, {@code #0000FE} where it replaces a shape's own
+   * colour); a literal {@code #0000ff} is #00F in both.
    */
   static String colourOption(String v) {
     String t = v.strip();
     if (t.equalsIgnoreCase("transparent")) {
       return NONE;
+    }
+    if (t.equalsIgnoreCase(BLUE)) {
+      return BLUE;
     }
     return org.hl7.fhir.uml.style.Color.parse(t)
         .map(c -> new org.hl7.fhir.uml.style.Color(c.r(), c.g(), c.b(), 255).toSvg()).orElse("#FFF");

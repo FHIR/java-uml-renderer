@@ -37,7 +37,8 @@ import java.util.regex.Pattern;
  */
 final class SvgPath {
 
-  private static final Pattern NUM = Pattern.compile("[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?");
+  /** A number; possessive so that a failing context never re-scans a long digit run. */
+  private static final Pattern NUM = Pattern.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
 
   /** One absolute segment: {@code M}, {@code L}, {@code C} or {@code A}, with its operands. */
   record Seg(char op, double[] a) {}
@@ -46,6 +47,14 @@ final class SvgPath {
 
   /** The segments of {@code d}. */
   static List<Seg> parse(String d) {
+    return parse(d, Integer.MAX_VALUE);
+  }
+
+  /**
+   * The segments of {@code d}, stopping as soon as there are more than {@code max}: a result longer than {@code max}
+   * means the path is over the caller's bound (the rest is not read).
+   */
+  static List<Seg> parse(String d, int max) {
     List<Seg> out = new ArrayList<>();
     int[] pos = {0};
     double cx = 0;
@@ -57,7 +66,7 @@ final class SvgPath {
     char prev = ' '; // 'C' after a cubic, 'Q' after a quadratic, else ' '
     char cmd = ' ';
     int n = d.length();
-    while (true) {
+    while (out.size() <= max) {
       skipSep(d, pos);
       if (pos[0] >= n) {
         break;
