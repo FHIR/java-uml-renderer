@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "070080aa3f892bdb41217199930f5f673f696a141291d7d72178de2797b74e01",
+  "expanded_sha256": "cf35bd25d60d0b161680ecf6a06c1496b164b3c8772aac084c3f07b4d86d336a",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-together-two.svg",
+      "bytes": 4449,
+      "sha256": "96675efded8d1cb17fa4a97c9cf63a8b5fbe701eddac2551b2384fe62136bee9"
+    },
+    {
+      "name": "b-together-edges-inside.svg",
+      "bytes": 4382,
+      "sha256": "84e2d7f2168bc4d5e108b3bd175a1523528f75f805c2240fa6a5082b74460cd5"
+    },
+    {
+      "name": "c-no-together.svg",
+      "bytes": 4452,
+      "sha256": "2db00c587533cd23488820a75ecfec9cee8231044dc1cf6c68281a3b26f15b8f"
+    },
+    {
+      "name": "d-together-in-package.svg",
+      "bytes": 4160,
+      "sha256": "62fc26ea65e80eca32b0e80d00723fe17581a896084da0f3082598715533ea3a"
+    },
+    {
+      "name": "e-two-together.svg",
+      "bytes": 5058,
+      "sha256": "7aac11ca4f1a7cc8d83b5b02a92245fe5c7b950f0951bd4f8f87fa23eeebf302"
+    },
+    {
+      "name": "f-together-chain.svg",
+      "bytes": 4382,
+      "sha256": "84c689cb6d709a1a21ad27733e734072e86fd49425e711d4c255070c5fee16bd"
+    },
+    {
+      "name": "g-together-different-ranks.svg",
+      "bytes": 4392,
+      "sha256": "415591dbc494db42cc229b7c165fd47570fb2e1ba39603d2c104c3914f18f2a8"
+    },
+    {
+      "name": "h-together-ltr.svg",
+      "bytes": 4416,
+      "sha256": "edb332dd88674c5b8ab7a91b193c9430db533267444e5bdc4a482a46a5c41c8f"
+    },
+    {
+      "name": "i-together-unlinked.svg",
+      "bytes": 4683,
+      "sha256": "6773f21afe489f32c81dee8994b35f176c1b6c18845757ccaa7b74ebb17aacca"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.74
+}

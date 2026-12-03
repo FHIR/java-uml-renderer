@@ -1,0 +1,90 @@
+@startuml a-plain
+class A
+@enduml
+@startuml b-alias
+class "Long Name" as L
+class M as "Other Name"
+@enduml
+@startuml c-quoted
+class "Quoted Name"
+@enduml
+@startuml d-colour
+class A #pink
+class B #FFAA00
+class C #red/blue
+@enduml
+@startuml e-colour-line
+class A #pink;line:red;line.bold;text:blue
+class B #lightgreen;line.dashed
+class C #white;line.dotted;line:green
+@enduml
+@startuml f-stereotype
+class A <<Svc>>
+class B <<Svc>> <<Two>>
+class C <<Svc>> #pink
+@enduml
+@startuml g-link
+class A [[http://example.org/a]]
+class B [[http://example.org/b{tooltip text}]]
+class C [[http://example.org/c label]]
+class D [[http://example.org/d{tip} label]]
+@enduml
+@startuml h-extends
+class A
+class B extends A
+class C implements I
+interface I
+@enduml
+@startuml i-keyword-case
+Class A
+CLASS B
+class c
+@enduml
+@startuml j-name-forms
+class a1
+class A_b
+class "with space"
+class Üml
+class a.b.C
+@enduml
+@startuml k-empty-braces
+class A {
+}
+class B {}
+@enduml
+@startuml l-multiple-same
+class A
+class A
+@enduml
+@startuml m-implicit-by-relation
+class A
+A --> B
+@enduml
+@startuml n-redefine-with-body
+class A
+class A {
++x
+}
+@enduml
+@startuml o-long-name
+class AVeryLongClassNameThatKeepsGoingAndGoing
+@enduml
+@startuml p-name-with-colons
+class "ns::Name"
+class "a-b"
+@enduml
+@startuml q-all-forms-line
+class A <<S>> #pink [[http://e.org/x{t}]]
+@enduml
+@startuml r-digits-first
+class 1A
+@enduml
+@startuml s-name-newline
+class "line1\nline2" as X
+@enduml
+@startuml t-name-creole
+class "**bold** //it//" as Y
+@enduml
+@startuml u-class-as-keyword-inside
+class A as B
+@enduml

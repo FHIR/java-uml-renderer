@@ -1,0 +1,81 @@
+@startuml a-together-two
+together {
+class A
+class B
+}
+class C
+C --> A
+C --> B
+@enduml
+@startuml b-together-edges-inside
+together {
+class A
+class B
+A --> B
+}
+class C
+C --> A
+@enduml
+@startuml c-no-together
+class A
+class B
+class C
+C --> A
+C --> B
+@enduml
+@startuml d-together-in-package
+package P {
+together {
+class A
+class B
+}
+class C
+}
+@enduml
+@startuml e-two-together
+together {
+class A
+class B
+}
+together {
+class C
+class D
+}
+A --> C
+@enduml
+@startuml f-together-chain
+together {
+class A
+class B
+class C
+}
+A --> B
+B --> C
+@enduml
+@startuml g-together-different-ranks
+together {
+class A
+class B
+}
+class R
+R --> A
+B --> R
+@enduml
+@startuml h-together-ltr
+left to right direction
+together {
+class A
+class B
+}
+class C
+C --> A
+C --> B
+@enduml
+@startuml i-together-unlinked
+together {
+class A
+class B
+class C
+}
+class D
+@enduml

@@ -1,0 +1,98 @@
+@startuml a-label
+class A
+class B
+A --> B : uses
+@enduml
+@startuml b-end-labels
+class A
+class B
+A "1" --> "0..*" B
+@enduml
+@startuml c-all-three
+class A
+class B
+A "1" --> "0..*" B : has
+@enduml
+@startuml d-label-newline
+class A
+class B
+A --> B : line1\nline2
+@enduml
+@startuml e-label-creole
+class A
+class B
+A --> B : **bold** //it//
+@enduml
+@startuml f-label-colon
+class A
+class B
+A --> B : a : b
+@enduml
+@startuml g-no-space
+class A
+class B
+A-->B:x
+@enduml
+@startuml h-quoted-label
+class A
+class B
+A --> B : "quoted"
+@enduml
+@startuml i-label-empty-colon
+class A
+class B
+A --> B :
+@enduml
+@startuml j-end-label-multi-word
+class A
+class B
+A "many items" --> "one owner" B
+@enduml
+@startuml k-end-label-newline
+class A
+class B
+A "a\nb" --> "c\nd" B
+@enduml
+@startuml l-label-link
+class A
+class B
+A --> B : [[http://e.org/x link]]
+@enduml
+@startuml m-label-html
+class A
+class B
+A --> B : <b>b</b> <i>i</i> <color:red>r</color>
+@enduml
+@startuml n-label-long
+class A
+class B
+A --> B : a very long label with a great many words to see wrapping behaviour
+@enduml
+@startuml o-end-label-left-only
+class A
+class B
+A "1" -- B
+@enduml
+@startuml p-end-label-right-only
+class A
+class B
+A -- "n" B
+@enduml
+@startuml q-label-font-size
+skinparam ArrowFontSize 20
+class A
+class B
+A --> B : big
+@enduml
+@startuml r-label-font-colour
+skinparam ArrowFontColor red
+class A
+class B
+A --> B : red
+@enduml
+@startuml s-end-label-skinparam
+skinparam classFontSize 20
+class A
+class B
+A "1" --> "2" B : x
+@enduml

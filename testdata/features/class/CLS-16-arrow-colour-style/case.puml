@@ -1,0 +1,119 @@
+@startuml a-colour
+class A
+class B
+A -[#red]-> B
+@enduml
+@startuml b-dashed
+class A
+class B
+A -[dashed]-> B
+@enduml
+@startuml c-dotted
+class A
+class B
+A -[dotted]-> B
+@enduml
+@startuml d-bold
+class A
+class B
+A -[bold]-> B
+@enduml
+@startuml e-thickness
+class A
+class B
+A -[thickness=3]-> B
+@enduml
+@startuml f-combined
+class A
+class B
+A -[#red,dashed,thickness=2]-> B
+@enduml
+@startuml g-plain
+class A
+class B
+A -[plain]-> B
+@enduml
+@startuml h-dotted-op-colour
+class A
+class B
+A .[#blue].> B
+@enduml
+@startuml i-colour-hint
+class A
+class B
+A -[#green]down-> B
+@enduml
+@startuml j-hint-colour-after
+class A
+class B
+A -down[#green]-> B
+@enduml
+@startuml k-hex-colour
+class A
+class B
+A -[#FF8800]-> B
+@enduml
+@startuml l-named-colour
+class A
+class B
+A -[#Crimson]-> B
+@enduml
+@startuml m-norank
+class A
+class B
+class C
+A -[norank]-> B
+B --> C
+@enduml
+@startuml n-arrowcolor-skinparam
+skinparam ArrowColor red
+class A
+class B
+A --> B
+@enduml
+@startuml o-arrowthickness-skinparam
+skinparam ArrowThickness 3
+class A
+class B
+A --> B
+@enduml
+@startuml p-colour-extension
+class A
+class B
+A <|-[#red]- B
+@enduml
+@startuml q-colour-composition
+class A
+class B
+A *-[#red]- B
+@enduml
+@startuml r-colour-with-label
+class A
+class B
+A -[#red]-> B : red
+@enduml
+@startuml s-two-colours
+class A
+class B
+A -[#red;#blue]-> B
+@enduml
+@startuml t-style-then-hint
+class A
+class B
+A -[dashed]right-> B
+@enduml
+@startuml u-dashed-op-dashed-style
+class A
+class B
+A ..[dashed]..> B
+@enduml
+@startuml v-bold-colour
+class A
+class B
+A -[#red,bold]-> B
+@enduml
+@startuml w-text-colour-label
+class A
+class B
+A -[#red]-> B : <color:red>x</color>
+@enduml

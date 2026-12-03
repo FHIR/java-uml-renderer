@@ -1,0 +1,120 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c8b132a9d86f6b69914ebe0825e93639f226e60fa6b0c985c4d8318c4c19571f",
+  "expanded_sha256": "b17ede472541028b971faab0370268b87d80575fae29c17614d4592786896ac4",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-note-right.svg",
+      "bytes": 1943,
+      "sha256": "8575636318432e5dc1fc04f549ccbdb0b6f57cba4537db2e6c4d566ce5844ea7"
+    },
+    {
+      "name": "b-note-left.svg",
+      "bytes": 1946,
+      "sha256": "b625c89851346b9f8882e9f27970fc8e31e4dc9fd2098ca7f3a6e862f7b29fda"
+    },
+    {
+      "name": "c-note-top.svg",
+      "bytes": 1934,
+      "sha256": "122dbc5649ccad88c7e14f18ab9e55a40701fcd580ffccd1545698ee16d57c99"
+    },
+    {
+      "name": "d-note-bottom.svg",
+      "bytes": 1931,
+      "sha256": "f3f3adf6248f672e16a9e29d8403930f35719c7ef9947d110c411e180baa7272"
+    },
+    {
+      "name": "e-note-multiline.svg",
+      "bytes": 2139,
+      "sha256": "36a10b1d81311641576e41841509d6115db4789aab08b1549186037297bbd6ab"
+    },
+    {
+      "name": "f-note-in-chain.svg",
+      "bytes": 3971,
+      "sha256": "79b2e9b4596d03d1e1bb053bc93db98b3661a117cd3889582bf57dbef555e3d4"
+    },
+    {
+      "name": "g-note-on-link.svg",
+      "bytes": 3220,
+      "sha256": "15bc9f5f40595452cc1ec90b9f9b6efde1a61a6b4b09c533a21d099ffe3c5319"
+    },
+    {
+      "name": "h-note-floating.svg",
+      "bytes": 1962,
+      "sha256": "468dd07e43c12e48830cf1c6264c25639ea97323d06f7847dec91acbeb243b63"
+    },
+    {
+      "name": "i-two-notes-same-side.svg",
+      "bytes": 2498,
+      "sha256": "09024258d84f7e894fecdc729e53656a061c9048f64578bb1031557f6466b0d2"
+    },
+    {
+      "name": "j-note-ltr.svg",
+      "bytes": 3448,
+      "sha256": "203b4472c5e48c71d6d8d8dabf9755d9e09bbe4cc3a551d81e9d0a6834c1bb9d"
+    },
+    {
+      "name": "k-note-wide.svg",
+      "bytes": 1998,
+      "sha256": "86f636f0d2d73cd7adca93f429b27f1bfdd118264be25fd44e1761c3f07cb1bf"
+    },
+    {
+      "name": "l-note-top-chain.svg",
+      "bytes": 3468,
+      "sha256": "3a6a29c55c6446390b9544004b6c669619aef3ed65acd180b1938cdf8c768a70"
+    },
+    {
+      "name": "m-note-bottom-chain.svg",
+      "bytes": 3481,
+      "sha256": "265b2e9385774ad26284d3534e4ce5ee4dc2e55423223a9a57f9dbaa0cf7375a"
+    },
+    {
+      "name": "n-note-on-link-labelled.svg",
+      "bytes": 3353,
+      "sha256": "2fcee0142ea19d5e47885f9d98a35942111c3183fc01e67573169c7edbc050a4"
+    },
+    {
+      "name": "o-note-on-link-position.svg",
+      "bytes": 3203,
+      "sha256": "c916c2eb4611e6df30eef15809476b9d273c2733014e0c96e92b3f2d1583c368"
+    },
+    {
+      "name": "p-note-in-package.svg",
+      "bytes": 2489,
+      "sha256": "17cb918e34437b0bfd33ca0d0ea738f813cce96d667ac2920c85c4171d6396e5"
+    },
+    {
+      "name": "q-note-floating-linked-two.svg",
+      "bytes": 3403,
+      "sha256": "90c24b5d2df4c0d13702ff00490d8c823b698e50c19a6e9b69c4584ffd5dca44"
+    },
+    {
+      "name": "s-note-hint-right-sibling.svg",
+      "bytes": 5019,
+      "sha256": "a40b5c81d3912fb9a1d12f6d3561a81b4ec44b7e8c6fa235141a2bee441f0322"
+    },
+    {
+      "name": "t-note-all-sides.svg",
+      "bytes": 3486,
+      "sha256": "33bf8c30270f252be614f1a0546dc1199356497660c63d330fde3f36f2e7c0c3"
+    }
+  ],
+  "errors": [
+    {
+      "line": 103,
+      "message": "PlantUML: Not known: A::g (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 0.99
+}

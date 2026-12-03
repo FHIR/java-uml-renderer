@@ -1,0 +1,139 @@
+@startuml a-none
+class A
+class B
+A --> B
+@enduml
+@startuml b-short
+class A
+class B
+A --> B : x
+@enduml
+@startuml c-long
+class A
+class B
+A --> B : a rather long label to test width
+@enduml
+@startuml d-two-lines
+class A
+class B
+A --> B : line one\nline two
+@enduml
+@startuml e-three-lines
+class A
+class B
+A --> B : one\ntwo\nthree
+@enduml
+@startuml f-ltr-none
+class A
+class B
+left to right direction
+A --> B
+@enduml
+@startuml g-ltr-short
+class A
+class B
+left to right direction
+A --> B : x
+@enduml
+@startuml h-ltr-long
+class A
+class B
+left to right direction
+A --> B : a rather long label to test width
+@enduml
+@startuml i-ltr-two-lines
+class A
+class B
+left to right direction
+A --> B : line one\nline two
+@enduml
+@startuml j-fan-labels
+class R
+class A
+class B
+class C
+R --> A : l1
+R --> B : label number two
+R --> C : x
+@enduml
+@startuml k-end-labels
+A "1" --> "0..*" B
+@enduml
+@startuml l-end-labels-wide
+A "1..11111" --> "0..*_wide_label" B
+@enduml
+@startuml m-both
+A "1" --> "*" B : label
+@enduml
+@startuml n-end-labels-ltr
+left to right direction
+A "1" --> "0..*" B
+@enduml
+@startuml o-chain
+class A
+class B
+class C
+A --> B : x
+B --> C : y
+@enduml
+@startuml p-hint-right-label
+class A
+class B
+A -right-> B : label
+@enduml
+@startuml q-same-rank-label
+class A
+class B
+A -> B : label
+@enduml
+@startuml r-direction-arrow
+class A
+class B
+class C
+class D
+A --> B : label >
+C --> D : label <
+@enduml
+@startuml s-arrow-font
+class A
+class B
+skinparam ArrowFontSize 24
+A --> B : x
+@enduml
+@startuml t-label-skip
+class A
+class B
+class C
+A --> B
+B --> C
+A --> C : skip label
+@enduml
+@startuml u-two-labels-same-rank
+class R
+class A
+class B
+R --> A : first label
+R --> B : second label
+A -> B
+@enduml
+@startuml v-label-length-2
+class A
+class B
+A ---> B : x
+@enduml
+@startuml w-label-length-3
+class A
+class B
+A ----> B : x
+@enduml
+@startuml x-label-and-end
+A "1" --> "n" B : relation
+@enduml
+@startuml y-end-label-only-source
+A "source" --> B
+@enduml
+@startuml z-label-up
+class A
+class B
+A -up-> B : label
+@enduml

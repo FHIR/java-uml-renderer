@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ca3fb93f74b0d5d47830828004e199972d9fbc55bd8fa08665dbf4601c0d8553",
+  "expanded_sha256": "34d587dd88a990b004dca00821456fc455f737a8309f6a60b9783c2069a52bcc",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-static.svg",
+      "bytes": 1973,
+      "sha256": "f2103e93b3c7e1be1787df73de67c912976ef2e8690538a431bca6eaf45938fc"
+    },
+    {
+      "name": "b-abstract.svg",
+      "bytes": 1812,
+      "sha256": "22d39e7922dab8580e72f96aec2de640aef2179ee09b4ed28d244e2b67f30008"
+    },
+    {
+      "name": "c-field-method.svg",
+      "bytes": 1911,
+      "sha256": "f53f9dc36988243affa7a4a0c3228f2052ec64f1a388c3870c9b501454f4e91c"
+    },
+    {
+      "name": "d-classifier.svg",
+      "bytes": 1714,
+      "sha256": "f741f17555a77a2bdfee12065dd1df05a989061cae3631cba1218a919e249987"
+    },
+    {
+      "name": "e-modifier-after-marker.svg",
+      "bytes": 1715,
+      "sha256": "d6399c337d62acdfb83e7b01e30b1f24b0595f6d788622aac75d65ef25088469"
+    },
+    {
+      "name": "f-modifier-colon.svg",
+      "bytes": 1573,
+      "sha256": "5481cdfab0e70379af3871ccac935e6913406f7cbbdf843245ae404d0b03c244"
+    },
+    {
+      "name": "g-static-method-and-field.svg",
+      "bytes": 1788,
+      "sha256": "af9754cbdfebe3ce36f9e6a00fd3147e12cde439cda2e8b70c8d07174187c89d"
+    },
+    {
+      "name": "h-abstract-and-static.svg",
+      "bytes": 1570,
+      "sha256": "d906068a33ad8c5a26b04e50bc515ae7178f79259060aab8ade0173ed6ba2258"
+    },
+    {
+      "name": "i-modifier-case.svg",
+      "bytes": 1618,
+      "sha256": "a77d3d73a0eb6a136b79febce713871349724556fb56ab79693b9086bc69bded"
+    },
+    {
+      "name": "j-modifier-unknown.svg",
+      "bytes": 1546,
+      "sha256": "7b2172c7cf1818d220223ea0f5ee7348c1f78c95e4b8b5e05c4cc6e11878dc7f"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.19
+}

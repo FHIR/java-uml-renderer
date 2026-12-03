@@ -1,0 +1,140 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "46daf852dbc6f35a3cf84c09c067e648c9fce7719d826e6dccb3700d04cf6329",
+  "expanded_sha256": "34b17d8d3cb32e86e399421456f07b3cdcb609b21aa570e9a41ed2aeace51165",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-single-dash.svg",
+      "bytes": 2863,
+      "sha256": "535c3686730d1ce4e1d846f4a0d97ab6ec1656393770e519bf8da2fafe6251d0"
+    },
+    {
+      "name": "b-two-dashes.svg",
+      "bytes": 2904,
+      "sha256": "b47f172fdf7ee7ea9389df9fdd4ef72bb8f674a9339fb76a1148153289361743"
+    },
+    {
+      "name": "c-three-dashes.svg",
+      "bytes": 2914,
+      "sha256": "3d726100a36982814d04b2735ce3c767515b2afc6d94b5686a7ebeef5ea40f60"
+    },
+    {
+      "name": "d-four-dashes.svg",
+      "bytes": 2914,
+      "sha256": "59ebdb477bcf4d1874decb2476242bb2baa0fd305837d6f9a95d1866a1b4a231"
+    },
+    {
+      "name": "e-five-dashes.svg",
+      "bytes": 2912,
+      "sha256": "89cd0081d086c24799cb6f96f1fdb084a7e5effe87ba99f3e3080982b1cb1166"
+    },
+    {
+      "name": "f-mixed-chain.svg",
+      "bytes": 5820,
+      "sha256": "7c23d89288fdc718cb23dafd2367ed022b927df9961bb659c772945ccf18f6c2"
+    },
+    {
+      "name": "g-fan-lengths.svg",
+      "bytes": 6022,
+      "sha256": "bf2bb0db61f30815a2f6ed9ebd885bde73e430229020081686a9bd80de8a9201"
+    },
+    {
+      "name": "h-join-lengths.svg",
+      "bytes": 4477,
+      "sha256": "cb8b50236b1c8f4a2ab15fb3ced175d7c64952388425339021043c4886ea9cd2"
+    },
+    {
+      "name": "i-dotted.svg",
+      "bytes": 8128,
+      "sha256": "8cd7560a80705452a1a46c54e2355596c1da4cd60787f8f78234909db7b09e75"
+    },
+    {
+      "name": "j-undirected.svg",
+      "bytes": 7597,
+      "sha256": "c0afb2f0722e8af2f7eb6c3232ad905a8b5a3a76b5bcb2638288575180409f1a"
+    },
+    {
+      "name": "k-single-then-long.svg",
+      "bytes": 4342,
+      "sha256": "ab6c62a8b32fb460c274283616a4eb47f938a37100a4b9c2f4d1c6e67d2d6ae0"
+    },
+    {
+      "name": "l-reverse-arrow.svg",
+      "bytes": 5438,
+      "sha256": "2ed982e76c6801356cab1dd5f797854fe97715d3ee1a7071f3e6deb9f6f1b8b0"
+    },
+    {
+      "name": "m-ltr-lengths.svg",
+      "bytes": 8009,
+      "sha256": "2ffa111db31da350e7659068665bd269246addd101bc07a67ed0e9b81729c39d"
+    },
+    {
+      "name": "n-same-rank-vs-skip.svg",
+      "bytes": 4625,
+      "sha256": "74ec6cf0673f9effe7bb674966d23278c60044a94ee740bf76fd9ed485b52c35"
+    },
+    {
+      "name": "o-sibling-same-rank.svg",
+      "bytes": 4679,
+      "sha256": "fe8d15455c703004e4154a12dc4d847bcdbb9079fc6244a4a9c4b3ae6ca17017"
+    },
+    {
+      "name": "p-length-with-hint.svg",
+      "bytes": 8071,
+      "sha256": "0e0cdfa9f9965c3f10d9e8fdfa24688e80ebc55fe3cb2409c109e4e0d6be6352"
+    },
+    {
+      "name": "q-length-label.svg",
+      "bytes": 5614,
+      "sha256": "78bf3cdd3ca5f94ed6fbd3c65c6d1db4f029c003a7a31a790d75a5c60aaf5f3d"
+    },
+    {
+      "name": "r-single-dash-chain.svg",
+      "bytes": 5826,
+      "sha256": "f1574db8feab7b1c04655f04c1d62f3182167384c1ac88904a7804b6f92d63ce"
+    },
+    {
+      "name": "s-soft-same-rank-forced-apart.svg",
+      "bytes": 6212,
+      "sha256": "eccbd2f2844f1d8593b22f145e56c54796a2c4fd4a2b74febb65e62833505944"
+    },
+    {
+      "name": "t-same-rank-reverse-order.svg",
+      "bytes": 4183,
+      "sha256": "f063a374119f8ab44f0f4319f4b40f4babc55b7c896f8b31870f1b62e02d920a"
+    },
+    {
+      "name": "u-same-rank-cycle.svg",
+      "bytes": 4443,
+      "sha256": "18af2d9f8ad77acab3b1f05c3d7494d17b1f8bce37330f56ca8ef423aa0df8f1"
+    },
+    {
+      "name": "v-same-rank-fan.svg",
+      "bytes": 5591,
+      "sha256": "9d33d37dd6bebf46206664864a716e791a2b9c152b1376772d08c6c4b98c502f"
+    },
+    {
+      "name": "w-same-rank-back-edge.svg",
+      "bytes": 4760,
+      "sha256": "38bbf03d34dcf02284d0c15b10ffa3c17a022b406c4daf32735c1822d27f6227"
+    },
+    {
+      "name": "x-same-rank-and-down.svg",
+      "bytes": 5684,
+      "sha256": "5f6451384947f1b7e6d4aaa263507674b833d989c37ed1e2216702edf8234c1f"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

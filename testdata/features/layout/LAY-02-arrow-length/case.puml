@@ -1,0 +1,194 @@
+@startuml a-single-dash
+class A
+class B
+A -> B
+@enduml
+@startuml b-two-dashes
+class A
+class B
+A --> B
+@enduml
+@startuml c-three-dashes
+class A
+class B
+A ---> B
+@enduml
+@startuml d-four-dashes
+class A
+class B
+A ----> B
+@enduml
+@startuml e-five-dashes
+class A
+class B
+A -----> B
+@enduml
+@startuml f-mixed-chain
+class A
+class B
+class C
+class D
+A -> B
+B --> C
+C ---> D
+@enduml
+@startuml g-fan-lengths
+class R
+class A
+class B
+class C
+R --> A
+R ---> B
+R -----> C
+@enduml
+@startuml h-join-lengths
+class X
+class Z
+class Y
+X --> Z
+Y ---> Z
+@enduml
+@startuml i-dotted
+class A
+class B
+class C
+class D
+class E
+class F
+A ..> B
+C ...> D
+E ....> F
+@enduml
+@startuml j-undirected
+class A
+class B
+class C
+class D
+class E
+class F
+A - B
+C -- D
+E --- F
+@enduml
+@startuml k-single-then-long
+class A
+class B
+class C
+A -> B
+A ---> C
+@enduml
+@startuml l-reverse-arrow
+class A
+class B
+class C
+class D
+A <-- B
+C <--- D
+@enduml
+@startuml m-ltr-lengths
+class A
+class B
+class C
+class D
+class E
+class F
+left to right direction
+A -> B
+C --> D
+E ---> F
+@enduml
+@startuml n-same-rank-vs-skip
+class A
+class B
+class C
+A - B
+B --> C
+A --> C
+@enduml
+@startuml o-sibling-same-rank
+class R
+class A
+class B
+R --> A
+R --> B
+A - B
+@enduml
+@startuml p-length-with-hint
+class A
+class B
+class C
+class D
+class E
+class F
+A -down-> B
+C -down--> D
+E -down---> F
+@enduml
+@startuml q-length-label
+class A
+class B
+class C
+class D
+A --> B : short
+C ---> D : short
+@enduml
+@startuml r-single-dash-chain
+class A
+class B
+class C
+class D
+A -> B
+B -> C
+C -> D
+@enduml
+@startuml s-soft-same-rank-forced-apart
+class X
+class A
+class Y
+class B
+X --> A
+X --> Y
+Y --> B
+A - B
+@enduml
+@startuml t-same-rank-reverse-order
+class B
+class A
+class C
+B - A
+A --> C
+@enduml
+@startuml u-same-rank-cycle
+class P
+class Q
+class R
+P - Q
+Q - R
+R - P
+@enduml
+@startuml v-same-rank-fan
+class A
+class B
+class C
+class D
+A - B
+A - C
+A - D
+@enduml
+@startuml w-same-rank-back-edge
+class A
+class B
+class C
+A --> B
+B --> C
+C - A
+@enduml
+@startuml x-same-rank-and-down
+class A
+class B
+class C
+class D
+A - B
+A --> C
+B --> D
+@enduml

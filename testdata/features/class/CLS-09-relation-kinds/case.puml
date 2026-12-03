@@ -1,0 +1,265 @@
+@startuml 00
+class A
+class B
+A <|-- B
+@enduml
+@startuml 01
+class A
+class B
+A *-- B
+@enduml
+@startuml 02
+class A
+class B
+A o-- B
+@enduml
+@startuml 03
+class A
+class B
+A --# B
+@enduml
+@startuml 04
+class A
+class B
+A --x B
+@enduml
+@startuml 05
+class A
+class B
+A --^ B
+@enduml
+@startuml 06
+class A
+class B
+A --+ B
+@enduml
+@startuml 07
+class A
+class B
+A #-- B
+@enduml
+@startuml 08
+class A
+class B
+A x-- B
+@enduml
+@startuml 09
+class A
+class B
+A ^-- B
+@enduml
+@startuml 10
+class A
+class B
+A +-- B
+@enduml
+@startuml 11
+class A
+class B
+A }-- B
+@enduml
+@startuml 12
+class A
+class B
+A --{ B
+@enduml
+@startuml 13
+class A
+class B
+A <-- B
+@enduml
+@startuml 14
+class A
+class B
+A --> B
+@enduml
+@startuml 15
+class A
+class B
+A ..> B
+@enduml
+@startuml 16
+class A
+class B
+A ..|> B
+@enduml
+@startuml 17
+class A
+class B
+A <|.. B
+@enduml
+@startuml 18
+class A
+class B
+A -- B
+@enduml
+@startuml 19
+class A
+class B
+A .. B
+@enduml
+@startuml 20
+class A
+class B
+A <--> B
+@enduml
+@startuml 21
+class A
+class B
+A <|--|> B
+@enduml
+@startuml 22
+class A
+class B
+A 0-- B
+@enduml
+@startuml 23
+class A
+class B
+A --0 B
+@enduml
+@startuml 24
+class A
+class B
+A ()-- B
+@enduml
+@startuml 25
+class A
+class B
+A --() B
+@enduml
+@startuml 26
+class A
+class B
+A --|> B
+@enduml
+@startuml 27
+class A
+class B
+A <.. B
+@enduml
+@startuml 28
+class A
+class B
+A .. B
+@enduml
+@startuml 29
+class A
+class B
+A *--* B
+@enduml
+@startuml 30
+class A
+class B
+A o--o B
+@enduml
+@startuml 31
+class A
+class B
+A <|- B
+@enduml
+@startuml 32
+class A
+class B
+A -> B
+@enduml
+@startuml 33
+class A
+class B
+A -->> B
+@enduml
+@startuml 34
+class A
+class B
+A <<-- B
+@enduml
+@startuml 35
+class A
+class B
+A .>> B
+@enduml
+@startuml 36
+class A
+class B
+A --* B
+@enduml
+@startuml 37
+class A
+class B
+A --o B
+@enduml
+@startuml 38
+class A
+class B
+A |>-- B
+@enduml
+@startuml 39
+class A
+class B
+A *.. B
+@enduml
+@startuml 40
+class A
+class B
+A o.. B
+@enduml
+@startuml 41
+class A
+class B
+A +.. B
+@enduml
+@startuml 42
+class A
+class B
+A #.. B
+@enduml
+@startuml 43
+class A
+class B
+A ^.. B
+@enduml
+@startuml 44
+class A
+class B
+A x.. B
+@enduml
+@startuml 45
+class A
+class B
+A ..# B
+@enduml
+@startuml 46
+class A
+class B
+A ..^ B
+@enduml
+@startuml 47
+class A
+class B
+A ..x B
+@enduml
+@startuml 48
+class A
+class B
+A ..+ B
+@enduml
+@startuml 49
+class A
+class B
+A --( B
+@enduml
+@startuml 50
+class A
+class B
+A -(0)- B
+@enduml
+@startuml 51
+class A
+class B
+A -0)- B
+@enduml
+@startuml 52
+class A
+class B
+A -(0- B
+@enduml

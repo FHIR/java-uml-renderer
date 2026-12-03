@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "63274638bbf129502eda4d62e9852b0e45a589e3a63b84d48368e8d9ea2f349a",
+  "expanded_sha256": "1b30d6c15a5774806029562eb70fe471fb58d3a17354f8e8007d03f21d189e4a",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-spot.svg",
+      "bytes": 1257,
+      "sha256": "e1cdcc71f277b1cd96f55ad0070498855357c995a9ae5ed2021ae8827bde2198"
+    },
+    {
+      "name": "b-spot-named-colour.svg",
+      "bytes": 1693,
+      "sha256": "c83bb3dd35a79af45dc1db364d14c9ef0fc4ba1365845c2b10fd986cb29b02fe"
+    },
+    {
+      "name": "c-spot-and-stereo.svg",
+      "bytes": 1512,
+      "sha256": "d91d060db0550c3f9340d84c462992d80dea988594d85a6c38b5e35c74cc33e7"
+    },
+    {
+      "name": "d-spot-interface.svg",
+      "bytes": 1146,
+      "sha256": "a8508f583083ecbc1e0eaf662054efdf2be86a119343162b29e3d5cd8d4f468f"
+    },
+    {
+      "name": "e-spot-no-stereo.svg",
+      "bytes": 1093,
+      "sha256": "f973c921de53e612664d9a22c3b67872e2bc23ec1e4b21c72a412d822cb24a01"
+    },
+    {
+      "name": "f-spot-wide-char.svg",
+      "bytes": 1577,
+      "sha256": "8f2fde47fe948fb8c88928be5868fdf10228e9595702166d0206af8f317ee98c"
+    },
+    {
+      "name": "g-spot-with-body.svg",
+      "bytes": 1280,
+      "sha256": "cd78b4867ecacc155d0f313a9dd640d7620b9e643eb5fad9f90d29b69f4c712e"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.28
+}

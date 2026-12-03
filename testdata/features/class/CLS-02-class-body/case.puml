@@ -1,0 +1,135 @@
+@startuml a-fields-0
+class A {
+}
+@enduml
+@startuml b-fields-1
+class A {
++f0 : int
+}
+@enduml
+@startuml c-fields-2
+class A {
++f0 : int
++f1 : int
+}
+@enduml
+@startuml d-fields-4
+class A {
++f0 : int
++f1 : int
++f2 : int
++f3 : int
+}
+@enduml
+@startuml e-methods-only
+class A {
++m1()
++m2()
+}
+@enduml
+@startuml f-fields-methods
+class A {
++f1 : int
++f2 : int
++m1()
++m2()
+}
+@enduml
+@startuml g-method-params
+class A {
++run(a : int, b : String) : boolean
+-helper(String s)
+}
+@enduml
+@startuml h-comment-line
+class A {
+' a comment
++f : int
+}
+@enduml
+@startuml i-field-forms
+class A {
+int count
+String name
+name2 : String
+noType
+}
+@enduml
+@startuml j-methods-detect
+class A {
+foo()
+bar(int x)
+baz() : int
+int qux()
+}
+@enduml
+@startuml k-trailing-spaces
+class A {
++f : int   
+   +g : int
+}
+@enduml
+@startuml l-long-line
+class A {
++aVeryLongFieldNameWithManyCharacters : java.util.Map<String,List<Integer>>
+}
+@enduml
+@startuml m-creole
+class A {
+**bold** field
+//italic// field
+<color:red>red</color> field
+}
+@enduml
+@startuml n-blank-lines
+class A {
++f1
+
++f2
+}
+@enduml
+@startuml o-one-method-one-field
+class A {
++f : int
++m()
+}
+@enduml
+@startuml p-mixed-order
+class A {
++m()
++f : int
++m2()
++f2 : int
+}
+@enduml
+@startuml q-no-visibility
+class A {
+f : int
+m()
+}
+@enduml
+@startuml r-escaped-newline
+class A {
++f \n continues
+}
+@enduml
+@startuml s-html-entities
+class A {
++f : List&lt;T&gt;
+}
+@enduml
+@startuml t-two-classes-same-body
+class A {
++x
+}
+class B {
++x
+}
+A --> B
+@enduml
+@startuml u-keyword-in-body
+class A {
+class : int
+static
+}
+@enduml

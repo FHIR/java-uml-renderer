@@ -1,0 +1,96 @@
+@startuml a-first
+class R
+class A
+class B
+class C
+class D
+class E
+class F
+R --> A
+R --> B
+R --> C
+A --> D
+B --> D
+C --> E
+D --> F
+E --> F
+@enduml
+@startuml b-second-identical
+class R
+class A
+class B
+class C
+class D
+class E
+class F
+R --> A
+R --> B
+R --> C
+A --> D
+B --> D
+C --> E
+D --> F
+E --> F
+@enduml
+@startuml c-reordered-edges
+class E
+class F
+class D
+class C
+class B
+class A
+class R
+E --> F
+D --> F
+C --> E
+B --> D
+A --> D
+R --> C
+R --> B
+R --> A
+@enduml
+@startuml d-with-comments
+class R
+class A
+class B
+class C
+class D
+class E
+class F
+' a comment
+R --> A
+' c
+R --> B
+' c
+R --> C
+' c
+A --> D
+' c
+B --> D
+' c
+C --> E
+' c
+D --> F
+' c
+E --> F
+@enduml
+@startuml e-cluster-first
+class R
+package P {
+class A
+class B
+}
+R --> A
+R --> B
+A --> B
+@enduml
+@startuml f-cluster-second
+class R
+package P {
+class A
+class B
+}
+R --> A
+R --> B
+A --> B
+@enduml

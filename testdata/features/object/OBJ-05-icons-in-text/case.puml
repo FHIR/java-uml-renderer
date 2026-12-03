@@ -1,0 +1,48 @@
+@startuml a-icon-in-field
+object o {
+x = <&check> done
+}
+@enduml
+@startuml b-icon-in-name
+object "<&person> Name" as o
+@enduml
+@startuml c-icon-in-map-key
+map m {
+<&star> k => v
+}
+@enduml
+@startuml d-icon-in-map-value
+map m {
+k => <&heart>
+}
+@enduml
+@startuml e-icon-sized
+object o {
+x = <&check*2>
+}
+@enduml
+@startuml f-icon-coloured
+object o {
+x = <&check,color=red>
+}
+@enduml
+@startuml g-two-icons
+object o {
+<&a> <&b>
+}
+@enduml
+@startuml h-icon-class
+class A {
++<&check> f
+}
+@enduml
+@startuml i-icon-unknown
+object o {
+x = <&nosuchicon>
+}
+@enduml
+@startuml j-icon-in-label
+object a
+object b
+a --> b : <&arrow-right> go
+@enduml

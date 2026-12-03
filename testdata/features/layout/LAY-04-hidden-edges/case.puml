@@ -1,0 +1,129 @@
+@startuml a-hidden-down
+class A
+class B
+A -[hidden]-> B
+class C
+class D
+@enduml
+@startuml b-hidden-right
+class A
+class B
+A -[hidden]right-> B
+@enduml
+@startuml c-hidden-force-rank
+class A
+class B
+class C
+class D
+A --> B
+C --> D
+B -[hidden]-> C
+@enduml
+@startuml d-hidden-same-rank
+class A
+class B
+class C
+A -[hidden]- B
+A --> C
+@enduml
+@startuml e-hidden-up
+class A
+class B
+A -[hidden]up-> B
+@enduml
+@startuml f-hidden-length
+class A
+class B
+class C
+class D
+class E
+class F
+A -[hidden]-> B
+C -[hidden]--> D
+E -[hidden]---> F
+@enduml
+@startuml g-hidden-alt-syntax
+class A
+class B
+A -right[hidden]-> B
+@enduml
+@startuml h-hidden-and-visible
+class A
+class B
+A --> B
+A -[hidden]-> B
+@enduml
+@startuml i-hidden-only-component
+class A
+class B
+class C
+A -[hidden]-> B
+B --> C
+@enduml
+@startuml j-no-hidden-baseline
+class A
+class B
+class C
+class D
+A --> B
+C --> D
+@enduml
+@startuml k-hidden-left
+class A
+class B
+A -[hidden]left-> B
+@enduml
+@startuml l-hidden-dotted
+class A
+class B
+class C
+class D
+A .[hidden]. B
+C .[hidden].> D
+@enduml
+@startuml m-hidden-between-groups
+package P1 {
+class A
+class B
+}
+package P2 {
+class C
+class D
+}
+A -[hidden]-> C
+@enduml
+@startuml n-hide-unlinked
+class A
+class B
+hide unlinked
+A -[hidden]-> B
+class C
+@enduml
+@startuml o-hidden-total-2
+class A
+class B
+A -[hidden]- B
+@enduml
+@startuml p-hidden-total-3a
+class A
+class B
+A -[hidden]-- B
+@enduml
+@startuml q-hidden-total-4
+class A
+class B
+A --[hidden]-- B
+@enduml
+@startuml r-hidden-total-3b
+class A
+class B
+A --[hidden]- B
+@enduml
+@startuml s-hidden-ltr
+class A
+class B
+class C
+left to right direction
+A -[hidden]-> B
+B --> C
+@enduml

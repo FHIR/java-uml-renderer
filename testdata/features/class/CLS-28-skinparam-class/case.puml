@@ -1,0 +1,144 @@
+@startuml a-class-block
+skinparam class {
+BackgroundColor lightyellow
+BorderColor red
+FontColor blue
+FontSize 18
+FontName Courier
+}
+class A {
++f
+}
+@enduml
+@startuml b-stereotype-bg
+skinparam class {
+BackgroundColor<<svc>> pink
+BackgroundColor<<db>> lightgreen
+}
+class A <<svc>>
+class B <<db>>
+class C
+@enduml
+@startuml c-flat
+skinparam classBackgroundColor lightyellow
+skinparam classBorderColor red
+skinparam classFontColor blue
+class A
+@enduml
+@startuml d-attribute-font
+skinparam classAttributeFontSize 20
+skinparam classAttributeFontColor red
+class A {
++f
++m()
+}
+@enduml
+@startuml e-stereotype-font
+skinparam classStereotypeFontSize 20
+skinparam classStereotypeFontColor red
+class A <<s>>
+@enduml
+@startuml f-arrow
+skinparam ArrowColor red
+skinparam ArrowFontColor blue
+skinparam ArrowFontSize 20
+class A
+class B
+A --> B : x
+@enduml
+@startuml g-background
+skinparam backgroundColor lightgray
+class A
+@enduml
+@startuml h-shadowing
+skinparam shadowing true
+class A
+@enduml
+@startuml i-roundcorner
+skinparam roundCorner 20
+class A
+@enduml
+@startuml j-header-font
+skinparam classHeaderBackgroundColor pink
+class A
+@enduml
+@startuml k-interface-block
+skinparam interface {
+BackgroundColor lightyellow
+}
+interface I
+class A
+@enduml
+@startuml l-enum-block
+skinparam enum {
+BackgroundColor lightyellow
+}
+enum E
+@enduml
+@startuml m-abstract-block
+skinparam abstractClass {
+BackgroundColor lightyellow
+}
+abstract class A
+@enduml
+@startuml n-stereotype-font-colour-block
+skinparam class {
+FontColor<<svc>> red
+BorderColor<<svc>> blue
+}
+class A <<svc>>
+@enduml
+@startuml o-default-font
+skinparam defaultFontName Courier
+class A {
++f
+}
+@enduml
+@startuml p-monochrome
+skinparam monochrome true
+class A
+class B
+A --> B
+@enduml
+@startuml q-style-block
+<style>
+classDiagram {
+class {
+BackgroundColor lightyellow
+}
+}
+</style>
+class A
+@enduml
+@startuml r-handwritten
+skinparam handwritten true
+class A
+@enduml
+@startuml s-line-thickness
+skinparam classBorderThickness 3
+class A
+@enduml
+@startuml t-attribute-icon-colour
+skinparam classAttributeIconSize 14
+class A {
++f
+}
+@enduml
+@startuml u-package-style-colour
+skinparam packageBackgroundColor lightyellow
+package P {
+class A
+}
+@enduml
+@startuml v-note-style
+skinparam noteBackgroundColor lightblue
+class A
+note right of A : n
+@enduml
+@startuml w-linecolor
+skinparam linetype ortho
+skinparam LineColor red
+class A
+class B
+A --> B
+@enduml

@@ -1,0 +1,66 @@
+@startuml a-ortho
+skinparam linetype ortho
+class A
+class B
+class C
+A --> B
+A --> C
+B --> C
+@enduml
+@startuml b-polyline
+skinparam linetype polyline
+class A
+class B
+class C
+A --> B
+A --> C
+B --> C
+@enduml
+@startuml c-none
+class A
+class B
+class C
+A --> B
+A --> C
+B --> C
+@enduml
+@startuml d-ortho-labels
+skinparam linetype ortho
+class A
+class B
+A "1" --> "*" B : x
+@enduml
+@startuml e-curved
+skinparam linetype curved
+class A
+class B
+class C
+A --> B
+A --> C
+B --> C
+@enduml
+@startuml f-spline
+skinparam linetype spline
+class A
+class B
+class C
+A --> B
+A --> C
+B --> C
+@enduml
+@startuml g-ortho-hint
+skinparam linetype ortho
+class A
+class B
+A -right-> B
+@enduml
+@startuml h-ortho-cluster
+skinparam linetype ortho
+package P {
+class A
+class B
+}
+A --> B
+class C
+C --> A
+@enduml

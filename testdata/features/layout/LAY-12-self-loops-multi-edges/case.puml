@@ -1,0 +1,102 @@
+@startuml a-self-loop
+class A
+A --> A
+@enduml
+@startuml b-self-loop-label
+class A
+A --> A : loop
+@enduml
+@startuml c-self-loop-ltr
+class A
+left to right direction
+A --> A
+@enduml
+@startuml d-self-loop-and-edge
+class A
+class B
+A --> A
+A --> B
+@enduml
+@startuml e-two-self-loops
+class A
+A --> A : one
+A --> A : two
+@enduml
+@startuml f-parallel-edges
+class A
+class B
+A --> B
+A --> B
+@enduml
+@startuml g-parallel-labelled
+class A
+class B
+A --> B : one
+A --> B : two
+A --> B : three
+@enduml
+@startuml h-opposite-edges
+class A
+class B
+A --> B
+B --> A
+@enduml
+@startuml i-opposite-labelled
+class A
+class B
+A --> B : there
+B --> A : back
+@enduml
+@startuml j-parallel-different-kinds
+class A
+class B
+A --> B
+A <|-- B
+A *-- B
+@enduml
+@startuml k-self-loop-on-middle
+class A
+class B
+class C
+A --> B
+B --> B
+B --> C
+@enduml
+@startuml l-parallel-ltr
+class A
+class B
+left to right direction
+A --> B : one
+A --> B : two
+@enduml
+@startuml m-self-loop-hint
+class A
+A -right-> A
+@enduml
+@startuml n-self-loop-end-labels
+A "1" --> "*" A
+@enduml
+@startuml o-parallel-length-3
+class A
+class B
+A ---> B
+A --> B
+@enduml
+@startuml p-selfloop-dotted
+class A
+A ..> A
+@enduml
+@startuml q-self-loop-in-package
+package P {
+class A
+}
+A --> A
+@enduml
+@startuml r-four-parallel
+class A
+class B
+A --> B
+A --> B
+A --> B
+A --> B
+@enduml

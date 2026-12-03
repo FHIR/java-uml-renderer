@@ -1,0 +1,170 @@
+@startuml a-one-package
+package P {
+class A
+class B
+}
+A --> B
+@enduml
+@startuml b-two-packages
+package P1 {
+class A
+}
+package P2 {
+class B
+}
+A --> B
+@enduml
+@startuml c-nested
+package Outer {
+package Inner {
+class A
+}
+class B
+}
+A --> B
+@enduml
+@startuml d-edge-into-cluster
+class X
+package P {
+class A
+class B
+}
+X --> A
+X --> B
+@enduml
+@startuml e-cluster-ltr
+left to right direction
+package P {
+class A
+class B
+}
+class X
+X --> A
+A --> B
+@enduml
+@startuml f-edge-label-cluster
+package P1 {
+class A
+}
+package P2 {
+class B
+}
+A --> B : label
+@enduml
+@startuml g-empty-package
+package Empty {
+}
+class X
+@enduml
+@startuml h-package-padding
+package P {
+class A
+}
+@enduml
+@startuml i-cluster-hints
+package P {
+class A
+class B
+A -right-> B
+}
+class C
+C -up-> A
+@enduml
+@startuml j-cluster-order
+package P2 {
+class B
+}
+package P1 {
+class A
+}
+A --> B
+@enduml
+@startuml k-three-levels
+package L1 {
+package L2 {
+package L3 {
+class A
+}
+}
+}
+@enduml
+@startuml l-sibling-clusters-chain
+package P1 {
+class A
+}
+package P2 {
+class B
+}
+package P3 {
+class C
+}
+A --> B
+B --> C
+@enduml
+@startuml m-cluster-with-title-wide
+package "A rather long package title" {
+class A
+}
+@enduml
+@startuml n-cross-edges-both
+package P1 {
+class A
+class B
+}
+package P2 {
+class C
+class D
+}
+A --> C
+B --> D
+C --> A
+@enduml
+@startuml o-edge-same-cluster
+package P {
+class A
+class B
+class C
+A --> B
+B --> C
+}
+class X
+X --> A
+@enduml
+@startuml p-nested-with-sibling-edge
+package O {
+package I1 {
+class A
+}
+package I2 {
+class B
+}
+}
+A --> B
+@enduml
+@startuml q-cluster-length
+package P1 {
+class A
+}
+package P2 {
+class B
+}
+A ---> B
+@enduml
+@startuml r-rectangle
+rectangle R {
+class A
+}
+class B
+A --> B
+@enduml
+@startuml s-cluster-unlinked-sweep
+package P {
+class A
+class B
+class C
+class D
+class E
+class F
+class G
+}
+@enduml

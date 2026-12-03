@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ff7a05018ae468c8bc557731aa4cffbfe612efeecb0985276c5fca0e3a73072a",
+  "expanded_sha256": "621ec6980ec8f22aa455502e3934f0cc6de2844ec6842c7686635a5c00b25c7f",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-label-gt.svg",
+      "bytes": 2993,
+      "sha256": "97346f0f620b5c8e6942f293889593e7696ede4bf9a3ee270636842c44b4e730"
+    },
+    {
+      "name": "b-label-lt.svg",
+      "bytes": 2993,
+      "sha256": "bb1a0b01f70374a1f37a6242871d9c84903783b592f6ddf9345cc4f1accab70d"
+    },
+    {
+      "name": "c-lt-label.svg",
+      "bytes": 2995,
+      "sha256": "163445c2ed2a1412193662f650f818c8aa806f79df1e2574b420d8fb8eb6fa3f"
+    },
+    {
+      "name": "d-gt-label.svg",
+      "bytes": 2995,
+      "sha256": "614ebb8d0be36256e1e1856067888a7402d9cb7021b8569a4eb77609b65d6cc5"
+    },
+    {
+      "name": "e-both.svg",
+      "bytes": 2998,
+      "sha256": "c5b5828c4b5b866c39e88a78d61a5ddde799d04e46a918330e56043f8deb1f2e"
+    },
+    {
+      "name": "f-ltr.svg",
+      "bytes": 2998,
+      "sha256": "14214b59d515a669e62d3c4ebe0a24a493e9904ea2532609345150462e0b4c2c"
+    },
+    {
+      "name": "g-reverse-arrow.svg",
+      "bytes": 2990,
+      "sha256": "9a83044ea052083101d9e6c4226491433ffa20df06c3a6a264f45804cd78861d"
+    },
+    {
+      "name": "h-hint.svg",
+      "bytes": 2992,
+      "sha256": "8329b835ac25a65e5cfd28928c16eced06a58f56714dd5cca701846e2ad071bb"
+    },
+    {
+      "name": "i-multiword.svg",
+      "bytes": 3007,
+      "sha256": "4cc6ad5f3339290b1f967b76cef590146400eaa131bce3f0f651c3c62dc1928f"
+    },
+    {
+      "name": "j-no-space.svg",
+      "bytes": 2997,
+      "sha256": "d62409d8f349cf1174128bb75606677f2fc483a450a4435dbac402041f9966ab"
+    },
+    {
+      "name": "k-double-gt.svg",
+      "bytes": 2999,
+      "sha256": "9e6b0c529c87425f7fadff4f1bc47c3e647b0f5eddabd68a833e9626aeaab942"
+    },
+    {
+      "name": "l-dotted.svg",
+      "bytes": 3016,
+      "sha256": "bc495d314612fa89d70061daeaf194b623f2d37a585d3e8ba87902054ad2fb2f"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.29
+}

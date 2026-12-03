@@ -1,0 +1,116 @@
+@startuml a-map
+map m {
+a => 1
+b => 2
+}
+@enduml
+@startuml b-alias
+map "Long Name" as m {
+a => 1
+}
+@enduml
+@startuml c-empty
+map m {
+}
+@enduml
+@startuml d-keys-spaces
+map m {
+key one => value one
+k2 => v2
+}
+@enduml
+@startuml e-wide-values
+map m {
+a => a very long value for width
+b => x
+}
+@enduml
+@startuml f-colour
+map m #pink {
+a => 1
+}
+@enduml
+@startuml g-no-spaces
+map m {
+a=>1
+b=>2
+}
+@enduml
+@startuml h-multiline
+map m {
+a => line1\nline2
+b => 2
+}
+@enduml
+@startuml i-three-maps
+map m1 {
+a => 1
+}
+map m2 {
+b => 2
+}
+map m3 {
+c => 3
+}
+@enduml
+@startuml j-empty-value
+map m {
+a =>
+b => 2
+}
+@enduml
+@startuml k-empty-key
+map m {
+=> 1
+}
+@enduml
+@startuml l-creole-values
+map m {
+a => **bold**
+b => //it//
+}
+@enduml
+@startuml m-many-rows
+map m {
+k0 => v0
+k1 => v1
+k2 => v2
+k3 => v3
+k4 => v4
+k5 => v5
+k6 => v6
+k7 => v7
+}
+@enduml
+@startuml n-map-stereo
+map m <<s>> {
+a => 1
+}
+@enduml
+@startuml o-link-in-value
+map m {
+a => [[http://example.org/x x]]
+}
+@enduml
+@startuml p-separator-row
+map m {
+a => 1
+--
+b => 2
+}
+@enduml
+@startuml q-object-and-map
+object o {
+x = 1
+}
+map m {
+a => 1
+}
+o --> m
+@enduml
+@startuml r-same-widths
+map m {
+short => x
+much longer key => y
+}
+@enduml

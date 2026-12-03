@@ -1,0 +1,115 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "fe802fa84bfaadd2c8d2c6a3ce82f96788ff3dd512ee14cf71afd75869a5591a",
+  "expanded_sha256": "6fcc5c8b1b2160b668d709a0833439b50c894cb93b117a0795f5628b59608255",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-label.svg",
+      "bytes": 2993,
+      "sha256": "0cc175999c7ee5462720139d1777e795d7a452cabce2c3db1f362ba0d5dd033d"
+    },
+    {
+      "name": "b-end-labels.svg",
+      "bytes": 3049,
+      "sha256": "ae5ae6fc048fae3a3f7c3aa6bdb9909b91ee93a76bff2efbb2b4dbde43420c20"
+    },
+    {
+      "name": "c-all-three.svg",
+      "bytes": 3139,
+      "sha256": "f8dda087811a1074b3b0205c33d8aae81120806f32843467c76fda2f0e728b4e"
+    },
+    {
+      "name": "d-label-newline.svg",
+      "bytes": 3081,
+      "sha256": "8f459a64cd560ee00d29a34b8ff2e5530931e679cfece4761beae128b8af5360"
+    },
+    {
+      "name": "e-label-creole.svg",
+      "bytes": 3179,
+      "sha256": "82dc6d9b0e34084afd09a416884ce13c8ac3765918c231c72606a0ae9ba1a305"
+    },
+    {
+      "name": "f-label-colon.svg",
+      "bytes": 2996,
+      "sha256": "27b12bf24eda6861e42c5219e6b37e55f9ebb779c8a8e1ea728f50e40c253a91"
+    },
+    {
+      "name": "g-no-space.svg",
+      "bytes": 2972,
+      "sha256": "f5a109e261d2476ec6558c762eb08a60af0733b649f4716037b95f0e3ba0d690"
+    },
+    {
+      "name": "h-quoted-label.svg",
+      "bytes": 2997,
+      "sha256": "fd05bb46d137b901a988ff7a38a3d72d178ca588f25477f48db199281a1457c4"
+    },
+    {
+      "name": "j-end-label-multi-word.svg",
+      "bytes": 3089,
+      "sha256": "6c38a6970427ebeac3ee79735c1b3f161e62bea52823efd5cb181cad8d216101"
+    },
+    {
+      "name": "k-end-label-newline.svg",
+      "bytes": 3150,
+      "sha256": "9b37f9b3bb3242a8b0341f1f9ee05539a696bd3060e28a8dde1409f0db35d7c6"
+    },
+    {
+      "name": "l-label-link.svg",
+      "bytes": 3209,
+      "sha256": "e3824d014b11a275eb1021e58fbea6125f07c41b3d2f845262844c96ca4a2bb1"
+    },
+    {
+      "name": "m-label-html.svg",
+      "bytes": 3264,
+      "sha256": "0736c68afd903f8268b57a5c6313ee0447ab991ab0aac8e03b80a4ac207da05c"
+    },
+    {
+      "name": "n-label-long.svg",
+      "bytes": 3062,
+      "sha256": "6caf178c5deb3359fe135e4ec16713f651e7a3683d6f6b27d0635aaaade36df9"
+    },
+    {
+      "name": "o-end-label-left-only.svg",
+      "bytes": 2800,
+      "sha256": "21c21cf37cb202bcf3b897bfa976c153cf507af979fcb9751e1426de5a97b12b"
+    },
+    {
+      "name": "p-end-label-right-only.svg",
+      "bytes": 2800,
+      "sha256": "1f4d933980df96c97c6a665ba958d508f39043bc8f6496b6022b3ce773ae94ea"
+    },
+    {
+      "name": "q-label-font-size.svg",
+      "bytes": 2993,
+      "sha256": "22d7fc93c6c6e8054da8d50f168b59da30b77f25ce54b567e85e568b901f86d4"
+    },
+    {
+      "name": "r-label-font-colour.svg",
+      "bytes": 2994,
+      "sha256": "006968605cd6366d7f34db9b268e5491211233e8f3510a41ea1f8b5671dbd79c"
+    },
+    {
+      "name": "s-end-label-skinparam.svg",
+      "bytes": 3122,
+      "sha256": "a83510d63085b9d942e8a7a43520a2341ac1c2e82f5730d49f5672d1ac2ff21a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 44,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.33
+}

@@ -1,0 +1,138 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "63e1894a37f7c146e4f2c1a8d0632c41e96ff5a080cc713ebfb1c22604d3e490",
+  "expanded_sha256": "5fb2c5e520c313b4b5a3efc87991451fd489f7adde31bb00e3e5bbce2a5f70f2",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-inbody-arrow.svg",
+      "bytes": 1890,
+      "sha256": "4d576cb1825225975a798ea0344cdc4ca39311c4a23386643d127a0e64ec953d"
+    },
+    {
+      "name": "b-inbody-two.svg",
+      "bytes": 2629,
+      "sha256": "f6e3710c5bdf0f5b0c7215b4dcad80652f83dc27a4186ba4460001a579eb2a8c"
+    },
+    {
+      "name": "c-long-arrow.svg",
+      "bytes": 1880,
+      "sha256": "1f79f499c2b4c3cbf9eb1ac9b36fad5714025cd9b2789e46cfbb30a1bfcb4dfa"
+    },
+    {
+      "name": "d-outside-field-ref.svg",
+      "bytes": 2036,
+      "sha256": "9462ef515ae5781d7bc6de2bec8688c6759087f9577e28994b2d90554f02384b"
+    },
+    {
+      "name": "e-outside-first-row.svg",
+      "bytes": 2036,
+      "sha256": "ec0126edcf8d586fcf4b6df42c8f7c2b54896fe8bc01fd98962d46f7e555f9c9"
+    },
+    {
+      "name": "f-three-rows-last.svg",
+      "bytes": 2339,
+      "sha256": "fc5c40b0e09bf4ae3f1026f5074f459032cb29415b75d5c360e4e36e68fd9d34"
+    },
+    {
+      "name": "g-from-object-field.svg",
+      "bytes": 1704,
+      "sha256": "d620563ad20b7902c8f3741fe133fade437f2e050027725f2fa2810c243630d6"
+    },
+    {
+      "name": "h-to-field.svg",
+      "bytes": 1700,
+      "sha256": "c65a7aff1f95922f1a7f5da1bae06d1c8d16cd630b2cd23240d42ecb36a691ed"
+    },
+    {
+      "name": "i-map-to-map.svg",
+      "bytes": 2094,
+      "sha256": "cd8d012d6e7a484f7e6adbc389cb463adaf54755e91fc6202d85dff53753e10b"
+    },
+    {
+      "name": "l-label-outside.svg",
+      "bytes": 1835,
+      "sha256": "f907c2afacd4c8fdfd568ce1b9dc9f17460ba5a4de4e031d3779c8fac60d079a"
+    },
+    {
+      "name": "n-two-rows-same-target.svg",
+      "bytes": 2161,
+      "sha256": "48efe9b4390b6777639e8556dad553f32624a8fe254964a4abf128ad42087e28"
+    },
+    {
+      "name": "o-bidirectional.svg",
+      "bytes": 2006,
+      "sha256": "6f908607f5ec9bbd8968adc524851028f36c10a36eb6e43d7d16220da4c10cea"
+    },
+    {
+      "name": "p-ltr.svg",
+      "bytes": 2682,
+      "sha256": "681a3d7de85ce1b059c45890c29de16c9839ed159921c500ca00713bc233967d"
+    },
+    {
+      "name": "q-value-ref-chain.svg",
+      "bytes": 2364,
+      "sha256": "745617e9965bcccbdce66c8692f6874382327a4ba2848477992f5c4c42c08c2d"
+    },
+    {
+      "name": "r-row-hidden.svg",
+      "bytes": 1355,
+      "sha256": "58923c84c954d162302234e86be4cc3a0113e9c2b3570b30a5c5885749e5ca80"
+    },
+    {
+      "name": "s-row-hint-right.svg",
+      "bytes": 2050,
+      "sha256": "c89048044a89404d9adb50701176ee1cb655b0fbee95539e1d4a1d8d753f3e48"
+    },
+    {
+      "name": "t-row-to-row.svg",
+      "bytes": 2553,
+      "sha256": "ec824e71c282328c85d471238ce0d0525ed6b31b0ebc2b24a3ff24f5da3eaf9d"
+    },
+    {
+      "name": "u-rows-ltr.svg",
+      "bytes": 2334,
+      "sha256": "4c93df3f3906eb6828bd2652fda52e2e9b1f6837ff0293e103d49f7f7ecbe594"
+    },
+    {
+      "name": "v-colour.svg",
+      "bytes": 2003,
+      "sha256": "60786a5027ef9450c5e7e236fc610b189ffe32bb9ccb171fb4d30ded09046ad2"
+    },
+    {
+      "name": "w-dotted-outside.svg",
+      "bytes": 1770,
+      "sha256": "704b5b68da1f20350959502e8a59229d0bf822b2d247a710bfb96048611c22e4"
+    },
+    {
+      "name": "x-field-ref-dash-colon.svg",
+      "bytes": 1612,
+      "sha256": "63f0a3d34f4cc8b2129996732c556206319f54f929abe58bde4041320c873b5a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 77,
+      "message": "PlantUML: Map definition should contains key => value (Assumed diagram type: class)"
+    },
+    {
+      "line": 83,
+      "message": "PlantUML: Map definition should contains key => value (Assumed diagram type: class)"
+    },
+    {
+      "line": 95,
+      "message": "PlantUML: No such entity undeclared (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 0.98
+}

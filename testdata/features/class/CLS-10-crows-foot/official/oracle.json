@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "dcb5cf2f17d0efd0d369771a6f0a3454b109d8076da41e50024a0fc186c78f6d",
+  "expanded_sha256": "106d646d1896365549e2f8a765cde01ef7a5749a43f6f5c8a43063b69ed1e5c4",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-one-to-many.svg",
+      "bytes": 2694,
+      "sha256": "f307e68e711302ae084a3305b57de715286619c7fe0ea5b7c5e4f19056df17cd"
+    },
+    {
+      "name": "b-zero-many.svg",
+      "bytes": 2703,
+      "sha256": "a9bc697a85a2171da8338f737d5b69e5f2f4ca93045c030203290b628f12cfad"
+    },
+    {
+      "name": "c-many-many.svg",
+      "bytes": 2800,
+      "sha256": "49e9daf65d002710b7b1cd247df25f5574f0fcf06ec0ea6829a459709bc7f4d3"
+    },
+    {
+      "name": "d-dotted.svg",
+      "bytes": 2717,
+      "sha256": "ca3347116689d291b5ee3bd753e6bd57bda5aa61e248f79b168b5f25e5f668e1"
+    },
+    {
+      "name": "e-zero-one.svg",
+      "bytes": 2631,
+      "sha256": "3e1f9b52a2ba768e52b0f8c84e22798ae70f4fc687d36c22aedf6e8f5a2daa89"
+    },
+    {
+      "name": "f-in-class.svg",
+      "bytes": 3349,
+      "sha256": "fd7e380075449cc49ac80ffe0d22e7e94a6447235ed092be9cc66c2d7da6ce38"
+    },
+    {
+      "name": "g-one-one.svg",
+      "bytes": 2613,
+      "sha256": "530214165e78591af764747486e4f07eba803ae789007ca2b277b703da797add"
+    },
+    {
+      "name": "h-with-labels.svg",
+      "bytes": 2794,
+      "sha256": "1755ee2f3cdc0aeb0c2e27207c6c4703e1a111baeb841ba92b7c19450aa0d65a"
+    },
+    {
+      "name": "i-many-one.svg",
+      "bytes": 2696,
+      "sha256": "6a3ede03abacfc24f95c96f37348c085c2b6a040b655624e5cd79879b6ed547e"
+    },
+    {
+      "name": "j-zero-many-left.svg",
+      "bytes": 2705,
+      "sha256": "a5dac2114a5b659649f243312438e8a009649a45bd86d1eeb79f2940797e22f9"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.29
+}

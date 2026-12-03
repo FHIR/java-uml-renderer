@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "5b2a0b503d63d976eb130fb8f0d7bb5bd881d836997ea52f34ac783cf6b59fac",
+  "expanded_sha256": "055711185eff70b22547a98c57b1d7c540ce3668b814263554c8fc4ca8718021",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-colon-field.svg",
+      "bytes": 1683,
+      "sha256": "784042a01f6d6603e8d72f044dbef2458d12d86b56d456828f2ae069a5c6eed5"
+    },
+    {
+      "name": "b-colon-method.svg",
+      "bytes": 1908,
+      "sha256": "9272c263854ca3c0582f3e7400af65bfba4e49d3f3929ebcbdf6e6176ac50bab"
+    },
+    {
+      "name": "c-colon-order.svg",
+      "bytes": 2142,
+      "sha256": "99a8e01ac9469626ffb9541f46612cb83ef53efdfac82afd3579b2d127e5fa09"
+    },
+    {
+      "name": "d-colon-and-body.svg",
+      "bytes": 1928,
+      "sha256": "c145d5200224d0ad74ff4801e560c511bff95bec441c9bf32951fb84d04626a5"
+    },
+    {
+      "name": "e-colon-implicit.svg",
+      "bytes": 1684,
+      "sha256": "94f3a0cdfd5e54fd1f6f8d393dea206f0ef8be1b93230616b7da24dca435913c"
+    },
+    {
+      "name": "f-colon-static.svg",
+      "bytes": 1679,
+      "sha256": "ed515d8cf498afdecc33ba9f1dbd7332cd60187a38ab7d1da72804a2b6ec93f3"
+    },
+    {
+      "name": "h-colon-on-interface.svg",
+      "bytes": 1385,
+      "sha256": "08604e3ef3eed3e202bfb2c6680d449cac352efe6937bb16989958c14792d05c"
+    },
+    {
+      "name": "i-colon-two-classes.svg",
+      "bytes": 3098,
+      "sha256": "ed0c4e76dfad0e42e7cc04967d8e896ab3e8af214e46ced3780678fad429f2a6"
+    },
+    {
+      "name": "j-colon-quoted-name.svg",
+      "bytes": 1563,
+      "sha256": "cef3c518757cbce0e91962203cb788f621d4b73bdadf6a30c9d76b5ee5214d84"
+    },
+    {
+      "name": "k-colon-after-relation.svg",
+      "bytes": 3185,
+      "sha256": "132f6333fb6839c1bfc35a150a75820860aae5685b2b05cdad5510da408bc8ed"
+    },
+    {
+      "name": "l-colon-with-dots.svg",
+      "bytes": 2057,
+      "sha256": "a748e47be74e477d40b7a33246d425754604f5377139860b22c512d0106585de"
+    }
+  ],
+  "errors": [
+    {
+      "line": 32,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.25
+}

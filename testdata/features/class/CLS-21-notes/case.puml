@@ -1,0 +1,147 @@
+@startuml a-left
+class A
+note left of A : left note
+@enduml
+@startuml b-right
+class A
+note right of A : right note
+@enduml
+@startuml c-top
+class A
+note top of A : top note
+@enduml
+@startuml d-bottom
+class A
+note bottom of A : bottom note
+@enduml
+@startuml e-block
+class A
+note right of A
+line 1
+line 2
+end note
+@enduml
+@startuml f-floating-alias
+class A
+note "floating" as N
+N .. A
+@enduml
+@startuml g-floating-block
+class A
+note as N
+block
+text
+end note
+N .. A
+@enduml
+@startuml h-on-link
+class A
+class B
+A --> B
+note on link : link note
+@enduml
+@startuml i-on-link-position
+class A
+class B
+A --> B
+note right on link : link note
+@enduml
+@startuml j-colour
+class A
+note right of A #pink : coloured
+@enduml
+@startuml k-colour-block
+class A
+note right of A #pink
+coloured
+end note
+@enduml
+@startuml l-multiline-backslash
+class A
+note right of A : one\ntwo
+@enduml
+@startuml m-creole
+class A
+note right of A : **bold** //it//
+@enduml
+@startuml n-link-in-note
+class A
+note right of A : [[http://e.org/x link]]
+@enduml
+@startuml o-on-member
+class A {
++f : int
++g()
+}
+note right of A::g : m
+@enduml
+@startuml p-note-implicit-last
+class A
+class B
+note left : implicit
+@enduml
+@startuml q-note-aliased-link-dotted
+class A
+note as N
+x
+end note
+A .. N
+@enduml
+@startuml r-note-link-arrow
+class A
+note as N
+x
+end note
+A --> N
+@enduml
+@startuml s-note-with-members-text
+class A
+note right of A
+<b>Title</b>
+----
+* item
+end note
+@enduml
+@startuml t-note-first-then-class
+note as N
+x
+end note
+class A
+N .. A
+@enduml
+@startuml u-note-on-package
+package P {
+class A
+}
+note right of P : on package
+@enduml
+@startuml v-note-top-link
+class A
+class B
+A --> B
+note top on link : top
+@enduml
+@startuml w-note-fontsize
+skinparam noteFontSize 20
+class A
+note right of A : big
+@enduml
+@startuml x-note-skinparam-colour
+skinparam noteBackgroundColor lightblue
+skinparam noteBorderColor red
+class A
+note right of A : c
+@enduml
+@startuml y-note-shadow
+skinparam shadowing true
+class A
+note right of A : s
+@enduml
+@startuml z-note-hyphen-line
+class A
+note right of A
+first
+..
+second
+end note
+@enduml

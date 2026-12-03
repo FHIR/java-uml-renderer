@@ -1,0 +1,61 @@
+@startuml a-lollipop-left
+class A
+A ()- I
+@enduml
+@startuml b-lollipop-right
+class A
+I -() A
+@enduml
+@startuml c-lollipop-named
+class A
+interface I
+A ()- I
+@enduml
+@startuml d-lollipop-alias
+() "I" as ii
+class A
+A -- ii
+@enduml
+@startuml e-assoc-class
+class A
+class B
+class C
+(A, B) .. C
+@enduml
+@startuml f-assoc-class-labelled
+class A
+class B
+class C
+A "1" -- "*" B
+(A, B) .. C
+@enduml
+@startuml g-qualified
+class A
+class B
+A [key] -- B
+@enduml
+@startuml h-qualified-both
+class A
+class B
+A [k1] -- [k2] B
+@enduml
+@startuml i-lollipop-two-classes
+class A
+class B
+class I
+A ()- I
+B ()- I
+@enduml
+@startuml j-lollipop-label
+class A
+A ()- I : label
+@enduml
+@startuml k-circle-keyword
+circle C
+class A
+A --> C
+@enduml
+@startuml l-lollipop-right-paren
+class A
+A -( I
+@enduml

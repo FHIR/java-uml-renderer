@@ -1,0 +1,163 @@
+@startuml a-chain
+class A
+class B
+class C
+skinparam linetype ortho
+A --> B
+B --> C
+@enduml
+@startuml b-fan
+class R
+class A
+class B
+class C
+class D
+skinparam linetype ortho
+R --> A
+R --> B
+R --> C
+R --> D
+@enduml
+@startuml c-diamond
+class T
+class L
+class R
+class B
+skinparam linetype ortho
+T --> L
+T --> R
+L --> B
+R --> B
+@enduml
+@startuml d-skip
+class A
+class B
+class C
+skinparam linetype ortho
+A --> B
+B --> C
+A --> C
+@enduml
+@startuml e-labels
+class A
+class B
+class C
+skinparam linetype ortho
+A --> B : one
+A --> C : two
+B --> C : three
+@enduml
+@startuml f-hint-right
+class A
+class B
+class C
+skinparam linetype ortho
+A -right-> B
+A --> C
+B --> C
+@enduml
+@startuml g-cycle
+class A
+class B
+class C
+skinparam linetype ortho
+A --> B
+B --> C
+C --> A
+@enduml
+@startuml h-bipartite
+class S1
+class T1
+class T2
+class T3
+class S2
+class S3
+skinparam linetype ortho
+S1 --> T1
+S1 --> T2
+S1 --> T3
+S2 --> T1
+S2 --> T2
+S2 --> T3
+S3 --> T1
+S3 --> T2
+S3 --> T3
+@enduml
+@startuml i-cluster-cross
+skinparam linetype ortho
+package P {
+class A
+class B
+}
+class X
+X --> A
+X --> B
+A --> B
+@enduml
+@startuml j-self-loop
+class A
+class B
+skinparam linetype ortho
+A --> A
+A --> B
+@enduml
+@startuml k-multi
+class A
+class B
+skinparam linetype ortho
+A --> B
+A --> B : two
+B --> A
+@enduml
+@startuml l-ends
+class C
+class D
+class E
+skinparam linetype ortho
+A "1" -- "*" B : label
+B "1" *-- "*" C
+C o-- D
+D <|-- E
+@enduml
+@startuml m-dotted-extension
+class A
+class B
+class C
+class D
+skinparam linetype ortho
+A <|.. B
+A <|-- C
+B ..> D
+C --> D
+@enduml
+@startuml n-ltr
+class A
+class B
+class C
+class D
+skinparam linetype ortho
+left to right direction
+A --> B
+A --> C
+B --> D
+C --> D
+@enduml
+@startuml o-wide-ranks
+class A
+class B
+class C
+class D
+skinparam linetype ortho
+A ---> B
+A --> C
+C ---> D
+@enduml
+@startuml p-same-rank
+class A
+class B
+class C
+skinparam linetype ortho
+A -> B
+B --> C
+A --> C
+@enduml

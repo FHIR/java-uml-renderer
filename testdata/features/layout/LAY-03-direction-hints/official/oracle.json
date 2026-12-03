@@ -1,0 +1,150 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "63bf88859203bb3ce53bd7364a12eb6fdbcb055c5302c613e1b954004cfee688",
+  "expanded_sha256": "4b1ab3d529524af5bd17ffc949f05300202f58b5667fb4d3bebe9fe9bd56ad96",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-star.svg",
+      "bytes": 7390,
+      "sha256": "122796dab0bc1da043e0e2d0f62810f392b0d7544cb971dac6b7498f66fed18c"
+    },
+    {
+      "name": "b-short-forms.svg",
+      "bytes": 7395,
+      "sha256": "1773d21642781dc9c7bf3a58b2531990a905d7640bf9f56040be9175cf977155"
+    },
+    {
+      "name": "c-undirected.svg",
+      "bytes": 9914,
+      "sha256": "ec7e7fb25ce633643a4bbc472e3c6a73cf6a4bd36a1f8f4cc5e41caca509dcf0"
+    },
+    {
+      "name": "d-chain-right.svg",
+      "bytes": 4344,
+      "sha256": "2017283f1d47798fe9af87385a30223e3c6291b406c3fcd9380ee64036c28d68"
+    },
+    {
+      "name": "e-conflict-cycle.svg",
+      "bytes": 4965,
+      "sha256": "28e2a9f45b760e9a94220db533676615e8b9e7f400f9b36092ea91a568f17b2d"
+    },
+    {
+      "name": "f-chain-up.svg",
+      "bytes": 4382,
+      "sha256": "de072c796761d3d600e830feaf09c7a0ea9c952526bf5805a06e33957fe8b649"
+    },
+    {
+      "name": "g-head-at-source.svg",
+      "bytes": 10584,
+      "sha256": "8777b063787b6b41f8ed7caf3ee5ddd4e0494f755fef8a4a1033c3a0066ee204"
+    },
+    {
+      "name": "h-declared-order.svg",
+      "bytes": 2906,
+      "sha256": "7187aa9531236f4d1a32817e5770e1d738beac4c0722b588507d9000adb191f4"
+    },
+    {
+      "name": "i-hub-right.svg",
+      "bytes": 6241,
+      "sha256": "6a636b1301acf51157dcda9630715a6fc54a959377783f64977e9d02c17254fe"
+    },
+    {
+      "name": "j-hint-length.svg",
+      "bytes": 8065,
+      "sha256": "11c492609daab11952adf609b4f9200dfc90609ea5312ce6c31b9487d82e95d4"
+    },
+    {
+      "name": "k-left-then-down.svg",
+      "bytes": 4341,
+      "sha256": "f04088c39e6a6b651a076c923b9fe8cefd564ec88fd271417c81fce7126b216c"
+    },
+    {
+      "name": "l-ltr-hints.svg",
+      "bytes": 7388,
+      "sha256": "6ce2cf9f3dbd30b727ebb3da4ee531725e7be3fc71bb7972207ac372bb1267a6"
+    },
+    {
+      "name": "m-extension-up.svg",
+      "bytes": 4536,
+      "sha256": "14aad7ce1b293c1bfbe22f05dba51c999b44ba4259ea795e1ba630b591ca7ecc"
+    },
+    {
+      "name": "n-colour-hint.svg",
+      "bytes": 5423,
+      "sha256": "599a0cb349a49b8ab1336e4eba0661ad954e6e8c372783e4adb58dc48e44e979"
+    },
+    {
+      "name": "o-case.svg",
+      "bytes": 5439,
+      "sha256": "aba1956e96f40bc1e32b3090956b39c0d3dbf60a53c37edbb43d7a425d9b9f53"
+    },
+    {
+      "name": "p-hint-with-other-edges.svg",
+      "bytes": 4840,
+      "sha256": "00d26014d6a854b463900d41136681516a7da4def98d3d60d25c668ebfd25f92"
+    },
+    {
+      "name": "q-two-left.svg",
+      "bytes": 4570,
+      "sha256": "6e9865f11e144277bf07871bb8c6f311aa44e7ad4ae28094741c54eb7e912864"
+    },
+    {
+      "name": "r-opposite-hints.svg",
+      "bytes": 3316,
+      "sha256": "1f27ecb7167f6cb1c24ed3aa2782acee37128de1cd22ab901864057d45f16df9"
+    },
+    {
+      "name": "s-hint-and-same-rank.svg",
+      "bytes": 4177,
+      "sha256": "2eb61d4ea968e66c80b32491a38bc47d98a6a7b1e771535a2bba79d8129f9fab"
+    },
+    {
+      "name": "t-up-vs-down-equal.svg",
+      "bytes": 3349,
+      "sha256": "c28cca30e9411af9616ad47a21fc7ca1fcd2287b130d508dcafdb8237bf2c446"
+    },
+    {
+      "name": "u-up-total-2.svg",
+      "bytes": 2743,
+      "sha256": "706fba0609cd30ca8c31f3cd237be5c509fb34122454177ff241e9624d002811"
+    },
+    {
+      "name": "v-up-total-3a.svg",
+      "bytes": 2746,
+      "sha256": "2b1914519e21556225ac66bdc0a6e2d7c50cdf4cfc1f6869381421dfd3a9ad5e"
+    },
+    {
+      "name": "w-up-total-3b.svg",
+      "bytes": 2746,
+      "sha256": "4cd8cb148fde5b36603eafd96986ab5aadc3d6b79adbfbdf5ec638d1ff5c8fb8"
+    },
+    {
+      "name": "x-up-total-4.svg",
+      "bytes": 2746,
+      "sha256": "61fc20d6f6de4a62a7fef4436b71a88818a5b69bdc915f448456a9cf7bd42189"
+    },
+    {
+      "name": "y-down-total-3-head.svg",
+      "bytes": 2916,
+      "sha256": "ea623f5f5c3a336f64be1f13e81de5e58e2fb7089b652d92f48f85d90673f8ac"
+    },
+    {
+      "name": "z-conflict-order-swapped.svg",
+      "bytes": 4978,
+      "sha256": "61ea344893d6bde7bc52dc40d461b39d91a4fc4b46fd6070038fd79274f921b3"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.07
+}

@@ -1,0 +1,93 @@
+@startuml a-interface
+interface I
+@enduml
+@startuml b-abstract-class
+abstract class Ab
+@enduml
+@startuml c-abstract-keyword
+abstract Ab2
+@enduml
+@startuml d-enum
+enum E {
+ONE
+TWO
+}
+@enduml
+@startuml e-annotation
+annotation An
+@enduml
+@startuml f-struct
+struct S {
++x : int
+}
+@enduml
+@startuml g-entity
+entity En {
+*id : int
+name : string
+}
+@enduml
+@startuml h-exception
+exception Ex
+@enduml
+@startuml i-metaclass
+metaclass Mc
+@enduml
+@startuml j-stereotype-kind
+stereotype St
+@enduml
+@startuml k-protocol
+protocol Pr
+@enduml
+@startuml l-class-with-members-all-kinds
+interface I {
++m()
+}
+abstract class Ab {
++f : int
+}
+enum E {
+ONE
+}
+entity En {
+*id
+--
+name
+}
+@enduml
+@startuml m-enum-values-markers
+enum E {
++ONE
+-TWO
+}
+@enduml
+@startuml n-entity-pk
+entity Order {
+* id : int <<PK>>
+--
+* number : string
+note : string
+}
+@enduml
+@startuml o-interface-with-fields
+interface I {
++C : int
++m()
+}
+@enduml
+@startuml p-abstract-modifier-class
+abstract class Ab {
+{abstract} +m()
+}
+@enduml
+@startuml q-kinds-colour
+interface I #pink
+enum E #lightgreen
+abstract class A #lightblue
+@enduml
+@startuml r-enum-empty
+enum E
+@enduml
+@startuml s-entity-empty
+entity En
+@enduml

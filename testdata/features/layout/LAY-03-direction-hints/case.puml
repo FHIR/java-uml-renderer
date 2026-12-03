@@ -1,0 +1,206 @@
+@startuml a-star
+class C
+class N
+class S
+class W
+class E
+C -up-> N
+C -down-> S
+C -left-> W
+C -right-> E
+@enduml
+@startuml b-short-forms
+class C
+class N
+class S
+class W
+class E
+C -u-> N
+C -d-> S
+C -l-> W
+C -r-> E
+@enduml
+@startuml c-undirected
+class A
+class B
+class C
+class D
+class E
+class F
+class G
+class H
+A -up- B
+C -down- D
+E -left- F
+G -right- H
+@enduml
+@startuml d-chain-right
+class A
+class B
+class C
+A -right-> B
+B -right-> C
+@enduml
+@startuml e-conflict-cycle
+class A
+class B
+class C
+A -right-> B
+B -right-> C
+C -right-> A
+@enduml
+@startuml f-chain-up
+class A
+class B
+class C
+A -up-> B
+B -up-> C
+@enduml
+@startuml g-head-at-source
+class A
+class B
+class C
+class D
+class E
+class F
+class G
+class H
+A <-up- B
+C <-down- D
+E <-left- F
+G <-right- H
+@enduml
+@startuml h-declared-order
+class B
+class A
+A -up-> B
+@enduml
+@startuml i-hub-right
+class C
+class E1
+class E2
+class E3
+C -right-> E1
+C -right-> E2
+C -right-> E3
+@enduml
+@startuml j-hint-length
+class A
+class B
+class C
+class D
+class E
+class F
+A -down-> B
+C -down--> D
+E -down---> F
+@enduml
+@startuml k-left-then-down
+class A
+class B
+class C
+A -left-> B
+B --> C
+@enduml
+@startuml l-ltr-hints
+class C
+class N
+class S
+class W
+class E
+left to right direction
+C -up-> N
+C -down-> S
+C -left-> W
+C -right-> E
+@enduml
+@startuml m-extension-up
+class Base
+class Child1
+class Child2
+Base <|-up- Child1
+Base <|-up- Child2
+@enduml
+@startuml n-colour-hint
+class A
+class B
+class C
+class D
+A -right[#red]-> B
+C -[#blue]right-> D
+@enduml
+@startuml o-case
+class A
+class B
+class C
+class D
+A -UP-> B
+C -Down-> D
+@enduml
+@startuml p-hint-with-other-edges
+class A
+class B
+class C
+A --> B
+A --> C
+B -right-> C
+@enduml
+@startuml q-two-left
+class A
+class B
+class C
+A -left-> B
+A -left-> C
+@enduml
+@startuml r-opposite-hints
+class A
+class B
+A -right-> B
+B -left-> A
+@enduml
+@startuml s-hint-and-same-rank
+class A
+class B
+class C
+A -right-> B
+B - C
+@enduml
+@startuml t-up-vs-down-equal
+class A
+class B
+A -up-> B
+B -down-> A
+@enduml
+@startuml u-up-total-2
+class A
+class B
+A -up- B
+@enduml
+@startuml v-up-total-3a
+class A
+class B
+A --up- B
+@enduml
+@startuml w-up-total-3b
+class A
+class B
+A -up-- B
+@enduml
+@startuml x-up-total-4
+class A
+class B
+A --up-- B
+@enduml
+@startuml y-down-total-3-head
+class A
+class B
+A -down--> B
+@enduml
+@startuml z-conflict-order-swapped
+class C
+class A
+class B
+C -right-> A
+B -right-> C
+A -right-> B
+@enduml

@@ -1,0 +1,99 @@
+@startuml a-chain
+class A
+class B
+class C
+left to right direction
+A --> B
+B --> C
+@enduml
+@startuml b-tree
+class R
+class A
+class B
+class C
+left to right direction
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml c-default-chain
+class A
+class B
+class C
+A --> B
+B --> C
+@enduml
+@startuml d-length
+class A
+class B
+class C
+class D
+class E
+class F
+left to right direction
+A -> B
+C --> D
+E ---> F
+@enduml
+@startuml e-diamond
+class T
+class L
+class R
+class B
+left to right direction
+T --> L
+T --> R
+L --> B
+R --> B
+@enduml
+@startuml f-top-to-bottom-explicit
+class A
+class B
+top to bottom direction
+A --> B
+@enduml
+@startuml g-in-package
+class C
+left to right direction
+package P {
+class A
+class B
+}
+A --> B
+B --> C
+@enduml
+@startuml h-wide-labels
+class A
+class B
+class C
+left to right direction
+A --> B : a long edge label here
+B --> C
+@enduml
+@startuml i-skinparam-rankdir
+class A
+class B
+class C
+skinparam rankdir LR
+A --> B
+B --> C
+@enduml
+@startuml j-direction-after-nodes
+class A
+class B
+class C
+A --> B
+left to right direction
+B --> C
+@enduml
+@startuml k-ltr-tall-nodes
+left to right direction
+class A {
++a
++b
++c
++d
+}
+class B
+A --> B
+@enduml

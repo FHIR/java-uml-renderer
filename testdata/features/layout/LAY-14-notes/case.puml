@@ -1,0 +1,119 @@
+@startuml a-note-right
+class A
+note right of A : n
+@enduml
+@startuml b-note-left
+class A
+note left of A : n
+@enduml
+@startuml c-note-top
+class A
+note top of A : n
+@enduml
+@startuml d-note-bottom
+class A
+note bottom of A : n
+@enduml
+@startuml e-note-multiline
+class A
+note right of A
+line one
+line two
+line three
+end note
+@enduml
+@startuml f-note-in-chain
+class A
+class B
+A --> B
+note right of A : n
+note left of B : m
+@enduml
+@startuml g-note-on-link
+class A
+class B
+A --> B
+note on link : on the link
+@enduml
+@startuml h-note-floating
+class A
+note "floating" as N1
+N1 .. A
+@enduml
+@startuml i-two-notes-same-side
+class A
+note right of A : one
+note right of A : two
+@enduml
+@startuml j-note-ltr
+class A
+class B
+left to right direction
+A --> B
+note right of A : n
+@enduml
+@startuml k-note-wide
+class A
+note right of A : a note with quite a long text line
+@enduml
+@startuml l-note-top-chain
+class A
+class B
+A --> B
+note top of B : n
+@enduml
+@startuml m-note-bottom-chain
+class A
+class B
+A --> B
+note bottom of A : n
+@enduml
+@startuml n-note-on-link-labelled
+class A
+class B
+A --> B : lbl
+note on link : on the link
+@enduml
+@startuml o-note-on-link-position
+class A
+class B
+A --> B
+note left on link : left
+@enduml
+@startuml p-note-in-package
+package P {
+class A
+note right of A : n
+}
+@enduml
+@startuml q-note-floating-linked-two
+class A
+class B
+note as N
+line
+end note
+N .. A
+N .. B
+@enduml
+@startuml r-note-on-member
+class A {
++f : int
++g()
+}
+note right of A::g : on member
+@enduml
+@startuml s-note-hint-right-sibling
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : n
+@enduml
+@startuml t-note-all-sides
+class A
+note left of A : l
+note right of A : r
+note top of A : t
+note bottom of A : b
+@enduml

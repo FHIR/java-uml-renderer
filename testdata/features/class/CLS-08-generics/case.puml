@@ -1,0 +1,51 @@
+@startuml a-generic
+class A<T>
+@enduml
+@startuml b-generic-two
+class A<T,U>
+@enduml
+@startuml c-generic-bound
+class A<T extends B>
+@enduml
+@startuml d-interface-generic
+interface I<T>
+@enduml
+@startuml e-generic-in-relation
+class A<T>
+class B
+A --> B
+@enduml
+@startuml f-extends-generic
+class A<T>
+class B<T> extends A<T>
+@enduml
+@startuml g-implements
+class A implements I, J
+interface I
+interface J
+@enduml
+@startuml h-generic-quoted
+class "A<T>" as X
+@enduml
+@startuml i-generic-with-body
+class A<T> {
++get() : T
+}
+@enduml
+@startuml j-generic-and-stereotype
+class A<T> <<svc>>
+@enduml
+@startuml k-generic-wide
+class A<KeyType, ValueType>
+@enduml
+@startuml l-extends-multiple
+class A extends B, C
+class B
+class C
+@enduml
+@startuml m-abstract-generic
+abstract class A<T>
+@enduml
+@startuml n-generic-space
+class A <T>
+@enduml

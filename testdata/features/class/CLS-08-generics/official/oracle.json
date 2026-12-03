@@ -1,0 +1,90 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "7797c85d21d035365c8455560b30b15994cd787336ffe6e52ed597b011d1c028",
+  "expanded_sha256": "19cacb0732342f4d07850ee76cf142a3dd9fb033d7d41284429d9458610fb50f",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-generic.svg",
+      "bytes": 1645,
+      "sha256": "d3189bc73528e1b8ffc87d68ef478b994aa952708c93773b81568fbb40739404"
+    },
+    {
+      "name": "b-generic-two.svg",
+      "bytes": 1668,
+      "sha256": "84b31e8ff36a7badf98580a23b2e7bc2c5efe7ba0b0cb9714180d49dc7cfab29"
+    },
+    {
+      "name": "c-generic-bound.svg",
+      "bytes": 1680,
+      "sha256": "92fa71a1da25c7b7d6376d8b40f49a08d04e96728647282a1c61ba8f748cb9a7"
+    },
+    {
+      "name": "d-interface-generic.svg",
+      "bytes": 1355,
+      "sha256": "440d4e8596efde51b19cdde77535182a0f9aff747856220624ba6db789de2c69"
+    },
+    {
+      "name": "e-generic-in-relation.svg",
+      "bytes": 3146,
+      "sha256": "f0b9ca066b5a5ed06cf221e5a0b820a4d91df8e3c151abef94084975d80790ce"
+    },
+    {
+      "name": "g-implements.svg",
+      "bytes": 3833,
+      "sha256": "0ca9d79b1c7bc5c3b855027489bf4f25dbcb70b6dc5010b9926013a7fc8a401a"
+    },
+    {
+      "name": "h-generic-quoted.svg",
+      "bytes": 1646,
+      "sha256": "efe700ed41c6837d035632f69516fba76531c24a8e75b39f54cab3393702872c"
+    },
+    {
+      "name": "i-generic-with-body.svg",
+      "bytes": 1897,
+      "sha256": "b66a68174adc89b59e38d783cfd9acbf53eaa257a15b7c1d7b5b9058757dd41b"
+    },
+    {
+      "name": "j-generic-and-stereotype.svg",
+      "bytes": 1780,
+      "sha256": "7007ba4f8413a32b1f7941b40516599730904933ca958ae233273acb8e3f7e50"
+    },
+    {
+      "name": "k-generic-wide.svg",
+      "bytes": 1692,
+      "sha256": "5158e3496696132f4418eadbb2fff81869cb8cb31373960ca62da3f14aa937b6"
+    },
+    {
+      "name": "l-extends-multiple.svg",
+      "bytes": 4379,
+      "sha256": "e759c4947ad25b4fa46c22e939de2ed67066c48283700830039d94789303ca2e"
+    },
+    {
+      "name": "m-abstract-generic.svg",
+      "bytes": 1335,
+      "sha256": "cbd1480e92ac5d075c34379c0641eabea9895cd23ff4be6bbe902bb174da36fd"
+    },
+    {
+      "name": "n-generic-space.svg",
+      "bytes": 1646,
+      "sha256": "63e332c03cde44607d70e9cfcf2789e4f13ddc522cb12f7b99ef2ac9498ffee3"
+    }
+  ],
+  "errors": [
+    {
+      "line": 20,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.32
+}

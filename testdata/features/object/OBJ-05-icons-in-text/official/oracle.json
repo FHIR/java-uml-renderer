@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "15434e60ac937206866701f1038a53d5bc181a67fb6126c62c6c66a5a5980681",
+  "expanded_sha256": "62a087fd369eb79accc81d84f778c279767558c08d0b250b848b656340534b4d",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-icon-in-field.svg",
+      "bytes": 1131,
+      "sha256": "c9b426e448434946238bb47a333219ed449406f28425b85a440d528cce771a8e"
+    },
+    {
+      "name": "b-icon-in-name.svg",
+      "bytes": 1181,
+      "sha256": "c61e6c05ff7b277f0891dbe62ad72d6f3802d5d1e7ac2cf4136ae967a0ea527b"
+    },
+    {
+      "name": "c-icon-in-map-key.svg",
+      "bytes": 1145,
+      "sha256": "0b29ebfd8651f189d3a927637eb0bb2a96decd06bb111c069e38cad5c8e6e944"
+    },
+    {
+      "name": "d-icon-in-map-value.svg",
+      "bytes": 1395,
+      "sha256": "6906112194f27dbb5a36a15186f17abb37704edf149542cc07f8ff605541b10b"
+    },
+    {
+      "name": "e-icon-sized.svg",
+      "bytes": 1046,
+      "sha256": "b9a18d3e9939bab1614f9dffbbdaf04f6d34c7828de989b92eb3743c3503e62d"
+    },
+    {
+      "name": "f-icon-coloured.svg",
+      "bytes": 1043,
+      "sha256": "7d24cccd411e22ed3c56d42db882f88c53c649a57a766146e4aaa64bffb0de56"
+    },
+    {
+      "name": "g-two-icons.svg",
+      "bytes": 799,
+      "sha256": "c92c2d4ef3821c8d6f99bbc0c46f27376f38178b8f947076beddeb1d06beb611"
+    },
+    {
+      "name": "h-icon-class.svg",
+      "bytes": 1869,
+      "sha256": "545d2c3be85a4098b6348f8d8db42a724a2be465282d7f954c41eaa0d2fd6082"
+    },
+    {
+      "name": "i-icon-unknown.svg",
+      "bytes": 828,
+      "sha256": "f5e7c1b7b1154f5359fefc1f552ddb5672145071dac23ab2e8091d8838a84c5c"
+    },
+    {
+      "name": "j-icon-in-label.svg",
+      "bytes": 1728,
+      "sha256": "db532330162114b95211db189c8a5436d9cac835fbe6e8374c25a1decc39a550"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.07
+}

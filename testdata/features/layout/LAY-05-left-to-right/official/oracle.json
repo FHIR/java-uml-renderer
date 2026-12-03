@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "d04f6745f0531874192f6051b716b91a0194ec6bd4b2e3c96ff2b01a413765ff",
+  "expanded_sha256": "e8e5f92844d9f27c971642453be4d247357bf7e6ad27431c33bef3452293e646",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-chain.svg",
+      "bytes": 4354,
+      "sha256": "03bfcce14b8f28ec47b76925c97925ffe61fa79ecaf820e36a25fcb6293056f0"
+    },
+    {
+      "name": "b-tree.svg",
+      "bytes": 5904,
+      "sha256": "169a82022c5cf2d2e7362e0ffa2850083a2f00383fa4dd8990a0a9fc4c15fc17"
+    },
+    {
+      "name": "c-default-chain.svg",
+      "bytes": 4382,
+      "sha256": "82fcb9f730c96b8a0b10c0f436535495ac9ae8a2b4a894e8f4bfe7e322e9d454"
+    },
+    {
+      "name": "d-length.svg",
+      "bytes": 8009,
+      "sha256": "a19821dbef3a11582a9c5db1c1b9f81e81ae8ce400202a6eb4bcec6eb9a6e645"
+    },
+    {
+      "name": "e-diamond.svg",
+      "bytes": 6335,
+      "sha256": "8221771926e4a73e9bdf4ba3015e5e5759f5abde75f588777f5ad6143da8c948"
+    },
+    {
+      "name": "f-top-to-bottom-explicit.svg",
+      "bytes": 2906,
+      "sha256": "f29829d2a6c9a043ac462c500e6e459e422f535261378c1696ee2ac6d97bdf91"
+    },
+    {
+      "name": "g-in-package.svg",
+      "bytes": 4923,
+      "sha256": "63f441df0e951099fa3039707af8faad0e7564c55fa72cbba87c70bdab756c7d"
+    },
+    {
+      "name": "h-wide-labels.svg",
+      "bytes": 4496,
+      "sha256": "9d7973919f53124ee0f89edf5f78a6d55d486cc5745818a8cbf7ec6fa8930598"
+    },
+    {
+      "name": "i-skinparam-rankdir.svg",
+      "bytes": 4382,
+      "sha256": "d408a8eb0b0ea8eaa1633882975cf3fc0493cd16ac6460936c5dc7e1e483bd14"
+    },
+    {
+      "name": "j-direction-after-nodes.svg",
+      "bytes": 4357,
+      "sha256": "4f2792787e05d71e948441e0a4bc0d49a4c321c2ca401bbce185defe7a135c1f"
+    },
+    {
+      "name": "k-ltr-tall-nodes.svg",
+      "bytes": 3208,
+      "sha256": "2325994c80bfb01f49142fac5ef400e6c5abd19047a364bb0d6a68c46588813a"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.3
+}

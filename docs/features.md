@@ -203,45 +203,45 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| CLS-01 | `class`, with alias, quoted name, colour, stereotype, link | 368 / 67 | Core. | P0 | Not started |
-| CLS-02 | Class body `{ … }` with fields and methods | ~206 | — | P0 | Not started |
-| CLS-03 | Members added by `Class : member` | ~132 | — | P0 | Not started |
-| CLS-04 | Body separators `--`, `..`, `==`, `__`, with titles | 48 / 25 (M0): `--` 34, `..` 16 (nine of them `...` ellipsis lines), `==` 0, `__` 0; with a title 3 | Only inside `{ }` bodies; `--` lines are most common. | P1 | Not started |
-| CLS-05 | Visibility markers `+ - # ~` and `skinparam classAttributeIconSize` | ~64 / 25; 33 / 5 | Icon or plain character. | P0 | Not started |
-| CLS-06 | `{static}`, `{abstract}`, `{field}`, `{method}` | ~7 | — | P2 | Not started |
-| CLS-07 | `abstract`, `interface`, `enum`, `annotation`, `struct`, `entity` | 16/9, 3/3, 2/2, 1, 1, 15/5 | Different header glyph and style. | P1 | Not started |
-| CLS-08 | Generics `class X<T>`; `extends` / `implements` keywords | ~4 | — | P2 | Not started |
-| CLS-09 | Relations: `--`, `..`, `-->`, `<\|--`, `*--`, `o--`, `--#`, `--x`, `--^`, `--+`, both ends | all (extension ~42, composition ~47, aggregation ~42) | Core. | P0 | Not started |
-| CLS-10 | Crow's-foot ends `}o`, `\|\|`, `\|{` | 7 / 3 (M0); `entity` declarations 5 / 5 | ER-style diagrams: `\|\|--\|{`, `}\|..\|\|`, `\|\|--o{`. Rare. | P2 | Not started |
-| CLS-11 | Relation labels and end labels (multiplicities) `A "1" -- "0..*" B : label` | ~291 / 58 | In most class diagrams; FHIR cardinalities are the point of the diagram. | P0 | Not started |
-| CLS-12 | Label direction arrows `: label >` | ~21 | — | P1 | Not started |
-| CLS-13 | Direction hints `-up->`, `-l->`, `-right->` | 178 / 54 (all graph types) | Authors use these to fix layout; ignoring them rearranges the diagram. | P0 | Not started |
-| CLS-14 | Hidden relations `-[hidden]-` | 225 / 56 (all graph types; 148 in class) | Same: pure layout control. | P0 | Not started |
-| CLS-15 | Arrow length `--`, `---`, `-` (rank distance) | ~15 explicit; implicit everywhere | `-` vs `--` decides same-rank or next-rank. | P0 | Not started |
-| CLS-16 | Arrow colour and style `-[#red,dashed,thickness=2]->` | 80 / 29 (all types) | — | P1 | Not started |
-| CLS-17 | `hide circle`, `hide empty members/fields/methods`, `hide stereotype`, `hide <<x>> stereotype`, `hide members` | ~244, ~120, ~167, ~219 | In three quarters of class diagrams. | P0 | Not started |
-| CLS-18 | Custom spot `<< (X,#color) name >>` | ~1 | — | P2 | Not started |
-| CLS-19 | `package` (styles: default, `<<Frame>>`, `<<Rectangle>>`, `<<Folder>>`, `<<Node>>`, `<<Cloud>>`, `<<Database>>`), nested | 59 / 19 (styled ~17); `packageStyle` 21 / 11 | Needs cluster layout. | P0 | Not started |
-| CLS-20 | `namespace`, `set separator` | 0 | — | P3 | Not started |
-| CLS-21 | Notes: `note left of X`, `note "…" as N`, `note on link`, on members | 80 / 24 | — | P0 | Not started |
-| CLS-22 | `together { … }` | ~8 / 4 (all types) | Layout control. | P2 | Not started |
-| CLS-23 | Links in members and on classes | 175 files; in-body ~53 | — | P0 | Not started |
-| CLS-24 | Lollipop interfaces `()-`, association classes `(A, B) .. C`, qualified associations `[q]` | ~6; — | — | P2 | Not started |
-| CLS-25 | `skinparam linetype ortho` / `polyline` | ~205, ~97 | Changes every edge in the diagram. Needs its own routing. | P0 | Not started |
-| CLS-26 | `skinparam nodesep`, `ranksep` | 35 / 19, 50 / 20 | Spacing. | P0 | Not started |
-| CLS-27 | `skinparam sameClassWidth`, `minClassWidth` | 16 / 3 | — | P1 | Not started |
-| CLS-28 | `skinparam class { … }` and stereotype variants | 197 / 35; block `BackgroundColor` 163 / 26 | See STY-06. | P0 | Not started |
-| CLS-29 | `diamond`, `circle` elements; n-ary associations | 2 / 1, 2 / 1 | — | P2 | Not started |
+| CLS-01 | `class`, with alias, quoted name, colour, stereotype, link | 368 / 67 | Core. | P0 | Spec |
+| CLS-02 | Class body `{ … }` with fields and methods | ~206 | — | P0 | Spec |
+| CLS-03 | Members added by `Class : member` | ~132 | — | P0 | Spec |
+| CLS-04 | Body separators `--`, `..`, `==`, `__`, with titles | 48 / 25 (M0): `--` 34, `..` 16 (nine of them `...` ellipsis lines), `==` 0, `__` 0; with a title 3 | Only inside `{ }` bodies; `--` lines are most common. | P1 | Spec |
+| CLS-05 | Visibility markers `+ - # ~` and `skinparam classAttributeIconSize` | ~64 / 25; 33 / 5 | Icon or plain character. | P0 | Spec |
+| CLS-06 | `{static}`, `{abstract}`, `{field}`, `{method}` | ~7 | — | P2 | Spec |
+| CLS-07 | `abstract`, `interface`, `enum`, `annotation`, `struct`, `entity` | 16/9, 3/3, 2/2, 1, 1, 15/5 | Different header glyph and style. | P1 | Spec |
+| CLS-08 | Generics `class X<T>`; `extends` / `implements` keywords | ~4 | — | P2 | Spec |
+| CLS-09 | Relations: `--`, `..`, `-->`, `<\|--`, `*--`, `o--`, `--#`, `--x`, `--^`, `--+`, both ends | all (extension ~42, composition ~47, aggregation ~42) | Core. | P0 | Spec |
+| CLS-10 | Crow's-foot ends `}o`, `\|\|`, `\|{` | 7 / 3 (M0); `entity` declarations 5 / 5 | ER-style diagrams: `\|\|--\|{`, `}\|..\|\|`, `\|\|--o{`. Rare. | P2 | Spec |
+| CLS-11 | Relation labels and end labels (multiplicities) `A "1" -- "0..*" B : label` | ~291 / 58 | In most class diagrams; FHIR cardinalities are the point of the diagram. | P0 | Spec |
+| CLS-12 | Label direction arrows `: label >` | ~21 | — | P1 | Spec |
+| CLS-13 | Direction hints `-up->`, `-l->`, `-right->` | 178 / 54 (all graph types) | Authors use these to fix layout; ignoring them rearranges the diagram. | P0 | Spec |
+| CLS-14 | Hidden relations `-[hidden]-` | 225 / 56 (all graph types; 148 in class) | Same: pure layout control. | P0 | Spec |
+| CLS-15 | Arrow length `--`, `---`, `-` (rank distance) | ~15 explicit; implicit everywhere | `-` vs `--` decides same-rank or next-rank. | P0 | Spec |
+| CLS-16 | Arrow colour and style `-[#red,dashed,thickness=2]->` | 80 / 29 (all types) | — | P1 | Spec |
+| CLS-17 | `hide circle`, `hide empty members/fields/methods`, `hide stereotype`, `hide <<x>> stereotype`, `hide members` | ~244, ~120, ~167, ~219 | In three quarters of class diagrams. | P0 | Spec |
+| CLS-18 | Custom spot `<< (X,#color) name >>` | ~1 | — | P2 | Spec |
+| CLS-19 | `package` (styles: default, `<<Frame>>`, `<<Rectangle>>`, `<<Folder>>`, `<<Node>>`, `<<Cloud>>`, `<<Database>>`), nested | 59 / 19 (styled ~17); `packageStyle` 21 / 11 | Needs cluster layout. | P0 | Spec |
+| CLS-20 | `namespace`, `set separator` | 0 | — | P3 | Spec |
+| CLS-21 | Notes: `note left of X`, `note "…" as N`, `note on link`, on members | 80 / 24 | — | P0 | Spec |
+| CLS-22 | `together { … }` | ~8 / 4 (all types) | Layout control. | P2 | Spec |
+| CLS-23 | Links in members and on classes | 175 files; in-body ~53 | — | P0 | Spec |
+| CLS-24 | Lollipop interfaces `()-`, association classes `(A, B) .. C`, qualified associations `[q]` | ~6; — | — | P2 | Spec |
+| CLS-25 | `skinparam linetype ortho` / `polyline` | ~205, ~97 | Changes every edge in the diagram. Needs its own routing. | P0 | Spec |
+| CLS-26 | `skinparam nodesep`, `ranksep` | 35 / 19, 50 / 20 | Spacing. | P0 | Spec |
+| CLS-27 | `skinparam sameClassWidth`, `minClassWidth` | 16 / 3 | — | P1 | Spec |
+| CLS-28 | `skinparam class { … }` and stereotype variants | 197 / 35; block `BackgroundColor` 163 / 26 | See STY-06. | P0 | Spec |
+| CLS-29 | `diamond`, `circle` elements; n-ary associations | 2 / 1, 2 / 1 | — | P2 | Spec |
 
 ## 8. Object diagrams — 94 files, 18 repos (M3)
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | Not started |
-| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Not started |
-| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | Not started |
-| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Not started |
-| OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Not started |
+| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | Spec |
+| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Spec |
+| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | Spec |
+| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Spec |
+| OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Spec |
 
 ## 9. Component, deployment and use-case diagrams — 283 files (M4)
 
@@ -334,23 +334,23 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| LAY-01 | Layered layout: cycle removal, ranking, crossing reduction, coordinate assignment | ~800 files | Core. | P0 | M3 | Not started |
-| LAY-02 | Rank constraints from arrow length (`-` same rank, `--` next, `---` two) | all | Authors rely on this. | P0 | M3 | Not started |
-| LAY-03 | Direction hints (`up`, `down`, `left`, `right`) reverse or flatten an edge | 178 / 54 | See CLS-13. | P0 | M3 | Not started |
-| LAY-04 | Hidden edges take part in layout but are not drawn | 225 / 56 | See CLS-14. | P0 | M3 | Not started |
-| LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | Not started |
-| LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | Not started |
-| LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | Not started |
-| LAY-08 | Polyline routing | 80 / 25 (M0): 66 class/object, 14 component | — | P0 | M3 | Not started |
-| LAY-09 | Orthogonal routing | 180 / 42 (M0): 148 class/object (122 class, 11 object by the survey's label), 25 component/use case, 2 state; 5 sequence files set it to no effect | Mainly class diagrams, so it is on the M3 critical path, not M4. | P0 | M3 | Not started |
-| LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | Not started |
-| LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | Not started |
-| LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | Not started |
-| LAY-13 | `together` groups | 8 / 4 | — | P2 | M4 | Not started |
-| LAY-14 | Notes attached to nodes and edges | 100+ | — | P0 | M3 | Not started |
-| LAY-15 | Ports and row-anchored edges (map rows, component ports) | ~50 | — | P1 | M4 | Not started |
-| LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | Not started |
-| LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | Not started |
+| LAY-01 | Layered layout: cycle removal, ranking, crossing reduction, coordinate assignment | ~800 files | Core. | P0 | M3 | Spec |
+| LAY-02 | Rank constraints from arrow length (`-` same rank, `--` next, `---` two) | all | Authors rely on this. | P0 | M3 | Spec |
+| LAY-03 | Direction hints (`up`, `down`, `left`, `right`) reverse or flatten an edge | 178 / 54 | See CLS-13. | P0 | M3 | Spec |
+| LAY-04 | Hidden edges take part in layout but are not drawn | 225 / 56 | See CLS-14. | P0 | M3 | Spec |
+| LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | Spec |
+| LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | Spec |
+| LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | Spec |
+| LAY-08 | Polyline routing | 80 / 25 (M0): 66 class/object, 14 component | — | P0 | M3 | Spec |
+| LAY-09 | Orthogonal routing | 180 / 42 (M0): 148 class/object (122 class, 11 object by the survey's label), 25 component/use case, 2 state; 5 sequence files set it to no effect | Mainly class diagrams, so it is on the M3 critical path, not M4. | P0 | M3 | Spec |
+| LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | Spec |
+| LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | Spec |
+| LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | Spec |
+| LAY-13 | `together` groups | 8 / 4 | — | P2 | M4 | Spec |
+| LAY-14 | Notes attached to nodes and edges | 100+ | — | P0 | M3 | Spec |
+| LAY-15 | Ports and row-anchored edges (map rows, component ports) | ~50 | — | P1 | M4 | Spec |
+| LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | Spec |
+| LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | Spec |
 
 ## 15. SVG output
 

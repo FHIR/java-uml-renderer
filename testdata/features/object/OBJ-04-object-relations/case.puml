@@ -1,0 +1,110 @@
+@startuml a-arrow
+object a
+object b
+a --> b
+@enduml
+@startuml b-hint-right
+object a
+object b
+a -right-> b
+@enduml
+@startuml c-hint-up
+object a
+object b
+a -up-> b
+@enduml
+@startuml d-hidden
+object a
+object b
+object c
+a -[hidden]-> b
+b --> c
+@enduml
+@startuml e-label
+object a
+object b
+a --> b : rel
+@enduml
+@startuml f-colour
+object a
+object b
+a -[#red]-> b
+@enduml
+@startuml g-length
+object a
+object b
+a ---> b
+@enduml
+@startuml h-extension
+object a
+object b
+a <|-- b
+@enduml
+@startuml i-composition
+object a
+object b
+a *-- b
+@enduml
+@startuml j-dotted
+object a
+object b
+a ..> b
+@enduml
+@startuml k-end-labels
+object a
+object b
+a "1" --> "*" b
+@enduml
+@startuml l-with-fields
+object a {
+x = 1
+}
+object b {
+y = 2
+}
+a --> b : r
+@enduml
+@startuml m-package
+package P {
+object a
+object b
+}
+a --> b
+@enduml
+@startuml n-note
+object a
+note right of a : n
+@enduml
+@startuml o-ltr
+left to right direction
+object a
+object b
+a --> b
+@enduml
+@startuml p-nodesep
+skinparam nodesep 10
+object a
+object b
+object c
+a --> b
+a --> c
+@enduml
+@startuml q-ranksep
+skinparam ranksep 10
+object a
+object b
+a --> b
+@enduml
+@startuml r-self
+object a
+a --> a
+@enduml
+@startuml s-class-object-mix
+class C
+object o
+map m {
+k => v
+}
+C --> o
+o --> m
+@enduml

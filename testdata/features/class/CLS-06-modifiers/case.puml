@@ -1,0 +1,55 @@
+@startuml a-static
+class A {
+{static} +s : int
+{static} +sm()
+}
+@enduml
+@startuml b-abstract
+class A {
+{abstract} +am()
+{abstract} af : int
+}
+@enduml
+@startuml c-field-method
+class A {
+{field} +fm()
+{method} +mf : int
+}
+@enduml
+@startuml d-classifier
+class A {
+{classifier} +c : int
+}
+@enduml
+@startuml e-modifier-after-marker
+class A {
++ {static} s : int
+}
+@enduml
+@startuml f-modifier-colon
+class A
+A : {static} s : int
+@enduml
+@startuml g-static-method-and-field
+class A {
+{static} count : int
+{static} create() : A
+normal : int
+}
+@enduml
+@startuml h-abstract-and-static
+class A {
+{static}{abstract} x()
+}
+@enduml
+@startuml i-modifier-case
+class A {
+{STATIC} s
+{Abstract} a
+}
+@enduml
+@startuml j-modifier-unknown
+class A {
+{other} o
+}
+@enduml

@@ -1,0 +1,458 @@
+# Graph layout: observable behaviour
+
+Status: measured 2026-12-02 on the pinned oracle (PlantUML 1.2026.10, `!pragma layout smetana`, SANDBOX profile,
+SVG without metadata, macOS, Java 21; see each `oracle.json`). Written for WP-3.1. This describes what the output
+looks like and which constraints it honours, not how the reference tool computes it. Clean-room: every statement comes
+from probes we wrote (`testdata/features/layout/`, `class/`, `object/`), from the stored corpus output, and from the
+public language documentation used only as a list of feature names.
+
+Related: [class.md](class.md) and [object.md](object.md) (what is drawn inside the boxes and at the edge ends),
+[defaults.md](defaults.md) (palette, fonts), [oracle-svg-structure.md](oracle-svg-structure.md) (markers),
+[../decisions/0003-comparator-tolerances.md](../decisions/0003-comparator-tolerances.md) (tolerances). The T2 bar for
+the graph family is invariants only (plan section 5); this document is the list of those invariants and the numbers an
+implementation can fit to.
+
+## 0. Conventions
+
+- Lengths are SVG user units as in the oracle output. A probe is cited as `LAY-nn/x`: folder
+  `testdata/features/layout/LAY-nn-<slug>/`, block `x-...` of `case.puml`, output `official/<block>.svg`. `CLS-nn/x`
+  and `OBJ-nn/x` are the same for `class/` and `object/`. A letter alone cites the block whose name starts with it.
+- "Rank" is a row of nodes at the same distance along the main direction. In a top-to-bottom (TB) diagram a rank is a
+  row (same centre y); in left-to-right (LTR) it is a column. "Rank gap" is the clear distance between the nearest edges
+  of two consecutive ranks; "pitch" is the distance between their top edges when all nodes are 48 high.
+- "Node" is the first `rect` of a `g class="entity"` (notes and lollipops use their path bounding box). Box `x`, `y`
+  are usually whole numbers (the layout works in whole pixels, widths come from text and are fractional).
+- Numbers for text widths are for the probe machine's sans-serif (defaults.md section 2). Node boxes in the probes are
+  mostly `class X` (height 48, width 36 to 60); spacings below do not depend on the size.
+- "Exact" means every probe agrees to within 0.01 (the integer positions, usually). Other fits state a residual.
+- All probes declare their classes first (a bare `A --> B` makes a sequence diagram, SEQ-04). Declaring the classes first
+  or leaving them implicit gives the same layout (LAY-01/m versus the same graph with implicit names, spot-checked).
+
+## 1. Method and what was run
+
+- Every case was rendered with `tools/oracle/run features`. Measurements are from `official/*.svg`: node boxes,
+  cluster paths, link paths (cubic Beziers; the end points and the control polygon were used), label `text` positions.
+- Corpus statistics (section 11) use the 800 CLASS, DESCRIPTION, STATE and ACTIVITY (graph form) files of
+  `testdata/corpus/official/` and, for source-derived statistics, the 721 of them that have a single `@startuml` and no
+  `!include` (so the source line is the one rendered). Scripts were scratch Python and are not committed; the T2
+  numbers in 11.1 come from the project's own comparator run oracle against oracle.
+- Same-machine determinism: 14 of 14 randomly chosen corpus class and component files re-rendered byte-identical
+  (after masking the random gradient, filter and clip ids); LAY-16 blocks `a`, `b`, `d` (a comment between edges) and
+  `e`, `f` (duplicate blocks in one file) are pairwise identical. Declaration and edge order matter: LAY-16/c (same graph,
+  edges listed in reverse) differs. Section 10 lists the order rules.
+
+## 2. Main direction
+
+| Source | Result | Probe |
+|---|---|---|
+| (nothing) | Ranks run top to bottom; first-declared nodes at the left of a rank | LAY-01/b, LAY-05/c |
+| `left to right direction` | Ranks run left to right; rank gap is horizontal | LAY-05/a |
+| The same line after some nodes or edges | Same as at the top | LAY-05/j |
+| `top to bottom direction` | Same as default | LAY-05/f |
+| `skinparam rankdir LR` | **No effect** (stays top to bottom) | LAY-05/i |
+
+LTR consequences (all LAY-05 and LAY-03/l unless noted):
+
+- A fan-out `R --> A`, `R --> B`, `R --> C` puts the targets in one column, first declared at the **top** (LAY-05/b).
+- Unconnected components are stacked with the **last declared on top** (LAY-02/m: `E --- F` above `C --> D` above
+  `A -> B`). In TB they run left to right in declaration order (LAY-01/g).
+- Rank gap and node gap swap axes: gap along x is the rank gap (default 36), gap along y is the node gap (default 18).
+  Nodes in a column are centred on the rank's centre line, so a tall node does not move its neighbours' centres
+  (LAY-05/k: A 114 high, B 48 high, centres equal).
+- Direction hints rotate by a quarter turn, section 4.2.
+
+## 3. Rank distance from arrow length
+
+An arrow is a run of `-` (or `.`) with optional ends. Its **length** L is the total number of `-` or `.` characters of
+the body, counting both sides of a direction word or `[hidden]` (so `-up->` has L = 2, `--up-->` has L = 4), excluding
+head and tail glyphs.
+
+| L | Effect on the target node (TB, default) | Probe |
+|---|---|---|
+| 1 (`->`, `-`, `.>`, `<-`, `*-`, `<|-`) | **Same rank**, to the right of the source (LAY-02/a: B at x=66, gap 18). Undirected `-` and `.` behave the same (LAY-02/j) | LAY-02/a, r, j |
+| 2 (`-->`, `--`, `..>`, `<|--`, ...) | Next rank | LAY-02/b |
+| L >= 2 | `L - 1` ranks below the source | LAY-02/b to e |
+| L >= 2 with `<` or an end glyph on the left (`<---`, `*---`) | Same: the left operand is above the right one | LAY-02/l |
+
+- Positions (probes with a single edge): pitch 84 for L = 2, then +37 per extra rank: 121, 158, 195 (LAY-02/b to e).
+  The extra rank is empty, and an empty rank adds `ranksep + 1` (37 at the default) instead of a full node height
+  plus gap. In a diagram where other components put nodes in those ranks, the pitch is the full 84 per rank
+  (LAY-02/i, j, p: `...>` and `---` pitch 168 when other edges occupy rank 1); that is, **all connected components share
+  one rank grid** and a rank is as tall as its tallest node.
+- Direction is left operand to right operand, whichever way the arrowhead points: `A <-- B` puts A above B (LAY-02/l).
+- The length is read from the dash count, never from the end glyphs: `<|--` and `-->` and `*--` and `..|>` all have L = 2
+  (CLS-09, all 52 rows: pitch 84 for every two-dash form).
+- A same-rank edge (`A - B`) is a constraint the layout **drags other nodes to satisfy**: with `X --> A`, `X --> Y`,
+  `Y --> B`, `A - B`, node A is pulled two ranks below X so that it shares B's rank (LAY-02/s). It is not a soft hint.
+  It also holds against a cycle (LAY-02/u: P - Q - R in one row, edge R-P drawn as a bow above the row) and for a fan
+  (LAY-02/v: A with three same-rank partners; order along the row is C, D reversed, section 10).
+- Two same-rank edges plus a down edge: `A - B`, `A --> C`, `B --> D` gives two rows (LAY-02/x).
+- A back edge in a chain (`A --> B --> C`, `C - A`) cannot be honoured and C is simply placed below (LAY-02/w).
+- The oracle is not perfectly consistent: in the corpus 66% of single-dash edges between two nodes of the same
+  container end up on one centre line within 2 px (80% within 6 px); the rest are on different ranks (section 11.2).
+  The comparator must therefore derive "forced same rank" from the **official output**, as the plan says.
+- Corpus: 96.9% of plain `-->` edges (1,924 of 1,986, no clusters or same container) point down; 57 point up
+  (cycle reversal) and 5 are flat.
+
+## 4. Direction hints
+
+### 4.1 Syntax accepted
+
+All forms below are accepted and no probe produced an error (LAY-03, LAY-04, CLS-16):
+
+- Words `up`, `down`, `left`, `right` and the initials `u`, `d`, `l`, `r`; case-insensitive (`-UP->`, `-Down->`,
+  LAY-03/o). Placed inside the body: `-up->`, `-up-`, `.left.>`, `-u-`.
+- A hint with a style: `-right[#red]->` and `-[#blue]right->` both work (LAY-03/n); `-[#green]down->`, `-down[#green]->`
+  (CLS-16/i, j); `-[dashed]right->` (CLS-16/t).
+- Hint plus ends: `<|-up-`, `*-up-`, `o-down-`, `<-up-` (LAY-03/g, m).
+- Dash counts on either side of the word add to the length (section 3): `--up-` and `-up--` both have L = 3 and put the
+  target two ranks away (LAY-03/u to y).
+
+### 4.2 Meaning
+
+`X -dir- Y` places **Y** (the right operand) in direction `dir` from **X** (the left operand), whichever way the arrow
+points (`A <-up- B` puts B above A, LAY-03/g; `A -up- B` puts B above A, LAY-03/c).
+
+| Hint | TB diagram | LTR diagram (`left to right direction`) | Probe |
+|---|---|---|---|
+| `up` | Y one or more ranks above X | Y left of X (an earlier rank) | LAY-03/a; LAY-03/l |
+| `down` | Y below X | Y right of X | same |
+| `left` | Y on X's rank, left of X | Y above X (same column) | same |
+| `right` | Y on X's rank, right of X | Y below X | same |
+
+- `left` and `right` put both nodes on one rank at gap 18 (LAY-03/d: B at 66 = 48 + 18), regardless of length:
+  `A -right-- B` and `A -right- B` are the same (matrix of 4 by 3 forms run during this work; LAY-03/d, i).
+- `up` and `down` follow the length rule: `-up-` is one rank, `--up-` and `-up--` two, `--up--` three
+  (LAY-03/u to x). A `down` with L = 3 is two ranks (LAY-03/y: B at 133, pitch 121).
+- `X -up-> Y` and `Y -down-> X` give the same picture (LAY-03/t).
+- Other edges still apply: `A --> B`, `A --> C`, `B -right-> C` gives B and C one rank, A above both (LAY-03/p).
+- Several hints from one node: the targets fill the row on that side with the **first declared farthest from the
+  source**: `C -right-> E1,E2,E3` gives C, E3, E2, E1 from left to right (LAY-03/i); `A -left-> B`, `A -left-> C` gives
+  B, C, A (LAY-03/q).
+- Conflicting hints (a cycle of `right` hints): two are honoured and the one that closes the cycle is drawn as an arc
+  against the hint, `A -right-> B`, `B -right-> C`, `C -right-> A` gives A B C with the last edge bowed (LAY-03/e).
+  Which edge of the cycle loses depends on order (LAY-03/z: C->A, B->C, A->B gives C A B, so the **second** statement
+  lost). The comparator's own rule (derive constraints from the official output) covers this.
+- Opposite hints on the same pair (`A -right-> B`, `B -left-> A`) are consistent and give one row (LAY-03/r).
+
+### 4.3 Oracle compliance
+
+On the 721 source-checkable corpus files, 663 hints (`up`, `down`, `left`, `right`, not hidden, not self edges) could be
+matched to two entities (a further 265 could not, mostly through aliases):
+
+| Where | Hints | Not honoured |
+|---|---:|---:|
+| Diagram without containers | 439 | 3 (0.7%) |
+| Both ends in the same container | 41 | 1 (2.4%) |
+| Ends in different containers | 183 | 43 (23.5%) |
+
+Honouring was tested by the centre relation of section 4.2 (LTR rotation applied; comment lines removed). The
+violations without containers are two `-right->` between nodes that ended up in different rows and one `-left->`.
+Inside a container the hint is nearly always kept; across container borders it is regularly lost (the 43 include
+`<-left-` pairs where the target ends up on the other side). So **cross-container hints are a weak constraint** and the
+comparator must not require them unless the official output has them.
+
+## 5. Hidden edges
+
+- `-[hidden]->`, `-[hidden]-`, `-[hidden]right->`, `-right[hidden]->`, `.[hidden].`, `.[hidden].>`,
+  `-[hidden]up->` are all accepted (LAY-04/a, b, e, g, k, l).
+- A hidden edge is **not in the SVG** at all: no `g class="link"` (LAY-04/c: only A to B and C to D are present).
+- It constrains the layout exactly like a visible edge of the same length: `A --> B`, `C --> D`, `B -[hidden]-> C` gives
+  a four-node column (LAY-04/c); `-[hidden]right->` puts the nodes on one rank at gap 18 (LAY-04/b); `-[hidden]left->`
+  and `-[hidden]up->` mirror (LAY-04/e, k).
+- Length follows section 3 with `[hidden]` contributing no dashes: `-[hidden]-` (L = 2) is one rank (LAY-04/o),
+  `-[hidden]--` and `--[hidden]-` (L = 3) two ranks (LAY-04/p, r), `--[hidden]--` (L = 4) three (LAY-04/q). A
+  hidden `-[hidden]->` beside a visible `-->` between the same nodes draws only the visible one and changes nothing
+  (LAY-04/h).
+- In LTR the hidden arrow ranks along x like a visible one (LAY-04/s).
+- `hide unlinked` does **not** remove an unlinked class (LAY-04/n, CLS-17/r: C is drawn).
+- Corpus: 225 files use hidden edges (148 class); they are pure layout control (features.md CLS-14).
+
+## 6. Components, unlinked nodes and ordering
+
+- Weakly connected components are laid out together on one rank grid, **top-aligned** (rank 0 of each at the same y),
+  left to right in order of first declaration, 18 apart (LAY-01/g: A, X at y=12, x = 6 and 66).
+- Nodes with **no edge at all** (hidden edges count as edges) are arranged in a grid, row by row in declaration order,
+  with `ceil(sqrt(N))` columns where N is the number of unlinked nodes (LAY-01/q: N = 2, 3, 4 give 2 columns; 5 to 9
+  give 3; 10 to 16 give 4; 17 to 25 give 5; 30 gives 6; 40 gives 7). Cells are `nodesep` (18) apart horizontally and
+  `ranksep` (36) vertically; **columns are centre-aligned** (a node's centre x is the centre of its column) and a node
+  is centred in its row (LAY-01/p, 17). Within a row the x start differs by a few pixels from row to row.
+  The grid sits to the right of the linked components, top aligned (LAY-01/o: A, B at x=6, the grid at x=66 and 136).
+  Inside a package the unlinked nodes use the same rule (LAY-10/s: seven nodes, three columns).
+- Declaration order decides ties: siblings of a fan-out appear left to right in the order their edges were written
+  (LAY-01/b versus k, which lists the edges reversed); nodes declared in an order are not sorted by name
+  (LAY-01/l: Z, M, A gives Z above M and A, M left of A).
+
+## 7. Spacing
+
+All values are the oracle's output with no skinparam; fits are exact unless stated.
+
+| Quantity | Default | Skinparam | Rule | Probe |
+|---|---:|---|---|---|
+| Gap between neighbours on a rank | 18 | `nodesep N` | gap = N for N >= 1 (N = 1..80 all exact); `0`, `-5`, `7.5` and non-numeric are ignored (gap 18) | LAY-11/a, o, n, s |
+| Gap between ranks, no labels | 36 | `ranksep N` | gap = max(N, 8) for N >= 1 (1..8 all give 8, 9 gives 9); `0` is ignored (36); non-numeric ignored | LAY-11/b, m, r |
+| Extra rank (empty), no labels | +37 | | + (ranksep + 1) per empty rank: 10 -> 21, 36 -> 73, 80 -> 161 for L = 3 | LAY-11/g, u |
+| Gap between ranks with a one-line label | 55 | `ranksep N` | max(N, 16) + 3.7 + n_lines x 15.311 (N = 20 -> 39, 36 -> 55, 40 -> 59, 60 -> 79, 80 -> 99, 100 -> 119; N <= 16 -> 35) | LAY-11/t, f |
+| Same in LTR (the label's width replaces its height) | | | gap = max(N, 16) + w_label + 4.1 | LAY-06/g, h, i; LAY-11/y |
+| Same-rank edge with a label (TB) | | | gap = nodesep + w_label + 4.2 (LAY-06/q: 18 + 30.12 + 4.2 = 52.3) | LAY-06/p, q |
+
+- `nodesep`/`ranksep` apply in LTR with the axes swapped: `ranksep` is the horizontal gap (LAY-11/w), `nodesep` the
+  vertical gap between nodes of a column (LAY-11/x).
+- The floor holds in the corpus: in 219 class files without `nodesep`, `rankdir` or scale, none of the 740 adjacent
+  same-row node pairs is closer than 17.5 (minimum 17.51, median 18.6).
+- Rank positions: first rank top at y=12 and first node at x=6 (see section 9).
+- A rank is as tall as its tallest node; shorter nodes are centred on the rank's centre line (CLS-17/b: boxes of 32
+  and 56 at y=24 and y=12).
+
+## 8. Containers (packages, clusters)
+
+Probes: LAY-10, CLS-19, LAY-11/h, i. Only `package` and `rectangle` containers were probed here; component and
+deployment containers share the rule (they appear in the corpus statistics) and are re-probed in the M4 spec.
+
+- A container is drawn as a `g class="cluster"` whose children are not nested: membership is geometric
+  (oracle-svg-structure.md). Names are qualified: `Outer.Inner.A`; `class a.b.C` creates clusters `a` and `a.b`
+  (CLS-01/j).
+- Padding of a folder-style package (default): left, right and bottom **16**; top **43** (the 22.5 high title tab plus
+  20.5). Width = max(content width + 32, tab width + 12). Nested containers repeat this per level (LAY-10/c, k: Outer
+  106 = 74 + 32, 138 = 106 + 32).
+- Position: the cluster's left edge is at **x = 14** and its top at **y = 4** (so it hangs 8 left and 8 above the usual
+  origin of 6 and 12); the canvas is the cluster's right edge **+ 8** and bottom edge **+ 24** when the cluster is the
+  extreme item (LAY-10/h: cluster 14..88 by 4..111, canvas 96 by 135). With other nodes the usual node margins apply.
+- Ranks: inside a cluster the usual gaps apply (pitch 84, gap 18). Between a node outside and a cluster border the gap
+  is **8** instead of 36, and between two clusters one under the other 8 (LAY-10/b: P1 bottom 111, P2 top 119; /d: X
+  bottom 52, P top 60). Rank gap node to node across a border is therefore 16 + 8 + 43 = 67 (LAY-10/b: A bottom 95, B top
+  162). The layout engine treats the cluster as a box with these margins.
+- Siblings: clusters at one level side by side keep 8 (LAY-10/n: P1 15..147, P2 14..148 with an extra 8 above).
+- Edges crossing a border are ordinary edges; the cluster does not change their rank (LAY-10/d, o, q).
+- Direction hints inside a container are kept (LAY-10/i); across containers they are weak (section 4.3).
+- A package with an empty body is **not drawn but still takes room**: LAY-10/g, X sits at x=89, y=14 on a canvas of
+  146 by 81 (the empty container is laid out as an unlinked node of about 67 by 48). A `package P` with no braces is a
+  node (a folder-shaped entity 50.5 by 39.5, CLS-19/v).
+- Styles change the outline, not the padding rule (CLS-19: frame, rectangle, folder, node, cloud, database have
+  different sizes; sizes in class.md section 13).
+
+## 9. Canvas, origin and margins
+
+- Origin: the leftmost node's box starts at **x = 6** and the topmost at **y = 12**. The canvas is the rightmost
+  extent + **16** wide and the lowest extent + **16** high (535 of 580 node-only probe outputs; the rest are
+  explained below). So `W = x_max + 16`, `H = y_max + 16` with x_max, y_max the largest right and bottom edge of the
+  nodes.
+- Items other than nodes extend the extents: edge labels (LAY-06/c: width 236 for a 187 wide label), end labels (their
+  left edge becomes the origin: LAY-06/l shifts the nodes right by 76 so that the label sits at x=7), notes (the note
+  rectangle including the pointer), self loops (a loop on the right adds 9 to the right margin: LAY-12/a canvas 73 =
+  47.7 + 25.3), and edges that loop above the row (LAY-03/e: the row shifts down by 13, to y=25, and the canvas grows by
+  13; LAY-03/i: the row of three right hints shifts to y=38). The canvas is the layout's own bounding box, not the
+  drawn ink: the arc of LAY-03/e reaches y=1.8 and stays inside the canvas.
+- For a cluster at the edge the margins are 14 / 4 / +8 / +24 (section 8).
+- Node placement is deterministic given the graph. Coordinates inside a rank come from centring on neighbours:
+  a parent sits over the midpoint of its children (LAY-01/b: R at 149, children centres 31.5..307.5, centre 169.5 = R's
+  centre), a child with two parents over their midpoint (LAY-01/d). Positions are rounded to whole pixels, so two
+  nodes that are "centred" differ by up to 0.5 (LAY-01/a: A centre 26.83, B centre 27.03).
+
+### 9.1 Canvas size against node count
+
+LAY-17 (generated graphs of 10 to 200 nodes, one 48-high node per class, widths 40 to 60):
+
+| Shape | 10 | 25 | 50 | 100 | 200 | Canvas area / sum of node areas |
+|---|---:|---:|---:|---:|---:|---|
+| Chain (`N0 --> N1 ...`) | 73 x 832 | 82 x 2092 | 82 x 4192 | 82 x 8392 | 91 x 16792 | 2.4 to 2.5, H = 84 N - 8 exactly |
+| Ternary tree (N(i-1)/3 --> N(i)) | 418 x 244 | 1191 x 328 | 2539 x 412 | 5074 x 412 | 11091 x 496 | 4.2 to 9.0 |
+| Grid (right and down edges, sqrt(N) columns) | 211 x 412 | 376 x 748 | 550 x 1084 | 775 x 1588 | 1168 x 2260 | 3.5 to 4.3 |
+| Random (1.5 N edges, seed 5) | 259 x 664 | 416 x 1084 | 1181 x 1336 | 2316 x 1924 | 3877 x 2764 | 6.7 to 17.4 |
+
+The ratio for a layered layout grows with the width of the widest rank, so a graph with many parallel branches (trees)
+and many long edges (random) is sparse. The T2 area bound 0.6x to 1.6x (plan section 5) is relative to the official
+output, so these ratios matter only as a sanity check on our own output.
+
+### 9.2 Cost
+
+Oracle wall time (one JVM per file, 1.0 s start-up): 200 nodes 1.1 to 1.6 s; random 400 nodes and 600 edges 6.5 s;
+800 nodes and 1,200 edges 39.6 s (LAY-17 and scratch runs). The oracle's time is clearly super-linear; LAY-17 in the plan
+asks for a bounded time and memory for untrusted input, so the library should cap node and edge counts (a limit of
+about 500 nodes is consistent with what the reference tool survives in a build).
+
+## 10. Ordering rules (what decides left to right inside a rank)
+
+Not part of the T2 bar, but they make the picture look the same, and they are what LAY-16/c changes.
+
+- Roots and fan-out targets are ordered by first appearance in the source (LAY-01/b, k, l).
+- Within a hint row, first declared is farthest from the source (section 4.2).
+- Siblings of `A - B`, `A - C`, `A - D` (single-dash edges) appear **reversed**: LAY-02/v shows A at 6, then D at 66, C at 126, B at 186, so the partners follow A in reverse order.
+- Parallel components: declaration order left to right (TB), reverse top to bottom (LTR) (section 2).
+- Notes are placed like nodes (section 12).
+- Determinism: the same source gives the same coordinates on the same machine. Across fonts the widths differ and
+  therefore the positions (decision 0003).
+
+## 11. Edge labels, end labels, line types
+
+### 11.1 Labels on edges (TB)
+
+Probes LAY-06. A label is a node of its own in the middle of the rank gap; its size widens the gap (section 7).
+
+- Gap with one label: 55, two lines 70, three lines 85 (`15.311` per extra line, centred lines, LAY-06/b, d, e).
+- The first label baseline is at **source bottom + 32.6** for L = 2 and a one-rank edge; each extra rank adds 19
+  (LAY-06/v: 111.6, w: 130.6; the gap between nodes grows by 38 per extra rank, 37 without a label).
+- Label x: the label's left edge is **2 right of the edge's x** at the label's height (LAY-06/b: edge x=27, text x=29).
+  For a bent edge the label stays at the edge's bend: LAY-06/j has the edge to C at (107,39) to (218,110) and its label at
+  x=215.
+- Lines of a multi-line label are centred on each other (LAY-06/e: `one`, `two` at x=33.7 and `three` at 29.0).
+- In LTR the label sits **above** the edge line: left edge = source right + 20.3, last baseline 4.4 above the line
+  (LAY-06/g: baseline 31.6 on an edge at y=36; two lines at 16.6 and 31.9). Gap is section 7.
+- A label on a same-rank (single-dash) edge sits above the line, text x = 59, baseline 28.6 (LAY-06/p, q).
+- `skinparam ArrowFontSize 24` raises the label height and the gap (LAY-06/s: 68 = 36 + 3.7 + 28.3).
+- A trailing or leading `<` or `>` in the label text is **removed** and no glyph is drawn (CLS-12): `: label >`,
+  `: label <`, `: < label`, `: > label` all give the text `label`; `: < label >` gives `label >` (only the first marker
+  removed); `label>` (no space) and `label >>` keep the marker. The label position and the gap are those of the text
+  without the marker.
+- A multi-edge fan labels each edge independently (LAY-06/j) and labels never overlap nodes in the probes, but see
+  section 12.3.
+
+### 11.2 End labels (multiplicities)
+
+- Source end label: left edge **9 left of the edge**, baseline = source bottom + 13.8 (LAY-06/k: edge x=30, label
+  x=21.0, baseline 73.8; node bottom 60).
+- Target end label: left edge at x = edge x - 23 (the label is put to the **left** of the edge in LAY-06/k: x=7.0,
+  baseline 92.5; target top 96), baseline = target top - 3.5. Both labels hang left of the edge (their right edge about
+  2 left of it).
+- End labels do **not** change the rank gap (LAY-06/k: gap 36). They do widen the canvas to the left if needed
+  (LAY-06/l: node moved right 76 for a 90 wide label) and each one is 13 px.
+- In LTR they sit below the line, next to the nodes (LAY-06/n: `1` at x=49.1, `0..*` at x=60.9, baseline 49.6).
+- With both an edge label and end labels, the edge label is right of the edge and the end labels left (LAY-06/m, x).
+- A label with only a source end label is fine (LAY-06/y).
+
+### 11.3 Line types
+
+`skinparam linetype ortho`, `polyline`, `spline` and `curved` have **no effect at all** on the oracle's output. Evidence:
+the 16 graphs of LAY-07 (no `linetype`), LAY-08 (`polyline`) and LAY-09 (`ortho`) are byte-identical apart from
+random ids and `data-source-line`; LAY-07/z (`spline`) equals LAY-07/a; CLS-25 a to f (ortho, polyline, none, curved,
+spline) are identical; in the corpus 48 of 48 files that set `ortho` or `polyline` render identically with the line
+removed (21 of 24 ortho files compared equal and the other 3 differed only in random filter ids; 23 of 23 polyline
+files). So **edge routing is the same curved routing for every graph** and WP-3.5 (orthogonal routing) is not needed
+for parity; it can stay a later option. This applies only to the Smetana configuration the publisher uses.
+
+### 11.4 Edge paths
+
+- A link is a `path` of cubic Beziers (`M x,y C ...`). A straight vertical edge is one segment `C` with its two control
+  points at 1/3 and 2/3 (LAY-01/a: `M27,60.279 C27,71.453 27,79.802 27,90.947`... exact numbers in class.md section 6).
+- The start point is on the source box edge (+0.28), the tip of the arrow head is 0 to 0.05 from the target box; the path
+  itself stops about 5 before the tip for a four-point arrowhead (class.md).
+- A long edge across ranks is a multi-segment Bezier through points in the empty ranks (LAY-02/c: 4 points; LAY-01/j:
+  the edge A to C runs beside B, 10 points).
+- Parallel edges between one pair are separated by **12.3** at the centre: LAY-12/f gives x = 20.8 and 33.2 around a
+  centre 27; /r (four edges) 15.8, 28.1, 40.4, 52.7. Opposite edges A to B and B to A are two such strands (LAY-12/h).
+  A parallel edge with a label takes the label's route (LAY-12/g).
+- Self loop: a small bump on the right of the node, start at (right, cy - 8.9), widest 18.3 right of the node,
+  end at (right + 5, cy + 9); with a label the label is at x = loop right + 2 (LAY-12/a, b). In LTR the loop is above
+  the node (LAY-12/c: node moved down 6, loop top at y=0). Two loops on one node are nested (LAY-12/e). End labels on
+  a loop are placed as usual (LAY-12/n).
+- A hidden link is not drawn (section 5).
+
+## 12. Notes as attached nodes (LAY-14, CLS-21)
+
+- `note left/right/top/bottom of X` is a node. Left and right: on the same rank as X, **nodesep (18) away** from X's
+  side, centred on X's centre line, with the pointer (a notch in the note's outline) pointing at X. Top and bottom:
+  one rank above or below, at the rank gap 36 minus about 0.3, and centred on X. The note's position follows
+  `rank` rules of the notes' own height (LAY-14/a to d: note 25.3 high at y 23.5 beside A at 12..60; note above A at
+  y=12, A at y=73).
+- Size: width = widest line + 21, height = 15.311 per line + 10 (LAY-14/a: 29.07 x 25.31; /e: 80.67 x 55.9 for three
+  lines). The fold corner is 10. Text is at box.x + 6.
+- The note is an entity named `GMN<n>`; there is no link element for the pointer (LAY-14/a). The numbering is source
+  order and unstable; do not compare it.
+- Two notes on the same side stack their ranks outward (LAY-14/i); notes on all four sides of one class are laid out
+  around it (LAY-14/t).
+- A note with an alias linked to a class by `..` or `-` is also drawn with a pointer and **no** link element, placed
+  as a top note over the class (CLS-21/f, g, q, r, t); a note on a package is linked with a dashed `link` element
+  (CLS-21/u).
+- `note on link` is drawn like an edge label: a note-sized node in the middle of the gap, to the right of the edge, with a
+  fold and no pointer (LAY-14/g: gap 71 = 36 + 3.7 + 25.3 + 6; note at x = edge + 5, 88 wide). Variants `left on link`,
+  `top on link` change only the side (LAY-14/o, CLS-21/i, v). It is part of the link group in the SVG.
+- A note inside a package belongs to the cluster (LAY-14/p: `P.GMN3`).
+- Errors seen: `note right of A::g` for a member is "Not known" (LAY-14/r, CLS-21/o).
+
+### 12.3 Where the oracle violates its own rules
+
+Notes are the main source of violations: of the first three violation examples recorded per file, 30 of 37 "edge
+through a node" and 7 of 17 "node overlap" involve a note.
+
+## 13. Invariants
+
+The comparator extracts these from SVG. A violation in ours counts only if the **official output** does not violate it
+for the same objects (that is how ModelComparator already works).
+
+| ID | Invariant | Check | Oracle breaks it |
+|---|---|---|---|
+| I1 | Main direction: TB or LTR | Sign of the sum over links of the rank-axis difference (the comparator's bias test) | never seen |
+| I2 | Every explicit `-up/down/left/right-` hint holds (section 4.2, LTR rotated) | centre relation of the link's two nodes | 0.7% (no containers), 23.5% across containers |
+| I3 | `-` (L = 1) edges: ends on one rank | centre-line difference <= 6 (2 px is too tight, section 11.2) | ~20% in the corpus |
+| I4 | Plain edges `-->`: target after source along the rank axis, except edges the oracle itself reversed | official direction per link | 3.1% reversed |
+| I5 | Edges of L >= 3: rank difference at least that of the official output | rank = cluster of centre coordinates | not measured separately |
+| I6 | No two nodes overlap | box overlap, tolerance 1 | CLASS 8 of 484 files, STATE 6 of 15 |
+| I7 | Containment: members are inside their container, non-members outside, containers nest or are disjoint | boxes by qualified name | CLASS 1 container overlap in 484 |
+| I8 | No edge passes through a node that is not one of its ends | sampled Bezier against the box shrunk by 2 | CLASS 13 of 484 files, mostly notes |
+| I9 | No label overlaps a node | label box (x, y - 0.93 size, textLength, 1.18 size) | CLASS 21 of 484 files |
+| I10 | Same-rank neighbours are at least nodesep apart (18) | adjacent gap in a rank | 0 of 740 pairs |
+| I11 | Hidden edges absent from the output | no `link` without a drawn path | by construction |
+| I12 | Canvas area within 0.6x to 1.6x of the official | W x H | n/a |
+
+### 13.1 The oracle's own violations, from the project's comparator
+
+`ConformanceCli --suite corpus` with the official output as both sides (so `officialInvariantViolations` is the
+number of node overlaps, edges through nodes and labels over nodes in the oracle's own output):
+
+| Type | Files | Files with at least one violation | Violations |
+|---|---:|---:|---:|
+| CLASS | 484 | 24 (5.0%) | 77 |
+| DESCRIPTION | 248 | 8 (3.2%) | 30 |
+| STATE | 15 | 7 (47%) | 36 |
+| ACTIVITY (graph form) | 11 | 1 | 2 |
+
+State diagrams are worst because a composite state is both a node and a container (`node overlap ready / ready.queued`).
+For class and description the examples are: edge through `GMN` note 30 of 37, node overlap 17 (7 with a note),
+label over a node 6. Overall the oracle breaks at least one of I6, I8, I9 in one class file in twenty. **The achievable
+T2 bar for the graph family is therefore "no violation that the official output does not also have", not "no
+violations"**, and the plan's goal of "100% of graph files satisfy all invariants" is only sensible with that exemption
+(it is what ModelComparator does today).
+
+### 13.2 Other numbers from the corpus
+
+- Same-rank single-dash edges: 73 of 111 within 2 px, 89 within 6 px (80%), 22 on other ranks.
+- Plain arrows: 1,924 of 1,986 down, 57 up, 5 flat (section 3).
+- Same-row node gaps: none under 17.5.
+
+## 14. Proposed conformance check for the invariants
+
+What the comparator must extract from a graph-family SVG (some already exists in `SvgExtractor`/`ModelComparator`):
+
+1. **Nodes**: name (`data-qualified-name`), box (first `rect`, else path bounding box), kind (entity or note `GMN`),
+   container name (qualified-name prefix).
+2. **Clusters**: name and box (path bounding box including the title tab), the set of nodes inside (by box).
+3. **Links**: end names (`data-entity-1`, `data-entity-2`), `data-link-type`, the path as a polyline sampled from the
+   Beziers (8 samples per curve), arrow-head polygons, label boxes (text origin, `textLength`, font size).
+4. **Ranks**: cluster the node centre coordinates along the rank axis with a 6 px merge distance (main direction known
+   from I1); rank index = order of the clusters. For clusters, rank within the container.
+5. **Source constraints** (our parser's model, not the SVG): per link, hint, hidden, length L, same-rank. These are
+   evaluated on **both** SVGs; a constraint is "required" for ours only if the official output satisfies it.
+6. **Checks**: I1 to I12 above; each returns the list of objects violating, so a report line names the nodes. The score
+   is per file: pass when ours has no violation absent from the official output. Record also, as metrics:
+   count of official violations, area ratio, rank-count difference, mean link-direction agreement (all but the last exist).
+7. **Tolerances** (calibrated on the probes): overlap 1; same rank 6 (the comparator uses 2 today, which would flag ~12%
+   of the oracle's own single-dash edges; set it to 6 or use interval overlap: two boxes are on one rank if their
+   extents along the rank axis overlap by at least half the shorter box); node gap floor 17 (rounded 18); canvas area
+   0.6 to 1.6.
+8. **Output**: per-invariant counts in `diff/*.json` so the scorecard ratchet can name which invariant regressed.
+9. **A fixture for each probe**: LAY-02, LAY-03, LAY-04 (rank), LAY-05 (direction), LAY-10 (containment), LAY-11
+   (gaps) are checkable directly: they are small, have a known expected rank structure, and the comparator should also
+   assert the constants of section 7 against the stored official output for the spacing rows.
+
+## 15. Gaps
+
+- Label placement for a label on a bent edge, with long labels in a dense fan, is only sampled (LAY-06/j, u).
+- Container-to-container edge routing (how the Bezier threads the cluster title) is not specified beyond "ordinary
+  edge"; component and deployment containers (M4) will add `rectangle`, `node`, `cloud` frames with different paddings.
+- The oracle's choice of which node of a conflicting hint cycle loses (LAY-03/e, z) and why 20% of single-dash edges
+  are not on one rank in the corpus is not understood; the comparator uses the official output.
+- Node ordering inside ranks for general graphs (crossing minimisation) is not specified; only the tie rules of section 10.
+- `norank` arrows (CLS-16/m), `hide unlinked` (no effect observed), `skinparam nodesep` with units, and the
+  maximum size the oracle survives are not characterised. The measured time curve is in section 9.2.
+- Multi-line `together` is covered: it has no effect (LAY-13, 9 of 9 probes identical with and without it; 7 of 7
+  corpus files too), so no layout feature is needed for `together`.

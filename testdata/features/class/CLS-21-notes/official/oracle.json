@@ -1,0 +1,150 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "fc38e9f77789c37c7eb9c205b0cf20076a3dbc00c61e4073dabe9aca8d6d3d4e",
+  "expanded_sha256": "432a91e22e72cee6fe278100aeb8d5e55ffe1f4c108664a49ec1734810bc45a9",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-left.svg",
+      "bytes": 2003,
+      "sha256": "967add0f1766d8e3bb15d4341469ad8a90f59a63c4ff6588e31408aad330ce5b"
+    },
+    {
+      "name": "b-right.svg",
+      "bytes": 1980,
+      "sha256": "229e4ccebab7456858d0c9afa8dec57a0ce3a262dca9d6d735491a9081f10207"
+    },
+    {
+      "name": "c-top.svg",
+      "bytes": 1947,
+      "sha256": "95285c525a52fc5e73d05112aeba09a722738ab513ef126bae2c3156d2d0a24f"
+    },
+    {
+      "name": "d-bottom.svg",
+      "bytes": 1970,
+      "sha256": "5baed0d681b9babbe1317791777af77b88af897b48c4f1abecd004a77394ca2b"
+    },
+    {
+      "name": "e-block.svg",
+      "bytes": 2036,
+      "sha256": "f7e687415eef5146cb7374b99249cc9f49f161ae13cc916544d2c3e52f5bf44f"
+    },
+    {
+      "name": "f-floating-alias.svg",
+      "bytes": 1961,
+      "sha256": "9265a1529ee2e2d617df0973c461724dfca692596fdab60ebc3b2add02568b42"
+    },
+    {
+      "name": "g-floating-block.svg",
+      "bytes": 2069,
+      "sha256": "1cd79d0e95819382368650a98bf228c2feade400ce909e79eeea92810ba8590c"
+    },
+    {
+      "name": "h-on-link.svg",
+      "bytes": 3214,
+      "sha256": "49983772cab51e247533eb5cd92c3db5f41bbbd30e82dfdd6413ba644e24fbdd"
+    },
+    {
+      "name": "i-on-link-position.svg",
+      "bytes": 3214,
+      "sha256": "6abb33a854eaa637bcd84d822d5ff0c4524e0709da880142c26a51bab0d8bc92"
+    },
+    {
+      "name": "j-colour.svg",
+      "bytes": 1964,
+      "sha256": "f9fc90e9c73dd965c4f930048ad588e355179fdc8bd55e1aab59630f669b16a8"
+    },
+    {
+      "name": "k-colour-block.svg",
+      "bytes": 1964,
+      "sha256": "999fc21d44b771f5312a059acfd8caea11f1d8554b8c91d89cd703ac19f3935d"
+    },
+    {
+      "name": "l-multiline-backslash.svg",
+      "bytes": 2040,
+      "sha256": "7e084a1adb80bb9d41235e8a5f9f13f96abe2ccb7b795df671c1f95ad720611f"
+    },
+    {
+      "name": "m-creole.svg",
+      "bytes": 2162,
+      "sha256": "9f5ea404f1054acefcdeb399f0a98a57971602d6a3a2bd202e743e24da613e2a"
+    },
+    {
+      "name": "n-link-in-note.svg",
+      "bytes": 2174,
+      "sha256": "9b59239f0005ba8fc669b4933ade94cf6ec636618a0e03925d81cd19b3f37209"
+    },
+    {
+      "name": "p-note-implicit-last.svg",
+      "bytes": 3073,
+      "sha256": "00af288962ac5be6117f5e365492310b9e9e949de8c8d621efbf815aac1ba36d"
+    },
+    {
+      "name": "q-note-aliased-link-dotted.svg",
+      "bytes": 1928,
+      "sha256": "3f5af63684d04bf5d17ffeea5ea3865a2956c3a1e16c5ac57460cbe73c869fd7"
+    },
+    {
+      "name": "r-note-link-arrow.svg",
+      "bytes": 1928,
+      "sha256": "026da2f537c5ce63d417cc586a99e8b15fae3e4a2f3a7c89d990940cb45d7b9c"
+    },
+    {
+      "name": "s-note-with-members-text.svg",
+      "bytes": 2209,
+      "sha256": "971f0ba91b06242b9ce8e1c10ea0a30206aaadd6a83a58945c2ee6f7100bade3"
+    },
+    {
+      "name": "t-note-first-then-class.svg",
+      "bytes": 1934,
+      "sha256": "f8b6bb087e6395db31b175929a46e33c5676ec23920ca6e682c29bd475c08a68"
+    },
+    {
+      "name": "u-note-on-package.svg",
+      "bytes": 2731,
+      "sha256": "98f2a745df1414c8f16ef68bb10f2bec80e12bd3be6e91cca0cb67fe33014d54"
+    },
+    {
+      "name": "v-note-top-link.svg",
+      "bytes": 3203,
+      "sha256": "9090190bd8eb5dd0b6fb7e8c6cc7398a6e1875f989b72cb7ff957cbb48d8cd57"
+    },
+    {
+      "name": "w-note-fontsize.svg",
+      "bytes": 1934,
+      "sha256": "30ab88d1f06a5171db3e41b55be0e802db60d271af775f20d538b42378ba8525"
+    },
+    {
+      "name": "x-note-skinparam-colour.svg",
+      "bytes": 1925,
+      "sha256": "b39d7b7af878054f42dfd4e7d175d43f57aa190101fd6312a4a5b3e27f219473"
+    },
+    {
+      "name": "y-note-shadow.svg",
+      "bytes": 2352,
+      "sha256": "bc370db9ea9af5e9fe6b1bc635abf1485afdeea88c680ad076d3f4eab7dd5783"
+    },
+    {
+      "name": "z-note-hyphen-line.svg",
+      "bytes": 2159,
+      "sha256": "402d25a5fe3f5f2f2a572963dc01e0f6d3ddc6fd507eeaa8e9b8bb5ffb5693d8"
+    }
+  ],
+  "errors": [
+    {
+      "line": 76,
+      "message": "PlantUML: Not known: A::g (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.34
+}

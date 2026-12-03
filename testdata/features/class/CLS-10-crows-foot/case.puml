@@ -1,0 +1,50 @@
+@startuml a-one-to-many
+entity A
+entity B
+A ||--|{ B
+@enduml
+@startuml b-zero-many
+entity A
+entity B
+A ||--o{ B
+@enduml
+@startuml c-many-many
+entity A
+entity B
+A }o--o{ B
+@enduml
+@startuml d-dotted
+entity A
+entity B
+A }|..|| B
+@enduml
+@startuml e-zero-one
+entity A
+entity B
+A |o--o| B
+@enduml
+@startuml f-in-class
+class A
+class B
+A ||--o{ B
+@enduml
+@startuml g-one-one
+entity A
+entity B
+A ||--|| B
+@enduml
+@startuml h-with-labels
+entity A
+entity B
+A ||--o{ B : has
+@enduml
+@startuml i-many-one
+entity A
+entity B
+A }|--|| B
+@enduml
+@startuml j-zero-many-left
+entity A
+entity B
+A }o--|| B
+@enduml

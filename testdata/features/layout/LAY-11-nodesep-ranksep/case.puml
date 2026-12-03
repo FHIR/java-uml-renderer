@@ -1,0 +1,476 @@
+@startuml a-nodesep-0
+class R
+class A
+class B
+class C
+skinparam nodesep 0
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml a-nodesep-5
+class R
+class A
+class B
+class C
+skinparam nodesep 5
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml a-nodesep-10
+class R
+class A
+class B
+class C
+skinparam nodesep 10
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml a-nodesep-20
+class R
+class A
+class B
+class C
+skinparam nodesep 20
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml a-nodesep-40
+class R
+class A
+class B
+class C
+skinparam nodesep 40
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml a-nodesep-80
+class R
+class A
+class B
+class C
+skinparam nodesep 80
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml b-ranksep-0
+class A
+class B
+class C
+skinparam ranksep 0
+A --> B
+B --> C
+@enduml
+@startuml b-ranksep-5
+class A
+class B
+class C
+skinparam ranksep 5
+A --> B
+B --> C
+@enduml
+@startuml b-ranksep-10
+class A
+class B
+class C
+skinparam ranksep 10
+A --> B
+B --> C
+@enduml
+@startuml b-ranksep-20
+class A
+class B
+class C
+skinparam ranksep 20
+A --> B
+B --> C
+@enduml
+@startuml b-ranksep-40
+class A
+class B
+class C
+skinparam ranksep 40
+A --> B
+B --> C
+@enduml
+@startuml b-ranksep-80
+class A
+class B
+class C
+skinparam ranksep 80
+A --> B
+B --> C
+@enduml
+@startuml c-both-10-10
+class R
+class A
+class B
+class C
+skinparam nodesep 10
+skinparam ranksep 10
+R --> A
+R --> B
+A --> C
+@enduml
+@startuml d-ltr-nodesep-10
+class R
+class A
+class B
+class C
+left to right direction
+skinparam nodesep 10
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml e-ltr-ranksep-10
+class A
+class B
+class C
+left to right direction
+skinparam ranksep 10
+A --> B
+B --> C
+@enduml
+@startuml f-ranksep-labels
+class A
+class B
+skinparam ranksep 10
+A --> B : label
+@enduml
+@startuml g-ranksep-length3
+class A
+class B
+skinparam ranksep 10
+A ---> B
+@enduml
+@startuml h-nodesep-cluster
+skinparam nodesep 10
+package P {
+class A
+class B
+}
+class C
+A --> B
+A --> C
+@enduml
+@startuml i-ranksep-cluster
+skinparam ranksep 10
+package P {
+class A
+class B
+}
+A --> B
+@enduml
+@startuml j-nodesep-unlinked
+skinparam nodesep 10
+class A
+class B
+class C
+class D
+@enduml
+@startuml k-ranksep-big-fan
+class R
+class A
+class B
+skinparam ranksep 100
+R --> A
+R --> B
+@enduml
+@startuml l-both-ltr-labels
+class A
+class B
+class C
+left to right direction
+skinparam nodesep 5
+skinparam ranksep 5
+A --> B : x
+A --> C
+@enduml
+@startuml m-ranksep-non-numeric
+class A
+class B
+skinparam ranksep abc
+A --> B
+@enduml
+@startuml n-nodesep-float
+class R
+class A
+class B
+skinparam nodesep 7.5
+R --> A
+R --> B
+@enduml
+@startuml o-nodesep-negative
+class R
+class A
+class B
+skinparam nodesep -5
+R --> A
+R --> B
+@enduml
+@startuml p-ranksep-hint-down
+class A
+class B
+skinparam ranksep 10
+A -down-> B
+@enduml
+@startuml q-nodesep-hint-right
+class A
+class B
+skinparam nodesep 10
+A -right-> B
+@enduml
+@startuml r-ranksep-small-1
+class A
+class B
+skinparam ranksep 1
+A --> B
+@enduml
+@startuml r-ranksep-small-2
+class A
+class B
+skinparam ranksep 2
+A --> B
+@enduml
+@startuml r-ranksep-small-3
+class A
+class B
+skinparam ranksep 3
+A --> B
+@enduml
+@startuml r-ranksep-small-4
+class A
+class B
+skinparam ranksep 4
+A --> B
+@enduml
+@startuml r-ranksep-small-6
+class A
+class B
+skinparam ranksep 6
+A --> B
+@enduml
+@startuml r-ranksep-small-7
+class A
+class B
+skinparam ranksep 7
+A --> B
+@enduml
+@startuml r-ranksep-small-8
+class A
+class B
+skinparam ranksep 8
+A --> B
+@enduml
+@startuml r-ranksep-small-9
+class A
+class B
+skinparam ranksep 9
+A --> B
+@enduml
+@startuml s-nodesep-small-1
+class R
+class A
+class B
+skinparam nodesep 1
+R --> A
+R --> B
+@enduml
+@startuml s-nodesep-small-2
+class R
+class A
+class B
+skinparam nodesep 2
+R --> A
+R --> B
+@enduml
+@startuml s-nodesep-small-3
+class R
+class A
+class B
+skinparam nodesep 3
+R --> A
+R --> B
+@enduml
+@startuml s-nodesep-small-4
+class R
+class A
+class B
+skinparam nodesep 4
+R --> A
+R --> B
+@enduml
+@startuml t-ranksep-label-8
+class A
+class B
+skinparam ranksep 8
+A --> B : x
+@enduml
+@startuml t-ranksep-label-10
+class A
+class B
+skinparam ranksep 10
+A --> B : x
+@enduml
+@startuml t-ranksep-label-20
+class A
+class B
+skinparam ranksep 20
+A --> B : x
+@enduml
+@startuml t-ranksep-label-36
+class A
+class B
+skinparam ranksep 36
+A --> B : x
+@enduml
+@startuml t-ranksep-label-40
+class A
+class B
+skinparam ranksep 40
+A --> B : x
+@enduml
+@startuml t-ranksep-label-60
+class A
+class B
+skinparam ranksep 60
+A --> B : x
+@enduml
+@startuml t-ranksep-label-80
+class A
+class B
+skinparam ranksep 80
+A --> B : x
+@enduml
+@startuml t-ranksep-label-100
+class A
+class B
+skinparam ranksep 100
+A --> B : x
+@enduml
+@startuml u-ranksep-length3-10
+class A
+class B
+skinparam ranksep 10
+A ---> B
+@enduml
+@startuml u-ranksep-length3-36
+class A
+class B
+skinparam ranksep 36
+A ---> B
+@enduml
+@startuml u-ranksep-length3-80
+class A
+class B
+skinparam ranksep 80
+A ---> B
+@enduml
+@startuml v-ranksep-two-chain-10
+class A
+class B
+class C
+skinparam ranksep 10
+A --> B
+B --> C
+@enduml
+@startuml v-ranksep-two-chain-36
+class A
+class B
+class C
+skinparam ranksep 36
+A --> B
+B --> C
+@enduml
+@startuml v-ranksep-two-chain-80
+class A
+class B
+class C
+skinparam ranksep 80
+A --> B
+B --> C
+@enduml
+@startuml w-ltr-ranksep-10
+class A
+class B
+left to right direction
+skinparam ranksep 10
+A --> B
+@enduml
+@startuml w-ltr-ranksep-36
+class A
+class B
+left to right direction
+skinparam ranksep 36
+A --> B
+@enduml
+@startuml w-ltr-ranksep-80
+class A
+class B
+left to right direction
+skinparam ranksep 80
+A --> B
+@enduml
+@startuml x-ltr-nodesep-5
+class R
+class A
+class B
+left to right direction
+skinparam nodesep 5
+R --> A
+R --> B
+@enduml
+@startuml x-ltr-nodesep-10
+class R
+class A
+class B
+left to right direction
+skinparam nodesep 10
+R --> A
+R --> B
+@enduml
+@startuml x-ltr-nodesep-36
+class R
+class A
+class B
+left to right direction
+skinparam nodesep 36
+R --> A
+R --> B
+@enduml
+@startuml x-ltr-nodesep-80
+class R
+class A
+class B
+left to right direction
+skinparam nodesep 80
+R --> A
+R --> B
+@enduml
+@startuml y-ltr-label-ranksep-10
+class A
+class B
+left to right direction
+skinparam ranksep 10
+A --> B : x
+@enduml
+@startuml y-ltr-label-ranksep-36
+class A
+class B
+left to right direction
+skinparam ranksep 36
+A --> B : x
+@enduml
+@startuml y-ltr-label-ranksep-80
+class A
+class B
+left to right direction
+skinparam ranksep 80
+A --> B : x
+@enduml

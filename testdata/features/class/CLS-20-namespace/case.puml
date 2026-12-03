@@ -1,0 +1,38 @@
+@startuml a-namespace
+namespace N {
+class A
+}
+@enduml
+@startuml b-dotted-names
+class a.b.C
+class a.b.D
+C --> D
+@enduml
+@startuml c-set-separator
+set separator ::
+class a::b::C
+class a::b::D
+@enduml
+@startuml d-separator-none
+set namespaceSeparator none
+class a.b.C
+@enduml
+@startuml e-nested-namespace
+namespace A {
+namespace B {
+class C
+}
+}
+@enduml
+@startuml f-namespace-dotted
+namespace a.b {
+class C
+}
+@enduml
+@startuml g-namespace-relation
+namespace N {
+class A
+}
+class B
+N.A --> B
+@enduml

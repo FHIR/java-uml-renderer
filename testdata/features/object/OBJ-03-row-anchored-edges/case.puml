@@ -1,0 +1,185 @@
+@startuml a-inbody-arrow
+object t1
+map m {
+a *-> t1
+b => 2
+}
+@enduml
+@startuml b-inbody-two
+object t1
+object t2
+map m {
+a *-> t1
+b *-> t2
+}
+@enduml
+@startuml c-long-arrow
+object t1
+map m {
+a *--> t1
+b => 2
+}
+@enduml
+@startuml d-outside-field-ref
+map m {
+a => 1
+b => 2
+}
+object t1
+m::b --> t1
+@enduml
+@startuml e-outside-first-row
+map m {
+a => 1
+b => 2
+}
+object t1
+m::a --> t1
+@enduml
+@startuml f-three-rows-last
+map m {
+a => 1
+b => 2
+c => 3
+}
+object t1
+m::c --> t1
+@enduml
+@startuml g-from-object-field
+object o {
+x = 1
+y = 2
+}
+object t1
+o::y --> t1
+@enduml
+@startuml h-to-field
+object o {
+x = 1
+y = 2
+}
+object t1
+t1 --> o::y
+@enduml
+@startuml i-map-to-map
+map n {
+z => 9
+}
+map m {
+a => 1
+b *-> n
+}
+@enduml
+@startuml j-inbody-hint-error
+object t1
+map m {
+a *-right-> t1
+}
+@enduml
+@startuml k-inbody-plain-arrow-error
+object t1
+map m {
+a -> t1
+}
+@enduml
+@startuml l-label-outside
+object t1
+map m {
+a => 1
+}
+m::a --> t1 : lbl
+@enduml
+@startuml m-inbody-undeclared-error
+map m {
+a *-> undeclared
+}
+@enduml
+@startuml n-two-rows-same-target
+object t1
+map m {
+a *-> t1
+b *-> t1
+}
+@enduml
+@startuml o-bidirectional
+object t1
+map m {
+a *-> t1
+}
+t1 --> m
+@enduml
+@startuml p-ltr
+left to right direction
+object t1
+object t2
+map m {
+a *-> t1
+b *-> t2
+}
+@enduml
+@startuml q-value-ref-chain
+object o
+map n {
+b *-> o
+}
+map m {
+a *-> n
+}
+@enduml
+@startuml r-row-hidden
+map m {
+a => 1
+}
+object t1
+m::a -[hidden]-> t1
+@enduml
+@startuml s-row-hint-right
+map m {
+a => 1
+b => 2
+}
+object t1
+m::b -right-> t1
+@enduml
+@startuml t-row-to-row
+map m {
+a => 1
+b => 2
+}
+map n {
+x => 1
+y => 2
+}
+m::b --> n::y
+@enduml
+@startuml u-rows-ltr
+left to right direction
+map m {
+a => 1
+b => 2
+c => 3
+}
+object t1
+m::c --> t1
+@enduml
+@startuml v-colour
+object t1
+map m {
+a *-> t1
+}
+m::a -[#red]-> t1
+@enduml
+@startuml w-dotted-outside
+map m {
+a => 1
+}
+object t1
+m::a ..> t1
+@enduml
+@startuml x-field-ref-dash-colon
+object o {
+x = 1
+}
+object t1
+o::x --> t1
+@enduml

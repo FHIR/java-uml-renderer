@@ -1,0 +1,50 @@
+@startuml a-diamond
+diamond D
+class A
+class B
+A --> D
+D --> B
+@enduml
+@startuml b-circle
+circle C
+class A
+A --> C
+@enduml
+@startuml c-nary
+class A
+class B
+class C
+diamond D
+A -- D
+B -- D
+D -- C
+@enduml
+@startuml d-angle-brackets
+<> D
+class A
+A --> D
+@enduml
+@startuml e-paren-circle
+() C
+class A
+A --> C
+@enduml
+@startuml f-diamond-label
+diamond "label" as D
+class A
+A --> D
+@enduml
+@startuml g-diamond-colour
+diamond D #pink
+class A
+A --> D
+@enduml
+@startuml h-circle-colour
+circle C #pink
+@enduml
+@startuml i-diamond-alone
+diamond D
+@enduml
+@startuml j-circle-with-name
+circle "Name" as C
+@enduml

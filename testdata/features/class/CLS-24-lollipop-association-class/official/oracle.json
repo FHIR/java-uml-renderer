@@ -1,0 +1,78 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "25852dd035c4921ff648ebbdc9e3381441ab4bfc49cb87f3557dd447064cc055",
+  "expanded_sha256": "f1b988e0743135eca0afb241c719246009c9c8139f396f8d1fd4ac3864d20afa",
+  "status": "error",
+  "images": [
+    {
+      "name": "c-lollipop-named.svg",
+      "bytes": 2672,
+      "sha256": "52e330634bfe84b3ca01337a1c608f35091afa9cd7b93f9cdc6689182465f818"
+    },
+    {
+      "name": "d-lollipop-alias.svg",
+      "bytes": 1908,
+      "sha256": "488fc0a462031dd7a1dedb7d1b143cb87661cc37fbb85b53e735a3ba8e2c4b7e"
+    },
+    {
+      "name": "e-assoc-class.svg",
+      "bytes": 4384,
+      "sha256": "cfd1d36c50d09303365cbe54d01b25606de095d3bc69ccdb7ae4377839a94763"
+    },
+    {
+      "name": "f-assoc-class-labelled.svg",
+      "bytes": 4503,
+      "sha256": "a35c861636db7f71f7d981e8981880171777c2646a0c61fc3d75c3a545671346"
+    },
+    {
+      "name": "g-qualified.svg",
+      "bytes": 2741,
+      "sha256": "8d85c4cc0c39dbf3c2352b1cf6ae19a05e6140a7290266dbf624f116bbf2690d"
+    },
+    {
+      "name": "h-qualified-both.svg",
+      "bytes": 2741,
+      "sha256": "ccb7a751013a6b8df241008bdda7b642c449a51c1848dbfd95fc27eb31860406"
+    },
+    {
+      "name": "i-lollipop-two-classes.svg",
+      "bytes": 4634,
+      "sha256": "4875e9ac683a6b670ca75bc179cb75b987e59989361b57ef6c8389c1b947a094"
+    },
+    {
+      "name": "k-circle-keyword.svg",
+      "bytes": 2071,
+      "sha256": "d2486468ec8aebd73eec4d5bacfc5b08cbd2813ed0fbe17bdbe1982310470d2a"
+    },
+    {
+      "name": "l-lollipop-right-paren.svg",
+      "bytes": 2780,
+      "sha256": "742327129fe911cb0dc7755f4891d53ea76f1a4f70ab3ec127bc24e44162293c"
+    }
+  ],
+  "errors": [
+    {
+      "line": 3,
+      "message": "PlantUML: No class I (Assumed diagram type: class)"
+    },
+    {
+      "line": 7,
+      "message": "PlantUML: No class I (Assumed diagram type: class)"
+    },
+    {
+      "line": 51,
+      "message": "PlantUML: No class I (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.32
+}

@@ -1,0 +1,23 @@
+@startuml a-spot
+class A << (X,#FF7700) Spot >>
+@enduml
+@startuml b-spot-named-colour
+class A << (S,orange) >>
+@enduml
+@startuml c-spot-and-stereo
+class A << (D,lightblue) Domain >> <<Extra>>
+@enduml
+@startuml d-spot-interface
+interface I << (I,pink) >>
+@enduml
+@startuml e-spot-no-stereo
+class A << (Z,red) >>
+@enduml
+@startuml f-spot-wide-char
+class A << (ab,red) x >>
+@enduml
+@startuml g-spot-with-body
+class A << (T,#00AAFF) Type >> {
++f
+}
+@enduml

@@ -1,0 +1,151 @@
+@startuml a-default
+package P {
+class A
+}
+@enduml
+@startuml b-frame
+package P <<Frame>> {
+class A
+}
+@enduml
+@startuml c-rectangle
+package P <<Rectangle>> {
+class A
+}
+@enduml
+@startuml d-folder
+package P <<Folder>> {
+class A
+}
+@enduml
+@startuml e-node
+package P <<Node>> {
+class A
+}
+@enduml
+@startuml f-cloud
+package P <<Cloud>> {
+class A
+}
+@enduml
+@startuml g-database
+package P <<Database>> {
+class A
+}
+@enduml
+@startuml h-skinparam-rectangle
+skinparam packageStyle rectangle
+package P {
+class A
+}
+@enduml
+@startuml i-skinparam-folder
+skinparam packageStyle folder
+package P {
+class A
+}
+@enduml
+@startuml j-skinparam-frame
+skinparam packageStyle frame
+package P {
+class A
+}
+@enduml
+@startuml k-skinparam-cloud
+skinparam packageStyle cloud
+package P {
+class A
+}
+@enduml
+@startuml l-skinparam-database
+skinparam packageStyle database
+package P {
+class A
+}
+@enduml
+@startuml m-skinparam-node
+skinparam packageStyle node
+package P {
+class A
+}
+@enduml
+@startuml n-colour
+package P #lightblue {
+class A
+}
+@enduml
+@startuml o-quoted-alias
+package "My Package" as mp {
+class A
+}
+class B
+A --> B
+@enduml
+@startuml p-nested
+package O {
+package I {
+class A
+}
+}
+@enduml
+@startuml q-stereotype-colour
+package P <<Frame>> #pink {
+class A
+}
+@enduml
+@startuml r-qualified-ref
+package P {
+class A
+}
+class B
+P.A --> B
+@enduml
+@startuml s-skinparam-block
+skinparam package {
+BackgroundColor lightyellow
+BorderColor red
+FontColor blue
+}
+package P {
+class A
+}
+@enduml
+@startuml t-two-sibling-widths
+package P1 {
+class A
+}
+package "A much longer package name" {
+class B
+}
+@enduml
+@startuml u-link
+package P [[http://e.org/p{tip}]] {
+class A
+}
+@enduml
+@startuml v-empty-no-body
+package P
+@enduml
+@startuml w-title-multiline
+package "two\nlines" {
+class A
+}
+@enduml
+@startuml x-class-in-two-packages-same-name
+package P1 {
+class A
+}
+package P2 {
+class A
+}
+@enduml
+@startuml y-line-style
+package P #white;line:red;line.dashed;text:blue {
+class A
+}
+@enduml
+@startuml z-rectangle-keyword
+rectangle R {
+class A
+}
+@enduml

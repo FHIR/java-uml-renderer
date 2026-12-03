@@ -1,0 +1,125 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "10722c89f8ece78602103101f70269929ff5ac3ee73e5726f099a593d70bafdd",
+  "expanded_sha256": "2f26e13892a6aea53d9e762d7ba1d31aea9f349c5739f7f1ba4289640fb5d0f8",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-plain.svg",
+      "bytes": 738,
+      "sha256": "8c3005178c708bb87152d066a64230842f22ed4420316fc3af1a3f0b93108ae9"
+    },
+    {
+      "name": "b-body.svg",
+      "bytes": 922,
+      "sha256": "2d137cf4167a07802653c0b3bdcf3400147140a8751cbdb78c1f5b5960b3aca9"
+    },
+    {
+      "name": "c-colon-fields.svg",
+      "bytes": 923,
+      "sha256": "d98b910662f9ffec32236724fc9f958ba369c688c52bbfff2f8d2e87f4fd87e6"
+    },
+    {
+      "name": "d-alias.svg",
+      "bytes": 774,
+      "sha256": "b39963402f3068fe8c00f8f276cda80d9659ceab3344e34e98c93c4c96c58c51"
+    },
+    {
+      "name": "e-colour.svg",
+      "bytes": 1094,
+      "sha256": "287551a2b3f05f40bab18d22a4d3b6b632967ce9ee7c621b42f84b4b136e422c"
+    },
+    {
+      "name": "f-stereotype.svg",
+      "bytes": 852,
+      "sha256": "22ab502505b04d2b84c0d8984c322d68fbebc3e18f77c4cb5777ee94b801eb6c"
+    },
+    {
+      "name": "g-empty-body.svg",
+      "bytes": 739,
+      "sha256": "c8e7df7bb53bd8aa4d698da12a9340ccf69f5c26453609b9776b94ffb6c6c7a2"
+    },
+    {
+      "name": "h-long-fields.svg",
+      "bytes": 963,
+      "sha256": "526277f734a79f5de97e64a4a634ef2c5bfb4fec43d2faef4780f2d84ccf3f9b"
+    },
+    {
+      "name": "i-no-equals.svg",
+      "bytes": 924,
+      "sha256": "5eeca7a8c386ac33b0e1a82d46929078219c991e49ebc4873a182a21e87a03eb"
+    },
+    {
+      "name": "j-separators.svg",
+      "bytes": 1002,
+      "sha256": "9323ad89b8242f0f0d53f916d20006bcc44fc1e9d08be63ba370aa992272d945"
+    },
+    {
+      "name": "k-two-objects-relation.svg",
+      "bytes": 1680,
+      "sha256": "1db23ca2b3dffa1b0c926e97b97acf00452b260725feb571e4a0eb41a49f6c7f"
+    },
+    {
+      "name": "l-multiline-values.svg",
+      "bytes": 922,
+      "sha256": "681386004c27e049aac382cdcd961f1f3d449e6b6e6cd61be19210f34bca5418"
+    },
+    {
+      "name": "m-underlined-name.svg",
+      "bytes": 766,
+      "sha256": "9bc5a6f5ac0411962e8a7b98e8a587e61d3125fc8a2e4e412ebee02373e68fc5"
+    },
+    {
+      "name": "n-colon-implicit.svg",
+      "bytes": 1555,
+      "sha256": "42abb223cc3e7098d1d2cb6e9ebd916cf58311250f682fb01cfe0a44235bc7f7"
+    },
+    {
+      "name": "o-many-fields.svg",
+      "bytes": 1162,
+      "sha256": "6e4187d91a2ca0f6a458a1eae6fe77d608f34aa461d406d6afed4ed2174ab291"
+    },
+    {
+      "name": "p-link.svg",
+      "bytes": 949,
+      "sha256": "83d129a7b3378499e8975a2ee5e53baac1b7d6dabbb3eec71b850acf8307e449"
+    },
+    {
+      "name": "q-visibility-markers.svg",
+      "bytes": 1208,
+      "sha256": "5bf32dd723f6af64bc8f8f180939e8c881500a88d4b88cc8c2de2819314b8f9c"
+    },
+    {
+      "name": "r-hide-circle.svg",
+      "bytes": 830,
+      "sha256": "27f9b3f4ed431a7d518ffc835d99108fd6a8948419c05a5c7099c5f55f006de7"
+    },
+    {
+      "name": "s-class-and-object.svg",
+      "bytes": 2200,
+      "sha256": "30e814d819b24f3c29e141608cad6c8716ca80d671430aac00cd43e86008ecf9"
+    },
+    {
+      "name": "t-body-methods.svg",
+      "bytes": 912,
+      "sha256": "5a9f8d3d3396a6140e6a61c4476d0674b8f78cce635da6343fe492ab86ae9afe"
+    }
+  ],
+  "errors": [
+    {
+      "line": 23,
+      "message": "PlantUML: No such color (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.07
+}

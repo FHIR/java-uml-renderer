@@ -1,0 +1,59 @@
+@startuml a-colon-field
+class A
+A : +f : int
+@enduml
+@startuml b-colon-method
+class A
+A : +m()
+A : -n(x)
+@enduml
+@startuml c-colon-order
+class A
+A : +m()
+A : +f : int
+A : +g()
+@enduml
+@startuml d-colon-and-body
+class A {
++inbody : int
+}
+A : +outside : int
+@enduml
+@startuml e-colon-implicit
+A : +f : int
+@enduml
+@startuml f-colon-static
+class A
+A : {static} s : int
+A : {abstract} run()
+@enduml
+@startuml g-colon-spacing
+class A
+A:+f:int
+A   :   +g
+@enduml
+@startuml h-colon-on-interface
+interface I
+I : +m()
+@enduml
+@startuml i-colon-two-classes
+class A
+class B
+A : +x
+B : +y
+A --> B
+@enduml
+@startuml j-colon-quoted-name
+class "Long Name" as L
+L : +f
+@enduml
+@startuml k-colon-after-relation
+class A
+class B
+A --> B
+A : +late
+@enduml
+@startuml l-colon-with-dots
+class a.B
+a.B : +f
+@enduml

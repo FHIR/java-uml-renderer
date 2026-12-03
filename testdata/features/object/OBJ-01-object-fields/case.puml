@@ -1,0 +1,105 @@
+@startuml a-plain
+object o
+@enduml
+@startuml b-body
+object o {
+name = "x"
+age = 3
+}
+@enduml
+@startuml c-colon-fields
+object o
+o : name = "x"
+o : age = 3
+@enduml
+@startuml d-alias
+object "Long Name" as o
+@enduml
+@startuml e-colour
+object o #pink
+object p #FFAA00
+@enduml
+@startuml e2-colour-line-error
+object q #pink;line:red
+@enduml
+@startuml f-stereotype
+object o <<svc>>
+@enduml
+@startuml g-empty-body
+object o {
+}
+@enduml
+@startuml h-long-fields
+object o {
+veryLongFieldName = "a rather long value string"
+x = 1
+}
+@enduml
+@startuml i-no-equals
+object o {
+just text
+more text
+}
+@enduml
+@startuml j-separators
+object o {
+a = 1
+--
+b = 2
+}
+@enduml
+@startuml k-two-objects-relation
+object a {
+x = 1
+}
+object b {
+y = 2
+}
+a --> b
+@enduml
+@startuml l-multiline-values
+object o {
+k = "line1\nline2"
+}
+@enduml
+@startuml m-underlined-name
+object "Name" as o
+@enduml
+@startuml n-colon-implicit
+o1 : x = 1
+@enduml
+@startuml o-many-fields
+object o {
+a = 1
+b = 2
+c = 3
+d = 4
+e = 5
+}
+@enduml
+@startuml p-link
+object o [[http://example.org/o]]
+@enduml
+@startuml q-visibility-markers
+object o {
++pub = 1
+-priv = 2
+}
+@enduml
+@startuml r-hide-circle
+hide circle
+object o {
+x = 1
+}
+@enduml
+@startuml s-class-and-object
+class C
+object o
+o --> C
+@enduml
+@startuml t-body-methods
+object o {
+m()
+f = 1
+}
+@enduml

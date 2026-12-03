@@ -1,0 +1,44 @@
+@startuml a-default
+class A
+class LongerClassName
+class M
+@enduml
+@startuml b-same-width
+skinparam sameClassWidth true
+class A
+class LongerClassName
+class M
+@enduml
+@startuml c-min-width
+skinparam minClassWidth 120
+class A
+class LongerClassName
+@enduml
+@startuml d-min-width-small
+skinparam minClassWidth 30
+class A
+class LongerClassName
+@enduml
+@startuml e-same-width-with-members
+skinparam sameClassWidth true
+class A {
++aLongFieldName : int
+}
+class B
+@enduml
+@startuml f-min-width-members
+skinparam minClassWidth 200
+class A {
++f
+}
+@enduml
+@startuml g-same-width-linked
+skinparam sameClassWidth true
+class A
+class LongerClassName
+A --> LongerClassName
+@enduml
+@startuml h-min-width-interface
+skinparam minClassWidth 100
+interface I
+@enduml

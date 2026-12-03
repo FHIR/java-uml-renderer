@@ -1,0 +1,135 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "d281b731f74974cfc2b018fe7f6f633c6ae3abb07629c96865704224ae272bcf",
+  "expanded_sha256": "eb6fdfc2e25c6edf7ba331c5a5577a616c8b1f15c6f21dbdb60b982b63dcbf15",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-class-block.svg",
+      "bytes": 1541,
+      "sha256": "c783c25578dbb07eeb0f88785599cb82ff74436ae287e6a8558d08c036d5dd54"
+    },
+    {
+      "name": "b-stereotype-bg.svg",
+      "bytes": 3885,
+      "sha256": "f96f130743e15b8529daa5cbe4b6e2acdab1ea1f22c7042b53a4db2468b2e895"
+    },
+    {
+      "name": "c-flat.svg",
+      "bytes": 1428,
+      "sha256": "83ba1a74e938be5989b74bdd93a1a2e6b3a2f1da067cbccd311194092e94824f"
+    },
+    {
+      "name": "d-attribute-font.svg",
+      "bytes": 1767,
+      "sha256": "1ea275b29000c6f1f286d5c7554b5c4264f4235970119ddc302f45967b3d257d"
+    },
+    {
+      "name": "e-stereotype-font.svg",
+      "bytes": 1568,
+      "sha256": "1737b64abc2425b0a1f46e6f21fd957106379ca8d74fa68b4f53fa71d801a367"
+    },
+    {
+      "name": "f-arrow.svg",
+      "bytes": 2963,
+      "sha256": "dbf9eb83ec5c5a5f96c9f05b6791a5e0fac442733b58001c90c7789198d2f355"
+    },
+    {
+      "name": "g-background.svg",
+      "bytes": 1515,
+      "sha256": "26feb72edae1003e0764243a2a3b4767919d25a97435a16e9c78b775aacb2267"
+    },
+    {
+      "name": "h-shadowing.svg",
+      "bytes": 1828,
+      "sha256": "1e35cea6248dd70a6dfaac8f95c1601708fc44585d82d4acdf0d5999cdfea681"
+    },
+    {
+      "name": "i-roundcorner.svg",
+      "bytes": 1435,
+      "sha256": "c0baed9204488dc50195f066e759bf60ef4f4eebc107003f6e547745113c7b1a"
+    },
+    {
+      "name": "j-header-font.svg",
+      "bytes": 1782,
+      "sha256": "09937c458e7b74b22e6cf267fe44a2e8176ad493e8f82c9c4aa70ae76bf3734f"
+    },
+    {
+      "name": "k-interface-block.svg",
+      "bytes": 2204,
+      "sha256": "76e12d282c90fc4a350812d306a07a8241a8ddab699208d97200ddbf2f8dcac4"
+    },
+    {
+      "name": "l-enum-block.svg",
+      "bytes": 1126,
+      "sha256": "9fca8b08429679edf554337042ec9c6c065592ab954be6eebe77e320c74fab3b"
+    },
+    {
+      "name": "m-abstract-block.svg",
+      "bytes": 1126,
+      "sha256": "b29f724f4a9c1a5930b9b621757065b2d2a83ce8d34ef08915d7e8f19621ffd1"
+    },
+    {
+      "name": "n-stereotype-font-colour-block.svg",
+      "bytes": 1562,
+      "sha256": "fde01f51f985c7f5cfe443c3830d0031f7b0a9880db2804b88c0b0fbff7d273e"
+    },
+    {
+      "name": "o-default-font.svg",
+      "bytes": 1573,
+      "sha256": "e4ed29e9cba10a77a178792bfb5dd0ed91098f9c000ebe3f0c6f5e53b2c1564e"
+    },
+    {
+      "name": "p-monochrome.svg",
+      "bytes": 2906,
+      "sha256": "562975052431728ba5de3153d546dcf72efc87a7be8e564e3b2854e546be0323"
+    },
+    {
+      "name": "q-style-block.svg",
+      "bytes": 1438,
+      "sha256": "ad53def15bb2936c0b016c02225dfc4fd0ab52bf5d22b8bf4693941cfdfe83ca"
+    },
+    {
+      "name": "r-handwritten.svg",
+      "bytes": 5383,
+      "sha256": "8f0fcfaa8f81eda4db912236c871f06c1d046672ce45d5d4b5c7a4b1b6f4cba2"
+    },
+    {
+      "name": "s-line-thickness.svg",
+      "bytes": 1432,
+      "sha256": "a8d2552461fdb6adddb3ef4fd57730a4376ac356079cf1374fae6a7ab183d380"
+    },
+    {
+      "name": "t-attribute-icon-colour.svg",
+      "bytes": 1530,
+      "sha256": "b73b43605a9a2de181c89c02aa6d24f671f395109de72c80d5080259b9306595"
+    },
+    {
+      "name": "u-package-style-colour.svg",
+      "bytes": 1972,
+      "sha256": "a0f9107ba70b9b01f00d7e907a3f27c75752463057ef36c6f58fb0caa5c7dbdf"
+    },
+    {
+      "name": "v-note-style.svg",
+      "bytes": 1947,
+      "sha256": "9ce2501bba911522435566895ce3c205cb2bff394907fb6d5cd1315dfef95396"
+    },
+    {
+      "name": "w-linecolor.svg",
+      "bytes": 2908,
+      "sha256": "a9ba2a9d13bd7c1d81c4a72ebcba26c87b6703f9ffff42b36d3f1daab8330cf7"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.05
+}

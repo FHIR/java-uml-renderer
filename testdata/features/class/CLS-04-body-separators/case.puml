@@ -1,0 +1,135 @@
+@startuml a-dash
+class A {
++f1
+--
++m1()
+}
+@enduml
+@startuml b-dots
+class A {
++f1
+..
++m1()
+}
+@enduml
+@startuml c-equals
+class A {
++f1
+==
++m1()
+}
+@enduml
+@startuml d-underscore
+class A {
++f1
+__
++m1()
+}
+@enduml
+@startuml e-titled-dash
+class A {
++f1
+-- Group --
++m1()
+}
+@enduml
+@startuml f-titled-dots
+class A {
++f1
+.. Group ..
++m1()
+}
+@enduml
+@startuml g-titled-equals
+class A {
++f1
+== Group ==
++m1()
+}
+@enduml
+@startuml h-titled-underscore
+class A {
++f1
+__ Group __
++m1()
+}
+@enduml
+@startuml i-leading-separator
+class A {
+--
++f1
+}
+@enduml
+@startuml j-trailing-separator
+class A {
++f1
+--
+}
+@enduml
+@startuml k-two-separators
+class A {
++f1
+--
++f2
+--
++f3
+}
+@enduml
+@startuml l-ellipsis
+class A {
++f1
+...
++f2
+}
+@enduml
+@startuml m-separator-then-methods
+class A {
++f1 : int
+--
++m1()
+..
++m2()
+}
+@enduml
+@startuml n-all-four
+class A {
++a
+--
++b
+..
++c
+==
++d
+__
++e
+}
+@enduml
+@startuml o-double-separator
+class A {
++f1
+--
+--
++f2
+}
+@enduml
+@startuml p-long-separator
+class A {
++f1
+-----
++f2
+}
+@enduml
+@startuml q-separator-colour
+class A {
++f1
+-- <color:red>Red</color> --
++f2
+}
+@enduml
+@startuml r-title-wide
+class A {
++f1
+-- A rather wide group title --
++f2
+}
+@enduml

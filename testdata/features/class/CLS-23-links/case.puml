@@ -1,0 +1,60 @@
+@startuml a-class-link
+class A [[http://example.org/a]]
+@enduml
+@startuml b-class-link-tooltip
+class A [[http://example.org/a{tip}]]
+@enduml
+@startuml c-class-link-label
+class A [[http://example.org/a label]]
+@enduml
+@startuml d-member-link
+class A {
++f [[http://example.org/f field]]
++m() [[http://example.org/m{t} method]]
+}
+@enduml
+@startuml e-relation-label-link
+class A
+class B
+A --> B : [[http://example.org/x rel]]
+@enduml
+@startuml f-note-link
+class A
+note right of A : [[http://example.org/n note]]
+@enduml
+@startuml g-link-relative
+class A [[page.html]]
+@enduml
+@startuml h-link-in-name
+class "[[http://example.org/a A]]" as X
+@enduml
+@startuml i-link-package
+package P [[http://example.org/p]] {
+class A
+}
+@enduml
+@startuml j-link-target-blank
+class A [[{_blank}http://example.org/a text]]
+@enduml
+@startuml k-link-with-stereotype
+class A <<S>> [[http://example.org/a]]
+@enduml
+@startuml l-link-hash
+class A [[#anchor]]
+@enduml
+@startuml m-link-in-field-text
+class A {
+see [[http://example.org/z z]] here
+}
+@enduml
+@startuml n-link-colour
+class A [[http://example.org/a]] #pink
+@enduml
+@startuml o-interface-link
+interface I [[http://example.org/i]]
+@enduml
+@startuml p-enum-link
+enum E [[http://example.org/e]] {
+ONE
+}
+@enduml

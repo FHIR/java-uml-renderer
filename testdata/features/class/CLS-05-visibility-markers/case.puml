@@ -1,0 +1,92 @@
+@startuml a-markers
+class A {
++pub : int
+-priv : int
+#prot : int
+~pkg : int
++pubm()
+-privm()
+#protm()
+~pkgm()
+}
+@enduml
+@startuml b-icon-size-0
+skinparam classAttributeIconSize 0
+class A {
++pub : int
+-priv : int
+#prot : int
+~pkg : int
++pubm()
+}
+@enduml
+@startuml c-icon-size-20
+skinparam classAttributeIconSize 20
+class A {
++pub : int
+-priv : int
++pubm()
+}
+@enduml
+@startuml d-icon-size-5
+skinparam classAttributeIconSize 5
+class A {
++pub : int
+#prot : int
++pubm()
+}
+@enduml
+@startuml e-no-marker
+class A {
+plain : int
+plainm()
+}
+@enduml
+@startuml f-marker-spacing
+class A {
++ spaced : int
++  twospaces : int
+}
+@enduml
+@startuml g-marker-in-colon
+class A
+A : +f : int
+A : -g : int
+@enduml
+@startuml h-interface-members
+interface I {
++m()
+-p : int
+}
+@enduml
+@startuml i-enum-members
+enum E {
+ONE
++TWO
+}
+@enduml
+@startuml j-abstract-members
+abstract class A {
++f : int
++m()
+}
+@enduml
+@startuml k-hide-circle
+hide circle
+class A {
++f : int
++m()
+}
+@enduml
+@startuml l-private-method-with-params
+class A {
+-m(a : int) : void
+}
+@enduml
+@startuml m-visibility-colour-skinparam
+skinparam classAttributeIconSize 11
+class A {
++f
+-g
+}
+@enduml

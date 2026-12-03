@@ -1,0 +1,170 @@
+@startuml a-hide-circle
+hide circle
+class A
+interface I
+@enduml
+@startuml b-hide-empty-members
+hide empty members
+class A
+class B {
++f
+}
+@enduml
+@startuml c-hide-empty-fields
+hide empty fields
+class A {
++m()
+}
+class B {
++f
+}
+@enduml
+@startuml d-hide-empty-methods
+hide empty methods
+class A {
++f
+}
+class B {
++m()
+}
+@enduml
+@startuml e-hide-members
+hide members
+class A {
++f
++m()
+}
+@enduml
+@startuml f-hide-fields
+hide fields
+class A {
++f
++m()
+}
+@enduml
+@startuml g-hide-methods
+hide methods
+class A {
++f
++m()
+}
+@enduml
+@startuml h-hide-stereotype
+hide stereotype
+class A <<svc>> {
++f
+}
+@enduml
+@startuml i-hide-named-stereotype
+hide <<svc>> stereotype
+class A <<svc>>
+class B <<other>>
+@enduml
+@startuml j-hide-class
+class A
+class B
+hide A
+A --> B
+@enduml
+@startuml k-hide-class-members
+class A {
++f
+}
+class B {
++g
+}
+hide A members
+@enduml
+@startuml l-show-members
+hide members
+show members
+class A {
++f
+}
+@enduml
+@startuml m-hide-then-show-one
+hide members
+class A {
++f
+}
+class B {
++g
+}
+show A members
+@enduml
+@startuml n-remove-class
+class A
+class B
+remove A
+@enduml
+@startuml o-hide-interface-circle
+hide interface circle
+interface I
+class A
+@enduml
+@startuml p-hide-empty-members-all-empty
+hide empty members
+class A
+class B
+@enduml
+@startuml q-hide-circle-stereo
+hide circle
+class A <<svc>>
+@enduml
+@startuml r-hide-unlinked
+hide unlinked
+class A
+class B
+class C
+A --> B
+@enduml
+@startuml s-hide-stereotype-circle
+hide circle
+hide stereotype
+class A <<s>> {
++f
+}
+@enduml
+@startuml t-hide-enum-members
+hide enum members
+enum E {
+ONE
+}
+class A {
++f
+}
+@enduml
+@startuml u-hide-empty-description
+hide empty description
+class A
+@enduml
+@startuml v-hide-footbox-noeffect
+hide footbox
+class A
+@enduml
+@startuml w-show-class-fields-only
+hide methods
+show fields
+class A {
++f
++m()
+}
+@enduml
+@startuml x-hide-bracket-class
+class A
+hide class circle
+@enduml
+@startuml y-hide-members-methods
+hide A methods
+class A {
++f
++m()
+}
+@enduml
+@startuml z-hide-interface-methods
+hide interface methods
+interface I {
++m()
++f
+}
+@enduml

@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bce6b731e2a52ef476e6b127666f5c56128d85bbefaf5e4ca20b3755875fa9b8",
+  "expanded_sha256": "1bb8e3626de40bd336064d7478643269601764824ab03365f6f8ec2ae628aa04",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-first.svg",
+      "bytes": 11400,
+      "sha256": "6d26c69d86538eb4ca00f5c4ce0d375eb5c44e30be6a370c9ce91a0163756802"
+    },
+    {
+      "name": "b-second-identical.svg",
+      "bytes": 11407,
+      "sha256": "d4cb70c5351c71b386789f2ed04464fac4b66d3e7349699e3cd0fab24c23140c"
+    },
+    {
+      "name": "c-reordered-edges.svg",
+      "bytes": 11309,
+      "sha256": "7eee3c4817705a77c35b9527c5d372d75e1d5efcbf4b09435e4cc6975f6ef355"
+    },
+    {
+      "name": "d-with-comments.svg",
+      "bytes": 11407,
+      "sha256": "7bb32c6e8088ac4efa24f838c9480e10d6a4570aff1e94e5eeb2364349f8d1b5"
+    },
+    {
+      "name": "e-cluster-first.svg",
+      "bytes": 5423,
+      "sha256": "f0b5e367a42cefce34f9172200b634d57ec8190969965f6b53fbdb0f01e322ba"
+    },
+    {
+      "name": "f-cluster-second.svg",
+      "bytes": 5423,
+      "sha256": "ea2e93ae4777fcc82bce770c0027467db6c7782657d7d4881efdfe6a74eca982"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.86
+}

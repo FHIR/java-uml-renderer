@@ -1,0 +1,150 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b5370e519e2b0ae65197756d835737291808ba4b9bbfce01993b1b0b1abc213d",
+  "expanded_sha256": "c85431ca81a4acf28f3cefaa9e25337dde1cf3969f2d35eadf340bd3f6d4e73c",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-hide-circle.svg",
+      "bytes": 1321,
+      "sha256": "84d394de2fdaadd4b06ffb3e4b636c7dcf368204b35558e866aaf44482d49097"
+    },
+    {
+      "name": "b-hide-empty-members.svg",
+      "bytes": 2326,
+      "sha256": "a30751caf894999f52e385210ad3a629d51411eccef269477fb1a11a2274e811"
+    },
+    {
+      "name": "c-hide-empty-fields.svg",
+      "bytes": 2749,
+      "sha256": "c28b045d81cf168e8685a0eaf4c43d83b644b3159e9d5250d80f923e50c72d75"
+    },
+    {
+      "name": "d-hide-empty-methods.svg",
+      "bytes": 2736,
+      "sha256": "3814061677cd8cba617c16a18f08c1aa47f0e66ef8001ff23a41ba61c9b8e951"
+    },
+    {
+      "name": "e-hide-members.svg",
+      "bytes": 1271,
+      "sha256": "5dcfcd278c568fd402597feb55fa516cfc23983d5af84223d3a598405cb64c40"
+    },
+    {
+      "name": "f-hide-fields.svg",
+      "bytes": 1598,
+      "sha256": "32047525c77ec9f245af3ff63718377d719e62a47fdac1834bb872e4e2aaa897"
+    },
+    {
+      "name": "g-hide-methods.svg",
+      "bytes": 1438,
+      "sha256": "fd98095507681475e4f54e40b7aef7debc016a2b0e5046c58dd6137371fa463d"
+    },
+    {
+      "name": "h-hide-stereotype.svg",
+      "bytes": 1529,
+      "sha256": "dd1b955130a5c94201f3486052df2a98eaab2b466c744f8b60572dc917ebf8ac"
+    },
+    {
+      "name": "i-hide-named-stereotype.svg",
+      "bytes": 2654,
+      "sha256": "ea11aa486153ef13ce158edbd535516b4a2a918f4808a1a286d9a364b8b92e94"
+    },
+    {
+      "name": "j-hide-class.svg",
+      "bytes": 1494,
+      "sha256": "b6ff79eb49e2600d9e36742fa40e957b7b5cbb66236b6cde87d1ceb384a90723"
+    },
+    {
+      "name": "k-hide-class-members.svg",
+      "bytes": 2421,
+      "sha256": "9dfdce581fbe20c49af82e6deef1e680bf153a8e366776ce6040afec6862004e"
+    },
+    {
+      "name": "l-show-members.svg",
+      "bytes": 1529,
+      "sha256": "8eb599aedb0dc2335d26589a81b8afa6110e1117d567ef4afd9ed6bbca95f73d"
+    },
+    {
+      "name": "m-hide-then-show-one.svg",
+      "bytes": 2417,
+      "sha256": "a733cbc89fbd5c2ffae584f2365572eba1c43009421f259e897564d609c9cd71"
+    },
+    {
+      "name": "n-remove-class.svg",
+      "bytes": 1437,
+      "sha256": "204540e5fc61637cd78f903eb9cc932697f4ed9139f12fd83d6b21fd5f2d0ea7"
+    },
+    {
+      "name": "o-hide-interface-circle.svg",
+      "bytes": 1914,
+      "sha256": "3c643aac0b6909be72ecaa6962c5f65d04716d210c9b63c3ec44b227f90c957f"
+    },
+    {
+      "name": "p-hide-empty-members-all-empty.svg",
+      "bytes": 2161,
+      "sha256": "2a80beea167af9a8267dafb1447c3e909705122e6e41e9afbdd5ed4a53dc5316"
+    },
+    {
+      "name": "q-hide-circle-stereo.svg",
+      "bytes": 957,
+      "sha256": "ea827d38fbf2e68cd35ddd0cbb283f48aab785da141ee20f27f66276c2d3937d"
+    },
+    {
+      "name": "r-hide-unlinked.svg",
+      "bytes": 3967,
+      "sha256": "d887f54344e3903ed6a886f0d0e80ff9b9be379fb781c787ab54756ba5b65cb4"
+    },
+    {
+      "name": "s-hide-stereotype-circle.svg",
+      "bytes": 933,
+      "sha256": "435c69e34378a84ff4271e59b997c122572d8a8e56ad8c72b474ea071c0f0ebd"
+    },
+    {
+      "name": "t-hide-enum-members.svg",
+      "bytes": 2112,
+      "sha256": "8546f16c31e7be5c43724dfb3463e9220d6d01e51e4dc1f05a8c8f6fbf3b6e44"
+    },
+    {
+      "name": "u-hide-empty-description.svg",
+      "bytes": 1438,
+      "sha256": "27331a40c5fa5fc8a1a9bb3fee569034632d55bb0384355985b56d2686de2a79"
+    },
+    {
+      "name": "v-hide-footbox-noeffect.svg",
+      "bytes": 1438,
+      "sha256": "beaa76062734173d04d67701961591b0464510ff421de998714bcc6300e4a548"
+    },
+    {
+      "name": "w-show-class-fields-only.svg",
+      "bytes": 1439,
+      "sha256": "a1ee549c9df49b674d5d46d6fcc9a5e89a33f5cbf69ffd5a8deee80c6e5fb679"
+    },
+    {
+      "name": "x-hide-bracket-class.svg",
+      "bytes": 848,
+      "sha256": "f99364b3a9f6a050cdda97ebadfb8157817ce315bdd87ad29808091a0b51d037"
+    },
+    {
+      "name": "y-hide-members-methods.svg",
+      "bytes": 1439,
+      "sha256": "bfc2080a1bf5213d3984bd045428787b92ac5a68c6c7921c022021d8967ec354"
+    },
+    {
+      "name": "z-hide-interface-methods.svg",
+      "bytes": 1148,
+      "sha256": "e314774b050326337f88ace813f67afde9f1b5da01a0018f90dff5ab861a6644"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.34
+}

@@ -1,0 +1,61 @@
+@startuml a-label-gt
+class A
+class B
+A --> B : label >
+@enduml
+@startuml b-label-lt
+class A
+class B
+A --> B : label <
+@enduml
+@startuml c-lt-label
+class A
+class B
+A --> B : < label
+@enduml
+@startuml d-gt-label
+class A
+class B
+A --> B : > label
+@enduml
+@startuml e-both
+class A
+class B
+A --> B : < label >
+@enduml
+@startuml f-ltr
+left to right direction
+class A
+class B
+A --> B : label >
+@enduml
+@startuml g-reverse-arrow
+class A
+class B
+A <-- B : label <
+@enduml
+@startuml h-hint
+class A
+class B
+A -right-> B : label >
+@enduml
+@startuml i-multiword
+class A
+class B
+A --> B : makes a thing >
+@enduml
+@startuml j-no-space
+class A
+class B
+A --> B : label>
+@enduml
+@startuml k-double-gt
+class A
+class B
+A --> B : label >>
+@enduml
+@startuml l-dotted
+class A
+class B
+A ..> B : label >
+@enduml

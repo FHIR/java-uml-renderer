@@ -1,0 +1,435 @@
+@startuml a-chain
+class A
+class B
+class C
+class D
+A --> B
+B --> C
+C --> D
+@enduml
+@startuml b-fan-out
+class R
+class A1
+class A2
+class A3
+class A4
+class A5
+R --> A1
+R --> A2
+R --> A3
+R --> A4
+R --> A5
+@enduml
+@startuml c-fan-in
+class A1
+class R
+class A2
+class A3
+class A4
+A1 --> R
+A2 --> R
+A3 --> R
+A4 --> R
+@enduml
+@startuml d-diamond
+class T
+class L
+class R
+class B
+T --> L
+T --> R
+L --> B
+R --> B
+@enduml
+@startuml e-cycle
+class A
+class B
+class C
+A --> B
+B --> C
+C --> A
+@enduml
+@startuml f-disconnected
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+@enduml
+@startuml g-two-components
+class A
+class B
+class C
+class X
+class Y
+class Z
+A --> B
+B --> C
+X --> Y
+Y --> Z
+@enduml
+@startuml h-binary-tree
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+N1 --> N2
+N1 --> N3
+N2 --> N4
+N2 --> N5
+N3 --> N6
+N3 --> N7
+N4 --> N8
+N4 --> N9
+N5 --> N10
+N5 --> N11
+N6 --> N12
+N6 --> N13
+N7 --> N14
+N7 --> N15
+@enduml
+@startuml i-complete-bipartite
+class S1
+class T1
+class T2
+class T3
+class S2
+class S3
+S1 --> T1
+S1 --> T2
+S1 --> T3
+S2 --> T1
+S2 --> T2
+S2 --> T3
+S3 --> T1
+S3 --> T2
+S3 --> T3
+@enduml
+@startuml j-skip-edge
+class A
+class B
+class C
+A --> B
+B --> C
+A --> C
+@enduml
+@startuml k-source-order-reversed
+class R
+class A5
+class A4
+class A3
+class A2
+class A1
+R --> A5
+R --> A4
+R --> A3
+R --> A2
+R --> A1
+@enduml
+@startuml l-declared-order
+class Z
+class M
+class A
+Z --> M
+Z --> A
+@enduml
+@startuml m-long-names
+class Alpha
+class Bravo
+class CharlieCharlieCharlie
+class D
+Alpha --> Bravo
+Alpha --> CharlieCharlieCharlie
+Alpha --> D
+@enduml
+@startuml n-single-node
+class Solo
+@enduml
+@startuml o-unlinked-with-linked
+class A
+class B
+A --> B
+class U1
+class U2
+class U3
+@enduml
+@startuml p-wide-and-tall-unlinked
+class W1 {
++a
++b
++c
++d
++e
+}
+class W2
+class W3 {
++a
+}
+class LongNameForWidth
+class W5
+@enduml
+@startuml q-unlinked-02
+class N1
+class N2
+@enduml
+@startuml q-unlinked-03
+class N1
+class N2
+class N3
+@enduml
+@startuml q-unlinked-04
+class N1
+class N2
+class N3
+class N4
+@enduml
+@startuml q-unlinked-05
+class N1
+class N2
+class N3
+class N4
+class N5
+@enduml
+@startuml q-unlinked-06
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+@enduml
+@startuml q-unlinked-08
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+@enduml
+@startuml q-unlinked-09
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+@enduml
+@startuml q-unlinked-10
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+@enduml
+@startuml q-unlinked-12
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+@enduml
+@startuml q-unlinked-13
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+@enduml
+@startuml q-unlinked-16
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+@enduml
+@startuml q-unlinked-17
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+class N17
+@enduml
+@startuml q-unlinked-20
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+class N17
+class N18
+class N19
+class N20
+@enduml
+@startuml q-unlinked-25
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+class N17
+class N18
+class N19
+class N20
+class N21
+class N22
+class N23
+class N24
+class N25
+@enduml
+@startuml q-unlinked-30
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+class N17
+class N18
+class N19
+class N20
+class N21
+class N22
+class N23
+class N24
+class N25
+class N26
+class N27
+class N28
+class N29
+class N30
+@enduml
+@startuml q-unlinked-40
+class N1
+class N2
+class N3
+class N4
+class N5
+class N6
+class N7
+class N8
+class N9
+class N10
+class N11
+class N12
+class N13
+class N14
+class N15
+class N16
+class N17
+class N18
+class N19
+class N20
+class N21
+class N22
+class N23
+class N24
+class N25
+class N26
+class N27
+class N28
+class N29
+class N30
+class N31
+class N32
+class N33
+class N34
+class N35
+class N36
+class N37
+class N38
+class N39
+class N40
+@enduml
