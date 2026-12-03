@@ -462,12 +462,15 @@ public final class TextBlockLayout {
       // icons (spec/openiconic.md 3.1): the line is as tall as its text, or as an icon plus its bottom gap when
       // that is more; the extra height goes above the baseline
       v.descent = height - v.ascent;
+      // the font's leading: taken from the text before any sprite changes the descent, so that the order of the
+      // sprites on the line does not matter
+      double lead = v.refFont == null ? 0 : v.descent - measurer.descent(v.refFont);
       for (Piece p : v.pieces) {
         if (p.style().icon() != null && p.style().icon().known()) {
           if (p.style().icon().isSprite() && v.refFont != null && boxHeight(p) > v.ascent + v.descent) {
             // a sprite taller than the text: the line is the sprite's box, the baseline a font descent above its bottom
             double pure = measurer.descent(v.refFont);
-            v.gapAfter = v.descent - pure; // the font's leading: kept below the line only when another line follows
+            v.gapAfter = lead; // kept below the line only when another line follows
             v.descent = pure;
             v.ascent = boxHeight(p) - pure;
           }
@@ -539,6 +542,12 @@ public final class TextBlockLayout {
     for (Run r : runs) {
       if (r.style().icon() != null) {
         Piece ip = piece("", r.style());
+        if (r.style().icon().isSprite() && !cur.isEmpty() && curW + ip.width() > max) {
+          // a sprite counts its width in the line like a word does (spec/sprites.md 6)
+          out.add(close(cur));
+          cur = new ArrayList<>();
+          curW = 0;
+        }
         cur.add(ip);
         curW += ip.width();
         continue;
