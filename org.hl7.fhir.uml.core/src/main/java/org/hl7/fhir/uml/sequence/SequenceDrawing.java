@@ -114,31 +114,55 @@ final class SequenceDrawing {
     for (Placed.Cross c : p.crosses) {
       cross(c);
     }
+    // frames, dividers, delays, refs, notes and messages in source order, as the reference output writes them
+    List<Object[]> events = new ArrayList<>();
     List<Placed.Frame> frames = new ArrayList<>(p.frames);
-    frames.sort((a, b) -> Double.compare(a.y1, b.y1));
+    frames.sort((x, y) -> Double.compare(x.y1, y.y1));
     for (Placed.Frame f : frames) {
-      frame(f);
+      events.add(new Object[] {f.sourceLine, 0, f});
     }
     for (Placed.Divider dv : p.dividers) {
-      divider(dv);
+      events.add(new Object[] {dv.sourceLine, 1, dv});
     }
     for (Placed.Delay dl : p.delays) {
-      delay(dl);
+      events.add(new Object[] {dl.sourceLine, 1, dl});
     }
     for (Placed.Ref r : p.refs) {
-      ref(r);
-    }
-    for (Placed.Note n : p.notes) {
-      note(n);
+      events.add(new Object[] {r.sourceLine, 1, r});
     }
     int k = 0;
     for (Placed.Message msg : p.messages) {
-      k++;
-      message(msg, k);
+      events.add(new Object[] {msg.sourceLine, 2, msg});
+    }
+    for (Placed.Note n : p.notes) {
+      events.add(new Object[] {noteLine(n), 3, n});
+    }
+    events.sort((x, y) -> (int) x[0] != (int) y[0] ? Integer.compare((int) x[0], (int) y[0])
+        : Integer.compare((int) x[1], (int) y[1]));
+    for (Object[] ev : events) {
+      Object o = ev[2];
+      if (o instanceof Placed.Frame f) {
+        frame(f);
+      } else if (o instanceof Placed.Divider dv) {
+        divider(dv);
+      } else if (o instanceof Placed.Delay dl) {
+        delay(dl);
+      } else if (o instanceof Placed.Ref r) {
+        ref(r);
+      } else if (o instanceof Placed.Message msg) {
+        k++;
+        message(msg, k);
+      } else if (o instanceof Placed.Note n) {
+        note(n);
+      }
     }
     for (double[] pl : p.pageLines) {
       out.add(new Line(10, pl[0], p.maxX, pl[0], Stroke.dashed(LINE, 0.5, 2, 2)));
     }
+  }
+
+  private static int noteLine(Placed.Note n) {
+    return n.item().source() == null ? 0 : n.item().source().line();
   }
 
   // ---- text helpers
@@ -560,7 +584,7 @@ final class SequenceDrawing {
     }
     if (lab != null) {
       double top = y - 4.742 - SeqText.lastBaseline(lab);
-      if (m.item != null && responseBelowLabel(m)) {
+      if (responseBelowLabel(m)) {
         top = y + 13.57 - SeqText.firstBaseline(lab);
       }
       double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
@@ -579,7 +603,7 @@ final class SequenceDrawing {
   }
 
   private boolean responseBelowLabel(Placed.Message m) {
-    return false;
+    return m.below;
   }
 
   private org.hl7.fhir.uml.text.TextLayout oneLine(FontSpec f) {
@@ -724,7 +748,7 @@ final class SequenceDrawing {
         }
       }
     }
-    kids.addAll(text(n.text().layout(), n.textX(), n.textY(), look.fill()));
+    kids.addAll(TextDrawing.draw(n.text().layout(), n.textX(), n.textY(), look.fill(), m, fill));
     out.add(new Group(Markers.none(), "", kids));
   }
 

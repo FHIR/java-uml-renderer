@@ -34,7 +34,7 @@ public record RichText(List<Block> blocks) {
   }
 
   /** One block-level element. */
-  public sealed interface Block permits Line, ListItem, Table, Rule {}
+  public sealed interface Block permits Line, ListItem, Table, Rule, Tree {}
 
   /** A line of text; {@code align} comes from the terminator ({@code \l}, {@code \r}, {@code \n}). */
   public record Line(List<Run> runs, Align align) implements Block {
@@ -46,6 +46,16 @@ public record RichText(List<Block> blocks) {
   /** A list item; {@code level} starts at 1; ordered items come from {@code #}. */
   public record ListItem(int level, boolean ordered, List<Run> runs) implements Block {
     public ListItem {
+      runs = List.copyOf(runs);
+    }
+  }
+
+  /**
+   * A tree item, written {@code |_ text}: drawn with a small square and a connector at the left. {@code runs} keeps
+   * the white space after the {@code |_}.
+   */
+  public record Tree(List<Run> runs) implements Block {
+    public Tree {
       runs = List.copyOf(runs);
     }
   }
@@ -92,6 +102,8 @@ public record RichText(List<Block> blocks) {
         appendRuns(sb, l.runs());
       } else if (b instanceof ListItem li) {
         appendRuns(sb, li.runs());
+      } else if (b instanceof Tree tr) {
+        appendRuns(sb, tr.runs());
       } else if (b instanceof Rule r) {
         appendRuns(sb, r.title());
       } else if (b instanceof Table t) {

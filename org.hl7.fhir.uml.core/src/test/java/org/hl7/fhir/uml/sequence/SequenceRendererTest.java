@@ -201,4 +201,30 @@ class SequenceRendererTest {
       assertTrue(r.outcome() != null);
     }
   }
+
+  @Test
+  void aQuotedNameWithoutAliasIsTheQualifiedNameWithDots() {
+    String s = svg("participant \"Propre communaut\u00e9\\nA\"\n\"Propre communaut\u00e9\\nA\" -> B : x");
+    assertTrue(s.contains("data-qualified-name=\"Propre communaut..nA\""), s);
+  }
+
+  @Test
+  void noteIndentationIsRemovedAndTreeItemsAreDrawn() {
+    String s = svg("A -> A : x\nnote left\n\t\t**t**\n\t\t|_ a = 1\nend note");
+    assertFalse(s.contains(">\t"), s);
+    assertTrue(s.contains("<rect") && s.contains("width=\"2\" height=\"2\""), s);
+  }
+
+  @Test
+  void aLongNoteBesideAMessagePushesTheNextOneDown() {
+    String one = svg("A -> A : x\nnote left : short\nA -> A : y");
+    String tall = svg("A -> A : x\nnote left\na\nb\nc\nd\ne\nend note\nA -> A : y");
+    assertTrue(height(tall) > height(one) + 40);
+  }
+
+  private static double height(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
+    assertTrue(m.find());
+    return Double.parseDouble(m.group(1));
+  }
 }

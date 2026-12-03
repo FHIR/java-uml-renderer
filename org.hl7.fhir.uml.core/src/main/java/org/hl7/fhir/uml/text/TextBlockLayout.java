@@ -64,10 +64,17 @@ public final class TextBlockLayout {
     Align align = Align.DEFAULT;
     double indent;
     Piece marker;
+    boolean bullet;
     double markerX;
+    double refSize;
   }
 
-  private sealed interface Row permits TextRow, RuleRow, TableRow {}
+  private sealed interface Row permits TextRow, RuleRow, TableRow, TreeRow {}
+
+  private record TreeRow(VLine line) implements Row {}
+
+  private static final double TREE_GAP = 2;
+  private static final double TREE_INDENT = 18;
 
   private record TextRow(VLine line) implements Row {}
 
@@ -99,12 +106,14 @@ public final class TextBlockLayout {
         boolean first = true;
         double markerX = (level - 1) * opt.listIndent();
         Piece mp = piece(marker, TextStyle.PLAIN);
+        boolean bullet = !li.ordered();
         double textX = markerX + Math.max(opt.listIndent(), mp.width() + MARKER_GAP);
         for (VLine v : vs) {
           v.align = Align.LEFT;
           v.indent = textX;
           if (first) {
             v.marker = mp;
+            v.bullet = bullet;
             v.markerX = markerX;
             v.ascent = Math.max(v.ascent, mp.ascent());
             v.descent = Math.max(v.descent, mp.height() - mp.ascent());
@@ -112,6 +121,9 @@ public final class TextBlockLayout {
           }
           rows.add(new TextRow(v));
         }
+      } else if (b instanceof RichText.Tree t) {
+        java.util.Arrays.fill(counters, 0);
+        rows.add(new TreeRow(line(t.runs())));
       } else if (b instanceof RichText.Rule r) {
         java.util.Arrays.fill(counters, 0);
         VLine title = null;
@@ -139,6 +151,8 @@ public final class TextBlockLayout {
     for (Row r : rows) {
       if (r instanceof TextRow tr) {
         width = Math.max(width, tr.line().indent + tr.line().width);
+      } else if (r instanceof TreeRow tr) {
+        width = Math.max(width, TREE_INDENT + tr.line().width);
       } else if (r instanceof RuleRow rr && rr.title() != null) {
         width = Math.max(width, rr.title().width + 2 * RULE_GAP);
       }
@@ -179,7 +193,10 @@ public final class TextBlockLayout {
     List<TextLayout.Text> texts = new ArrayList<>();
     List<TextLayout.RuleLine> rules = new ArrayList<>();
     List<TextLayout.Box> boxes = new ArrayList<>();
+    List<TextLayout.TreeMark> trees = new ArrayList<>();
+    List<TextLayout.Bullet> bullets = new ArrayList<>();
     double y = 0;
+    double lastCy = 0;
     for (int i = 0; i < rows.size(); i++) {
       Row r = rows.get(i);
       if (r instanceof TextRow tr) {
@@ -188,7 +205,10 @@ public final class TextBlockLayout {
         double x;
         Align a = v.align == Align.DEFAULT ? opt.align() : v.align;
         double avail = width - v.indent;
-        if (a == Align.CENTER) {
+        if (a == Align.CENTER && allLinked(v)) {
+          // evidence: the oracle draws the lines of a link at the block's left edge, not centred
+          x = v.indent;
+        } else if (a == Align.CENTER) {
           x = v.indent + (avail - v.width) / 2;
         } else if (a == Align.RIGHT) {
           x = v.indent + avail - v.width;
@@ -196,12 +216,31 @@ public final class TextBlockLayout {
           x = v.indent;
         }
         emit(v, x, y + v.ascent, texts);
-        if (v.marker != null) {
+        if (v.marker != null && v.bullet) {
+          // evidence (corpus notes with `* item`): a round dot 5.5 into the item, centred 4.758 above the baseline
+          bullets.add(new TextLayout.Bullet(v.markerX + 5.5, y + v.ascent - 4.758));
+        } else if (v.marker != null) {
           texts.add(
               new TextLayout.Text(
                   v.markerX, y + v.ascent, v.marker.text(), v.marker.style(), v.marker.font(), v.marker.width()));
         }
         y += h;
+      } else if (r instanceof TreeRow tr) {
+        VLine v = tr.line();
+        boolean first = i == 0 || !(rows.get(i - 1) instanceof TreeRow);
+        boolean last = i + 1 >= rows.size() || !(rows.get(i + 1) instanceof TreeRow);
+        if (first) {
+          y += TREE_GAP;
+        }
+        double base = y + v.ascent;
+        double cy = base - 4.913;
+        trees.add(new TextLayout.TreeMark(0, cy, first ? y : lastCy));
+        emit(v, TREE_INDENT, base, texts);
+        lastCy = cy;
+        y += v.ascent + v.descent;
+        if (last) {
+          y += TREE_GAP;
+        }
       } else if (r instanceof RuleRow rr) {
         if (rr.title() == null) {
           rules.add(new TextLayout.RuleLine(0, width, y + opt.ruleHeight() / 2, rr.kind()));
@@ -243,14 +282,43 @@ public final class TextBlockLayout {
         y += rowH;
       }
     }
-    return new TextLayout(width, y, texts, rules, boxes);
+    return new TextLayout(width, y, texts, rules, boxes, trees, bullets);
   }
 
-  private void emit(VLine v, double x0, double baseline, List<TextLayout.Text> out) {
+  private static boolean allLinked(VLine v) {
+    if (v.pieces.isEmpty()) {
+      return false;
+    }
+    for (Piece p : v.pieces) {
+      if (p.style().link() == null && !p.text().isBlank()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private void emit(VLine v, double x0, double lineBaseline, List<TextLayout.Text> out) {
     double x = x0;
     for (Piece p : v.pieces) {
-      out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width()));
-      x += p.width();
+      // runs of the line's size sit on the bottom edge; other sizes share the baseline
+      double baseline = p.font().size() == v.refSize
+          ? lineBaseline + v.descent - (p.height() - p.ascent())
+          : lineBaseline;
+      if (p.text().indexOf(TextMeasurer.TAB) < 0) {
+        out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width()));
+        x += p.width();
+        continue;
+      }
+      // a tab only advances the pen; it is never written
+      for (String part : p.text().split(String.valueOf(TextMeasurer.TAB), -1)) {
+        if (!part.isEmpty()) {
+          double w = measurer.width(part, p.font());
+          out.add(new TextLayout.Text(x, baseline, part, p.style(), p.font(), w));
+          x += w;
+        }
+        x += measurer.width(String.valueOf(TextMeasurer.TAB), p.font());
+      }
+      x -= measurer.width(String.valueOf(TextMeasurer.TAB), p.font());
     }
   }
 
@@ -268,11 +336,18 @@ public final class TextBlockLayout {
       v.descent = measurer.lineHeight(f) - v.ascent;
       return v;
     }
+    // evidence (SEQ notes with monospace runs): the line is as tall as its tallest run and the runs sit on the
+    // bottom edge, each by its own descent
+    double height = 0;
     for (Piece p : v.pieces) {
       v.width += p.width();
       v.ascent = Math.max(v.ascent, p.ascent());
-      v.descent = Math.max(v.descent, p.height() - p.ascent());
+      if (p.height() > height) {
+        height = p.height();
+        v.refSize = p.font().size();
+      }
     }
+    v.descent = height - v.ascent;
     return v;
   }
 

@@ -129,6 +129,8 @@ final class Placed {
     Tip.Marker markerL = Tip.Marker.NONE;
     Tip.Marker markerR = Tip.Marker.NONE;
     double selfLoopMaxX;
+    /** The label hangs under the shaft (responseMessageBelowArrow with a reversed arrow). */
+    boolean below;
     boolean reversed;
 
     boolean reversedSpelling() {
