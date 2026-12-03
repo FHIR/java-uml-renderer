@@ -222,6 +222,35 @@ class SequenceRendererTest {
     assertTrue(height(tall) > height(one) + 40);
   }
 
+  private static double width(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 ([0-9.]+) [0-9.]+\"").matcher(svg);
+    assertTrue(m.find());
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aReversedSelfMessageIsDrawnLeftOfTheLifeline() {
+    // evidence: SEQ-08/f (lifeline 104.425: loop 62.425 to 103.425, tip at 102.425, label right edge at x - 7)
+    String s = svg("A <- A : reversed self\nA -> B");
+    assertTrue(s.contains("x1=\"62.425\" y1=\"70.799\" x2=\"103.425\""), s);
+    assertTrue(s.contains("points=\"92.425,79.799,102.425,83.799"), s);
+    assertTrue(s.contains("<text x=\"17\" y=\"66.057\""), s);
+  }
+
+  @Test
+  void aReversedSelfMessageOnTheLastParticipantDoesNotWidenTheCanvas() {
+    String forward = svg("A -> B : x\nB -> B : a long self message label here");
+    String reversed = svg("A -> B : x\nB <- B : a long self message label here");
+    assertTrue(width(reversed) < width(forward));
+  }
+
+  @Test
+  void aSourceBarOnARightToLeftMessageAddsFiveEvenWhenTheTargetIsActivatedLater() {
+    String plain = svg("A -> B : x\nactivate B\nB -> A : a fairly long label\nactivate A\ndeactivate B");
+    String direct = svg("A -> B : x\nactivate B\nB -> A ++ : a fairly long label\ndeactivate B");
+    assertEquals(width(direct), width(plain), 0.01);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());

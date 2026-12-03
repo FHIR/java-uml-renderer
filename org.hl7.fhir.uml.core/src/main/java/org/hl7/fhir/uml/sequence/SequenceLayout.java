@@ -706,6 +706,17 @@ final class SequenceLayout {
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
       double loop = 42 + (pm.srcLevelAfter > pm.srcLevel ? 5 : 0);
       double need = Math.max(x0off + loop + 8, x0off + 7 + w + 7);
+      if (pm.reversed) {
+        // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
+        need = Math.max(50, w + 14);
+        pm.selfNeed = need;
+        if (a > 0) {
+          constraints.add(new Constraint(a - 1, a, need));
+        } else {
+          minX[a] = Math.max(minX[a], MARGIN + need);
+        }
+        return;
+      }
       if (a + 1 < n) {
         constraints.add(new Constraint(a, a + 1, need));
       }
@@ -857,7 +868,8 @@ final class SequenceLayout {
           int lo = Math.min(i, lastMessage.fromIndex);
           int hi = Math.max(i, lastMessage.fromIndex);
           lastMessage.dstLevel = stacks.get(i).size();
-          constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel));
+          constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
+              + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)));
         }
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
         callStack.push(new int[] {i, caller < 0 ? i : caller});
@@ -1503,7 +1515,7 @@ final class SequenceLayout {
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
-        if (m.self && m.fromIndex >= first && m.fromIndex <= last) {
+        if (m.self && !m.reversed && m.fromIndex >= first && m.fromIndex <= last) {
           double end = Math.max(m.loopOut + 8, m.label == null ? 0 : m.labelX + m.labelWidth);
           bf.x2 = Math.max(bf.x2, end + 12);
         }
@@ -1596,7 +1608,7 @@ final class SequenceLayout {
     if (m.label != null) {
       mx = Math.max(mx, m.labelX + m.labelWidth);
     }
-    if (m.self) {
+    if (m.self && !m.reversed) {
       Placed.Head h = out.heads.get(m.fromIndex);
       mx = Math.max(mx, Math.max(m.loopOut + 8, m.labelX + m.labelWidth + 7));
     }
@@ -1817,6 +1829,21 @@ final class SequenceLayout {
   }
 
   private void placeSelf(Placed.Message m, double x) {
+    if (m.reversed) {
+      m.x1 = x - 1;
+      m.loopOut = x - 42;
+      m.loopBack = x - 2;
+      m.x2 = x - 2;
+      m.tipRight = x - 2;
+      m.tipLeft = Double.NaN;
+      m.labelX = x - 7 - m.labelWidth;
+      m.numberX = m.labelX;
+      m.lx = x;
+      m.rx = x;
+      m.ltr = false;
+      m.selfLoopMaxX = x;
+      return;
+    }
     double x0 = m.srcLevel > 0 ? x + 5 * m.srcLevel : x;
     double out42 = 42 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
     double back = m.srcLevelAfter > 0 ? x + 5 * m.srcLevelAfter : x;

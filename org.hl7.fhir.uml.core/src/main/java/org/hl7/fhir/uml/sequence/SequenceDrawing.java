@@ -616,6 +616,17 @@ final class SequenceDrawing {
     double x0 = m.x1;
     double xo = m.loopOut;
     double xb = m.loopBack;
+    if (m.reversed) {
+      // reversed spelling: the loop is left of the lifeline and the head points right
+      kids.add(new Line(xo, y, x0, y, shaft));
+      kids.add(new Line(xo, y, xo, y + m.drop, shaft));
+      Tip rt = m.rightTip;
+      kids.add(new Line(xo, y + m.drop, xb, y + m.drop, shaft));
+      if (!rt.isNone()) {
+        endShape(kids, rt, xb, y + m.drop, true, color, thick, strict, xb);
+      }
+      return;
+    }
     kids.add(new Line(x0, y, xo, y, shaft));
     kids.add(new Line(xo, y, xo, y + m.drop, shaft));
     Tip tip = m.rightTip;
