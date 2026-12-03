@@ -606,7 +606,9 @@ For the agent that will coordinate implementation.
 | D8 | Unsupported input. | Unknown statements are errors with a line number and no image; unknown or unsupported cosmetic settings are ignored with a warning issue. Accepted 2026-12-02. |
 | D12 | Licence of this project. | MIT for now. The manual review after implementation determines whether that stands. |
 
-### Still open
+### Still open (proceeding on the recommendation, provisional)
+
+The owner's instruction of 2026-12-02 was to accept recommendations and continue. D7 and D8 were named explicitly and are in the Answered table. D2, D4b, D6 and D10 were not named; work proceeds on their recommendations so the long-running build is not blocked, but they stay listed here until an owner confirms them. D2 stays reversible behind the `LayoutEngine` interface.
 
 Each needs an answer before the work package that depends on it. Recommendations are what this plan assumes.
 

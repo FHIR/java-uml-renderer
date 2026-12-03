@@ -18,8 +18,8 @@
     "cases": 761,
     "rendered": 761,
     "t0": 761,
-    "t1": 742,
-    "t2": 543,
+    "t1": 744,
+    "t2": 585,
     "t3": 761
   },
   "cases": {
@@ -206,9 +206,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/davinci-pas/input/images-source/pas_sequence_diagram.plantuml": {
       "rendered": true,
@@ -558,9 +558,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/subscriptions-bid-task-at-placer.plantuml": {
       "rendered": true,
@@ -1823,9 +1823,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-Core-R4/plantuml/interaction_listread.plantuml": {
       "rendered": true,
@@ -1889,9 +1889,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/write_entry.plantuml": {
       "rendered": true,
@@ -1900,9 +1900,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/write_summary_list.plantuml": {
       "rendered": true,
@@ -1911,9 +1911,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/write_summary_list_add_entry.plantuml": {
       "rendered": true,
@@ -1977,9 +1977,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_01_02.plantuml": {
       "rendered": true,
@@ -1988,9 +1988,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_01_03.plantuml": {
       "rendered": true,
@@ -1999,9 +1999,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_02_01.plantuml": {
       "rendered": true,
@@ -2032,9 +2032,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_03_02.plantuml": {
       "rendered": true,
@@ -2043,9 +2043,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_03_03.plantuml": {
       "rendered": true,
@@ -2054,9 +2054,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_04_01_a_fehler.plantuml": {
       "rendered": true,
@@ -2076,9 +2076,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_04_01_b.plantuml": {
       "rendered": true,
@@ -2087,9 +2087,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_04_01_c.plantuml": {
       "rendered": true,
@@ -2098,9 +2098,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_05_01_a.plantuml": {
       "rendered": true,
@@ -2109,9 +2109,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_05_01_b.plantuml": {
       "rendered": true,
@@ -2120,9 +2120,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/interaction_planwrite_error.plantuml": {
       "rendered": true,
@@ -2989,9 +2989,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.PDQm/input/images-source/MPI-Based-Process-Flow-in-PDQm-Profile.plantuml": {
       "rendered": true,
@@ -3055,9 +3055,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.PIXm/input/images-source/uc_3.plantuml": {
       "rendered": true,
@@ -3143,9 +3143,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.RESTfulATNA/input/images-source/usecase2-processflow.plantuml": {
       "rendered": true,
@@ -3649,9 +3649,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.FIIO/input/images-source/ips-usecase2-processflow.plantuml": {
       "rendered": true,
@@ -3660,9 +3660,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.FIIO/input/images-source/ips-usecase3-processflow.plantuml": {
       "rendered": true,
@@ -3671,9 +3671,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.FIIO/input/images-source/ips-usecase4-processflow.plantuml": {
       "rendered": true,
@@ -5079,9 +5079,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "WorldHealthOrganization/smart-anc/input/diagrams/encounter-processing.puml": {
       "rendered": true,
@@ -5288,9 +5288,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "bvdh/jwg-api/input/images-source/document-transactions-sequence.plantuml": {
       "rendered": true,
@@ -6685,9 +6685,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCF02.plantuml": {
       "rendered": true,
@@ -6718,9 +6718,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/epd-create-valid-immunization-certificate-de.plantuml": {
       "rendered": true,
@@ -6794,10 +6794,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/epd-immunizationadmin-vaccination-doc-simple-de.plantuml": {
       "rendered": true,
@@ -6916,9 +6916,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/ext-resolution-conflict-process.plantuml": {
       "rendered": true,
@@ -7455,9 +7455,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/public-privat-endpoints-flow.plantuml": {
       "rendered": true,
@@ -7466,9 +7466,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/x.plantuml": {
       "rendered": true,
@@ -7796,7 +7796,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7807,7 +7807,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7818,7 +7818,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7840,7 +7840,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7851,7 +7851,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7861,10 +7861,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsoptoff.plantuml": {
       "rendered": true,
@@ -7873,7 +7873,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7884,7 +7884,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7895,7 +7895,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7906,7 +7906,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -7939,7 +7939,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
