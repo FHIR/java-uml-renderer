@@ -9,7 +9,7 @@ Exact upstream commits and per-file hashes are recorded by the generators in `to
 
 | Work | Upstream | Licence | Used for | Status |
 |-|-|-|-|-|
-| Archimate-PlantUML | https://github.com/plantuml-stdlib/Archimate-PlantUML (commit `12f7a140bdd4d9f82ec730b8ac51f2294e45f53e`, v3.2.3) | MIT | `!include <archimate/…>` macros and themes; `jar:archimate/…` SVG sprites | Planned (WP-5.6) |
+| Archimate-PlantUML | https://github.com/plantuml-stdlib/Archimate-PlantUML (commit `12f7a140bdd4d9f82ec730b8ac51f2294e45f53e`, v3.2.3) | MIT | `jar:archimate/…` SVG sprites (61 + 8 aliases) | Bundled for the sprites (WP-5.3, `tools/stdlib/gen_archimate_sprites.py`, lock `tools/stdlib/lock/archimate-sprites.lock.json`, resource `org/hl7/fhir/uml/text/sprites/archimate.tsv`); the `!include <archimate/…>` macros and themes are planned (WP-5.6) |
 | Material Design Icons | https://github.com/google/material-design-icons | Apache-2.0 | Icons behind `!include <material/…>`, regenerated from the SVG sources | Planned (WP-5.6) |
 | Open Iconic | https://github.com/iconic/open-iconic | MIT (icons) | `<&name>` icons in text, from the SVG sources (the SIL OFL font files are not used) | Bundled: `org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/openiconic/icons.tsv`, generated from commit `1d1e8885c5031874b32f4e480e371ce2b1c24144` (lock: `tools/stdlib/lock/open-iconic.lock.json`) |
 

@@ -31,13 +31,30 @@ python3 tools/stdlib/gen_openiconic.py --checkout /path/to/open-iconic
   every consumed upstream SVG, SHA-256 of each generated resource.
 - **Determinism:** sorted order, LF newlines, UTF-8, no timestamps. Running it twice gives identical bytes.
 
+## Archimate sprites (WP-5.3)
+
+```sh
+python3 tools/stdlib/gen_archimate_sprites.py            # generate
+python3 tools/stdlib/gen_archimate_sprites.py --check    # read-only: checkout at pin, outputs match, nothing written
+```
+
+- **Upstream:** https://github.com/plantuml-stdlib/Archimate-PlantUML (MIT), pinned in the generator
+  (`PINNED_COMMIT`, v3.2.3). Only `dist/plantuml/src/main/resources/sprites/archimate/*.svg` is read.
+- **Checkout location:** `$ARCHIMATE_PLANTUML_DIR`, else the sibling directory `../Archimate-PlantUML`. Generate mode clones it
+  when missing (`--check` never does). It refuses a checkout whose `HEAD` is not the pin.
+- **Output:** `org/hl7/fhir/uml/text/sprites/archimate.tsv`: one line per sprite, `name<TAB>width<TAB>height<TAB>svg`
+  (viewBox, group and path transforms and path data only; presentation attributes are dropped because the renderer
+  paints sprites itself), then `@alias<TAB>alias<TAB>target` for the 8 hyphenated alternative names.
+- **Lock file:** `lock/archimate-sprites.lock.json`: commit, SHA-256 of each consumed SVG, the alias table, SHA-256
+  of the resource. Reruns are byte-identical.
+
 ## Tests
 
 ```sh
 cd tools/stdlib && python3 -m unittest
 ```
 
-Unit tests need no checkout; the all-icons check runs when the Open Iconic checkout is present.
+Unit tests need no checkout; the all-icons and all-sprites checks run when the Open Iconic and Archimate-PlantUML checkouts are present.
 
 ## Adding a generator (for example google/material-design-icons, Apache-2.0)
 

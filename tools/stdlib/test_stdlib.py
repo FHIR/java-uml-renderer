@@ -112,5 +112,51 @@ class OpenIconicTest(unittest.TestCase):
             self.assertEqual(exp, absolute_points(d), fn)
 
 
+class ArchimateSpritesTest(unittest.TestCase):
+    SVG = (b'<?xml version="1.0"?><svg width="19.995mm" height="19.928mm" viewBox="0 0 19.995 19.928" '
+           b'xmlns="http://www.w3.org/2000/svg"><g transform="translate(-60.011 -120.11)">'
+           b'<rect x="60.011" y="120.11" width="19.995" height="19.928" fill="none"/>'
+           b'<path d="m73.74 123.61z" stop-color="#000000" stroke-linecap="round"/></g></svg>')
+
+    def test_convert_keeps_only_geometry(self):
+        import gen_archimate_sprites as G
+        w, h, svg = G.convert(self.SVG)
+        self.assertEqual((w, h), (20, 20))
+        self.assertEqual(svg, '<svg viewBox="0 0 19.995 19.928"><g transform="translate(-60.011 -120.11)">'
+                              '<path d="m73.74 123.61z"/></g></svg>')
+
+    def test_size_is_rounded_up_independently(self):
+        import gen_archimate_sprites as G
+        w, h, _ = G.convert(self.SVG.replace(b"19.928", b"20.011").replace(b"19.995", b"19.984"))
+        self.assertEqual((w, h), (20, 21))
+
+    def test_unsupported_things_stop_the_run(self):
+        import gen_archimate_sprites as G
+        with self.assertRaises(C.StdlibError):
+            G.convert(self.SVG.replace(b"translate(-60.011 -120.11)", b"skewX(3)"))
+        with self.assertRaises(C.StdlibError):
+            G.convert(self.SVG.replace(b"<path", b"<polygon points='0,0'"))
+        with self.assertRaises(C.StdlibError):
+            G.convert(self.SVG.replace(b'viewBox="0 0 19.995 19.928"', b'viewBox="1 1 19.995 19.928"'))
+
+    def test_aliases(self):
+        import gen_archimate_sprites as G
+        self.assertEqual(len(G.ALIASES), 8)
+        self.assertEqual(G.ALIASES["technology-system-software"], "technology-systemsoftware")
+
+    def test_checkout_matches_committed_resource(self):
+        import gen_archimate_sprites as G
+        checkout = os.environ.get(G.ENV_VAR) or G.DEFAULT_CHECKOUT
+        if not os.path.isdir(checkout):
+            self.skipTest("no Archimate-PlantUML checkout")
+        C.verify_checkout(checkout, G.PINNED_COMMIT, [G.SPRITE_DIR, G.LICENSE_FILE])
+        resource, lock = G.build(checkout)
+        self.assertEqual(resource, C.read_bytes(G.RESOURCE_PATH))
+        self.assertEqual(lock, C.read_bytes(G.LOCK_PATH))
+        rows = [l.split("\t") for l in resource.decode().splitlines() if not l.startswith("#")]
+        self.assertEqual(len([r for r in rows if r[0] != "@alias"]), 61)
+        self.assertEqual(len([r for r in rows if r[0] == "@alias"]), 8)
+
+
 if __name__ == "__main__":
     unittest.main()
