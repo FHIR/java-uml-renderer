@@ -127,4 +127,21 @@ class SequenceRound5KTest {
     assertTrue(m.find());
     assertTrue(Double.parseDouble(m.group(1)) > 25, "centred, not at the left edge: " + m.group(1));
   }
+
+  private static double secondLifeline(String svg) {
+    Matcher m = Pattern.compile("<line x1=\"([-0-9.]+)\"[^>]*stroke-dasharray").matcher(svg);
+    java.util.TreeSet<Double> xs = new java.util.TreeSet<>();
+    while (m.find()) {
+      xs.add(Double.parseDouble(m.group(1)));
+    }
+    return xs.higher(xs.first());
+  }
+
+  @Test
+  void leftNoteAfterAFrameEndingSelfMessageLiftsTheFrameClearance() {
+    String plain = svg("participant A\nparticipant B\ngroup g\nA -> A : a self message label\nend\nA -> B : x");
+    String noted = svg("participant A\nparticipant B\ngroup g\nA -> A : a self message label\nnote left : n\nend\nA -> B : x");
+    assertTrue(secondLifeline(plain) - firstLifeline(plain) > secondLifeline(noted) - firstLifeline(noted) + 10,
+        "the frame clearance applies without the note only");
+  }
 }

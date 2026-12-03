@@ -1571,7 +1571,7 @@ final class SequenceLayout {
     // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
     for (Placed.Message m : allMessages) {
       if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
-          && m.frame.maxIndex == m.fromIndex) {
+          && m.frame.maxIndex == m.fromIndex && !noteFollows(m)) {
         double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
         // each enclosing frame that also ends at this participant ends 25 further right (decision 0100)
         int outer = 0;
@@ -1680,6 +1680,17 @@ final class SequenceLayout {
    * no further left than x = 16 and sit 16 before the next head or 12 before the next box (evidence: SEQ-27 probes).
    */
   private static final double BOX_PAD_BEFORE = 2;
+
+  /** Whether a note left of the lifeline directly follows the message inside its frame (corpus pharm-supply usecase1). */
+  private static boolean noteFollows(Placed.Message m) {
+    List<Object> c = m.frame.contents;
+    int i = c.indexOf(m);
+    int j = i + 1;
+    while (i >= 0 && j < c.size() && c.get(j) instanceof LifeRef) {
+      j++;
+    }
+    return i >= 0 && j < c.size() && c.get(j) instanceof NoteSpec ns && ns.item.position() == Item.NotePosition.LEFT;
+  }
 
   private void boxPadding(double[] gap) {
     List<Box> boxes = d.boxes();
