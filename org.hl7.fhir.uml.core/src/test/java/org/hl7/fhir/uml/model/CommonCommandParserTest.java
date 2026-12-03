@@ -88,7 +88,8 @@ class CommonCommandParserTest {
     assertTrue(p.accept(5, "endlegend"));
     assertFalse(p.accept(6, "A -> B"));
     CommonCommands c = p.build();
-    assertEquals("title looks like a command\nsecond", c.legend().text());
+    // a legend keeps its indentation relative to its least indented line (decision 0322)
+    assertEquals(" title looks like a command\nsecond", c.legend().text());
     assertEquals(VAlign.TOP, c.legend().vertical());
     assertEquals(HAlign.RIGHT, c.legend().horizontal());
     assertNull(c.title());

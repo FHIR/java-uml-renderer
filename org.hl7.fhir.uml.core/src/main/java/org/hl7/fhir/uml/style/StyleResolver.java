@@ -72,6 +72,27 @@ public final class StyleResolver {
     return string(name, Selector.NONE);
   }
 
+  /** As {@link #fill}, but only what the document or theme sets (not the built-in default look). */
+  public Optional<Fill> userFill(String name, Selector sel) {
+    for (SkinparamStore layer : new SkinparamStore[] {skinparams, theme}) {
+      Optional<String> v = inLayer(layer, name, sel);
+      if (v.isPresent()) {
+        return v.flatMap(Fill::parse);
+      }
+    }
+    return Optional.empty();
+  }
+
+  /** True when the document or theme sets {@code name} itself. */
+  public boolean userSets(String name, Selector sel) {
+    for (SkinparamStore layer : new SkinparamStore[] {skinparams, theme}) {
+      if (inLayer(layer, name, sel).isPresent()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public Optional<Color> color(String name, Selector sel) {
     return string(name, sel).flatMap(Color::parse);
   }

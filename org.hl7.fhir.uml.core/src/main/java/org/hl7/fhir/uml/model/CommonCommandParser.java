@@ -44,7 +44,7 @@ import org.hl7.fhir.uml.model.CommonCommands.Visibility;
 public final class CommonCommandParser {
 
   private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:\\s+(.*?))?\\s*$", FLAGS);
+  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:(?:\\s*:\\s*|\\s+)(.*?))?\\s*$", FLAGS);
   private static final Pattern CAPTION = Pattern.compile("^\\s*caption(?:\\s+(.*?))?\\s*$", FLAGS);
   private static final Pattern HEADER_FOOTER = Pattern
       .compile("^\\s*(?:(left|right|center)\\s+)?(header|footer)(?:\\s+(.*?))?\\s*$", FLAGS);
@@ -83,7 +83,9 @@ public final class CommonCommandParser {
         closeBlock();
       } else {
         // a title line keeps its trailing blanks: they count for the width, not for the drawing (decision 0090)
-        blockLines.add("title".equals(blockKind) ? line.stripLeading() : line.strip());
+        // a legend keeps its indentation relative to its least indented line (decision 0322)
+        blockLines.add("title".equals(blockKind) ? line.stripLeading()
+            : "legend".equals(blockKind) ? line.stripTrailing() : line.strip());
       }
       return true;
     }
@@ -168,7 +170,11 @@ public final class CommonCommandParser {
     while (to > from && blockLines.get(to - 1).isBlank()) {
       to--;
     }
-    String text = String.join("\n", blockLines.subList(from, to));
+    List<String> kept = blockLines.subList(from, to);
+    if (blockKind.equals("legend")) {
+      kept = dedent(kept);
+    }
+    String text = String.join("\n", kept);
     if ((blockKind.equals("title") || blockKind.equals("legend")) && to < blockLines.size() && to > from) {
       text += "\n"; // a blank last line of a title or legend still takes a line (decision 0060, corpus HL7-cz)
     }
@@ -180,6 +186,20 @@ public final class CommonCommandParser {
     }
     blockKind = null;
     blockLines.clear();
+  }
+
+  private static List<String> dedent(List<String> lines) {
+    int common = Integer.MAX_VALUE;
+    for (String l : lines) {
+      if (!l.isBlank()) {
+        common = Math.min(common, l.length() - l.stripLeading().length());
+      }
+    }
+    List<String> out = new ArrayList<>();
+    for (String l : lines) {
+      out.add(l.isBlank() || common == Integer.MAX_VALUE ? l.strip() : l.substring(common));
+    }
+    return out;
   }
 
   private void store(String kind, FurnitureText t) {

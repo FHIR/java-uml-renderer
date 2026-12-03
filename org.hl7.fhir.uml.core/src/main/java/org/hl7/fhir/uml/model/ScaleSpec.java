@@ -47,6 +47,9 @@ public record ScaleSpec(Kind kind, boolean max, double a, double b) {
   /** Largest accepted output side in px; keeps a hostile scale from asking for absurd canvases. */
   public static final double MAX_SIDE = 100_000;
 
+  /** Largest factor a width, height or box scale applies when it enlarges (decision 0322). */
+  public static final double MAX_FIT_ENLARGEMENT = 4;
+
   /**
    * The factor to apply to a diagram whose natural (unrounded) size is {@code w} by {@code h}.
    * Never zero, negative or non-finite: such a request yields 1. The result is capped so neither
@@ -67,6 +70,9 @@ public record ScaleSpec(Kind kind, boolean max, double a, double b) {
       default:
         f = Math.min(w > 0 ? a / w : 1, h > 0 ? b / h : 1);
         break;
+    }
+    if (kind != Kind.FACTOR && f > MAX_FIT_ENLARGEMENT) {
+      f = MAX_FIT_ENLARGEMENT; // the oracle does not enlarge a diagram to fit by more than 4 (ACT-16/k: 800 width on 65)
     }
     if (max && f > 1) {
       f = 1;

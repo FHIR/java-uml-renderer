@@ -109,11 +109,11 @@ public final class FurnitureComposer {
     if (!any) {
       elements.addAll(body.elements());
     } else {
-      Look titleLook = look(style, "title", 14, true);
-      Look headerLook = look(style, "header", 10, false);
-      Look footerLook = look(style, "footer", 10, false);
-      Look captionLook = look(style, "caption", 14, false);
-      Look legendLook = look(style, "legend", 14, false);
+      Look titleLook = look(style, "title", 14, true, metrics.defaultFontSizeApplies());
+      Look headerLook = look(style, "header", 10, false, metrics.defaultFontSizeApplies());
+      Look footerLook = look(style, "footer", 10, false, metrics.defaultFontSizeApplies());
+      Look captionLook = look(style, "caption", 14, false, metrics.defaultFontSizeApplies());
+      Look legendLook = look(style, "legend", 14, false, metrics.defaultFontSizeApplies());
 
       Align headerAlign = align(header == null ? null : header.align(), Align.RIGHT);
       Align footerAlign = align(footer == null ? null : footer.align(), Align.CENTER);
@@ -272,10 +272,11 @@ public final class FurnitureComposer {
   private record Look(FontSpec font, Paint fill) {}
 
   private static Look look(StyleResolver style, String prefix, double defaultSize,
-      boolean defaultBold) {
+      boolean defaultBold, boolean honourDefaultFontSize) {
     ResolvedFont rf = style.font(prefix, Selector.NONE);
     // the role's own size, else the document's defaultFontSize (decision 0090)
-    OptionalDouble own = style.userNumber(prefix + "fontsize", "defaultfontsize", Selector.NONE);
+    OptionalDouble own = style.userNumber(prefix + "fontsize", honourDefaultFontSize ? "defaultfontsize" : null,
+        Selector.NONE);
     double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
     boolean bold = style.string(prefix + "fontstyle").isPresent() ? rf.bold() : defaultBold;
     FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());
@@ -357,13 +358,17 @@ public final class FurnitureComposer {
     } else {
       x = (frame - w) / 2;
     }
-    Paint fill = style.color("legendbackgroundcolor", Selector.NONE)
-        .map(c -> Paint.orElse(c.toSvg(), Paint.of("#DDD"))).orElse(Paint.of("#DDD"));
+    // by the stored output a document that sets its own page colour draws the legend without a fill (decision 0322)
+    Paint dflt = style.userSets("backgroundcolor", Selector.NONE) ? Paint.NONE : Paint.of("#DDD");
+    Paint fill = !style.userSets("legendbackgroundcolor", Selector.NONE) ? dflt
+        : style.color("legendbackgroundcolor", Selector.NONE).map(c -> Paint.orElse(c.toSvg(), dflt)).orElse(dflt);
+    double radius = style.userNumber("roundcorner", null, Selector.NONE).stream().map(v -> v / 2).findFirst()
+        .orElse(LEGEND_RADIUS);
     Paint border = style.color("legendbordercolor", Selector.NONE)
         .map(c -> Paint.orElse(c.toSvg(), Paint.BLACK)).orElse(Paint.BLACK);
     double thickness = style.number("legendborderthickness", Selector.NONE).orElse(1);
     List<Element> kids = new ArrayList<>();
-    kids.add(Rect.rounded(x, top, w, h, LEGEND_RADIUS, LEGEND_RADIUS, fill,
+    kids.add(Rect.rounded(x, top, w, h, radius, radius, fill,
         Stroke.of(border, thickness)));
     kids.addAll(plainSpaces(
         TextDrawing.draw(ll, x + metrics.legendPad(), top + metrics.legendPad(), look.fill, m)));

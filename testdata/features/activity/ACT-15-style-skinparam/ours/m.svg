@@ -4,8 +4,8 @@
 <ellipse cx="64.14" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <polygon points="52.14,55,76.14,55,88.14,67,76.14,79,52.14,79,40.14,67,52.14,55" fill="#FFC0CB" style="stroke:#F00;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="58.014" y="71.157" fill="#00F" font-size="11" textLength="12.251">C?</text>
-<text x="34.393" y="64.68" fill="#00F" font-size="11">y</text>
-<text x="88.14" y="64.68" fill="#00F" font-size="11">n</text>
+<text x="34.393" y="64.68" fill="#000" font-size="11">y</text>
+<text x="88.14" y="64.68" fill="#000" font-size="11">n</text>
 <rect x="16" y="89" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26" y="110.602" fill="#000" font-size="12">A</text>
 <rect x="84.688" y="89" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>

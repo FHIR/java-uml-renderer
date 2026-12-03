@@ -99,43 +99,57 @@ public final class ActivityRenderer {
       reader.finish();
       common.finish();
       ActStyle.applyStyleBlocks(d.styleLines(), sp);
-      StyleResolver style = StyleResolver.withDefaults(null, sp);
-      ActStyle as = new ActStyle(style);
+      StyleResolver style = StyleResolver.withDefaults(d.plainTheme() ? ActStyle.plainTheme() : null, sp);
+      ActStyle as = new ActStyle(style, d.plainTheme());
       CommonCommands commands = common.build();
       CommonSettings settings = CommonSettings.from(style);
       double bannerH = 0;
       double bannerW = 0;
       List<Element> banner = new ArrayList<>();
-      List<String> banner0 = List.of();
       double offset = 0;
-      if (!d.banner().isEmpty()) {
+      List<String> skin = new ArrayList<>();
+      var pad = sp.get("participantpadding");
+      if (pad.isPresent()) {
+        skin.add("'skinparam ParticipantPadding' is ignored: use a style instead");
+        skin.add("<style>");
+        skin.add("participant {");
+        skin.add("  Padding " + pad.get());
+        skin.add("}");
+        skin.add("</style>");
+      }
+      List<String> lines = new ArrayList<>(skin);
+      lines.addAll(d.banner());
+      if (!lines.isEmpty()) {
         FontSpec mono = new FontSpec("monospace", 10, false, false);
-        List<String> fixed = new ArrayList<>();
-        for (String l : d.banner()) {
-          fixed.add(l.replace(' ', '\u00A0'));
+        List<Double> ys = new ArrayList<>();
+        double y = 23.641;
+        for (int k = 0; k < lines.size(); k++) {
+          ys.add(y);
+          y += k < skin.size() ? 11.64 : 21.64;
         }
-        banner0 = fixed;
-        for (String l : banner0) {
+        for (int k = 0; k < lines.size(); k++) {
+          String l = lines.get(k).replace(' ', '\u00A0');
+          lines.set(k, l);
           bannerW = Math.max(bannerW, measurer.width(l, mono));
         }
-        bannerH = 16.641 + 21.64 * (d.banner().size() - 1);
+        bannerH = ys.get(ys.size() - 1) - 23.641 + 16.641;
         offset = bannerH + 5;
         banner.add(Rect.rounded(13, 13, bannerW + 10, bannerH, 2.5, 2.5, Paint.of("#FFC"),
             Stroke.of(Paint.of("#FD8"), 3)));
-        double y = 23.641;
-        for (String l : banner0) {
-          banner.add(new TextRun(20, y, l, "monospace", 10, Paint.BLACK, false, false,
+        for (int k = 0; k < lines.size(); k++) {
+          String l = lines.get(k);
+          banner.add(new TextRun(20, ys.get(k), l, "monospace", 10, Paint.BLACK, false, false,
               org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(l, mono)));
-          y += 21.64;
         }
       }
       ActivityLayout layout = new ActivityLayout(as, measurer, limits == null ? null : limits.layoutBudget());
-      ActivityLayout.Result lr = layout.layout(d, offset);
+      ActivityLayout.Result lr = d.legacy().isEmpty() ? layout.layout(d, offset)
+          : LegacyActivity.layout(d.legacy(), as, measurer);
       List<Element> els = new ArrayList<>(banner);
       els.addAll(lr.elements());
       double natW = lr.maxX() + 19;
       double natH = lr.maxY() + 19;
-      if (!d.banner().isEmpty()) {
+      if (bannerW > 0) {
         natW = Math.max(natW, 13 + bannerW + 10 + 17.97);
       }
       natW = Math.max(natW, 1);

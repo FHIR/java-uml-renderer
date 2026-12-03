@@ -38,7 +38,7 @@ import org.hl7.fhir.uml.source.SourceLine;
  * @param pragmas    the diagram's pragmas
  */
 public record ActivityDiagram(List<Node> body, List<SourceLine> directives, List<String> styleLines,
-    List<String> banner, Map<String, String> pragmas) {
+    List<String> banner, Map<String, String> pragmas, List<LegacyActivity.Link> legacy, boolean plainTheme) {
 
   public ActivityDiagram {
     body = List.copyOf(body);
@@ -46,5 +46,6 @@ public record ActivityDiagram(List<Node> body, List<SourceLine> directives, List
     styleLines = List.copyOf(styleLines);
     banner = List.copyOf(banner);
     pragmas = Map.copyOf(pragmas);
+    legacy = List.copyOf(legacy);
   }
 }

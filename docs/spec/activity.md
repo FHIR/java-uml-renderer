@@ -297,6 +297,33 @@ stop ring unchanged by `ActivityEndColor`), `ActivityBarColor`, `PartitionBackgr
 - `skinparam svgDimensionStyle false` removes `width`, `height`, `style` from the root (ACT-16/o).
 - Links in conditions and labels (`[[url text]]`) render as links (ACT-16/h); a Creole table inside an action (ACT-16/p) and `<&icon>` (ACT-16/m) render.
 
+## 16b. Corpus evidence added in round 2 (decisions 0320 to 0322)
+
+Measured on the stored official output of the 47 corpus files; each point names its file.
+
+- Colour notice: one line per distinct message; for an action written over several source lines the message is
+  `This syntax is deprecated, you must add <<#pink>> at the end of the line, after the ';'` (`member-match-consent-decision-flow`,
+  `single-member-match-consent-decision-flow`). Banner lines of the ParticipantPadding notice use pitch 11.64, colour notices 21.64.
+- `skinparam ParticipantPadding N` prints the six-line style notice (`workflow-overview`), as in sequence.md 1.4.
+- In an action over several source lines a written `\n` is literal text (`overview-visit`).
+- `title: text` is a title (`tewhatuora`); the title stays 14 px bold under `defaultFontSize 16` (`push-onboarding-flow`).
+- Font sizes: branch and case labels take `defaultFontSize` when set, else 11; text inside a decision takes `activity FontSize`,
+  else `defaultFontSize`, else 11; swimlane titles take `defaultFontSize`, else 18 (`UC_eMed_01_01_plancheck`, `MII-PRO`, `sf-activity`).
+  Decision label colour is the default font colour; `ActivityDiamondFontColor` colours only the text inside (ACT-15/m).
+- Decisions take `ActivityBackgroundColor` and `ActivityBorderColor` unless `ActivityDiamond...` is set (`sf-activity`, `MII-PRO`).
+  `activity { ArrowColor }` colours edges (`UC_eMed`). The start ring and stop ring are `#222`; `ActivityStartColor` sets the start fill only,
+  `ActivityEndColor` does nothing (ACT-15/n).
+- `!theme plain`: white shapes, black outlines (width 1), black arrows, white start and stop symbols with black rings, Verdana text, title 22 px
+  (`flowchart-debugging`, `MII-PRO`).
+- `<style>`: `activityDiagram { BackgroundColor c }` also colours start, actions and stop disc (ACT-15/a); `start { BackgroundColor c }` on one line works
+  (ACT-15/i); `.task { BackgroundColor c }` colours actions with `<<task>>` (ACT-15/j).
+- `scale N width` enlarges by at most 4 (ACT-16/k). The canvas of ACT-15/a and ACT-16/k is one unit wider than the plain `:A;` diagram (65 against 64); the rule is not known.
+- Legend: lines keep their indentation relative to the least indented one; no fill when the document sets `backgroundColor`; corner radius is half of
+  `roundCorner`; a legend at the top with no title starts 22 down (`authorization-model-evaluation`; not fitted).
+- Old-syntax arrows between quoted names (`"A" -[#cyan]r->[label] "B"`, three `IHE/pharm-mm` files): see decision 0320 and activity-legacy.md.
+- A trailing arrow with a label before `repeat while` (`workflow-basic`) is drawn by the oracle and dropped by us (geometry lane).
+- Not in the corpus, so not built: `<&icon>` glyphs, Creole tables in actions.
+
 ## 17. Probe index
 
 | Case | Probes | Rows |

@@ -23,6 +23,8 @@
  */
 package org.hl7.fhir.uml.activity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -46,8 +48,28 @@ final class ActStyle {
 
   private final StyleResolver r;
 
+  private final boolean plain;
+
   ActStyle(StyleResolver resolver) {
+    this(resolver, false);
+  }
+
+  ActStyle(StyleResolver resolver, boolean plain) {
     this.r = resolver;
+    this.plain = plain;
+  }
+
+  /** True under {@code !theme plain}: decisions, start and stop follow the activity colours (decision 0322). */
+  boolean plain() {
+    return plain;
+  }
+
+  /** The built-in {@code plain} theme as seen in the stored output (decision 0322). */
+  static org.hl7.fhir.uml.style.SkinparamStore plainTheme() {
+    return new org.hl7.fhir.uml.style.SkinparamStore()
+        .set("activitybackgroundcolor", "#FFFFFF").set("activitybordercolor", "#000000")
+        .set("activityborderthickness", "1").set("arrowcolor", "#000000")
+        .set("defaultfontname", "Verdana").set("titlefontsize", "22");
   }
 
   Paint paint(String name, Paint fallback) {
@@ -56,6 +78,21 @@ final class ActStyle {
       return fallback;
     }
     return paint(f.get());
+  }
+
+  /** A colour the document sets for actions of the stereotype {@code stereotype} (a style class), else the fallback. */
+  Paint classPaint(String name, String stereotype, Paint fallback) {
+    if (stereotype == null || stereotype.isBlank()) {
+      return fallback;
+    }
+    Optional<Fill> f = r.userFill(name, Selector.NONE.withStereotypes(List.of(stereotype.strip().toLowerCase(Locale.ROOT))));
+    return f.isEmpty() ? fallback : paint(f.get());
+  }
+
+  /** As {@link #paint(String, Paint)}, but only a colour the document or theme sets; else the fallback. */
+  Paint userPaint(String name, Paint fallback) {
+    Optional<Fill> f = r.userFill(name, Selector.NONE);
+    return f.isEmpty() ? fallback : paint(f.get());
   }
 
   static Paint paint(Fill f) {
@@ -118,6 +155,11 @@ final class ActStyle {
     return r.number(name, Selector.NONE).orElse(fallback);
   }
 
+  /** A number the document sets itself (not the built-in default), or the fallback. */
+  double userNumber(String name, String alternative, double fallback) {
+    return r.userNumber(name, alternative, Selector.NONE).orElse(fallback);
+  }
+
   boolean has(String name) {
     return r.string(name, Selector.NONE).isPresent();
   }
@@ -131,7 +173,7 @@ final class ActStyle {
   static void applyStyleBlocks(Iterable<String> lines, SkinparamStore into) {
     String selector = null;
     int depth = 0;
-    for (String raw : lines) {
+    for (String raw : expandBraces(lines)) {
       String l = raw.strip();
       int c = l.indexOf("//");
       if (c == 0) {
@@ -176,8 +218,49 @@ final class ActStyle {
       String target = map(sel, key);
       if (target != null) {
         into.set(target, value);
+        if (target.equals("backgroundcolor")) {
+          into.set("diagrambackgroundcolor", value);
+        }
+      } else if (sel.startsWith(".") && sel.indexOf(' ') < 0) {
+        // a class selector colours the actions that carry the stereotype
+        String suffix = switch (key) {
+          case "backgroundcolor" -> "backgroundcolor";
+          case "linecolor" -> "bordercolor";
+          case "fontcolor" -> "fontcolor";
+          default -> null;
+        };
+        if (suffix != null) {
+          into.set("activity" + suffix, sel.substring(1), value);
+        }
       }
     }
+  }
+
+  /** {@code start { BackgroundColor red }} on one line becomes the three lines of the multi-line form. */
+  private static List<String> expandBraces(Iterable<String> lines) {
+    List<String> out = new ArrayList<>();
+    for (String raw : lines) {
+      StringBuilder cur = new StringBuilder();
+      for (int i = 0; i < raw.length(); i++) {
+        char c = raw.charAt(i);
+        if (c == '{') {
+          out.add(cur.append('{').toString());
+          cur.setLength(0);
+        } else if (c == '}') {
+          if (!cur.toString().isBlank()) {
+            out.add(cur.toString());
+          }
+          out.add("}");
+          cur.setLength(0);
+        } else {
+          cur.append(c);
+        }
+      }
+      if (!cur.toString().isBlank()) {
+        out.add(cur.toString());
+      }
+    }
+    return out;
   }
 
   private static String map(String selector, String key) {

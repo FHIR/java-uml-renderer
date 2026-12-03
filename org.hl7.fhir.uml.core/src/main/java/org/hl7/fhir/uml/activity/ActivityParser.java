@@ -100,10 +100,12 @@ public final class ActivityParser {
   /** Parses preprocessed lines. */
   public static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits) {
     String file = diagramFile == null ? "" : diagramFile;
-    if (!decides(lines)) {
+    boolean legacy = !decides(lines) && LegacyActivity.detect(lines);
+    if (!legacy && !decides(lines)) {
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
     }
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    run.legacy = legacy;
     try {
       return new Result(Outcome.ACTIVITY, Optional.of(run.run()), List.of());
     } catch (Fail f) {
@@ -236,6 +238,9 @@ public final class ActivityParser {
     private final List<String> styleLines = new ArrayList<>();
     private final List<String> banner = new ArrayList<>();
     private int elements;
+    boolean legacy;
+    private boolean plain;
+    private final List<LegacyActivity.Link> links = new ArrayList<>();
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -256,12 +261,20 @@ public final class ActivityParser {
         if (directive(t, sl)) {
           continue;
         }
+        if (legacy) {
+          LegacyActivity.Link link = LegacyActivity.parse(sl);
+          if (link == null) {
+            throw syntax();
+          }
+          links.add(link);
+          continue;
+        }
         statement(t, sl);
       }
       while (stack.size() > 1) {
         close();
       }
-      return new ActivityDiagram(stack.peek().items, directives, styleLines, banner, pragmas);
+      return new ActivityDiagram(stack.peek().items, directives, styleLines, banner, pragmas, links, plain);
     }
 
     // -------------------------------------------------------------------------------------------- helpers
@@ -321,6 +334,9 @@ public final class ActivityParser {
         return true;
       }
       if (l.startsWith("!theme") || l.startsWith("!pragma") || l.startsWith("!")) {
+        if (l.matches("!theme\\s+plain(\\s.*)?")) {
+          plain = true;
+        }
         return true;
       }
       String word = firstWord(l);
@@ -648,14 +664,30 @@ public final class ActivityParser {
       }
       if (deprecatedPrefix != null) {
         String shown = body.split("\n", -1)[0];
-        banner.add("This syntax is deprecated and the color is ignored: write ':" + shown + "; <<"
-            + deprecatedPrefix + ">>' instead of '" + deprecatedPrefix + ":" + shown + ";'");
+        if (body.indexOf('\n') >= 0) {
+          addBanner("This syntax is deprecated, you must add <<" + deprecatedPrefix
+              + ">> at the end of the line, after the ';'");
+        } else {
+          addBanner("This syntax is deprecated and the color is ignored: write ':" + shown + "; <<"
+              + deprecatedPrefix + ">>' instead of '" + deprecatedPrefix + ":" + shown + ";'");
+        }
+      }
+      if (body.indexOf('\n') >= 0) {
+        // an action written over several source lines keeps a written \n as it is (decision 0321)
+        body = body.replaceAll("(?<!~)\\\\([nlr])", "~\\\\$1");
       }
       Node.Action a = new Node.Action(body, stereo, sl);
       if (addIt) {
         add(a);
       }
       return a;
+    }
+
+    /** The same notice is drawn once however often the statement repeats (decision 0321). */
+    private void addBanner(String text) {
+      if (!banner.contains(text)) {
+        banner.add(text);
+      }
     }
 
     private static boolean endsAction(StringBuilder sb) {
