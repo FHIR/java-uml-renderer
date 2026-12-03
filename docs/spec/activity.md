@@ -398,3 +398,13 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - **Branches.** A `label` first in a branch adds 35 above that branch's first element, and in `orders-activity` the other branch's second element is 15 lower (not modelled).
   An `else` ending in `detach` beside an open `then`: the else branch sits right of the decision, 49.026 from the tip, centred on the decision's row; the decision is 6 right of the `then` axis, the edge down starts on the axis.
 - Open: swimlane columns when one lane holds both branches of an `if` (`use-case-14-*`); a 35 (not 20) gap before an `if` inside a fork branch (`workflow-basic`); `fork` with an empty branch (`push-onboarding-flow`).
+
+## 16c. Corpus round 4 (decision 0340)
+
+- **Sibling branches.** Simple actions in the two branches of an `if` share a rank; a `label` opening a branch makes the sibling's second element 15 lower;
+  a note taller than a branch's first action moves it down by half the excess.
+- **Empty `else`.** One path from the left tip (label right-aligned there), `max(hexW/2 + 19.2, b.l + 10)` left of the axis; the else-less branch is drawn before the hexagon.
+- **Swimlanes.** Drawn per lane (band, shapes, left border), right border last. Lane content is the union of decision branch columns at half the branch spacing either side of the axis
+  (spacing `max(max(hexW,30) + 20, b1.r + b2.l + 20)`), labels included; a lane with no own-axis element packs columns 10 apart.
+- **Trailing labelled arrow** before `repeat while` (no exit label) draws its label 6 right of the axis, 26 below the last element. A `split` in a frame adds 14 each side.
+- Open: nested-if lane spacing, switch label lanes, `!theme plain`, trailing spaces in notes, banner stretch, empty fork branch, `elseif ()` (see decision 0340).

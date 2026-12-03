@@ -472,6 +472,9 @@ final class ActivityLayout {
   // ------------------------------------------------------------------------------------------------- flows
 
   /** The bodies of if branches and switch cases: a note taller than the first action moves it down (decision 0340). */
+  /** The labelled arrow that ends a flow, if any (a {@code repeat} body in {@code workflow-basic}). */
+  private final Map<List<Node>, Node.Arrow> trailingArrows = new IdentityHashMap<>();
+
   private final java.util.Set<List<Node>> branchBodies = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
   /** Branch bodies whose second element is pushed down because a sibling branch opens with a label. */
@@ -554,7 +557,10 @@ final class ActivityLayout {
       out.get(out.size() - 2).absorbedStop = true;
     }
     if (pending != null && !out.isEmpty()) {
-      // a trailing arrow with nothing after it is ignored
+      // a trailing arrow with nothing after it draws no edge; its label is kept for a loop that closes the flow
+      if (pending.label() != null && !pending.style().hidden()) {
+        trailingArrows.put(nodes, pending);
+      }
       pending = null;
     }
     double col = 0;
@@ -1196,7 +1202,7 @@ final class ActivityLayout {
   private final java.util.Set<Object> alignedRanks = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
   private static boolean rankSimple(Item i) {
-    return i.node instanceof Node.Action && i.lead == 0 && i.notes.isEmpty() && i.arrow == null && i.extraGap == 0;
+    return i.node instanceof Node.Action && i.lead == 0 && i.arrow == null && i.extraGap == 0;
   }
 
   /**
@@ -1850,6 +1856,11 @@ final class ActivityLayout {
     if (n.exitLabel() != null) {
       branchLabel(n.exitLabel(), ax + 4, hy + hexH + 10.635, false);
     }
+    Node.Arrow trailing = trailingArrows.get(n.body());
+    if (trailing != null && n.exitLabel() == null) {
+      // the label of the arrow before "repeat while" sits 6 right of the axis, about 26 below the last element
+      label(trailing.label(), ax + 6, bottom + 26, trailing.style());
+    }
   }
 
   // ------------------------------------------------------------------------------------------------- fork
@@ -2118,7 +2129,12 @@ final class ActivityLayout {
     Size b = measureFlow(f);
     double pad = f.stream().filter(i -> i.node instanceof Node.If).mapToDouble(i -> extraRight((Node.If) i.node)).max()
         .orElse(-1);
-    return pad < 0 ? b : new Size(b.l() + 10.86, b.r() + pad, b.h(), b.open());
+    Size z = pad < 0 ? b : new Size(b.l() + 10.86, b.r() + pad, b.h(), b.open());
+    if (f.stream().anyMatch(i -> i.node instanceof Node.Fork fk && fk.split())) {
+      // a split inside a frame stands 24 (not 10) from both sides (HL7/cgm/flow: 14 more each side; decision 0340)
+      z = new Size(z.l() + 14, z.r() + 14, z.h(), z.open());
+    }
+    return z;
   }
 
   private Size measurePartition(Node.Partition p) {
