@@ -145,7 +145,7 @@ A stereotype adds an italic `«name»` line above the name (SEQ-03/k).
 ### 2.4 Multi-line body (SEQ-06)
 
 `participant X [` ... `]` (closing bracket alone on its line): lines centred, pitch 16.488; box width = widest line + 14 (SEQ-06/a: 91.22 for `second line`). Creole is interpreted
-(`=Title` or `= Title` a bold line 4 px larger than the body font (18 for 14), `----` a rule across the whole box in the line colour `#181818`, width 1, SEQ-06/b and the corpus `[ =Title ---- [stereo] ]` bodies). Each body line is stripped (leading blanks do not change the result); in a **quoted** multi-line name blanks are kept: each blank run is its own text (a lone space has no `textLength`, a longer run has one), the leading one of `" **Pharmacy** \n  **System**  "` included (corpus hl7-be medication). A name between `<<` and `>>` is shown with guillemets (`«Name»`, corpus Consent-seq). The name colour of a `database` ignores `ParticipantFontColor` (corpus iti-65). Colour and stereotype may precede `[` (SEQ-06/h, i); `actor X [..]` works (SEQ-06/g). **`database X [..]` is not sequence
+(`=Title` or `= Title` a bold line 4 px larger than the body font (18 for 14), `----` a rule across the whole box in the line colour `#181818`, width 1, SEQ-06/b and the corpus `[ =Title ---- [stereo] ]` bodies). Leading blanks of a body line are dropped (they do not change the result); **trailing blanks are kept for centring** (`[X]  ` is placed 4.43 left of `[X]` at 14 px; the drawn text has no `textLength` for them; corpus DSUBm `usecase4-processflow`); a `----` rule row is **10 high** (the rule at its middle), the lines under it start 2 lower than with an 8 high row (corpus DSUBm, patient-correction; decision 0083); in a **quoted** multi-line name blanks are kept: each blank run is its own text (a lone space has no `textLength`, a longer run has one), the leading one of `" **Pharmacy** \n  **System**  "` included (corpus hl7-be medication). A name between `<<` and `>>` is shown with guillemets (`«Name»`, corpus Consent-seq). The name colour of a `database` ignores `ParticipantFontColor` (corpus iti-65). Colour and stereotype may precede `[` (SEQ-06/h, i); `actor X [..]` works (SEQ-06/g). **`database X [..]` is not sequence
 syntax: the diagram becomes a description diagram (SEQ-06/d).** A body after `"n" as Y` is an error (SEQ-06/c, k); an empty body an internal error (SEQ-06/e).
 
 ### 2.5 Implicit participants (SEQ-04)
@@ -168,7 +168,7 @@ A name used in a message, a note position or `activate` and not declared is crea
 - First participant: lifeline `10 + w/2` (21.83 for a 23.66 head). Between neighbours: `d = max(w1/2 + w2/2 + 10, wMax + 24)`, `wMax` the widest single-line label of messages **between that pair**. Exact on 47 plain probes (max residual 0.001, section 12 F1).
   The 24 is 7 before and 17 after the label.
 - When the target lifeline carries an activation bar the label-driven distance grows by 5 (SEQ-12/l, SEQ-15/a: +5.00; the head-driven minimum is not changed, SEQ-12/a).
-- A message over several lifelines (`A -> D`) needs the sum of the gaps to be at least `w + 24`; the shortfall is spread over the gaps (SEQ-07/e; defaults DEF-19/a).
+- A message over several lifelines (`A -> D`) needs the sum of the gaps to be at least `w + 24`; the shortfall goes to the **last** gap, so the lifelines before it keep the gaps their own messages need (corpus botswana dataFlow: gap 1 stays 108.75 while gap 2 grows to 155.64; SEQ-07/e had equal defaults so it could not tell; decision 0083).
 - Label start x: left-to-right message: left lifeline + 7 (bar right edge + 7 when the left end is activated). Right-to-left message (head at the left): left lifeline + 17 (SEQ-07/a `B --> A`: 38.83 for a lifeline at 21.83; SEQ-07/j: 38.03 for 21.03).
   This depends on direction on the page, not on spelling: `B <-- A` drawn left to right starts at +7 (SEQ-07/a `rev dotted`).
 - Shafts: filled head: shaft ends 6 before the target lifeline (tip 2 before); with a bar on the target the tip is the bar's left edge. Open heads end the shaft at the tip + 1 (thin) (section 3.4).
@@ -185,6 +185,9 @@ A name used in a message, a note position or `activate` and not declared is crea
   The return line ends at the right edge of the bar that is active afterwards (27.83 and 32.83 for the two created bars, 26.83 and 21.83 for the two that end).
 - Any arrow head may be used on a self message with the loop unchanged (SEQ-08/g: thin, half, lost, circle, both).
 - A self message with no label has the 13 drop and no label height (SEQ-08/e).
+- Bars opened right after a self message (round 3, corpus saner usecase4-processflow, Request_with_Comserver, transaction-5-seq): each one moves the loop out and the label right by 5 (`42 + 5 d`, label `x0 + 7 + 5 d`, `d` = bars opened), the next lifeline needs `x0 + 5 d + 7 + w + 7`, and the bar starts at the end of the loop (row + 13). A bar closed straight after still keeps the moved label and loop (`activate A` then `deactivate A`: label +5); a close after a frame ended does not lower the return line.
+- A self message inside a group frame that is the right-most thing in it: the frame ends at the label's right edge + 16 and the next lifeline is a further 9 away, i.e. the gap is `x0 + 7 + w + 25` (corpus forms-vol*: +18 against the unframed `+ 7`). When the frame continues to a lifeline right of the participant, nothing changes (forms-vol05).
+- A right-to-left message whose sender opens a bar at the message row needs 5 more between the two lifelines; a message with a head at **both** ends starts its label at `lx + 17` (10 later than a plain left-to-right one, corpus cow-ig `<-->`).
 
 ### 3.4 Head shapes (SEQ-09)
 
@@ -356,6 +359,9 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 - `== text ==`: two full-width `line`s (stroke 1 `#000`, 3 apart, at `M + 28.65` and `M + 31.65`) over a `rect` 3 high (`fill #EEE`, stroke `#EEE`), and a centred box (`rect` `fill #EEE`, stroke `#000` 2, top `M + 18`, 23.311 high, width `wB13 + 18.29`) holding the bold 13 px text 6 in from the box's left (baseline top + 16.57).
   The next one-line message is at `M + 72.62`. Two dividers in a row are 43.31 apart. The lines span x=10 to the right edge of the diagram; the box is centred on that span (SEQ-24/a, b, c, f). The diagram is at least `10 + boxWidth + 24` wide: the box keeps 12 clear on each side (SEQ-24/a, c; decision 0090).
 - `====` (no text): only the double line, on a box of 8: lines at `M + 21`, the next one-line message at `M + 57.31` (SEQ-24/d). `=== text ===` leaves `= text =`, which is a Creole heading: text `text =`, bold 17 px, the box `wB17 + 14` wide (SEQ-24/h).
+- `== text ==`: two full-width `line`s (stroke 1 `#000`, 3 apart, at `M + 28.65` and `M + 31.65`) over a `rect` 3 high (`fill #EEE`, stroke `#EEE`), and a centred box (`rect` `fill #EEE`, stroke `#000` 2, top `M + 18`, 23.311 high, width `wB13 + 14`, plus 4.285 when blanks sit between the text and the closing `==`: `==X==` and `== X==` are `wB13 + 14`, `== X ==` is `wB13 + 18.285`; corpus, 221 dividers; decision 0083) holding the bold 13 px text 6 in from the box's left (baseline top + 16.57).
+  The next one-line message is at `M + 72.62`. Two dividers in a row are 43.31 apart. The lines span x=10 to the right edge of the diagram; the box is centred on that span (SEQ-24/a, b, c, f).
+- `====` (no text): only the double line (SEQ-24/d). `=== text ===` renders as a heading (text `text =`, 17 px): do not rely on it (SEQ-24/h).
 - A wide divider text widens the canvas but does not move participants (SEQ-24/c). In a group: 6.2.
 
 ### 8.4 Delays (SEQ-25)
@@ -406,7 +412,7 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 `sequenceMessageAlign` and `sequenceMessageAlignment` are the same (SEQ-31/e). Values:
 
 - `left`: default.
-- `center`: label centred on the midpoint of the two lifelines (SEQ-31/b: centre 70.53 for lifelines 21.83 and 119.23, both directions). Self-message labels stay at `x0 + 7` (SEQ-31/f).
+- `center`: label centred on the midpoint of the two lifelines (SEQ-31/b: centre 70.53 for lifelines 21.83 and 119.23, both directions); with bars the midpoint is taken between the bar edges (left end `lifeline + 5 L`, right end bar left edge, i.e. `lifeline - 5 + 5 (L - 1)`; corpus Request_with_Comserver); the lines of a multi-line label are centred within the label block (corpus ack-ig Gateways2). Self-message labels stay at `x0 + 7` (SEQ-31/f).
 - `right`: label right edge at the right lifeline - 17 for left-to-right messages and - 7 for right-to-left messages written with a forward arrow (SEQ-31/c: `back` ends 112.23 = 119.23 - 7); multi-line labels align as a block (SEQ-31/g).
 - `direction`: left-to-right is `left`, right-to-left (forward spelling) is `right` (SEQ-31/d); `<-` spelling stays left aligned at lifeline + 17 (SEQ-31/i).
 - Unknown values are ignored (SEQ-31/j); `sequenceReplyMessageAlign` is accepted with no effect on `-->` (SEQ-31/k).

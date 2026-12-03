@@ -18,8 +18,8 @@
     "cases": 761,
     "rendered": 761,
     "t0": 761,
-    "t1": 734,
-    "t2": 450,
+    "t1": 742,
+    "t2": 543,
     "t3": 761
   },
   "cases": {
@@ -327,9 +327,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-consent-management/input/images-source/revoke-consent-sequence.plantuml": {
       "rendered": true,
@@ -360,9 +360,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/ex2-single-lab-order-flow-with-phlebotomist.plantuml": {
       "rendered": true,
@@ -514,9 +514,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/request-fulfiller-messaging-rest-task-at-placer.plantuml": {
       "rendered": true,
@@ -580,9 +580,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/subscriptions-general-example-task-at-placer.plantuml": {
       "rendered": true,
@@ -943,9 +943,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-radiation-dose-summary-ig/input/images-source/seq.plantuml": {
       "rendered": true,
@@ -954,9 +954,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-radiation-dose-summary-ig/input/images-source/seq2.plantuml": {
       "rendered": true,
@@ -965,9 +965,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-radiation-dose-summary-ig/input/images-source/usecase1.plantuml": {
       "rendered": true,
@@ -1053,9 +1053,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/usecase-GetPatientList-processflow.plantuml": {
       "rendered": true,
@@ -1064,9 +1064,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/usecase-ReadSubmission-processflow.plantuml": {
       "rendered": true,
@@ -1119,9 +1119,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-saner/input/images-source/transaction-5-seq.plantuml": {
       "rendered": true,
@@ -1130,9 +1130,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-saner/input/images-source/usecase1-processflow.plantuml": {
       "rendered": true,
@@ -1141,9 +1141,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-saner/input/images-source/usecase2-processflow.plantuml": {
       "rendered": true,
@@ -1174,9 +1174,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-saner/input/images-source/usecase5-processflow.plantuml": {
       "rendered": true,
@@ -1185,9 +1185,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-sdoh-clinicalcare/input/images-source/CapacityStatusQueryLight.plantuml": {
       "rendered": true,
@@ -1317,9 +1317,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-sdoh-clinicalcare/input/images-source/MakeContactRequest.plantuml": {
       "rendered": true,
@@ -1449,9 +1449,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/time-shifted-services.plantuml": {
       "rendered": true,
@@ -1614,9 +1614,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhircast-docs/input/images-source/ContentExchangeOpenReport.plantuml": {
       "rendered": true,
@@ -1691,9 +1691,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhircast-docs/input/images-source/UnsubscriptionSequence.plantuml": {
       "rendered": true,
@@ -1702,9 +1702,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/imaging-service-request-ig/input/images-source/imaging_service_request_workflow.plantuml": {
       "rendered": true,
@@ -1724,9 +1724,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/smart-app-launch/input/images-source/overview-backend-services.plantuml": {
       "rendered": true,
@@ -1801,9 +1801,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/terminology-fundamentals-ig/input/images-source/sequence.plantuml": {
       "rendered": true,
@@ -2164,9 +2164,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/patient_journey_03.plantuml": {
       "rendered": true,
@@ -2175,9 +2175,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/patient_journey_04.plantuml": {
       "rendered": true,
@@ -2186,9 +2186,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/patient_journey_05.plantuml": {
       "rendered": true,
@@ -2340,9 +2340,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/EMS-Overall/input/images-source/publish-processflow.plantuml": {
       "rendered": true,
@@ -2373,9 +2373,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/EMS-Overall/input/images-source/usecase1a-processflow.plantuml": {
       "rendered": true,
@@ -2395,9 +2395,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.BasicAudit/input/images-source/IUA-processflow.plantuml": {
       "rendered": true,
@@ -2527,9 +2527,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.DSUBm/input/images-source/usecase4-processflow.plantuml": {
       "rendered": true,
@@ -2538,9 +2538,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.DSUBm/input/images-source/usecase5-processflow.plantuml": {
       "rendered": true,
@@ -2549,9 +2549,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.DSUBm/input/images-source/usecase6-processflow.plantuml": {
       "rendered": true,
@@ -2571,9 +2571,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.DSUBm/input/images-source/usecase8-processflow.plantuml": {
       "rendered": true,
@@ -2582,9 +2582,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.Finance/input/images-source/ITI-121-seq.plantuml": {
       "rendered": true,
@@ -2725,9 +2725,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.Finance/input/images-source/usecase4-processflow.plantuml": {
       "rendered": true,
@@ -2824,9 +2824,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.NPFS/input/images-source/ITI-109-seq.plantuml": {
       "rendered": true,
@@ -3000,9 +3000,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.PDQm/input/images-source/Search-Process-Flow-in-PDQm-Profile.plantuml": {
       "rendered": true,
@@ -3495,9 +3495,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/ITI.mCSD/input/images-source/ITI-90-seq.plantuml": {
       "rendered": true,
@@ -3693,9 +3693,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.FIIO/input/images-source/ips-usecase6-processflow.plantuml": {
       "rendered": true,
@@ -3704,9 +3704,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.PCS/input/images-source/Detailed-Paramedicine-flow-360x.plantuml": {
       "rendered": true,
@@ -3725,10 +3725,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "IHE/PCC.PCS/input/images-source/Detailed-Paramedicine-flow.plantuml": {
       "rendered": true,
@@ -3737,9 +3737,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.QEDm/input/images-source/PCC-44-seq.plantuml": {
       "rendered": true,
@@ -4012,9 +4012,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/RAD.IMR/input/images-source/RAD-141-seq.plantuml": {
       "rendered": true,
@@ -4441,9 +4441,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-mm/input/images-source/pharm-6.plantuml": {
       "rendered": true,
@@ -4518,9 +4518,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-mm/input/images-source/sequence_diagram.plantuml": {
       "rendered": true,
@@ -4529,9 +4529,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-supply/input/images-source/pharm-s1.plantuml": {
       "rendered": true,
@@ -4606,9 +4606,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-supply/input/images-source/usecase-1-diagram.plantuml": {
       "rendered": true,
@@ -4628,9 +4628,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-supply/input/images-source/usecase-2-diagram2.plantuml": {
       "rendered": true,
@@ -4650,9 +4650,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/pharm-supply/input/images-source/usecase-3-diagram2.plantuml": {
       "rendered": true,
@@ -4782,9 +4782,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "Minsal-CL/R2BO/input/images-source/exportar.plantuml": {
       "rendered": true,
@@ -4793,9 +4793,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "Minsal-CL/R2BO/input/images-source/recuperacion-resumen.plantuml": {
       "rendered": true,
@@ -4803,10 +4803,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "Minsal-CL/R2BO/input/images-source/servicio-terminologico.plantuml": {
       "rendered": true,
@@ -5134,9 +5134,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "WorldHealthOrganization/smart-trust-phw/input/images-source/generate-use-vhl-unsigned-doc.plantuml": {
       "rendered": true,
@@ -5244,9 +5244,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ansforge/interop-ig-portabilite/input/images-source/st-interaction-pdlgc-export-archive-portabilite.plantuml": {
       "rendered": true,
@@ -5320,10 +5320,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": false,
       "t3": true,
-      "level": 0
+      "level": 1
     },
     "cqframework/aphl-chronic-ig/docs/surveillance-workflow.puml": {
       "rendered": true,
@@ -5761,9 +5761,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/ClientRegistration-dGA.plantuml": {
       "rendered": true,
@@ -5771,10 +5771,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/IUA_ActorDiagram_ITI-71-cc.plantuml": {
       "rendered": true,
@@ -5904,9 +5904,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "frankoemig/ack-ig/input/images-source/Request-Response_with_Ack_without_Gateway.plantuml": {
       "rendered": true,
@@ -5926,9 +5926,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "frankoemig/ack-ig/input/images-source/Request-Response_with_Gateways_without_Ack2.plantuml": {
       "rendered": true,
@@ -5937,9 +5937,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "frankoemig/ack-ig/input/images-source/Request-Response_without_Ack_without_Gateways.plantuml": {
       "rendered": true,
@@ -5981,9 +5981,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "frankoemig/ack-ig/input/images-source/Request_with_async_ACKs_without_Gateways.plantuml": {
       "rendered": true,
@@ -6013,10 +6013,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": false,
       "t3": true,
-      "level": 0
+      "level": 1
     },
     "hl7-be/medication/input/images-source/usecase-dispense-2.plantuml": {
       "rendered": true,
@@ -6024,10 +6024,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": false,
       "t3": true,
-      "level": 0
+      "level": 1
     },
     "hl7-be/medication/input/images-source/usecase-medicationschema-1.plantuml": {
       "rendered": true,
@@ -6046,10 +6046,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "hl7-be/medication/input/images-source/usecase-medicationschema-3.plantuml": {
       "rendered": true,
@@ -6157,9 +6157,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7-be/referral-uhmep/input/images-source/operation-evaluate-radiology-prescription-sequence.plantuml": {
       "rendered": true,
@@ -6179,9 +6179,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7-be/referral-uhmep/input/images-source/operation-record-execution-interruption-sequence.plantuml": {
       "rendered": true,
@@ -6201,9 +6201,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7-be/referral-uhmep/input/images-source/operation-reject-assignment-sequence.plantuml": {
       "rendered": true,
@@ -6289,9 +6289,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7-eu/gravitate-health/input/images-source/wf-full.plantuml": {
       "rendered": true,
@@ -6443,9 +6443,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCA01_GP.plantuml": {
       "rendered": true,
@@ -6487,7 +6487,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -6497,10 +6497,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCA04.plantuml": {
       "rendered": true,
@@ -6586,9 +6586,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCC02.plantuml": {
       "rendered": true,
@@ -6597,9 +6597,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCC03.plantuml": {
       "rendered": true,
@@ -6619,9 +6619,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCC05.plantuml": {
       "rendered": true,
@@ -6641,7 +6641,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -6652,7 +6652,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -6663,9 +6663,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7ch/ch-vacd/input/images-source/TCE01.plantuml": {
       "rendered": true,
@@ -6707,7 +6707,7 @@
       "images": 1,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "level": 0
     },
@@ -6938,9 +6938,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "jembi/botswana-hie-fhir-ig/input/images-source/labOrder.plantuml": {
       "rendered": true,
@@ -6949,9 +6949,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "jembi/botswana-hie-fhir-ig/input/images-source/labResults.plantuml": {
       "rendered": true,
@@ -6971,9 +6971,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "litlfred/ddcc/input/images-source/actor_sequence_qr.plantuml": {
       "rendered": true,
@@ -6982,9 +6982,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "litlfred/ddcc/input/images-source/digi_imm_online.plantuml": {
       "rendered": true,
@@ -7026,9 +7026,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "litlfred/ddcc/input/images-source/register_certificate.plantuml": {
       "rendered": true,
@@ -7983,9 +7983,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-ig/input/images-source/prescription-sequence.plantuml": {
       "rendered": true,
@@ -8060,9 +8060,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-flow.plantuml": {
       "rendered": true,
@@ -8071,9 +8071,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol03-flow-ru.plantuml": {
       "rendered": true,
@@ -8181,9 +8181,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-flow-uz.plantuml": {
       "rendered": true,
@@ -8192,9 +8192,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-flow.plantuml": {
       "rendered": true,
@@ -8214,9 +8214,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol07-flow-uz.plantuml": {
       "rendered": true,
@@ -8225,9 +8225,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol07-flow.plantuml": {
       "rendered": true,
@@ -8236,9 +8236,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-flow-ru.plantuml": {
       "rendered": true,
@@ -8247,9 +8247,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-flow-uz.plantuml": {
       "rendered": true,
@@ -8258,9 +8258,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-flow.plantuml": {
       "rendered": true,
@@ -8269,9 +8269,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol09-flow-ru.plantuml": {
       "rendered": true,
@@ -8346,9 +8346,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol11-flow-uz.plantuml": {
       "rendered": true,
@@ -8357,9 +8357,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol11-flow.plantuml": {
       "rendered": true,
@@ -8368,9 +8368,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "vadi2/MRI-Scheduling/input/images-source/workflow-with-moh.plantuml": {
       "rendered": true,
@@ -8390,9 +8390,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     }
   }
 }

@@ -75,7 +75,7 @@
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg4" data-source-line="4">
 <polygon points="32.83,154.73,22.83,158.73,32.83,162.73,28.83,158.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="26.83" y1="158.73" x2="51.488" y2="158.73" style="stroke:#181818;stroke-width:1;"/>
+<line x1="26.83" y1="158.73" x2="56.488" y2="158.73" style="stroke:#181818;stroke-width:1;"/>
 <text x="38.83" y="153.988" fill="#000" font-size="13">r</text>
 </g>
 </g>

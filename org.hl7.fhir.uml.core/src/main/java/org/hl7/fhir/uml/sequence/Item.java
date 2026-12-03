@@ -159,8 +159,11 @@ public sealed interface Item {
     }
   }
 
-  /** {@code == text ==}; the text is null for {@code ====}. */
-  record Divider(String text, SourceLine source) implements Item {
+  /**
+   * {@code == text ==}; the text is null for {@code ====}. {@code trailingSpace} is true when blanks sit between the
+   * text and the closing {@code ==}; they widen the box by one space (corpus).
+   */
+  record Divider(String text, boolean trailingSpace, SourceLine source) implements Item {
   }
 
   /** {@code ...} or {@code ... text ...}; the text is null when absent. */

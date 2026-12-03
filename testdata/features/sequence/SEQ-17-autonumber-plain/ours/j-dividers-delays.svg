@@ -43,10 +43,10 @@
 <text x="28.83" y="66.057" fill="#000" font-size="13" font-weight="700">1</text>
 <text x="41.405" y="66.057" fill="#000" font-size="13">x</text>
 </g>
-<rect x="10" y="99.454" width="83.302" height="3" fill="#EEE" style="stroke:#EEE;stroke-width:1;"/>
-<line x1="10" y1="99.454" x2="93.302" y2="99.454" style="stroke:#000;stroke-width:1;"/>
-<line x1="10" y1="102.454" x2="93.302" y2="102.454" style="stroke:#000;stroke-width:1;"/>
-<rect x="22" y="88.799" width="59.302" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
+<rect x="10" y="99.454" width="83.297" height="3" fill="#EEE" style="stroke:#EEE;stroke-width:1;"/>
+<line x1="10" y1="99.454" x2="93.297" y2="99.454" style="stroke:#000;stroke-width:1;"/>
+<line x1="10" y1="102.454" x2="93.297" y2="102.454" style="stroke:#000;stroke-width:1;"/>
+<rect x="22" y="88.799" width="59.297" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
 <text x="28" y="105.367" fill="#000" font-size="13" textLength="41.012" font-weight="700">divide</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="4">
 <polygon points="54.378,139.42,64.378,143.42,54.378,147.42,58.378,143.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

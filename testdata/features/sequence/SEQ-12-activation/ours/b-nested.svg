@@ -33,11 +33,11 @@
 </g>
 <g>
 <title></title>
-<rect x="59.686" y="96.488" width="10" height="27" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+<rect x="59.686" y="109.488" width="10" height="14" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g>
 <title></title>
-<rect x="54.686" y="69.488" width="10" height="54" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+<rect x="54.686" y="82.488" width="10" height="41" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g>
 <title></title>
@@ -61,7 +61,7 @@
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg4" data-source-line="7">
 <polygon points="32.83,119.488,22.83,123.488,32.83,127.488,28.83,123.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="26.83" y1="123.488" x2="48.686" y2="123.488" style="stroke:#181818;stroke-width:1;"/>
+<line x1="26.83" y1="123.488" x2="58.686" y2="123.488" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

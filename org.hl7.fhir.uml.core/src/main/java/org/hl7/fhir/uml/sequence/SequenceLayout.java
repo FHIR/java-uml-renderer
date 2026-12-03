@@ -83,6 +83,8 @@ final class SequenceLayout {
   private double cur;
   private double lastMsgY = Double.NaN;
   private boolean autoActivate;
+  /** Bottom of the frame closed since the last message, or NaN (a close after it no longer follows the message). */
+  private double lastFrameEndY = Double.NaN;
   private int pendingReturn = -1;
   private int msgCount;
   private Placed.Message lastMessage;
@@ -631,13 +633,18 @@ final class SequenceLayout {
 
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
       boolean reversed) {
+    // a tab at the end of a label does not count towards its width (corpus pharm-supply)
+    if (labelRaw != null) {
+      labelRaw = labelRaw.replaceAll("(\\\\t|\\t)+$", "");
+    }
     boolean labelled = labelRaw != null && !labelRaw.isBlank();
     // number
     String number = nextNumber();
     pm.number = number;
     java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
     pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
-    TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont, Align.LEFT,
+    TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont,
+        "center".equals(align) ? Align.CENTER : Align.LEFT,
         wrapWidth) : null;
     double numW = 0;
     if (number != null) {
@@ -749,6 +756,7 @@ final class SequenceLayout {
       cur = y + labelH + 2;
     }
     lastMsgY = y;
+    lastFrameEndY = Double.NaN;
     lastMessage = pm;
     lastNoteTop = Double.NaN;
     msgCount++;
@@ -759,6 +767,8 @@ final class SequenceLayout {
     allMessages.add(pm);
     pm.labelWidth = totalW;
     pm.labelHeight = labelH;
+    pm.inFrame = frame != null;
+    pm.frame = frame;
     if (frame != null) {
       frame.contents.add(pm);
       noteFrameIndices(frame, a, b);
@@ -786,7 +796,7 @@ final class SequenceLayout {
     if (a >= 0 && b >= 0 && a != b) {
       int lo = Math.min(a, b);
       int hi = Math.max(a, b);
-      double need = w + 24 + (w > 0 ? 2 * pad : 0);
+      double need = w + 24 + (w > 0 ? (pm.number != null ? 4 : 2) * pad : 0);
       if (w == 0 && pm.number == null) {
         need = 0;
       }
@@ -801,7 +811,7 @@ final class SequenceLayout {
     } else if (a >= 0 && a == b) {
       // self message: next lifeline is at least x0 + 50 or label end + 7 away
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
-      double loop = 42 + (pm.srcLevelAfter > pm.srcLevel ? 5 : 0);
+      double loop = 42 + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel);
       double need = Math.max(x0off + loop + 8, x0off + 7 + w + 7);
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
@@ -960,7 +970,9 @@ final class SequenceLayout {
       case ACTIVATE -> {
         boolean onLastRow = lastMessage != null && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
         double y = Double.isNaN(lastMsgY) ? cur + 8 : onLastRow ? lastMsgY : cur + 8;
-        activate(i, y, l.color());
+        boolean afterSelf = onLastRow && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
+            && lastMessage.y == y;
+        activate(i, afterSelf ? y + 13 : y, l.color());
         if (lastMessage != null && lastMessage.toIndex == i && lastMessage.fromIndex >= 0 && lastMessage.fromIndex != i
             && lastMessage.y == y && !lastMessage.hidden) {
           int lo = Math.min(i, lastMessage.fromIndex);
@@ -973,14 +985,23 @@ final class SequenceLayout {
             && lastMessage.y == y && !lastMessage.hidden) {
           // a bar opened at the message row on the sender: the shaft leaves from the bar's edge
           lastMessage.srcLevel = stacks.get(i).size();
+          if (lastMessage.toIndex < i) {
+            // right to left: the label and the next gap move 5 for the sender's bar
+            Placed.Message lm = lastMessage;
+            double need = lm.labelWidth + 24 + (lm.labelWidth > 0 ? 2 * pad : 0) + 5 * lm.dstLevel + 5;
+            if (lm.labelWidth > 0 || lm.number != null) {
+              constraints.add(new Constraint(lm.toIndex, i, need));
+            }
+          }
         }
         if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && lastMessage.y == y
             && !lastMessage.reversed && !lastMessage.hidden) {
           // a bar opened right after a self message: the loop and label move 5 right, as for 'A -> A ++'
           lastMessage.srcLevelAfter = stacks.get(i).size();
+          lastMessage.barOpenedAfter = true;
           double x0off = lastMessage.srcLevel > 0 ? 5 * lastMessage.srcLevel : 0;
-          double loop = 42 + (lastMessage.srcLevelAfter > lastMessage.srcLevel ? 5 : 0);
-          double need = Math.max(x0off + loop + 8, x0off + 7 + lastMessage.labelWidth + 7);
+          double loop = 42 + 5 * Math.max(0, lastMessage.srcLevelAfter - lastMessage.srcLevel);
+          double need = Math.max(x0off + loop + 8, x0off + 5 * Math.max(0, lastMessage.srcLevelAfter - lastMessage.srcLevel) + 7 + lastMessage.labelWidth + 7);
           lastMessage.selfNeed = need;
           if (i + 1 < n) {
             constraints.add(new Constraint(i, i + 1, need));
@@ -999,6 +1020,7 @@ final class SequenceLayout {
       case DEACTIVATE -> {
         deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
         if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
+            && !lastMessage.barOpenedAfter && Double.isNaN(lastFrameEndY)
             && lastMessage.srcLevelAfter > stacks.get(i).size()) {
           // a bar closed right after a self message: the return line ends at the bar left by then
           lastMessage.srcLevelAfter = stacks.get(i).size();
@@ -1253,6 +1275,7 @@ final class SequenceLayout {
       walk(br.items(), f, depth + 1);
     }
     f.y2 = cur + 8 + 2 * pad;
+    lastFrameEndY = f.y2;
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
     if (f.minIndex == Integer.MAX_VALUE) {
@@ -1386,7 +1409,7 @@ final class SequenceLayout {
       boolean heading = t.length() > 1 && t.charAt(0) == '=' && t.charAt(1) != '=';
       TextLayout lay = heading ? tx.block(t, dividerFont, Align.CENTER, 0) : tx.label(t, dividerFont, Align.CENTER, 0);
       pd.text = new Placed.Block(lay, 0, 0);
-      pd.boxWidth = lay.width() + (heading ? 14 : 18.29); // a heading box is 4.29 narrower (SEQ-24/h)
+      pd.boxWidth = lay.width() + 14 + (!heading && dv.trailingSpace() ? 4.285 : 0); // a heading box is 4.29 narrower (SEQ-24/h)
       pd.boxHeight = lay.height() + 8;
       cur = boxTop + pd.boxHeight + 2;
     } else {
@@ -1458,6 +1481,14 @@ final class SequenceLayout {
     }
     // adjacent constraints first, then wider spans
     List<Constraint> cs = new ArrayList<>(constraints);
+    // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
+    for (Placed.Message m : allMessages) {
+      if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
+          && m.frame.maxIndex == m.fromIndex) {
+        double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
+        cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25));
+      }
+    }
     cs.sort((p, q) -> Integer.compare(p.hi - p.lo, q.hi - q.lo));
     for (Constraint c : cs) {
       if (c.hi <= c.lo || c.hi >= n || c.lo < 0) {
@@ -1468,10 +1499,7 @@ final class SequenceLayout {
         sum += gap[i];
       }
       if (sum < c.dist) {
-        double extra = (c.dist - sum) / (c.hi - c.lo);
-        for (int i = c.lo; i < c.hi; i++) {
-          gap[i] += extra;
-        }
+        gap[c.hi - 1] += c.dist - sum;
       }
     }
     boxPadding(gap);
@@ -1567,7 +1595,7 @@ final class SequenceLayout {
         for (Placed.Message m : allMessages) {
           if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
             double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
-            double loop = 42 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+            double loop = 42 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
             double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11);
             gap[last] = Math.max(gap[last], off + 16 + out.heads.get(last + 1).width / 2);
           }
@@ -1832,7 +1860,7 @@ final class SequenceLayout {
     }
     if (m.self && !m.reversed) {
       Placed.Head h = out.heads.get(m.fromIndex);
-      mx = Math.max(mx, Math.max(m.loopOut + 8, m.labelX + m.labelWidth + 7));
+      mx = Math.max(mx, Math.max(m.loopOut + 8, m.labelX + m.labelWidth + (m.inFrame ? 0 : 7)));
     }
     return mx;
   }
@@ -1977,7 +2005,7 @@ final class SequenceLayout {
       startX = Math.max(startX, lEdge);
     }
     if (rightIdx >= 0 && !leftIsSource && levR > 0) {
-      endX = rx - 5 - 1;
+      endX = rx - 6 + 5 * (levR - 1);
     }
     m.x1 = startX;
     m.x2 = endX;
@@ -2017,6 +2045,9 @@ final class SequenceLayout {
       x = rx - 17 - w;
     } else if (m.outgoing) {
       x = lx + 7;
+    } else if (ltr && m.leftTip != null && m.leftTip.head() != Head.NONE && !m.self) {
+      // a head at both ends: the label clears the left head like a right-to-left message
+      x = lx + 17 + 5 * levL;
     } else if (ltr) {
       x = lx + 7 + (levL > 0 && m.item != null && m.srcLevel > 0 ? 5 * levL : 0);
     } else {
@@ -2025,7 +2056,9 @@ final class SequenceLayout {
     boolean aligned = false;
     switch (align) {
       case "center" -> {
-        x = (lx + rx) / 2 - w / 2;
+        double cl = lx + 5 * levL;
+        double cr = levR > 0 ? rx - 5 + 5 * (levR - 1) : rx;
+        x = (cl + cr) / 2 - w / 2;
         aligned = true;
       }
       case "right" -> {
@@ -2070,7 +2103,7 @@ final class SequenceLayout {
       return;
     }
     double x0 = m.srcLevel > 0 ? x + 5 * m.srcLevel : x;
-    double out42 = 42 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+    double out42 = 42 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
     double back = m.srcLevelAfter > 0 ? x + 5 * m.srcLevelAfter : x;
     if (m.srcLevelAfter < m.srcLevel) {
       back = m.srcLevelAfter > 0 ? x + 5 * m.srcLevelAfter : x;
@@ -2081,7 +2114,7 @@ final class SequenceLayout {
     m.x2 = m.loopBack;
     m.tipRight = m.loopBack;
     m.tipLeft = Double.NaN;
-    m.labelX = x0 + 7 + (m.srcLevelAfter > m.srcLevel ? 5 : 0);
+    m.labelX = x0 + 7 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
     m.numberX = m.labelX;
     m.lx = x;
     m.rx = x;

@@ -45,8 +45,8 @@
 <rect x="10" y="127.454" width="55.712" height="3" fill="#EEE" style="stroke:#EEE;stroke-width:1;"/>
 <line x1="10" y1="127.454" x2="65.712" y2="127.454" style="stroke:#000;stroke-width:1;"/>
 <line x1="10" y1="130.454" x2="65.712" y2="130.454" style="stroke:#000;stroke-width:1;"/>
-<rect x="24.404" y="116.799" width="26.904" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
-<text x="30.404" y="133.367" fill="#000" font-size="13" font-weight="700">d</text>
+<rect x="24.407" y="116.799" width="26.899" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
+<text x="30.407" y="133.367" fill="#000" font-size="13" font-weight="700">d</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="5">
 <polygon points="32.83,167.42,22.83,171.42,32.83,175.42,28.83,171.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="26.83" y1="171.42" x2="53.686" y2="171.42" style="stroke:#181818;stroke-width:1;"/>

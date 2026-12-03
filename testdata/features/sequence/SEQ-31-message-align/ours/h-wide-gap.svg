@@ -11,8 +11,8 @@
 <g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
 <g>
 <title>B</title>
-<rect x="128.432" y="41.488" width="8" height="105.932" fill="#000" fill-opacity="0"/>
-<line x1="131.932" y1="41.488" x2="131.932" y2="147.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="51.186" y="41.488" width="8" height="105.932" fill="#000" fill-opacity="0"/>
+<line x1="54.686" y1="41.488" x2="54.686" y2="147.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant-lifeline" data-qualified-name="C" data-entity-uid="part3" id="part3-lifeline" data-source-line="3">
@@ -27,8 +27,8 @@
 <text x="17" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="2">
-<rect x="120.906" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="127.906" y="30.535" fill="#000" font-size="14">B</text>
+<rect x="43.659" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="50.659" y="30.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="participant participant-head" data-qualified-name="C" data-entity-uid="part3" id="part3-head" data-source-line="3">
 <rect x="230.205" y="10" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -39,17 +39,17 @@
 <text x="17" y="167.955" fill="#000" font-size="14">A</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="2">
-<rect x="120.906" y="147.42" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="127.906" y="167.955" fill="#000" font-size="14">B</text>
+<rect x="43.659" y="147.42" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="50.659" y="167.955" fill="#000" font-size="14">B</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="C" data-entity-uid="part3" id="part3-tail" data-source-line="3">
 <rect x="230.205" y="147.42" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
 <text x="237.205" y="167.955" fill="#000" font-size="14">C</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="2">
-<polygon points="119.932,66.799,129.932,70.799,119.932,74.799,123.932,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="70.799" x2="125.932" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="72.895" y="66.057" fill="#000" font-size="13">x</text>
+<polygon points="42.686,66.799,52.686,70.799,42.686,74.799,46.686,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="70.799" x2="48.686" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="34.271" y="66.057" fill="#000" font-size="13">x</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part3" id="msg2" data-source-line="3">
 <polygon points="230.048,96.109,240.048,100.109,230.048,104.109,234.048,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
