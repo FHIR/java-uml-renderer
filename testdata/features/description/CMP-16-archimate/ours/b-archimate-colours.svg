@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="a" id="ent0001" data-source-line="6">
-<rect x="16" y="12" width="138.683" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="16" y="12" width="138.683" height="52.977" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
 <text x="27" y="35.535" fill="#000" font-size="14" textLength="116.683" font-style="italic">«business-actor»</text>
 <text x="80.512" y="52.023" fill="#000" font-size="14">A</text>
 </g>

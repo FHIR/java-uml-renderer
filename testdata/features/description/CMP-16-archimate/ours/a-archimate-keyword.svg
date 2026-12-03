@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="bp" id="ent0001" data-source-line="1">
-<rect x="6" y="12" width="156.6" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="6" y="12" width="156.6" height="52.977" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
 <text x="17" y="35.535" fill="#000" font-size="14" textLength="134.6" font-style="italic">«business-process»</text>
 <text x="27.086" y="52.023" fill="#000" font-size="14" textLength="114.427">Business Process</text>
 </g>

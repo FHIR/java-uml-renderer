@@ -72,7 +72,9 @@ final class NamedColors {
             // not a CSS keyword: the oracle draws "#motivation" as #CCCCFF (corpus gh-dicom-2)
             + "motivation CCCCFF,"
             // the same kind of non-CSS names, drawn by the oracle as #C2F0FF and #C9FFC9 (corpus HL7-cz img-order)
-            + "application C2F0FF,technology C9FFC9";
+            + "application C2F0FF,technology C9FFC9,"
+            // and "#business" is #FFFFCC, written #FFC (TXT-15-bdat-stereotype-colour; corpus hl7-eu xshare-ips-plus bdat*)
+            + "business FFFFCC";
     for (String entry : data.split(",")) {
       int sp = entry.indexOf(' ');
       TABLE.put(entry.substring(0, sp), Integer.parseInt(entry.substring(sp + 1), 16));
