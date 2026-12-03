@@ -1,0 +1,59 @@
+@startuml default
+title T
+[*] --> S1
+state S1 : desc
+S1 --> S2 : go
+state S2 {
+  [*] --> In
+}
+S2 --> [*]
+
+@enduml
+@startuml plain
+!theme plain
+title T
+[*] --> S1
+state S1 : desc
+S1 --> S2 : go
+state S2 {
+  [*] --> In
+}
+S2 --> [*]
+
+@enduml
+@startuml spacelab
+!theme spacelab
+title T
+[*] --> S1
+state S1 : desc
+S1 --> S2 : go
+state S2 {
+  [*] --> In
+}
+S2 --> [*]
+
+@enduml
+@startuml toy
+!theme toy
+title T
+[*] --> S1
+state S1 : desc
+S1 --> S2 : go
+state S2 {
+  [*] --> In
+}
+S2 --> [*]
+
+@enduml
+@startuml vibrant
+!theme vibrant
+title T
+[*] --> S1
+state S1 : desc
+S1 --> S2 : go
+state S2 {
+  [*] --> In
+}
+S2 --> [*]
+
+@enduml

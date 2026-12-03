@@ -1,0 +1,30 @@
+@startuml filetheme
+!theme mine from ./themes
+participant A
+A -> B : hi
+@enduml
+@startuml unknown
+!theme nosuchtheme
+participant A
+A -> B : hi
+@enduml
+@startuml plainthenskin
+!theme plain
+skinparam participantBackgroundColor pink
+participant A
+A -> B : hi
+@enduml
+@startuml skinthenplain
+skinparam participantBackgroundColor pink
+!theme plain
+participant A
+A -> B : hi
+@enduml
+@startuml plainthenstyle
+!theme plain
+<style>
+participant { BackgroundColor pink }
+</style>
+participant A
+A -> B : hi
+@enduml

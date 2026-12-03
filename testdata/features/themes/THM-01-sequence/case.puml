@@ -1,0 +1,89 @@
+@startuml default
+title T
+participant Alice
+actor Bob
+database DB
+Alice -> Bob : hello
+Bob --> Alice : back
+activate Bob
+note over Bob : a note
+alt ok
+Alice -> DB : q
+else bad
+Alice -> Alice : x
+end
+deactivate Bob
+
+@enduml
+@startuml plain
+!theme plain
+title T
+participant Alice
+actor Bob
+database DB
+Alice -> Bob : hello
+Bob --> Alice : back
+activate Bob
+note over Bob : a note
+alt ok
+Alice -> DB : q
+else bad
+Alice -> Alice : x
+end
+deactivate Bob
+
+@enduml
+@startuml spacelab
+!theme spacelab
+title T
+participant Alice
+actor Bob
+database DB
+Alice -> Bob : hello
+Bob --> Alice : back
+activate Bob
+note over Bob : a note
+alt ok
+Alice -> DB : q
+else bad
+Alice -> Alice : x
+end
+deactivate Bob
+
+@enduml
+@startuml toy
+!theme toy
+title T
+participant Alice
+actor Bob
+database DB
+Alice -> Bob : hello
+Bob --> Alice : back
+activate Bob
+note over Bob : a note
+alt ok
+Alice -> DB : q
+else bad
+Alice -> Alice : x
+end
+deactivate Bob
+
+@enduml
+@startuml vibrant
+!theme vibrant
+title T
+participant Alice
+actor Bob
+database DB
+Alice -> Bob : hello
+Bob --> Alice : back
+activate Bob
+note over Bob : a note
+alt ok
+Alice -> DB : q
+else bad
+Alice -> Alice : x
+end
+deactivate Bob
+
+@enduml

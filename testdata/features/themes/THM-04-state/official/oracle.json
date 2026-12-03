@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bd7a02e574b139d283c7edf4e1c6cf13551adc485269a837e5d099b11809b5f2",
+  "expanded_sha256": "1e9d0466b54084813168aff3cdfa8a2c3bf636e72ecf54533103cd59f8733925",
+  "status": "ok",
+  "images": [
+    {
+      "name": "default.svg",
+      "bytes": 4232,
+      "sha256": "5af1d99e770a1be8b870c15e20b8eb56c48ad177ebab05ad951631b2324e23e5"
+    },
+    {
+      "name": "plain.svg",
+      "bytes": 4449,
+      "sha256": "3a981c8cb4fa85ee16aa69106ba2f0c59ff8325d1d306f80cd2c623a9c86ed0d"
+    },
+    {
+      "name": "spacelab.svg",
+      "bytes": 6660,
+      "sha256": "e3eaaa115460e5d9e6e720b61ddd56fff7bbba2f20a5672becd2338ec1363821"
+    },
+    {
+      "name": "toy.svg",
+      "bytes": 4303,
+      "sha256": "67639ef5a6898defba73cd7cbf86d24a204c8219ee577632c8dfeb12fcd19216"
+    },
+    {
+      "name": "vibrant.svg",
+      "bytes": 4227,
+      "sha256": "549a8ad624e5495ca0dfa73e5e96771abe0207e7d653df29f052ce4cafc6dae1"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.19
+}

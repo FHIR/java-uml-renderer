@@ -1,0 +1,69 @@
+@startuml default
+title T
+actor U
+usecase (Do it) as UC
+rectangle R {
+  component C
+  node N
+}
+U --> UC
+UC --> C : x
+C ..> N
+
+@enduml
+@startuml plain
+!theme plain
+title T
+actor U
+usecase (Do it) as UC
+rectangle R {
+  component C
+  node N
+}
+U --> UC
+UC --> C : x
+C ..> N
+
+@enduml
+@startuml spacelab
+!theme spacelab
+title T
+actor U
+usecase (Do it) as UC
+rectangle R {
+  component C
+  node N
+}
+U --> UC
+UC --> C : x
+C ..> N
+
+@enduml
+@startuml toy
+!theme toy
+title T
+actor U
+usecase (Do it) as UC
+rectangle R {
+  component C
+  node N
+}
+U --> UC
+UC --> C : x
+C ..> N
+
+@enduml
+@startuml vibrant
+!theme vibrant
+title T
+actor U
+usecase (Do it) as UC
+rectangle R {
+  component C
+  node N
+}
+U --> UC
+UC --> C : x
+C ..> N
+
+@enduml

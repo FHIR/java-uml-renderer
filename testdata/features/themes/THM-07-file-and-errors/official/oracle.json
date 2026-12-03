@@ -1,0 +1,44 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b03aa16aa71ef30b5a27eca0c4fa37f1268af2436ebb9fe18c669065a8e8ce34",
+  "expanded_sha256": "eda835c7c23b98ad42cfaad46fe868266b7d2378176481b340ec12656239b732",
+  "status": "error",
+  "images": [
+    {
+      "name": "plainthenskin.svg",
+      "bytes": 2898,
+      "sha256": "e8fb985bd4089c96c787074d5bb77b1a5a827d10f4971930ed803ae9a085cdd9"
+    },
+    {
+      "name": "plainthenstyle.svg",
+      "bytes": 2898,
+      "sha256": "d7898b672e9c0c5534ded532f0b3677a0e3c0080849d1f7ffb503ca565633405"
+    },
+    {
+      "name": "skinthenplain.svg",
+      "bytes": 2886,
+      "sha256": "3acba4786f506a6891fc86b91e73c21dd58f38971afe05c97fd85914aee1cc3e"
+    }
+  ],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: Cannot load theme mine in ./themes"
+    },
+    {
+      "line": 7,
+      "message": "PlantUML: Cannot load theme nosuchtheme"
+    }
+  ],
+  "seconds": 1.09
+}

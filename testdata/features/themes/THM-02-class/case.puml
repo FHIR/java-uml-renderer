@@ -1,0 +1,79 @@
+@startuml default
+title T
+class A {
+  +x : int
+  +foo()
+}
+interface I
+enum E {
+  ONE
+}
+A ..|> I
+A --> E : uses
+note right of A : a note
+
+@enduml
+@startuml plain
+!theme plain
+title T
+class A {
+  +x : int
+  +foo()
+}
+interface I
+enum E {
+  ONE
+}
+A ..|> I
+A --> E : uses
+note right of A : a note
+
+@enduml
+@startuml spacelab
+!theme spacelab
+title T
+class A {
+  +x : int
+  +foo()
+}
+interface I
+enum E {
+  ONE
+}
+A ..|> I
+A --> E : uses
+note right of A : a note
+
+@enduml
+@startuml toy
+!theme toy
+title T
+class A {
+  +x : int
+  +foo()
+}
+interface I
+enum E {
+  ONE
+}
+A ..|> I
+A --> E : uses
+note right of A : a note
+
+@enduml
+@startuml vibrant
+!theme vibrant
+title T
+class A {
+  +x : int
+  +foo()
+}
+interface I
+enum E {
+  ONE
+}
+A ..|> I
+A --> E : uses
+note right of A : a note
+
+@enduml

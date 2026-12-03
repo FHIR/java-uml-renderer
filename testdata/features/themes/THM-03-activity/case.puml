@@ -1,0 +1,69 @@
+@startuml default
+title T
+start
+:one;
+if (c?) then (yes)
+  :two;
+else (no)
+  :three;
+endif
+note right : n
+stop
+
+@enduml
+@startuml plain
+!theme plain
+title T
+start
+:one;
+if (c?) then (yes)
+  :two;
+else (no)
+  :three;
+endif
+note right : n
+stop
+
+@enduml
+@startuml spacelab
+!theme spacelab
+title T
+start
+:one;
+if (c?) then (yes)
+  :two;
+else (no)
+  :three;
+endif
+note right : n
+stop
+
+@enduml
+@startuml toy
+!theme toy
+title T
+start
+:one;
+if (c?) then (yes)
+  :two;
+else (no)
+  :three;
+endif
+note right : n
+stop
+
+@enduml
+@startuml vibrant
+!theme vibrant
+title T
+start
+:one;
+if (c?) then (yes)
+  :two;
+else (no)
+  :three;
+endif
+note right : n
+stop
+
+@enduml

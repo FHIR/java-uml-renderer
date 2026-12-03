@@ -84,8 +84,8 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | PRE-06 | `!define NAME value` constants (no arguments) | ~73 / 15 | Mostly defines icon-library base URLs; needed to recognise the URL include and report it properly. | P0 | M1 | Done |
 | PRE-07 | `!$var = value` and `$var` substitution | ~3 / 1 | Small; shares code with PRE-06. | P2 | M1 | Done |
 | PRE-08 | `!pragma` (accept and ignore `layout smetana`; honour `teoz true`) | 25 / 8 | Must not be an error. See SEQ-40 for teoz. | P1 | M1 | Done |
-| PRE-09 | `!theme <name>` built-in themes | 24 / 8 (`plain` 21 / 5; `spacelab`, `toy`, `vibrant` 1 each) | `plain` changes every colour in the diagram. | P1 | M5 | Not started (sequence: `plain` colours and outline widths only, [decision 0060](decisions/0060-sequence-content-evidence.md); other themes ignored) |
-| PRE-10 | `!theme <name> from <path>` local theme file | ~5 / 1 | A local include by another name. | P2 | M5 | Not started |
+| PRE-09 | `!theme <name>` built-in themes | 24 / 8 (`plain` 21 / 5; `spacelab`, `toy`, `vibrant` 1 each) | `plain` changes every colour in the diagram. | P1 | M5 | Spec ([spec](spec/themes.md); implemented: `plain` for sequence and activity, [decision 0060](decisions/0060-sequence-content-evidence.md), [0322](decisions/0322-activity-theme-and-style-inheritance.md)) |
+| PRE-10 | `!theme <name> from <path>` local theme file | ~5 / 1 | A local include by another name. | P2 | M5 | Spec ([spec](spec/themes.md): sandbox error) |
 | PRE-11 | Standard-library includes `!include <lib/file>` | ~12 / 4 (`material` 9 / 1, `archimate` 2 / 2, `C4` 1 / 1) | Needs a decision (D6). Each library has its own licence and C4 needs the full macro language. | P2 | M5 | Not started |
 | PRE-12 | `!procedure`, `!function`, `!if`, `!while`, `%builtin()` | 0–1 | Not used directly; only needed if PRE-11 is approved. | P3 | — | Not started |
 | PRE-13 | Line-origin map: every expanded line knows its file and line | — | Error messages must point at the author's file and line, as they do today. | P0 | M1 | Done |

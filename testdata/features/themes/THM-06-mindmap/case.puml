@@ -1,0 +1,39 @@
+@startmindmap default
+* Root
+** A
+*** A1
+** B
+-- C
+@endmindmap
+@startmindmap plain
+!theme plain
+* Root
+** A
+*** A1
+** B
+-- C
+@endmindmap
+@startmindmap spacelab
+!theme spacelab
+* Root
+** A
+*** A1
+** B
+-- C
+@endmindmap
+@startmindmap toy
+!theme toy
+* Root
+** A
+*** A1
+** B
+-- C
+@endmindmap
+@startmindmap vibrant
+!theme vibrant
+* Root
+** A
+*** A1
+** B
+-- C
+@endmindmap
