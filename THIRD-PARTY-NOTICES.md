@@ -1,0 +1,54 @@
+# Third-party notices
+
+java-uml-renderer is MIT-licensed (see [LICENSE](LICENSE)). It bundles, or generates resources from, the
+third-party works below. Each is used under its own licence, from its own upstream, per
+[decision 1300](docs/decisions/1300-standard-library-icons-and-scope.md). No part of PlantUML is bundled.
+
+Exact upstream commits and per-file hashes are recorded by the generator in `tools/stdlib/` once the
+resources exist. A change that bundles a new source updates this file in the same change.
+
+| Work | Upstream | Licence | Used for | Status |
+|-|-|-|-|-|
+| Archimate-PlantUML | https://github.com/plantuml-stdlib/Archimate-PlantUML (commit `12f7a140bdd4d9f82ec730b8ac51f2294e45f53e`, v3.2.3) | MIT | `!include <archimate/…>` macros and themes; `jar:archimate/…` SVG sprites | Planned (WP-5.6) |
+| Material Design Icons | https://github.com/google/material-design-icons | Apache-2.0 | Icons behind `!include <material/…>`, regenerated from the SVG sources | Planned (WP-5.6) |
+| Open Iconic | https://github.com/iconic/open-iconic | MIT (icons) | `<&name>` icons in text, from the SVG sources (the SIL OFL font files are not used) | Planned (WP-5.3) |
+
+---
+
+## Archimate-PlantUML
+
+```
+MIT License
+
+Copyright (c) 2019 Ebby Peter
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Material Design Icons
+
+Copyright Google LLC. Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). The full licence text is reproduced from the upstream
+`LICENSE` file by the generator when the resources are bundled. Generated resources are modified
+(converted) forms of the upstream SVG files.
+
+## Open Iconic
+
+Copyright (c) 2014 Waybury. Icons licensed under the MIT License. The full licence text is reproduced from
+the upstream `ICON-LICENSE` file by the generator when the resources are bundled.

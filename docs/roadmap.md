@@ -4,7 +4,7 @@ The order of work for replacing PlantUML in the FHIR IG tooling, and what must b
 
 Related: [features.md](features.md) (what, with evidence) · [plan.md](plan.md) (how: architecture, test data, work packages).
 
-Status: **draft for manual review, 2026-12-02.** Only the corpus manifest and fetch script (part of M0) exist.
+Status: **2026-12-03.** M0–M4 are implemented; their gate reviews are deferred by the owners until more work is complete (D16). M5 is in progress. Integration (M6) is out of scope for this repository until the owners have socialised a complete pass (D14). See [decision 1300](decisions/1300-standard-library-icons-and-scope.md).
 
 ## At a glance
 
@@ -16,10 +16,10 @@ Status: **draft for manual review, 2026-12-02.** Only the corpus manifest and fe
 | **M3 Class and object** | Graph layout engine; class and object diagrams | 466 | 81% | M1 shared pipeline; D2 |
 | **M4 Remaining graph types** | Component, deployment, use case, state, old-syntax activity | 331 | 100% | M3 |
 | **M5 Long tail** | Themes, icons, sprites, teoz syntax, non-Latin text, error parity | (quality across all) | — | M1–M4 as each item needs |
-| **M6 Integration** | Core and publisher switched; dependency removed | — | — | M1 for core; M4 for publisher |
-| **M7 Hardening and release** | Performance, fuzzing, cross-platform, independent code scan, 1.0 | — | — | M5, M6 |
+| **M6 Integration** *(deferred, D14)* | Core and publisher switched; dependency removed. Not done here: waits for the owners to socialise a complete pass | — | — | Owners' socialisation |
+| **M7 Hardening and release** | Performance, fuzzing, cross-platform, independent code scan, 1.0 | — | — | M5 |
 
-The one corpus file not covered is the single Salt diagram, which is out of scope.
+Accepted losses (D10): the single Salt diagram, the single C4 standard-library file, and files that include URLs (rejected with the publisher's error).
 
 ```
 M0 ──► M1 ──┬──► M2 ───────────────┐
@@ -29,7 +29,7 @@ M0 ──► M1 ──┬──► M2 ──────────────
             └──► M6a (core) ───────┴──► M6b (publisher)
 ```
 
-M2 and M3 can run side by side. The core library can switch after M1 (M6a); the publisher switches after M4 (M6b).
+M2 and M3 can run side by side. M6 is deferred (D14): the end goal here is a complete pass to the [plan §5](plan.md#5-what-match-means) release bar (D15), which the owners then socialise with the other committers.
 
 No dates are given. Relative size, for planning: M0 medium · M1 large · M2 medium · M3 very large · M4 large · M5 medium · M6 small · M7 medium. M3 is the stage most likely to overrun ([plan.md](plan.md) risk R2).
 
@@ -45,7 +45,13 @@ Answered on 2026-12-02 (details in [plan.md §12](plan.md#12-open-decisions)):
 - **D12** — MIT licence for now; the manual review decides whether it stands.
 - **D4** — names approved for now: Maven group `org.hl7.fhir.uml`, modules `org.hl7.fhir.uml.core` / `.cli` / `.conformance`, Java package `org.hl7.fhir.uml`. Reviewed again when socialising.
 
-Nothing further is needed to start M0.
+Answered on 2026-12-03 ([decision 1300](decisions/1300-standard-library-icons-and-scope.md)):
+
+- **D6 changed.** `archimate` (both `!include <archimate/…>` and `jar:archimate/…` sprites) and `material` are in 1.0, with the macro subset they need; `C4` stays an accepted loss.
+- **D13.** Third-party libraries may be read from their own upstream under a compatible licence; PlantUML's packaged copies stay forbidden. Material icons are regenerated from Google's SVGs by a rerunnable utility in `tools/stdlib/`. Attributions live in `THIRD-PARTY-NOTICES.md`.
+- **D14.** Integration into core and the publisher is not done here; it waits for the owners to socialise a complete pass.
+- **D15.** M5 drives to the plan §5 release bar; a stalled long-tail cause goes to the owners for review.
+- **D16.** Gate reviews (exception lists, M3/M4 visual review, the 6 px same-rank tolerance, D2, D10) are deferred until more work is complete.
 
 ## Stages
 
@@ -115,11 +121,13 @@ Nothing further is needed to start M0.
 
 ### M5 — Long tail
 
-**Delivers:** themes (`plain` first), `monochrome`, OpenIconic and sprites, teoz-only sequence syntax, `newpage`, non-Latin text, error parity on every file the oracle rejects, and the final whole-corpus burn-down. Standard-library support only if decision D6 changes.
+**Delivers:** themes (`plain` first), `monochrome`, OpenIconic and sprites in every family, teoz-only sequence syntax, `newpage`, non-Latin text, standard-library support for `archimate` and `material` (D6, with the macro subset they need and the `tools/stdlib/` generator), error parity on every file the oracle rejects, and the final whole-corpus burn-down. Known shared causes to take first: OpenIconic (largest class/object T1 cause), Creole legend-table spacing (class, description, object T1), and the same-rank layout constraint (most graph T2 misses).
 
 **Gate:** the release bar in [plan.md §5](plan.md#5-what-match-means): outcome 100%, content ≥ 99% with every exception listed, geometry ≥ 95% (rule-based) and 100% of invariants (graph), human review of a stratified sample.
 
 ### M6 — Integration
+
+**Deferred (D14).** Kept as the starting point for the owners' socialisation; not worked in this repository.
 
 **M6a, after M1.** `org.hl7.fhir.core`: `ExampleScenarioRenderer` (two copies) uses the new library; PlantUML removed from core's POMs.
 
@@ -131,7 +139,7 @@ Nothing further is needed to start M0.
 
 **Delivers:** performance check against the oracle, fuzzing, Linux/macOS/Windows run, optional built-in font metrics, support for the owners' manual clean-room and licence analysis, user documentation of supported syntax and known differences, release 1.0.
 
-**Gate:** release bar met; owners' analysis complete; M6b merged.
+**Gate:** release bar met; owners' analysis complete. (M6b is no longer a precondition here, D14.)
 
 ## Progress tracking
 
@@ -141,12 +149,12 @@ Nothing further is needed to start M0.
 
 | Stage | State | Gate passed | Notes |
 |---|---|---|---|
-| M0 | Started | — | Scaffold (WP-0.1) and corpus manifest and fetch script (part of WP-0.2) done |
-| M1 | Not started | — | — |
-| M2 | Not started | — | — |
-| M3 | Not started | — | — |
-| M4 | Not started | — | — |
-| M5 | Not started | — | — |
-| M6a | Not started | — | — |
-| M6b | Not started | — | — |
-| M7 | Not started | — | — |
+| M0 | Done | Review deferred (D16) | Corpus, oracle runner, comparator, scorecard and ratchet in place |
+| M1 | Implemented | Review deferred (D16) | Sequence corpus T0 761/761, T1 760, T2 679 (2026-12-03) |
+| M2 | Implemented | Review deferred (D16) | Mindmap T1 91/91; activity T1 52/53, T2 33/53; JSON/YAML/WBS T1 6/6 |
+| M3 | Implemented | Review deferred (D16) | Class and object T1 362/433, T2 346/433; same-rank tolerance 6 px awaiting review |
+| M4 | Implemented | Review deferred (D16) | Description T0 243/248 (5 stdlib files), T1 210, T2 190; state T1 11/14 |
+| M5 | In progress | — | Themes (WP-5.1) done; stdlib now in scope (D6); burn-down to the §5 bar (D15) |
+| M6a | Deferred (D14) | — | Waits for owners' socialisation |
+| M6b | Deferred (D14) | — | Waits for owners' socialisation |
+| M7 | Started | — | Fuzzing and timing (WP-7.1/7.2) run; rerun needed on state and legacy renderers |

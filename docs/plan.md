@@ -48,10 +48,11 @@ These rules bind every person and agent that works on this repository. WP-0.1 co
 3. The diagram sources in the corpus.
 4. General references: the UML specification, the SVG specification, and published papers and textbooks on graph drawing ([§6.5](#65-graph-layout)).
 5. HL7's own Apache-licensed code in `fhir-ig-publisher` and `org.hl7.fhir.core`.
+6. Third-party libraries read from their own upstream under a compatible licence (decision D13, [decision 1300](decisions/1300-standard-library-icons-and-scope.md)): Archimate-PlantUML (MIT), Google Material Design Icons (Apache-2.0, SVG sources), Open Iconic (MIT, SVG sources). Bundled works are listed in `THIRD-PARTY-NOTICES.md`.
 
 **Forbidden inputs**
 
-1. PlantUML source code in any form or under any of its licence variants (GPL, LGPL, MIT, Apache, EPL, BSD builds are the same code base), including Smetana, its bundled themes, and its bundled standard library.
+1. PlantUML source code in any form or under any of its licence variants (GPL, LGPL, MIT, Apache, EPL, BSD builds are the same code base), including Smetana, its bundled themes, and its bundled standard library. "Bundled" means PlantUML's own packaged copy (in or with the jar, or the `plantuml-stdlib` packaging of material); a third-party library's own upstream is allowed input 6.
 2. Decompiling, disassembling, unpacking or listing the contents of any PlantUML jar. The jar is run, never opened.
 3. Code from ports, forks or re-implementations that derive from PlantUML.
 4. Graphviz source code. Papers describing its algorithms are fine; the code is not.
@@ -497,10 +498,10 @@ M2 has no dependency on M3 and can run in parallel with it once M1's shared pipe
 |---|---|---|---|
 | 5.1 | Themes: `plain` and the others in use, described by measurement; local theme files | M1 | PRE-09, 10 |
 | 5.2 | `monochrome`, `handwritten` (per D8), `dpi` | M1 | STY-11, 12, COM-09 |
-| 5.3 | OpenIconic (from its own MIT-licensed upstream) and sprites | 1.4 | TXT-14, 15 |
+| 5.3 | OpenIconic (from its own MIT-licensed upstream) and sprites, in every family; icon data built by the rerunnable generator in `tools/stdlib/` (decision 1300) | 1.4 | TXT-14, 15 |
 | 5.4 | Sequence extras: teoz-only syntax, `newpage`, rare arrows and notes | M1 | SEQ-10, 16, 22, 39, 40 |
 | 5.5 | Non-Latin text: measurement and output checks for CJK, Cyrillic, Arabic | 1.4 | TXT-13 |
-| 5.6 | Standard library, only if D6 says yes | 1.2 | PRE-11, 12, CMP-16 |
+| 5.6 | Standard library per D6: `archimate` (bundled verbatim from its upstream) and `material` (regenerated from Google's SVGs by `tools/stdlib/`); the PRE-12 macro subset they need; `jar:archimate/…` sprites; C4 stays an error | 1.2, 5.3 | PRE-11, 12, CMP-16; the 5 stdlib T0 failures pass T0; `THIRD-PARTY-NOTICES.md` current |
 | 5.7 | Error parity pass: every corpus file the oracle rejects, we reject, with a line number that matches | M4 | T0 100% on the error set; messages reviewed for clarity |
 | 5.8 | Whole-corpus burn-down to the release bar | all | [§5](#5-what-match-means) release bar |
 
@@ -518,11 +519,13 @@ See [§9](#9-integration-into-the-publisher-and-core).
 | 7.4 | Optional built-in font metrics (D7) | Byte-identical output across platforms |
 | 7.5 | Support the owners' manual clean-room analysis: hand over the code with its spec and test-case traceability; fix anything it finds | Owners record the outcome in `docs/decisions/` |
 | 7.6 | Documentation: supported syntax, known differences, how to report a diagram that renders wrongly | Published with the release |
-| 7.7 | Release 1.0 | Release bar met; M6 switch merged |
+| 7.7 | Release 1.0 | Release bar met; owners' socialisation done (M6 is no longer a precondition here, D14) |
 
 ---
 
 ## 9. Integration into the publisher and core
+
+**Deferred (D14, 2026-12-03).** Not done in this repository. The owners socialise a complete pass with the other committers first; the table below is kept as the starting point for that discussion.
 
 Order matters because the publisher depends on core, and core has its own PlantUML use.
 
@@ -566,6 +569,10 @@ For the agent that will coordinate implementation.
 
 **Burn-down work packages** (x.12, x.8, x.10) are loops: take the scorecard, group failures by cause, fix the largest group, repeat until the gate number is met. Report the remaining groups at the gate rather than chasing single files indefinitely.
 
+**Long tail (D15).** M5 drives to the §5 release bar. When a cause stalls (repeated rounds without scorecard movement, or a fix that regresses other files), stop it and list it for owner review instead of iterating.
+
+**Integration is out of scope (D14).** Do not start §9 work packages.
+
 **Gates need a human.** At each milestone gate, produce the report (scorecard summary, gallery link, list of exceptions, open questions) and stop for review. M3 and M4 gates include a visual review that cannot be automated.
 
 **Stop and ask when:** a clean-room rule would have to be bent to make progress; a corpus diagram needs a feature marked out of scope; a gate number cannot be reached and the cause is a tolerance or definition rather than a bug; or a decision in §12 turns out to be wrong.
@@ -605,8 +612,14 @@ For the agent that will coordinate implementation.
 | D7 | Fonts. | JDK measurement (`java.awt.Font`, headless) for 1.0 behind `TextMeasurer`; built-in metrics as an opt-in in M7 (WP-7.4). Accepted 2026-12-02. |
 | D8 | Unsupported input. | Unknown statements are errors with a line number and no image; unknown or unsupported cosmetic settings are ignored with a warning issue. Accepted 2026-12-02. |
 | D12 | Licence of this project. | MIT for now. The manual review after implementation determines whether that stands. |
+| D6 | Standard library. | Changed 2026-12-03: `archimate` (both `!include <archimate/…>` and `jar:archimate/…` sprites) and `material` are in 1.0, with the PRE-12 macro subset they need; `C4` stays an error naming the library. [Decision 1300](decisions/1300-standard-library-icons-and-scope.md). |
+| D13 | May third-party libraries be read? | Yes, from their own upstream under a compatible licence (Archimate-PlantUML, Material Design Icons SVGs, Open Iconic SVGs); PlantUML's packaged copies stay forbidden. Material is regenerated by a rerunnable utility in `tools/stdlib/`. Attributions in `THIRD-PARTY-NOTICES.md`. 2026-12-03. |
+| D14 | End goal of this repository. | A complete pass here; integration (M6) waits until the owners have socialised the result with other committers. 2026-12-03. |
+| D15 | Target for the long tail. | The §5 release bar; a stalled long-tail cause is stopped and listed for owner review. 2026-12-03. |
 
 ### Still open (proceeding on the recommendation, provisional)
+
+Reviewed 2026-12-03 (D16): the owners need more work completed before finishing the gate reviews and confirming these; work continues on the recommendations. D6 has moved to the Answered table. D4b is now part of the socialisation discussion (D14).
 
 The owner's instruction of 2026-12-02 was to accept recommendations and continue. D7 and D8 were named explicitly and are in the Answered table. D2, D4b, D6 and D10 were not named; work proceeds on their recommendations so the long-running build is not blocked, but they stay listed here until an owner confirms them. D2 stays reversible behind the `LayoutEngine` interface.
 
@@ -616,5 +629,4 @@ Each needs an answer before the work package that depends on it. Recommendations
 |---|---|---|---|
 | D2 | Graph layout: write our own, or depend on Eclipse ELK (EPL-2.0)? | Our own. ELK would be the only runtime dependency, is several megabytes, and brings a second licence into two Apache-2.0 projects. Keep the `LayoutEngine` interface so the choice can be revisited if R2 materialises. | WP-3.2 |
 | D4b | Delivery: a separately released artifact, or source copied into `org.hl7.fhir.core`? | Separate artifact consumed by both projects. The code is written so copying it in stays possible. | WP-6.1 |
-| D6 | Standard library (`!include <C4/…>`, `<material/…>`, `<archimate/…>`): about 12 files in 4 repositories. Supporting it means bundling third-party libraries from their own upstreams and implementing the full macro language. | Not in 1.0. Fail with a clear error naming the library. Revisit with usage data. | WP-5.6 |
-| D10 | Is Salt (1 file) out of scope? Are the roughly 12 standard-library files and any files using fetched URLs acceptable losses? | Yes to all three. | Before M5 |
+| D10 | Is Salt (1 file) out of scope? Are the C4 standard-library file and any files using fetched URLs acceptable losses? (Archimate and material are no longer losses, D6.) | Yes to all three. | Before M5 |
