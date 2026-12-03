@@ -86,7 +86,7 @@ scale.
 | `<path d=...>` | one `<path d="..." fill="..."/>`, converted as section 3.2 | svg-shapes/a-elements |
 | `<circle cx cy r>` | `<ellipse cx cy rx ry fill=... style="stroke:<fill colour>;stroke-width:0.5;"/>`: **a circle has a 0.5 outline in its own fill colour** (rx = ry = r * s) | svg-shapes (a-elements circ) |
 | `<ellipse cx cy rx ry>` | one `<path>`: start at `(cx - rx, cy)`, four `A rx,ry 0 0 1` arcs to `(cx, cy - ry)`, `(cx + rx, cy)`, `(cx, cy + ry)` and back to `(cx - rx, cy)` | a-elements ell |
-| `<rect>`, `<polygon>`, `<polyline>`, `<line>`, `<text>` | **not drawn** (no error; the box still takes its space). The existing description probe `CMP-15-sprites/a-sprite-def-use` (a `rect` sprite) shows the width reserved and nothing drawn | a-elements |
+| `<rect>`, `<polygon>`, `<polyline>`, `<line>` | **not drawn** (no error; the box still takes its space). A `<text>` element **is** drawn by the oracle as a text run (a-elements a7, text `A` at font-size 15); the implementation does not draw it (decision 1315, open). The existing description probe `CMP-15-sprites/a-sprite-def-use` (a `rect` sprite) shows the width reserved and nothing drawn | a-elements |
 | `<g>` | not drawn itself; its `transform` and its `fill` apply to the shapes inside (3.3, 3.4) | c-transform; b-paint |
 | `<style>`, `class=`, `opacity`, `fill-opacity`, `fill-rule`, `stroke-linecap`, `stroke-dasharray`, ... | ignored (b-paint cls, opac, eo). `fill-rule="evenodd"` is not honoured: a second sub-path is a second contour of one filled path, drawn non-zero | b-paint |
 | Several shapes in one sprite | several output elements, in source order | a-elements multi |
@@ -212,8 +212,12 @@ Let `f` be the font size (px) of the run the token is in (a `<size:N>` run count
   `lineBottom - descent` (so a sprite taller than the text lifts the baseline). Examples at 14 px: 10-unit sprite
   (10.769) leaves the line at 16.488; a 16-unit sprite (17.231) makes it 17.231 with the baseline at `+14.278`;
   `<size:28>` text with a 10-unit sprite (21.538) is 32.977 (the text's own) and the sprite is bottom aligned (e-size-markup).
-- A line holding **only** sprites (and blanks) is exactly `H * s` tall, with no minimum of one text line (h-multiline: a
-  sprite-only line is 10.769, the lines around it 16.488).
+- A line holding **only** sprites is exactly `H * s` tall, with no minimum of one text line (h-multiline: a
+  sprite-only line is 10.769, the lines around it 16.488). **Blanks beside a sprite count as text** for the line height
+  (a-elements a7 `<$s> <$s>` is 16.488 tall, not 10.769); corrected from the first draft by the implementation (decision 1315).
+- **Leading** (measured on the sequence corpus, Arial 13 px, leading 0.425 px): the sprite sits a font descent *without
+  leading* above the bottom of the line; when the sprite makes the line taller than the text, the leading is added after the
+  line only to the position of the following lines, not to the block's height (corpus `patient_journey_overview`).
 - **Width of blanks**: a blank before/after a sprite has the normal blank width (4.430 at 14 px; the oracle measures
   it with the line's font, as for any blank).
 - **Emitted text**: the blank is emitted as a `<text>` element holding U+00A0 (no `textLength`) only when the blank stands
@@ -373,7 +377,7 @@ Behaviour (shared text layer, so all families get it):
 4. Token recogniser: `<$name>`, `<$name{scale=n}>`, `<$name,scale=n>`, `<$name,color=c>`, `{color=c}`, `{scale,color}`,
    `,scale=,color=`; reject (leave literal) negative/non-numeric scale, unknown keys, double braces; drop undefined names.
    The existing `TOKEN` regex only accepts `{...}` and ignores the options.
-5. Colour: ink = current text colour; option colour via the colour parser with the `blue` -> `#0000FE` quirk, unknown ->
+5. Colour: ink = current text colour; option colour via the colour parser with the `blue` -> `#0000FE` quirk (only when the option **replaces an explicit shape colour**; as ink it stays `#00F`, decision 1315), unknown ->
    `#FFF`, `transparent` -> `none`; the option overrides explicit shape colours; the 0.5 circle stroke stays in its fill colour.
 6. Stereotype sprites (description family first, then class head): section 5 rules (natural size, row above the name,
    centred, `{scale}` only, last sprite wins, plain stereotypes suppressed, not drawn for object/state, undefined drops
@@ -424,3 +428,12 @@ section 7.2).
 - `skewX`/`skewY`, `<use>`/`<defs>`/`<symbol>` indirection, inline `style` other than `fill`, `href`, gradients, `clipPath`.
 - Alpha colours and gradients in the colour option other than the dropped alpha of section 3.4.
 - Exact behaviour of a sprite wider than the available line when text wraps (`maxMessageSize`, `wrapWidth`).
+
+## 13. Corrections found by the implementation (decision 1315)
+
+- A sprite's `<text>` is drawn by the oracle (3.1); not built.
+- Blanks beside a sprite count for the line height (4.4).
+- The `blue` quirk applies to the colour option replacing an explicit shape colour, not to ink.
+- `mindmap` written inside `@startuml` is read by the oracle as an activity-type diagram; ours reports an error (f-mindmap).
+- Usecase and node stereotype sprite geometry (g-component-usecase U, N) and the class head's horizontal offsets are
+  approximate in the implementation (section 12).
