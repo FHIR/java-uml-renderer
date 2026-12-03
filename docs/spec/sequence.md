@@ -179,7 +179,7 @@ A name used in a message, a note position or `activate` and not declared is crea
 - Label above the first line at `x0 + 7`; multi-line labels grow upward (SEQ-08/d). Pitch: 3.1.
 - Extent: the next lifeline is at least `x0 + 50` away, or `labelEnd + 7` when the label is longer than the loop (SEQ-08/l: loop 63.83, next lifeline 71.83; SEQ-08/k: label ends 367.41, next lifeline 374.42; SEQ-08/h: label ends 260.14, next lifeline 267.14).
   For the right-most participant `maxX = max(x0 + 50, labelEnd + 7)` feeds the canvas formula (SEQ-08/b: 160 wide).
-- Reversed (`A <- A`): the loop is drawn **left** of the lifeline (shaft 62.42 to 102.42 for a lifeline at 103.42, head on the right end), the label starts at x=17 (margin + 7) and participants move right to make room (SEQ-08/f).
+- Reversed (`A <- A`): the loop is drawn **left** of the lifeline (out line to `x - 42`, back to `x - 2`, shaft 62.42 to 102.42 for a lifeline at 103.42, head on the right end); the label ends 7 left of the lifeline (`x - 7 - labelWidth`, which is x=17 when the participant is first) and the lifeline is at least `max(50, labelWidth + 14)` from the previous one or from the margin (SEQ-08/f; decision 0040).
 - With activation (SEQ-08/i, `A -> A ++` twice, then `--` twice): the out line starts at the right edge of the bar active before the message (21.83, 26.83, 31.83, 26.83) and is 42 long, or 47 when the message creates a bar (5 more for the new bar: 21.83 to 68.83, 26.83 to 73.83).
   The return line ends at the right edge of the bar that is active afterwards (27.83 and 32.83 for the two created bars, 26.83 and 21.83 for the two that end).
 - Any arrow head may be used on a self message with the loop unchanged (SEQ-08/g: thin, half, lost, circle, both).
@@ -368,12 +368,13 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 
 ### 8.6 Boxes (SEQ-27)
 
-- `box ["title"] [#colour]` ... `end box` encloses the participants declared or first used inside it. `rect` fill `#DDD` (a colour as given, `none` for `#transparent`), stroke 0.5 `#181818`; left edge x = 16 (margin + 6, plus `boxPadding`), top y = 11; title bold 13 px centred, baseline 23.57; the heads move down 20.31 (head top 30.31; +15.31 per extra title line; no title: 4.0, SEQ-27/d). The colour must start with `#` (`box "Named" red` makes `"Named" red` the title, SEQ-27/l).
+- `box ["title"] [#colour]` ... `end box` encloses the participants declared or first used inside it. `rect` fill `#DDD` (a colour as given, `none` for `#transparent`), stroke 0.5 `#181818`; left edge x = 16 (margin + 6, plus `boxPadding`), top y = 11; title bold 13 px centred, baseline 23.57; the heads move down 20.31 (head top 30.31; +15.31 per extra title line; no title: 5 above the heads, SEQ-27/d; decision 0040). The title baseline is the box top (y1) plus 12.57. The first head's left edge sits `4 + extra/2` right of the box edge and the box is centred on the heads when the title is the wider part (`extra = titleW + 14 + 10 n - (span + 8)`). The colour must start with `#` (`box "Named" red` makes `"Named" red` the title, SEQ-27/l).
 - Width (exact on 14 probes): `max(headsSpan + 8, wB13(title) + 14 + 10 n)`, `n` = participants in the box (+24 for one, +34 for two, +44 for three, +54 for four; SEQ-27/s0-s8, t0-t5, u0, u1, o, p, q); `headsSpan` from the first head's left edge to the last head's right edge.
   A self message inside covers its loop plus 12 on the right (SEQ-27/h, k, l, n).
 - Height: from y=11 to the lifeline end + 8, footbox included (135.6 with one message and a footbox, SEQ-27/a). Between two boxes 12; from a box to the next head 16 (the default 10 plus 6).
 - Boxes nest (`box` in `box` draws a second `rect`, SEQ-27/i, SEQ-40/e). `end box` alone is `Missing starting box`. Multi-line (`\n`) and Creole titles work (SEQ-27/f, n). `hide footbox` shortens the box (SEQ-27/k).
 - `boxPadding N`: 10.5.
+- Box bottom is the lifeline end + 7 (+8 with the border); the canvas adds 6.1 beyond the last box edge (decision 0040).
 
 ### 8.7 hide footbox, hide unlinked, newpage (SEQ-28, SEQ-29, SEQ-39)
 
@@ -486,6 +487,10 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 - A frame's `group` tab shows the title, not the keyword; the 49.284 mystery of the tab width is `45 + wB13(title)` (6.2).
 - `lifelineStrategy` has no visible effect on this oracle (10.3); `participantPadding` is ignored with a banner (1.4).
 - `destroy` keeps the tail box (4.4).
+
+- Activation: a bar opened by the sender of a self or ordinary message shifts the message label by 5 and the next gap by 5; an `activate` on a participant not on the last message row starts 8 below the cursor (decision 0040).
+- `skinparam Padding N`: heads grow `2N` (text offset `N`), each message row `2N` (label `+N`, numbered `+3N`), non-empty group branches `2N`, delays `2N`; the banner lists it (decision 0040).
+- A top legend sits 17 below the title band and the body 8 below it; footbox furniture counts database and actor tails 25 shorter than drawn (caption/footer 25 higher than the lowest tail), decision 0040.
 
 ## 14. Unmeasured and open
 
