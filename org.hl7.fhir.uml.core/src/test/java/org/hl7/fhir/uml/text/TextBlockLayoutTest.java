@@ -228,12 +228,34 @@ class TextBlockLayoutTest {
     assertEquals(18, t.texts().get(1).x(), 1e-9);
   }
 
+  private TextLayout layoutAt(String src, FontSpec font, double wrapWidth) {
+    return TextBlockLayout.layout(CreoleParser.parse(src), m, LayoutOptions.of(font, Align.LEFT).withWrapWidth(wrapWidth));
+  }
+
   @Test
   void aTabEscapeAdvancesThePenAndIsNotDrawn() {
-    TextLayout t = layout("a\\tb", Align.LEFT);
+    // the stop is eight spaces of the run's font: 32.906 for the plain 13 px of a message label and 36.914 for the
+    // bold 14 px of a title (spec sequence 17.9); another size or font has the stop of its own spaces
+    TextLayout t = layoutAt("a\\tb", FontSpec.of(13), 0);
     assertEquals(2, t.texts().size());
-    // the pen moves to the next tab stop, 32.906 from the start of the line (spec sequence 17.9)
-    assertEquals(32.906, t.texts().get(1).x(), 1e-9);
+    assertEquals(32.906, t.texts().get(1).x(), 0.001);
+    assertEquals(36.914, layoutAt("a\\tb", FontSpec.of(14).withBold(true), 0).texts().get(1).x(), 0.001);
+    assertEquals(2 * 32.906, layoutAt("a\\tb", FontSpec.of(26), 0).texts().get(1).x(), 0.002);
+    assertEquals(8 * m.width(" ", FontSpec.of(18).withFamily("monospace")),
+        layoutAt("a\\tb", FontSpec.of(18).withFamily("monospace"), 0).texts().get(1).x(), 0.001);
+  }
+
+  @Test
+  void aTabInAWrappedLineIsFittedFromThePenNotFromTheStartOfTheWord() {
+    FontSpec f = FontSpec.of(13);
+    double stop = 8 * m.width(" ", f);
+    // 'ab' ends before a stop, so 'c' lands on that stop: the word is as wide as the jump, not as the sum of its glyphs
+    double pen = m.width("xxxx ", f) + m.width("ab", f);
+    double end = (Math.floor(pen / stop) + 1) * stop + m.width("c", f);
+    long lines = layoutAt("xxxx ab\\tc", f, end + 0.5).texts().stream().map(TextLayout.Text::baseline).distinct().count();
+    assertEquals(1, lines);
+    TextLayout wrapped = layoutAt("xxxx ab\\tc", f, end - 0.5);
+    assertEquals(2, wrapped.texts().stream().map(TextLayout.Text::baseline).distinct().count(), wrapped.texts().toString());
   }
 
   @Test

@@ -438,9 +438,18 @@ public final class TextBlockLayout {
     }
   }
 
-  /** The distance between two tab stops: 32.906 in plain runs, 36.914 in bold ones (spec sequence 17.9). */
-  private static double tabStop(FontSpec f) {
-    return f.bold() ? 36.914 : 32.906;
+  /**
+   * The distance between two tab stops: eight spaces of the run's font. That reproduces both measurements (spec
+   * sequence 17.9): 32.906 for a plain 13 px run and 36.914 for a bold 14 px one. Other sizes and families follow
+   * the same rule by derivation; they were not measured.
+   */
+  private double tabStop(FontSpec f) {
+    return Math.round(8000 * measurer.width(" ", f)) / 1000.0; // the measurements have three decimals
+  }
+
+  /** The pen position after a piece that starts at {@code x}: tabs move it to a stop, not by their width. */
+  private double advance(double x, Piece p) {
+    return p.text().indexOf(TextMeasurer.TAB) < 0 ? x + p.width() : tabbed(x, p, null, null);
   }
 
   /**
@@ -496,7 +505,7 @@ public final class TextBlockLayout {
     boolean icons = false;
     for (Piece p : v.pieces) {
       v.sprites |= p.style().icon() != null && p.style().icon().isSprite();
-      v.width = p.text().indexOf(TextMeasurer.TAB) < 0 ? v.width + p.width() : tabbed(v.width, p, null, null);
+      v.width = advance(v.width, p);
       if (p.style().icon() != null) {
         icons |= p.style().icon().known();
         continue;
@@ -630,15 +639,15 @@ public final class TextBlockLayout {
         }
         String token = t.substring(i, k);
         String trimmed = t.substring(i, j);
-        double trimmedW = piece(trimmed, r.style()).width();
-        if (!cur.isEmpty() && !trimmed.isEmpty() && curW + trimmedW > max) {
+        double trimmedEnd = advance(curW, piece(trimmed, r.style()));
+        if (!cur.isEmpty() && !trimmed.isEmpty() && trimmedEnd > max) {
           out.add(close(cur));
           cur = new ArrayList<>();
           curW = 0;
         }
         Piece p = piece(token, r.style());
         cur.add(p);
-        curW += p.width();
+        curW = advance(curW, p);
         i = k;
       }
     }

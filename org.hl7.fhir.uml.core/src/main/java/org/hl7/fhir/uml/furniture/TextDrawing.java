@@ -127,6 +127,9 @@ public final class TextDrawing {
       }
       while (nextBox < boxes.size() && boxes.get(nextBox).before() <= idx) {
         TextLayout.Box b = boxes.get(nextBox++);
+        if (b.fill() == null) {
+          continue; // a box without a background draws nothing
+        }
         out.add(Rect.of(ox + b.x(), oy + b.y(), b.width(), b.height(),
             Paint.orElse(b.fill().toSvg(), Paint.NONE), Stroke.NONE_WRITTEN));
       }
