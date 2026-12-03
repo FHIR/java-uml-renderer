@@ -171,7 +171,11 @@ final class ActivityLayout {
     double ax = margin + s.l();
     emitFlow(flow, ax, first + offsetY, true);
     // the canvas covers what the root flow reserved, not only what was drawn
-    maxX = Math.max(maxX, ax + s.r());
+    double reserved = 0;
+    for (Item i : flow) {
+      reserved = Math.max(reserved, measureItem(i).r() - (i.node instanceof Node.If fi && extraRight(fi) == 0 && !sideBranch(fi) ? 0.5 : 0));
+    }
+    maxX = Math.max(maxX, ax + Math.min(s.r(), Math.max(reserved, 0) + 0.0001));
     maxY = Math.max(maxY, first + offsetY + s.h());
     List<Element> all = new ArrayList<>(shapes);
     all.addAll(edges);
@@ -455,18 +459,41 @@ final class ActivityLayout {
   private double gapBefore(List<Item> items, int i, Item it) {
     double gap = GAP;
     Item prev = null;
+    boolean afterDetach = false;
     for (int k = i - 1; k >= 0; k--) {
       if (!(items.get(k).node instanceof Node.Detach)) {
         prev = items.get(k);
         break;
       }
+      afterDetach = true;
+    }
+    if (afterDetach) {
+      gap = 10;
     }
     if (it.arrow != null && it.arrow.label() != null && !it.arrow.style().hidden()) {
       TextLayout tl = label(it.arrow.label());
       gap = tl.height() + 28.315;
     }
-    if (it.node instanceof Node.Partition) {
-      gap = 10;
+    Double lg = loopGap.get(items);
+    if (lg != null && prev != null && prev.node instanceof Node.Action && it.node instanceof Node.Action
+        && !(it.arrow != null && it.arrow.label() != null)) {
+      double hA = measureItem(prev).h();
+      double hB = measureItem(it).h();
+      gap = Math.max(GAP, lg - (hB - hA) / 2);
+    }
+    if (it.node instanceof Node.Partition pp) {
+      gap = 10 + (titleDominated(pp) ? 0.453 : 0);
+    }
+    if (prev != null && prev.node instanceof Node.If pi && pi.branches().size() == 2 && pi.hasElse() && !hline
+        && !sideBranch(pi)) {
+      Size s1 = measureFlow(flow(pi.branches().get(0).body()));
+      Size s2 = measureFlow(flow(pi.branches().get(1).body()));
+      if (s1.open() != s2.open()) {
+        gap = GAP - 5;
+      }
+    }
+    if (prev != null && prev.node instanceof Node.Repeat pr && pr.exitLabel() != null) {
+      gap += 12.135;
     }
     if (prev != null) {
       Notes pn = notesOf(prev);
@@ -546,7 +573,7 @@ final class ActivityLayout {
   }
 
   private double partitionEntry(Item it) {
-    return 36.488;
+    return it.node instanceof Node.Partition p ? contentOffset(p) : 36.488;
   }
 
   // ------------------------------------------------------------------------------------------------- items
@@ -874,7 +901,7 @@ final class ActivityLayout {
     Hex(String cond, double minW) {
       this.text = cond == null || cond.isEmpty() ? new TextLayout(0, 0, List.of(), List.of(), List.of())
           : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(condLook.font(), Align.LEFT));
-      this.w = text.width() == 0 ? 30 : Math.max(text.width() + 24, minW);
+      this.w = text.width() == 0 ? 24 : Math.max(text.width() + 24, minW);
       this.h = Math.max(24, text.height());
     }
   }
@@ -915,21 +942,44 @@ final class ActivityLayout {
     bound(x0, top, x0 + tl.width(), top + tl.height());
   }
 
+  private static final double SIDE_GAP = 25.747;
+
+  private static boolean endsDetached(List<Item> f) {
+    return !f.isEmpty() && f.get(f.size() - 1).node instanceof Node.Detach;
+  }
+
+  /** A first branch ended by detach or kill is drawn beside the decision, the other branch runs straight down. */
+  private boolean sideBranch(Node.If n) {
+    List<Node.Branch> bs = n.branches();
+    return bs.size() == 2 && n.hasElse() && endsDetached(flow(bs.get(0).body()))
+        && !endsDetached(flow(bs.get(1).body())) && !flow(bs.get(0).body()).isEmpty();
+  }
+
   private Size measureIf(Item it, Node.If n) {
     Hex hx = hex(n, n.branches().get(0).condition());
     List<Node.Branch> bs = n.branches();
     double hh = hx.h;
+    if (sideBranch(n)) {
+      Size side = measureFlow(flow(bs.get(0).body()));
+      Size main = measureFlow(flow(bs.get(1).body()));
+      double firstGap = bs.get(1).label() != null ? 24.478 : GAP;
+      double l = Math.max(hx.w / 2 + 9, main.l());
+      double r = Math.max(Math.max(hx.w / 2 + SIDE_GAP + side.l() + side.r(), main.r()), hx.w / 2 + 12 + 15);
+      return new Size(l, r, hh + firstGap + main.h(), main.open());
+    }
     if (bs.size() == 2 && n.hasElse()) {
       Size b1 = measureFlow(flow(bs.get(0).body()));
       Size b2 = measureFlow(flow(bs.get(1).body()));
-      double s = Math.max(hx.w + 20, b1.r() + b2.l() + 20);
+      double s = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
       double lw = bs.get(0).label() == null ? 0 : label(bs.get(0).label()).width();
       double rw = bs.get(1).label() == null ? 0 : label(bs.get(1).label()).width();
       double l = Math.max(Math.max(hx.w / 2 + lw, hx.w / 2), s / 2 + b1.l());
-      double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 + b2.r());
+      double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 + b2.r() + 2);
       boolean any = b1.open() || b2.open();
       double h = hh + 10 + Math.max(b1.h(), b2.h());
-      if (any) {
+      if (b1.open() != b2.open() && !hline) {
+        h += 5;
+      } else if (any) {
         h += hline ? 12 : 30;
       }
       return new Size(l, r, h, any);
@@ -1034,12 +1084,33 @@ final class ActivityLayout {
     double hh = hx.h;
     double hl = ax - hx.w / 2;
     double mid = y + hh / 2;
+    if (sideBranch(n)) {
+      List<Item> fs = flow(bs.get(0).body());
+      List<Item> fm = flow(bs.get(1).body());
+      Size side = measureFlow(fs);
+      double firstGap = bs.get(1).label() != null ? 24.478 : GAP;
+      emitHex(hx, hl, y);
+      double top = y + hh + firstGap;
+      edgeDown(ax, y + hh, top, firstEdge(fm));
+      if (bs.get(1).label() != null) {
+        branchLabel(bs.get(1).label(), ax + 4, y + hh + 10.635, false);
+      }
+      emitFlow(fm, ax, top, false);
+      double tip = hl + hx.w;
+      double sax = tip + SIDE_GAP + side.l();
+      double stop = mid - firstHeight(fs) / 2;
+      branchLabel(bs.get(0).label(), tip, y + hh / 2 - 2.32, false);
+      edgeLine(tip, mid, sax - side.l(), mid, Node.EdgeStyle.PLAIN);
+      head(sax - side.l(), mid, 1, 0);
+      emitFlow(fs, sax, stop, false);
+      return;
+    }
     if (bs.size() == 2 && n.hasElse()) {
       List<Item> f1 = flow(bs.get(0).body());
       List<Item> f2 = flow(bs.get(1).body());
       Size b1 = measureFlow(f1);
       Size b2 = measureFlow(f2);
-      double s = Math.max(hx.w + 20, b1.r() + b2.l() + 20);
+      double s = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
       double c1 = ax - s / 2;
       double c2 = ax + s / 2;
       emitHex(hx, hl, y);
@@ -1056,7 +1127,17 @@ final class ActivityLayout {
       double bottom2 = top + b2.h();
       double jt = Math.max(bottom1, bottom2) + 6;
       boolean any = b1.open() || b2.open();
-      if (any && !hline) {
+      if (b1.open() != b2.open() && !hline) {
+        // one branch ends (stop, kill, detach): no join diamond, the open branch bends to the axis 5 below the lower end
+        double jb = Math.max(bottom1, bottom2) + 5;
+        if (b1.open()) {
+          edgeLine(c1, bottom1, c1, jb, Node.EdgeStyle.PLAIN);
+          edgeLine(c1, jb, ax, jb, Node.EdgeStyle.PLAIN);
+        } else {
+          edgeLine(c2, bottom2, c2, jb, Node.EdgeStyle.PLAIN);
+          edgeLine(c2, jb, ax, jb, Node.EdgeStyle.PLAIN);
+        }
+      } else if (any && !hline) {
         double jc = jt + 12;
         emitDiamond(ax, jc);
         if (b1.open()) {
@@ -1115,6 +1196,15 @@ final class ActivityLayout {
       return;
     }
     emitChain(n, ax, y);
+  }
+
+  private double firstHeight(List<Item> f) {
+    for (Item i : f) {
+      if (!(i.node instanceof Node.Detach)) {
+        return measureItem(i).h();
+      }
+    }
+    return 0;
   }
 
   private Node.EdgeStyle firstEdge(List<Item> f) {
@@ -1206,20 +1296,40 @@ final class ActivityLayout {
 
   // ------------------------------------------------------------------------------------------------- while
 
+  /** The action drawn for {@code backward}; the last one wins. */
+  private static Node.Action lastBackward(List<Node> backward) {
+    for (int i = backward.size() - 1; i >= 0; i--) {
+      if (backward.get(i) instanceof Node.Action a) {
+        return a;
+      }
+    }
+    return null;
+  }
+
+  private double whileFirstGap(Node.While n, List<Item> f) {
+    boolean pair = f.size() >= 2 && f.get(0).node instanceof Node.Action && f.get(1).node instanceof Node.Action;
+    if (n.label() != null) {
+      return pair ? 32.135 : 36.955;
+    }
+    return lastBackward(n.backward()) != null ? 22 : GAP;
+  }
+
   private Size measureWhile(Item it, Node.While n) {
     Hex hx = hex(n, n.condition());
+    loopGap.put(flow(n.body()), n.label() != null ? 29.022 : 27.5);
     Size b = measureFlow(flow(n.body()));
-    double firstGap = n.label() != null ? 36.955 : GAP;
+    Node.Action back = lastBackward(n.backward());
+    double firstGap = whileFirstGap(n, flow(n.body()));
     double l = hx.w / 2 + 24;
     double r = Math.max(b.r(), hx.w / 2 + 12 + 15);
     double h;
     if (it.absorbedStop) {
-      h = hx.h + firstGap + b.h() + 22;
+      h = hx.h + firstGap + b.h() + 22 + (back != null ? 1 : 0);
       return new Size(l, r, h, false);
     }
     h = hx.h + firstGap + b.h() + 22;
-    if (!n.backward().isEmpty()) {
-      r = Math.max(r, hx.w / 2 + 24 + 50);
+    if (back != null) {
+      r = Math.max(r, hx.w / 2 + 12 + actionBox(back).w);
     }
     return new Size(l + 1, r, h, true);
   }
@@ -1227,8 +1337,10 @@ final class ActivityLayout {
   private void emitWhile(Item it, Node.While n, double ax, double y) {
     Hex hx = hex(n, n.condition());
     List<Item> f = flow(n.body());
+    measureWhile(it, n);
     Size b = measureFlow(f);
-    double firstGap = n.label() != null ? 36.955 : GAP;
+    Node.Action back = lastBackward(n.backward());
+    double firstGap = whileFirstGap(n, f);
     double hl = ax - hx.w / 2;
     double mid = y + hx.h / 2;
     emitHex(hx, hl, y);
@@ -1241,23 +1353,32 @@ final class ActivityLayout {
     double bottom = top + b.h();
     double yb = bottom + 10;
     double xb = hl + hx.w + 12;
-    if (b.open()) {
+    if (back != null) {
+      Box bb = actionBox(back);
+      double bax = hl + hx.w + 12 + bb.w / 2;
+      double by = y + hx.h + 10;
+      emitAction(back, bax, by);
+      if (b.open()) {
+        edgeLine(ax, bottom, ax, yb, Node.EdgeStyle.PLAIN);
+        edgeLine(ax, yb, bax, yb, Node.EdgeStyle.PLAIN);
+      }
+      edgeLine(bax, by + bb.h, bax, yb, Node.EdgeStyle.PLAIN);
+      edgeLine(bax, mid, bax, by, Node.EdgeStyle.PLAIN);
+      edgeLine(bax, mid, hl + hx.w, mid, Node.EdgeStyle.PLAIN);
+      head(hl + hx.w, mid, -1, 0);
+    } else if (b.open()) {
       edgeLine(ax, bottom, ax, yb, Node.EdgeStyle.PLAIN);
       edgeLine(ax, yb, xb, yb, Node.EdgeStyle.PLAIN);
       edgeLine(xb, mid, xb, yb, Node.EdgeStyle.PLAIN);
       edgeLine(xb, mid, hl + hx.w, mid, Node.EdgeStyle.PLAIN);
       head(hl + hx.w, mid, -1, 0);
     }
-    if (!n.backward().isEmpty() && n.backward().get(0) instanceof Node.Action a) {
-      Box bb = actionBox(a);
-      emitAction(a, xb + 10 + bb.w / 2, top);
-    }
     if (n.exitLabel() != null) {
       branchLabel(n.exitLabel(), hl, y + hx.h / 2 - 2.32, true);
     }
     if (it.absorbedStop) {
       double ex = 29;
-      double ringTop = y + hx.h + (n.label() != null ? 24 : 20);
+      double ringTop = y + hx.h + (n.label() != null ? 24 : back != null ? 22 : 20);
       edgeLine(hl, mid, ex, mid, Node.EdgeStyle.PLAIN);
       edgeDown(ex, mid, ringTop, Node.EdgeStyle.PLAIN);
       emitStop(ex, ringTop);
@@ -1272,18 +1393,47 @@ final class ActivityLayout {
 
   // ------------------------------------------------------------------------------------------------- repeat
 
-  private Size measureRepeat(Node.Repeat n) {
-    Size b = measureFlow(flow(n.body()));
+  /** Right extent of a flow counting a nested repeat's return line (plus its arrowhead half width). */
+  private double edgeRight(List<Item> items) {
+    double r = 0;
+    for (Item it : items) {
+      if (it.node instanceof Node.Repeat rp) {
+        r = Math.max(r, repeatXb(rp) + 6);
+      } else if (it.node instanceof Node.If fi) {
+        r = Math.max(r, measureItem(it).r() + extraRight(fi));
+      } else if (!(it.node instanceof Node.Detach)) {
+        r = Math.max(r, measureItem(it).r());
+      }
+    }
+    return r;
+  }
+
+  /** Distance from the axis to the vertical return line of a repeat. */
+  private double repeatXb(Node.Repeat n) {
     Hex hx = hex(n, n.hasCondition() ? n.condition() : null);
+    double tip = (n.hasCondition() ? hx.w : 24) / 2;
+    double open = n.first() != null ? actionBox(n.first()).w / 2 : 0;
+    double base = Math.max(tip, open) + (n.hasCondition() ? 12 : 14.14);
+    return Math.max(base, edgeRight(flow(n.body())) + 12);
+  }
+
+  /** Gap constants for consecutive actions inside a loop body, keyed by the body flow. */
+  private final Map<Object, Double> loopGap = new IdentityHashMap<>();
+
+  private Size measureRepeat(Node.Repeat n) {
+    Hex hx = hex(n, n.hasCondition() ? n.condition() : null);
+    loopGap.put(flow(n.body()), 27.5 - ((n.hasCondition() ? hx.h : 24) - 24) / 4);
+    Size b = measureFlow(flow(n.body()));
     double openH = n.first() != null ? actionBox(n.first()).h : 24;
     double openHalf = n.first() != null ? actionBox(n.first()).w / 2 : 12;
     double hexW = n.hasCondition() ? hx.w : 24;
     double hexH = n.hasCondition() ? hx.h : 24;
-    double h = openH + GAP + b.h() + (b.open() ? GAP : 0) + hexH;
+    double h = openH + GAP + b.h() + (b.open() ? GAP : 0) + hexH + (n.backward().isEmpty() ? 0 : 10);
     double l = Math.max(Math.max(hexW / 2 + 9, b.l()), openHalf);
-    double r = Math.max(Math.max(b.r(), hexW / 2 + 12 + 15), openHalf);
-    if (!n.backward().isEmpty() && n.backward().get(0) instanceof Node.Action a) {
-      r = Math.max(r, hexW / 2 + 24 + actionBox(a).w + 15);
+    double r = Math.max(b.r(), repeatXb(n) + 12);
+    Node.Action back = lastBackward(n.backward());
+    if (back != null) {
+      r = Math.max(r, hexW / 2 + (n.label() != null ? 24 : 10) + actionBox(back).w);
     }
     if (n.exitLabel() != null) {
       h += 0;
@@ -1293,6 +1443,7 @@ final class ActivityLayout {
 
   private void emitRepeat(Node.Repeat n, double ax, double y) {
     List<Item> f = flow(n.body());
+    measureRepeat(n);
     Size b = measureFlow(f);
     Hex hx = hex(n, n.hasCondition() ? n.condition() : null);
     double openH;
@@ -1314,7 +1465,7 @@ final class ActivityLayout {
     edgeDown(ax, y + openH, top, firstEdge(f));
     emitFlow(f, ax, top, false);
     double bottom = top + b.h();
-    double hy = bottom + (b.open() ? GAP : 0);
+    double hy = bottom + (b.open() ? GAP : 0) + (n.backward().isEmpty() ? 0 : 10);
     double hexW = n.hasCondition() ? hx.w : 24;
     double hexH = n.hasCondition() ? hx.h : 24;
     if (b.open()) {
@@ -1327,11 +1478,14 @@ final class ActivityLayout {
     } else {
       emitDiamond(ax, hy + 12);
     }
-    double xb = tip + 12;
+    double xb = ax + repeatXb(n);
+    bound(xb, y, xb + 15, y);
     double bx = xb;
-    if (!n.backward().isEmpty() && n.backward().get(0) instanceof Node.Action a) {
+    Node.Action back = lastBackward(n.backward());
+    if (back != null) {
+      Node.Action a = back;
       Box bb = actionBox(a);
-      double bax = tip + 24 + bb.w / 2;
+      double bax = tip + (n.label() != null ? 24 : 10) + bb.w / 2;
       emitAction(a, bax, top);
       edgeLine(tip, mid, bax, mid, Node.EdgeStyle.PLAIN);
       edgeLine(bax, mid, bax, top + bb.h, Node.EdgeStyle.PLAIN);
@@ -1341,6 +1495,7 @@ final class ActivityLayout {
     } else {
       edgeLine(tip, mid, xb, mid, Node.EdgeStyle.PLAIN);
       edgeLine(xb, mid, xb, openMid, Node.EdgeStyle.PLAIN);
+      head(xb, (mid + openMid) / 2, 0, -1);
       edgeLine(xb, openMid, openRight, openMid, Node.EdgeStyle.PLAIN);
       head(openRight, openMid, -1, 0);
     }
@@ -1543,13 +1698,56 @@ final class ActivityLayout {
   /** The partition that opens the diagram (no edge enters it). */
   private Node rootFirst;
 
+  /** A tabbed frame whose title, not its content, decides the frame width sits 0.453 lower. */
+  private boolean titleDominated(Node.Partition p) {
+    if (!tabbed(p) || p.title().isEmpty() || p.kind().equals("package")) {
+      return false;
+    }
+    Size b = frameBounds(flow(p.body()));
+    return block(p.title(), partLook.font(), Align.LEFT).width() + 15 > b.l() + b.r() + 20 + 0.001;
+  }
+
+  /** Height of the title tab: title text height plus 3. */
+  private double tabHeight(Node.Partition p) {
+    if (p.title().isEmpty()) {
+      return 19.488;
+    }
+    return block(p.title(), partLook.font(), Align.LEFT).height() + 3;
+  }
+
+  /** Distance from a frame's top to its first content element. */
+  private double contentOffset(Node.Partition p) {
+    double tab = tabHeight(p);
+    if (p == rootFirst) {
+      return tab + 10;
+    }
+    List<Item> f = flow(p.body());
+    if (!f.isEmpty() && f.get(0).node instanceof Node.Partition q) {
+      return tab + 10 + (titleDominated(q) ? 0.453 : 0);
+    }
+    return tab + 17;
+  }
+
   private boolean tabbed(Node.Partition p) {
     return p.kind().equals("partition") || p.kind().equals("group") || p.kind().equals("package");
   }
 
+  /** An if-else already reserves its two pixels in {@link #measureIf}; other decisions get them from the container. */
+  private static double extraRight(Node.If n) {
+    return n.branches().size() == 2 && n.hasElse() ? 0 : 2;
+  }
+
+  /** Content extent of a frame: a decision inside it asks for 10.86 more on the left and 2 more on the right. */
+  private Size frameBounds(List<Item> f) {
+    Size b = measureFlow(f);
+    double pad = f.stream().filter(i -> i.node instanceof Node.If).mapToDouble(i -> extraRight((Node.If) i.node)).max()
+        .orElse(-1);
+    return pad < 0 ? b : new Size(b.l() + 10.86, b.r() + pad, b.h(), b.open());
+  }
+
   private Size measurePartition(Node.Partition p) {
     List<Item> f = flow(p.body());
-    Size b = measureFlow(f);
+    Size b = frameBounds(f);
     TextLayout tl = block(p.title(), partLook.font(), Align.LEFT);
     double titleTile = p.title().isEmpty() ? 0 : tl.width() + 20;
     boolean empty = f.isEmpty();
@@ -1557,17 +1755,18 @@ final class ActivityLayout {
     double extra = Math.max(0, titleTile - inner);
     boolean tabPad = p.kind().equals("partition") || p.kind().equals("group");
     double pad = tabPad ? 12 : 20;
-    double h = empty ? 19.488 + pad : (p == rootFirst ? 29.488 : 36.488) + b.h() + pad;
+    double h = empty ? tabHeight(p) + pad : contentOffset(p) + b.h() + pad;
     double side = p.kind().equals("package") ? 9 : 0;
     if (empty) {
       return new Size(titleTile / 2, titleTile / 2, h, true);
     }
-    return new Size(b.l() + 10 + extra / 2 + side, b.r() + 10 + extra / 2, h, b.open());
+    double pkgPad = p.kind().equals("package") ? 11 : titleDominated(p) ? -5 : 0;
+    return new Size(b.l() + 10 + extra / 2 + side, b.r() + 10 + extra / 2 + pkgPad, h, b.open());
   }
 
   private void emitPartition(Node.Partition p, double ax, double y) {
     List<Item> f = flow(p.body());
-    Size b = measureFlow(f);
+    Size b = frameBounds(f);
     Size tot = measurePartition(p);
     TextLayout tl = block(p.title(), partLook.font(), Align.LEFT);
     double titleW = p.title().isEmpty() ? 0 : tl.width() + 15;
@@ -1585,7 +1784,7 @@ final class ActivityLayout {
       }
     }
     Stroke stroke = Stroke.of(partLine, 1.5);
-    double contentTop = top + (p == rootFirst ? 29.488 : 36.488);
+    double contentTop = top + contentOffset(p);
     double h = tot.h();
     double right = left + w;
     if (pkg) {
@@ -1599,8 +1798,8 @@ final class ActivityLayout {
       if (!p.title().isEmpty()) {
         if (tab) {
           double tr = left + tl.width() + 10;
-          shapes.add(new PathShape(new PathData().moveTo(tr, top).lineTo(tr, top + 9.488).lineTo(tr - 10, top + 19.488)
-              .lineTo(left, top + 19.488), Paint.NONE, stroke));
+          shapes.add(new PathShape(new PathData().moveTo(tr, top).lineTo(tr, top + tabHeight(p) - 10).lineTo(tr - 10, top + tabHeight(p))
+              .lineTo(left, top + tabHeight(p)), Paint.NONE, stroke));
           shapes.addAll(TextDrawing.draw(tl, left + 3, top + 1, partLook.fill(), m));
         } else {
           if (p.kind().equals("card")) {

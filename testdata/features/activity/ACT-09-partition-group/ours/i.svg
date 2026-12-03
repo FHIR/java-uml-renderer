@@ -11,7 +11,7 @@
 <path d="M43.279,137.621 L43.279,147.109 L33.279,157.109 L16.688,157.109" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="19.688" y="152.156" fill="#000" font-size="14" textLength="16.591">P2</text>
 <rect x="26.688" y="174.109" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="36.688" y="195.71" fill="#000" font-size="12">B</text>
+<text x="36.688" y="195.711" fill="#000" font-size="12">B</text>
 <ellipse cx="40.14" cy="251.242" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="40.14" cy="251.242" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="40.14" y1="35" x2="40.14" y2="81.488" style="stroke:#181818;stroke-width:1;"/>

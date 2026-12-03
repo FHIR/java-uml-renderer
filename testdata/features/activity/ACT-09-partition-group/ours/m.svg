@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:451px;height:232px;background:#FFF;" width="451px" height="232px" viewBox="0 0 451 232" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:451px;height:233px;background:#FFF;" width="451px" height="233px" viewBox="0 0 451 233" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="13" y="13" width="419.395" height="38.281" fill="#FFC" style="stroke:#FD8;stroke-width:3;" rx="2.5" ry="2.5"/>
 <text x="20" y="23.641" fill="#000" font-size="10" textLength="409.395" font-family="monospace">Missing '{': write 'group "Group with text" {' and close it with '}'</text>
 <text x="20" y="45.281" fill="#000" font-size="10" textLength="355.21" font-family="monospace">'end group' is deprecated: close the group with '}' instead</text>
 <ellipse cx="79.211" cy="68.281" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="16" y="88.281" width="121.422" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<path d="M132.422,88.281 L132.422,97.769 L122.422,107.769 L16,107.769" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<text x="19" y="102.816" fill="#000" font-size="14" textLength="106.422">Group with text</text>
-<rect x="65.071" y="124.769" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="75.071" y="146.371" fill="#000" font-size="12">A</text>
-<ellipse cx="79.211" cy="201.902" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="79.211" cy="201.902" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="79.211" y1="78.281" x2="79.211" y2="124.769" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="75.211,114.769,79.211,124.769,83.211,114.769,79.211,118.769" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="79.211" y1="170.902" x2="79.211" y2="190.902" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="75.211,180.902,79.211,190.902,83.211,180.902,79.211,184.902" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<rect x="16" y="88.734" width="121.422" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M132.422,88.734 L132.422,98.222 L122.422,108.222 L16,108.222" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="19" y="103.269" fill="#000" font-size="14" textLength="106.422">Group with text</text>
+<rect x="65.071" y="125.222" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="75.071" y="146.824" fill="#000" font-size="12">A</text>
+<ellipse cx="79.211" cy="202.355" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="79.211" cy="202.355" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="79.211" y1="78.281" x2="79.211" y2="125.222" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="75.211,115.222,79.211,125.222,83.211,115.222,79.211,119.222" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="79.211" y1="171.355" x2="79.211" y2="191.355" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="75.211,181.355,79.211,191.355,83.211,181.355,79.211,185.355" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

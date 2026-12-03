@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:110px;height:238px;background:#FFF;" width="110px" height="238px" viewBox="0 0 110 238" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:105px;height:231px;background:#FFF;" width="105px" height="231px" viewBox="0 0 105 231" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <ellipse cx="53.469" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="16" y="45" width="74.938" height="131.109" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="16" y="45" width="69.938" height="124.562" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <path d="M64.329,45 L64.329,54.488 L54.329,64.488 L16,64.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="19" y="59.535" fill="#000" font-size="14" textLength="38.329">Outer</text>
-<rect x="26" y="81.488" width="49.938" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<path d="M70.938,81.488 L70.938,90.976 L60.938,100.976 L26,100.976" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<text x="29" y="96.023" fill="#000" font-size="14" textLength="34.938">Inner</text>
-<rect x="39.33" y="117.976" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="49.33" y="139.578" fill="#000" font-size="12">A</text>
-<ellipse cx="53.469" cy="207.109" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="53.469" cy="207.109" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="53.469" y1="35" x2="53.469" y2="81.488" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="49.469,71.488,53.469,81.488,57.469,71.488,53.469,75.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="53.469" y1="176.109" x2="53.469" y2="196.109" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="49.469,186.109,53.469,196.109,57.469,186.109,53.469,190.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<rect x="26" y="74.941" width="49.938" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M70.938,74.941 L70.938,84.43 L60.938,94.43 L26,94.43" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="29" y="89.476" fill="#000" font-size="14" textLength="34.938">Inner</text>
+<rect x="39.33" y="111.43" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="49.33" y="133.031" fill="#000" font-size="12">A</text>
+<ellipse cx="53.469" cy="200.562" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="53.469" cy="200.562" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="53.469" y1="35" x2="53.469" y2="74.941" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.469,64.941,53.469,74.941,57.469,64.941,53.469,68.941" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="53.469" y1="169.562" x2="53.469" y2="189.562" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.469,179.562,53.469,189.562,57.469,179.562,53.469,183.562" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>
