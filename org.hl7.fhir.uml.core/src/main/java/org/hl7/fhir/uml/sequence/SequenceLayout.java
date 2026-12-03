@@ -243,6 +243,7 @@ final class SequenceLayout {
     Selector sel = st.plain();
     msgFont = st.look("arrow", sel, 13, false).font();
     noteFont = st.look("note", sel, 13, false).font();
+    noteTextLeft = "left".equalsIgnoreCase(st.string("notetextalignment", sel));
     // the tab text reads GroupHeaderFont*, the secondary label and the else text GroupFont* (decision 0070)
     groupFont = st.look("groupheader", sel, 13, true).font();
     groupSmallFont = st.look("group", sel, 11, true).font();
@@ -1954,9 +1955,9 @@ final class SequenceLayout {
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m, false) + 16);
       } else if (o instanceof NoteSpec ns) {
-        leftTerm = Math.min(leftTerm, noteX(ns) - 21);
+        leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
+        rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
             + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
         any = true;
       } else if (o instanceof Placed.Ref r) {
@@ -2301,7 +2302,18 @@ final class SequenceLayout {
     m.selfLoopMaxX = Math.max(m.loopOut, m.labelX + m.labelWidth);
   }
 
+  private boolean noteTextLeft;
+
+  /** The left edge of a note as the frame computation sees it: a widened note counts at its text's width. */
+  private double noteFrameX(NoteSpec ns) {
+    return noteX(ns, false);
+  }
+
   private double noteX(NoteSpec ns) {
+    return noteX(ns, true);
+  }
+
+  private double noteX(NoteSpec ns, boolean widen) {
     Placed.Head h1 = out.heads.get(ns.i1);
     Placed.Head h2 = out.heads.get(ns.i2);
     double wExact = ns.tw + 20;
@@ -2322,13 +2334,34 @@ final class SequenceLayout {
         }
         return base;
       }
-      case ACROSS:
+      case ACROSS: {
+        double wide = widen ? wideNoteWidth(ns) : -1;
+        if (wide > 0) {
+          return (h1.x + h2.x) / 2 - wide / 2 - 0.5;
+        }
         return h1.x - 6.84;
+      }
       default: {
         double mid = (h1.x + h2.x) / 2;
-        return mid - wExact / 2 - 0.5;
+        double wide = widen ? wideNoteWidth(ns) : -1;
+        return mid - (wide > 0 ? wide : wExact) / 2 - 0.5;
       }
     }
+  }
+
+  /**
+   * The width of a note over two participants or across all of them when the heads make it wider than its text: the
+   * outer extent of the two end heads less 10 (decision 0120); negative when the text sets the width.
+   */
+  private double wideNoteWidth(NoteSpec ns) {
+    Item.NotePosition p = ns.item.position();
+    if (!(p == Item.NotePosition.ACROSS || p == Item.NotePosition.OVER && ns.i2 > ns.i1) || ns.i2 <= ns.i1) {
+      return -1;
+    }
+    Placed.Head h1 = out.heads.get(ns.i1);
+    Placed.Head h2 = out.heads.get(ns.i2);
+    double span = h2.x + h2.width / 2 - (h1.x - h1.width / 2) - 10;
+    return span > ns.w + 0.5 ? span : -1;
   }
 
   private Placed.Note placeNote(NoteSpec ns) {
@@ -2339,8 +2372,16 @@ final class SequenceLayout {
       Placed.Head h2 = out.heads.get(ns.i2);
       w = Math.max(w, h2.x + 6.44 - x);
     }
+    double wide = wideNoteWidth(ns);
+    if (wide > 0) {
+      w = wide;
+    }
     String shape = ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
     double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6);
+    if (wide > 0 && !noteTextLeft) {
+      // a box widened by the heads keeps its text where the box of the text's own width would be (decision 0120)
+      textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - (ns.tw + 20) / 2 - 0.5 + 6;
+    }
     double textY = ns.y + (shape.equals("note") ? 5 : 4);
     return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
         ns.item.position() == Item.NotePosition.LEFT);
