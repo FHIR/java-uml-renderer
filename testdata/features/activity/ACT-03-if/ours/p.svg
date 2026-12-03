@@ -8,11 +8,11 @@
 <text x="96.898" y="64.68" fill="#000" font-size="11" textLength="13.583">no</text>
 <rect x="16" y="89" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26" y="110.602" fill="#000" font-size="12">A</text>
+<rect x="93.447" y="137.478" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="103.447" y="159.08" fill="#000" font-size="12">B</text>
 <polygon points="90.852,89,122.944,89,134.944,101,122.944,113,90.852,113,78.852,101,90.852,89" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="90.852" y="105.157" fill="#000" font-size="11" textLength="32.092">Inner?</text>
 <text x="110.898" y="123.635" fill="#000" font-size="11">y</text>
-<rect x="93.447" y="137.478" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="103.447" y="159.08" fill="#000" font-size="12">B</text>
 <polygon points="106.898,191.611,118.898,203.611,106.898,215.611,94.898,203.611,106.898,191.611" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <polygon points="68.519,221.611,80.519,233.611,68.519,245.611,56.519,233.611,68.519,221.611" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <ellipse cx="68.519" cy="276.611" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
