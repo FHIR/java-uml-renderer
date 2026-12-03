@@ -100,6 +100,10 @@ public final class ActivityParser {
   /** Parses preprocessed lines. */
   public static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits) {
     String file = diagramFile == null ? "" : diagramFile;
+    if (usesStartToken(lines)) {
+      // the old syntax with (*) belongs to the legacy parser (package graph.oldactivity, decision 0901)
+      return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
+    }
     boolean legacy = !decides(lines) && LegacyActivity.detect(lines);
     if (!legacy && !decides(lines)) {
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
@@ -119,6 +123,20 @@ public final class ActivityParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, msg) : Issue.error(file, 0, msg);
       return new Result(Outcome.ERROR, Optional.empty(), List.of(issue));
     }
+  }
+
+  private static final Pattern START_TOKEN_STATEMENT = Pattern.compile(
+      "^(?:\\(\\*(?:top)?\\)\\s*[-.<].*|.*[-.>]\\s*\\(\\*(?:top)?\\)\\s*)$", Pattern.CASE_INSENSITIVE);
+
+  /** True when some statement is an arrow from or to the old syntax's {@code (*)} token. */
+  private static boolean usesStartToken(List<SourceLine> lines) {
+    for (SourceLine sl : lines) {
+      String t = sl.text().strip();
+      if (t.indexOf("(*") >= 0 && START_TOKEN_STATEMENT.matcher(t).matches()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** True when some statement is one only an activity diagram has. */
