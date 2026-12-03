@@ -1,0 +1,286 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.conformance;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import org.hl7.fhir.uml.IncludeResolver;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.conformance.compare.Tolerances;
+import org.hl7.fhir.uml.conformance.report.HtmlReport;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.preproc.Preprocessor;
+import org.hl7.fhir.uml.sequence.ParseResult;
+import org.hl7.fhir.uml.sequence.SequenceRenderer;
+import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.source.ImageNames;
+import org.hl7.fhir.uml.source.SourceBlock;
+import org.hl7.fhir.uml.source.SourceText;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+
+/**
+ * Renders the sequence suites (feature probes, publisher cases, the sequence files of the corpus) with
+ * {@link SequenceRenderer}, writes the {@code ours} side where the comparator expects it and runs the comparator
+ * over it. Only stored official output is read; the oracle is never run.
+ */
+public final class SequenceSuite {
+
+  private SequenceSuite() {
+  }
+
+  /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, JdkTextMeasurer measurer)
+      throws IOException {
+    Files.createDirectories(oursDir);
+    String text = SourceText.decode(Files.readAllBytes(source));
+    Limits limits = Limits.defaults();
+    BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
+    Preprocessor pre = new Preprocessor(name, resolver(includeRoot), limits);
+    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
+    List<String> images = new ArrayList<>();
+    List<String> notes = new ArrayList<>();
+    boolean error = split.issues().stream().anyMatch(Issue::isError);
+    for (int b = 0; b < split.blocks().size(); b++) {
+      SourceBlock block = split.blocks().get(b);
+      PreprocessResult pr = pre.preprocess(block);
+      if (pr.hasErrors()) {
+        error = true;
+        notes.add(pr.issues().get(0).toString());
+        continue;
+      }
+      SequenceRenderer.Result r;
+      try {
+        r = SequenceRenderer.render(pr, limits, measurer);
+      } catch (RuntimeException e) {
+        error = true;
+        notes.add("exception " + e);
+        continue;
+      }
+      if (r.outcome() == ParseResult.Outcome.ERROR) {
+        error = true;
+        notes.add(r.issues().isEmpty() ? "error" : r.issues().get(0).toString());
+      } else if (r.outcome() == ParseResult.Outcome.SEQUENCE) {
+        for (SequenceRenderer.Page pg : r.pages()) {
+          String image = names.get(b).fileName(pg.index());
+          Files.writeString(oursDir.resolve(image), pg.svg(), StandardCharsets.UTF_8);
+          images.add(image);
+        }
+      } else {
+        notes.add("not a sequence diagram: " + block.declaredName());
+      }
+    }
+    StringBuilder json = new StringBuilder("{\n  \"status\": \"" + (error ? "error" : "ok") + "\",\n  \"images\": [");
+    for (int i = 0; i < images.size(); i++) {
+      json.append(i == 0 ? "\n" : ",\n").append("    {\"name\": \"").append(images.get(i)).append("\"}");
+    }
+    json.append(images.isEmpty() ? "]" : "\n  ]").append(",\n  \"notes\": [");
+    for (int i = 0; i < notes.size(); i++) {
+      json.append(i == 0 ? "" : ", ").append('"')
+          .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
+    }
+    json.append("]\n}\n");
+    Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
+    return images.size();
+  }
+
+  static IncludeResolver resolver(Path root) {
+    Path r = root.toAbsolutePath().normalize();
+    return (including, target) -> {
+      try {
+        Path from = r.resolve(including).normalize();
+        Path dir = from.getParent() == null ? r : from.getParent();
+        Path p = (Path.of(target).isAbsolute() ? Path.of(target) : dir.resolve(target)).normalize();
+        if (!Files.isRegularFile(p)) {
+          return IncludeResolver.Result.notFound();
+        }
+        Path real = p.toRealPath();
+        if (!real.startsWith(r.toRealPath())) {
+          return IncludeResolver.Result.refused("outside the source folders");
+        }
+        return IncludeResolver.Result.found(r.toRealPath().relativize(real).toString().replace('\\', '/'),
+            SourceText.decode(Files.readAllBytes(real)));
+      } catch (IOException | RuntimeException e) {
+        return IncludeResolver.Result.notFound();
+      }
+    };
+  }
+
+  /** Renders the cases below suiteRoot (each holds case.puml and official/) into oursRoot/case/ours. */
+  public static void renderCases(Path suiteRoot, Path oursRoot) throws IOException {
+    JdkTextMeasurer m = new JdkTextMeasurer();
+    List<Path> cases;
+    try (Stream<Path> s = Files.walk(suiteRoot)) {
+      cases = s.filter(p -> p.getFileName().toString().equals("case.puml")).sorted().toList();
+    }
+    for (Path c : cases) {
+      Path dir = c.getParent();
+      Path rel = suiteRoot.relativize(dir);
+      renderSource(c, "case.puml", dir, oursRoot.resolve(rel).resolve("ours"), m);
+    }
+  }
+
+  /** Whether the first official image of a corpus entry is a sequence diagram. */
+  static boolean isSequence(Path officialDir) throws IOException {
+    List<Path> svgs;
+    try (Stream<Path> s = Files.list(officialDir)) {
+      svgs = s.filter(x -> x.getFileName().toString().endsWith(".svg")).sorted().toList();
+    }
+    for (Path p : svgs) {
+      byte[] head = new byte[600];
+      try (var in = Files.newInputStream(p)) {
+        int n = in.read(head);
+        return new String(head, 0, Math.max(0, n), StandardCharsets.UTF_8).contains("data-diagram-type=\"SEQUENCE\"");
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Renders the corpus files whose official output is a sequence diagram. Returns the directory of symlinked
+   * official files used as the comparator's official root (only the sequence files).
+   */
+  public static Path renderCorpus(Path corpus, Path work) throws IOException {
+    Path official = corpus.resolve("official");
+    Path src = corpus.resolve("src");
+    Path offSeq = work.resolve("official-seq");
+    Path ours = work.resolve("ours-corpus");
+    deleteTree(offSeq);
+    deleteTree(ours);
+    JdkTextMeasurer m = new JdkTextMeasurer();
+    List<Path> jsons;
+    try (Stream<Path> s = Files.walk(official)) {
+      jsons = s.filter(p -> p.getFileName().toString().equals("oracle.json")).sorted().toList();
+    }
+    for (Path j : jsons) {
+      Path dir = j.getParent();
+      Path rel = official.relativize(dir);
+      Path source = src.resolve(rel);
+      if (!Files.isRegularFile(source) || !isSequence(dir)) {
+        continue;
+      }
+      Path od = offSeq.resolve(rel);
+      Files.createDirectories(od);
+      List<Path> files;
+      try (Stream<Path> s = Files.list(dir)) {
+        files = s.toList();
+      }
+      for (Path f : files) {
+        Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
+      }
+      try {
+        renderSource(source, rel.toString().replace('\\', '/'), src, ours.resolve(rel), m);
+      } catch (IOException | RuntimeException e) {
+        Files.createDirectories(ours.resolve(rel));
+      }
+    }
+    return offSeq;
+  }
+
+  static void deleteTree(Path p) throws IOException {
+    if (!Files.exists(p)) {
+      return;
+    }
+    List<Path> all;
+    try (Stream<Path> s = Files.walk(p)) {
+      all = s.sorted(java.util.Comparator.reverseOrder()).toList();
+    }
+    for (Path x : all) {
+      Files.delete(x);
+    }
+  }
+
+  /** Runs the comparator and returns the run. */
+  public static SuiteRunner.Run compare(String suite, Path official, Path ours, Path out, boolean raster)
+      throws IOException {
+    System.setProperty("java.awt.headless", "true");
+    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), raster, false, 4);
+    SuiteRunner.Run run = runner.run(suite, official, ours, out.resolve("diff").resolve(suite), null);
+    run.scorecard().write(out.resolve("scorecard-" + suite + ".json"), Tolerances.defaults());
+    HtmlReport.write(out.resolve("report-" + suite), suite, run.scorecard(), run.results(), run.warnings());
+    return run;
+  }
+
+  /** Command line: {@code SequenceSuite OUTDIR [features] [publisher] [corpus CORPUSDIR] [--no-raster]}. */
+  public static void main(String[] args) throws IOException {
+    Path out = Path.of(args[0]);
+    Path repo = Path.of("").toAbsolutePath();
+    while (repo != null && !Files.isDirectory(repo.resolve("testdata").resolve("features"))) {
+      repo = repo.getParent();
+    }
+    boolean raster = true;
+    List<String> what = new ArrayList<>();
+    Path corpus = null;
+    for (int i = 1; i < args.length; i++) {
+      switch (args[i]) {
+        case "--no-raster" -> raster = false;
+        case "corpus" -> {
+          what.add("corpus");
+          corpus = Path.of(args[++i]);
+        }
+        default -> what.add(args[i]);
+      }
+    }
+    for (String w : what) {
+      switch (w) {
+        case "features" -> {
+          Path root = repo.resolve("testdata/features/sequence");
+          Path ours = out.resolve("ours-features");
+          deleteTree(ours);
+          renderCases(root, ours);
+          print("features", compare("features-sequence", root, ours, out, raster));
+        }
+        case "publisher" -> {
+          Path root = repo.resolve("testdata/publisher");
+          Path ours = out.resolve("ours-publisher");
+          deleteTree(ours);
+          renderCases(root, ours);
+          print("publisher", compare("publisher", root, ours, out, raster));
+        }
+        case "corpus" -> {
+          Path off = renderCorpus(corpus, out);
+          print("corpus", compare("corpus", off, out.resolve("ours-corpus"), out, raster));
+        }
+        default -> {
+          if (w.startsWith("src:")) {
+            Path f = Path.of(w.substring(4)).toAbsolutePath();
+            renderSource(f, f.getFileName().toString(), f.getParent(), out.resolve("ours-src"), new JdkTextMeasurer());
+          } else {
+            throw new IllegalArgumentException(w);
+          }
+        }
+      }
+    }
+  }
+
+  private static void print(String name, SuiteRunner.Run run) {
+    System.out.println(name + ": " + run.scorecard().totals());
+  }
+}
