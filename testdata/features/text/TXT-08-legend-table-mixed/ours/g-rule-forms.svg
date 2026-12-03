@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:81px;height:338px;background:#FFF;" width="81px" height="338px" viewBox="0 0 81 338" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="51">
+<rect x="14.751" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="29.751" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M35.076,33.653 Q33.291,34.45,30.818,34.45 Q27.796,34.45,26.111,32.748 Q24.426,31.046,24.426,28 Q24.426,24.896,26.124,23.223 Q27.821,21.55,30.967,21.55 Q32.976,21.55,34.96,22.023 L34.96,24.024 Q32.71,23.235,31.191,23.235 Q29.249,23.235,28.195,24.468 Q27.14,25.701,27.14,27.967 Q27.14,30.191,28.273,31.437 Q29.407,32.682,31.424,32.682 Q33.233,32.682,35.076,31.769 Z" fill="#000"/>
+<text x="43.751" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="15.751" y1="44" x2="55.411" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="15.751" y1="52" x2="55.411" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="53">
+<rect x="12" y="82" width="50.503" height="237.859" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="17" y="100.535" fill="#000" font-size="14">a</text>
+<text x="17" y="117.023" fill="#000" font-size="14" textLength="16.201">--</text>
+<text x="17" y="133.512" fill="#000" font-size="14">b</text>
+<text x="17" y="150" fill="#000" font-size="14" textLength="24.302">---</text>
+<text x="17" y="166.488" fill="#000" font-size="14">c</text>
+<line x1="12" y1="174.441" x2="62.503" y2="174.441" style="stroke:#000;stroke-width:1;"/>
+<text x="17" y="192.977" fill="#000" font-size="14">d</text>
+<text x="17" y="209.465" fill="#000" font-size="14" text-decoration="line-through">-</text>
+<text x="17" y="225.953" fill="#000" font-size="14">e</text>
+<text x="17" y="242.441" fill="#000" font-size="14" text-decoration="line-through">-</text>
+<text x="25.101" y="242.441" fill="#000" font-size="14" textLength="32.402">----</text>
+<text x="17" y="258.93" fill="#000" font-size="14">f</text>
+<line x1="12" y1="266.883" x2="62.503" y2="266.883" style="stroke:#000;stroke-width:1;"/>
+<line x1="12" y1="268.883" x2="62.503" y2="268.883" style="stroke:#000;stroke-width:1;"/>
+<text x="17" y="285.418" fill="#000" font-size="14">g</text>
+<line x1="12" y1="293.371" x2="62.503" y2="293.371" style="stroke:#000;stroke-width:1;stroke-dasharray:1,2;"/>
+<text x="17" y="311.906" fill="#000" font-size="14">h</text>
+</g>
+</g>
+</svg>

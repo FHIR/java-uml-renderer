@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:92px;height:162px;background:#FFF;" width="92px" height="162px" viewBox="0 0 92 162" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="1">
+<rect x="20.281" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="35.281" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M40.606,33.653 Q38.821,34.45,36.348,34.45 Q33.326,34.45,31.641,32.748 Q29.956,31.046,29.956,28 Q29.956,24.896,31.654,23.223 Q33.351,21.55,36.497,21.55 Q38.506,21.55,40.49,22.023 L40.49,24.024 Q38.24,23.235,36.721,23.235 Q34.779,23.235,33.725,24.468 Q32.67,25.701,32.67,27.967 Q32.67,30.191,33.803,31.437 Q34.937,32.682,36.954,32.682 Q38.763,32.682,40.606,31.769 Z" fill="#000"/>
+<text x="49.281" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="21.281" y1="44" x2="60.94" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="21.281" y1="52" x2="60.94" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="7">
+<rect x="12" y="82" width="61.563" height="61.109" fill="#FFFFE0" style="stroke:#F00;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="23.328" y="108.336" fill="#00F" font-size="20">a</text>
+<text x="49.646" y="108.336" fill="#00F" font-size="20">b</text>
+<text x="23.592" y="131.891" fill="#00F" font-size="20" font-weight="700">h</text>
+<text x="49.91" y="131.891" fill="#00F" font-size="20" font-weight="700">i</text>
+<line x1="17" y1="89" x2="68.563" y2="89" style="stroke:#00F;stroke-width:1;"/>
+<line x1="17" y1="112.555" x2="68.563" y2="112.555" style="stroke:#00F;stroke-width:1;"/>
+<line x1="17" y1="136.109" x2="68.563" y2="136.109" style="stroke:#00F;stroke-width:1;"/>
+<line x1="17" y1="89" x2="17" y2="136.109" style="stroke:#00F;stroke-width:1;"/>
+<line x1="43.318" y1="89" x2="43.318" y2="136.109" style="stroke:#00F;stroke-width:1;"/>
+<line x1="68.563" y1="89" x2="68.563" y2="136.109" style="stroke:#00F;stroke-width:1;"/>
+</g>
+</g>
+</svg>

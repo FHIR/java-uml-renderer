@@ -5,10 +5,10 @@
 <rect x="6" y="12" width="60.188" height="105.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <line x1="6" y1="38.488" x2="66.188" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="31.265" y="30.535" fill="#000" font-size="14">A</text>
-<line x1="11" y1="64.977" x2="51.188" y2="64.977" style="stroke:#181818;stroke-width:1;"/>
-<line x1="11" y1="91.465" x2="51.188" y2="91.465" style="stroke:#181818;stroke-width:1;"/>
 <text x="11" y="57.023" fill="#000" font-size="14" textLength="40.188">above</text>
+<line x1="11" y1="64.977" x2="51.188" y2="64.977" style="stroke:#181818;stroke-width:1;"/>
 <text x="11" y="83.512" fill="#000" font-size="14" textLength="40.045">below</text>
+<line x1="11" y1="91.465" x2="51.188" y2="91.465" style="stroke:#181818;stroke-width:1;"/>
 <text x="11" y="110" fill="#000" font-size="14" textLength="21.062">tail</text>
 </g>
 </g>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:145px;height:169px;background:#FFF;" width="145px" height="169px" viewBox="0 0 145 169" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="17">
+<rect x="46.802" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="61.802" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M67.127,33.653 Q65.342,34.45,62.869,34.45 Q59.847,34.45,58.162,32.748 Q56.477,31.046,56.477,28 Q56.477,24.896,58.175,23.223 Q59.872,21.55,63.018,21.55 Q65.027,21.55,67.011,22.023 L67.011,24.024 Q64.761,23.235,63.242,23.235 Q61.3,23.235,60.246,24.468 Q59.191,25.701,59.191,27.967 Q59.191,30.191,60.324,31.437 Q61.458,32.682,63.475,32.682 Q65.284,32.682,67.127,31.769 Z" fill="#000"/>
+<text x="75.802" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="47.802" y1="44" x2="87.461" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="47.802" y1="52" x2="87.461" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="19">
+<rect x="12" y="82" width="114.604" height="68.176" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="17" y="104.402" fill="#000" font-size="18" textLength="77.73" font-weight="700">Legende</text>
+<rect x="17" y="110.199" width="26.578" height="16.488" fill="#D3D3D3" style="stroke:none;"/>
+<text x="17" y="123.734" fill="#000" font-size="14" textLength="26.578">      </text>
+<text x="48.008" y="123.734" fill="#000" font-size="14" textLength="69.166">Abgeleitet</text>
+<rect x="17" y="126.688" width="26.578" height="16.488" fill="#90EE90" style="stroke:none;"/>
+<text x="17" y="140.223" fill="#000" font-size="14" textLength="22.148">     </text>
+<text x="48.008" y="140.223" fill="#000" font-size="14" textLength="42.205">Modul</text>
+<line x1="17" y1="110.199" x2="121.604" y2="110.199" style="stroke:#000;stroke-width:1;"/>
+<line x1="17" y1="126.688" x2="121.604" y2="126.688" style="stroke:#000;stroke-width:1;"/>
+<line x1="17" y1="143.176" x2="121.604" y2="143.176" style="stroke:#000;stroke-width:1;"/>
+<line x1="17" y1="110.199" x2="17" y2="143.176" style="stroke:#000;stroke-width:1;"/>
+<line x1="43.578" y1="110.199" x2="43.578" y2="143.176" style="stroke:#000;stroke-width:1;"/>
+<line x1="121.604" y1="110.199" x2="121.604" y2="143.176" style="stroke:#000;stroke-width:1;"/>
+</g>
+</g>
+</svg>

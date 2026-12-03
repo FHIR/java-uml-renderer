@@ -10,16 +10,16 @@
 </g>
 <g class="participant participant-head" data-qualified-name="X" data-entity-uid="part1" id="part1-head" data-source-line="1">
 <rect x="10" y="10" width="112.417" height="61.688" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<line x1="10" y1="43.199" x2="122.417" y2="43.199" style="stroke:#181818;stroke-width:1;"/>
 <text x="45.225" y="34.402" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
+<line x1="10" y1="43.199" x2="122.417" y2="43.199" style="stroke:#181818;stroke-width:1;"/>
 <text x="17" y="61.734" fill="#000" font-size="14" textLength="32.047" font-weight="700">bold</text>
 <text x="53.477" y="61.734" fill="#000" font-size="14" textLength="25.231">and</text>
 <text x="83.138" y="61.734" fill="#000" font-size="14" textLength="32.279" font-style="italic">italic</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="X" data-entity-uid="part1" id="part1-tail" data-source-line="1">
 <rect x="10" y="132.998" width="112.417" height="61.688" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<line x1="10" y1="166.197" x2="122.417" y2="166.197" style="stroke:#181818;stroke-width:1;"/>
 <text x="45.225" y="157.4" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
+<line x1="10" y1="166.197" x2="122.417" y2="166.197" style="stroke:#181818;stroke-width:1;"/>
 <text x="17" y="184.732" fill="#000" font-size="14" textLength="32.047" font-weight="700">bold</text>
 <text x="53.477" y="184.732" fill="#000" font-size="14" textLength="25.231">and</text>
 <text x="83.138" y="184.732" fill="#000" font-size="14" textLength="32.279" font-style="italic">italic</text>

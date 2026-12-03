@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:418px;height:143px;background:#FFF;" width="418px" height="143px" viewBox="0 0 418 143" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="29">
+<rect x="183.326" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="198.326" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M203.651,33.653 Q201.866,34.45,199.393,34.45 Q196.371,34.45,194.686,32.748 Q193.001,31.046,193.001,28 Q193.001,24.896,194.699,23.223 Q196.396,21.55,199.542,21.55 Q201.551,21.55,203.535,22.023 L203.535,24.024 Q201.285,23.235,199.766,23.235 Q197.824,23.235,196.77,24.468 Q195.715,25.701,195.715,27.967 Q195.715,30.191,196.848,31.437 Q197.982,32.682,199.999,32.682 Q201.808,32.682,203.651,31.769 Z" fill="#000"/>
+<text x="212.326" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="184.326" y1="44" x2="223.985" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="184.326" y1="52" x2="223.985" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="31">
+<rect x="12" y="82" width="387.651" height="42.977" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="17" y="100.535" fill="#000" font-size="14">a</text>
+<text x="24.731" y="100.535" fill="#000" font-size="14"> </text>
+<text x="29.161" y="100.535" fill="#000" font-size="14">b</text>
+<text x="42.402" y="100.535" fill="#000" font-size="14" textLength="340.02">&lt;back:#ff0&gt;c&lt;/back&gt; &lt;back:#yellow&gt;d&lt;/back&gt;</text>
+<text x="386.852" y="100.535" fill="#000" font-size="14">e</text>
+<text x="17" y="117.023" fill="#F00" font-size="14">f</text>
+<text x="22.147" y="117.023" fill="#000" font-size="14"> </text>
+<text x="26.577" y="117.023" fill="#F00" font-size="14">g</text>
+<text x="35.307" y="117.023" fill="#000" font-size="14"> </text>
+<text x="39.736" y="117.023" fill="#F00" font-size="14">h</text>
+</g>
+</g>
+</svg>
