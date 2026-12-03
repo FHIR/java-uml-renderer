@@ -324,9 +324,9 @@ One element model and one layout for all three: boxes of different shapes, neste
 | MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Spec |
 | MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | Spec |
 | WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Spec |
-| JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Spec |
-| JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Spec |
-| JSN-03 | `#highlight` in JSON | — | — | P3 | Spec |
+| JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Done (WP-2.7: all 26 probes pass T0 to T2, corpus JSON files T0 and T1 100%; one large nested file is placed 45 px off, see [decision 0400](decisions/0400-data-diagrams.md)) |
+| JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Done (WP-2.7: all 20 probes pass T0 to T2, the corpus file passes; subset in [decision 0400](decisions/0400-data-diagrams.md)) |
+| JSN-03 | `#highlight` in JSON | — | — | P3 | Done (WP-2.7: one row highlight per path; the corpus resource examples match T1) |
 
 ## 14. Graph layout engine (M3–M4)
 

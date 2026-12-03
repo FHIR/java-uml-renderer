@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="YAML" style="width:212px;height:83px;background:#FFF;" width="212px" height="83px" viewBox="0 0 212 83" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="30.244" width="135.329" height="40.977" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="15" y="45.779" fill="#000" font-size="14" textLength="22.695" font-weight="700">list</text>
+<text x="56.083" y="45.779" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="51.083" y1="30.244" x2="51.083" y2="50.732" style="stroke:#000;stroke-width:1;"/>
+<line x1="10" y1="50.732" x2="145.329" y2="50.732" style="stroke:#000;stroke-width:1;"/>
+<text x="15" y="66.268" fill="#000" font-size="14" textLength="31.083" font-weight="700">map</text>
+<text x="56.083" y="66.268" fill="#000" font-size="14" textLength="84.246">{k: v, k2: v2}</text>
+<line x1="51.083" y1="50.732" x2="51.083" y2="71.221" style="stroke:#000;stroke-width:1;"/>
+<rect x="10" y="30.244" width="135.329" height="40.977" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="182" y="10" width="18.586" height="61.465" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="187" y="25.535" fill="#000" font-size="14">x</text>
+<line x1="182" y1="30.488" x2="200.586" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<text x="187" y="46.023" fill="#000" font-size="14">y</text>
+<line x1="182" y1="50.977" x2="200.586" y2="50.977" style="stroke:#000;stroke-width:1;"/>
+<text x="187" y="66.512" fill="#000" font-size="14">z</text>
+<rect x="182" y="10" width="18.586" height="61.465" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<path d="M133,40.732 L146,40.732 C155.456,40.732,165.629,40.732,174.655,40.732" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M174.655,43.75 L176.919,40.732 L174.655,37.714 L182.2,40.732 L174.655,43.75" fill="#000"/>
+<ellipse cx="133" cy="40.732" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+</svg>

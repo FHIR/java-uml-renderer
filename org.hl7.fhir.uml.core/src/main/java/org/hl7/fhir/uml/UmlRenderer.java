@@ -27,6 +27,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.hl7.fhir.uml.data.DataRenderer;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
@@ -133,6 +134,10 @@ public final class UmlRenderer {
     if (pr.hasErrors()) {
       return;
     }
+    if (block.kind().equals("json") || block.kind().equals("yaml")) {
+      renderData(block, name, pr, lim, images, issues);
+      return;
+    }
     if (!block.kind().equals("uml")) {
       issues.add(Issue.error(block.file(), block.startLine(),
           "The diagram type '@start" + block.kind() + "' is not yet supported"));
@@ -160,6 +165,15 @@ public final class UmlRenderer {
             "This diagram type is not yet supported (only sequence diagrams can be rendered)"));
       }
       default -> throw new IllegalStateException(String.valueOf(r.outcome()));
+    }
+  }
+
+  private void renderData(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim,
+      List<RenderedImage> images, List<Issue> issues) {
+    DataRenderer.Result r = DataRenderer.render(pr, block.kind().equals("yaml"), lim, measurer);
+    issues.addAll(r.issues());
+    if (r.ok()) {
+      images.add(new RenderedImage(name.fileName(0), r.svg()));
     }
   }
 

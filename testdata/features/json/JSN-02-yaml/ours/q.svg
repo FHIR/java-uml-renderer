@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="YAML" style="width:198px;height:72px;background:#FFF;" width="198px" height="72px" viewBox="0 0 198 72" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="30.244" width="41.519" height="20.488" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="15" y="45.779" fill="#000" font-size="14" font-weight="700">a</text>
+<text x="33.23" y="45.779" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="28.23" y1="30.244" x2="28.23" y2="50.732" style="stroke:#000;stroke-width:1;"/>
+<rect x="10" y="30.244" width="41.519" height="20.488" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="89" y="20" width="23.289" height="40.977" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="94" y="35.535" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="89" y1="40.488" x2="112.289" y2="40.488" style="stroke:#000;stroke-width:1;"/>
+<text x="94" y="56.023" fill="#000" font-size="14">z</text>
+<rect x="89" y="20" width="23.289" height="40.977" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="149" y="10" width="37.124" height="40.977" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="154" y="25.535" fill="#000" font-size="14" font-weight="700">x</text>
+<text x="172.271" y="25.535" fill="#000" font-size="14">1</text>
+<line x1="167.271" y1="10" x2="167.271" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<line x1="149" y1="30.488" x2="186.124" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<text x="154" y="46.023" fill="#000" font-size="14" font-weight="700">y</text>
+<text x="172.271" y="46.023" fill="#000" font-size="14">2</text>
+<line x1="167.271" y1="30.488" x2="167.271" y2="50.977" style="stroke:#000;stroke-width:1;"/>
+<rect x="149" y="10" width="37.124" height="40.977" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<path d="M100,30.488 L113,30.488 C122.456,30.488,132.629,30.488,141.655,30.488" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M141.655,33.506 L143.919,30.488 L141.655,27.47 L149.2,30.488 L141.655,33.506" fill="#000"/>
+<ellipse cx="100" cy="30.488" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+<path d="M40,40.488 L53,40.488 C62.456,40.488,72.629,40.488,81.655,40.488" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M81.655,43.506 L83.919,40.488 L81.655,37.47 L89.2,40.488 L81.655,43.506" fill="#000"/>
+<ellipse cx="40" cy="40.488" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+</svg>

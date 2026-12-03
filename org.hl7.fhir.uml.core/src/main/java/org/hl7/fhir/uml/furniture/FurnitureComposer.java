@@ -69,7 +69,6 @@ public final class FurnitureComposer {
   private static final double LEGEND_PAD = 5;
   private static final double LEGEND_RADIUS = 7.5;
   private static final double LEGEND_FRAME_EXTRA = 4;
-  private static final double SIDE_PAD = 15;
   private static final double CAPTION_GAP = 14;
   private static final double CAPTION_TO_FOOTER = 2;
   private static final double LEGEND_TO_FOOTER = 13;
@@ -137,10 +136,10 @@ public final class FurnitureComposer {
       double bodyFrame = canvasW - metrics.frameTrim();
       double frame = bodyFrame;
       if (tl != null) {
-        frame = Math.max(frame, tl.width() + 2 * SIDE_PAD);
+        frame = Math.max(frame, tl.width() + 2 * metrics.sidePad());
       }
       if (cl != null) {
-        frame = Math.max(frame, cl.width() + 2 * SIDE_PAD);
+        frame = Math.max(frame, cl.width() + 2 * metrics.sidePad());
       }
       if (hl != null) {
         frame = Math.max(frame, hl.width() + 2 * inset);
@@ -149,7 +148,7 @@ public final class FurnitureComposer {
         frame = Math.max(frame, fl.width() + 2 * inset);
       }
       if (ll != null) {
-        frame = Math.max(frame, legendW + LEGEND_FRAME_EXTRA + 2 * SIDE_PAD);
+        frame = Math.max(frame, legendW + LEGEND_FRAME_EXTRA + 2 * metrics.sidePad());
       }
       double shiftX = Math.max(0, (frame - bodyFrame) / 2);
 

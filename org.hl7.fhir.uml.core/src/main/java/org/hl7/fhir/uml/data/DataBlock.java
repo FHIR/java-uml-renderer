@@ -1,0 +1,120 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.data;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.model.CommonCommandParser;
+import org.hl7.fhir.uml.model.CommonCommands;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.style.SkinparamReader;
+import org.hl7.fhir.uml.style.SkinparamStore;
+
+/**
+ * One preprocessed {@code @startjson} or {@code @startyaml} block taken apart: the data value (absent when the text is
+ * not data of the language), the {@code #highlight} paths, the {@code <style>} settings, and the skinparams and common
+ * commands (title, header, ...) that were written around the data.
+ *
+ * @param yaml true for {@code @startyaml}
+ * @param value the data, or null when the body is not valid (the diagram then shows a one-line message)
+ * @param highlights each {@code #highlight} path as its list of keys
+ * @param style the {@code <style>} settings
+ * @param skinparams the skinparams that were set
+ * @param commands the common commands
+ */
+public record DataBlock(boolean yaml, DataValue value, List<List<String>> highlights, DataStyle style,
+    SkinparamStore skinparams, CommonCommands commands) {
+
+  private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*#\\s*highlight\\s+(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+
+  /** Reads a block. {@code yaml} says which language the body is. Never throws. */
+  public static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
+    SkinparamStore sp = new SkinparamStore();
+    SkinparamReader reader = new SkinparamReader(sp);
+    CommonCommandParser common = new CommonCommandParser();
+    List<List<String>> highlights = new ArrayList<>();
+    List<String> styleLines = new ArrayList<>();
+    List<String> data = new ArrayList<>();
+    boolean inStyle = false;
+    boolean quotedTitle = false;
+    for (SourceLine sl : pre.lines()) {
+      String t = sl.text();
+      String stripped = t.strip();
+      if (inStyle) {
+        if (stripped.equalsIgnoreCase("</style>")) {
+          inStyle = false;
+        } else {
+          styleLines.add(t);
+        }
+        continue;
+      }
+      if (stripped.equalsIgnoreCase("<style>")) {
+        inStyle = true;
+        continue;
+      }
+      Matcher h = HIGHLIGHT.matcher(t);
+      if (h.matches()) {
+        highlights.add(path(h.group(1)));
+        continue;
+      }
+      if (stripped.startsWith("!")) {
+        continue;
+      }
+      if (reader.accept(sl.line(), t) || common.accept(sl.line(), t)) {
+        quotedTitle |= QUOTED_TITLE.matcher(t).matches();
+        continue;
+      }
+      data.add(t);
+    }
+    reader.finish();
+    common.finish();
+    int maxValues = Math.max(1, limits.maxElements());
+    Optional<DataValue> v = yaml ? YamlReader.read(data, maxValues)
+        : JsonReader.read(String.join("\n", data), maxValues);
+    CommonCommands cc = common.build();
+    if (quotedTitle && cc.title() != null) {
+      // unlike the other diagram types, a data diagram keeps the quotes of a quoted title
+      CommonCommands.FurnitureText t = cc.title();
+      cc = new CommonCommands(new CommonCommands.FurnitureText("\"" + t.text() + "\"", t.align(), t.sourceLine()),
+          cc.header(), cc.footer(), cc.caption(), cc.legend(), cc.scale(), cc.visibilities());
+    }
+    return new DataBlock(yaml, v.orElse(null), highlights, DataStyle.read(styleLines, yaml), sp, cc);
+  }
+
+  private static List<String> path(String text) {
+    List<String> out = new ArrayList<>();
+    Matcher m = QUOTED.matcher(text);
+    while (m.find()) {
+      out.add(m.group(1).replace("\\\"", "\"").replace("\\\\", "\\"));
+    }
+    return out;
+  }
+}
