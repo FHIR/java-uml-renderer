@@ -368,8 +368,11 @@ public final class FurnitureComposer {
         .map(c -> Paint.orElse(c.toSvg(), Paint.BLACK)).orElse(Paint.BLACK);
     double thickness = style.number("legendborderthickness", Selector.NONE).orElse(1);
     List<Element> kids = new ArrayList<>();
-    kids.add(Rect.rounded(x, top, w, h, radius, radius, fill,
-        Stroke.of(border, thickness)));
+    // a zero border thickness draws no frame at all, fill included (corpus smart-ig-starter-kit style.iuml, 11 files)
+    if (thickness > 0) {
+      kids.add(Rect.rounded(x, top, w, h, radius, radius, fill,
+          Stroke.of(border, thickness)));
+    }
     kids.addAll(plainSpaces(
         TextDrawing.draw(ll, x + metrics.legendPad(), top + metrics.legendPad(), look.fill, m)));
     return group("legend", legend.sourceLine(), kids);

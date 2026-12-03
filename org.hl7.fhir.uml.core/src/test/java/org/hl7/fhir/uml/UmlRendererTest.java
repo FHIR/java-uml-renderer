@@ -149,12 +149,18 @@ class UmlRendererTest {
     assertEquals(3, i.line());
     assertTrue(i.message().contains("not yet supported"), i.message());
 
+  }
+
+  @Test
+  void classDiagramsRenderToOneMarkedImage() {
     RenderResult c = render(uml("class Foo {\n  +bar()\n}\nFoo --> Baz"));
-    assertTrue(c.images().isEmpty());
-    Issue ci = c.issues().get(0);
-    assertTrue(ci.isError());
-    assertEquals(1, ci.line());
-    assertTrue(ci.message().contains("not yet supported"), ci.message());
+    assertFalse(c.hasErrors(), c.issues().toString());
+    assertEquals(1, c.images().size());
+    String svg = c.images().get(0).svg();
+    assertTrue(svg.contains("data-diagram-type=\"CLASS\""), svg);
+    assertTrue(svg.contains("data-qualified-name=\"Foo\""), svg);
+    assertTrue(svg.contains("data-qualified-name=\"Baz\""), svg);
+    assertTrue(svg.contains("class=\"link\""), svg);
   }
 
   @Test

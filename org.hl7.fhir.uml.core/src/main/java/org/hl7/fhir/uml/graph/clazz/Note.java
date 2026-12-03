@@ -38,10 +38,17 @@ import org.hl7.fhir.uml.source.SourceLine;
  * @param colour    the colour as written, or empty
  * @param link      the {@code [[...]]} written on the note line, or null
  * @param lines     the text lines, raw
+ * @param group     id of the package block the note was written in, or empty
  * @param source    where it was written
  */
 public record Note(Placement placement, String target, boolean onLink, String alias, String colour,
-    Link link, List<String> lines, SourceLine source) {
+    Link link, List<String> lines, String group, SourceLine source) {
+
+  /** A note written outside any package block. */
+  public Note(Placement placement, String target, boolean onLink, String alias, String colour, Link link,
+      List<String> lines, SourceLine source) {
+    this(placement, target, onLink, alias, colour, link, lines, "", source);
+  }
 
   /** Placement words. */
   public enum Placement {
@@ -53,5 +60,6 @@ public record Note(Placement placement, String target, boolean onLink, String al
     target = target == null ? "" : target;
     alias = alias == null ? "" : alias;
     colour = colour == null ? "" : colour;
+    group = group == null ? "" : group;
   }
 }

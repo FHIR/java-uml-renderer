@@ -1,0 +1,439 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.graph.clazz;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.Fill;
+import org.hl7.fhir.uml.style.ResolvedFont;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.text.FontSpec;
+
+/**
+ * The look of class diagram elements: colours, strokes and fonts from the default look, skinparams (flat, block and
+ * stereotype-scoped) and inline colours written on a declaration (class.md sections 1, 9, 11; defaults.md section 6).
+ */
+final class ClassLook {
+
+  static final Paint LINE = Paint.of("#181818");
+
+  private final StyleResolver r;
+  private final boolean monochrome;
+
+  ClassLook(StyleResolver r) {
+    this.r = r;
+    this.monochrome = r.bool("monochrome", Selector.NONE, false);
+  }
+
+  StyleResolver resolver() {
+    return r;
+  }
+
+  static Selector sel(List<Stereotype> st) {
+    List<String> names = new ArrayList<>();
+    for (Stereotype s : st) {
+      if (!s.text().isEmpty()) {
+        names.add(s.text());
+      }
+    }
+    return Selector.NONE.withStereotypes(names);
+  }
+
+  // ------------------------------------------------------------------ entities
+
+  /** The skinparam prefix of an entity kind: {@code class}, {@code object}, ... */
+  static String prefix(EntityKind k) {
+    return switch (k) {
+      case OBJECT, MAP -> "object";
+      case DIAMOND, CIRCLE -> "class";
+      default -> "class";
+    };
+  }
+
+  Paint entityFill(Entity e, InlineStyle inline) {
+    if (inline != null && inline.fill() != null) {
+      return inline.fill();
+    }
+    Selector s = sel(e.stereotypes());
+    String p = prefix(e.kind());
+    Paint v = fill(p + "backgroundcolor", s);
+    if (v == null && !p.equals("class")) {
+      v = fill("classbackgroundcolor", s);
+    }
+    return v == null ? Paint.of("#F1F1F1") : v;
+  }
+
+  Stroke entityStroke(Entity e, InlineStyle inline) {
+    Selector s = sel(e.stereotypes());
+    String p = prefix(e.kind());
+    Paint c = colour(p + "bordercolor", s);
+    if (c == null) {
+      c = colour("classbordercolor", s);
+    }
+    if (c == null) {
+      c = LINE;
+    }
+    double w = r.number(p + "borderthickness", s).orElse(r.number("classborderthickness", s).orElse(0.5));
+    double[] dash = null;
+    if (inline != null) {
+      if (inline.line() != null) {
+        c = inline.line();
+      }
+      if (inline.lineWidth() > 0) {
+        w = inline.lineWidth();
+      }
+      dash = inline.dash();
+    }
+    return new Stroke(c, w, dash, false);
+  }
+
+  Paint headerFill(Entity e) {
+    return fill("classheaderbackgroundcolor", sel(e.stereotypes()));
+  }
+
+  double roundCorner() {
+    OptionalDouble v = r.number("roundcorner", Selector.NONE);
+    return v.isPresent() && v.getAsDouble() >= 0 ? v.getAsDouble() / 2 : 2.5;
+  }
+
+  FontSpec nameFont(Entity e) {
+    return font("class", sel(e.stereotypes()), 14);
+  }
+
+  Paint nameColour(Entity e, InlineStyle inline) {
+    if (inline != null && inline.text() != null) {
+      return inline.text();
+    }
+    return fontColour("class", sel(e.stereotypes()));
+  }
+
+  FontSpec memberFont(Entity e) {
+    return font("classattribute", sel(e.stereotypes()), 14);
+  }
+
+  Paint memberColour(Entity e, InlineStyle inline) {
+    if (inline != null && inline.text() != null) {
+      return inline.text();
+    }
+    return fontColour("classattribute", sel(e.stereotypes()));
+  }
+
+  FontSpec stereoFont(Entity e) {
+    FontSpec f = font("classstereotype", sel(e.stereotypes()), 12);
+    return f;
+  }
+
+  Paint stereoColour(Entity e) {
+    return fontColour("classstereotype", sel(e.stereotypes()));
+  }
+
+  /** Visibility icon size ({@code classAttributeIconSize}); 10 by default. */
+  double iconSize() {
+    return r.number("classattributeiconsize", Selector.NONE).orElse(10);
+  }
+
+  Paint spotFill(Entity e, EntityKind k) {
+    String key = switch (k) {
+      case INTERFACE -> "interface";
+      case ABSTRACT_CLASS -> "abstract";
+      case ENUM -> "enum";
+      case ANNOTATION -> "annotation";
+      default -> "class";
+    };
+    if (monochrome) {
+      return Paint.of("#C2C2C2");
+    }
+    String letter = String.valueOf(spotLetter(k));
+    Paint user = fill("stereotype" + letter.toLowerCase(Locale.ROOT) + "backgroundcolor", sel(e.stereotypes()));
+    if (user != null) {
+      return user;
+    }
+    return switch (k) {
+      case EXCEPTION -> Paint.of("#D94321");
+      case METACLASS -> Paint.of("#CCC");
+      case STEREOTYPE -> Paint.of("#F7F");
+      case STRUCT, PROTOCOL -> Paint.of("#F1F1F1");
+      default -> r.string("look.class.icon." + key).map(v -> Paint.orElse(v, null)).orElse(Paint.of("#ADD1B2"));
+    };
+  }
+
+  static char spotLetter(EntityKind k) {
+    return switch (k) {
+      case INTERFACE -> 'I';
+      case ABSTRACT_CLASS -> 'A';
+      case ENUM -> 'E';
+      case ANNOTATION -> '@';
+      case EXCEPTION -> 'X';
+      case METACLASS -> 'M';
+      case STEREOTYPE -> 'S';
+      case STRUCT -> 'S';
+      case PROTOCOL -> 'P';
+      case ENTITY -> 'E';
+      default -> 'C';
+    };
+  }
+
+  // ------------------------------------------------------------------ links, notes, packages
+
+  Paint arrowColour(List<Stereotype> st) {
+    Paint c = colour("arrowcolor", sel(st));
+    return c == null ? LINE : c;
+  }
+
+  double arrowThickness() {
+    return r.number("arrowthickness", Selector.NONE).orElse(1);
+  }
+
+  FontSpec arrowFont() {
+    return font("arrow", Selector.NONE, 13);
+  }
+
+  Paint arrowFontColour() {
+    return fontColour("arrow", Selector.NONE);
+  }
+
+  Paint noteFill(String inlineColour) {
+    if (inlineColour != null && !inlineColour.isEmpty()) {
+      Paint p = parsePaint(inlineColour);
+      if (p != null) {
+        return p;
+      }
+    }
+    Paint p = fill("notebackgroundcolor", Selector.NONE);
+    return p == null ? Paint.of("#FEFFDD") : p;
+  }
+
+  Stroke noteStroke() {
+    Paint c = colour("notebordercolor", Selector.NONE);
+    double w = r.number("noteborderthickness", Selector.NONE).orElse(0.5);
+    return Stroke.of(c == null ? LINE : c, w);
+  }
+
+  FontSpec noteFont() {
+    return font("note", Selector.NONE, 13);
+  }
+
+  Paint noteFontColour() {
+    return fontColour("note", Selector.NONE);
+  }
+
+  FontSpec packageFont(List<Stereotype> st) {
+    FontSpec f = font("package", sel(st), 14);
+    if (!r.string("packagefontstyle", sel(st)).isPresent()) {
+      f = f.withBold(true);
+    }
+    return f;
+  }
+
+  Paint packageFontColour(List<Stereotype> st) {
+    return fontColour("package", sel(st));
+  }
+
+  /** The package fill: inline colour, else {@code packageBackgroundColor} only when the user sets it, else none. */
+  Paint packageFill(Group g) {
+    if (!g.colour().isEmpty()) {
+      Paint p = InlineStyle.parse(g.colour()).fill();
+      if (p != null) {
+        return p;
+      }
+    }
+    Optional<Fill> f = r.userFill("packagebackgroundcolor", sel(g.stereotypes()));
+    return f.map(ClassLook::paint).orElse(Paint.NONE);
+  }
+
+  Paint packageBorder(Group g, boolean styled) {
+    Paint c = r.userSets("packagebordercolor", sel(g.stereotypes())) ? colour("packagebordercolor",
+        sel(g.stereotypes())) : null;
+    if (c != null) {
+      return c;
+    }
+    return styled ? LINE : Paint.BLACK;
+  }
+
+  String packageStyle() {
+    return r.string("packagestyle", Selector.NONE).orElse("").strip().toLowerCase(Locale.ROOT);
+  }
+
+  // ------------------------------------------------------------------ helpers
+
+  FontSpec font(String prefix, Selector s, double dflt) {
+    ResolvedFont f = r.font(prefix, s);
+    double size = f.size();
+    String family = f.name() == null || f.name().isBlank() ? FontSpec.DEFAULT_FAMILY : f.name();
+    return new FontSpec(family, size > 0 ? size : dflt, f.bold(), f.italic());
+  }
+
+  Paint fontColour(String prefix, Selector s) {
+    ResolvedFont f = r.font(prefix, s);
+    return paint(f.color(), Paint.BLACK);
+  }
+
+  Paint fill(String name, Selector s) {
+    Optional<Fill> f = r.fill(name, s);
+    return f.map(ClassLook::paint).orElse(null);
+  }
+
+  Paint colour(String name, Selector s) {
+    Optional<Fill> f = r.fill(name, s);
+    if (f.isEmpty()) {
+      return null;
+    }
+    Paint p = paint(f.get().primary(), null);
+    return p;
+  }
+
+  /** A two-colour gradient becomes a gradient paint; where a plain colour is read it counts as its first colour. */
+  static Paint paint(Fill f) {
+    Paint first = paint(f.primary(), Paint.NONE);
+    if (f instanceof Fill.Gradient g && !first.isNone()) {
+      Paint second = paint(g.to(), Paint.NONE);
+      char dir = switch (g.direction()) {
+        case HORIZONTAL -> '|';
+        case VERTICAL -> '-';
+        case DIAGONAL_UP -> '/';
+        case DIAGONAL_DOWN -> '\\';
+      };
+      return second.isNone() ? first : Paint.gradient(first, second, dir);
+    }
+    return first;
+  }
+
+  static Paint paint(Color c, Paint fallback) {
+    if (c == null) {
+      return fallback;
+    }
+    if (c.isTransparent()) {
+      return Paint.NONE;
+    }
+    Paint plain = Paint.orElse(c.toSvg(), fallback);
+    return plain == null || c.a() >= 255 ? plain : plain.withOpacity(c.opacity());
+  }
+
+  /** A colour or gradient as written in the source ({@code #pink}, {@code #red/blue}); null when invalid. */
+  static Paint parsePaint(String text) {
+    if (text == null || text.isBlank()) {
+      return null;
+    }
+    String t = text.strip();
+    Optional<Fill> f = Fill.parse(t);
+    if (f.isEmpty() && t.startsWith("#")) {
+      f = Fill.parse(t.substring(1));
+    }
+    return f.map(ClassLook::paint).orElse(null);
+  }
+
+  /**
+   * An inline colour specification written on a declaration: {@code #pink;line:red;line.bold;line.dashed;text:blue},
+   * {@code #red/blue}, {@code ##[dashed]red}.
+   */
+  record InlineStyle(Paint fill, Paint line, double lineWidth, double[] dash, Paint text) {
+
+    static final InlineStyle NONE = new InlineStyle(null, null, 0, null, null);
+
+    static InlineStyle parse(String spec) {
+      if (spec == null || spec.isBlank()) {
+        return NONE;
+      }
+      Paint fill = null;
+      Paint line = null;
+      double width = 0;
+      double[] dash = null;
+      Paint text = null;
+      String s = spec.strip();
+      // "##[style]colour" and "##colour" set the border
+      int dd = s.indexOf("##");
+      String border = null;
+      if (dd >= 0) {
+        border = s.substring(dd + 2);
+        s = s.substring(0, dd);
+      }
+      for (String part : s.split(";")) {
+        String p = part.strip();
+        if (p.isEmpty()) {
+          continue;
+        }
+        String low = p.toLowerCase(Locale.ROOT);
+        if (low.startsWith("#") && !low.startsWith("#line") && !low.startsWith("#text")) {
+          Paint v = parsePaint(p);
+          if (v != null) {
+            fill = v;
+          }
+        } else if (low.startsWith("line:") || low.startsWith("#line:")) {
+          Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
+          if (v != null) {
+            line = v;
+          }
+        } else if (low.startsWith("text:") || low.startsWith("#text:")) {
+          Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
+          if (v != null) {
+            text = v;
+          }
+        } else if (low.contains("line.bold") || low.equals("bold")) {
+          width = 2;
+        } else if (low.contains("line.dashed") || low.equals("dashed")) {
+          dash = new double[] {7, 7};
+        } else if (low.contains("line.dotted") || low.equals("dotted")) {
+          dash = new double[] {1, 3};
+        } else if (!low.startsWith("line") && !low.startsWith("text")) {
+          Paint v = parsePaint(p);
+          if (v != null) {
+            fill = v;
+          }
+        }
+      }
+      if (border != null) {
+        String b = border.strip();
+        while (b.startsWith("[")) {
+          int close = b.indexOf(']');
+          if (close < 0) {
+            break;
+          }
+          String st = b.substring(1, close).toLowerCase(Locale.ROOT);
+          if (st.contains("dashed")) {
+            dash = new double[] {7, 7};
+          } else if (st.contains("dotted")) {
+            dash = new double[] {1, 3};
+          } else if (st.contains("bold")) {
+            width = 2;
+          }
+          b = b.substring(close + 1).strip();
+        }
+        if (!b.isEmpty()) {
+          Paint v = parsePaint(b);
+          if (v != null) {
+            line = v;
+          }
+        }
+      }
+      return new InlineStyle(fill, line, width, dash, text);
+    }
+  }
+}

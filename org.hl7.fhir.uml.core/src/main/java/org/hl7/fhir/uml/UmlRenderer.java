@@ -32,6 +32,7 @@ import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
+import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
@@ -160,6 +161,9 @@ public final class UmlRenderer {
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
     ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer);
+    if (ar.outcome() == ActivityParser.Outcome.ERROR && classOverride(pr, blockLimits, block, name, images, issues)) {
+      return;
+    }
     if (ar.outcome() != ActivityParser.Outcome.NOT_ACTIVITY) {
       issues.addAll(ar.issues());
       for (ActivityRenderer.Page pg : ar.pages()) {
@@ -176,13 +180,13 @@ public final class UmlRenderer {
         }
       }
       case ERROR -> {
-        if (!classBlock(pr, blockLimits, block, issues, true)) {
+        if (!classBlock(pr, blockLimits, block, name, images, issues, true)) {
           issues.addAll(r.issues());
         }
       }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
-        if (classBlock(pr, blockLimits, block, issues, false)) {
+        if (classBlock(pr, blockLimits, block, name, images, issues, false)) {
           return;
         }
         issues.add(Issue.error(block.file(), block.startLine(),
@@ -217,19 +221,23 @@ public final class UmlRenderer {
   }
 
   /**
-   * Class diagrams are parsed (decision 0600) but not drawn yet. Returns true when the block is a class diagram, with
-   * the parse error or the "not yet supported" error added to {@code issues}.
+   * Offers the block to the class parser (decision 0601) and draws a class diagram (decision 0700). Returns true when
+   * the block is a class diagram: its image, or its parse error, is then added.
    */
-  private static boolean classBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues,
-      boolean needClassSyntax) {
+  private boolean classBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues, boolean needClassSyntax) {
     ClassParseResult c = ClassParser.parse(pr, lim);
     switch (c.outcome()) {
       case CLASS -> {
         if (needClassSyntax && !c.diagram().orElseThrow().classSyntax()) {
           return false;
         }
-        issues.add(Issue.error(block.file(), block.startLine(),
-          "Class diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+        issues.addAll(c.issues());
+        ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), pr, lim, measurer);
+        issues.addAll(r.issues());
+        if (!r.hasErrors()) {
+          images.add(new RenderedImage(name.fileName(0), r.svg()));
+        }
       }
       case ERROR -> issues.addAll(c.issues());
       default -> {
@@ -237,6 +245,19 @@ public final class UmlRenderer {
       }
     }
     return true;
+  }
+
+  /**
+   * A block the activity parser rejected that is a class diagram by its own syntax (a legend table read as swimlanes,
+   * for example) is drawn as the class diagram the oracle draws.
+   */
+  private boolean classOverride(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues) {
+    ClassParseResult c = ClassParser.parse(pr, lim);
+    if (c.outcome() != ClassParseResult.Outcome.CLASS || !c.diagram().orElseThrow().classSyntax()) {
+      return false;
+    }
+    return classBlock(pr, lim, block, name, images, issues, true);
   }
 
   private static String internal(Throwable t) {
