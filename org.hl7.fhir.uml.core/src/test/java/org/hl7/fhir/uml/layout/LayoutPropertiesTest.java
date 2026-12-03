@@ -387,4 +387,20 @@ class LayoutPropertiesTest {
     LayoutResult cr = new LayeredLayoutEngine().layout(c.build(), LayoutOptions.defaults());
     assertTrue(check(c.build(), cr).stream().noneMatch(s -> s.startsWith("overlap")));
   }
+
+  @Test
+  void clusterNestingBeyondTheCapIsFlattenedAndLaidOutInTime() {
+    int n = 20_000;
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    for (int i = 0; i < n; i++) {
+      b.cluster(ClusterSpec.of("C" + i, i == 0 ? null : "C" + (i - 1)));
+    }
+    b.node(NodeSpec.of("A", 40, 30).inCluster("C" + (n - 1)));
+    LayoutGraph g = b.build();
+    assertFalse(g.issues().isEmpty(), "deep nesting is reported");
+    long t = System.nanoTime();
+    LayoutResult r = new LayeredLayoutEngine().layout(g, LayoutOptions.defaults());
+    assertNotNull(r);
+    assertTrue((System.nanoTime() - t) / 1_000_000 < 20_000, "bounded time");
+  }
 }

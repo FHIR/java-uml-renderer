@@ -346,6 +346,9 @@ public final class OldActivityParser {
     }
 
     private void count() {
+      if (Math.max(partitionStack.size(), ifs.size()) > limits.maxNestingDepth()) {
+        throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", cur.current());
+      }
       if (++elements > limits.maxElements()) {
         throw new GraphFail("The diagram has more than " + limits.maxElements() + " elements", cur.current());
       }
