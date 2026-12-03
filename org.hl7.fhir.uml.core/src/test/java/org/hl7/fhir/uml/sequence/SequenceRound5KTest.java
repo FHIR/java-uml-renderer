@@ -119,4 +119,12 @@ class SequenceRound5KTest {
     // the first lifeline moves right with the second instead of staying at the margin
     assertTrue(firstLifeline(s) > 60, "first lifeline: " + firstLifeline(s));
   }
+
+  @Test
+  void linkedLineAmongPlainLinesInAHeadIsCentred() {
+    String s = svg("participant \"[[a.html Holder]]\\n(as a much longer line)\" as H\nH -> H : x");
+    Matcher m = Pattern.compile("<text x=\"([-0-9.]+)\"[^>]*>Holder</text>").matcher(s);
+    assertTrue(m.find());
+    assertTrue(Double.parseDouble(m.group(1)) > 25, "centred, not at the left edge: " + m.group(1));
+  }
 }
