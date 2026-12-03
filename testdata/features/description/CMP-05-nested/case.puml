@@ -1,0 +1,251 @@
+@startuml a-package
+rectangle Anchor
+package "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml b-node
+rectangle Anchor
+node "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml c-cloud
+rectangle Anchor
+cloud "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml d-folder
+rectangle Anchor
+folder "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml e-frame
+rectangle Anchor
+frame "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml f-database
+rectangle Anchor
+database "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml g-card
+rectangle Anchor
+card "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml h-storage
+rectangle Anchor
+storage "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml i-artifact
+rectangle Anchor
+artifact "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml j-file
+rectangle Anchor
+file "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml k-collections
+rectangle Anchor
+collections "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml l-queue
+rectangle Anchor
+queue "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml m-stack
+rectangle Anchor
+stack "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml n-hexagon
+rectangle Anchor
+hexagon "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml o-person
+rectangle Anchor
+person "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml p-rectangle
+rectangle Anchor
+rectangle "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml q-component
+rectangle Anchor
+component "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml r-agent
+rectangle Anchor
+agent "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml s-namespace
+rectangle Anchor
+namespace "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml t-label
+rectangle Anchor
+label "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml u-action
+rectangle Anchor
+action "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml v-process
+rectangle Anchor
+process "Title" as T {
+  agent Inner
+}
+@enduml
+@startuml x-depth2
+rectangle O {
+  rectangle I {
+    agent A
+  }
+}
+@enduml
+@startuml y-depth3
+rectangle O {
+  rectangle M {
+    rectangle I {
+      agent A
+    }
+  }
+}
+@enduml
+@startuml z-depth4-siblings
+rectangle O {
+  rectangle M1 {
+    rectangle I1 {
+      agent A
+      agent B
+    }
+    agent C
+  }
+  rectangle M2 {
+    agent D
+  }
+  agent E
+}
+@enduml
+@startuml za-long-title
+rectangle "A very long cluster title for width" as O {
+  agent A
+}
+@enduml
+@startuml zb-narrow-title-wide-body
+rectangle "T" as O {
+  agent "Wide inner agent label here" as A
+}
+@enduml
+@startuml zc-two-line-title
+rectangle "Two\nLines" as O {
+  agent A
+}
+@enduml
+@startuml zd-empty-kinds
+rectangle Anchor
+package E1 {
+}
+node E2 {
+}
+cloud E3 {
+}
+folder E4 {
+}
+frame E5 {
+}
+database E6 {
+}
+@enduml
+@startuml ze-stereotype-colour
+package P <<s>> #pink {
+  agent A
+}
+node N #lightblue;line:red;text:blue {
+  agent B
+}
+cloud C #white/lightgreen {
+  agent D
+}
+@enduml
+@startuml zf-container-alias-link
+package "Pkg title" as P {
+  agent A
+  agent B
+}
+agent Out
+Out --> P
+A --> B
+@enduml
+@startuml zg-component-in-node
+node N {
+  component C1
+  [C2]
+  database Db
+}
+@enduml
+@startuml zh-package-styles
+skinparam packageStyle rectangle
+package P {
+  agent A
+}
+@enduml
+@startuml zi-package-style-folder
+skinparam packageStyle folder
+package P {
+  agent A
+}
+skinparam packageStyle node
+@enduml
+@startuml zj-package-style-frame
+skinparam packageStyle frame
+package P {
+  agent A
+}
+@enduml
+@startuml zk-package-style-cloud-db
+skinparam packageStyle cloud
+package P {
+  agent A
+}
+@enduml
+@startuml zl-package-style-card
+skinparam packageStyle card
+package P {
+  agent A
+}
+@enduml

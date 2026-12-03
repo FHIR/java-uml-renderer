@@ -1,0 +1,191 @@
+@startuml a-heads
+agent A
+agent B
+agent C
+agent D
+agent E
+agent F
+agent G
+agent H2
+A --> B
+A -> C
+A -- D
+A ..> E
+A .. F
+G <-- A
+H2 <--> A
+@enduml
+@startuml b-heads-more
+agent A
+agent B
+agent C
+agent D
+agent E
+agent F
+agent G
+agent H2
+A <|-- B
+A *-- C
+A o-- D
+A --|> E
+A --* F
+A --o G
+A ..|> H2
+@enduml
+@startuml c-heads-ends
+agent A
+agent B
+agent C
+agent D
+agent E
+agent F
+A --# B
+A --+ C
+A --^ D
+A --x E
+A --0 F
+@enduml
+@startuml d-labels
+agent A
+agent B
+A --> B : label text
+A --> B : "quoted label"
+B --> A : two\nlines
+@enduml
+@startuml e-end-labels
+agent A
+agent B
+A "from" --> "to" B : mid
+@enduml
+@startuml f-hints-full
+agent C
+agent U
+agent D
+agent L
+agent R
+C -up-> U
+C -down-> D
+C -left-> L
+C -right-> R
+@enduml
+@startuml g-hints-short
+agent C
+agent U
+agent D
+agent L
+agent R
+C -u-> U
+C -d-> D
+C -l-> L
+C -r-> R
+@enduml
+@startuml h-hidden
+agent A
+agent B
+agent C
+A -[hidden]-> B
+A -[hidden]down-> C
+@enduml
+@startuml i-length
+agent A
+agent B
+agent C
+agent D
+agent E
+A -> B
+A --> C
+A ---> D
+A ----> E
+@enduml
+@startuml j-style
+agent A
+agent B
+agent C
+agent D
+agent E
+agent F
+A -[#red]-> B
+A -[dashed]-> C
+A -[bold]-> D
+A -[dotted]-> E
+A -[thickness=3]-> F
+@enduml
+@startuml k-style-combo
+agent A
+agent B
+agent C
+A -[#blue,dashed,thickness=2]-> B
+A -[#black,plain]-> C
+@enduml
+@startuml l-self-link
+agent A
+A --> A : self
+@enduml
+@startuml m-multi-edges
+agent A
+agent B
+A --> B : one
+A --> B : two
+B --> A : three
+@enduml
+@startuml n-chain
+agent A
+agent B
+agent C
+A --> B
+B --> C
+@enduml
+@startuml o-fan
+agent A
+agent B
+agent C
+agent D
+A --> B
+A --> C
+A --> D
+@enduml
+@startuml p-label-gap
+agent A
+agent B
+A --> B : a label that is quite wide indeed
+@enduml
+@startuml q-dotted-label-colour
+agent A
+agent B
+A ..> B : dep
+A -[#red]-> B : red label
+@enduml
+@startuml r-undeclared-error
+A --> B
+@enduml
+@startuml s-undeclared-after-decl
+agent A
+A --> B
+@enduml
+@startuml t-lollipop-styles
+component A
+interface I
+A -(0- I
+A -0)- I
+A -(- I
+@enduml
+@startuml u-ltr-arrows
+left to right direction
+agent A
+agent B
+agent C
+A --> B
+A -down-> C
+@enduml
+@startuml v-arrow-with-colour-hint
+agent A
+agent B
+agent C
+A -[#green]right-> B
+A -[#green]down-> C
+@enduml
+@startuml w-bare-dash-keyword-name
+agent A
+agent B
+A --> B : x : y
+@enduml

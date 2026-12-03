@@ -1,0 +1,201 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cf2e5de6aa5ecb8ea4fc24cf008c66c364ad8b320079bf68ab94a1a464d91bfe",
+  "expanded_sha256": "9fbcd1a08e43434959b62bb2206956e21f59b87c768e8ce91570b87bfcbbc972",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-package.svg",
+      "bytes": 1580,
+      "sha256": "c0e379a626a1e08dc59886645949451c6de2f3cccd2af7804e8c50aadc8c4877"
+    },
+    {
+      "name": "b-node.svg",
+      "bytes": 1657,
+      "sha256": "a6d6ca031ce9fc97ccd30d6fec2b3df943aceeb3f1c9cb038aef5e9ec6995b28"
+    },
+    {
+      "name": "c-cloud.svg",
+      "bytes": 2371,
+      "sha256": "47adb88375d2e66d15008706ef44269097203f5637e839531b0f6357088822a1"
+    },
+    {
+      "name": "d-folder.svg",
+      "bytes": 1583,
+      "sha256": "3abad226b92533518baa68de31e068cf884cfffebdb426c581eaa845e06ba885"
+    },
+    {
+      "name": "e-frame.svg",
+      "bytes": 1464,
+      "sha256": "3c77944876fadc5986b4f926b9e79920b994119a1a249618c3f930a0fb55c383"
+    },
+    {
+      "name": "f-database.svg",
+      "bytes": 1562,
+      "sha256": "b80767e2ab969aeb261f292574e291399e7326835fe02a6748eaea68eedb66fd"
+    },
+    {
+      "name": "g-card.svg",
+      "bytes": 1440,
+      "sha256": "b7d3b8a320bd16aaa1eb47b4e3ff1d826bc1dcebdfc0cc5dd4d4a23582509c82"
+    },
+    {
+      "name": "h-storage.svg",
+      "bytes": 1347,
+      "sha256": "ed963b0dd0338f4e17973910d9b3e741048b5126212549f50b0dd1b49184d435"
+    },
+    {
+      "name": "i-artifact.svg",
+      "bytes": 1680,
+      "sha256": "534cb1007343813c8cfe549a283e9d3de17417867311b7e12cf46b00541e3cb5"
+    },
+    {
+      "name": "j-file.svg",
+      "bytes": 1537,
+      "sha256": "1c853ddd1ec8aa2535385fc24eec0596ad14aece5f42b3a240fc9b7da1e7d73d"
+    },
+    {
+      "name": "l-queue.svg",
+      "bytes": 1568,
+      "sha256": "94371392d0a7de6d7aec456407b77b453b411a2300ec46e57bf87dfaa9352349"
+    },
+    {
+      "name": "m-stack.svg",
+      "bytes": 1543,
+      "sha256": "5d74e7088deea842f61fed298781b95989fa3e0a023a9ea7d08a7e5226b511dd"
+    },
+    {
+      "name": "n-hexagon.svg",
+      "bytes": 1369,
+      "sha256": "0b364a540f9e41ad9ad6b5a59af6674ce778a68f7bfc997e30222881475b7661"
+    },
+    {
+      "name": "p-rectangle.svg",
+      "bytes": 1349,
+      "sha256": "736f9c916d62b078556690b4028e70b6083dd043d93e0a6390edcedd7e3e21e9"
+    },
+    {
+      "name": "q-component.svg",
+      "bytes": 1638,
+      "sha256": "fc801dd11fbefd65afc34dd7787e73f907e8d9fe093670a7638b64fe9f44ae6e"
+    },
+    {
+      "name": "u-action.svg",
+      "bytes": 1394,
+      "sha256": "d6684c621ee5010d3ce99e894e49ced903976929bf5ef42a32458579d3b53177"
+    },
+    {
+      "name": "v-process.svg",
+      "bytes": 1405,
+      "sha256": "5698da994f1ef6eace1f41bae9b19d2fc6735466d92dfcad122e3c4fbbb736ee"
+    },
+    {
+      "name": "x-depth2.svg",
+      "bytes": 1274,
+      "sha256": "338b17470dea4b7cbde31e8b59ea13eb829c43549d14758fdc877142d76fda18"
+    },
+    {
+      "name": "y-depth3.svg",
+      "bytes": 1577,
+      "sha256": "b35ea5cf8a1be37b969eb649dd7d9fd76c2ea5a368f49ce759d76be0a6e95acb"
+    },
+    {
+      "name": "z-depth4-siblings.svg",
+      "bytes": 3115,
+      "sha256": "dc0626c3be0cdfc02f4239f3979186dc922c6757f1772afc24f6ca374438b831"
+    },
+    {
+      "name": "za-long-title.svg",
+      "bytes": 1033,
+      "sha256": "d58b54f87f4e8e5ae105386ea4ffdaf6f8836fa97b6ae313abd99ab6d0e96d77"
+    },
+    {
+      "name": "zb-narrow-title-wide-body.svg",
+      "bytes": 1024,
+      "sha256": "a2b34f0332cc0d4fe6ad6d32eca88ad44620e1f926ef017b61e1108b1bc02499"
+    },
+    {
+      "name": "zc-two-line-title.svg",
+      "bytes": 1098,
+      "sha256": "3e9e04d648abd0d9295979494cbabb770345a683d9bcfc7833baae0a807fd8b9"
+    },
+    {
+      "name": "zd-empty-kinds.svg",
+      "bytes": 4123,
+      "sha256": "2bae63f62f05ae2267ea6936f2b3001df87b9c5aa8cf96223d13a97cc17a8a80"
+    },
+    {
+      "name": "ze-stereotype-colour.svg",
+      "bytes": 3827,
+      "sha256": "0a025109e5b0f6db273356f4a69f396b695e54a3b46f3efc6efff897166fe167"
+    },
+    {
+      "name": "zf-container-alias-link.svg",
+      "bytes": 2663,
+      "sha256": "687a5e8d40f2956e0a7b139c3412fe5ce883bb0352da1f5b627cc28daa964a28"
+    },
+    {
+      "name": "zg-component-in-node.svg",
+      "bytes": 2800,
+      "sha256": "1d2a9ed28b7bd9edaf05c653fa82f07dd508ae7f29f983d08de79eee7d4bd68f"
+    },
+    {
+      "name": "zh-package-styles.svg",
+      "bytes": 972,
+      "sha256": "8867c0af7bb741f7f9f0f79588b178bc68aca5f6b2aceef2becf894e3d6b53a6"
+    },
+    {
+      "name": "zi-package-style-folder.svg",
+      "bytes": 1199,
+      "sha256": "250002e50872c33dfc2ecb41de3ac4d75705914f99c64690812bffe12a246815"
+    },
+    {
+      "name": "zj-package-style-frame.svg",
+      "bytes": 1081,
+      "sha256": "c92a124840443328b0b7c376aa301b2feee4e23d6c0f82e31845e9973783741e"
+    },
+    {
+      "name": "zk-package-style-cloud-db.svg",
+      "bytes": 1775,
+      "sha256": "798e04bd46a7c5a18d994edebc0f9aae7e4a959e33a07b3262f02cc264389203"
+    },
+    {
+      "name": "zl-package-style-card.svg",
+      "bytes": 1058,
+      "sha256": "9e5f1833b4f53ffdcb86648e78ecbdd2a1538421d679ec6cfc648d5afa7b31f2"
+    }
+  ],
+  "errors": [
+    {
+      "line": 63,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    },
+    {
+      "line": 87,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    },
+    {
+      "line": 105,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    },
+    {
+      "line": 111,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    },
+    {
+      "line": 117,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 1.16
+}

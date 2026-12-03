@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "5114bcd1c9a2e0de81a517affd5dd994bf394c9480c3663764dd9293a6edaca0",
+  "expanded_sha256": "b8c1e29eb646f05f8a41a2911cec970310c885c99f70c257e349f8239c771e19",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-with-allowmixing.svg",
+      "bytes": 3109,
+      "sha256": "870000ecf14ea7665b2c4c503dbea523258d2580525ea3ecaeccc799a0528cf4"
+    },
+    {
+      "name": "c-allowmixing-actor-class.svg",
+      "bytes": 2257,
+      "sha256": "1e56e263e7c735588ac068c08321a98e5170aa9acef0f7cede812e1b26a0c1ca"
+    },
+    {
+      "name": "d-allowmixing-state.svg",
+      "bytes": 1416,
+      "sha256": "fb3d40640e24cddcab08ad6b5006f53b6199948a64d03584453298188beb0e2f"
+    },
+    {
+      "name": "e-allowmixing-object.svg",
+      "bytes": 1410,
+      "sha256": "5bd754a5b04078801f50fff79da95d2fd5234802f2d1fbf08ca1a7b948275faa"
+    },
+    {
+      "name": "f-allow_mixing-spelling.svg",
+      "bytes": 2029,
+      "sha256": "0bea2d5acfdc4937aa6a65b723f0952fa54a45b166cebe304382f54105590eba"
+    },
+    {
+      "name": "g-allowmixing-package.svg",
+      "bytes": 2260,
+      "sha256": "dd2d2db2c8c1d6604637d34445bb63a357dca923d55cca25fc48a07b65ddcded"
+    }
+  ],
+  "errors": [
+    {
+      "line": 11,
+      "message": "PlantUML: Use 'allowmixing' if you want to mix classes and other UML elements. (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.16
+}

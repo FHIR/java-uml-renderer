@@ -1,0 +1,197 @@
+@startuml a-agent-first
+agent A
+usecase U
+A --> U
+@enduml
+@startuml b-actor-first
+actor A
+agent B
+A --> B
+@enduml
+@startuml c-usecase-paren-first
+(U1)
+agent B
+B --> (U1)
+@enduml
+@startuml d-colon-actor-first
+:Act:
+agent B
+:Act: --> B
+@enduml
+@startuml e-component-bracket-first
+[C1]
+agent B
+B --> [C1]
+@enduml
+@startuml f-interface-first
+interface I
+agent B
+B --> I
+@enduml
+@startuml g-database-first
+database D
+agent B
+B --> D
+@enduml
+@startuml h-queue-first
+queue Q
+agent B
+B --> Q
+@enduml
+@startuml i-collections-first
+collections Co
+agent B
+B --> Co
+@enduml
+@startuml j-boundary-first
+boundary Bo
+agent B
+B --> Bo
+@enduml
+@startuml k-circle-first
+circle Ci
+agent B
+Ci --> B
+@enduml
+@startuml l-rectangle-first
+rectangle R
+class K
+R --> K
+@enduml
+@startuml m-node-first
+node N
+agent B
+N --> B
+@enduml
+@startuml n-quoted-as-paren
+"Do it" as (doit)
+actor U
+U --> (doit)
+@enduml
+@startuml o-bare-arrow-class
+A --> B
+@enduml
+@startuml p-bare-bracket-arrow
+[A] --> [B]
+@enduml
+@startuml q-bare-paren-arrow
+(A) --> (B)
+@enduml
+@startuml r-bare-colon-arrow
+:A: --> :B:
+@enduml
+@startuml s-actor-then-class
+actor A
+class C
+A --> C
+@enduml
+@startuml t-dollar-keyword-mixed
+agent A
+state S
+A --> S
+@enduml
+@startuml u-class-then-agent
+class C
+agent A
+C --> A
+@enduml
+@startuml v-hide-empty-members
+agent A
+hide empty members
+@enduml
+@startuml w-title-only-first
+title T
+agent A
+@enduml
+@startuml x-legend-and-footer
+agent A
+legend
+ legend text
+end legend
+footer foot
+@enduml
+@startuml y-scale
+scale 2
+agent A
+@enduml
+@startuml z-quoted-name-arrow
+"A b" --> "C d"
+@enduml
+@startuml zz-lone-database
+database S
+@enduml
+@startuml zz-lone-queue
+queue S
+@enduml
+@startuml zz-lone-collections
+collections S
+@enduml
+@startuml zz-lone-boundary
+boundary S
+@enduml
+@startuml zz-lone-control
+control S
+@enduml
+@startuml zz-lone-entity
+entity S
+@enduml
+@startuml zz-lone-actor
+actor S
+@enduml
+@startuml zz-lone-interface
+interface S
+@enduml
+@startuml zz-lone-circle
+circle S
+@enduml
+@startuml zz-lone-rectangle
+rectangle S
+@enduml
+@startuml zz-lone-component
+component S
+@enduml
+@startuml zz-lone-usecase
+usecase S
+@enduml
+@startuml zz-lone-person
+person S
+@enduml
+@startuml zz-lone-label
+label S
+@enduml
+@startuml zz-lone-hexagon
+hexagon S
+@enduml
+@startuml zz-lone-node
+node S
+@enduml
+@startuml zz-lone-agent
+agent S
+@enduml
+@startuml zz-lone-package
+package S
+@enduml
+@startuml zz-lone-cloud
+cloud S
+@enduml
+@startuml zz-lone-card
+card S
+@enduml
+@startuml zz-lone-storage
+storage S
+@enduml
+@startuml zz-lone-artifact
+artifact S
+@enduml
+@startuml zz-lone-file
+file S
+@enduml
+@startuml zz-lone-folder
+folder S
+@enduml
+@startuml zz-lone-frame
+frame S
+@enduml
+@startuml zz-lone-stack
+stack S
+@enduml

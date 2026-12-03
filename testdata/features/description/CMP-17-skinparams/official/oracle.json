@@ -1,0 +1,165 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e58b027c5d174cb6197f1d63f96b0b3ba195d46de5c6ac6f14a400aa36544070",
+  "expanded_sha256": "74127b87bc90f2a97f9395ad29f98ededb7f489a8a7ad17ca25f90d4fc0ad8cc",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-rectangle.svg",
+      "bytes": 940,
+      "sha256": "e723bbe48aaf1b1a98699025a5929e43f84418c1eb067eedd9307741ee5af3df"
+    },
+    {
+      "name": "b-agent.svg",
+      "bytes": 1025,
+      "sha256": "17ea5754530b0ba98846e80ac50818d1994c01c9b24a15b5d9ebeadb0b41e3a7"
+    },
+    {
+      "name": "c-component.svg",
+      "bytes": 942,
+      "sha256": "13541fb82a9c42ea676231c2e26c6f724fbed82a87b648e34c2c384d7a2898fc"
+    },
+    {
+      "name": "d-usecase-actor.svg",
+      "bytes": 1464,
+      "sha256": "87206fe4a8fb3851eabe0c7c823779d6bedfa3f79906f643c276762c53a019d4"
+    },
+    {
+      "name": "e-roundcorner-global.svg",
+      "bytes": 2718,
+      "sha256": "847df5b9186944e517608135ca296b3b128a399dc115cf50dea641481cc579b4"
+    },
+    {
+      "name": "f-defaultfont.svg",
+      "bytes": 1486,
+      "sha256": "04d050f75fb71629fac9157599ebe126e05c2aea10f3abb71cac34d0e973c2b0"
+    },
+    {
+      "name": "g-padding-margin.svg",
+      "bytes": 954,
+      "sha256": "a54cc8127ebbe1fc8faaf053a920847b11628620ac09b28503f71ff05097015d"
+    },
+    {
+      "name": "h-stereotype-scoped.svg",
+      "bytes": 1473,
+      "sha256": "36774159606086c4be4fa6a68c23f47c133cca4ece92785c2e353f03c10c3eab"
+    },
+    {
+      "name": "i-shadowing.svg",
+      "bytes": 2016,
+      "sha256": "1412b138de71f9e52b7974f279cc7961370015e25368e9cd9326057d1b30f9ce"
+    },
+    {
+      "name": "j-linetype-ortho.svg",
+      "bytes": 2061,
+      "sha256": "b4f938d31138b8cfdd94800c1ce5a5bea9d6bd2de6738c88750b242d4b8adf25"
+    },
+    {
+      "name": "k-linetype-polyline.svg",
+      "bytes": 2061,
+      "sha256": "03464ecabe314bf3ce82949dde0be71534554ffeab1c74ca12f63e2aafd8551e"
+    },
+    {
+      "name": "l-nodesep-ranksep.svg",
+      "bytes": 2094,
+      "sha256": "c36bd6098fdb8f6e9bf0de7fe2a8ce6d40bbd89828ef51b3b00687f615264357"
+    },
+    {
+      "name": "m-arrow.svg",
+      "bytes": 1416,
+      "sha256": "d703440e54d21ae7e9e9d58d033683342d2743d4408f76b7920a684608b5c8b0"
+    },
+    {
+      "name": "n-note.svg",
+      "bytes": 1169,
+      "sha256": "698fb73a9a73e7f083b85f551ce194f31c5de314f54c80dca3949704372d75c4"
+    },
+    {
+      "name": "o-package.svg",
+      "bytes": 1195,
+      "sha256": "59e232ade5d56d2200fe5697ad45946371f1cca43ee6eaae2830cb42498af922"
+    },
+    {
+      "name": "p-backgroundcolor.svg",
+      "bytes": 749,
+      "sha256": "3a28f2a9c3bec0ee6e7a63059e4e4d6c639e553340c24deba18f04ae774ec6f6"
+    },
+    {
+      "name": "q-handwritten.svg",
+      "bytes": 6108,
+      "sha256": "9a60efe4c0c72e231e6d03bd2a07dbfd232a3ad34db0bb6f4e3614bcb044ac1d"
+    },
+    {
+      "name": "r-svgdimension.svg",
+      "bytes": 596,
+      "sha256": "f1a6dd3e00d28f5d9cb7041569800d34b711781a4e2b282221bec8e153f5b4de"
+    },
+    {
+      "name": "s1-text-alignment-left.svg",
+      "bytes": 2894,
+      "sha256": "3a667fa21629e6ce8f4b7981504be9411adb511f5ab993b5fb5f91247ac1dae8"
+    },
+    {
+      "name": "s2-text-alignment-center.svg",
+      "bytes": 2909,
+      "sha256": "f85cb787a251750ca356feb45a1570fb114eef3e65bb7da5ffe22a1988909eb5"
+    },
+    {
+      "name": "s3-text-alignment-right.svg",
+      "bytes": 2909,
+      "sha256": "ba5f8e406dcc57b0d91caff0ebd996ce01f5f934f42050fe253c5f2ce533ebae"
+    },
+    {
+      "name": "s4-text-alignment-last-wins.svg",
+      "bytes": 1202,
+      "sha256": "7a16ad610bab26ac92f57162f74f95ee70cd2c7cc62c7521820ee5cc742c82d7"
+    },
+    {
+      "name": "s5-agent-specific-ignored.svg",
+      "bytes": 793,
+      "sha256": "33aecdb0feadaccbd456f938dbee4762f2acbcfb2063c943e087664072c540f8"
+    },
+    {
+      "name": "t-hide-stereotype.svg",
+      "bytes": 674,
+      "sha256": "7aa2e3461e3ce95031c1a14e4df9e4184aac0126c3c1d96d240c7a52a27b2c0d"
+    },
+    {
+      "name": "u-minimumwidth.svg",
+      "bytes": 955,
+      "sha256": "a213fa51ad15420f7c211ff322cc0e70eefd4a3f81a49c298d53da5c5b9bd119"
+    },
+    {
+      "name": "v-style-block.svg",
+      "bytes": 953,
+      "sha256": "1a4a2e1684bb24795dd3f4870d66d3916ec40ea0389766e56b77a1994d1fa8a4"
+    },
+    {
+      "name": "w-inline-colour-over-skin.svg",
+      "bytes": 953,
+      "sha256": "86db679f1736c948b99a700dfb6835b42b7e9c2df4889fe23cc36d31a2f50cd3"
+    },
+    {
+      "name": "x-fontstyle-fontsize-title.svg",
+      "bytes": 694,
+      "sha256": "59936271099946596141fe834a212532a8820b47cb66b764f021d277597f35f9"
+    },
+    {
+      "name": "y-actorstyle.svg",
+      "bytes": 4178,
+      "sha256": "9b659fc9e970b725769c02fda1056414a9c25c64e5382d7f4245b161f82db763"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.96
+}

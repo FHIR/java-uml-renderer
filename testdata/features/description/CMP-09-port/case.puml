@@ -1,0 +1,40 @@
+@startuml a-ports
+component C {
+  port p1
+  port p2
+}
+@enduml
+@startuml b-portin-portout
+component C {
+  portin pi
+  portout po
+}
+@enduml
+@startuml c-link-to-port
+component C {
+  port p1
+  portout p2
+}
+component D
+D --> p1
+p2 --> D
+@enduml
+@startuml d-port-labels
+component C {
+  portin "In Port" as pi
+  portout "Out Port long" as po
+  port "Mid" as pm
+}
+[Other]
+[Other] --> pi
+@enduml
+@startuml e-port-outside
+rectangle Anchor
+port p
+@enduml
+@startuml f-port-in-node
+node N {
+  port p1
+  component X
+}
+@enduml

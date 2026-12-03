@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f078b09ced348e8cca5b9452bc8f6ff5e29c0baf1e1626c6c471a5784d573036",
+  "expanded_sha256": "5881d5bd1cc216a6d947f24f4d09c636bad430106189d5e661f034e2ec8bdefb",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-archimate-keyword.svg",
+      "bytes": 2377,
+      "sha256": "00ba47727750fda133318fea8d51a8d58a209a1f0285dbf441183feb5cb3da13"
+    },
+    {
+      "name": "b-archimate-colours.svg",
+      "bytes": 20755,
+      "sha256": "ab3f1ee5171e87a579b5f96de81ce5bf78ab8d94090deb3de3ac7b8742de7a3d"
+    },
+    {
+      "name": "c-stdlib-macro.svg",
+      "bytes": 3697,
+      "sha256": "97b6f06e5a67774d7e42a248e4e1742b22e43da635487028d8056ada33854dd4"
+    },
+    {
+      "name": "d-colour-names-on-rectangle.svg",
+      "bytes": 2608,
+      "sha256": "70f06a61ee9d7469579ee526078845548738a6036a487d7fb5ba58b3c7e32c5f"
+    }
+  ],
+  "errors": [
+    {
+      "line": 21,
+      "message": "PlantUML: No such color (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 1.0
+}

@@ -1,0 +1,79 @@
+@startuml a-widths
+agent "A" as a
+agent "Medium" as m
+agent "Longer label right here" as l
+agent "Two\nLines" as t
+agent "Three\nshort\nlines" as h
+@enduml
+@startuml b-alias-forms
+agent "Quoted Alias" as qa
+agent ua as "Alias First"
+agent "Plain Quoted"
+agent Unquoted
+agent "Alias Same" as Same
+Same --> Unquoted
+@enduml
+@startuml c-stereotype
+agent A <<svc>>
+agent "Two\nLine" as B <<svc>>
+agent C <<one>> <<two>>
+agent D
+@enduml
+@startuml d-colour
+agent A #pink
+agent B #FF0000
+agent C #lightblue;line:red;text:blue
+agent D #white/lightgreen
+agent E #line:green;back:yellow
+agent F #line.dashed;line:blue
+agent G #line.bold
+@enduml
+@startuml e-body-brackets
+agent A [
+ first line
+ second longer line
+]
+agent B [
+=Title
+----
+text under rule
+]
+@enduml
+@startuml f-colon-description-error
+agent A
+A : first described line
+@enduml
+@startuml f2-inline-colon-description
+agent B : inline description
+@enduml
+@startuml g-url
+agent A [[http://example.org]]
+agent B [[http://example.org{tip text} label B]]
+agent "C text" as C [[http://example.org]]
+@enduml
+@startuml h-empty-name-error
+agent ""
+@enduml
+@startuml i-hyphen-unquoted
+agent my-svc
+agent b
+@enduml
+@startuml j-alone
+agent Solo
+@enduml
+@startuml k-special-chars
+agent "A & B <x>" as a
+agent "unicode Äöü é" as u
+agent "a/b.c:d" as p
+@enduml
+@startuml l-creole
+agent "**bold** //ital// __under__ --strike--" as c
+agent "<b>b</b> <i>i</i> <u>u</u> <color:red>r</color>" as h
+agent "x<sup>2</sup> y<sub>3</sub>" as s
+agent "line1\nline2\n\nline4" as m
+@enduml
+@startuml m-same-keywords-diff-kind
+agent A
+rectangle A
+component A
+@enduml

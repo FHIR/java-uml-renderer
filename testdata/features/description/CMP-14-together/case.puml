@@ -1,0 +1,44 @@
+@startuml a-together
+together {
+  agent A
+  agent B
+}
+agent C
+A --> C
+@enduml
+@startuml b-together-two
+together {
+  agent A
+  agent B
+}
+together {
+  agent C
+  agent D
+}
+A --> C
+@enduml
+@startuml c-together-in-container
+rectangle R {
+  together {
+    agent A
+    agent B
+  }
+  agent C
+}
+@enduml
+@startuml d-together-links
+together {
+  agent A
+  agent B
+}
+agent X
+X --> A
+X --> B
+A --> B
+@enduml
+@startuml e-no-together
+agent A
+agent B
+agent C
+A --> C
+@enduml

@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "18d09f038df093416066940a9b36a5276de63485bd1a89121010e827cbdb8337",
+  "expanded_sha256": "320cab1827c363d2174775ee0fc23d0170e7a3f8586b9e830bed0c10ee76d07d",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-dashes.svg",
+      "bytes": 1705,
+      "sha256": "e8abea76dbf787935d27fdac4d0e88982caf26f38755861b40bc2f1914d025c8"
+    },
+    {
+      "name": "b-bars.svg",
+      "bytes": 1705,
+      "sha256": "519e4e1ae6f2d8de888951bd9338e2558af989a08977dd6960a7d63067113dc1"
+    },
+    {
+      "name": "c-three-regions.svg",
+      "bytes": 2188,
+      "sha256": "c6612a31dae557d625b52cb25e0f9870930566a40d4f1a6a9244e65e9b9292c0"
+    },
+    {
+      "name": "d-regions-with-transitions.svg",
+      "bytes": 4370,
+      "sha256": "117ed7c4e042dbb2961981b0fc4397d3be564946ac2f32527de6ca708c6eeb68"
+    },
+    {
+      "name": "e-ltr-regions.svg",
+      "bytes": 1708,
+      "sha256": "0137e2ed57026177ddb0cef6fe9d12a8b0e9769ad958f582bcc3fa6321d8293d"
+    },
+    {
+      "name": "f-bars-ltr-bars.svg",
+      "bytes": 1707,
+      "sha256": "059f20b32201058df3f332d23eda28fc388f402cc024570cddf282c21fbf4c9e"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.2
+}

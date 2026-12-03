@@ -516,4 +516,24 @@ Without `allowmixing`: `Use 'allowmixing' if you want to mix classes and other U
 
 All folders are `testdata/features/description/<id>-<slug>/`. Error blocks are named in the cell.
 
-PLACEHOLDER_INDEX
+| Folder | Images | Error blocks |
+|-|-|-|
+| `CMP-01-agent` | 9 | f-colon-description-error, f2-inline-colon-description, h-empty-name-error, i-hyphen-unquoted, m-same-keywords-diff-kind |
+| `CMP-02-rectangle` | 8 | - |
+| `CMP-03-component` | 12 | - |
+| `CMP-04-element-shapes` | 25 | - |
+| `CMP-05-nested` | 32 | k-collections, o-person, r-agent, s-namespace, t-label |
+| `CMP-06-actor` | 10 | - |
+| `CMP-07-usecase` | 9 | - |
+| `CMP-08-interface` | 7 | - |
+| `CMP-09-port` | 5 | e-port-outside |
+| `CMP-10-edges` | 22 | t-lollipop-styles |
+| `CMP-11-edges-containers` | 9 | - |
+| `CMP-12-left-to-right` | 6 | - |
+| `CMP-13-notes` | 15 | - |
+| `CMP-14-together` | 5 | - |
+| `CMP-15-sprites` | 1 | b-sprite-gray, c-sprite-stereo |
+| `CMP-16-archimate` | 4 | e-colour-data-error |
+| `CMP-17-skinparams` | 29 | - |
+| `CMP-18-allowmixing` | 6 | b-without-allowmixing-error |
+| `CMP-19-kind-inference` | 48 | l-rectangle-first, s-actor-then-class, t-dollar-keyword-mixed, u-class-then-agent |

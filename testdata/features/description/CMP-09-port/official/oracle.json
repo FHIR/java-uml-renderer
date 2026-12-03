@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "173ef5b84242762b3ea8188e3269566c798617ac4611a201113b669c8472c3d0",
+  "expanded_sha256": "2fff14bc413efa6ad6105312238aee702b76def612ad91b47ddd09d97353b4e7",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-ports.svg",
+      "bytes": 1503,
+      "sha256": "a4e9588abae1ba80900344725ad583f82845e9f8b7c6c4fd4c8174ec5ea51a57"
+    },
+    {
+      "name": "b-portin-portout.svg",
+      "bytes": 1503,
+      "sha256": "c83b5e1eede6d020128947d396559cfd924fbaa2d6d367d419cf9edffabab158"
+    },
+    {
+      "name": "c-link-to-port.svg",
+      "bytes": 2922,
+      "sha256": "ed599dd4a46b5035db5652f051426df6aac312625f9a07383703cb0cf0d7dbcf"
+    },
+    {
+      "name": "d-port-labels.svg",
+      "bytes": 2811,
+      "sha256": "349ebecc6aa189c714772299e5ba6906b31eb814e07862cd366dc4b1c154fec8"
+    },
+    {
+      "name": "f-port-in-node.svg",
+      "bytes": 1840,
+      "sha256": "5c8fe296380eb1a6540f1d73e1eb8d8d53892434dca9ddcdbdc1b85cf4e1daff"
+    }
+  ],
+  "errors": [
+    {
+      "line": 33,
+      "message": "PlantUML: Port can only be used inside an element and not at root level (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 1.11
+}

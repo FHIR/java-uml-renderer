@@ -282,4 +282,13 @@ legacy activity diagrams.
 
 All folders are `testdata/features/state/<id>-<slug>/`. Error blocks are named in the cell.
 
-PLACEHOLDER_INDEX
+| Folder | Images | Error blocks |
+|-|-|-|
+| `STA-01-state` | 15 | l-body-brackets, n-empty-name-error |
+| `STA-02-start-end` | 10 | i2-star-colour-error |
+| `STA-03-transitions` | 13 | - |
+| `STA-04-composite` | 18 | s-dotted-in-transitions, t-dotted-explicit-then-use |
+| `STA-05-pseudo` | 13 | j-pins-error |
+| `STA-06-concurrent` | 6 | - |
+| `STA-07-notes` | 13 | - |
+| `STA-08-skinparams` | 10 | - |

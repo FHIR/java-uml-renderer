@@ -1,0 +1,70 @@
+@startuml a-to-container
+rectangle R {
+  agent A
+}
+agent X
+X --> R
+@enduml
+@startuml b-from-container
+rectangle R {
+  agent A
+}
+agent X
+R --> X
+@enduml
+@startuml c-crossing
+rectangle R {
+  agent A
+}
+agent X
+X --> A
+@enduml
+@startuml d-inside
+rectangle R {
+  agent A
+  agent B
+  A --> B
+}
+@enduml
+@startuml e-container-container
+rectangle R1 {
+  agent A
+}
+rectangle R2 {
+  agent B
+}
+A --> B
+@enduml
+@startuml f-container-link-container
+rectangle R1 {
+  agent A
+}
+rectangle R2 {
+  agent B
+}
+R1 --> R2
+@enduml
+@startuml g-label-crossing
+rectangle R {
+  agent A
+}
+agent X
+X --> A : lbl
+@enduml
+@startuml h-nested-crossing
+rectangle O {
+  rectangle I {
+    agent A
+  }
+}
+agent X
+X --> A
+@enduml
+@startuml i-package-link
+package P {
+  agent A
+}
+agent X
+X --> P : to pkg
+P --> X
+@enduml

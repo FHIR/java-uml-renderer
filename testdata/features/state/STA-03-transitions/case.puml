@@ -1,0 +1,91 @@
+@startuml a-labels
+state A
+state B
+A --> B : label
+B --> A : another label
+@enduml
+@startuml b-hints
+state C
+state U
+state D
+state L
+state R
+C -up-> U
+C -down-> D
+C -left-> L
+C -right-> R
+@enduml
+@startuml c-self
+state A
+A --> A : self
+@enduml
+@startuml d-multi
+state A
+state B
+A --> B : one
+A --> B : two
+@enduml
+@startuml e-styles
+state A
+state B
+state C
+state D
+state E
+A -[bold]-> B
+A -[dashed]-> C
+A -[dotted]-> D
+A -[#red]-> E
+@enduml
+@startuml f-arrow-kinds
+state A
+state B
+state C
+state D
+state E
+A -> B
+A --> D
+A -[hidden]-> E
+@enduml
+@startuml g-long-labels
+state A
+state B
+A --> B : a long transition label text
+B --> A : multi\nline label
+@enduml
+@startuml h-reverse
+state A
+state B
+B <-- A : rev
+@enduml
+@startuml i-ltr
+left to right direction
+state A
+state B
+A --> B : lbl
+@enduml
+@startuml j-creole-label
+state A
+state B
+A --> B : <back:#yellow> hi </back> **bold**
+@enduml
+@startuml k-guard-style-label
+state A
+state B
+A --> B : evt [guard] / action
+@enduml
+@startuml l-chain
+state A
+state B
+state C
+A --> B
+B --> C
+@enduml
+@startuml m-fan
+state A
+state B
+state C
+state D
+A --> B
+A --> C
+A --> D
+@enduml

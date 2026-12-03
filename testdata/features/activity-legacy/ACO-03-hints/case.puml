@@ -1,0 +1,47 @@
+@startuml a-full
+(*) --> "C"
+"C" -up-> "U"
+"C" -down-> "D"
+"C" -left-> "L"
+"C" -right-> "R"
+@enduml
+@startuml b-short
+(*) --> "C"
+"C" -u-> "U"
+"C" -d-> "D"
+"C" -l-> "L"
+"C" -r-> "R"
+@enduml
+@startuml c-start-hint
+(*) -d-> "A"
+"A" -r-> "B"
+"B" -d-> (*)
+@enduml
+@startuml d-ltr
+left to right direction
+(*) --> "A"
+"A" --> "B"
+"B" --> (*)
+@enduml
+@startuml e-colour-style
+(*) --> "A"
+"A" -[#red]-> "B"
+"A" -[dashed]-> "C"
+"A" -[bold]-> "D"
+"A" -[dotted]-> "E"
+@enduml
+@startuml f-length
+(*) --> "A"
+"A" -> "B"
+"A" --> "C"
+"A" ---> "D"
+@enduml
+@startuml g-hidden
+(*) --> "A"
+"A" --> "B"
+"A" -[hidden]-> "C"
+@enduml
+@startuml h-uppercase-hint
+(*) -UP-> "A"
+"A" -DOWN-> "B"
+@enduml

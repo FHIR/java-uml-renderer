@@ -1,0 +1,90 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b803854b969f255db2a5bad12427bf43151ac20abf1c1f480c889b6a025e81f7",
+  "expanded_sha256": "6014cf019452865e910edb854c04da76882174a726847def8d1acbded301c042",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-choice.svg",
+      "bytes": 2146,
+      "sha256": "d2f60a527894ae09f6ffa6f072a9eef5308ddf191be499cc1c4a1b2d40ca50c1"
+    },
+    {
+      "name": "b-fork-join.svg",
+      "bytes": 3651,
+      "sha256": "0c297419a9b907021966f095b2c9b302ee8bbb2677936d0c68d4e77916eb328c"
+    },
+    {
+      "name": "c-fork-join-ltr.svg",
+      "bytes": 2396,
+      "sha256": "346e0f6c9d5e21c7748889511f837ba60caa7daa4e55d32935f95eaaa24da3a2"
+    },
+    {
+      "name": "d-history.svg",
+      "bytes": 3718,
+      "sha256": "283417af6902825452b78ee24645b727d6197dfe1e851f207f096eb3d9127e14"
+    },
+    {
+      "name": "e-history-inside.svg",
+      "bytes": 2721,
+      "sha256": "d3ced9babbc59b49fa059e3205e54b6e013f565cc814899c60bf6289b8188cf1"
+    },
+    {
+      "name": "f-entry-exit.svg",
+      "bytes": 2560,
+      "sha256": "ac65dc81e974ae646f683906c9ab468a26f795d7de736106d99fcd4f5db23abd"
+    },
+    {
+      "name": "g-end-start-stereo.svg",
+      "bytes": 1935,
+      "sha256": "f348d508427fe88ef8079f6603aee1e239a01bc8742afc9bb1a1476ac01a3eae"
+    },
+    {
+      "name": "h-choice-labels.svg",
+      "bytes": 3118,
+      "sha256": "f948b5cb0ae80c06f937fd965bdd1420b074ad6966e07dd857ffe69484e83a4b"
+    },
+    {
+      "name": "i-fork-labels.svg",
+      "bytes": 3075,
+      "sha256": "cf66ff332687274a33e91a096d24ef5f02d3cb9aba7cdbae84ac640cabda0ef5"
+    },
+    {
+      "name": "k-sdl.svg",
+      "bytes": 2193,
+      "sha256": "4ef58ff474031a19cea86c9d682dde9bea6e81ed30ef65b89bcc945ab00b5167"
+    },
+    {
+      "name": "l-fork-colour.svg",
+      "bytes": 1931,
+      "sha256": "33ca96a1dc4ff410455fdaa54f1b27aa1cb0f91b4c7840128bf200e916686638"
+    },
+    {
+      "name": "m-choice-alias.svg",
+      "bytes": 1320,
+      "sha256": "c6c58556b05b9bce6396282e6c96882b12c2ec3ee0043ab4f8b24f27032006a0"
+    },
+    {
+      "name": "n-fork-with-several.svg",
+      "bytes": 3497,
+      "sha256": "822a0d28ee443db4731d81d58fe88a66e16df7e8af7711c1bb5bf03691f7645b"
+    }
+  ],
+  "errors": [
+    {
+      "line": 83,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.26
+}

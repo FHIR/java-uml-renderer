@@ -1,0 +1,46 @@
+@startuml a-chain
+left to right direction
+agent A
+agent B
+agent C
+A --> B
+B --> C
+@enduml
+@startuml b-fan
+left to right direction
+agent A
+agent B
+agent C
+agent D
+A --> B
+A --> C
+A --> D
+@enduml
+@startuml c-usecase
+left to right direction
+actor User
+rectangle Sys {
+  usecase U1
+  usecase U2
+}
+User --> U1
+User --> U2
+@enduml
+@startuml d-top-to-bottom-explicit
+top to bottom direction
+agent A
+agent B
+A --> B
+@enduml
+@startuml e-ltr-after-decl
+agent A
+agent B
+left to right direction
+A --> B
+@enduml
+@startuml f-ltr-labels
+left to right direction
+agent A
+agent B
+A --> B : label
+@enduml

@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "7a96332baa50f646bce378fbd4d1145c700c2cb8e9d5c251ec51af57d52f02fe",
+  "expanded_sha256": "e056195edc6e5f9532735babbf2cd69f6f993a1706ed66cf09ed7955873a919b",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-sync-bar.svg",
+      "bytes": 3860,
+      "sha256": "374623346d4b11197e20d2755831e5c8f40193c81afc1bbc19322bd7c9d0ce8b"
+    },
+    {
+      "name": "b-partition.svg",
+      "bytes": 2846,
+      "sha256": "72f92c1b87e67b60b7c036e2def89635702d1d08cf097b2a1c329b13347646ce"
+    },
+    {
+      "name": "c-partition-colour.svg",
+      "bytes": 2295,
+      "sha256": "5a802f518bc8eb176e45154d36963d2bcb02c7d4557ba7e3908f567ade6470ce"
+    },
+    {
+      "name": "d-nested-partition.svg",
+      "bytes": 2735,
+      "sha256": "fd6a064f398d99339d32f9f7d64c07cf43630e6d3de28bb63028ae48800e277c"
+    },
+    {
+      "name": "e-bar-vertical.svg",
+      "bytes": 2817,
+      "sha256": "6c6e4c7f8e4b4d91d07d690151809c677f352e5bcf63406bcaf9a44afb64673a"
+    },
+    {
+      "name": "f-partition-multi.svg",
+      "bytes": 3305,
+      "sha256": "ae59b57b207b948f13fc59ac3add45e8a6f8064a64440bcdb953432d2042160d"
+    },
+    {
+      "name": "g-bar-wide-text.svg",
+      "bytes": 2255,
+      "sha256": "ebc482da8b2a15e8745dec6a8aa24a8129eb13edfbf183fc0b5a209c59f03b1f"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

@@ -1,0 +1,85 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "33b7e490ede4f45039d588c917f53c21c50bd601b71b896340c4c5107ca51703",
+  "expanded_sha256": "3922ab6f72a5d8e26f6e6c5405ceb3077131ba6c584c3c1c8ec063444f5bc1b2",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-labels.svg",
+      "bytes": 2206,
+      "sha256": "986a9fae506ff33913c30a60a9ec2ae81ae2c8bb070ab860d0754b5c596e1106"
+    },
+    {
+      "name": "b-hints.svg",
+      "bytes": 3711,
+      "sha256": "1658cb9814722dc7b152eb6260f7e6ee90699914eb43923def6da38cba5b4184"
+    },
+    {
+      "name": "c-self.svg",
+      "bytes": 1259,
+      "sha256": "8b38045c2bbd7bef3b45352898cc7c26ea57b22b26eb3a58ec0ac1dab717d9fa"
+    },
+    {
+      "name": "d-multi.svg",
+      "bytes": 2193,
+      "sha256": "5ef1b80617b8e00418892254498bd8c9345c13e1fc92d139927e0ccc01133a33"
+    },
+    {
+      "name": "e-styles.svg",
+      "bytes": 3886,
+      "sha256": "034c2adfbddb192ccbbe6ba9fa97a6673f33483a11fac6854b83c2abaf6e7a06"
+    },
+    {
+      "name": "f-arrow-kinds.svg",
+      "bytes": 2957,
+      "sha256": "a31a031bd83e7f51cea7df17a3cfcda8ded36edb2099bb92c129c48064eb92be"
+    },
+    {
+      "name": "g-long-labels.svg",
+      "bytes": 2430,
+      "sha256": "1ef84b35b081252a37ca9f50b38a503b01a6ddcb16bbcb0ab7fc17f506074eae"
+    },
+    {
+      "name": "h-reverse.svg",
+      "bytes": 1549,
+      "sha256": "141206cf99db01d14a1d351703e40b6c95e15e502a5e326e2aa8066414620cbe"
+    },
+    {
+      "name": "i-ltr.svg",
+      "bytes": 1557,
+      "sha256": "e28b33faf9581ed22e8633b82bbee6c56166d2f7a4c7a8ddf03c31c95d65ada9"
+    },
+    {
+      "name": "j-creole-label.svg",
+      "bytes": 1692,
+      "sha256": "63867e3c35292e88b884b1de3378ad44841cdaeecad29b9c01c97b403e3d5cdb"
+    },
+    {
+      "name": "k-guard-style-label.svg",
+      "bytes": 1576,
+      "sha256": "b61e288f495b5378a40b74226dfb592c09b5b2c914b8ea01274fca447bcbfb4a"
+    },
+    {
+      "name": "l-chain.svg",
+      "bytes": 2207,
+      "sha256": "9f0489985d5eb9e58c11db923930fa9f3ba477c85c8d3a1b233a77d4b2cf3d03"
+    },
+    {
+      "name": "m-fan.svg",
+      "bytes": 3015,
+      "sha256": "8b101ef67dfbcb96c6a5a8cbecd4f9b8ec4075f6ae3acb8749546e68e9b1cfab"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.24
+}

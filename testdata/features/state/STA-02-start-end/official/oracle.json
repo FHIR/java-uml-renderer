@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "31e27eae93d0df15f7eb440ec22fb84d409ee9e74277f7f874cc9bd0c646439a",
+  "expanded_sha256": "663e39321eefec7e45f5eb9ffa88c156b92555d52e93f383cde3480314acb8a6",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-start-end.svg",
+      "bytes": 1942,
+      "sha256": "4f2f1419adf9627d9966e2ff73bebb1494d33303087bcf369e3817ed53dae6a5"
+    },
+    {
+      "name": "b-two-starts.svg",
+      "bytes": 3197,
+      "sha256": "602e9a05002e20c00a537f3e3f4525acd9d4ed11ddcef8954974925370f11451"
+    },
+    {
+      "name": "c-start-direction.svg",
+      "bytes": 2670,
+      "sha256": "4238fd08470df3f515b12baa3129e9f40df45403d0f7108fc01fd382eafe04ab"
+    },
+    {
+      "name": "d-start-label.svg",
+      "bytes": 2118,
+      "sha256": "2c4f1b9dd4e37ab0f22568bb7da57f627ef2837a9a9551f6d8a4ccf4d9cdc37c"
+    },
+    {
+      "name": "e-star-in-composite.svg",
+      "bytes": 3721,
+      "sha256": "2fb6ae2d652a697b38eb5c99ae734fce864d01521f1ae12a06c0ba6f6f3436b5"
+    },
+    {
+      "name": "f-star-only-end.svg",
+      "bytes": 1378,
+      "sha256": "668e40f331ebe05d0f9d3c3f57182849a8305501ab8ec956e3433ad36567f15c"
+    },
+    {
+      "name": "g-star-ltr.svg",
+      "bytes": 1952,
+      "sha256": "ee26ba93e1374f0f1905222846b5a1c5139953d70bab0cb4011ef3ff01613490"
+    },
+    {
+      "name": "h-end-stereotype.svg",
+      "bytes": 1935,
+      "sha256": "fca413447f0ded64218a29e3257db2477d83b1d4a7716f8e555a40ec1e817590"
+    },
+    {
+      "name": "i-star-colour.svg",
+      "bytes": 1945,
+      "sha256": "50ead3090472cfb16da705453d155ca434b64717b6bf6012ee4c38d5552c37f3"
+    },
+    {
+      "name": "j-star-to-star.svg",
+      "bytes": 1216,
+      "sha256": "5ec238131b162742a9d720f40a812de711ddf6a00f293eda943d09b9ddff04c6"
+    }
+  ],
+  "errors": [
+    {
+      "line": 48,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: state)"
+    }
+  ],
+  "seconds": 1.24
+}

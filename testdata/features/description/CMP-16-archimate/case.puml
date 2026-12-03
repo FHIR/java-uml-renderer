@@ -1,0 +1,31 @@
+@startuml a-archimate-keyword
+archimate #Business "Business Process" <<business-process>> as bp
+archimate #Technology "Node" <<technology-node>> as n
+bp --> n
+@enduml
+@startuml b-archimate-colours
+archimate #Business "A" <<business-actor>> as a
+archimate #Application "B" <<application-component>> as b
+archimate #Motivation "C" <<motivation-goal>> as c
+archimate #Strategy "D" <<strategy-resource>> as d
+archimate #Implementation "E" <<implementation-work-package>> as e
+archimate #Physical "F" <<physical-equipment>> as f
+@enduml
+@startuml c-stdlib-macro
+!include <archimate/Archimate>
+Business_Event(ev1, "Evidence")
+Business_Process(pr1, "Treatment")
+Rel_Triggering(ev1, pr1, "defines")
+@enduml
+@startuml e-colour-data-error
+rectangle "Data" as data #Data
+@enduml
+@startuml d-colour-names-on-rectangle
+rectangle "Business" as bus #Business
+rectangle "Application" as app #Application
+rectangle "Technology" as tech #Technology
+rectangle "Motivation" as mot #Motivation
+rectangle "Strategy" as str #Strategy
+rectangle "Physical" as phy #Physical
+rectangle "Implementation" as imp #Implementation
+@enduml

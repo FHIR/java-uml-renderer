@@ -1,0 +1,42 @@
+@startuml a-with-allowmixing
+allowmixing
+class C
+component K
+usecase U
+C --> K
+K --> U
+@enduml
+@startuml b-without-allowmixing-error
+class C
+component K
+@enduml
+@startuml c-allowmixing-actor-class
+allowmixing
+actor A
+class C
+A --> C
+@enduml
+@startuml d-allowmixing-state
+allowmixing
+state S1
+agent A
+A --> S1
+@enduml
+@startuml e-allowmixing-object
+allowmixing
+object O
+agent A
+A --> O
+@enduml
+@startuml f-allow_mixing-spelling
+allow_mixing
+class C
+component K
+@enduml
+@startuml g-allowmixing-package
+allowmixing
+package P {
+  class C
+  agent A
+}
+@enduml

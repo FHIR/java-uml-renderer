@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "99972684fda0ad01ed9a37ea8937961635fac0032cf6dacc7ad77602022322dc",
+  "expanded_sha256": "7339a2f0a83bd31ad550b09367ca6a5d9dd68146d89b8797d5bc7711c1b0152a",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-state-skin.svg",
+      "bytes": 2295,
+      "sha256": "acacafb8867114d864af2c1034c17144370d8db210f3cb756f1b7574b931a462"
+    },
+    {
+      "name": "b-roundcorner.svg",
+      "bytes": 1052,
+      "sha256": "1972fb5afc4840497e6f1afff566e1408aae67d92a395a9bcd8ed3b6d813e83c"
+    },
+    {
+      "name": "c-arrow.svg",
+      "bytes": 1524,
+      "sha256": "d30436d36329cf35459193a5fd60dee2f3e6e939c1fcb8a140f807ca81d0c382"
+    },
+    {
+      "name": "d-defaultfont.svg",
+      "bytes": 875,
+      "sha256": "d0839a17b5227664850df3032e28875a127a0819614ceb4f86ca843dba2e6e51"
+    },
+    {
+      "name": "e-shadow.svg",
+      "bytes": 1510,
+      "sha256": "e5e722fe66a307a3e61ff6833e382d7809dda6ecb0166e7df1dc9a39090c676c"
+    },
+    {
+      "name": "f-activitybar.svg",
+      "bytes": 1189,
+      "sha256": "9140ce5dbfa7790c9c2994c055c9663d587b0f55e1bd0e064a5c0c7d917ad0f3"
+    },
+    {
+      "name": "g-scale-width.svg",
+      "bytes": 1490,
+      "sha256": "c1c5ac67cb35aa808ed30d1d520f96171768b0e0b6e2d23703e1a76054f1d2a0"
+    },
+    {
+      "name": "h-linetype-ortho.svg",
+      "bytes": 2277,
+      "sha256": "27fa0e56efed22d7dcfca1807777a9fd6e9507760d3b52c07805b4d1a6649cff"
+    },
+    {
+      "name": "i-ranksep-nodesep.svg",
+      "bytes": 2306,
+      "sha256": "9b5fae481474f77f0f13f640b3d8ac0ef5bf14e5dc94faaef7090bd34d1b0c92"
+    },
+    {
+      "name": "j-composite-skin.svg",
+      "bytes": 1350,
+      "sha256": "a16a90c1e2edeea9d9d0ecd6a44abe9f319e88811b492a34c6b02e33bc5f4c73"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.24
+}

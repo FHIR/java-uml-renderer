@@ -1,0 +1,49 @@
+@startuml a-sync-bar
+(*) --> ===B1===
+===B1=== --> "Left"
+===B1=== --> "Right"
+"Left" --> ===B2===
+"Right" --> ===B2===
+===B2=== --> (*)
+@enduml
+@startuml b-partition
+partition Part1 {
+  (*) --> "A"
+  "A" --> "B"
+}
+"B" --> (*)
+@enduml
+@startuml c-partition-colour
+partition "Long Part" #lightblue {
+  (*) --> "A"
+}
+"A" --> (*)
+@enduml
+@startuml d-nested-partition
+partition P1 {
+  partition P2 {
+    (*) --> "A"
+  }
+}
+"A" --> (*)
+@enduml
+@startuml e-bar-vertical
+(*) --> "A"
+"A" --> ===B1===
+===B1=== --> "L"
+===B1=== --> "R"
+@enduml
+@startuml f-partition-multi
+partition P1 {
+  (*) --> "A"
+}
+partition P2 {
+  "A" --> "B"
+}
+"B" --> (*)
+@enduml
+@startuml g-bar-wide-text
+(*) --> ===LongBarNameHere===
+===LongBarNameHere=== --> "A"
+"A" --> (*)
+@enduml

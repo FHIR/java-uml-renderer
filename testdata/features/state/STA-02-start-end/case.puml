@@ -1,0 +1,52 @@
+@startuml a-start-end
+[*] --> A
+A --> [*]
+@enduml
+@startuml b-two-starts
+[*] --> A
+[*] --> B
+A --> [*]
+B --> [*]
+@enduml
+@startuml c-start-direction
+[*] -up-> A
+A -left-> B
+B -down-> [*]
+@enduml
+@startuml d-start-label
+[*] --> A : go
+A --> [*] : done
+@enduml
+@startuml e-star-in-composite
+state C {
+  [*] --> A
+  A --> [*]
+}
+[*] --> C
+C --> [*]
+@enduml
+@startuml f-star-only-end
+A --> [*]
+@enduml
+@startuml g-star-ltr
+left to right direction
+[*] --> A
+A --> [*]
+@enduml
+@startuml h-end-stereotype
+state E <<end>>
+state S <<start>>
+S --> A
+A --> E
+@enduml
+@startuml i-star-colour
+[*] --> A
+A --> [*]
+@enduml
+@startuml i2-star-colour-error
+[*] --> A
+A --> [*] #red
+@enduml
+@startuml j-star-to-star
+[*] --> [*]
+@enduml

@@ -1,0 +1,79 @@
+@startuml a-uml2-widths
+component "A" as a
+component "Medium" as m
+component "Longer label right here" as l
+component "Two\nLines" as t
+component "Three\nshort\nlines" as h
+@enduml
+@startuml b-uml1-widths
+skinparam componentStyle uml1
+component "A" as a
+component "Medium" as m
+component "Longer label right here" as l
+component "Two\nLines" as t
+component "Three\nshort\nlines" as h
+@enduml
+@startuml c-rectangle-widths
+skinparam componentStyle rectangle
+component "A" as a
+component "Medium" as m
+component "Longer label right here" as l
+component "Two\nLines" as t
+component "Three\nshort\nlines" as h
+@enduml
+@startuml d-shorthand
+[Comp A]
+[Comp B] as cb
+[Two\nLines] as t2
+[Comp A] --> cb
+cb ..> t2
+@enduml
+@startuml e-stereotype-uml2
+component A <<svc>>
+component "Two\nLine" as B <<svc>>
+component C <<one>> <<two>>
+@enduml
+@startuml f-stereotype-uml1
+skinparam componentStyle uml1
+component A <<svc>>
+component "Two\nLine" as B <<svc>>
+@enduml
+@startuml g-body-brackets
+component A [
+ first line
+ second longer line
+]
+component B [
+=Title
+----
+text under rule
+]
+@enduml
+@startuml h-colour
+component A #pink
+component B #lightblue;line:red;text:blue
+component C #white/lightgreen
+@enduml
+@startuml i-shorthand-only
+[A] --> [B]
+@enduml
+@startuml j-component-container
+component C {
+  [X]
+  [Y]
+}
+@enduml
+@startuml k-container-uml1
+skinparam componentStyle uml1
+component C {
+  [X]
+  [Y]
+}
+@enduml
+@startuml l-container-rectangle
+skinparam componentStyle rectangle
+component C {
+  [X]
+  [Y]
+}
+@enduml

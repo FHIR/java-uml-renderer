@@ -1,0 +1,130 @@
+@startuml a-simple
+state C {
+  state A
+}
+@enduml
+@startuml b-two-children
+state C {
+  state A
+  state B
+  A --> B
+}
+@enduml
+@startuml c-nested
+state O {
+  state I {
+    state A
+  }
+}
+@enduml
+@startuml d-with-description
+state C {
+  state A
+  A : desc
+}
+C : composite description
+@enduml
+@startuml e-edge-to-composite
+state C {
+  state A
+}
+state X
+X --> C
+C --> X
+@enduml
+@startuml f-edge-crossing
+state C {
+  state A
+}
+state X
+X --> A
+@enduml
+@startuml g-long-title
+state "A composite with a long title" as C {
+  state A
+}
+@enduml
+@startuml h-colour
+state C #pink {
+  state A
+}
+state D #yellow;line:red;text:blue {
+  state B
+}
+@enduml
+@startuml i-dotted-name
+state Task.status.active {
+  state Inner
+}
+@enduml
+@startuml j-empty
+state C {
+}
+state D
+@enduml
+@startuml k-alias
+state "Comp Title" as C {
+  state A
+}
+@enduml
+@startuml l-depth3
+state L1 {
+  state L2 {
+    state L3 {
+      state A
+    }
+  }
+}
+@enduml
+@startuml m-star-internal
+state C {
+  [*] --> A
+  A --> B
+  B --> [*]
+}
+@enduml
+@startuml n-composite-stereotype
+state C <<svc>> {
+  state A
+}
+@enduml
+@startuml o-composite-url
+state C [[http://example.org]] {
+  state A
+}
+@enduml
+@startuml p-description-inside
+state C {
+  state A
+  state B
+  A --> B
+  A : desc a
+}
+C : outer desc
+@enduml
+@startuml s-dotted-in-transitions
+[*] --> P.q.r
+P.q.r --> P.q.s
+P.q.s --> [*]
+@enduml
+@startuml t-dotted-explicit-then-use
+state P.q {
+  state inner
+}
+P.q --> X.y
+@enduml
+@startuml q-two-composites
+state C1 {
+  state A
+}
+state C2 {
+  state B
+}
+C1 --> C2
+@enduml
+@startuml r-composite-hide-empty
+hide empty description
+state C {
+  state A
+}
+@enduml

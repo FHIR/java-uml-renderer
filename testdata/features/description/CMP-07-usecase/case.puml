@@ -1,0 +1,55 @@
+@startuml a-widths
+rectangle Anchor
+usecase "A" as a
+usecase "Medium" as m
+usecase "Longer label right here" as l
+usecase "Two\nLines" as t
+usecase "Three\nshort\nlines" as h
+@enduml
+@startuml b-shorthand
+(Alone)
+(Wide Use Case Name) as w
+(Two\nLines) as t
+(Three\nshort\nlines) as h
+(A) as a
+@enduml
+@startuml c-business
+rectangle Anchor
+usecase/ "Biz" as b
+(Biz2)/ as b2
+@enduml
+@startuml d-stereotype
+rectangle Anchor
+usecase A <<svc>>
+usecase "Two\nLine" as B <<svc>>
+@enduml
+@startuml e-colour
+rectangle Anchor
+usecase A #pink
+usecase B #lightblue;line:red;text:blue
+usecase C #white/lightgreen
+@enduml
+@startuml f-quoted-as-paren
+actor User
+"Generate a report" as (create)
+User --> (create)
+@enduml
+@startuml g-body-brackets
+rectangle Anchor
+usecase A [
+ first line
+ second longer line
+]
+@enduml
+@startuml h-long-text
+rectangle Anchor
+usecase "A use case with a rather long label text that goes on" as a
+usecase "Short" as s
+usecase "Mid length text" as m
+@enduml
+@startuml i-in-rectangle
+rectangle Sys {
+  usecase U1
+  usecase U2
+}
+@enduml

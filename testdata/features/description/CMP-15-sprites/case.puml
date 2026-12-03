@@ -1,0 +1,12 @@
+@startuml a-sprite-def-use
+sprite $s1 <svg viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10"/></svg>
+agent "<$s1> X" as A
+@enduml
+@startuml b-sprite-gray
+sprite $g1 [8x4/16z] NqnBHSf2l4xAAA==
+agent "<$g1> Y" as B
+@enduml
+@startuml c-sprite-stereo
+sprite $s2 [2x2/16] 0123
+agent A <<$s2>>
+@enduml

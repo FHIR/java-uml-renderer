@@ -1,0 +1,54 @@
+@startuml a-widths
+rectangle "A" as a
+rectangle "Medium" as m
+rectangle "Longer label right here" as l
+rectangle "Two\nLines" as t
+rectangle "Three\nshort\nlines" as h
+@enduml
+@startuml b-stereotype
+rectangle A <<svc>>
+rectangle "Two\nLine" as B <<svc>>
+rectangle C
+@enduml
+@startuml c-colour
+rectangle A #pink
+rectangle B #lightblue;line:red;text:blue
+rectangle C #white/lightgreen
+rectangle D #line:green;back:yellow
+@enduml
+@startuml d-body
+rectangle A [
+ first line
+ second longer line
+]
+rectangle B [
+=Title
+----
+text under rule
+]
+rectangle C
+@enduml
+@startuml h-colon-description-error
+rectangle C : described
+@enduml
+@startuml e-container-simple
+rectangle R {
+  agent A
+}
+@enduml
+@startuml f-container-empty
+rectangle R {
+}
+rectangle Q
+@enduml
+@startuml g-container-colour-stereo
+rectangle R #pink {
+  agent A
+}
+rectangle S <<svc>> {
+  agent B
+}
+rectangle T #line:red;back:yellow;text:blue {
+  agent C
+}
+@enduml

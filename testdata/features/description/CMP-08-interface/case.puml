@@ -1,0 +1,46 @@
+@startuml a-widths
+rectangle Anchor
+interface "A" as a
+interface "Medium" as m
+interface "Longer label right here" as l
+interface "Two\nLines" as t
+interface "Three\nshort\nlines" as h
+@enduml
+@startuml b-shorthand
+rectangle Anchor
+() Short
+() "Long label here" as ll
+() "Two\nLines" as t
+@enduml
+@startuml c-circle
+rectangle Anchor
+circle "A" as a
+circle "Medium" as m
+circle "Longer label right here" as l
+circle "Two\nLines" as t
+circle "Three\nshort\nlines" as h
+@enduml
+@startuml d-lollipop-links
+component C
+interface I
+C -() I
+[D] -( I
+@enduml
+@startuml e-interface-links
+[A]
+[B]
+interface IF
+A --> IF
+IF --> B
+A ..> B
+@enduml
+@startuml f-interface-stereotype
+rectangle Anchor
+interface I <<svc>>
+() J <<svc>>
+@enduml
+@startuml g-interface-first
+interface I
+component C
+C --> I
+@enduml

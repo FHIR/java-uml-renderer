@@ -1,0 +1,119 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b6eb1025bb5c47663138adbef72cd150f17982a41b19a1cd6011e656fca893bb",
+  "expanded_sha256": "c11b3be7402338755206f5616625ae98b334cf0bbda307b7d0f2192fc8f41893",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-simple.svg",
+      "bytes": 1220,
+      "sha256": "0c68a485ca6e929eb89785464988e745935992849fb45295bfc5635b1225c4e6"
+    },
+    {
+      "name": "b-two-children.svg",
+      "bytes": 1965,
+      "sha256": "da931d33a50d59174d0851c663c47390c142c631548d1433f5e812117f245694"
+    },
+    {
+      "name": "c-nested.svg",
+      "bytes": 1735,
+      "sha256": "289f506bb40b4d40d437bd057aa491cbd2f55b7f207f86b47b1f43b18aac5e74"
+    },
+    {
+      "name": "d-with-description.svg",
+      "bytes": 1641,
+      "sha256": "5f411dace0c88595f60f655c0eafd43bc7ed5c6388f3d49f82cde06e34e68c0c"
+    },
+    {
+      "name": "e-edge-to-composite.svg",
+      "bytes": 2422,
+      "sha256": "e644d77f70cb97bae27b26e08d0002d614690ae4117d620b27f350cf6baf98a7"
+    },
+    {
+      "name": "f-edge-crossing.svg",
+      "bytes": 1970,
+      "sha256": "d27d34171ed4cebfd3805f824c45000c768b6f25a72c8ffcc13f33dfa65bba93"
+    },
+    {
+      "name": "g-long-title.svg",
+      "bytes": 1281,
+      "sha256": "e53486fe033963a4df23cf10b238774c4e6f3ea4e234a0698a475cb756920284"
+    },
+    {
+      "name": "h-colour.svg",
+      "bytes": 2348,
+      "sha256": "e124c6dd5d2b3234a52bfbe645cf950808aeefa997b0a3db51b28c7ae3e77749"
+    },
+    {
+      "name": "i-dotted-name.svg",
+      "bytes": 2388,
+      "sha256": "7b94bdb029109e0b47e24f758c9f094c18c0a4ef183e6f549bfdf3d6bd87cdb8"
+    },
+    {
+      "name": "j-empty.svg",
+      "bytes": 1093,
+      "sha256": "081d46eccb4b9151de662cd7922f009335b552d539873e0cadb43af52fcbc25f"
+    },
+    {
+      "name": "k-alias.svg",
+      "bytes": 1265,
+      "sha256": "ceda3fa6e8cd7954e142d63c720d468cf958de2bf48a787f2e8feb51cd0e4f25"
+    },
+    {
+      "name": "l-depth3.svg",
+      "bytes": 2319,
+      "sha256": "31dc67cc245fefdbfc711a868eb52d295558aaf61906b2a29600d5b284f63acb"
+    },
+    {
+      "name": "m-star-internal.svg",
+      "bytes": 3209,
+      "sha256": "1ca42ac452c2e9deb5f825867f0471f0267fac02558a35a94d0178f3fd5d025a"
+    },
+    {
+      "name": "n-composite-stereotype.svg",
+      "bytes": 1222,
+      "sha256": "07976f7b0379955d8a2d6b92350aaaecb65dd8ace6d5826356734a712901a55d"
+    },
+    {
+      "name": "o-composite-url.svg",
+      "bytes": 1626,
+      "sha256": "1215ef14b12735a50df44adbf2bed82b09e29df1525bf420c33b817da41b1fcd"
+    },
+    {
+      "name": "p-description-inside.svg",
+      "bytes": 2396,
+      "sha256": "d1bd0f641bb32350df3531994a56e1db704025a46502462a8750f0835b4452ca"
+    },
+    {
+      "name": "q-two-composites.svg",
+      "bytes": 2521,
+      "sha256": "0af274b4d6e615015bb7c4bee1d6aceff28d88540a137c47cbb97107d35a7ae9"
+    },
+    {
+      "name": "r-composite-hide-empty.svg",
+      "bytes": 1051,
+      "sha256": "1463f0289e9e4c70602334f13511123c219fb6535127bf1328ff895672373eaf"
+    }
+  ],
+  "errors": [
+    {
+      "line": 106,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 114,
+      "message": "PlantUML: The state X.y cannot be used here. (Assumed diagram type: state)"
+    }
+  ],
+  "seconds": 1.33
+}

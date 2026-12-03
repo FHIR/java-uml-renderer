@@ -1,0 +1,86 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "2a88064a3afa50852d696699fdceda68375055e3ac4fbd3c04f2e73d5f3345ff",
+  "expanded_sha256": "53e1f5303deacb592f8f0c3caca1b627d2403c47502ba96c623f7253d7fd8f40",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-widths.svg",
+      "bytes": 2176,
+      "sha256": "415d40c57e9945696343ebfef1aca433c479fa96ba45b6d0be7e43d894ed5c18"
+    },
+    {
+      "name": "b-alias-forms.svg",
+      "bytes": 2411,
+      "sha256": "4abe7f8a2b259eb4efb559595d87a13a9c58ca59cee5ccd029a2a124e533d127"
+    },
+    {
+      "name": "c-stereotype.svg",
+      "bytes": 2069,
+      "sha256": "fbac1c31a1028cc6efa0b36bc737f178e1499c0ea761dcb91f0ab1b7520e0592"
+    },
+    {
+      "name": "d-colour.svg",
+      "bytes": 2564,
+      "sha256": "4629f060e8a2be6b28a56f46ca87876e8895182351d2f1092f66272d6d5e29ce"
+    },
+    {
+      "name": "e-body-brackets.svg",
+      "bytes": 1320,
+      "sha256": "8cdf2e38734d6871d6fe3d2e6589a10275a047a1f3c6696d6712889e1e34daf8"
+    },
+    {
+      "name": "g-url.svg",
+      "bytes": 1861,
+      "sha256": "8f8c2d8b53f5a2f6a6a89d3b39361eb66a0181498b6f3b2f090b76704e19b6ef"
+    },
+    {
+      "name": "j-alone.svg",
+      "bytes": 702,
+      "sha256": "155131965b64ec84b003fedffc799afccef0617baf9e7954175d1b558cf59bdc"
+    },
+    {
+      "name": "k-special-chars.svg",
+      "bytes": 1350,
+      "sha256": "f523929109a2fed4a804063eaa9b0b171113ba3f8f859da04a37f98663f23bc4"
+    },
+    {
+      "name": "l-creole.svg",
+      "bytes": 3016,
+      "sha256": "b0ed749cb0cdea2f596acd83447cea8f215ecf3eaeef86d0710eb626c6aee1c8"
+    }
+  ],
+  "errors": [
+    {
+      "line": 44,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    },
+    {
+      "line": 47,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 55,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 58,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 77,
+      "message": "PlantUML: This element (A) is already defined (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 1.09
+}

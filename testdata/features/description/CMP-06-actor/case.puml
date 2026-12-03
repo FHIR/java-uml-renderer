@@ -1,0 +1,63 @@
+@startuml a-widths
+rectangle Anchor
+actor "A" as a
+actor "Medium" as m
+actor "Longer label right here" as l
+actor "Two\nLines" as t
+actor "Three\nshort\nlines" as h
+@enduml
+@startuml b-shorthand
+rectangle Anchor
+:Alone:
+:Wide Actor Name: as w
+:Two\nLines: as t
+@enduml
+@startuml c-style-awesome
+skinparam actorStyle awesome
+rectangle Anchor
+actor "A" as a
+actor "Medium" as m
+actor "Longer label right here" as l
+actor "Two\nLines" as t
+actor "Three\nshort\nlines" as h
+@enduml
+@startuml d-style-hollow
+skinparam actorStyle hollow
+rectangle Anchor
+actor "A" as a
+actor "Medium" as m
+actor "Longer label right here" as l
+actor "Two\nLines" as t
+actor "Three\nshort\nlines" as h
+@enduml
+@startuml e-business
+rectangle Anchor
+actor/ "Biz" as b
+:Biz2:/ as b2
+@enduml
+@startuml f-stereotype
+rectangle Anchor
+actor A <<svc>>
+actor "Two\nLine" as B <<svc>>
+@enduml
+@startuml g-colour
+rectangle Anchor
+actor A #pink
+actor B #lightblue;line:red;text:blue
+@enduml
+@startuml h-actor-first
+actor A
+actor B
+A --> B
+@enduml
+@startuml i-usecase-sketch
+actor User
+usecase "Do thing" as UC
+User --> UC
+@enduml
+@startuml j-unquoted-vs-quoted
+rectangle Anchor
+actor Plain
+actor "Quoted Name" as Q
+:Short: as s
+@enduml

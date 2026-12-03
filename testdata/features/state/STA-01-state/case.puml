@@ -1,0 +1,106 @@
+@startuml a-widths
+state "A" as a
+state "Medium" as m
+state "Longer label right here" as l
+state "Two\nLines" as t
+state "Three\nshort\nlines" as h
+@enduml
+@startuml b-description-lines
+state A
+A : first description line
+A : second line is longer
+state B
+B : only one
+@enduml
+@startuml c-description-with-name-widths
+state "Longer label right here" as L
+L : short
+state "N" as N
+N : description much longer than the name itself
+state "Two\nLines" as T
+T : desc
+@enduml
+@startuml d-alias-forms
+state "Quoted Alias" as qa
+state ua as "Alias First"
+state "Plain Quoted"
+state Unquoted
+state Dotted.name.here
+state "Dotted.q" as dq
+@enduml
+@startuml e-colour
+state A #pink
+state B #lightblue;line:red;text:blue
+state C #white/lightgreen
+state D #line:green;back:yellow
+state E #line.dashed;line:blue
+state F #line.bold
+@enduml
+@startuml f-hide-empty-description
+hide empty description
+state A
+state B
+state C
+C : desc
+A --> B
+@enduml
+@startuml g-implicit-states
+[*] --> A
+A --> B
+B --> C
+@enduml
+@startuml h-stereotype
+state A <<svc>>
+state B <<one>> <<two>>
+state "Two\nLine" as C <<svc>>
+@enduml
+@startuml i-creole-description
+state A
+A : **bold** //italic//
+A : <b>b</b> <i>i</i>
+A : * bullet
+A : plain
+@enduml
+@startuml j-alone
+state Solo
+@enduml
+@startuml k-url
+state A [[http://example.org]]
+state B [[http://example.org{tip} label]]
+A : text
+@enduml
+@startuml l-body-brackets
+state A [
+ first line
+ second longer line
+]
+@enduml
+@startuml m-description-hline
+state A
+A : above
+A : ----
+A : below
+A : ====
+A : tail
+@enduml
+@startuml n-empty-name-error
+state ""
+@enduml
+@startuml p-hide-empty-widths
+hide empty description
+state "A" as a
+state "Medium" as m
+state "Longer label right here" as l
+state "Two\nLines" as t
+state "Three\nshort\nlines" as h
+@enduml
+@startuml q-dotted-leaf-names
+state A.b.c
+state "A.q" as aq
+A.b.c --> aq
+@enduml
+@startuml o-state-no-description-with-others
+state A
+state B
+B : has description
+@enduml

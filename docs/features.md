@@ -249,35 +249,35 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| CMP-01 | `agent` | 117 / 43 | The most-used element here. | P0 | Not started |
-| CMP-02 | `rectangle` (also as container) | 85 / 36 | — | P0 | Not started |
-| CMP-03 | `component` and `[Name]` shorthand; `skinparam componentStyle` (`uml1`, `uml2`, `rectangle`) | 25 / 17, shorthand within ~80; 21 / 14 | — | P0 | Not started |
-| CMP-04 | `package`, `node`, `cloud`, `folder`, `frame`, `database`, `card`, `storage`, `artifact`, `file`, `collections`, `queue`, `stack`, `hexagon`, `person`, `label` | package 36/21, node 22/12, cloud 17/13, card 14/5, storage 9/3, database 8/7, artifact 8/5, file 5/3, others ≤3 | Each has its own outline. | P0–P2 | Not started |
-| CMP-05 | Nested containers, any depth | ~62 | Needs compound-graph layout. The hardest layout feature. | P0 | Not started |
-| CMP-06 | `actor` and `:Name:` shorthand; `actorStyle` | 30 / 13; 27 / 8 | — | P0 | Not started |
-| CMP-07 | `usecase` and `(Name)` shorthand | 37 / 12 | — | P0 | Not started |
-| CMP-08 | `interface` and `()` shorthand | 3 / 3, ~6 | — | P2 | Not started |
-| CMP-09 | `port`, `portin`, `portout` | ~2 / 2 | — | P2 | Not started |
-| CMP-10 | Edges: `-->`, `..>`, `--`, `-(0)-`, labels, direction hints, hidden, length, colour/style | hints 75 + 7, hidden 41, styling 20 | Shared with CLS-09…16. | P0 | Not started |
-| CMP-11 | Edges to and from containers | — | Clipped at the container border. | P1 | Not started |
-| CMP-12 | `left to right direction` | 38 + 23 | Nearly every use-case diagram. | P0 | Not started |
-| CMP-13 | Notes | 20 + 4 | — | P1 | Not started |
-| CMP-14 | `together { … }` | 8 / 4 | — | P2 | Not started |
-| CMP-15 | Sprites and icons inside elements | 6 definitions | See TXT-15. | P2 | Not started |
-| CMP-16 | ArchiMate elements (`archimate #color "x" <<type>>`) | ~8 / 2 | Tied to the stdlib decision (D6). | P2 | Not started |
-| CMP-17 | `skinparam rectangle/component/usecase/agent { … }`, `roundCorner` | 32/18, —, 14/6, —; 100/10 | — | P0 | Not started |
+| CMP-01 | `agent` | 117 / 43 | The most-used element here. | P0 | Spec |
+| CMP-02 | `rectangle` (also as container) | 85 / 36 | — | P0 | Spec |
+| CMP-03 | `component` and `[Name]` shorthand; `skinparam componentStyle` (`uml1`, `uml2`, `rectangle`) | 25 / 17, shorthand within ~80; 21 / 14 | — | P0 | Spec |
+| CMP-04 | `package`, `node`, `cloud`, `folder`, `frame`, `database`, `card`, `storage`, `artifact`, `file`, `collections`, `queue`, `stack`, `hexagon`, `person`, `label` | package 36/21, node 22/12, cloud 17/13, card 14/5, storage 9/3, database 8/7, artifact 8/5, file 5/3, others ≤3 | Each has its own outline. | P0–P2 | Spec |
+| CMP-05 | Nested containers, any depth | ~62 | Needs compound-graph layout. The hardest layout feature. | P0 | Spec |
+| CMP-06 | `actor` and `:Name:` shorthand; `actorStyle` | 30 / 13; 27 / 8 | — | P0 | Spec |
+| CMP-07 | `usecase` and `(Name)` shorthand | 37 / 12 | — | P0 | Spec |
+| CMP-08 | `interface` and `()` shorthand | 3 / 3, ~6 | — | P2 | Spec |
+| CMP-09 | `port`, `portin`, `portout` | ~2 / 2 | — | P2 | Spec |
+| CMP-10 | Edges: `-->`, `..>`, `--`, `-(0)-`, labels, direction hints, hidden, length, colour/style | hints 75 + 7, hidden 41, styling 20 | Shared with CLS-09…16. | P0 | Spec |
+| CMP-11 | Edges to and from containers | — | Clipped at the container border. | P1 | Spec |
+| CMP-12 | `left to right direction` | 38 + 23 | Nearly every use-case diagram. | P0 | Spec |
+| CMP-13 | Notes | 20 + 4 | — | P1 | Spec |
+| CMP-14 | `together { … }` | 8 / 4 | — | P2 | Spec |
+| CMP-15 | Sprites and icons inside elements | 6 definitions | See TXT-15. | P2 | Spec |
+| CMP-16 | ArchiMate elements (`archimate #color "x" <<type>>`) | ~8 / 2 | Tied to the stdlib decision (D6). | P2 | Spec |
+| CMP-17 | `skinparam rectangle/component/usecase/agent { … }`, `roundCorner` | 32/18, —, 14/6, —; 100/10 | — | P0 | Spec |
 
 ## 10. State diagrams — 14 files, 16 repos (M4)
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| STA-01 | `state`, with alias and description lines `State : text` | 14 / 11 | Core. | P1 | Not started |
-| STA-02 | Start and end `[*]` | ~13 | — | P1 | Not started |
-| STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | Not started |
-| STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | Not started |
-| STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | Not started |
-| STA-06 | Concurrent regions `--`, `\|\|` | 0 (M0) | Not used in any of the 15 state diagrams. | P3 | Not started |
-| STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | Not started |
+| STA-01 | `state`, with alias and description lines `State : text` | 14 / 11 | Core. | P1 | Spec |
+| STA-02 | Start and end `[*]` | ~13 | — | P1 | Spec |
+| STA-03 | Transitions with labels, direction hints | hints 3 | — | P1 | Spec |
+| STA-04 | Composite states `state X { … }` | ~6 | Shares CMP-05. | P2 | Spec |
+| STA-05 | `<<choice>>`, `<<fork>>`, `<<join>>`, `<<end>>`, history | ~4 | — | P2 | Spec |
+| STA-06 | Concurrent regions `--`, `\|\|` | 0 (M0) | Not used in any of the 15 state diagrams. | P3 | Spec |
+| STA-07 | Notes, `hide empty description` | 2, ~4 | — | P2 | Spec |
 
 ## 11. Activity diagrams, new syntax — 50 files, 29 repos (M2)
 
@@ -304,10 +304,10 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | Not started |
-| ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | Not started |
-| ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | Not started |
-| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | bars 0; `partition` 4 / 2 (M0) | Counted over the 20 activity files that use no `start`. | P2 | Not started |
+| ACO-01 | `(*) --> "Activity"`, named activities, `as` | 8 / 5 | A plain graph; reuses the graph engine. | P2 | Spec |
+| ACO-02 | Branches `if "…" then … else … endif`, labels `-->[label]` | 1 | — | P2 | Spec |
+| ACO-03 | Direction hints `-down->`, `-right->` | 5 | — | P2 | Spec |
+| ACO-04 | Synchronisation bars `=== B1 ===`, partitions | bars 0; `partition` 4 / 2 (M0) | Counted over the 20 activity files that use no `start`. | P2 | Spec |
 
 ## 13. Mindmap, WBS, JSON, YAML (M2)
 

@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "eb691f38b12ca0bead5c6490f8d3851ed72dd12eddf9214b87a08dc862cf6f25",
+  "expanded_sha256": "cde8634344377f7df57059f1e4b1535b003e26c7d1e388244ed64de8072278ad",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-if-else.svg",
+      "bytes": 4253,
+      "sha256": "457ea812db1049fac6bfbcc7184e0050ed90e40fe739481c34d559067f3bbb95"
+    },
+    {
+      "name": "b-if-labels.svg",
+      "bytes": 4413,
+      "sha256": "da6e83b552fcd8d74d8f39ddc866e42a2701831b4abe16583ae12c9bb49c1348"
+    },
+    {
+      "name": "c-if-then-label.svg",
+      "bytes": 4380,
+      "sha256": "ce19b58f5ad1455252003fb5e9e2d47cf97429cba475cac7523baf74dfe40494"
+    },
+    {
+      "name": "d-prelabel.svg",
+      "bytes": 2627,
+      "sha256": "f464ef40ab0aaec25bd57d17c00079fe74d6c7438679aa8dd9fecde53982e575"
+    },
+    {
+      "name": "e-nested-if.svg",
+      "bytes": 5029,
+      "sha256": "0b0f9d506335960673221a197e72e79a875bd17011340fdab5e43ddbdd2a4b71"
+    },
+    {
+      "name": "f-if-no-else.svg",
+      "bytes": 3617,
+      "sha256": "d14db21b0685f5564ffa0f9cd3721a41a8e9b77f05450bed685af5255d677753"
+    },
+    {
+      "name": "g-if-alias.svg",
+      "bytes": 3031,
+      "sha256": "327bed8fa97a4dd2c5bb4662b530787193001d3c8bb13f6992cc6fcce1899cfb"
+    },
+    {
+      "name": "h-else-label.svg",
+      "bytes": 3193,
+      "sha256": "d39dc0a9861a389fd1d0e55b622e7fafddafd2b495c7a2064be1f5422e1c35f9"
+    },
+    {
+      "name": "i-label-and-colour.svg",
+      "bytes": 1220,
+      "sha256": "f4733dfc57e35bf4ee88c4d7e3db8d92c0c3562eee9ee5bc1754cc8801901e88"
+    },
+    {
+      "name": "j-label-colour-hint.svg",
+      "bytes": 1863,
+      "sha256": "1be0a3378da5f571f21696530ec8b21619231b43f6743c578e8093e2e2ec0c80"
+    },
+    {
+      "name": "k-multiple-labels.svg",
+      "bytes": 1848,
+      "sha256": "530a5f2c9d0d91b81e768011a91e364cab62be970f6247340c44dd8b2cae2cd8"
+    },
+    {
+      "name": "l-endif-continue.svg",
+      "bytes": 4875,
+      "sha256": "442628f6a68b5faff83ecfa3645953c4a374fb14d40260c592da5cc8c07a37f8"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

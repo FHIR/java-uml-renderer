@@ -1,0 +1,230 @@
+@startuml a-rectangle
+skinparam rectangle {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  FontSize 16
+  BorderThickness 3
+  RoundCorner 15
+}
+rectangle A
+rectangle B
+@enduml
+@startuml b-agent
+skinparam agent {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  FontSize 16
+  FontStyle bold
+  FontName Courier
+}
+agent A
+agent B
+@enduml
+@startuml c-component
+skinparam component {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  Style rectangle
+}
+component A
+component B
+@enduml
+@startuml d-usecase-actor
+skinparam usecase {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+}
+skinparam actor {
+  BackgroundColor #DDFFEE
+  BorderColor green
+  FontColor purple
+}
+actor U
+usecase UC
+U --> UC
+@enduml
+@startuml e-roundcorner-global
+skinparam roundCorner 20
+rectangle A
+agent B
+card C
+component D
+node E
+usecase F
+@enduml
+@startuml f-defaultfont
+skinparam defaultFontName Courier
+skinparam defaultFontSize 20
+rectangle A
+agent B
+A --> B : lbl
+@enduml
+@startuml g-padding-margin
+skinparam agentPadding 20
+skinparam agentMargin 10
+skinparam rectanglePadding 20
+agent A
+rectangle B
+@enduml
+@startuml h-stereotype-scoped
+skinparam rectangle<<this>> {
+  BackgroundColor pink
+  BorderThickness 3
+}
+rectangle A <<this>>
+rectangle B
+rectangle C <<other>>
+@enduml
+@startuml i-shadowing
+skinparam shadowing true
+rectangle A
+agent B
+node C
+@enduml
+@startuml j-linetype-ortho
+skinparam linetype ortho
+agent A
+agent B
+agent C
+A --> B
+A --> C
+@enduml
+@startuml k-linetype-polyline
+skinparam linetype polyline
+agent A
+agent B
+agent C
+A --> B
+A --> C
+@enduml
+@startuml l-nodesep-ranksep
+skinparam nodesep 100
+skinparam ranksep 100
+agent A
+agent B
+agent C
+A --> B
+A --> C
+@enduml
+@startuml m-arrow
+skinparam ArrowColor red
+skinparam ArrowFontColor blue
+skinparam ArrowFontSize 20
+skinparam ArrowThickness 3
+agent A
+agent B
+A --> B : label
+@enduml
+@startuml n-note
+skinparam note {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+}
+agent A
+note right of A : text
+@enduml
+@startuml o-package
+skinparam package {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  BorderThickness 3
+}
+package P {
+  agent A
+}
+@enduml
+@startuml p-backgroundcolor
+skinparam backgroundColor #EEEEFF
+agent A
+@enduml
+@startuml q-handwritten
+skinparam handwritten true
+agent A
+agent B
+A --> B
+@enduml
+@startuml r-svgdimension
+skinparam svgDimensionStyle false
+agent A
+@enduml
+@startuml s1-text-alignment-left
+skinparam defaultTextAlignment left
+agent "Wide long text\nshort" as A
+agent "short\nWide long text" as B
+usecase "Wide long text\nshort" as D
+actor "Wide long text\nshort" as E
+node "Wide long text\nshort" as F
+@enduml
+@startuml s2-text-alignment-center
+skinparam defaultTextAlignment center
+agent "Wide long text\nshort" as A
+agent "short\nWide long text" as B
+usecase "Wide long text\nshort" as D
+actor "Wide long text\nshort" as E
+node "Wide long text\nshort" as F
+@enduml
+@startuml s3-text-alignment-right
+skinparam defaultTextAlignment right
+agent "Wide long text\nshort" as A
+agent "short\nWide long text" as B
+usecase "Wide long text\nshort" as D
+actor "Wide long text\nshort" as E
+node "Wide long text\nshort" as F
+@enduml
+@startuml s4-text-alignment-last-wins
+skinparam defaultTextAlignment center
+agent "Wide long text\nshort" as A
+skinparam defaultTextAlignment right
+agent "Wide long text\nshort" as B
+@enduml
+@startuml s5-agent-specific-ignored
+skinparam agentTextAlignment right
+agent "Wide long text\nshort" as A
+@enduml
+@startuml t-hide-stereotype
+hide stereotype
+agent A <<svc>>
+@enduml
+@startuml u-minimumwidth
+skinparam minClassWidth 100
+agent A
+rectangle B
+@enduml
+@startuml v-style-block
+<style>
+agent {
+  BackgroundColor pink
+  LineColor red
+  FontColor blue
+  RoundCorner 15
+}
+</style>
+agent A
+rectangle B
+@enduml
+@startuml w-inline-colour-over-skin
+skinparam agent {
+  BackgroundColor yellow
+}
+agent A #pink
+agent B
+@enduml
+@startuml x-fontstyle-fontsize-title
+skinparam rectangleFontSize 20
+skinparam rectangleFontStyle italic
+rectangle A
+@enduml
+@startuml y-actorstyle
+skinparam actorStyle awesome
+actor A
+skinparam actorStyle hollow
+actor B
+skinparam actorStyle stick
+actor C
+@enduml

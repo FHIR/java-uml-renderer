@@ -1,0 +1,48 @@
+@startuml a-dashes
+state C {
+  state A
+  --
+  state B
+}
+@enduml
+@startuml b-bars
+state C {
+  state A
+  ||
+  state B
+}
+@enduml
+@startuml c-three-regions
+state C {
+  state A
+  --
+  state B
+  --
+  state D
+}
+@enduml
+@startuml d-regions-with-transitions
+state C {
+  [*] --> A
+  A --> B
+  --
+  [*] --> D
+  D --> E
+}
+@enduml
+@startuml e-ltr-regions
+left to right direction
+state C {
+  state A
+  --
+  state B
+}
+@enduml
+@startuml f-bars-ltr-bars
+left to right direction
+state C {
+  state A
+  ||
+  state B
+}
+@enduml

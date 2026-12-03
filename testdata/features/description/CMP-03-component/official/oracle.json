@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9951e22b9e43bc3922fd2d4ef1effe0a1542803479b022eba53da5d7344ce77f",
+  "expanded_sha256": "fea999f8b767b5cda5f469b0ccf6acd4f22cda0163eb862bf27fef3fb3b1e9ef",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-uml2-widths.svg",
+      "bytes": 3735,
+      "sha256": "115e1ddf187428867dc8e054809d7ab2a902beb0e326ac6af2e96e9f11fb7c87"
+    },
+    {
+      "name": "b-uml1-widths.svg",
+      "bytes": 3200,
+      "sha256": "a52d2b1e421e0640ec4641ef10306494fd4e90df1f6f398bb3a9eb52e376b1a2"
+    },
+    {
+      "name": "c-rectangle-widths.svg",
+      "bytes": 2181,
+      "sha256": "3f3b132be5b1da1d4d549b9d6f334b97b6c447f9bd6c7c2653196b5e63a3ec70"
+    },
+    {
+      "name": "d-shorthand.svg",
+      "bytes": 3128,
+      "sha256": "8279a223cfc8a88f1a6af84cd20d3c0ac00f4a89ded346c0a8441e060ec1b45d"
+    },
+    {
+      "name": "e-stereotype-uml2.svg",
+      "bytes": 2718,
+      "sha256": "7e5c3757e1c2b328178ff5a539b7b0757b18af9c8f9d9a9ca0b8169cd3d17b43"
+    },
+    {
+      "name": "f-stereotype-uml1.svg",
+      "bytes": 1681,
+      "sha256": "603041778ba009b0515eac6fbfc2bfbbca35c281d06d246de48550a042104002"
+    },
+    {
+      "name": "g-body-brackets.svg",
+      "bytes": 1951,
+      "sha256": "7e0895d447b3a37c97725418b4d2d41ff67f67206cb28606d121cd243eb2ce69"
+    },
+    {
+      "name": "h-colour.svg",
+      "bytes": 2384,
+      "sha256": "932e30512f7522b65430fb87f9de04ecfe50afdaeef2ef41f625f09d554c48b5"
+    },
+    {
+      "name": "i-shorthand-only.svg",
+      "bytes": 1950,
+      "sha256": "71a50ee79211b60825537039918ed052e3722ab08d2691e34ee436d376ae0243"
+    },
+    {
+      "name": "j-component-container.svg",
+      "bytes": 2169,
+      "sha256": "43476427191ab882892c443fedcd18670a48da395add74b1924c13b2761be88b"
+    },
+    {
+      "name": "k-container-uml1.svg",
+      "bytes": 1960,
+      "sha256": "58a00e52279762e3ca089a37b3893b71d0ca6758518aef3f7b56b1a0bf0c02a1"
+    },
+    {
+      "name": "l-container-rectangle.svg",
+      "bytes": 1265,
+      "sha256": "69858b442d9880c9ef8a43cbd5e81c490bf395d531f7adfbd30fbc9b241ae872"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.08
+}

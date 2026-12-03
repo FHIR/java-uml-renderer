@@ -1,0 +1,70 @@
+@startuml a-note-right
+state A
+note right of A : a note
+@enduml
+@startuml b-note-left
+state A
+note left of A : a note
+@enduml
+@startuml c-note-top-bottom
+state A
+note top of A : top
+note bottom of A : bottom
+@enduml
+@startuml d-note-block
+state A
+note right of A
+ line one
+ line two longer
+end note
+@enduml
+@startuml e-note-floating
+state A
+state B
+note "free" as N
+A --> B
+@enduml
+@startuml f-note-on-link
+state A
+state B
+A --> B : t
+note on link : link note
+@enduml
+@startuml g-note-in-composite
+state C {
+  state A
+  note right of A : inner note
+}
+@enduml
+@startuml h-note-on-composite
+state C {
+  state A
+}
+note right of C : on composite
+@enduml
+@startuml i-note-colour
+state A
+note right of A #pink : coloured
+@enduml
+@startuml j-note-creole
+state A
+note right of A
+ **bold** //it//
+ * bullet
+end note
+@enduml
+@startuml k-note-on-start
+[*] --> A
+note right of A : note
+@enduml
+@startuml l-note-on-link-position
+state A
+state B
+A --> B
+note left on link : left
+@enduml
+@startuml m-hide-empty-description-note
+hide empty description
+state A
+note right of A : n
+@enduml

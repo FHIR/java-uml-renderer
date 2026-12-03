@@ -1,0 +1,121 @@
+@startuml a-choice
+state c <<choice>>
+state A
+state B
+A --> c
+c --> B : [x>0]
+@enduml
+@startuml b-fork-join
+state f <<fork>>
+state j <<join>>
+state A
+state B
+state C
+A --> f
+f --> B
+f --> C
+B --> j
+C --> j
+@enduml
+@startuml c-fork-join-ltr
+left to right direction
+state f <<fork>>
+state j <<join>>
+state A
+state B
+A --> f
+f --> B
+B --> j
+@enduml
+@startuml d-history
+state C {
+  state A
+  state B
+  A --> B
+}
+[*] --> C[H]
+state X
+X --> C[H*]
+@enduml
+@startuml e-history-inside
+state C {
+  [H] --> A
+  [H*] --> B
+  state A
+  state B
+}
+@enduml
+@startuml f-entry-exit
+state C {
+  state In <<entryPoint>>
+  state Out <<exitPoint>>
+  state A
+  In --> A
+  A --> Out
+}
+@enduml
+@startuml g-end-start-stereo
+state E <<end>>
+state S <<start>>
+state A
+S --> A
+A --> E
+@enduml
+@startuml h-choice-labels
+state c <<choice>>
+state A
+state B
+state D
+A --> c
+c --> B : yes
+c --> D : no
+@enduml
+@startuml i-fork-labels
+state f <<fork>>
+state A
+state B
+state C
+A --> f : go
+f --> B : left
+f --> C : right
+@enduml
+@startuml j-pins-error
+state p1 <<inputPin>>
+state p2 <<outputPin>>
+state e1 <<expansionInput>>
+state e2 <<expansionOutput>>
+state A
+p1 --> A
+A --> p2
+e1 --> e2
+@enduml
+@startuml k-sdl
+state s1 <<sdlreceive>>
+state s2 <<sdlsend>>
+state A
+s1 --> A
+A --> s2
+@enduml
+@startuml l-fork-colour
+state f <<fork>> #red
+state A
+state B
+A --> f
+f --> B
+@enduml
+@startuml m-choice-alias
+state "Dec" as d <<choice>>
+state A
+A --> d
+@enduml
+@startuml n-fork-with-several
+state f <<fork>>
+state A
+state B
+state C
+state D
+A --> f
+f --> B
+f --> C
+f --> D
+@enduml

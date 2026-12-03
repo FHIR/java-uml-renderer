@@ -1,0 +1,200 @@
+@startuml a-node
+rectangle Anchor
+node "A" as a
+node "Medium" as m
+node "Longer label right here" as l
+node "Two\nLines" as t
+node "Three\nshort\nlines" as h
+@enduml
+@startuml b-cloud
+rectangle Anchor
+cloud "A" as a
+cloud "Medium" as m
+cloud "Longer label right here" as l
+cloud "Two\nLines" as t
+cloud "Three\nshort\nlines" as h
+@enduml
+@startuml c-folder
+rectangle Anchor
+folder "A" as a
+folder "Medium" as m
+folder "Longer label right here" as l
+folder "Two\nLines" as t
+folder "Three\nshort\nlines" as h
+@enduml
+@startuml d-frame
+rectangle Anchor
+frame "A" as a
+frame "Medium" as m
+frame "Longer label right here" as l
+frame "Two\nLines" as t
+frame "Three\nshort\nlines" as h
+@enduml
+@startuml e-database
+rectangle Anchor
+database "A" as a
+database "Medium" as m
+database "Longer label right here" as l
+database "Two\nLines" as t
+database "Three\nshort\nlines" as h
+@enduml
+@startuml f-card
+rectangle Anchor
+card "A" as a
+card "Medium" as m
+card "Longer label right here" as l
+card "Two\nLines" as t
+card "Three\nshort\nlines" as h
+@enduml
+@startuml g-storage
+rectangle Anchor
+storage "A" as a
+storage "Medium" as m
+storage "Longer label right here" as l
+storage "Two\nLines" as t
+storage "Three\nshort\nlines" as h
+@enduml
+@startuml h-artifact
+rectangle Anchor
+artifact "A" as a
+artifact "Medium" as m
+artifact "Longer label right here" as l
+artifact "Two\nLines" as t
+artifact "Three\nshort\nlines" as h
+@enduml
+@startuml i-file
+rectangle Anchor
+file "A" as a
+file "Medium" as m
+file "Longer label right here" as l
+file "Two\nLines" as t
+file "Three\nshort\nlines" as h
+@enduml
+@startuml j-collections
+rectangle Anchor
+collections "A" as a
+collections "Medium" as m
+collections "Longer label right here" as l
+collections "Two\nLines" as t
+collections "Three\nshort\nlines" as h
+@enduml
+@startuml k-queue
+rectangle Anchor
+queue "A" as a
+queue "Medium" as m
+queue "Longer label right here" as l
+queue "Two\nLines" as t
+queue "Three\nshort\nlines" as h
+@enduml
+@startuml l-stack
+rectangle Anchor
+stack "A" as a
+stack "Medium" as m
+stack "Longer label right here" as l
+stack "Two\nLines" as t
+stack "Three\nshort\nlines" as h
+@enduml
+@startuml m-hexagon
+rectangle Anchor
+hexagon "A" as a
+hexagon "Medium" as m
+hexagon "Longer label right here" as l
+hexagon "Two\nLines" as t
+hexagon "Three\nshort\nlines" as h
+@enduml
+@startuml n-person
+rectangle Anchor
+person "A" as a
+person "Medium" as m
+person "Longer label right here" as l
+person "Two\nLines" as t
+person "Three\nshort\nlines" as h
+@enduml
+@startuml o-label
+rectangle Anchor
+label "A" as a
+label "Medium" as m
+label "Longer label right here" as l
+label "Two\nLines" as t
+label "Three\nshort\nlines" as h
+@enduml
+@startuml p-package
+rectangle Anchor
+package "A" as a
+package "Medium" as m
+package "Longer label right here" as l
+package "Two\nLines" as t
+package "Three\nshort\nlines" as h
+@enduml
+@startuml q-interface
+rectangle Anchor
+interface "A" as a
+interface "Medium" as m
+interface "Longer label right here" as l
+interface "Two\nLines" as t
+interface "Three\nshort\nlines" as h
+@enduml
+@startuml r-boundary
+rectangle Anchor
+boundary "A" as a
+boundary "Medium" as m
+boundary "Longer label right here" as l
+boundary "Two\nLines" as t
+boundary "Three\nshort\nlines" as h
+@enduml
+@startuml s-control
+rectangle Anchor
+control "A" as a
+control "Medium" as m
+control "Longer label right here" as l
+control "Two\nLines" as t
+control "Three\nshort\nlines" as h
+@enduml
+@startuml t-entity
+rectangle Anchor
+entity "A" as a
+entity "Medium" as m
+entity "Longer label right here" as l
+entity "Two\nLines" as t
+entity "Three\nshort\nlines" as h
+@enduml
+@startuml u-circle
+rectangle Anchor
+circle "A" as a
+circle "Medium" as m
+circle "Longer label right here" as l
+circle "Two\nLines" as t
+circle "Three\nshort\nlines" as h
+@enduml
+@startuml v-action
+rectangle Anchor
+action "A" as a
+action "Medium" as m
+action "Longer label right here" as l
+action "Two\nLines" as t
+action "Three\nshort\nlines" as h
+@enduml
+@startuml w-process
+rectangle Anchor
+process "A" as a
+process "Medium" as m
+process "Longer label right here" as l
+process "Two\nLines" as t
+process "Three\nshort\nlines" as h
+@enduml
+@startuml x-usecase
+rectangle Anchor
+usecase "A" as a
+usecase "Medium" as m
+usecase "Longer label right here" as l
+usecase "Two\nLines" as t
+usecase "Three\nshort\nlines" as h
+@enduml
+@startuml y-actor
+rectangle Anchor
+actor "A" as a
+actor "Medium" as m
+actor "Longer label right here" as l
+actor "Two\nLines" as t
+actor "Three\nshort\nlines" as h
+@enduml

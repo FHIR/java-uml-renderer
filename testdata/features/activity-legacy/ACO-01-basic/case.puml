@@ -1,0 +1,99 @@
+@startuml a-start-stop
+(*) --> "Activity"
+"Activity" --> (*)
+@enduml
+@startuml b-chain
+(*) --> "First"
+"First" --> "Second"
+"Second" --> "Third"
+"Third" --> (*)
+@enduml
+@startuml c-widths
+(*) --> "A"
+"A" --> "Medium"
+"Medium" --> "Longer label right here"
+"Longer label right here" --> "Two\nLines"
+"Two\nLines" --> "Three\nshort\nlines"
+@enduml
+@startuml d-alias
+(*) --> "First step" as s1
+s1 --> "Second step" as s2
+s2 --> (*)
+@enduml
+@startuml e-bare-names
+(*) --> new
+new --> unchanged
+unchanged --> (*)
+@enduml
+@startuml f-colour
+(*) --> "A" #pink
+"A" --> "B" #lightblue
+"B" --> (*)
+@enduml
+@startuml g-two-starts
+(*) --> "A"
+(*) --> "B"
+"A" --> (*)
+"B" --> (*)
+@enduml
+@startuml h-start-top
+(*top) --> "A"
+"A" --> (*)
+@enduml
+@startuml i-stop-only
+"A" --> (*)
+@enduml
+@startuml j-creole
+(*) --> "**bold** //it// __u__"
+"**bold** //it// __u__" --> (*)
+@enduml
+@startuml k-start-start
+(*) --> (*)
+@enduml
+@startuml l-declared-first
+"Declared" as d
+(*) --> d
+d --> (*)
+@enduml
+@startuml m-title-note
+title Legacy
+(*) --> "A"
+note right
+  a note
+end note
+"A" --> (*)
+@enduml
+@startuml n-loop
+(*) --> "A"
+"A" --> "B"
+"B" --> "A"
+"B" --> (*)
+@enduml
+@startuml o-bare-single
+(*) --> a
+a --> b
+b --> (*)
+@enduml
+@startuml p-note-on-activity
+(*) --> "A"
+note left: on A
+"A" --> (*)
+@enduml
+@startuml q-skinparam
+skinparam activity {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  StartColor green
+  EndColor red
+  BarColor black
+}
+(*) --> "A"
+"A" --> (*)
+@enduml
+@startuml r-arrow-skin
+skinparam ArrowColor red
+skinparam ArrowFontColor blue
+(*) -->[lbl] "A"
+"A" --> (*)
+@enduml

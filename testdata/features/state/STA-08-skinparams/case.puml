@@ -1,0 +1,77 @@
+@startuml a-state-skin
+skinparam state {
+  BackgroundColor #FFEEDD
+  BorderColor red
+  FontColor blue
+  FontSize 16
+  StartColor green
+  EndColor red
+  AttributeFontColor purple
+  BackgroundColor<<s>> pink
+}
+[*] --> A
+A --> [*]
+state B <<s>>
+@enduml
+@startuml b-roundcorner
+skinparam roundCorner 0
+state A
+state B
+@enduml
+@startuml c-arrow
+skinparam ArrowColor red
+skinparam ArrowFontColor blue
+skinparam ArrowThickness 3
+state A
+state B
+A --> B : x
+@enduml
+@startuml d-defaultfont
+skinparam defaultFontName Courier
+skinparam defaultFontSize 20
+state A
+A : text
+@enduml
+@startuml e-shadow
+skinparam shadowing true
+state A
+state B
+@enduml
+@startuml f-activitybar
+skinparam ActivityBarColor black
+state f <<fork>>
+state A
+A --> f
+@enduml
+@startuml g-scale-width
+scale 600 width
+state A
+state B
+A --> B
+@enduml
+@startuml h-linetype-ortho
+skinparam linetype ortho
+state A
+state B
+state C
+A --> B
+A --> C
+@enduml
+@startuml i-ranksep-nodesep
+skinparam ranksep 80
+skinparam nodesep 80
+state A
+state B
+state C
+A --> B
+A --> C
+@enduml
+@startuml j-composite-skin
+skinparam state {
+  BackgroundColor<<comp>> lightblue
+  BorderColor black
+}
+state C <<comp>> {
+  state A
+}
+@enduml

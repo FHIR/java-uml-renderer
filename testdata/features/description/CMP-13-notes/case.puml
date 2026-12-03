@@ -1,0 +1,82 @@
+@startuml a-note-right
+agent A
+note right of A : a note
+@enduml
+@startuml b-note-left
+agent A
+note left of A : a note
+@enduml
+@startuml c-note-top-bottom
+agent A
+note top of A : top note
+note bottom of A : bottom note
+@enduml
+@startuml d-note-block
+agent A
+note right of A
+ line one
+ line two longer
+end note
+@enduml
+@startuml e-note-floating
+agent A
+agent B
+note "free floating" as N
+A --> B
+@enduml
+@startuml f-note-on-link
+agent A
+agent B
+A --> B
+note on link : link note
+@enduml
+@startuml g-note-colour
+agent A
+note right of A #pink : coloured
+@enduml
+@startuml h-note-container
+rectangle R {
+  agent A
+}
+note right of R : on container
+@enduml
+@startuml i-note-connector-alias
+agent A
+agent B
+note as N1
+ floating block
+end note
+N1 .. A
+N1 .. B
+@enduml
+@startuml j-note-creole
+agent A
+note right of A
+ **bold** //italic//
+ * bullet
+end note
+@enduml
+@startuml k-note-two-sides
+agent A
+note left of A : left
+note right of A : right
+@enduml
+@startuml l-note-multi-note-same-side
+agent A
+note right of A : one
+note right of A : two
+@enduml
+@startuml m-note-on-link-position
+agent A
+agent B
+A --> B
+note left on link : left link note
+@enduml
+@startuml n-note-actor
+actor U
+note right of U : note on actor
+@enduml
+@startuml o-note-usecase
+usecase U
+note right of U : note on usecase
+@enduml

@@ -1,0 +1,94 @@
+@startuml a-if-else
+(*) --> "Start"
+if "cond?" then
+  --> "Yes branch"
+  --> (*)
+else
+  --> "No branch"
+  --> (*)
+endif
+@enduml
+@startuml b-if-labels
+(*) --> "Start"
+if "cond?" then
+  -->[yes] "Yes branch"
+  --> (*)
+else
+  -->[no] "No branch"
+  --> (*)
+endif
+@enduml
+@startuml c-if-then-label
+(*) --> "Start"
+if "cond?" then
+  -right->[markdown] "Right"
+  --> (*)
+else
+  -left->[xhtml] "Left"
+  --> (*)
+endif
+@enduml
+@startuml d-prelabel
+(*) --> [first label] "A"
+"A" --> [second\nlabel] "B"
+"B" --> (*)
+@enduml
+@startuml e-nested-if
+(*) --> "S"
+if "c1" then
+  if "c2" then
+    --> "A"
+  else
+    --> "B"
+  endif
+else
+  --> "C"
+endif
+--> (*)
+@enduml
+@startuml f-if-no-else
+(*) --> "S"
+if "c?" then
+  --> "A"
+endif
+--> "T"
+--> (*)
+@enduml
+@startuml g-if-alias
+(*) --> "S"
+if "c?" as c1 then
+  --> "A"
+else
+  --> "B"
+endif
+@enduml
+@startuml h-else-label
+(*) --> "S"
+if "c?" then
+  -->[a] "A"
+else
+  -->[b] "B"
+endif
+@enduml
+@startuml i-label-and-colour
+"A" -[#red]->[label] "B"
+@enduml
+@startuml j-label-colour-hint
+"A" -[#red]r->[label] "B"
+"B" -[#blue]d->[other] "C"
+@enduml
+@startuml k-multiple-labels
+"A" -->[l1] "B"
+"A" -->[l2] "B"
+@enduml
+@startuml l-endif-continue
+(*) --> "S"
+if "c" then
+  -->[t] "T"
+else
+  -->[f] "F"
+endif
+"T" --> "End"
+"F" --> "End"
+"End" --> (*)
+@enduml
