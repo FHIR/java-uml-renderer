@@ -65,35 +65,40 @@ final class CorpusSupport {
         if (!Files.isRegularFile(source)) {
           continue;
         }
-        String json = Files.readString(j);
-        Matcher st = STATUS.matcher(json);
-        String status = st.find() ? st.group(1) : "?";
-        List<String> names = new ArrayList<>();
-        List<Integer> lines = new ArrayList<>();
-        List<String> messages = new ArrayList<>();
-        int imagesAt = json.indexOf("\"images\"");
-        int errorsAt = json.indexOf("\"errors\"");
-        if (imagesAt >= 0) {
-          String part = json.substring(imagesAt, errorsAt > imagesAt ? errorsAt : json.length());
-          Matcher m = IMAGE_NAME.matcher(part);
-          while (m.find()) {
-            names.add(m.group(1));
-          }
-        }
-        if (errorsAt >= 0) {
-          String part = json.substring(errorsAt);
-          Matcher l = ERROR_LINE.matcher(part);
-          while (l.find()) {
-            lines.add(Integer.parseInt(l.group(1)));
-          }
-          Matcher m = ERROR_MESSAGE.matcher(part);
-          while (m.find()) {
-            messages.add(m.group(1));
-          }
-        }
-        out.add(new Entry(source, rel, status, names, lines, messages));
+        out.add(read(source, rel, j));
       }
     }
     return out;
+  }
+
+  /** Reads one {@code oracle.json}. */
+  static Entry read(Path source, String rel, Path oracleJson) throws IOException {
+    String json = Files.readString(oracleJson);
+    Matcher st = STATUS.matcher(json);
+    String status = st.find() ? st.group(1) : "?";
+    List<String> names = new ArrayList<>();
+    List<Integer> lines = new ArrayList<>();
+    List<String> messages = new ArrayList<>();
+    int imagesAt = json.indexOf("\"images\"");
+    int errorsAt = json.indexOf("\"errors\"");
+    if (imagesAt >= 0) {
+      String part = json.substring(imagesAt, errorsAt > imagesAt ? errorsAt : json.length());
+      Matcher m = IMAGE_NAME.matcher(part);
+      while (m.find()) {
+        names.add(m.group(1));
+      }
+    }
+    if (errorsAt >= 0) {
+      String part = json.substring(errorsAt);
+      Matcher l = ERROR_LINE.matcher(part);
+      while (l.find()) {
+        lines.add(Integer.parseInt(l.group(1)));
+      }
+      Matcher m = ERROR_MESSAGE.matcher(part);
+      while (m.find()) {
+        messages.add(m.group(1));
+      }
+    }
+    return new Entry(source, rel, status, names, lines, messages);
   }
 }
