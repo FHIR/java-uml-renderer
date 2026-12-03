@@ -46,7 +46,7 @@ import org.junit.jupiter.api.Test;
  */
 class RenderFuzzTest {
 
-  private static final int DEFAULT_ITERATIONS = 120;
+  private static final int DEFAULT_ITERATIONS = 400;
 
   /** Seed files below a root, with root-relative names. */
   record Seeds(Path root, List<Path> files) {

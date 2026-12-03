@@ -29,7 +29,7 @@ Family-agnostic: it sees only `UmlRenderer.render`, so a family that lands later
   `FuzzRegressionTest`: the defects below as plain cases.
 - The fuzz runs use the default limits except a 2 s layout budget (`-Dfuzz.budgetMillis`).
 
-Default `./mvnw verify` runs 120 + 120 + 240 inputs at a fixed seed (a few seconds) and the hostile cases (about 20 s).
+Default `./mvnw verify` runs 400 + 400 + 800 inputs at a fixed seed (a few seconds) and the hostile cases (about 20 s).
 A long run: `UML_CORPUS_DIR=... ./mvnw verify -pl org.hl7.fhir.uml.core -Dtest=RenderFuzzTest -Dfuzz.iterations=30000
 -Dfuzz.seed=N` (the count applies to each of the three tests; 30,000 each takes about a minute). `-Dfuzz.only=K` reruns
 only input K of a seed.
@@ -54,6 +54,12 @@ only input K of a seed.
    which a caller turns into a file name. `ImageNames` replaces them with `_`.
 6. **Deep nesting messages.** A stack overflow while drawing an activity or data diagram was reported as an internal
    error; it now says the diagram is nested too deeply, like the other stack-overflow paths.
+
+7. **Exponential style selectors (a hang).** In a `<style>` block every selector list multiplies the rules below it, so
+   40 nested `node, boxless {` lines made 2^40 paths. `StyleBlockReader` now stops at 5,000 paths with the error
+   "too many nested selectors" (which fails the diagram, like other style errors).
+8. **Zero `defaultFontSize` in an activity diagram** passed 0 to `FontSpec` through the condition and diamond fonts;
+   a size of zero or less now falls back to the default there, as it does for the other roles.
 
 ## Not defects, recorded
 

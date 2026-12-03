@@ -57,6 +57,9 @@ public final class StyleBlockReader {
     this.active = on;
   }
 
+  /** Most selector paths one reader keeps. */
+  private static final int MAX_OPENS = 5_000;
+
   /** Offers one line; true when it belongs to a style block. */
   public boolean accept(int lineNo, String line) {
     String t = line.strip();
@@ -169,6 +172,13 @@ public final class StyleBlockReader {
     }
     List<StyleSheet.Open> frame = new ArrayList<>();
     List<StyleSheet.Open> parents = frames.isEmpty() ? null : frames.get(frames.size() - 1);
+    // every selector list multiplies the rules below it (a, b { c, d { ... } } gives four paths): bounded so that
+    // a hostile block cannot grow without limit (decision 1200)
+    long needed = (long) selectors.size() * (parents == null ? 1 : parents.size());
+    if (opens.size() + needed > MAX_OPENS) {
+      errors.add(new StyleWarning(lineNo, "Error in style definition: too many nested selectors"));
+      return false;
+    }
     for (String sel : selectors) {
       if (parents == null) {
         frame.add(create(List.of(sel)));

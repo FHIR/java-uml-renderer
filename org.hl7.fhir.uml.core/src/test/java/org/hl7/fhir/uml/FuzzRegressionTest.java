@@ -71,6 +71,20 @@ class FuzzRegressionTest {
   }
 
   @Test
+  void aZeroFontSizeInAnActivityDiagramFallsBack() {
+    clean("repeat", uml("repeat\nskinparam defaultFontSize 0"));
+    clean("stop", uml("skinparam defaultFontSize 0\nstop"));
+  }
+
+  @Test
+  void nestedSelectorListsInAStyleBlockAreBounded() {
+    String open = "<style>\nmindmapDiagram {\n" + "node, boxless {\n".repeat(40) + "BackgroundColor red\n";
+    clean("selector doubling", "@startmindmap\n" + open + "}\n".repeat(41) + "</style>\n* R\n@endmindmap\n");
+    clean("deep single selectors", "@startmindmap\n<style>\n" + "node {\n".repeat(20_000) + "</style>\n* R\n"
+        + "@endmindmap\n");
+  }
+
+  @Test
   void controlCharactersNeverReachImageNames() {
     RenderResult r = UmlRenderer.builder().build()
         .render(RenderRequest.of("@startuml a\u0000b\u001f.svg\nA -> B\n@enduml\n").sourceName("x\u0000y.puml"));

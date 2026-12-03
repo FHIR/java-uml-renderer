@@ -135,16 +135,21 @@ final class ActivityLayout {
   private final double minWidth;
   private final boolean hline;
 
+  /** A font size from the source: zero or negative falls back (decision 1200). */
+  private static double positive(double size, double dflt) {
+    return size > 0 ? size : dflt;
+  }
+
   ActivityLayout(ActStyle style, TextMeasurer measurer, Duration budget) {
     this.st = style;
     this.m = measurer;
     this.deadline = System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos());
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("defaultfontsize", null, 11)),
+        positive(st.userNumber("defaultfontsize", null, 11), 11)),
         st.paint("defaultfontcolor", Paint.BLACK));
     hexLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("activityfontsize", "defaultfontsize", 11)),
+        positive(st.userNumber("activityfontsize", "defaultfontsize", 11), 11)),
         st.paint("activitydiamondfontcolor", actionLook.fill()));
     noteLook = st.look("note", 13);
     partLook = st.look("partition", 14);
