@@ -62,12 +62,20 @@ final class EntityBox {
 
   private static final double HEADER_MIN = 32;
   private static final double ROW_PAD = 4;
+  /** Half the height of the empty body of an object (16 in all). */
+  private static final double EMPTY_BODY = 8;
 
   private final Entity e;
   private final ClassLook look;
   private final TextMeasurer m;
   private final ClassLook.InlineStyle inline;
   private final Hidden hidden;
+  /** True for an object or a map of an object diagram. */
+  private final boolean plain;
+  private final List<TextLayout> mapKeys = new ArrayList<>();
+  private final List<TextLayout> mapValues = new ArrayList<>();
+  private final List<Double> mapRowH = new ArrayList<>();
+  private double mapKeyW;
 
   private final List<TextLayout> stereoLines = new ArrayList<>();
   private TextLayout name;
@@ -122,7 +130,16 @@ final class EntityBox {
   }
 
   EntityBox(Entity e, ClassLook look, TextMeasurer m, Hidden hidden, double minClassWidth) {
+    this(e, look, m, hidden, minClassWidth, false);
+  }
+
+  /**
+   * {@code objects}: the entity comes from the object parser (decision 1010), so an object or a map is sized and drawn
+   * as docs/spec/object.md describes instead of as a class-family box.
+   */
+  EntityBox(Entity e, ClassLook look, TextMeasurer m, Hidden hidden, double minClassWidth, boolean objects) {
     this.e = e;
+    this.plain = objects && (e.kind() == EntityKind.OBJECT || e.kind() == EntityKind.MAP);
     this.look = look;
     this.m = m;
     this.hidden = hidden == null ? Hidden.NONE : hidden;
@@ -201,9 +218,6 @@ final class EntityBox {
       nf = nf.withItalic(true);
     }
     String display = e.display();
-    if (object) {
-      display = "__" + display + "__";
-    }
     name = lay(display, nf, Align.CENTER);
     if (!e.generic().isEmpty()) {
       generic = lay(e.generic(), new FontSpec(nf.family(), 12, false, true), Align.LEFT);
@@ -221,12 +235,19 @@ final class EntityBox {
       if (stereoLines.isEmpty()) {
         minW = 29 + textW + 3;
       }
+    } else if (plain) {
+      headerH = textH + MAP_HEADER_PAD;
+      minW = textW + 14;
     } else {
       headerH = textH + 10;
       minW = Math.max(12, textW + 6);
     }
     if (generic != null) {
       minW += generic.width() + 4;
+    }
+    if (e.kind() == EntityKind.MAP && plain) {
+      sizeMap();
+      return;
     }
     buildCompartments();
     double rowsW = 0;
@@ -250,6 +271,58 @@ final class EntityBox {
     height = headerH;
     for (Compartment c : compartments) {
       height += c.height;
+    }
+  }
+
+  private static final double MAP_HEADER_PAD = 4;
+  private static final double MAP_CELL_PAD = 5;
+  private static final double MAP_ROW_PAD = 4;
+  private static final String NBSP = "\u00A0";
+
+  /** A map: header, then one row per {@code key => value} (docs/spec/object.md section 2). */
+  private void sizeMap() {
+    FontSpec mf = look.memberFont(e);
+    double valueW = 0;
+    for (Member row : e.members()) {
+      TextLayout k = lay(row.text().isEmpty() ? NBSP : row.text(), mf, Align.LEFT);
+      // an anchored row ("key *-> target", flagged by isStatic) has no value cell: its key spans the row
+      TextLayout v = row.isStatic() ? null : lay(row.raw().isEmpty() ? NBSP : row.raw(), mf, Align.LEFT);
+      mapKeys.add(k);
+      mapValues.add(v);
+      mapRowH.add(Math.max(k.height(), v == null ? 0 : v.height()) + MAP_ROW_PAD);
+      mapKeyW = Math.max(mapKeyW, k.width());
+      valueW = Math.max(valueW, v == null ? 0 : v.width());
+    }
+    width = Math.max(minW, mapKeyW + valueW + 4 * MAP_CELL_PAD);
+    height = headerH;
+    for (double h : mapRowH) {
+      height += h;
+    }
+  }
+
+  private void drawMap(double x, double y, Paint line, List<Element> out) {
+    Stroke s = Stroke.of(line, 1);
+    double split = x + 2 * MAP_CELL_PAD + mapKeyW;
+    double cy = y + headerH;
+    Paint mc = look.memberColour(e, inline);
+    for (int i = 0; i < mapKeys.size(); i++) {
+      if (i == 0) {
+        out.add(new Line(x, cy, x + width, cy, s));
+      }
+      TextLayout k = mapKeys.get(i);
+      TextLayout v = mapValues.get(i);
+      double next = cy + mapRowH.get(i);
+      if (v == null) {
+        out.addAll(drawText(k, x + (width - k.width()) / 2, cy + 2, mc));
+      } else {
+        out.addAll(drawText(k, x + MAP_CELL_PAD + (mapKeyW - k.width()) / 2, cy + 2, mc));
+        out.addAll(drawText(v, split + MAP_CELL_PAD, cy + 2, mc));
+        out.add(new Line(split, cy, split, next, s));
+      }
+      if (i + 1 < mapKeys.size()) {
+        out.add(new Line(x, next, x + width, next, s));
+      }
+      cy = next;
     }
   }
 
@@ -341,10 +414,14 @@ final class EntityBox {
       }
       boolean fieldsEmpty = fields.rows.stream().allMatch(x -> x.kind() == Member.Kind.BLANK);
       boolean methodsEmpty = methods.rows.stream().allMatch(x -> x.kind() == Member.Kind.BLANK);
-      if (!(hidden.fields() || hidden.emptyFields() && fieldsEmpty)) {
+      if (plain) {
+        compartments.add(fields);
+      } else if (!(hidden.fields() || hidden.emptyFields() && fieldsEmpty)) {
         compartments.add(fields);
       }
-      if (!(hidden.methods() || hidden.emptyMethods() && methodsEmpty)) {
+      if (plain) {
+        // an object has no method compartment
+      } else if (!(hidden.methods() || hidden.emptyMethods() && methodsEmpty)) {
         compartments.add(methods);
       }
     }
@@ -371,7 +448,7 @@ final class EntityBox {
           c.texts.add(lay(memberText(mb), mf, Align.LEFT));
         }
       }
-      double h = 2 * ROW_PAD;
+      double h = c.rows.isEmpty() && plain ? 2 * EMPTY_BODY : 2 * ROW_PAD;
       for (TextLayout t : c.texts) {
         h += Math.max(t.height(), m.lineHeight(mf));
       }
@@ -396,9 +473,34 @@ final class EntityBox {
     }
   }
 
+  /** The text drawn; a run of only a no-break space (a blank line) carries no text length, as in the oracle. */
+  private List<Element> drawText(TextLayout t, double x, double y, Paint colour) {
+    List<Element> out = new ArrayList<>();
+    for (Element el : TextDrawing.draw(t, x, y, colour, m)) {
+      if (plain && el instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().equals(NBSP)) {
+        out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), r.text(), r.fontFamily(), r.fontSize(), r.fill(),
+            r.bold(), r.italic(), r.decoration(), Double.NaN));
+      } else {
+        out.add(el);
+      }
+    }
+    return out;
+  }
+
   private TextLayout lay(String raw, FontSpec f, Align a) {
     // written guillemets show as typographic ones (corpus nuts-foundation: a name holding "<<zib>>" shows «zib»)
     raw = raw.replace("<<", "«").replace(">>", "»");
+    if (plain && raw.contains("\\n")) {
+      // a blank line of an object row or map cell keeps its height and draws a no-break space (corpus ndh usecase
+      // actors: a row ending in "\n" shows one more line)
+      String[] parts = raw.split("\\\\n", -1);
+      for (int i = 0; i < parts.length; i++) {
+        if (parts[i].isBlank()) {
+          parts[i] = NBSP;
+        }
+      }
+      raw = String.join("\\n", parts);
+    }
     return TextBlockLayout.layout(CreoleParser.parseLabel(raw), m, LayoutOptions.of(f, a));
   }
 
@@ -443,7 +545,7 @@ final class EntityBox {
     Paint header = look.headerFill(e);
     if (header != null) {
       // header band: rounded rect, a strip squaring its lower corners, then the outline again unfilled
-      Stroke hs = Stroke.of(header, 0.5);
+      Stroke hs = Stroke.of(header, border.width());
       out.add(new Rect(x, y, width, headerH, rc, rc, header, hs, 1));
       out.add(new Rect(x, y + headerH - rc, width, rc, 0, 0, header, hs, 1));
       out.add(new Rect(x, y, width, height, rc, rc, Paint.NONE, border, 1));
@@ -470,10 +572,14 @@ final class EntityBox {
           spotFill = p;
         }
       }
-      out.add(new Ellipse(cx, cy, 11, 11, spotFill, Stroke.of(ClassLook.LINE, 1)));
+      Paint spotBorder = look.themedSpot(e.kind(), "border");
+      double spotR = look.spotRadius();
+      out.add(new Ellipse(cx, cy, spotR, spotR, spotFill,
+          Stroke.of(spotBorder == null ? ClassLook.LINE : spotBorder, 1)));
       PathData glyph = SpotGlyph.at(letter, cx, cy);
       if (glyph != null) {
-        out.add(new PathShape(glyph, Paint.BLACK, null));
+        Paint glyphColour = look.themed("themespotglyphcolor");
+        out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));
       }
       textX = x + left + 22 + gap;
     } else {
@@ -492,6 +598,10 @@ final class EntityBox {
       out.add(Rect.of(gx, gy, generic.width() + 2, generic.height() + 2, Paint.WHITE,
           Stroke.dashed(ClassLook.LINE, 1, 2, 2)));
       out.addAll(TextDrawing.draw(generic, gx + 1, gy + 1, Paint.BLACK, m));
+    }
+    if (e.kind() == EntityKind.MAP && plain) {
+      drawMap(x, y, border.paint(), out);
+      return;
     }
     double cy = y + headerH;
     Stroke divider = Stroke.of(border.paint(), 0.5);
@@ -550,7 +660,7 @@ final class EntityBox {
           if (drawsIcon(mb)) {
             out.add(icon(mb, x + 11, ry + rowH / 2 + (mandatory(mb) ? 1.5 : 0.5)));
           }
-          out.addAll(TextDrawing.draw(t, x + memberX(mb), ry, mc, m));
+          out.addAll(drawText(t, x + memberX(mb), ry, mc));
         }
         ry += rowH;
       }
@@ -581,9 +691,16 @@ final class EntityBox {
     }
   }
 
+  private static Paint themed(Paint themeValue, String fallback) {
+    return themeValue != null ? themeValue : Paint.of(fallback);
+  }
+
   private Element icon(Member mb, double cx, double cy) {
     boolean method = mb.kind() == Member.Kind.METHOD;
     double size = look.iconSize();
+    // a theme may draw every icon outline in one colour and every method icon in one fill (plain)
+    Paint themeLine = look.themed("themeiconbordercolor");
+    Paint themeFill = look.themed("themeiconbackgroundcolor");
     double r = size <= 10 ? Math.max(0, 3 * size / 10) : 3 + (size - 10) * 0.5;
     double h = r * 2;
     Element shape;
@@ -594,24 +711,25 @@ final class EntityBox {
     }
     switch (mb.visibility()) {
       case PRIVATE -> {
-        shape = new Rect(cx - r, cy - r, h, h, 0, 0, method ? Paint.of("#F24D5C") : Paint.NONE,
-            Stroke.of(Paint.of("#C82930"), 1), 1);
+        shape = new Rect(cx - r, cy - r, h, h, 0, 0, method ? themed(themeFill, "#F24D5C") : Paint.NONE,
+            Stroke.of(themed(themeLine, "#C82930"), 1), 1);
         mod = "PRIVATE";
       }
       case PROTECTED -> {
         shape = new Polygon(List.of(new Point(cx, cy - r - 1), new Point(cx + r + 1, cy), new Point(cx, cy + r + 1),
-            new Point(cx - r - 1, cy)), method ? Paint.of("#FF4") : Paint.NONE,
-            Stroke.of(Paint.of("#B38D22"), 1).mitred());
+            new Point(cx - r - 1, cy)), method ? themed(themeFill, "#FF4") : Paint.NONE,
+            Stroke.of(themed(themeLine, "#B38D22"), 1).mitred());
         mod = "PROTECTED";
       }
       case PACKAGE -> {
         shape = new Polygon(List.of(new Point(cx, cy - r - 1), new Point(cx - r - 1, cy + r), new Point(cx + r + 1,
-            cy + r)), method ? Paint.of("#4177AF") : Paint.NONE, Stroke.of(Paint.of("#1963A0"), 1).mitred());
+            cy + r)), method ? themed(themeFill, "#4177AF") : Paint.NONE,
+            Stroke.of(themed(themeLine, "#1963A0"), 1).mitred());
         mod = "PACKAGE_PRIVATE";
       }
       default -> {
-        shape = new Ellipse(cx, cy, r, r, method ? Paint.of("#84BE84") : Paint.NONE,
-            Stroke.of(Paint.of("#038048"), 1));
+        shape = new Ellipse(cx, cy, r, r, method ? themed(themeFill, "#84BE84") : Paint.NONE,
+            Stroke.of(themed(themeLine, "#038048"), 1));
         mod = "PUBLIC";
       }
     }

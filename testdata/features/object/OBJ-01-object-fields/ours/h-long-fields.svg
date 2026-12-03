@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:369px;height:90px;background:#FFF;" width="369px" height="90px" viewBox="0 0 369 90" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="o" id="ent0001" data-source-line="32">
+<rect x="6" y="12" width="346.681" height="61.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="175.041" y="27.535" fill="#000" font-size="14">o</text>
+<line x1="7" y1="32.488" x2="351.681" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="50.023" fill="#000" font-size="14" textLength="334.681">veryLongFieldName = "a rather long value string"</text>
+<text x="12" y="66.512" fill="#000" font-size="14" textLength="37.427">x = 1</text>
+</g>
+</g>
+</svg>

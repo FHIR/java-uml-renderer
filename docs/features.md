@@ -244,10 +244,10 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
-| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
-| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
-| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | In progress (parser and model built in WP-3.9, [decision 1000](decisions/1000-object-parser-and-model.md); not drawn yet) |
+| OBJ-01 | `object` with fields (`{ … }` and `Obj : field = value`) | 83 / 15 | Core. | P0 | Done (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
+| OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Done (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
+| OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | In progress: boxes and links drawn, rows do not yet anchor edges (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
+| OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Done (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
 | OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Spec |
 
 ## 9. Component, deployment and use-case diagrams — 283 files (M4)

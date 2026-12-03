@@ -76,7 +76,7 @@ public final class ObjectParser {
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern OBJECT_START = Pattern.compile("^\\s*(?:object|map)\\s+\\S", Pattern.CASE_INSENSITIVE);
-  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2,}|={2,}|_{2,})$");
+  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
   private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
   private static final Pattern ANCHOR = Pattern.compile("^(.*?)\\s*\\*(-+)>\\s*(\\S.*?)\\s*$");
   private static final Pattern DECL_KEYWORD = Pattern.compile("^(object|map|diamond|circle)(?=\\s|$)",
@@ -455,6 +455,10 @@ public final class ObjectParser {
       if (e != null) {
         return new Ref(e.id, "");
       }
+      String pg = findGroup(text);
+      if (pg != null) {
+        return new Ref(pg, "");
+      }
       int k = separator.equals("::") ? -1 : text.indexOf("::");
       if (k > 0 && k + 2 < text.length()) {
         String base = text.substring(0, k);
@@ -465,6 +469,34 @@ public final class ObjectParser {
         return new Ref(b.id, text.substring(k + 2));
       }
       return new Ref(create(text, text, true).id, "");
+    }
+
+    /**
+     * A package already declared that {@code name} names: in this package or a parent, else a nested one named by its
+     * last segment when only one has it (as the class parser: corpus dicom-sr, frankoemig). Null when there is none.
+     */
+    private String findGroup(String name) {
+      String g = currentGroup();
+      while (true) {
+        if (groups.containsKey(prefix(g) + name)) {
+          return prefix(g) + name;
+        }
+        if (g.isEmpty()) {
+          break;
+        }
+        Group gr = groups.get(g);
+        g = gr == null ? "" : gr.parent();
+      }
+      String found = null;
+      for (String id : groups.keySet()) {
+        if (id.endsWith("." + name)) {
+          if (found != null) {
+            return null;
+          }
+          found = id;
+        }
+      }
+      return found;
     }
 
     /** Creates a node under {@code local}, which may be dotted (then its containers are created too). */
@@ -622,9 +654,15 @@ public final class ObjectParser {
       Ref right = ref(rightText);
       LabelArrow arrow = LabelArrow.NONE;
       if (label != null) {
-        String[] r = labelArrow(label);
+        // a label broken with \n keeps its arrow character as text (as the class parser, decision 0701)
+        String[] r = label.contains("\\n") ? new String[] {label, ""} : labelArrow(label);
         label = r[0];
         arrow = r[1].equals(">") ? LabelArrow.RIGHT : r[1].equals("<") ? LabelArrow.LEFT : LabelArrow.NONE;
+        // a label written in quotes shows without them (corpus radiation-dose-summary: ': "subject"')
+        if (label.length() >= 2 && label.startsWith("\"") && label.endsWith("\"")
+            && label.indexOf('"', 1) == label.length() - 1) {
+          label = label.substring(1, label.length() - 1);
+        }
       }
       count();
       relations.add(new ObjectRelation(new Relation(left.id(), right.id(), s.leftEnd(), s.rightEnd(), s.dotted(),

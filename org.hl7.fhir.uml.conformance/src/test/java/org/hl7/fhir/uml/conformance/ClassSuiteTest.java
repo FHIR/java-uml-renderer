@@ -48,7 +48,7 @@ class ClassSuiteTest {
 
   /** Accepted corpus results (371 class files with oracle output). */
   private static final int CORPUS_T0 = 371;
-  private static final int CORPUS_T1 = 327;
+  private static final int CORPUS_T1 = 331;
   private static final int CORPUS_T2 = 292;
 
   private static Path repoRoot() {

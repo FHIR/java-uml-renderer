@@ -223,13 +223,30 @@ class ObjectParserTest {
   }
 
   @Test
-  void rendererReportsNotYetSupportedUntilDrawingLands() {
+  void rendererDrawsObjectsAndReportsErrors() {
     UmlRenderer r = UmlRenderer.builder().build();
     RenderResult ok = r.render(RenderRequest.of("@startuml\nobject o {\nx = 1\n}\n@enduml\n").sourceName("o.puml"));
-    assertTrue(ok.images().isEmpty());
-    assertTrue(ok.issues().get(0).message().contains("Object diagrams are not yet supported"), ok.issues().toString());
+    assertEquals(1, ok.images().size(), ok.issues().toString());
+    assertTrue(ok.images().get(0).svg().contains("data-qualified-name=\"o\""));
     RenderResult bad = r.render(RenderRequest.of("@startuml\nobject q #pink;line:red\n@enduml\n").sourceName("o.puml"));
     assertEquals(2, bad.issues().get(0).line());
     assertTrue(bad.issues().get(0).message().contains("No such color"));
+  }
+
+  @Test
+  void mapRowsAndAnchoredLinksAreDrawn() {
+    UmlRenderer r = UmlRenderer.builder().build();
+    RenderResult m = r.render(RenderRequest.of(
+        "@startuml\nobject t1\nmap m {\na *-> t1\nb => 2\nb => 3\n}\n@enduml\n").sourceName("m.puml"));
+    String svg = m.images().get(0).svg();
+    assertTrue(svg.contains("data-link-type=\"dependency\""), svg);
+    assertTrue(svg.contains(">3</text>") && !svg.contains(">2</text>"), "a repeated key keeps the later value");
+  }
+
+  @Test
+  void themeAppliesToObjectDiagrams() {
+    UmlRenderer r = UmlRenderer.builder().build();
+    RenderResult t = r.render(RenderRequest.of("@startuml\n!theme plain\nobject o\n@enduml\n").sourceName("t.puml"));
+    assertTrue(t.images().get(0).svg().contains("stroke:#000;stroke-width:1;"), t.images().get(0).svg());
   }
 }

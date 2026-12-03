@@ -84,7 +84,12 @@ final class ClassLook {
     }
     Selector s = sel(e.stereotypes());
     String p = prefix(e.kind());
-    Paint v = fill(p + "backgroundcolor", s);
+    // a diamond takes the activity diamond colours first (corpus FHIR-us-pq-cmc-fda legend)
+    Paint v = e.kind() == EntityKind.DIAMOND ? fill("activitydiamondbackgroundcolor", s) : null;
+    if (v != null) {
+      return v;
+    }
+    v = fill(p + "backgroundcolor", s);
     if (v == null && !p.equals("class")) {
       v = fill("classbackgroundcolor", s);
     }
@@ -94,7 +99,10 @@ final class ClassLook {
   Stroke entityStroke(Entity e, InlineStyle inline) {
     Selector s = sel(e.stereotypes());
     String p = prefix(e.kind());
-    Paint c = colour(p + "bordercolor", s);
+    Paint c = e.kind() == EntityKind.DIAMOND ? colour("activitydiamondbordercolor", s) : null;
+    if (c == null) {
+      c = colour(p + "bordercolor", s);
+    }
     if (c == null) {
       c = colour("classbordercolor", s);
     }
@@ -160,7 +168,34 @@ final class ClassLook {
     return r.number("classattributeiconsize", Selector.NONE).orElse(10);
   }
 
+  /** A theme-only paint (docs/spec/themes.md section 3: plain draws white spots and icons with black outlines). */
+  Paint themed(String name) {
+    return colour(name, Selector.NONE);
+  }
+
+  /** A theme's spot paint for the kind ({@code themespot<kind>background/bordercolor}), else its general one. */
+  Paint themedSpot(EntityKind k, String part) {
+    String kind = switch (k) {
+      case INTERFACE -> "interface";
+      case ABSTRACT_CLASS -> "abstract";
+      case ENUM -> "enum";
+      case ANNOTATION -> "annotation";
+      default -> "class";
+    };
+    Paint p = themed("themespot" + kind + part + "color");
+    return p != null ? p : themed("themespot" + part + "color");
+  }
+
+  /** Radius of the class spot circle: 11, or what a theme sets. */
+  double spotRadius() {
+    return r.number("themespotradius", Selector.NONE).orElse(11);
+  }
+
   Paint spotFill(Entity e, EntityKind k) {
+    Paint themedFill = themedSpot(k, "background");
+    if (themedFill != null) {
+      return themedFill;
+    }
     String key = switch (k) {
       case INTERFACE -> "interface";
       case ABSTRACT_CLASS -> "abstract";

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:98px;height:90px;background:#FFF;" width="98px" height="90px" viewBox="0 0 98 90" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="t1" id="ent0001" data-source-line="97">
+<rect x="53" y="24" width="28.089" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="60" y="39.535" fill="#000" font-size="14" textLength="14.089">t1</text>
+<line x1="54" y1="44.488" x2="80.089" y2="44.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0002" data-source-line="98">
+<rect x="6" y="12" width="28.812" height="61.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="13.871" y="27.535" fill="#000" font-size="14">m</text>
+<line x1="6" y1="32.488" x2="34.812" y2="32.488" style="stroke:#181818;stroke-width:1;"/>
+<text x="16.54" y="48.023" fill="#000" font-size="14">a</text>
+<line x1="6" y1="52.977" x2="34.812" y2="52.977" style="stroke:#181818;stroke-width:1;"/>
+<text x="16" y="68.512" fill="#000" font-size="14">b</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk3">
+<polygon points="53,42.391,47.042,46.454,41.001,42.517,46.958,38.454,53,42.391" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M34.812,42.582 C36.875,42.56,38.938,42.538,41.001,42.517" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk4">
+<polygon points="53,42.391,47.042,46.454,41.001,42.517,46.958,38.454,53,42.391" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M34.812,42.582 C36.875,42.56,38.938,42.538,41.001,42.517" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
