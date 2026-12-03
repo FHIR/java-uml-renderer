@@ -152,8 +152,8 @@ Answered on 2026-12-03 ([decision 1300](decisions/1300-standard-library-icons-an
 | M0 | Done | Review deferred (D16) | Corpus, oracle runner, comparator, scorecard and ratchet in place |
 | M1 | Implemented | Review deferred (D16) | Sequence corpus T0 761/761, T1 760, T2 679 (2026-12-03) |
 | M2 | Implemented | Review deferred (D16) | Mindmap T1 91/91; activity T1 52/53, T2 33/53; JSON/YAML/WBS T1 6/6 |
-| M3 | Implemented | Review deferred (D16) | Class and object T1 362/433, T2 346/433; same-rank tolerance 6 px awaiting review |
-| M4 | Implemented | Review deferred (D16) | Description T0 243/248 (5 stdlib files), T1 210, T2 190; state T1 11/14 |
+| M3 | Implemented | Review deferred (D16) | Class family (class, object and the 51 component/seq/usecase files the oracle draws as class) T0 484/484, T1 416, T2 387; same-rank tolerance 6 px awaiting review |
+| M4 | Implemented | Review deferred (D16) | Description T0 243/248 (5 stdlib files), T1 210, T2 190; state T1 11/15 |
 | M5 | In progress | — | Themes (WP-5.1) done; stdlib now in scope (D6); burn-down to the §5 bar (D15) |
 | M6a | Deferred (D14) | — | Waits for owners' socialisation |
 | M6b | Deferred (D14) | — | Waits for owners' socialisation |

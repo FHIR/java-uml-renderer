@@ -46,10 +46,10 @@ class ClassSuiteTest {
 
   private static final Path OUT = Path.of("target", "conformance");
 
-  /** Accepted corpus results (371 class files with oracle output). */
-  private static final int CORPUS_T0 = 371;
-  private static final int CORPUS_T1 = 331;
-  private static final int CORPUS_T2 = 292;
+  /** Accepted corpus results (422 files drawn as class diagrams, decision 1316: the 371 class-typed plus 51). */
+  private static final int CORPUS_T0 = 422;
+  private static final int CORPUS_T1 = 358;
+  private static final int CORPUS_T2 = 333;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();

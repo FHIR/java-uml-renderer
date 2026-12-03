@@ -46,6 +46,7 @@ public final class GraphFamilySuite {
   private final String name;
   private final String manifestType;
   private final String probeDir;
+  private final String oracleFamily;
 
   /**
    * A family.
@@ -53,21 +54,24 @@ public final class GraphFamilySuite {
    * @param name         the suite name ({@code state}, {@code oldactivity})
    * @param manifestType the type column of the corpus manifest ({@code state}, {@code oldact})
    * @param probeDir     the folder below {@code testdata/features}
+   * @param oracleFamily the {@code data-diagram-type} of the official image that also selects a corpus file whatever
+   *                     its manifest type (null: manifest type only)
    */
-  public GraphFamilySuite(String name, String manifestType, String probeDir) {
+  public GraphFamilySuite(String name, String manifestType, String probeDir, String oracleFamily) {
     this.name = name;
     this.manifestType = manifestType;
     this.probeDir = probeDir;
+    this.oracleFamily = oracleFamily;
   }
 
   /** The state family. */
   public static GraphFamilySuite state() {
-    return new GraphFamilySuite("state", "state", "state");
+    return new GraphFamilySuite("state", "state", "state", "STATE");
   }
 
   /** The legacy activity family. */
   public static GraphFamilySuite oldActivity() {
-    return new GraphFamilySuite("oldactivity", "oldact", "activity-legacy");
+    return new GraphFamilySuite("oldactivity", "oldact", "activity-legacy", null);
   }
 
   /** The probe folder of the family below the repository root. */
@@ -75,7 +79,10 @@ public final class GraphFamilySuite {
     return repo.resolve("testdata/features/" + probeDir);
   }
 
-  /** The corpus entries (repo/path) of the family that are not duplicates. */
+  /**
+   * The corpus entries (repo/path) of the family that are not duplicates: those of its manifest type and, when the
+   * family names an oracle family, those the oracle drew as that family (a state diagram surveyed as {@code seq}).
+   */
   Set<String> entries(Path corpus) throws IOException {
     Set<String> out = new TreeSet<>();
     Path manifest = corpus.resolve("manifest.csv");
@@ -84,8 +91,14 @@ public final class GraphFamilySuite {
     }
     for (String line : Files.readAllLines(manifest, StandardCharsets.UTF_8)) {
       String[] f = line.split(",", 14);
-      if (f.length >= 13 && f[12].equals(manifestType) && f[11].isEmpty()) {
-        out.add(f[1] + "/" + f[4]);
+      if (f.length < 13 || !f[11].isEmpty()) {
+        continue;
+      }
+      String key = f[1] + "/" + f[4];
+      if (f[12].equals(manifestType)
+          || (oracleFamily != null
+              && oracleFamily.equals(ClassSuite.officialFamily(corpus.resolve("official").resolve(key))))) {
+        out.add(key);
       }
     }
     return out;

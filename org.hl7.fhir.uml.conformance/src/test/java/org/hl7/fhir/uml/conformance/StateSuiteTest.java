@@ -44,10 +44,10 @@ class StateSuiteTest {
   private static final Path OUT = Path.of("target", "conformance");
   private static final GraphFamilySuite FAMILY = GraphFamilySuite.state();
 
-  /** Accepted corpus results (14 state files with oracle output). */
-  private static final int CORPUS_T0 = 14;
+  /** Accepted corpus results (15 files drawn as state diagrams, decision 1316). */
+  private static final int CORPUS_T0 = 15;
   private static final int CORPUS_T1 = 11;
-  private static final int CORPUS_T2 = 10;
+  private static final int CORPUS_T2 = 11;
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();

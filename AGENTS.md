@@ -42,8 +42,9 @@ here until the owners socialise a complete pass (D14). See
 | `docs/spec/` *(planned)* | Behaviour specs, one per area, written in the spec step |
 | `docs/decisions/` *(planned)* | One short record per design decision |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
+| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline) and `exceptions.md` (oracle-ok files not scored, accepted losses) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
-| `tools/corpus/` | `fetch.py`, `build_manifest.py`, `corpus_common.py` (Python 3, stdlib only) |
+| `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py`, `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py` (`--check` is read-only); see its `README.md`. Material/Archimate generators planned (WP-5.6) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
@@ -128,16 +129,22 @@ a regression.
 JUnit 5 (Jupiter, via `junit-bom`) run by maven-surefire; tests live in
 `src/test/java` of each module.
 
-### Full suite (plan §7; only the first line exists today)
+### Full suite (plan §7)
 
 ```sh
-./mvnw verify                                   # unit + feature + publisher suites
-./mvnw verify -Pcorpus                          # adds corpus run, scorecard, ratchet
-./mvnw verify -Pcorpus -Dconformance.approve    # rewrite snapshots/baseline after an intended change
+./mvnw verify                                                  # unit + feature + publisher suites
+UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify              # adds the corpus runs (per-suite scorecards)
+./mvnw verify -Dconformance.approve                            # rewrite feature-case ours/ snapshots after an intended change
+python3 tools/corpus/merge_scorecards.py                       # after a corpus run: union, coverage, ratchet (read-only)
+python3 tools/corpus/merge_scorecards.py --approve             # rewrite testdata/corpus/baseline/scorecard.json
 ```
 
-`-Pcorpus` needs the corpus present: `python3 tools/corpus/fetch.py`, then
-`tools/oracle/run corpus` (needs `plantuml`).
+There is **no `-Pcorpus` profile** in any pom (decision 1316). The corpus tests of each conformance suite run when
+`UML_CORPUS_DIR` names a corpus directory (one holding `official/`, `src/`, `manifest.csv`); they write one
+`target/conformance/scorecard-corpus*.json` per suite and fail on a floor or a regression of their own files.
+`merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
+file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop. The corpus must be
+present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (needs `plantuml`).
 
 ### Scoped — one module
 

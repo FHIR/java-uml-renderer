@@ -169,7 +169,7 @@ Example: the corpus file `IHE/ITI.MHD` · `input/images-source/ITI-65-seq.plantu
 - official: `testdata/corpus/official/IHE/ITI.MHD/input/images-source/ITI-65-seq.plantuml/ITI-65-seq.svg`
 - ours: `target/conformance/ours/corpus/IHE/ITI.MHD/input/images-source/ITI-65-seq.plantuml/ITI-65-seq.svg`
 
-**What is committed and what is not.** The feature and publisher suites are written by us, so their source, official output and `ours/` snapshot are all committed; every rendering change shows up in the pull-request diff. For the corpus only the manifest and the scorecard baseline are committed. The sources are other people's content, the official images derive from them, and our images would be tens of megabytes of churn per change. Setting up a full corpus run on a new machine is three steps: `tools/corpus/fetch.py`, `tools/oracle/run corpus`, `./mvnw verify -Pcorpus`.
+**What is committed and what is not.** The feature and publisher suites are written by us, so their source, official output and `ours/` snapshot are all committed; every rendering change shows up in the pull-request diff. For the corpus only the manifest and the scorecard baseline are committed. The sources are other people's content, the official images derive from them, and our images would be tens of megabytes of churn per change. Setting up a full corpus run on a new machine is three steps: `tools/corpus/fetch.py`, `tools/oracle/run corpus`, `UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify`, then `python3 tools/corpus/merge_scorecards.py` (there is no `-Pcorpus` profile; [decision 1316](decisions/1316-scorecard-coverage.md)).
 
 Because corpus official output is produced locally, two machines can disagree (PlantUML version, installed fonts). The scorecard baseline records the oracle version and a font fingerprint, and the corpus run warns when the local oracle output was made with a different one.
 
@@ -397,8 +397,9 @@ Dependencies of this module (an SVG rasteriser such as Apache Batik, a test fram
 | Command | Does |
 |---|---|
 | `./mvnw verify` | Unit tests; feature and publisher suites against committed official output; snapshot check of `ours/` |
-| `./mvnw verify -Pcorpus` | Adds the corpus run, scorecard and ratchet check. Needs `testdata/corpus` present. |
-| `./mvnw verify -Pcorpus -Dconformance.approve` | Rewrites snapshots and baseline after an intended change |
+| `UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify` | Adds the corpus runs and their per-suite scorecards. Needs `testdata/corpus` present. (There is no `-Pcorpus` profile, [decision 1316](decisions/1316-scorecard-coverage.md).) |
+| `python3 tools/corpus/merge_scorecards.py [--approve]` | Unions the per-suite scorecards; coverage, double-count and ratchet check; `--approve` rewrites `testdata/corpus/baseline/scorecard.json` |
+| `./mvnw verify -Dconformance.approve` | Rewrites the feature-case `ours/` snapshots after an intended change |
 | `python3 tools/corpus/fetch.py` | Pull the corpus sources the manifest lists |
 | `tools/oracle/run <suite>` | Produce official output for a suite (needs `plantuml` installed) |
 
@@ -562,7 +563,7 @@ For the agent that will coordinate implementation.
 
 1. Unit tests for the new code.
 2. A feature case for every feature ID touched, with official output generated and `ours/` snapshot approved.
-3. `./mvnw verify -Pcorpus` shows no regression; improvements are recorded by updating the baseline in the same change.
+3. A corpus run (`UML_CORPUS_DIR=… ./mvnw verify`) and `python3 tools/corpus/merge_scorecards.py` show no regression; improvements are recorded by updating the baseline in the same change.
 4. features.md Status updated (`Spec`, `In progress`, `Done`).
 5. Anything learned that contradicts a spec is fixed in the spec, not just in code.
 6. Any design choice not covered here gets a short record in `docs/decisions/`.

@@ -36,9 +36,9 @@ import org.hl7.fhir.uml.UmlRenderer;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 
 /**
- * Renders the class suites (the class and layout feature probes, and the corpus files whose manifest type is
- * {@code class}) through the public {@link UmlRenderer}, writes the {@code ours} side where the comparator expects it
- * and runs the comparator over it. Only stored official output is read; the oracle is never run. Snapshot, comparison
+ * Renders the class suites (the class and layout feature probes, and the corpus files the oracle drew as class
+ * diagrams, see {@link #classEntries}) through the public {@link UmlRenderer}, writes the {@code ours} side where the
+ * comparator expects it and runs the comparator over it. Only stored official output is read; the oracle is never run. Snapshot, comparison
  * and file helpers are shared with {@link SequenceSuite} and {@link TreeSuite}.
  */
 public final class ClassSuite {
@@ -66,7 +66,12 @@ public final class ClassSuite {
     }
   }
 
-  /** The corpus entries (repo/path) whose manifest type is {@code class} and that are not duplicates. */
+  /**
+   * The corpus entries (repo/path), not duplicates, that this suite scores: those whose manifest type is {@code class}
+   * and those the oracle drew as a class diagram (its {@code data-diagram-type} is {@code CLASS}) whatever the survey
+   * type says (component, seq and usecase files), except manifest {@code object} files, which {@link ObjectSuite}
+   * scores. A file is therefore in exactly one suite.
+   */
   static Set<String> classEntries(Path corpus) throws IOException {
     Set<String> out = new TreeSet<>();
     Path manifest = corpus.resolve("manifest.csv");
@@ -75,11 +80,41 @@ public final class ClassSuite {
     }
     for (String line : Files.readAllLines(manifest, StandardCharsets.UTF_8)) {
       String[] f = line.split(",", 14);
-      if (f.length >= 13 && f[12].equals("class") && f[11].isEmpty()) {
-        out.add(f[1] + "/" + f[4]);
+      if (f.length < 13 || !f[11].isEmpty()) {
+        continue;
+      }
+      String key = f[1] + "/" + f[4];
+      if (f[12].equals("class")
+          || (!f[12].equals("object") && "CLASS".equals(officialFamily(corpus.resolve("official").resolve(key))))) {
+        out.add(key);
       }
     }
     return out;
+  }
+
+  /**
+   * The {@code data-diagram-type} of the first official image of a corpus entry, or null when there is no image (the
+   * oracle failed or drew nothing) or the attribute is absent.
+   */
+  static String officialFamily(Path officialDir) throws IOException {
+    if (!Files.isDirectory(officialDir)) {
+      return null;
+    }
+    List<Path> svgs;
+    try (Stream<Path> s = Files.list(officialDir)) {
+      svgs = s.filter(x -> x.getFileName().toString().endsWith(".svg")).sorted().toList();
+    }
+    for (Path p : svgs) {
+      byte[] head = new byte[600];
+      try (var in = Files.newInputStream(p)) {
+        int n = in.read(head);
+        String h = new String(head, 0, Math.max(0, n), StandardCharsets.UTF_8);
+        int i = h.indexOf("data-diagram-type=\"");
+        int j = i < 0 ? -1 : h.indexOf('"', i + 19);
+        return j < 0 ? null : h.substring(i + 19, j);
+      }
+    }
+    return null;
   }
 
   /**
