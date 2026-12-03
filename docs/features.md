@@ -141,7 +141,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | COM-06 | `skinparam svgDimensionStyle false` (no fixed width/height on the root `<svg>`) | ~199 / 40 | Makes diagrams responsive in the IG page. Heavily used. | P0 | M1 | Done (WP-1.6; corpus roots) |
 | COM-07 | `skinparam topurl` (prefix for relative links) | 31 / 5 | Link correctness. | P1 | M1 | Done (WP-1.6; corpus hrefs) |
 | COM-08 | `skinparam backgroundColor`, incl. `transparent` | 83 / 18 | — | P0 | M1 | Done (WP-1.6; transparent and default validated on corpus roots) |
-| COM-09 | `skinparam dpi` | 17 / 2 | Scales the output. | P1 | M5 | Not started |
+| COM-09 | `skinparam dpi` | 17 / 2 | Scales the output. | P1 | M5 | Done for sequence (multiplies `scale`, decision 0050) |
 | COM-10 | `left to right direction` / `top to bottom direction` | 97 / 38 | Rotates graph layouts. | P0 | M3 | Not started |
 | COM-11 | `mainframe` | 0 | — | P3 | — | Not started |
 | COM-12 | Footer variables `%page%`, `%date%` | ~1 | — | P2 | M5 | Not started |

@@ -79,11 +79,11 @@ file is named. "Frame" is the width the furniture is centred over.
   corpus shows other offsets with a title present.
 - Caption or legend as the last bottom item: the +7 canvas trail is assumed from the footer case.
 - Header-only, caption-only and legend-only vertical gaps are extrapolated from the combined cases.
-- `scale W*H` form: the corpus case `scale 300*500` (nhi-change-sequence, after `scale max 200
-  width`) gives factor 0.9507, which no obvious reading explains; implemented as min of the two ratios.
+- `scale W*H` form: min of the two ratios; the corpus 0.9507 factor was `skinparam dpi 300` (x 3.125)
+  on top, see decision 0050.
 - The unrounded body size (`Body.naturalWidth/Height`) must come from the family engine; `Body.of`
   assumes half a pixel of rounding slack, which can move a `scale N width` result by up to 0.1 %.
-- `skinparam dpi` (COM-09), `mainframe` (COM-11), `%page%`, `%date%` (COM-12) and
+- `mainframe` (COM-11), `%page%`, `%date%` (COM-12) and
   `left to right direction` (COM-10) are not handled here.
 - The text measurer used in tests derives single-character widths from the official positions, so x
   checks for those characters are circular; canvas sizes, y positions and the legend box are not.
