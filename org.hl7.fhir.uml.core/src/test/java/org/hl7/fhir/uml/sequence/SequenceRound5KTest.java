@@ -112,4 +112,11 @@ class SequenceRound5KTest {
     String s = svg("A -> B : x\nnote left of B\n|_ a\n|_ b\n\nplain\nend note");
     assertTrue(s.contains("\u00a0"), "the blank line is a non-breaking space text");
   }
+
+  @Test
+  void noteLeftOfSecondLifelineMovesTheFirstOneToo() {
+    String s = svg("A -> B : x\nnote left of B : a rather long note text that needs room on the left side");
+    // the first lifeline moves right with the second instead of staying at the margin
+    assertTrue(firstLifeline(s) > 60, "first lifeline: " + firstLifeline(s));
+  }
 }

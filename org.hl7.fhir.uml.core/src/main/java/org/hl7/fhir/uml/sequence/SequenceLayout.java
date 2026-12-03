@@ -104,6 +104,8 @@ final class SequenceLayout {
   private final java.util.Map<int[], Tip> callTips = new java.util.IdentityHashMap<>();
   private final List<Constraint> constraints = new ArrayList<>();
   private double[] minX;
+  /** The least x of a lifeline so that a note left of it starts at the margin; met by moving the whole diagram. */
+  private double[] leftNoteMin;
   private double[] floorX;
   /** Bars (colours, outermost first) still open at the end of the previous page, per participant; and of this page. */
   private List<List<String>> carryIn;
@@ -272,6 +274,7 @@ final class SequenceLayout {
     chooseParticipants();
     n = parts.size();
     minX = new double[n];
+    leftNoteMin = new double[n];
     for (int i = 0; i < n; i++) {
       stacks.add(new ArrayDeque<>());
     }
@@ -1232,7 +1235,7 @@ final class SequenceLayout {
     // horizontal constraints
     double wExact = ns.tw + 20;
     switch (it.position()) {
-      case LEFT -> minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + wExact + 6);
+      case LEFT -> leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + wExact + 6);
       case OVER -> {
         if (ns.i1 == ns.i2) {
           minX[ns.i1] = Math.max(minX[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
@@ -1657,7 +1660,14 @@ final class SequenceLayout {
         break;
       }
     }
+    // a note left of a lifeline that does not fit moves every lifeline right, not only the one it belongs to
+    // (corpus gravitate-health e2e-pipeline; decision 0120)
+    double shift = 0;
     for (int i = 0; i < n; i++) {
+      shift = Math.max(shift, leftNoteMin[i] - x[i]);
+    }
+    for (int i = 0; i < n; i++) {
+      x[i] += shift;
       Placed.Head h = out.heads.get(i);
       h.x = x[i];
       h.left = x[i] - h.width / 2;
