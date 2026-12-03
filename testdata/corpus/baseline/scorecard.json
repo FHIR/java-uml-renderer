@@ -18,8 +18,8 @@
     "cases": 761,
     "rendered": 761,
     "t0": 761,
-    "t1": 757,
-    "t2": 631,
+    "t1": 760,
+    "t2": 665,
     "t3": 761
   },
   "cases": {
@@ -349,9 +349,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/ex1-simple-lab-order-flow.plantuml": {
       "rendered": true,
@@ -393,9 +393,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/ex5-lab-order-flow-specimen-rejected.plantuml": {
       "rendered": true,
@@ -547,9 +547,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-cow-ig/input/images-source/share-outputs.plantuml": {
       "rendered": true,
@@ -689,10 +689,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "HL7/fhir-mCODE-ig/input/images-source/cancer-conditions-then-patients.plantuml": {
       "rendered": true,
@@ -800,9 +800,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-patient-correction/input/images-source/genactorseq.plantuml": {
       "rendered": true,
@@ -987,9 +987,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/transaction-CURD-seq.plantuml": {
       "rendered": true,
@@ -1372,9 +1372,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/channel-messaging.plantuml": {
       "rendered": true,
@@ -1383,9 +1383,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/channel-rest-hook.plantuml": {
       "rendered": true,
@@ -1427,9 +1427,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/payload-comparison.plantuml": {
       "rendered": true,
@@ -2229,10 +2229,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "HL7Austria/TC-FHIR-AG-Scheduling-R5/input/images/scenarios/sequence-platform-external.plantuml": {
       "rendered": true,
@@ -3682,9 +3682,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/PCC.FIIO/input/images-source/ips-usecase5-processflow.plantuml": {
       "rendered": true,
@@ -3968,9 +3968,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "IHE/RAD.IDR/input/images-source/usecase2-processflow.plantuml": {
       "rendered": true,
@@ -4980,9 +4980,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-2a.plantuml": {
       "rendered": true,
@@ -4991,9 +4991,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-3.plantuml": {
       "rendered": true,
@@ -5002,9 +5002,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-4.plantuml": {
       "rendered": true,
@@ -5013,9 +5013,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "TEHIK-EE/ig-ee-medication-scheme/input/images-source/test222.plantuml": {
       "rendered": true,
@@ -5156,9 +5156,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "WorldHealthOrganization/smart-trust-phw/input/images-source/generate-use-vhl-with-consent.plantuml": {
       "rendered": true,
@@ -5167,9 +5167,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "WorldHealthOrganization/smart-trust-phw/input/images-source/generate-use-vhl.plantuml": {
       "rendered": true,
@@ -5343,9 +5343,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_read_hcp.plantuml": {
       "rendered": true,
@@ -5706,9 +5706,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/3_02_read_pat.plantuml": {
       "rendered": true,
@@ -5717,9 +5717,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/3_02_read_pdqm_ahvn13.plantuml": {
       "rendered": true,
@@ -5728,9 +5728,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/3_02_write_hcp.plantuml": {
       "rendered": true,
@@ -5739,9 +5739,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/3_02_write_tcu.plantuml": {
       "rendered": true,
@@ -5882,9 +5882,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "frankoemig/ack-ig/input/images-source/Request-Response_with_Ack_and_Gateways.plantuml": {
       "rendered": true,
@@ -6267,9 +6267,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "hl7-eu/gravitate-health/input/images-source/getting-ips.plantuml": {
       "rendered": true,
@@ -7367,9 +7367,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k3.puml": {
       "rendered": true,
@@ -7400,9 +7400,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k6_.puml": {
       "rendered": true,
@@ -7488,9 +7488,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "nuts-foundation/nl-360-ig/input/images-source/sequence-diagram-indexed-pull.plantuml": {
       "rendered": true,
@@ -7554,9 +7554,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/gfi-003.plantuml": {
       "rendered": true,
@@ -7565,9 +7565,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/gfi-004.plantuml": {
       "rendered": true,
@@ -7675,9 +7675,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "nuts-foundation/nl-zorginzage-ig/input/images-source/sequence-diagram-pull.plantuml": {
       "rendered": true,
@@ -7817,10 +7817,10 @@
       "diagramType": "SEQUENCE",
       "images": 1,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": true,
-      "level": 0
+      "level": 3
     },
     "tewhatuora/fhir-sdhr/input/images-source/get-before-put.plantuml": {
       "rendered": true,
@@ -7829,9 +7829,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "tewhatuora/fhir-sdhr/input/images-source/initial-facility-historical-load.plantuml": {
       "rendered": true,
@@ -7917,9 +7917,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "tewhatuora/fhir-sdhr/input/images-source/search-by-parameters.plantuml": {
       "rendered": true,
@@ -7928,9 +7928,9 @@
       "images": 1,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "level": 1
+      "level": 3
     },
     "tewhatuora/fhir-sdhr/input/images-source/verification-workflow-overview.plantuml": {
       "rendered": true,
