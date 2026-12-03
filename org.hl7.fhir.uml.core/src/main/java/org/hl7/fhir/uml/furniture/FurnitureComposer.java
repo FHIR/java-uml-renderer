@@ -174,7 +174,8 @@ public final class FurnitureComposer {
             plainSpaces(TextDrawing.draw(tl, (frame - tl.width()) / 2, top, titleLook.fill, measurer))));
         bodyTop = top + tl.height() + TITLE_TO_BODY + (5 - inset);
       } else if (hl != null) {
-        bodyTop = headerBottom + TITLE_TO_BODY + (5 - inset);
+        // a header alone: the body's own 10 top margin is part of the gap (SEQ-39/f: heads 12.777 below the canvas top)
+        bodyTop = headerBottom + TITLE_TO_BODY + (5 - inset) - 10;
       }
       shiftY = bodyTop;
       Group topLegend = null;
@@ -274,7 +275,8 @@ public final class FurnitureComposer {
   private static Look look(StyleResolver style, String prefix, double defaultSize,
       boolean defaultBold) {
     ResolvedFont rf = style.font(prefix, Selector.NONE);
-    OptionalDouble own = style.number(prefix + "fontsize", Selector.NONE);
+    // the role's own size, else the document's defaultFontSize (decision 0090)
+    OptionalDouble own = style.userNumber(prefix + "fontsize", "defaultfontsize", Selector.NONE);
     double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
     boolean bold = style.string(prefix + "fontstyle").isPresent() ? rf.bold() : defaultBold;
     FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());

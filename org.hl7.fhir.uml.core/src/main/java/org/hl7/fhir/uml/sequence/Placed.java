@@ -191,6 +191,14 @@ final class Placed {
     double boxX;
   }
 
+  /** A teoz anchor arrow: a vertical double arrow between two anchored messages, label to its right. */
+  static final class AnchorSpan {
+    Message from;
+    Message to;
+    Block text;
+    int sourceLine;
+  }
+
   static final class Delay {
     Item.Delay item;
     double y1;
@@ -215,6 +223,9 @@ final class Placed {
     int last = -1;
   }
 
+  /** The pitch of the banner's monospace lines (SEQ-33: 74.844 high for six lines). */
+  static final double BANNER_LINE = 11.6406;
+
   record Banner(List<String> lines, double width, double height) {
   }
 
@@ -227,6 +238,7 @@ final class Placed {
   final List<Ref> refs = new ArrayList<>();
   final List<Divider> dividers = new ArrayList<>();
   final List<Delay> delays = new ArrayList<>();
+  final List<AnchorSpan> anchorSpans = new ArrayList<>();
   final List<BoxFrame> boxes = new ArrayList<>();
   /** Page boundary marks: y values of dashed page separators. */
   final List<double[]> pageLines = new ArrayList<>();

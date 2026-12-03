@@ -76,6 +76,9 @@ final class SequenceDrawing {
     SequenceDrawing w = new SequenceDrawing(p, d, st, m, blockStart);
     w.all();
     double natW = p.maxX + 10;
+    if (p.banner != null) {
+      natW = Math.max(natW, 8 + p.banner.width() + 12); // the banner's right edge is 12 short of the canvas (SEQ-33)
+    }
     double natH = p.maxY + 10 + (p.lowestIsTail ? 1 : 0);
     double cw = Math.floor(natW) + 1;
     double ch = Math.floor(natH) + 1;
@@ -93,6 +96,10 @@ final class SequenceDrawing {
   private void all() {
     if (p.banner != null) {
       banner();
+    }
+    // the reference output writes an anchor arrow twice: before everything and again after the messages
+    for (Placed.AnchorSpan sp : p.anchorSpans) {
+      anchorSpan(sp);
     }
     for (Placed.BoxFrame b : p.boxes) {
       box(b);
@@ -155,6 +162,9 @@ final class SequenceDrawing {
       } else if (o instanceof Placed.Note n) {
         note(n);
       }
+    }
+    for (Placed.AnchorSpan sp : p.anchorSpans) {
+      anchorSpan(sp);
     }
     for (double[] pl : p.pageLines) {
       out.add(new Line(10, pl[0], p.maxX, pl[0], Stroke.dashed(LINE, 0.5, 2, 2)));
@@ -303,7 +313,7 @@ final class SequenceDrawing {
     // the banner spans the diagram: its right edge is 12 short of the canvas (corpus backport-ig banners)
     out.add(Rect.rounded(8, 8, Math.max(b.width(), p.maxX - 10), b.height(), 2.5, 2.5, Paint.of("#FFC"),
         Stroke.of(Paint.of("#FD8"), 3)));
-    double y = 18.64;
+    double y = 18.641;
     FontSpec mono = new FontSpec("monospace", 10, false, false);
     for (String line : b.lines()) {
       // two leading spaces move the text right without being part of it
@@ -314,7 +324,7 @@ final class SequenceDrawing {
       }
       out.add(new TextRun(15 + indent * 2 * m.width("x", mono), y, line, "monospace", 10, Paint.BLACK, false, false,
           org.hl7.fhir.uml.draw.Decoration.NONE, m.width(line, mono)));
-      y += 11.64;
+      y += Placed.BANNER_LINE;
     }
   }
 
@@ -667,7 +677,9 @@ final class SequenceDrawing {
     double tipX = xb;
     kids.add(new Line(tip.marker() == Tip.Marker.CROSS ? tipX + 12 : tipX, y + m.drop, xo, y + m.drop, shaft));
     if (!tip.isNone()) {
-      endShape(kids, tip, tipX, y + m.drop, false, color, thick, strict, xb);
+      // a lost-message cross on a self message sits 10 right of the tip (SEQ-08/g)
+      endShape(kids, tip, tip.marker() == Tip.Marker.CROSS ? tipX + 10 : tipX, y + m.drop, false, color, thick, strict,
+          xb);
     }
   }
 
@@ -953,6 +965,39 @@ final class SequenceDrawing {
       double bx = 10 + (right - 10 - dv.boxWidth) / 2;
       out.add(Rect.of(bx, dv.y, dv.boxWidth, dv.boxHeight, fill, Stroke.of(border, 2)));
       out.addAll(text(dv.text.layout(), bx + 6, dv.y + 4, look.fill()));
+    }
+  }
+
+  /** The vertical double arrow of an anchor span: x is the mean of the four end lifelines (SEQ-40/d, m). */
+  private void anchorSpan(Placed.AnchorSpan sp) {
+    double sum = 0;
+    int n = 0;
+    for (Placed.Message m : new Placed.Message[] {sp.from, sp.to}) {
+      for (int i : new int[] {m.fromIndex, m.toIndex}) {
+        if (i >= 0 && i < p.heads.size()) {
+          sum += p.heads.get(i).x;
+          n++;
+        }
+      }
+    }
+    if (n == 0) {
+      return;
+    }
+    Selector sel = st.plain();
+    Paint color = st.paint("arrowcolor", sel, LINE);
+    double thick = st.number("arrowthickness", sel, 1);
+    SeqStyle.Look look = st.look("arrow", sel, 13, false);
+    double x = sum / n;
+    double y1 = sp.from.y + 2;
+    double y2 = sp.to.y - 2;
+    out.add(new Line(x, y1, x, y2, Stroke.of(color, thick)));
+    out.add(new Polygon(List.of(new Point(x - 4, y1 + 10), new Point(x, y1), new Point(x + 4, y1 + 10),
+        new Point(x, y1 + 6)), color, Stroke.of(color, thick)));
+    out.add(new Polygon(List.of(new Point(x - 4, y2 - 10), new Point(x, y2), new Point(x + 4, y2 - 10),
+        new Point(x, y2 - 6)), color, Stroke.of(color, thick)));
+    if (sp.text != null) {
+      double mid = (y1 + y2) / 2;
+      out.addAll(text(sp.text.layout(), x + 4, mid - sp.text.layout().height() / 2, look.fill()));
     }
   }
 
