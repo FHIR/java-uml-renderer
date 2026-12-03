@@ -848,7 +848,7 @@ final class SequenceDrawing {
     if (branchColours || bodyFill != null && bodyFill.opacity() < 1 && !f.elseLines.isEmpty()) {
       sectionFills(f, bodyFill, rad);
     } else if (bodyFill != null) {
-      out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, bodyFill, Stroke.of(bodyFill, 1)));
+      out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, bodyFill, Stroke.of(bodyFill.withAlphaInText(), 1)));
     }
     Stroke tabStroke = Stroke.of(border, 1.5);
     double tx = f.x1;

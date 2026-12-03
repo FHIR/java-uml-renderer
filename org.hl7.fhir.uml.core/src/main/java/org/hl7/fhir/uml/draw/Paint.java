@@ -77,10 +77,13 @@ public final class Paint {
    * oracle writes a translucent outline; the colour itself when opaque or not a plain {@code #rrggbb}.
    */
   public Paint withAlphaInText() {
-    if (opacity >= 1 || isNone() || isGradient() || text.length() != 7) {
+    if (opacity >= 1 || isNone() || isGradient() || text.length() != 7 && text.length() != 4) {
       return this;
     }
-    return new Paint(text + String.format(Locale.ROOT, "%02X", Math.round(opacity * 255)));
+    String full = text.length() == 4
+        ? "#" + text.charAt(1) + text.charAt(1) + text.charAt(2) + text.charAt(2) + text.charAt(3) + text.charAt(3)
+        : text;
+    return new Paint(full + String.format(Locale.ROOT, "%02X", Math.round(opacity * 255)));
   }
 
   /** Alpha of a fill in this paint, 1 when opaque. */

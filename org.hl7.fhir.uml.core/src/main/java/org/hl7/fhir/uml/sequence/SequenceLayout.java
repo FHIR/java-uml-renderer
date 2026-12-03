@@ -1707,7 +1707,11 @@ final class SequenceLayout {
         r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
         r.x2 = r.x1 + w;
       }
-      maxX = Math.max(maxX, r.x2 + 9);
+      // a ref that stops 2 inside the right head adds nothing to the canvas; a wider one needs 9 more (decision 0100)
+      boolean headBound = r.index2 > r.index1 && r.x2 <= h2.x + h2.width / 2 - 2 + 0.01;
+      if (!headBound) {
+        maxX = Math.max(maxX, r.x2 + 9);
+      }
     }
     // frames: x extents, outermost last so children are known first
     List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
@@ -1734,7 +1738,7 @@ final class SequenceLayout {
     out.lifeEnd = lifeEnd;
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
-      maxX = Math.max(maxX, bf.x2Heads + 6.1);
+      maxX = Math.max(maxX, bf.x2Heads + 6);
       tailBottom = Math.max(tailBottom, bf.y2 + 3);
     }
     out.maxX = maxX;
