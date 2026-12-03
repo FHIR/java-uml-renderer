@@ -531,7 +531,7 @@ final class SequenceDrawing {
     }
     if (lab != null) {
       double top = y - 4.742 - SeqText.lastBaseline(lab);
-      if (m.item != null && responseBelowLabel(m)) {
+      if (responseBelowLabel(m)) {
         top = y + 13.57 - SeqText.firstBaseline(lab);
       }
       double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
@@ -550,7 +550,7 @@ final class SequenceDrawing {
   }
 
   private boolean responseBelowLabel(Placed.Message m) {
-    return false;
+    return m.below;
   }
 
   private org.hl7.fhir.uml.text.TextLayout oneLine(FontSpec f) {

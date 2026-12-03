@@ -573,6 +573,7 @@ final class SequenceLayout {
     double labelW = label == null ? 0 : label.width();
     double totalW = number == null ? labelW : (numW + (label == null ? 0 : 4 + labelW));
     boolean below = responseBelow && reversed && !pm.self;
+    pm.below = below;
     double y;
     if (below) {
       y = cur + 12 + (frame == null ? 0 : 0);
@@ -640,6 +641,10 @@ final class SequenceLayout {
     }
     // vertical pitch
     cur = y + (pm.self ? 13 : 0);
+    if (below) {
+      // the label hangs under the shaft and takes its height plus 2 (evidence: corpus responseMessageBelowArrow)
+      cur = y + labelH + 2;
+    }
     lastMsgY = y;
     lastMessage = pm;
     msgCount++;
