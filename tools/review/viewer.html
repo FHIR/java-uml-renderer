@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render Review</title>
+<style>
+:root {
+  --bg: #f6f6f4; --fg: #1b1b1b; --muted: #6a6a6a; --line: #d4d4d0; --panel: #ffffff;
+  --bar: #ffffff; --accent: #2457c5; --ok: #1f7a3a; --bad: #b3261e; --na: #8a8a8a; --code: #fbfbfa;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151515; --fg: #e6e6e6; --muted: #9a9a9a; --line: #353535; --panel: #ffffff;
+    --bar: #1e1e1e; --accent: #7aa2ff; --ok: #5cc27a; --bad: #ff7b72; --na: #888; --code: #1b1b1b; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, -apple-system, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+  padding: 8px 12px; background: var(--bar); border-bottom: 1px solid var(--line); }
+header .pos { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 7em; }
+header label { display: flex; gap: 4px; align-items: center; color: var(--muted); }
+select, input, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+header .keys { margin-left: auto; color: var(--muted); font-size: 12px; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid var(--line); }
+.side { min-width: 0; display: flex; flex-direction: column; }
+.side + .side { border-left: 1px solid var(--line); }
+.side h2 { margin: 0; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.side h2 a { color: var(--accent); font-weight: 400; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view { height: 66vh; overflow: auto; background: var(--panel); display: flex; align-items: flex-start; justify-content: center; }
+.view img { display: block; }
+body.fit .view img { max-width: 100%; max-height: 100%; width: auto; height: auto; margin: auto; }
+body.fit .view { align-items: center; overflow: hidden; }
+.view .missing { margin: auto; color: #8a8a8a; font-size: 14px; }
+.meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.refrow { display: flex; gap: 8px; align-items: center; }
+.refrow input { flex: 1; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 5px 8px; min-width: 0; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge { font: 11px ui-monospace, monospace; padding: 1px 6px; border-radius: 3px; border: 1px solid currentColor; }
+.badge.ok { color: var(--ok); } .badge.bad { color: var(--bad); } .badge.na { color: var(--na); }
+.notes { color: var(--bad); font: 12px ui-monospace, monospace; white-space: pre-wrap; margin: 0; }
+.src { margin: 0 12px 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--code); overflow: auto; max-height: 70vh; }
+.src table { border-collapse: collapse; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; width: 100%; }
+.src td { padding: 0 10px; vertical-align: top; white-space: pre; }
+.src td.ln { color: var(--muted); text-align: right; user-select: none; border-right: 1px solid var(--line); width: 1%; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg);
+  padding: 6px 12px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: .92; }
+@media (max-width: 700px) { .pair { grid-template-columns: 1fr; } .side + .side { border-left: 0; border-top: 1px solid var(--line); } .view { height: 45vh; } header .keys { display: none; } }
+</style>
+</head>
+<body class="fit">
+<header>
+  <button id="prev" title="Previous (←)">◀</button>
+  <span class="pos" id="pos">–</span>
+  <button id="next" title="Next (→)">▶</button>
+  <label>Suite <select id="f-suite"><option value="">all</option></select></label>
+  <label>Type <select id="f-type"><option value="">all</option></select></label>
+  <label>Show <select id="f-res">
+    <option value="">all pairs</option>
+    <option value="fail">any tier failing</option>
+    <option value="t1">fails T1</option>
+    <option value="t2">fails T2</option>
+    <option value="t3">fails T3</option>
+    <option value="pass">all tiers pass</option>
+    <option value="noours">ours missing</option>
+    <option value="nooff">official missing</option>
+  </select></label>
+  <label>Find <input id="f-q" type="search" placeholder="path or image" size="22"></label>
+  <label><input id="fit" type="checkbox" checked> Fit</label>
+  <span class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>c</kbd> copy ref · <kbd>f</kbd> fit · <kbd>/</kbd> find</span>
+</header>
+<main id="main">
+  <div class="pair">
+    <section class="side"><h2><span>Official</span><a id="off-link" target="_blank"></a></h2><div class="view" id="off"></div></section>
+    <section class="side"><h2><span>Ours</span><a id="ours-link" target="_blank"></a></h2><div class="view" id="ours"></div></section>
+  </div>
+  <div class="meta">
+    <div class="refrow"><input id="ref" readonly aria-label="File reference"><button id="copy">Copy</button></div>
+    <div class="badges" id="badges"></div>
+    <pre class="notes" id="notes"></pre>
+  </div>
+  <div class="src" id="src"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const items = DATA.items;
+let view = [], idx = 0;
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem('review.' + k); localStorage.setItem('review.' + k, v); } catch (e) { return null; } }
+
+function fillSelect(sel, values) {
+  [...new Set(values)].filter(Boolean).sort().forEach(v => { const o = document.createElement('option'); o.textContent = v; sel.appendChild(o); });
+}
+fillSelect($('f-suite'), items.map(i => i.suite));
+fillSelect($('f-type'), items.map(i => i.type));
+
+function matches(it) {
+  const s = $('f-suite').value, ty = $('f-type').value, r = $('f-res').value, q = $('f-q').value.trim().toLowerCase();
+  if (s && it.suite !== s) return false;
+  if (ty && it.type !== ty) return false;
+  if (q && !it.ref.toLowerCase().includes(q)) return false;
+  const t = it.tiers;
+  switch (r) {
+    case 'fail': return !!t && t.some(x => x === false);
+    case 'pass': return !!t && t.every(x => x === true);
+    case 't1': return !!t && t[1] === false;
+    case 't2': return !!t && t[2] === false;
+    case 't3': return !!t && t[3] === false;
+    case 'noours': return !it.ours;
+    case 'nooff': return !it.off;
+  }
+  return true;
+}
+
+function applyFilters(keepRef) {
+  const cur = keepRef || (view[idx] && view[idx].ref);
+  view = items.filter(matches);
+  const at = view.findIndex(i => i.ref === cur);
+  idx = at >= 0 ? at : 0;
+  ['f-suite', 'f-type', 'f-res'].forEach(k => store(k, $(k).value));
+  show();
+}
+
+function side(el, link, path) {
+  el.replaceChildren();
+  link.textContent = ''; link.removeAttribute('href');
+  if (!path) { const m = document.createElement('div'); m.className = 'missing'; m.textContent = 'no output'; el.appendChild(m); return; }
+  const img = document.createElement('img');
+  img.src = path; img.alt = path;
+  img.onerror = () => { el.replaceChildren(Object.assign(document.createElement('div'), { className: 'missing', textContent: 'cannot load ' + path })); };
+  el.appendChild(img);
+  link.href = path; link.textContent = 'open';
+}
+
+function show() {
+  const it = view[idx];
+  $('pos').textContent = view.length ? (idx + 1) + ' / ' + view.length : '0 / 0';
+  if (!it) {
+    side($('off'), $('off-link'), null); side($('ours'), $('ours-link'), null);
+    $('ref').value = ''; $('badges').replaceChildren(); $('notes').textContent = '';
+    $('src').innerHTML = '<div class="empty">No pairs match the filters.</div>';
+    return;
+  }
+  side($('off'), $('off-link'), it.off);
+  side($('ours'), $('ours-link'), it.ours);
+  $('off').scrollTo(0, 0); $('ours').scrollTo(0, 0);
+  $('ref').value = it.ref;
+  const b = $('badges'); b.replaceChildren();
+  const add = (txt, cls) => { const s = document.createElement('span'); s.className = 'badge ' + cls; s.textContent = txt; b.appendChild(s); };
+  add(it.suite, 'na');
+  if (it.type) add(it.type, 'na');
+  if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? ' FAIL' : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
+  else add('no score', 'na');
+  $('notes').textContent = (it.notes || []).join('\n');
+  renderSource(DATA.sources[it.src]);
+  history.replaceState(null, '', '#' + encodeURIComponent(it.ref));
+  [1, -1].forEach(d => { const n = view[idx + d]; if (n) [n.off, n.ours].forEach(p => { if (p) new Image().src = p; }); });
+}
+
+function renderSource(text) {
+  const box = $('src');
+  if (text == null) { box.innerHTML = '<div class="empty">Source not available.</div>'; return; }
+  const t = document.createElement('table'), body = document.createElement('tbody');
+  text.replace(/\r\n?/g, '\n').split('\n').forEach((line, i) => {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.className = 'ln'; a.textContent = i + 1;
+    const c = document.createElement('td'); c.textContent = line;
+    tr.append(a, c); body.appendChild(tr);
+  });
+  t.appendChild(body); box.replaceChildren(t); box.scrollTop = 0;
+}
+
+function go(d) { if (!view.length) return; idx = Math.max(0, Math.min(view.length - 1, idx + d)); show(); }
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1200); }
+
+async function copyRef() {
+  const v = $('ref').value; if (!v) return;
+  try { await navigator.clipboard.writeText(v); }
+  catch (e) { $('ref').select(); document.execCommand('copy'); }
+  toast('Copied ' + v);
+}
+
+function setFit(on) { document.body.classList.toggle('fit', on); $('fit').checked = on; store('fit', on ? '1' : '0'); }
+
+// keep the two panels scrolled together when not fitting
+['off', 'ours'].forEach((id, k) => $(id).addEventListener('scroll', e => {
+  const o = $(k ? 'off' : 'ours'), s = e.target;
+  if (o.scrollLeft !== s.scrollLeft) o.scrollLeft = s.scrollLeft;
+  if (o.scrollTop !== s.scrollTop) o.scrollTop = s.scrollTop;
+}));
+
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('copy').onclick = copyRef;
+$('ref').onclick = e => e.target.select();
+$('fit').onchange = e => setFit(e.target.checked);
+['f-suite', 'f-type', 'f-res'].forEach(k => $(k).addEventListener('change', () => applyFilters()));
+$('f-q').addEventListener('input', () => applyFilters());
+
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input[type=search], select');
+  if (e.key === 'Escape' && typing) { e.target.blur(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  switch (e.key) {
+    case 'ArrowRight': case 'j': go(1); break;
+    case 'ArrowLeft': case 'k': go(-1); break;
+    case 'Home': go(-1e9); break;
+    case 'End': go(1e9); break;
+    case 'c': copyRef(); break;
+    case 'f': setFit(!document.body.classList.contains('fit')); break;
+    case '/': $('f-q').focus(); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+['f-suite', 'f-type', 'f-res'].forEach(k => { const v = store(k); if (v != null && [...$(k).options].some(o => o.value === v)) $(k).value = v; });
+setFit(store('fit') !== '0');
+applyFilters(decodeURIComponent(location.hash.slice(1)) || undefined);
+document.title = 'Render Review (' + items.length + ')';
+</script>
+</body>
+</html>
