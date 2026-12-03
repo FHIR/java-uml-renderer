@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:139px;height:77px;background:#FFF;" width="139px" height="77px" viewBox="0 0 139 77" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:163px;height:88px;" width="163.542px" height="88.542px" viewBox="0 0 163 88" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="10" y="20" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
-<text x="20" y="43.535" fill="#000" font-size="14">R</text>
-<rect x="88.853" y="20" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
-<text x="98.853" y="43.535" fill="#000" font-size="14">A</text>
-<path d="M38.853,38.244 L48.853,38.244 C63.853,38.244,63.853,38.244,78.853,38.244 L88.853,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="10.417" y="20.833" width="39.941" height="46.442" fill="#999" style="stroke:#EEE;stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<text x="26.042" y="49.025" fill="#EEE" font-size="12.5" font-family="Verdana">R</text>
+<rect x="102.441" y="20.833" width="39.795" height="46.442" fill="#999" style="stroke:#EEE;stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<text x="118.066" y="49.025" fill="#EEE" font-size="12.5" font-family="Verdana">A</text>
+<path d="M50.358,44.054 L60.775,44.054 C76.4,44.054,76.4,44.054,92.025,44.054 L102.441,44.054" fill="none" style="stroke:#446E9B;stroke-width:3.125;"/>
 </g>
 </svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:330px;height:133px;background:#FFF;" width="330px" height="133px" viewBox="0 0 330 133" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="89.687" y="48.244" width="51.288" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="99.687" y="71.779" fill="#000" font-size="14" textLength="31.288">Root</text>
+<rect x="190.975" y="20" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="200.975" y="43.535" fill="#000" font-size="14">A</text>
+<rect x="270.634" y="20" width="38.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="280.634" y="43.535" fill="#000" font-size="14" textLength="18.512">A1</text>
+<path d="M220.634,38.244 L230.634,38.244 C245.634,38.244,245.634,38.244,260.634,38.244 L270.634,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M140.975,66.488 L150.975,66.488 C165.975,66.488,165.975,38.244,180.975,38.244 L190.975,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="190.975" y="76.488" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="200.975" y="100.023" fill="#000" font-size="14">B</text>
+<path d="M140.975,66.488 L150.975,66.488 C165.975,66.488,165.975,94.732,180.975,94.732 L190.975,94.732" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="10" y="48.244" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="20" y="71.779" fill="#000" font-size="14">C</text>
+<path d="M89.687,66.488 L79.687,66.488 C64.687,66.488,64.687,66.488,49.687,66.488 L39.687,66.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</svg>

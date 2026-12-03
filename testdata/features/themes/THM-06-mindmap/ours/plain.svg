@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:291px;height:105px;background:#FFF;" width="291px" height="105px" viewBox="0 0 291 105" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="74.775" y="33.507" width="52.245" height="37.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="12.5" ry="12.5"/>
+<text x="84.775" y="57.583" fill="#000" font-size="14" textLength="32.245" font-family="Verdana">Root</text>
+<rect x="167.021" y="10" width="29.57" height="37.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="12.5" ry="12.5"/>
+<text x="177.021" y="34.075" fill="#000" font-size="14" font-family="Verdana">A</text>
+<rect x="236.591" y="10" width="38.471" height="37.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="12.5" ry="12.5"/>
+<text x="246.591" y="34.075" fill="#000" font-size="14" textLength="18.471" font-family="Verdana">A1</text>
+<path d="M196.591,28.507 L206.591,28.507 C221.591,28.507,211.591,28.507,226.591,28.507 L236.591,28.507" fill="none" style="stroke:#000;stroke-width:1;"/>
+<path d="M127.021,52.015 L137.021,52.015 C152.021,52.015,142.021,28.507,157.021,28.507 L167.021,28.507" fill="none" style="stroke:#000;stroke-width:1;"/>
+<rect x="167.021" y="57.015" width="29.598" height="37.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="12.5" ry="12.5"/>
+<text x="177.021" y="81.09" fill="#000" font-size="14" font-family="Verdana">B</text>
+<path d="M127.021,52.015 L137.021,52.015 C152.021,52.015,142.021,75.522,157.021,75.522 L167.021,75.522" fill="none" style="stroke:#000;stroke-width:1;"/>
+<rect x="5" y="33.507" width="29.775" height="37.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="12.5" ry="12.5"/>
+<text x="15" y="57.583" fill="#000" font-size="14" font-family="Verdana">C</text>
+<path d="M74.775,52.015 L64.775,52.015 C49.775,52.015,59.775,52.015,44.775,52.015 L34.775,52.015" fill="none" style="stroke:#000;stroke-width:1;"/>
+</g>
+</svg>
