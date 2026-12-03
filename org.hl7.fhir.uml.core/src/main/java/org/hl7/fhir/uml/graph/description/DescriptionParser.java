@@ -937,6 +937,16 @@ public final class DescriptionParser {
           throw syntax();
         }
       }
+      if (rest.equals("{") && kind.canContain() && !kindIsClassLike(kind)) {
+        // a container without a name (cloud { ... }): it takes the name ..N, N counting the elements made so far
+        EB e = build(kind, word, business, "", "..".concat(Integer.toString(elements.size() + 1)), "{", sl);
+        if (!archColour.isEmpty()) {
+          e.colour = archColour;
+        }
+        containerSeen = true;
+        register(e, sl, true);
+        return;
+      }
       Tok first = token(rest, 0);
       if (first == null) {
         throw syntax();
