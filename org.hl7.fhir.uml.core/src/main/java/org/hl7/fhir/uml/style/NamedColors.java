@@ -68,7 +68,9 @@ final class NamedColors {
             + "slategray 708090,slategrey 708090,snow FFFAFA,springgreen 00FF7F,"
             + "steelblue 4682B4,tan D2B48C,teal 008080,thistle D8BFD8,tomato FF6347,"
             + "turquoise 40E0D0,violet EE82EE,wheat F5DEB3,white FFFFFF,whitesmoke F5F5F5,"
-            + "yellow FFFF00,yellowgreen 9ACD32";
+            + "yellow FFFF00,yellowgreen 9ACD32,"
+            // not a CSS keyword: the oracle draws "#motivation" as #CCCCFF (corpus gh-dicom-2)
+            + "motivation CCCCFF";
     for (String entry : data.split(",")) {
       int sp = entry.indexOf(' ');
       TABLE.put(entry.substring(0, sp), Integer.parseInt(entry.substring(sp + 1), 16));

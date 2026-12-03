@@ -136,7 +136,12 @@ public final class TextBlockLayout {
         for (RichText.Row row : t.rows()) {
           List<List<VLine>> cells = new ArrayList<>();
           for (RichText.Cell c : row.cells()) {
-            cells.add(List.of(line(c.runs())));
+            List<VLine> lines = new ArrayList<>();
+            lines.add(line(c.runs()));
+            for (List<Run> extra : c.more()) {
+              lines.add(line(extra));
+            }
+            cells.add(lines);
           }
           rows.add(new TableRow(cells, List.copyOf(row.cells())));
         }
@@ -172,7 +177,9 @@ public final class TextBlockLayout {
         for (int k = idx; k < end; k++) {
           TableRow tr = (TableRow) rows.get(k);
           for (int c = 0; c < tr.cells().size(); c++) {
-            w[c] = Math.max(w[c], tr.cells().get(c).get(0).width + 2 * opt.cellPadX());
+            for (VLine cl : tr.cells().get(c)) {
+              w[c] = Math.max(w[c], cl.width + 2 * opt.cellPadX());
+            }
           }
         }
         double total = 0;
@@ -263,17 +270,23 @@ public final class TextBlockLayout {
         double[] cols = tableCols.get(i);
         double rowH = 0;
         for (List<VLine> c : tbl.cells()) {
-          VLine v = c.get(0);
-          rowH = Math.max(rowH, v.ascent + v.descent);
+          double h = 0;
+          for (VLine v : c) {
+            h += v.ascent + v.descent;
+          }
+          rowH = Math.max(rowH, h);
         }
         rowH += 2 * opt.cellPadY();
         double x = 0;
         for (int c = 0; c < cols.length; c++) {
           if (c < tbl.cells().size()) {
-            VLine v = tbl.cells().get(c).get(0);
             RichText.Cell src = tbl.src().get(c);
             boxes.add(new TextLayout.Box(x, y, cols[c], rowH, src.background()));
-            emit(v, x + opt.cellPadX(), y + opt.cellPadY() + v.ascent, texts);
+            double ly = y + opt.cellPadY();
+            for (VLine v : tbl.cells().get(c)) {
+              emit(v, x + opt.cellPadX(), ly + v.ascent, texts);
+              ly += v.ascent + v.descent;
+            }
           } else {
             boxes.add(new TextLayout.Box(x, y, cols[c], rowH, null));
           }

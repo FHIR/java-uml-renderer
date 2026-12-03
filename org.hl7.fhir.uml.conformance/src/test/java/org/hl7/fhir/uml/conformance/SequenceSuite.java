@@ -147,6 +147,61 @@ public final class SequenceSuite {
     }
   }
 
+  /**
+   * The {@code ours/} snapshots of plan section 4: the rendered images of every case are committed next to the
+   * case, so a rendering change shows up in the diff. With {@code approve} the snapshots are rewritten from
+   * {@code oursRoot}; otherwise they are compared and every difference is returned (a missing snapshot counts).
+   * Only the images are kept, not {@code result.json}.
+   */
+  public static List<String> snapshots(Path suiteRoot, Path oursRoot, boolean approve) throws IOException {
+    List<String> problems = new ArrayList<>();
+    List<Path> cases;
+    try (Stream<Path> s = Files.walk(suiteRoot)) {
+      cases = s.filter(p -> p.getFileName().toString().equals("case.puml")).sorted().toList();
+    }
+    for (Path c : cases) {
+      Path rel = suiteRoot.relativize(c.getParent());
+      Path fresh = oursRoot.resolve(rel).resolve("ours");
+      Path kept = c.getParent().resolve("ours");
+      java.util.Map<String, String> now = images(fresh);
+      if (approve) {
+        deleteTree(kept);
+        if (!now.isEmpty()) {
+          Files.createDirectories(kept);
+          for (java.util.Map.Entry<String, String> e : now.entrySet()) {
+            Files.writeString(kept.resolve(e.getKey()), e.getValue(), StandardCharsets.UTF_8);
+          }
+        }
+        continue;
+      }
+      java.util.Map<String, String> then = images(kept);
+      if (!now.equals(then)) {
+        List<String> names = new ArrayList<>(now.keySet());
+        for (String n : then.keySet()) {
+          if (!now.containsKey(n)) {
+            names.add(n);
+          }
+        }
+        names.removeIf(n -> java.util.Objects.equals(now.get(n), then.get(n)));
+        problems.add(rel + ": " + names);
+      }
+    }
+    return problems;
+  }
+
+  private static java.util.Map<String, String> images(Path dir) throws IOException {
+    java.util.Map<String, String> out = new java.util.TreeMap<>();
+    if (!Files.isDirectory(dir)) {
+      return out;
+    }
+    try (Stream<Path> s = Files.list(dir)) {
+      for (Path p : s.filter(x -> x.getFileName().toString().endsWith(".svg")).toList()) {
+        out.put(p.getFileName().toString(), Files.readString(p, StandardCharsets.UTF_8));
+      }
+    }
+    return out;
+  }
+
   /** Whether the first official image of a corpus entry is a sequence diagram. */
   static boolean isSequence(Path officialDir) throws IOException {
     List<Path> svgs;

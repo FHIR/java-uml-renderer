@@ -104,7 +104,7 @@ public final class SequenceRenderer {
           for (String l : banner) {
             w = Math.max(w, measurer.width(l, new org.hl7.fhir.uml.text.FontSpec("monospace", 10, false, false)));
           }
-          double h = 5 + 11.64 * banner.size();
+          double h = 5 + Placed.BANNER_LINE * banner.size();
           b = new Placed.Banner(banner, w + 10, h);
           offset = h + 5;
         }

@@ -250,7 +250,7 @@ Dotted adds `stroke-dasharray:2,2` to the shaft only. `strictuml` removes the no
 - `return text`: a dotted message from the callee back to the caller of the innermost open activation, label `text` (SEQ-15/a); `return` alone has no label (SEQ-15/b); nesting pairs innermost first (SEQ-15/c); with two callers the second caller is answered first (SEQ-15/g).
   After a message with no activation `return` answers the sender (SEQ-15/d); after a self message it returns to the same participant (SEQ-15/e). `return` before any message is an error (SEQ-15/h).
 - A `return` deactivates the bar it answers.
-- A return takes the head kind of its call when that is open (`A ->> B` then `return` draws two lines, not a polygon; corpus channel-rest-hook). An explicit `--` on a message or a `deactivate` ends the call it names, so a later `return` answers the call below it (corpus nl-360 pull diagrams). `activate S` for the **sender** of the previous message opens no call to answer (corpus GetPatientList: `RS -> RSDC`, `activate RSDC`, `activate RS`, `return` is `RSDC -> RS`). Not understood: `return` after a `deactivate` of every open bar (corpus recuperacion-resumen answers the first caller).
+- A return takes the head kind of its call when that is open (`A ->> B` then `return` draws two lines, not a polygon; corpus channel-rest-hook). An explicit `--` on a message or a `deactivate` ends the call it names, so a later `return` answers the call below it (corpus nl-360 pull diagrams). `activate S` for the **sender** of the previous message opens no call to answer (corpus GetPatientList: `RS -> RSDC`, `activate RSDC`, `activate RS`, `return` is `RSDC -> RS`). `return` after a `deactivate` of every open bar answers the call that was ended last (corpus recuperacion-resumen: `SIGO -> usuario`; decision 0090). Under `autoactivate`, a dotted message that answers no open call opens no bar (corpus ClientRegistration-dGA).
 
 ### 4.4 create and destroy (SEQ-16)
 
@@ -354,8 +354,8 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 ### 8.3 Dividers (SEQ-24)
 
 - `== text ==`: two full-width `line`s (stroke 1 `#000`, 3 apart, at `M + 28.65` and `M + 31.65`) over a `rect` 3 high (`fill #EEE`, stroke `#EEE`), and a centred box (`rect` `fill #EEE`, stroke `#000` 2, top `M + 18`, 23.311 high, width `wB13 + 18.29`) holding the bold 13 px text 6 in from the box's left (baseline top + 16.57).
-  The next one-line message is at `M + 72.62`. Two dividers in a row are 43.31 apart. The lines span x=10 to the right edge of the diagram; the box is centred on that span (SEQ-24/a, b, c, f).
-- `====` (no text): only the double line (SEQ-24/d). `=== text ===` renders as a heading (text `text =`, 17 px): do not rely on it (SEQ-24/h).
+  The next one-line message is at `M + 72.62`. Two dividers in a row are 43.31 apart. The lines span x=10 to the right edge of the diagram; the box is centred on that span (SEQ-24/a, b, c, f). The diagram is at least `10 + boxWidth + 24` wide: the box keeps 12 clear on each side (SEQ-24/a, c; decision 0090).
+- `====` (no text): only the double line, on a box of 8: lines at `M + 21`, the next one-line message at `M + 57.31` (SEQ-24/d). `=== text ===` leaves `= text =`, which is a Creole heading: text `text =`, bold 17 px, the box `wB17 + 14` wide (SEQ-24/h).
 - A wide divider text widens the canvas but does not move participants (SEQ-24/c). In a group: 6.2.
 
 ### 8.4 Delays (SEQ-25)
@@ -382,7 +382,7 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 
 - `hide footbox` removes the tail boxes of every kind. The canvas is `floor(lifelineEnd + 10) + 1`, the lifeline ends 18 below the last element. It may appear anywhere (SEQ-28/d). `show footbox` restores (SEQ-28/b, c). Default: shown.
 - `hide unlinked` removes participants that appear in no message and no note (SEQ-29/a, c: a note keeps its participant); position independent (SEQ-29/e). Declarations only is the error of 1.2.
-- `newpage [title]` splits the diagram: images are `<name>`, `<name>_001`, ...; **every page draws all participants of the whole diagram** (SEQ-39/h). Page boundaries are marked with a `line` (stroke 0.5, `2,2`) from x=10 to the right edge: at the bottom of every page but the last (at `lastMessage + 18`) and at the top of every page but the first (y=51.49); the first message of such a page is 13 lower than normal (83.8). A title after `newpage` is the next page's title; the first page's title is the `title` command (SEQ-39/b, d). A bar open at the break is drawn on both pages (SEQ-39/e). A leading `newpage` makes an empty first page (SEQ-39/g). Header and footer repeat (SEQ-39/f).
+- `newpage [title]` splits the diagram: images are `<name>`, `<name>_001`, ...; **every page draws all participants of the whole diagram** (SEQ-39/h). Page boundaries are marked with a `line` (stroke 0.5, `2,2`) from x=10 to the right edge: at the bottom of every page but the last (at `lastMessage + 18`) and at the top of every page but the first (y=51.49); the first message of such a page is 13 lower than normal (83.8). A title after `newpage` is the next page's title; the first page's title is the `title` command (SEQ-39/b, d). A bar open at the break is drawn on both pages: on the next page it starts at the lifeline top (y 41.488) and ends where the message closes it (SEQ-39/e, built). A leading `newpage` makes an empty first page (SEQ-39/g). Header and footer repeat (SEQ-39/f).
 
 ## 9. Links in sequence text (SEQ-38)
 
@@ -390,7 +390,7 @@ Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil
 
 - The linked run is wrapped in `<a target="_top" href xlink:href xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title xlink:title>`; its `text` is `fill="#00F"` `text-decoration="underline"`. The tooltip is the `{...}` text, else the URL. Text outside the markup stays separate runs (SEQ-38/f).
   Several links in one label are several `a`s (SEQ-38/k). A link with no text shows its URL (SEQ-38/e). Relative and fragment targets are kept (`page.html`, `#node1`, SEQ-38/g, r).
-- **A `javascript:` target is written as `href=""`** with the original in `title` (SEQ-38/n): the sandbox refuses it. Our allow-list rule (SEC-03) corresponds.
+- **A `javascript:` target is written as `href=""`** with the original in `title` (SEQ-38/n): the sandbox refuses it. Our allow-list rule (SEC-03) corresponds, and we write the same anchor (decision 0090).
 - A participant whose whole name is a link keeps the box and links only the text, in head and tail; the lifeline `data-qualified-name` is the participant id (the alias), never the display text, with `@` and `/` written as `.` (SEQ-38/c, h, q; corpus). A link written after the declaration (`participant X as Y [[url text]]`) wraps the whole head and tail shape in the link and draws no link text (corpus).
 - Publisher anchors (`#a_X{Tip} Name X`, `#node1{tip} details`) are ordinary targets (SEQ-38/q, r, SEQ-20/j).
 
@@ -463,7 +463,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 - Corpus: `&` rows share the row of the previous message (label baselines equal, autonumbers still count) and a note after a `&` message sits on that row; `skinparam Note<<name>> { FontSize 14 FontName Consolas }` styles a note written `note left <<name>>` (corpus fhir-cow-ig ex7).
 - `!pragma teoz true`: on every probe where both can be compared the output equals classic mode apart from ids and `data-source-line` (SEQ-40/a with b; also e, f, g, h, i, p, q). A renderer that ignores the pragma matches the oracle on everything probed. Whether the oracle's configuration honours teoz is unknown.
 - `&` at the start of a line puts that message on the previous message's row (`M` equal, pitch of one row): SEQ-40/c, k (three in a row), n. It works without the pragma (SEQ-40/n, t) and on notes (SEQ-40/s). When the second message is a self message the first is lowered by 2.5 (73.3 against 70.8, SEQ-40/o).
-- `{name}` before a message and `{a} <-> {b} : text`: a vertical arrow with heads at both ends (notched polygons) spanning from `M_a + 2` to `M_b - 2`, label to its right at the vertical middle; the right-hand message ends are +5 further (SEQ-40/d, m, r). The arrow x was 57.19 (SEQ-40/d) and 55.46 (SEQ-40/m); the rule is not fitted.
+- `{name}` before a message and `{a} <-> {b} : text`: a vertical arrow with heads at both ends (notched polygons) spanning from `M_a + 2` to `M_b - 2`, label to its right at the vertical middle; the right-hand message ends are +5 further (SEQ-40/d, m, r). The arrow x is the mean of the four end lifeline x (start message from and to, end message from and to): 57.19 on SEQ-40/d (`(A + B + C + A) / 4`) and 55.46 on SEQ-40/m (exact, decision 0090). The line and the text are written twice, before the lifelines and after the messages; the heads are 10 long and 8 wide, 6 notched.
 - Nested boxes: outer 16 to 112.73, inner 53.82 to 112.73, heads inset (SEQ-40/e); same output without the pragma (SEQ-27/i).
 - `!pragma teoz false` is accepted (SEQ-40/j).
 
@@ -517,7 +517,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 - `create` with an unlabelled message (the 21.31 head offset is measured with a label only); `create` and `destroy` inside groups.
 - Delay with groups deeper than one level; spacing inside boxes; dividers in nested groups.
 - `maxMessageSize` exactly equal to a line width (tie rule); non-Latin text; the +1.97 residual in 10.6; the `.` in autonumber formats.
-- Teoz proper (corpus: `&` rows work, vertical `{a}` arrows do not): all probes were identical to classic; anchor arrow x and vertical rules are not fitted.
+- Teoz proper (corpus: `&` rows work): all probes were identical to classic. Anchor arrows are built (section 11).
 - Reversed-arrow and alignment interactions beyond SEQ-30 and SEQ-31 (`center` with `<-`; the below-arrow rule for `-->>` reversed).
 - Legend, header, footer, caption, title around a sequence (SEQ-41, COM-*); `scale`, `dpi`, themes (STY-*, PRE-*). Limits and untrusted input (SEC-*, ERR-*): only accept or reject is recorded here.
 
@@ -568,3 +568,17 @@ All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are name
 | SEQ-39 | `SEQ-39-newpage` | a-h (several images each) |
 | SEQ-40 | `SEQ-40-teoz` | a-t |
 | SEQ-41 | covered by COM-* | not probed |
+
+## 12b. Round 3 evidence (decision 0090)
+
+- Creole: `*text` (one star, no space) at the start of a note line is a bullet (corpus gender-harmony dicom-2); `**x**` stays bold. A blank before doubled stars (` **  System  **`) makes bold markers, not a nested bullet; without the blank (`** Pharmacy **`) it is a nested bullet whose text keeps the trailing `**` (corpus hl7-be medication).
+- A `[[` whose text up to the next `]]` contains another `[[` is no link: `[[https://a.pdf] one two] [[https://b.pdf]]` shows the first part as text (`//` pairs inside it are italic) and links only the second (corpus IHE PCC.PCS).
+- A table row broken with `\n` goes on in the following lines until one ends with `|`; each cell then has several lines and the row is as tall as its tallest cell (corpus aphl-chronic-ig).
+- `#motivation` is `#CCCCFF`.
+- The `skinparam ParticipantPadding` banner widens the canvas: the banner rect (x 8, width text + 10) ends 12 short of the canvas width; the six lines are 11.6406 apart (SEQ-33/b, e, f, h, j).
+- A numbered message with no label draws the number and then a plain blank text; the label width counts `number + 4 + width(" ")` (SEQ-17/d: 40.689 between lifelines).
+- `A ->x A`: the cross on a self message is centred 10 right of the tip (SEQ-08/g).
+- `A -> B ** : x` creates B at that row exactly as `create B` does (SEQ-13/c).
+- A header alone: the heads start 12.777 below the canvas top (SEQ-39/f), 10 less than the title rule would give.
+- A multi-line `title` block keeps the trailing blanks of each line for the width and the centring; they are not drawn (corpus fhir-cow-ig ex1).
+- Probes the oracle draws as another kind: SEQ-04/d (state), h and r (class), SEQ-06/d (class), SEQ-11/c and e (class), SEQ-25/i and k (description). They cannot match in tier 0 or 1.

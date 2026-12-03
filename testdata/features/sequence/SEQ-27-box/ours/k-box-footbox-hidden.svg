@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:93px;height:143px;background:#FFF;" width="93px" height="143px" viewBox="0 0 93 143" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="11" width="78.094" height="118.109" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="50.953" y="23.568" fill="#000" font-size="13" font-weight="700">B</text>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
+<g>
+<title>A</title>
+<rect x="28.594" y="61.799" width="8" height="60.311" fill="#000" fill-opacity="0"/>
+<line x1="32.094" y1="61.799" x2="32.094" y2="122.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="3">
+<rect x="20.265" y="30.311" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="27.265" y="50.846" fill="#000" font-size="14">A</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="5">
+<line x1="32.094" y1="91.109" x2="74.094" y2="91.109" style="stroke:#181818;stroke-width:1;"/>
+<line x1="74.094" y1="91.109" x2="74.094" y2="104.109" style="stroke:#181818;stroke-width:1;"/>
+<line x1="33.094" y1="104.109" x2="74.094" y2="104.109" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="43.094,100.109,33.094,104.109,43.094,108.109,39.094,104.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="39.094" y="86.367" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:104px;height:144px;background:#FFF;" width="104px" height="144px" viewBox="0 0 104 144" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="S1" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>Svc:One</title>
+<rect x="40.375" y="41.488" width="8" height="60.311" fill="#000" fill-opacity="0"/>
+<line x1="43.875" y1="41.488" x2="43.875" y2="101.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="S1" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="10" width="67.751" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="30.535" fill="#000" font-size="14" textLength="53.751">Svc:One</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="S1" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="101.799" width="67.751" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="122.334" fill="#000" font-size="14" textLength="53.751">Svc:One</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="2">
+<line x1="43.875" y1="70.799" x2="85.875" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="85.875" y1="70.799" x2="85.875" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="44.875" y1="83.799" x2="85.875" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="54.875,79.799,44.875,83.799,54.875,87.799,50.875,83.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="50.875" y="66.057" fill="#000" font-size="13" textLength="16.091">go</text>
+</g>
+</g>
+</svg>

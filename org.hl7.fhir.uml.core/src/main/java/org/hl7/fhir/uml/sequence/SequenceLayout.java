@@ -90,11 +90,16 @@ final class SequenceLayout {
   private final List<Deque<Bar>> stacks = new ArrayList<>();
   private final List<Bar> doneBars = new ArrayList<>();
   private final Deque<int[]> callStack = new ArrayDeque<>();
+  /** The call whose explicit deactivation left no call open, or null. */
+  private int[] emptiedCall;
   /** The head a call was drawn with; its return answers with the same kind of head when that is open. */
   private final java.util.Map<int[], Tip> callTips = new java.util.IdentityHashMap<>();
   private final List<Constraint> constraints = new ArrayList<>();
   private double[] minX;
   private double[] floorX;
+  /** Bars (colours, outermost first) still open at the end of the previous page, per participant; and of this page. */
+  private List<List<String>> carryIn;
+  private List<List<String>> carryOut;
   private final List<Placed.Frame> frameStack = new ArrayList<>();
   private final Set<Integer> createdPending = new HashSet<>();
   private int createPendingIdx = -1;
@@ -174,13 +179,20 @@ final class SequenceLayout {
   /** Lays out one page of the diagram: the items between {@code newpage} statements numbered {@code page}. */
   static Placed layout(SequenceDiagram d, SeqStyle style, SeqText text, Limits limits, int page, double yOffset) {
     double[] floor = null;
+    List<List<String>> carry = null;
     if (d.pageCount() > 1) {
       // every page draws all participants at the same places: the widest page decides
+      List<List<String>> carried = null;
       for (int p = 0; p < d.pageCount(); p++) {
         SequenceLayout pre = new SequenceLayout(d, style, text, limits);
         pre.pageLimit = p;
         pre.top0 = MARGIN + yOffset;
+        pre.carryIn = carried;
         pre.run();
+        carried = pre.carryOut;
+        if (p == page - 1) {
+          carry = carried;
+        }
         List<Placed.Head> hs = pre.out.heads;
         if (floor == null) {
           floor = new double[hs.size()];
@@ -195,6 +207,7 @@ final class SequenceLayout {
     l.pageLimit = page;
     l.top0 = MARGIN + yOffset;
     l.floorX = floor;
+    l.carryIn = carry;
     l.run();
     return l.out;
   }
@@ -436,13 +449,28 @@ final class SequenceLayout {
       out.pageLines.add(new double[] {headBottom + 11});
       cur += 13;
     }
+    if (!firstPage && carryIn != null) {
+      // a bar left open by the previous page starts again under the heads (SEQ-39/e)
+      for (int i = 0; i < n && i < carryIn.size(); i++) {
+        for (String c : carryIn.get(i)) {
+          activate(i, headBottom + 1, c);
+        }
+      }
+    }
     walk(items, null, 0);
     if (!lastPage && n > 0) {
       out.pageLines.add(new double[] {cur + 18});
       cur += 12;
     }
     // close open bars
+    carryOut = new ArrayList<>();
     for (int i = 0; i < n; i++) {
+      List<String> open = new ArrayList<>();
+      java.util.Iterator<Bar> up = stacks.get(i).descendingIterator();
+      while (up.hasNext()) {
+        open.add(up.next().color);
+      }
+      carryOut.add(open);
       for (Bar b : stacks.get(i)) {
         b.y2 = Double.isNaN(lastMsgY) ? cur + 18 : Math.max(lastMsgY, cur) + 18;
         b.y2 = cur + 18;
@@ -496,6 +524,8 @@ final class SequenceLayout {
         divider(dv, frame);
       } else if (it instanceof Item.Delay dl) {
         delay(dl, frame);
+      } else if (it instanceof Item.AnchorArrow aa) {
+        anchorSpan(aa);
       } else if (it instanceof Item.Spacing sp) {
         cur += sp.pixels();
       } else if (it instanceof Item.AutoNumber an) {
@@ -537,8 +567,11 @@ final class SequenceLayout {
   /** An explicit deactivation ends the innermost call into {@code participant}, so a later return skips it. */
   private void popCall(int participant) {
     for (java.util.Iterator<int[]> it = callStack.iterator(); it.hasNext();) {
-      if (it.next()[0] == participant) {
+      int[] c = it.next();
+      if (c[0] == participant) {
         it.remove();
+        // a return after every call was ended by hand still answers the last one ended (corpus recuperacion-resumen)
+        emptiedCall = callStack.isEmpty() ? c : null;
         return;
       }
     }
@@ -556,6 +589,7 @@ final class SequenceLayout {
     int[] top = callStack.peek();
     if (top != null) {
       callStack.pop();
+      emptiedCall = null;
       callHead = callTips.remove(top);
       from = top[0];
       to = top[1];
@@ -563,6 +597,11 @@ final class SequenceLayout {
         to = lastMessage.fromIndex; // the caller was not known when the bar was opened
       }
       pendingReturn = from;
+    } else if (emptiedCall != null) {
+      from = emptiedCall[0];
+      to = emptiedCall[1];
+      callHead = callTips.remove(emptiedCall);
+      emptiedCall = null;
     } else if (lastMessage != null && lastMessage.fromIndex >= 0 && lastMessage.toIndex >= 0) {
       from = lastMessage.toIndex;
       to = lastMessage.fromIndex;
@@ -615,7 +654,8 @@ final class SequenceLayout {
       labelH = Math.max(labelH, lh);
     }
     double labelW = label == null ? 0 : label.width() + (pm.ruleLabel ? 2 * RULE_ARM : 0);
-    double totalW = number == null ? labelW : (numW + (label == null ? 0 : 4 + labelW));
+    // a numbered message without a label still carries a blank text after the number, which counts (SEQ-17/d)
+    double totalW = number == null ? labelW : (numW + 4 + (label == null ? tx.width(" ", msgFont) : labelW));
     boolean below = responseBelow && reversed && !pm.self;
     pm.below = below;
     double y;
@@ -625,6 +665,11 @@ final class SequenceLayout {
       y = Math.max(y, cur + 12);
     } else {
       y = cur + 14 + labelH + 2 * pad;
+    }
+    for (Shortcut sc : shortcuts) {
+      if (sc.action() == LifecycleAction.CREATE && idx(sc.participant()) >= 0) {
+        createPendingIdx = idx(sc.participant()); // 'A -> B ** : x' creates B like 'create B' (SEQ-13/c)
+      }
     }
     // created participant: head at this message
     int a = pm.fromIndex;
@@ -678,6 +723,8 @@ final class SequenceLayout {
         // a dotted reply to the caller ends the call
         callStack.pop();
         deactivateAt(a, y);
+      } else if (pm.dotted) {
+        // a dotted message answering no open call opens no bar (corpus ClientRegistration-dGA)
       } else {
         activate(b, pm.self ? y + 13 : y, null);
         int[] call = new int[] {b, a};
@@ -706,6 +753,9 @@ final class SequenceLayout {
     lastNoteTop = Double.NaN;
     msgCount++;
     out.messages.add(pm);
+    if (pm.item != null && pm.item.anchor() != null) {
+      anchored.put(pm.item.anchor(), pm);
+    }
     allMessages.add(pm);
     pm.labelWidth = totalW;
     pm.labelHeight = labelH;
@@ -1332,15 +1382,17 @@ final class SequenceLayout {
     double boxTop = cur + 18;
     pd.y = boxTop;
     if (!t.isBlank()) {
-      TextLayout lay = tx.label(t, dividerFont, Align.CENTER, 0);
+      // "=== text ===" leaves "= text =", which Creole reads as a heading (SEQ-24/h)
+      boolean heading = t.length() > 1 && t.charAt(0) == '=' && t.charAt(1) != '=';
+      TextLayout lay = heading ? tx.block(t, dividerFont, Align.CENTER, 0) : tx.label(t, dividerFont, Align.CENTER, 0);
       pd.text = new Placed.Block(lay, 0, 0);
-      pd.boxWidth = lay.width() + 18.29;
+      pd.boxWidth = lay.width() + (heading ? 14 : 18.29); // a heading box is 4.29 narrower (SEQ-24/h)
       pd.boxHeight = lay.height() + 8;
       cur = boxTop + pd.boxHeight + 2;
     } else {
-      pd.boxHeight = 0;
-      cur = boxTop + 23.311 + 2;
-      pd.boxHeight = 23.311;
+      // no text: a box of 8 (the padding alone), lines at M + 21 and the next message at M + 57.31 (SEQ-24/d)
+      pd.boxHeight = 8;
+      cur = boxTop + 8 + 2;
     }
     lastBottom = Math.max(lastBottom, cur);
     out.dividers.add(pd);
@@ -1352,6 +1404,26 @@ final class SequenceLayout {
       frame.contents.add(pd);
     }
     out.order.add(pd);
+  }
+
+  /** Messages by anchor name (a message written as {@code {a} A -> B}). */
+  private final java.util.Map<String, Placed.Message> anchored = new java.util.HashMap<>();
+
+  /** An anchor arrow between two anchored messages; drawn once the participants have their x (SEQ-40/d, m, r). */
+  private void anchorSpan(Item.AnchorArrow aa) {
+    Placed.Message from = anchored.get(aa.fromAnchor());
+    Placed.Message to = anchored.get(aa.toAnchor());
+    if (from == null || to == null) {
+      return;
+    }
+    Placed.AnchorSpan sp = new Placed.AnchorSpan();
+    sp.from = from;
+    sp.to = to;
+    sp.sourceLine = aa.source() == null ? 0 : aa.source().line();
+    if (aa.label() != null) {
+      sp.text = new Placed.Block(tx.label(aa.label(), msgFont, Align.LEFT, 0), 0, 0);
+    }
+    out.anchorSpans.add(sp);
   }
 
   private void delay(Item.Delay dl, Placed.Frame frame) {
@@ -1587,7 +1659,7 @@ final class SequenceLayout {
     double right = Math.max(maxX, 0);
     for (Placed.Divider dv : out.dividers) {
       if (dv.text != null) {
-        right = Math.max(right, MARGIN + dv.boxWidth + MARGIN - 1 + 0);
+        right = Math.max(right, MARGIN + dv.boxWidth + 24); // 12 clear on each side (SEQ-24/a, c)
       }
     }
     for (Placed.Delay dl : out.delays) {

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:104px;height:251px;background:#FFF;" width="104px" height="251px" viewBox="0 0 104 251" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="40.269" y="102.977" width="8" height="45" fill="#000" fill-opacity="0"/>
+<line x1="43.769" y1="102.977" x2="43.769" y2="147.977" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="10" y="83.535" fill="#000" font-size="14" textLength="61.537" font-style="italic">«human»</text>
+<text x="35.939" y="100.023" fill="#000" font-size="14">A</text>
+<ellipse cx="43.769" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M43.769,26.5 L43.769,53.5 M30.769,34.5 L56.769,34.5 M43.769,53.5 L30.769,68.5 M43.769,53.5 L56.769,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="10" y="161.512" fill="#000" font-size="14" textLength="61.537" font-style="italic">«human»</text>
+<text x="35.939" y="178" fill="#000" font-size="14">A</text>
+<ellipse cx="43.769" cy="189.453" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M43.769,197.453 L43.769,224.453 M30.769,205.453 L56.769,205.453 M43.769,224.453 L30.769,239.453 M43.769,224.453 L56.769,239.453" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="2">
+<line x1="43.769" y1="116.977" x2="85.769" y2="116.977" style="stroke:#181818;stroke-width:1;"/>
+<line x1="85.769" y1="116.977" x2="85.769" y2="129.977" style="stroke:#181818;stroke-width:1;"/>
+<line x1="44.769" y1="129.977" x2="85.769" y2="129.977" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="54.769,125.977,44.769,129.977,54.769,133.977,50.769,129.977" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</g>
+</svg>

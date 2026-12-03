@@ -82,7 +82,8 @@ public final class CommonCommandParser {
       if (isBlockEnd(line)) {
         closeBlock();
       } else {
-        blockLines.add(line.strip());
+        // a title line keeps its trailing blanks: they count for the width, not for the drawing (decision 0090)
+        blockLines.add("title".equals(blockKind) ? line.stripLeading() : line.strip());
       }
       return true;
     }
@@ -161,10 +162,10 @@ public final class CommonCommandParser {
   private void closeBlock() {
     int from = 0;
     int to = blockLines.size();
-    while (from < to && blockLines.get(from).isEmpty()) {
+    while (from < to && blockLines.get(from).isBlank()) {
       from++;
     }
-    while (to > from && blockLines.get(to - 1).isEmpty()) {
+    while (to > from && blockLines.get(to - 1).isBlank()) {
       to--;
     }
     String text = String.join("\n", blockLines.subList(from, to));
