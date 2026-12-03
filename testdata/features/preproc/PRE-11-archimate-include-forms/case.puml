@@ -1,0 +1,35 @@
+@startuml block-plain
+!include <archimate/Archimate>
+Business_Actor(a, "plain")
+@enduml
+
+@startuml block-extension
+!include <archimate/Archimate.puml>
+Business_Actor(a, "extension")
+@enduml
+
+@startuml block-case
+!include <ARCHIMATE/archimate>
+Business_Actor(a, "case")
+@enduml
+
+@startuml block-once
+!include_once <archimate/Archimate>
+Business_Actor(a, "once")
+@enduml
+
+@startuml block-twice
+!include <archimate/Archimate>
+!include <archimate/Archimate>
+Business_Actor(a, "twice")
+@enduml
+
+@startuml block-spaces
+!include    <archimate/Archimate>   
+Business_Actor(a, "spaces")
+@enduml
+
+@startuml block-subfile
+!include <archimate/themes/shared_style>
+rectangle "style only"
+@enduml

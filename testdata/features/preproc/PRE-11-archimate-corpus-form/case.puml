@@ -1,0 +1,14 @@
+@startuml
+' the way the corpus uses the library (hl7-eu/cancer-common): events and processes joined by triggering arrows, with
+' and without a label, a direction and a scale
+!include <archimate/Archimate>
+left to right direction
+scale 0.8
+
+Business_Event(ev1, "Evidence")
+Business_Process(pr1, "Treatment")
+Business_Event(ev2, "Follow-up end")
+Rel_Triggering(ev1, pr1, "defines")
+Rel_Triggering(pr1, ev1)
+Rel_Triggering(pr1, ev2, "always")
+@enduml

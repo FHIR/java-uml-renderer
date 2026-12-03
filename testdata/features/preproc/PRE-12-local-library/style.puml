@@ -1,0 +1,9 @@
+skinparam maxMessageSize 150
+skinparam lineType curve
+<style>
+rectangle {
+.lib-node {
+RoundCorner 25
+}
+}
+</style>

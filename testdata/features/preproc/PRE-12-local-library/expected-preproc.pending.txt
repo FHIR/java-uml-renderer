@@ -1,0 +1,17 @@
+# a library file: defaults, a conditional second include (its lines keep style.puml:N), unquoted procedures with a switch default; expanded lines of a call take the call line
+block uml 1-12 case.svg
+out style.puml:1 | skinparam maxMessageSize 150
+out style.puml:2 | skinparam lineType curve
+out style.puml:3 | <style>
+out style.puml:4 | rectangle {
+out style.puml:5 | .lib-node {
+out style.puml:6 | RoundCorner 25
+out style.puml:7 | }
+out style.puml:8 | }
+out style.puml:9 | </style>
+out case.puml:6 | node "Alpha" as a #FFC
+out case.puml:7 | rectangle "Beta" <<lib-node>> as b #FFC
+out case.puml:8 | a --> b : "uses"
+out case.puml:9 | b ..> a : ""
+out case.puml:10 | a -[hidden]R- b
+out case.puml:11 | rectangle "1.0" as v

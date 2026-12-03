@@ -1,0 +1,5 @@
+@startuml
+' a library macro called with too few arguments: error at the call line (Function not found Business_Event)
+!include <archimate/Archimate>
+Business_Event(a)
+@enduml

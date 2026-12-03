@@ -1,0 +1,6 @@
+@startuml
+' macro names are case sensitive
+!include <material/common>
+!include <material/key>
+ma_key(Black,1,a,rectangle,"L")
+@enduml

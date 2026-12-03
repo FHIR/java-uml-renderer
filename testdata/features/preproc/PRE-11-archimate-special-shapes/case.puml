@@ -1,0 +1,16 @@
+@startuml
+' $ARCH_SPECIAL_SHAPES set before the include makes some elements ordinary shapes (actor, queue, node, file,
+' cloud, usecase, frame) except where $nest=%true() asks for the box
+!$ARCH_SPECIAL_SHAPES = %true()
+!include <archimate/Archimate>
+Business_Actor(a, "Actor")
+Business_Actor(a2, "Actor nest", $nest=%true())
+Business_Role(r, "Role")
+Business_Service(s, "Service")
+Business_Product(p, "Product")
+Technology_Node(n, "Node")
+Technology_Artifact(f, "Artifact")
+Motivation_Meaning(m, "Meaning")
+Motivation_Value(v, "Value")
+Strategy_ValueStream(vs, "Value stream")
+@enduml

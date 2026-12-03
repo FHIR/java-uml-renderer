@@ -1,0 +1,10 @@
+@startuml
+' an icon file also defines a sprite named ma_key (lower case) that can be used in any label, with {scale=}
+' and <color:>; the sprite name is case sensitive (<$MA_KEY> draws no icon), the include name is not
+!include <material/key>
+!include <material/ruler>
+rectangle "<$ma_key> inline" as r1
+rectangle "<$ma_ruler{scale=2}> scaled" as r2
+rectangle "<color:red><$ma_key></color> red" as r3
+rectangle "<$MA_KEY> upper" as r4
+@enduml

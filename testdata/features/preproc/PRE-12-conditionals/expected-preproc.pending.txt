@@ -1,0 +1,8 @@
+# only the lines of the branches taken remain; they keep their own origin lines
+block uml 1-34 case.svg
+out case.puml:9 | rectangle "two" as c2
+out case.puml:14 | rectangle "zero is false" as c4
+out case.puml:17 | rectangle "or" as c5
+out case.puml:20 | rectangle "compare" as c6
+out case.puml:25 | rectangle "unset is not true" as c8
+out case.puml:31 | rectangle "nested else" as c10

@@ -1,0 +1,5 @@
+@startuml
+' an icon name the library does not have (here the Google spelling): error at the include line, no image
+!include <material/vpn_key>
+rectangle X
+@enduml

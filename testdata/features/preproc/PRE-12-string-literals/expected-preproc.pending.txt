@@ -1,0 +1,7 @@
+# a substituted value is not scanned again for $names
+block uml 1-18 case.svg
+out case.puml:13 | rectangle "a $b c" as r1
+out case.puml:14 | rectangle "a BEE c" as r2
+out case.puml:15 | rectangle "pre $b post" as q1
+out case.puml:16 | rectangle "pre BEE" as q2
+out case.puml:17 | rectangle "pre BEE post" as u1

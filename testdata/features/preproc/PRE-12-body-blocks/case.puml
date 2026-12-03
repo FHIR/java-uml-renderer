@@ -1,0 +1,23 @@
+@startuml
+' a procedure body may hold a <style> block, a multi-line text block with a table, skinparam lines and variables;
+' all of it is expanded where the procedure is called
+!global $SIZE ?= 12
+!procedure Theme()
+skinparam defaultFontSize $SIZE
+<style>
+rectangle {
+BackgroundColor #AABBCC
+FontSize $SIZE
+}
+</style>
+!endprocedure
+!procedure Legend()
+rectangle Area <<legendArea>> [
+| Key | **%true()** |
+| Size | **$SIZE** |
+]
+!endprocedure
+Theme()
+rectangle Plain
+Legend()
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+' both libraries in one diagram; a material element is an ordinary description element
+!include <archimate/Archimate>
+!include <material/common>
+!include <material/key>
+Business_Actor(a, "Actor")
+MA_KEY(Black,1,k,rectangle,"Key")
+Rel_Serving(a, k, "uses")
+@enduml

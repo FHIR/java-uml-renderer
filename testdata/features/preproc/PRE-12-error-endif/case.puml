@@ -1,0 +1,5 @@
+@startuml
+' an !endif without an !if is an error at that line
+rectangle A
+!endif
+@enduml

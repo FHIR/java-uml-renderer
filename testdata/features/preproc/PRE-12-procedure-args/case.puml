@@ -1,0 +1,24 @@
+@startuml
+' !procedure with default values, positional and named arguments, calls from procedures; a quoted procedure evaluates
+' its arguments (1+2 is 3), an unquoted procedure passes them as text; quotes around an argument are dropped
+!procedure Box($name, $text="plain", $width=0)
+rectangle "$text" as $name
+!endprocedure
+!unquoted procedure Raw($name, $text="raw")
+rectangle "$text" as $name
+!endprocedure
+!procedure Pair($a, $b="B")
+Box($a, "from pair $a")
+Box($b)
+!endprocedure
+Box(n1)
+Box(n2, "second")
+Box(n3, $text="third")
+Box($width=5, $name=n4)
+Box(n5, 1+2)
+Raw(n6, 1+2)
+Raw(n7, "with, comma (and parens)")
+Raw(n8)
+Pair(p1)
+n1 --> n2
+@enduml

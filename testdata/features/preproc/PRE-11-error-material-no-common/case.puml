@@ -1,0 +1,6 @@
+@startuml
+' the macro MA_KEY exists only when both <material/common> and <material/key> are included; with only the icon
+' file it is plain text, a syntax error at that line
+!include <material/key>
+MA_KEY(Black,1,a,rectangle,"L")
+@enduml

@@ -1,0 +1,17 @@
+@startuml block-twice
+!include <material/common>
+!include <material/common>
+!include <material/key>
+!include <material/key>
+MA_KEY(Black,1,a,rectangle,"twice")
+@enduml
+
+@startuml block-case
+!include <MATERIAL/Key>
+rectangle "<$ma_key> case" as r1
+@enduml
+
+@startuml block-common-only
+!include <material/common>
+rectangle X
+@enduml

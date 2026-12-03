@@ -1,0 +1,7 @@
+# %n() becomes the two characters backslash and n, which a label turns into a line break; built-in names are case sensitive
+block uml 1-9 case.svg
+out case.puml:4 | rectangle "t=1 f=0" as b1
+out case.puml:5 | rectangle "line1\nline2" as b2
+out case.puml:6 | rectangle "abc ABC 4 bcd" as b3
+out case.puml:7 | rectangle "0 1 12" as b4
+out case.puml:8 | rectangle "%TRUE() %Lower(AB)" as b5

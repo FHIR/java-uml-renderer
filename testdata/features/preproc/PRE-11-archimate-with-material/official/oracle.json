@@ -1,0 +1,25 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cb6442607a72595e74ebd265d2cf4b25564ed6e13e166c5ea8ddef8622a753b2",
+  "expanded_sha256": "c611ef33101618df6ce9fb2e293c074da5fd0bdeaa873591ec4d9e38319608f5",
+  "status": "ok",
+  "images": [
+    {
+      "name": "case.svg",
+      "bytes": 4132,
+      "sha256": "7595bf338b15f8b62dcb3348b3452804569e5df6d3a722a0f0852f66ede50c5b"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.3
+}

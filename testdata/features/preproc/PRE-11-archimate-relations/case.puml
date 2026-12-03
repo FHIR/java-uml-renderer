@@ -1,0 +1,22 @@
+@startuml
+' the relationship macros: arrow words, the direction variants, the optional label
+!include <archimate/Archimate>
+Business_Actor(a, "A")
+Business_Role(b, "B")
+Business_Process(c, "C")
+Rel_Composition(a, b, "composition")
+Rel_Aggregation(a, c, "aggregation")
+Rel_Assignment(b, c, "assignment")
+Rel_Specialization(c, b, "specialization")
+Rel_Serving(a, c, "serving")
+Rel_Association(b, a, "association")
+Rel_Association_dir(c, a, "directed")
+Rel_Flow(a, b, "flow")
+Rel_Realization(c, a, "realization")
+Rel_Triggering(b, c)
+Rel_Access(c, b, "access")
+Rel_Access_rw(a, c, "read-write")
+Rel_Influence(c, a, "influence")
+Rel_Serving_Right(a, b)
+Rel_Serving_Down(b, c)
+@enduml

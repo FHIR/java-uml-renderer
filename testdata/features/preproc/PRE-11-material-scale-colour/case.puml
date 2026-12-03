@@ -1,0 +1,15 @@
+@startuml
+' scale multiplies the icon size (51.69 per unit, drawn as a rounded integer size); colour is a name, a #hex or
+' hex without #; an unknown colour name is drawn black
+hide stereotype
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,0.5,s1,rectangle,"half")
+MA_KEY(Black,1,s2,rectangle,"one")
+MA_KEY(Black,1.5,s3,rectangle,"one and a half")
+MA_KEY(Black,2,s4,rectangle,"two")
+MA_KEY(red,1,c1,rectangle,"red")
+MA_KEY(#00AA00,1,c2,rectangle,"hex")
+MA_KEY(00AA00,1,c3,rectangle,"hex without hash")
+MA_KEY(notacolor,1,c4,rectangle,"unknown name")
+@enduml

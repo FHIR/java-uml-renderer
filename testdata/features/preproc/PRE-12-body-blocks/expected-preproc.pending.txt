@@ -1,0 +1,14 @@
+# style blocks and bracketed text blocks inside a procedure body are expanded as ordinary lines
+block uml 1-23 case.svg
+out case.puml:20 | skinparam defaultFontSize 12
+out case.puml:20 | <style>
+out case.puml:20 | rectangle {
+out case.puml:20 | BackgroundColor #AABBCC
+out case.puml:20 | FontSize 12
+out case.puml:20 | }
+out case.puml:20 | </style>
+out case.puml:21 | rectangle Plain
+out case.puml:22 | rectangle Area <<legendArea>> [
+out case.puml:22 | | Key | **1** |
+out case.puml:22 | | Size | **12** |
+out case.puml:22 | ]

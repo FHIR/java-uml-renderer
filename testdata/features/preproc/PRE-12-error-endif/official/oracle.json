@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "8e433c87ca02bda0c494e39b646517d285c1157f14de4ba3a315a14002c4a77b",
+  "expanded_sha256": "9f434fc2a5f89e55173bf0fb892005ce7e97b47c90265810045c46b7562806e8",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: No if related to this endif"
+    }
+  ],
+  "seconds": 0.94
+}

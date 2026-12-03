@@ -1,0 +1,18 @@
+@startuml
+' a $variable inside a string literal of an expression ("..." in !$x = or in an argument of a quoted procedure) is
+' not replaced, + joins and then it is; in plain text and in the arguments of an unquoted procedure it is replaced
+!$b = "BEE"
+!$x = "a $b c"
+!$y = "a " + $b + " c"
+!procedure Q($id, $t)
+rectangle "$t" as $id
+!endprocedure
+!unquoted procedure U($id, $t)
+rectangle "$t" as $id
+!endprocedure
+rectangle "$x" as r1
+rectangle "$y" as r2
+Q(q1, "pre $b post")
+Q(q2, "pre " + $b)
+U(u1, "pre $b post")
+@enduml

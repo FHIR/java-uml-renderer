@@ -1,0 +1,12 @@
+@startuml
+' a switch variable set before the include is kept by ?= and reaches the default of $special (a is a node);
+' $nest overrides it per call (b is a rectangle); a library file can include a second file and define a function
+!$LIB_SPECIAL = %true()
+!include lib.puml
+Lib_Node(a, "Alpha")
+Lib_Node(b, "Beta", $nest=%true())
+Lib_Rel(a, b, "uses")
+Lib_Rel(b, a, $direction="..>")
+Lib_Lay_R(a, b)
+rectangle "LibVersion()" as v
+@enduml

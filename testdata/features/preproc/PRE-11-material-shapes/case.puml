@@ -1,0 +1,12 @@
+@startuml
+' the fourth argument is the element keyword: any description element that takes a label
+hide stereotype
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,1,e1,rectangle,"rectangle")
+MA_KEY(Black,1,e2,agent,"agent")
+MA_KEY(Black,1,e3,node,"node")
+MA_KEY(Black,1,e4,actor,"actor")
+MA_KEY(Black,1,e5,database,"database")
+MA_KEY(Black,1,e6,package,"package")
+@enduml

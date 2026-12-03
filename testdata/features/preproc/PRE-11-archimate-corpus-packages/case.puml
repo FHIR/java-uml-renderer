@@ -1,0 +1,23 @@
+@startuml
+' the way the corpus uses the library (RIVO-Noord/zorgviewer-ig): application functions with two-line labels inside
+' packages and a cloud, no links
+skinparam nodesep 2
+skinparam ranksep 1
+
+!include <archimate/Archimate>
+
+package "Zorgviewer" {
+  Application_Function(af1, "Patient\nbanner")
+  Application_Function(af2, "Sorteren")
+}
+
+package "Host" {
+  Application_Function(af3, "Opstart\nZorgviewer")
+}
+
+cloud {
+ package "Plan" {
+   Application_Function(af4, "Plannen\nadhv diagnose")
+ }
+}
+@enduml

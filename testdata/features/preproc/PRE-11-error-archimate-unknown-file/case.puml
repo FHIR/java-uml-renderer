@@ -1,0 +1,5 @@
+@startuml
+' an unknown file in a known library: error at the include line, no image
+!include <archimate/Nope>
+rectangle X
+@enduml

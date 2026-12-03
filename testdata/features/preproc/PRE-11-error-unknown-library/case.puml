@@ -1,0 +1,5 @@
+@startuml
+' an unknown library: error at the include line ("Fatal parsing error"), no image
+!include <nolib/x>
+rectangle X
+@enduml

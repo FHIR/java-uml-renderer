@@ -1,0 +1,9 @@
+@startuml
+' without hide stereotype the element shows a stereotype line "MA KEY" above the icon (the macro name, with the
+' underscore as a space)
+!include <material/common>
+!include <material/key>
+!include <material/key_variant>
+MA_KEY(Black,1,a,rectangle,"Public Key")
+MA_KEY_VARIANT(Black,1,b,rectangle,"Variant")
+@enduml

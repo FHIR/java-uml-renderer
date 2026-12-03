@@ -1,0 +1,13 @@
+# a quoted procedure evaluates its arguments, an unquoted one passes text; defaults, named arguments, a call from a procedure; every expanded line takes the origin of the call line (decision 1313)
+block uml 1-24 case.svg
+out case.puml:14 | rectangle "plain" as n1
+out case.puml:15 | rectangle "second" as n2
+out case.puml:16 | rectangle "third" as n3
+out case.puml:17 | rectangle "plain" as n4
+out case.puml:18 | rectangle "3" as n5
+out case.puml:19 | rectangle "1+2" as n6
+out case.puml:20 | rectangle "with, comma (and parens)" as n7
+out case.puml:21 | rectangle "raw" as n8
+out case.puml:22 | rectangle "from pair $a" as p1
+out case.puml:22 | rectangle "plain" as B
+out case.puml:23 | n1 --> n2

@@ -1,0 +1,5 @@
+# a call is matched by its number of arguments; a later definition of the same name and arity replaces the earlier one
+block uml 1-19 case.svg
+out case.puml:16 | rectangle "two X" as a
+out case.puml:17 | rectangle "three Y [T]" as b
+out case.puml:18 | rectangle "second" as s1

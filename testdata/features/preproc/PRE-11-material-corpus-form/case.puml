@@ -1,0 +1,26 @@
+@startuml
+' the way the corpus uses the library (litlfred/smart-trust): icons in rectangles inside packages, stereotypes hidden,
+' links between the icon elements, a link in a label
+hide stereotype
+!include <material/common>
+!include <material/key>
+!include <material/key_variant>
+!include <material/qrcode>
+!include <material/ruler>
+
+title Icons
+left to right direction
+
+package "Anchor" as A {
+  package "List" as L {
+    MA_KEY(Black,1,pk1,rectangle,"Public Key")
+    MA_KEY_VARIANT(Black,1,pk2,rectangle,"[[page.html#x Participant\nA]] Trustlist")
+  }
+  MA_RULER(Black,1,rule,rectangle,"Business Rule")
+}
+agent "Verifier" as V
+MA_QRCODE(Black,1,qr,rectangle,"Vaccine\nCredential")
+pk1 <-- V : Retrieve
+V --> qr : Verify
+rule <-- V
+@enduml

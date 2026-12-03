@@ -1,0 +1,18 @@
+@startuml
+' !function returns a value with !return; a function name followed by ( ) is replaced by its value in any line,
+' also inside quoted text and inside a procedure body that runs later; + joins strings
+!function Shout($word)
+!return $word + "!"
+!endfunction
+!function Version()
+!$v = "3.2"
+!return $v
+!endfunction
+!$x = Shout("assigned")
+!procedure Show($id)
+rectangle "$id: Shout(inside) v=Version()" as $id
+!endprocedure
+rectangle "pre Shout(q) post" as r1
+rectangle "$x" as r2
+Show(r3)
+@enduml

@@ -1,0 +1,5 @@
+# function calls are replaced by their value in text lines and in procedure bodies; !$x = F(...) stores the value
+block uml 1-18 case.svg
+out case.puml:15 | rectangle "pre q! post" as r1
+out case.puml:16 | rectangle "assigned!" as r2
+out case.puml:17 | rectangle "r3: inside! v=3.2" as r3

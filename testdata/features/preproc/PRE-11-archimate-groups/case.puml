@@ -1,0 +1,15 @@
+@startuml
+' groupings, a boundary with and without a type, a junction, layout helpers and the layout macros
+!include <archimate/Archimate>
+LAYOUT_LEFT_RIGHT()
+Other_Grouping(g1, "Other grouping")
+Grouping(g2, "Grouping")
+Group(g3, "Group")
+Junction_Or(j1, "x")
+Business_Actor(a, "Actor")
+Business_Role(r, "Role")
+Boundary(bd1, "Boundary")
+Boundary(bd2, "Boundary", "type")
+Lay_R(a, r)
+Lay_D(a, g1)
+@enduml

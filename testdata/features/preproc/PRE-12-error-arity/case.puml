@@ -1,0 +1,7 @@
+@startuml
+' a call with a number of arguments no definition accepts is an error at the call line: Function not found
+!procedure Two($a, $b)
+rectangle "$a $b" as t1
+!endprocedure
+Two(only)
+@enduml

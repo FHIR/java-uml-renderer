@@ -1,0 +1,34 @@
+@startuml
+' !if / !elseif / !else / !endif: == != < <= > >= && || %not(), a bare value (0, "" and an unset variable are false),
+' "0" == %false(), nesting, with or without parentheses
+!$n = 2
+!$s = "0"
+!if ($n == 1)
+rectangle "one" as c1
+!elseif ($n == 2)
+rectangle "two" as c2
+!else
+rectangle "other" as c3
+!endif
+!if ($s == %false() && %true() == 1)
+rectangle "zero is false" as c4
+!endif
+!if ("a" != "b" || 0)
+rectangle "or" as c5
+!endif
+!if (1 < 2 && 2 >= 2 && %not(%false()))
+rectangle "compare" as c6
+!endif
+!if ($unset == %true())
+rectangle "unset is true" as c7
+!else
+rectangle "unset is not true" as c8
+!endif
+!if $n == 2
+!if ("")
+rectangle "empty" as c9
+!else
+rectangle "nested else" as c10
+!endif
+!endif
+@enduml

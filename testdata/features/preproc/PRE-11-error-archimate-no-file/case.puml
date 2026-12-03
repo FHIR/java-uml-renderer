@@ -1,0 +1,5 @@
+@startuml
+' a library name without a file: error at the include line
+!include <archimate>
+rectangle X
+@enduml

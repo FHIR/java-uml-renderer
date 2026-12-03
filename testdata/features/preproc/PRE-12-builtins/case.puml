@@ -1,0 +1,9 @@
+@startuml
+' %true() is 1 and %false() is 0; %n() is a line break inside a label; function-like built-ins are case sensitive;
+' arguments of built-ins are evaluated
+rectangle "t=%true() f=%false()" as b1
+rectangle "line1%n()line2" as b2
+rectangle "%lower(AbC) %upper(AbC) %strlen(abcd) %substr(abcdef,1,3)" as b3
+rectangle "%not(%true()) %mod(7,3) %string(12)" as b4
+rectangle "%TRUE() %Lower(AB)" as b5
+@enduml

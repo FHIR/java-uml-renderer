@@ -1,0 +1,19 @@
+@startuml
+' a procedure name can be defined again with another number of parameters; a call is matched by its number of arguments;
+' a later definition of the same name and arity replaces the earlier one
+!unquoted procedure Tag($id, $label)
+rectangle "two $label" as $id
+!endprocedure
+!unquoted procedure Tag($id, $label, $kind)
+rectangle "three $label [$kind]" as $id
+!endprocedure
+!procedure Same()
+rectangle "first" as s1
+!endprocedure
+!procedure Same()
+rectangle "second" as s1
+!endprocedure
+Tag(a, "X")
+Tag(b, "Y", "T")
+Same()
+@enduml

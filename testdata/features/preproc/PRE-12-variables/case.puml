@@ -1,0 +1,23 @@
+@startuml
+' !global ?= sets only when unset, !global = always; !$x = inside a procedure is local to it (the same name outside
+' is untouched), !global inside a procedure is visible afterwards; a default parameter value is evaluated when the
+' procedure is DEFINED, a variable used in the body when it is CALLED; + builds strings
+!global $G ?= "first"
+!global $G ?= "second"
+!global $H = "h1"
+!global $H = "h2"
+!$layer = "business"
+!$bg = "#" + $layer
+!$id = "outer"
+!procedure Show($label, $id="", $shade=$G)
+!if ($id == "")
+!$id = $label
+!endif
+!global $made = "made by Show"
+rectangle "$label/$id/$shade/$H" as r_$label
+!endprocedure
+!global $G = "changed"
+Show(one)
+Show(two, "id2")
+rectangle "$G $H $bg $id $made" as r_end
+@enduml

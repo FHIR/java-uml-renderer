@@ -1,0 +1,12 @@
+@startuml
+' the label: empty string, two lines, a missing last argument (no label line at all), an unquoted label;
+' the label block is left-aligned inside the box and the whole icon-and-label block is centred
+hide stereotype
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,1,l1,rectangle,"")
+MA_KEY(Black,1,l2,rectangle,"Line one\nLine two")
+MA_KEY(Black,1,l3,rectangle)
+MA_KEY(Black,1,l4,rectangle,Unquoted label)
+MA_KEY(Black,1,l5,rectangle,"x")
+@enduml

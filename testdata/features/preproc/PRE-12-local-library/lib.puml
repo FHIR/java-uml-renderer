@@ -1,0 +1,30 @@
+' a small library written the way a standard library is: defaults with ?=, a conditional include of a
+' second file, unquoted procedures with default parameters and a switch variable, a function, a layout helper
+!global $LIB_SPECIAL ?= %false()
+!global $LIB_FILL ?= "#FFC"
+!global $LIB_LOCAL ?= %true()
+
+!if ($LIB_LOCAL == %true())
+!include style.puml
+!endif
+
+!function LibVersion()
+!$v = "1.0"
+!return $v
+!endfunction
+
+!unquoted procedure Lib_Node($alias, $label, $nest=0, $special = $LIB_SPECIAL)
+!if ($special == %true() && $nest == %false())
+node "$label" as $alias $LIB_FILL
+!else
+rectangle "$label" <<lib-node>> as $alias $LIB_FILL
+!endif
+!endprocedure
+
+!unquoted procedure Lib_Rel($from, $to, $label="", $direction="-->")
+$from $direction $to : "$label"
+!endprocedure
+
+!unquoted procedure Lib_Lay_R($from, $to)
+$from -[hidden]R- $to
+!endprocedure

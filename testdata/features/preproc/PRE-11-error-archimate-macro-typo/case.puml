@@ -1,0 +1,5 @@
+@startuml
+' a name the library does not define is plain text, so it is a syntax error at that line
+!include <archimate/Archimate>
+Business_Evnt(a, "x")
+@enduml

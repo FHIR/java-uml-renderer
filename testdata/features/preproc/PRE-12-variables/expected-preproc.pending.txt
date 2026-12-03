@@ -1,0 +1,5 @@
+# ?= keeps the first value, a default parameter is read when the procedure is defined, a body variable when it is called
+block uml 1-23 case.svg
+out case.puml:20 | rectangle "one/one/first/h2" as r_one
+out case.puml:21 | rectangle "two/id2/first/h2" as r_two
+out case.puml:22 | rectangle "changed h2 #business outer made by Show" as r_end

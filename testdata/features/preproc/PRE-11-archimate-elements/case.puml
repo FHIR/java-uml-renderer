@@ -1,0 +1,20 @@
+@startuml
+' one element macro of every layer: strategy, business, application, technology, physical, motivation, implementation, other
+!include <archimate/Archimate>
+Strategy_Capability(s1, "Capability")
+Business_Actor(b1, "Actor")
+Business_Role(b2, "Role")
+Business_Service(b3, "Service")
+Business_Object(b4, "Object")
+Application_Component(a1, "Component")
+Application_Service(a2, "Service")
+Application_DataObject(a3, "Data object")
+Technology_Node(t1, "Node")
+Technology_SystemSoftware(t2, "System software")
+Technology_Artifact(t3, "Artifact")
+Physical_Equipment(p1, "Equipment")
+Motivation_Goal(m1, "Goal")
+Motivation_Stakeholder(m2, "Stakeholder")
+Implementation_WorkPackage(i1, "Work package")
+Other_Location(o1, "Location")
+@enduml
