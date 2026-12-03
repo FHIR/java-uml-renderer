@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:179px;height:137px;background:#FFF;" width="179px" height="137px" viewBox="0 0 179 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="I1" id="ent0001" data-source-line="79">
+<rect x="6" y="12" width="73.945" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,27.719 L26.769,27.719 L26.769,38.488 L16,38.488" fill="#008000"/>
+<text x="31.199" y="35.535" fill="#008000" font-size="14" textLength="38.746">green</text>
+</g>
+<g class="entity" data-qualified-name="I2" id="ent0002" data-source-line="80">
+<rect x="98" y="12" width="64.546" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M108,27.719 L118.769,27.719 L118.769,38.488 L108,38.488" fill="#00F"/>
+<text x="123.199" y="35.535" fill="#00F" font-size="14" textLength="29.347">blue</text>
+</g>
+<g class="entity" data-qualified-name="I3" id="ent0003" data-source-line="81">
+<rect x="14" y="84" width="57.539" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M24,99.719 L34.769,99.719 L34.769,110.488 L24,110.488" fill="#F00"/>
+<text x="39.199" y="107.535" fill="#008000" font-size="14" textLength="22.34">red</text>
+</g>
+<g class="entity" data-qualified-name="I4" id="ent0004" data-source-line="82">
+<rect x="101" y="84" width="57.846" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M111,99.719 L121.769,99.719 L121.769,110.488 L111,110.488" fill="#F00"/>
+<text x="126.199" y="107.535" fill="#008000" font-size="14" textLength="22.647">opt</text>
+</g>
+</g>
+</svg>

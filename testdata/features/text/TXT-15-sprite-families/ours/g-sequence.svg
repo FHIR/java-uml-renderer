@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:158px;height:327px;background:#FFF;" width="158px" height="327px" viewBox="0 0 158 327" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="4">
+<g>
+<title>P</title>
+<rect x="42.134" y="41.488" width="8" height="243.311" fill="#000" fill-opacity="0"/>
+<line x1="45.634" y1="41.488" x2="45.634" y2="284.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="5">
+<g>
+<title>B</title>
+<rect x="133.156" y="41.488" width="8" height="243.311" fill="#000" fill-opacity="0"/>
+<line x1="136.656" y1="41.488" x2="136.656" y2="284.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="4">
+<rect x="27.165" y="10" width="36.937" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34.165" y="30.535" fill="#000" font-size="14">P</text>
+<path d="M46.333,22.719 L57.102,22.719 L57.102,33.488 L46.333,33.488" fill="#000"/>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="5">
+<rect x="125.629" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="132.629" y="30.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="4">
+<rect x="27.165" y="284.799" width="36.937" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34.165" y="305.334" fill="#000" font-size="14">P</text>
+<path d="M46.333,297.518 L57.102,297.518 L57.102,308.287 L46.333,308.287" fill="#000"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="5">
+<rect x="125.629" y="284.799" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="132.629" y="305.334" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="6">
+<polygon points="124.656,66.799,134.656,70.799,124.656,74.799,128.656,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.634" y1="70.799" x2="130.656" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="52.634" y="66.057" fill="#000" font-size="13">m</text>
+<path d="M68.884,58.799 L78.884,58.799 L78.884,68.799 L68.884,68.799" fill="#000"/>
+<text x="82.997" y="66.057" fill="#000" font-size="13">a</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="7">
+<polygon points="56.634,96.799,46.634,100.799,56.634,104.799,52.634,100.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="50.634" y1="100.799" x2="135.656" y2="100.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="62.634" y="96.057" fill="#000" font-size="13">m</text>
+<path d="M78.884,82.799 L94.884,82.799 L94.884,98.799 L78.884,98.799" fill="#000"/>
+<text x="98.997" y="96.057" fill="#000" font-size="13">b</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg3" data-source-line="8">
+<polygon points="124.656,150.799,134.656,154.799,124.656,158.799,128.656,154.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.634" y1="154.799" x2="130.656" y2="154.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="52.634" y="150.057" fill="#000" font-size="13">m</text>
+<path d="M68.884,112.799 L108.884,112.799 L108.884,152.799 L68.884,152.799" fill="#000"/>
+<text x="112.997" y="150.057" fill="#000" font-size="13">c</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg4" data-source-line="9">
+<polygon points="124.656,196.799,134.656,200.799,124.656,204.799,128.656,200.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.634" y1="200.799" x2="130.656" y2="200.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="52.634" y="196.057" fill="#000" font-size="13">m</text>
+<path d="M68.884,166.799 L100.884,166.799 L100.884,198.799 L68.884,198.799" fill="#000"/>
+<text x="104.997" y="196.057" fill="#000" font-size="13">d</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg5" data-source-line="10">
+<polygon points="124.656,226.799,134.656,230.799,124.656,234.799,128.656,230.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.634" y1="230.799" x2="130.656" y2="230.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="52.634" y="226.057" fill="#000" font-size="13">m</text>
+<path d="M68.884,212.799 L84.884,212.799 L84.884,228.799 L68.884,228.799" fill="#F00"/>
+<text x="88.997" y="226.057" fill="#000" font-size="13">e</text>
+</g>
+<g>
+<title></title>
+<path d="M15,243.799 L15,269.799 L76,269.799 L76,253.799 L66,243.799 L15,243.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M66,243.799 L66,253.799 L76,253.799 L66,243.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="262.057" fill="#000" font-size="13">n</text>
+<path d="M33.181,248.799 L49.181,248.799 L49.181,264.799 L33.181,264.799" fill="#000"/>
+<text x="53.294" y="262.057" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>

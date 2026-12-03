@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:154px;height:60px;background:#FFF;" width="154px" height="60px" viewBox="0 0 154 60" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="D1" id="ent0001" data-source-line="34">
+<rect x="6" y="12" width="56.882" height="31.777" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,26.085 L23.692,26.085 L23.692,33.777 L16,33.777" fill="#000"/>
+<text x="26.856" y="31.668" fill="#000" font-size="10" textLength="26.025">Small</text>
+</g>
+<g class="entity" data-qualified-name="D2" id="ent0002" data-source-line="35">
+<rect x="81" y="12" width="56.882" height="31.777" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="91" y="31.668" fill="#000" font-size="10" textLength="26.025">Small</text>
+<path d="M120.189,26.085 L127.882,26.085 L127.882,33.777 L120.189,33.777" fill="#000"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:266px;height:187px;background:#FFF;" width="266px" height="187px" viewBox="0 0 266 187" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A1" id="ent0001" data-source-line="16">
+<rect x="46" y="12" width="50" height="66.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M56,22 L86,22 L86,52 L56,52" fill="#000"/>
+<text x="61.744" y="65.535" fill="#000" font-size="14" textLength="18.512">A1</text>
+</g>
+<g class="entity" data-qualified-name="A2" id="ent0002" data-source-line="17">
+<rect x="154" y="22" width="38.512" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M168.256,32 L178.256,32 L178.256,42 L168.256,42" fill="#000"/>
+<text x="164" y="55.535" fill="#000" font-size="14" textLength="18.512">A2</text>
+</g>
+<g class="entity" data-qualified-name="A3" id="ent0003" data-source-line="18">
+<rect x="211" y="22" width="38.512" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M225.256,32 L235.256,32 L235.256,42 L225.256,42" fill="#000"/>
+<text x="221" y="55.535" fill="#000" font-size="14" textLength="18.512">A3</text>
+</g>
+<g class="entity" data-qualified-name="A4" id="ent0004" data-source-line="19">
+<rect x="6" y="116" width="129.379" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="139.535" fill="#000" font-size="14" textLength="107.379" font-style="italic">«$s{color=red}»</text>
+<text x="61.434" y="156.023" fill="#000" font-size="14" textLength="18.512">A4</text>
+</g>
+<g class="entity" data-qualified-name="A5" id="ent0005" data-source-line="20">
+<rect x="153" y="114" width="40" height="56.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M163,124 L183,124 L183,144 L163,144" fill="#000"/>
+<text x="163.744" y="157.535" fill="#000" font-size="14" textLength="18.512">A5</text>
+</g>
+</g>
+</svg>

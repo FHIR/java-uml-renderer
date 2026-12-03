@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:182px;height:147px;background:#FFF;" width="182px" height="147px" viewBox="0 0 182 147" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="P1" id="ent0001" data-source-line="37">
+<rect x="15" y="12" width="71.311" height="46.488" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M45.655,22 L55.655,22 L55.655,32 L45.655,32" fill="#000"/>
+<text x="25" y="45.535" fill="#000" font-size="14" textLength="51.311">Process</text>
+</g>
+<g class="entity" data-qualified-name="P2" id="ent0002" data-source-line="38">
+<rect x="113" y="17" width="52.252" height="36.488" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="123" y="40.535" fill="#000" font-size="14" textLength="32.252">Plain</text>
+</g>
+<g class="entity" data-qualified-name="P3" id="ent0003" data-source-line="39">
+<rect x="6" y="94" width="89.494" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="117.535" fill="#000" font-size="14" textLength="69.494">Undefined</text>
+</g>
+</g>
+</svg>

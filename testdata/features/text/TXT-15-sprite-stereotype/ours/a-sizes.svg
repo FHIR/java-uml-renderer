@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:257px;height:242px;background:#FFF;" width="257px" height="242px" viewBox="0 0 257 242" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R1" id="ent0001" data-source-line="6">
+<rect x="6" y="13" width="37.705" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M19.853,23 L29.853,23 L29.853,33 L19.853,33" fill="#000"/>
+<text x="16" y="46.535" fill="#000" font-size="14" textLength="17.705">R1</text>
+</g>
+<g class="entity" data-qualified-name="R2" id="ent0002" data-source-line="7">
+<rect x="63" y="12" width="40" height="48.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M73,22 L93,22 L93,34 L73,34" fill="#000"/>
+<text x="74.147" y="47.535" fill="#000" font-size="14" textLength="17.705">R2</text>
+</g>
+<g class="entity" data-qualified-name="R3" id="ent0003" data-source-line="8">
+<rect x="161" y="13" width="37.705" height="47.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M174.353,23 L184.653,23 L184.653,33.7 L174.353,33.7" fill="#000"/>
+<text x="171" y="47.535" fill="#000" font-size="14" textLength="17.705">R3</text>
+</g>
+<g class="entity" data-qualified-name="R4" id="ent0004" data-source-line="9">
+<rect x="6" y="96" width="37.705" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M19.853,106 L29.853,106 L29.853,116 L19.853,116" fill="#000"/>
+<text x="16" y="129.535" fill="#000" font-size="14" textLength="17.705">R4</text>
+</g>
+<g class="entity" data-qualified-name="R5" id="ent0005" data-source-line="10">
+<rect x="64" y="96" width="37.705" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M82.853,111 L92.853,111 L92.853,121 L82.853,121" fill="#000"/>
+<text x="74" y="129.535" fill="#000" font-size="14" textLength="17.705">R5</text>
+</g>
+<g class="entity" data-qualified-name="R6" id="ent0006" data-source-line="11">
+<rect x="121" y="96" width="119.401" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M175.701,106 L185.701,106 L185.701,116 L175.701,116" fill="#000"/>
+<text x="131" y="129.535" fill="#000" font-size="14" textLength="99.401">A longer name</text>
+</g>
+<g class="entity" data-qualified-name="A1" id="ent0007" data-source-line="12">
+<rect x="6" y="179" width="38.512" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M20.256,189 L30.256,189 L30.256,199 L20.256,199" fill="#000"/>
+<text x="16" y="212.535" fill="#000" font-size="14" textLength="18.512">A1</text>
+</g>
+</g>
+</svg>

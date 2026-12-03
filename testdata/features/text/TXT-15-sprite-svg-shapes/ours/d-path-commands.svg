@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:196px;height:137px;background:#FFF;" width="196px" height="137px" viewBox="0 0 196 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="d1" id="ent0001" data-source-line="62">
+<rect x="15" y="12" width="52.774" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M26.077,28.796 L30.385,28.796 A2.154,2.154,0,0,1,32.538,30.95 L32.538,34.181 C33.615,35.258,33.615,35.258,32.538,36.334 C31.462,37.411,31.462,37.411,30.385,36.334 C29.308,35.258,29.308,35.258,28.231,36.334 C28.231,37.411,29.308,37.411,30.385,38.488 M27.154,29.873 L28.231,30.95" fill="#000"/>
+<text x="40.199" y="35.535" fill="#000" font-size="14" textLength="17.575">rel</text>
+</g>
+<g class="entity" data-qualified-name="d2" id="ent0002" data-source-line="63">
+<rect x="108" y="12" width="58.879" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M119.077,28.796 L121.231,28.796 L121.231,30.95 L123.385,30.95 L123.385,33.104 C124.462,34.181,124.462,34.181,125.538,33.104 C126.615,32.027,126.615,32.027,127.692,33.104 C127.692,35.258,126.615,35.258,125.538,36.334 C124.462,37.411,123.385,37.411,122.308,36.334 A1.077,1.077,0,1,0,120.154,36.334" fill="#000"/>
+<text x="133.199" y="35.535" fill="#000" font-size="14" textLength="23.68">abs</text>
+</g>
+<g class="entity" data-qualified-name="d3" id="ent0003" data-source-line="64">
+<rect x="6" y="84" width="70.288" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,99.719 L20.308,99.719 L20.308,104.027 L16,104.027 M22.462,106.181 L26.769,106.181 L26.769,110.488 L22.462,110.488" fill="#000"/>
+<text x="31.199" y="107.535" fill="#000" font-size="14" textLength="35.089">multi</text>
+</g>
+<g class="entity" data-qualified-name="d4" id="ent0004" data-source-line="65">
+<rect x="94" y="84" width="85.675" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M105.077,100.796 L109.385,100.796 L109.385,105.104 L105.077,105.104" fill="#000"/>
+<text x="119.199" y="107.535" fill="#000" font-size="14" textLength="50.477">implicit</text>
+</g>
+</g>
+</svg>

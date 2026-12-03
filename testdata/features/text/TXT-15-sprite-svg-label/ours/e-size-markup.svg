@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:243px;height:81px;background:#FFF;" width="243px" height="81px" viewBox="0 0 243 81" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="E1" id="ent0001" data-source-line="39">
+<rect x="6" y="12" width="93.574" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,33.438 L37.538,33.438 L37.538,54.977 L16,54.977" fill="#000"/>
+<text x="46.398" y="49.07" fill="#000" font-size="28" textLength="43.176">big</text>
+</g>
+<g class="entity" data-qualified-name="E2" id="ent0002" data-source-line="40">
+<rect x="118" y="20" width="108.889" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M128,38.796 L135.692,38.796 L135.692,46.488 L128,46.488" fill="#000"/>
+<text x="138.856" y="44.379" fill="#000" font-size="10" textLength="25.737">small</text>
+<text x="169.023" y="43.535" fill="#000" font-size="14" textLength="47.865">normal</text>
+</g>
+</g>
+</svg>

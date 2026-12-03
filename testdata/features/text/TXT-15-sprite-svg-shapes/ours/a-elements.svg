@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:252px;height:210px;background:#FFF;" width="252px" height="210px" viewBox="0 0 252 210" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a1" id="ent0001" data-source-line="9">
+<rect x="7" y="12" width="61.134" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="32.199" y="35.535" fill="#000" font-size="14" textLength="25.936">rect</text>
+</g>
+<g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="10">
+<rect x="93" y="12" width="59.316" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="108.385" cy="33.104" rx="4.308" ry="4.308" fill="#000" style="stroke:#000;stroke-width:0.5;"/>
+<text x="118.199" y="35.535" fill="#000" font-size="14" textLength="24.117">circ</text>
+</g>
+<g class="entity" data-qualified-name="a3" id="ent0003" data-source-line="11">
+<rect x="181" y="12" width="51.092" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M192.077,33.104 A4.308,2.154,0,0,1,196.385,30.95 A4.308,2.154,0,0,1,200.692,33.104 A4.308,2.154,0,0,1,196.385,35.258 A4.308,2.154,0,0,1,192.077,33.104" fill="#000"/>
+<text x="206.199" y="35.535" fill="#000" font-size="14" textLength="15.894">ell</text>
+</g>
+<g class="entity" data-qualified-name="a4" id="ent0004" data-source-line="12">
+<rect x="6" y="84" width="63.971" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="31.199" y="107.535" fill="#000" font-size="14" textLength="28.772">poly</text>
+</g>
+<g class="entity" data-qualified-name="a5" id="ent0005" data-source-line="13">
+<rect x="99" y="84" width="48.057" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="124.199" y="107.535" fill="#000" font-size="14" textLength="12.858">pl</text>
+</g>
+<g class="entity" data-qualified-name="a6" id="ent0006" data-source-line="14">
+<rect x="176" y="84" width="59.781" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="201.199" y="107.535" fill="#000" font-size="14" textLength="24.582">line</text>
+</g>
+<g class="entity" data-qualified-name="a7" id="ent0007" data-source-line="15">
+<rect x="7" y="157" width="62.057" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="32.199" y="180.535" fill="#000" font-size="14" textLength="26.858">text</text>
+</g>
+<g class="entity" data-qualified-name="a8" id="ent0008" data-source-line="16">
+<rect x="88" y="157" width="70.288" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M98,172.719 L102.308,172.719 L102.308,177.027 L98,177.027" fill="#000"/>
+<path d="M104.462,179.181 L108.769,179.181 L108.769,183.488 L104.462,183.488" fill="#F0F"/>
+<text x="113.199" y="180.535" fill="#000" font-size="14" textLength="35.089">multi</text>
+</g>
+</g>
+</svg>

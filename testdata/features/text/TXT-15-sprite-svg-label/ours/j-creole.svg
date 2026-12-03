@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:152px;height:137px;background:#FFF;" width="152px" height="137px" viewBox="0 0 152 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="J1" id="ent0001" data-source-line="86">
+<rect x="6" y="12" width="80.959" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="32.047" font-weight="700">bold</text>
+<text x="48.047" y="35.535" fill="#000" font-size="14"> </text>
+<path d="M52.477,27.719 L63.246,27.719 L63.246,38.488 L52.477,38.488" fill="#000"/>
+<text x="63.246" y="35.535" fill="#000" font-size="14"> </text>
+<text x="67.675" y="35.535" fill="#000" font-size="14" textLength="9.283" font-style="italic">it</text>
+</g>
+<g class="entity" data-qualified-name="J2" id="ent0002" data-source-line="87">
+<rect x="105" y="15" width="30.769" height="30.769" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M115,25 L125.769,25 L125.769,35.769 L115,35.769" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="J3" id="ent0003" data-source-line="88">
+<rect x="25" y="84" width="43.887" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M35,99.719 L45.769,99.719 L45.769,110.488 L35,110.488" fill="#000"/>
+<text x="50.199" y="107.535" fill="#000" font-size="14" text-decoration="underline">u</text>
+</g>
+</g>
+</svg>

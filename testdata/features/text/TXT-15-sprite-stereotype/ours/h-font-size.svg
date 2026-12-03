@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:61px;height:70px;background:#FFF;" width="61px" height="70px" viewBox="0 0 61 70" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R10" id="ent0001" data-source-line="68">
+<rect x="6" y="12" width="38.97" height="41.777" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M20.485,22 L30.485,22 L30.485,32 L20.485,32" fill="#000"/>
+<text x="16" y="41.668" fill="#000" font-size="10" textLength="18.97">R10</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:239px;height:137px;background:#FFF;" width="239px" height="137px" viewBox="0 0 239 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="c1" id="ent0001" data-source-line="50">
+<rect x="10" y="12" width="46.164" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M21.077,29.873 L26.462,29.873 L26.462,35.258 L21.077,35.258" fill="#000"/>
+<text x="35.199" y="35.535" fill="#000" font-size="14" textLength="10.965">tr</text>
+</g>
+<g class="entity" data-qualified-name="c2" id="ent0002" data-source-line="51">
+<rect x="82" y="12" width="54.893" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M94.154,30.95 L99.538,30.95 L99.538,36.334 L94.154,36.334" fill="#000"/>
+<text x="107.199" y="35.535" fill="#000" font-size="14" textLength="19.694">gtr</text>
+</g>
+<g class="entity" data-qualified-name="c3" id="ent0003" data-source-line="52">
+<rect x="165" y="12" width="49.507" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M175,27.719 L185.769,27.719 L185.769,38.488 L175,38.488" fill="#000"/>
+<text x="190.199" y="35.535" fill="#000" font-size="14" textLength="14.308">sc</text>
+</g>
+<g class="entity" data-qualified-name="c4" id="ent0004" data-source-line="53">
+<rect x="6" y="84" width="54.763" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M26.769,99.719 L26.769,105.104 L24.615,105.104 L24.615,99.719" fill="#000"/>
+<text x="31.199" y="107.535" fill="#000" font-size="14" textLength="19.564">rot</text>
+</g>
+<g class="entity" data-qualified-name="c5" id="ent0005" data-source-line="54">
+<rect x="79" y="84" width="61.237" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M89,99.719 L94.385,99.719 L94.385,104.027 L89,104.027" fill="#000"/>
+<text x="104.199" y="107.535" fill="#000" font-size="14" textLength="26.038">mat</text>
+</g>
+<g class="entity" data-qualified-name="c6" id="ent0006" data-source-line="55">
+<rect x="158" y="84" width="64.06" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M171.231,102.95 L172.308,102.95 L172.308,104.027 L171.231,104.027" fill="#000"/>
+<text x="183.199" y="107.535" fill="#000" font-size="14" textLength="28.861">nest</text>
+</g>
+</g>
+</svg>

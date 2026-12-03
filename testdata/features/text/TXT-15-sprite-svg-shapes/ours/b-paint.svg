@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:443px;height:282px;background:#FFF;" width="443px" height="282px" viewBox="0 0 443 282" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="b1" id="ent0001" data-source-line="29">
+<rect x="22" y="12" width="52.487" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M32,27.719 L42.769,27.719 L42.769,38.488 L32,38.488" fill="#F00"/>
+<text x="47.199" y="35.535" fill="#000" font-size="14" textLength="17.288">fill</text>
+</g>
+<g class="entity" data-qualified-name="b2" id="ent0002" data-source-line="30">
+<rect x="110" y="12" width="89.777" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M120,27.719 L130.769,27.719 L130.769,38.488 L120,38.488" fill="#F00"/>
+<text x="135.199" y="35.535" fill="#000" font-size="14" textLength="54.578">fillname</text>
+</g>
+<g class="entity" data-qualified-name="b3" id="ent0003" data-source-line="31">
+<rect x="222" y="12" width="75.599" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M232,27.719 L242.769,27.719 L242.769,38.488 L232,38.488" fill="#000"/>
+<text x="247.199" y="35.535" fill="#000" font-size="14" textLength="40.4">svgfill</text>
+</g>
+<g class="entity" data-qualified-name="b4" id="ent0004" data-source-line="32">
+<rect x="333" y="12" width="77.883" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M343,27.719 L353.769,27.719 L353.769,38.488 L343,38.488" fill="none" style="stroke:#00F;stroke-width:2.154;"/>
+<text x="358.199" y="35.535" fill="#000" font-size="14" textLength="42.684">stroke</text>
+</g>
+<g class="entity" data-qualified-name="b5" id="ent0005" data-source-line="33">
+<rect x="14" y="84" width="68.975" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M24,99.719 L34.769,99.719 L34.769,110.488 L24,110.488" fill="none" style="stroke:#000;stroke-width:0.5;"/>
+<text x="39.199" y="107.535" fill="#000" font-size="14" textLength="33.776">none</text>
+</g>
+<g class="entity" data-qualified-name="b6" id="ent0006" data-source-line="34">
+<rect x="127" y="84" width="54.688" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M137,99.719 L147.769,99.719 L147.769,110.488 L137,110.488" fill="#FFF"/>
+<text x="152.199" y="107.535" fill="#000" font-size="14" textLength="19.489">fcc</text>
+</g>
+<g class="entity" data-qualified-name="b7" id="ent0007" data-source-line="35">
+<rect x="227" y="84" width="66.733" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M237,99.719 L247.769,99.719 L247.769,110.488 L237,110.488" fill="#ABCDEF"/>
+<text x="252.199" y="107.535" fill="#000" font-size="14" textLength="31.534">style</text>
+</g>
+<g class="entity" data-qualified-name="b8" id="ent0008" data-source-line="36">
+<rect x="346" y="84" width="53.553" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M356,99.719 L366.769,99.719 L366.769,110.488 L356,110.488" fill="#000"/>
+<text x="371.199" y="107.535" fill="#000" font-size="14" textLength="18.354">cls</text>
+</g>
+<g class="entity" data-qualified-name="b9" id="ent0009" data-source-line="37">
+<rect x="14" y="157" width="67.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M24,172.719 L34.769,172.719 L34.769,183.488 L24,183.488" fill="#000"/>
+<text x="39.199" y="180.535" fill="#000" font-size="14" textLength="32.313">opac</text>
+</g>
+<g class="entity" data-qualified-name="b10" id="ent0010" data-source-line="38">
+<rect x="108" y="157" width="92.956" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M118,172.719 L128.769,172.719 L128.769,183.488 L118,183.488 M120.154,174.873 L126.615,174.873 L126.615,181.334 L120.154,181.334" fill="#000"/>
+<text x="133.199" y="180.535" fill="#000" font-size="14" textLength="57.757">evenodd</text>
+</g>
+<g class="entity" data-qualified-name="b11" id="ent0011" data-source-line="39">
+<rect x="219" y="157" width="81.834" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M229,172.719 L239.769,172.719 L239.769,183.488 L229,183.488" fill="#0000FE"/>
+<text x="244.199" y="180.535" fill="#000" font-size="14" textLength="46.635">fillblue</text>
+</g>
+<g class="entity" data-qualified-name="b12" id="ent0012" data-source-line="40">
+<rect x="319" y="157" width="107.229" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M329,172.719 L339.769,172.719 L339.769,183.488 L329,183.488" fill="none" style="stroke:#0000FE;stroke-width:2.154;"/>
+<text x="344.199" y="180.535" fill="#000" font-size="14" textLength="72.03">strokeblue</text>
+</g>
+<g class="entity" data-qualified-name="b13" id="ent0013" data-source-line="41">
+<rect x="6" y="229" width="84.035" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,244.719 L26.769,244.719 L26.769,255.488 L16,255.488" fill="#0000FE"/>
+<text x="31.199" y="252.535" fill="#000" font-size="14" textLength="48.836">fccblue</text>
+</g>
+</g>
+</svg>

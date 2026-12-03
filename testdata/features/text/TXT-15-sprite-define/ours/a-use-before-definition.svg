@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:195px;height:65px;background:#FFF;" width="195px" height="65px" viewBox="0 0 195 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A0" id="ent0001" data-source-line="1">
+<rect x="6" y="12" width="123.827" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="75.612">use-before</text>
+<path d="M96.042,27.719 L106.811,27.719 L106.811,38.488 L96.042,38.488" fill="#000"/>
+<text x="111.241" y="35.535" fill="#000" font-size="14">x</text>
+</g>
+<g class="entity" data-qualified-name="A1" id="ent0002" data-source-line="3">
+<rect x="148" y="15" width="30.769" height="30.769" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M158,25 L168.769,25 L168.769,35.769 L158,35.769" fill="#000"/>
+</g>
+</g>
+</svg>

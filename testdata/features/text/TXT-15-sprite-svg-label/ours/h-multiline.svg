@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:313px;height:125px;background:#FFF;" width="313px" height="125px" viewBox="0 0 313 125" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="H1" id="ent0001" data-source-line="69">
+<rect x="6" y="12" width="139.766" height="96.722" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="119.766">WWWWWWWWWW</text>
+<text x="16" y="52.023" fill="#000" font-size="14">B</text>
+<path d="M16,54.977 L26.769,54.977 L26.769,65.746 L16,65.746" fill="#000"/>
+<text x="16" y="79.281" fill="#000" font-size="14">B</text>
+<path d="M28.482,71.465 L39.252,71.465 L39.252,82.234 L28.482,82.234" fill="#000"/>
+<path d="M16,87.953 L26.769,87.953 L26.769,98.722 L16,98.722" fill="#000"/>
+<text x="31.199" y="95.769" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="N1" id="ent0002" data-source-line="70">
+<path d="M164,35 L164,85.621 L296.211,85.621 L296.211,45 L286.211,35 L164,35" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M286.211,35 L286.211,45 L296.211,45 L286.211,35" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="170" y="52.568" fill="#000" font-size="13" textLength="111.211">WWWWWWWWWW</text>
+<text x="170" y="67.879" fill="#000" font-size="13">B</text>
+<path d="M170,70.621 L180,70.621 L180,80.621 L170,80.621" fill="#000"/>
+</g>
+</g>
+</svg>

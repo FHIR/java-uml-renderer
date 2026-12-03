@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:342px;height:137px;background:#FFF;" width="342px" height="137px" viewBox="0 0 342 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A1" id="ent0001" data-source-line="36">
+<rect x="6" y="12" width="115.361" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="95.361">&lt;$s &gt; trailing</text>
+</g>
+<g class="entity" data-qualified-name="A2" id="ent0002" data-source-line="37">
+<rect x="139" y="12" width="116.961" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="149" y="35.535" fill="#000" font-size="14" textLength="96.961">&lt; $s&gt; leading</text>
+</g>
+<g class="entity" data-qualified-name="A3" id="ent0003" data-source-line="38">
+<rect x="274" y="12" width="51.981" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M284,27.719 L294.769,27.719 L294.769,38.488 L284,38.488" fill="#000"/>
+<text x="299.199" y="35.535" fill="#000" font-size="14" textLength="16.782">ok</text>
+</g>
+<g class="entity" data-qualified-name="A4" id="ent0004" data-source-line="39">
+<rect x="30" y="84" width="68.255" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="107.535" fill="#000" font-size="14" textLength="48.255">trailing</text>
+</g>
+<g class="entity" data-qualified-name="A5" id="ent0005" data-source-line="40">
+<rect x="163" y="84" width="69.854" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="173" y="107.535" fill="#000" font-size="14" textLength="49.854">leading</text>
+</g>
+</g>
+</svg>

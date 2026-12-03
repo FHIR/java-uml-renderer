@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:235px;height:246px;background:#FFF;" width="235px" height="246px" viewBox="0 0 235 246" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A1" id="ent0001" data-source-line="25">
+<rect x="16" y="14" width="38.512" height="42.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M32.256,24 L38.256,24 L38.256,30 L32.256,30" fill="#000"/>
+<text x="26" y="43.535" fill="#000" font-size="14" textLength="18.512">A1</text>
+</g>
+<g class="entity" data-qualified-name="A2" id="ent0002" data-source-line="26">
+<rect x="103" y="12" width="38.512" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M117.256,22 L127.256,22 L127.256,32 L117.256,32" fill="#000"/>
+<text x="113" y="45.535" fill="#000" font-size="14" textLength="18.512">A2</text>
+</g>
+<g class="entity" data-qualified-name="A3" id="ent0003" data-source-line="27">
+<rect x="180" y="12" width="38.512" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M194.256,22 L204.256,22 L204.256,32 L194.256,32" fill="#000"/>
+<text x="190" y="45.535" fill="#000" font-size="14" textLength="18.512">A3</text>
+</g>
+<g class="entity" data-qualified-name="A4" id="ent0004" data-source-line="28">
+<rect x="6" y="94" width="59.017" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="117.535" fill="#000" font-size="14" textLength="37.017" font-style="italic">«foo»</text>
+<text x="26.252" y="134.023" fill="#000" font-size="14" textLength="18.512">A4</text>
+</g>
+<g class="entity" data-qualified-name="A5" id="ent0005" data-source-line="29">
+<rect x="83" y="94" width="79.436" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="94" y="117.535" fill="#000" font-size="14" textLength="57.436" font-style="italic">«foo $s»</text>
+<text x="113.462" y="134.023" fill="#000" font-size="14" textLength="18.512">A5</text>
+</g>
+<g class="entity" data-qualified-name="A6" id="ent0006" data-source-line="30">
+<rect x="180" y="103" width="38.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="190" y="126.535" fill="#000" font-size="14" textLength="18.512">A6</text>
+</g>
+<g class="entity" data-qualified-name="A7" id="ent0007" data-source-line="31">
+<rect x="16" y="183" width="38.512" height="46.488" fill="#ADD8E6" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M30.256,193 L40.256,193 L40.256,203 L30.256,203" fill="#000"/>
+<text x="26" y="216.535" fill="#000" font-size="14" textLength="18.512">A7</text>
+</g>
+</g>
+</svg>

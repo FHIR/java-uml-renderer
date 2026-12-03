@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:174px;height:198px;background:#FFF;" width="174px" height="198px" viewBox="0 0 174 198" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="B1" id="ent0001" data-source-line="18">
+<rect x="6" y="13" width="30.769" height="30.769" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,23 L26.769,23 L26.769,33.769 L16,33.769" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B2" id="ent0002" data-source-line="19">
+<rect x="55" y="14" width="52.308" height="28.615" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M65,24 L97.308,24 L97.308,32.615 L65,32.615" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B3" id="ent0003" data-source-line="20">
+<rect x="126" y="12" width="31.846" height="31.846" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M136,22 L147.092,22 L147.092,33.523 L136,33.523" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B4" id="ent0004" data-source-line="21">
+<rect x="6" y="82" width="30.769" height="30.769" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M16,92 L26.769,92 L26.769,102.769 L16,102.769" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B5" id="ent0005" data-source-line="22">
+<rect x="60" y="81" width="41.538" height="32.923" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M70,91 L91.538,91 L91.538,103.923 L70,103.923" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B6" id="ent0006" data-source-line="23">
+<rect x="125" y="80" width="32.923" height="35.077" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M135,90 L147.923,90 L147.923,105.077 L135,105.077" fill="#000"/>
+</g>
+<g class="entity" data-qualified-name="B7" id="ent0007" data-source-line="24">
+<rect x="6" y="151" width="30.769" height="30.769" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M21.385,166.385 L32.154,166.385 L32.154,177.154 L21.385,177.154" fill="#000"/>
+</g>
+</g>
+</svg>
