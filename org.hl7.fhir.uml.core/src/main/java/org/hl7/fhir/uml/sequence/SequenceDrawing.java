@@ -168,7 +168,14 @@ final class SequenceDrawing {
   // ---- text helpers
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill) {
-    return restyleLinks(TextDrawing.draw(l, ox, oy, fill, m));
+    List<Element> drawn = new ArrayList<>();
+    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m))) {
+      drawn.add(e instanceof TextRun t && t.text().equals(SeqText.BLANK_LINE)
+          ? new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
+              t.decoration(), Double.NaN)
+          : e);
+    }
+    return drawn;
   }
 
   /** Applies {@code HyperlinkColor} and {@code HyperlinkUnderline} to the runs inside anchors. */
@@ -201,7 +208,13 @@ final class SequenceDrawing {
 
   /** A head's name; each empty line is written as a single space, as the reference output does. */
   private List<Element> nameText(Placed.Head h, double ox, double oy, Paint fill) {
-    return withBlanks(h.name, text(h.name, ox, oy, fill), ox, oy, fill, true, h.trailingBlank);
+    List<Element> shown = new ArrayList<>();
+    for (Element e : text(h.name, ox, oy, fill)) {
+      // a rule in a participant body spans the box and is drawn in the line colour (corpus, `----`)
+      shown.add(e instanceof Line ln && h.kind != ParticipantKind.ACTOR
+          ? new Line(h.left, ln.y1(), h.left + h.width, ln.y2(), Stroke.of(LINE, 1)) : e);
+    }
+    return withBlanks(h.name, shown, ox, oy, fill, true, h.trailingBlank);
   }
 
   /**
@@ -353,6 +366,10 @@ final class SequenceDrawing {
     boolean actor = h.kind == ParticipantKind.ACTOR;
     String kindName = h.kind.name().toLowerCase(Locale.ROOT);
     SeqStyle.Look look = st.look(actor ? "actor" : "participant", sel, 14, false);
+    if (h.kind == ParticipantKind.DATABASE) {
+      // the participant font colour does not reach a database name (corpus, ParticipantFontColor)
+      look = new SeqStyle.Look(look.font(), st.look("database", sel, 14, false).fill());
+    }
     Paint fill = paintOf(part.color(), st.paint(kindName + "backgroundcolor", sel, Paint.of("#E2E2F0")));
     Paint border = st.paint(kindName + "bordercolor", sel, LINE);
     double thick = st.number(kindName + "borderthickness", sel, 0.5);
@@ -410,8 +427,8 @@ final class SequenceDrawing {
           kids.add(new Ellipse(cx, cy, 12, 12, fill, stroke));
           if (h.kind == ParticipantKind.CONTROL) {
             kids.add(new Polygon(List.of(new Point(cx - 4, cy - 12), new Point(cx + 2, cy - 17),
-                new Point(cx, cy - 12), new Point(cx + 2, cy - 7), new Point(cx - 4, cy - 12)), LINE,
-                Stroke.of(LINE, 1).mitred()));
+                new Point(cx, cy - 12), new Point(cx + 2, cy - 7), new Point(cx - 4, cy - 12)), border,
+                Stroke.of(border, 1).mitred()));
           } else {
             kids.add(new Line(cx - 12, cy + 14, cx + 12, cy + 14, stroke));
           }
@@ -588,7 +605,15 @@ final class SequenceDrawing {
         top = y + 13.57 - SeqText.firstBaseline(lab);
       }
       double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
-      List<Element> lt = text(lab, lx, top, look.fill());
+      if (m.ruleLabel) {
+        double base = top + SeqText.firstBaseline(lab) - 4.413;
+        double w = lab.width();
+        kids.add(new Line(lx, base, lx + SequenceLayout.RULE_ARM, base, Stroke.dashed(color, 1, 1, 2)));
+        kids.add(new Line(lx + SequenceLayout.RULE_ARM + w, base, lx + 2 * SequenceLayout.RULE_ARM + w, base,
+            Stroke.dashed(color, 1, 1, 2)));
+        lx += SequenceLayout.RULE_ARM;
+      }
+      List<Element> lt = withBlanks(lab, text(lab, lx, top, look.fill()), lx, top, look.fill(), false, 0);
       kids.addAll(p.wrapped ? splitWords(lt) : lt);
     }
     Markers mk = mk("message", m.sourceLine);
@@ -711,11 +736,11 @@ final class SequenceDrawing {
   // ---- notes
 
   private void note(Placed.Note n) {
-    Selector sel = st.plain();
+    Selector sel = st.selector(n.item().stereotype());
     Paint fill = n.item().color() == null ? st.paint("notebackgroundcolor", sel, Paint.of("#FEFFDD"))
         : paintOf(n.item().color(), Paint.of("#FEFFDD"));
     Paint border = st.paint("notebordercolor", sel, LINE);
-    Stroke s = Stroke.of(border, 0.5);
+    Stroke s = Stroke.of(border, st.number("noteborderthickness", sel, 0.5));
     SeqStyle.Look look = st.look("note", sel, 13, false);
     List<Element> kids = new ArrayList<>();
     double x = n.x();
@@ -820,15 +845,31 @@ final class SequenceDrawing {
     ys.add(f.y2);
     double x1 = f.x1;
     double x2 = f.x2;
+    List<Paint> cols = new ArrayList<>();
     for (int k = 0; k + 1 < ys.size(); k++) {
-      Paint c = k == 0 ? first : paintOf(f.item.branches().get(k).color(), null);
+      cols.add(k == 0 ? first : paintOf(f.item.branches().get(k).color(), null));
+    }
+    for (int k = 0; k + 1 < ys.size(); k++) {
+      Paint c = cols.get(k);
       if (c == null || c.isNone()) {
         continue;
       }
+      int last = k;
+      // neighbouring sections of one colour are one shape (corpus)
+      while (last + 2 < ys.size() && cols.get(last + 1) != null && cols.get(last + 1).text().equals(c.text())
+          && cols.get(last + 1).opacity() == c.opacity()) {
+        last++;
+      }
       double a = ys.get(k);
-      double b = ys.get(k + 1);
+      double b = ys.get(last + 1);
       boolean top = k == 0;
-      boolean bottom = k + 2 == ys.size();
+      boolean bottom = last + 2 == ys.size();
+      if (!top && !bottom) {
+        // a middle section is a plain rectangle outlined with its own colour, alpha included (corpus)
+        out.add(Rect.of(x1, a, x2 - x1, b - a, c, Stroke.of(c.withAlphaInText(), 1)));
+        k = last;
+        continue;
+      }
       PathData pd = new PathData();
       if (top && r > 0) {
         pd.moveTo(x1 + r, a).lineTo(x2 - r, a).arcTo(r, r, 0, false, true, x2, a + r);
@@ -847,6 +888,7 @@ final class SequenceDrawing {
         pd.lineTo(x1, a);
       }
       out.add(new PathShape(pd, c, Stroke.of(Paint.NONE, 0)));
+      k = last;
     }
   }
 

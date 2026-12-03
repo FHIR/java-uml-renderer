@@ -63,6 +63,11 @@ public final class StyleResolver {
     return resolve(name, null, sel);
   }
 
+  /** As {@link #string(String, Selector)}, trying {@code fallback} in each layer before the next layer is read. */
+  public Optional<String> string(String name, String fallback, Selector sel) {
+    return resolve(name, fallback, sel);
+  }
+
   public Optional<String> string(String name) {
     return string(name, Selector.NONE);
   }

@@ -74,10 +74,18 @@ public final class TextDrawing {
       out.add(new Line(ox + r.x1(), oy + r.y(), ox + r.x2(), oy + r.y(),
           Stroke.of(Paint.BLACK, 1)));
     }
-    for (TextLayout.Text t : layout.texts()) {
+    List<TextLayout.Text> all = layout.texts();
+    for (int idx = 0; idx < all.size(); idx++) {
+      TextLayout.Text t = all.get(idx);
       String s = t.text();
       String core = s.strip();
       if (core.isEmpty()) {
+        if (s.indexOf(' ') >= 0) {
+          out.add(new TextRun(ox + t.x(), oy + t.baseline(), s,
+              FontSpec.DEFAULT_FAMILY.equals(t.font().family()) ? null : t.font().family(), t.font().size(),
+              defaultFill, t.font().bold(), t.font().italic(), Decoration.NONE,
+              s.length() == 1 ? Double.NaN : t.width()));
+        }
         continue;
       }
       FontSpec font = t.font();

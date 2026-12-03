@@ -468,9 +468,7 @@ public final class SequenceParser {
 
     private PB resolve(String name, boolean quoted, SourceLine sl) {
       PB p = byId.get(name);
-      if (p == null && quoted) {
-        p = byDisplay.get(name);
-      }
+      // a quoted display text does not find a participant declared with an alias: it names a new one (corpus)
       if (p != null) {
         return p;
       }
@@ -646,13 +644,13 @@ public final class SequenceParser {
       }
       List<String> body = List.of();
       if (bodyStart) {
-        body = readUntil(sl, x -> x.strip().equals("]"));
+        body = new ArrayList<>(readUntil(sl, x -> x.strip().equals("]")).stream().map(String::strip).toList());
         if (body.isEmpty()) {
           throw new Fail("Internal error: empty participant body", lines.get(i - 1), false);
         }
       }
       PB pb = byId.get(id);
-      if (pb != null && !pb.implicit) {
+      if (pb != null) {
         return;
       }
       if (pb == null) {
@@ -912,7 +910,9 @@ public final class SequenceParser {
         }
         text = List.of(s.substring(p + 1).strip());
       } else {
-        text = readBlock(sl, "note", "hnote", "rnote");
+        // in a block note a written \n stays text (SEQ-21/p only breaks the one-line form and table rows)
+        text = readBlock(sl, "note", "hnote", "rnote").stream()
+            .map(x -> x.stripLeading().startsWith("|") ? x : x.replace("\\n", "~\\n")).toList();
       }
       boolean shortForm = names.isEmpty() && pos != Item.NotePosition.ACROSS;
       append(new Item.Note(kind, pos, names, shortForm, color, stereotype, text, parallel, slash, sl));

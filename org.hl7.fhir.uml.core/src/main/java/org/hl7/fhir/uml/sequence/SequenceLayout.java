@@ -88,6 +88,8 @@ final class SequenceLayout {
   private final List<Deque<Bar>> stacks = new ArrayList<>();
   private final List<Bar> doneBars = new ArrayList<>();
   private final Deque<int[]> callStack = new ArrayDeque<>();
+  /** The head a call was drawn with; its return answers with the same kind of head when that is open. */
+  private final java.util.Map<int[], Tip> callTips = new java.util.IdentityHashMap<>();
   private final List<Constraint> constraints = new ArrayList<>();
   private double[] minX;
   private double[] floorX;
@@ -310,7 +312,9 @@ final class SequenceLayout {
       } else {
         text.append(p.display());
       }
-      TextLayout lay = tx.block(text.toString(), f, Align.CENTER, 0);
+      // a name written between double angle brackets is shown with guillemets (corpus)
+      String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
+      TextLayout lay = tx.block(shown, f, Align.CENTER, 0);
       h.name = lay;
       String tt = text.toString();
       int tb = 0;
@@ -526,12 +530,29 @@ final class SequenceLayout {
     messageCommon(pm, it.label(), frame, it.shortcuts(), it.reversed());
   }
 
+  /** An explicit deactivation ends the innermost call into {@code participant}, so a later return skips it. */
+  private void popCall(int participant) {
+    for (java.util.Iterator<int[]> it = callStack.iterator(); it.hasNext();) {
+      if (it.next()[0] == participant) {
+        it.remove();
+        return;
+      }
+    }
+  }
+
+  /** The head at the callee end of a call. */
+  private static Tip callTip(Placed.Message pm) {
+    return pm.rightTip;
+  }
+
   private void returnMessage(Item.Return r, Placed.Frame frame) {
     int from;
     int to;
+    Tip callHead = null;
     int[] top = callStack.peek();
     if (top != null) {
       callStack.pop();
+      callHead = callTips.remove(top);
       from = top[0];
       to = top[1];
       if (from == to && lastMessage != null && lastMessage.toIndex == from && lastMessage.fromIndex >= 0) {
@@ -541,6 +562,7 @@ final class SequenceLayout {
     } else if (lastMessage != null && lastMessage.fromIndex >= 0 && lastMessage.toIndex >= 0) {
       from = lastMessage.toIndex;
       to = lastMessage.fromIndex;
+      callHead = callTip(lastMessage);
     } else {
       return;
     }
@@ -548,7 +570,8 @@ final class SequenceLayout {
     pm.fromIndex = from;
     pm.toIndex = to;
     pm.leftTip = Tip.NONE;
-    pm.rightTip = new Tip(Head.FILLED, Tip.Marker.NONE);
+    pm.rightTip = callHead != null && callHead.head() == Head.THIN && callHead.marker() == Tip.Marker.NONE
+        ? callHead : new Tip(Head.FILLED, Tip.Marker.NONE);
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -559,13 +582,20 @@ final class SequenceLayout {
     messageCommon(pm, r.label(), frame, List.of(), false);
   }
 
+  /** {@code ..text..}: the text between two short dotted rules (corpus). */
+  private static final java.util.regex.Pattern DOTTED_RULE = java.util.regex.Pattern.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
+  static final double RULE_ARM = 7;
+
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
       boolean reversed) {
     boolean labelled = labelRaw != null && !labelRaw.isBlank();
     // number
     String number = nextNumber();
     pm.number = number;
-    TextLayout label = labelled ? tx.label(labelRaw, msgFont, Align.LEFT, wrapWidth) : null;
+    java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
+    pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
+    TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont, Align.LEFT,
+        wrapWidth) : null;
     double numW = 0;
     if (number != null) {
       boolean bold = numberFormat == null || numberFormat.toLowerCase(Locale.ROOT).contains("<b>");
@@ -580,7 +610,7 @@ final class SequenceLayout {
     if (label != null && number != null) {
       labelH = Math.max(labelH, lh);
     }
-    double labelW = label == null ? 0 : label.width();
+    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel ? 2 * RULE_ARM : 0);
     double totalW = number == null ? labelW : (numW + (label == null ? 0 : 4 + labelW));
     boolean below = responseBelow && reversed && !pm.self;
     pm.below = below;
@@ -601,6 +631,11 @@ final class SequenceLayout {
       h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0);
       h.tail = true;
     }
+    boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
+        && !pm.below && !below;
+    if (parallel) {
+      y = lastMsgY; // '&' shares the row of the previous message (teoz, spec section 11)
+    }
     pm.y = y;
     pm.label = label == null ? null : new Placed.Block(label, 0, 0);
     // levels before the shortcuts
@@ -619,9 +654,14 @@ final class SequenceLayout {
       switch (s.action()) {
         case ACTIVATE -> {
           activate(pi, pm.self ? y + 13 : y, s.color());
-          callStack.push(new int[] {pi, a == pi ? b : a});
+          int[] call = new int[] {pi, a == pi ? b : a};
+          callStack.push(call);
+          callTips.put(call, callTip(pm));
         }
-        case DEACTIVATE -> deactivateAt(pi, y);
+        case DEACTIVATE -> {
+          deactivateAt(pi, y);
+          popCall(pi);
+        }
         case DESTROY -> destroy(pi, y);
         case CREATE -> {
           // handled through createPendingIdx
@@ -636,7 +676,9 @@ final class SequenceLayout {
         deactivateAt(a, y);
       } else {
         activate(b, pm.self ? y + 13 : y, null);
-        callStack.push(new int[] {b, a});
+        int[] call = new int[] {b, a};
+        callStack.push(call);
+        callTips.put(call, callTip(pm));
       }
     }
     pm.srcLevel = srcBefore;
@@ -650,13 +692,14 @@ final class SequenceLayout {
       createPendingIdx = -1;
     }
     // vertical pitch
-    cur = y + (pm.self ? 13 : 0);
+    cur = parallel ? Math.max(cur, y + (pm.self ? 13 : 0)) : y + (pm.self ? 13 : 0);
     if (below) {
       // the label hangs under the shaft and takes its height plus 2 (evidence: corpus responseMessageBelowArrow)
       cur = y + labelH + 2;
     }
     lastMsgY = y;
     lastMessage = pm;
+    lastNoteTop = Double.NaN;
     msgCount++;
     out.messages.add(pm);
     allMessages.add(pm);
@@ -860,9 +903,19 @@ final class SequenceLayout {
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel));
         }
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
-        callStack.push(new int[] {i, caller < 0 ? i : caller});
+        int[] call = new int[] {i, caller < 0 ? i : caller};
+        boolean sender = lastMessage != null && lastMessage.fromIndex == i && lastMessage.toIndex != i;
+        if (!sender) { // activating the sender of the last message does not open a call to answer (corpus)
+          callStack.push(call);
+          if (lastMessage != null && lastMessage.toIndex == i) {
+            callTips.put(call, callTip(lastMessage));
+          }
+        }
       }
-      case DEACTIVATE -> deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case DEACTIVATE -> {
+        deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+        popCall(i);
+      }
       case DESTROY -> destroy(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
       case CREATE -> createPendingIdx = i;
     }
@@ -954,7 +1007,7 @@ final class SequenceLayout {
     }
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
-    FontSpec f = noteFont;
+    FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
     double th = lay.height();
@@ -987,7 +1040,7 @@ final class SequenceLayout {
     if (sameRow && lastMessage != null) {
       yTop = lastMsgY - 16.311 - (lastMessage.labelHeight > 15.311 ? lastMessage.labelHeight - 15.311 : 0);
       ns.sameRow = true;
-      if (it.sameRow() && !it.shortForm() && lastNoteTop != Double.NaN) {
+      if (it.sameRow() && !it.shortForm() && !Double.isNaN(lastNoteTop)) {
         yTop = lastNoteTop;
       }
       // a note taller than the message row pushes the next item down (evidence: SEQ notes with tree items)
@@ -1901,10 +1954,10 @@ final class SequenceLayout {
     }
   }
 
-  /** The oracle's name for a participant id: at sign, slash, backslash and every non-ASCII character become a dot. */
+  /** The oracle's name for a participant id: letters, digits, underscore, space, dot and hyphen stay; everything else becomes a dot. */
   static String qualifiedName(String id) {
     StringBuilder b = new StringBuilder();
-    id.codePoints().forEach(c -> b.append(c == '@' || c == '/' || c == '\\' || c > 127 ? '.' : (char) c));
+    id.codePoints().forEach(c -> b.append(c < 128 && (Character.isLetterOrDigit(c) || "_ .-".indexOf(c) >= 0) ? (char) c : '.'));
     return b.toString();
   }
 

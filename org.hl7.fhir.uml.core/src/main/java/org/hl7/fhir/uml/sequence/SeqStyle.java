@@ -83,11 +83,9 @@ final class SeqStyle {
   }
 
   Paint paint(String name, Selector sel, Paint fallback) {
-    Optional<Fill> f = r.fill(name, sel);
-    if (f.isEmpty() && name.equals("arrowcolor")) {
-      // observed: an arrow colour written in a usecase block also colours sequence arrows
-      f = r.fill("usecasearrowcolor", sel);
-    }
+    // observed: an arrow colour written in a usecase block also colours sequence arrows, ahead of the default
+    Optional<Fill> f = name.equals("arrowcolor")
+        ? r.string(name, "usecasearrowcolor", sel).flatMap(Fill::parse) : r.fill(name, sel);
     if (f.isEmpty()) {
       return fallback;
     }

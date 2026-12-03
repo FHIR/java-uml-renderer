@@ -103,6 +103,7 @@ Keywords: `participant`, `actor`, `database`, `control`, `entity`, `boundary`, `
   displays `N` and names it `O` (SEQ-01/b). A name that is neither declared nor an alias creates a new participant (SEQ-01/b: `N` in `O -> N`).
 - A second declaration reusing an existing alias is ignored (first wins; SEQ-01/j renders `A`, `A`: the first `A` and the implicit `A` of `X -> A`).
   Declaring the same display name with another alias adds a participant (SEQ-01/d).
+  A **quoted name finds only an id or alias**, never a display text: with `participant "Data Consumer" as Client`, a later `"Data Consumer" -> X` creates a third participant named `Data Consumer` (corpus QRPH-60; decision 0060). A `participant X as "Y"` written after `X` was already used (`activate X`) is ignored: the participant keeps its first, implicit look (corpus gfi-001).
 - Page order is the order of first appearance in a declaration, a message or a note (SEQ-01/c, SEQ-04/a, b, SEQ-07/e: `A -> D` then `B -> C` gives A, D, B, C), then modified by `order` (2.3).
 - Names like `note1`, `end1`, `Title` are fine (SEQ-01/g). Unquoted names: letters, digits, `_`, `.`, non-ASCII letters. Anything else must be quoted
   (SEQ-01/h: `"Q&A <svc>"`, `"a/b-c.d"`; SEQ-04/o, p). A quoted name may hold `:` and `-`.
@@ -144,7 +145,7 @@ A stereotype adds an italic `«name»` line above the name (SEQ-03/k).
 ### 2.4 Multi-line body (SEQ-06)
 
 `participant X [` ... `]` (closing bracket alone on its line): lines centred, pitch 16.488; box width = widest line + 14 (SEQ-06/a: 91.22 for `second line`). Creole is interpreted
-(`=Title` a bold 18 px line, `----` a rule across the box, SEQ-06/b). Colour and stereotype may precede `[` (SEQ-06/h, i); `actor X [..]` works (SEQ-06/g). **`database X [..]` is not sequence
+(`=Title` or `= Title` a bold line 4 px larger than the body font (18 for 14), `----` a rule across the whole box in the line colour `#181818`, width 1, SEQ-06/b and the corpus `[ =Title ---- [stereo] ]` bodies). Each body line is stripped (leading blanks do not change the result); in a **quoted** multi-line name blanks are kept: each blank run is its own text (a lone space has no `textLength`, a longer run has one), the leading one of `" **Pharmacy** \n  **System**  "` included (corpus hl7-be medication). A name between `<<` and `>>` is shown with guillemets (`«Name»`, corpus Consent-seq). The name colour of a `database` ignores `ParticipantFontColor` (corpus iti-65). Colour and stereotype may precede `[` (SEQ-06/h, i); `actor X [..]` works (SEQ-06/g). **`database X [..]` is not sequence
 syntax: the diagram becomes a description diagram (SEQ-06/d).** A body after `"n" as Y` is an error (SEQ-06/c, k); an empty body an internal error (SEQ-06/e).
 
 ### 2.5 Implicit participants (SEQ-04)
@@ -249,6 +250,7 @@ Dotted adds `stroke-dasharray:2,2` to the shaft only. `strictuml` removes the no
 - `return text`: a dotted message from the callee back to the caller of the innermost open activation, label `text` (SEQ-15/a); `return` alone has no label (SEQ-15/b); nesting pairs innermost first (SEQ-15/c); with two callers the second caller is answered first (SEQ-15/g).
   After a message with no activation `return` answers the sender (SEQ-15/d); after a self message it returns to the same participant (SEQ-15/e). `return` before any message is an error (SEQ-15/h).
 - A `return` deactivates the bar it answers.
+- A return takes the head kind of its call when that is open (`A ->> B` then `return` draws two lines, not a polygon; corpus channel-rest-hook). An explicit `--` on a message or a `deactivate` ends the call it names, so a later `return` answers the call below it (corpus nl-360 pull diagrams). `activate S` for the **sender** of the previous message opens no call to answer (corpus GetPatientList: `RS -> RSDC`, `activate RSDC`, `activate RS`, `return` is `RSDC -> RS`). Not understood: `return` after a `deactivate` of every open bar (corpus recuperacion-resumen answers the first caller).
 
 ### 4.4 create and destroy (SEQ-16)
 
@@ -335,7 +337,7 @@ The publisher always puts a title before the link, so this form is rare.
 Shape, fill, text offsets and the width rule are in defaults.md 4.5 (width `ceil(w + 20)`, text 6 right of the box, baseline top + 17.57, lines 15.311 apart).
 
 - Syntax: `note left of X`, `note right of X`, `note over X`, `note over X, Y`; text after `:` or in a block ending `end note`. The old form `note right of B: text` (no space) works (SEQ-21/n). `note over` with no participant and `note right of B` with no text are syntax errors (SEQ-21/f2, t).
-  A colour (`#lightblue`) after the position fills the note (SEQ-21/d). Creole, `\n`, lists work; a blank line in a block is kept as a non-breaking space line (SEQ-21/h, p, q).
+  A colour (`#lightblue`) after the position fills the note (SEQ-21/d). Creole and lists work; `\n` breaks a line in the one-line form **and in table rows**, but stays the two characters `\n` in a multi-line block (SEQ-21/p; corpus Security-Design-seq); a blank line in a block is kept as a non-breaking space line (SEQ-21/h, p, q).
 - Short form (directly after a message): `note right : t` is right of the right-most participant of the previous message, `note left : t` left of the left-most (SEQ-21/e, f, v, w). A short-form note is on the **same row** as that message: top `M - 16.31`, no added pitch (SEQ-21/e: 54.49 against M 70.8). Right notes start at lifeline + 5.
 - Vertical (long form): first note top = `M + 13`; consecutive notes' tops are `h + 10` apart with `h = 10 + 15.311 L` (25.311 for one line, 40.622 for two; the drawn path is 25 and 40); the next one-line message is at `noteTop + h + 26.311` (SEQ-21/a, g, o). Before the first message: top 54.49, message at 106.11 (SEQ-21/l).
 - Horizontal: `over X` is centred on X; `over X, Y` is centred on the midpoint of the two lifelines and may be wider than their distance (SEQ-21/j: 15 to 209 for lifelines 95.49 and 129.16 with a 173.65 text). `right of X` starts 5 after the lifeline; `left of X` ends 5.64 before it for the left-most participant (SEQ-21/a: 15 to 56, lifeline 61.64). No note starts left of x=15: participants move right until it fits.
@@ -457,6 +459,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 
 ## 11. teoz and parallel messages (SEQ-40)
 
+- Corpus: `&` rows share the row of the previous message (label baselines equal, autonumbers still count) and a note after a `&` message sits on that row; `skinparam Note<<name>> { FontSize 14 FontName Consolas }` styles a note written `note left <<name>>` (corpus fhir-cow-ig ex7).
 - `!pragma teoz true`: on every probe where both can be compared the output equals classic mode apart from ids and `data-source-line` (SEQ-40/a with b; also e, f, g, h, i, p, q). A renderer that ignores the pragma matches the oracle on everything probed. Whether the oracle's configuration honours teoz is unknown.
 - `&` at the start of a line puts that message on the previous message's row (`M` equal, pitch of one row): SEQ-40/c, k (three in a row), n. It works without the pragma (SEQ-40/n, t) and on notes (SEQ-40/s). When the second message is a self message the first is lowered by 2.5 (73.3 against 70.8, SEQ-40/o).
 - `{name}` before a message and `{a} <-> {b} : text`: a vertical arrow with heads at both ends (notched polygons) spanning from `M_a + 2` to `M_b - 2`, label to its right at the vertical middle; the right-hand message ends are +5 further (SEQ-40/d, m, r). The arrow x was 57.19 (SEQ-40/d) and 55.46 (SEQ-40/m); the rule is not fitted.
@@ -480,6 +483,17 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 | F11 | Banner | height `5 + 11.64 n`, content shift `height + 5` | 0.01 | SEQ-22/d, SEQ-33/b |
 | F12 | Canvas | width `floor(maxX + 10) + 1`, height `floor(maxY + 10) + 1` (defaults.md 3) | exact | all |
 
+## 12a. Text and drawing evidence from the corpus (decision 0060)
+
+- A blank run is a text: `""mono"" **bold**` writes `mono`, ` ` (plain, no `textLength`), `bold`; a label ending in `\n` (and a title block whose last line is blank or a tab) keeps that last line as one space (bold in a title), and `\n\n` writes one space for the empty line.
+- A colour tag does not span lines: after `<color X>text\n <color X>more` the leading blank of line two is a plain-colour text of its own.
+- `..text..` as a whole one-line label: `text` between two dotted rules of 7 px (`stroke-dasharray:1,2`, message colour) 4.4 above the baseline; the label is 14 px wider. A label with a `\n` keeps the dots as text (corpus Zorgviewer).
+- `skinparam usecase { ArrowColor X }` colours sequence arrows and heads; it beats the default arrow colour but not `ArrowColor` of `sequence`.
+- Coloured `else` branches: neighbouring sections of the same colour are one shape; a middle section is a `rect` with the section fill, `fill-opacity` and the colour with its alpha as eight hex digits for the stroke (`stroke:#34738D4E;stroke-width:1`); first and last sections are paths without outline.
+- `control` participants draw the arrow glyph in the border colour (fill and stroke).
+- `data-qualified-name`: letters, digits, `_`, space, `.` and `-` stay, anything else (`( ) : ' @ / \` and non-ASCII) is `.`.
+- `!theme plain` (stored output of two corpus files): participants and notes white with black outlines of width 1, lifelines and arrows black, width 1, font family Verdana, canvas `#FFFFFF`; the head height is 27.015 (not 30.488), which is not reproduced.
+
 ## 13. Corrections to defaults.md
 
 - A right-to-left message's label starts at the left lifeline + 17, not +12 (3.2). The "12 after the tip" statement was a mis-reading of one case.
@@ -498,7 +512,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 - `create` with an unlabelled message (the 21.31 head offset is measured with a label only); `create` and `destroy` inside groups.
 - Delay with groups deeper than one level; spacing inside boxes; dividers in nested groups.
 - `maxMessageSize` exactly equal to a line width (tie rule); non-Latin text; the +1.97 residual in 10.6; the `.` in autonumber formats.
-- Teoz proper: all probes were identical to classic; anchor arrow x and vertical rules are not fitted.
+- Teoz proper (corpus: `&` rows work, vertical `{a}` arrows do not): all probes were identical to classic; anchor arrow x and vertical rules are not fitted.
 - Reversed-arrow and alignment interactions beyond SEQ-30 and SEQ-31 (`center` with `<-`; the below-arrow rule for `-->>` reversed).
 - Legend, header, footer, caption, title around a sequence (SEQ-41, COM-*); `scale`, `dpi`, themes (STY-*, PRE-*). Limits and untrusted input (SEC-*, ERR-*): only accept or reject is recorded here.
 

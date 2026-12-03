@@ -88,7 +88,7 @@ public final class SequenceRenderer {
       replay(d.directives(), reader, common);
       reader.finish();
       common.finish();
-      StyleResolver style = StyleResolver.withDefaults(null, sp);
+      StyleResolver style = StyleResolver.withDefaults(themeOf(d.directives()), sp);
       SeqStyle seq = new SeqStyle(style);
       SeqText text = new SeqText(measurer);
       CommonCommands commands = common.build();
@@ -198,6 +198,25 @@ public final class SequenceRenderer {
    * Feeds the parser's raw directives to the style and common-command readers as the lines they were written as. Each
    * line is offered to the skinparam reader first, then to the common-command reader (decisions 0012 and 0013).
    */
+  /**
+   * The built-in theme a {@code !theme} line names: only {@code plain} is known. By the stored output it draws black
+   * outlines and lifelines of width 1 on white shapes (participants and notes); other themes are ignored.
+   */
+  private static SkinparamStore themeOf(List<Directive> directives) {
+    for (Directive dv : directives) {
+      if (dv.keyword().equals("theme") && dv.text().strip().toLowerCase(Locale.ROOT).matches("plain(\\s.*)?")) {
+        return new SkinparamStore()
+            .set("participantbackgroundcolor", "#FFFFFF").set("participantbordercolor", "#000000")
+            .set("participantborderthickness", "1").set("actorbackgroundcolor", "#FFFFFF")
+            .set("actorbordercolor", "#000000").set("arrowcolor", "#000000")
+            .set("sequencelifelinebordercolor", "#000000").set("sequencelifelineborderthickness", "1")
+            .set("notebackgroundcolor", "#FFFFFF").set("notebordercolor", "#000000")
+            .set("noteborderthickness", "1");
+      }
+    }
+    return null;
+  }
+
   static void replay(List<Directive> directives, SkinparamReader reader, CommonCommandParser common) {
     for (Directive dv : directives) {
       int line = dv.source() == null ? 0 : dv.source().line();
