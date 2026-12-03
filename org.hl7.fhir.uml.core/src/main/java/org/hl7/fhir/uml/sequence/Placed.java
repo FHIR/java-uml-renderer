@@ -239,6 +239,10 @@ final class Placed {
   double maxY;
   double lifeEnd;
   boolean lowestIsTail;
+  /** {@code skinparam Padding} (see SequenceLayout). */
+  double pad;
+  /** Drawn tail height minus the height furniture below the body counts (figures and cylinders count less). */
+  double tailSlack;
   /** Creation order of all drawn items for the draw pass. */
   final List<Object> order = new ArrayList<>();
 }

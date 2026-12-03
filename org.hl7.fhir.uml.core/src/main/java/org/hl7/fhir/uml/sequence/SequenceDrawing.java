@@ -79,7 +79,7 @@ final class SequenceDrawing {
     double natH = p.maxY + 10 + (p.lowestIsTail ? 1 : 0);
     double cw = Math.floor(natW) + 1;
     double ch = Math.floor(natH) + 1;
-    return new Body(w.out, cw, ch, natW, natH);
+    return new Body(w.out, cw, ch, natW, natH, p.tailSlack);
   }
 
   private Markers mk(String css, int line) {
@@ -300,12 +300,20 @@ final class SequenceDrawing {
 
   private void banner() {
     Placed.Banner b = p.banner;
-    out.add(Rect.rounded(8, 8, b.width(), b.height(), 2.5, 2.5, Paint.of("#FFC"),
+    // the banner spans the diagram: its right edge is 12 short of the canvas (corpus backport-ig banners)
+    out.add(Rect.rounded(8, 8, Math.max(b.width(), p.maxX - 10), b.height(), 2.5, 2.5, Paint.of("#FFC"),
         Stroke.of(Paint.of("#FD8"), 3)));
     double y = 18.64;
+    FontSpec mono = new FontSpec("monospace", 10, false, false);
     for (String line : b.lines()) {
-      out.add(new TextRun(15, y, line, "monospace", 10, Paint.BLACK, false, false,
-          org.hl7.fhir.uml.draw.Decoration.NONE, m.width(line, new FontSpec("monospace", 10, false, false))));
+      // two leading spaces move the text right without being part of it
+      int indent = 0;
+      while (line.startsWith("  ")) {
+        line = line.substring(2);
+        indent++;
+      }
+      out.add(new TextRun(15 + indent * 2 * m.width("x", mono), y, line, "monospace", 10, Paint.BLACK, false, false,
+          org.hl7.fhir.uml.draw.Decoration.NONE, m.width(line, mono)));
       y += 11.64;
     }
   }
@@ -321,7 +329,7 @@ final class SequenceDrawing {
     if (b.title != null) {
       SeqStyle.Look look = st.look("box", sel, 13, true);
       double ox = b.x1 + ((b.x2 - b.x1) - b.title.layout().width()) / 2;
-      out.addAll(text(b.title.layout(), ox, b.y1 + 5, look.fill()));
+      out.addAll(text(b.title.layout(), ox, b.y1, look.fill()));
     }
   }
 
@@ -473,7 +481,7 @@ final class SequenceDrawing {
       }
       default -> {
         kids.add(Rect.rounded(left, top, w, h.height, rx, rx, fill, stroke));
-        kids.addAll(nameText(h, left + 7, top + 7, look.fill()));
+        kids.addAll(nameText(h, left + 7 + p.pad, top + 7 + p.pad, look.fill()));
       }
     }
     if (part.link() != null) {
@@ -568,7 +576,7 @@ final class SequenceDrawing {
       kids.add(new Line(m.x1, y, m.x2, y, shaft));
     }
     // label
-    double labelY = y;
+    double labelY = m.self ? y : y - p.pad;
     TextLayout lab = m.label == null ? null : m.label.layout();
     if (m.number != null) {
       FontSpec nf = look.font().withSize(look.font().size());
@@ -579,12 +587,12 @@ final class SequenceDrawing {
       double oy;
       double numBase;
       if (lab == null) {
-        oy = y - 4.742 - SeqText.firstBaseline(oneLine(look.font()));
-        numBase = y - 4.742;
+        oy = labelY - 4.742 - SeqText.firstBaseline(oneLine(look.font()));
+        numBase = labelY - 4.742;
       } else {
-        double top = y - 4.742 - lastB;
+        double top = labelY - 4.742 - lastB;
         double firstBase = top + firstB;
-        numBase = (firstBase + (y - 4.742)) / 2;
+        numBase = (firstBase + (labelY - 4.742)) / 2;
       }
       FontSpec fnum = look.font().withBold(m.numberBold);
       Paint numFill = look.fill();
@@ -600,9 +608,9 @@ final class SequenceDrawing {
       }
     }
     if (lab != null) {
-      double top = y - 4.742 - SeqText.lastBaseline(lab);
+      double top = labelY - 4.742 - SeqText.lastBaseline(lab);
       if (responseBelowLabel(m)) {
-        top = y + 13.57 - SeqText.firstBaseline(lab);
+        top = labelY + 13.57 - SeqText.firstBaseline(lab);
       }
       double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
       if (m.ruleLabel) {
@@ -641,6 +649,17 @@ final class SequenceDrawing {
     double x0 = m.x1;
     double xo = m.loopOut;
     double xb = m.loopBack;
+    if (m.reversed) {
+      // reversed spelling: the loop is left of the lifeline and the head points right
+      kids.add(new Line(xo, y, x0, y, shaft));
+      kids.add(new Line(xo, y, xo, y + m.drop, shaft));
+      Tip rt = m.rightTip;
+      kids.add(new Line(xo, y + m.drop, xb, y + m.drop, shaft));
+      if (!rt.isNone()) {
+        endShape(kids, rt, xb, y + m.drop, true, color, thick, strict, xb);
+      }
+      return;
+    }
     kids.add(new Line(x0, y, xo, y, shaft));
     kids.add(new Line(xo, y, xo, y + m.drop, shaft));
     Tip tip = m.rightTip;

@@ -222,6 +222,150 @@ class SequenceRendererTest {
     assertTrue(height(tall) > height(one) + 40);
   }
 
+  private static double width(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 ([0-9.]+) [0-9.]+\"").matcher(svg);
+    assertTrue(m.find());
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aReversedSelfMessageIsDrawnLeftOfTheLifeline() {
+    // evidence: SEQ-08/f (lifeline 104.425: loop 62.425 to 103.425, tip at 102.425, label right edge at x - 7)
+    String s = svg("A <- A : reversed self\nA -> B");
+    assertTrue(s.contains("x1=\"62.425\" y1=\"70.799\" x2=\"103.425\""), s);
+    assertTrue(s.contains("points=\"92.425,79.799,102.425,83.799"), s);
+    assertTrue(s.contains("<text x=\"17\" y=\"66.057\""), s);
+  }
+
+  @Test
+  void aReversedSelfMessageOnTheLastParticipantDoesNotWidenTheCanvas() {
+    String forward = svg("A -> B : x\nB -> B : a long self message label here");
+    String reversed = svg("A -> B : x\nB <- B : a long self message label here");
+    assertTrue(width(reversed) < width(forward));
+  }
+
+  @Test
+  void aSourceBarOnARightToLeftMessageAddsFiveEvenWhenTheTargetIsActivatedLater() {
+    String plain = svg("A -> B : x\nactivate B\nB -> A : a fairly long label\nactivate A\ndeactivate B");
+    String direct = svg("A -> B : x\nactivate B\nB -> A ++ : a fairly long label\ndeactivate B");
+    assertEquals(width(direct), width(plain), 0.01);
+  }
+
+  @Test
+  void aBarOpenedRightAfterASelfMessageWidensItLikeTheShortcut() {
+    String later = svg("A -> B : x\nA -> A : self\nactivate A\nA -> B : y");
+    String shortcut = svg("A -> B : x\nA -> A ++ : self\nA -> B : y");
+    assertEquals(width(shortcut), width(later), 0.01);
+  }
+
+  private static double textX(String svg, String text) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>")
+        .matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aBarOpenedOnTheSenderAtTheMessageRowShiftsTheLabelAndShaft() {
+    // evidence: corpus HL7/fhir-saner transaction-1-seq (activate "A" after "A" -> "B": shaft from the bar edge)
+    String plain = svg("A -> B : hello");
+    String active = svg("A -> B : hello\nactivate A");
+    assertEquals(textX(plain, "hello") + 5, textX(active, "hello"), 0.01);
+  }
+
+  private static double frameX(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<rect x=\"([0-9.]+)\"[^>]*fill=\"none\"[^>]*stroke:#000;stroke-width:1.5")
+        .matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aBarOpenedBeforeAFrameDoesNotMoveTheFrameEdge() {
+    // evidence: corpus WorldHealthOrganization/smart-trust-phw generate-use-vhl (frame 16 left of the lifeline)
+    String plain = svg("participant \"A rather long name\" as B\nparticipant A\nA -> B : x\nloop\nA -> B : y\nend");
+    String barred = svg("participant \"A rather long name\" as B\nparticipant A\nactivate B\nA -> B : x\nloop\nA -> B : y\nend");
+    assertEquals(frameX(plain), frameX(barred), 0.01);
+  }
+
+  @Test
+  void aBarOnAnUninvolvedParticipantStartsEightBelowTheLastRow() {
+    // evidence: same file (bar at 155.219 after a message at 147.219)
+    String s = svg("A -> B : x\nactivate C");
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("y=\"([0-9.]+)\" width=\"10\"").matcher(s);
+    assertTrue(m.find(), s);
+    double barY = Double.parseDouble(m.group(1));
+    java.util.regex.Matcher msg = java.util.regex.Pattern.compile("<line x1=\"[0-9.]+\" y1=\"([0-9.]+)\"[^>]*stroke-width:1;")
+        .matcher(s);
+    assertTrue(msg.find(), s);
+    assertEquals(Double.parseDouble(msg.group(1)) + 8, barY, 0.01);
+  }
+
+  @Test
+  void aTrailingNewlineInAParticipantNameAddsALineToTheHead() {
+    // evidence: corpus HL7/fhircast-docs EventNotificationSequence (head 46.977 high for "Driving App\n")
+    double plain = height(svg("participant \"Driving App\" as A\nA -> A : x"));
+    double blank = height(svg("participant \"Driving App\\n\" as A\nA -> A : x"));
+    assertEquals(plain + 2 * 16.489, blank, 0.05);
+  }
+
+  @Test
+  void aBoxStartsAtSixteenCentresItsHeadsAndPutsTheTitleAtTheTop() {
+    // evidence: SEQ-27/a (box 16, 106.198 wide, heads at 41.243 and 74.902, title baseline 23.568, C at 138.198)
+    String s = svg("box \"Group One\"\nparticipant A\nparticipant B\nend box\nparticipant C\nA -> C : x");
+    assertTrue(s.contains("<rect x=\"16\" y=\"11\" width=\"106.198\" height=\"135.598\""), s);
+    assertTrue(s.contains("<rect x=\"41.243\" y=\"30.311\""), s);
+    assertTrue(s.contains("<rect x=\"138.198\" y=\"30.311\""), s);
+    assertTrue(s.contains("y=\"23.568\""), s);
+    assertEquals(172, width(s), 0.5);
+    assertEquals(161, height(s), 0.5);
+  }
+
+  @Test
+  void aBoxWithoutATitleLowersTheHeadsByFive() {
+    // evidence: SEQ-27/d (heads at x 20 and y 15)
+    String s = svg("box\nparticipant A\nparticipant B\nend box\nA -> B : x");
+    assertTrue(s.contains("<rect x=\"20\" y=\"15\""), s);
+  }
+
+  private static String polygonPoints(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<polygon points=\"([^\"]*)\"").matcher(svg);
+    assertTrue(m.find(), svg);
+    return m.group(1);
+  }
+
+  @Test
+  void aBarClosedRightAfterASelfMessageEndsTheReturnLineAtTheLifeline() {
+    // evidence: corpus jembi/botswana-hie-fhir-ig labResults (return line ends at the lifeline x)
+    String later = svg("activate A\nA -> A : s\ndeactivate A");
+    String shortcut = svg("activate A\nA -> A -- : s");
+    assertEquals(polygonPoints(shortcut), polygonPoints(later));
+  }
+
+  @Test
+  void aTopLegendSitsSeventeenBelowTheTitleBand() {
+    // evidence: corpus medcomdk/ehmiTransitionsModel k4 (one-line title, legend rect at y 54.488)
+    String s = svg("title T\nlegend top\nx\nendlegend\nA -> B : m");
+    assertTrue(s.contains("<rect x=\"") && s.contains("y=\"54.488\""), s);
+  }
+
+  @Test
+  void aCaptionAfterADatabaseTailCountsTheCylinderAsTwentyHigh() {
+    // evidence: corpus HL7/smp-ig uc2-seq (caption baseline 98.51 below the lifeline end, cylinder tail of 2 lines)
+    String s = svg("database \"A\\nB\" as D\nD -> D : x\ncaption cap");
+    assertTrue(s.contains("y=\"247.822\""), s);
+  }
+
+  @Test
+  void skinparamPaddingGrowsHeadsAndMessageRows() {
+    // evidence: corpus HL7/fhir-subscription-backport-ig unstandardized-query (Padding 2: head 34.488 high, label
+    // baseline 2 and shaft 4 further down, rows 4 further apart)
+    String plain = svg("participant A\nparticipant B\nA -> B : x\nB -> A : y");
+    String padded = svg("skinparam Padding 2\nparticipant A\nparticipant B\nA -> B : x\nB -> A : y");
+    assertTrue(padded.contains("height=\"34.488\""), padded);
+    assertEquals(height(plain) + 4 + 4 + 4 + 4, height(padded), 1.0);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());
