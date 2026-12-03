@@ -1,0 +1,747 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.sequence;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.hl7.fhir.uml.draw.Anchor;
+import org.hl7.fhir.uml.draw.Ellipse;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Group;
+import org.hl7.fhir.uml.draw.Line;
+import org.hl7.fhir.uml.draw.Markers;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.draw.PathShape;
+import org.hl7.fhir.uml.draw.Point;
+import org.hl7.fhir.uml.draw.Polygon;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.TextRun;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.style.Fill;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Sequence drawing (WP-1.10): turns a {@link Placed} diagram into display-list elements with the oracle's structural
+ * markers (spec 2, 3, 4, 6 to 9; oracle-svg-structure.md).
+ */
+final class SequenceDrawing {
+
+  private static final Paint LINE = Paint.of("#181818");
+  private static final Paint WHITE = Paint.of("#FFF");
+
+  private final Placed p;
+  private final SequenceDiagram d;
+  private final SeqStyle st;
+  private final TextMeasurer m;
+  private final int blockStart;
+  private final List<Element> out = new ArrayList<>();
+
+  private SequenceDrawing(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart) {
+    this.p = p;
+    this.d = d;
+    this.st = st;
+    this.m = m;
+    this.blockStart = blockStart;
+  }
+
+  static Body draw(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart) {
+    SequenceDrawing w = new SequenceDrawing(p, d, st, m, blockStart);
+    w.all();
+    double natW = p.maxX + 10;
+    double natH = p.maxY + 10 + (p.lowestIsTail ? 1 : 0);
+    double cw = Math.floor(natW) + 1;
+    double ch = Math.floor(natH) + 1;
+    return new Body(w.out, cw, ch, natW, natH);
+  }
+
+  private Markers mk(String css, int line) {
+    Markers k = Markers.of(css);
+    if (line > 0) {
+      k.sourceLine(Math.max(1, line - blockStart));
+    }
+    return k;
+  }
+
+  private void all() {
+    if (p.banner != null) {
+      banner();
+    }
+    for (Placed.BoxFrame b : p.boxes) {
+      box(b);
+    }
+    for (Placed.Head h : p.heads) {
+      lifeline(h);
+    }
+    for (Placed.Head h : p.heads) {
+      head(h, false);
+    }
+    if (p.footbox) {
+      for (Placed.Head h : p.heads) {
+        head(h, true);
+      }
+    }
+    for (Placed.Bar b : p.bars) {
+      bar(b);
+    }
+    for (Placed.Cross c : p.crosses) {
+      cross(c);
+    }
+    List<Placed.Frame> frames = new ArrayList<>(p.frames);
+    frames.sort((a, b) -> Double.compare(a.y1, b.y1));
+    for (Placed.Frame f : frames) {
+      frame(f);
+    }
+    for (Placed.Divider dv : p.dividers) {
+      divider(dv);
+    }
+    for (Placed.Delay dl : p.delays) {
+      delay(dl);
+    }
+    for (Placed.Ref r : p.refs) {
+      ref(r);
+    }
+    for (Placed.Note n : p.notes) {
+      note(n);
+    }
+    int k = 0;
+    for (Placed.Message msg : p.messages) {
+      k++;
+      message(msg, k);
+    }
+    for (double[] pl : p.pageLines) {
+      out.add(new Line(10, pl[0], p.maxX, pl[0], Stroke.dashed(LINE, 0.5, 2, 2)));
+    }
+  }
+
+  // ---- text helpers
+
+  private List<Element> text(TextLayout l, double ox, double oy, Paint fill) {
+    return TextDrawing.draw(l, ox, oy, fill, m);
+  }
+
+  /** A head's name; each empty line is written as a single space, as the reference output does. */
+  private List<Element> nameText(Placed.Head h, double ox, double oy, Paint fill) {
+    return withBlanks(h.name, text(h.name, ox, oy, fill), ox, oy, fill, true, h.trailingBlank);
+  }
+
+  /**
+   * Adds a one-space text for every empty line of a layout (between lines, and {@code trailing} after the last), at
+   * the block start or, when centred, in the middle of the block.
+   */
+  private List<Element> withBlanks(TextLayout l, List<Element> shown, double ox, double oy, Paint fill,
+      boolean center, int trailing) {
+    if (l.texts().isEmpty()) {
+      return shown;
+    }
+    TextLayout.Text first = l.texts().get(0);
+    double pitch = m.lineHeight(first.font());
+    List<Double> bases = new ArrayList<>();
+    for (TextLayout.Text t : l.texts()) {
+      if (bases.isEmpty() || Math.abs(bases.get(bases.size() - 1) - t.baseline()) > 0.5) {
+        bases.add(t.baseline());
+      }
+    }
+    List<Double> blanks = new ArrayList<>();
+    for (int i = 1; i < bases.size(); i++) {
+      int missing = (int) Math.round((bases.get(i) - bases.get(i - 1)) / pitch) - 1;
+      for (int k = 1; k <= missing; k++) {
+        blanks.add(bases.get(i - 1) + k * pitch);
+      }
+    }
+    for (int k = 1; k <= trailing; k++) {
+      blanks.add(bases.get(bases.size() - 1) + k * pitch);
+    }
+    if (blanks.isEmpty()) {
+      return shown;
+    }
+    List<Element> res = new ArrayList<>(shown);
+    double sp = m.width(" ", first.font());
+    for (double b : blanks) {
+      res.add(new TextRun(center ? ox + (l.width() - sp) / 2 : ox, oy + b, " ", first.font().family(),
+          first.font().size(), fill, false, false, org.hl7.fhir.uml.draw.Decoration.NONE, Double.NaN));
+    }
+    boolean flat = true;
+    for (Element e : res) {
+      flat &= e instanceof TextRun;
+    }
+    if (flat) {
+      res.sort((x, y) -> Double.compare(((TextRun) x).y(), ((TextRun) y).y()));
+    }
+    return res;
+  }
+
+  /** A wrapped label is written word by word, with the spaces as texts of their own. */
+  private List<Element> splitWords(List<Element> in) {
+    List<Element> res = new ArrayList<>();
+    for (Element e : in) {
+      if (e instanceof TextRun t && t.text().contains(" ") && !t.text().isBlank()) {
+        FontSpec f = new FontSpec(t.fontFamily(), t.fontSize(), t.bold(), t.italic());
+        double x = t.x();
+        java.util.regex.Matcher mt = java.util.regex.Pattern.compile(" |[^ ]+").matcher(t.text());
+        while (mt.find()) {
+          String w = mt.group();
+          double wd = m.width(w, f);
+          res.add(new TextRun(x, t.y(), w, t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
+              t.decoration(), w.equals(" ") ? Double.NaN : wd));
+          x += wd;
+        }
+      } else {
+        res.add(e);
+      }
+    }
+    return res;
+  }
+
+  private Paint paintOf(String sourceColor, Paint fallback) {
+    if (sourceColor == null) {
+      return fallback;
+    }
+    java.util.Optional<Fill> f = Fill.parse(sourceColor);
+    if (f.isPresent()) {
+      return SeqStyle.paint(f.get());
+    }
+    return fallback;
+  }
+
+  // ---- banner
+
+  private void banner() {
+    Placed.Banner b = p.banner;
+    out.add(Rect.rounded(8, 8, b.width(), b.height(), 2.5, 2.5, Paint.of("#FFC"),
+        Stroke.of(Paint.of("#FD8"), 3)));
+    double y = 18.64;
+    for (String line : b.lines()) {
+      out.add(new TextRun(15, y, line, "monospace", 10, Paint.BLACK, false, false,
+          org.hl7.fhir.uml.draw.Decoration.NONE, m.width(line, new FontSpec("monospace", 10, false, false))));
+      y += 11.64;
+    }
+  }
+
+  // ---- boxes
+
+  private void box(Placed.BoxFrame b) {
+    Selector sel = st.plain();
+    Paint fill = b.box.color() == null ? st.paint("boxbackgroundcolor", sel, Paint.of("#DDD"))
+        : paintOf(b.box.color(), Paint.of("#DDD"));
+    Paint border = st.paint("boxbordercolor", sel, LINE);
+    out.add(Rect.of(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1, fill, Stroke.of(border, 0.5)));
+    if (b.title != null) {
+      SeqStyle.Look look = st.look("box", sel, 13, true);
+      double ox = b.x1 + ((b.x2 - b.x1) - b.title.layout().width()) / 2;
+      out.addAll(text(b.title.layout(), ox, b.y1 + 5, look.fill()));
+    }
+  }
+
+  // ---- lifelines, heads
+
+  private void lifeline(Placed.Head h) {
+    Selector sel = st.selector(h.stereotype);
+    Paint color = st.paint("lifelinebordercolor", sel, LINE);
+    double thick = st.number("lifelineborderthickness", sel, 0.5);
+    List<Element> kids = new ArrayList<>();
+    Stroke solid = Stroke.dashed(color, thick, 5, 5);
+    Stroke gapStroke = Stroke.dashed(color, thick, 1, 4);
+    double y = h.lifeStart;
+    List<double[]> cuts = new ArrayList<>(h.cuts);
+    cuts.sort((a, b) -> Double.compare(a[0], b[0]));
+    for (double[] c : cuts) {
+      if (c[0] > y) {
+        kids.add(hit(h, y, c[0]));
+        kids.add(new Line(h.x, y, h.x, c[0], solid));
+      }
+      kids.add(new Line(h.x, c[0], h.x, c[1], gapStroke));
+      y = c[1];
+    }
+    kids.add(hit(h, y, h.lifeEnd));
+    kids.add(new Line(h.x, y, h.x, h.lifeEnd, solid));
+    Markers mk = mk("participant-lifeline", h.sourceLine).qualifiedName(h.plainName)
+        .entityUid(uid(h)).id(uid(h) + "-lifeline");
+    out.add(new Group(mk, null, List.of(new Group(Markers.none(), h.tooltip, kids))));
+  }
+
+  private static Rect hit(Placed.Head h, double y1, double y2) {
+    return new Rect(h.x - 3.5, y1, 8, Math.max(0, y2 - y1), 0, 0, Paint.BLACK, Stroke.of(Paint.NONE, 0), 0);
+  }
+
+  private static String uid(Placed.Head h) {
+    return "part" + (h.participant.declarationIndex() + 1);
+  }
+
+  private void head(Placed.Head h, boolean tail) {
+    Participant part = h.participant;
+    Selector sel = st.selector(part.stereotype());
+    boolean actor = h.kind == ParticipantKind.ACTOR;
+    String kindName = h.kind.name().toLowerCase(Locale.ROOT);
+    SeqStyle.Look look = st.look(actor ? "actor" : "participant", sel, 14, false);
+    Paint fill = paintOf(part.color(), st.paint(kindName + "backgroundcolor", sel, Paint.of("#E2E2F0")));
+    Paint border = st.paint(kindName + "bordercolor", sel, LINE);
+    double thick = st.number(kindName + "borderthickness", sel, 0.5);
+    Stroke stroke = Stroke.of(border, thick);
+    double top = tail ? h.tailTop : h.top;
+    double left = h.left;
+    double cx = h.x;
+    double w = h.width;
+    double th = h.name.height();
+    double tw = h.nameWidth;
+    List<Element> kids = new ArrayList<>();
+    double radius = st.number("roundcorner", sel, Double.NaN);
+    double rx = Double.isNaN(radius) ? 2.5 : radius * 0.5;
+    switch (h.kind) {
+      case ACTOR -> {
+        double gt = tail ? top + th : top;
+        double tyy = tail ? top : top + 60;
+        kids.addAll(nameText(h, left + (w - tw) / 2 - 3 + 0, tyy, look.fill()));
+        kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
+        PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
+            .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)
+            .lineTo(cx + 13, gt + 58.5);
+        kids.add(new PathShape(pd, Paint.NONE, stroke));
+      }
+      case BOUNDARY, CONTROL, ENTITY -> {
+        double gt = tail ? top + th : top;
+        double tyy = tail ? top : top + 32;
+        kids.addAll(nameText(h, left + (w - tw) / 2 - 3, tyy, look.fill()));
+        double cy = gt + 16;
+        if (h.kind == ParticipantKind.BOUNDARY) {
+          kids.add(new PathShape(new PathData().moveTo(cx - 20.5, cy - 12).lineTo(cx - 20.5, cy + 12)
+              .moveTo(cx - 20.5, cy).lineTo(cx - 3.5, cy), Paint.NONE, stroke));
+          kids.add(new Ellipse(cx + 8.5, cy, 12, 12, fill, stroke));
+        } else {
+          kids.add(new Ellipse(cx, cy, 12, 12, fill, stroke));
+          if (h.kind == ParticipantKind.CONTROL) {
+            kids.add(new Polygon(List.of(new Point(cx - 4, cy - 12), new Point(cx + 2, cy - 17),
+                new Point(cx, cy - 12), new Point(cx + 2, cy - 7), new Point(cx - 4, cy - 12)), LINE,
+                Stroke.of(LINE, 1).mitred()));
+          } else {
+            kids.add(new Line(cx - 12, cy + 14, cx + 12, cy + 14, stroke));
+          }
+        }
+      }
+      case DATABASE -> {
+        double gt = tail ? top + th : top;
+        double tyy = tail ? top : top + 46;
+        kids.addAll(nameText(h, left + (w - tw) / 2 - 3, tyy, look.fill()));
+        double x0 = cx - 18;
+        double x1 = cx + 18;
+        PathData body = new PathData().moveTo(x0, gt + 10).cubicTo(x0, gt, cx, gt, cx, gt)
+            .cubicTo(cx, gt, x1, gt, x1, gt + 10).lineTo(x1, gt + 36).cubicTo(x1, gt + 46, cx, gt + 46, cx, gt + 46)
+            .cubicTo(cx, gt + 46, x0, gt + 46, x0, gt + 36).lineTo(x0, gt + 10);
+        kids.add(new PathShape(body, fill, stroke));
+        kids.add(new PathShape(new PathData().moveTo(x0, gt + 10).cubicTo(x0, gt + 20, cx, gt + 20, cx, gt + 20)
+            .cubicTo(cx, gt + 20, x1, gt + 20, x1, gt + 10), Paint.NONE, stroke));
+      }
+      case COLLECTIONS -> {
+        double bw = w - 4;
+        double bh = th + 14;
+        kids.add(Rect.of(left + 4, top, bw, bh, fill, stroke));
+        kids.add(Rect.of(left, top + 4, bw, bh, fill, stroke));
+        kids.addAll(nameText(h, left + 7, top + 11, look.fill()));
+      }
+      case QUEUE -> {
+        double t0 = top + 5;
+        double hh = th + 10;
+        double r = left + w;
+        double mid = t0 + hh / 2;
+        if (tail) {
+          t0 = top;
+          mid = t0 + hh / 2;
+        }
+        PathData body = new PathData().moveTo(left + 5, t0).lineTo(r - 5, t0).cubicTo(r, t0, r, mid, r, mid)
+            .cubicTo(r, mid, r, t0 + hh, r - 5, t0 + hh).lineTo(left + 5, t0 + hh)
+            .cubicTo(left, t0 + hh, left, mid, left + 5, t0);
+        kids.add(new PathShape(body, fill, stroke));
+        kids.add(new PathShape(new PathData().moveTo(r - 5, t0).cubicTo(r - 10, t0, r - 10, mid, r - 10, mid)
+            .cubicTo(r - 10, t0 + hh, r - 5, t0 + hh, r - 5, t0 + hh), Paint.NONE, stroke));
+        kids.addAll(nameText(h, left + 5, t0 + 5, look.fill()));
+      }
+      default -> {
+        kids.add(Rect.rounded(left, top, w, h.height, rx, rx, fill, stroke));
+        kids.addAll(nameText(h, left + 7, top + 7, look.fill()));
+      }
+    }
+    if (part.link() != null) {
+      for (org.hl7.fhir.uml.text.Run r : org.hl7.fhir.uml.text.CreoleParser.parseInline(part.link())) {
+        if (r.style().link() != null) {
+          String tip = r.style().link().tooltip();
+          String url = r.style().link().url();
+          kids = new ArrayList<>(List.of(new Anchor(url, tip == null ? url : tip, "_top", kids)));
+          break;
+        }
+      }
+    }
+    String uid = uid(h);
+    Markers mk = mk(tail ? "participant participant-tail" : "participant participant-head", h.sourceLine)
+        .qualifiedName(h.plainName).entityUid(uid).id(uid + (tail ? "-tail" : "-head"));
+    out.add(new Group(mk, null, kids));
+  }
+
+  private void bar(Placed.Bar b) {
+    Paint fill = b.color() == null ? WHITE
+        : paintOf(b.color(), WHITE);
+    List<double[]> cuts = new ArrayList<>();
+    for (Placed.Delay dl : p.delays) {
+      if (dl.y1 > b.y1() && dl.y2 < b.y2() + 0.001 && dl.y1 < b.y2()) {
+        cuts.add(new double[] {dl.y1, dl.y2});
+      }
+    }
+    if (cuts.isEmpty()) {
+      Rect r = Rect.of(b.x(), b.y1(), 10, Math.max(0, b.y2() - b.y1()), fill, Stroke.of(LINE, 1));
+      out.add(new Group(Markers.none(), "", List.of(r)));
+      return;
+    }
+    // a bar that crosses a delay is drawn as open boxes: the cut edges have no border line
+    cuts.sort((a, c) -> Double.compare(a[0], c[0]));
+    List<Element> kids = new ArrayList<>();
+    Stroke line = Stroke.of(LINE, 1);
+    double y = b.y1();
+    for (int i = 0; i <= cuts.size(); i++) {
+      double end = i < cuts.size() ? cuts.get(i)[0] : b.y2();
+      boolean first = i == 0;
+      boolean last = i == cuts.size();
+      kids.add(Rect.of(b.x(), y, 10, Math.max(0, end - y), fill, Stroke.of(fill, 1)));
+      kids.add(new Line(b.x(), y, b.x(), end, line));
+      kids.add(new Line(b.x() + 10, y, b.x() + 10, end, line));
+      if (first) {
+        kids.add(new Line(b.x(), y, b.x() + 10, y, line));
+      }
+      if (last) {
+        kids.add(new Line(b.x(), end, b.x() + 10, end, line));
+      }
+      if (!last) {
+        y = cuts.get(i)[1];
+      }
+    }
+    out.add(new Group(Markers.none(), "", kids));
+  }
+
+  private void cross(Placed.Cross c) {
+    Paint red = Paint.of("#A80036");
+    Stroke s = Stroke.of(red, 2);
+    out.add(new Line(c.x() - 9, c.y() - 9, c.x() + 9, c.y() + 9, s));
+    out.add(new Line(c.x() - 9, c.y() + 9, c.x() + 9, c.y() - 9, s));
+  }
+
+  // ---- messages
+
+  private void message(Placed.Message m, int number) {
+    if (m.hidden) {
+      return;
+    }
+    Selector sel = st.plain();
+    Paint color = m.color != null ? paintOf(m.color, LINE) : st.paint("arrowcolor", sel, LINE);
+    double thick = st.number("arrowthickness", sel, 1);
+    Stroke shaft = m.dotted ? Stroke.dashed(color, thick, 2, 2) : Stroke.of(color, thick);
+    Stroke thin = Stroke.of(color, thick);
+    SeqStyle.Look look = st.look("arrow", sel, 13, false);
+    List<Element> kids = new ArrayList<>();
+    double y = m.y;
+    boolean strict = "strictuml".equalsIgnoreCase(st.string("style", sel));
+    if (m.self) {
+      if (!m.hidden) {
+        drawSelf(m, kids, shaft, color, thick, y, strict);
+      }
+    } else {
+      // markers and heads at the page left end, then the right end
+      if (m.markerL != Tip.Marker.NONE || !m.leftTip.isNone()) {
+        endShape(kids, m.leftTip, m.tipLeft, y, false, color, thick, strict, m.lx);
+      }
+      if (m.markerR != Tip.Marker.NONE || !m.rightTip.isNone()) {
+        endShape(kids, m.rightTip, m.tipRight, y, true, color, thick, strict, m.rx);
+      }
+      kids.add(new Line(m.x1, y, m.x2, y, shaft));
+    }
+    // label
+    double labelY = y;
+    TextLayout lab = m.label == null ? null : m.label.layout();
+    if (m.number != null) {
+      FontSpec nf = look.font().withSize(look.font().size());
+      Placed.Message mm = m;
+      double firstB = lab == null ? 0 : SeqText.firstBaseline(lab);
+      double lastB = lab == null ? 0 : SeqText.lastBaseline(lab);
+      double lh = this.m.lineHeight(look.font());
+      double oy;
+      double numBase;
+      if (lab == null) {
+        oy = y - 4.742 - SeqText.firstBaseline(oneLine(look.font()));
+        numBase = y - 4.742;
+      } else {
+        double top = y - 4.742 - lastB;
+        double firstBase = top + firstB;
+        numBase = (firstBase + (y - 4.742)) / 2;
+      }
+      FontSpec fnum = look.font().withBold(m.numberBold);
+      kids.add(new TextRun(mm.numberX, numBase, mm.number, null, fnum.size(), look.fill(), fnum.bold(), false,
+          org.hl7.fhir.uml.draw.Decoration.NONE, mm.numberWidth));
+      if (lab == null) {
+        kids.add(new TextRun(mm.numberX + mm.numberWidth + 4, numBase, " ", null, look.font().size(), look.fill(),
+            false, false, org.hl7.fhir.uml.draw.Decoration.NONE, Double.NaN));
+      }
+    }
+    if (lab != null) {
+      double top = y - 4.742 - SeqText.lastBaseline(lab);
+      if (m.item != null && responseBelowLabel(m)) {
+        top = y + 13.57 - SeqText.firstBaseline(lab);
+      }
+      double lx = m.labelX + (m.number != null ? m.numberWidth + 4 : 0);
+      List<Element> lt = text(lab, lx, top, look.fill());
+      kids.addAll(p.wrapped ? splitWords(lt) : lt);
+    }
+    Markers mk = mk("message", m.sourceLine);
+    if (m.idFrom != null || m.idTo != null) {
+      // a numbered incoming or outgoing message names its one participant at both ends
+      boolean bare = m.item != null && (m.item.toEnd() == End.UNSPECIFIED || m.item.fromEnd() == End.UNSPECIFIED);
+      boolean both = (m.number != null || p.responseBelow || bare) && (m.idFrom == null || m.idTo == null);
+      mk.ends(both && m.idFrom == null ? m.idTo : m.idFrom, both && m.idTo == null ? m.idFrom : m.idTo);
+    }
+    mk.id("msg" + (number));
+    out.add(new Group(mk, null, kids));
+  }
+
+  private boolean responseBelowLabel(Placed.Message m) {
+    return false;
+  }
+
+  private org.hl7.fhir.uml.text.TextLayout oneLine(FontSpec f) {
+    return org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("A"), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(f, org.hl7.fhir.uml.text.Align.LEFT));
+  }
+
+  private void drawSelf(Placed.Message m, List<Element> kids, Stroke shaft, Paint color, double thick, double y,
+      boolean strict) {
+    double x0 = m.x1;
+    double xo = m.loopOut;
+    double xb = m.loopBack;
+    kids.add(new Line(x0, y, xo, y, shaft));
+    kids.add(new Line(xo, y, xo, y + m.drop, shaft));
+    Tip tip = m.rightTip;
+    // the head sits on the return, pointing left; tip at xb, and the line runs from the tip to the loop
+    double tipX = xb;
+    kids.add(new Line(tip.marker() == Tip.Marker.CROSS ? tipX + 12 : tipX, y + m.drop, xo, y + m.drop, shaft));
+    if (!tip.isNone()) {
+      endShape(kids, tip, tipX, y + m.drop, false, color, thick, strict, xb);
+    }
+  }
+
+  private static double shaftStart(Tip t, double tip) {
+    return switch (t.head()) {
+      case FILLED -> tip + 4;
+      case NONE -> tip;
+      default -> tip + 1;
+    };
+  }
+
+  /** Draws the head and marker at one end of a message; {@code right} tells which end of the shaft it is on. */
+  private void endShape(List<Element> kids, Tip t, double tip, double y, boolean right, Paint color, double thick,
+      boolean strict, double lifeX) {
+    if (Double.isNaN(tip)) {
+      return;
+    }
+    double dir = right ? 1 : -1;
+    Stroke s = Stroke.of(color, thick);
+    Stroke fillStroke = Stroke.of(color, thick).mitred();
+    switch (t.marker()) {
+      case CROSS -> {
+        double cx = tip;
+        Stroke s2 = Stroke.of(color, 2);
+        kids.add(new Line(cx - 5, y - 5, cx + 5, y + 5, s2));
+        kids.add(new Line(cx - 5, y + 5, cx + 5, y - 5, s2));
+        return;
+      }
+      case CIRCLE -> {
+        double cx = lifeX + (right ? -0.5 : -0.5);
+        kids.add(new Ellipse(cx, y - 0.75 + 0.75, 4, 4, Paint.BLACK, Stroke.of(color, 1.5)));
+      }
+      default -> {
+      }
+    }
+    switch (t.head()) {
+      case FILLED -> {
+        List<Point> pts = new ArrayList<>();
+        pts.add(new Point(tip - dir * 10, y - 4));
+        pts.add(new Point(tip, y));
+        pts.add(new Point(tip - dir * 10, y + 4));
+        if (!strict) {
+          pts.add(new Point(tip - dir * 6, y));
+        }
+        kids.add(new Polygon(pts, color, fillStroke));
+      }
+      case THIN -> {
+        kids.add(new Line(tip - dir * 10, y - 4, tip, y, s));
+        kids.add(new Line(tip - dir * 10, y + 4, tip, y, s));
+      }
+      case HALF_UPPER -> kids.add(new Polygon(List.of(new Point(tip - dir * 10, y - 4), new Point(tip, y),
+          new Point(tip - dir * 10, y)), color, fillStroke));
+      case HALF_LOWER -> kids.add(new Polygon(List.of(new Point(tip - dir * 10, y), new Point(tip, y),
+          new Point(tip - dir * 10, y + 4)), color, fillStroke));
+      case THIN_HALF_UPPER -> kids.add(new Line(tip - dir * 10, y - 4, tip, y, s));
+      case THIN_HALF_LOWER -> kids.add(new Line(tip - dir * 10, y + 4, tip, y, s));
+      default -> {
+      }
+    }
+  }
+
+  // ---- notes
+
+  private void note(Placed.Note n) {
+    Selector sel = st.plain();
+    Paint fill = n.item().color() == null ? st.paint("notebackgroundcolor", sel, Paint.of("#FEFFDD"))
+        : paintOf(n.item().color(), Paint.of("#FEFFDD"));
+    Paint border = st.paint("notebordercolor", sel, LINE);
+    Stroke s = Stroke.of(border, 0.5);
+    SeqStyle.Look look = st.look("note", sel, 13, false);
+    List<Element> kids = new ArrayList<>();
+    double x = n.x();
+    double y = n.y();
+    double w = n.width();
+    double h = n.height();
+    switch (n.shape()) {
+      case "hnote" -> {
+        kids.add(new Polygon(List.of(new Point(x + 10, y), new Point(x + w - 10, y), new Point(x + w, y + h / 2),
+            new Point(x + w - 10, y + h), new Point(x + 10, y + h), new Point(x, y + h / 2),
+            new Point(x + 10, y)), fill, s));
+      }
+      case "rnote" -> kids.add(Rect.of(x, y, w, h, fill, s));
+      default -> {
+        kids.add(new PathShape(new PathData().moveTo(x, y).lineTo(x, y + h).lineTo(x + w, y + h)
+            .lineTo(x + w, y + 10).lineTo(x + w - 10, y).lineTo(x, y), fill, s));
+        kids.add(new PathShape(new PathData().moveTo(x + w - 10, y).lineTo(x + w - 10, y + 10)
+            .lineTo(x + w, y + 10).lineTo(x + w - 10, y), fill, s));
+      }
+    }
+    kids.addAll(text(n.text().layout(), n.textX(), n.textY(), look.fill()));
+    out.add(new Group(Markers.none(), "", kids));
+  }
+
+  // ---- groups
+
+  private void frame(Placed.Frame f) {
+    Selector sel = st.plain();
+    Paint border = st.paint("groupbordercolor", sel, Paint.BLACK);
+    double bt = st.number("groupborderthickness", sel, 1.5);
+    Paint tabFill = st.paint("groupbackgroundcolor", sel, Paint.of("#EEE"));
+    SeqStyle.Look head = st.look("groupheader", sel, 13, true);
+    SeqStyle.Look body = st.look("group", sel, 13, false);
+    if (f.item.color() != null && !f.item.tabColor()) {
+      Paint c = paintOf(f.item.color(), Paint.NONE);
+      out.add(Rect.of(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, c, Stroke.of(c, 1)));
+    } else if (f.item.color() != null) {
+      tabFill = paintOf(f.item.color(), tabFill);
+    }
+    Stroke tabStroke = Stroke.of(border, 1.5);
+    double tx = f.x1;
+    double ty = f.y1;
+    double tw = f.tabWidth;
+    double th = f.tabHeight;
+    PathData tab = new PathData().moveTo(tx, ty).lineTo(tx + tw, ty).lineTo(tx + tw, ty + th - 8.311 + 0)
+        .lineTo(tx + tw - 10, ty + th + 1.689 - 1.689 + 0).lineTo(tx, ty + th).lineTo(tx, ty);
+    // the cut: right edge stops 10 above the bottom, then slants to 10 left of the corner
+    PathData tab2 = new PathData().moveTo(tx, ty).lineTo(tx + tw, ty).lineTo(tx + tw, ty + th - 10)
+        .lineTo(tx + tw - 10, ty + th).lineTo(tx, ty + th).lineTo(tx, ty);
+    out.add(new PathShape(tab2, tabFill, tabStroke));
+    out.add(Rect.of(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, Paint.NONE, Stroke.of(border, bt)));
+    FontSpec tf = head.font();
+    if (!f.degenerate) {
+      out.addAll(text(f.tabText.layout(), f.x1 + 15, f.y1 + 13.57 - SeqText.firstBaseline(f.tabText.layout()),
+          head.fill()));
+    }
+    if (f.label != null) {
+      double lx = f.x1 + tw + 15;
+      out.addAll(text(f.label.layout(), lx, f.y1 + 12.63 - SeqText.firstBaseline(f.label.layout()), body.fill()));
+    }
+    for (int i = 0; i < f.elseLines.size(); i++) {
+      double ey = f.elseLines.get(i)[0];
+      out.add(new Line(f.x1, ey, f.x2, ey, Stroke.dashed(border, 1, 2, 2)));
+      Placed.Block b = f.elseTexts.get(i);
+      if (b != null) {
+        out.addAll(text(b.layout(), f.x1 + 5, ey + 12.64 - SeqText.firstBaseline(b.layout()), body.fill()));
+      }
+    }
+  }
+
+  private void ref(Placed.Ref r) {
+    Selector sel = st.plain();
+    Paint border = st.paint("referencebordercolor", sel, Paint.BLACK);
+    Paint bg = st.paint("referencebackgroundcolor", sel, Paint.NONE);
+    Paint headBg = st.paint("referenceheaderbackgroundcolor", sel, Paint.of("#EEE"));
+    SeqStyle.Look look = st.look("reference", sel, 12, false);
+    double w = r.x2 - r.x1;
+    double h = r.y2 - r.y1;
+    out.add(Rect.of(r.x1, r.y1, w, h, bg, Stroke.of(border, 1.5)));
+    PathData tab = new PathData().moveTo(r.x1, r.y1).lineTo(r.x1 + 63, r.y1).lineTo(r.x1 + 63, r.y1 + 7)
+        .lineTo(r.x1 + 53, r.y1 + 17).lineTo(r.x1, r.y1 + 17).lineTo(r.x1, r.y1);
+    out.add(new PathShape(tab, headBg, Stroke.of(border, 2)));
+    FontSpec bold = look.font().withSize(13).withBold(true);
+    TextLayout rl = org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("ref"),
+        m, org.hl7.fhir.uml.text.LayoutOptions.of(bold, org.hl7.fhir.uml.text.Align.LEFT));
+    out.addAll(text(rl, r.x1 + 13, r.y1 + 13.2 - SeqText.firstBaseline(rl), look.fill()));
+    TextLayout lay = r.text.layout();
+    double tx = r.x1 + (w - lay.width()) / 2;
+    out.addAll(text(lay, tx, r.y1 + 17 + 15.6 - SeqText.firstBaseline(lay), look.fill()));
+  }
+
+  private void divider(Placed.Divider dv) {
+    Selector sel = st.plain();
+    Paint fill = st.paint("dividerbackgroundcolor", sel, Paint.of("#EEE"));
+    Paint border = st.paint("dividerbordercolor", sel, Paint.BLACK);
+    SeqStyle.Look look = st.look("divider", sel, 13, true);
+    double right = p.maxX;
+    double mid = dv.y + dv.boxHeight / 2;
+    double l1 = mid - 1;
+    double l2 = mid + 2;
+    out.add(Rect.of(10, l1, right - 10, 3, fill, Stroke.of(fill, 1)));
+    out.add(new Line(10, l1, right, l1, Stroke.of(border, 1)));
+    out.add(new Line(10, l2, right, l2, Stroke.of(border, 1)));
+    if (dv.text != null) {
+      double bx = 10 + (right - 10 - dv.boxWidth) / 2;
+      out.add(Rect.of(bx, dv.y, dv.boxWidth, dv.boxHeight, fill, Stroke.of(border, 2)));
+      out.addAll(text(dv.text.layout(), bx + 6, dv.y + 4, look.fill()));
+    }
+  }
+
+  private void delay(Placed.Delay dl) {
+    if (dl.text == null) {
+      return;
+    }
+    Selector sel = st.plain();
+    SeqStyle.Look look = st.look("delay", sel, 11, false);
+    double mid = (p.maxX + 10) / 2 - 5;
+    if (!p.heads.isEmpty()) {
+      mid = (p.heads.get(0).x + p.heads.get(p.heads.size() - 1).x) / 2;
+    }
+    double ox = mid - dl.textWidth / 2;
+    out.addAll(text(dl.text.layout(), ox, dl.y1 + 14, look.fill()));
+  }
+
+  @SuppressWarnings("unused")
+  private static Anchor unused() {
+    return null;
+  }
+}
