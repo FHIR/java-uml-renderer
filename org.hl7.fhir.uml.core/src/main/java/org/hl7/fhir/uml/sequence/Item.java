@@ -117,9 +117,13 @@ public sealed interface Item {
   }
 
   /** One branch of a group: the first has the group's own condition, later ones come from {@code else}. */
-  record Branch(String condition, List<Item> items, SourceLine source) {
+  record Branch(String condition, List<Item> items, SourceLine source, String color) {
     public Branch {
       items = List.copyOf(items);
+    }
+
+    public Branch(String condition, List<Item> items, SourceLine source) {
+      this(condition, items, source, null);
     }
   }
 

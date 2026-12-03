@@ -39,9 +39,69 @@ public final class Paint {
   public static final Paint WHITE = new Paint("#FFF");
 
   private final String text;
+  private final Paint to;
+  private final char direction;
+  private final double opacity;
 
   private Paint(String text) {
     this.text = text;
+    this.to = null;
+    this.direction = 0;
+    this.opacity = 1;
+  }
+
+  private Paint(Paint from, Paint to, char direction) {
+    this.text = from.text;
+    this.to = to;
+    this.direction = direction;
+    this.opacity = from.opacity;
+  }
+
+  private Paint(Paint plain, double opacity) {
+    this.text = plain.text;
+    this.to = null;
+    this.direction = 0;
+    this.opacity = opacity;
+  }
+
+  /** The same colour with an alpha (0 to 1) that fills write as {@code fill-opacity}; 1 or more gives the colour. */
+  public Paint withOpacity(double alpha) {
+    if (isNone() || isGradient() || alpha >= 1) {
+      return this;
+    }
+    return new Paint(this, Math.max(0, alpha));
+  }
+
+  /** Alpha of a fill in this paint, 1 when opaque. */
+  public double opacity() {
+    return opacity;
+  }
+
+  /**
+   * A two-colour linear gradient. {@code direction} is the author's separator: {@code -} top to bottom, {@code |}
+   * left to right, {@code /} bottom-left to top-right, backslash top-left to bottom-right. Where a plain colour is
+   * needed ({@link #text()}) a gradient reads as its first colour; only fills draw the gradient.
+   */
+  public static Paint gradient(Paint from, Paint to, char direction) {
+    if (from == null || to == null || from.isNone() || to.isNone() || from.isGradient() || to.isGradient()) {
+      throw new IllegalArgumentException("a gradient needs two plain colours");
+    }
+    return new Paint(from, to, direction);
+  }
+
+  /** True for a gradient paint. */
+  public boolean isGradient() {
+    return to != null;
+  }
+
+  /** The second colour of a gradient, else null. */
+  public Paint gradientTo() {
+    return to;
+  }
+
+  /** The gradient direction character, or 0. */
+  public char gradientDirection() {
+    return direction;
   }
 
   /**
@@ -100,12 +160,13 @@ public final class Paint {
 
   @Override
   public boolean equals(Object o) {
-    return o instanceof Paint p && p.text.equals(text);
+    return o instanceof Paint p && p.text.equals(text) && java.util.Objects.equals(p.to, to)
+        && p.direction == direction && p.opacity == opacity;
   }
 
   @Override
   public int hashCode() {
-    return text.hashCode();
+    return text.hashCode() * 31 + (to == null ? 0 : to.hashCode());
   }
 
   @Override

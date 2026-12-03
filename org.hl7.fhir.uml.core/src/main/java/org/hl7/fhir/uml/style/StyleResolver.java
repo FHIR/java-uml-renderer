@@ -88,6 +88,28 @@ public final class StyleResolver {
     }
   }
 
+  /**
+   * A number the document or theme sets (not the default look), trying {@code name} then {@code fallback} in each
+   * layer; empty when neither is set or the value is not a number.
+   */
+  public OptionalDouble userNumber(String name, String fallback, Selector sel) {
+    for (SkinparamStore layer : new SkinparamStore[] {skinparams, theme}) {
+      Optional<String> v = inLayer(layer, name, sel);
+      if (v.isEmpty() && fallback != null) {
+        v = inLayer(layer, fallback, sel);
+      }
+      if (v.isPresent()) {
+        try {
+          double d = Double.parseDouble(v.get().strip());
+          return Double.isFinite(d) ? OptionalDouble.of(d) : OptionalDouble.empty();
+        } catch (NumberFormatException e) {
+          return OptionalDouble.empty();
+        }
+      }
+    }
+    return OptionalDouble.empty();
+  }
+
   public boolean bool(String name, Selector sel, boolean dflt) {
     Optional<String> v = string(name, sel);
     if (v.isEmpty()) {

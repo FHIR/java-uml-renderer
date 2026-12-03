@@ -114,7 +114,7 @@ public final class SequenceRenderer {
         CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
             FurnitureMetrics.SEQUENCE);
-        DisplayList list = fr.list();
+        DisplayList list = withBackgroundRect(fr.list(), settings);
         docs.add(SvgWriter.write(list, fr.options("")));
       }
     } catch (SequenceLayout.LayoutTimeout e) {
@@ -130,6 +130,19 @@ public final class SequenceRenderer {
       out.add(new Page(i, docs.get(i).text()));
     }
     return new Result(ParseResult.Outcome.SEQUENCE, out, issues);
+  }
+
+  /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
+  private static DisplayList withBackgroundRect(DisplayList l, CommonSettings settings) {
+    if (settings.backgroundIsDefault() || l.background() == null || l.background().isNone()) {
+      return l;
+    }
+    List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>();
+    els.add(org.hl7.fhir.uml.draw.Rect.of(0, 0, l.width(), l.height(), l.background(),
+        org.hl7.fhir.uml.draw.Stroke.of(org.hl7.fhir.uml.draw.Paint.NONE, 0)));
+    els.addAll(l.elements());
+    return new DisplayList(l.diagramType(), l.width(), l.height(), l.background(), els, l.exactWidth(),
+        l.exactHeight());
   }
 
   private static CommonCommands pageCommands(CommonCommands c, SequenceDiagram d, int page) {
@@ -227,8 +240,8 @@ public final class SequenceRenderer {
         out.add("end legend");
       }
       case "skinparam" -> {
-        if (!dv.option().isEmpty()) {
-          out.add("skinparam " + dv.option() + " {");
+        if (!dv.option().isEmpty() || dv.text().isEmpty()) {
+          out.add(("skinparam " + dv.option()).strip() + " {");
           out.addAll(dv.body());
           out.add("}");
         } else {

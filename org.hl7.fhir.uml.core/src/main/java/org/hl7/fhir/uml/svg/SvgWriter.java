@@ -61,6 +61,8 @@ public final class SvgWriter {
   private final SvgOptions options;
   private final StringBuilder out = new StringBuilder(4096);
   private final List<String> warnings = new ArrayList<>();
+  private final java.util.Map<String, String> gradientIds = new java.util.LinkedHashMap<>();
+  private final StringBuilder gradients = new StringBuilder();
 
   private SvgWriter(SvgOptions options) {
     this.options = options;
@@ -109,11 +111,14 @@ public final class SvgWriter {
     rawAttr("zoomAndPan", "magnify");
     rawAttr("preserveAspectRatio", "none");
     rawAttr("contentStyleType", "text/css");
-    out.append(">\n<defs/>\n<g font-family=\"sans-serif\" lengthAdjust=\"spacing\">\n");
+    out.append(">\n");
+    int headEnd = out.length();
+    out.append("<g font-family=\"sans-serif\" lengthAdjust=\"spacing\">\n");
     for (Element e : list.elements()) {
       element(e, 0);
     }
     out.append("</g>\n</svg>");
+    out.insert(headEnd, gradients.length() == 0 ? "<defs/>\n" : "<defs>" + gradients + "</defs>\n");
   }
 
   private double size(double v, String what) {
@@ -324,7 +329,34 @@ public final class SvgWriter {
   }
 
   private void fill(Paint p) {
+    if (p != null && p.isGradient()) {
+      rawAttr("fill", "url(#" + gradientId(p) + ")");
+      return;
+    }
     rawAttr("fill", p == null ? "none" : p.text());
+    if (p != null && p.opacity() < 1) {
+      num("fill-opacity", p.opacity());
+    }
+  }
+
+  /** Registers the gradient (once per distinct paint) and returns its id. */
+  private String gradientId(Paint p) {
+    String key = p.text() + ">" + p.gradientTo().text() + p.gradientDirection();
+    String id = gradientIds.get(key);
+    if (id == null) {
+      id = options.idPrefix() + "g" + (gradientIds.size() + 1);
+      gradientIds.put(key, id);
+      String coords = switch (p.gradientDirection()) {
+        case '|' -> "x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"50%\"";
+        case '/' -> "x1=\"0%\" y1=\"100%\" x2=\"100%\" y2=\"0%\"";
+        case '\\' -> "x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"";
+        default -> "x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\"";
+      };
+      gradients.append("<linearGradient ").append(coords).append(" id=\"").append(id)
+          .append("\"><stop stop-color=\"").append(p.text()).append("\" offset=\"0%\"/><stop stop-color=\"")
+          .append(p.gradientTo().text()).append("\" offset=\"100%\"/></linearGradient>");
+    }
+    return id;
   }
 
   private void stroke(Stroke s) {

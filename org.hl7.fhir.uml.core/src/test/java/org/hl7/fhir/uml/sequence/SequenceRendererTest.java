@@ -99,6 +99,82 @@ class SequenceRendererTest {
   }
 
   @Test
+  void anUnnamedSkinparamBlockIsApplied() {
+    String s = svg("skinparam {\nParticipantBackgroundColor #123456\n}\nA -> B : x");
+    assertTrue(s.contains("fill=\"#123456\""));
+  }
+
+  @Test
+  void defaultFontSizeReachesNotesAndRefs() {
+    String s = svg("skinparam defaultFontSize 20\nA -> B : x\nnote over B : n\nref over A : r");
+    assertTrue(s.contains("font-size=\"20\"") && !s.contains("font-size=\"13\""), s);
+  }
+
+  @Test
+  void roundCornerRoundsGroupFramesAndNotes() {
+    String s = svg("skinparam roundCorner 10\nA -> B : x\nopt c\nB -> A : y\nend\nnote over A : n");
+    assertTrue(s.contains("rx=\"5\""));
+    assertTrue(s.contains("A5,5,0,0,1"), s);
+  }
+
+  @Test
+  void aGradientNoteFillBecomesALinearGradient() {
+    String s = svg("skinparam noteBackgroundColor #e0e5f0-#d1d9e6\nA -> B : x\nnote over A : n");
+    assertTrue(s.contains("<linearGradient"), s);
+    assertTrue(s.contains("fill=\"url(#"), s);
+  }
+
+  @Test
+  void aPageColourIsAlsoDrawnAsARectangle() {
+    String s = svg("skinparam backgroundColor #f5f5f5\nA -> B : x");
+    assertTrue(s.contains("<rect x=\"0\" y=\"0\""), s);
+  }
+
+  @Test
+  void multiLevelAutonumbersAreCounted() {
+    String s = svg("autonumber 1.1.1\nA -> B : a\nautonumber inc A\nA -> B : b\nautonumber inc B\nA -> B : c");
+    assertTrue(s.contains(">1.1.1</text>") && s.contains(">2.1.1</text>") && s.contains(">2.2.1</text>"), s);
+  }
+
+  @Test
+  void aNumberFormatWithoutDigitsShowsThePlainNumberAndColours() {
+    String s = svg("autonumber \"<b>\"\nA -> B : a");
+    assertTrue(s.contains("font-weight=\"700\"") && s.contains(">1</text>"), s);
+    String c = svg("autonumber \"<font color=red><b>00\"\nA -> B : a");
+    assertTrue(c.contains("fill=\"#F00\"") && c.contains(">01</text>"), c);
+  }
+
+  @Test
+  void participantIdsKeepOnlyPlainCharactersInQualifiedNames() {
+    String s = svg("participant \"Eigene Gemeinschaft\\nA\"\nparticipant \"Caf\u00e9\"\n\"Eigene Gemeinschaft\\nA\" -> \"Caf\u00e9\" : m");
+    assertTrue(s.contains("data-qualified-name=\"Eigene Gemeinschaft.nA\""), s);
+    assertTrue(s.contains("data-qualified-name=\"Caf.\""), s);
+  }
+
+  @Test
+  void actorStylesAwesomeAndHollowDrawTheirFigures() {
+    String awe = svg("skinparam actorStyle awesome\nactor A\nA -> B : x");
+    assertTrue(awe.contains("rx=\"16\" ry=\"16\""), awe);
+    String hol = svg("skinparam actorStyle hollow\nactor A\nA -> B : x");
+    assertTrue(hol.contains("rx=\"4.5\" ry=\"4.5\""), hol);
+  }
+
+  @Test
+  void elseColoursFillTheirBranchesWithTheColourAlpha() {
+    String s = svg("A -> B : x\ngroup #0F9ED525 alt: one\nB -> A : y\nelse #E9713235 two\nA -> B : z\nend");
+    assertTrue(s.contains("fill=\"#E97132\" fill-opacity=\"0.208\""), s);
+    assertTrue(s.contains("fill=\"#0F9ED5\" fill-opacity=\"0.145\""), s);
+  }
+
+  @Test
+  void aBoxReachesTheLifelineEnd() {
+    String s = svg("box \"b\"\nparticipant A\nend box\nA -> A : x\nA -> A : y");
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<rect [^>]*height=\"([0-9.]+)\" fill=\"#DDD\"").matcher(s);
+    assertTrue(m.find());
+    assertTrue(Double.parseDouble(m.group(1)) > 100, s);
+  }
+
+  @Test
   void anotherDiagramKindIsNotRenderedHere() {
     SequenceRenderer.Result r = render("class A\nclass B");
     assertTrue(r.pages().isEmpty());
