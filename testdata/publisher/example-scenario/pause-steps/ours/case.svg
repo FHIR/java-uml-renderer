@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:232px;height:445px;background:#FFF;" width="232px" height="445px" viewBox="0 0 232 445" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="2">
+<text x="90.477" y="28.535" fill="#000" font-size="14" textLength="50.046" font-weight="700">Pauses</text>
+</g>
+<g class="participant-lifeline" data-qualified-name="Nurse" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
+<g>
+<title>Nurse</title>
+<rect x="29.348" y="123.977" width="8" height="68.621" fill="#000" fill-opacity="0"/>
+<line x1="32.848" y1="123.977" x2="32.848" y2="192.598" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<line x1="32.848" y1="192.598" x2="32.848" y2="233.543" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:1,4;"/>
+<rect x="29.348" y="233.543" width="8" height="29.311" fill="#000" fill-opacity="0"/>
+<line x1="32.848" y1="233.543" x2="32.848" y2="262.853" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<line x1="32.848" y1="262.853" x2="32.848" y2="303.798" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:1,4;"/>
+<rect x="29.348" y="303.798" width="8" height="53.311" fill="#000" fill-opacity="0"/>
+<line x1="32.848" y1="303.798" x2="32.848" y2="357.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="MAP" data-entity-uid="part2" id="part2-lifeline" data-source-line="4">
+<g>
+<title>Nurse's Tablet</title>
+<rect x="162.782" y="123.977" width="8" height="68.621" fill="#000" fill-opacity="0"/>
+<line x1="166.282" y1="123.977" x2="166.282" y2="192.598" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<line x1="166.282" y1="192.598" x2="166.282" y2="233.543" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:1,4;"/>
+<rect x="162.782" y="233.543" width="8" height="29.311" fill="#000" fill-opacity="0"/>
+<line x1="166.282" y1="233.543" x2="166.282" y2="262.853" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<line x1="166.282" y1="262.853" x2="166.282" y2="303.798" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:1,4;"/>
+<rect x="162.782" y="303.798" width="8" height="53.311" fill="#000" fill-opacity="0"/>
+<line x1="166.282" y1="303.798" x2="166.282" y2="357.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="Nurse" data-entity-uid="part1" id="part1-head" data-source-line="3">
+<a target="_top" href="#a_Nurse" xlink:href="#a_Nurse" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="The Nurse" xlink:title="The Nurse">
+<text x="10" y="121.023" fill="#00F" font-size="14" textLength="39.696" text-decoration="underline">Nurse</text>
+</a>
+<ellipse cx="32.848" cy="55.988" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M32.848,63.988 L32.848,90.988 M19.848,71.988 L45.848,71.988 M32.848,90.988 L19.848,105.988 M32.848,90.988 L45.848,105.988" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="MAP" data-entity-uid="part2" id="part2-head" data-source-line="4">
+<rect x="110.808" y="92.488" width="110.947" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_MAP" xlink:href="#a_MAP" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="The entity that receives the Administration Requests to show the nurse to perform them" xlink:title="The entity that receives the Administration Requests to show the nurse to perform them">
+<text x="117.808" y="113.023" fill="#00F" font-size="14" textLength="96.947" text-decoration="underline">Nurse's Tablet</text>
+</a>
+</g>
+<g class="participant participant-tail" data-qualified-name="Nurse" data-entity-uid="part1" id="part1-tail" data-source-line="3">
+<a target="_top" href="#a_Nurse" xlink:href="#a_Nurse" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="The Nurse" xlink:title="The Nurse">
+<text x="10" y="370.644" fill="#00F" font-size="14" textLength="39.696" text-decoration="underline">Nurse</text>
+</a>
+<ellipse cx="32.848" cy="382.097" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M32.848,390.097 L32.848,417.097 M19.848,398.097 L45.848,398.097 M32.848,417.097 L19.848,432.097 M32.848,417.097 L45.848,432.097" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="MAP" data-entity-uid="part2" id="part2-tail" data-source-line="4">
+<rect x="110.808" y="357.109" width="110.947" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_MAP" xlink:href="#a_MAP" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="The entity that receives the Administration Requests to show the nurse to perform them" xlink:title="The entity that receives the Administration Requests to show the nurse to perform them">
+<text x="117.808" y="377.644" fill="#00F" font-size="14" textLength="96.947" text-decoration="underline">Nurse's Tablet</text>
+</a>
+</g>
+<path d="M16.848,135.977 L95.021,135.977 L95.021,143.287 L85.021,153.287 L16.848,153.287 L16.848,135.977" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="16.848" y="135.977" width="165.434" height="197.132" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="31.848" y="149.547" fill="#000" font-size="13" textLength="28.888" font-weight="700">Wait</text>
+<a target="_top" href="#node1" xlink:href="#node1" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Steps with pauses" xlink:title="Steps with pauses">
+<text x="110.021" y="148.607" fill="#00F" font-size="11" textLength="38.033" font-weight="700" text-decoration="underline">details</text>
+</a>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="7">
+<polygon points="154.282,180.598,164.282,184.598,154.282,188.598,158.282,184.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="32.848" y1="184.598" x2="160.282" y2="184.598" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="#node2" xlink:href="#node2" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Begin" xlink:title="Begin">
+<text x="39.848" y="179.856" fill="#00F" font-size="13" textLength="29.225" text-decoration="underline">Start</text>
+</a>
+<text x="73.186" y="179.856" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_a" xlink:href="#i_a" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_a" xlink:title="#i_a">
+<text x="77.414" y="179.856" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="126.671" y="179.856" fill="#000" font-size="13">)</text>
+</g>
+<text x="68.004" y="217.232" fill="#000" font-size="11" textLength="63.121">time passes</text>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="9">
+<polygon points="43.848,250.853,33.848,254.853,43.848,258.853,39.848,254.853" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="37.848" y1="254.853" x2="165.282" y2="254.853" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="#node3" xlink:href="#node3" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Reminder" xlink:title="Reminder">
+<text x="49.848" y="250.111" fill="#00F" font-size="13" textLength="47.607" text-decoration="underline">Remind</text>
+</a>
+<text x="101.569" y="250.111" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_b" xlink:href="#i_b" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_b" xlink:title="#i_b">
+<text x="105.796" y="250.111" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="155.054" y="250.111" fill="#000" font-size="13">)</text>
+</g>
+<text x="68.004" y="287.488" fill="#000" font-size="11" textLength="63.121">time passes</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg3" data-source-line="11">
+<polygon points="154.282,321.109,164.282,325.109,154.282,329.109,158.282,325.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="32.848" y1="325.109" x2="160.282" y2="325.109" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="#node4" xlink:href="#node4" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Finish" xlink:title="Finish">
+<text x="39.848" y="320.367" fill="#00F" font-size="13" textLength="33.033" text-decoration="underline">Done</text>
+</a>
+<text x="76.995" y="320.367" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_c" xlink:href="#i_c" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_c" xlink:title="#i_c">
+<text x="81.222" y="320.367" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="130.48" y="320.367" fill="#000" font-size="13">)</text>
+</g>
+</g>
+</svg>

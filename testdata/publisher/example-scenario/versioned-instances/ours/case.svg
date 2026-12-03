@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:228px;height:273px;background:#FFF;" width="228px" height="273px" viewBox="0 0 228 273" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="2">
+<text x="40.766" y="28.535" fill="#000" font-size="14" textLength="145.469" font-weight="700">Versioned Instances</text>
+</g>
+<g class="participant-lifeline" data-qualified-name="S" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
+<g>
+<title>Source</title>
+<rect x="36.264" y="78.977" width="8" height="151.242" fill="#000" fill-opacity="0"/>
+<line x1="39.764" y1="78.977" x2="39.764" y2="230.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="T" data-entity-uid="part2" id="part2-lifeline" data-source-line="4">
+<g>
+<title>Target</title>
+<rect x="184.384" y="78.977" width="8" height="151.242" fill="#000" fill-opacity="0"/>
+<line x1="187.884" y1="78.977" x2="187.884" y2="230.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="S" data-entity-uid="part1" id="part1-head" data-source-line="3">
+<rect x="10" y="47.488" width="59.527" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_S" xlink:href="#a_S" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Source system" xlink:title="Source system">
+<text x="17" y="68.023" fill="#00F" font-size="14" textLength="45.527" text-decoration="underline">Source</text>
+</a>
+</g>
+<g class="participant participant-head" data-qualified-name="T" data-entity-uid="part2" id="part2-head" data-source-line="4">
+<rect x="158.845" y="47.488" width="58.078" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_T" xlink:href="#a_T" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Target system" xlink:title="Target system">
+<text x="165.845" y="68.023" fill="#00F" font-size="14" textLength="44.078" text-decoration="underline">Target</text>
+</a>
+</g>
+<g class="participant participant-tail" data-qualified-name="S" data-entity-uid="part1" id="part1-tail" data-source-line="3">
+<rect x="10" y="230.219" width="59.527" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_S" xlink:href="#a_S" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Source system" xlink:title="Source system">
+<text x="17" y="250.754" fill="#00F" font-size="14" textLength="45.527" text-decoration="underline">Source</text>
+</a>
+</g>
+<g class="participant participant-tail" data-qualified-name="T" data-entity-uid="part2" id="part2-tail" data-source-line="4">
+<rect x="158.845" y="230.219" width="58.078" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="#a_T" xlink:href="#a_T" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Target system" xlink:title="Target system">
+<text x="165.845" y="250.754" fill="#00F" font-size="14" textLength="44.078" text-decoration="underline">Target</text>
+</a>
+</g>
+<g>
+<title></title>
+<rect x="182.884" y="168.908" width="10" height="29.311" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<path d="M23.764,90.977 L120.376,90.977 L120.376,98.287 L110.376,108.287 L23.764,108.287 L23.764,90.977" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="23.764" y="90.977" width="185.12" height="115.242" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="38.764" y="104.547" fill="#000" font-size="13" textLength="47.328" font-weight="700">Update</text>
+<a target="_top" href="#node1" xlink:href="#node1" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Send versions" xlink:title="Send versions">
+<text x="135.376" y="103.607" fill="#00F" font-size="11" textLength="38.033" font-weight="700" text-decoration="underline">details</text>
+</a>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="7">
+<polygon points="175.884,135.598,185.884,139.598,175.884,143.598,179.884,139.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="39.764" y1="139.598" x2="181.884" y2="139.598" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="#node2" xlink:href="#node2" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="First version" xlink:title="First version">
+<text x="46.764" y="134.856" fill="#00F" font-size="13" textLength="49.556" text-decoration="underline">Send v1</text>
+</a>
+<text x="100.433" y="134.856" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_docv_doc-v1" xlink:href="#i_docv_doc-v1" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_docv_doc-v1" xlink:title="#i_docv_doc-v1">
+<text x="104.661" y="134.856" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="153.918" y="134.856" fill="#000" font-size="13">)</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="8">
+<polygon points="170.884,164.908,180.884,168.908,170.884,172.908,174.884,168.908" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="39.764" y1="168.908" x2="176.884" y2="168.908" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="#node3" xlink:href="#node3" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Second version" xlink:title="Second version">
+<text x="46.764" y="164.166" fill="#00F" font-size="13" textLength="49.556" text-decoration="underline">Send v2</text>
+</a>
+<text x="100.433" y="164.166" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_docv_doc-v2" xlink:href="#i_docv_doc-v2" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_docv_doc-v2" xlink:title="#i_docv_doc-v2">
+<text x="104.661" y="164.166" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="153.918" y="164.166" fill="#000" font-size="13">)</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg3" data-source-line="10">
+<polygon points="50.764,194.219,40.764,198.219,50.764,202.219,46.764,198.219" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.764" y1="198.219" x2="181.884" y2="198.219" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+<a target="_top" href="#node3" xlink:href="#node3" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="Second version" xlink:title="Second version">
+<text x="56.764" y="193.477" fill="#00F" font-size="13" textLength="57.294" text-decoration="underline">response</text>
+</a>
+<text x="118.171" y="193.477" fill="#000" font-size="13">(</text>
+<a target="_top" href="#i_ack" xlink:href="#i_ack" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="#i_ack" xlink:title="#i_ack">
+<text x="122.398" y="193.477" fill="#00F" font-size="13" textLength="49.258" text-decoration="underline">payload</text>
+</a>
+<text x="171.656" y="193.477" fill="#000" font-size="13">)</text>
+</g>
+</g>
+</svg>

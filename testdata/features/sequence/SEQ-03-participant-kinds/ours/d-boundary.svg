@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:103px;height:165px;background:#FFF;" width="103px" height="165px" viewBox="0 0 103 165" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="18.33" y="58.488" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="21.83" y1="58.488" x2="21.83" y2="105.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Bnd" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>Bnd</title>
+<rect x="64.659" y="58.488" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="68.159" y1="58.488" x2="68.159" y2="105.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="27" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="47.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Bnd" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<text x="52.383" y="55.535" fill="#000" font-size="14" textLength="25.553">Bnd</text>
+<path d="M47.659,14 L47.659,38 M47.659,26 L64.659,26" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<ellipse cx="76.659" cy="26" rx="12" ry="12" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="105.799" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="126.334" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Bnd" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<text x="52.383" y="119.334" fill="#000" font-size="14" textLength="25.553">Bnd</text>
+<path d="M47.659,126.287 L47.659,150.287 M47.659,138.287 L64.659,138.287" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<ellipse cx="76.659" cy="138.287" rx="12" ry="12" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="56.159,83.799,66.159,87.799,56.159,91.799,60.159,87.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="87.799" x2="62.159" y2="87.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="28.83" y="83.057" fill="#000" font-size="13">q</text>
+</g>
+</g>
+</svg>

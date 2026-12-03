@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:105px;height:148px;background:#FFF;" width="105px" height="148px" viewBox="0 0 105 148" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>B</title>
+<rect x="17.526" y="57.977" width="8" height="32" fill="#000" fill-opacity="0"/>
+<line x1="21.026" y1="57.977" x2="21.026" y2="89.977" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>Name</title>
+<rect x="65.025" y="57.977" width="8" height="32" fill="#000" fill-opacity="0"/>
+<line x1="68.525" y1="57.977" x2="68.525" y2="89.977" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="10" y="26.488" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="47.023" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="42.053" y="10" width="52.944" height="46.977" fill="#90EE90" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="57.622" y="30.535" fill="#000" font-size="14" textLength="21.807" font-style="italic">«s»</text>
+<text x="49.053" y="47.023" fill="#000" font-size="14" textLength="38.944">Name</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="10" y="89.977" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="110.512" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="42.053" y="89.977" width="52.944" height="46.977" fill="#90EE90" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="57.622" y="110.512" fill="#000" font-size="14" textLength="21.807" font-style="italic">«s»</text>
+<text x="49.053" y="127" fill="#000" font-size="14" textLength="38.944">Name</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="32.026,67.977,22.026,71.977,32.026,75.977,28.026,71.977" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="26.026" y1="71.977" x2="67.525" y2="71.977" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:523px;height:160px;background:#FFF;" width="523px" height="160px" viewBox="0 0 523 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="284.279" y="41.488" width="8" height="76.621" fill="#000" fill-opacity="0"/>
+<line x1="287.779" y1="41.488" x2="287.779" y2="118.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="275.95" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="282.95" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="275.95" y="118.109" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="282.95" y="138.645" fill="#000" font-size="14">A</text>
+</g>
+<g class="message" data-entity-2="part1" id="msg1" data-source-line="1">
+<polygon points="275.779,66.799,285.779,70.799,275.779,74.799,279.779,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="10" y1="70.799" x2="281.779" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="17" y="66.057" fill="#000" font-size="13" textLength="253.779">a very long label coming in from the left</text>
+</g>
+<g class="message" data-entity-1="part1" id="msg2" data-source-line="2">
+<polygon points="502.809,96.109,512.809,100.109,502.809,104.109,506.809,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="287.779" y1="100.109" x2="508.809" y2="100.109" style="stroke:#181818;stroke-width:1;"/>
+<text x="294.779" y="95.367" fill="#000" font-size="13" textLength="203.03">a very long label going out right</text>
+</g>
+</g>
+</svg>

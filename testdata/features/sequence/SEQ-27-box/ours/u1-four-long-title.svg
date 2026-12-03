@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:394px;height:132px;background:#FFF;" width="394px" height="132px" viewBox="0 0 394 132" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="11" width="361.227" height="106.287" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="43" y="23.568" fill="#000" font-size="13" textLength="307.227" font-weight="700">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</text>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>A</title>
+<rect x="143" y="61.799" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="146.5" y1="61.799" x2="146.5" y2="79.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>B</title>
+<rect x="175.856" y="61.799" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="179.356" y1="61.799" x2="179.356" y2="79.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="C" data-entity-uid="part3" id="part3-lifeline" data-source-line="4">
+<g>
+<title>C</title>
+<rect x="208.726" y="61.799" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="212.226" y1="61.799" x2="212.226" y2="79.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="D" data-entity-uid="part4" id="part4-lifeline" data-source-line="5">
+<g>
+<title>D</title>
+<rect x="242.813" y="61.799" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="246.313" y1="61.799" x2="246.313" y2="79.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="134.671" y="30.311" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="141.671" y="50.846" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="168.33" y="30.311" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="175.33" y="50.846" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-head" data-qualified-name="C" data-entity-uid="part3" id="part3-head" data-source-line="4">
+<rect x="200.383" y="30.311" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="207.383" y="50.846" fill="#000" font-size="14">C</text>
+</g>
+<g class="participant participant-head" data-qualified-name="D" data-entity-uid="part4" id="part4-head" data-source-line="5">
+<rect x="234.069" y="30.311" width="24.486" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="241.069" y="50.846" fill="#000" font-size="14">D</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="134.671" y="79.799" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="141.671" y="100.334" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="168.33" y="79.799" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="175.33" y="100.334" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="C" data-entity-uid="part3" id="part3-tail" data-source-line="4">
+<rect x="200.383" y="79.799" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="207.383" y="100.334" fill="#000" font-size="14">C</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="D" data-entity-uid="part4" id="part4-tail" data-source-line="5">
+<rect x="234.069" y="79.799" width="24.486" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="241.069" y="100.334" fill="#000" font-size="14">D</text>
+</g>
+</g>
+</svg>

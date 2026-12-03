@@ -57,6 +57,14 @@ class SequenceSuiteTest {
     return ((Number) run.scorecard().totals().get(key)).intValue();
   }
 
+  /** {@code -Dconformance.approve} rewrites the committed {@code ours/} snapshots; otherwise they must match. */
+  private static void assertSnapshots(Path suiteRoot, Path oursRoot) throws IOException {
+    boolean approve = System.getProperty("conformance.approve") != null;
+    List<String> problems = SequenceSuite.snapshots(suiteRoot, oursRoot, approve);
+    assertTrue(problems.isEmpty(),
+        "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+  }
+
   @Test
   void publisherSuitePassesTiersZeroToTwo() throws IOException {
     Path root = repoRoot().resolve("testdata/publisher");
@@ -64,6 +72,7 @@ class SequenceSuiteTest {
     SequenceSuite.deleteTree(ours);
     SequenceSuite.renderCases(root, ours);
     SuiteRunner.Run run = SequenceSuite.compare("publisher", root, ours, OUT, false);
+    assertSnapshots(root, ours);
     int cases = total(run, "cases");
     assertTrue(cases > 0);
     assertEquals(cases, total(run, "t0"));
@@ -78,10 +87,12 @@ class SequenceSuiteTest {
     SequenceSuite.deleteTree(ours);
     SequenceSuite.renderCases(root, ours);
     SuiteRunner.Run run = SequenceSuite.compare("features-sequence", root, ours, OUT, false);
-    // floors are the first accepted result (case files, a file passes when all its images do)
+    assertSnapshots(root, ours);
+    // floors are the accepted result (case files, a file passes when all its images do); T0 stops at 36 and T1 at
+    // 36 because the oracle draws SEQ-04/06/11/25 probes as class, state or description diagrams (decision 0090)
     assertTrue(total(run, "t0") >= 36, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 32, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 20, "T2 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 36, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 24, "T2 " + run.scorecard().totals());
   }
 
   @Test

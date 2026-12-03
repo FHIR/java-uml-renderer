@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:108px;height:145px;background:#FFF;" width="108px" height="145px" viewBox="0 0 108 145" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
+<g>
+<title>A</title>
+<rect x="34" y="87.488" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="37.5" y1="87.488" x2="37.5" y2="134.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="4">
+<g>
+<title>B</title>
+<rect x="82.526" y="87.488" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="86.026" y1="87.488" x2="86.026" y2="134.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="3">
+<text x="29.67" y="84.535" fill="#000" font-size="14">A</text>
+<ellipse cx="37.5" cy="26.5" rx="16" ry="16" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M37.5,46.5 C41.5,46.5,44.5,46.5,48.5,42.5 C56.5,42.5,64.5,50.5,64.5,58.5 L64.5,62.5 C64.5,66.5,60.5,70.5,56.5,70.5 L18.5,70.5 C14.5,70.5,10.5,66.5,10.5,62.5 L10.5,58.5 C10.5,50.5,18.5,42.5,26.5,42.5 C30.5,46.5,33.5,46.5,37.5,46.5" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="4">
+<rect x="75" y="56" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="82" y="76.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="74.026,112.799,84.026,116.799,74.026,120.799,78.026,116.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="37.5" y1="116.799" x2="80.026" y2="116.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="44.5" y="112.057" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>

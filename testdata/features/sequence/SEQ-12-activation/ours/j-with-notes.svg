@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:189px;height:200px;background:#FFF;" width="189px" height="200px" viewBox="0 0 189 200" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="18.33" y="41.488" width="8" height="116.621" fill="#000" fill-opacity="0"/>
+<line x1="21.83" y1="41.488" x2="21.83" y2="158.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="1">
+<g>
+<title>B</title>
+<rect x="110.359" y="41.488" width="8" height="116.621" fill="#000" fill-opacity="0"/>
+<line x1="113.859" y1="41.488" x2="113.859" y2="158.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="1">
+<rect x="102.833" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="109.833" y="30.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="158.109" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="178.645" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="1">
+<rect x="102.833" y="158.109" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="109.833" y="178.645" fill="#000" font-size="14">B</text>
+</g>
+<g>
+<title></title>
+<rect x="108.859" y="55.488" width="10" height="84.621" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="1">
+<polygon points="96.859,51.488,106.859,55.488,96.859,59.488,100.859,55.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="55.488" x2="102.859" y2="55.488" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g>
+<title></title>
+<path d="M123.859,68.488 L123.859,93.488 L172.859,93.488 L172.859,78.488 L162.859,68.488 L123.859,68.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M162.859,68.488 L162.859,78.488 L172.859,78.488 L162.859,68.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="129.859" y="86.057" fill="#000" font-size="13" textLength="28.158">note</text>
+</g>
+<g>
+<title></title>
+<path d="M51.83,103.799 L51.83,128.799 L108.83,128.799 L108.83,113.799 L98.83,103.799 L51.83,103.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M98.83,103.799 L98.83,113.799 L108.83,113.799 L98.83,103.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="57.83" y="121.367" fill="#000" font-size="13" textLength="36.029">note l</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="5">
+<polygon points="32.83,136.109,22.83,140.109,32.83,144.109,28.83,140.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="26.83" y1="140.109" x2="107.859" y2="140.109" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
