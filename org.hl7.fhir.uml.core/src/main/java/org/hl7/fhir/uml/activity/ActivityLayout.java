@@ -160,6 +160,7 @@ final class ActivityLayout {
   /** Lays the diagram out with the axis of the top flow at its natural place; offsetY shifts everything down. */
   Result layout(ActivityDiagram d, double offsetY) {
     List<Item> flow = flow(d.body());
+    laneDiagram = hasLane(d.body());
     rootFirst = !flow.isEmpty() && flow.get(0).node instanceof Node.Partition ? flow.get(0).node : null;
     Size s = measureFlow(flow);
     if (hasLane(d.body())) {
@@ -186,6 +187,8 @@ final class ActivityLayout {
   // ------------------------------------------------------------------------------------------------- swimlanes
 
   private boolean laneMode;
+  /** Set before measuring: swimlane diagrams give decisions more room (ACT-08/f). */
+  private boolean laneDiagram;
   private int ctxLane;
   private final Map<Object, Integer> laneOf = new IdentityHashMap<>();
   private final List<String> laneNames = new ArrayList<>();
@@ -271,7 +274,8 @@ final class ActivityLayout {
       Size s = measureNode(new Item(n));
       int k = laneIndex(n);
       if (k < w.length) {
-        w[k] = Math.max(w[k], s.l() + s.r());
+        // a stop ring counts as its inner disc (12) when sizing a lane
+        w[k] = Math.max(w[k], n instanceof Node.Stop ? 12 : s.l() + s.r());
       }
       for (List<Node> sub : children(n)) {
         laneContent(sub, w);
@@ -292,18 +296,21 @@ final class ActivityLayout {
     List<TextLayout> titles = new ArrayList<>();
     double titleH = 0;
     double[] width = new double[n];
+    boolean[] titleDriven = new boolean[n];
     for (int k = 0; k < n; k++) {
-      TextLayout tl = block(laneNames.get(k), tf, Align.CENTER);
+      TextLayout tl = block(laneNames.get(k), tf, Align.LEFT);
       titles.add(tl);
       titleH = Math.max(titleH, tl.height());
-      width[k] = Math.max(tl.width() + 10, content[k] + 12);
+      double byContent = Math.max(content[k] + 10, content[k] / 2 + 25);
+      titleDriven[k] = tl.width() + 10 >= byContent;
+      width[k] = Math.max(tl.width() + 10, byContent);
     }
     double[] left = new double[n];
     laneAxis = new double[n];
     double x = 20;
     for (int k = 0; k < n; k++) {
       left[k] = x;
-      laneAxis[k] = x + width[k] / 2 + 0.8;
+      laneAxis[k] = titleDriven[k] ? x + width[k] / 2 + 0.57 : x + 6 + content[k] / 2;
       x += width[k];
     }
     double bandTop = 17.297 + offsetY;
@@ -333,7 +340,7 @@ final class ActivityLayout {
     }
     List<Element> all = new ArrayList<>(shapes);
     all.addAll(edges);
-    return new Result(all, x + 7.8, bottom, 20);
+    return new Result(all, x + 8.8, bottom + 1, 20);
   }
 
   private boolean leftNote(List<Item> flow) {
@@ -976,7 +983,7 @@ final class ActivityLayout {
       double l = Math.max(Math.max(hx.w / 2 + lw, hx.w / 2), s / 2 + b1.l());
       double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 + b2.r() + 2);
       boolean any = b1.open() || b2.open();
-      double h = hh + 10 + Math.max(b1.h(), b2.h());
+      double h = hh + (laneDiagram ? 20 : 10) + Math.max(b1.h(), b2.h()) + (laneDiagram && !(b1.open() != b2.open()) ? 4 : 0);
       if (b1.open() != b2.open() && !hline) {
         h += 5;
       } else if (any) {
@@ -1114,7 +1121,7 @@ final class ActivityLayout {
       double c1 = ax - s / 2;
       double c2 = ax + s / 2;
       emitHex(hx, hl, y);
-      double top = y + hh + 10;
+      double top = y + hh + (laneDiagram ? 20 : 10);
       branchLabel(bs.get(0).label(), hl, y + hh / 2 - 2.32, true);
       branchLabel(bs.get(1).label(), hl + hx.w, y + hh / 2 - 2.32, false);
       emitFlow(f1, c1, top, false);
@@ -1125,7 +1132,7 @@ final class ActivityLayout {
       edgeElbowH(hl + hx.w, mid, c2, top, e2, true);
       double bottom1 = top + b1.h();
       double bottom2 = top + b2.h();
-      double jt = Math.max(bottom1, bottom2) + 6;
+      double jt = Math.max(bottom1, bottom2) + (laneDiagram ? 10 : 6);
       boolean any = b1.open() || b2.open();
       if (b1.open() != b2.open() && !hline) {
         // one branch ends (stop, kill, detach): no join diamond, the open branch bends to the axis 5 below the lower end
@@ -1715,11 +1722,35 @@ final class ActivityLayout {
     return block(p.title(), partLook.font(), Align.LEFT).height() + 3;
   }
 
+  /** Half of what a note attached to the item sticks out above and below it. */
+  private double noteExcess(Item it) {
+    if (it == null || it.node instanceof Node.Detach) {
+      return 0;
+    }
+    Notes n = notesOf(it);
+    double h = measureItem(it).h();
+    return n.height > h ? (n.height - h) / 2 : 0;
+  }
+
+  private double topExcess(Node.Partition p) {
+    List<Item> f = flow(p.body());
+    return f.isEmpty() ? 0 : noteExcess(f.get(0));
+  }
+
+  private double bottomExcess(Node.Partition p) {
+    List<Item> f = flow(p.body());
+    return f.isEmpty() ? 0 : noteExcess(f.get(f.size() - 1));
+  }
+
   /** Distance from a frame's top to its first content element. */
   private double contentOffset(Node.Partition p) {
     double tab = tabHeight(p);
+    double ex = topExcess(p);
     if (p == rootFirst) {
-      return tab + 10;
+      return tab + 10 + ex;
+    }
+    if (ex > 0) {
+      return tab + 10 + ex;
     }
     List<Item> f = flow(p.body());
     if (!f.isEmpty() && f.get(0).node instanceof Node.Partition q) {
@@ -1755,7 +1786,7 @@ final class ActivityLayout {
     double extra = Math.max(0, titleTile - inner);
     boolean tabPad = p.kind().equals("partition") || p.kind().equals("group");
     double pad = tabPad ? 12 : 20;
-    double h = empty ? tabHeight(p) + pad : contentOffset(p) + b.h() + pad;
+    double h = empty ? tabHeight(p) + pad : contentOffset(p) + b.h() + bottomExcess(p) + pad;
     double side = p.kind().equals("package") ? 9 : 0;
     if (empty) {
       return new Size(titleTile / 2, titleTile / 2, h, true);

@@ -145,6 +145,27 @@ class ActivityLoopGeometryTest {
   }
 
   @Test
+  void swimlaneWidthsFollowTheContentOrTheTitle() {
+    size(svg("|L1|\nstart\n:A;\n|L2|\nstop"), 118, 180);
+    String two = svg("|Lane 1\\nsecond line|\nstart\n:A;\n|Lane2|\n:B;\nstop");
+    size(two, 220, 255);
+    // a multi-line lane title keeps its lines left aligned
+    assertTrue(two.contains("x=\"25\""), two);
+  }
+
+  @Test
+  void aTallNoteInsideAFrameMovesItsContentDown() {
+    String plain = svg("partition P {\n:A;\n}");
+    String noted = svg("partition P {\n:A;\nnote right\nl1\nl2\nl3\nl4\nend note\n}");
+    Matcher a = Pattern.compile("<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"([0-9.]+)\" fill=\"none\"").matcher(plain);
+    Matcher b = Pattern.compile("<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"([0-9.]+)\" fill=\"none\"").matcher(noted);
+    assertTrue(a.find() && b.find(), noted);
+    // frame = tab + 10 + note height + 12 when the note is taller than the action
+    assertEquals(19.488 + 10 + (4 * 15.311 + 10) + 12, Double.parseDouble(b.group(2)), 0.01);
+    assertTrue(Double.parseDouble(b.group(2)) > Double.parseDouble(a.group(2)) + 20, noted);
+  }
+
+  @Test
   void emptyConditionHexagonIsTwentyFourWide() {
     String s = svg("start\nif () then (yes)\n:A;\nelse (no)\n:B;\nendif\nstop");
     size(s, 115, 215);

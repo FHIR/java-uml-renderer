@@ -13,6 +13,9 @@ numbers are in `docs/spec/activity.md` section 16a. Builds on 0301.
   the hexagon; the element after `detach` is 10 below; an empty condition is a 24 wide hexagon that spaces lanes as 30.
 - Canvas: loops report their return line plus 12 as right extent and call `bound` for the 3 px the canvas keeps
   beyond it; an if-else at the root reserves 0.5 less than its tile (the tile carries 2 for containers).
+- Frames with a note taller than the first or last element start 10 below the tab plus half the excess.
+- Swimlanes: lane width `max(title + 10, c + 10, c / 2 + 25)`, content-driven axis at left + 6 + c / 2, multi-line titles left aligned, canvas `ceil` rules;
+  decisions get 10 more above their branches in swimlane diagrams. Swimlane lane widths with an if (ACT-08/f, o) remain unfitted.
 - Unit tests: `ActivityLoopGeometryTest` pins the probe sizes. `ours/` snapshots re-approved after spot checks of
   coordinates against the official SVGs.
 

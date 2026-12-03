@@ -318,6 +318,11 @@ Measured on the probes cited; every number is exact to 0.001 on them.
   When exactly one branch ends (`stop`, `end`, `kill`, `detach`) there is **no join diamond**: the open branch drops to 5 below the lower end of the branches, bends to the axis, and the next element is 15 below that (ACT-03/k, ACT-11/i, h).
   If the **first** branch ends with `detach`/`kill`, it is drawn beside the hexagon (25.747 right of the right tip, vertically centred on the hexagon) and the other branch runs straight below, labelled like an `if` without `else` (ACT-11/c, d).
 - After `detach` or `kill` the next element is 10 below the previous element (ACT-11/e).
+- **Notes in frames.** When the first (last) element of a frame carries a note taller than itself, the frame's content starts at tab + 10 (not tab + 17) plus
+  half the excess, and half the excess is added below; the frame is tab + 10 + note height + 12 tall for one element (corpus `cancer-common/CancerJourneyData3`, scale 0.6).
+- **Swimlanes.** A lane is `max(title + 10, c + 10, c / 2 + 25)` wide for content width `c` (a `stop` ring counts 12): ACT-08/g lane 1 39.14 for a 28.279 action, ACT-08/d
+  lane B 38.451, ACT-08/e 236.221. A content-driven lane puts its axis at left + 6 + c / 2, a title-driven lane at its centre + 0.57. A multi-line title keeps its lines left aligned and is centred as a block (ACT-08/i).
+  The canvas is `ceil(lastLaneRight + 27.8)` by `ceil(bottom + 20)`. An if-else in a swimlane diagram starts its branches 20 (not 10) below the hexagon and the join diamond is 4 lower (ACT-08/f, heights only; the lane widths of that probe are not fitted).
 
 ## 17. Probe index
 
