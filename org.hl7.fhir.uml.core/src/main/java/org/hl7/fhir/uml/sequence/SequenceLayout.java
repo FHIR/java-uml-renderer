@@ -1286,13 +1286,19 @@ final class SequenceLayout {
     f.tabText = new Placed.Block(tab, 0, 0);
     double spaceW = g.kind() == Item.GroupKind.GROUP && g.label() != null && !g.label().isBlank() && !f.degenerate
         ? tx.width(" ", tf) : 0;
-    f.tabWidth = f.degenerate ? 45 : 45 + tab.width() + spaceW;
+    f.tabWidth = (f.degenerate ? 45 : 45 + tab.width() + spaceW) + 2 * pad;
     double lh = tx.lineHeight(tf);
-    f.tabHeight = lh + 2;
+    f.tabHeight = lh + 2 + 2 * pad; // Padding grows the tab 2N both ways (decision 0100)
     if (g.label() != null && !g.label().isBlank()) {
       f.label = new Placed.Block(bracketLabel(g.label(), g.kind() == Item.GroupKind.GROUP), 0, 0);
     }
-    cur = top + f.tabHeight + 2;
+    double headBottom = f.tabHeight - 2 * pad; // the taller tab is only drawn: it does not push the rows
+    if (f.label != null && groupSmallFont.size() >= 14) {
+      // a 14 px secondary label hangs 1.098 below the tab and pushes the rows (ELGA, defaultFontSize 14; 12 px
+      // and 11 px labels do not; decision 0100)
+      headBottom += 1.098;
+    }
+    cur = top + headBottom + 2;
     boolean first = true;
     for (Item.Branch br : g.branches()) {
       if (!first) {
@@ -1308,13 +1314,15 @@ final class SequenceLayout {
           cur = elseY - 3;
         }
       }
+      boolean first0 = f.elseLines.isEmpty() && f.elseTexts.isEmpty();
       first = false;
-      if (!br.items().isEmpty()) {
+      if (!br.items().isEmpty() || first0) {
+        // the first branch always moves down 2N, even an empty one (decision 0100)
         cur += 2 * pad;
       }
       walk(br.items(), f, depth + 1);
     }
-    f.y2 = cur + 8 + 2 * pad;
+    f.y2 = cur + 8;
     lastFrameEndY = f.y2;
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
@@ -1390,8 +1398,14 @@ final class SequenceLayout {
         direct = Math.min(direct, lr.index());
       }
     }
+    if (direct != Integer.MAX_VALUE && directBar && !barStartsInside(f, direct)) {
+      directBar = false; // a bar opened before the frame does not widen it (decision 0100)
+    }
     if (direct != Integer.MAX_VALUE) {
-      minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
+      // a divider inside the frame makes the frame start 16 left of the head, not of the lifeline (decision 0100)
+      minX[direct] = hasDivider(f)
+          ? Math.max(minX[direct], 13 + 16 + extra + out.heads.get(direct).width / 2)
+          : Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
     }
     for (Placed.Frame c : f.children) {
       collectTerms(c, extra + 19);
@@ -1544,8 +1558,35 @@ final class SequenceLayout {
       if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
           && m.frame.maxIndex == m.fromIndex) {
         double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
-        cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25));
+        // each enclosing frame that also ends at this participant ends 25 further right (decision 0100)
+        int outer = 0;
+        for (Placed.Frame a = m.frame.parent; a != null && a.maxIndex == m.fromIndex; a = a.parent) {
+          outer++;
+        }
+        cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25 + 25 * outer));
       }
+    }
+    // a frame wider than its lifelines (a long tab label or else text) keeps the next lifeline 9 outside its right
+    // edge; each enclosing frame ending at the same lifeline adds 25 (corpus uzinfocom referral-sequence)
+    for (Placed.Frame f : out.frames) {
+      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate) {
+        continue;
+      }
+      double w = f.tabWidth + 16;
+      if (f.label != null) {
+        w = Math.max(w, f.tabWidth + 15 + f.label.layout().width() + 16);
+      }
+      for (int i = 0; i < f.elseTexts.size(); i++) {
+        Placed.Block b = f.elseTexts.get(i);
+        if (b != null) {
+          w = Math.max(w, 5 + b.layout().width() + 16);
+        }
+      }
+      int k = 0;
+      for (Placed.Frame a = f.parent; a != null && a.maxIndex == f.maxIndex; a = a.parent) {
+        k++;
+      }
+      cs.add(new Constraint(f.minIndex, f.maxIndex + 1, w - 16 + 25 * k + 9));
     }
     cs.sort((p, q) -> Integer.compare(p.hi - p.lo, q.hi - q.lo));
     for (Constraint c : cs) {
@@ -1732,10 +1773,15 @@ final class SequenceLayout {
         r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
         r.x2 = Math.max(h2.x + h2.width / 2 - 2, r.x1 + w);
       } else {
-        r.x1 = h1.x - 9.03;
+        // one participant: 2 inside the head's left edge, extending right (decision 0100; 9.03 for a 22 px head)
+        r.x1 = Math.max(12, h1.x - h1.width / 2 + 2);
         r.x2 = r.x1 + w;
       }
-      maxX = Math.max(maxX, r.x2 + 9);
+      // a ref that stops 2 inside the right head adds nothing to the canvas; a wider one needs 9 more (decision 0100)
+      boolean headBound = r.index2 > r.index1 && r.x2 <= h2.x + h2.width / 2 - 2 + 0.01;
+      if (!headBound) {
+        maxX = Math.max(maxX, r.x2 + 9);
+      }
     }
     // frames: x extents, outermost last so children are known first
     List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
@@ -1762,7 +1808,7 @@ final class SequenceLayout {
     out.lifeEnd = lifeEnd;
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
-      maxX = Math.max(maxX, bf.x2Heads + 6.1);
+      maxX = Math.max(maxX, bf.x2Heads + 6);
       tailBottom = Math.max(tailBottom, bf.y2 + 3);
     }
     // a bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply usecase-3 and 8,
@@ -1861,6 +1907,30 @@ final class SequenceLayout {
     return false;
   }
 
+  /** Whether a bar of participant {@code i} was opened at or below the top of frame {@code f} (finished or open). */
+  private boolean barStartsInside(Placed.Frame f, int i) {
+    for (Bar b : doneBars) {
+      if (b.idx == i && b.y1 >= f.y1 - 0.01) {
+        return true;
+      }
+    }
+    for (Bar b : stacks.get(i)) {
+      if (b.y1 >= f.y1 - 0.01) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean hasDivider(Placed.Frame f) {
+    for (Object o : f.contents) {
+      if (o instanceof Placed.Divider) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void frameExtent(Placed.Frame f) {
     if (n == 0) {
       return;
@@ -1899,6 +1969,22 @@ final class SequenceLayout {
         any = true;
       } else if (o instanceof Placed.Delay) {
         any = true;
+      }
+    }
+    if (any && hasDivider(f)) {
+      int lo = Integer.MAX_VALUE;
+      for (Object o : f.contents) {
+        if (o instanceof Placed.Message m) {
+          for (int i : new int[] {m.fromIndex, m.toIndex}) {
+            if (i >= 0) {
+              lo = Math.min(lo, i);
+            }
+          }
+        }
+      }
+      if (lo != Integer.MAX_VALUE) {
+        Placed.Head h = out.heads.get(lo);
+        leftTerm = h.x - h.width / 2 - 16;
       }
     }
     for (Placed.Frame c : f.children) {
@@ -2154,6 +2240,10 @@ final class SequenceLayout {
       case "direction" -> {
         if (!ltr && !m.reversedSpelling()) {
           x = rx - 7 - w;
+          if (pad > 0 && m.number != null) {
+            // under skinparam Padding the right-aligned number clears the bar edge and 4N more (decision 0100)
+            x -= 5 * levR + 4 * pad;
+          }
           aligned = true;
         }
       }
@@ -2163,7 +2253,7 @@ final class SequenceLayout {
     m.labelWidth = w;
     if (m.number != null) {
       // skinparam Padding: the number moves right by twice it, the text after it by three times (corpus backport-ig)
-      m.numberX = x + 2 * pad;
+      m.numberX = x + pad;
       m.labelX = x + 3 * pad;
     } else {
       m.labelX = x + pad;
@@ -2200,6 +2290,11 @@ final class SequenceLayout {
     m.tipLeft = Double.NaN;
     m.labelX = x0 + 7 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
     m.numberX = m.labelX;
+    if (pad > 0) {
+      // skinparam Padding on a self message: the number N right, the text 3N right (corpus patient-correction)
+      m.numberX += pad;
+      m.labelX += m.number != null ? 3 * pad : pad;
+    }
     m.lx = x;
     m.rx = x;
     m.ltr = false;
