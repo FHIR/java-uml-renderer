@@ -274,6 +274,7 @@ final class ActStyle {
       case "fontstyle" -> "fontstyle";
       case "linethickness" -> "borderthickness";
       case "minimumwidth" -> "minimumwidth";
+      case "horizontalalignment" -> "horizontalalignment";
       case "roundcorner" -> "roundcorner";
       default -> null;
     };
@@ -309,7 +310,8 @@ final class ActStyle {
         return key.equals("backgroundcolor") ? "activitystartcolor" : null;
       }
       case "element" -> {
-        return key.equals("minimumwidth") ? "elementminimumwidth" : null;
+        return key.equals("minimumwidth") ? "elementminimumwidth"
+            : key.equals("horizontalalignment") ? "elementhorizontalalignment" : null;
       }
       default -> {
         return null;

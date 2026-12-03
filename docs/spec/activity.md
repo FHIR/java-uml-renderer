@@ -319,7 +319,7 @@ Measured on the stored official output of the 47 corpus files; each point names 
   (ACT-15/i); `.task { BackgroundColor c }` colours actions with `<<task>>` (ACT-15/j).
 - `scale N width` enlarges by at most 4 (ACT-16/k). The canvas of ACT-15/a and ACT-16/k is one unit wider than the plain `:A;` diagram (65 against 64); the rule is not known.
 - Legend: lines keep their indentation relative to the least indented one; no fill when the document sets `backgroundColor`; corner radius is half of
-  `roundCorner`; a legend at the top with no title starts 22 down (`authorization-model-evaluation`; not fitted).
+  `roundCorner`; a legend at the top with no title starts 22 down (see 16b).
 - Old-syntax arrows between quoted names (`"A" -[#cyan]r->[label] "B"`, three `IHE/pharm-mm` files): see decision 0320 and activity-legacy.md.
 - A trailing arrow with a label before `repeat while` (`workflow-basic`) is drawn by the oracle and dropped by us (geometry lane).
 - Not in the corpus, so not built: `<&icon>` glyphs, Creole tables in actions.
@@ -383,3 +383,18 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `fork`, plus `partition`, plus notes (ACT-08/f, o render, not fitted).
 - `goto`/`label` routing; `end` and `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
 - Colour of notes attached to partitions, `legend` inside swimlanes, `<style>` `title`, `header`, `footer`, `caption`.
+
+## 16b. Corpus round 3 (decision 0330)
+
+- **Title and furniture.** Title baseline 33.535 (14 px bold; 10 lower than the sequence and class rule), centred over canvas - 1; wider than the body it pads 20
+  each side (ACT-16/a: 100 wide for the 58.126 title; ACT-16/i). Header and footer are inset 10. The canvas is `floor(shift + natural) + 1` in both axes.
+  A left or right legend is 22 from the frame edge (ACT-16/g, `authorization-model-evaluation`); a top legend with no title starts 22 down and the body 3 below it.
+  A bottom legend and caption (ACT-16/f, g: legend 4.9 higher, caption about 30 higher than our placement) are still unfitted.
+- **Banner.** The notice box ends at 13 + width + 10 and the canvas at `floor(13 + box + 16.97)`; with a wider body the box stretches to the canvas (`single-member-match`: 1202.55 wide in a 1233 canvas, not fitted).
+- **Notes.** The canvas grows to 20 beyond a note. The gap before an action whose note is taller is `max(20, 10 + excess)`; a frame starts its first note-bearing action at `tab + max(16, 10 + excess)`.
+  A floating note is 10 right of the widest simple element of the flow (the column), an attached note of its own action.
+- **Text lines.** Continuation lines of a multi-line action keep the indentation beyond the least indented line of the statement (the first line counts).
+  `element { HorizontalAlignment center }` centres action lines; `skinparam Padding N` is N more on each side of an action (text N in) and of a hexagon.
+- **Branches.** A `label` first in a branch adds 35 above that branch's first element, and in `orders-activity` the other branch's second element is 15 lower (not modelled).
+  An `else` ending in `detach` beside an open `then`: the else branch sits right of the decision, 49.026 from the tip, centred on the decision's row; the decision is 6 right of the `then` axis, the edge down starts on the axis.
+- Open: swimlane columns when one lane holds both branches of an `if` (`use-case-14-*`); a 35 (not 20) gap before an `if` inside a fork branch (`workflow-basic`); `fork` with an empty branch (`push-onboarding-flow`).

@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:95px;height:189px;background:#FFF;" width="95px" height="189px" viewBox="0 0 95 189" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:100px;height:188px;background:#FFF;" width="100px" height="188px" viewBox="0 0 100 188" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="title" data-source-line="2">
-<text x="15" y="23.535" fill="#000" font-size="14" textLength="58.126" font-weight="700">My Title</text>
+<text x="20" y="33.535" fill="#000" font-size="14" textLength="58.126" font-weight="700">My Title</text>
 </g>
-<ellipse cx="45.703" cy="62.488" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="31.563" y="92.488" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="41.563" y="114.09" fill="#000" font-size="12">A</text>
-<ellipse cx="45.703" cy="157.621" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="45.703" cy="157.621" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="45.703" y1="72.488" x2="45.703" y2="92.488" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="41.703,82.488,45.703,92.488,49.703,82.488,45.703,86.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="45.703" y1="126.621" x2="45.703" y2="146.621" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="41.703,136.621,45.703,146.621,49.703,136.621,45.703,140.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<ellipse cx="47.703" cy="62.488" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="33.563" y="92.488" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="43.563" y="114.09" fill="#000" font-size="12">A</text>
+<ellipse cx="47.703" cy="157.621" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="47.703" cy="157.621" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="47.703" y1="72.488" x2="47.703" y2="92.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="43.703,82.488,47.703,92.488,51.703,82.488,47.703,86.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="47.703" y1="126.621" x2="47.703" y2="146.621" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="43.703,136.621,47.703,146.621,51.703,136.621,47.703,140.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>
