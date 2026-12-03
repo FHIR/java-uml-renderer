@@ -36,12 +36,19 @@ import org.hl7.fhir.uml.draw.Element;
  * @param naturalWidth the unrounded width (for sequence diagrams {@code maxX + 10}); the canvas
  *     width is the next whole number above it. {@code scale N width} divides by this
  * @param naturalHeight the unrounded height
+ * @param bottomSlack how much of the body's bottom edge furniture below it (legend, caption, footer) is placed
+ *     above; 0 for most bodies (a sequence diagram whose tallest tail is a figure or a cylinder)
  */
 public record Body(List<Element> elements, double canvasWidth, double canvasHeight,
-    double naturalWidth, double naturalHeight) {
+    double naturalWidth, double naturalHeight, double bottomSlack) {
 
   public Body {
     elements = List.copyOf(elements);
+  }
+
+  public Body(List<Element> elements, double canvasWidth, double canvasHeight, double naturalWidth,
+      double naturalHeight) {
+    this(elements, canvasWidth, canvasHeight, naturalWidth, naturalHeight, 0);
   }
 
   /**

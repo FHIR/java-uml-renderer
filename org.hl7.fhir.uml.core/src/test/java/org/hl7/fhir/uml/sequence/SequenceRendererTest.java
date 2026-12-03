@@ -349,6 +349,13 @@ class SequenceRendererTest {
     assertTrue(s.contains("<rect x=\"") && s.contains("y=\"54.488\""), s);
   }
 
+  @Test
+  void aCaptionAfterADatabaseTailCountsTheCylinderAsTwentyHigh() {
+    // evidence: corpus HL7/smp-ig uc2-seq (caption baseline 98.51 below the lifeline end, cylinder tail of 2 lines)
+    String s = svg("database \"A\\nB\" as D\nD -> D : x\ncaption cap");
+    assertTrue(s.contains("y=\"247.822\""), s);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());

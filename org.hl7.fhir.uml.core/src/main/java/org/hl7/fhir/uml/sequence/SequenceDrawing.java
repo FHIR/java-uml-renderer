@@ -79,7 +79,7 @@ final class SequenceDrawing {
     double natH = p.maxY + 10 + (p.lowestIsTail ? 1 : 0);
     double cw = Math.floor(natW) + 1;
     double ch = Math.floor(natH) + 1;
-    return new Body(w.out, cw, ch, natW, natH);
+    return new Body(w.out, cw, ch, natW, natH, p.tailSlack);
   }
 
   private Markers mk(String css, int line) {

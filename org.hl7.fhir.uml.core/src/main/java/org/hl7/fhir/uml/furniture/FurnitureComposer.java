@@ -189,7 +189,7 @@ public final class FurnitureComposer {
       elements.addAll(DisplayTransform.translate(body.elements(), shiftX, shiftY));
 
       // Bottom: legend, caption, footer.
-      double cursor = shiftY + canvasH + metrics.bodyBottomGap();
+      double cursor = shiftY + canvasH - body.bottomSlack() + metrics.bodyBottomGap();
       double maxBottom = Double.NaN;
       boolean captionLast = false;
       if (legend != null && legend.vertical() == VAlign.BOTTOM) {

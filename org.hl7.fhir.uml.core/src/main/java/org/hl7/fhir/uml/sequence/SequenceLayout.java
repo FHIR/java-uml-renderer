@@ -1546,6 +1546,18 @@ final class SequenceLayout {
       tailBottom = Math.max(tailBottom, bf.y2 + 3);
     }
     out.maxX = maxX;
+    if (out.footbox) {
+      // furniture below the body (caption, legend, footer) counts a figure or cylinder tail as its text plus 20
+      // (evidence: corpus smp-ig and pacio-adi captions after a database tail)
+      double drawn = 0;
+      double counted = 0;
+      for (Placed.Head h : out.heads) {
+        drawn = Math.max(drawn, h.height);
+        double fig = h.kind == ParticipantKind.DATABASE ? 25 : h.kind == ParticipantKind.ACTOR ? 39 : 0;
+        counted = Math.max(counted, h.height - fig);
+      }
+      out.tailSlack = Math.max(0, drawn - counted);
+    }
     maxY = tailBottom;
     out.maxY = maxY;
     out.lowestIsTail = out.footbox;
