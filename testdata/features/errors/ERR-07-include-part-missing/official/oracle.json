@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e00101fd9ec3d6b4695974334fe56b5cf9a91f164f0141d724b7c7d068ceaacf",
+  "expanded_sha256": "1199646a9847b6b8e6f73a3ed946271b4dfd2e055b7be81da60700cfc63f222b",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: cannot include inc.iuml"
+    }
+  ],
+  "seconds": 0.94
+}

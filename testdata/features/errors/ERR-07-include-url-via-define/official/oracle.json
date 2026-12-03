@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "689874db485bf05f3f7cc45748a5ecc3d12bf30b05a182a0ec7d305fdcb82380",
+  "expanded_sha256": "befe79877ec9826b4cb75022ecdeea6327e712919e8612d66879cf3e6b378b2b",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 3,
+      "message": "PlantUML: Cannot open URL"
+    }
+  ],
+  "seconds": 0.95
+}

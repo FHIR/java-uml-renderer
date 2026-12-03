@@ -1,0 +1,4 @@
+@startuml
+!includeurl https://example.com/x.puml
+a -> b
+@enduml

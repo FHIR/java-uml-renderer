@@ -1,0 +1,8 @@
+@startuml first
+a -> b
+bad one here
+@enduml
+@startuml second
+c -> d
+bad two here
+@enduml

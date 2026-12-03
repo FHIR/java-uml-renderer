@@ -1,0 +1,5 @@
+@startuml
+!define BASE https://example.com/lib
+!include BASE/x.puml
+a -> b
+@enduml

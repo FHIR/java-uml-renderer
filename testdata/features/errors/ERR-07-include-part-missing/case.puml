@@ -1,0 +1,4 @@
+@startuml
+!include inc.iuml!NOPART
+a -> b
+@enduml

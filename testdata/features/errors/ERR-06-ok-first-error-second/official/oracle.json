@@ -1,0 +1,30 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c33f6971377011eed01548a287d5b16a0e5665b1da04dfb88657246fd5329799",
+  "expanded_sha256": "21b3d50dbcbcf4ddbe3d09fa491d16af69b3b57e60c6ece1e6d7bfc635c0ea61",
+  "status": "error",
+  "images": [
+    {
+      "name": "first.svg",
+      "bytes": 2727,
+      "sha256": "841e52759e6a3fd1bd8784ceafb6114f52b717abf8f007cff4f92a9546156351"
+    }
+  ],
+  "errors": [
+    {
+      "line": 7,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.18
+}

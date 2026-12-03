@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "4798cbd4074104f67eb9c1e9a32847271d648501ffddd671c20709aff760900a",
+  "expanded_sha256": "5e2d6dce24ba178b336d0457f8c19750096dae0b6f17e9e75539827ef8d2bc9d",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 3,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 0.93
+}

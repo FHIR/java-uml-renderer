@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "957f8e26dcc70f90db548543150f2833db7df96690a5ececc19f746e0ec9b54b",
+  "expanded_sha256": "f64ed8b2cedf0ab5516678185420208632126ab68951539632be1b8a4c3e0b3d",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: cannot include nothere.iuml"
+    }
+  ],
+  "seconds": 0.96
+}

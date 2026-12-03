@@ -1,0 +1,5 @@
+@startuml
+skinparam sequence {
+  ArrowColor red
+a -> b
+@enduml

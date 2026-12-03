@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "8ef18895e8fac3fa953b38e88288a28f511003ae47918fe5e73cb94de2b15183",
+  "expanded_sha256": "3904e0d79a490b1cc6cc849e16e78437fed398d62f409d3b356612239a1b914a",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 3,
+      "message": "PlantUML: Cannot create group (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.93
+}

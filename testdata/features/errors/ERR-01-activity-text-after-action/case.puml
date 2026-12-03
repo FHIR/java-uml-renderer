@@ -1,0 +1,7 @@
+@startuml
+start
+:line one
+line two;
+bad line here
+stop
+@enduml

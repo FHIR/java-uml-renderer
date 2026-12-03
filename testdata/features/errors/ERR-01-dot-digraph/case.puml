@@ -1,0 +1,5 @@
+@startuml
+digraph g {
+ a -> b
+}
+@enduml

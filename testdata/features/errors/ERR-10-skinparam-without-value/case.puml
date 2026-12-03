@@ -1,0 +1,4 @@
+@startuml
+skinparam handwritten
+a -> b
+@enduml

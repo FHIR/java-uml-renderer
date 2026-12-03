@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e3296a4b7a8f71188f7fc887c84467a107e5e59076ea7b8ec0296e6d642204f0",
+  "expanded_sha256": "11f2edf957ec153238d90b3aae83c330b7b8ce486afa3de5388320bc301642fa",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 3,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: state)"
+    }
+  ],
+  "seconds": 0.9
+}

@@ -1,0 +1,9 @@
+@startuml
+
+' c
+
+a -> b
+
+' c
+bad line here
+@enduml

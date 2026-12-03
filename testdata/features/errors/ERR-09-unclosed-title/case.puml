@@ -1,0 +1,5 @@
+@startuml
+title
+  a long title
+a -> b
+@enduml

@@ -1,0 +1,5 @@
+@startuml
+a -> b
+newpage
+bad line here
+@enduml

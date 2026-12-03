@@ -1,0 +1,5 @@
+@startuml
+object o {
+  x = 1
+object p
+@enduml

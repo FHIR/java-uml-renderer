@@ -1,0 +1,4 @@
+@startuml
+!include <C4/C4_Container>
+a -> b
+@enduml

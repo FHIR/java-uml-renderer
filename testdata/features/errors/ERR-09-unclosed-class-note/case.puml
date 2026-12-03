@@ -1,0 +1,6 @@
+@startuml
+class A
+note right of A
+  text
+class B
+@enduml

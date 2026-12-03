@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "69d727201f25b787918f951c97b04c9bdf2f43ad690a5854a2a33e04e09df50b",
+  "expanded_sha256": "3e19353b90034e760b6910e0e80c3e5e5fe97e12e9c7b45fb8e9fb051dfba68d",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 5,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 0.94
+}

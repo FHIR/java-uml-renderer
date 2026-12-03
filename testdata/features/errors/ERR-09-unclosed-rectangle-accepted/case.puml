@@ -1,0 +1,5 @@
+@startuml
+rectangle R {
+  component A
+component B
+@enduml

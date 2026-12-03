@@ -1,0 +1,9 @@
+@startuml
+a -> b
+@enduml
+@startuml
+bad middle
+@enduml
+@startuml
+c -> d
+@enduml

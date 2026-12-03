@@ -1,0 +1,4 @@
+@startwbs
+* root
+ bad line
+@endwbs

@@ -1,0 +1,5 @@
+@startuml
+abstract class A {
+  +x
+class B
+@enduml

@@ -1,0 +1,5 @@
+@startuml
+ref over a, b
+  text
+a -> b
+@enduml

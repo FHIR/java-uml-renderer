@@ -1,0 +1,5 @@
+@startuml
+box "x"
+  participant A
+participant B
+@enduml

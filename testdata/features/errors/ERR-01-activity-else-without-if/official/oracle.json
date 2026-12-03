@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9f44950377e6300bc0544c54cbb9b359142b8f790bc6fe3d2e52f882eb986d5b",
+  "expanded_sha256": "a6c9b48d320cb3b483ea6abe781d62dc58068c73d10a0dd0f015d8cb92ce3ab7",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: Cannot find if (Assumed diagram type: activity)"
+    }
+  ],
+  "seconds": 0.93
+}

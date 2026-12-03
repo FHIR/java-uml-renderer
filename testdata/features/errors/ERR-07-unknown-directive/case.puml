@@ -1,0 +1,4 @@
+@startuml
+!frobnicate x
+a -> b
+@enduml

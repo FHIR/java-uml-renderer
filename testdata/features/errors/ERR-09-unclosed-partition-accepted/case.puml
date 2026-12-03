@@ -1,0 +1,6 @@
+@startuml
+start
+partition P {
+  :a;
+stop
+@enduml

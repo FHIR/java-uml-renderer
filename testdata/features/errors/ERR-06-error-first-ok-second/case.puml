@@ -1,0 +1,7 @@
+@startuml first
+a -> b
+this is not valid
+@enduml
+@startuml second
+c -> d
+@enduml

@@ -1,0 +1,6 @@
+@startuml
+start
+while (x?)
+  :a;
+stop
+@enduml

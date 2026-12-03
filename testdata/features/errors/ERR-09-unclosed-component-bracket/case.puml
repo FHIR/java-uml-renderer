@@ -1,0 +1,4 @@
+@startuml
+[Comp A
+component B
+@enduml

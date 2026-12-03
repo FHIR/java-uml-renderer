@@ -1,0 +1,5 @@
+@startuml
+a -> b
+else x
+b -> a
+@enduml

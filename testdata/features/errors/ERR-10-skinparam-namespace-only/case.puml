@@ -1,0 +1,4 @@
+@startuml
+skinparam sequence
+a -> b
+@enduml

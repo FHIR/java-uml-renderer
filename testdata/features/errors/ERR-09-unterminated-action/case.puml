@@ -1,0 +1,6 @@
+@startuml
+start
+:an action
+without semicolon
+stop
+@enduml

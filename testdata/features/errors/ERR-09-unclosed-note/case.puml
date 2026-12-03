@@ -1,0 +1,6 @@
+@startuml
+a -> b
+note left of a
+  text that never ends
+b -> a
+@enduml

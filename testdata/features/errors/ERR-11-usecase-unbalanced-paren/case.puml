@@ -1,0 +1,4 @@
+@startuml
+usecase U
+(A -> (B)
+@enduml
