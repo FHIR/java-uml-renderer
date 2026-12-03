@@ -85,9 +85,9 @@ class CreoleRound3Test {
     RichText.Table t = (RichText.Table) rt.blocks().get(0);
     assertEquals(2, t.rows().size());
     RichText.Cell cell = t.rows().get(0).cells().get(1);
-    assertEquals("b", text(cell.runs()));
+    assertEquals(" b", text(cell.runs())); // the cell keeps its blanks (spec/creole-tables.md 2)
     assertEquals(2, cell.more().size());
-    assertEquals("d", text(cell.more().get(1)).strip());
+    assertEquals("d", text(cell.more().get(1)));
   }
 
   @Test

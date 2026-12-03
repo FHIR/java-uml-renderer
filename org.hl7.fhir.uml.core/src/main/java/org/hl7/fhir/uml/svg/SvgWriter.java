@@ -396,7 +396,13 @@ public final class SvgWriter {
   }
 
   private void stroke(Stroke s) {
-    if (s == null || s.paint().isNone()) {
+    if (s == null) {
+      return;
+    }
+    if (s.paint().isNone()) {
+      if (s.width() < 0) {
+        rawAttr("style", "stroke:none;"); // an explicit "no outline" (table cell backgrounds)
+      }
       return;
     }
     StringBuilder sb = new StringBuilder();

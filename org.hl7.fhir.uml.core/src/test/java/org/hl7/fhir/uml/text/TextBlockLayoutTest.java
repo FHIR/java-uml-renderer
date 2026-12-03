@@ -109,19 +109,32 @@ class TextBlockLayoutTest {
   }
 
   @Test
-  void tableHasCellBoxesInAGrid() {
+  void tableHasNoPaddingAndAFrameAfterItsTexts() {
     TextLayout t = layout("|= H1 |= Header two |\n| a | b |\n<#FFFFAA>| ccc |", Align.LEFT);
-    assertEquals(6, t.boxes().size());
-    TextLayout.Box h1 = t.boxes().get(0);
-    TextLayout.Box h2 = t.boxes().get(1);
-    TextLayout.Box a = t.boxes().get(2);
-    assertEquals(h1.x() + h1.width(), h2.x(), 1e-9);
-    assertEquals(h1.width(), Math.max(h1.width(), a.width()), 1e-9); // column width is the widest cell
-    assertEquals(a.x(), h1.x(), 1e-9);
-    assertEquals(h1.y() + h1.height(), a.y(), 1e-9);
-    assertEquals(h1.width() + h2.width(), t.width(), 1e-9);
-    // short last row still gets a box per column
-    assertEquals(null, t.boxes().get(5).fill());
+    // only coloured rows and cells get a rectangle: here the third row, drawn before its text
+    assertEquals(1, t.boxes().size());
+    TextLayout.Box row = t.boxes().get(0);
+    assertEquals(t.width(), row.width(), 1e-9);
+    double lineH = m.lineHeight("a", f14);
+    // 2 above, three rows of one line, 2 below
+    assertEquals(3 * lineH + 4, t.height(), 1e-6);
+    assertEquals(2 + 2 * lineH, row.y(), 1e-6);
+    // the frame: four row lines then three column lines, all after the texts of the table
+    assertEquals(7, t.grid().size());
+    assertEquals(t.texts().size(), t.grid().get(0).before());
+    assertEquals(0, t.grid().get(0).x1(), 1e-9);
+    assertEquals(t.width(), t.grid().get(0).x2(), 1e-9);
+    // a column is as wide as its widest cell, blanks included
+    double col1 = Math.max(m.width(" H1 ", f14.withBold(true)), m.width(" ccc ", f14));
+    assertEquals(col1, t.grid().get(5).x1(), 1e-6);
+  }
+
+  @Test
+  void tableCellBlanksAreContent() {
+    TextLayout t = layout("| a |", Align.LEFT);
+    assertEquals(m.width(" a ", f14), t.width(), 1e-9);
+    assertEquals(" a ", t.texts().get(0).text());
+    assertEquals(0, t.texts().get(0).x(), 1e-9);
   }
 
   @Test
@@ -129,7 +142,7 @@ class TextBlockLayoutTest {
     TextLayout t = layout("|= Name |", Align.LEFT);
     TextLayout.Text r = t.texts().get(0);
     assertTrue(r.font().bold());
-    assertEquals(m.width("Name", f14.withBold(true)), r.width(), 1e-9);
+    assertEquals(m.width(" Name ", f14.withBold(true)), r.width(), 1e-9);
   }
 
   @Test

@@ -43,6 +43,9 @@ public record Stroke(Paint paint, double width, double[] dash, boolean miterJoin
     dash = dash == null ? new double[0] : dash.clone();
   }
 
+  /** No outline, written as {@code style="stroke:none;"} (a negative width marks it; {@code Stroke.of(NONE, 0)} writes nothing). */
+  public static final Stroke NONE_WRITTEN = new Stroke(Paint.NONE, -1, null, false);
+
   /** A solid stroke. */
   public static Stroke of(Paint paint, double width) {
     return new Stroke(paint, width, null, false);

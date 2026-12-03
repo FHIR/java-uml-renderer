@@ -97,19 +97,42 @@ public final class TextDrawing {
    */
   public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
       TextMeasurer measurer, Paint backdrop, boolean edgeSpaces) {
+    return draw(layout, ox, oy, defaultFill, measurer, backdrop, edgeSpaces, 0);
+  }
+
+  /** As above; a rule line reaches {@code ruleBleed} beyond the block on each side (a legend's rules span its box). */
+  public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
+      TextMeasurer measurer, Paint backdrop, boolean edgeSpaces, double ruleBleed) {
+    return draw(layout, ox, oy, defaultFill, measurer, backdrop, edgeSpaces, ruleBleed, 1);
+  }
+
+  /** As above; the lines of a table are {@code gridWidth} wide (0.5 in a sequence diagram's note, 1 elsewhere). */
+  public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
+      TextMeasurer measurer, Paint backdrop, boolean edgeSpaces, double ruleBleed, double gridWidth) {
     List<Element> out = new ArrayList<>();
-    for (TextLayout.Box b : layout.boxes()) {
-      if (b.fill() != null && !b.fill().isTransparent()) {
-        out.add(Rect.of(ox + b.x(), oy + b.y(), b.width(), b.height(),
-            Paint.orElse(b.fill().toSvg(), Paint.NONE), Stroke.of(Paint.NONE, 0)));
-      }
-    }
-    for (TextLayout.RuleLine r : layout.rules()) {
-      out.add(new Line(ox + r.x1(), oy + r.y(), ox + r.x2(), oy + r.y(),
-          Stroke.of(Paint.BLACK, 1)));
-    }
+    int nextBox = 0;
+    int nextGrid = 0;
+    List<TextLayout.Box> boxes = layout.boxes();
+    List<TextLayout.GridLine> grid = layout.grid();
+    int nextRule = 0;
+    List<TextLayout.RuleLine> ruleLines = layout.rules();
     List<TextLayout.Text> all = layout.texts();
-    for (int idx = 0; idx < all.size(); idx++) {
+    for (int idx = 0; idx <= all.size(); idx++) {
+      // a table's frame comes after its texts, its cell backgrounds just before the cell's text
+      while (nextGrid < grid.size() && grid.get(nextGrid).before() <= idx) {
+        out.add(gridLine(grid.get(nextGrid++), ox, oy, defaultFill, gridWidth));
+      }
+      while (nextRule < ruleLines.size() && ruleLines.get(nextRule).before() <= idx) {
+        drawRule(ruleLines.get(nextRule++), layout.width(), ox, oy, ruleBleed, out);
+      }
+      while (nextBox < boxes.size() && boxes.get(nextBox).before() <= idx) {
+        TextLayout.Box b = boxes.get(nextBox++);
+        out.add(Rect.of(ox + b.x(), oy + b.y(), b.width(), b.height(),
+            Paint.orElse(b.fill().toSvg(), Paint.NONE), Stroke.NONE_WRITTEN));
+      }
+      if (idx == all.size()) {
+        break;
+      }
       TextLayout.Text t = all.get(idx);
       if (t.style().icon() != null) {
         drawIcon(t, ox, oy, defaultFill, out);
@@ -121,7 +144,7 @@ public final class TextDrawing {
         if (s.indexOf(' ') >= 0) {
           // a blank next to a sprite is written as a no-break space (spec/sprites.md 4.4)
           boolean besideSprite = idx > 0 && isSprite(all.get(idx - 1)) || idx + 1 < all.size() && isSprite(all.get(idx + 1));
-          out.add(new TextRun(ox + t.x(), oy + t.baseline(), besideSprite ? "\u00A0" : s,
+          out.add(new TextRun(ox + t.x(), oy + t.baseline(), t.cellBlank() ? "\u00A0".repeat(s.length()) : besideSprite ? "\u00A0" : s,
               FontSpec.DEFAULT_FAMILY.equals(t.font().family()) ? null : t.font().family(), t.font().size(),
               defaultFill, t.font().bold(), t.font().italic(), Decoration.NONE,
               s.length() == 1 ? Double.NaN : t.width()));
@@ -180,6 +203,25 @@ public final class TextDrawing {
       out.add(new Line(x + 8, oy + t.fromY(), x + 8, cy, thin));
     }
     return out;
+  }
+
+  /**
+   * A rule: in a legend ({@code bleed > 0}, spec/creole-tables.md 6) {@code =} is two lines two apart and {@code .} is
+   * dotted; elsewhere, where the stored output shows only a plain line (STA-01 m), every kind is a plain line.
+   */
+  private static void drawRule(TextLayout.RuleLine r, double width, double ox, double oy, double bleed,
+      List<Element> out) {
+    double x1 = ox + r.x1() - (r.x1() <= 0 ? bleed : 0);
+    double x2 = ox + r.x2() + (r.x2() >= width ? bleed : 0);
+    Stroke st = bleed > 0 && r.kind() == '.' ? Stroke.dashed(Paint.BLACK, 1, 1, 2) : Stroke.of(Paint.BLACK, 1);
+    out.add(new Line(x1, oy + r.y(), x2, oy + r.y(), st));
+    if (bleed > 0 && r.kind() == '=') {
+      out.add(new Line(x1, oy + r.y() + 2, x2, oy + r.y() + 2, st));
+    }
+  }
+
+  private static Line gridLine(TextLayout.GridLine g, double ox, double oy, Paint colour, double width) {
+    return new Line(ox + g.x1(), oy + g.y1(), ox + g.x2(), oy + g.y2(), Stroke.of(colour, width));
   }
 
   private static boolean isSprite(TextLayout.Text t) {

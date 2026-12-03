@@ -37,13 +37,20 @@ public record TextLayout(
     List<RuleLine> rules,
     List<Box> boxes,
     List<TreeMark> trees,
-    List<Bullet> bullets) {
+    List<Bullet> bullets,
+    List<GridLine> grid) {
 
   public TextLayout(double width, double height, List<Text> texts, List<RuleLine> rules, List<Box> boxes) {
-    this(width, height, texts, rules, boxes, List.of(), List.of());
+    this(width, height, texts, rules, boxes, List.of(), List.of(), List.of());
+  }
+
+  public TextLayout(double width, double height, List<Text> texts, List<RuleLine> rules, List<Box> boxes,
+      List<TreeMark> trees, List<Bullet> bullets) {
+    this(width, height, texts, rules, boxes, trees, bullets, List.of());
   }
 
   public TextLayout {
+    grid = List.copyOf(grid);
     trees = List.copyOf(trees);
     bullets = List.copyOf(bullets);
     texts = List.copyOf(texts);
@@ -57,11 +64,23 @@ public record TextLayout(
    * has empty text, and its own top edge in {@code iconTop}.
    */
   public record Text(
-      double x, double baseline, String text, TextStyle style, FontSpec font, double width, double iconTop) {
+      double x, double baseline, String text, TextStyle style, FontSpec font, double width, double iconTop,
+      boolean cellBlank) {
+
+    /** An icon or sprite. */
+    public Text(double x, double baseline, String text, TextStyle style, FontSpec font, double width, double iconTop) {
+      this(x, baseline, text, style, font, width, iconTop, false);
+    }
 
     /** A text run (no icon). */
     public Text(double x, double baseline, String text, TextStyle style, FontSpec font, double width) {
-      this(x, baseline, text, style, font, width, Double.NaN);
+      this(x, baseline, text, style, font, width, Double.NaN, false);
+    }
+
+    /** A text run; {@code cellBlank} marks blanks only in a table cell, written as no-break spaces. */
+    public Text(double x, double baseline, String text, TextStyle style, FontSpec font, double width,
+        boolean cellBlank) {
+      this(x, baseline, text, style, font, width, Double.NaN, cellBlank);
     }
 
     /** Whether this is an icon: {@code x} is then its box's left edge, {@code width} its box width and
@@ -71,8 +90,15 @@ public record TextLayout(
     }
   }
 
-  /** A horizontal rule segment from {@code x1} to {@code x2} at {@code y}. */
-  public record RuleLine(double x1, double x2, double y, char kind) {}
+  /**
+   * A horizontal rule segment from {@code x1} to {@code x2} at {@code y}; {@code before} is the number of texts drawn
+   * ahead of it (rules and texts are drawn in block order).
+   */
+  public record RuleLine(double x1, double x2, double y, char kind, int before) {
+    public RuleLine(double x1, double x2, double y, char kind) {
+      this(x1, x2, y, kind, 0);
+    }
+  }
 
   /**
    * The mark of one tree item: {@code x} is the block's left edge, {@code cy} the y of the item's connector and
@@ -83,6 +109,19 @@ public record TextLayout(
   /** The round bullet of an unordered list item, centred at ({@code cx}, {@code cy}) with radius 2.5. */
   public record Bullet(double cx, double cy) {}
 
-  /** A table cell rectangle; {@code fill} is null when the cell has no background. */
-  public record Box(double x, double y, double width, double height, Color fill) {}
+  /**
+   * A table cell or row rectangle; {@code fill} is null when it has no background. {@code before} is the number of
+   * texts drawn ahead of it (it is drawn immediately before the text with that index).
+   */
+  public record Box(double x, double y, double width, double height, Color fill, int before) {
+    public Box(double x, double y, double width, double height, Color fill) {
+      this(x, y, width, height, fill, 0);
+    }
+  }
+
+  /**
+   * One line of a table's frame from ({@code x1}, {@code y1}) to ({@code x2}, {@code y2}); {@code before} is the
+   * number of texts drawn ahead of it. The frame is drawn after all the texts of its table.
+   */
+  public record GridLine(double x1, double y1, double x2, double y2, int before) {}
 }

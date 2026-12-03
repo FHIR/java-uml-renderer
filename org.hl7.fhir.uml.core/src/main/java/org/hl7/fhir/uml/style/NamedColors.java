@@ -55,7 +55,7 @@ final class NamedColors {
             + "lightslategrey 778899,lightsteelblue B0C4DE,lightyellow FFFFE0,lime 00FF00,"
             + "limegreen 32CD32,linen FAF0E6,magenta FF00FF,maroon 800000,"
             + "mediumaquamarine 66CDAA,mediumblue 0000CD,mediumorchid BA55D3,"
-            + "mediumpurple 9370DB,mediumseagreen 3CB371,mediumslateblue 7B68EE,"
+            + "mediumpurple 9370D8,mediumseagreen 3CB371,mediumslateblue 7B68EE,"
             + "mediumspringgreen 00FA9A,mediumturquoise 48D1CC,mediumvioletred C71585,"
             + "midnightblue 191970,mintcream F5FFFA,mistyrose FFE4E1,moccasin FFE4B5,"
             + "navajowhite FFDEAD,navy 000080,oldlace FDF5E6,olive 808000,olivedrab 6B8E23,"

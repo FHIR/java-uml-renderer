@@ -5,11 +5,11 @@
 ----expected----
 table
   row
-    cell header "Name"{b}
-    cell header "Type"{b}
+    cell header " Name "{b}
+    cell header " Type "{b}
   row
-    cell "a"
-    cell "b"{b}
+    cell " a "
+    cell " " "b"{b} " "
   row bg=#FFA
-    cell "c"
-    cell bg=#F00 "d"
+    cell " c "
+    cell bg=#F00 " d "

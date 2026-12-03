@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.text;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.hl7.fhir.uml.style.Color;
 
 /**
  * Lays out a {@link RichText} into lines, tables, lists and rules using a {@link TextMeasurer}.
@@ -90,7 +91,12 @@ public final class TextBlockLayout {
 
   private record RuleRow(char kind, VLine title) implements Row {}
 
-  private record TableRow(List<List<VLine>> cells, List<RichText.Cell> src) implements Row {}
+  /** One table row; {@code first} and {@code last} mark the ends of its table. */
+  private record TableRow(List<List<VLine>> cells, List<RichText.Cell> src, Color background, boolean first,
+      boolean last) implements Row {}
+
+  /** Space above and below a table block (spec/creole-tables.md 6). */
+  private static final double TABLE_MARGIN = 2;
 
   private TextLayout run(RichText text) {
     List<Row> rows = new ArrayList<>();
@@ -150,7 +156,8 @@ public final class TextBlockLayout {
         rows.add(new RuleRow(r.kind(), title));
       } else if (b instanceof RichText.Table t) {
         java.util.Arrays.fill(counters, 0);
-        for (RichText.Row row : t.rows()) {
+        for (int ri = 0; ri < t.rows().size(); ri++) {
+          RichText.Row row = t.rows().get(ri);
           List<List<VLine>> cells = new ArrayList<>();
           for (RichText.Cell c : row.cells()) {
             List<VLine> lines = new ArrayList<>();
@@ -160,7 +167,8 @@ public final class TextBlockLayout {
             }
             cells.add(lines);
           }
-          rows.add(new TableRow(cells, List.copyOf(row.cells())));
+          rows.add(new TableRow(cells, List.copyOf(row.cells()), row.background(), ri == 0,
+              ri == t.rows().size() - 1));
         }
       }
     }
@@ -189,13 +197,16 @@ public final class TextBlockLayout {
         while (end < rows.size() && rows.get(end) instanceof TableRow tr) {
           cols = Math.max(cols, tr.cells().size());
           end++;
+          if (tr.last()) {
+            break;
+          }
         }
         double[] w = new double[cols];
         for (int k = idx; k < end; k++) {
           TableRow tr = (TableRow) rows.get(k);
           for (int c = 0; c < tr.cells().size(); c++) {
             for (VLine cl : tr.cells().get(c)) {
-              w[c] = Math.max(w[c], cl.width + 2 * opt.cellPadX());
+              w[c] = Math.max(w[c], cl.width);
             }
           }
         }
@@ -219,6 +230,9 @@ public final class TextBlockLayout {
     List<TextLayout.Box> boxes = new ArrayList<>();
     List<TextLayout.TreeMark> trees = new ArrayList<>();
     List<TextLayout.Bullet> bullets = new ArrayList<>();
+    List<TextLayout.GridLine> grid = new ArrayList<>();
+    List<Double> rowYs = new ArrayList<>();
+    double tableTop = 0;
     double y = 0;
     double gaps = 0; // leading after sprite lines: moves the next lines down, not the block's end
     double lastCy = 0;
@@ -283,7 +297,7 @@ public final class TextBlockLayout {
         }
       } else if (r instanceof RuleRow rr) {
         if (rr.title() == null) {
-          rules.add(new TextLayout.RuleLine(0, width, y + opt.ruleHeight() / 2, rr.kind()));
+          rules.add(new TextLayout.RuleLine(0, width, y + opt.ruleHeight() / 2, rr.kind(), texts.size()));
           y += opt.ruleHeight();
         } else {
           VLine v = rr.title();
@@ -292,15 +306,21 @@ public final class TextBlockLayout {
           emit(v, tx, y + v.ascent, texts);
           double mid = y + h / 2;
           if (tx - RULE_GAP > 0) {
-            rules.add(new TextLayout.RuleLine(0, tx - RULE_GAP, mid, rr.kind()));
+            rules.add(new TextLayout.RuleLine(0, tx - RULE_GAP, mid, rr.kind(), texts.size()));
           }
           if (tx + v.width + RULE_GAP < width) {
-            rules.add(new TextLayout.RuleLine(tx + v.width + RULE_GAP, width, mid, rr.kind()));
+            rules.add(new TextLayout.RuleLine(tx + v.width + RULE_GAP, width, mid, rr.kind(), texts.size()));
           }
           y += h;
         }
       } else if (r instanceof TableRow tbl) {
         double[] cols = tableCols.get(i);
+        if (tbl.first()) {
+          y += TABLE_MARGIN;
+          tableTop = y;
+          rowYs.clear();
+        }
+        rowYs.add(y);
         double rowH = 0;
         for (List<VLine> c : tbl.cells()) {
           double h = 0;
@@ -309,26 +329,45 @@ public final class TextBlockLayout {
           }
           rowH = Math.max(rowH, h);
         }
-        rowH += 2 * opt.cellPadY();
+        double tableW = 0;
+        for (double d : cols) {
+          tableW += d;
+        }
+        if (tbl.background() != null && !tbl.background().isTransparent()) {
+          boxes.add(new TextLayout.Box(0, y, tableW, rowH, tbl.background(), texts.size()));
+        }
         double x = 0;
-        for (int c = 0; c < cols.length; c++) {
-          if (c < tbl.cells().size()) {
-            RichText.Cell src = tbl.src().get(c);
-            boxes.add(new TextLayout.Box(x, y, cols[c], rowH, src.background()));
-            double ly = y + opt.cellPadY();
-            for (VLine v : tbl.cells().get(c)) {
-              emit(v, x + opt.cellPadX(), ly + v.ascent, texts);
-              ly += v.ascent + v.descent;
-            }
-          } else {
-            boxes.add(new TextLayout.Box(x, y, cols[c], rowH, null));
+        for (int c = 0; c < tbl.cells().size(); c++) {
+          RichText.Cell src = tbl.src().get(c);
+          if (src.background() != null && !src.background().isTransparent()) {
+            boxes.add(new TextLayout.Box(x, y, cols[c], rowH, src.background(), texts.size()));
+          }
+          double ly = y;
+          for (VLine v : tbl.cells().get(c)) {
+            emit(v, x, ly + v.ascent, texts, true);
+            ly += v.ascent + v.descent;
           }
           x += cols[c];
         }
         y += rowH;
+        if (tbl.last()) {
+          // the frame is drawn after the texts of the table: the row lines, then the column lines
+          rowYs.add(y);
+          for (double ry : rowYs) {
+            grid.add(new TextLayout.GridLine(0, ry, tableW, ry, texts.size()));
+          }
+          double cx = 0;
+          for (int c = 0; c <= cols.length; c++) {
+            grid.add(new TextLayout.GridLine(cx, tableTop, cx, y, texts.size()));
+            if (c < cols.length) {
+              cx += cols[c];
+            }
+          }
+          y += TABLE_MARGIN;
+        }
       }
     }
-    return new TextLayout(width, y - gaps, texts, rules, boxes, trees, bullets);
+    return new TextLayout(width, y - gaps, texts, rules, boxes, trees, bullets, grid);
   }
 
   private static boolean isBlankLine(VLine v) {
@@ -358,6 +397,11 @@ public final class TextBlockLayout {
   }
 
   private void emit(VLine v, double x0, double lineBaseline, List<TextLayout.Text> out) {
+    emit(v, x0, lineBaseline, out, false);
+  }
+
+  /** As above; in a table cell a run of blanks only is marked, the oracle writes it as no-break spaces. */
+  private void emit(VLine v, double x0, double lineBaseline, List<TextLayout.Text> out, boolean cell) {
     double x = x0;
     for (Piece p : v.pieces) {
       if (p.style().icon() != null && !p.style().icon().known()) {
@@ -379,12 +423,13 @@ public final class TextBlockLayout {
         continue;
       }
       // runs of the line's size sit on the bottom edge; other sizes share the baseline
-      double baseline = p.font().size() == v.refSize || v.sprites
+      double baseline = p.font().size() == v.refSize || v.sprites || cell
           ? (v.sprites ? lineBaseline + spriteDescent(v) - measurer.descent(p.font())
               : lineBaseline + v.descent - v.extra - (p.height() - p.ascent()))
           : lineBaseline;
       if (p.text().indexOf(TextMeasurer.TAB) < 0) {
-        out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width()));
+        out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width(),
+            cell && p.text().chars().allMatch(c -> c == ' ')));
         x += p.width();
         continue;
       }

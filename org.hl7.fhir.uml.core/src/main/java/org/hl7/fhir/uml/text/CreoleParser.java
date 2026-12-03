@@ -76,13 +76,18 @@ public final class CreoleParser {
       Pattern.compile("<\\$([A-Za-z0-9_-]+)(?:\\{([^{}<>]*)\\}|,([^{}<>]*))?>");
   private static final Pattern SPRITE_SCALE = Pattern.compile("\\d++\\.?+\\d*+|\\.\\d++");
   private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
-  private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
+  /** Exactly four of one rule character (TXT-08-legend-table-mixed/g): longer or shorter runs are text. */
+  private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3}\\s*$");
   private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
   private static final Pattern LIST = Pattern.compile("^\\s*([*#]+)\\s+(.*)$");
   /** A single star with no space after it is a bullet too (corpus gh-dicom-2); doubled stars stay bold. */
   private static final Pattern LIST_TIGHT = Pattern.compile("^\\s*\\*([^\\s*].*)$");
-  private static final Pattern ROW_COLOUR = Pattern.compile("^\\s*<#([^>]+)>\\s*(\\|.*)$", Pattern.DOTALL);
-  private static final Pattern CELL_COLOUR = Pattern.compile("^<#([^>]+)>\\s*(.*)$");
+  /** A row colour tag sits at the very start of the line (spec/creole-tables.md 3). */
+  private static final Pattern ROW_COLOUR = Pattern.compile("^<#([^>]+)>\\s*(\\|.*)$", Pattern.DOTALL);
+  /** A cell colour tag follows the blanks at the start of the cell; the cell may hold several lines. */
+  private static final Pattern CELL_COLOUR = Pattern.compile("^ *<#([^>]+)>(.*)$", Pattern.DOTALL);
+
+  private static final Pattern HEX6 = Pattern.compile("#[0-9a-fA-F]{6}");
 
   private static final int MAX_LINK_DEPTH = 4;
 
@@ -103,7 +108,12 @@ public final class CreoleParser {
     return new Inline().line(line, 0);
   }
 
-  private record Segment(String text, Align align) {}
+  /** One line of the source; {@code brk} when it ended with the {@code \n} escape rather than a real line break. */
+  private record Segment(String text, Align align, boolean brk) {
+    Segment(String text, Align align) {
+      this(text, align, false);
+    }
+  }
 
   private static RichText parse(String source, boolean blocks) {
     List<Segment> segs = split(source == null ? "" : source);
@@ -124,21 +134,18 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        if (isTableLine(text)) {
+        int rowEnd = tableRowEnd(segs, i);
+        if (rowEnd > i) {
           List<RichText.Row> rows = new ArrayList<>();
-          while (i < segs.size() && isTableLine(segs.get(i).text())) {
-            String rowText = segs.get(i).text();
-            i++;
-            int close = rowEnd(segs, i, rowText);
-            if (close > 0) {
-              // a cell broken with \n: the following lines belong to the row until one ends with a bar
-              StringBuilder sb = new StringBuilder(rowText);
-              for (; close > 0; close--) {
-                sb.append('\n').append(segs.get(i++).text());
-              }
-              rowText = sb.toString();
+          while (rowEnd > i) {
+            StringBuilder sb = new StringBuilder(segs.get(i).text());
+            for (int k = i + 1; k < rowEnd; k++) {
+              // a cell broken with the \n escape: its further lines belong to the row
+              sb.append('\n').append(segs.get(k).text());
             }
-            rows.add(tableRow(rowText, inline));
+            rows.add(tableRow(sb.toString(), inline));
+            i = rowEnd;
+            rowEnd = tableRowEnd(segs, i);
           }
           out.add(new RichText.Table(rows));
           continue;
@@ -175,7 +182,8 @@ public final class CreoleParser {
           continue;
         }
         Matcher tm = TITLED_RULE.matcher(text);
-        if (tm.matches()) {
+        // a "title" made of the rule's own character is a run of it: "-----" is a struck "-"
+        if (tm.matches() && !tm.group(2).chars().allMatch(ch -> ch == tm.group(1).charAt(0))) {
           out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(tm.group(2), 0)));
           i++;
           continue;
@@ -196,36 +204,47 @@ public final class CreoleParser {
     return new RichText(out);
   }
 
-  /** How many following segments continue a row that does not end with a bar; 0 when none or no closing bar. */
-  private static int rowEnd(List<Segment> segs, int from, String row) {
-    if (row.strip().endsWith("|")) {
-      return 0;
+  /**
+   * The index after the last source line of the table row that starts at {@code from}, or {@code from} when the
+   * line is not a table row. A row starts with a bar (or a colour tag and a bar) and ends with a bar; a real line
+   * break ends it, only the {@code \n} escape lets a cell run on (spec/creole-tables.md 1).
+   */
+  private static int tableRowEnd(List<Segment> segs, int from) {
+    if (from >= segs.size() || !isTableStart(segs.get(from).text())) {
+      return from;
     }
-    for (int k = from; k < segs.size(); k++) {
-      String t = segs.get(k).text();
-      if (isTableLine(t)) {
-        return 0;
+    int k = from;
+    while (true) {
+      if (segs.get(k).text().stripTrailing().endsWith("|")) {
+        return k + 1;
       }
-      if (t.strip().endsWith("|")) {
-        return k - from + 1;
+      if (!segs.get(k).brk() || k + 1 >= segs.size()) {
+        return from;
       }
+      k++;
     }
-    return 0;
   }
 
-  private static boolean isTableLine(String text) {
+  private static boolean isTableStart(String text) {
     return text.stripLeading().startsWith("|") || ROW_COLOUR.matcher(text).matches();
+  }
+
+  /** The colour named by a tag body; only the first of a comma list counts (spec/creole-tables.md 3). */
+  private static Optional<Color> tagColour(String spec) {
+    int comma = spec.indexOf(',');
+    return Color.parse(comma < 0 ? spec : spec.substring(0, comma));
   }
 
   private static RichText.Row tableRow(String text, Inline inline) {
     Color rowColor = null;
     Matcher rc = ROW_COLOUR.matcher(text);
-    String body = text.strip();
+    String body = text.stripLeading();
     if (rc.matches()) {
-      rowColor = Color.parse(rc.group(1)).orElse(null);
-      body = rc.group(2).strip();
+      rowColor = tagColour(rc.group(1)).orElse(null);
+      body = rc.group(2);
     }
-    // body starts with '|'; cells are separated by '|' (a '~|' is a literal bar)
+    body = body.stripTrailing();
+    // body starts and ends with '|'; cells are separated by '|' (a '~|' is a literal bar)
     List<String> cells = new ArrayList<>();
     StringBuilder cur = new StringBuilder();
     for (int k = 1; k < body.length(); k++) {
@@ -240,31 +259,39 @@ public final class CreoleParser {
         cur.append(c);
       }
     }
-    if (cur.toString().strip().length() > 0) {
+    if (cur.length() > 0) {
       cells.add(cur.toString());
     }
     List<RichText.Cell> out = new ArrayList<>();
     for (String raw : cells) {
-      String t = raw.strip();
+      if (raw.isEmpty()) {
+        continue; // nothing between two bars: no cell
+      }
+      // the cell keeps its blanks: they are content (spec/creole-tables.md 2)
+      String t = raw;
       boolean header = false;
       if (t.startsWith("=")) {
         header = true;
-        t = t.substring(1).strip();
+        t = t.substring(1);
       }
       Color bg = null;
       Matcher cc = CELL_COLOUR.matcher(t);
       if (cc.matches()) {
-        Optional<Color> c = Color.parse(cc.group(1));
+        Optional<Color> c = tagColour(cc.group(1));
         if (c.isPresent()) {
           bg = c.get();
-          t = cc.group(2);
+          t = cc.group(2); // the tag and the blanks before it go, the rest stays
+          if (t.isEmpty()) {
+            t = " ";
+          }
         }
       }
       String[] lines = t.split("\n", -1);
-      List<Run> runs = inline.line(lines[0].strip(), 0);
+      List<Run> runs = inline.line(lines[0], 0);
       List<List<Run>> more = new ArrayList<>();
       for (int k = 1; k < lines.length; k++) {
-        more.add(inline.line(lines[k], 0));
+        // a continuation line with nothing on it still holds one blank (spec/creole-tables.md 4)
+        more.add(inline.line(lines[k].isEmpty() ? " " : lines[k], 0));
       }
       if (header) {
         List<Run> bold = new ArrayList<>();
@@ -317,7 +344,7 @@ public final class CreoleParser {
       }
       if (c == '\\' && i + 1 < n && "nlr".indexOf(s.charAt(i + 1)) >= 0) {
         char k = s.charAt(i + 1);
-        out.add(new Segment(cur.toString(), k == 'l' ? Align.LEFT : k == 'r' ? Align.RIGHT : Align.DEFAULT));
+        out.add(new Segment(cur.toString(), k == 'l' ? Align.LEFT : k == 'r' ? Align.RIGHT : Align.DEFAULT, k == 'n'));
         cur.setLength(0);
         i++;
         terminated = true;
@@ -360,6 +387,7 @@ public final class CreoleParser {
       }
       StringBuilder buf = new StringBuilder();
       boolean[] active = new boolean[MARKS.length];
+      int[] openAt = new int[MARKS.length];
       int n = s.length();
       int i = 0;
       while (i < n) {
@@ -391,6 +419,12 @@ public final class CreoleParser {
         // markers
         int mk = marker(s, i);
         if (mk >= 0) {
+          if (active[mk] && i == openAt[mk]) {
+            // a marked run holds at least one character: "-----" is a struck "-" (TXT-08-legend-table-mixed/g)
+            buf.append(c);
+            i++;
+            continue;
+          }
           if (active[mk]) {
             flush(out, buf);
             cur = toggle(cur, mk, false);
@@ -403,6 +437,7 @@ public final class CreoleParser {
             cur = toggle(cur, mk, true);
             active[mk] = true;
             i += 2;
+            openAt[mk] = i;
             continue;
           }
           buf.append(MARKS[mk]);
@@ -629,7 +664,7 @@ public final class CreoleParser {
           next = arg == null ? null : colorOf(arg).map(cur::withColor).orElse(null);
           break;
         case "back":
-          next = arg == null ? null : colorOf(arg).map(cur::withBackground).orElse(null);
+          next = arg == null ? null : backColourOf(arg).map(cur::withBackground).orElse(null);
           break;
         case "size":
           next = arg == null ? null : sizeOf(arg).map(cur::withSize).orElse(null);
@@ -684,6 +719,18 @@ public final class CreoleParser {
 
     private static Optional<Color> colorOf(String arg) {
       return Color.parse(arg.strip());
+    }
+
+    /**
+     * The colour of a {@code <back:...>} tag: a name or {@code #RRGGBB}. A {@code #} followed by a name or by three
+     * hex digits is not recognised and the tag stays text (spec/creole-tables.md 7).
+     */
+    private static Optional<Color> backColourOf(String arg) {
+      String a = arg.strip();
+      if (a.startsWith("#") && !HEX6.matcher(a).matches()) {
+        return Optional.empty();
+      }
+      return Color.parse(a);
     }
 
     private static Optional<Double> sizeOf(String arg) {
