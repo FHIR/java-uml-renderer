@@ -56,7 +56,7 @@ import org.hl7.fhir.uml.style.Color;
 public final class ClassParser {
 
   private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
-      + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
+      + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
@@ -259,6 +259,9 @@ public final class ClassParser {
     }
 
     private void count() {
+      if (frames.size() > limits.maxNestingDepth()) {
+        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+      }
       if (++elements > limits.maxElements()) {
         throw new Fail("The diagram has more than " + limits.maxElements() + " elements", current, false);
       }
@@ -590,6 +593,9 @@ public final class ClassParser {
       String name = local;
       if (splitDots && !separator.isEmpty() && name.contains(separator) && !name.startsWith(separator)) {
         String[] parts = name.split(Pattern.quote(separator), -1);
+        if (parts.length + frames.size() > limits.maxNestingDepth()) {
+          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+        }
         boolean ok = true;
         for (String p : parts) {
           if (p.isEmpty()) {
@@ -1143,6 +1149,9 @@ public final class ClassParser {
       String g = currentGroup();
       if (!quoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
+        if (parts.length + frames.size() > limits.maxNestingDepth()) {
+          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+        }
         String gg = g;
         for (int k = 0; k < parts.length - 1; k++) {
           gg = prefix(gg) + parts[k];
@@ -1168,6 +1177,7 @@ public final class ClassParser {
           throw syntax();
         }
         List<String> ids = new ArrayList<>();
+        count();
         together.add(ids);
         frames.push(new Frame('T', "", null, ids, sl));
         return true;
@@ -1205,6 +1215,9 @@ public final class ClassParser {
       }
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
+        if (parts.length + frames.size() > limits.maxNestingDepth()) {
+          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+        }
         String g = parent;
         for (int k = 0; k < parts.length - 1; k++) {
           g = ensureGroup(g, parts[k]);

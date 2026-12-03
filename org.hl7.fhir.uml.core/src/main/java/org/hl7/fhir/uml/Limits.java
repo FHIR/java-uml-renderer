@@ -32,21 +32,26 @@ import java.util.Objects;
  */
 public final class Limits {
 
-  private static final Limits DEFAULTS = new Limits(1 << 20, 100_000, 20, 20_000, Duration.ofSeconds(30));
+  private static final Limits DEFAULTS = new Limits(1 << 20, 100_000, 20, 20_000, Duration.ofSeconds(30), 100,
+      32 << 20);
 
   private final int maxSourceChars;
   private final int maxExpandedLines;
   private final int maxIncludeDepth;
   private final int maxElements;
   private final Duration layoutBudget;
+  private final int maxNestingDepth;
+  private final int maxOutputChars;
 
   private Limits(int maxSourceChars, int maxExpandedLines, int maxIncludeDepth, int maxElements,
-      Duration layoutBudget) {
+      Duration layoutBudget, int maxNestingDepth, int maxOutputChars) {
     this.maxSourceChars = positive(maxSourceChars, "maxSourceChars");
     this.maxExpandedLines = positive(maxExpandedLines, "maxExpandedLines");
     this.maxIncludeDepth = positive(maxIncludeDepth, "maxIncludeDepth");
     this.maxElements = positive(maxElements, "maxElements");
     this.layoutBudget = Objects.requireNonNull(layoutBudget, "layoutBudget");
+    this.maxNestingDepth = positive(maxNestingDepth, "maxNestingDepth");
+    this.maxOutputChars = positive(maxOutputChars, "maxOutputChars");
     if (layoutBudget.isNegative() || layoutBudget.isZero()) {
       throw new IllegalArgumentException("layoutBudget must be positive");
     }
@@ -92,23 +97,45 @@ public final class Limits {
     return layoutBudget;
   }
 
+  /**
+   * Deepest nesting of packages, groups, composite states and the like in one diagram (a deeper one is an error).
+   */
+  public int maxNestingDepth() {
+    return maxNestingDepth;
+  }
+
+  /** Most characters one drawn image may have; a larger drawing is refused instead of returned. */
+  public int maxOutputChars() {
+    return maxOutputChars;
+  }
+
   public Limits withMaxSourceChars(int v) {
-    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget);
+    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
   }
 
   public Limits withMaxExpandedLines(int v) {
-    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements, layoutBudget);
+    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
   }
 
   public Limits withMaxIncludeDepth(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements, layoutBudget);
+    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
   }
 
   public Limits withMaxElements(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v, layoutBudget);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v, layoutBudget, maxNestingDepth, maxOutputChars);
   }
 
   public Limits withLayoutBudget(Duration v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v, maxNestingDepth, maxOutputChars);
+  }
+
+  public Limits withMaxNestingDepth(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, v,
+        maxOutputChars);
+  }
+
+  public Limits withMaxOutputChars(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget,
+        maxNestingDepth, v);
   }
 }
