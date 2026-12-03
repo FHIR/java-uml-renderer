@@ -168,7 +168,14 @@ final class SequenceDrawing {
   // ---- text helpers
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill) {
-    return restyleLinks(TextDrawing.draw(l, ox, oy, fill, m));
+    List<Element> drawn = new ArrayList<>();
+    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m))) {
+      drawn.add(e instanceof TextRun t && t.text().equals(SeqText.BLANK_LINE)
+          ? new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
+              t.decoration(), Double.NaN)
+          : e);
+    }
+    return drawn;
   }
 
   /** Applies {@code HyperlinkColor} and {@code HyperlinkUnderline} to the runs inside anchors. */

@@ -895,9 +895,12 @@ final class SequenceLayout {
         }
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
         int[] call = new int[] {i, caller < 0 ? i : caller};
-        callStack.push(call);
-        if (lastMessage != null && lastMessage.toIndex == i) {
-          callTips.put(call, callTip(lastMessage));
+        boolean sender = lastMessage != null && lastMessage.fromIndex == i && lastMessage.toIndex != i;
+        if (!sender) { // activating the sender of the last message does not open a call to answer (corpus)
+          callStack.push(call);
+          if (lastMessage != null && lastMessage.toIndex == i) {
+            callTips.put(call, callTip(lastMessage));
+          }
         }
       }
       case DEACTIVATE -> {
@@ -1942,10 +1945,10 @@ final class SequenceLayout {
     }
   }
 
-  /** The oracle's name for a participant id: at sign, slash, backslash and every non-ASCII character become a dot. */
+  /** The oracle's name for a participant id: letters, digits, underscore, space, dot and hyphen stay; everything else becomes a dot. */
   static String qualifiedName(String id) {
     StringBuilder b = new StringBuilder();
-    id.codePoints().forEach(c -> b.append(c == '@' || c == '/' || c == '\\' || c > 127 ? '.' : (char) c));
+    id.codePoints().forEach(c -> b.append(c < 128 && (Character.isLetterOrDigit(c) || "_ .-".indexOf(c) >= 0) ? (char) c : '.'));
     return b.toString();
   }
 

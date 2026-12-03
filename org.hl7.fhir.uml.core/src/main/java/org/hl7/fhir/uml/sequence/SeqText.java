@@ -54,9 +54,16 @@ final class SeqText {
     return m.width(s, f);
   }
 
+  /** Stand-in for the empty last line of a label; drawn as a single space. */
+  static final String BLANK_LINE = "\u200B";
+
   /** Inline-only layout (labels). */
   TextLayout label(String raw, FontSpec font, Align align, double wrap) {
-    RichText rt = CreoleParser.parseLabel(raw == null ? "" : raw);
+    String src = raw == null ? "" : raw;
+    if (src.endsWith("\\n") && !src.endsWith("\\\\n")) {
+      src += BLANK_LINE; // a label ending in a line break keeps its empty last line (written as one space)
+    }
+    RichText rt = CreoleParser.parseLabel(src);
     return TextBlockLayout.layout(rt, m, LayoutOptions.of(font, align).withWrapWidth(wrap));
   }
 
