@@ -38,7 +38,9 @@ import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
 import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.StyleSheet;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -98,8 +100,15 @@ public final class TreeRenderer {
         TreeLayout.Result lr = new TreeLayout(ts, measurer, vertical).layout(d);
         body = new TreeDrawing(ts, measurer, vertical).draw(lr);
       }
-      FurnitureResult fr = FurnitureComposer.compose(d.kind().svgType(), body, d.commands(), settings, style,
-          measurer, FurnitureMetrics.GRAPH);
+      var cmd = shiftLines(d.commands());
+      if (cmd.title() != null || cmd.header() != null || cmd.footer() != null || cmd.caption() != null
+          || cmd.legend() != null) {
+        // furniture works from the unrounded body size (the frame it centres over is the natural width minus 1)
+        body = new Body(body.elements(), body.naturalWidth(), body.naturalHeight(), body.naturalWidth(),
+            body.naturalHeight(), body.bottomSlack());
+      }
+      FurnitureResult fr = FurnitureComposer.compose(d.kind().svgType(), body, cmd, settings, style,
+          measurer, treeMetrics(d));
       DisplayList list = withBackgroundRect(fr.list(), ts.rootBackground(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
       return new Result(doc.text(), issues);
@@ -107,6 +116,35 @@ public final class TreeRenderer {
       issues.add(Issue.error(file, 0, "internal error while drawing the diagram: " + e));
       return new Result("", issues);
     }
+  }
+
+  /** The oracle numbers the source lines of tree diagrams from the line after the start line (corpus titles). */
+  private static CommonCommands shiftLines(CommonCommands c) {
+    return new CommonCommands(shift(c.title()), shift(c.header()), shift(c.footer()), shift(c.caption()),
+        c.legend() == null ? null
+            : new CommonCommands.Legend(c.legend().text(), c.legend().vertical(), c.legend().horizontal(),
+                c.legend().sourceLine() - 1),
+        c.scale(), c.visibilities());
+  }
+
+  private static CommonCommands.FurnitureText shift(CommonCommands.FurnitureText t) {
+    return t == null ? null : new CommonCommands.FurnitureText(t.text(), t.align(), t.sourceLine() - 1);
+  }
+
+  /** The furniture metrics of trees; {@code <style> legend { Padding n }} sets the legend padding. */
+  private static FurnitureMetrics treeMetrics(TreeDiagram d) {
+    var pad = d.sheet().get(StyleSheet.Query.of(d.kind().wrapper(), "legend"), "padding");
+    if (pad.isPresent()) {
+      try {
+        double v = Double.parseDouble(pad.get().strip().split("\\s+")[0]);
+        if (v >= 0 && v < 1000) {
+          return FurnitureMetrics.TREE.withLegendPad(v);
+        }
+      } catch (NumberFormatException e) {
+        // an unreadable value keeps the default
+      }
+    }
+    return FurnitureMetrics.TREE;
   }
 
   /** A page colour other than white, or a {@code root} style colour, is also a rectangle over the whole canvas. */

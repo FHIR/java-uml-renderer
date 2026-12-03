@@ -459,7 +459,8 @@ public final class CreoleParser {
 
     /** Splits link text into url, tooltip (or null) and label; null when it is not a link. */
     private static String[] linkHead(String body) {
-      String t = body.strip();
+      // the label keeps its trailing space (it widens the node, corpus HL7-cz img-order)
+      String t = body.stripLeading();
       int k = 0;
       while (k < t.length() && !Character.isWhitespace(t.charAt(k)) && t.charAt(k) != '{') {
         k++;
@@ -478,8 +479,8 @@ public final class CreoleParser {
         tip = rest.substring(1, close);
         rest = rest.substring(close + 1);
       }
-      String label = rest.strip();
-      if (label.isEmpty()) {
+      String label = rest.stripLeading();
+      if (label.isBlank()) {
         label = url;
       }
       return new String[] {url, tip, label};

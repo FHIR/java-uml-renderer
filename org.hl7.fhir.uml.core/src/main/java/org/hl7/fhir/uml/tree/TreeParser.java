@@ -155,7 +155,12 @@ public final class TreeParser {
       SourceLine sl = lines.get(i);
       String raw = sl.text();
       String t = raw.strip();
-      if (t.isEmpty() || t.startsWith("'")) {
+      if (t.isEmpty()) {
+        // a blank line inside a legend or title block is part of its text
+        common.accept(sl.line(), raw);
+        return i;
+      }
+      if (t.startsWith("'")) {
         return i;
       }
       if (styleReader.accept(sl.line(), raw)) {
@@ -278,7 +283,9 @@ public final class TreeParser {
         text = rest;
       }
       if (!block) {
-        text = text.strip();
+        // a single trailing space stays: it widens the box by a space but not the drawn text (corpus insuranceplan)
+        String stripped = text.strip();
+        text = text.endsWith(" ") && !stripped.isEmpty() ? stripped + " " : stripped;
       } else {
         text = text.stripTrailing();
       }

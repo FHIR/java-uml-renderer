@@ -66,14 +66,12 @@ public final class FurnitureComposer {
   private static final double TITLE_PAD = 5;
   private static final double HEADER_TO_TITLE = 11;
   private static final double TITLE_TO_BODY = 6;
-  private static final double LEGEND_PAD = 5;
   private static final double LEGEND_RADIUS = 7.5;
   private static final double LEGEND_FRAME_EXTRA = 4;
   private static final double SIDE_PAD = 15;
   private static final double CAPTION_GAP = 14;
   private static final double CAPTION_TO_FOOTER = 2;
   private static final double LEGEND_TO_FOOTER = 13;
-  private static final double BOTTOM_TRAIL = 7;
   /** Footer top relative to the unrounded body bottom when no legend or caption sits between. */
   private static final double FOOTER_ONLY_OFFSET = -5;
   private static final double EPS = 1e-6;
@@ -129,9 +127,9 @@ public final class FurnitureComposer {
       TextLayout cl = caption == null ? null
           : layout(caption.text(), captionLook.font, Align.CENTER, measurer);
       TextLayout ll = legend == null ? null
-          : layout(legend.text(), legendLook.font, Align.LEFT, measurer);
-      double legendW = ll == null ? 0 : ll.width() + 2 * LEGEND_PAD;
-      double legendH = ll == null ? 0 : ll.height() + 2 * LEGEND_PAD;
+          : layout(blankLines(legend.text()), legendLook.font, Align.LEFT, measurer);
+      double legendW = ll == null ? 0 : ll.width() + 2 * metrics.legendPad();
+      double legendH = ll == null ? 0 : ll.height() + 2 * metrics.legendPad();
 
       // Frame width: what furniture is centred over.
       double bodyFrame = canvasW - metrics.frameTrim();
@@ -231,7 +229,7 @@ public final class FurnitureComposer {
       }
       double h = Math.ceil(shiftY + canvasH - EPS);
       if (!Double.isNaN(maxBottom)) {
-        h = Math.max(Math.floor(maxBottom + BOTTOM_TRAIL + EPS), h);
+        h = Math.max(Math.floor(maxBottom + metrics.bottomTrail() + EPS), h);
       }
       canvasW = w;
       canvasH = h;
@@ -313,6 +311,16 @@ public final class FurnitureComposer {
     return src.substring(0, nl + 1) + BLANK_LINE;
   }
 
+  /** Every blank line of a legend keeps its line: it takes a line of height and draws a space. */
+  private static String blankLines(String text) {
+    String[] lines = text.replace("\\n", "\n").split("\n", -1);
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < lines.length; i++) {
+      sb.append(i > 0 ? "\n" : "").append(lines[i].isBlank() ? BLANK_LINE : lines[i]);
+    }
+    return sb.toString();
+  }
+
   private static List<Element> plainSpaces(List<Element> in) {
     List<Element> out = new ArrayList<>();
     for (Element e : in) {
@@ -358,7 +366,8 @@ public final class FurnitureComposer {
     List<Element> kids = new ArrayList<>();
     kids.add(Rect.rounded(x, top, w, h, LEGEND_RADIUS, LEGEND_RADIUS, fill,
         Stroke.of(border, thickness)));
-    kids.addAll(TextDrawing.draw(ll, x + LEGEND_PAD, top + LEGEND_PAD, look.fill, m));
+    kids.addAll(plainSpaces(
+        TextDrawing.draw(ll, x + metrics.legendPad(), top + metrics.legendPad(), look.fill, m)));
     return group("legend", legend.sourceLine(), kids);
   }
 }

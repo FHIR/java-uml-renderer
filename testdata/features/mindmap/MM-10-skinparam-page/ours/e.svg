@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:139px;height:115px;background:#FFF;" width="139px" height="115px" viewBox="0 0 139 115" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:139px;height:114px;background:#FFF;" width="139px" height="114px" viewBox="0 0 139 114" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<g class="title" data-source-line="22">
-<text x="36.937" y="23.535" fill="#000" font-size="14" textLength="58.126" font-weight="700">My Title</text>
+<g class="title" data-source-line="21">
+<text x="39.693" y="33.535" fill="#000" font-size="14" textLength="58.126" font-weight="700">My Title</text>
 </g>
 <rect x="10" y="57.488" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
 <text x="20" y="81.023" fill="#000" font-size="14">R</text>
