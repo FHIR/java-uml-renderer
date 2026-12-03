@@ -323,6 +323,34 @@ Measured on the stored official output of the 47 corpus files; each point names 
 - Old-syntax arrows between quoted names (`"A" -[#cyan]r->[label] "B"`, three `IHE/pharm-mm` files): see decision 0320 and activity-legacy.md.
 - A trailing arrow with a label before `repeat while` (`workflow-basic`) is drawn by the oracle and dropped by us (geometry lane).
 - Not in the corpus, so not built: `<&icon>` glyphs, Creole tables in actions.
+## 16a. Layout round 2: loops, frames, branches that end (decision 0310)
+
+Measured on the probes cited; every number is exact to 0.001 on them.
+
+- **Repeat.** The return line sits at `xb = max(hexagon tip, first-action right edge, widest body element right edge + 12) + 12`
+  from the axis; a body decision adds 2 to its right edge and a nested repeat contributes its own `xb + 6` (ACT-05/h, j, c). Without a condition the closing
+  diamond's return line is 14.14 beyond its tip instead of 12 (ACT-05/f). The `not (no)` exit label pushes the next element 12.135 further down (ACT-05/b, i).
+  The return edge has an up arrowhead at the middle of its vertical segment (ACT-05/b, f).
+- **Backward.** Only the last `backward` action is drawn (ACT-05/m). Repeat: with `repeat while (c) is (yes)` the action starts 24 right of the hexagon tip, without the label 10; the
+  closing hexagon sits 10 lower than without `backward` (ACT-05/d, m). While: the action starts 12 right of the tip, its top is 10 below the hexagon, the body starts 22 below (not 20) when no `is` label is given, and the
+  line from the hexagon tip enters the action's top (ACT-06/e).
+- **Gap inside loop bodies.** Two consecutive actions in a loop body are `max(20, K - (hB - hA) / 2)` apart, with `hA`, `hB` their heights. `K = 27.5 - (hexH - 24) / 4` for repeat
+  (ACT-05/e; corpus `fhir-registry-protocols-ig/workflow` gives the same K with 2-line conditions) and `K = 29.022` for `while ... is (yes)` (ACT-06/c); in that while the
+  first body element is 32.135 below the hexagon instead of 36.955. Other element kinds in loop bodies are not fitted.
+- **Frames.** Tab height = title text height + 3 (a 2-line title: 35.2 for Arial 14; content starts tab + 17 below the top). A frame whose title decides its width
+  (`title + 15 > content + 20`) is drawn 0.453 lower, its width is `title + 15` and it is left aligned in a tile of `title + 20` (ACT-09/b, j). A partition holding an `if` is 10.86 wider on the left and 2 on the right (ACT-09/h).
+  `package` reserves 11 right of its frame for the canvas (ACT-09/d). First child partition: content offset = tab + 10 (+0.453 if its title decides the width) (ACT-09/g, partly fitted).
+- **Decisions.** An empty condition draws a 24 wide hexagon but still spaces the lanes as if it were 30 (ACT-03/n). The right extent of an if-else is 2 more than its widest element (ACT-03/n, k).
+  When exactly one branch ends (`stop`, `end`, `kill`, `detach`) there is **no join diamond**: the open branch drops to 5 below the lower end of the branches, bends to the axis, and the next element is 15 below that (ACT-03/k, ACT-11/i, h).
+  If the **first** branch ends with `detach`/`kill`, it is drawn beside the hexagon (25.747 right of the right tip, vertically centred on the hexagon) and the other branch runs straight below, labelled like an `if` without `else` (ACT-11/c, d).
+- An if whose `then` branch is empty and whose `else` branch is not draws like an if without else around the `else` branch; the empty path carries the `then` label at the right tip (ACT-03/j).
+- An elseif chain with an else lane: the axis is the centre of the extents with the right extent 16.698 beyond the else lane's right edge, but the canvas only reserves 1 beyond the drawn edge (ACT-03/c, exact).
+- After `detach` or `kill` the next element is 10 below the previous element (ACT-11/e).
+- **Notes in frames.** When the first (last) element of a frame carries a note taller than itself, the frame's content starts at tab + 10 (not tab + 17) plus
+  half the excess, and half the excess is added below; the frame is tab + 10 + note height + 12 tall for one element (corpus `cancer-common/CancerJourneyData3`, scale 0.6).
+- **Swimlanes.** A lane is `max(title + 10, c + 10, c / 2 + 25)` wide for content width `c` (a `stop` ring counts 12): ACT-08/g lane 1 39.14 for a 28.279 action, ACT-08/d
+  lane B 38.451, ACT-08/e 236.221. A content-driven lane puts its axis at left + 6 + c / 2, a title-driven lane at its centre + 0.57. A multi-line title keeps its lines left aligned and is centred as a block (ACT-08/i).
+  The canvas is `ceil(lastLaneRight + 27.8)` by `ceil(bottom + 20)`. An if-else in a swimlane diagram starts its branches 20 (not 10) below the hexagon and the join diamond is 4 lower (ACT-08/f, heights only; the lane widths of that probe are not fitted).
 
 ## 17. Probe index
 
@@ -347,7 +375,7 @@ Measured on the stored official output of the 47 corpus files; each point names 
 
 ## 18. Not measured or not understood
 
-- The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d, p) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
+- The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d: the outer lane distance is 98.046, 12.4 more than the formula gives, unexplained) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
 - Vertical branch geometry for `if` without `else`: the first branch element is 24.478 (label `yes`) or 32.955 (when elseif exists) below the hexagon and the formulas are only fitted on those probes.
 - `while`: the position of the element after the loop (exit lane) is read from three probes; `repeat while` without a condition; the exit label `not (no)`.
 - `switch` branch geometry (tops 35.9 to 54.955 below the hexagon depending on the case count) and the middle case jog.

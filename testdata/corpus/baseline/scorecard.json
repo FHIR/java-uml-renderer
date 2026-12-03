@@ -1984,11 +1984,11 @@
    "diagramType": "ACTIVITY",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhir-saner/input/images-source/transaction-1-seq.plantuml": {
@@ -9976,7 +9976,7 @@
   "rendered": 903,
   "t0": 905,
   "t1": 896,
-  "t2": 768,
+  "t2": 769,
   "t3": 905
  }
 }

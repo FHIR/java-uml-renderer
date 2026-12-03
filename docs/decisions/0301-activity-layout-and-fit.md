@@ -16,3 +16,5 @@ partition holding an if (content shifted about 10.9 px); extra gaps inside while
 the repeat exit label; repeat canvas heights; switch; goto/label routing; detach/kill layouts; elseif chains
 (approximate); title/furniture offsets in ACT-16; scale; the `<&icon>` glyph; `!theme` files and several
 `<style>` probes (ACT-15).
+
+Update: round 2 (decision 0310) closed the repeat exit label, loop body gaps, partition-with-if, package width, detach/kill, elseif-with-else and empty-then gaps listed above.
