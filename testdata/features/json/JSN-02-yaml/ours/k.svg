@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="YAML" style="width:88px;height:79px;background:#FFF;" width="88px" height="79px" viewBox="0 0 88 79" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="60">
+<text x="20" y="33.535" fill="#000" font-size="14" textLength="46.867" font-weight="700">Y Title</text>
+</g>
+<rect x="24.892" y="47.488" width="37.083" height="20.488" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="29.892" y="63.023" fill="#000" font-size="14" font-weight="700">a</text>
+<text x="48.123" y="63.023" fill="#000" font-size="14">1</text>
+<line x1="43.123" y1="47.488" x2="43.123" y2="67.977" style="stroke:#000;stroke-width:1;"/>
+<rect x="24.892" y="47.488" width="37.083" height="20.488" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+</g>
+</svg>
