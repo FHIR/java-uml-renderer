@@ -50,7 +50,8 @@ l-sequence-note); only the enclosing frame differs (section 8).
   blanks that precede it in the cell. The `<text>` is emitted without those blanks (trimmed) and with the x of
   the first visible glyph (basic/a: `a` at table x + 4.43). `textLength` is omitted for one-character texts.
 - Blanks that belong to a **separate run** are emitted as their own `<text> </text>` element(s): a run whose only
-  content is blanks is written verbatim (`textLength` = blanks width, omitted for exactly one blank). Runs split
+  content is blanks is written as **no-break spaces** (U+00A0, one per blank; `textLength` = blanks width, omitted for
+  exactly one blank; every blank-only text in the TXT-08 official output is U+00A0). Runs split
   wherever style changes, so a cell such as `| **bold** |` is three texts: one blank, `bold` (bold), one blank
   (markup/a). A cell of plain text only (`| Logical Model |`) is one text, trimmed (basic/a, h).
   The comparator's object text for a legend is the concatenation of these texts, so the blank-only texts matter
@@ -129,7 +130,10 @@ Cells accept the usual Creole inline markup (`**bold**`, `//italic//`, `<b>`, `<
   content width + 10, height = content height + 10 (+4 when the content is a lone table block, i.e. the two 2 px
   margins). A table legend positions exactly like a text legend of the same width (`legend left|right|center|top`,
   families/a-d; defaults.md section 5 and decision 0013): the table does not change the rules, only the width
-  and height.
+  and height. (Implementation note, decision 1318: the stored output shows that the older graph-family constants
+  were wrong for *every* legend, text or table: the frame a centred legend sits in is the box plus 24, not plus 34,
+  and a legend that is the last thing in the image leaves 19 px below its box, not 7; the text-legend cases
+  CMP-19 x, TXT-14-icon-furniture b and ACT-16 g now match the stored output exactly.)
 - Legend background colour: if the colour equals the page background (white default; `none`, `white`, `#White`,
   `#FFFFFF` all count; `#FEFEFE` on a `#FEFEFE` page) the rect is `fill="none"`; on a different page colour it is
   drawn as given (`#FFF` on a red page; skin/b-f; corpus Informationsmodell, eab-ph-core layers).
@@ -160,7 +164,12 @@ FFA07A, Red → F00 as short form).
 | corpus `idea4rc/AdverseEvent-map` (scale 1) | legend 116.825 × 46.977; colour cells 4.43 wide, rows 16.488; texts `" "`, `Logical Model`, `" "`, `Profile` |
 | corpus `HL7/fhir-cow-ig` (Arial 14) | 5 rows of 16.099; column 1 = 86.4; blank = 3.889; cells with colour tags emit the blank texts |
 
-## 11. What the current implementation does differently (for the implementation session)
+## 11. What the implementation did differently before decision 1318 (kept for the record)
+
+Items 1-9 and 10 (partly) were done in decision 1318; open: the `<back:colour>` highlight (`filter` and `feFlood`
+are not drawn), the `legend {}` / `title {}` blocks of `<style>` in class diagrams (IDEA4RC_DATAMODEL,
+IDEA4RC_ModelOverview-no-colors) and the theme font (`!theme plain` gives the legend Verdana in the oracle; ours has
+no theme in description diagrams).
 
 Measured against the 22 corpus files that miss T1 and have a legend (stored diffs, not re-run):
 
