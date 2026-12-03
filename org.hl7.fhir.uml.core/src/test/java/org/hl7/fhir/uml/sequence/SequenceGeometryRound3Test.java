@@ -38,7 +38,7 @@ import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.junit.jupiter.api.Test;
 
-/** Geometry fits of burn-down round 3, lane G (decision 0080): relative checks on the layout rules. */
+/** Geometry fits of burn-down round 3, lane G (decision 0083): relative checks on the layout rules. */
 class SequenceGeometryRound3Test {
 
   private static String svg(String body) {
@@ -139,5 +139,27 @@ class SequenceGeometryRound3Test {
     String tight = svg("participant P [\n  =Title that is wide\n  ----\n  [x]\n]\nP -> P : m");
     String blanks = svg("participant P [\n  =Title that is wide\n  ----\n  [x]  \n]\nP -> P : m");
     assertEquals(-4.43, textX(blanks, "[x]") - textX(tight, "[x]"), 0.3);
+  }
+  @Test
+  void shortfallOfAWideMessageGoesToItsLastGap() {
+    List<Double> narrow = lifelineXs(svg("participant A\nparticipant B\nparticipant C\nA -> B : x\nA -> C : y"));
+    List<Double> wide = lifelineXs(svg("participant A\nparticipant B\nparticipant C\nA -> B : x\n"
+        + "A -> C : a really quite long label that needs far more room than the two default gaps give it"));
+    assertEquals(narrow.get(1) - narrow.get(0), wide.get(1) - wide.get(0), 0.01);
+    assertTrue(wide.get(2) - wide.get(1) > narrow.get(2) - narrow.get(1) + 10);
+  }
+
+  @Test
+  void eachBarOpenedAfterASelfMessageMovesItsLabelFiveMore() {
+    String none = svg("participant A\nA -> A : self call");
+    String two = svg("participant A\nA -> A : self call\nactivate A\nactivate A");
+    assertEquals(10, textX(two, "self call") - textX(none, "self call"), 0.01);
+  }
+
+  @Test
+  void aTabAtTheEndOfALabelDoesNotWidenTheGap() {
+    List<Double> plain = lifelineXs(svg("participant A\nparticipant B\nA -> B : reply"));
+    List<Double> tabbed = lifelineXs(svg("participant A\nparticipant B\nA -> B : reply\\t\\t"));
+    assertEquals(plain.get(1) - plain.get(0), tabbed.get(1) - tabbed.get(0), 0.01);
   }
 }

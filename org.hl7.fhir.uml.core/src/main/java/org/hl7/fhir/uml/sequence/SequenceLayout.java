@@ -594,6 +594,10 @@ final class SequenceLayout {
 
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
       boolean reversed) {
+    // a tab at the end of a label does not count towards its width (corpus pharm-supply)
+    if (labelRaw != null) {
+      labelRaw = labelRaw.replaceAll("(\\\\t|\\t)+$", "");
+    }
     boolean labelled = labelRaw != null && !labelRaw.isBlank();
     // number
     String number = nextNumber();
