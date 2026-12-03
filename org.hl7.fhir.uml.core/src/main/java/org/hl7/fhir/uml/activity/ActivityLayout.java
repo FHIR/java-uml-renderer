@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
+import org.hl7.fhir.uml.draw.GlyphOutline;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.PathData;
@@ -97,6 +98,8 @@ final class ActivityLayout {
   private static final double GAP = 20;
   /** A label opening a branch pushes the branch's first element 35 down (decision 0330; orders-activity, member-match). */
   private static final double LABEL_LEAD = 35;
+  /** Half width of the invisible target a closing goto's edge points at (ACT-14/b). */
+  private static final double GOTO_HALF = 13;
   private static final double HEX_MIN = 48;
   private static final Paint EDGE = Paint.of("#181818");
 
@@ -255,10 +258,18 @@ final class ActivityLayout {
     return laneAxis[k] + off;
   }
 
+  /**
+   * A node that ends its flow: {@code detach}/{@code kill}, or a {@code goto} that closes its flow (kept as an item only
+   * there; it draws a short dangling edge, ACT-14/a, b, d).
+   */
+  private static boolean terminal(Node n) {
+    return n instanceof Node.Detach || n instanceof Node.Goto;
+  }
+
   /** The first and last drawn node of a flow, or null. */
   private static Node firstDrawn(List<Item> f) {
     for (Item i : f) {
-      if (!(i.node instanceof Node.Detach)) {
+      if (!terminal(i.node)) {
         return i.node;
       }
     }
@@ -267,7 +278,7 @@ final class ActivityLayout {
 
   private static Node lastDrawn(List<Item> f) {
     for (int k = f.size() - 1; k >= 0; k--) {
-      if (!(f.get(k).node instanceof Node.Detach)) {
+      if (!terminal(f.get(k).node)) {
         return f.get(k).node;
       }
     }
@@ -616,7 +627,12 @@ final class ActivityLayout {
     List<Item> out = new ArrayList<>();
     Node.Arrow pending = null;
     double pendingLead = 0;
+    Node.Goto trailingGoto = null;
     for (Node n : nodes) {
+      if (n instanceof Node.Goto g) {
+        trailingGoto = g;
+        continue;
+      }
       if (n instanceof Node.Arrow a) {
         pending = a;
         continue;
@@ -627,12 +643,13 @@ final class ActivityLayout {
         }
         continue;
       }
-      if (n instanceof Node.Label || n instanceof Node.Goto || n instanceof Node.Break || n instanceof Node.Lane) {
+      if (n instanceof Node.Label || n instanceof Node.Break || n instanceof Node.Lane) {
         if (n instanceof Node.Label && out.isEmpty()) {
           pendingLead = LABEL_LEAD;
         }
         continue;
       }
+      trailingGoto = null;
       if (n instanceof Node.Detach) {
         out.add(new Item(n));
         continue;
@@ -643,6 +660,14 @@ final class ActivityLayout {
       pendingLead = 0;
       pending = null;
       out.add(it);
+    }
+    if (trailingGoto != null) {
+      // a goto that closes its flow ends it with an edge to nowhere (ACT-14/a, d); one followed by more of the flow
+      // draws nothing (ACT-14/g)
+      Item g = new Item(trailingGoto);
+      g.arrow = pending;
+      pending = null;
+      out.add(g);
     }
     // a loop followed by the last stop of its flow keeps the stop in its exit lane
     for (int i = 0; i + 2 == out.size() || i + 1 < out.size() && false; i++) {
@@ -701,7 +726,15 @@ final class ActivityLayout {
       if (it.absorbedStop && i + 1 < items.size()) {
         // measured together with the loop
       }
-      if (it.node instanceof Node.Detach) {
+      if (terminal(it.node)) {
+        if (it.node instanceof Node.Goto) {
+          // the goto's invisible target keeps 13 either side of the lane (ACT-14/b: the y lane at 29, canvas 132)
+          l = Math.max(l, GOTO_HALF);
+          r = Math.max(r, GOTO_HALF);
+          if (any && prevOpen) {
+            h += GAP;
+          }
+        }
         open = false;
         prevOpen = false;
         continue;
@@ -720,7 +753,7 @@ final class ActivityLayout {
       prevOpen = open;
       any = true;
     }
-    if (!any && items.stream().noneMatch(x -> x.node instanceof Node.Detach)) {
+    if (!any && items.stream().noneMatch(x -> terminal(x.node))) {
       open = true;
     }
     Size z = new Size(l, r, h, open && prevOpen);
@@ -734,7 +767,7 @@ final class ActivityLayout {
     Item prev = null;
     boolean afterDetach = false;
     for (int k = i - 1; k >= 0; k--) {
-      if (!(items.get(k).node instanceof Node.Detach)) {
+      if (!terminal(items.get(k).node)) {
         prev = items.get(k);
         break;
       }
@@ -805,7 +838,15 @@ final class ActivityLayout {
     for (int i = 0; i < items.size(); i++) {
       tick();
       Item it = items.get(i);
-      if (it.node instanceof Node.Detach) {
+      if (terminal(it.node)) {
+        if (it.node instanceof Node.Goto && any && prevOpen) {
+          // the edge leaves the last element and ends 20 below it, at nothing; the canvas reserves 1 more below its
+          // tip (ACT-14/a, d: tip 109.133, height 130)
+          Node.EdgeStyle es = it.arrow == null ? Node.EdgeStyle.PLAIN : it.arrow.style();
+          edgeDown(prevAx, edgeFrom, edgeFrom + GAP, es);
+          bound(prevAx, edgeFrom, prevAx, edgeFrom + GAP + 1);
+          prevBottom = edgeFrom + GAP;
+        }
         prevOpen = false;
         continue;
       }
@@ -950,12 +991,11 @@ final class ActivityLayout {
       emitStop(sp, ax, y);
     } else if (n instanceof Node.Connector c) {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, actionFill, Stroke.of(actionLine, 0.5)));
-      // the oracle draws the letter as a vector outline, not as text; a filled box of its size stands in
-      TextLayout tl = block(c.name(), actionLook.font(), Align.LEFT);
-      double gx = ax - tl.width() / 2;
-      double gy = y + 10 - tl.height() / 4;
-      shapes.add(new PathShape(new PathData().moveTo(gx, gy - 4).lineTo(gx + tl.width(), gy - 4)
-          .lineTo(gx + tl.width(), gy + 4).lineTo(gx, gy + 4).close(), Paint.BLACK, Stroke.of(Paint.NONE, 0)));
+      // the oracle draws the name as a vector outline (plain 14, cap height 10.117), not as text (ACT-14/c, f)
+      PathData glyph = GlyphOutline.at(c.name(), false, 14f, ax, y + 10);
+      if (glyph != null) {
+        shapes.add(new PathShape(glyph, Paint.BLACK, Stroke.of(Paint.NONE, 0)));
+      }
       bound(ax - 10, y, ax + 10, y + 20);
     } else if (n instanceof Node.Action a) {
       emitAction(a, ax, y);
@@ -1787,7 +1827,7 @@ final class ActivityLayout {
 
   private double firstHeight(List<Item> f) {
     for (Item i : f) {
-      if (!(i.node instanceof Node.Detach)) {
+      if (!terminal(i.node)) {
         return measureItem(i).h();
       }
     }
@@ -1919,7 +1959,7 @@ final class ActivityLayout {
         r = Math.max(r, whileBreaks(w) ? measureItem(i).r() : whileXb(w));
       } else if (i.node instanceof Node.Repeat rp) {
         r = Math.max(r, repeatXb(rp) + 6);
-      } else if (!(i.node instanceof Node.Detach)) {
+      } else if (!terminal(i.node)) {
         r = Math.max(r, measureItem(i).r());
       }
     }
@@ -2047,7 +2087,7 @@ final class ActivityLayout {
         r = Math.max(r, repeatXb(rp) + 6);
       } else if (it.node instanceof Node.If fi) {
         r = Math.max(r, measureItem(it).r() + extraRight(fi));
-      } else if (!(it.node instanceof Node.Detach)) {
+      } else if (!terminal(it.node)) {
         r = Math.max(r, measureItem(it).r());
       }
       // the return line passes right of the body's notes too (ACT-12/s)
@@ -2684,7 +2724,7 @@ final class ActivityLayout {
 
   /** Half of what a note attached to the item sticks out above and below it. */
   private double noteExcess(Item it) {
-    if (it == null || it.node instanceof Node.Detach) {
+    if (it == null || terminal(it.node)) {
       return 0;
     }
     Notes n = notesOf(it);

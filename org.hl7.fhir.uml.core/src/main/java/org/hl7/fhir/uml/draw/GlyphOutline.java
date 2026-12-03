@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.hl7.fhir.uml.graph.clazz;
+package org.hl7.fhir.uml.draw;
 
 import java.awt.Font;
 import java.awt.Shape;
@@ -32,26 +32,30 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.hl7.fhir.uml.draw.PathData;
 
 /**
- * The letter drawn in the circle of a class header (C, I, A, E, a custom spot letter), as a filled vector outline
- * centred on the circle, the way the reference output draws it (a {@code path} filled black, class.md section 1). The
- * outline comes from the JDK's bold sans-serif face, so its exact points are machine dependent; only its presence and
- * colour are part of the content comparison.
+ * Text drawn as a filled vector outline centred on a point, the way the reference output draws the letter of a class
+ * header's circle (C, I, A, E, a custom spot letter: bold 17, class.md section 1) and the name of an activity connector
+ * ({@code (A)}: plain 14, activity.md section 13). The outline comes from the JDK's sans-serif face, so its exact points
+ * are machine dependent; only its presence and colour are part of the content comparison.
  */
-final class SpotGlyph {
+public final class GlyphOutline {
 
   private static final FontRenderContext FRC = new FontRenderContext(null, true, true);
-  /** Outline points per letter, relative to the letter's centre; bounded cache (letters come from the source). */
-  private static final Map<Integer, List<double[]>> CACHE = new ConcurrentHashMap<>();
+  /** Outline points per text and face, relative to the outline's centre; bounded cache (text comes from the source). */
+  private static final Map<String, List<double[]>> CACHE = new ConcurrentHashMap<>();
 
-  private SpotGlyph() {
+  private GlyphOutline() {
   }
 
-  /** The outline of {@code letter} centred at (cx, cy); null when the letter has no outline. */
-  static PathData at(int letter, double cx, double cy) {
-    List<double[]> cmds = outline(letter);
+  /** The bold 17 outline of one letter centred at (cx, cy); null when the letter has no outline. */
+  public static PathData spot(int letter, double cx, double cy) {
+    return at(new String(Character.toChars(letter)), true, 17f, cx, cy);
+  }
+
+  /** The outline of {@code text} in sans-serif of {@code size}, centred at (cx, cy); null when it has no outline. */
+  public static PathData at(String text, boolean bold, float size, double cx, double cy) {
+    List<double[]> cmds = outline(text, bold, size);
     if (cmds.isEmpty()) {
       return null;
     }
@@ -73,17 +77,17 @@ final class SpotGlyph {
     return Math.round(v * 1000) / 1000.0;
   }
 
-  private static List<double[]> outline(int letter) {
+  private static List<double[]> outline(String text, boolean bold, float size) {
     if (CACHE.size() > 256) {
       CACHE.clear();
     }
-    return CACHE.computeIfAbsent(letter, SpotGlyph::compute);
+    return CACHE.computeIfAbsent((bold ? "b" : "p") + size + ":" + text, k -> compute(text, bold, size));
   }
 
-  private static List<double[]> compute(int letter) {
+  private static List<double[]> compute(String text, boolean bold, float size) {
     try {
-      Font f = new Font(Font.SANS_SERIF, Font.BOLD, 1).deriveFont(17f);
-      GlyphVector gv = f.createGlyphVector(FRC, new String(Character.toChars(letter)));
+      Font f = new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, 1).deriveFont(size);
+      GlyphVector gv = f.createGlyphVector(FRC, text);
       Shape s = gv.getOutline();
       Rectangle2D b = s.getBounds2D();
       if (b.isEmpty()) {

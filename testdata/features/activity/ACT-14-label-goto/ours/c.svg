@@ -3,11 +3,11 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <ellipse cx="29.451" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="29.451" cy="65" rx="10" ry="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M25.312,57.467 L33.591,57.467 L33.591,65.467 L25.312,65.467 Z" fill="#000"/>
+<path d="M31.075,66.189 L29.352,61.828 L27.623,66.189 Z M32.592,70.059 L31.492,67.256 L27.206,67.256 L26.091,70.059 L24.758,70.059 L28.771,59.941 L30.193,59.941 L34.144,70.059 Z" fill="#000"/>
 <rect x="16" y="95" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26" y="116.602" fill="#000" font-size="12">B</text>
 <ellipse cx="29.451" cy="159.133" rx="10" ry="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M25.312,151.6 L33.591,151.6 L33.591,159.6 L25.312,159.6 Z" fill="#000"/>
+<path d="M31.075,160.322 L29.352,155.961 L27.623,160.322 Z M32.592,164.191 L31.492,161.389 L27.206,161.389 L26.091,164.191 L24.758,164.191 L28.771,154.074 L30.193,154.074 L34.144,164.191 Z" fill="#000"/>
 <ellipse cx="29.451" cy="200.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="29.451" cy="200.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="29.451" y1="35" x2="29.451" y2="55" style="stroke:#181818;stroke-width:1;"/>

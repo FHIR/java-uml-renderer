@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
+import org.hl7.fhir.uml.draw.GlyphOutline;
 import org.hl7.fhir.uml.draw.Group;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Markers;
@@ -576,7 +577,7 @@ final class EntityBox {
       double spotR = look.spotRadius();
       out.add(new Ellipse(cx, cy, spotR, spotR, spotFill,
           Stroke.of(spotBorder == null ? ClassLook.LINE : spotBorder, 1)));
-      PathData glyph = SpotGlyph.at(letter, cx, cy);
+      PathData glyph = GlyphOutline.spot(letter, cx, cy);
       if (glyph != null) {
         Paint glyphColour = look.themed("themespotglyphcolor");
         out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));

@@ -311,9 +311,16 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
 
 All forms render (no error): `label L` / `goto L`, `(A)` connectors, undefined labels, duplicate labels. Measured:
 
-- A connector `(A)` is a circle: `ellipse` r = 10, `fill #F1F1F1`, `stroke:#181818;stroke-width:0.5`; its letter is drawn as a **vector `path`** (fill `#000`), not as text (ACT-14/c). Elements join it with ordinary edges (20 gaps).
-- `label` draws nothing visible; `goto` draws an extra line along the lane (ACT-14/a: a vertical line from y = 40 to 109.133 through the action). The exact routing of goto edges was not understood (section 18). The two labelled forms with a branch (ACT-14/b) lay the
-  decision and branches as usual, with the goto branch ending after a short stub.
+- A connector `(A)` is a circle: `ellipse` r = 10, `fill #F1F1F1`, `stroke:#181818;stroke-width:0.5`; its name is drawn as a **vector `path`** (fill `#000`), not as text: plain sans-serif
+  about 14 px (cap height 10.117), centred on the circle within half a pixel (ACT-14/c `A`, ACT-14/f `X`). Elements join it with ordinary edges (20 gaps).
+- `label` draws nothing visible.
+- A `goto` that **ends its flow** (nothing drawn follows it in that flow) closes the flow with an edge to nowhere: an ordinary 20 long edge with its arrowhead,
+  leaving the last element and ending at nothing (ACT-14/a, d: A bottom 89.133, tip 109.133). This holds whether or not the label exists (d: `goto L9` is undefined).
+  The canvas reserves 1 below the tip (height 130 = floor(110.133 + 19) + 1). Its invisible target keeps 13 either side of the edge: a branch holding only
+  `goto` is a closed branch of width 26, so `if (C?) then (y) goto L1 else (n) :C; endif` lays out as an if/else whose `y` lane (10 outside the left tip) ends at
+  the branch top with an arrowhead, and `C` bends to the axis 5 below its bottom with no join diamond (ACT-14/b, left lane at 29, canvas 132).
+- Back edges to the label are not drawn as such: ACT-14/a adds a zero-length line at the tip and a line from y = 40 to the tip, both lying on the lane (not drawn by us).
+  A `goto` followed by more of its flow (ACT-14/g) draws nothing and the next element is 10 lower than usual (not fitted).
 
 ## 14. Shapes by stereotype (ACT-13)
 
