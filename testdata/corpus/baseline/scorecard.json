@@ -5801,10 +5801,10 @@
    "diagramType": "MINDMAP",
    "family": "RULE",
    "images": 1,
-   "level": 0,
+   "level": 1,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": false,
    "t3": true
   },
@@ -6296,11 +6296,11 @@
    "diagramType": "MINDMAP",
    "family": "RULE",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
-   "t2": false,
+   "t1": true,
+   "t2": true,
    "t3": true
   },
   "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/flux1.plantuml": {
@@ -9975,8 +9975,8 @@
   "cases": 905,
   "rendered": 903,
   "t0": 905,
-  "t1": 896,
-  "t2": 796,
+  "t1": 898,
+  "t2": 797,
   "t3": 905
  }
 }
