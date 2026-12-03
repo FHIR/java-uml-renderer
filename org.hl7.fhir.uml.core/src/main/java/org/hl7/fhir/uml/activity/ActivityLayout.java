@@ -135,16 +135,21 @@ final class ActivityLayout {
   private final double minWidth;
   private final boolean hline;
 
+  /** A font size from the source: zero or negative falls back (decision 1200). */
+  private static double positive(double size, double dflt) {
+    return size > 0 ? size : dflt;
+  }
+
   ActivityLayout(ActStyle style, TextMeasurer measurer, Duration budget) {
     this.st = style;
     this.m = measurer;
     this.deadline = System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos());
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("defaultfontsize", null, 11)),
+        positive(st.userNumber("defaultfontsize", null, 11), 11)),
         st.paint("defaultfontcolor", Paint.BLACK));
     hexLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("activityfontsize", "defaultfontsize", 11)),
+        positive(st.userNumber("activityfontsize", "defaultfontsize", 11), 11)),
         st.paint("activitydiamondfontcolor", actionLook.fill()));
     noteLook = st.look("note", 13);
     partLook = st.look("partition", 14);
@@ -1147,7 +1152,7 @@ final class ActivityLayout {
   /** A first branch ended by detach or kill is drawn beside the decision, the other branch runs straight down. */
   private boolean sideBranch(Node.If n) {
     List<Node.Branch> bs = n.branches();
-    return bs.size() == 2 && n.hasElse() && endsDetached(flow(bs.get(0).body()))
+    return bs.size() == 2 && n.hasElse() && effectiveBranches(n).size() == 2 && endsDetached(flow(bs.get(0).body()))
         && !endsDetached(flow(bs.get(1).body())) && !flow(bs.get(0).body()).isEmpty();
   }
 
@@ -1157,7 +1162,7 @@ final class ActivityLayout {
    */
   private boolean sideElse(Node.If n) {
     List<Node.Branch> bs = n.branches();
-    return bs.size() == 2 && n.hasElse() && endsDetached(flow(bs.get(1).body())) && !endsDetached(flow(bs.get(0).body()))
+    return bs.size() == 2 && n.hasElse() && effectiveBranches(n).size() == 2 && endsDetached(flow(bs.get(1).body())) && !endsDetached(flow(bs.get(0).body()))
         && !flow(bs.get(1).body()).isEmpty() && !flow(bs.get(0).body()).isEmpty();
   }
 
@@ -1215,7 +1220,7 @@ final class ActivityLayout {
       return;
     }
     int n = Math.max(f1.size(), f2.size());
-    if (n < 2 || !rankSimple(f1.get(0)) || !rankSimple(f2.get(0))) {
+    if (n < 2 || f1.isEmpty() || f2.isEmpty() || !rankSimple(f1.get(0)) || !rankSimple(f2.get(0))) {
       return;
     }
     double b1 = measureItem(f1.get(0)).h();

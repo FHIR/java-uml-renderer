@@ -58,7 +58,7 @@ public final class DescriptionParser {
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final String NOTE_EXTRA = "((?:\\s+#\\S+)?)";
-  private static final String NOTE_REF = "(\"[^\"]*\"|\\([^)]*\\)|\\[[^\\]]*\\]|(?:[^\\s:#\"]|::)+)";
+  private static final String NOTE_REF = "(\"[^\"]*\"|\\([^)]*\\)|\\[[^\\]]*\\]|(?:[^\\s:#\"]++|::)+)";
   private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
       + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
