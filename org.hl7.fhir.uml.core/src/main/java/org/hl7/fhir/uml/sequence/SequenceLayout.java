@@ -142,6 +142,7 @@ final class SequenceLayout {
     double tw;
     TextLayout text;
     int afterSelfLoop;
+    Placed.Message selfMsg;
     double w;
     Placed.Frame frame;
     boolean sameRow;
@@ -317,7 +318,7 @@ final class SequenceLayout {
       }
       h.trailingBlank = tb;
       h.nameWidth = lay.width();
-      h.plainName = p.id().replace('@', '.').replace('/', '.');
+      h.plainName = qualifiedName(p.id());
       h.tooltip = plain(p.display());
       h.stereotype = p.stereotype();
       double tw = lay.width();
@@ -900,7 +901,8 @@ final class SequenceLayout {
     if (n == 0) {
       return;
     }
-    String raw = String.join("\n", it.text());
+    // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
+    String raw = dedent(it.text());
     FontSpec f = noteFont;
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
@@ -928,6 +930,7 @@ final class SequenceLayout {
     boolean sameRow = it.shortForm() && lastMessage != null && !Double.isNaN(lastMsgY) || it.sameRow();
     if (it.shortForm() && lastMessage != null && lastMessage.self) {
       ns.afterSelfLoop = 1;
+      ns.selfMsg = lastMessage;
     }
     double yTop;
     if (sameRow && lastMessage != null) {
@@ -936,6 +939,8 @@ final class SequenceLayout {
       if (it.sameRow() && !it.shortForm() && lastNoteTop != Double.NaN) {
         yTop = lastNoteTop;
       }
+      // a note taller than the message row pushes the next item down (evidence: SEQ notes with tree items)
+      cur = Math.max(cur, yTop + spacing - 3);
     } else if (it.sameRow() && !Double.isNaN(lastNoteTop)) {
       yTop = lastNoteTop;
       cur = yTop + spacing - 3;
@@ -1242,6 +1247,15 @@ final class SequenceLayout {
           fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
         }
         x[i] = Math.max(Math.max(base, minX[i]), fl);
+        if (i > 0) {
+          // a note left of a participant starts 30 after the previous lifeline (evidence: corpus notes left of
+          // the second participant)
+          for (NoteSpec ns : noteSpecs) {
+            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i) {
+              x[i] = Math.max(x[i], x[i - 1] + 36 + ns.tw + 20);
+            }
+          }
+        }
       }
       boolean changed = false;
       // over-two notes and wide delays/dividers may need more room on the left
@@ -1431,16 +1445,15 @@ final class SequenceLayout {
           if (i >= 0) {
             int lv = i == m.fromIndex ? Math.max(m.srcLevel, m.srcLevelAfter) : m.dstLevel;
             leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 ? 5 : 0));
-            if (lv > 0) {
-              rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
-            }
+            // the right-most lifeline of a message inside the frame (spec 6.2); a bar moves it right
+            rightTerm = Math.max(rightTerm, out.heads.get(i).x + 5 * lv + 16);
             any = true;
           }
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m) + 16);
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteX(ns) - 21);
-        rightTerm = Math.max(rightTerm, noteX(ns) + ns.w + 16);
+        rightTerm = Math.max(rightTerm, noteX(ns) + ns.tw + 20 + 15);
         any = true;
       } else if (o instanceof Placed.Ref r) {
         leftTerm = Math.min(leftTerm, r.x1 - 18);
@@ -1740,6 +1753,10 @@ final class SequenceLayout {
         }
         if (ns.afterSelfLoop == 1) {
           base = h1.x + 55;
+          if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
+            // a long label pushes the note: it starts 12 after the label (evidence: corpus notes after self messages)
+            base = Math.max(base, ns.selfMsg.labelX + ns.selfMsg.labelWidth + 12);
+          }
         }
         return base;
       }
@@ -1784,5 +1801,58 @@ final class SequenceLayout {
       }
       return m;
     }
+  }
+
+  /** The oracle's name for a participant id: at sign, slash, backslash and every non-ASCII character become a dot. */
+  static String qualifiedName(String id) {
+    StringBuilder b = new StringBuilder();
+    id.codePoints().forEach(c -> b.append(c == '@' || c == '/' || c == '\\' || c > 127 ? '.' : (char) c));
+    return b.toString();
+  }
+
+  /**
+   * The lines of a block with their common indentation removed; what indentation is left counts a tab as eight
+   * spaces (evidence: tab-indented notes in the corpus, a deeper line keeps the difference).
+   */
+  static String dedent(List<String> lines) {
+    String common = null;
+    for (String l : lines) {
+      if (l.isBlank()) {
+        continue;
+      }
+      int k = 0;
+      while (k < l.length() && (l.charAt(k) == ' ' || l.charAt(k) == '\t')) {
+        k++;
+      }
+      String ind = l.substring(0, k);
+      if (common == null) {
+        common = ind;
+      } else {
+        int c = 0;
+        while (c < common.length() && c < ind.length() && common.charAt(c) == ind.charAt(c)) {
+          c++;
+        }
+        common = common.substring(0, c);
+      }
+    }
+    int cut = common == null ? 0 : common.length();
+    StringBuilder sb = new StringBuilder();
+    for (int n = 0; n < lines.size(); n++) {
+      String l = lines.get(n);
+      int k = 0;
+      while (k < l.length() && (l.charAt(k) == ' ' || l.charAt(k) == '\t')) {
+        k++;
+      }
+      String rest = l.isBlank() ? l : l.substring(Math.min(cut, k));
+      int ws = 0;
+      while (ws < rest.length() && (rest.charAt(ws) == ' ' || rest.charAt(ws) == '\t')) {
+        ws++;
+      }
+      if (n > 0) {
+        sb.append('\n');
+      }
+      sb.append(rest.substring(0, ws).replace("\t", "        ")).append(rest.substring(ws));
+    }
+    return sb.toString();
   }
 }

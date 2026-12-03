@@ -135,9 +135,9 @@ class TextBlockLayoutTest {
   @Test
   void listsIndentByLevelAndNumberOrderedItems() {
     TextLayout t = layout("* a\n** b\n# one\n# two", Align.LEFT);
-    // markers are emitted as texts of their own
+    // ordered markers are texts of their own; unordered items get a round dot (corpus evidence)
     List<String> all = t.texts().stream().map(TextLayout.Text::text).toList();
-    assertTrue(all.contains("•"));
+    assertEquals(2, t.bullets().size());
     assertTrue(all.contains("1."));
     assertTrue(all.contains("2."));
     TextLayout.Text a = t.texts().stream().filter(x -> x.text().equals("a")).findFirst().orElseThrow();
@@ -189,5 +189,66 @@ class TextBlockLayoutTest {
       assertTrue(t.height() >= 0);
       CreoleParser.parseLabel(in);
     }
+  }
+
+  @Test
+  void bulletDotSitsBesideTheFirstBaseline() {
+    TextLayout t = layout("* a", Align.LEFT);
+    TextLayout.Bullet d = t.bullets().get(0);
+    assertEquals(5.5, d.cx(), 1e-9);
+    assertEquals(t.texts().get(0).baseline() - 4.758, d.cy(), 1e-9);
+    assertEquals(12, t.texts().get(0).x(), 1e-9);
+  }
+
+  @Test
+  void treeItemsAreMarkedAndSetOffByTwoPixelGaps() {
+    // `|_ text` lines: evidence from notes in the corpus (2 px above the first item and below the last)
+    TextLayout t = layout("x\n|_ a\n|_ b\ny", Align.LEFT);
+    assertEquals(2, t.trees().size());
+    TextLayout.TreeMark first = t.trees().get(0);
+    TextLayout.TreeMark second = t.trees().get(1);
+    double line = m.lineHeight(f14);
+    assertEquals(line + 2, first.fromY(), 1e-9);
+    assertEquals(first.cy(), second.fromY(), 1e-9);
+    assertEquals(line, second.cy() - first.cy(), 1e-9);
+    assertEquals(4 * line + 4, t.height(), 1e-9);
+    assertEquals(18, t.texts().get(1).x(), 1e-9);
+  }
+
+  @Test
+  void aTabEscapeAdvancesThePenAndIsNotDrawn() {
+    TextLayout t = layout("a\\tb", Align.LEFT);
+    assertEquals(2, t.texts().size());
+    double tab = JdkTextMeasurer.TAB_EM * 14;
+    assertEquals(m.width("a", f14) + tab, t.texts().get(1).x(), 1e-9);
+  }
+
+  @Test
+  void aLinkOverSeveralLinesKeepsItsTargetOnEveryLine() {
+    RichText rt = CreoleParser.parse("[[u.html one\\ntwo]] after");
+    assertEquals(2, rt.blocks().size());
+    RichText.Line l1 = (RichText.Line) rt.blocks().get(0);
+    RichText.Line l2 = (RichText.Line) rt.blocks().get(1);
+    assertEquals("u.html", l1.runs().get(0).style().link().url());
+    assertEquals("u.html", l2.runs().get(0).style().link().url());
+    assertEquals("two", l2.runs().get(0).text());
+    assertEquals(null, l2.runs().get(1).style().link());
+  }
+
+  @Test
+  void linesOfALinkStartAtTheLeftEdgeEvenInACentredBlock() {
+    TextLayout t = layout("[[u wide line\\nx]]", Align.CENTER);
+    assertEquals(0, t.texts().get(1).x(), 1e-9);
+  }
+
+  @Test
+  void monospaceRunsSitOnTheBottomEdgeOfALine() {
+    TextLayout t = layout("a\"\"b\"\"", Align.LEFT);
+    TextLayout.Text a = t.texts().get(0);
+    TextLayout.Text b = t.texts().get(1);
+    FontSpec mono = FontSpec.of(14).withFamily("monospace");
+    // the plain run keeps its own baseline; the monospace run is lifted by the difference of the descents
+    assertEquals(a.baseline() + (m.lineHeight(f14) - m.ascent(f14)) - (m.lineHeight(mono) - m.ascent(mono)),
+        b.baseline(), 1e-9);
   }
 }

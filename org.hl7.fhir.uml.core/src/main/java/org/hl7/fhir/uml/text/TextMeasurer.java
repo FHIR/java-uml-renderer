@@ -34,6 +34,12 @@ package org.hl7.fhir.uml.text;
  */
 public interface TextMeasurer {
 
+  /**
+   * Stands for a tab written as the two characters backslash and t. It advances the pen by a fixed multiple of the
+   * font size and is never drawn.
+   */
+  char TAB = '\uE000';
+
   /** Advance width of {@code text} in px, without kerning; 0 for the empty string. */
   double width(String text, FontSpec font);
 

@@ -94,13 +94,23 @@ public final class CreoleParser {
 
   private static RichText parse(String source, boolean blocks) {
     List<Segment> segs = split(source == null ? "" : source);
+    boolean[] closeAhead = new boolean[segs.size() + 1];
+    for (int k = segs.size() - 1; k >= 0; k--) {
+      closeAhead[k] = closeAhead[k + 1] || segs.get(k).text().contains("]]");
+    }
     Inline inline = new Inline();
     List<RichText.Block> out = new ArrayList<>();
     int i = 0;
     while (i < segs.size()) {
       String text = segs.get(i).text();
       Align align = segs.get(i).align();
+      inline.laterClose = closeAhead[i + 1];
       if (blocks) {
+        if (text.stripLeading().startsWith("|_")) {
+          out.add(new RichText.Tree(inline.line(text.stripLeading().substring(2), 0)));
+          i++;
+          continue;
+        }
         if (isTableLine(text)) {
           List<RichText.Row> rows = new ArrayList<>();
           while (i < segs.size() && isTableLine(segs.get(i).text())) {
@@ -221,6 +231,11 @@ public final class CreoleParser {
         i += 2;
         continue;
       }
+      if (c == '\\' && i + 1 < n && s.charAt(i + 1) == 't') {
+        cur.append(TextMeasurer.TAB);
+        i++;
+        continue;
+      }
       if (c == '\\' && i + 1 < n && "nlr".indexOf(s.charAt(i + 1)) >= 0) {
         char k = s.charAt(i + 1);
         out.add(new Segment(cur.toString(), k == 'l' ? Align.LEFT : k == 'r' ? Align.RIGHT : Align.DEFAULT));
@@ -244,9 +259,23 @@ public final class CreoleParser {
   private static final class Inline {
     private TextStyle cur = TextStyle.PLAIN;
     private final Deque<Object[]> tags = new ArrayDeque<>();
+    /** Whether a later line of the text holds a {@code ]]}; a link may then run over several lines. */
+    boolean laterClose;
+    /** The style to restore when a link that spans lines closes; null when no such link is open. */
+    private TextStyle openLinkSaved;
 
     List<Run> line(String s, int depth) {
       List<Run> out = new ArrayList<>();
+      if (openLinkSaved != null && depth == 0) {
+        int e = s.indexOf("]]");
+        out.addAll(line(e < 0 ? s : s.substring(0, e), depth + 1));
+        if (e >= 0) {
+          cur = openLinkSaved;
+          openLinkSaved = null;
+          out.addAll(line(s.substring(e + 2), 0));
+        }
+        return merge(out);
+      }
       StringBuilder buf = new StringBuilder();
       boolean[] active = new boolean[MARKS.length];
       int n = s.length();
@@ -319,6 +348,10 @@ public final class CreoleParser {
             i = end + 2;
             continue;
           }
+          if (end < 0 && depth == 0 && laterClose && openLink(s.substring(i + 2), out, buf)) {
+            i = n;
+            continue;
+          }
         }
         buf.append(c);
         i++;
@@ -328,13 +361,40 @@ public final class CreoleParser {
     }
 
     private boolean link(String body, List<Run> out, StringBuilder buf, int depth) {
+      String[] h = linkHead(body);
+      if (h == null) {
+        return false;
+      }
+      flush(out, buf);
+      TextStyle saved = cur;
+      cur = cur.withLink(new TextStyle.Link(h[0], h[1]));
+      out.addAll(line(h[2], depth + 1));
+      cur = saved;
+      return true;
+    }
+
+    /** Starts a link whose closing brackets are on a later line; the rest of this line is its label. */
+    private boolean openLink(String body, List<Run> out, StringBuilder buf) {
+      String[] h = linkHead(body);
+      if (h == null) {
+        return false;
+      }
+      flush(out, buf);
+      openLinkSaved = cur;
+      cur = cur.withLink(new TextStyle.Link(h[0], h[1]));
+      out.addAll(line(h[2], 1));
+      return true;
+    }
+
+    /** Splits link text into url, tooltip (or null) and label; null when it is not a link. */
+    private static String[] linkHead(String body) {
       String t = body.strip();
       int k = 0;
       while (k < t.length() && !Character.isWhitespace(t.charAt(k)) && t.charAt(k) != '{') {
         k++;
       }
       if (k == 0) {
-        return false;
+        return null;
       }
       String url = t.substring(0, k);
       String tip = null;
@@ -342,7 +402,7 @@ public final class CreoleParser {
       if (rest.startsWith("{")) {
         int close = rest.indexOf('}');
         if (close < 0) {
-          return false;
+          return null;
         }
         tip = rest.substring(1, close);
         rest = rest.substring(close + 1);
@@ -351,12 +411,7 @@ public final class CreoleParser {
       if (label.isEmpty()) {
         label = url;
       }
-      flush(out, buf);
-      TextStyle saved = cur;
-      cur = cur.withLink(new TextStyle.Link(url, tip));
-      out.addAll(line(label, depth + 1));
-      cur = saved;
-      return true;
+      return new String[] {url, tip, label};
     }
 
     private boolean applyTag(Matcher m, List<Run> out, StringBuilder buf) {

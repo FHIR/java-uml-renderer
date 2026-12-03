@@ -35,9 +35,17 @@ public record TextLayout(
     double height,
     List<Text> texts,
     List<RuleLine> rules,
-    List<Box> boxes) {
+    List<Box> boxes,
+    List<TreeMark> trees,
+    List<Bullet> bullets) {
+
+  public TextLayout(double width, double height, List<Text> texts, List<RuleLine> rules, List<Box> boxes) {
+    this(width, height, texts, rules, boxes, List.of(), List.of());
+  }
 
   public TextLayout {
+    trees = List.copyOf(trees);
+    bullets = List.copyOf(bullets);
     texts = List.copyOf(texts);
     rules = List.copyOf(rules);
     boxes = List.copyOf(boxes);
@@ -52,6 +60,15 @@ public record TextLayout(
 
   /** A horizontal rule segment from {@code x1} to {@code x2} at {@code y}. */
   public record RuleLine(double x1, double x2, double y, char kind) {}
+
+  /**
+   * The mark of one tree item: {@code x} is the block's left edge, {@code cy} the y of the item's connector and
+   * {@code fromY} where the vertical connector to it starts.
+   */
+  public record TreeMark(double x, double cy, double fromY) {}
+
+  /** The round bullet of an unordered list item, centred at ({@code cx}, {@code cy}) with radius 2.5. */
+  public record Bullet(double cx, double cy) {}
 
   /** A table cell rectangle; {@code fill} is null when the cell has no background. */
   public record Box(double x, double y, double width, double height, Color fill) {}

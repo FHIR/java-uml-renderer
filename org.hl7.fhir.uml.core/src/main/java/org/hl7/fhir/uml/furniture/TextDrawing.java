@@ -28,6 +28,7 @@ import java.util.List;
 import org.hl7.fhir.uml.draw.Anchor;
 import org.hl7.fhir.uml.draw.Decoration;
 import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Ellipse;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Rect;
@@ -56,6 +57,12 @@ public final class TextDrawing {
    */
   public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
       TextMeasurer measurer) {
+    return draw(layout, ox, oy, defaultFill, measurer, Paint.NONE);
+  }
+
+  /** As above; the small squares of tree items are filled with {@code backdrop} (the block's background). */
+  public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
+      TextMeasurer measurer, Paint backdrop) {
     List<Element> out = new ArrayList<>();
     for (TextLayout.Box b : layout.boxes()) {
       if (b.fill() != null && !b.fill().isTransparent()) {
@@ -106,6 +113,17 @@ public final class TextDrawing {
       } else {
         out.add(run);
       }
+    }
+    for (TextLayout.Bullet b : layout.bullets()) {
+      out.add(new Ellipse(ox + b.cx(), oy + b.cy(), 2.5, 2.5, defaultFill, Stroke.of(Paint.NONE, 0)));
+    }
+    Stroke thin = Stroke.of(Paint.BLACK, 0.5);
+    for (TextLayout.TreeMark t : layout.trees()) {
+      double x = ox + t.x();
+      double cy = oy + t.cy();
+      out.add(Rect.of(x + 15, cy - 1, 2, 2, backdrop, thin));
+      out.add(new Line(x + 8, cy, x + 16, cy, thin));
+      out.add(new Line(x + 8, oy + t.fromY(), x + 8, cy, thin));
     }
     return out;
   }

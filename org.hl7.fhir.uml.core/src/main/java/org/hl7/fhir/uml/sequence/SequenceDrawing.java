@@ -128,17 +128,26 @@ final class SequenceDrawing {
     for (Placed.Ref r : p.refs) {
       ref(r);
     }
-    for (Placed.Note n : p.notes) {
-      note(n);
-    }
+    // notes and messages in source order, as the reference output writes them
     int k = 0;
+    int ni = 0;
     for (Placed.Message msg : p.messages) {
+      while (ni < p.notes.size() && noteLine(p.notes.get(ni)) < msg.sourceLine) {
+        note(p.notes.get(ni++));
+      }
       k++;
       message(msg, k);
+    }
+    while (ni < p.notes.size()) {
+      note(p.notes.get(ni++));
     }
     for (double[] pl : p.pageLines) {
       out.add(new Line(10, pl[0], p.maxX, pl[0], Stroke.dashed(LINE, 0.5, 2, 2)));
     }
+  }
+
+  private static int noteLine(Placed.Note n) {
+    return n.item().source() == null ? 0 : n.item().source().line();
   }
 
   // ---- text helpers
@@ -636,7 +645,7 @@ final class SequenceDrawing {
             .lineTo(x + w, y + 10).lineTo(x + w - 10, y), fill, s));
       }
     }
-    kids.addAll(text(n.text().layout(), n.textX(), n.textY(), look.fill()));
+    kids.addAll(TextDrawing.draw(n.text().layout(), n.textX(), n.textY(), look.fill(), m, fill));
     out.add(new Group(Markers.none(), "", kids));
   }
 

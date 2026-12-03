@@ -40,6 +40,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class JdkTextMeasurer implements TextMeasurer {
 
+  /** Advance of a tab character, in em (measured on the oracle's output: 27.906 px at 13 px). */
+  public static final double TAB_EM = 27.906 / 13;
+
   private static final FontRenderContext FRC = new FontRenderContext(null, true, true);
 
   private final Map<FontSpec, Font> fonts = new ConcurrentHashMap<>();
@@ -55,6 +58,13 @@ public final class JdkTextMeasurer implements TextMeasurer {
   public double width(String text, FontSpec font) {
     if (text.isEmpty()) {
       return 0;
+    }
+    if (text.indexOf(TAB) >= 0) {
+      double w = 0;
+      for (String part : text.split(String.valueOf(TAB), -1)) {
+        w += part.isEmpty() ? 0 : awt(font).getStringBounds(part, FRC).getWidth();
+      }
+      return w + TAB_EM * font.size() * (text.length() - text.replace(String.valueOf(TAB), "").length());
     }
     return awt(font).getStringBounds(text, FRC).getWidth();
   }
