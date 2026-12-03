@@ -25,4 +25,4 @@ package org.hl7.fhir.uml.draw;
 
 /** One item of a display list. */
 public sealed interface Element
-    permits Rect, Line, Polygon, Ellipse, PathShape, TextRun, Group, Anchor {}
+    permits Rect, Line, Polygon, Ellipse, PathShape, TextRun, Group, Anchor, Shadowed {}

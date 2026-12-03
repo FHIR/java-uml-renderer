@@ -91,8 +91,10 @@ The accepted way to colour an action is the stereotype form (ACT-01/w):
   two actions (ACT-01/b): 65 x 124; `start; :A; stop` (ACT-02/a): 65 x 151; `start` alone: 55 x 55; `stop` alone: 57 x 57. The width rule is not
   solved: a diagram of one action is one pixel narrower than the same action with an arrow (section 18).
 - Colour and font properties: `skinparam ActivityBackgroundColor`, `ActivityBorderColor`, `ActivityFontColor`, `ActivityFontSize` (ACT-15/l); in
-  `<style>`: `activity { BackgroundColor, LineColor, FontColor, FontSize }` (ACT-15/b). `skinparam roundCorner 0` removes `rx`/`ry` (ACT-15/p); `shadowing true` has no
-  visible effect here.
+  `<style>`: `activity { BackgroundColor, LineColor, FontColor, FontSize }` (ACT-15/b). `skinparam roundCorner 0` removes `rx`/`ry` (ACT-15/p). `shadowing true` (ACT-15/p) adds the
+  drop-shadow filter of [defaults.md](defaults.md) to `defs` and `filter="url(#id)"` on the start disc, the action outline and the
+  stop's outer ring (not its inner disc, edges, arrowheads or text). Each shadowed shape reaches 6 further right and down, so the
+  canvas grows by 6 in both directions (70 × 157 instead of 64 × 151). Diamonds, bars, notes and partitions are not probed.
 
 ## 3. start, stop, end, detach, kill (ACT-02, ACT-11)
 
@@ -135,7 +137,9 @@ taller; not fitted). `skinparam conditionStyle diamond` gives a 24 x 24 diamond 
   diamond y 129.133 to 153.133, centre 141.133). Each branch edge leaves its last element's bottom centre, goes straight down to the diamond's centre y, turns toward
   the diamond and ends with a horizontal arrowhead on the diamond's side tip. The shorter branch's vertical edge is longer (ACT-03/g). The next element is 20 below the diamond.
 - If both branches are `stop`ped (ACT-03/k) the diamond is still drawn when only one branch ends.
-- `skinparam conditionEndStyle hline` replaces the diamond by joining the branches without a shape (ACT-15/w: the next element is 12 higher: the ring at 172.133 instead of 184.133);
+- `skinparam conditionEndStyle hline` replaces the diamond by joining the branches without a shape (ACT-15/w: the next element is 12 higher: the ring at 172.133 instead of 184.133).
+  Both branches end with their arrowheads 18 below the lower branch's bottom, on a horizontal line between the two branch axes,
+  and the next edge leaves that line on the main axis (branches end 123.133, line at 141.133, next edge 141.133 to 161.133);
   `diamond` is the default (ACT-15/x).
 - Colours: `skinparam ActivityDiamondBackgroundColor`, `ActivityDiamondBorderColor`, `ActivityDiamondFontColor` and `<style> diamond { BackgroundColor, LineColor }` colour **both** the
   hexagon and the join diamond (ACT-15/c, m).
@@ -320,7 +324,8 @@ All forms render (no error): `label L` / `goto L`, `(A)` connectors, undefined l
   `goto` is a closed branch of width 26, so `if (C?) then (y) goto L1 else (n) :C; endif` lays out as an if/else whose `y` lane (10 outside the left tip) ends at
   the branch top with an arrowhead, and `C` bends to the axis 5 below its bottom with no join diamond (ACT-14/b, left lane at 29, canvas 132).
 - Back edges to the label are not drawn as such: ACT-14/a adds a zero-length line at the tip and a line from y = 40 to the tip, both lying on the lane (not drawn by us).
-  A `goto` followed by more of its flow (ACT-14/g) draws nothing and the next element is 10 lower than usual (not fitted).
+  A `goto` followed by more of its flow (ACT-14/g) still closes the flow before it with the same 20-long edge to nowhere
+  (A bottom 89.133, tip 109.133); the next element starts unconnected 10 below the tip (B top 119.133), as after `detach`.
 
 ## 14. Shapes by stereotype (ACT-13)
 
@@ -347,7 +352,7 @@ All forms render (no error): `label L` / `goto L`, `(A)` connectors, undefined l
 
 Skinparams that acted: `ActivityBackgroundColor`, `ActivityBorderColor`, `ActivityFontColor`, `ActivityFontSize` (ACT-15/l), `ActivityDiamondBackgroundColor`, `ActivityDiamondBorderColor`, `ActivityDiamondFontColor` (ACT-15/m), `ArrowColor` (line, arrowhead fill and stroke), `ActivityStartColor green` (start fill `#008000`; the
 stop ring unchanged by `ActivityEndColor`), `ActivityBarColor`, `PartitionBackgroundColor`, `PartitionBorderColor` (ACT-15/n, o), `roundCorner 0` (ACT-15/p), `defaultFontName`/`defaultFontSize` (ACT-15/q), `SwimlaneTitleBackgroundColor`, `SwimlaneTitleFontColor` (ACT-15/r), `NoteBackgroundColor`, `NoteBorderColor` (ACT-15/s),
-`conditionStyle` and `conditionEndStyle` (section 4). `monochrome true` changed nothing visible (ACT-15/t); `shadowing true` changed nothing visible on activity shapes (ACT-15/p).
+`conditionStyle` and `conditionEndStyle` (section 4). `monochrome true` changed nothing visible (ACT-15/t); `shadowing true` shadows the start, actions and the stop ring (section 2, ACT-15/p).
 
 ## 16. Page level and furniture (ACT-16)
 
@@ -446,7 +451,7 @@ Measured on the probes cited; every number is exact to 0.001 on them.
   there. A branch in another lane leaves the fork bar 15 beside its axis (4 down, across, down) and reaches the join
   bar 16 beside the join axis (6 down, across, down); each bar extends 7 past such a point, and the next element's
   edge starts at the join's axis. `split`, `end merge` and three or more lanes are not probed.
-- `goto`/`label` routing; `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
+- `goto`/`label` routing; `kill` in branches; `skinparam SwimlaneBorderColor`; shadows on shapes other than start, action and stop; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
 - Colour of notes attached to partitions, `legend` inside swimlanes, `<style>` `title`, `header`, `footer`, `caption`.
 
 ## 16b. Corpus round 3 (decision 0330)

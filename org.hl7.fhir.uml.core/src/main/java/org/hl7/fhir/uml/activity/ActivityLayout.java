@@ -39,6 +39,7 @@ import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Point;
 import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Shadowed;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
 import org.hl7.fhir.uml.text.Align;
@@ -139,6 +140,8 @@ final class ActivityLayout {
   private final double round;
   private final double minWidth;
   private final boolean hline;
+  /** {@code skinparam shadowing true}: start, actions and the end ring get a drop shadow (ACT-15/p). */
+  private final boolean shadow;
 
   /** A font size from the source: zero or negative falls back (decision 1200). */
   private static double positive(double size, double dflt) {
@@ -181,6 +184,7 @@ final class ActivityLayout {
     minWidth = st.number("elementminimumwidth", 0);
     String ce = st.string("conditionendstyle");
     hline = ce != null && ce.strip().equalsIgnoreCase("hline");
+    shadow = st.bool("shadowing", false);
   }
 
   // ------------------------------------------------------------------------------------------------- driver
@@ -649,6 +653,14 @@ final class ActivityLayout {
         }
         continue;
       }
+      if (trailingGoto != null && !out.isEmpty()) {
+        // a goto followed by more of its flow still ends the flow before it with an edge to nowhere; what follows
+        // starts unconnected, 10 below that edge's tip (ACT-14/g)
+        Item g = new Item(trailingGoto);
+        g.arrow = pending;
+        pending = null;
+        out.add(g);
+      }
       trailingGoto = null;
       if (n instanceof Node.Detach) {
         out.add(new Item(n));
@@ -985,8 +997,8 @@ final class ActivityLayout {
   private void emitItem(Item it, double ax, double y, Size s) {
     Node n = it.node;
     if (n instanceof Node.Start) {
-      shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1)));
-      bound(ax - 10, y, ax + 10, y + 20);
+      shapes.add(shade(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1))));
+      shadeBound(ax - 10, y, ax + 10, y + 20);
     } else if (n instanceof Node.Stop sp) {
       emitStop(sp, ax, y);
     } else if (n instanceof Node.Connector c) {
@@ -1031,9 +1043,10 @@ final class ActivityLayout {
       bound(ax - 10, y, ax + 10, y + 20);
       return;
     }
-    shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(ring, 1)));
+    // only the outer ring casts a shadow (ACT-15/p)
+    shapes.add(shade(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(ring, 1))));
     shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(ring, 1)));
-    bound(ax - 11, y, ax + 11, y + 22);
+    shadeBound(ax - 11, y, ax + 11, y + 22);
   }
 
   // ------------------------------------------------------------------------------------------------- text
@@ -1170,9 +1183,14 @@ final class ActivityLayout {
       }
       default -> shapes.add(Rect.rounded(x, y, b.w, h, round, round, fill, stroke));
     }
+    if (shadow) {
+      // the outline (the first shape of the action) casts the shadow; the procedure's inner bars do not
+      int k = shapes.size() - ("procedure".equals(b.shape) ? 3 : 1);
+      shapes.set(k, shade(shapes.get(k)));
+    }
     double tp = st.number("padding", 0);
     shapes.addAll(TextDrawing.draw(b.text, x + 10 + tp, y + 10 + tp, text, m));
-    bound(x, y, x + b.w, y + h);
+    shadeBound(x, y, x + b.w, y + h);
   }
 
   // ------------------------------------------------------------------------------------------------- notes
@@ -1530,7 +1548,8 @@ final class ActivityLayout {
       if (b1.open() != b2.open() && !hline) {
         h += 5;
       } else if (any) {
-        h += hline ? 12 : 30;
+        // hline: the branches meet on a line 18 below the lower branch, and the flow leaves from it (ACT-15/w)
+        h += hline ? 18 : 30;
       }
       return new Size(l, r, h, any);
     }
@@ -1748,7 +1767,7 @@ final class ActivityLayout {
           edgeElbowJoin(c2, from2, jc, ax + 12);
         }
       } else if (any) {
-        double jc = Math.max(bottom1, bottom2) + 6;
+        double jc = Math.max(bottom1, bottom2) + 18;
         if (b1.open()) {
           edgeDown(c1, from1, jc, Node.EdgeStyle.PLAIN);
         }
@@ -2940,6 +2959,17 @@ final class ActivityLayout {
       pts = List.of(new Point(x + 10, y - 4), new Point(x, y), new Point(x + 10, y + 4), new Point(x + 6, y));
     }
     edges.add(new Polygon(pts, p, Stroke.of(p, 1).mitred()));
+  }
+
+  /** The shape wrapped in a drop shadow when {@code shadowing} is on. */
+  private Element shade(Element e) {
+    return shadow ? new Shadowed(e) : e;
+  }
+
+  /** Bounds of a shape that may cast a shadow: the shadow reaches 6 further right and down (ACT-15/p canvas). */
+  private void shadeBound(double x1, double y1, double x2, double y2) {
+    double r = shadow ? Shadowed.REACH : 0;
+    bound(x1, y1, x2 + r, y2 + r);
   }
 
   private void bound(double x1, double y1, double x2, double y2) {

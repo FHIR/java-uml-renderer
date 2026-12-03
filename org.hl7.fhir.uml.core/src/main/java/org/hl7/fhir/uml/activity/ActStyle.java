@@ -152,7 +152,11 @@ final class ActStyle {
     return r.userNumber(name, alternative, Selector.NONE).orElse(fallback);
   }
 
-  boolean has(String name) {
+  boolean bool(String name, boolean fallback) {
+    return r.bool(name, Selector.NONE, fallback);
+  }
+
+    boolean has(String name) {
     return r.string(name, Selector.NONE).isPresent();
   }
 

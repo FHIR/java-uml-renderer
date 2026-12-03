@@ -77,6 +77,8 @@ public final class DisplayTransform {
       return new Group(g.markers(), g.tooltip(), translate(g.children(), dx, dy));
     } else if (e instanceof Anchor a) {
       return new Anchor(a.href(), a.tooltip(), a.target(), translate(a.children(), dx, dy));
+    } else if (e instanceof Shadowed s) {
+      return new Shadowed(move(s.shape(), dx, dy));
     }
     return e;
   }
@@ -105,6 +107,8 @@ public final class DisplayTransform {
       return new Group(g.markers(), g.tooltip(), scale(g.children(), f));
     } else if (e instanceof Anchor a) {
       return new Anchor(a.href(), a.tooltip(), a.target(), scale(a.children(), f));
+    } else if (e instanceof Shadowed s) {
+      return new Shadowed(grow(s.shape(), f));
     }
     return e;
   }

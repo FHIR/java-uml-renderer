@@ -80,7 +80,7 @@ class ActivitySuiteTest {
    */
   private static final int FLOOR_T0 = 15;
   private static final int FLOOR_T1 = 14;
-  private static final int FLOOR_T2 = 7;
+  private static final int FLOOR_T2 = 8;
 
   @Test
   void corpusActivityFilesDoNotDropATier() throws IOException {

@@ -38,6 +38,7 @@ import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Point;
 import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Shadowed;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.TextRun;
 
@@ -63,6 +64,10 @@ public final class SvgWriter {
   private final List<String> warnings = new ArrayList<>();
   private final java.util.Map<String, String> gradientIds = new java.util.LinkedHashMap<>();
   private final StringBuilder gradients = new StringBuilder();
+  /** Id of the shared drop-shadow filter once registered, else null. */
+  private String shadowId;
+  /** Set while a {@link Shadowed} shape is written: the shape adds the filter reference. */
+  private boolean shadowNext;
 
   private SvgWriter(SvgOptions options) {
     this.options = options;
@@ -153,6 +158,10 @@ public final class SvgWriter {
       group(g, depth);
     } else if (e instanceof Anchor a) {
       anchor(a, depth);
+    } else if (e instanceof Shadowed s) {
+      shadowNext = true;
+      element(s.shape(), depth + 1);
+      shadowNext = false;
     }
   }
 
@@ -173,7 +182,28 @@ public final class SvgWriter {
     if (r.ry() > 0) {
       num("ry", r.ry());
     }
+    shadowAttr();
     out.append("/>\n");
+  }
+
+  /** Points the shape being written at the shared drop-shadow filter, registering it on first use. */
+  private void shadowAttr() {
+    if (!shadowNext) {
+      return;
+    }
+    shadowNext = false;
+    if (shadowId == null) {
+      shadowId = options.idPrefix() + "f1";
+      // blur 2, 40% black, offset 4 right and down, the shape drawn over it (spec defaults.md, ACT-15/p)
+      gradients.append("<filter id=\"").append(Xml.attribute(shadowId))
+          .append("\" x=\"-1\" y=\"-1\" width=\"300%\" height=\"300%\">")
+          .append("<feGaussianBlur result=\"blurOut\" stdDeviation=\"2\"/>")
+          .append("<feColorMatrix type=\"matrix\" in=\"blurOut\" result=\"blurOut2\" ")
+          .append("values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0\"/>")
+          .append("<feOffset result=\"blurOut3\" in=\"blurOut2\" dx=\"4\" dy=\"4\"/>")
+          .append("<feBlend in=\"SourceGraphic\" in2=\"blurOut3\" mode=\"normal\"/></filter>");
+    }
+    rawAttr("filter", "url(#" + shadowId + ")");
   }
 
   private void line(Line l) {
@@ -198,6 +228,7 @@ public final class SvgWriter {
     rawAttr("points", sb.toString());
     fill(p.fill());
     stroke(p.stroke());
+    shadowAttr();
     out.append("/>\n");
   }
 
@@ -209,6 +240,7 @@ public final class SvgWriter {
     num("ry", Math.max(0, e.ry()));
     fill(e.fill());
     stroke(e.stroke());
+    shadowAttr();
     out.append("/>\n");
   }
 
@@ -231,6 +263,7 @@ public final class SvgWriter {
     rawAttr("d", sb.toString());
     fill(p.fill());
     stroke(p.stroke());
+    shadowAttr();
     out.append("/>\n");
   }
 
