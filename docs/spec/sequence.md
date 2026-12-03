@@ -591,3 +591,9 @@ All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are name
 - A header alone: the heads start 12.777 below the canvas top (SEQ-39/f), 10 less than the title rule would give.
 - A multi-line `title` block keeps the trailing blanks of each line for the width and the centring; they are not drawn (corpus fhir-cow-ig ex1).
 - Probes the oracle draws as another kind: SEQ-04/d (state), h and r (class), SEQ-06/d (class), SEQ-11/c and e (class), SEQ-25/i and k (description). They cannot match in tier 0 or 1.
+
+
+### Round 4 corrections (decision 0100)
+
+- Global `skinparam Padding N`: group tab +2N (width and height), numbers +N (self +2N), title text +N and body +2N, first group branch +2N, no group end pad. This supersedes earlier Padding wording.
+- A frame with a divider starts 16 left of the lowest head; a ref over one head starts 2 inside the head edge; box canvas margin is 6.

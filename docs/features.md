@@ -24,6 +24,8 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 **Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
 
+Sequence corpus after round 4 lane I: T1 757, T2 612 of 761 ([decision 0100](decisions/0100-sequence-round-4-lane-i.md)).
+
 Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session). The SEQ-01 to SEQ-40 rows are `In progress` as of WP-1.10: the parser and model agree with the oracle on every probe and corpus sequence file ([decision 0014](decisions/0014-sequence-parser-and-model.md)), and layout, drawing and the `SequenceRenderer` facade are built ([decision 0015](decisions/0015-sequence-layout-and-drawing.md)); the publisher suite passes T0 to T2 and the corpus sequence files are scored in `testdata/corpus/baseline/scorecard.json` ([decision 0016](decisions/0016-sequence-fit-and-gaps.md)).
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
