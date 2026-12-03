@@ -73,6 +73,8 @@ final class SequenceLayout {
   private FontSpec refFont;
   private FontSpec numberFont;
   private FontSpec boxFont;
+  /** {@code skinparam Padding}: heads grow by it on every side, messages and delays by twice it (corpus backport-ig). */
+  private double pad;
   private double wrapWidth;
   private boolean responseBelow;
   private String align;
@@ -223,6 +225,8 @@ final class SequenceLayout {
     refFont = st.look("reference", sel, 12, false).font();
     numberFont = st.look("autonumber", sel, 13, true).font();
     boxFont = st.look("box", sel, 13, true).font();
+    pad = st.number("padding", sel, 0);
+    out.pad = pad;
     double mm = st.number("maxmessagesize", sel, 0);
     wrapWidth = mm > 0 ? mm : 0;
     out.wrapped = wrapWidth > 0;
@@ -360,8 +364,8 @@ final class SequenceLayout {
           h.height = th + 2 * HEAD_PAD;
         }
         default -> {
-          h.width = tw + 2 * HEAD_PAD;
-          h.height = th + 2 * HEAD_PAD;
+          h.width = tw + 2 * (HEAD_PAD + pad);
+          h.height = th + 2 * (HEAD_PAD + pad);
         }
       }
       h.hasTail = out.footbox;
@@ -590,7 +594,7 @@ final class SequenceLayout {
       y = cur + 14 + labelH - 17.311 + 0;
       y = Math.max(y, cur + 12);
     } else {
-      y = cur + 14 + labelH;
+      y = cur + 14 + labelH + 2 * pad;
     }
     // created participant: head at this message
     int a = pm.fromIndex;
@@ -689,7 +693,7 @@ final class SequenceLayout {
     if (a >= 0 && b >= 0 && a != b) {
       int lo = Math.min(a, b);
       int hi = Math.max(a, b);
-      double need = w + 24;
+      double need = w + 24 + (w > 0 ? 2 * pad : 0);
       if (w == 0 && pm.number == null) {
         need = 0;
       }
@@ -1142,9 +1146,12 @@ final class SequenceLayout {
         }
       }
       first = false;
+      if (!br.items().isEmpty()) {
+        cur += 2 * pad;
+      }
       walk(br.items(), f, depth + 1);
     }
-    f.y2 = cur + 8;
+    f.y2 = cur + 8 + 2 * pad;
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
     if (f.minIndex == Integer.MAX_VALUE) {
@@ -1307,6 +1314,7 @@ final class SequenceLayout {
       pd.textWidth = lay.width();
       band = 28 + lay.height() - 0.01;
     }
+    band += 2 * pad;
     pd.y1 = cur + 8;
     pd.y2 = pd.y1 + band;
     cur = cur + band;
@@ -1912,10 +1920,13 @@ final class SequenceLayout {
       default -> {
       }
     }
-    m.labelX = x;
     m.labelWidth = w;
     if (m.number != null) {
-      m.numberX = x;
+      // skinparam Padding: the number moves right by twice it, the text after it by three times (corpus backport-ig)
+      m.numberX = x + 2 * pad;
+      m.labelX = x + 3 * pad;
+    } else {
+      m.labelX = x + pad;
     }
   }
 

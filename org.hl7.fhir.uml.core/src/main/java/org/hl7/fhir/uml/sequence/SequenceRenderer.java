@@ -169,7 +169,7 @@ public final class SequenceRenderer {
       lines.add("'skinparam ParticipantPadding' is ignored: use a style instead");
       lines.add("<style>");
       lines.add("participant {");
-      lines.add("Padding " + pad.get());
+      lines.add("  Padding " + pad.get());
       lines.add("}");
       lines.add("</style>");
     } else if (hasLegacySlashNote(d.items())) {

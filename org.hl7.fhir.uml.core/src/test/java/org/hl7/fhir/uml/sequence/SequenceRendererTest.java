@@ -356,6 +356,16 @@ class SequenceRendererTest {
     assertTrue(s.contains("y=\"247.822\""), s);
   }
 
+  @Test
+  void skinparamPaddingGrowsHeadsAndMessageRows() {
+    // evidence: corpus HL7/fhir-subscription-backport-ig unstandardized-query (Padding 2: head 34.488 high, label
+    // baseline 2 and shaft 4 further down, rows 4 further apart)
+    String plain = svg("participant A\nparticipant B\nA -> B : x\nB -> A : y");
+    String padded = svg("skinparam Padding 2\nparticipant A\nparticipant B\nA -> B : x\nB -> A : y");
+    assertTrue(padded.contains("height=\"34.488\""), padded);
+    assertEquals(height(plain) + 4 + 4 + 4 + 4, height(padded), 1.0);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());
