@@ -80,6 +80,8 @@ final class ActivityLayout {
     final List<Node.Note> notes = new ArrayList<>();
     Node.Arrow arrow;
     boolean absorbedStop;
+    /** The stop that {@code absorbedStop} took in. */
+    Node.Stop absorbed;
     /** Half width of the widest simple item of the flow: a floating note sits right of that column. */
     double col;
     /** Extra space above the item when a {@code label} opens its flow (a branch). */
@@ -560,6 +562,7 @@ final class ActivityLayout {
         && out.get(out.size() - 2).node instanceof Node.While w && out.get(out.size() - 2).arrow == null
         && out.get(out.size() - 1).arrow == null) {
       out.get(out.size() - 2).absorbedStop = true;
+      out.get(out.size() - 2).absorbed = (Node.Stop) out.get(out.size() - 1).node;
     }
     if (pending != null && !out.isEmpty()) {
       // a trailing arrow with nothing after it draws no edge; its label is kept for a loop that closes the flow
@@ -571,7 +574,7 @@ final class ActivityLayout {
     double col = 0;
     for (Item it : out) {
       col = Math.max(col, it.node instanceof Node.Action a ? actionBox(a).w / 2
-          : it.node instanceof Node.Stop ? 11 : it.node instanceof Node.Start || it.node instanceof Node.Connector ? 10 : 0);
+          : it.node instanceof Node.Stop sp ? stopR(sp) : it.node instanceof Node.Start || it.node instanceof Node.Connector ? 10 : 0);
     }
     for (Item it : out) {
       it.col = col;
@@ -644,7 +647,8 @@ final class ActivityLayout {
       }
       afterDetach = true;
     }
-    if (afterDetach) {
+    if (afterDetach || prev != null && prev.node instanceof Node.Stop) {
+      // nothing flows on: the next element follows 10 below, without an edge (ACT-02/h, i)
       gap = 10;
     }
     if (it.arrow != null && it.arrow.label() != null && !it.arrow.style().hidden()) {
@@ -783,8 +787,8 @@ final class ActivityLayout {
     if (n instanceof Node.Start) {
       return new Size(10, 10, 20, true);
     }
-    if (n instanceof Node.Stop) {
-      return new Size(11, 11, 22, false);
+    if (n instanceof Node.Stop sp) {
+      return new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false);
     }
     if (n instanceof Node.Connector) {
       return new Size(10, 10, 20, true);
@@ -819,8 +823,8 @@ final class ActivityLayout {
     if (n instanceof Node.Start) {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1)));
       bound(ax - 10, y, ax + 10, y + 20);
-    } else if (n instanceof Node.Stop) {
-      emitStop(ax, y);
+    } else if (n instanceof Node.Stop sp) {
+      emitStop(sp, ax, y);
     } else if (n instanceof Node.Connector c) {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, actionFill, Stroke.of(actionLine, 0.5)));
       // the oracle draws the letter as a vector outline, not as text; a filled box of its size stands in
@@ -848,7 +852,22 @@ final class ActivityLayout {
     emitNotes(it, ax, y, s);
   }
 
-  private void emitStop(double ax, double y) {
+  /** Radius of the end symbol: the {@code stop} ring is 11, the crossed {@code end} circle 10 (ACT-02/b, i). */
+  private static double stopR(Node.Stop n) {
+    return n.crossed() ? 10 : 11;
+  }
+
+  private void emitStop(Node.Stop n, double ax, double y) {
+    if (n.crossed()) {
+      // a circle (stroke 1.5) holding two diagonals (stroke 2.5) that end 1.25 inside it
+      double d = 8.75 * Math.sqrt(0.5);
+      double cy = y + 10;
+      shapes.add(new Ellipse(ax, cy, 10, 10, Paint.NONE, Stroke.of(ring, 1.5)));
+      shapes.add(new Line(ax - d, cy - d, ax + d, cy + d, Stroke.of(ring, 2.5)));
+      shapes.add(new Line(ax + d, cy - d, ax - d, cy + d, Stroke.of(ring, 2.5)));
+      bound(ax - 10, y, ax + 10, y + 20);
+      return;
+    }
     shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(ring, 1)));
     shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(ring, 1)));
     bound(ax - 11, y, ax + 11, y + 22);
@@ -1006,7 +1025,7 @@ final class ActivityLayout {
     if (!it.notes.isEmpty() && (it.node instanceof Node.Action || it.node instanceof Node.Start
         || it.node instanceof Node.Stop || it.node instanceof Node.Connector)) {
       Size own = it.node instanceof Node.Action a ? new Size(actionBox(a).w / 2, actionBox(a).w / 2, actionBox(a).h, true)
-          : it.node instanceof Node.Stop ? new Size(11, 11, 22, false) : new Size(10, 10, 20, true);
+          : it.node instanceof Node.Stop sp ? new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false) : new Size(10, 10, 20, true);
       for (Node.Note note : it.notes) {
         TextLayout tl = block(note.text(), noteLook.font(), Align.LEFT);
         double w = tl.width() + 21;
@@ -1033,7 +1052,7 @@ final class ActivityLayout {
         || it.node instanceof Node.Connector)) {
       return;
     }
-    double hl = it.node instanceof Node.Action a ? actionBox(a).w / 2 : it.node instanceof Node.Stop ? 11 : 10;
+    double hl = it.node instanceof Node.Action a ? actionBox(a).w / 2 : it.node instanceof Node.Stop sp ? stopR(sp) : 10;
     double cy = y + s.h() / 2;
     double rightUsed = 0;
     double leftUsed = 0;
@@ -1737,7 +1756,7 @@ final class ActivityLayout {
       double ringTop = y + hx.h + (n.label() != null ? 24 : back != null ? 22 : 20);
       edgeLine(hl, mid, ex, mid, Node.EdgeStyle.PLAIN);
       edgeDown(ex, mid, ringTop, Node.EdgeStyle.PLAIN);
-      emitStop(ex, ringTop);
+      emitStop(it.absorbed, ex, ringTop);
       return;
     }
     double ex = hl - 12;
@@ -1968,26 +1987,128 @@ final class ActivityLayout {
 
   // ------------------------------------------------------------------------------------------------- switch
 
+  /** Height one label line takes in a case lane (ACT-04/a, c: a labelled case starts 12.955 lower than an unlabelled one). */
+  private static final double CASE_LINE = 12.955;
+
+  /**
+   * Where the parts of a switch sit relative to the hexagon's axis and bottom (decision 0350). Lanes are packed left
+   * to right 20 apart, a lane's label lying right of its line; the hexagon is centred on the packed row.
+   */
+  private final class SwitchPlan {
+    final Hex hx;
+    final int k;
+    final List<List<Item>> flows = new ArrayList<>();
+    final List<Size> bs = new ArrayList<>();
+    final List<TextLayout> labels = new ArrayList<>();
+    /** Lane axes relative to the hexagon axis. */
+    final double[] lane;
+    /** Branch tops relative to the hexagon bottom. */
+    final double[] top;
+    double left;
+    double right;
+    /** First label baseline and the level of the middle cases' bend, relative to the hexagon bottom. */
+    double baseline;
+    double jog;
+    /** Lowest branch bottom relative to the hexagon bottom, and the gap from there to the join diamond. */
+    double bottom;
+    double joinGap;
+    boolean open;
+
+    SwitchPlan(Node.Switch n) {
+      hx = hex(n, n.condition());
+      k = n.cases().size();
+      lane = new double[k];
+      top = new double[k];
+      double[] l = new double[k];
+      double[] r = new double[k];
+      double[] lh = new double[k];
+      double lmax = 0;
+      for (int i = 0; i < k; i++) {
+        Node.Case c = n.cases().get(i);
+        List<Item> f = flow(c.body());
+        Size s = measureFlow(f);
+        TextLayout tl = c.label() == null || c.label().isEmpty() ? null : label(c.label());
+        flows.add(f);
+        bs.add(s);
+        labels.add(tl);
+        l[i] = s.l();
+        r[i] = Math.max(s.r(), tl == null ? 0 : tl.width());
+        lh[i] = tl == null ? 0 : Math.max(1, Math.round(tl.height() / 12.8)) * CASE_LINE;
+        lmax = Math.max(lmax, lh[i]);
+        open |= s.open();
+      }
+      double half = hx.w / 2;
+      if (k == 1) {
+        // the oracle draws a lone case right of the hexagon, from below its right tip (ACT-04/e, j)
+        lane[0] = half + (flows.get(0).isEmpty() ? 14 : 15);
+        top[0] = 20 + lh[0];
+        left = half + 9;
+        right = Math.max(lane[0] + bs.get(0).r(), lane[0] + 4 + (labels.get(0) == null ? 0 : labels.get(0).width()));
+        baseline = top[0] - 12.32;
+        bottom = top[0] + bs.get(0).h();
+        joinGap = 20;
+        return;
+      }
+      double x = 0;
+      for (int i = 0; i < k; i++) {
+        x += i == 0 ? l[0] : r[i - 1] + 20 + l[i];
+        lane[i] = x;
+      }
+      double centre = (x + r[k - 1]) / 2;
+      for (int i = 0; i < k; i++) {
+        lane[i] -= centre;
+      }
+      // the outer lanes are at least 15 beyond the hexagon's tips (ACT-04/b, d, h)
+      lane[0] = Math.min(lane[0], -half - 15);
+      lane[k - 1] = Math.max(lane[k - 1], half + 15);
+      if (k >= 3) {
+        // a hexagon tip standing clear of the middle lanes draws the outer lane in to 10 from it (ACT-04/a first
+        // lane, c last lane); with the tip above a middle lane the packed 20 stays (routing-oru-r01)
+        double toRight = -half - 10 - (lane[0] + r[0]);
+        if (-half < lane[1] - l[1] && toRight > 0) {
+          lane[0] = Math.min(lane[0] + toRight, -half - 15);
+        }
+        double toLeft = lane[k - 1] - l[k - 1] - (half + 10);
+        if (half > lane[k - 2] + r[k - 2] && toLeft > 0) {
+          lane[k - 1] = Math.max(lane[k - 1] - toLeft, half + 15);
+        }
+      }
+      left = half;
+      right = half;
+      for (int i = 0; i < k; i++) {
+        left = Math.max(left, l[i] - lane[i]);
+        right = Math.max(right, lane[i] + r[i]);
+      }
+      boolean oneLine = lmax <= CASE_LINE + 0.001;
+      double lead = Math.max(k == 2 ? 30 : 22.955, 8.865 + lmax);
+      baseline = k >= 3 && oneLine ? 16.112 : 21.455;
+      jog = oneLine ? 11.97 : 15.154;
+      for (int i = 0; i < k; i++) {
+        top[i] = lead + lh[i];
+        bottom = Math.max(bottom, top[i] + bs.get(i).h());
+      }
+      joinGap = k == 2 ? 10 : 20;
+    }
+  }
+
+  private final Map<Node.Switch, SwitchPlan> switchPlans = new IdentityHashMap<>();
+
+  private SwitchPlan switchPlan(Node.Switch n) {
+    SwitchPlan p = switchPlans.get(n);
+    if (p == null) {
+      p = new SwitchPlan(n);
+      switchPlans.put(n, p);
+    }
+    return p;
+  }
+
   private Size measureSwitch(Node.Switch n) {
-    Hex hx = hex(n, n.condition());
-    int k = n.cases().size();
-    if (k == 0) {
+    if (n.cases().isEmpty()) {
+      Hex hx = hex(n, n.condition());
       return new Size(hx.w / 2 + 9, hx.w / 2 + 9, hx.h + GAP + 24, true);
     }
-    double gap = 20;
-    double span = 0;
-    double maxH = 0;
-    boolean open = false;
-    for (int i = 0; i < k; i++) {
-      Size s = measureFlow(flow(n.cases().get(i).body()));
-      span += s.l() + s.r() + (i > 0 ? gap : 0);
-      maxH = Math.max(maxH, s.h());
-      open |= s.open();
-    }
-    double half = Math.max(span / 2, hx.w / 2 + 9);
-    double firstGap = k == 2 ? 42.955 : 35.9;
-    double h = hx.h + firstGap + maxH + (open ? 6 + 24 : 0);
-    return new Size(half, half, h, open || k == 0);
+    SwitchPlan p = switchPlan(n);
+    return new Size(p.left, p.right, p.hx.h + p.bottom + (p.open ? p.joinGap + 24 : 0), p.open);
   }
 
   private void emitSwitch(Node.Switch n, double ax, double y) {
@@ -1998,58 +2119,63 @@ final class ActivityLayout {
     if (k == 0) {
       return;
     }
-    double gap = 20;
-    double span = 0;
-    double maxH = 0;
-    List<Size> bs = new ArrayList<>();
-    for (int i = 0; i < k; i++) {
-      Size s = measureFlow(flow(n.cases().get(i).body()));
-      bs.add(s);
-      span += s.l() + s.r() + (i > 0 ? gap : 0);
-      maxH = Math.max(maxH, s.h());
-    }
-    double x = ax - span / 2;
-    double firstGap = k == 2 ? 42.955 : 35.9;
-    double top = y + hx.h + firstGap;
+    SwitchPlan p = switchPlan(n);
+    double hb = y + hx.h;
     double mid = y + hx.h / 2;
-    boolean open = false;
-    double bottomMax = 0;
-    List<Double> axes = new ArrayList<>();
+    double joinTop = hb + p.bottom + p.joinGap;
     for (int i = 0; i < k; i++) {
-      double a = x + bs.get(i).l();
-      axes.add(a);
-      x += bs.get(i).l() + bs.get(i).r() + gap;
-      List<Item> f = flow(n.cases().get(i).body());
-      if (i == 0) {
-        edgeLine(hl, mid, a, mid, Node.EdgeStyle.PLAIN);
-        edgeDown(a, mid, top, firstEdge(f));
-      } else if (i == k - 1) {
-        edgeLine(hl + hx.w, mid, a, mid, Node.EdgeStyle.PLAIN);
-        edgeDown(a, mid, top, firstEdge(f));
-      } else {
-        double jog = y + hx.h + 11.97;
-        edgeLine(ax, y + hx.h, ax, jog, Node.EdgeStyle.PLAIN);
-        edgeLine(ax, jog, a, jog, Node.EdgeStyle.PLAIN);
-        edgeDown(a, jog, top, firstEdge(f));
-      }
+      double a = ax + p.lane[i];
+      double top = hb + p.top[i];
+      List<Item> f = p.flows.get(i);
+      Node.EdgeStyle es = firstEdge(f);
       String lab = n.cases().get(i).label();
-      if (lab != null && !lab.isEmpty()) {
-        TextLayout tl = label(lab);
-        shapes.addAll(TextDrawing.draw(tl, a - tl.width() / 2, top - 24 + (i > 0 && i < k - 1 ? 1 : 0)
-            - 0.5, condLook.fill(), m));
+      boolean middle = i > 0 && i < k - 1;
+      if (k == 1) {
+        edgeDown(a, hb, top, es);
+        branchLabel(lab, a + 4, hb + p.baseline, false);
+      } else if (middle) {
+        double jog = hb + p.jog;
+        if (!es.hidden()) {
+          edgeLine(ax, hb, ax, jog, es);
+          edgeLine(ax, jog, a, jog, es);
+          edgeDown(a, jog, top, es);
+        }
+        branchLabel(lab, Math.min(a, ax), hb + p.baseline + 1, false);
+      } else {
+        edgeElbowH(i == 0 ? hl : hl + hx.w, mid, a, top, es, true);
+        branchLabel(lab, a, hb + p.baseline, false);
       }
       emitFlow(f, a, top, false);
-      bottomMax = Math.max(bottomMax, top + bs.get(i).h());
-      open |= bs.get(i).open();
     }
-    if (open) {
-      double jt = bottomMax + 6;
-      double jc = jt + 12;
-      emitDiamond(ax, jc);
-      for (int i = 0; i < k; i++) {
-        if (bs.get(i).open()) {
-          edgeElbowJoin(axes.get(i), top + bs.get(i).h(), jc, axes.get(i) < ax ? ax - 12 : ax + 12);
+    if (!p.open) {
+      return;
+    }
+    double jc = joinTop + 12;
+    // the oracle writes the join as a hexagon of zero width: top and bottom points twice
+    shapes.add(new Polygon(List.of(new Point(ax, jc - 12), new Point(ax, jc - 12), new Point(ax + 12, jc),
+        new Point(ax, jc + 12), new Point(ax, jc + 12), new Point(ax - 12, jc), new Point(ax, jc - 12)), diaFill,
+        Stroke.of(diaLine, 0.5).mitred()));
+    bound(ax - 12, jc - 12, ax + 12, jc + 12);
+    for (int i = 0; i < k; i++) {
+      if (!p.bs.get(i).open()) {
+        continue;
+      }
+      double a = ax + p.lane[i];
+      double from = hb + p.top[i] + p.bs.get(i).h();
+      if (k == 1) {
+        // the join hangs under the hexagon, not under the case (ACT-04/e)
+        edgeDown(ax, from, joinTop, Node.EdgeStyle.PLAIN);
+      } else if (i > 0 && i < k - 1) {
+        // a middle case enters the top of the join: bend 15 above it (ACT-04/a)
+        if (Math.abs(a - ax) > 0.01) {
+          edgeLine(a, from, a, joinTop - 15, Node.EdgeStyle.PLAIN);
+          edgeLine(a, joinTop - 15, ax, joinTop - 15, Node.EdgeStyle.PLAIN);
+          edgeDown(ax, joinTop - 15, joinTop, Node.EdgeStyle.PLAIN);
+        } else {
+          edgeDown(ax, from, joinTop, Node.EdgeStyle.PLAIN);
         }
+      } else {
+        edgeElbowJoin(a, from, jc, i == 0 ? ax - 12 : ax + 12);
       }
     }
   }

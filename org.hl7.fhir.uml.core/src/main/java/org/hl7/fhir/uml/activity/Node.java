@@ -48,8 +48,8 @@ public sealed interface Node {
   record Start(SourceLine source) implements Node {
   }
 
-  /** {@code stop} and {@code end} (same drawing). */
-  record Stop(SourceLine source) implements Node {
+  /** {@code stop} (a ring around a disc) and {@code end} ({@code crossed}: a circle holding a cross). */
+  record Stop(boolean crossed, SourceLine source) implements Node {
   }
 
   /** {@code detach} and {@code kill}: the flow ends here and nothing is drawn. */

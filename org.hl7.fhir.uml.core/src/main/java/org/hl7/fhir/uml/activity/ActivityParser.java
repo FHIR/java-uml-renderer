@@ -504,7 +504,7 @@ public final class ActivityParser {
           return;
         }
         case "stop", "end" -> {
-          add(new Node.Stop(sl));
+          add(new Node.Stop(l.equals("end"), sl));
           return;
         }
         case "detach", "kill" -> {

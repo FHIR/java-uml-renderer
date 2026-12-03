@@ -25,8 +25,9 @@ Related: [defaults.md](defaults.md) (palette, fonts, text widths), [oracle-svg-s
   were created by the layout, **then all connectors** (each a `line` or several `line`s, then its arrowhead `polygon`), then
   edge label texts interleaved with their line. oracle-svg-structure.md lists attribute spelling.
 - Common shape vocabulary (all measured, ACT-02/a, ACT-01/a):
-  - Start: `ellipse` r = 10, `fill #222`, `style stroke:#222;stroke-width:1`. Stop and end: an `ellipse` r = 11 `fill none` stroke
-    `#222` 1 plus an `ellipse` r = 6 `fill #222` stroke `#222` 1 (same centre). `end` and `stop` draw the same.
+  - Start: `ellipse` r = 10, `fill #222`, `style stroke:#222;stroke-width:1`. Stop: an `ellipse` r = 11 `fill none` stroke
+    `#222` 1 plus an `ellipse` r = 6 `fill #222` stroke `#222` 1 (same centre). End (ACT-02/b, i, ACT-11/g, h): an `ellipse` r = 10 `fill none`
+    stroke `#222` 1.5 plus two diagonal `line`s stroke `#222` 2.5 from `centre -+ 6.187` to `centre +- 6.187` (a cross ending 1.25 inside the circle).
   - Action: `rect`, `rx = ry = 12.5`, `fill #F1F1F1`, `style stroke:#181818;stroke-width:0.5`; text 12 px, x = box + 10; first
     baseline = box top + 21.602; width = text width + 20; height = 14.133 x lines + 20 (34.133, 48.266, 62.398); further lines + 14.133
     (ACT-01/a, d, i). Lines are left aligned.
@@ -94,7 +95,9 @@ The accepted way to colour an action is the stereotype form (ACT-01/w):
 
 ## 3. start, stop, end, detach, kill (ACT-02, ACT-11)
 
-- `start`: the start ellipse; `stop` and `end`: the end ring. Position: first at the top. Edge `start` to the next element 20 long (35 -> 55).
+- `start`: the start ellipse; `stop`: the end ring; `end`: the crossed circle (20 high, not 22). Position: first at the top. Edge `start` to the next element 20 long (35 -> 55).
+- An element written after `stop` or `end` in the same flow follows **10** below it and no edge is drawn (ACT-02/h: `start` at 141.133 under a ring ending at 131.133;
+  ACT-02/i: `stop` ring centre 150.133 under the crossed circle ending at 129.133).
 - A flow that ends without `stop` simply stops after the last element; `H` follows `maxBottom`.
 - `detach` and `kill` after an action draw **nothing** in the probes (ACT-11/a, b: only the action and the edge into it); the canvas ends 20 below the action. Inside
   a branch the detached branch is drawn without its outgoing edge and the other branch continues; the detached branch's boxes may move up beside the decision
@@ -153,15 +156,33 @@ taller; not fitted). `skinparam conditionStyle diamond` gives a 24 x 24 diamond 
 
 ## 5. switch / case (ACT-04)
 
-- `switch (T)` draws the same hexagon (11 px text); every `case (label)` is a vertical branch below it, in source order from left to right. Worked example ACT-04/a (three cases `one`, `two`, `three`, one action each): hexagon
-  59.852 to 111.298 (width 27.446 + 24) at y 55; branch actions at x = 16, 65.177, 117.974, all at y = 114.91; lane centres 30.14, 78.628, 132.126; join diamond centre (85.575, 181.043) which is also the hexagon centre.
-  The hexagon centre is **not** the mean of the lane centres (81.13), the rule is not understood.
-- Edges: the first and last cases leave the hexagon's side tips (`line` to the lane centre, then down, ACT-04/a: `59.852,67 -> 30.14,67 -> 30.14,114.91`), the middle case leaves the bottom centre with a jog
-  (`85.575,79 -> 85.575,90.97 -> 78.628,90.97 -> 78.628,114.91`). Case labels are 11 px texts centred on the branch's vertical line just above the branch element (`one`, `three`: baseline 95.112; the middle one 96.112).
-- Join: a diamond drawn as `85.575,169.043 85.575,169.043 97.575,181.043 85.575,193.043 85.575,193.043 73.575,181.043` (24 high); each case ends with an edge from its last element down to the diamond's centre
-  level and horizontally into its tip; the middle case goes to the diamond's top (`78.628,149.043 -> 154.043 -> 85.575,154.043 -> 169.043`). The next element is 20 below the diamond.
-- Two cases (ACT-04/b): the branch actions are at y = 121.955 (42.955 below the hexagon) and both leave from the side tips; canvas 151 x 252. Three cases: 180 x 255. `case ()` (empty label) and a case without actions render
-  (ACT-04/c, j). The geometry beyond these two probes is not fitted (section 18).
+Fitted on ACT-04/a-h, j and the corpus files `routing-mdm-t02` (two cases) and `routing-oru-r01` (three cases); decision 0350.
+Positions below are relative to the hexagon: `axis` its centre x, `hb` its bottom, `half` half its width.
+
+- `switch (T)` draws the same hexagon (11 px text); every `case (label)` is a vertical lane below it, in source order from left to right.
+- **Lane extents.** A lane reaches `l` left of its line (the body's left extent) and `r = max(body right extent, label width)` right of it:
+  the case label is drawn **right of the line, starting on it** (`text x` = line x; ACT-04/a `one` at 30.14, `three` at 132.126).
+- **Lane positions.** Lanes are packed 20 apart (`line[i] = line[i-1] + r[i-1] + 20 + l[i]`) and the hexagon axis is the centre of the packed row
+  (first lane's left extent to last lane's right extent). ACT-04/a: lines 30.14, 78.628, 132.126 with `r` = 19.712, 19.347, 27.699.
+  Then: the first lane is at least `half + 15` left of the axis and the last at least `half + 15` right (ACT-04/b, d, h: both lanes exactly 15 beyond the tips).
+  With three or more cases, when a hexagon tip stands clear of the neighbouring middle lane (tip left of that lane's left extent, or right of its right extent),
+  the outer lane on that side is drawn in until its extent is 10 from the tip (ACT-04/a first lane: label end 49.852, tip 59.852; ACT-04/c last lane:
+  box 118.675, tip 108.675). When the tip is above the middle lane the packed 20 stays (`routing-oru-r01`).
+- **Tops.** A label line takes 12.955. Lane top = `hb + lead + own label height`, `lead = max(30 for two cases | 22.955 for three or more, 8.865 + tallest label)`.
+  ACT-04/b: 42.955; a: 35.91; c: the unlabelled `case ()` at 22.955; both corpus files (tallest label two lines): 47.73 and 60.685.
+- **Entry edges.** First case: left tip -> lane line -> down to the lane top (arrowhead). Last case: the same from the right tip. Middle cases: from the hexagon's
+  bottom centre down to the bend (`hb + 11.97`; `hb + 15.154` when the tallest label has two lines), across to the lane line, down to the top.
+- **Label baselines** (first line): `hb + 21.455`; `hb + 16.112` for three or more cases whose labels are all one line. A middle case's label is 1 lower and
+  starts at `min(lane line, axis)` (ACT-04/a: 78.628 = line; c: 82.952 = axis).
+- **Join.** A diamond on the axis, written as a 7-point polygon with the top and bottom points doubled (`x,t x,t x+12,c x,b x,b x-12,c x,t`), its top
+  10 (two cases) or 20 (three or more) below the lowest lane bottom, closed lanes included (ACT-04/f). Open first and last lanes go down to the diamond's centre
+  level and into its side tip (arrowhead); an open middle lane goes down to 15 above the diamond, across to the axis and into the top (arrowhead;
+  ACT-04/a: `78.628,149.043 -> 154.043 -> 85.575,154.043 -> 169.043`). The next element is 20 below the diamond.
+- **One case** (ACT-04/e, j): the lane is right of the hexagon, `half + 15` from the axis (`+ 14` for an empty case); a straight edge from `(lane, hb)` to the top at
+  `hb + 20 + label height`; the label 4 right of the line, baseline 12.32 above the top; the join diamond is on the hexagon axis, 20 below the lane bottom, entered
+  by an edge that starts on the axis at the lane-bottom level. The switch reaches `half + 9` left of the axis.
+- Not fitted: the canvas is 1 to 4 px wider than the rightmost drawn extent suggests when the last lane has no or a short label (ACT-04/c, h, j); four or more
+  cases (all middle lanes are treated like the single middle lane); labels of three or more lines.
 
 ## 6. repeat (ACT-05)
 
@@ -378,10 +399,10 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d: the outer lane distance is 98.046, 12.4 more than the formula gives, unexplained) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
 - Vertical branch geometry for `if` without `else`: the first branch element is 24.478 (label `yes`) or 32.955 (when elseif exists) below the hexagon and the formulas are only fitted on those probes.
 - `while`: the position of the element after the loop (exit lane) is read from three probes; `repeat while` without a condition; the exit label `not (no)`.
-- `switch` branch geometry (tops 35.9 to 54.955 below the hexagon depending on the case count) and the middle case jog.
+- `switch` (section 5): why the lead and the label baseline change with the case count and label height; four or more cases.
 - Two-lane (28) versus three-lane (10) spacing in `fork` and `split`.
 - Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `fork`, plus `partition`, plus notes (ACT-08/f, o render, not fitted).
-- `goto`/`label` routing; `end` and `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
+- `goto`/`label` routing; `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
 - Colour of notes attached to partitions, `legend` inside swimlanes, `<style>` `title`, `header`, `footer`, `caption`.
 
 ## 16b. Corpus round 3 (decision 0330)
@@ -407,4 +428,4 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - **Swimlanes.** Drawn per lane (band, shapes, left border), right border last. Lane content is the union of decision branch columns at half the branch spacing either side of the axis
   (spacing `max(max(hexW,30) + 20, b1.r + b2.l + 20)`), labels included; a lane with no own-axis element packs columns 10 apart.
 - **Trailing labelled arrow** before `repeat while` (no exit label) draws its label 6 right of the axis, 26 below the last element. A `split` in a frame adds 14 each side.
-- Open: nested-if lane spacing, switch label lanes, `!theme plain`, trailing spaces in notes, banner stretch, empty fork branch, `elseif ()` (see decision 0340).
+- Open: nested-if lane spacing, `!theme plain`, trailing spaces in notes, banner stretch, empty fork branch, `elseif ()` (see decision 0340).
