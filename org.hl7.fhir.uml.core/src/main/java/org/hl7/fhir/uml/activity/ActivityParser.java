@@ -640,13 +640,30 @@ public final class ActivityParser {
       StringBuilder sb = new StringBuilder(text);
       // the action ends with a line whose last character (before an optional stereotype) is ';'; after
       // "repeat" or "backward" (addIt false) it has to end on the same line
+      List<String> raws = new ArrayList<>();
       while (!endsAction(sb)) {
         if (!addIt || i >= lines.size()) {
           throw syntax();
         }
         SourceLine x = lines.get(i);
         i++;
-        sb.append('\n').append(x.text());
+        raws.add(x.text());
+        sb.append('\n').append(x.text().stripLeading());
+      }
+      if (!raws.isEmpty()) {
+        // continuation lines keep only the indentation beyond the least indented line of the statement (decision 0330)
+        int base = sl.text().length() - sl.text().stripLeading().length();
+        for (String r : raws) {
+          if (!r.isBlank()) {
+            base = Math.min(base, r.length() - r.stripLeading().length());
+          }
+        }
+        StringBuilder rebuilt = new StringBuilder(text);
+        for (String r : raws) {
+          int lead = r.length() - r.stripLeading().length();
+          rebuilt.append('\n').append(" ".repeat(Math.max(0, lead - base))).append(r.stripLeading());
+        }
+        sb = rebuilt;
       }
       String all = sb.toString();
       int semi = actionEnd(all);

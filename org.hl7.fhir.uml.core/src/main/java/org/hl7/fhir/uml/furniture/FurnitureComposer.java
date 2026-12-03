@@ -181,10 +181,13 @@ public final class FurnitureComposer {
       if (legend != null && legend.vertical() == VAlign.TOP) {
         // evidence: corpus medcomdk/ehmiTransitionsModel k1-k9 (title, then 'legend top'): the legend sits 17 below the
         // body top and the body starts 8 below the legend
-        double legendTop = shiftY + (tl != null || hl != null ? 17 : 0);
+        boolean titled = tl != null || hl != null;
+        // activity diagrams: with no title the legend starts 22 down and the body 3 below it (corpus
+        // authorization-model-evaluation)
+        double legendTop = shiftY + (titled ? 17 : metrics.floorCanvas() ? 22 : 0);
         topLegend = legendGroup(legend, ll, legendW, legendH, frame, legendTop, metrics, legendLook,
             style, measurer);
-        shiftY = legendTop + legendH + (tl != null || hl != null ? 8 : 10);
+        shiftY = legendTop + legendH + (titled ? 8 : metrics.floorCanvas() ? 3 : 10);
       }
       if (topLegend != null) {
         elements.add(topLegend);
@@ -222,11 +225,17 @@ public final class FurnitureComposer {
         maxBottom = top + fl.height();
       }
       double w = Math.ceil(shiftX + canvasW - EPS);
+      if (metrics.floorCanvas()) {
+        w = Math.floor(shiftX + canvasW - slackW + EPS) + 1;
+      }
       if (frame > bodyFrame + EPS) {
         // furniture wider than the body: the frame (not the body) sets the canvas
         w = Math.max(Math.floor(frame + metrics.widthTrail() + EPS), w);
       }
       double h = Math.ceil(shiftY + canvasH - EPS);
+      if (metrics.floorCanvas()) {
+        h = Math.floor(shiftY + canvasH - slackH + EPS) + 1;
+      }
       if (!Double.isNaN(maxBottom)) {
         h = Math.max(Math.floor(maxBottom + metrics.bottomTrail() + EPS), h);
       }

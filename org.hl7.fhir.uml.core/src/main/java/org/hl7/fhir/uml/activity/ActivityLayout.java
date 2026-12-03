@@ -80,6 +80,10 @@ final class ActivityLayout {
     final List<Node.Note> notes = new ArrayList<>();
     Node.Arrow arrow;
     boolean absorbedStop;
+    /** Half width of the widest simple item of the flow: a floating note sits right of that column. */
+    double col;
+    /** Extra space above the item when a {@code label} opens its flow (a branch). */
+    double lead;
 
     Item(Node node) {
       this.node = node;
@@ -87,6 +91,8 @@ final class ActivityLayout {
   }
 
   private static final double GAP = 20;
+  /** A label opening a branch pushes the branch's first element 35 down (decision 0330; orders-activity, member-match). */
+  private static final double LABEL_LEAD = 35;
   private static final double HEX_MIN = 48;
   private static final Paint EDGE = Paint.of("#181818");
 
@@ -185,7 +191,7 @@ final class ActivityLayout {
     double reserved = 0;
     for (Item i : flow) {
       double cut = 0;
-      if (i.node instanceof Node.If fi && !sideBranch(fi)) {
+      if (i.node instanceof Node.If fi && !sideBranch(fi) && !sideElse(fi)) {
         cut = isChainWithElse(fi) ? 15.698 : extraRight(fi) == 0 ? 0.5 : 0;
       }
       reserved = Math.max(reserved, measureItem(i).r() - cut);
@@ -391,6 +397,7 @@ final class ActivityLayout {
     }
     List<Item> out = new ArrayList<>();
     Node.Arrow pending = null;
+    double pendingLead = 0;
     for (Node n : nodes) {
       if (n instanceof Node.Arrow a) {
         pending = a;
@@ -403,6 +410,9 @@ final class ActivityLayout {
         continue;
       }
       if (n instanceof Node.Label || n instanceof Node.Goto || n instanceof Node.Break || n instanceof Node.Lane) {
+        if (n instanceof Node.Label && out.isEmpty()) {
+          pendingLead = LABEL_LEAD;
+        }
         continue;
       }
       if (n instanceof Node.Detach) {
@@ -411,6 +421,8 @@ final class ActivityLayout {
       }
       Item it = new Item(n);
       it.arrow = pending;
+      it.lead = pendingLead;
+      pendingLead = 0;
       pending = null;
       out.add(it);
     }
@@ -426,6 +438,14 @@ final class ActivityLayout {
     if (pending != null && !out.isEmpty()) {
       // a trailing arrow with nothing after it is ignored
       pending = null;
+    }
+    double col = 0;
+    for (Item it : out) {
+      col = Math.max(col, it.node instanceof Node.Action a ? actionBox(a).w / 2
+          : it.node instanceof Node.Stop ? 11 : it.node instanceof Node.Start || it.node instanceof Node.Connector ? 10 : 0);
+    }
+    for (Item it : out) {
+      it.col = col;
     }
     flows.put(nodes, out);
     return out;
@@ -458,7 +478,7 @@ final class ActivityLayout {
         continue;
       }
       Size s = measureItem(it);
-      double gap = any ? gapBefore(items, i, it) : 0;
+      double gap = any ? gapBefore(items, i, it) : it.lead;
       Notes nt = notesOf(it);
       h += gap + s.h();
       l = Math.max(l, Math.max(s.l(), nt.left));
@@ -515,17 +535,18 @@ final class ActivityLayout {
     if (prev != null && prev.node instanceof Node.Repeat pr && pr.exitLabel() != null) {
       gap += 12.135;
     }
+    Notes tn = notesOf(it);
+    Size ts = measureItem(it);
+    if (tn.height > ts.h()) {
+      // the note itself keeps 10 from the previous bottom (authorization-model-evaluation: 20.524 for a 21.05 excess)
+      gap = Math.max(gap, 10 + (tn.height - ts.h()) / 2);
+    }
     if (prev != null) {
       Notes pn = notesOf(prev);
       Size ps = measureItem(prev);
       if (pn.height > ps.h()) {
         gap += (pn.height - ps.h()) / 2;
       }
-    }
-    Notes tn = notesOf(it);
-    Size ts = measureItem(it);
-    if (tn.height > ts.h() && false) {
-      gap += (tn.height - ts.h()) / 2;
     }
     return gap;
   }
@@ -550,6 +571,11 @@ final class ActivityLayout {
       }
       Size s = measureItem(it);
       double iax = ax;
+      if (!any) {
+        y += it.lead;
+        prevBottom = y;
+        edgeFrom = y;
+      }
       if (laneMode) {
         iax = ax + laneAxis[laneIndex(it.node)] - laneAxis[ctxLane];
       }
@@ -726,16 +752,23 @@ final class ActivityLayout {
       return b;
     }
     FontSpec font = actionLook.font();
-    TextLayout tl = block(a.text(), font, Align.LEFT);
+    String ha = st.string("elementhorizontalalignment");
+    Align align = ha == null ? Align.LEFT : switch (ha.strip().toLowerCase(Locale.ROOT)) {
+      case "center" -> Align.CENTER;
+      case "right" -> Align.RIGHT;
+      default -> Align.LEFT;
+    };
+    TextLayout tl = block(a.text(), font, align);
     String shape = shapeOf(a.stereotype());
-    double w = tl.width() + 20;
+    double pad = st.number("padding", 0);
+    double w = tl.width() + 20 + 2 * pad;
     switch (shape) {
-      case "input", "output", "continuous" -> w = tl.width() + 30;
+      case "input", "output", "continuous" -> w = tl.width() + 30 + 2 * pad;
       default -> {
       }
     }
     w = Math.max(w, minWidth);
-    double h = tl.height() + 20;
+    double h = tl.height() + 20 + 2 * pad;
     b = new Box(tl, w, h, shape);
     boxes.put(a, b);
     return b;
@@ -805,7 +838,8 @@ final class ActivityLayout {
       }
       default -> shapes.add(Rect.rounded(x, y, b.w, h, round, round, fill, stroke));
     }
-    shapes.addAll(TextDrawing.draw(b.text, x + 10, y + 10, text, m));
+    double tp = st.number("padding", 0);
+    shapes.addAll(TextDrawing.draw(b.text, x + 10 + tp, y + 10 + tp, text, m));
     bound(x, y, x + b.w, y + h);
   }
 
@@ -834,10 +868,11 @@ final class ActivityLayout {
         double w = tl.width() + 21;
         double h = tl.height() + 10;
         double off = note.floating() ? 10 : 20;
+        double colHalf = note.floating() ? Math.max(own.r(), it.col) : own.r();
         if (note.side().equals("left")) {
-          n.left = Math.max(n.left, own.l() + off + w);
+          n.left = Math.max(n.left, (note.floating() ? colHalf : own.l()) + off + w);
         } else {
-          n.right = Math.max(n.right, own.r() + off + w);
+          n.right = Math.max(n.right, colHalf + off + w);
         }
         n.height = Math.max(n.height, h);
       }
@@ -864,7 +899,8 @@ final class ActivityLayout {
       double h = tl.height() + 10;
       double off = note.floating() ? 10 : 20;
       boolean left = note.side().equals("left");
-      double x = left ? ax - hl - leftUsed - off - w : ax + hl + rightUsed + off;
+      double base = note.floating() ? Math.max(hl, it.col) : hl;
+      double x = left ? ax - base - leftUsed - off - w : ax + base + rightUsed + off;
       double top = cy - h / 2;
       Paint fill = noteFill;
       if (note.color() != null) {
@@ -897,7 +933,8 @@ final class ActivityLayout {
       shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
           .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
       shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
-      bound(x, top, x + w, bottom);
+      // the canvas reaches 20 beyond a note's right edge (19 beyond other shapes)
+      bound(x, top, x + w + 1, bottom);
       if (left) {
         leftUsed += w + 10;
       } else {
@@ -921,7 +958,7 @@ final class ActivityLayout {
     Hex(String cond, double minW) {
       this.text = cond == null || cond.isEmpty() ? new TextLayout(0, 0, List.of(), List.of(), List.of())
           : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(hexLook.font(), Align.LEFT));
-      this.w = text.width() == 0 ? 24 : Math.max(text.width() + 24, minW);
+      this.w = text.width() == 0 ? 24 : Math.max(text.width() + 24 + 2 * st.number("padding", 0), minW);
       this.h = Math.max(24, text.height());
     }
   }
@@ -975,6 +1012,19 @@ final class ActivityLayout {
         && !endsDetached(flow(bs.get(1).body())) && !flow(bs.get(0).body()).isEmpty();
   }
 
+  /**
+   * A last (else) branch ended by detach or kill beside an open first branch is drawn right of the decision, 49.026
+   * from its tip; the decision sits 6 right of the open branch's axis (corpus workflow-basic, decision 0330).
+   */
+  private boolean sideElse(Node.If n) {
+    List<Node.Branch> bs = n.branches();
+    return bs.size() == 2 && n.hasElse() && endsDetached(flow(bs.get(1).body())) && !endsDetached(flow(bs.get(0).body()))
+        && !flow(bs.get(1).body()).isEmpty() && !flow(bs.get(0).body()).isEmpty();
+  }
+
+  private static final double ELSE_SIDE_GAP = 49.026;
+  private static final double ELSE_SHIFT = 6;
+
   /** An if whose then-branch is empty and whose else-branch is not behaves like an if without else. */
   private List<Node.Branch> effectiveBranches(Node.If n) {
     List<Node.Branch> bs = n.branches();
@@ -998,6 +1048,15 @@ final class ActivityLayout {
       double firstGap = bs.get(1).label() != null ? 24.478 : GAP;
       double l = Math.max(hx.w / 2 + 9, main.l());
       double r = Math.max(Math.max(hx.w / 2 + SIDE_GAP + side.l() + side.r(), main.r()), hx.w / 2 + 12 + 15);
+      return new Size(l, r, hh + firstGap + main.h(), main.open());
+    }
+    if (sideElse(n)) {
+      Size main = measureFlow(flow(bs.get(0).body()));
+      Size side = measureFlow(flow(bs.get(1).body()));
+      double firstGap = (bs.get(0).label() != null ? 24.478 : GAP) + st.number("padding", 0);
+      double l = Math.max(hx.w / 2 - ELSE_SHIFT + 9, main.l());
+      double r = Math.max(Math.max(hx.w / 2 + ELSE_SHIFT + ELSE_SIDE_GAP + side.l() + side.r(), main.r()),
+          hx.w / 2 + ELSE_SHIFT + 12 + 15);
       return new Size(l, r, hh + firstGap + main.h(), main.open());
     }
     if (bs.size() == 2 && n.hasElse()) {
@@ -1136,6 +1195,29 @@ final class ActivityLayout {
       edgeLine(tip, mid, sax - side.l(), mid, Node.EdgeStyle.PLAIN);
       head(sax - side.l(), mid, 1, 0);
       emitFlow(fs, sax, stop, false);
+      return;
+    }
+    if (sideElse(n)) {
+      List<Item> fm = flow(bs.get(0).body());
+      List<Item> fs = flow(bs.get(1).body());
+      Size side = measureFlow(fs);
+      double firstGap = (bs.get(0).label() != null ? 24.478 : GAP) + st.number("padding", 0);
+      double hc = ax + ELSE_SHIFT;
+      double hl2 = hc - hx.w / 2;
+      emitHex(hx, hl2, y);
+      double top = y + hh + firstGap;
+      edgeDown(ax, y + hh, top, firstEdge(fm));
+      if (bs.get(0).label() != null) {
+        branchLabel(bs.get(0).label(), hc, y + hh + 10.635, false);
+      }
+      emitFlow(fm, ax, top, false);
+      double tip = hl2 + hx.w;
+      double sx = tip + ELSE_SIDE_GAP;
+      double stop = mid - firstHeight(fs) / 2;
+      branchLabel(bs.get(1).label(), tip, y + hh / 2 - 2.32, false);
+      edgeLine(tip, mid, sx, mid, Node.EdgeStyle.PLAIN);
+      head(sx, mid, 1, 0);
+      emitFlow(fs, sx + side.l(), stop, false);
       return;
     }
     if (bs.size() == 2 && n.hasElse()) {
@@ -1779,7 +1861,9 @@ final class ActivityLayout {
       return tab + 10 + ex;
     }
     if (ex > 0) {
-      return tab + 10 + ex;
+      // a note barely taller than its action still keeps the content tab + 16 down (CancerJourneyData1: 3.7 more than
+      // tab + 10 + excess for a 2.3 excess)
+      return tab + Math.max(16, 10 + ex);
     }
     List<Item> f = flow(p.body());
     if (!f.isEmpty() && f.get(0).node instanceof Node.Partition q) {

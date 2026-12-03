@@ -296,11 +296,11 @@ One element model and one layout for all three: boxes of different shapes, neste
 | ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | In progress |
 | ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | In progress |
 | ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | In progress |
-| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | In progress |
+| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | Canvas, gaps and column rules of decision 0330. | P2 | In progress |
 | ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | In progress |
-| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | In progress |
-| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | Own minimal `<style>` reader in `ActStyle` (single-line rules, `.class`, diagram background); `!theme plain` built in; decisions 0321, 0322. | P1 | In progress |
-| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. `title:` form, legend look, `scale` cap done; `<&icon>` and tables unbuilt (not in the corpus). | P0 | In progress |
+| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | A `label` opening a branch costs 35 (decision 0330); `goto` back edges unbuilt. | P2 | In progress |
+| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | Own minimal `<style>` reader in `ActStyle` (single-line rules, `.class`, diagram background, `element` HorizontalAlignment/MinimumWidth); `skinparam Padding`; `!theme plain` built in; decisions 0321, 0322, 0330. | P1 | In progress |
+| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. `title:` form, legend look, `scale` cap, title/legend furniture offsets (decision 0330) done; `<&icon>` and tables unbuilt (not in the corpus). | P0 | In progress |
 
 ## 12. Activity diagrams, old syntax — 8 files, 5 repos (M4)
 

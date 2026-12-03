@@ -42,12 +42,22 @@ package org.hl7.fhir.uml.furniture;
  * @param bottomTrail the canvas is at least {@code floor(last furniture bottom + bottomTrail)} high (7 sequence and
  *     graph, 24 trees)
  * @param sidePad space kept on each side of a title or caption that is wider than the body (15, JSON and YAML 20)
+ * @param floorCanvas whether the furniture-framed canvas is {@code floor(shift + natural size) + 1} (activity) rather than
+ *     the shift plus the body canvas, rounded up
  * @param defaultFontSizeApplies whether {@code skinparam defaultFontSize} sets the size of the title, header,
  *     footer, caption and legend (true except for activity diagrams: the title stays 14, decision 0321)
  */
 public record FurnitureMetrics(double inset, double frameTrim, double widthTrail,
     double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin, double legendPad,
-    double bottomTrail, double sidePad, boolean defaultFontSizeApplies) {
+    double bottomTrail, double sidePad, boolean defaultFontSizeApplies, boolean floorCanvas) {
+
+  /** Ten-argument form: the canvas is rounded up from the body canvas. */
+  public FurnitureMetrics(double inset, double frameTrim, double widthTrail, double bodyBottomGap,
+      boolean legendAlignHonoured, double legendSideMargin, double legendPad, double bottomTrail, double sidePad,
+      boolean defaultFontSizeApplies) {
+    this(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, legendPad, bottomTrail,
+        sidePad, defaultFontSizeApplies, false);
+  }
 
   /** Nine-argument form: {@code defaultFontSize} applies. */
   public FurnitureMetrics(double inset, double frameTrim, double widthTrail, double bodyBottomGap,
@@ -66,7 +76,7 @@ public record FurnitureMetrics(double inset, double frameTrim, double widthTrail
   /** The same metrics with another legend padding. */
   public FurnitureMetrics withLegendPad(double pad) {
     return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, pad,
-        bottomTrail, sidePad, defaultFontSizeApplies);
+        bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas);
   }
 
   /** Sequence diagrams (DEF-08 a, b; DEF-19 h). */
@@ -75,6 +85,13 @@ public record FurnitureMetrics(double inset, double frameTrim, double widthTrail
 
   /** Class, description, state and activity diagrams (DEF-08 c; corpus legends). */
   public static final FurnitureMetrics GRAPH = new FurnitureMetrics(0, 7, 7, 6, true, 12, 5, 7, 15, false);
+
+  /**
+   * Activity diagrams (decision 0330): like {@link #GRAPH} but the title, header and footer are inset 10 (title baseline
+   * 33.5, not 23.5), a left or right legend is 22 from the frame edge, furniture is centred over the canvas minus 1 and a title wider than the body pads 20 each side
+   * (ACT-16/a, i; the corpus titles).
+   */
+  public static final FurnitureMetrics ACTIVITY = new FurnitureMetrics(10, 1, 2, 6, true, 22, 5, 7, 20, false, true);
 
   /** JSON and YAML diagrams (JSN-01/n, JSN-02/k): title at x = 20 over a frame 40 wider than it, body shifted 37.488. */
   public static final FurnitureMetrics DATA = new FurnitureMetrics(10, 1, 2, 6, false, 0, 5, 7, 20);

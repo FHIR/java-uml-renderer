@@ -150,13 +150,13 @@ public final class ActivityRenderer {
       double natW = lr.maxX() + 19;
       double natH = lr.maxY() + 19;
       if (bannerW > 0) {
-        natW = Math.max(natW, 13 + bannerW + 10 + 17.97);
+        natW = Math.max(natW, 13 + bannerW + 10 + 16.97);
       }
       natW = Math.max(natW, 1);
       natH = Math.max(natH, 1);
       Body body = new Body(els, Math.floor(natW) + 1, Math.floor(natH) + 1, natW, natH);
       FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
-          FurnitureMetrics.GRAPH);
+          FurnitureMetrics.ACTIVITY);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
       return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
