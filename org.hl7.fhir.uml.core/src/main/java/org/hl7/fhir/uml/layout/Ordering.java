@@ -52,51 +52,53 @@ final class Ordering {
     return o.sweep(maxIterations);
   }
 
+  /**
+   * Initial order: real vertices by creation order (the item slot, graph-layout.md 16.5), a dummy just after the vertex
+   * above it, so a long edge starts beside its upper end. Crossing reduction then changes it only to improve.
+   */
   private void initial() {
     int n = g.size();
     for (int l = 0; l < g.layerCount; l++) {
       unitOrder.add(new IntList());
     }
+    double[] key = new double[n];
+    List<List<Integer>> byLayer = new ArrayList<>();
+    for (int l = 0; l < g.layerCount; l++) {
+      byLayer.add(new ArrayList<>());
+    }
+    for (int v = 0; v < n; v++) {
+      byLayer.get(g.layer[v]).add(v);
+    }
     boolean[] placed = new boolean[g.units.size()];
-    boolean[] seen = new boolean[n];
-    int[] stack = new int[Math.max(1, totalDegree() + n)];
-    for (int pass = 0; pass < 3; pass++) {
-      for (int s = 0; s < n; s++) {
-        boolean start = pass == 0 ? !g.dummy(s) && g.ups[s].length == 0 : pass == 1 ? !g.dummy(s) : true;
-        if (seen[s] || !start) {
-          continue;
+    for (int l = 0; l < g.layerCount; l++) {
+      List<Integer> vs = byLayer.get(l);
+      for (int v : vs) {
+        if (!g.dummy(v)) {
+          key[v] = g.item[v];
+        } else if (g.ups[v].length > 0) {
+          int up = g.ups[v][0];
+          key[v] = g.dummy(up) ? key[up] : key[up] + 0.25;
         }
-        int sp = 0;
-        stack[sp++] = s;
-        while (sp > 0) {
-          int v = stack[--sp];
-          if (seen[v]) {
-            continue;
-          }
-          seen[v] = true;
-          int u = g.unit[v];
-          if (!placed[u]) {
-            placed[u] = true;
-            unitOrder.get(g.layer[v]).add(u);
-          }
-          int[] d = g.downs[v];
-          for (int k = d.length - 1; k >= 0; k--) {
-            if (!seen[d[k]] && sp < stack.length) {
-              stack[sp++] = d[k];
-            }
-          }
+      }
+      List<Integer> us = new ArrayList<>();
+      double[] ukey = new double[g.units.size()];
+      for (int v : vs) {
+        int u = g.unit[v];
+        if (!placed[u]) {
+          placed[u] = true;
+          ukey[u] = Double.MAX_VALUE;
+          us.add(u);
         }
+      }
+      for (int v : vs) {
+        ukey[g.unit[v]] = Math.min(ukey[g.unit[v]], key[v]);
+      }
+      us.sort((x, y) -> Double.compare(ukey[x], ukey[y])); // stable
+      for (int u : us) {
+        unitOrder.get(l).add(u);
       }
     }
     apply();
-  }
-
-  private int totalDegree() {
-    int t = 0;
-    for (int[] d : g.downs) {
-      t += d.length;
-    }
-    return t;
   }
 
   /** Writes the unit order into the vertex order and positions. */
@@ -141,12 +143,14 @@ final class Ordering {
       }
       boolean downward = it % 2 == 0;
       if (downward) {
-        for (int l = 1; l < g.layerCount; l++) {
+        for (int l = 2; l < g.layerCount; l += 2) {
           barycenter(l, true);
+          deriveOdd(l - 1);
         }
       } else {
-        for (int l = g.layerCount - 2; l >= 0; l--) {
+        for (int l = g.layerCount - 3; l >= 0; l -= 2) {
           barycenter(l, false);
+          deriveOdd(l + 1);
         }
       }
       transpose();
@@ -161,6 +165,55 @@ final class Ordering {
     }
     restore(bestUnits);
     return true;
+  }
+
+  /**
+   * The neighbours of {@code v} on the next real layer in one direction: the odd layers between hold only the single
+   * vertices of long-edge chains, so the neighbour is looked up through them (the order there follows from the even
+   * layers, {@link #deriveOdd}).
+   */
+  private int[] compressed(int v, boolean above) {
+    int[] direct = above ? g.ups[v] : g.downs[v];
+    if ((g.layer[v] & 1) == 1) {
+      return direct;
+    }
+    int[] out = new int[direct.length];
+    for (int i = 0; i < direct.length; i++) {
+      int d = direct[i];
+      int[] next = above ? g.ups[d] : g.downs[d];
+      out[i] = g.dummy(d) && next.length == 1 ? next[0] : d;
+    }
+    return out;
+  }
+
+  /** Sorts an odd layer by the positions of the vertices above and below each of its dummies (stable). */
+  private void deriveOdd(int l) {
+    IntList us = unitOrder.get(l);
+    int k = us.size();
+    if (k < 2) {
+      return;
+    }
+    double[] key = new double[g.units.size()];
+    for (int i = 0; i < k; i++) {
+      IntList m = g.units.get(us.get(i));
+      double up = 0;
+      double down = 0;
+      for (int j = 0; j < m.size(); j++) {
+        int v = m.get(j);
+        up += g.ups[v].length > 0 ? g.pos[g.ups[v][0]] : 0;
+        down += g.downs[v].length > 0 ? g.pos[g.downs[v][0]] : 0;
+      }
+      key[us.get(i)] = (up + down / (g.size() + 1.0)) / m.size();
+    }
+    Integer[] idx = new Integer[k];
+    for (int i = 0; i < k; i++) {
+      idx[i] = us.get(i);
+    }
+    Arrays.sort(idx, (a, b) -> Double.compare(key[a], key[b]));
+    for (int i = 0; i < k; i++) {
+      us.set(i, idx[i]);
+    }
+    applyLayer(l);
   }
 
   private int[][] snapshot() {
@@ -196,7 +249,7 @@ final class Ordering {
       int cnt = 0;
       for (int j = 0; j < m.size(); j++) {
         int v = m.get(j);
-        for (int nb : fromAbove ? g.ups[v] : g.downs[v]) {
+        for (int nb : compressed(v, fromAbove)) {
           sum += g.pos[nb] - j; // relative to the unit's first member, so a chain is judged as a whole
           cnt++;
         }
@@ -228,7 +281,7 @@ final class Ordering {
   private void transpose() {
     for (int pass = 0; pass < 4; pass++) {
       boolean improved = false;
-      for (int l = 0; l < g.layerCount; l++) {
+      for (int l = 0; l < g.layerCount; l += 2) {
         if (deadline.expired()) {
           return;
         }
@@ -245,6 +298,12 @@ final class Ordering {
           }
         }
         applyLayer(l);
+        if (l > 0) {
+          deriveOdd(l - 1);
+        }
+        if (l + 1 < g.layerCount) {
+          deriveOdd(l + 1);
+        }
       }
       if (!improved) {
         return;
@@ -275,7 +334,7 @@ final class Ordering {
     IntList m = g.units.get(u);
     IntList p = new IntList();
     for (int j = 0; j < m.size(); j++) {
-      for (int nb : above ? g.ups[m.get(j)] : g.downs[m.get(j)]) {
+      for (int nb : compressed(m.get(j), above)) {
         p.add(g.pos[nb]);
       }
     }
