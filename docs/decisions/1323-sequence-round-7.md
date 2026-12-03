@@ -15,7 +15,7 @@ command after a `...` delay. `!pragma teoz true` stays a no-op.
 
 - Sequence feature cases: 56 files, T0 52, T1 52 (the other four are oracle probes drawn as other diagram kinds, decision
   0090), T2 43. All 16 round 7 case folders have an approved `ours/` snapshot; the suite floors move to 52 / 52 / 43.
-- Corpus (sequence): T2 679 to 690 of 761; no file drops a tier. Merged scorecard: T0 1676, T1 1604, T2 1419 to 1429 of
+- Corpus (sequence): T2 680 to 690 of 761 (the table pass of decision 1318 had moved it from 679 to 680 first); no file drops a tier. Merged scorecard: T0 1676, T1 1604, T2 1419 to 1429 of
   1681. The baseline moves forward by that amount.
 
 ## Decisions

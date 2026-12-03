@@ -26,7 +26,8 @@ Date: 2026-12-03. Work package: WP-5.6, implementation session (the `archimate` 
    `.puml` files of the pinned clone, byte for byte, plus a generated `index.txt` (the class path cannot be listed).
    `ArchimateVersion()` says `3.2.1` (decision 1313 item 5).
 4. **Limits** (new, `Limits`): `maxMacroDepth` (default 64: nested procedure and function calls) and `maxMacroSteps` (default
-   1,000,000: source lines run, expressions and calls per block, the run-time bound of macro code, which has no loops). Values and
+   1,000,000: source lines run, expressions and calls, the run-time bound of macro code, which has no loops; counted per source
+   file and by characters copied since decision 1326). Values and
    lines are bounded by the existing 65,536-character line limit and by `maxExpandedLines`. Unit tests (`MacroTest`) cover a
    self-calling procedure, mutual recursion, a self-calling function, a call tree that branches twice per level 40 deep, values that
    double 40 times, and 400 random macro-shaped inputs.

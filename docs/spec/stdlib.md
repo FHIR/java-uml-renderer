@@ -69,6 +69,8 @@ Line numbers: an error from an include is reported on the include line of the au
 macro body is reported by the oracle at the library's own line number; the runner maps it to `0` because it is outside the
 author's file (for example `Junction_Or(j, "")`, a syntax error inside the macro). Ours reports the call line (decision 1313).
 
+The libraries named as "not supported" (not "unknown") are the ones the reference tool's documentation page lists (plantuml.com/stdlib, read 2026-12-03: archimate, awslib, azure, C4, cloudinsight, cloudogu, edgy, elastic, material, kubernetes, logos, office, osa, tupadr3, aws); the three the oracle was seen to accept are in the table above. This is only the wording of our refusal.
+
 Unknown or unsupported library: an error issue on the include line, no image, naming the library and the file
 (`Cannot include <C4/C4_Container>: standard library "C4" is not supported`). The wording is ours; the line and the "no image"
 are what T0 checks.
@@ -141,7 +143,8 @@ A procedure may be named with a leading `$` (`!procedure $stakeholder($label, $n
   anything). A bare `!if 1`, `!if %true()` and `!if $x == 1` (no parentheses) are accepted.
 - Operators: `==`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`, `+`, parentheses, `%not(x)`. A leading `!` is **not** an operator: `!if (!%false())` is
   the error `Unknown built-in function !%false`.
-- `+` adds two integers and joins anything else.
+- `+` adds two integers and joins anything else. An integer is up to 18 digits with an optional sign (`-2+3` is `1`); a sum of more digits is an error issue on our side (a limit, not measured).
+- `&&` and `||` read the right side but do not evaluate it once the left side has decided (a `%false() && f()` makes no call): our choice for cost and side effects; the oracle's behaviour was not measured.
 - Built-ins seen working: `%true() %false() %n() %version() %not() %lower() %upper() %strlen() %substr(s,start,len)
   %string() %intval() %mod() %size() %dec2hex() %date()`. Names are case-sensitive: `%TRUE()` is left as text, no error. Only
   `%true() %false() %n() %version()` are required.

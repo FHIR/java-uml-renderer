@@ -88,7 +88,7 @@ l-sequence-note); only the enclosing frame differs (section 8).
 
 ## 5. Border lines
 
-- Lines are 1 px (the diagram scale applies), colour = the legend/note **font colour** (black by default; blue
+- Lines are 1 px (the diagram scale applies; 0.5 px inside a sequence note, decision 1318), colour = the legend/note **font colour** (black by default; blue
   with `skinparam legendFontColor blue`, skin/a), not the legend border colour and not affected by
   `legendBorderThickness` (probe y01). The `style` is `stroke:#000;stroke-width:1;` for black.
 - All lines are drawn after all cell texts, in this order: one horizontal line per row boundary (top of the first
@@ -112,6 +112,7 @@ Rules inside a legend: exactly `----` is a rule (black 1 px line from the legend
 edge, 10 px high block, line in the middle); `====` is two lines 2 apart; `....` is dotted (`stroke-dasharray:1,2`);
 `--` and `---` are literal text; `-----` is the struck-through text `-`; `---------` is a struck `-` followed by
 the plain text `----` (mixed/g; corpus IDEA4RC_DATAMODEL, where the 9-dash line is therefore **not** a rule).
+The `====` and `....` forms were measured in a legend, and only the four-character `-` form against the corpus; `____` and the use of these rules outside a legend (notes, class bodies) follow by analogy and are not measured (decision 1326).
 List items `* item` draw a bullet (ellipse r 2.5 at x+5.5) and indent the text by 12 (mixed/f).
 
 ## 7. Inline markup in cells
