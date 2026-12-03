@@ -1,0 +1,67 @@
+@startuml a_anchor_rtl
+!pragma teoz true
+{s} A <- B : first
+B -> A : mid
+{e} B -> A : last
+{s} <-> {e} : span
+@enduml
+@startuml b_anchor_self
+!pragma teoz true
+{s} A -> A : self1
+B -> C : mid
+{e} A -> A : self2
+{s} <-> {e} : span
+@enduml
+@startuml c_anchor_multiline
+!pragma teoz true
+{s} A -> B : first\nline2
+B -> A : mid
+{e} A -> B : last
+{s} <-> {e} : span\nline2
+@enduml
+@startuml d_anchor_same_row
+!pragma teoz true
+{s} A -> B : first
+& {e} B -> C : second
+{s} <-> {e} : span
+@enduml
+@startuml e_anchor_two_pairs
+!pragma teoz true
+{a} A -> B : one
+B -> C : two
+{b} C -> A : three
+{a} <-> {b} : first span
+{c} A -> B : four
+{d} B -> A : five
+{c} <-> {d} : second span
+@enduml
+@startuml f_anchor_no_label
+!pragma teoz true
+{s} A -> B : first
+B -> A : mid
+{e} A -> B : last
+{s} <-> {e}
+@enduml
+@startuml g_anchor_in_group
+!pragma teoz true
+alt cond
+{s} A -> B : first
+B -> A : mid
+{e} A -> B : last
+{s} <-> {e} : span
+end
+@enduml
+@startuml h_anchor_notes
+!pragma teoz true
+{s} A -> B : first
+note right of B : n
+{e} B -> A : last
+{s} <-> {e} : span
+@enduml
+@startuml j_anchor_right_label
+!pragma teoz true
+{s} A -> B : first
+{e} B -> A : last
+{s} <-> {e} : span label that is very long indeed
+C -> D : after
+@enduml

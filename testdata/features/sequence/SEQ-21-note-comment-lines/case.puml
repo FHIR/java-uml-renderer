@@ -1,0 +1,35 @@
+@startuml a_note_comment_lines
+A -> B : one
+note over B
+  line one
+  ' comment-like line
+  line three
+end note
+A -> B : two
+@enduml
+@startuml b_note_no_comment
+A -> B : one
+note over B
+  line one
+  line three
+end note
+A -> B : two
+@enduml
+@startuml c_note_comment_first
+A -> B : one
+note over B
+  ' only comment
+  line three
+end note
+A -> B : two
+@enduml
+@startuml d_note_dash_lines
+A -> B : one
+note over B
+  Required attributes:
+  - First item that is quite long indeed
+  - Second item
+  ' commented
+end note
+A -> B : two
+@enduml

@@ -1,0 +1,5 @@
+@startuml k_reverse
+A -> B : x
+create C
+C -> A : make
+@enduml

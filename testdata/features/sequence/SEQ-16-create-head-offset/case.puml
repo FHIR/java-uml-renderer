@@ -1,0 +1,88 @@
+@startuml a_single
+A -> B : x
+create C
+A -> C : make
+@enduml
+@startuml b_two_lines
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml
+@startuml c_three_lines
+A -> B : x
+create C
+A -> C : make\nmore\nthree
+@enduml
+@startuml d_in_group
+A -> B : x
+group g
+create C
+A -> C : make
+end
+@enduml
+@startuml e_in_group_two
+A -> B : x
+group g
+create C
+A -> C : make\nmore
+end
+@enduml
+@startuml f_alias_nokind
+A -> B : x
+create Endpoint as E
+A -> E : make\nmore
+@enduml
+@startuml g_after_else
+A -> B : x
+group g
+else other
+create C
+A -> C : make\nmore
+end
+@enduml
+@startuml h_autonumber_two
+autonumber
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml
+@startuml i_self_after
+A -> B : x
+create C
+A -> C : make
+C -> C : self
+@enduml
+@startuml j_actor_two
+A -> B : x
+create actor C
+A -> C : make\nmore
+@enduml
+@startuml a_padding
+skinparam Padding 2
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml
+@startuml b_nopad
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml
+@startuml c_padding_single
+skinparam Padding 2
+A -> B : x
+create C
+A -> C : make
+@enduml
+@startuml d_pp
+skinparam ParticipantPadding 50
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml
+@startuml e_ls
+skinparam LifelineStrategy solid
+A -> B : x
+create C
+A -> C : make\nmore
+@enduml

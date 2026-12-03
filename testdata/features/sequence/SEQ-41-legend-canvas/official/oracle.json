@@ -1,0 +1,60 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "6b9cd4bdb18fed98988df1ca6ae6d381029c07b5158b108259c355a740af4b0b",
+  "expanded_sha256": "3cfee835438f1d4a711be846043ab6d7c3ddfa3fe3accb0c7c9c98e6ec992817",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_legend_default.svg",
+      "bytes": 3076,
+      "sha256": "2cec68a88efa743ac6b07fe33d911b92b9a96101279b36bc1298cf04f04b7941"
+    },
+    {
+      "name": "b_legend_hidefootbox.svg",
+      "bytes": 2422,
+      "sha256": "b117e0d2e5a82b4c5be5776774c99b7e8a16ba823b97c0dceb39fbb1e1c8b9f6"
+    },
+    {
+      "name": "c_legend_top.svg",
+      "bytes": 3097,
+      "sha256": "da1a70e6680277e4e3ed8adedcb55094ae2d6cc32b0f603dfd957850f4b72ca0"
+    },
+    {
+      "name": "d_nolegend.svg",
+      "bytes": 2802,
+      "sha256": "cf18754d118dd87d279d3f3eae9e33a477a0a3f08fadecf244edfa2aa4cbb00b"
+    },
+    {
+      "name": "e_legend_right.svg",
+      "bytes": 3084,
+      "sha256": "5e0e357ec1554ad6618531ffd6f7743f66978d9c2517fb9f4af3acc21058a97e"
+    },
+    {
+      "name": "f_legend_left.svg",
+      "bytes": 3084,
+      "sha256": "94e6db995ff28b37e207ed7e92754fc6dde3a522df7d8ba2eb3e7909fade8479"
+    },
+    {
+      "name": "g_legend_wide.svg",
+      "bytes": 3180,
+      "sha256": "27876d5e1a71de7591b9cd92777701fc91d7038e22127c262085f0115487e6d5"
+    },
+    {
+      "name": "h_legend_bottom_left.svg",
+      "bytes": 3084,
+      "sha256": "842b3343e4928e0c9555addc55b46e128216521f3368b174b6303dd8c37fec66"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.86
+}

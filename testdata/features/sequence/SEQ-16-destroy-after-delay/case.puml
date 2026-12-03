@@ -1,0 +1,6 @@
+@startuml i_destroy_after_delay
+A -> B : one
+...
+destroy B
+A -> C : three
+@enduml

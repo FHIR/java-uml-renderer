@@ -1,0 +1,81 @@
+@startuml n1_amp_note
+A -> B : one
+& note right of B : l1
+C -> D : after
+@enduml
+@startuml n1_plain_note
+A -> B : one
+note right of B : l1
+C -> D : after
+@enduml
+@startuml n1_short_note
+A -> B : one
+note right : l1
+C -> D : after
+@enduml
+@startuml n2_amp_note
+A -> B : one
+& note right of B : l1\nl2
+C -> D : after
+@enduml
+@startuml n2_plain_note
+A -> B : one
+note right of B : l1\nl2
+C -> D : after
+@enduml
+@startuml n2_short_note
+A -> B : one
+note right : l1\nl2
+C -> D : after
+@enduml
+@startuml n3_amp_note
+A -> B : one
+& note right of B : l1\nl2\nl3
+C -> D : after
+@enduml
+@startuml n3_plain_note
+A -> B : one
+note right of B : l1\nl2\nl3
+C -> D : after
+@enduml
+@startuml n3_short_note
+A -> B : one
+note right : l1\nl2\nl3
+C -> D : after
+@enduml
+@startuml n5_amp_note
+A -> B : one
+& note right of B : l1\nl2\nl3\nl4\nl5
+C -> D : after
+@enduml
+@startuml n5_plain_note
+A -> B : one
+note right of B : l1\nl2\nl3\nl4\nl5
+C -> D : after
+@enduml
+@startuml n5_short_note
+A -> B : one
+note right : l1\nl2\nl3\nl4\nl5
+C -> D : after
+@enduml
+@startuml m_amp_note_after_2line
+A -> B : one\nsecond
+& note right of B : x
+C -> D : after
+@enduml
+@startuml m2_amp_note_before
+A -> B : one
+note right of B : x
+& C -> D : second
+E -> F : after
+@enduml
+@startuml m3_amp_note_left
+A -> B : one
+& note left of A : x
+C -> D : after
+@enduml
+@startuml m4_amp_note_over
+A -> B : one
+& note over A : x
+C -> D : after
+@enduml

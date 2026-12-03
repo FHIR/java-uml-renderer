@@ -1,0 +1,100 @@
+@startuml a_group_plain
+A -> B : one
+group Title text
+B -> A : two
+end
+@enduml
+@startuml b_group_nl
+A -> B : one
+group Title text\nsecond line
+B -> A : two
+end
+@enduml
+@startuml c_group_nl_alt
+A -> B : one
+alt Title text\nsecond line
+B -> A : two
+else other\nbranch two
+B -> A : three
+end
+@enduml
+@startuml d_loop_nl
+A -> B : one
+loop until done in\n Apply Guideline Response
+B -> A : two
+end
+@enduml
+@startuml e_group_comment_nl
+A -> B : one
+group Title [comment\nsecond]
+B -> A : two
+end
+@enduml
+@startuml a_fs13_1line
+A -> B : x
+loop until done
+A -> A : self msg
+end
+@enduml
+@startuml b_fs13_2line
+A -> B : x
+loop until done in\n Apply Response
+A -> A : self msg
+end
+@enduml
+@startuml c_fs13_2line_msg
+A -> B : x
+loop until done in\n Apply Response
+A -> B : msg
+end
+@enduml
+@startuml d_fs13_1line_msg
+A -> B : x
+loop until done
+A -> B : msg
+end
+@enduml
+@startuml e_fs13_3line_msg
+A -> B : x
+loop until done in\n Apply Response\n third
+A -> B : msg
+end
+@enduml
+@startuml f_fs18_2line_msg
+skinparam defaultFontSize 18
+A -> B : x
+loop until done in\n Apply Response
+A -> B : msg
+end
+@enduml
+@startuml g_fs18_1line_msg
+skinparam defaultFontSize 18
+A -> B : x
+loop until done
+A -> B : msg
+end
+@enduml
+@startuml a_alt_else_1
+A -> B : one
+alt Title text
+B -> A : two
+else other
+B -> A : three
+end
+@enduml
+@startuml b_alt_nl_else_1
+A -> B : one
+alt Title text\nsecond line
+B -> A : two
+else other
+B -> A : three
+end
+@enduml
+@startuml c_alt_else_nl
+A -> B : one
+alt Title text
+B -> A : two
+else other\nbranch two
+B -> A : three
+end
+@enduml

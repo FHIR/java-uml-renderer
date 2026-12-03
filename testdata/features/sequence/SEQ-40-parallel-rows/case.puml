@@ -1,0 +1,51 @@
+@startuml a_plain_1_1
+A -> B : one
+& C -> D : two
+E -> F : after
+@enduml
+@startuml b_2line_1line
+A -> B : one\nsecond
+& C -> D : two
+E -> F : after
+@enduml
+@startuml c_1line_2line
+A -> B : one
+& C -> D : two\nsecond
+E -> F : after
+@enduml
+@startuml d_4line_then_self
+A -> B : one\n2\n3\n4
+& B -> B : self\nl2
+E -> F : after
+@enduml
+@startuml e_1line_then_self1
+A -> B : one
+& B -> B : self
+E -> F : after
+@enduml
+@startuml f_self_then_msg
+A -> A : self
+& B -> C : msg
+E -> F : after
+@enduml
+@startuml g_msg_then_self_other
+A -> B : one
+& C -> C : self
+E -> F : after
+@enduml
+@startuml h_msg_note
+A -> B : one
+& note right of B : note text
+E -> F : after
+@enduml
+@startuml i_msg_msg_self
+A -> B : one
+& C -> D : two
+& D -> D : self
+E -> F : after
+@enduml
+@startuml j_self_two_line_other_1
+A -> A : self\nl2\nl3
+& B -> C : msg
+E -> F : after
+@enduml

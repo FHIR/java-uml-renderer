@@ -1,0 +1,39 @@
+@startuml a_actor_left
+actor A
+participant B
+A -> B : hi
+note over B : A wide note over the second participant that is longer than the gap
+@enduml
+@startuml b_participant_left
+participant A
+participant B
+A -> B : hi
+note over B : A wide note over the second participant that is longer than the gap
+@enduml
+@startuml c_long_name_left
+participant "A very long participant name here" as A
+participant B
+A -> B : hi
+note over B : A wide note over the second participant that is longer than the gap
+@enduml
+@startuml d_three
+participant A
+participant B
+participant C
+A -> B : hi
+B -> C : hi
+note over B : A wide note over the second participant that is longer than the gap
+@enduml
+@startuml e_note_right_of_last
+participant A
+participant B
+A -> B : hi
+note over A : A wide note over the second participant that is longer than the gap
+@enduml
+@startuml f_two_notes
+participant A
+participant B
+A -> B : hi
+note over B : Short note
+note over B : A wide note over the second participant that is longer than the gap
+@enduml

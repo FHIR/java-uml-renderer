@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "eb73f14d3bed9a1def2d6d0c26425146fe20666de1eb691eb6d48929682288ef",
+  "expanded_sha256": "2517f274af8a458c68d5db080dabc034a54d0b162943ffa51c3167bc74c98247",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_note_tab.svg",
+      "bytes": 3722,
+      "sha256": "0577dfa4fa96f227d046e29d5c5d50639bcf15f8ac8a49bad69ac911f37ddf9e"
+    },
+    {
+      "name": "b_note_notab.svg",
+      "bytes": 3719,
+      "sha256": "3ed881bae0a13ef37035e8db1b271a67a1f1e55c19cf0edf0ee821e0b3bf0f07"
+    },
+    {
+      "name": "c_note_tab_endnote.svg",
+      "bytes": 3695,
+      "sha256": "ab330ba087e17221bfb08bd9856533badb356cee32594341310483cffdbdaf54"
+    },
+    {
+      "name": "d_note_tab_only_first.svg",
+      "bytes": 3622,
+      "sha256": "7f15688680e1e785ebee709a99113468fe6aee1bb160b8433757781f69b4e1fd"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.86
+}

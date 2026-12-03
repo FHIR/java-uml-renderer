@@ -471,7 +471,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 ## 11. teoz and parallel messages (SEQ-40)
 
 - Corpus: `&` rows share the row of the previous message (label baselines equal, autonumbers still count) and a note after a `&` message sits on that row; `skinparam Note<<name>> { FontSize 14 FontName Consolas }` styles a note written `note left <<name>>` (corpus fhir-cow-ig ex7).
-- `!pragma teoz true`: on every probe where both can be compared the output equals classic mode apart from ids and `data-source-line` (SEQ-40/a with b; also e, f, g, h, i, p, q). A renderer that ignores the pragma matches the oracle on everything probed. Whether the oracle's configuration honours teoz is unknown.
+- `!pragma teoz true`: on every probe where both can be compared the output equals classic mode apart from ids and `data-source-line` (SEQ-40/a with b; also e, f, g, h, i, p, q). A renderer that ignores the pragma matches the oracle on everything probed. The oracle's configuration does not honour teoz: all 18 corpus files render identically without the pragma (17.1).
 - `&` at the start of a line puts that message on the previous message's row (`M` equal, pitch of one row): SEQ-40/c, k (three in a row), n. It works without the pragma (SEQ-40/n, t) and on notes (SEQ-40/s). When the second message is a self message the first is lowered by 2.5 (73.3 against 70.8, SEQ-40/o).
 - `{name}` before a message and `{a} <-> {b} : text`: a vertical arrow with heads at both ends (notched polygons) spanning from `M_a + 2` to `M_b - 2`, label to its right at the vertical middle; the right-hand message ends are +5 further (SEQ-40/d, m, r). The arrow x is the mean of the four end lifeline x (start message from and to, end message from and to): 57.19 on SEQ-40/d (`(A + B + C + A) / 4`) and 55.46 on SEQ-40/m (exact, decision 0090). The line and the text are written twice, before the lifelines and after the messages; the heads are 10 long and 8 wide, 6 notched.
 - Nested boxes: outer 16 to 112.73, inner 53.82 to 112.73, heads inset (SEQ-40/e); same output without the pragma (SEQ-27/i).
@@ -527,7 +527,7 @@ Wrapped lines are separate `text`s (each word its own run, a `&#160;` run betwee
 - `create` with an unlabelled message (the 21.31 head offset is measured with a label only); `create` and `destroy` inside groups.
 - Delay with groups deeper than one level; spacing inside boxes; dividers in nested groups.
 - `maxMessageSize` exactly equal to a line width (tie rule); non-Latin text; the +1.97 residual in 10.6; the `.` in autonumber formats.
-- Teoz proper (corpus: `&` rows work): all probes were identical to classic. Anchor arrows are built (section 11).
+- Teoz proper does not exist in this oracle (17.1); the open items are the parallel-row and box rules of section 17.
 - Reversed-arrow and alignment interactions beyond SEQ-30 and SEQ-31 (`center` with `<-`; the below-arrow rule for `-->>` reversed).
 - Legend, header, footer, caption, title around a sequence (SEQ-41, COM-*); `scale`, `dpi`, themes (STY-*, PRE-*). Limits and untrusted input (SEC-*, ERR-*): only accept or reject is recorded here.
 
@@ -576,7 +576,7 @@ All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are name
 | SEQ-37 | `SEQ-37-actor-style` | a-j |
 | SEQ-38 | `SEQ-38-links` | a-r |
 | SEQ-39 | `SEQ-39-newpage` | a-h (several images each) |
-| SEQ-40 | `SEQ-40-teoz` | a-t |
+| SEQ-40 | `SEQ-40-teoz` | a-t; round 7 in 17.12 (`SEQ-40-parallel-rows`, `-parallel-notes`, `-anchor-durations`, `-anchor-dotted-error`) |
 | SEQ-41 | covered by COM-* | not probed |
 
 ## 12b. Round 3 evidence (decision 0090)
@@ -624,3 +624,136 @@ Evidence: stored official SVGs of the corpus (no oracle runs); each rule names t
 ## 16. Round 6 rules (decision 0140)
 
 Padding adds 2N to a self-message gap (4N when numbered) and to an empty last else; boxes do not widen with Padding and the box bottom adds 2N; the actor figure shifts by 2N. A right note followed by `activate` of its participant sits one bar level in. A note after a self message uses a 23.5 tail. A bar-less last-participant self label widens its frame to label end + 21 + Padding when the bar opened inside the frame. Left notes of box members pull the box edge to 9 before the note. Drawing follows walk order. Ordered-list indent unit is the marker width times 4/3. See decision 0140 for the evidence and the open items.
+
+## 17. Round 7: teoz, parallel rows and the remaining corpus failures (decision 1322)
+
+Evidence: the oracle (PlantUML 1.2026.10, smetana layout, SANDBOX) on the 16 case folders listed in 17.12, and the 82 sequence corpus files that miss T2 in `testdata/corpus/baseline/scorecard.json` (761 sequence files: T0 761, T1 760, T2 679). Positions are in px; `M` is the shaft y of a one-line message, `L` the number of label lines, and the plain first message is `M = 55.49 + 15.311 L`.
+
+### 17.1 `!pragma teoz true` does nothing in this oracle
+
+- The 18 corpus files that carry the pragma render **identically** (modulo element ids and `data-source-line`) when the pragma line is removed. Probes SEQ-40/a-t agree. `&` rows and `{a} <-> {b}` arrows work with or without it; `!pragma teoz false` is accepted. So there is no second layout engine to build: every teoz failure in the corpus is an ordinary cause listed in 17.2.
+- Of the 18 files, 8 pass T2 (care-services-use-case-1/2, gfi-001/003/004/005/006, localization-internist-registration). The 10 failures are: four with `&` rows (overview-task-negotiation-1-2, 1-2-3, overview-getting-data-from-careteam-members, workflow-base-f), payload-comparison (`create` with `skinparam Padding`, `&`), Checklist-Epic (box), NutsXzorgviewer and Security-Design-seq (nested boxes, `destroy`, wide notes), usecase-medicationschema-3 (`create`, delay), localization-cardiologist-search (notes with `'` lines, dividers).
+
+### 17.2 Where the 82 files fail
+
+A file lists every construct it uses, so the counts overlap (a file can be in several rows). "Flat" is the number of those files whose first divergence is horizontal only (no vertical drift once the arrowhead-vertex order artefact is ignored: 51 of the 82 files are flat, 31 drift).
+
+| Construct present in a failing file | Files | Flat | Rule |
+|---|---|---|---|
+| `box` (nested: 3) | 34 | 19 | 17.5 |
+| `note over` | 28 | 14 | 17.5, 8.1 |
+| dividers `==` | 27 | 14 | 8.3 (no new rule; always together with another row) |
+| `create` or `**` | 22 | 15 | 17.6 |
+| delays `...` | 17 | 11 | 8.4 (as above) |
+| `skinparam sequenceMessageAlign` other than left | 12 | 9 | not a cause (rides along); no rule change |
+| tab characters | 12 | 5 | 17.9 |
+| `legend` | 10 | 10 | 17.8 |
+| `skinparam roundcorner` / `actorStyle` | 9 / 7 | | not causes |
+| group, `else` or `loop` titles containing `\n` | 7 | 2 | 17.7 |
+| `endnote` or `endbox` closing forms | 6 | 3 | 17.10 (the notes inside carry tabs) |
+| `&` parallel rows | 5 | 1 | 17.3, 17.4 |
+| `[hidden]` arrows | 5 | 4 | not a cause on its own |
+| `destroy` or `!!` | 3 | 0 | 17.6 |
+| `!theme` (the two JohnMoehrke testMermaid files) | 2 | 0 | out of scope here (STY): the theme changes the head and lifeline geometry by 5 px |
+
+First vertical divergence of the 31 drifting files: `&` rows +72 to +144 (overview-task-negotiation x2, careteam-members, workflow-base-f); title or group title with a second line -15.31 (ex6, ddcc workflows, subscriptions-general) and -25.25 (CCG image17: a `loop` title with `\n`); a destroy row -18 (ITI.VHL ActorsAndTransactions); a `create` after `skinparam Padding 2` -4 (workflow-r4, r4b); smaller drifts of 0.7 to 3 px (CCG image7 and image8, consent-sequence, actor-sequence, write_summary_list_error, 3_02_write_tcu) and one -60.93 (dicom_sr_measurement_report) are **not yet attributed**.
+
+### 17.3 Parallel rows (SEQ-40-parallel-rows, SEQ-40-parallel-notes)
+
+- A message that starts with `&` joins the row of the message before it; the row is as tall as its tallest member, no further rows are added. Several `&` can follow one message (all share the row). The autonumber counts every member.
+- Plain rows (no self message): both shafts sit at `S = max(M_first, M_second)` where each `M` is the value for that message's own line count. A one-line message next to a two-line one therefore sits at the two-line value (b, c: 86.109); the next message is at `S + 29.311` for one line, i.e. the same pitch as an ordinary message of the same height.
+- A self message in a row: the self loop **starts 2.5 above** the row's shaft, `S = max(M_other, M_self + 2.5)`, and the next message is at `selfTop + 42.311` for a one-line self message, whatever the other member's height (e, f, g, i: self top 70.799, other 73.299, next 113.109; d: 4-line message 116.73, 2-line self top 114.23, next 156.541; j: 3-line self top 101.42, message 103.92, next 143.73). The 2.5 applies whichever member is first.
+- Heights are decided per row, not per message: a 2-line label in the second member lowers the first member too (c).
+- A note joined with `&`: the note is **centred on the row's shaft**, `h = 10 + 15.311 n` for `n` text lines, row shaft `S = max(M_prev, M_prev - 16.312 + h/2)`, and the next message is at `noteTop + h + 26.311` (h_msg_note: shaft 70.799, note top 58.14, next 109.765). Left, right and `over` notes behave the same (SEQ-40-parallel-notes m3, m4).
+
+### 17.4 Anchors and duration arrows (SEQ-40-anchor-durations)
+
+- `{name}` in front of a message names its shaft y. `{a} <-> {b} : text` draws a vertical double-headed arrow from `M_a + 2` to `M_b - 2` (arrow heads 10 long, 8 wide) and takes **no vertical space** of its own.
+- Its x is the mean of the four lifeline x values of the two messages' ends (start message from and to, end message from and to); the label starts 4 to the right of the arrow, vertically centred. The arrow and the label are written twice, before the lifelines and after the messages.
+- On a self message the shaft value used is the loop's top line **+ 2.5** (b: loops at 70.799 and 142.42 give an arrow from 75.299 to 142.92). Cases c (multi-line labels), g (inside a group) and h (with notes) follow the same rule; they are recorded, not reduced further.
+- `{s} --> {e}` (dotted form) is a **syntax error** (SEQ-40-anchor-dotted-error); only `<->` is accepted.
+
+### 17.5 Boxes: nesting and padding (SEQ-27-box-nested, SEQ-27-box-title-pad, SEQ-21-note-over-wide)
+
+- Each level of nesting adds one title row: the heads sit `20.311 x depth` below the top (head top 30.311, 50.621, 70.932 for depth 1, 2, 3, taken from the deepest level of the diagram so every head is on one line). Every box has its **own top** (`y = 11 + 20.311 x (depth - 1)`) but all nested boxes **end at the same y** (lifeline end + 8); a box inside a box is not shorter at the bottom (a: outer 11 to 196.2, inner 31.311 to 196.2; e: three boxes, tops 11, 31.311, 51.621, bottom 200.219).
+- Horizontally the inner box starts 6 after the right edge of the previous head and the next head or box starts 16 after its right edge (10 plus 6); the outer box surrounds with 4 on each side of the heads (head left = box left + 4, a: outer x=16, A at 20). When the inner box is the last thing inside the outer one, the two right edges coincide (c: both end at 368.63).
+- Box width is `max(headsSpan + 8, wB13(title) + 14 + 10 n)` (8.6), applied to the heads it holds; when the title is wider the surplus is split evenly left and right around the heads (d: a 22.05 wide head gets 18.43 on each side with the 'Inner' title). For an outer box the padding is symmetric around **everything inside it, inner boxes included** (c: outer 111.28 on each side of the head span, A at 127.279 and the inner box's right edge at the outer's right edge); the inner box then has what is left (6 after A, B at 235.3).
+- With two or more boxes in one diagram each keeps its own padding and the participants between them keep the 16 gap (SEQ-27-box-title-pad a: box 1, `EER`, box 2 at 142.7, 283.0, 357.2). `endbox` closes a box too (17.10).
+- A note over a participant that is wider than the room it has is drawn from x=15 and the lifelines move right until the note is centred on its participant: note 15 to 459 for a 444 wide note over `B` (SEQ-21-note-over-wide a), lifelines A, B at 201.454 and 237.28; the canvas is the note's right edge + 16. When the participant is far enough right (a long head name before it) nothing moves (c: note 53.254 to 497.254). Inside a box the box widens to contain the note and the heads move with it (the corpus failures in 17.2 with `box` and `note over` fail on this).
+
+### 17.6 create and destroy extras (SEQ-16-create-head-offset, SEQ-16-destroy-rows, SEQ-16-destroy-after-delay, SEQ-16-create-reverse-error)
+
+- The head of a created participant is placed so that its top is `M - 21.311 - 15.311 (L - 1) - 2P`, with `L` the lines of the creating message's label and `P` the value of `skinparam Padding` (0 by default). So a one-line message has the head 21.311 above the shaft (4.4), a two-line one 36.62, a three-line one 51.93; `Padding 2` adds 4 (workflow-r4 fails by exactly 4). The head top is always the previous row's shaft + 8 (+2P), which is what the first value says. The same in groups and after `else` (d, e, g), with autonumber (h), for `create actor` (j) and for `create Name as Alias` (f).
+- `create X` followed by anything but a message **to** X is an error: "After create command, you have to send a message to the created participant" (SEQ-16-create-reverse-error: `C -> A` after `create C` is an error).
+- `destroy X`: the cross is 18 square, drawn in `#A80036` with stroke 2, centred on X's lifeline.
+  - If X took part in the last message statement (notes do not count, a `destroy` of another participant does not count), the cross is centred on that message's shaft and takes no row (a, c, h in a group, g after a note).
+  - Otherwise the destroy gets **its own row**: the cross starts 8 below the current cursor (the last shaft, or the end of the last frame/divider: 6 below a frame's bottom edge in b; 43.31 below the shaft of a divider in f), is centred 17 below it, and the next message is **18 lower** than it would have been (b: 192.73 against 174.73; f: 161.42 against 143.42; d, j).
+  - The destroyed lifeline ends 8 below the cursor (`cursor + 8`), not at the cross centre: in e the second destroy is attached to `C`'s message (cross centred at 100.109) but `C`'s lifeline runs to 126.109 because the first destroy's row lengthened the cursor by 18. The tail box is still drawn.
+- `destroy` straight after a `...` delay is an error ("You cannot Activate/Deactivate just after a ...", SEQ-16-destroy-after-delay).
+
+### 17.7 Multi-line group titles (SEQ-19-group-title-lines)
+
+Baselines: a one-line `group Title text` has its first inner message at 131.42 (shaft of the message before: 70.799); a one-line `loop until done` or `alt Title text` the same.
+
+- `group Title text\nsecond line`: the name has two lines and the first inner message is **15.311** lower (146.73, b).
+- `alt`, `loop` and the other keyword frames: the text after the keyword is the comment (11 px lines). One more line adds **10.91** (`alt Title text\nsecond line`: 142.33; `loop until done in\n Apply Guideline Response`: 142.33; `group Title [comment\nsecond]`: 142.33), a third line adds **12.955** more (155.285, e of the `fs13` probes). Measured from the frame top: first inner message 48.62, 59.53 and 72.49 below it for one, two and three lines.
+- An `else other\nbranch two` label adds **12.955** for its second line (the next message at 192.641 against 179.686). Two-line title and two-line `else` add up (203.551 in c).
+- `skinparam defaultFontSize 18` scales the pitch and the heads: head top 10, heads 35.199 high, first message at 81.398 (f, g). The 10.91 and 12.955 increments there are not rescaled by a simple factor; take them from the probes.
+- A wide title widens the canvas and moves participants as for dividers (8.3).
+
+### 17.8 Legend in a sequence (SEQ-41-legend-canvas)
+
+- `legend` ... `end legend` is a rounded rect (rx 7.5, fill `#DDD`, stroke `#000` 1), 26.488 high for one 14 px line, `textWidth + 22` wide, at **x = 17** regardless of `left`, `right` or `center` (a, e, f, h are identical); text at x=22.
+- At the bottom (the default): top = tail bottom + 18 (137.287 for a footbox bottom of 119.287); with `hide footbox` top = lifeline end + 17 (105.799). Canvas height = `ceil(legendBottom + 18)` (182 and 151). Canvas width = legend right + 18.5 when wider than the participants (622 for a 586.66 wide legend), else unchanged.
+- `legend top`: the rect is at y=17 and the whole diagram moves down by **51.488** (heads at 61.49, messages at 122.287, canvas height unchanged at 182 for one message).
+
+### 17.9 Tabs (SEQ-07-tab-stops)
+
+- A tab inside a message label, note or title advances to the next multiple of 32.906 measured from the start of the text: a leading tab puts the text at start + 32.906 (a, b: 61.736 against 28.83), a middle tab puts the second word at the second stop (e: 94.642), a trailing tab adds to the canvas but not to the text position (c: width 166 against 152). The widened label takes part in the lifeline gap like any other label. Two spaces are not a tab (f).
+- In a multi-line `title` block a tab-only line is drawn as one non-breaking-space line (16.49 below the previous, canvas 17 higher; SEQ-07-tab-stops h) and a tab at the start of the first line does not move it (h: text at 15, as with no tab); lines with one and two leading tabs sit at 38.29 and 51.91 (k, canvas 135) and an inline `title \tText` at 51.91 (j). This is not reduced to a rule: the four cases h to k record it. The three COW files whose titles begin with a tab line (ex2, ex6, ex7) fail on it.
+
+### 17.10 Note bodies: common indent and comment lines (SEQ-21-note-indent, SEQ-21-note-comment-lines)
+
+- A multi-line note body drops the **common leading whitespace counted in characters** (a tab is one character). The remaining leading spaces stay as spaces (4.113 each at 14 px), a remaining tab is a tab stop: lines `"\tPayer2 searches"` and `"  for details"` give the second line 4.113 right of the first (a, SEQ-21-note-indent); `"  line one"` / `"  \tline two"` give the second line a 32.906 offset (c).
+- Lines in a note body that start (after the indent) with `'` are comments and are dropped like in the main text; a note whose first line is a comment starts at the next line (c, SEQ-21-note-comment-lines).
+- `endnote` and `end note` close a note alike; `endbox` and `end box` close a box alike (the corpus files with `endnote` fail on the tab indent above, not on the keyword).
+
+### 17.11 Ranked fixes for an implementation session
+
+Counts are files that contain the construct (upper bound); "repair" is the realistic number of T2 passes gained. Files overlap, so the sums are not additive.
+
+| # | Fix | Files touched | Expected repair |
+|---|---|---|---|
+| 1 | Box geometry: nesting (17.5), title padding around the heads, note over inside a box | 34 (3 nested) | 12 to 20 |
+| 2 | Legend placement and canvas in sequences (17.8) | 10 | 6 to 10 |
+| 3 | Group title and comment line heights (17.7) | 7 | 4 to 7 |
+| 4 | `create` head offset with `Padding` and multi-line labels (17.6) | 22 (6 direct) | 4 to 8 |
+| 5 | Parallel rows: self, note, multi-line members, autonumber (17.3) and anchors (17.4) | 5 teoz + 1 | 3 to 5 |
+| 6 | Tab stops and the note common-indent / comment-line rules (17.9, 17.10) | 12 + 6 | 4 to 8 |
+| 7 | `destroy` rows (17.6) | 3 | 1 to 3 |
+| 8 | `!theme` mermaid for sequences | 2 | 0 to 2 (STY) |
+
+**The 95% bar.** The rule-based family is 799 of 900 at T2 (88.8%); 95% needs 855, 56 more. Sequence holds 82 of the family's 101 failures. Items 1 to 7 give an expected 34 to 61 repaired sequence files, so the family lands between 833/900 (92.6%) and 860/900 (95.6%): **reachable only at the optimistic end, and not from sequence alone with certainty**. The other 19 family failures (activity, description) must supply the difference if the sequence fixes land at the low end. About 12 sequence files remain unattributed (17.2); they need an implementation session to diff after items 1 to 7 land.
+
+### 17.12 Round 7 case index
+
+All under `testdata/features/sequence/`; images are the block names.
+
+| Folder | Images |
+|---|---|
+| `SEQ-40-parallel-rows` | a-j |
+| `SEQ-40-parallel-notes` | n1-n5 (amp, plain, short), m, m2-m4 |
+| `SEQ-40-anchor-durations` | a-h, j |
+| `SEQ-40-anchor-dotted-error` | i (error) |
+| `SEQ-16-create-head-offset` | a-j (create in groups, kinds, aliases), a_padding to e_ls |
+| `SEQ-16-create-reverse-error` | k (error) |
+| `SEQ-16-destroy-rows` | a-h, j |
+| `SEQ-16-destroy-after-delay` | i (error) |
+| `SEQ-19-group-title-lines` | a-e (titles), a_fs13 to g_fs18 (comment lines) |
+| `SEQ-27-box-nested` | a-f |
+| `SEQ-27-box-title-pad` | a-c |
+| `SEQ-21-note-over-wide` | a-f |
+| `SEQ-21-note-indent` | a-d |
+| `SEQ-21-note-comment-lines` | a-d |
+| `SEQ-41-legend-canvas` | a-h |
+| `SEQ-07-tab-stops` | a-k |

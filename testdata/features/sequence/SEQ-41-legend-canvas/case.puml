@@ -1,0 +1,46 @@
+@startuml a_legend_default
+A -> B : x
+legend
+ hello legend
+end legend
+@enduml
+@startuml b_legend_hidefootbox
+hide footbox
+A -> B : x
+legend
+ hello legend
+end legend
+@enduml
+@startuml c_legend_top
+A -> B : x
+legend top
+ hello legend
+end legend
+@enduml
+@startuml d_nolegend
+A -> B : x
+@enduml
+@startuml e_legend_right
+A -> B : x
+legend right
+ hello legend
+end legend
+@enduml
+@startuml f_legend_left
+A -> B : x
+legend left
+ hello legend
+end legend
+@enduml
+@startuml g_legend_wide
+A -> B : x
+legend
+ hello legend that is very very very very very very wide wide wide wide wide wide wide
+end legend
+@enduml
+@startuml h_legend_bottom_left
+A -> B : x
+legend bottom left
+ hello legend
+end legend
+@enduml

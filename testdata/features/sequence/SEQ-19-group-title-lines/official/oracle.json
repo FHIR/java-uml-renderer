@@ -1,0 +1,95 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c04e6878a43efd5e4fe11fca2537e5ab2fceeb6e125aa4d36e1e15a7917c531d",
+  "expanded_sha256": "4b979bd969030ab6f7fe7a2bdc46cf7e99fdf83409d9c6b20912b7cf33ddeb40",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_alt_else_1.svg",
+      "bytes": 4475,
+      "sha256": "6ef788b7af53af37862baaee4a376a95758acae1a1dbd6eee10c04c6b9479ccb"
+    },
+    {
+      "name": "a_fs13_1line.svg",
+      "bytes": 3975,
+      "sha256": "cae76d604bf7a2ba0926e30eaa35a08a83c757b3edee6730aa63f91c4d6b0962"
+    },
+    {
+      "name": "a_group_plain.svg",
+      "bytes": 3701,
+      "sha256": "6d55332f7e95646c991787a4a1a403521eedc7bdec8a290fc15b6d0fc7678dd4"
+    },
+    {
+      "name": "b_alt_nl_else_1.svg",
+      "bytes": 4587,
+      "sha256": "196f52e04fc26f9731493f316ea113f03e27fc90886f5eb7d03c20157ef557b4"
+    },
+    {
+      "name": "b_fs13_2line.svg",
+      "bytes": 4104,
+      "sha256": "57b13f6e76fb57772d0fbea0dbb4a6651517e86804d57729d045449211b169c8"
+    },
+    {
+      "name": "b_group_nl.svg",
+      "bytes": 3812,
+      "sha256": "767e06fa76feeabefd205c015225d242ed2e927c6871ed26286e5213f27c39e1"
+    },
+    {
+      "name": "c_alt_else_nl.svg",
+      "bytes": 4580,
+      "sha256": "43e8f1a00e77fcb425fc3d047b350fb09657405e4c7d22737aae54283f95751e"
+    },
+    {
+      "name": "c_fs13_2line_msg.svg",
+      "bytes": 3922,
+      "sha256": "a68a45e107d9a64586db76d28995c0becb94308f1d4b1cfaaa96d3e80433a167"
+    },
+    {
+      "name": "c_group_nl_alt.svg",
+      "bytes": 4692,
+      "sha256": "27c06f949209651ec3d87d6176cfb8fd478f9cf8090aa161b05b89cda7eee0c9"
+    },
+    {
+      "name": "d_fs13_1line_msg.svg",
+      "bytes": 3801,
+      "sha256": "7b30fe3dbf840f72bacc1483dee596b81786f93dd074fd89abd6838b1f06d304"
+    },
+    {
+      "name": "d_loop_nl.svg",
+      "bytes": 3949,
+      "sha256": "ae3c786495e48eb91a51556d77e415ae7cbdc534d124c7d6b226fcb3ef23e54f"
+    },
+    {
+      "name": "e_fs13_3line_msg.svg",
+      "bytes": 4036,
+      "sha256": "0948939f415704e4119c5b67badeb3e22802575feca8d21ff9b518bfc1aa0ae2"
+    },
+    {
+      "name": "e_group_comment_nl.svg",
+      "bytes": 3924,
+      "sha256": "173ccd763101e75e35b1e699062fd1696208fe3c90ee45d07f1ea7705dd0388c"
+    },
+    {
+      "name": "f_fs18_2line_msg.svg",
+      "bytes": 3951,
+      "sha256": "7e70bac76d908b55ca22ba356796a2bac9a0014587e6c7de95ff24766f44a340"
+    },
+    {
+      "name": "g_fs18_1line_msg.svg",
+      "bytes": 3834,
+      "sha256": "d1b8fc8f7f00235dd61d7baf5fda7bbf1a401edb5d8054d99a95e9604ccb9773"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.86
+}

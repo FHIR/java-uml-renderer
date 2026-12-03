@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f1f06f77a3dd29cf002cbe722dcc566488a6fd60d3fb5ae5ff97e234bd7d3890",
+  "expanded_sha256": "3c0b5fa681390297ad854448797aeb9a3ac9ff212e543a230d94be1e252cbc8e",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: You cannot Activate/Deactivate just after a ... (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.85
+}

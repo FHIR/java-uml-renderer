@@ -1,0 +1,42 @@
+@startuml a_boxes_only
+box "Sender side with a long box title" #EEF4FA
+    actor "Sender one\n(two lines)" as S_EUA_MSH
+    participant "Sender two" as S_AP
+end box
+participant "EER" as EER
+box "Receiver side with a long box title" #F8EEF8
+    participant "Receiver one" as R_AP
+    actor "Receiver two\n(two lines)" as R_EUA_MSH
+end box
+@enduml
+@startuml b_with_msgs
+box "Sender side with a long box title" #EEF4FA
+    actor "Sender one\n(two lines)" as S_EUA_MSH
+    participant "Sender two" as S_AP
+end box
+participant "EER" as EER
+box "Receiver side with a long box title" #F8EEF8
+    participant "Receiver one" as R_AP
+    actor "Receiver two\n(two lines)" as R_EUA_MSH
+end box
+S_EUA_MSH -> EER : Lookup
+EER --> S_EUA_MSH : Found
+S_EUA_MSH -> S_AP : Hand over
+S_AP -> R_AP : Transport
+R_AP -> R_EUA_MSH : Deliver
+R_EUA_MSH -> EER : Verify
+EER --> R_EUA_MSH : Verified
+@enduml
+@startuml c_first_two
+box "Sender side with a long box title" #EEF4FA
+    actor "Sender one\n(two lines)" as S_EUA_MSH
+    participant "Sender two" as S_AP
+end box
+participant "EER" as EER
+box "Receiver side with a long box title" #F8EEF8
+    participant "Receiver one" as R_AP
+    actor "Receiver two\n(two lines)" as R_EUA_MSH
+end box
+S_EUA_MSH -> S_AP : Hand over
+S_AP -> R_AP : Transport
+@enduml

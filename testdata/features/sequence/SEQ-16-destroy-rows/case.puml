@@ -1,0 +1,56 @@
+@startuml a_destroy_after_msg
+A -> B : one
+B -> A : two
+destroy B
+A -> C : three
+@enduml
+@startuml b_destroy_after_group
+A -> B : one
+loop l
+B -> A : two
+end
+destroy B
+A -> C : three
+@enduml
+@startuml c_destroy_last
+A -> B : one
+destroy B
+@enduml
+@startuml d_destroy_unused
+A -> B : one
+destroy C
+A -> B : two
+@enduml
+@startuml e_destroy_twice_rows
+A -> B : one
+A -> C : two
+destroy B
+destroy C
+A -> D : three
+@enduml
+@startuml f_destroy_after_divider
+A -> B : one
+== sect ==
+destroy B
+A -> C : three
+@enduml
+@startuml g_destroy_after_note
+A -> B : one
+note right of B : n
+destroy B
+A -> C : three
+@enduml
+@startuml h_destroy_in_group
+A -> B : one
+alt x
+B -> A : two
+destroy B
+end
+A -> C : three
+@enduml
+@startuml j_destroy_other_lastmsg
+A -> B : one
+A -> C : two
+A -> C : again
+destroy B
+@enduml

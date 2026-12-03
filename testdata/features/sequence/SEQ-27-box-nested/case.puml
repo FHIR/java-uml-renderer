@@ -1,0 +1,54 @@
+@startuml a_nested
+box "Outer"
+  participant A
+  box "Inner"
+    participant B
+  end box
+  participant C
+end box
+A -> B : x
+B -> C : y
+@enduml
+@startuml b_flat
+box "Outer"
+  participant A
+  participant B
+  participant C
+end box
+A -> B : x
+B -> C : y
+@enduml
+@startuml c_nested_wide_titles
+box "Outer box with a very long title here"
+  participant A
+  box "Inner box long title too"
+    participant B
+  end box
+end box
+A -> B : x
+@enduml
+@startuml d_inner_only
+box "Inner"
+  participant B
+end box
+A -> B : x
+@enduml
+@startuml e_two_levels_deeper
+box "L1"
+  box "L2"
+    box "L3"
+      participant A
+    end box
+  end box
+end box
+A -> A : x
+@enduml
+@startuml f_nested_colors
+box "Outer" #LightBlue
+  participant A
+  box "Inner" #LightGreen
+    participant B
+  end box
+end box
+A -> B : x
+@enduml

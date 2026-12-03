@@ -1,0 +1,6 @@
+@startuml i_dotted_anchor
+!pragma teoz true
+{s} A -> B : first
+{e} B -> A : last
+{s} --> {e} : dotted
+@enduml

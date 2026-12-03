@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "1c46a3ab1b1b0382bd34f251aef5b9252b732dfbda1eebd50b84c9de5dd1a05f",
+  "expanded_sha256": "4ed46ef46130e7ce97638c5e259115660e7cb528f90e67de7fa6513e4220f2c5",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_tab_both.svg",
+      "bytes": 2842,
+      "sha256": "890d75994e43c01eed351d1bb7fda7802f204cb60cd2ad4521afd0e7955da455"
+    },
+    {
+      "name": "b_tab_lead.svg",
+      "bytes": 2834,
+      "sha256": "da0c7ca8323ec52267387e38781e8a2a5fb84bea9d683844bff0ce8a1c81c183"
+    },
+    {
+      "name": "c_tab_trail.svg",
+      "bytes": 2841,
+      "sha256": "0c06568a05251fdf170a2188f7f9dbca6042d5864f9798681e96ab1f0ef2b613"
+    },
+    {
+      "name": "d_plain.svg",
+      "bytes": 2848,
+      "sha256": "7240e9de8a1886db22537369b352279e0853eeb5bd71ebc098b10e46e9692270"
+    },
+    {
+      "name": "e_tab_mid.svg",
+      "bytes": 2928,
+      "sha256": "7c42f7fcc351edf988ab30b3d4827530e3088aa42262aab72d6b83e64d38616f"
+    },
+    {
+      "name": "f_two_spaces.svg",
+      "bytes": 2845,
+      "sha256": "b62e6e228950179f284892393cba8f07889dda9e881ccc0be47f8bb8eb6a7eee"
+    },
+    {
+      "name": "g_tab_note.svg",
+      "bytes": 3187,
+      "sha256": "4085d373d788247af744b28efe771e7c044072d101fba023c8be9c00dc1e2524"
+    },
+    {
+      "name": "h_title_tab.svg",
+      "bytes": 3079,
+      "sha256": "f015ab2b2dafeaa2761897b261835831074b016565f65ebb4990da346a35cd9e"
+    },
+    {
+      "name": "i_title_plain.svg",
+      "bytes": 2997,
+      "sha256": "2899b6e77835a7c18f6bf3333466959e23b7925ee34b50a779835feb76f8696c"
+    },
+    {
+      "name": "j_title_tab_inline.svg",
+      "bytes": 3001,
+      "sha256": "aef36825f8717b0a528a8a324b6b03bc141bbe3c59800d3bebe0e37b6bb144ab"
+    },
+    {
+      "name": "k_title_two_tabs.svg",
+      "bytes": 3103,
+      "sha256": "2d6e0cc6bb5e55b68b862d496c835f739ed9c606076f6a309673650dc6f80878"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.87
+}

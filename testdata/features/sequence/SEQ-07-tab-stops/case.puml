@@ -1,0 +1,46 @@
+@startuml a_tab_both
+A -> B : \tQuery Orders\t
+@enduml
+@startuml b_tab_lead
+A -> B : \tQuery Orders
+@enduml
+@startuml c_tab_trail
+A -> B : Query Orders\t
+@enduml
+@startuml d_plain
+A -> B : Query Orders
+@enduml
+@startuml e_tab_mid
+A -> B : Query\tOrders
+@enduml
+@startuml f_two_spaces
+A -> B : Query  Orders
+@enduml
+@startuml g_tab_note
+A -> B : x
+note right of B : \tabc\t
+@enduml
+@startuml h_title_tab
+title
+	Lab flow title
+	
+end title
+A -> B : x
+@enduml
+@startuml i_title_plain
+title
+Lab flow title
+end title
+A -> B : x
+@enduml
+@startuml j_title_tab_inline
+title \tLab flow title
+A -> B : x
+@enduml
+@startuml k_title_two_tabs
+title
+	One tab
+		Two tabs
+end title
+A -> B : x
+@enduml

@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "43066559c98363f6cdf81b5597d0e22d7ca5e0c7bba408e3544a5f52bdda15b8",
+  "expanded_sha256": "3f18e6049918f17e220523f51bb6017d012f5d061d7abbe622976338fb5ad01f",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: After create command, you have to send a message to \"C\" (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.84
+}

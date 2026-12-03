@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "3b1efe7d683041ee910e0928a167b77d474485dc69b1956804435a2e401dbc21",
+  "expanded_sha256": "d40a25eb4b2cdc165dbf0b08a9da3d694c01c8d20239d8d4592decc8ec8cc301",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_destroy_after_msg.svg",
+      "bytes": 4911,
+      "sha256": "3fee41393619dde7f5eda56ffba5634ea74ce0728271ccc57ce295d7f5aa8b45"
+    },
+    {
+      "name": "b_destroy_after_group.svg",
+      "bytes": 5448,
+      "sha256": "72ff64ffef72adbcb48a02771c403d39093e3c6f89d30ab6e00d66b1de491bd6"
+    },
+    {
+      "name": "c_destroy_last.svg",
+      "bytes": 3012,
+      "sha256": "7fd73338242fb14ffb8bc674951513b72a5ac9d1bfc01fda97d6a1f2487020d4"
+    },
+    {
+      "name": "d_destroy_unused.svg",
+      "bytes": 4480,
+      "sha256": "4c1d81aee4a06edf35ef75c53057c42d55e53f7bc130e8fce8e41dd823605b4a"
+    },
+    {
+      "name": "e_destroy_twice_rows.svg",
+      "bytes": 6135,
+      "sha256": "0c3fd160e507015b80db547e7f4c6989ef66dd5efe27112160971fc5f7439f10"
+    },
+    {
+      "name": "f_destroy_after_divider.svg",
+      "bytes": 4966,
+      "sha256": "0e598a4ec26a7d2bfc0380daaa8754b747a2fbb7c2aa22fd6a1b45840d832199"
+    },
+    {
+      "name": "g_destroy_after_note.svg",
+      "bytes": 4825,
+      "sha256": "501b4b523c899e783e081f1ab282f98485e97c9e89f3e46a71471470f813a568"
+    },
+    {
+      "name": "h_destroy_in_group.svg",
+      "bytes": 5454,
+      "sha256": "fba29ad2c5b6f3ecbd93fd8625b6bfbb042d31479dce07369c18673337ca5f3a"
+    },
+    {
+      "name": "j_destroy_other_lastmsg.svg",
+      "bytes": 4923,
+      "sha256": "1502344b7cd6741dd39c5fb258297850770f5b74b2753218859f3135ecfbbf59"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.87
+}

@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "309746dc220322cfb416c2430612ac06ad25baa61626bc685dd73c8c624c31b7",
+  "expanded_sha256": "24700870ebde1fb57c63887863bd74b79c7be0e87c263c6cfa4ed23cc7ec0105",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_nested.svg",
+      "bytes": 4680,
+      "sha256": "f639cbbfbf2add2733037fe3ae19ac35a9c856febaeb3e4c0b9c794991bd5d8e"
+    },
+    {
+      "name": "b_flat.svg",
+      "bytes": 4458,
+      "sha256": "31f7518fce5d458fa1a228c8e832f814cc58d9c1eda03820cc50466630a0b632"
+    },
+    {
+      "name": "c_nested_wide_titles.svg",
+      "bytes": 3335,
+      "sha256": "8ab5534124cc79205a68161ff7d73633d6071bee2f3ff66523b85ac769c0caef"
+    },
+    {
+      "name": "d_inner_only.svg",
+      "bytes": 3044,
+      "sha256": "b9a335e4c06d86cf7e55adfd05b7fd1a87f6076748d2a7ace6bb1d167998132b"
+    },
+    {
+      "name": "e_two_levels_deeper.svg",
+      "bytes": 2647,
+      "sha256": "c87c8ce2d2e1be0ad0ea9ccdfb373c9e4d05781a7a437d383537aca9291b1a2e"
+    },
+    {
+      "name": "f_nested_colors.svg",
+      "bytes": 3267,
+      "sha256": "5d768d3da3d67531b4158e378dc629d1d2b6b8035ca315d10a645ed1178aea16"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.84
+}

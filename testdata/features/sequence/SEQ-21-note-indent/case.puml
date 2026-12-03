@@ -1,0 +1,31 @@
+@startuml a_note_tab
+A -> B : x
+note left
+	Payer2 searches registry
+  for details
+endnote
+A -> B : y
+@enduml
+@startuml b_note_notab
+A -> B : x
+note left
+  Payer2 searches registry
+  for details
+endnote
+A -> B : y
+@enduml
+@startuml c_note_tab_endnote
+A -> B : x
+note left
+  line one
+  	line two
+end note
+A -> B : y
+@enduml
+@startuml d_note_tab_only_first
+A -> B : x
+note right
+	one tab
+end note
+A -> B : y
+@enduml

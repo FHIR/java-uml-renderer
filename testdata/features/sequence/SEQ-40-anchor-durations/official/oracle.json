@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "88ac880f0902ea544116f6210e66190c2ec1eba2c01ed2cff3b8284c317f4fc6",
+  "expanded_sha256": "8f21bd662879ec516e2b31a62b8922da58ece8c942c1307990dfec1cb2436beb",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_anchor_rtl.svg",
+      "bytes": 4760,
+      "sha256": "98a012f34bab00d2a6302604ce8e5217e8a4c8b74bf96e08693bae7c0fbea5dd"
+    },
+    {
+      "name": "b_anchor_self.svg",
+      "bytes": 6130,
+      "sha256": "eea10c1888935de3952041b0cb01a41025ce9ee88296779f9ae8cd297ceee934"
+    },
+    {
+      "name": "c_anchor_multiline.svg",
+      "bytes": 5031,
+      "sha256": "78150b7750c6a472e7117a13724e2d79387cf0f5d619b457bae82969409a1777"
+    },
+    {
+      "name": "d_anchor_same_row.svg",
+      "bytes": 5321,
+      "sha256": "43b6060b65292730e14563043f3cf253e9b800471722e3f23ca09b68739acdba"
+    },
+    {
+      "name": "e_anchor_two_pairs.svg",
+      "bytes": 7790,
+      "sha256": "02f0c816c78529db46e45590c3b355c5f03e755e8801f13c7b8ea35cf3de7fc7"
+    },
+    {
+      "name": "f_anchor_no_label.svg",
+      "bytes": 4603,
+      "sha256": "82bdbb9c389fc6dd94f2ea8a3f9ad6555853938094a9fb9b6035a3f75f7a9f57"
+    },
+    {
+      "name": "g_anchor_in_group.svg",
+      "bytes": 5322,
+      "sha256": "707eaf3991526081a572e8c587e3191d40c1ff29c0e12c21afe7e89fbb609c73"
+    },
+    {
+      "name": "h_anchor_notes.svg",
+      "bytes": 4680,
+      "sha256": "c217fe41e542d4e0062ef0b3669cb8e795e4c46d06af9a9804ca9956cb4b6dd1"
+    },
+    {
+      "name": "j_anchor_right_label.svg",
+      "bytes": 6867,
+      "sha256": "bc3803dbd15c7faf540898755aa987a069d2a7e5fe6418d0db247dad2931a34e"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

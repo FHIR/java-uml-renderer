@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "fd55ccc01fb79a72c7ef016d1e3bf749a022eb66b92b54447ed4f43f59058652",
+  "expanded_sha256": "d6325747c9705eef587c4731633b18192b60cd6addb6fb2215a442442d5f0507",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_plain_1_1.svg",
+      "bytes": 7758,
+      "sha256": "e0a6e0769cbd1bd36c95bb88b15c658aef285658d2119f7b6df27dc3bcba26f0"
+    },
+    {
+      "name": "b_2line_1line.svg",
+      "bytes": 7834,
+      "sha256": "4acd9095c3f984d1747a921a4222a52fb18348b427b01f8eb1ded42562149821"
+    },
+    {
+      "name": "c_1line_2line.svg",
+      "bytes": 7860,
+      "sha256": "d756f105ffbab2de7c587b4fd6468505ab2673b79d3ccb3a659e91d2cffab903"
+    },
+    {
+      "name": "d_4line_then_self.svg",
+      "bytes": 6236,
+      "sha256": "a424179d0900bd6efebaacba5213118ee2602167f9da66260c449811f1ab4d39"
+    },
+    {
+      "name": "e_1line_then_self1.svg",
+      "bytes": 5960,
+      "sha256": "10f062530ff3a1ffc22e3dcf69e9cf64329b2a9bc6a3edf7b29a3460b0e6465e"
+    },
+    {
+      "name": "f_self_then_msg.svg",
+      "bytes": 6948,
+      "sha256": "b8ec38f50cb7848e5ea9fe792b334a4863f3d8cd10e3b0f92181a6bf418614fc"
+    },
+    {
+      "name": "g_msg_then_self_other.svg",
+      "bytes": 6972,
+      "sha256": "9250d627066b3c45e649a06cf9ff850b79643bf1d749d1899d929874e693f3a7"
+    },
+    {
+      "name": "h_msg_note.svg",
+      "bytes": 5686,
+      "sha256": "a376e39bf1a110a3a7a3c114afcbb77a3fc334bfd275b986b607c5574443a801"
+    },
+    {
+      "name": "i_msg_msg_self.svg",
+      "bytes": 8435,
+      "sha256": "5511144cb1f1153cfc96c69c200b0da480e9aa0e9d44675de69e2a987ff3d8dd"
+    },
+    {
+      "name": "j_self_two_line_other_1.svg",
+      "bytes": 7102,
+      "sha256": "f15a5ea080400bd04415ee70e752e407d6976e09ca4233e8eb74fae998385206"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}
