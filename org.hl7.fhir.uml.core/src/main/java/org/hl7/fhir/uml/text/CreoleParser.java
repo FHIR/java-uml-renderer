@@ -57,7 +57,7 @@ import org.hl7.fhir.uml.style.Color;
 public final class CreoleParser {
 
   /** Characters that {@code ~} escapes (evidence: DEF-12/a; others are kept with their tilde). */
-  private static final String ESCAPABLE = "*/_-\"<[|#=&{}";
+  private static final String ESCAPABLE = "*/_-\"<[]|#=&{}";
 
   private static final String[] MARKS = {"**", "//", "\"\"", "__", "--", "~~"};
 
@@ -267,7 +267,7 @@ public final class CreoleParser {
     List<Run> line(String s, int depth) {
       List<Run> out = new ArrayList<>();
       if (openLinkSaved != null && depth == 0) {
-        int e = s.indexOf("]]");
+        int e = linkClose(s, 0);
         out.addAll(line(e < 0 ? s : s.substring(0, e), depth + 1));
         if (e >= 0) {
           cur = openLinkSaved;
@@ -343,7 +343,7 @@ public final class CreoleParser {
           }
         }
         if (c == '[' && i + 1 < n && s.charAt(i + 1) == '[' && depth < MAX_LINK_DEPTH) {
-          int end = s.indexOf("]]", i + 2);
+          int end = linkClose(s, i + 2);
           if (end > 0 && link(s.substring(i + 2, end), out, buf, depth)) {
             i = end + 2;
             continue;
@@ -358,6 +358,15 @@ public final class CreoleParser {
       }
       flush(out, buf);
       return merge(out);
+    }
+
+    /** The index of the {@code ]]} that closes a link, skipping a bracket escaped with a tilde; -1 when none. */
+    private static int linkClose(String s, int from) {
+      int e = s.indexOf("]]", from);
+      while (e > 0 && s.charAt(e - 1) == '~') {
+        e = s.indexOf("]]", e + 1);
+      }
+      return e;
     }
 
     private boolean link(String body, List<Run> out, StringBuilder buf, int depth) {

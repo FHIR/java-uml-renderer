@@ -40,8 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class JdkTextMeasurer implements TextMeasurer {
 
-  /** Advance of a tab character, in em (measured on the oracle's output: 27.906 px at 13 px). */
-  public static final double TAB_EM = 27.906 / 13;
+  /** A tab advances the pen by this many spaces (oracle output: 32.906 px at 13 px, a space being 4.113). */
+  public static final int TAB_SPACES = 8;
 
   private static final FontRenderContext FRC = new FontRenderContext(null, true, true);
 
@@ -64,7 +64,8 @@ public final class JdkTextMeasurer implements TextMeasurer {
       for (String part : text.split(String.valueOf(TAB), -1)) {
         w += part.isEmpty() ? 0 : awt(font).getStringBounds(part, FRC).getWidth();
       }
-      return w + TAB_EM * font.size() * (text.length() - text.replace(String.valueOf(TAB), "").length());
+      return w + TAB_SPACES * awt(font).getStringBounds(" ", FRC).getWidth()
+          * (text.length() - text.replace(String.valueOf(TAB), "").length());
     }
     return awt(font).getStringBounds(text, FRC).getWidth();
   }

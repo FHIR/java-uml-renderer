@@ -219,7 +219,7 @@ class TextBlockLayoutTest {
   void aTabEscapeAdvancesThePenAndIsNotDrawn() {
     TextLayout t = layout("a\\tb", Align.LEFT);
     assertEquals(2, t.texts().size());
-    double tab = JdkTextMeasurer.TAB_EM * 14;
+    double tab = JdkTextMeasurer.TAB_SPACES * m.width(" ", f14);
     assertEquals(m.width("a", f14) + tab, t.texts().get(1).x(), 1e-9);
   }
 

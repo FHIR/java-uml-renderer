@@ -181,7 +181,7 @@ public final class CommonCommandParser {
   private void store(String kind, FurnitureText t) {
     switch (kind) {
       case "title":
-        title = t;
+        title = new FurnitureText(titleText(t.text()), t.align(), t.sourceLine());
         break;
       case "header":
         header = t;
@@ -193,6 +193,18 @@ public final class CommonCommandParser {
         caption = t;
         break;
     }
+  }
+
+  /**
+   * A title as the oracle shows it (corpus evidence): one pair of quotes around the whole text is dropped and an en
+   * dash is written as a hyphen.
+   */
+  static String titleText(String text) {
+    String t = text;
+    if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"") && t.indexOf('"', 1) == t.length() - 1) {
+      t = t.substring(1, t.length() - 1);
+    }
+    return t.replace('\u2013', '-');
   }
 
   private void parseScale(int lineNo, String body) {
