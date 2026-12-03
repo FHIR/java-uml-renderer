@@ -695,7 +695,7 @@ final class SequenceLayout {
     if (label != null && number != null) {
       labelH = Math.max(labelH, lh);
     }
-    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel ? 2 * RULE_ARM : 0);
+    double labelW = label == null ? 0 : label.width() + (pm.ruleLabel && number == null ? 2 * RULE_ARM : 0);
     // a numbered message without a label still carries a blank text after the number, which counts (SEQ-17/d)
     double totalW = number == null ? labelW : (numW + 4 + (label == null ? tx.width(" ", msgFont) : labelW));
     boolean below = responseBelow && reversed && !pm.self;

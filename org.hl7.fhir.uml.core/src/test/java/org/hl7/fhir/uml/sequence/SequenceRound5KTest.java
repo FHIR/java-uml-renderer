@@ -144,4 +144,15 @@ class SequenceRound5KTest {
     assertTrue(secondLifeline(plain) - firstLifeline(plain) > secondLifeline(noted) - firstLifeline(noted) + 10,
         "the frame clearance applies without the note only");
   }
+
+  @Test
+  void numberedDottedRuleLabelKeepsItsTextWhereAPlainLabelWould() {
+    String ruled = svg("autonumber\nA -> B : ..some text..");
+    String plain = svg("autonumber\nA -> B : some text");
+    Pattern p = Pattern.compile("<text x=\"([-0-9.]+)\"[^>]*>some text</text>");
+    Matcher a = p.matcher(ruled);
+    Matcher b = p.matcher(plain);
+    assertTrue(a.find() && b.find());
+    assertEquals(Double.parseDouble(b.group(1)), Double.parseDouble(a.group(1)), 0.01);
+  }
 }

@@ -644,6 +644,10 @@ final class SequenceDrawing {
       if (m.ruleLabel) {
         double base = top + SeqText.firstBaseline(lab) - 4.413;
         double w = lab.width();
+        if (m.number != null) {
+          // a numbered message puts the left rule in the gap after the number: the text keeps its place (corpus Zorgviewer-seq-2)
+          lx -= SequenceLayout.RULE_ARM;
+        }
         kids.add(new Line(lx, base, lx + SequenceLayout.RULE_ARM, base, Stroke.dashed(color, 1, 1, 2)));
         kids.add(new Line(lx + SequenceLayout.RULE_ARM + w, base, lx + 2 * SequenceLayout.RULE_ARM + w, base,
             Stroke.dashed(color, 1, 1, 2)));
