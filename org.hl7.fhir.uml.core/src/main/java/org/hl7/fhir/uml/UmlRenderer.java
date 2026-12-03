@@ -32,6 +32,8 @@ import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
+import org.hl7.fhir.uml.graph.object.ObjectParseResult;
+import org.hl7.fhir.uml.graph.object.ObjectParser;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParser;
 import org.hl7.fhir.uml.graph.state.StateParseResult;
@@ -236,6 +238,23 @@ public final class UmlRenderer {
           "Class diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
       }
       case ERROR -> issues.addAll(c.issues());
+      default -> {
+        return objectBlock(pr, lim, block, issues);
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Object diagrams (the class parser leaves them: decision 1000) are parsed but not drawn yet. Returns true when
+   * the block is one, with the parse error or the "not yet supported" error added to {@code issues}.
+   */
+  private static boolean objectBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+    ObjectParseResult o = ObjectParser.parse(pr, lim);
+    switch (o.outcome()) {
+      case OBJECT -> issues.add(Issue.error(block.file(), block.startLine(),
+          "Object diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+      case ERROR -> issues.addAll(o.issues());
       default -> {
         return false;
       }

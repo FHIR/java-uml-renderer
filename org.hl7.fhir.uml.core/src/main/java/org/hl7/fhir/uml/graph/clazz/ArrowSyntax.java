@@ -38,7 +38,7 @@ import org.hl7.fhir.uml.style.Color;
  * that may be interrupted by a direction word, a {@code [style]} in brackets or a lollipop {@code (0)}. Which glyph
  * may stand at which end is part of the grammar ({@code <|--} is an arrow, {@code |>--} is not).
  */
-final class ArrowSyntax {
+public final class ArrowSyntax {
 
   private static final String LEFT = "(?:<\\||<<|<|\\*|\\}o|\\}\\||\\|\\||\\|o|o\\||\\(\\)|\\(|o|\\+|#|x|\\^|0|\\}|\\{)";
   private static final String RIGHT = "(?:\\|>|>>|>|\\*|o\\{|\\|\\{|o\\||\\|\\||\\|o|\\(\\)|\\(|o|\\+|#|x|\\^|0|\\{|\\})";
@@ -67,12 +67,12 @@ final class ArrowSyntax {
    * @param rightLollipop the right glyph is exactly {@code ()}
    * @param error        non-null when the arrow is well formed but its style is not (a colour that is not one)
    */
-  record Scan(int end, End leftEnd, End rightEnd, boolean dotted, int length, Direction direction, boolean hidden,
+  public record Scan(int end, End leftEnd, End rightEnd, boolean dotted, int length, Direction direction, boolean hidden,
       boolean norank, Style style, boolean leftLollipop, boolean rightLollipop, String error) {
   }
 
   /** Scans an arrow starting exactly at {@code from}; empty if the text there is not one. */
-  static Optional<Scan> scan(String t, int from) {
+  public static Optional<Scan> scan(String t, int from) {
     Matcher m = ARROW.matcher(t);
     m.region(from, t.length());
     // The regex is greedy; the end must be at a boundary (blank, quote, bracket, name start or end of text).
