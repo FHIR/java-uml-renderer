@@ -251,6 +251,13 @@ class SequenceRendererTest {
     assertEquals(width(direct), width(plain), 0.01);
   }
 
+  @Test
+  void aBarOpenedRightAfterASelfMessageWidensItLikeTheShortcut() {
+    String later = svg("A -> B : x\nA -> A : self\nactivate A\nA -> B : y");
+    String shortcut = svg("A -> B : x\nA -> A ++ : self\nA -> B : y");
+    assertEquals(width(shortcut), width(later), 0.01);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());

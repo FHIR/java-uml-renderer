@@ -871,6 +871,18 @@ final class SequenceLayout {
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
               + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)));
         }
+        if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && lastMessage.y == y
+            && !lastMessage.reversed && !lastMessage.hidden) {
+          // a bar opened right after a self message: the loop and label move 5 right, as for 'A -> A ++'
+          lastMessage.srcLevelAfter = stacks.get(i).size();
+          double x0off = lastMessage.srcLevel > 0 ? 5 * lastMessage.srcLevel : 0;
+          double loop = 42 + (lastMessage.srcLevelAfter > lastMessage.srcLevel ? 5 : 0);
+          double need = Math.max(x0off + loop + 8, x0off + 7 + lastMessage.labelWidth + 7);
+          lastMessage.selfNeed = need;
+          if (i + 1 < n) {
+            constraints.add(new Constraint(i, i + 1, need));
+          }
+        }
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
         callStack.push(new int[] {i, caller < 0 ? i : caller});
       }
