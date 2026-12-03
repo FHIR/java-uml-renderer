@@ -283,22 +283,22 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | Spec |
-| ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | Spec |
-| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | Spec |
-| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | Spec |
-| ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | Spec |
-| ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | Spec |
-| ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | Spec |
-| ACT-08 | Swimlanes `\|Name\|`, coloured | 6 (the survey's 97 is mostly Creole tables) | Changes the whole layout when present. | P2 | Spec |
-| ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | Spec |
-| ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | Spec |
-| ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | Spec |
-| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | Spec |
-| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | Spec |
-| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | Spec |
-| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | Spec |
-| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | Spec |
+| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | In progress |
+| ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | In progress |
+| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | In progress |
+| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | In progress |
+| ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | In progress |
+| ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | In progress |
+| ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | In progress |
+| ACT-08 | Swimlanes `\|Name\|`, coloured | 6 (the survey's 97 is mostly Creole tables) | Changes the whole layout when present. | P2 | In progress |
+| ACT-09 | `partition`, `group`, `package`, `rectangle` blocks | 6 / 3 | — | P2 | In progress |
+| ACT-10 | Arrows `->`, `-> label;`, `-[#color,dashed]->` | styling 4 | — | P1 | In progress |
+| ACT-11 | `detach`, `kill` | 7 / 3, 1 | — | P2 | In progress |
+| ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | In progress |
+| ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | In progress |
+| ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | In progress |
+| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | In progress |
+| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | In progress |
 
 ## 12. Activity diagrams, old syntax — 8 files, 5 repos (M4)
 

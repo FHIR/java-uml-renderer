@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:348px;height:233px;background:#FFF;" width="348px" height="233px" viewBox="0 0 348 233" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="139.91" cy="53.496" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="26.8" y="83.496" width="226.221" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36.8" y="105.098" fill="#000" font-size="12" textLength="206.221">Wide action with a rather long label</text>
+<rect x="276.629" y="137.629" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="286.629" y="159.231" fill="#000" font-size="12">B</text>
+<ellipse cx="290.08" cy="202.762" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="290.08" cy="202.762" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="20" y1="17.297" x2="20" y2="213.762" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="258.221" y1="17.297" x2="258.221" y2="213.762" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="320.34" y1="17.297" x2="320.34" y2="213.762" style="stroke:#000;stroke-width:1.5;"/>
+<text x="113.051" y="34.699" fill="#000" font-size="18" textLength="52.119">Lane1</text>
+<text x="263.221" y="34.699" fill="#000" font-size="18" textLength="52.119">Lane2</text>
+<line x1="139.91" y1="63.496" x2="139.91" y2="83.496" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="135.91,73.496,139.91,83.496,143.91,73.496,139.91,77.496" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="139.91" y1="117.629" x2="139.91" y2="122.629" style="stroke:#181818;stroke-width:1;"/>
+<line x1="139.91" y1="122.629" x2="290.08" y2="122.629" style="stroke:#181818;stroke-width:1;"/>
+<line x1="290.08" y1="122.629" x2="290.08" y2="137.629" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="286.08,127.629,290.08,137.629,294.08,127.629,290.08,131.629" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="290.08" y1="171.762" x2="290.08" y2="191.762" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="286.08,181.762,290.08,191.762,294.08,181.762,290.08,185.762" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

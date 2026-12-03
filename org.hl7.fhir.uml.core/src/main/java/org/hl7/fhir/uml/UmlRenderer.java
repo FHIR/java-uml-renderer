@@ -27,6 +27,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.hl7.fhir.uml.activity.ActivityParser;
+import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
@@ -145,6 +147,14 @@ public final class UmlRenderer {
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
+    ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer);
+    if (ar.outcome() != ActivityParser.Outcome.NOT_ACTIVITY) {
+      issues.addAll(ar.issues());
+      for (ActivityRenderer.Page pg : ar.pages()) {
+        images.add(new RenderedImage(name.fileName(pg.index()), pg.svg()));
+      }
+      return;
+    }
     SequenceRenderer.Result r = SequenceRenderer.render(pr, blockLimits, measurer);
     switch (r.outcome()) {
       case SEQUENCE -> {

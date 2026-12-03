@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:809px;height:1908px;background:#FFF;" width="809.111px" height="1908.997px" viewBox="0 0 809 1908" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="381.036" cy="316.059" rx="126.424" ry="126.424" fill="#222" style="stroke:#222;stroke-width:12.642;"/>
+<rect x="202.278" y="695.33" width="357.517" height="431.519" fill="#F1F1F1" style="stroke:#181818;stroke-width:6.321;" rx="158.03" ry="158.03"/>
+<text x="328.702" y="968.425" fill="#000" font-size="151.708">A</text>
+<ellipse cx="381.036" cy="1518.763" rx="139.066" ry="139.066" fill="none" style="stroke:#222;stroke-width:12.642;"/>
+<ellipse cx="381.036" cy="1518.763" rx="75.854" ry="75.854" fill="#222" style="stroke:#222;stroke-width:12.642;"/>
+<line x1="381.036" y1="442.483" x2="381.036" y2="695.33" style="stroke:#181818;stroke-width:12.642;"/>
+<polygon points="330.467,568.906,381.036,695.33,431.606,568.906,381.036,619.476" fill="#181818" style="stroke:#181818;stroke-width:12.642;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="381.036" y1="1126.85" x2="381.036" y2="1379.697" style="stroke:#181818;stroke-width:12.642;"/>
+<polygon points="330.467,1253.273,381.036,1379.697,431.606,1253.273,381.036,1303.843" fill="#181818" style="stroke:#181818;stroke-width:12.642;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

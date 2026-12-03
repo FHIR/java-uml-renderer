@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:367px;height:151px;background:#FFF;" width="367px" height="151px" viewBox="0 0 367 151" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="30.14" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26" y="76.602" fill="#000" font-size="12">A</text>
+<path d="M64.279,59.411 L64.279,68.066 L44.279,72.066 L64.279,76.066 L64.279,84.722 A0,0,0,0,0,64.279,84.722 L347.044,84.722 A0,0,0,0,0,347.044,84.722 L347.044,69.411 L337.044,59.411 L64.279,59.411" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M337.044,59.411 L337.044,69.411 L347.044,69.411 L337.044,59.411" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="70.279" y="76.979" fill="#000" font-size="13" textLength="261.765">a very long note text that goes on and on</text>
+<ellipse cx="30.14" cy="120.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="30.14" cy="120.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="30.14" y1="35" x2="30.14" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="26.14,45,30.14,55,34.14,45,30.14,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="30.14" y1="89.133" x2="30.14" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="26.14,99.133,30.14,109.133,34.14,99.133,30.14,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:151px;height:124px;background:#FFF;" width="151px" height="124px" viewBox="0 0 151 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="17.213" y="16" width="113.369" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="34.807" y="37.602" fill="#000" font-size="12" textLength="85.775">leading spaces</text>
+<rect x="16" y="70.133" width="115.795" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26" y="91.734" fill="#000" font-size="12" textLength="84.404">trailing spaces</text>
+<line x1="73.897" y1="50.133" x2="73.897" y2="70.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="69.897,60.133,73.897,70.133,77.897,60.133,73.897,64.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

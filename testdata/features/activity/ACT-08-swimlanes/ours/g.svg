@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:122px;height:179px;background:#FFF;" width="122px" height="179px" viewBox="0 0 122 179" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="40.94" cy="53.496" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="26.8" y="83.496" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36.8" y="105.098" fill="#000" font-size="12">A</text>
+<ellipse cx="78.079" cy="148.629" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="78.079" cy="148.629" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="20" y1="17.297" x2="20" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="60.279" y1="17.297" x2="60.279" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="94.279" y1="17.297" x2="94.279" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
+<text x="29.65" y="34.699" fill="#000" font-size="18" textLength="20.979">L1</text>
+<text x="66.79" y="34.699" fill="#000" font-size="18" textLength="20.979">L2</text>
+<line x1="40.94" y1="63.496" x2="40.94" y2="83.496" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="36.94,73.496,40.94,83.496,44.94,73.496,40.94,77.496" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="40.94" y1="117.629" x2="40.94" y2="122.629" style="stroke:#181818;stroke-width:1;"/>
+<line x1="40.94" y1="122.629" x2="78.079" y2="122.629" style="stroke:#181818;stroke-width:1;"/>
+<line x1="78.079" y1="122.629" x2="78.079" y2="137.629" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="74.079,127.629,78.079,137.629,82.079,127.629,78.079,131.629" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>
