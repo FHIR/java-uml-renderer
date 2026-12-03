@@ -429,6 +429,15 @@ final class ClassScene {
         gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
       }
     }
+    // a note on a member takes no number but is still placed beside its class (drawn loose, outside any group)
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (!n.member().isEmpty() && !n.onLink() && boxes.containsKey(n.target())) {
+        NoteBox nb = en.getValue();
+        gb.node(new NodeSpec(noteNode(en.getKey()), nb.width, nb.height, null,
+            clusterOf(entities.get(n.target()).group())));
+      }
+    }
     // relations
     List<String> drawn = new ArrayList<>();
     Map<Integer, Integer> linkNote = new HashMap<>();
