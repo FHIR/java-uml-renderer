@@ -114,6 +114,12 @@ final class Placed {
     String idTo;
     int srcLevel;
     int srcLevelAfter;
+    /** A bar was opened on the sender right after this self message (its loop and label already moved). */
+    boolean barOpenedAfter;
+    /** The message sits inside a group frame. */
+    boolean inFrame;
+    /** The innermost frame holding the message, or null. */
+    Frame frame;
     int dstLevel;
     boolean createdTarget;
     double labelWidth;

@@ -644,7 +644,7 @@ public final class SequenceParser {
       }
       List<String> body = List.of();
       if (bodyStart) {
-        body = new ArrayList<>(readUntil(sl, x -> x.strip().equals("]")).stream().map(String::strip).toList());
+        body = new ArrayList<>(readUntil(sl, x -> x.strip().equals("]")).stream().map(x -> x.isBlank() ? "" : x.stripLeading()).toList());
         if (body.isEmpty()) {
           throw new Fail("Internal error: empty participant body", lines.get(i - 1), false);
         }
@@ -955,8 +955,9 @@ public final class SequenceParser {
     // ----------------------------------------------------------------------------------------------- structure
 
     private void divider(String t, SourceLine sl) {
-      String inner = t.substring(2, t.length() - 2).strip();
-      append(new Item.Divider(blankToNull(inner), sl));
+      String raw = t.substring(2, t.length() - 2);
+      String inner = raw.strip();
+      append(new Item.Divider(blankToNull(inner), !inner.isEmpty() && raw.endsWith(" "), sl));
     }
 
     private void delay(String t, SourceLine sl) {

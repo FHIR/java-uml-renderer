@@ -236,6 +236,11 @@ final class SequenceDrawing {
     }
     List<Double> blanks = new ArrayList<>();
     for (int i = 1; i < bases.size(); i++) {
+      final double lo = bases.get(i - 1);
+      final double hi = bases.get(i);
+      if (l.rules().stream().anyMatch(r -> r.y() > lo && r.y() < hi)) {
+        continue; // the gap is a rule, not blank lines
+      }
       int missing = (int) Math.round((bases.get(i) - bases.get(i - 1)) / pitch) - 1;
       for (int k = 1; k <= missing; k++) {
         blanks.add(bases.get(i - 1) + k * pitch);

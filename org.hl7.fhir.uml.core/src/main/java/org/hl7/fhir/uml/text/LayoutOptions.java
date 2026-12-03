@@ -53,7 +53,7 @@ public record LayoutOptions(
   }
 
   public static LayoutOptions of(FontSpec base, Align align) {
-    return new LayoutOptions(base, align, 0, 12, 2, 2, 8);
+    return new LayoutOptions(base, align, 0, 12, 2, 2, 10);
   }
 
   public LayoutOptions withWrapWidth(double w) {
