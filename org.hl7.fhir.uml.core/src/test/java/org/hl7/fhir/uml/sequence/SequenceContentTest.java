@@ -97,8 +97,8 @@ class SequenceContentTest {
   }
 
   @Test
-  void aLeftNoteKeepsThirtyPixelsFromTheLifelineBefore() {
-    String s = svg("A -> B : x\nnote left of B : a long note text here");
+  void aShortLeftNoteKeepsThirtyPixelsFromTheLifelineBefore() {
+    String s = svg("A -> B : x\nB -> C : y\nnote left : a long note text here");
     double lifelineA = attr(s, "line", "x1").get(0);
     Matcher m = Pattern.compile("<path d=\"M([-0-9.]+),").matcher(s);
     assertTrue(m.find());

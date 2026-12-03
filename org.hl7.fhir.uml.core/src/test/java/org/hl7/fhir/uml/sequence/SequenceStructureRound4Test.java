@@ -142,4 +142,60 @@ class SequenceStructureRound4Test {
     List<Double> xs = lifelineXs(s);
     assertEquals((xs.get(0) + xs.get(2)) / 2 - 16, f[0], 0.02);
   }
+
+  private static double textX(String svg, String content) {
+    Matcher m = Pattern.compile("<text (?:[^>]*? )?x=\"([-0-9.]+)\"[^>]*>" + Pattern.quote(content) + "</text>")
+        .matcher(svg);
+    assertTrue(m.find(), content);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void returnOfACircleCallDrawsTheCircleAtTheCaller() {
+    String s = svg("participant A\nparticipant B\nactivate A\nA ->o B : call\nactivate B\nreturn\ndeactivate B");
+    Matcher m = Pattern.compile("<ellipse cx=\"([-0-9.]+)\"").matcher(s);
+    int n = 0;
+    while (m.find()) {
+      n++;
+    }
+    assertEquals(2, n);
+  }
+
+  @Test
+  void autoactivatedSelfMessageKeepsItsMovedLoopWhenClosedAtOnce() {
+    String closed = svg("autoactivate on\nA -> A : x\ndeactivate A");
+    String open = svg("autoactivate on\nA -> A : x");
+    assertEquals(textX(open, "x"), textX(closed, "x"), 0.01);
+  }
+
+  @Test
+  void activateAtTheStartOfAFrameBeginsInsideIt() {
+    String s = svg("A -> B : x\nB -> A : y\ngroup g\nactivate A\nA -> B : z\ndeactivate A\nend");
+    Matcher m = Pattern.compile("<rect x=\"[-0-9.]+\" y=\"([-0-9.]+)\" width=\"[-0-9.]+\" height=\"[-0-9.]+\" fill=\"none\"")
+        .matcher(s);
+    assertTrue(m.find());
+    assertTrue(bars(s).get(0)[0] > Double.parseDouble(m.group(1)), "bar starts inside the frame");
+  }
+
+  @Test
+  void deactivateAfterAMessageOfOthersEndsEightBelowIt() {
+    String s = svg("A -> B : x\nactivate B\nB -> C : y\nC -> A : z\ndeactivate B");
+    String again = svg("A -> B : x\nactivate B\nB -> C : y\ndeactivate B");
+    // one more message B is not in, then 8 below that message's line
+    assertEquals(bars(again).get(0)[1] + 29.311 + 8, bars(s).get(0)[1], 0.05);
+  }
+
+  @Test
+  void noteIndentIsCutByCharactersNotByCommonPrefix() {
+    String s = svg("A -> B : x\nnote right\n  \tfirst\n    second\nend note");
+    assertEquals(textX(s, "first") + 4.113, textX(s, "second"), 0.2);
+  }
+
+  @Test
+  void noteLeftWrittenWithAParticipantTakesNoRoomFromTheFirstLifeline() {
+    String body = "participant A\nparticipant B\nparticipant C\nA -> B : x\nB -> C : y\nnote left of B : a rather long note text that is wider than the gap";
+    List<Double> xs = lifelineXs(svg(body));
+    List<Double> xsShort = lifelineXs(svg(body.replace("note left of B", "note left")));
+    assertTrue(xs.get(1) - xs.get(0) < xsShort.get(1) - xsShort.get(0));
+  }
 }

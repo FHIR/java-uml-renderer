@@ -43,7 +43,7 @@
 <line x1="21.83" y1="197.73" x2="63.83" y2="197.73" style="stroke:#181818;stroke-width:1;"/>
 <line x1="63.83" y1="197.73" x2="63.83" y2="210.73" style="stroke:#181818;stroke-width:1;"/>
 <line x1="22.83" y1="210.73" x2="63.83" y2="210.73" style="stroke:#181818;stroke-width:1;"/>
-<ellipse cx="22.33" cy="210.73" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>
+<ellipse cx="21.33" cy="209.98" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>
 <polygon points="32.83,206.73,22.83,210.73,32.83,214.73,28.83,210.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="28.83" y="192.988" fill="#000" font-size="13" textLength="33.395">circle</text>
 </g>

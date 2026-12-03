@@ -87,6 +87,8 @@ final class SequenceLayout {
   private double lastFrameEndY = Double.NaN;
   /** Where a deactivation lands when a ref or frame ended after the last message, or NaN. */
   private double afterFrameBarY = Double.NaN;
+  /** A frame opened after the last message, so an activation is no longer on that message's row. */
+  private boolean frameOpenedSinceMessage;
   private int pendingReturn = -1;
   private int msgCount;
   private Placed.Message lastMessage;
@@ -642,7 +644,7 @@ final class SequenceLayout {
     pm.toIndex = to;
     pm.leftTip = Tip.NONE;
     pm.rightTip = callHead != null && callHead.head() == Head.THIN && callHead.marker() == Tip.Marker.NONE
-        ? callHead : new Tip(Head.FILLED, Tip.Marker.NONE);
+        ? callHead : new Tip(Head.FILLED, callHead != null && callHead.marker() == Tip.Marker.CIRCLE ? Tip.Marker.CIRCLE : Tip.Marker.NONE);
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
@@ -760,6 +762,7 @@ final class SequenceLayout {
         // a dotted message answering no open call opens no bar (corpus ClientRegistration-dGA)
       } else {
         activate(b, pm.self ? y + 13 : y, null);
+        pm.barOpenedAfter = pm.self; // closing it at once keeps the moved loop (corpus ITI.BasicAudit IUA-processflow)
         int[] call = new int[] {b, a};
         callStack.push(call);
         callTips.put(call, callTip(pm));
@@ -784,6 +787,7 @@ final class SequenceLayout {
     lastMsgY = y;
     lastFrameEndY = Double.NaN;
     afterFrameBarY = Double.NaN;
+    frameOpenedSinceMessage = false;
     lastMessage = pm;
     lastNoteTop = Double.NaN;
     msgCount++;
@@ -995,7 +999,8 @@ final class SequenceLayout {
     }
     switch (l.action()) {
       case ACTIVATE -> {
-        boolean onLastRow = lastMessage != null && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
+        boolean onLastRow = lastMessage != null && !frameOpenedSinceMessage
+            && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
         double y = Double.isNaN(lastMsgY) ? cur + 8 : onLastRow ? lastMsgY : cur + 8;
         boolean afterSelf = onLastRow && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
             && lastMessage.y == y;
@@ -1045,7 +1050,9 @@ final class SequenceLayout {
         }
       }
       case DEACTIVATE -> {
-        deactivateAt(i, !Double.isNaN(afterFrameBarY) ? afterFrameBarY : Double.isNaN(lastMsgY) ? cur : lastMsgY);
+        deactivateAt(i, !Double.isNaN(afterFrameBarY) ? afterFrameBarY : Double.isNaN(lastMsgY) ? cur
+            : lastMsgY + (lastMessage != null && lastMessage.fromIndex != i && lastMessage.toIndex != i
+                && !lastMessage.self ? 8 : 0));
         if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && !lastMessage.reversed
             && !lastMessage.barOpenedAfter && Double.isNaN(lastFrameEndY) && Double.isNaN(afterFrameBarY)
             && lastMessage.srcLevelAfter > stacks.get(i).size()) {
@@ -1269,6 +1276,7 @@ final class SequenceLayout {
     }
     double top = cur + 12;
     f.y1 = top;
+    frameOpenedSinceMessage = true;
     String tabText = g.tabText() == null ? g.kind().name().toLowerCase(Locale.ROOT) : g.tabText();
     if (tabText.isBlank()) {
       f.degenerate = true;
@@ -1569,10 +1577,12 @@ final class SequenceLayout {
         }
         x[i] = Math.max(Math.max(base, minX[i]), fl);
         if (i > 0) {
-          // a note left of a participant starts 30 after the previous lifeline (evidence: corpus notes left of
-          // the second participant)
+          // a short-form note left of the second participant starts 30 after the previous lifeline (evidence: corpus
+          // smp-ig, fhir-cow-ig); one written 'left of X' takes no room from it, nor does one beside a wide first head
+          // (150 or more; corpus davinci-epdx bulk-p2p-exchange, gravitate-health wf-list-full)
           for (NoteSpec ns : noteSpecs) {
-            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1) {
+            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1 && ns.item.shortForm()
+                && out.heads.get(0).width < 150) {
               x[i] = Math.max(x[i], x[i - 1] + 36 + ns.tw + 20);
             }
           }
@@ -2272,7 +2282,8 @@ final class SequenceLayout {
    * spaces (evidence: tab-indented notes in the corpus, a deeper line keeps the difference).
    */
   static String dedent(List<String> lines) {
-    String common = null;
+    // the cut is the smallest indentation in characters (a tab counts one, corpus davinci-epdx credential-consent-flow)
+    int minInd = Integer.MAX_VALUE;
     for (String l : lines) {
       if (l.isBlank()) {
         continue;
@@ -2281,17 +2292,9 @@ final class SequenceLayout {
       while (k < l.length() && (l.charAt(k) == ' ' || l.charAt(k) == '\t')) {
         k++;
       }
-      String ind = l.substring(0, k);
-      if (common == null) {
-        common = ind;
-      } else {
-        int c = 0;
-        while (c < common.length() && c < ind.length() && common.charAt(c) == ind.charAt(c)) {
-          c++;
-        }
-        common = common.substring(0, c);
-      }
+      minInd = Math.min(minInd, k);
     }
+    String common = minInd == Integer.MAX_VALUE ? null : " ".repeat(minInd);
     int cut = common == null ? 0 : common.length();
     StringBuilder sb = new StringBuilder();
     for (int n = 0; n < lines.size(); n++) {
