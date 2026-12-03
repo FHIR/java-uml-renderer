@@ -1,0 +1,961 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.graph.description;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.draw.DisplayTransform;
+import org.hl7.fhir.uml.draw.Markers;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.draw.PathShape;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.shapes.ContainerShapes;
+import org.hl7.fhir.uml.draw.shapes.Shape;
+import org.hl7.fhir.uml.draw.shapes.ShapeKind;
+import org.hl7.fhir.uml.draw.shapes.ShapeStyle;
+import org.hl7.fhir.uml.draw.shapes.Shapes;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.graph.clazz.ClassLook;
+import org.hl7.fhir.uml.graph.clazz.LinkDrawing;
+import org.hl7.fhir.uml.graph.clazz.NoteBox;
+import org.hl7.fhir.uml.graph.clazz.Relation;
+import org.hl7.fhir.uml.layout.Box;
+import org.hl7.fhir.uml.layout.ClusterSpec;
+import org.hl7.fhir.uml.layout.Coord;
+import org.hl7.fhir.uml.layout.EdgeRoute;
+import org.hl7.fhir.uml.layout.EdgeSpec;
+import org.hl7.fhir.uml.layout.Hint;
+import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
+import org.hl7.fhir.uml.layout.LayoutGraph;
+import org.hl7.fhir.uml.layout.LayoutOptions;
+import org.hl7.fhir.uml.layout.LayoutResult;
+import org.hl7.fhir.uml.layout.NodeShape;
+import org.hl7.fhir.uml.layout.NodeSpec;
+import org.hl7.fhir.uml.layout.NoteSpec;
+import org.hl7.fhir.uml.layout.Side;
+import org.hl7.fhir.uml.layout.Size;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextBlockLayout;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * One description diagram turned into a drawing (decision 0810): shapes and clusters sized from the shape library,
+ * the layout graph built like the class scene's (decision 0500 mapping), laid out, and drawn with the oracle's
+ * structural markers (oracle-svg-structure.md) and creation-order numbering.
+ */
+final class DescriptionScene {
+
+  private final DescriptionDiagram d;
+  private final DescriptionLook look;
+  private final ClassLook cl;
+  private final TextMeasurer m;
+  private final Limits limits;
+  private final List<String> problems = new ArrayList<>();
+
+  private final Map<String, Element> byId = new LinkedHashMap<>();
+  private final List<Element> elements = new ArrayList<>();
+  private final Set<String> clusters = new HashSet<>();
+  private final Map<String, Leaf> leaves = new HashMap<>();
+  private final Map<String, ClusterInfo> clusterInfo = new HashMap<>();
+  private final Map<Integer, NoteBox> noteBoxes = new LinkedHashMap<>();
+  private final Map<String, Integer> noteByAlias = new HashMap<>();
+  private final Map<String, Integer> noteLinkCount = new HashMap<>();
+  private final Map<String, Integer> numbers = new HashMap<>();
+  private final Map<Integer, Integer> noteNameNumber = new HashMap<>();
+  private boolean hideStereotype;
+  /** {@code url of X is [[...]]} lines: the link text by element name. */
+  private final Map<String, String> urls = new HashMap<>();
+
+  /** A shaped leaf element: the shape and its label. */
+  private record Leaf(Element element, Shape shape, Label label, double width, double height) {
+  }
+
+  /** The label block of an element: stereotype lines over the name lines. */
+  private record Label(TextLayout stereo, TextLayout name, double width, double height) {
+  }
+
+  /** A container drawn as a cluster. */
+  private record ClusterInfo(TextLayout title, TextLayout stereo, ContainerShapes.ContainerKind kind) {
+  }
+
+  DescriptionScene(DescriptionDiagram d, DescriptionLook look, TextMeasurer m, Limits limits) {
+    this.d = d;
+    this.look = look;
+    this.cl = look.base();
+    this.m = m;
+    this.limits = limits;
+    for (Element e : d.elements()) {
+      if (e.kind() == ElementKind.PORT) {
+        continue;
+      }
+      elements.add(e);
+      byId.put(e.id(), e);
+    }
+    for (Directive dv : d.directives()) {
+      if (dv.keyword().equals("url")) {
+        for (String l : dv.lines()) {
+          java.util.regex.Matcher um = java.util.regex.Pattern
+              .compile("(?i)^url\\s+(?:of|for)\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]\\s*$").matcher(l.strip());
+          if (um.matches()) {
+            urls.put(um.group(1), um.group(2));
+          }
+        }
+      }
+      if (dv.keyword().equals("hide") || dv.keyword().equals("show")) {
+        for (String l : dv.lines()) {
+          if (l.strip().toLowerCase(Locale.ROOT).matches("(hide|show)\\s+(<<.*>>\\s+)?stereotypes?")) {
+            hideStereotype = l.strip().toLowerCase(Locale.ROOT).startsWith("hide");
+          }
+        }
+      }
+    }
+  }
+
+  List<Issue> issues(String file) {
+    List<Issue> out = new ArrayList<>();
+    for (String p : problems) {
+      out.add(Issue.warning(file, 0, p));
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ numbering
+
+  private record Event(int line, int kind, int seq, String key) {
+  }
+
+  private static int line(org.hl7.fhir.uml.source.SourceLine sl) {
+    return sl == null ? Integer.MAX_VALUE : sl.line();
+  }
+
+  private static int sourceLine(org.hl7.fhir.uml.source.SourceLine sl) {
+    return sl == null ? 0 : Math.max(0, sl.line() - 1);
+  }
+
+  /** The oracle numbers elements, containers, links and notes with one counter in creation order (class scene). */
+  private void number() {
+    List<Event> ev = new ArrayList<>();
+    int s = 0;
+    for (Element e : elements) {
+      ev.add(new Event(line(e.source()), clusters.contains(e.id()) ? 0 : 1, s++, "e:" + e.id()));
+    }
+    for (int i = 0; i < d.links().size(); i++) {
+      ev.add(new Event(line(d.links().get(i).source()), 2, s++, "r:" + i));
+    }
+    for (int i = 0; i < d.notes().size(); i++) {
+      ev.add(new Event(line(d.notes().get(i).source()), 3, s++, "n:" + i));
+    }
+    ev.sort((a, b) -> a.line() != b.line() ? Integer.compare(a.line(), b.line())
+        : a.kind() != b.kind() ? Integer.compare(a.kind(), b.kind()) : Integer.compare(a.seq(), b.seq()));
+    int n = 1;
+    for (Event e : ev) {
+      if (e.key().startsWith("n:")) {
+        int idx = Integer.parseInt(e.key().substring(2));
+        Note note = d.notes().get(idx);
+        if (note.alias().isEmpty()) {
+          noteNameNumber.put(idx, n++);
+        }
+        numbers.put(e.key(), n++);
+        if (!note.target().isEmpty() || note.onLink()) {
+          n++;
+        }
+      } else {
+        if (e.key().startsWith("r:") && inverted(d.links().get(Integer.parseInt(e.key().substring(2))))) {
+          n++;
+        }
+        numbers.put(e.key(), n++);
+      }
+    }
+  }
+
+  /** An up or left link is stored the other way round by the oracle: one more number, ends swapped. */
+  private static boolean inverted(Link l) {
+    return l.direction() == Direction.UP || l.direction() == Direction.LEFT;
+  }
+
+  // ------------------------------------------------------------------ labels and shapes
+
+  private static String norm0(String s) {
+    return s == null ? "" : s.replace("<<", "«").replace(">>", "»");
+  }
+
+  private static final String NBSP = "\u00A0";
+
+  /**
+   * The text of a name: {@code \n}, {@code \l} and {@code \r} break lines, and an empty line draws a space of its own
+   * (a no-break space until drawing) while a line of only spaces draws nothing (corpus fhir-cow-ig, ch-emr).
+   */
+  private static String text(String s) {
+    if (s == null) {
+      return "";
+    }
+    String[] lines = s.split("\\\\[nlr]|\n", -1);
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < lines.length; i++) {
+      sb.append(i > 0 ? "\n" : "").append(lines.length > 1 && lines[i].isEmpty() ? NBSP : lines[i]);
+    }
+    return sb.toString();
+  }
+
+  /**
+   * Text drawn with the blank-line rule of {@link #text(String)}: a line that is only spaces draws nothing, an empty
+   * line draws one space.
+   */
+  private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill) {
+    List<org.hl7.fhir.uml.draw.Element> els = TextDrawing.draw(t, x, y, fill, m);
+    java.util.Set<Double> inked = new HashSet<>();
+    for (org.hl7.fhir.uml.draw.Element e : els) {
+      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && !r.text().isBlank()) {
+        inked.add(r.y());
+      }
+    }
+    List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
+    for (org.hl7.fhir.uml.draw.Element e : els) {
+      if (e instanceof org.hl7.fhir.uml.draw.TextRun r) {
+        if (r.text().equals(NBSP)) {
+          out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), " ", r.fontFamily(), r.fontSize(), r.fill(),
+              r.bold(), r.italic(), r.decoration(), Double.NaN));
+          continue;
+        }
+        if (r.text().isBlank() && !inked.contains(r.y())) {
+          continue;
+        }
+      }
+      out.add(e);
+    }
+    return out;
+  }
+
+  /** Closes the styles a body line leaves open: the oracle ends them with the line. */
+  private static String closeTags(String line) {
+    java.util.Deque<String> open = new java.util.ArrayDeque<>();
+    java.util.regex.Matcher mt = java.util.regex.Pattern.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>")
+        .matcher(line);
+    while (mt.find()) {
+      if (mt.group(1).isEmpty()) {
+        open.push(mt.group(2));
+      } else if (!open.isEmpty() && open.peek().equals(mt.group(2))) {
+        open.pop();
+      }
+    }
+    StringBuilder sb = new StringBuilder(line);
+    while (!open.isEmpty()) {
+      sb.append("</").append(open.pop()).append('>');
+    }
+    return sb.toString();
+  }
+
+  private Label label(Element e) {
+    FontSpec f = look.font(e);
+    Align align = e.bracketBody() ? Align.LEFT : look.align();
+    org.hl7.fhir.uml.text.LayoutOptions opts = org.hl7.fhir.uml.text.LayoutOptions.of(f, align);
+    TextLayout name;
+    if (e.bracketBody()) {
+      List<String> body = new ArrayList<>();
+      for (String l : e.body()) {
+        body.add(closeTags(l));
+      }
+      name = TextBlockLayout.layout(CreoleParser.parse(String.join("\n", body)), m, opts);
+    } else if (e.display().isBlank()) {
+      // a label of only spaces: no text at all, a bare 20 x 20 box (corpus bvdh jwg-api, C_Hidden)
+      name = new TextLayout(0, 0, List.of(), List.of(), List.of());
+    } else {
+      name = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m, opts);
+    }
+    TextLayout stereo = null;
+    if (!hideStereotype && !e.stereotypes().isEmpty()) {
+      StringBuilder sb = new StringBuilder();
+      for (String st : e.stereotypes()) {
+        sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+      }
+      stereo = TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
+          org.hl7.fhir.uml.text.LayoutOptions.of(look.stereotypeFont(e), Align.CENTER));
+    }
+    double w = Math.max(name.width(), stereo == null ? 0 : stereo.width());
+    double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
+    if (minW > 0 && (e.kind() == ElementKind.AGENT || e.kind() == ElementKind.RECTANGLE)) {
+      w = Math.max(w, minW);
+    }
+    double h = name.height() + (stereo == null ? 0 : stereo.height());
+    return new Label(stereo, name, w, h);
+  }
+
+  private static ShapeKind shapeKind(ElementKind k) {
+    return switch (k) {
+      case AGENT, RECTANGLE, ARCHIMATE, PORT -> ShapeKind.RECTANGLE;
+      case COMPONENT -> ShapeKind.COMPONENT;
+      case NODE -> ShapeKind.NODE;
+      case CLOUD -> ShapeKind.CLOUD;
+      case FOLDER, PACKAGE -> ShapeKind.FOLDER;
+      case FRAME -> ShapeKind.FRAME;
+      case DATABASE -> ShapeKind.DATABASE;
+      case CARD -> ShapeKind.CARD;
+      case STORAGE -> ShapeKind.STORAGE;
+      case ARTIFACT -> ShapeKind.ARTIFACT;
+      case FILE -> ShapeKind.FILE;
+      case COLLECTIONS -> ShapeKind.COLLECTIONS;
+      case QUEUE -> ShapeKind.QUEUE;
+      case STACK -> ShapeKind.STACK;
+      case ACTOR -> ShapeKind.ACTOR;
+      case USECASE -> ShapeKind.USECASE;
+      case INTERFACE, CIRCLE -> ShapeKind.INTERFACE;
+      case PERSON -> ShapeKind.PERSON;
+      case HEXAGON, LABEL -> ShapeKind.LABEL;
+      case BOUNDARY -> ShapeKind.BOUNDARY;
+      case CONTROL -> ShapeKind.CONTROL;
+      case ENTITY -> ShapeKind.ENTITY;
+      case ACTION -> ShapeKind.ACTION;
+      case PROCESS -> ShapeKind.PROCESS;
+    };
+  }
+
+  private static ContainerShapes.ContainerKind containerKind(ElementKind k) {
+    return switch (k) {
+      case CARD -> ContainerShapes.ContainerKind.CARD;
+      case STORAGE -> ContainerShapes.ContainerKind.STORAGE;
+      case ARTIFACT -> ContainerShapes.ContainerKind.ARTIFACT;
+      case COMPONENT -> ContainerShapes.ContainerKind.COMPONENT;
+      case FRAME -> ContainerShapes.ContainerKind.FRAME;
+      case PACKAGE -> ContainerShapes.ContainerKind.PACKAGE;
+      case FOLDER -> ContainerShapes.ContainerKind.FOLDER;
+      case NODE -> ContainerShapes.ContainerKind.NODE;
+      case DATABASE -> ContainerShapes.ContainerKind.DATABASE;
+      case FILE -> ContainerShapes.ContainerKind.FILE;
+      case QUEUE -> ContainerShapes.ContainerKind.QUEUE;
+      case STACK -> ContainerShapes.ContainerKind.STACK;
+      case HEXAGON -> ContainerShapes.ContainerKind.HEXAGON;
+      case ACTION -> ContainerShapes.ContainerKind.ACTION;
+      case PROCESS -> ContainerShapes.ContainerKind.PROCESS;
+      default -> ContainerShapes.ContainerKind.RECTANGLE;
+    };
+  }
+
+  /** The container keyword an element is drawn as: a package follows {@code skinparam packageStyle}. */
+  private ElementKind effective(Element e) {
+    if (e.kind() != ElementKind.PACKAGE) {
+      return e.kind();
+    }
+    return switch (look.packageStyle()) {
+      case "rectangle", "rect" -> ElementKind.RECTANGLE;
+      case "folder" -> ElementKind.FOLDER;
+      case "frame" -> ElementKind.FRAME;
+      case "cloud" -> ElementKind.CLOUD;
+      case "database" -> ElementKind.DATABASE;
+      case "node" -> ElementKind.NODE;
+      case "card" -> ElementKind.CARD;
+      case "storage" -> ElementKind.STORAGE;
+      case "artifact" -> ElementKind.ARTIFACT;
+      case "file" -> ElementKind.FILE;
+      default -> ElementKind.PACKAGE;
+    };
+  }
+
+  private Leaf leaf(Element e) {
+    Label lb = label(e);
+    ShapeStyle st = look.shape(e, lb.stereo() != null);
+    Shape s = Shapes.entity(shapeKind(e.kind()), lb.width(), lb.height(), st);
+    if (e.kind() == ElementKind.PACKAGE) {
+      // an empty package without braces: the tab holds the (bold) alias, the quoted label is the body text
+      // (spec 4.6, CMP-04/p: tab 25.5 wider than the alias, body 17 below the tab)
+      TextLayout tt = TextBlockLayout.layout(CreoleParser.parseLabel(text(e.id().substring(e.id().lastIndexOf('.') + 1))),
+          m, org.hl7.fhir.uml.text.LayoutOptions.of(look.containerFont(e), Align.LEFT));
+      boolean named = !text(norm0(e.display())).equals(e.id().substring(e.id().lastIndexOf('.') + 1));
+      double bodyW = named ? lb.width() : 0;
+      double bodyH = named ? lb.height() : 0;
+      double w = Math.max(bodyW, tt.width() + 12.5) + 30;
+      double h = 22.488 + bodyH + 17;
+      ContainerShapes.Outline o = ContainerShapes.outline(ContainerShapes.ContainerKind.PACKAGE, w, h,
+          tt.width() + 12.5, st.fill(), st.line(), 2.5);
+      List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>(o.elements());
+      els.addAll(TextDrawing.draw(tt, 10, 12.953, look.containerTextColour(e), m));
+      s = new Shape(w, h, els, 10, 29.488, false, false);
+      lb = named ? lb : new Label(null, TextBlockLayout.layout(CreoleParser.parseLabel(""), m,
+          org.hl7.fhir.uml.text.LayoutOptions.of(look.font(e), Align.LEFT)), 0, 0);
+    }
+    return new Leaf(e, s, lb, s.width(), s.totalHeight(lb.height()));
+  }
+
+  // ------------------------------------------------------------------ building
+
+  Body build() {
+    Map<String, List<Element>> kids = new HashMap<>();
+    for (Element e : elements) {
+      kids.computeIfAbsent(e.parent(), k -> new ArrayList<>()).add(e);
+    }
+    for (Element e : elements) {
+      if (kids.containsKey(e.id())) {
+        clusters.add(e.id());
+      }
+    }
+    number();
+    for (int i = 0; i < d.notes().size(); i++) {
+      Note n = d.notes().get(i);
+      noteBoxes.put(i, new NoteBox(n.lines(), n.colour(), null, cl, m));
+      if (!n.alias().isEmpty()) {
+        noteByAlias.put(n.alias(), i);
+      }
+    }
+    LayoutGraph.Builder gb = LayoutGraph.builder();
+    List<String> order = new ArrayList<>(numbers.keySet());
+    order.removeIf(k -> k.startsWith("r:"));
+    order.sort((a, b) -> Integer.compare(numbers.get(a), numbers.get(b)));
+    for (String k : order) {
+      if (k.startsWith("e:")) {
+        Element e = byId.get(k.substring(2));
+        if (e == null) {
+          continue;
+        }
+        if (clusters.contains(e.id())) {
+          gb.cluster(clusterSpec(e));
+        } else {
+          Leaf lf = leaf(e);
+          leaves.put(e.id(), lf);
+          NodeShape ns = e.kind() == ElementKind.USECASE ? NodeShape.ELLIPSE : NodeShape.RECTANGLE;
+          gb.node(new NodeSpec("e:" + e.id(), lf.width(), lf.height(), ns, clusterOf(e.parent())));
+        }
+      } else {
+        int idx = Integer.parseInt(k.substring(2));
+        Note n = d.notes().get(idx);
+        if (n.onLink()) {
+          continue;
+        }
+        NoteBox nb = noteBoxes.get(idx);
+        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
+      }
+    }
+    // links
+    Map<Integer, Integer> linkNote = new HashMap<>();
+    for (int i = 0; i < d.notes().size(); i++) {
+      Note n = d.notes().get(i);
+      if (n.onLink() && n.linkIndex() >= 0) {
+        linkNote.put(n.linkIndex(), i);
+      }
+    }
+    for (Link l : d.links()) {
+      for (String id : List.of(l.from(), l.to())) {
+        String nn = node(id);
+        if (nn != null && nn.startsWith("n:")) {
+          noteLinkCount.merge(nn, 1, Integer::sum);
+        }
+      }
+    }
+    List<Integer> drawn = new ArrayList<>();
+    for (int i = 0; i < d.links().size(); i++) {
+      addEdge(gb, i, d.links().get(i), linkNote.get(i), drawn);
+    }
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink() || n.target().isEmpty()) {
+        continue;
+      }
+      String t = target(n.target());
+      if (t == null) {
+        continue;
+      }
+      Side side = switch (n.side()) {
+        case "left" -> Side.LEFT;
+        case "top" -> Side.TOP;
+        case "bottom" -> Side.BOTTOM;
+        default -> Side.RIGHT;
+      };
+      gb.note(new NoteSpec(noteNode(en.getKey()), t, side));
+    }
+    LayoutGraph graph = gb.build();
+    problems.addAll(graph.issues());
+    LayoutOptions opt = LayoutOptions.defaults()
+        .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
+            : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
+    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
+    if (nodesep >= 1) {
+      opt = opt.withNodeSep(nodesep);
+    }
+    double ranksep = look.resolver().number("ranksep", Selector.NONE).orElse(-1);
+    if (ranksep >= 1) {
+      opt = opt.withRankSep(ranksep);
+    }
+    if (limits != null) {
+      opt = opt.withBudget(limits.layoutBudget());
+    }
+    LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt);
+    if (lr.degraded()) {
+      problems.add("the layout time budget ran out; a simpler layout was used");
+    }
+    return draw(lr, drawn, linkNote);
+  }
+
+  private ClusterSpec clusterSpec(Element e) {
+    FontSpec f = look.containerFont(e);
+    TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
+    ContainerShapes.ContainerKind ck = containerKind(effective(e));
+    TextLayout stereo = null;
+    if (!hideStereotype && !e.stereotypes().isEmpty()) {
+      StringBuilder sb = new StringBuilder();
+      for (String st : e.stereotypes()) {
+        sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+      }
+      stereo = TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
+          org.hl7.fhir.uml.text.LayoutOptions.of(look.stereotypeFont(e), Align.CENTER));
+    }
+    clusterInfo.put(e.id(), new ClusterInfo(t, stereo, ck));
+    double th = Math.max(t.height(), 16.488);
+    double top = 26.5 + th + (stereo == null ? 0 : stereo.height());
+    double side = 16;
+    double bottom = 16;
+    if (ck == ContainerShapes.ContainerKind.NODE) {
+      top += 9;
+      side += 10;
+      bottom += 4;
+    } else if (ck == ContainerShapes.ContainerKind.DATABASE) {
+      top += 15;
+    }
+    String parent = e.parent().isEmpty() || !clusters.contains(e.parent()) ? null : "g:" + e.parent();
+    return new ClusterSpec("g:" + e.id(), parent, top, side, side, bottom, Math.floor(t.width()) + 16, 0);
+  }
+
+  private String clusterOf(String g) {
+    return g == null || g.isEmpty() || !clusters.contains(g) ? null : "g:" + g;
+  }
+
+  /** The container a note is laid out in: its target's, else the one it is written in (class scene). */
+  private String noteGroup(Note n) {
+    if (!n.target().isEmpty()) {
+      Element t = byId.get(n.target());
+      if (t != null) {
+        return t.parent().isEmpty() ? null : t.parent();
+      }
+    }
+    return n.group().isEmpty() ? null : n.group();
+  }
+
+  private String noteNode(int idx) {
+    return "n:" + idx;
+  }
+
+  /** The layout node of a link end: a leaf, a cluster, or a floating note by alias. */
+  private String node(String id) {
+    Integer n = noteByAlias.get(id);
+    if (byId.containsKey(id)) {
+      return (clusters.contains(id) ? "g:" : "e:") + id;
+    }
+    return n == null ? null : noteNode(n);
+  }
+
+  private String target(String id) {
+    return node(id);
+  }
+
+  private TextLayout labelOf(String text) {
+    return LinkDrawing.labelLayout(norm(text), cl, m, Align.LEFT);
+  }
+
+  /** A quoted label loses its quotes; written guillemets show as typographic ones. */
+  private static String norm(String s) {
+    String t = s.strip();
+    if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"")) {
+      t = t.substring(1, t.length() - 1);
+    }
+    return t.replace("<<", "«").replace(">>", "»");
+  }
+
+  private static Size size(TextLayout t) {
+    return new Size(t.width(), t.height());
+  }
+
+  private boolean pointerNote(String node) {
+    return node.startsWith("n:") && noteLinkCount.getOrDefault(node, 0) == 1;
+  }
+
+  private void addEdge(LayoutGraph.Builder gb, int i, Link l, Integer noteIdx, List<Integer> drawn) {
+    String a = node(l.from());
+    String b = node(l.to());
+    if (a == null || b == null) {
+      return;
+    }
+    Size label = null;
+    if (l.label() != null && !l.label().isEmpty()) {
+      label = size(labelOf(l.label()));
+    }
+    if (noteIdx != null) {
+      NoteBox nb = noteBoxes.get(noteIdx);
+      label = new Size(nb.width + 2, nb.height + 6);
+    }
+    Size tail = l.fromLabel() == null || l.fromLabel().isEmpty() ? null : size(labelOf(l.fromLabel()));
+    Size head = l.toLabel() == null || l.toLabel().isEmpty() ? null : size(labelOf(l.toLabel()));
+    Hint hint = l.direction() == null ? Hint.NONE : switch (l.direction()) {
+      case UP -> Hint.UP;
+      case DOWN -> Hint.DOWN;
+      case LEFT -> Hint.LEFT;
+      case RIGHT -> Hint.RIGHT;
+    };
+    boolean noteEnd = pointerNote(a) || pointerNote(b);
+    gb.edge(new EdgeSpec("r" + i, a, b, Math.max(0, l.length() - 1), hint, l.hidden(), noteEnd ? null : label,
+        noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(end(l.leftEnd())),
+        LinkDrawing.inset(end(l.rightEnd()))));
+    if (!l.hidden() && !noteEnd) {
+      drawn.add(i);
+    }
+  }
+
+  private static Relation.End end(LinkEnd e) {
+    return Relation.End.valueOf(e.name());
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  private record Drawn(int group, int num, org.hl7.fhir.uml.draw.Element element) {
+  }
+
+  private int groupOrder(String id) {
+    if (id == null || id.isEmpty()) {
+      return -1;
+    }
+    for (int i = 0; i < elements.size(); i++) {
+      if (elements.get(i).id().equals(id)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  private static String ent(Integer n) {
+    return String.format(Locale.ROOT, "ent%04d", n == null ? 0 : n);
+  }
+
+  private static String qn(String id) {
+    StringBuilder b = new StringBuilder();
+    id.codePoints().forEach(c -> b.append(c < 128 && (Character.isLetterOrDigit(c) || "_ .-".indexOf(c) >= 0)
+        ? (char) c : '.'));
+    return b.toString();
+  }
+
+  private String noteName(int idx) {
+    Note n = d.notes().get(idx);
+    String g = n.group();
+    String prefix = g.isEmpty() ? "" : g + ".";
+    if (!n.alias().isEmpty()) {
+      return prefix + n.alias();
+    }
+    Integer k = noteNameNumber.get(idx);
+    return prefix + "GMN" + (k == null ? idx : k);
+  }
+
+  private Body draw(LayoutResult lr, List<Integer> drawn, Map<Integer, Integer> linkNote) {
+    List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
+    for (Element e : elements) {
+      Box b = lr.clusters().get("g:" + e.id());
+      if (b == null || !clusters.contains(e.id())) {
+        continue;
+      }
+      out.add(drawCluster(e, b, Markers.of("cluster").qualifiedName(qn(e.id())).id(ent(numbers.get("e:" + e.id())))
+          .sourceLine(sourceLine(e.source()))));
+    }
+    List<Drawn> nodes = new ArrayList<>();
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink()) {
+        continue;
+      }
+      Box b = lr.nodes().get(noteNode(en.getKey()));
+      if (b == null) {
+        continue;
+      }
+      Box target = null;
+      if (!n.target().isEmpty()) {
+        String t = target(n.target());
+        if (t != null && !t.startsWith("g:")) {
+          target = lr.nodes().get(t);
+        }
+      } else if (!n.alias().isEmpty()) {
+        target = linkedTarget(n.alias(), lr);
+      }
+      Integer num = numbers.get("n:" + en.getKey());
+      String ng = noteGroup(n);
+      nodes.add(new Drawn(groupOrder(ng == null || !clusters.contains(ng) ? "" : ng), num == null ? 0 : num,
+          en.getValue().draw(b, target, Markers.of("entity").qualifiedName(qn(noteName(en.getKey()))).id(ent(num))
+              .sourceLine(sourceLine(n.source())))));
+    }
+    for (Element e : elements) {
+      Leaf lf = leaves.get(e.id());
+      Box b = lr.nodes().get("e:" + e.id());
+      if (lf == null || b == null) {
+        continue;
+      }
+      Integer num = numbers.get("e:" + e.id());
+      nodes.add(new Drawn(groupOrder(clusters.contains(e.parent()) ? e.parent() : ""), num == null ? 0 : num,
+          drawLeaf(lf, b, Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num))
+              .sourceLine(sourceLine(e.source())))));
+    }
+    nodes.sort((p, q) -> p.group() != q.group() ? Integer.compare(p.group(), q.group())
+        : Integer.compare(p.num(), q.num()));
+    for (Drawn dn : nodes) {
+      out.add(dn.element());
+    }
+    for (int i : drawn) {
+      Link l = d.links().get(i);
+      EdgeRoute route = lr.edges().get("r" + i);
+      if (route == null || route.hidden() || route.path().isEmpty()) {
+        continue;
+      }
+      Integer ln = linkNote.get(i);
+      out.add(drawLink(l, i, route, ln == null ? null : noteBoxes.get(ln)));
+    }
+    // a note on a container is joined by a dashed link
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink() || n.target().isEmpty() || !clusters.contains(n.target())) {
+        continue;
+      }
+      Box nb = lr.nodes().get(noteNode(en.getKey()));
+      Box cb = lr.clusters().get("g:" + n.target());
+      if (nb == null || cb == null) {
+        continue;
+      }
+      int num = numbers.get("n:" + en.getKey()) + 1;
+      PathData p = new PathData();
+      Coord a = border(cb, nb);
+      Coord b = border(nb, cb);
+      p.moveTo(a.x(), a.y()).cubicTo((2 * a.x() + b.x()) / 3, (2 * a.y() + b.y()) / 3, (a.x() + 2 * b.x()) / 3,
+          (a.y() + 2 * b.y()) / 3, b.x(), b.y());
+      Markers mk = Markers.of("link").ends(ent(numbers.get("e:" + n.target())), ent(numbers.get("n:" + en.getKey())))
+          .id("lnk" + num).linkType("association");
+      out.add(new org.hl7.fhir.uml.draw.Group(mk, null, List.of(new PathShape(p, Paint.NONE,
+          Stroke.dashed(look.arrowColour(), look.arrowThickness(), 7, 7)))));
+    }
+    double w = Math.max(1, lr.width());
+    double h = Math.max(1, lr.height());
+    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+  }
+
+  private org.hl7.fhir.uml.draw.Group drawLeaf(Leaf lf, Box b, Markers markers) {
+    Element e = lf.element();
+    List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>(DisplayTransform.translate(lf.shape().elements(),
+        b.x(), b.y()));
+    Shape s = lf.shape();
+    Label lb = lf.label();
+    double bx = s.textCentered() ? b.x() + s.textX() - lb.width() / 2 : b.x() + s.textX();
+    if (s.textCentered()) {
+      // a centred block is centred on the entity box (a wider label widens the box)
+      bx = b.x() + (b.width() - lb.width()) / 2;
+    }
+    double y = b.y() + s.textTop();
+    Paint fill = look.textColour(e);
+    if (lb.stereo() != null && s.textOutside()) {
+      // the figure kinds draw their name first and the stereotype above the figure (CMP-06/f, CMP-08/f)
+      els.addAll(label(lb.name(), e, bx + (lb.width() - lb.name().width()) / 2, y, fill, b, lf));
+      els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, b.y(), fill));
+    } else {
+      if (lb.stereo() != null) {
+        els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, y, fill));
+        y += lb.stereo().height();
+      }
+      els.addAll(label(lb.name(), e, bx + (lb.width() - lb.name().width()) / 2, y, fill, b, lf));
+    }
+    return new org.hl7.fhir.uml.draw.Group(markers, null, LinkDrawing.wrapLink(urlOf(e), els));
+  }
+
+  /**
+   * The name block. In a bracket body the horizontal rules span the box (1 inside each edge) in the outline colour
+   * (CMP-01/e, CMP-02/d).
+   */
+  private List<org.hl7.fhir.uml.draw.Element> label(TextLayout t, Element e, double x, double y, Paint fill, Box b,
+      Leaf lf) {
+    List<org.hl7.fhir.uml.draw.Element> els = drawText(t, x, y, fill);
+    if (!e.bracketBody()) {
+      return els;
+    }
+    List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
+    Paint rulePaint = look.shape(e, false).line().paint();
+    for (org.hl7.fhir.uml.draw.Element el : els) {
+      if (!(el instanceof org.hl7.fhir.uml.draw.Line)) {
+        out.add(el);
+      }
+    }
+    for (TextLayout.RuleLine r : t.rules()) {
+      Stroke st = r.kind() == '.' ? new Stroke(rulePaint, 1, new double[] {1, 2}, false) : Stroke.of(rulePaint, 1);
+      out.add(new org.hl7.fhir.uml.draw.Line(b.x() + 1, y + r.y(), b.right() - 1, y + r.y(), st));
+    }
+    return out;
+  }
+
+  private org.hl7.fhir.uml.draw.Group drawCluster(Element e, Box b, Markers markers) {
+    ClusterInfo ci = clusterInfo.get(e.id());
+    TextLayout title = ci.title();
+    Stroke st = look.containerStroke(e);
+    Paint fill = look.containerFill(e);
+    double rx = look.shape(e, false).rx();
+    List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>();
+    double tx;
+    double ty;
+    if (effective(e) == ElementKind.CLOUD) {
+      Shape s = Shapes.entity(ShapeKind.CLOUD, b.width() - 36, b.height() - 36, look.shape(e, false).withFill(fill)
+          .withLine(st));
+      els.addAll(DisplayTransform.translate(s.elements(), b.x(), b.y()));
+      tx = b.x() + (b.width() - title.width()) / 2;
+      ty = b.y() + 29.769 - 13.535;
+    } else {
+      ContainerShapes.Outline o = ContainerShapes.outline(ci.kind(), b.width(), b.height(), title.width(), fill, st,
+          rx);
+      els.addAll(DisplayTransform.translate(o.elements(), b.x(), b.y()));
+      tx = b.x() + (o.titleCentred() ? o.titleX() - title.width() / 2 : o.titleX());
+      ty = b.y() + o.titleBaseline() - 13.535;
+    }
+    if (ci.stereo() != null) {
+      TextLayout sl = ci.stereo();
+      boolean tabbed = ci.kind() == ContainerShapes.ContainerKind.PACKAGE
+          || ci.kind() == ContainerShapes.ContainerKind.FOLDER;
+      if (tabbed) {
+        els.addAll(drawText(sl, b.x() + 10, b.y() + 26, look.containerTextColour(e)));
+      } else {
+        els.addAll(drawText(sl, b.x() + (b.width() - sl.width()) / 2, ty, look.containerTextColour(e)));
+        ty += sl.height();
+        tx = b.x() + (b.width() - title.width()) / 2;
+      }
+    }
+    els.addAll(drawText(title, tx, ty, look.containerTextColour(e)));
+    return new org.hl7.fhir.uml.draw.Group(markers, null, LinkDrawing.wrapLink(urlOf(e), els));
+  }
+
+  private String urlOf(Element e) {
+    if (!e.url().isEmpty()) {
+      return e.url();
+    }
+    String last = e.id().substring(e.id().lastIndexOf('.') + 1);
+    String u = urls.get(e.id());
+    return u != null ? u : urls.get(last);
+  }
+
+  /** The node a floating note is joined to by a link, for its pointer. */
+  private Box linkedTarget(String alias, LayoutResult lr) {
+    Integer idx = noteByAlias.get(alias);
+    if (idx == null || !pointerNote(noteNode(idx))) {
+      return null;
+    }
+    for (Link l : d.links()) {
+      String other = l.from().equals(alias) ? l.to() : l.to().equals(alias) ? l.from() : null;
+      if (other != null) {
+        String t = node(other);
+        if (t != null) {
+          return t.startsWith("g:") ? lr.clusters().get(t) : lr.nodes().get(t);
+        }
+      }
+    }
+    return null;
+  }
+
+  private String numberKey(String id) {
+    if (byId.containsKey(id)) {
+      return "e:" + id;
+    }
+    Integer n = noteByAlias.get(id);
+    return n == null ? "e:" + id : "n:" + n;
+  }
+
+  private org.hl7.fhir.uml.draw.Group drawLink(Link l, int i, EdgeRoute route, NoteBox note) {
+    String e1 = ent(numbers.get(numberKey(l.from())));
+    String e2 = ent(numbers.get(numberKey(l.to())));
+    Markers mk = (inverted(l) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
+        .id("lnk" + numbers.get("r:" + i));
+    String type = LinkDrawing.linkType(end(l.leftEnd()), end(l.rightEnd()));
+    if (type != null) {
+      mk.linkType(type);
+    }
+    LinkStyle st = l.style();
+    Paint colour = look.arrowColour();
+    if (!st.colour().isEmpty()) {
+      Paint p = ClassLook.parsePaint(st.colour());
+      if (p != null) {
+        colour = p.isGradient() ? Paint.of(p.text()) : p;
+      }
+    }
+    double width = look.arrowThickness();
+    if (st.bold()) {
+      width = 2;
+    }
+    if (st.thickness() > 0) {
+      width = st.thickness();
+    }
+    double[] dash = null;
+    if (l.dotted() || st.dashed()) {
+      dash = new double[] {7, 7};
+    }
+    if (st.dotted()) {
+      dash = new double[] {1, 3};
+    }
+    List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>(
+        LinkDrawing.drawRoute(end(l.leftEnd()), end(l.rightEnd()), route, colour, width, dash));
+    Paint fc = cl.arrowFontColour();
+    if (note != null && route.label() != null) {
+      Box lb = route.label();
+      els.addAll(note.drawPlain(new Box(lb.x() + 2, lb.y() + 3, note.width, note.height)));
+    } else if (l.label() != null && !l.label().isEmpty() && route.label() != null) {
+      els.addAll(LinkDrawing.drawLabel(labelOf(l.label()), route.label().x(), route.label().y(), fc, m));
+    }
+    List<org.hl7.fhir.uml.draw.Element> head = new ArrayList<>();
+    List<org.hl7.fhir.uml.draw.Element> tail = new ArrayList<>();
+    if (l.toLabel() != null && !l.toLabel().isEmpty() && route.headLabel() != null) {
+      head = LinkDrawing.drawLabel(labelOf(l.toLabel()), route.headLabel().x(), route.headLabel().y(), fc, m);
+    }
+    if (l.fromLabel() != null && !l.fromLabel().isEmpty() && route.tailLabel() != null) {
+      tail = LinkDrawing.drawLabel(labelOf(l.fromLabel()), route.tailLabel().x(), route.tailLabel().y(), fc, m);
+    }
+    els.addAll(inverted(l) ? tail : head);
+    els.addAll(inverted(l) ? head : tail);
+    return new org.hl7.fhir.uml.draw.Group(mk, null, els);
+  }
+
+  /** The point on {@code from}'s outline facing {@code to}. */
+  private static Coord border(Box from, Box to) {
+    double cx = to.centerX();
+    double cy = to.centerY();
+    if (to.x() >= from.right()) {
+      return new Coord(from.right(), clamp(cy, from.y(), from.bottom()));
+    }
+    if (to.right() <= from.x()) {
+      return new Coord(from.x(), clamp(cy, from.y(), from.bottom()));
+    }
+    if (to.y() >= from.bottom()) {
+      return new Coord(clamp(cx, from.x(), from.right()), from.bottom());
+    }
+    return new Coord(clamp(cx, from.x(), from.right()), from.y());
+  }
+
+  private static double clamp(double v, double lo, double hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+}

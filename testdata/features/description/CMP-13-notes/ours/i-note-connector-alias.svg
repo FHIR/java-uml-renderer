@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:134px;height:126px;background:#FFF;" width="134px" height="126px" viewBox="0 0 134 126" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="43">
+<rect x="23" y="73" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="33" y="96.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="44">
+<rect x="71" y="73" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="81" y="96.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="N1" id="ent0003" data-source-line="45">
+<path d="M6,12 L6,37.311 L117.905,37.311 L117.905,22 L107.905,12 L6,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M107.905,12 L107.905,22 L117.905,22 L107.905,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16.113" y="29.568" fill="#000" font-size="13" textLength="86.792">floating block</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0001" data-link-type="association" id="lnk4">
+<path d="M56.89,37.311 C55.7,40.285,51.923,49.207,49.751,55.155 C47.579,61.104,44.839,70.026,43.856,73" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="association" id="lnk5">
+<path d="M66.611,37.311 C67.705,40.285,71.108,49.207,73.179,55.155 C75.25,61.104,78.061,70.026,79.037,73" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+</g>
+</g>
+</svg>

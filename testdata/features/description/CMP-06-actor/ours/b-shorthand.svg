@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:196px;height:233px;background:#FFF;" width="196px" height="233px" viewBox="0 0 196 233" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="9">
+<rect x="30" y="32" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="55.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="Alone" id="ent0002" data-source-line="10">
+<ellipse cx="160.397" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M160.397,28 L160.397,55 M147.397,36 L173.397,36 M160.397,55 L147.397,70 M160.397,55 L173.397,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="141" y="85.035" fill="#000" font-size="14" textLength="38.794">Alone</text>
+</g>
+<g class="entity" data-qualified-name="w" id="ent0003" data-source-line="11">
+<ellipse cx="64.417" cy="140" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M64.417,148 L64.417,175 M51.417,156 L77.417,156 M64.417,175 L51.417,190 M64.417,175 L77.417,190" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="205.035" fill="#000" font-size="14" textLength="116.833">Wide Actor Name</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0004" data-source-line="12">
+<ellipse cx="160.568" cy="132" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M160.568,140 L160.568,167 M147.568,148 L173.568,148 M160.568,167 L147.568,182 M160.568,167 L173.568,182" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="143" y="197.035" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="143" y="213.523" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+</g>
+</svg>

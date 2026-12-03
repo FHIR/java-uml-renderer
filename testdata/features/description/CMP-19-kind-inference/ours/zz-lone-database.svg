@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:57px;height:163px;background:#FFF;" width="57px" height="163px" viewBox="0 0 57 163" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="S" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>S</title>
+<rect x="24.5" y="72.488" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="28" y1="72.488" x2="28" y2="90.488" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="S" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="21.23" y="69.535" fill="#000" font-size="14">S</text>
+<path d="M10,20 C10,10,28,10,28,10 C28,10,46,10,46,20 L46,46 C46,56,28,56,28,56 C28,56,10,56,10,46 L10,20" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M10,20 C10,30,28,30,28,30 C28,30,46,30,46,20" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="S" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="21.23" y="104.023" fill="#000" font-size="14">S</text>
+<path d="M10,116.977 C10,106.977,28,106.977,28,106.977 C28,106.977,46,106.977,46,116.977 L46,142.977 C46,152.977,28,152.977,28,152.977 C28,152.977,10,152.977,10,142.977 L10,116.977" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M10,116.977 C10,126.977,28,126.977,28,126.977 C28,126.977,46,126.977,46,116.977" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

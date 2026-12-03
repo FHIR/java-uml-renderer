@@ -41,19 +41,19 @@ import org.hl7.fhir.uml.text.FontSpec;
  * The look of class diagram elements: colours, strokes and fonts from the default look, skinparams (flat, block and
  * stereotype-scoped) and inline colours written on a declaration (class.md sections 1, 9, 11; defaults.md section 6).
  */
-final class ClassLook {
+public final class ClassLook {
 
   static final Paint LINE = Paint.of("#181818");
 
   private final StyleResolver r;
   private final boolean monochrome;
 
-  ClassLook(StyleResolver r) {
+  public ClassLook(StyleResolver r) {
     this.r = r;
     this.monochrome = r.bool("monochrome", Selector.NONE, false);
   }
 
-  StyleResolver resolver() {
+  public StyleResolver resolver() {
     return r;
   }
 
@@ -119,7 +119,7 @@ final class ClassLook {
     return fill("classheaderbackgroundcolor", sel(e.stereotypes()));
   }
 
-  double roundCorner() {
+  public double roundCorner() {
     OptionalDouble v = r.number("roundcorner", Selector.NONE);
     return v.isPresent() && v.getAsDouble() >= 0 ? v.getAsDouble() / 2 : 2.5;
   }
@@ -203,24 +203,24 @@ final class ClassLook {
 
   // ------------------------------------------------------------------ links, notes, packages
 
-  Paint arrowColour(List<Stereotype> st) {
+  public Paint arrowColour(List<Stereotype> st) {
     Paint c = colour("arrowcolor", sel(st));
     return c == null ? LINE : c;
   }
 
-  double arrowThickness() {
+  public double arrowThickness() {
     return r.number("arrowthickness", Selector.NONE).orElse(1);
   }
 
-  FontSpec arrowFont() {
+  public FontSpec arrowFont() {
     return font("arrow", Selector.NONE, 13);
   }
 
-  Paint arrowFontColour() {
+  public Paint arrowFontColour() {
     return fontColour("arrow", Selector.NONE);
   }
 
-  Paint noteFill(String inlineColour) {
+  public Paint noteFill(String inlineColour) {
     if (inlineColour != null && !inlineColour.isEmpty()) {
       Paint p = parsePaint(inlineColour);
       if (p != null) {
@@ -231,17 +231,17 @@ final class ClassLook {
     return p == null ? Paint.of("#FEFFDD") : p;
   }
 
-  Stroke noteStroke() {
+  public Stroke noteStroke() {
     Paint c = colour("notebordercolor", Selector.NONE);
     double w = r.number("noteborderthickness", Selector.NONE).orElse(0.5);
     return Stroke.of(c == null ? LINE : c, w);
   }
 
-  FontSpec noteFont() {
+  public FontSpec noteFont() {
     return font("note", Selector.NONE, 13);
   }
 
-  Paint noteFontColour() {
+  public Paint noteFontColour() {
     return fontColour("note", Selector.NONE);
   }
 
@@ -278,30 +278,30 @@ final class ClassLook {
     return styled ? LINE : Paint.BLACK;
   }
 
-  String packageStyle() {
+  public String packageStyle() {
     return r.string("packagestyle", Selector.NONE).orElse("").strip().toLowerCase(Locale.ROOT);
   }
 
   // ------------------------------------------------------------------ helpers
 
-  FontSpec font(String prefix, Selector s, double dflt) {
+  public FontSpec font(String prefix, Selector s, double dflt) {
     ResolvedFont f = r.font(prefix, s);
     double size = f.size();
     String family = f.name() == null || f.name().isBlank() ? FontSpec.DEFAULT_FAMILY : f.name();
     return new FontSpec(family, size > 0 ? size : dflt, f.bold(), f.italic());
   }
 
-  Paint fontColour(String prefix, Selector s) {
+  public Paint fontColour(String prefix, Selector s) {
     ResolvedFont f = r.font(prefix, s);
     return paint(f.color(), Paint.BLACK);
   }
 
-  Paint fill(String name, Selector s) {
+  public Paint fill(String name, Selector s) {
     Optional<Fill> f = r.fill(name, s);
     return f.map(ClassLook::paint).orElse(null);
   }
 
-  Paint colour(String name, Selector s) {
+  public Paint colour(String name, Selector s) {
     Optional<Fill> f = r.fill(name, s);
     if (f.isEmpty()) {
       return null;
@@ -311,7 +311,7 @@ final class ClassLook {
   }
 
   /** A two-colour gradient becomes a gradient paint; where a plain colour is read it counts as its first colour. */
-  static Paint paint(Fill f) {
+  public static Paint paint(Fill f) {
     Paint first = paint(f.primary(), Paint.NONE);
     if (f instanceof Fill.Gradient g && !first.isNone()) {
       Paint second = paint(g.to(), Paint.NONE);
@@ -326,7 +326,7 @@ final class ClassLook {
     return first;
   }
 
-  static Paint paint(Color c, Paint fallback) {
+  public static Paint paint(Color c, Paint fallback) {
     if (c == null) {
       return fallback;
     }
@@ -338,7 +338,7 @@ final class ClassLook {
   }
 
   /** A colour or gradient as written in the source ({@code #pink}, {@code #red/blue}); null when invalid. */
-  static Paint parsePaint(String text) {
+  public static Paint parsePaint(String text) {
     if (text == null || text.isBlank()) {
       return null;
     }
@@ -354,11 +354,11 @@ final class ClassLook {
    * An inline colour specification written on a declaration: {@code #pink;line:red;line.bold;line.dashed;text:blue},
    * {@code #red/blue}, {@code ##[dashed]red}.
    */
-  record InlineStyle(Paint fill, Paint line, double lineWidth, double[] dash, Paint text) {
+  public record InlineStyle(Paint fill, Paint line, double lineWidth, double[] dash, Paint text) {
 
-    static final InlineStyle NONE = new InlineStyle(null, null, 0, null, null);
+    public static final InlineStyle NONE = new InlineStyle(null, null, 0, null, null);
 
-    static InlineStyle parse(String spec) {
+    public static InlineStyle parse(String spec) {
       if (spec == null || spec.isBlank()) {
         return NONE;
       }
@@ -390,6 +390,11 @@ final class ClassLook {
           Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
           if (v != null) {
             line = v;
+          }
+        } else if (low.startsWith("back:") || low.startsWith("#back:")) {
+          Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
+          if (v != null) {
+            fill = v;
           }
         } else if (low.startsWith("text:") || low.startsWith("#text:")) {
           Paint v = parsePaint(p.substring(p.indexOf(':') + 1));

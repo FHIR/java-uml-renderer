@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:303px;height:150px;background:#FFF;" width="303px" height="150px" viewBox="0 0 303 150" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="113">
+<rect x="49" y="12" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="59" y="35.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="114">
+<text x="192" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="115">
+<text x="232" y="35.535" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="116">
+<text x="6" y="114.535" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="117">
+<text x="179" y="106.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="179" y="123.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="118">
+<text x="240" y="97.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="240" y="114.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="240" y="130.512" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

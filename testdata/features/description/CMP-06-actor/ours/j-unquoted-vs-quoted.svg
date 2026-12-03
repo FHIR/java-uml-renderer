@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:169px;height:216px;background:#FFF;" width="169px" height="216px" viewBox="0 0 169 216" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="58">
+<rect x="18" y="32" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="28" y="55.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="Plain" id="ent0002" data-source-line="59">
+<ellipse cx="135.126" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M135.126,28 L135.126,55 M122.126,36 L148.126,36 M135.126,55 L122.126,70 M135.126,55 L148.126,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="119" y="85.035" fill="#000" font-size="14" textLength="32.252">Plain</text>
+</g>
+<g class="entity" data-qualified-name="Q" id="ent0003" data-source-line="60">
+<ellipse cx="52.693" cy="132" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M52.693,140 L52.693,167 M39.693,148 L65.693,148 M52.693,167 L39.693,182 M52.693,167 L65.693,182" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="197.035" fill="#000" font-size="14" textLength="93.386">Quoted Name</text>
+</g>
+<g class="entity" data-qualified-name="s" id="ent0004" data-source-line="61">
+<ellipse cx="134.896" cy="132" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M134.896,140 L134.896,167 M121.896,148 L147.896,148 M134.896,167 L121.896,182 M134.896,167 L147.896,182" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="117" y="197.035" fill="#000" font-size="14" textLength="35.793">Short</text>
+</g>
+</g>
+</svg>

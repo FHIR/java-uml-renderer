@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:393px;height:176px;background:#FFF;" width="393px" height="176px" viewBox="0 0 393 176" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="57">
+<rect x="64" y="14" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="74" y="37.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="58">
+<rect x="222" y="12" width="39.659" height="39.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="244.659,17,244.659,31,256.659,31,256.659,23,250.659,17,244.659,17" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="250.659" y1="17" x2="250.659" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="256.659" y1="23" x2="250.659" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="232" y="38.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="59">
+<rect x="292" y="12" width="84.476" height="39.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="359.476,17,359.476,31,371.476,31,371.476,23,365.476,17,359.476,17" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="365.476" y1="17" x2="365.476" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="371.476" y1="23" x2="365.476" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="302" y="38.535" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="60">
+<rect x="6" y="104" width="185.183" height="39.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="174.183,109,174.183,123,186.183,123,186.183,115,180.183,109,174.183,109" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="180.183" y1="109" x2="180.183" y2="115" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="186.183" y1="115" x2="180.183" y2="115" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="130.535" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="61">
+<rect x="209" y="96" width="65.137" height="55.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="257.137,101,257.137,115,269.137,115,269.137,107,263.137,101,257.137,101" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="263.137" y1="101" x2="263.137" y2="107" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="269.137" y1="107" x2="263.137" y2="107" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="219" y="122.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="219" y="139.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="62">
+<rect x="300" y="87" width="68.869" height="72.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="351.869,92,351.869,106,363.869,106,363.869,98,357.869,92,351.869,92" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="357.869" y1="92" x2="357.869" y2="98" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="363.869" y1="98" x2="357.869" y2="98" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="310" y="113.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="310" y="130.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="310" y="146.512" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

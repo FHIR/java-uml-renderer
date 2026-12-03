@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:99px;height:137px;background:#FFF;" width="99px" height="137px" viewBox="0 0 99 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="113">
+<rect x="28" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="38" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="114">
+<rect x="6" y="84" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="115">
+<rect x="53" y="84" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="63" y="107.535" fill="#000" font-size="14">C</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="25.714,84,24.574,74.217,27.202,79.227,32.211,76.598,25.714,84" fill="#00F" style="stroke:#00F;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M36.961,48.488 C36.009,51.448,32.876,61.121,31.249,66.244 C29.623,71.367,27.877,77.063,27.202,79.227" fill="none" style="stroke:#00F;stroke-width:2;stroke-dasharray:7,7;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="61.174,84,54.328,76.92,59.458,79.304,61.842,74.174,61.174,84" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M48.837,48.488 C49.812,51.448,52.914,61.108,54.684,66.244 C56.454,71.38,58.662,77.127,59.458,79.304" fill="none" style="stroke:#000;stroke-width:1;"/>
+</g>
+</g>
+</svg>

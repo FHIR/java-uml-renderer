@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:303px;height:186px;background:#FFF;" width="303px" height="186px" viewBox="0 0 303 186" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="153">
+<rect x="49" y="16" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="59" y="39.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="154">
+<ellipse cx="197" cy="24" rx="12" ry="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="185" y1="38" x2="209" y2="38" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="192.17" y="53.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="155">
+<ellipse cx="259.238" cy="24" rx="12" ry="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="247.238" y1="38" x2="271.238" y2="38" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="232" y="53.535" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="156">
+<ellipse cx="83.591" cy="121" rx="12" ry="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="71.591" y1="135" x2="95.591" y2="135" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="150.535" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="157">
+<ellipse cx="196.568" cy="113" rx="12" ry="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="184.568" y1="127" x2="208.568" y2="127" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="179" y="142.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="179" y="159.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="158">
+<ellipse cx="259.435" cy="104" rx="12" ry="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="247.435" y1="118" x2="271.435" y2="118" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="240" y="133.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="240" y="150.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="240" y="166.512" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

@@ -1192,7 +1192,8 @@ public final class DescriptionParser {
           throw new Fail("Syntax Error?", sl, false);
         }
       }
-      notes.add(new Note(side, target, onLink, alias, body, colour == null ? "" : colour.strip(), linkIndex, sl));
+      notes.add(new Note(side, target, onLink, alias, body, colour == null ? "" : colour.strip(), linkIndex, sl,
+          currentContainer()));
     }
   }
 }

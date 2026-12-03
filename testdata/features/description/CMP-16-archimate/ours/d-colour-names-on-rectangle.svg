@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:381px;height:210px;background:#FFF;" width="381px" height="210px" viewBox="0 0 381 210" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="bus" id="ent0001" data-source-line="23">
+<rect x="30" y="12" width="78.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="35.535" fill="#000" font-size="14" textLength="58.687">Business</text>
+</g>
+<g class="entity" data-qualified-name="app" id="ent0002" data-source-line="24">
+<rect x="151" y="12" width="96.85" height="36.488" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="161" y="35.535" fill="#000" font-size="14" textLength="76.85">Application</text>
+</g>
+<g class="entity" data-qualified-name="tech" id="ent0003" data-source-line="25">
+<rect x="266" y="12" width="98.49" height="36.488" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="276" y="35.535" fill="#000" font-size="14" textLength="78.49">Technology</text>
+</g>
+<g class="entity" data-qualified-name="mot" id="ent0004" data-source-line="26">
+<rect x="24" y="84" width="91.49" height="36.488" fill="#CCF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34" y="107.535" fill="#000" font-size="14" textLength="71.49">Motivation</text>
+</g>
+<g class="entity" data-qualified-name="str" id="ent0005" data-source-line="27">
+<rect x="162" y="84" width="75.316" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="172" y="107.535" fill="#000" font-size="14" textLength="55.316">Strategy</text>
+</g>
+<g class="entity" data-qualified-name="phy" id="ent0006" data-source-line="28">
+<rect x="278" y="84" width="73.874" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="288" y="107.535" fill="#000" font-size="14" textLength="53.874">Physical</text>
+</g>
+<g class="entity" data-qualified-name="imp" id="ent0007" data-source-line="29">
+<rect x="6" y="157" width="126.859" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="180.535" fill="#000" font-size="14" textLength="106.859">Implementation</text>
+</g>
+</g>
+</svg>

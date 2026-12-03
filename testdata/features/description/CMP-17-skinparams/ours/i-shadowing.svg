@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:119px;height:147px;background:#FFF;" width="119px" height="147px" viewBox="0 0 119 147" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="83">
+<rect x="16" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="26" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="84">
+<rect x="74" y="12" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="84" y="35.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="85">
+<polygon points="6,94,16,84,55.687,84,55.687,120.488,45.687,130.488,6,130.488,6,94" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.687" y1="94" x2="55.687" y2="84" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="94" x2="45.687" y2="94" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="45.687" y1="94" x2="45.687" y2="130.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="117.535" fill="#000" font-size="14">C</text>
+</g>
+</g>
+</svg>

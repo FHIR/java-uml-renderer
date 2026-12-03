@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:324px;height:315px;background:#FFF;" width="324px" height="315px" viewBox="0 0 324 315" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="O" id="ent0001" data-source-line="149">
+<rect x="14" y="4" width="302" height="287" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="159.237" y="19.535" fill="#000" font-size="14" font-weight="700">O</text>
+</g>
+<g class="cluster" data-qualified-name="O.M1" id="ent0002" data-source-line="150">
+<rect x="30" y="46.988" width="189" height="155" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="113.528" y="62.523" fill="#000" font-size="14" textLength="21.943" font-weight="700">M1</text>
+</g>
+<g class="cluster" data-qualified-name="O.M1.I1" id="ent0003" data-source-line="151">
+<rect x="46" y="89.977" width="109" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="93.562" y="105.512" fill="#000" font-size="14" textLength="13.877" font-weight="700">I1</text>
+</g>
+<g class="cluster" data-qualified-name="O.M2" id="ent0007" data-source-line="157">
+<rect x="237" y="76.988" width="63" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="257.528" y="92.523" fill="#000" font-size="14" textLength="21.943" font-weight="700">M2</text>
+</g>
+<g class="entity" data-qualified-name="O.E" id="ent0009" data-source-line="160">
+<rect x="111" y="237.988" width="27.588" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="121" y="261.523" fill="#000" font-size="14">E</text>
+</g>
+<g class="entity" data-qualified-name="O.M1.C" id="ent0006" data-source-line="155">
+<rect x="173" y="119.977" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="183" y="143.512" fill="#000" font-size="14">C</text>
+</g>
+<g class="entity" data-qualified-name="O.M1.I1.A" id="ent0004" data-source-line="152">
+<rect x="62" y="132.965" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="72" y="156.5" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="O.M1.I1.B" id="ent0005" data-source-line="153">
+<rect x="110" y="132.965" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="120" y="156.5" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="O.M2.D" id="ent0008" data-source-line="158">
+<rect x="253" y="119.977" width="30.486" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="263" y="143.512" fill="#000" font-size="14">D</text>
+</g>
+</g>
+</svg>

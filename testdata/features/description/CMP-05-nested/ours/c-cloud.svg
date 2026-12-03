@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:188px;height:124px;background:#FFF;" width="188px" height="124px" viewBox="0 0 188 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="T" id="ent0002" data-source-line="14">
+<path d="M116.566,20.784 C120.474,8.208,128.357,4,138.27,14.555 C148.033,6.378,155.445,9.897,159.189,21.569 C175.915,22.316,178.663,37.098,170.963,49.306 C180,64.552,173.668,76.568,157.074,78.183 C159.189,92.666,150.697,99.519,137.797,95.232 C121.106,100,114.749,93.768,117.727,75.926 C104.899,74.584,98.083,63.741,106.323,51.515 C93,37.5,98.18,23.112,116.566,20.784" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="120.179" y="33.769" fill="#000" font-size="14" textLength="32.642" font-weight="700">Title</text>
+</g>
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="13">
+<rect x="6" y="34" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="57.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="T.Inner" id="ent0003" data-source-line="15">
+<rect x="109" y="46.988" width="54.938" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="119" y="70.523" fill="#000" font-size="14" textLength="34.938">Inner</text>
+</g>
+</g>
+</svg>

@@ -39,11 +39,19 @@ import org.hl7.fhir.uml.source.SourceLine;
  * @param colour    the colour as written, with its {@code #}; empty if none
  * @param linkIndex for a note on a link, the index of that link in {@link DescriptionDiagram#links()}; otherwise -1
  * @param source    where it was written
+ * @param group     the id of the container block the note is written in; empty at the top level
  */
 public record Note(String side, String target, boolean onLink, String alias, List<String> lines, String colour,
-    int linkIndex, SourceLine source) {
+    int linkIndex, SourceLine source, String group) {
 
   public Note {
     lines = List.copyOf(lines);
+    group = group == null ? "" : group;
+  }
+
+  /** A note written at the top level. */
+  public Note(String side, String target, boolean onLink, String alias, List<String> lines, String colour,
+      int linkIndex, SourceLine source) {
+    this(side, target, onLink, alias, lines, colour, linkIndex, source, "");
   }
 }

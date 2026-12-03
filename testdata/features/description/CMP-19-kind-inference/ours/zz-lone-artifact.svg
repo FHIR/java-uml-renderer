@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:60px;height:68px;background:#FFF;" width="60px" height="68px" viewBox="0 0 60 68" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="S" id="ent0001" data-source-line="183">
+<rect x="6" y="12" width="37.54" height="39.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<polygon points="26.54,17,26.54,31,38.54,31,38.54,23,32.54,17,26.54,17" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="32.54" y1="17" x2="32.54" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="38.54" y1="23" x2="32.54" y2="23" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="38.535" fill="#000" font-size="14">S</text>
+</g>
+</g>
+</svg>

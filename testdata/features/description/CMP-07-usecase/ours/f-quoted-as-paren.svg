@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:175px;height:175px;background:#FFF;" width="175px" height="175px" viewBox="0 0 175 175" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="User" id="ent0001" data-source-line="32">
+<ellipse cx="82.183" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M82.183,28 L82.183,55 M69.183,36 L95.183,36 M82.183,55 L69.183,70 M82.183,55 L95.183,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="67" y="85.035" fill="#000" font-size="14" textLength="30.365">User</text>
+</g>
+<g class="entity" data-qualified-name="create" id="ent0002" data-source-line="33">
+<ellipse cx="82.338" cy="140.668" rx="76.338" ry="17.668" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="22.64" y="145.412" fill="#000" font-size="14" textLength="119.396">Generate a report</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="82.168,123,78.082,114.039,82.12,118,86.082,113.962,82.168,123" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M82.058,87.988 C82.048,90.906,81.99,100.492,82,105.494 C82.01,110.496,82.1,115.916,82.12,118" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

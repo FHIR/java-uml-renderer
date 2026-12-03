@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:73px;height:68px;background:#FFF;" width="73px" height="68px" viewBox="0 0 73 68" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="S" id="ent0001" data-source-line="171">
+<path d="M8.5,12 L29.998,12 A3.75,3.75,0,0,1,32.498,14.5 L39.498,34.488 L53.998,34.488 A2.5,2.5,0,0,1,56.498,36.988 L56.498,48.988 A2.5,2.5,0,0,1,53.998,51.488 L8.5,51.488 A2.5,2.5,0,0,1,6,48.988 L6,14.5 A2.5,2.5,0,0,1,8.5,12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="34.488" x2="39.498" y2="34.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="38.488" fill="#000" font-size="14" font-weight="700">S</text>
+</g>
+</g>
+</svg>

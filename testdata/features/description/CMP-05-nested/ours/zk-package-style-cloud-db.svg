@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:84px;height:124px;background:#FFF;" width="84px" height="124px" viewBox="0 0 84 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="241">
+<path d="M30.794,20.784 C33.579,8.208,39.197,4,46.262,14.555 C53.219,6.378,58.501,9.897,61.169,21.569 C73.089,22.316,75.047,37.098,69.56,49.306 C76,64.552,71.487,76.568,59.662,78.183 C61.169,92.666,55.117,99.519,45.924,95.232 C34.029,100,29.499,93.768,31.622,75.926 C22.48,74.584,17.622,63.741,23.494,51.515 C14,37.5,17.692,23.112,30.794,20.784" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="40.707" y="33.769" fill="#000" font-size="14" font-weight="700">P</text>
+</g>
+<g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="242">
+<rect x="30" y="46.988" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="70.523" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</svg>

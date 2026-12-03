@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:170px;height:134px;background:#FFF;" width="170px" height="134px" viewBox="0 0 170 134" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="C" id="ent0001" data-source-line="60">
+<rect x="14" y="4" width="148" height="106" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="142" y="9" width="15" height="10" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="140" y="11" width="4" height="2" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="140" y="15" width="4" height="2" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="83.013" y="30.535" fill="#000" font-size="14" font-weight="700">C</text>
+</g>
+<g class="entity" data-qualified-name="C.X" id="ent0002" data-source-line="61">
+<rect x="30" y="46.988" width="48.764" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="58.764" y="51.988" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="56.764" y="53.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="56.764" y="57.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="45" y="80.523" fill="#000" font-size="14">X</text>
+</g>
+<g class="entity" data-qualified-name="C.Y" id="ent0003" data-source-line="62">
+<rect x="97" y="46.988" width="48.723" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="125.723" y="51.988" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="123.723" y="53.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="123.723" y="57.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="112" y="80.523" fill="#000" font-size="14">Y</text>
+</g>
+</g>
+</svg>

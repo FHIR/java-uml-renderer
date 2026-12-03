@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:461px;height:210px;background:#FFF;" width="461px" height="210px" viewBox="0 0 461 210" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="157">
+<rect x="6" y="12" width="118.417" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="98.417">Wide long text</text>
+<text x="16" y="52.023" fill="#000" font-size="14" textLength="35.39">short</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="158">
+<rect x="152" y="12" width="118.417" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="162" y="35.535" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="162" y="52.023" fill="#000" font-size="14" textLength="98.417">Wide long text</text>
+</g>
+<g class="entity" data-qualified-name="D" id="ent0003" data-source-line="159">
+<ellipse cx="371.591" cy="38.318" rx="72.591" ry="26.318" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="322.383" y="34.818" fill="#000" font-size="14" textLength="98.417">Wide long text</text>
+<text x="322.383" y="51.306" fill="#000" font-size="14" textLength="35.39">short</text>
+</g>
+<g class="entity" data-qualified-name="E" id="ent0004" data-source-line="160">
+<ellipse cx="65.208" cy="109" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M65.208,117 L65.208,144 M52.208,125 L78.208,125 M65.208,144 L52.208,159 M65.208,144 L78.208,159" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="174.035" fill="#000" font-size="14" textLength="98.417">Wide long text</text>
+<text x="16" y="190.523" fill="#000" font-size="14" textLength="35.39">short</text>
+</g>
+<g class="entity" data-qualified-name="F" id="ent0005" data-source-line="161">
+<polygon points="142,126,152,116,280.417,116,280.417,168.977,270.417,178.977,142,178.977,142,126" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="270.417" y1="126" x2="280.417" y2="116" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="142" y1="126" x2="270.417" y2="126" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="270.417" y1="126" x2="270.417" y2="178.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="157" y="149.535" fill="#000" font-size="14" textLength="98.417">Wide long text</text>
+<text x="157" y="166.023" fill="#000" font-size="14" textLength="35.39">short</text>
+</g>
+</g>
+</svg>

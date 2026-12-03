@@ -34,6 +34,7 @@ import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
 import org.hl7.fhir.uml.graph.description.DescriptionParseResult;
 import org.hl7.fhir.uml.graph.description.DescriptionParser;
+import org.hl7.fhir.uml.graph.description.DescriptionRenderer;
 import org.hl7.fhir.uml.graph.object.ObjectParseResult;
 import org.hl7.fhir.uml.graph.object.ObjectParser;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
@@ -189,15 +190,15 @@ public final class UmlRenderer {
         }
       }
       case ERROR -> {
-        if (!descriptionBlock(pr, blockLimits, block, issues)
-            && !classBlock(pr, blockLimits, block, name, images, issues, !bothAccept(pr, blockLimits))
+        if (!descriptionBlock(pr, blockLimits, block, name, images, issues)
+            && !classBlock(pr, blockLimits, block, name, images, issues, true)
             && !graphBlock(pr, blockLimits, block, issues)) {
           issues.addAll(r.issues());
         }
       }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
-        if (descriptionBlock(pr, blockLimits, block, issues)
+        if (descriptionBlock(pr, blockLimits, block, name, images, issues)
             || classBlock(pr, blockLimits, block, name, images, issues, false)
             || graphBlock(pr, blockLimits, block, issues)) {
           return;
@@ -254,26 +255,21 @@ public final class UmlRenderer {
   }
 
   /**
-   * Description diagrams (component, deployment, use case) are parsed (decision 0800) but not drawn yet. Offered
-   * before the class parser, which also accepts some of their syntax. Returns true when the block is a description
-   * diagram, with the parse error or the "not yet supported" error added to {@code issues}.
+   * Description diagrams (component, deployment, use case; decisions 0800, 0810) are offered before the class parser,
+   * which also accepts some of their syntax; the oracle draws what both accept as a description diagram. Returns true
+   * when the block is a description diagram: its image, or its parse error, is then added.
    */
-  private static boolean bothAccept(PreprocessResult pr, Limits lim) {
-    return DescriptionParser.parse(pr, lim).outcome() == DescriptionParseResult.Outcome.DESCRIPTION
-        && ClassParser.parse(pr, lim).outcome() == ClassParseResult.Outcome.CLASS;
-  }
-
-  private static boolean descriptionBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+  private boolean descriptionBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues) {
     DescriptionParseResult d = DescriptionParser.parse(pr, lim);
     switch (d.outcome()) {
       case DESCRIPTION -> {
-        if (ClassParser.parse(pr, lim).outcome() == ClassParseResult.Outcome.CLASS) {
-          // both parsers accept it and only the class renderer can draw it yet (until description drawing lands)
-          return false;
+        issues.addAll(d.issues());
+        DescriptionRenderer.Result r = DescriptionRenderer.render(d.diagram().orElseThrow(), pr, lim, measurer);
+        issues.addAll(r.issues());
+        if (!r.hasErrors()) {
+          images.add(new RenderedImage(name.fileName(0), r.svg()));
         }
-        issues.add(Issue.error(block.file(), block.startLine(),
-          "Component, deployment and use case diagrams are not yet supported (the diagram was read but cannot be "
-              + "drawn yet)"));
       }
       case ERROR -> {
         if (ClassParser.parse(pr, lim).outcome() == ClassParseResult.Outcome.CLASS) {
@@ -370,13 +366,14 @@ public final class UmlRenderer {
     if (c.outcome() != ClassParseResult.Outcome.CLASS) {
       return false;
     }
-    // interface-first blocks both the description and class parsers accept are class diagrams until description
-    // drawing lands
-    boolean both = bothAccept(pr, lim);
-    if (!both && !c.diagram().orElseThrow().classSyntax()) {
+    // what the description parser claims is drawn as a description diagram, as the oracle does
+    if (DescriptionParser.parse(pr, lim).outcome() == DescriptionParseResult.Outcome.DESCRIPTION) {
+      return descriptionBlock(pr, lim, block, name, images, issues);
+    }
+    if (!c.diagram().orElseThrow().classSyntax()) {
       return false;
     }
-    return classBlock(pr, lim, block, name, images, issues, !both);
+    return classBlock(pr, lim, block, name, images, issues, true);
   }
 
   private static String internal(Throwable t) {

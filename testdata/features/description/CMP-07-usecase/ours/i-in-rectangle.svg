@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:140px;height:116px;background:#FFF;" width="140px" height="116px" viewBox="0 0 140 116" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Sys" id="ent0001" data-source-line="50">
+<rect x="14" y="4" width="118" height="88" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="60.962" y="19.535" fill="#000" font-size="14" textLength="24.076" font-weight="700">Sys</text>
+</g>
+<g class="entity" data-qualified-name="Sys.U1" id="ent0002" data-source-line="51">
+<ellipse cx="46.795" cy="61.101" rx="16.795" ry="14.113" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="37.518" y="65.845" fill="#000" font-size="14" textLength="18.553">U1</text>
+</g>
+<g class="entity" data-qualified-name="Sys.U2" id="ent0003" data-source-line="52">
+<ellipse cx="98.795" cy="61.101" rx="16.795" ry="14.113" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="89.518" y="65.845" fill="#000" font-size="14" textLength="18.553">U2</text>
+</g>
+</g>
+</svg>

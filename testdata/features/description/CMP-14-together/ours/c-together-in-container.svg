@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:131px;height:196px;background:#FFF;" width="131px" height="196px" viewBox="0 0 131 196" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="R" id="ent0001" data-source-line="20">
+<rect x="14" y="4" width="109" height="168" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="63.67" y="19.535" fill="#000" font-size="14" font-weight="700">R</text>
+</g>
+<g class="entity" data-qualified-name="R.A" id="ent0002" data-source-line="22">
+<rect x="30" y="46.988" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="70.523" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="R.B" id="ent0003" data-source-line="23">
+<rect x="78" y="46.988" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="88" y="70.523" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="R.C" id="ent0004" data-source-line="25">
+<rect x="30" y="118.988" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="142.523" fill="#000" font-size="14">C</text>
+</g>
+</g>
+</svg>

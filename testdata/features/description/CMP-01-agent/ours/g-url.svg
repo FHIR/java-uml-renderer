@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:130px;height:137px;background:#FFF;" width="130px" height="137px" viewBox="0 0 130 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="49">
+<a target="_top" href="http://example.org" xlink:href="http://example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org" xlink:title="http://example.org">
+<rect x="22" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="32" y="35.535" fill="#000" font-size="14">A</text>
+</a>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="50">
+<a target="_top" href="http://example.org" xlink:href="http://example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="tip text" xlink:title="tip text">
+<rect x="85" y="12" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="95" y="35.535" fill="#000" font-size="14">B</text>
+</a>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="51">
+<a target="_top" href="http://example.org" xlink:href="http://example.org" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org" xlink:title="http://example.org">
+<rect x="6" y="84" width="60.975" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14" textLength="40.975">C text</text>
+</a>
+</g>
+</g>
+</svg>

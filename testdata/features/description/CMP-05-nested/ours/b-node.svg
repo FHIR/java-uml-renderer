@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:208px;height:137px;background:#FFF;" width="208px" height="137px" viewBox="0 0 208 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="T" id="ent0002" data-source-line="8">
+<polygon points="93,14,103,4,200,4,200,103,190,113,93,113,93,14" fill="none" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="190" y1="14" x2="200" y2="4" style="stroke:#181818;stroke-width:1;"/>
+<line x1="93" y1="14" x2="190" y2="14" style="stroke:#181818;stroke-width:1;"/>
+<line x1="190" y1="14" x2="190" y2="113" style="stroke:#181818;stroke-width:1;"/>
+<text x="126.179" y="30.535" fill="#000" font-size="14" textLength="32.642" font-weight="700">Title</text>
+</g>
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="7">
+<rect x="6" y="40" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="63.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="T.Inner" id="ent0003" data-source-line="9">
+<rect x="119" y="55.988" width="54.938" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="129" y="79.523" fill="#000" font-size="14" textLength="34.938">Inner</text>
+</g>
+</g>
+</svg>

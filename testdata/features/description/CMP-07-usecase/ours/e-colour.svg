@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:138px;height:125px;background:#FFF;" width="138px" height="125px" viewBox="0 0 138 125" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs><linearGradient x1="0%" y1="100%" x2="100%" y2="0%" id="g1"><stop stop-color="#FFF" offset="0%"/><stop stop-color="#90EE90" offset="100%"/></linearGradient></defs>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="26">
+<rect x="6" y="12" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0002" data-source-line="27">
+<ellipse cx="107.159" cy="29.898" rx="14.159" ry="11.898" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="102.329" y="34.642" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0003" data-source-line="28">
+<ellipse cx="39.782" cy="96.582" rx="13.782" ry="11.582" fill="#ADD8E6" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="35.756" y="101.326" fill="#00F" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0004" data-source-line="29">
+<ellipse cx="107.165" cy="95.904" rx="14.165" ry="11.904" fill="url(#g1)" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="102.322" y="100.648" fill="#000" font-size="14">C</text>
+</g>
+</g>
+</svg>

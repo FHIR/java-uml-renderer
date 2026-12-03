@@ -46,38 +46,47 @@ import org.hl7.fhir.uml.text.TextMeasurer;
  * A note (class.md section 6, graph-layout.md section 12): a folded-corner outline 21 wider and 10 taller than its
  * text, with a pointer notch towards the element it is attached to.
  */
-final class NoteBox {
+public final class NoteBox {
 
   private static final double FOLD = 10;
 
-  private final Note note;
+  private final String colour;
+  private final String linkRaw;
   private final ClassLook look;
   private final TextMeasurer m;
   private final TextLayout text;
-  final double width;
-  final double height;
+  /** The box width. */
+  public final double width;
+  /** The box height. */
+  public final double height;
 
   NoteBox(Note note, ClassLook look, TextMeasurer m) {
-    this.note = note;
+    this(note.lines(), note.colour(), note.link() == null ? null : note.link().raw(), look, m);
+  }
+
+  /** A note of the given text lines, inline colour (or empty) and {@code [[url]]} text (or null). */
+  public NoteBox(List<String> lines, String colour, String linkRaw, ClassLook look, TextMeasurer m) {
+    this.colour = colour;
+    this.linkRaw = linkRaw;
     this.look = look;
     this.m = m;
-    String raw = String.join("\n", note.lines());
+    String raw = String.join("\n", lines);
     this.text = TextBlockLayout.layout(CreoleParser.parse(raw), m, LayoutOptions.of(look.noteFont(), Align.LEFT));
     this.width = text.width() + 21;
     this.height = text.height() + 10;
   }
 
   /** The note at {@code b} with a pointer to {@code target} (or none), in its marked group. */
-  Group draw(Box b, Box target, Markers markers) {
+  public Group draw(Box b, Box target, Markers markers) {
     List<Element> out = new ArrayList<>();
-    Paint fill = look.noteFill(note.colour());
+    Paint fill = look.noteFill(colour);
     Stroke st = look.noteStroke();
     out.add(new PathShape(outline(b, target), fill, st));
     out.add(new PathShape(fold(b), fill, st));
     out.addAll(TextDrawing.draw(text, b.x() + 6, b.y() + 5, look.noteFontColour(), m));
     List<Element> children = out;
-    if (note.link() != null) {
-      EntityBox.LinkSpec ls = EntityBox.LinkSpec.parse(note.link().raw());
+    if (linkRaw != null) {
+      EntityBox.LinkSpec ls = EntityBox.LinkSpec.parse(linkRaw);
       if (ls != null) {
         children = List.of(new Anchor(ls.url(), ls.tooltip(), "_top", out));
       }
@@ -86,9 +95,9 @@ final class NoteBox {
   }
 
   /** The note with a pointer to {@code target} but without a group (a note on a member, corpus cancer-common). */
-  List<Element> drawLoose(Box b, Box target) {
+  public List<Element> drawLoose(Box b, Box target) {
     List<Element> out = new ArrayList<>();
-    Paint fill = look.noteFill(note.colour());
+    Paint fill = look.noteFill(colour);
     Stroke st = look.noteStroke();
     out.add(new PathShape(outline(b, target), fill, st));
     out.add(new PathShape(fold(b), fill, st));
@@ -97,14 +106,18 @@ final class NoteBox {
   }
 
   /** The note without a pointer and without a group (a note on a link). */
-  List<Element> drawPlain(Box b) {
+  public List<Element> drawPlain(Box b) {
     List<Element> out = new ArrayList<>();
-    Paint fill = look.noteFill(note.colour());
+    Paint fill = look.noteFill(colour);
     Stroke st = look.noteStroke();
     out.add(new PathShape(outline(b, null), fill, st));
     out.add(new PathShape(fold(b), fill, st));
     out.addAll(TextDrawing.draw(text, b.x() + 6, b.y() + 5, look.noteFontColour(), m));
     return out;
+  }
+
+  private static double clamp(double v, double lo, double hi) {
+    return Math.max(lo, Math.min(hi, v));
   }
 
   private static PathData fold(Box b) {
@@ -126,24 +139,24 @@ final class NoteBox {
     if (t != null) {
       if (t.x() >= r - 1) {
         side = 'R';
-        at = ClassScene.clamp(t.centerY(), y + FOLD + 4, btm - 4);
+        at = clamp(t.centerY(), y + FOLD + 4, btm - 4);
         tipX = t.x();
-        tipY = ClassScene.clamp(at, t.y(), t.bottom());
+        tipY = clamp(at, t.y(), t.bottom());
       } else if (t.right() <= x + 1) {
         side = 'L';
-        at = ClassScene.clamp(t.centerY(), y + 4, btm - 4);
+        at = clamp(t.centerY(), y + 4, btm - 4);
         tipX = t.right();
-        tipY = ClassScene.clamp(at, t.y(), t.bottom());
+        tipY = clamp(at, t.y(), t.bottom());
       } else if (t.y() >= btm - 1) {
         side = 'B';
-        at = ClassScene.clamp(t.centerX(), x + 4, r - 4);
+        at = clamp(t.centerX(), x + 4, r - 4);
         tipY = t.y();
-        tipX = ClassScene.clamp(at, t.x(), t.right());
+        tipX = clamp(at, t.x(), t.right());
       } else if (t.bottom() <= y + 1) {
         side = 'T';
-        at = ClassScene.clamp(t.centerX(), x + 4, r - FOLD - 4);
+        at = clamp(t.centerX(), x + 4, r - FOLD - 4);
         tipY = t.bottom();
-        tipX = ClassScene.clamp(at, t.x(), t.right());
+        tipX = clamp(at, t.x(), t.right());
       }
     }
     PathData d = new PathData();

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:118px;height:156px;background:#FFF;" width="118px" height="156px" viewBox="0 0 118 156" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="152">
+<rect x="11" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="21" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="153">
+<rect x="11" y="103" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="21" y="126.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="17.601,103,10.503,96.172,15.716,98.369,17.913,93.156,17.601,103" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M18.082,48.488 C16.153,53.031,6.902,67.431,6.508,75.744 C6.114,84.058,14.181,94.598,15.716,98.369" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+<text x="8.508" y="80.657" fill="#000" font-size="13" textLength="23.607">dep</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="32.801,103,32.649,93.152,34.761,98.4,40.009,96.288,32.801,103" fill="#F00" style="stroke:#F00;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M33.282,48.488 C35.137,53.031,44.168,67.425,44.415,75.744 C44.661,84.063,36.37,94.624,34.761,98.4" fill="none" style="stroke:#F00;stroke-width:1;"/>
+<text x="46.415" y="80.657" fill="#000" font-size="13" textLength="54.977">red label</text>
+</g>
+</g>
+</svg>
