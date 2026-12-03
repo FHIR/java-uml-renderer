@@ -108,6 +108,13 @@ public final class TextBlockLayout {
         Piece mp = piece(marker, TextStyle.PLAIN);
         boolean bullet = !li.ordered();
         double textX = markerX + Math.max(opt.listIndent(), mp.width() + MARKER_GAP);
+        if (li.ordered()) {
+          // a numbered item's text starts 4/3 of its number's width after the number; a nested level starts one
+          // such unit of a plain "1." per level in (corpus Zorgviewer-seq, presc-use-case)
+          double unit = piece("1.", TextStyle.PLAIN).width() * 4 / 3;
+          markerX = (level - 1) * unit;
+          textX = markerX + mp.width() * 4 / 3;
+        }
         for (VLine v : vs) {
           v.align = Align.LEFT;
           v.indent = textX;
@@ -231,14 +238,16 @@ public final class TextBlockLayout {
         } else {
           x = v.indent;
         }
+        if (v.marker != null && !v.bullet) {
+          // the number is written before its item text (corpus Zorgviewer-seq, presc-use-case)
+          texts.add(
+              new TextLayout.Text(
+                  v.markerX, y + v.ascent, v.marker.text(), v.marker.style(), v.marker.font(), v.marker.width()));
+        }
         emit(v, x, y + v.ascent, texts);
         if (v.marker != null && v.bullet) {
           // evidence (corpus notes with `* item`): a round dot 5.5 into the item, centred 4.758 above the baseline
           bullets.add(new TextLayout.Bullet(v.markerX + 5.5, y + v.ascent - 4.758));
-        } else if (v.marker != null) {
-          texts.add(
-              new TextLayout.Text(
-                  v.markerX, y + v.ascent, v.marker.text(), v.marker.style(), v.marker.font(), v.marker.width()));
         }
         y += h;
       } else if (r instanceof TreeRow tr) {

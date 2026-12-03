@@ -165,4 +165,26 @@ class SequenceRound6Test {
     double e1 = first(padded, "<ellipse cx=\"[0-9.]+\" cy=\"([0-9.]+)\"");
     assertEquals(-2, e1 - e0, 0.01);
   }
+
+  @Test
+  void defaultTextAlignmentLeftAlignsTheLinesOfAHeadName() {
+    String s = svg("skinparam DefaultTextAlignment left\nparticipant \"Long first line\\nshort\" as A\nA -> A : x");
+    assertEquals(textX(s, "Long first line"), textX(s, "short"), 0.01);
+    String c = svg("participant \"Long first line\\nshort\" as A\nA -> A : x");
+    assertTrue(textX(c, "short") > textX(c, "Long first line") + 10, c);
+  }
+
+  @Test
+  void numberedItemTextStartsFourThirdsOfTheNumberWidthAfterIt() {
+    String s = svg("A -> B : x\nnote left of A\n# one\n## two\nend note");
+    double num = first(s, "<text x=\"([0-9.]+)\"[^>]*>1\\.</text>");
+    double one = textX(s, "one");
+    assertEquals(16.447, one - num, 0.01);
+  }
+
+  @Test
+  void orderedMarkerIsWrittenBeforeItsItemText() {
+    String s = svg("A -> B : x\nnote right of B\n# one\nend note");
+    assertTrue(s.indexOf(">1.</text>") < s.indexOf(">one</text>"), s);
+  }
 }

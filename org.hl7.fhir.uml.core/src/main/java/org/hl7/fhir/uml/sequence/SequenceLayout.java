@@ -364,7 +364,10 @@ final class SequenceLayout {
       String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
       shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
-      TextLayout lay = tx.block(shown, f, Align.CENTER, 0);
+      // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)
+      String dta = SeqStyle.lower(st.string("defaulttextalignment", sel));
+      Align nameAlign = "left".equals(dta) ? Align.LEFT : "right".equals(dta) ? Align.RIGHT : Align.CENTER;
+      TextLayout lay = tx.block(shown, f, nameAlign, 0);
       h.name = lay;
       String tt = text.toString();
       int tb = 0;
@@ -1630,6 +1633,15 @@ final class SequenceLayout {
         gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + tail);
       }
     }
+    // a note left of the first participant of a box lies inside the box, which starts 6 after the previous head: the
+    // note starts 15 after it (corpus medcomdk ehmiTransitionsModel k3)
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 >= 1 && parts.get(ns.i1).boxIndex() >= 0
+          && parts.get(ns.i1 - 1).boxIndex() != parts.get(ns.i1).boxIndex()) {
+        double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        gap[ns.i1 - 1] = Math.max(gap[ns.i1 - 1], out.heads.get(ns.i1 - 1).width / 2 + 15 + 6 + wExact);
+      }
+    }
     List<Constraint> cs = new ArrayList<>(constraints);
     // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
     for (Placed.Message m : allMessages) {
@@ -1721,6 +1733,11 @@ final class SequenceLayout {
         if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
           double mid = (x[ns.i1] + x[ns.i2]) / 2;
           double left = mid - (ns.tw + 20) / 2 - 0.5;
+          // a note in a frame widened by its end heads (decision 0120) must fit as wide as it is drawn
+          double span = x[ns.i2] + out.heads.get(ns.i2).width / 2 - (x[ns.i1] - out.heads.get(ns.i1).width / 2) - 10;
+          if (ns.frame != null && span > ns.w + 0.5) {
+            left = mid - span / 2 - 0.5;
+          }
           if (left < ns.leftMin) {
             minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (ns.leftMin - left));
             changed = true;
@@ -1996,8 +2013,17 @@ final class SequenceLayout {
           bf.x2 = Math.max(bf.x2, end);
         }
       }
+      // a note left of a member pulls the box's left edge to 9 before the note (corpus medcomdk k3)
+      double leftEdge = bf.x1;
+      for (int k = 0; k < noteSpecs.size() && k < out.notes.size(); k++) {
+        NoteSpec ns = noteSpecs.get(k);
+        if (ns.i1 >= first && ns.i1 <= last && ns.item.position() == Item.NotePosition.LEFT) {
+          leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
+        }
+      }
+      bf.x1 = leftEdge;
       bf.y1 = top0 + 1;
-      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 7 + 2 * pad;
+      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height + 7 : 6) + 2 * pad; // 6 without a foot row (corpus)
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
     }
@@ -2070,6 +2096,10 @@ final class SequenceLayout {
         }
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
+        if (noteX(ns) - 21 < 14.5) {
+          // a widened note that reaches the left margin pulls its frame there (corpus euridice patient-summary-auth)
+          leftTerm = Math.min(leftTerm, noteX(ns) - 21);
+        }
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
         rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
             + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
