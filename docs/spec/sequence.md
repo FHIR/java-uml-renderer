@@ -598,3 +598,12 @@ All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are name
 
 - Global `skinparam Padding N`: group tab +2N (width and height), numbers +N (self +2N), title text +N and body +2N, first group branch +2N, no group end pad. This supersedes earlier Padding wording.
 - A frame with a divider starts 16 left of the lowest head; a ref over one head starts 2 inside the head edge; box canvas margin is 6.
+
+
+### Round 5 corrections (decision 0120)
+
+- 8.1/8.2: a note over two participants or across is max(text + 20, outer head extent - 10) wide, centred 0.5 left of the lifeline midpoint; text stays at the narrow position unless `NoteTextAlignment left`; frames use the narrow width. A note left that does not fit shifts all lifelines.
+- 10.5: `boxPadding N`: first box at 16+N, 2N more between boxes.
+- Blank note lines next to table rows are nbsp lines; a blank between two table rows is empty.
+- A linked line among plain lines of a head is centred. Numbered `..text..` labels keep the text at the plain position, rule in the number gap.
+- `create Name as Alias` places the head at the message row. A self message ending a frame skips the next-lifeline clearance when a `note left` follows.
