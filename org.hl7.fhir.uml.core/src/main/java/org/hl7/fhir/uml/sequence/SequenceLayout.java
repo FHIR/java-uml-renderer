@@ -324,7 +324,7 @@ final class SequenceLayout {
       h.tooltip = plain(p.display());
       h.stereotype = p.stereotype();
       double tw = lay.width();
-      double th = lay.height();
+      double th = lay.height() + tb * tx.lineHeight(f);
       switch (p.kind()) {
         case ACTOR -> {
           String as = SeqStyle.lower(st.string("actorstyle", sel));

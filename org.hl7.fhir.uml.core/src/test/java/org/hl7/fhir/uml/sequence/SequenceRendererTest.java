@@ -301,6 +301,14 @@ class SequenceRendererTest {
     assertEquals(Double.parseDouble(msg.group(1)) + 8, barY, 0.01);
   }
 
+  @Test
+  void aTrailingNewlineInAParticipantNameAddsALineToTheHead() {
+    // evidence: corpus HL7/fhircast-docs EventNotificationSequence (head 46.977 high for "Driving App\n")
+    double plain = height(svg("participant \"Driving App\" as A\nA -> A : x"));
+    double blank = height(svg("participant \"Driving App\\n\" as A\nA -> A : x"));
+    assertEquals(plain + 2 * 16.489, blank, 0.05);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());
