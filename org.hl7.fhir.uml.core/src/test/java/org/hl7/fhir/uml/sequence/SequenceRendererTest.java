@@ -258,6 +258,21 @@ class SequenceRendererTest {
     assertEquals(width(shortcut), width(later), 0.01);
   }
 
+  private static double textX(String svg, String text) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>")
+        .matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aBarOpenedOnTheSenderAtTheMessageRowShiftsTheLabelAndShaft() {
+    // evidence: corpus HL7/fhir-saner transaction-1-seq (activate "A" after "A" -> "B": shaft from the bar edge)
+    String plain = svg("A -> B : hello");
+    String active = svg("A -> B : hello\nactivate A");
+    assertEquals(textX(plain, "hello") + 5, textX(active, "hello"), 0.01);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());

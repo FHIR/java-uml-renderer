@@ -871,6 +871,11 @@ final class SequenceLayout {
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
               + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)));
         }
+        if (lastMessage != null && !lastMessage.self && lastMessage.fromIndex == i && lastMessage.toIndex >= 0
+            && lastMessage.y == y && !lastMessage.hidden) {
+          // a bar opened at the message row on the sender: the shaft leaves from the bar's edge
+          lastMessage.srcLevel = stacks.get(i).size();
+        }
         if (lastMessage != null && lastMessage.self && lastMessage.fromIndex == i && lastMessage.y == y
             && !lastMessage.reversed && !lastMessage.hidden) {
           // a bar opened right after a self message: the loop and label move 5 right, as for 'A -> A ++'
