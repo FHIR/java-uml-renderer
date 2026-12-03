@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "5f60747808631e330685a6d9a5cdb4dfba6607c9d3c443e5cc0e34ba275ef332",
+  "expanded_sha256": "c430021eddece50eaa1b4b31c26698f4d8c3d1700c7315499bfb8ddabf2e2f9e",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-single-dash-two-packages.svg",
+      "bytes": 3860,
+      "sha256": "d3768a22265e79ffb688be10dec511c2f2f4c1f90f55f87cf07f60e355d389f3"
+    },
+    {
+      "name": "b-right-hint-two-packages.svg",
+      "bytes": 4033,
+      "sha256": "943f1296046ec08d6304432d445ad6450913ab1e6def527060848d8646a526c4"
+    },
+    {
+      "name": "c-chains-in-packages-aligned-on-second.svg",
+      "bytes": 8529,
+      "sha256": "633b0dfce2b665520e44dd71314afa0bafd66c893cfbf383674501cabe23cf03"
+    },
+    {
+      "name": "d-chains-in-packages-hint.svg",
+      "bytes": 8762,
+      "sha256": "ae2d278431f9887ccdb7fa4d1bf7bedecc1c777496660a8014e4f3e2f83f19be"
+    },
+    {
+      "name": "e-arrow-between-packages.svg",
+      "bytes": 7128,
+      "sha256": "8476169ecc01b0598b8b647d5d196a3ec4432af979216067b792009d9a0da678"
+    },
+    {
+      "name": "f-package-and-outside-node.svg",
+      "bytes": 4866,
+      "sha256": "9be043578b06c5cb06229b29c05bc22de9793a669eff40e40d5bd9808a106e06"
+    },
+    {
+      "name": "g-nested-packages.svg",
+      "bytes": 6199,
+      "sha256": "092c074ed91e566301ab41d9395451304f07114f4a66d6743798d620a2219383"
+    },
+    {
+      "name": "h-ltr-two-packages-right.svg",
+      "bytes": 4032,
+      "sha256": "f8c7a6b09d5e555eaf117c33e0761b4e43c17d1205ceeadd33f4035a25d7d1fa"
+    },
+    {
+      "name": "i-ltr-chains-right.svg",
+      "bytes": 8768,
+      "sha256": "8a7fb8f9ee70a4558ecc20826549336c56caca971574157fcd248553963a7ee4"
+    },
+    {
+      "name": "j-ltr-same-column-single-dash.svg",
+      "bytes": 6982,
+      "sha256": "1f59cc244d6852b08ceff5881af3986fe6a7d344a84dfc1845937a8e19b8f454"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.0
+}

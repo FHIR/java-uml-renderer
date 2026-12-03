@@ -1,0 +1,116 @@
+@startuml a-fan-declared-order
+class R
+class N1
+class N2
+class N3
+class N4
+class N5
+R --> N3
+R --> N1
+R --> N5
+R --> N2
+R --> N4
+@enduml
+@startuml b-fan-declared-reverse
+class R
+class N5
+class N4
+class N3
+class N2
+class N1
+R --> N1
+R --> N2
+R --> N3
+R --> N4
+R --> N5
+@enduml
+@startuml c-fan-implicit
+class R
+R --> N3
+R --> N1
+R --> N5
+R --> N2
+R --> N4
+@enduml
+@startuml d-root-declared-last
+class N1
+class N2
+class N3
+class R
+R --> N3
+R --> N1
+R --> N2
+@enduml
+@startuml e-partly-declared
+class R
+class N2
+R --> N3
+R --> N1
+R --> N2
+R --> N4
+@enduml
+@startuml f-fan-in-declared-order
+class R
+class N1
+class N2
+class N3
+class N4
+N3 --> R
+N1 --> R
+N4 --> R
+N2 --> R
+@enduml
+@startuml g-two-level
+class R
+class B
+class A
+class B2
+class B1
+class A2
+class A1
+R --> A
+R --> B
+B --> B1
+A --> A2
+A --> A1
+B --> B2
+@enduml
+@startuml h-crossing
+class A1
+class A2
+class B1
+class B2
+A1 --> B2
+A2 --> B1
+A1 --> B1
+A2 --> B2
+@enduml
+@startuml i-chain-with-branch-declared-first
+class A
+class B
+class C
+class D
+A --> C
+A --> B
+B --> D
+@enduml
+@startuml j-two-roots-shared-child
+class P2
+class P1
+class X
+class Y
+P1 --> X
+P2 --> X
+P2 --> Y
+@enduml
+@startuml k-fan-with-ordering-by-node-only
+class R
+class N1
+class N2
+class N3
+R --> N3
+R --> N2
+R --> N1
+class N0
+R --> N0
+@enduml

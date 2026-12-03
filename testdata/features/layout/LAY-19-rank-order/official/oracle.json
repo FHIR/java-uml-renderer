@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "95c442145fa0783b66eef99c6a0b8760231843c0b584eabb00d2b97a679ba246",
+  "expanded_sha256": "1d21f029676ba9720adb8034546d38737d44655aef4f8c7d1007af16b02f8d13",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-fan-declared-order.svg",
+      "bytes": 9343,
+      "sha256": "c59fea90cea0d31a669f317be5a1a7139e24f47e37a9097c70aa1e0494ec93dd"
+    },
+    {
+      "name": "b-fan-declared-reverse.svg",
+      "bytes": 9349,
+      "sha256": "78d9f3eb7d522190fb27b74990b5a453d0987d95643d70faac5865f77fde7c19"
+    },
+    {
+      "name": "c-fan-implicit.svg",
+      "bytes": 9348,
+      "sha256": "22fa3b3a54509458796b5ba884fca07f40de9b2046fb8d84c7f7e407e11b17f0"
+    },
+    {
+      "name": "d-root-declared-last.svg",
+      "bytes": 6073,
+      "sha256": "1e3b9a7827140ce9f46e7703cc63e490d53d7c1cae5eafada9a6f82fbb97075d"
+    },
+    {
+      "name": "e-partly-declared.svg",
+      "bytes": 7698,
+      "sha256": "36fa5dfe976f78fd0c5e38db82a3d88772a26177bb4e03ba139fa747f6e7b857"
+    },
+    {
+      "name": "f-fan-in-declared-order.svg",
+      "bytes": 7588,
+      "sha256": "59d823b85b27243adc1ed5f42215c0cca3eeaf1990c8bd097ab768cf44c00660"
+    },
+    {
+      "name": "g-two-level.svg",
+      "bytes": 10794,
+      "sha256": "c3a1aa14fac53209e265f5748709a767b2d976d63c2f23343b1cc1f20029606b"
+    },
+    {
+      "name": "h-crossing.svg",
+      "bytes": 6409,
+      "sha256": "2e59b7eadde2889c0d52b7030d8786a33357515d356d2d48b481b3d470ee1734"
+    },
+    {
+      "name": "i-chain-with-branch-declared-first.svg",
+      "bytes": 5928,
+      "sha256": "2030411081af6cd1bb88b6b584411e1e50feeb6d8ee92a1782e0a63f6fcaa714"
+    },
+    {
+      "name": "j-two-roots-shared-child.svg",
+      "bytes": 5952,
+      "sha256": "863e59a94cacd8da33bef85f7e6fc298c06e9814ff0ac9879a1218043f258b3d"
+    },
+    {
+      "name": "k-fan-with-ordering-by-node-only.svg",
+      "bytes": 7703,
+      "sha256": "e215b56623cdfdbd35b75eb5e95370e298339035f249c82a625b5dc96b300e7e"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

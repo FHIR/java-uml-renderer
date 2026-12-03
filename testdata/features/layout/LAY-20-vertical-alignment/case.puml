@@ -1,0 +1,150 @@
+@startuml a-chain-varied-widths
+class Short
+class AMuchLongerName
+class Mid
+class X
+Short --> AMuchLongerName
+AMuchLongerName --> Mid
+Mid --> X
+@enduml
+@startuml b-one-parent-two-children
+class R
+class A
+class B
+R --> A
+R --> B
+@enduml
+@startuml c-one-parent-three-children
+class R
+class A
+class B
+class C
+R --> A
+R --> B
+R --> C
+@enduml
+@startuml d-one-parent-four-children
+class R
+class A
+class B
+class C
+class D
+R --> A
+R --> B
+R --> C
+R --> D
+@enduml
+@startuml e-two-parents-one-child
+class P
+class Q
+class C
+P --> C
+Q --> C
+@enduml
+@startuml f-y-shape
+class A
+class B
+class C
+class D
+A --> B
+B --> C
+A --> D
+@enduml
+@startuml g-unbalanced-tree
+class R
+class A
+class B
+class A1
+class A2
+class A3
+R --> A
+R --> B
+A --> A1
+A --> A2
+A --> A3
+@enduml
+@startuml h-diamond
+class T
+class L
+class R
+class B
+T --> L
+T --> R
+L --> B
+R --> B
+@enduml
+@startuml i-long-edge-beside-chain
+class A
+class B
+class C
+A --> B
+B --> C
+A --> C
+@enduml
+@startuml j-two-children-each-with-child
+class R
+class A
+class B
+class A1
+class B1
+R --> A
+R --> B
+A --> A1
+B --> B1
+@enduml
+@startuml k-three-children-one-grandchild
+class R
+class A
+class B
+class C
+class G
+R --> A
+R --> B
+R --> C
+B --> G
+@enduml
+@startuml l-three-children-grandchild-on-first
+class R
+class A
+class B
+class C
+class G
+R --> A
+R --> B
+R --> C
+A --> G
+@enduml
+@startuml m-child-with-two-parents-and-sibling
+class P
+class Q
+class C
+class D
+P --> C
+Q --> C
+Q --> D
+@enduml
+@startuml n-single-child-wide-parent
+class AVeryLongParentNameHere
+class C
+AVeryLongParentNameHere --> C
+@enduml
+@startuml o-chain-labels
+class A
+class B
+class C
+A --> B : label one
+B --> C : label two
+@enduml
+@startuml p-fan-out-then-merge
+class R
+class A
+class B
+class C
+class Z
+R --> A
+R --> B
+R --> C
+A --> Z
+B --> Z
+C --> Z
+@enduml

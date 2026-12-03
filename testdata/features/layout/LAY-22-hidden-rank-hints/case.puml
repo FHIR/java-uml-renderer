@@ -1,0 +1,253 @@
+@startuml a-attachment-map-replica
+class A
+class H
+P -- A
+P <|. C
+A <|. C
+P -r[hidden]-> A
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml b-without-right-hidden
+class A
+class H
+P -- A
+P <|. C
+A <|. C
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml c-without-dash-dash
+class A
+class H
+P <|. C
+A <|. C
+P -r[hidden]-> A
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml d-without-down-hidden
+class A
+class H
+P -- A
+P <|. C
+A <|. C
+P -r[hidden]-> A
+@enduml
+@startuml e-only-hidden-hints
+class A
+class H
+P -r[hidden]-> A
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml f-hidden-right-and-down-from-one
+class P
+class A
+class C
+P -r[hidden]-> A
+P -d[hidden]-> C
+@enduml
+@startuml g-dash-dash-and-hidden-right
+class P
+class A
+P -- A
+P -r[hidden]-> A
+@enduml
+@startuml h-dash-dash-and-hidden-down
+class P
+class A
+P -- A
+P -d[hidden]-> A
+@enduml
+@startuml i-dash-dash-alone
+class P
+class A
+P -- A
+@enduml
+@startuml j-right-hidden-alone
+class P
+class A
+P -r[hidden]-> A
+@enduml
+@startuml k-dash-dash-and-dotted-single
+class P
+class A
+class C
+P -- A
+P <|. C
+A <|. C
+@enduml
+@startuml l-dotted-single-and-two-hidden-down
+class P
+class A
+class C
+P <|. C
+A <|. C
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml m-three-single-dash
+class P
+class A
+class C
+P - C
+A - C
+P - A
+@enduml
+@startuml n-two-down-hidden-only
+class P
+class A
+class C
+P -d[hidden]-> C
+A -d[hidden]-> C
+@enduml
+@startuml o-triangle-single-dash-and-down
+class P
+class A
+class C
+P - A
+P - C
+A - C
+P --> C
+@enduml
+@startuml p-two-then-three
+class P
+class A
+P -- A
+P --- A
+@enduml
+@startuml q-three-then-two
+class P
+class A
+P --- A
+P -- A
+@enduml
+@startuml r-two-then-one
+class P
+class A
+P -- A
+P - A
+@enduml
+@startuml s-one-then-two
+class P
+class A
+P - A
+P -- A
+@enduml
+@startuml t-two-then-reversed-one
+class P
+class A
+P -- A
+A - P
+@enduml
+@startuml u-two-then-reversed-two
+class P
+class A
+P -- A
+A -- P
+@enduml
+@startuml v-one-then-hidden-down
+class P
+class A
+P - A
+P -d[hidden]-> A
+@enduml
+@startuml w-hidden-down-then-one
+class P
+class A
+P -d[hidden]-> A
+P - A
+@enduml
+@startuml x-down-then-right
+class P
+class A
+P -down-> A
+P -right-> A
+@enduml
+@startuml y-right-then-down
+class P
+class A
+P -right-> A
+P -down-> A
+@enduml
+@startuml za-three-then-right
+class P
+class A
+P --- A
+P -right-> A
+@enduml
+@startuml zb-right-then-three
+class P
+class A
+P -right-> A
+P --- A
+@enduml
+@startuml zc-dotted-single-then-down-hint
+class P
+class A
+P .> A
+P -d-> A
+@enduml
+@startuml zd-down-hint-then-dotted-single
+class P
+class A
+P -d-> A
+P .> A
+@enduml
+@startuml p-norank-alone
+class P
+class A
+P -[norank]-> A
+@enduml
+@startuml q-norank-with-two-dash
+class P
+class A
+P --> A
+P -[norank]-> A
+@enduml
+@startuml r-composition-dotted-single-and-norank
+class P
+class A
+P .* A
+A <-[norank]- P
+@enduml
+@startuml s-composition-dotted-single-alone
+class P
+class A
+P .* A
+@enduml
+@startuml t-norank-reverse-pair-with-two-dash
+class P
+class A
+P --> A
+A -[norank]-> P
+@enduml
+@startuml u-norank-in-chain
+class P
+class A
+class C
+P --> A
+A --> C
+P -[norank]-> C
+@enduml
+@startuml v-norank-single-dash-flavour
+class P
+class A
+P - A
+P -[norank]-> A
+@enduml
+@startuml zz-ltr-dash-dash-and-hidden-right
+left to right direction
+class P
+class A
+P -- A
+P -r[hidden]-> A
+@enduml
+@startuml zy-ltr-dotted-single-and-hidden-down
+left to right direction
+class P
+class A
+P .> A
+P -d[hidden]-> A
+@enduml

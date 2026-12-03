@@ -348,7 +348,7 @@ class LayoutFidelityTest {
     for (Outcome o : all) {
       for (String v : o.violations()) {
         byInvariant.merge(v.substring(0, v.indexOf(' ')), 1, Integer::sum);
-        if (!KNOWN.containsKey(o.id())) {
+        if (!KNOWN.containsKey(o.id()) && PENDING.stream().noneMatch(o.id()::startsWith)) {
           failures.add(o.id() + ": " + v);
         }
       }
@@ -364,6 +364,13 @@ class LayoutFidelityTest {
     assertTrue(failures.isEmpty(), failures.size() + " new violations, first: " + failures.subList(0,
         Math.min(5, failures.size())));
   }
+
+  /**
+   * Probe folders written for M5 (decision 1320) that the engine does not match yet: same-rank conflicts, rank order,
+   * alignment, same rank across containers, parallel edges. The implementation session removes a prefix when its probes
+   * pass.
+   */
+  static final List<String> PENDING = List.of("LAY-18-", "LAY-19-", "LAY-20-", "LAY-21-", "LAY-22-");
 
   /** Probe blocks with accepted differences, each with the reason (see decision 0500). */
   static final Map<String, String> KNOWN = new TreeMap<>(Map.of(

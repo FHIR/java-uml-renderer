@@ -1,0 +1,123 @@
+@startuml a-single-dash-two-packages
+package P1 {
+  class A
+}
+package P2 {
+  class B
+}
+A - B
+@enduml
+@startuml b-right-hint-two-packages
+package P1 {
+  class A
+}
+package P2 {
+  class B
+}
+A -right-> B
+@enduml
+@startuml c-chains-in-packages-aligned-on-second
+package P1 {
+  class A0
+  class A1
+  class A2
+  A0 --> A1
+  A1 --> A2
+}
+package P2 {
+  class B0
+  class B1
+  B0 --> B1
+}
+A1 - B1
+@enduml
+@startuml d-chains-in-packages-hint
+package P1 {
+  class A0
+  class A1
+  class A2
+  A0 --> A1
+  A1 --> A2
+}
+package P2 {
+  class B0
+  class B1
+  B0 --> B1
+}
+A2 -right-> B1
+@enduml
+@startuml e-arrow-between-packages
+package P1 {
+  class A0
+  class A1
+  A0 --> A1
+}
+package P2 {
+  class B0
+  class B1
+  B0 --> B1
+}
+A1 --> B0
+@enduml
+@startuml f-package-and-outside-node
+package P1 {
+  class A0
+  class A1
+  A0 --> A1
+}
+class X
+A1 - X
+@enduml
+@startuml g-nested-packages
+package Outer {
+  package In1 {
+    class A0
+    class A1
+    A0 --> A1
+  }
+  package In2 {
+    class B0
+  }
+}
+A1 - B0
+@enduml
+@startuml h-ltr-two-packages-right
+left to right direction
+package P1 {
+  class A
+}
+package P2 {
+  class B
+}
+A -right-> B
+@enduml
+@startuml i-ltr-chains-right
+left to right direction
+package P1 {
+  class A0
+  class A1
+  class A2
+  A0 --> A1
+  A1 --> A2
+}
+package P2 {
+  class B0
+  class B1
+  B0 --> B1
+}
+A2 -right-> B1
+@enduml
+@startuml j-ltr-same-column-single-dash
+left to right direction
+package P1 {
+  class A0
+  class A1
+  A0 --> A1
+}
+package P2 {
+  class B0
+  class B1
+  B0 --> B1
+}
+A1 - B1
+@enduml

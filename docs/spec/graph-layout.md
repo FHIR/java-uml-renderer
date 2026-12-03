@@ -1,6 +1,7 @@
 # Graph layout: observable behaviour
 
-Status: measured 2026-12-02 on the pinned oracle (PlantUML 1.2026.10, `!pragma layout smetana`, SANDBOX profile,
+Status: sections 0 to 15 measured 2026-12-02, section 16 (same-rank constraint semantics, rank order, alignment, and the
+T2 failure analysis) measured 2026-12-03, both on the pinned oracle (PlantUML 1.2026.10, `!pragma layout smetana`, SANDBOX profile,
 SVG without metadata, macOS, Java 21; see each `oracle.json`). Written for WP-3.1. This describes what the output
 looks like and which constraints it honours, not how the reference tool computes it. Clean-room: every statement comes
 from probes we wrote (`testdata/features/layout/`, `class/`, `object/`), from the stored corpus output, and from the
@@ -82,6 +83,8 @@ head and tail glyphs.
 - Direction is left operand to right operand, whichever way the arrowhead points: `A <-- B` puts A above B (LAY-02/l).
 - The length is read from the dash count, never from the end glyphs: `<|--` and `-->` and `*--` and `..|>` all have L = 2
   (CLS-09, all 52 rows: pitch 84 for every two-dash form).
+- Section 16 refines this: a single-dash edge is a **preference with a floor**, not an equality, and several rules about
+  conflicting and parallel edges are in 16.1 to 16.4. The rest of this section stays true for non-conflicting graphs.
 - A same-rank edge (`A - B`) is a constraint the layout **drags other nodes to satisfy**: with `X --> A`, `X --> Y`,
   `Y --> B`, `A - B`, node A is pulled two ranks below X so that it shares B's rank (LAY-02/s). It is not a soft hint.
   It also holds against a cycle (LAY-02/u: P - Q - R in one row, edge R-P drawn as a bow above the row) and for a fan
@@ -179,8 +182,9 @@ comparator must not require them unless the official output has them.
   is centred in its row (LAY-01/p, 17). Within a row the x start differs by a few pixels from row to row.
   The grid sits to the right of the linked components, top aligned (LAY-01/o: A, B at x=6, the grid at x=66 and 136).
   Inside a package the unlinked nodes use the same rule (LAY-10/s: seven nodes, three columns).
-- Declaration order decides ties: siblings of a fan-out appear left to right in the order their edges were written
-  (LAY-01/b versus k, which lists the edges reversed); nodes declared in an order are not sorted by name
+- **Corrected 2026-12-03 (16.5):** the order inside a rank follows the order in which the *nodes were created* (explicit
+  `class` lines first-come, a node first seen in an edge is created there), not the order of the edges. LAY-01/b and k
+  declared nodes and edges in the same order, so they could not tell the two apart. Nodes are not sorted by name
   (LAY-01/l: Z, M, A gives Z above M and A, M left of A).
 
 ## 7. Spacing
@@ -275,7 +279,8 @@ about 500 nodes is consistent with what the reference tool survives in a build).
 
 Not part of the T2 bar, but they make the picture look the same, and they are what LAY-16/c changes.
 
-- Roots and fan-out targets are ordered by first appearance in the source (LAY-01/b, k, l).
+- Roots and fan-out targets are ordered by the order their nodes were created, not their edges (16.5; LAY-19/a, b, e, k);
+  a node first named in an edge is created at that edge.
 - Within a hint row, first declared is farthest from the source (section 4.2).
 - Siblings of `A - B`, `A - C`, `A - D` (single-dash edges) appear **reversed**: LAY-02/v shows A at 6, then D at 66, C at 126, B at 186, so the partners follow A in reverse order.
 - Parallel components: declaration order left to right (TB), reverse top to bottom (LTR) (section 2).
@@ -383,7 +388,7 @@ for the same objects (that is how ModelComparator already works).
 |---|---|---|---|
 | I1 | Main direction: TB or LTR | Sign of the sum over links of the rank-axis difference (the comparator's bias test) | never seen |
 | I2 | Every explicit `-up/down/left/right-` hint holds (section 4.2, LTR rotated) | centre relation of the link's two nodes | 0.7% (no containers), 23.5% across containers |
-| I3 | `-` (L = 1) edges: ends on one rank | centre-line difference <= 6 (2 px is too tight, section 11.2) | ~20% in the corpus |
+| I3 | `-` (L = 1) edges: ends on one rank | centre-line difference <= 6 (2 px is too tight, section 11.2) | ~20% in the corpus; and see 16.7: the comparator reads the rank axis from link geometry and gets it wrong for 273 of 750 files |
 | I4 | Plain edges `-->`: target after source along the rank axis, except edges the oracle itself reversed | official direction per link | 3.1% reversed |
 | I5 | Edges of L >= 3: rank difference at least that of the official output | rank = cluster of centre coordinates | not measured separately |
 | I6 | No two nodes overlap | box overlap, tolerance 1 | CLASS 8 of 484 files, STATE 6 of 15 |
@@ -456,3 +461,184 @@ What the comparator must extract from a graph-family SVG (some already exists in
   maximum size the oracle survives are not characterised. The measured time curve is in section 9.2.
 - Multi-line `together` is covered: it has no effect (LAY-13, 9 of 9 probes identical with and without it; 7 of 7
   corpus files too), so no layout feature is needed for `together`.
+
+## 16. Same-rank constraints, rank order and alignment (M5, measured 2026-12-03)
+
+Purpose: the largest cause of graph-family T2 misses is the same-rank invariant (I3). This section says what the oracle
+does for the rank constraints authors rely on, with measured numbers, and what the T2 failures of the stored corpus run
+(scorecard of 2026-12-03, 162 of 758 graph files failing T2) are made of. It describes outputs only. Probes (all
+`testdata/features/layout/`, official output stored): LAY-18 same-rank conflicts (33 blocks), LAY-19 rank order (11),
+LAY-20 vertical alignment (16), LAY-21 same rank across containers (10), LAY-22 hidden hints and parallel edges (38).
+No tolerance or definition of the comparator is changed by this section; where a definition looks wrong (16.7) it is
+reported, not altered.
+
+### 16.1 What a single-dash edge is: a preference with a floor, not an equality
+
+Write each edge `X op Y` as a constraint from the left operand X to the right operand Y with a **minimum length m** in
+ranks: m = 0 for L = 1 (`-`, `.`, `->`, `<|.`, `.*` ...) and for `-left-`, `-right-` (`l`, `r`) of any length; m = L - 1
+for L >= 2 and for `-up-`, `-down-`. `-left-` and `-up-` read the other way round (the right operand is the source of
+the constraint: `H -left-> C` is `C` to `H`, `H -up- C` is `C` to `H`). Then:
+
+> The oracle's rank assignment is a feasible assignment (no length below its minimum) with the smallest total length
+> (sum over edges of rank(Y) - rank(X)).
+
+Measured fit, by brute force over ranks 0 to 6 on the 29 LAY-18 blocks of at most seven nodes whose sources a small
+reader can parse (not the LTR block and three later ones): one is infeasible (/n, a cycle: it keeps `H - C1` and lets
+`C3 - H` point upward), **24 of the other 28 are an optimum of this problem and the official output is never
+infeasible**; the 4 misfits are in 16.9. The consequences, all probed on a chain `C0 --> C1 --> C2 --> C3` and a hub `H`:
+
+| Hub edges | Hub lands on | Probe |
+|---|---|---|
+| `H <|. C1`, `H <|. C0`, `H <|. C2` in any order, declared before or after, `-` or `<|.` or `-r->` or hidden chain | the **lowest-rank partner** (C0, rank 0), whatever the order of the edges (the order of the statements changes nothing) | LAY-18/a to e, h, i, k, j |
+| partners C2 and C1 (or C3 and C1) | the lower of them (C1) | LAY-18/f, g |
+| the hub is the **right** operand (`C1 - H`, `C0 - H`, `C2 - H`) | the **highest-rank partner** (C2) | LAY-18/m |
+| `H -l-> C1`, `H -l-> C2` | the highest (C2), the hint reads the other way | LAY-18/o |
+| `H -up- C2`, `H -up- C3` | one rank **below** the lowest-placed partner (rank 4), not beside | LAY-18/p |
+| `H -- C1` (L = 2) and `H - C2` | on C0's row (rank 0): the L = 2 edge to C1 keeps H one rank above C1 | LAY-18/r |
+| two hubs `H1 - C2`, `H1 - C3`, `H2 - H1` | H1 and H2 both with C2 | LAY-18/t |
+| `H2 - C1`, `H2 - H1`, `H1 - C2` | H2 with C1, H1 with C2 (an edge of length 1 is accepted) | LAY-18/u |
+| `H1 - C2`, `H1 - C3`, `H2 - C1`, `H1 - H2` | H1 and H2 both with C1 | LAY-18/w |
+| a back flat edge in a chain (`C3 - H` and `H - C1`) | the later statement is lost, H with C1 | LAY-18/n |
+
+A single hub with several partners on different ranks of one path is therefore laid out against **at most one** of
+them (the lowest-rank one); the other edges run diagonally. A same-rank edge is honoured exactly only when it does not
+conflict, which is what LAY-02/s, u, v and x showed. Corpus: the 10 `Head-map` files of the HL7-cz implementation guides
+(one hub `<|.` to 5 to 8 profiles that a hidden `-d[hidden]->` chain separates) are this case; ours puts the hub with
+the **first-declared** partner (62 px, one rank pitch, off in all ten).
+
+**Ties.** When several ranks give the same total length the oracle takes the **median of the tied range, rounded up**:
+LAY-18/u H1 in {1, 2} takes 2, /x H2 in {2, 3} takes 3, /za {1, 2} takes 2, /zd a free node between A (rank 0) and D
+(rank 3) on a four-node chain, tied over {1, 2}, takes 2, /zf tied over {1, 2, 3} takes 2, and LAY-02/s A in {1, 2} takes
+2. Never the earliest.
+
+### 16.2 Left and right hints
+
+Same table: they are flat edges with m = 0 from the operand named first (`-right->`) or the operand named second
+(`-left->`), no stronger than `-`. They give a strict same rank only when nothing else pulls (LAY-03/d, i). Cross-container
+hints are weak (4.3) except when the global grid makes them cheap (16.6).
+
+### 16.3 Parallel edges between one pair
+
+Several edges between the same two nodes, in either direction, with any mix of lengths, hints and `[hidden]`, collapse to
+**one** constraint:
+
+- if **any** of them is flat (L = 1, `-left-`, `-right-` of any length), the pair is on **one rank** (LAY-22/g `P -- A` plus
+  `P -r[hidden]-> A`; /r, /s, /t `P -- A` with `P - A` or `A - P`; /v, /w `P - A` with `P -d[hidden]-> A`; /x, /y `-down->` with
+  `-right->`; /za, /zb `---` with `-right->`; /zc, /zd `.>` with `-d->`; /zz and /zy the same in LTR as one column);
+- otherwise the **longest** wins (LAY-22/p, q: `--` with `---` is 2 ranks apart, 121 high at the default; /u `P -- A` with
+  `A -- P` is one rank, A below P);
+- `[norank]` has **no** effect on ranks: `-[norank]->` alone is one rank like `-->` (LAY-22/p-norank), and beside a flat edge it is
+  absorbed (LAY-22/r-composition, /v-norank).
+
+This is why the authors of hidden-edge families (`Presented Form -- Attachments` plus `-r[hidden]->`, `<|.` plus
+`-d[hidden]->`) get **all nodes in one row**: LAY-22/a and /c reproduce the IG file `Attachment-map`: four nodes on one
+row, P 26, A 85, C 145, H 205. In the corpus 8 of the 19 failures of "main direction only" are exactly these
+(official links all flat: bias 100, ours stacked), and 26 of the 162 T2 failures are from the one HL7-cz family that
+uses the pattern (11 same rank, 12 main direction, 2 canvas, 1 gap).
+
+### 16.4 Rank spread of the rest (confirmed, unchanged)
+
+`--` and longer, `-up-`, `-down-` and hidden forms keep sections 3 to 5. The new probes add: three flat edges among
+three nodes put all three on one rank (LAY-22/m, o); a flat edge to a node that has no other constraint puts it on the
+chain node's rank (LAY-18/ze: N beside B).
+
+### 16.5 Order inside a rank
+
+Measured (LAY-19):
+
+- Within a rank the initial order is the order in which the nodes were **created**: explicit `class` (or other
+  declaration) lines in their order, a node first named in an edge at that edge. A fan-out `R --> N3, N1, N5, N2, N4` over
+  nodes declared N1..N5 draws N1 N2 N3 N4 N5 (LAY-19/a); declared N5..N1 it draws N5..N1 (/b); with implicit nodes it
+  draws them in edge order (/c); N2 declared and the rest implicit draws N2, then N3 N1 N4 in edge order (/e); a root
+  declared last changes nothing (/d); fan-in is the same (/f); two levels draw each rank in creation order and children
+  stay under their parent (/g: B before A because B was declared first, B2 B1 A2 A1).
+- The order is then improved only by removing crossings: LAY-19/j (P2, P1 declared; P1 - X, P2 - X, P2 - Y) draws P1 P2 /
+  X Y with no crossing, against the creation order P2 P1; LAY-19/h (a complete 2 by 2) keeps the creation order (the
+  crossing cannot be removed); /i keeps B before C (declared) although the edge to C came first.
+- The statement in section 10 that siblings follow the order of the edges was wrong (LAY-01/b, k had edges and nodes in one
+  order); the corrected rule above is what LAY-01 shows too (LAY-01/k declares A5 first and gets A5 on the left).
+
+### 16.6 One rank grid across containers
+
+Measured (LAY-21): the oracle ranks **all nodes of the diagram on one grid** and draws containers around the ranks their
+members occupy. A flat edge or a `-left-`/`-right-` hint between nodes in different containers is honoured by putting the
+two nodes on the same rank, which shifts the whole container down:
+
+- `A1 - B1` with chains A0 to A2 in P1 and B0 to B1 in P2: B0 shares a row with A0 and B1 with A1 (LAY-21/c: y 47, 131).
+- `A2 -right-> B1`: B1 on A2's row and B0 on A1's, so P2 hangs one rank lower and the gap A0 to A1 inside P1 is 99 instead of
+  84 (LAY-21/d: A at y 47, 146, 230; B at 146, 230; the canvas is 15 taller than in /c).
+- A node outside a package on a flat edge with a package member is on that member's row (LAY-21/f: X at y 131 with A1);
+  inside a nested package the same (LAY-21/g: B0 on A1's row 189).
+- LTR the same by columns (LAY-21/i: A2 and B1 in the column x = 204).
+- When both ends are the first rank of their containers nothing special happens (LAY-21/a, b, h, j).
+
+Corpus: with the rank axis read correctly 26 of the 76 failing files have the failing pair across containers (usually
+`-right->`/`-r-` between actors or use cases in two packages) and 1 more has both kinds (16.7).
+
+### 16.7 Vertical alignment (straight edges) and what "same rank" means to the comparator
+
+LAY-20 (edge by edge, difference of centre x, official / ours; |d| <= 1.5 means straight):
+
+| Shape | Official | Ours |
+|---|---|---|
+| chain (any widths), single child under wide parent | 0.2, -0.2, -0.1 / 0.0 | same |
+| parent with 2, 3, 4 children | centred (+-30), middle child straight (3), midpoint of the middle pair (4) | same to 1.5 |
+| unbalanced tree R, A with 3 children | A over its middle child (-0.1) | -4.6 |
+| diamond, fan-out then merge | straight over the middle | same |
+| `A -> B -> C` with a long `A -> C` | A and C straight, B 23.8 off | B 13.8 off |
+| R with two children each with one child | 2.1 and 2.9 off | 8.6 and 0.4 |
+| P, Q with C; Q with D (LAY-20/m) | P over C exactly (0.0), Q over D exactly (0.3), Q-C diagonal (-60.1) | C between the parents: +12.0, -47.6, +12.8 |
+
+The oracle moves each parent over **one** of its children (and a child under one parent) where that costs nothing else,
+so several edges are exactly vertical at once; ours settles on compromise positions between several neighbours. This is
+a property of the x coordinates, not of the ranks. In 2,883 edges between consecutive ranks of the cluster-free TB
+files of the corpus the oracle draws 492 (17%) exactly vertical (80% of the chains of one parent to one child), ours 462,
+but **the sets differ**: 140 vertical in the oracle only, 110 in ours only.
+
+**The comparator's rank axis.** `ModelComparator.graphGeometry` and `GraphInvariants.violations` take the diagram as
+left-to-right when the summed horizontal extent of the links exceeds 1.3 times the vertical one. That holds for 331 of
+the 750 graph files with an SVG on both sides, but only 70 sources say `left to right direction`: **273 files get the
+wrong axis**. For those, "ends on one rank" becomes "ends with the same centre x" (a vertical edge) and the invariant
+asks ours to be straight in every edge the oracle draws straight (to within 6). Of the 81 files failing I3, **59 fail
+only on that artifact and 22 on a real same-rank edge** (20 forced by a `-`, a hint or a flat parallel edge, 2 incidental).
+Using the real direction (from the source) the same measurement (a re-implementation of the check that agrees with the
+stored verdict on 747 of 750 files) gives 76 failing files, but a different set: 31 stay, 47 now pass and 45 fail that pass today (mostly the HL7-cz hub files and the cross-container ones of 16.6,
+which are real). Definition change is the owners' decision (D16); the numbers above are the evidence.
+
+### 16.8 The T2 failures of the stored corpus run (2026-12-03)
+
+Graph family: 758 files, 596 pass T2, 162 fail. Files per invariant (a file can fail several): same rank 81, edge
+through a node (I8) 29, node gap < 17 (I10) 29, main direction 23, label over a node (I9) 18, containment 11, canvas area
+9, no SVG 5, containment of a cluster (I7) 5, overlap (I6) 3. Exclusive classes:
+
+| Class | Files | Notes |
+|---|---:|---|
+| same rank only, comparator axis artifact | 51 | 20 class, 25 description, 5 object, 1 state; 16.7 |
+| same rank only, real same-rank edge | 20 | 16 class, 4 description; 16.1, 16.3, 16.6 |
+| same rank and other invariants | 10 | 7 class |
+| main direction only | 19 | 8 where **every** link is flat in the oracle (16.3), 11 others (all TB sources; ours is taller) |
+| node gap (I10) only | 14 | 8 involve a note `GMN*` that ours puts beside its node with gap 0.0 where the oracle has it elsewhere; flat labelled edges 15 to 16.6 px (section 7: gap = nodesep + label + 4.2) |
+| canvas area only | 9 | 2 activity (area 0.53), 5 class, 2 description; `styling.puml` 7.7, `emsBody-map` 4.5 |
+| no SVG | 5 | description |
+| the rest (edges through nodes, labels over nodes, containment, overlap) | 34 | not rank constraints |
+
+Sizes of the same-rank misses (the 81 files, by largest miss of a file in px along the comparator's axis): 6 to 10: 2; 10
+to 20: 3; 20 to 40: 11; 40 to 80: 17; 80 to 160: 16; 160 to 320: 19; over 320: 12; 116 failing pairs, median 83. **None
+is jitter**: the 6 px tolerance is not what separates the files; a node is in another place. Real same-rank edges miss by
+whole ranks (62 = one rank of 26.5 high nodes and the default gap in the HL7-cz family, 92, 105, 124 in the attachment
+maps). BatchAnalysis and Stability (main direction, ours 1513 by 1527 and 2126 by 1694 against 2433 by 1034 and 2722
+by 1137) are a different cause: package-to-package edges in a mixed object and use-case diagram, where the oracle's
+containers span several ranks of the one grid and overlap in extent along the rank axis, while ours stacks each container
+as one box (decision 0500 deviation); they belong with 16.6.
+
+### 16.9 Not explained
+
+- LAY-18/q, y, z, zc: a hub H1 with two lower partners and a second hub H2 on a flat edge to H1: the oracle puts H1 on
+  H2's rank (one rank above the optimum of 16.1, total length +1). Edge order does not matter (q, y, z). It looks as if
+  a flat edge between two hubs is honoured at the expense of the hub's other flat edges; /u (one partner) and /t do not
+  show it.
+- The tie rule in 16.1 is a fit to six observations (median rounded up), not a derivation.
+- Why the oracle straightens edges as it does (16.7): the objective that explains LAY-20/i (the long edge straight, the
+  short chain node pushed aside) and /m (each parent over one child) is the classic "sum of weighted horizontal edge
+  lengths, long edges counting more" from the node-placement step of Gansner, Koutsofios, North and Vo (1993); that is a
+  hypothesis from the probes, not a measured rule.

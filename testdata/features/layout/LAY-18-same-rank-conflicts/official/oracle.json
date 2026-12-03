@@ -1,0 +1,185 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "929d8ac4136ef2afe399e12c86db2e6325c5b0c1639c50e57cf243f91c2b4f53",
+  "expanded_sha256": "012328fa639ba838bd4df3511fc46166652c317339f8eb7d37ee8d24dfcb6759",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-hub-partners-1-0-2.svg",
+      "bytes": 8338,
+      "sha256": "b4b48083cc37d9511bb8fc506ab6ec5746b997fc597a5e28f10008dbc9ce6031"
+    },
+    {
+      "name": "b-hub-partners-0-1-2.svg",
+      "bytes": 8343,
+      "sha256": "a788ecc3cc6fe6de460db2c557f7ae22319a6a817f5caa1502b1e8ee28f914bc"
+    },
+    {
+      "name": "c-hub-partners-2-1-0.svg",
+      "bytes": 8343,
+      "sha256": "0e2b2133ecc1853ebd87ff04b4b397d62db5302e05bdf5ee660e55d2aab07d73"
+    },
+    {
+      "name": "d-hub-declared-last.svg",
+      "bytes": 8343,
+      "sha256": "562b4502f8560f1b0e8e5acfbf1f82904f81b099369c5ebfea8c7579d5632ce3"
+    },
+    {
+      "name": "e-hub-single-dash.svg",
+      "bytes": 7796,
+      "sha256": "fb12caa34d8a0d1ee9a3a6719b53a8f8ed6288dc06a88db90a688bb6e82bceee"
+    },
+    {
+      "name": "f-hub-two-partners.svg",
+      "bytes": 6067,
+      "sha256": "19eb37ea2affa448baf4e7cd28fe1f0e5ed966b63cf26e4e5854011f78ed12f8"
+    },
+    {
+      "name": "g-hub-partners-1-3.svg",
+      "bytes": 7612,
+      "sha256": "2101eca52b89be3df84f54a0838089a63d4bd881920bca5fb93c67863ab708bf"
+    },
+    {
+      "name": "h-hub-before-chain-edges.svg",
+      "bytes": 7796,
+      "sha256": "67d7a858bfb1a56c3466e58833b0202986627d12c9880b71a7f3f434a9a237e7"
+    },
+    {
+      "name": "i-hidden-chain.svg",
+      "bytes": 7129,
+      "sha256": "654a6b5ac049859017446d24e354aebb0638383b5f8838ae22972496ab2fea22"
+    },
+    {
+      "name": "j-chain-with-first-partner-last.svg",
+      "bytes": 7828,
+      "sha256": "bb3165ef8f79661d144bd68bf1d2e29bfaf807c06ac299ace43d61bde338243e"
+    },
+    {
+      "name": "k-hub-right-hint-partners.svg",
+      "bytes": 8337,
+      "sha256": "686df2dc70e763476a19b00fff7e007135077dd3309fec49fada4e113804a8ba"
+    },
+    {
+      "name": "l-hub-two-chains.svg",
+      "bytes": 10413,
+      "sha256": "df107d5c77d09a7d29fdba0b010a902d32a0c7e7c3c81176d2698b33edaaa241"
+    },
+    {
+      "name": "m-hub-is-right-operand.svg",
+      "bytes": 7836,
+      "sha256": "417f0b275cca5801416388e388d6ade8c18b5a173583ca8c001ba8845b7c0473"
+    },
+    {
+      "name": "n-hub-both-operand-sides.svg",
+      "bytes": 7617,
+      "sha256": "d3f2f3839c40f6395a617ea55326c7448deb81fe5528d613f51c76d82f632515"
+    },
+    {
+      "name": "o-hub-left-hints.svg",
+      "bytes": 7951,
+      "sha256": "0aed54525a427d68c953e12feb76553e46ae8318a83bb12e7261b464f9e4e71f"
+    },
+    {
+      "name": "p-hub-up-hint.svg",
+      "bytes": 7673,
+      "sha256": "69580fb15891223789a4b077ca2179febed9e0466a41c692087406541ea0b149"
+    },
+    {
+      "name": "q-three-hubs-one-chain.svg",
+      "bytes": 9428,
+      "sha256": "faffac34bc02f36df371bed5397a9620e441c1ef08b946f5e5c234513c8a95a6"
+    },
+    {
+      "name": "r-partner-with-longer-arrow.svg",
+      "bytes": 7578,
+      "sha256": "cc3ae01adacd69e1bfb7dd8d9a6f117b4992d40690ea9495ad85c1677448fde6"
+    },
+    {
+      "name": "s-chain-with-extra-parent.svg",
+      "bytes": 7556,
+      "sha256": "fe5a2144ead56f7dd497e5d556d00994b389337b2c0c2ff19d58480797809d08"
+    },
+    {
+      "name": "t-two-hubs-a.svg",
+      "bytes": 9136,
+      "sha256": "8e2581aef872d16eb914bb3051c73a2454fb55771a3f7e6334d86add81103445"
+    },
+    {
+      "name": "u-two-hubs-b.svg",
+      "bytes": 8944,
+      "sha256": "8dea2f4db767d13dff64aede4cd8474e765fbd3c5f06bdd4f73fc3050065a29f"
+    },
+    {
+      "name": "v-two-hubs-c.svg",
+      "bytes": 8955,
+      "sha256": "2ba149377ba2f21b1f397c1cfcf8aa0596b4673b031956e1511598d24dd9298c"
+    },
+    {
+      "name": "w-two-hubs-d.svg",
+      "bytes": 9291,
+      "sha256": "1a61cc1969182bfeed3a42dc8be7c567e64e088d1d025c206146e009842af68b"
+    },
+    {
+      "name": "x-hub-chain-hub.svg",
+      "bytes": 8945,
+      "sha256": "583139b2b2263d112cc30b0790fb0cd55feeaec89ded0b141ea988a9f5c4861a"
+    },
+    {
+      "name": "y-q-reversed-edge-order.svg",
+      "bytes": 9428,
+      "sha256": "c756ff00c502d4c4baa30a88aef4a3bb5fbebc1e067a57bcf4236f5e3aa26f8d"
+    },
+    {
+      "name": "z-q-hub-edge-first.svg",
+      "bytes": 9428,
+      "sha256": "d8e1a8943896683663f81589afba5e437a0a556156f70a155b7765a9e3377d93"
+    },
+    {
+      "name": "za-q-without-c3.svg",
+      "bytes": 8944,
+      "sha256": "03f0b12d7634b171e709ca98562496e553e8fae9af645ce148855243385f7f9c"
+    },
+    {
+      "name": "zb-q-three-partners.svg",
+      "bytes": 9515,
+      "sha256": "bd9d702bb40e6784d8a630f54a883d48681bcd5cc3cb748e33403ee6523befd4"
+    },
+    {
+      "name": "zc-q-long-arrow.svg",
+      "bytes": 9564,
+      "sha256": "f9fb945bf9bb4baca9747a2689097629e2737361be004d4754b8dc5f5da98c18"
+    },
+    {
+      "name": "zd-free-node-between-chain-ends.svg",
+      "bytes": 7912,
+      "sha256": "b774e1d156f7f455380e116654dfd1a8d6694f50a7ecb6b1d83e9766ca8dc7b6"
+    },
+    {
+      "name": "ze-free-node-flat-to-chain-node.svg",
+      "bytes": 7190,
+      "sha256": "12c0cdd64ee36902b501019dd9953968afc833f919a7f917f40bd2da1ec40aeb"
+    },
+    {
+      "name": "zf-free-node-flat-two-chain-nodes-tie.svg",
+      "bytes": 7723,
+      "sha256": "ba857ca993c87c4d1f75cda9886ec78cd6c17c811303e78117d473ef12ea1d99"
+    },
+    {
+      "name": "zz-ltr-hub-partners-1-0-2.svg",
+      "bytes": 8330,
+      "sha256": "9c62d414cea12431f0c5ff2b1e2ce5549d90d0a6420789e71c86cbe72ecdc5c3"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.09
+}
