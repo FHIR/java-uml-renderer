@@ -861,7 +861,8 @@ final class SequenceLayout {
     }
     switch (l.action()) {
       case ACTIVATE -> {
-        double y = Double.isNaN(lastMsgY) ? cur + 8 : lastMsgY;
+        boolean onLastRow = lastMessage != null && (lastMessage.fromIndex == i || lastMessage.toIndex == i);
+        double y = Double.isNaN(lastMsgY) ? cur + 8 : onLastRow ? lastMsgY : cur + 8;
         activate(i, y, l.color());
         if (lastMessage != null && lastMessage.toIndex == i && lastMessage.fromIndex >= 0 && lastMessage.fromIndex != i
             && lastMessage.y == y && !lastMessage.hidden) {
@@ -1566,7 +1567,7 @@ final class SequenceLayout {
         for (int i : new int[] {m.fromIndex, m.toIndex}) {
           if (i >= 0) {
             int lv = i == m.fromIndex ? Math.max(m.srcLevel, m.srcLevelAfter) : m.dstLevel;
-            leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 ? 5 : 0));
+            leftTerm = Math.min(leftTerm, out.heads.get(i).x - 16 - (lv > 0 && barOpenedInside(f, i) ? 5 : 0));
             // the right-most lifeline of a message inside the frame (spec 6.2); a bar moves it right
             rightTerm = Math.max(rightTerm, out.heads.get(i).x + 16);
             if (lv > 0 && barOpenedInside(f, i)) {

@@ -273,6 +273,34 @@ class SequenceRendererTest {
     assertEquals(textX(plain, "hello") + 5, textX(active, "hello"), 0.01);
   }
 
+  private static double frameX(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<rect x=\"([0-9.]+)\"[^>]*fill=\"none\"[^>]*stroke:#000;stroke-width:1.5")
+        .matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aBarOpenedBeforeAFrameDoesNotMoveTheFrameEdge() {
+    // evidence: corpus WorldHealthOrganization/smart-trust-phw generate-use-vhl (frame 16 left of the lifeline)
+    String plain = svg("participant \"A rather long name\" as B\nparticipant A\nA -> B : x\nloop\nA -> B : y\nend");
+    String barred = svg("participant \"A rather long name\" as B\nparticipant A\nactivate B\nA -> B : x\nloop\nA -> B : y\nend");
+    assertEquals(frameX(plain), frameX(barred), 0.01);
+  }
+
+  @Test
+  void aBarOnAnUninvolvedParticipantStartsEightBelowTheLastRow() {
+    // evidence: same file (bar at 155.219 after a message at 147.219)
+    String s = svg("A -> B : x\nactivate C");
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("y=\"([0-9.]+)\" width=\"10\"").matcher(s);
+    assertTrue(m.find(), s);
+    double barY = Double.parseDouble(m.group(1));
+    java.util.regex.Matcher msg = java.util.regex.Pattern.compile("<line x1=\"[0-9.]+\" y1=\"([0-9.]+)\"[^>]*stroke-width:1;")
+        .matcher(s);
+    assertTrue(msg.find(), s);
+    assertEquals(Double.parseDouble(msg.group(1)) + 8, barY, 0.01);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());
