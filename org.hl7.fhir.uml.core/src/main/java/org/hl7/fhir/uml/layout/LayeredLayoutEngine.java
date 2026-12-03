@@ -1,0 +1,780 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.layout;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Our layered layout engine (decision D2; design in decision 0500).
+ *
+ * <p>Clusters are laid out bottom-up: each cluster level (the top level and every cluster) is a layered layout of its
+ * direct members, where a child cluster is a single box of the size its own layout produced plus padding. An edge
+ * belongs to the level where its two ends meet (their lowest common cluster) and constrains the members of that level
+ * that contain its ends. Absolute positions are then assigned top-down, and every edge is routed through the dummy
+ * points of its level, repaired around unrelated nodes, smoothed into a cubic spline and clipped to the end shapes.
+ * Left-to-right layouts are computed in the top-to-bottom frame with all sizes transposed, then transposed back.
+ */
+public final class LayeredLayoutEngine implements LayoutEngine {
+
+  @Override
+  public LayoutResult layout(LayoutGraph graph, LayoutOptions options) {
+    LayoutOptions opts = options == null ? LayoutOptions.defaults() : options;
+    if (graph == null) {
+      graph = LayoutGraph.builder().build();
+    }
+    try {
+      return new Run(graph, opts).execute();
+    } catch (RuntimeException | StackOverflowError e) {
+      return fallback(graph, opts, e);
+    }
+  }
+
+  /** A plain grid of all nodes, straight edges: used only if the layout itself failed. */
+  private static LayoutResult fallback(LayoutGraph graph, LayoutOptions opts, Throwable cause) {
+    Map<String, Box> nodes = new LinkedHashMap<>();
+    int cols = Math.max(1, (int) Math.ceil(Math.sqrt(graph.nodes().size())));
+    double x = opts.nodeMargin(0);
+    double y = opts.nodeMargin(1);
+    double rowH = 0;
+    double maxX = 0;
+    int k = 0;
+    for (NodeSpec n : graph.nodes()) {
+      nodes.put(n.id(), new Box(x, y, n.width(), n.height()));
+      maxX = Math.max(maxX, x + n.width());
+      rowH = Math.max(rowH, n.height());
+      x += n.width() + 18;
+      if (++k % cols == 0) {
+        x = opts.nodeMargin(0);
+        y += rowH + 36;
+        rowH = 0;
+      }
+    }
+    double maxY = y + rowH;
+    Map<String, EdgeRoute> edges = new LinkedHashMap<>();
+    for (EdgeSpec e : graph.edges()) {
+      Box a = nodes.get(e.from());
+      Box b = nodes.get(e.to());
+      if (e.hidden() || a == null || b == null) {
+        edges.put(e.id(), new EdgeRoute(e.id(), true, List.of(), null, null, null, null, null));
+        continue;
+      }
+      Coord p = new Coord(a.centerX(), a.centerY());
+      Coord q = new Coord(b.centerX(), b.centerY());
+      edges.put(e.id(), new EdgeRoute(e.id(), false, Geometry.straight(List.of(p, q)), p, q, null, null, null));
+    }
+    List<String> issues = new ArrayList<>(graph.issues());
+    String where = "";
+    for (StackTraceElement st : cause.getStackTrace()) {
+      if (st.getClassName().startsWith(LayeredLayoutEngine.class.getPackageName())) {
+        where = " at " + st.getClassName().substring(st.getClassName().lastIndexOf('.') + 1) + ":"
+            + st.getLineNumber();
+        break;
+      }
+    }
+    issues.add("layout failed (" + cause.getClass().getSimpleName() + where + "), nodes placed in a grid");
+    return new LayoutResult(Math.ceil(maxX + opts.nodeMargin(2)), Math.ceil(maxY + opts.nodeMargin(3)), nodes,
+        new LinkedHashMap<>(), edges, new LinkedHashMap<>(), issues, true);
+  }
+
+  /** State of one layout call. */
+  private static final class Run {
+    final LayoutGraph graph;
+    final LayoutOptions opts;
+    final boolean ltr;
+    final Deadline deadline;
+    final List<String> issues = new ArrayList<>();
+    boolean degraded;
+
+    final int nn;
+    final int nc;
+    final int root;
+    /** Element sizes in the internal (top-to-bottom) frame. */
+    final double[] ew;
+    final double[] eh;
+    /** Level holding each element: a cluster index, or {@code root}. */
+    final int[] container;
+    final int[] seq;
+    final String[] ids;
+    final double[][] pads; // per cluster: top, left, right, bottom (internal frame)
+    final Map<String, Integer> index = new java.util.TreeMap<>();
+
+    // per level results
+    LevelLayout[] levels;
+    int[][] levelItems;
+    final double[] ox;
+    final double[] oy;
+    /** Element centres (absolute, internal frame). */
+    final double[] cx;
+    final double[] cy;
+
+    // edge placement
+    int[] edgeLevel;
+    int[] edgeSlot;
+    int[] edgeKindOverride;
+
+    Run(LayoutGraph graph, LayoutOptions opts) {
+      this.graph = graph;
+      this.opts = opts;
+      this.ltr = opts.direction() == Direction.LEFT_TO_RIGHT;
+      this.deadline = new Deadline(opts.budget());
+      issues.addAll(graph.issues());
+      nn = graph.nodes().size();
+      nc = graph.clusters().size();
+      root = nc;
+      int ne = nn + nc;
+      ew = new double[ne];
+      eh = new double[ne];
+      container = new int[ne];
+      seq = new int[ne];
+      ids = new String[ne];
+      pads = new double[nc][];
+      for (int c = 0; c < nc; c++) {
+        index.put(graph.clusters().get(c).id(), nn + c);
+      }
+      for (int i = 0; i < nn; i++) {
+        NodeSpec n = graph.nodes().get(i);
+        index.put(n.id(), i);
+        ids[i] = n.id();
+        ew[i] = ltr ? n.height() : n.width();
+        eh[i] = ltr ? n.width() : n.height();
+        container[i] = n.cluster() == null ? root : index.get(n.cluster()) - nn;
+        seq[i] = graph.nodeSeq(i);
+      }
+      for (int c = 0; c < nc; c++) {
+        ClusterSpec s = graph.clusters().get(c);
+        ids[nn + c] = s.id();
+        container[nn + c] = s.parent() == null ? root : index.get(s.parent()) - nn;
+        seq[nn + c] = graph.clusterSeq(c);
+        pads[c] = ltr
+            ? new double[] {s.padLeft(), s.padTop(), s.padBottom(), s.padRight()}
+            : new double[] {s.padTop(), s.padLeft(), s.padRight(), s.padBottom()};
+      }
+      ox = new double[nc + 1];
+      oy = new double[nc + 1];
+      cx = new double[ne];
+      cy = new double[ne];
+    }
+
+    int levelOf(int element) {
+      return container[element];
+    }
+
+    /** The levels from the element's own container outwards, ending with the root. */
+    int[] path(int element) {
+      IntList p = new IntList();
+      int l = container[element];
+      p.add(l);
+      int guard = 0;
+      while (l != root && guard++ <= nc) {
+        l = container[nn + l];
+        p.add(l);
+      }
+      return p.toArray();
+    }
+
+    /** The member of {@code level} that contains (or is) {@code element}. */
+    int itemAt(int element, int level) {
+      int e = element;
+      int guard = 0;
+      while (container[e] != level && guard++ <= nc + 1) {
+        int l = container[e];
+        if (l == root) {
+          return -1;
+        }
+        e = nn + l;
+      }
+      return container[e] == level ? e : -1;
+    }
+
+    int lca(int a, int b) {
+      int[] pa = path(a);
+      int[] pb = path(b);
+      for (int la : pa) {
+        for (int lb : pb) {
+          if (la == lb) {
+            return la;
+          }
+        }
+      }
+      return root;
+    }
+
+    LayoutResult execute() {
+      int ne = nn + nc;
+      // levels, deepest clusters first
+      int[] depth = new int[nc];
+      for (int c = 0; c < nc; c++) {
+        depth[c] = path(nn + c).length;
+      }
+      Integer[] orderBox = new Integer[nc];
+      for (int c = 0; c < nc; c++) {
+        orderBox[c] = c;
+      }
+      Arrays.sort(orderBox, (a, b) -> depth[a] != depth[b] ? Integer.compare(depth[b], depth[a])
+          : Integer.compare(a, b));
+      // members per level in declaration order
+      List<IntList> members = new ArrayList<>();
+      for (int l = 0; l <= nc; l++) {
+        members.add(new IntList());
+      }
+      Integer[] bySeq = new Integer[ne];
+      for (int e = 0; e < ne; e++) {
+        bySeq[e] = e;
+      }
+      Arrays.sort(bySeq, (a, b) -> Integer.compare(seq[a], seq[b]));
+      for (int e : bySeq) {
+        members.get(container[e]).add(e);
+      }
+      levelItems = new int[nc + 1][];
+      int[] slotOf = new int[ne];
+      for (int l = 0; l <= nc; l++) {
+        levelItems[l] = members.get(l).toArray();
+        for (int k = 0; k < levelItems[l].length; k++) {
+          slotOf[levelItems[l][k]] = k;
+        }
+      }
+      // edges and notes per level
+      List<EdgeSpec> es = graph.edges();
+      int m = es.size();
+      edgeLevel = new int[m];
+      edgeSlot = new int[m];
+      edgeKindOverride = new int[m];
+      boolean[] touched = new boolean[ne];
+      List<List<LevelLayout.LevelEdge>> levelEdges = new ArrayList<>();
+      for (int l = 0; l <= nc; l++) {
+        levelEdges.add(new ArrayList<>());
+      }
+      for (int i = 0; i < m; i++) {
+        EdgeSpec e = es.get(i);
+        int a = index.get(e.from());
+        int b = index.get(e.to());
+        touched[a] = true;
+        touched[b] = true;
+        int l = a == b ? container[a] : lca(a, b);
+        int ia = itemAt(a, l);
+        int ib = itemAt(b, l);
+        edgeLevel[i] = l;
+        if (a != b && ia == ib) {
+          edgeKindOverride[i] = 1; // one end contains the other: no constraint, drawn directly
+          edgeSlot[i] = -1;
+          continue;
+        }
+        Size lab = e.label() == null ? null : (ltr ? e.label().transpose() : e.label());
+        List<LevelLayout.LevelEdge> le = levelEdges.get(l);
+        edgeSlot[i] = le.size();
+        le.add(new LevelLayout.LevelEdge(slotOf[ia], slotOf[ib], e.minLength(), e.hint(), e.hidden(),
+            lab == null ? 0 : lab.width(), lab == null ? 0 : lab.height()));
+      }
+      for (NoteSpec ns : graph.notes()) {
+        int a = index.get(ns.note());
+        int b = index.get(ns.target());
+        touched[a] = true;
+        touched[b] = true;
+        int l = lca(a, b);
+        int ia = itemAt(a, l);
+        int ib = itemAt(b, l);
+        if (ia == ib || ia < 0 || ib < 0) {
+          continue;
+        }
+        // the note is the 'to' end, placed relative to the target
+        levelEdges.get(l).add(new LevelLayout.LevelEdge(slotOf[ib], slotOf[ia], 1, Hint.NONE, true, 0, 0, true,
+            ns.side()));
+      }
+      // lay out levels bottom-up
+      levels = new LevelLayout[nc + 1];
+      LevelLayout.Params params = new LevelLayout.Params();
+      params.nodeSep = opts.nodeSep();
+      params.rankSep = Math.max(opts.rankSep(), 8);
+      params.labelSide = ltr ? -1 : 1;
+      params.reverseComponents = ltr;
+      List<Integer> processing = new ArrayList<>(Arrays.asList(orderBox));
+      processing.add(root);
+      for (int l : processing) {
+        int[] items = levelItems[l];
+        double[] w = new double[items.length];
+        double[] h = new double[items.length];
+        boolean[] isCl = new boolean[items.length];
+        boolean[] linked = new boolean[items.length];
+        String[] names = new String[items.length];
+        for (int k = 0; k < items.length; k++) {
+          w[k] = ew[items[k]];
+          h[k] = eh[items[k]];
+          isCl[k] = items[k] >= nn;
+          linked[k] = items[k] < nn && touched[items[k]];
+          names[k] = ids[items[k]];
+        }
+        LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, levelEdges.get(l), params, deadline);
+        lv.run();
+        levels[l] = lv;
+        degraded |= lv.degraded;
+        issues.addAll(lv.issues);
+        if (l != root) {
+          double[] pd = pads[l];
+          ClusterSpec s = graph.clusters().get(l);
+          double minW = ltr ? s.minHeight() : s.minWidth();
+          double minH = ltr ? s.minWidth() : s.minHeight();
+          ew[nn + l] = Math.ceil(Math.max(lv.width + pd[1] + pd[2], minW) - 1e-9);
+          eh[nn + l] = Math.ceil(Math.max(lv.height + pd[0] + pd[3], minH) - 1e-9);
+        }
+      }
+      // absolute positions, top-down
+      for (int idx = processing.size() - 1; idx >= 0; idx--) {
+        int l = processing.get(idx);
+        LevelLayout lv = levels[l];
+        int[] items = levelItems[l];
+        for (int k = 0; k < items.length; k++) {
+          int e = items[k];
+          cx[e] = ox[l] + lv.x[k];
+          cy[e] = oy[l] + lv.y[k];
+          if (e >= nn) {
+            int c = e - nn;
+            ox[c] = cx[e] - ew[e] / 2 + pads[c][1];
+            oy[c] = cy[e] - eh[e] / 2 + pads[c][0];
+          }
+        }
+      }
+      // routes
+      Obstacles obstacles = new Obstacles(nn);
+      for (int i = 0; i < nn; i++) {
+        obstacles.add(i, box(i));
+      }
+      obstacles.build();
+      Map<String, EdgeRoute> routes = new LinkedHashMap<>();
+      for (int i = 0; i < m; i++) {
+        routes.put(es.get(i).id(), route(i, obstacles));
+      }
+      if (deadline.expiredNow()) {
+        degraded = true;
+      }
+      if (degraded) {
+        issues.add("layout simplified: time budget or size cap reached");
+      }
+      return finish(routes);
+    }
+
+    Box box(int e) {
+      return new Box(cx[e] - ew[e] / 2, cy[e] - eh[e] / 2, ew[e], eh[e]);
+    }
+
+    NodeShape shape(int e) {
+      return e < nn ? graph.nodes().get(e).shape() : NodeShape.RECTANGLE;
+    }
+
+    EdgeRoute route(int i, Obstacles obstacles) {
+      EdgeSpec spec = graph.edges().get(i);
+      if (spec.hidden()) {
+        return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
+      }
+      int a = index.get(spec.from());
+      int b = index.get(spec.to());
+      int l = edgeLevel[i];
+      LevelLayout.EdgeGeom gm = edgeSlot[i] >= 0 ? levels[l].geom[edgeSlot[i]] : null;
+      Box ba = box(a);
+      Box bb = box(b);
+      Size lab = spec.label() == null ? null : (ltr ? spec.label().transpose() : spec.label());
+      int side = ltr ? -1 : 1;
+      if (gm != null && gm.kind == LevelLayout.SELF) {
+        return selfLoop(spec, ba, gm.loopIndex, lab, side);
+      }
+      List<Coord> pts = new ArrayList<>();
+      pts.add(new Coord(ba.centerX(), ba.centerY()));
+      if (gm != null) {
+        for (int k = 0; k + 1 < gm.points.length; k += 2) {
+          pts.add(new Coord(gm.points[k] + ox[l], gm.points[k + 1] + oy[l]));
+        }
+      }
+      Coord end = new Coord(bb.centerX(), bb.centerY());
+      boolean startOnBox = true;
+      boolean endOnBox = true;
+      if (edgeKindOverride[i] == 1) {
+        // one end is a cluster that contains the other: the edge ends on the cluster's nearest side
+        boolean aInner = isInside(a, b);
+        Coord borderPt = aInner ? nearestSide(bb, ba) : nearestSide(ba, bb);
+        if (aInner) {
+          end = borderPt;
+          endOnBox = false;
+        } else {
+          pts.set(0, borderPt);
+          startOnBox = false;
+        }
+      }
+      pts.add(end);
+      clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
+      repair(pts, obstacles, a, b);
+      clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
+      Coord tailPt = pts.get(0);
+      Coord headPt = pts.get(pts.size() - 1);
+      List<Coord> drawn = new ArrayList<>(pts);
+      drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
+      drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
+          spec.headInset()));
+      List<Coord> path = Geometry.smooth(drawn);
+      if (obstacles.hitsSampled(Geometry.sample(path, 8), a, b)) {
+        path = Geometry.straight(drawn);
+      }
+      Box label = null;
+      if (lab != null && lab.width() > 0 && lab.height() > 0) {
+        if (gm != null && gm.label != null) {
+          label = gm.label.translate(ox[l], oy[l]);
+        } else {
+          label = midLabel(pts, lab, side);
+        }
+        label = avoidNodes(label, obstacles, pts, side);
+      }
+      Box tl = endLabel(spec.tailLabel(), pts.get(0), pts.get(1), -side);
+      Box hl = endLabel(spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), -side);
+      tl = avoidNodesEnd(tl, obstacles, spec.tailLabel(), pts.get(0), pts.get(1), side);
+      hl = avoidNodesEnd(hl, obstacles, spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), side);
+      return new EdgeRoute(spec.id(), false, path, tailPt, headPt, label, tl, hl);
+    }
+
+    /** True when element {@code e} lies (at any depth) inside cluster element {@code c}. */
+    boolean isInside(int e, int c) {
+      if (c < nn) {
+        return false;
+      }
+      int l = container[e];
+      int guard = 0;
+      while (l != root && guard++ <= nc) {
+        if (nn + l == c) {
+          return true;
+        }
+        l = container[nn + l];
+      }
+      return false;
+    }
+
+    Coord nearestSide(Box outer, Box inner) {
+      double icx = inner.centerX();
+      double icy = inner.centerY();
+      double dl = icx - outer.x();
+      double dr = outer.right() - icx;
+      double dt = icy - outer.y();
+      double db = outer.bottom() - icy;
+      double min = Math.min(Math.min(dl, dr), Math.min(dt, db));
+      if (min == db) {
+        return new Coord(icx, outer.bottom());
+      }
+      if (min == dr) {
+        return new Coord(outer.right(), icy);
+      }
+      if (min == dl) {
+        return new Coord(outer.x(), icy);
+      }
+      return new Coord(icx, outer.y());
+    }
+
+    void clipEnds(List<Coord> pts, Box ba, Box bb, NodeShape sa, NodeShape sb, boolean start, boolean end) {
+      int n = pts.size();
+      if (start) {
+        Coord next = pts.get(1);
+        pts.set(0, Geometry.clip(ba, sa, next.x(), next.y()));
+      }
+      if (end) {
+        Coord prev = pts.get(n - 2);
+        pts.set(n - 1, Geometry.clip(bb, sb, prev.x(), prev.y()));
+      }
+    }
+
+    /** Inserts detour points where a segment crosses a node that is not one of the edge's ends. */
+    void repair(List<Coord> pts, Obstacles obstacles, int a, int b) {
+      int budget = 48;
+      while (budget-- > 0 && !deadline.expired()) {
+        boolean changed = false;
+        for (int s = 0; s + 1 < pts.size() && !changed; s++) {
+          Coord p = pts.get(s);
+          Coord q = pts.get(s + 1);
+          int hit = obstacles.firstHit(p.x(), p.y(), q.x(), q.y(), a, b);
+          if (hit < 0) {
+            continue;
+          }
+          Box o = box(hit).inflate(6);
+          if (o.containsPoint(p.x(), p.y()) || o.containsPoint(q.x(), q.y())) {
+            continue;
+          }
+          Coord[] detour;
+          if (Math.abs(q.y() - p.y()) >= Math.abs(q.x() - p.x())) {
+            double t = Math.abs(q.y() - p.y()) < 1e-9 ? 0.5 : (o.centerY() - p.y()) / (q.y() - p.y());
+            double xAt = p.x() + t * (q.x() - p.x());
+            double sx = xAt <= o.centerX() ? o.x() : o.right();
+            boolean down = q.y() >= p.y();
+            detour = new Coord[] {new Coord(sx, down ? o.y() : o.bottom()), new Coord(sx, down ? o.bottom() : o.y())};
+          } else {
+            double t = Math.abs(q.x() - p.x()) < 1e-9 ? 0.5 : (o.centerX() - p.x()) / (q.x() - p.x());
+            double yAt = p.y() + t * (q.y() - p.y());
+            double sy = yAt <= o.centerY() ? o.y() : o.bottom();
+            boolean right = q.x() >= p.x();
+            detour = new Coord[] {new Coord(right ? o.x() : o.right(), sy), new Coord(right ? o.right() : o.x(), sy)};
+          }
+          pts.add(s + 1, detour[1]);
+          pts.add(s + 1, detour[0]);
+          changed = true;
+        }
+        if (!changed) {
+          return;
+        }
+      }
+    }
+
+    EdgeRoute selfLoop(EdgeSpec spec, Box b, int k, Size lab, int side) {
+      double d = 18.3 + 8 * k;
+      double dy = Math.max(1, Math.min(9 + 4 * k, b.height() / 2 - 1));
+      double ex = side > 0 ? b.right() : b.x();
+      double c = side * d * 4 / 3;
+      Coord p0 = new Coord(ex, b.centerY() - dy);
+      Coord p3 = new Coord(ex, b.centerY() + dy);
+      Coord s0 = new Coord(ex + side * Math.min(spec.tailInset(), d / 2), p0.y());
+      Coord s3 = new Coord(ex + side * Math.min(spec.headInset(), d / 2), p3.y());
+      List<Coord> path = List.of(s0, new Coord(ex + c, p0.y()), new Coord(ex + c, p3.y()), s3);
+      Box label = null;
+      if (lab != null && lab.width() > 0 && lab.height() > 0) {
+        double lx = side > 0 ? ex + d + 2 : ex - d - 2 - lab.width();
+        label = new Box(lx, b.centerY() - lab.height() / 2, lab.width(), lab.height());
+      }
+      Box tl = endLabel(spec.tailLabel(), p0, new Coord(ex + side * 5, p0.y()), -1);
+      Box hl = endLabel(spec.headLabel(), p3, new Coord(ex + side * 5, p3.y()), 1);
+      return new EdgeRoute(spec.id(), false, path, p0, p3, label, tl, hl);
+    }
+
+    /** A label at the middle of the polyline, on the given side. */
+    Box midLabel(List<Coord> pts, Size lab, int side) {
+      double total = 0;
+      for (int k = 0; k + 1 < pts.size(); k++) {
+        total += dist(pts.get(k), pts.get(k + 1));
+      }
+      double half = total / 2;
+      Coord mid = pts.get(0);
+      for (int k = 0; k + 1 < pts.size(); k++) {
+        double d = dist(pts.get(k), pts.get(k + 1));
+        if (half <= d || k + 2 == pts.size()) {
+          double t = d < 1e-9 ? 0 : Math.min(1, half / d);
+          Coord p = pts.get(k);
+          Coord q = pts.get(k + 1);
+          mid = new Coord(p.x() + t * (q.x() - p.x()), p.y() + t * (q.y() - p.y()));
+          break;
+        }
+        half -= d;
+      }
+      double lx = side > 0 ? mid.x() + 2 : mid.x() - 2 - lab.width();
+      return new Box(lx, mid.y() - lab.height() / 2, lab.width(), lab.height());
+    }
+
+    static double dist(Coord a, Coord b) {
+      return Math.hypot(b.x() - a.x(), b.y() - a.y());
+    }
+
+    /**
+     * An end label beside the end point {@code p} of a segment going to {@code q}: 2 units off the outline along the
+     * segment and 2 units off the segment on {@code side} (-1 left of a vertical edge / above a horizontal one).
+     */
+    Box endLabel(Size s, Coord p, Coord q, int side) {
+      if (s == null || s.width() <= 0 || s.height() <= 0) {
+        return null;
+      }
+      Size z = ltr ? s.transpose() : s;
+      double dx = q.x() - p.x();
+      double dy = q.y() - p.y();
+      double bx;
+      double by;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        bx = side < 0 ? p.x() - 2 - z.width() : p.x() + 2;
+        by = dy >= 0 ? p.y() + 2 : p.y() - 2 - z.height();
+      } else {
+        by = side < 0 ? p.y() - 2 - z.height() : p.y() + 2;
+        bx = dx >= 0 ? p.x() + 2 : p.x() - 2 - z.width();
+      }
+      return new Box(bx, by, z.width(), z.height());
+    }
+
+    Box avoidNodes(Box label, Obstacles obstacles, List<Coord> pts, int side) {
+      if (!obstacles.overlapsAny(label)) {
+        return label;
+      }
+      // mirror to the other side of the edge's reference point, then slide along the rank axis
+      double refX = side > 0 ? label.x() - 2 : label.right() + 2;
+      Box[] tries = {
+        new Box(side > 0 ? refX - 2 - label.width() : refX + 2, label.y(), label.width(), label.height()),
+        label.translate(0, -label.height()),
+        label.translate(0, label.height()),
+      };
+      for (Box t : tries) {
+        if (!obstacles.overlapsAny(t)) {
+          return t;
+        }
+      }
+      return label;
+    }
+
+    Box avoidNodesEnd(Box label, Obstacles obstacles, Size s, Coord p, Coord q, int side) {
+      if (label == null || !obstacles.overlapsAny(label)) {
+        return label;
+      }
+      Box other = endLabel(s, p, q, side);
+      if (other != null && !obstacles.overlapsAny(other)) {
+        return other;
+      }
+      return label;
+    }
+
+    /** Transposes back for left-to-right, applies margins and builds the result. */
+    LayoutResult finish(Map<String, EdgeRoute> routes) {
+      Map<String, Box> nodes = new LinkedHashMap<>();
+      Map<String, Box> clusters = new LinkedHashMap<>();
+      for (int i = 0; i < nn; i++) {
+        nodes.put(ids[i], orient(box(i)));
+      }
+      for (int c = 0; c < nc; c++) {
+        clusters.put(ids[nn + c], orient(box(nn + c)));
+      }
+      Map<String, EdgeRoute> edges = new LinkedHashMap<>();
+      for (Map.Entry<String, EdgeRoute> en : routes.entrySet()) {
+        edges.put(en.getKey(), orient(en.getValue()));
+      }
+      // offsets from margins
+      double offX = Double.NEGATIVE_INFINITY;
+      double offY = Double.NEGATIVE_INFINITY;
+      for (Box b : nodes.values()) {
+        offX = Math.max(offX, opts.nodeMargin(0) - b.x());
+        offY = Math.max(offY, opts.nodeMargin(1) - b.y());
+      }
+      for (Box b : clusters.values()) {
+        offX = Math.max(offX, opts.clusterMargin(0) - b.x());
+        offY = Math.max(offY, opts.clusterMargin(1) - b.y());
+      }
+      for (EdgeRoute r : edges.values()) {
+        for (Box b : labels(r)) {
+          offX = Math.max(offX, opts.nodeMargin(0) - b.x());
+          offY = Math.max(offY, opts.nodeMargin(1) - b.y());
+        }
+        for (int k = 0; k < r.path().size(); k += 3) {
+          offX = Math.max(offX, opts.nodeMargin(0) - r.path().get(k).x());
+          offY = Math.max(offY, opts.nodeMargin(1) - r.path().get(k).y());
+        }
+        double[] ink = r.sampled(8);
+        for (int k = 0; k + 1 < ink.length; k += 2) {
+          offX = Math.max(offX, -ink[k]);
+          offY = Math.max(offY, -ink[k + 1]);
+        }
+      }
+      if (offX == Double.NEGATIVE_INFINITY) {
+        offX = 0;
+        offY = 0;
+      }
+      double dx = Math.ceil(offX - 1e-9);
+      double dy = Math.ceil(offY - 1e-9);
+      double maxX = 0;
+      double maxY = 0;
+      Map<String, Box> fn = new LinkedHashMap<>();
+      for (Map.Entry<String, Box> en : nodes.entrySet()) {
+        Box b = en.getValue().translate(dx, dy);
+        fn.put(en.getKey(), b);
+        maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
+        maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
+      }
+      Map<String, Box> fc = new LinkedHashMap<>();
+      for (Map.Entry<String, Box> en : clusters.entrySet()) {
+        Box b = en.getValue().translate(dx, dy);
+        fc.put(en.getKey(), b);
+        maxX = Math.max(maxX, b.right() + opts.clusterMargin(2));
+        maxY = Math.max(maxY, b.bottom() + opts.clusterMargin(3));
+      }
+      Map<String, EdgeRoute> fe = new LinkedHashMap<>();
+      for (Map.Entry<String, EdgeRoute> en : edges.entrySet()) {
+        EdgeRoute r = translate(en.getValue(), dx, dy);
+        fe.put(en.getKey(), r);
+        for (Box b : labels(r)) {
+          maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
+          maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
+        }
+        for (int k = 0; k < r.path().size(); k += 3) {
+          maxX = Math.max(maxX, r.path().get(k).x() + opts.nodeMargin(2));
+          maxY = Math.max(maxY, r.path().get(k).y() + opts.nodeMargin(3));
+        }
+        double[] ink = r.sampled(8);
+        for (int k = 0; k + 1 < ink.length; k += 2) {
+          maxX = Math.max(maxX, ink[k]);
+          maxY = Math.max(maxY, ink[k + 1]);
+        }
+      }
+      Map<String, Integer> ranks = new LinkedHashMap<>();
+      for (int l = 0; l <= nc; l++) {
+        int[] items = levelItems[l];
+        for (int k = 0; k < items.length; k++) {
+          ranks.put(ids[items[k]], levels[l].rank[k]);
+        }
+      }
+      return new LayoutResult(Math.ceil(maxX - 1e-9), Math.ceil(maxY - 1e-9), fn, fc, fe, ranks, issues, degraded);
+    }
+
+    static List<Box> labels(EdgeRoute r) {
+      List<Box> l = new ArrayList<>(3);
+      if (r.label() != null) {
+        l.add(r.label());
+      }
+      if (r.tailLabel() != null) {
+        l.add(r.tailLabel());
+      }
+      if (r.headLabel() != null) {
+        l.add(r.headLabel());
+      }
+      return l;
+    }
+
+    Box orient(Box b) {
+      return b == null ? null : (ltr ? b.transpose() : b);
+    }
+
+    Coord orient(Coord c) {
+      return c == null ? null : (ltr ? c.transpose() : c);
+    }
+
+    EdgeRoute orient(EdgeRoute r) {
+      if (!ltr) {
+        return r;
+      }
+      List<Coord> p = new ArrayList<>(r.path().size());
+      for (Coord c : r.path()) {
+        p.add(c.transpose());
+      }
+      return new EdgeRoute(r.id(), r.hidden(), p, orient(r.tailPoint()), orient(r.headPoint()), orient(r.label()),
+          orient(r.tailLabel()), orient(r.headLabel()));
+    }
+
+    static EdgeRoute translate(EdgeRoute r, double dx, double dy) {
+      List<Coord> p = new ArrayList<>(r.path().size());
+      for (Coord c : r.path()) {
+        p.add(c.translate(dx, dy));
+      }
+      return new EdgeRoute(r.id(), r.hidden(), p, r.tailPoint() == null ? null : r.tailPoint().translate(dx, dy),
+          r.headPoint() == null ? null : r.headPoint().translate(dx, dy),
+          r.label() == null ? null : r.label().translate(dx, dy),
+          r.tailLabel() == null ? null : r.tailLabel().translate(dx, dy),
+          r.headLabel() == null ? null : r.headLabel().translate(dx, dy));
+    }
+  }
+}
