@@ -67,7 +67,6 @@ public final class FurnitureComposer {
   private static final double HEADER_TO_TITLE = 11;
   private static final double TITLE_TO_BODY = 6;
   private static final double LEGEND_RADIUS = 7.5;
-  private static final double LEGEND_FRAME_EXTRA = 4;
   private static final double CAPTION_GAP = 14;
   private static final double CAPTION_TO_FOOTER = 2;
   private static final double LEGEND_TO_FOOTER = 13;
@@ -146,7 +145,7 @@ public final class FurnitureComposer {
         frame = Math.max(frame, fl.width() + 2 * inset);
       }
       if (ll != null) {
-        frame = Math.max(frame, legendW + LEGEND_FRAME_EXTRA + 2 * metrics.sidePad());
+        frame = Math.max(frame, legendW + metrics.legendFrameExtra());
       }
       double shiftX = Math.max(0, (frame - bodyFrame) / 2);
 
@@ -184,10 +183,10 @@ public final class FurnitureComposer {
         boolean titled = tl != null || hl != null;
         // activity diagrams: with no title the legend starts 22 down and the body 3 below it (corpus
         // authorization-model-evaluation)
-        double legendTop = shiftY + (titled ? 17 : metrics.floorCanvas() ? 22 : 0);
+        double legendTop = shiftY + (titled ? 17 : metrics.floorCanvas() ? 22 : 12);
         topLegend = legendGroup(legend, ll, legendW, legendH, frame, legendTop, metrics, legendLook,
             style, measurer);
-        shiftY = legendTop + legendH + (titled ? 8 : metrics.floorCanvas() ? 3 : 10);
+        shiftY = legendTop + legendH + (titled ? 8 : metrics.floorCanvas() ? 3 : 13);
       }
       if (topLegend != null) {
         elements.add(topLegend);
@@ -198,14 +197,18 @@ public final class FurnitureComposer {
       double cursor = shiftY + canvasH - body.bottomSlack() + metrics.bodyBottomGap();
       double maxBottom = Double.NaN;
       boolean captionLast = false;
+      boolean legendLast = false;
       if (legend != null && legend.vertical() == VAlign.BOTTOM) {
         elements.add(legendGroup(legend, ll, legendW, legendH, frame, cursor, metrics, legendLook,
             style, measurer));
         cursor += legendH;
         maxBottom = cursor;
+        legendLast = true;
       }
       if (cl != null) {
-        double top = cursor + CAPTION_GAP;
+        boolean legendLastAbove = legendLast;
+        legendLast = false;
+        double top = cursor + CAPTION_GAP - (legendLastAbove ? 0 : metrics.captionLift());
         elements.add(group("caption", caption.sourceLine(),
             TextDrawing.draw(cl, (frame - cl.width()) / 2, top, captionLook.fill, measurer)));
         cursor = top + cl.height();
@@ -213,6 +216,7 @@ public final class FurnitureComposer {
         captionLast = true;
       }
       if (fl != null) {
+        legendLast = false;
         double top = !Double.isNaN(maxBottom) ? cursor + (captionLast ? CAPTION_TO_FOOTER : LEGEND_TO_FOOTER)
             : shiftY + (canvasH - slackH) + FOOTER_ONLY_OFFSET;
         double x = switch (footerAlign) {
@@ -237,7 +241,7 @@ public final class FurnitureComposer {
         h = Math.floor(shiftY + canvasH - slackH + EPS) + 1;
       }
       if (!Double.isNaN(maxBottom)) {
-        h = Math.max(Math.floor(maxBottom + metrics.bottomTrail() + EPS), h);
+        h = Math.max(Math.floor(maxBottom + (legendLast ? metrics.legendBottomTrail() : metrics.bottomTrail()) + EPS), h);
       }
       canvasW = w;
       canvasH = h;
@@ -305,7 +309,8 @@ public final class FurnitureComposer {
     };
   }
 
-  private static final String BLANK_LINE = "\u00A0";
+  /** Stands for a blank line while it is laid out: a space wide, and not what a table cell's blanks are written as. */
+  private static final String BLANK_LINE = "\u00A0\u200B";
 
   /**
    * A title whose last line is blank keeps that line (written as a lone space, decision 0060): it
@@ -320,12 +325,29 @@ public final class FurnitureComposer {
     return src.substring(0, nl + 1) + BLANK_LINE;
   }
 
-  /** Every blank line of a legend keeps its line: it takes a line of height and draws a space. */
+  /**
+   * Every blank line of a legend keeps its line: it takes a line of height and draws a space. Real line breaks and
+   * the {@code \n} escape both end a line; the text keeps which was which (a table row goes on after the escape only).
+   */
   private static String blankLines(String text) {
-    String[] lines = text.replace("\\n", "\n").split("\n", -1);
     StringBuilder sb = new StringBuilder();
-    for (int i = 0; i < lines.length; i++) {
-      sb.append(i > 0 ? "\n" : "").append(lines[i].isBlank() ? BLANK_LINE : lines[i]);
+    int start = 0;
+    int n = text.length();
+    for (int i = 0; i <= n; i++) {
+      boolean real = i < n && text.charAt(i) == '\n';
+      boolean escape = i + 1 < n && text.charAt(i) == '\\' && text.charAt(i + 1) == 'n'
+          && (i == 0 || text.charAt(i - 1) != '~');
+      if (i == n || real || escape) {
+        String line = text.substring(start, i);
+        sb.append(line.isBlank() ? BLANK_LINE : line);
+        if (i < n) {
+          sb.append(real ? "\n" : "\\n");
+        }
+        start = escape ? i + 2 : i + 1;
+        if (escape) {
+          i++;
+        }
+      }
     }
     return sb.toString();
   }
@@ -344,8 +366,7 @@ public final class FurnitureComposer {
   }
 
   private static TextLayout layout(String text, FontSpec font, Align align, TextMeasurer m) {
-    String src = text.replace("\\n", "\n");
-    return TextBlockLayout.layout(CreoleParser.parse(src), m, LayoutOptions.of(font, align));
+    return TextBlockLayout.layout(CreoleParser.parse(text), m, LayoutOptions.of(font, align));
   }
 
   private static Group group(String cssClass, int line, List<Element> children) {
@@ -369,8 +390,18 @@ public final class FurnitureComposer {
     }
     // by the stored output a document that sets its own page colour draws the legend without a fill (decision 0322)
     Paint dflt = style.userSets("backgroundcolor", Selector.NONE) ? Paint.NONE : Paint.of("#DDD");
-    Paint fill = !style.userSets("legendbackgroundcolor", Selector.NONE) ? dflt
-        : style.color("legendbackgroundcolor", Selector.NONE).map(c -> Paint.orElse(c.toSvg(), dflt)).orElse(dflt);
+    Paint fill = dflt;
+    if (style.userSets("legendbackgroundcolor", Selector.NONE)) {
+      java.util.Optional<org.hl7.fhir.uml.style.Color> c = style.color("legendbackgroundcolor", Selector.NONE);
+      if (c.isEmpty() && style.string("legendbackgroundcolor").map(v -> v.strip().equalsIgnoreCase("none")).orElse(false)) {
+        fill = Paint.NONE;
+      } else if (c.isPresent()) {
+        // a legend colour equal to the page colour (white unless set) draws no fill (TXT-08-legend-table-skin)
+        org.hl7.fhir.uml.style.Color page = style.color("backgroundcolor", Selector.NONE)
+            .orElse(org.hl7.fhir.uml.style.Color.rgb(255, 255, 255));
+        fill = c.get().isTransparent() || c.get().equals(page) ? Paint.NONE : Paint.orElse(c.get().toSvg(), dflt);
+      }
+    }
     double radius = style.userNumber("roundcorner", null, Selector.NONE).stream().map(v -> v / 2).findFirst()
         .orElse(LEGEND_RADIUS);
     Paint border = style.color("legendbordercolor", Selector.NONE)
@@ -383,7 +414,8 @@ public final class FurnitureComposer {
           Stroke.of(border, thickness)));
     }
     kids.addAll(plainSpaces(
-        TextDrawing.draw(ll, x + metrics.legendPad(), top + metrics.legendPad(), look.fill, m)));
+        TextDrawing.draw(ll, x + metrics.legendPad(), top + metrics.legendPad(), look.fill, m, Paint.NONE, false,
+            metrics.legendPad())));
     return group("legend", legend.sourceLine(), kids);
   }
 }
