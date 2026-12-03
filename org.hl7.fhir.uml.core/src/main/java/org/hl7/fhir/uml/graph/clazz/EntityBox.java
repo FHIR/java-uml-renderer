@@ -44,6 +44,7 @@ import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.LayoutOptions;
+import org.hl7.fhir.uml.text.RichText;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -171,7 +172,7 @@ final class EntityBox {
         ry += 2;
       }
       for (int i = 0; i < c.rows.size(); i++) {
-        double rowH = Math.max(c.texts.get(i).height(), m.lineHeight(mf));
+        double rowH = rowHeight(c.texts.get(i), mf);
         Member mb = c.rows.get(i);
         if (mb.kind() == Member.Kind.FIELD && mb.text().toLowerCase(java.util.Locale.ROOT).startsWith(want)) {
           return ry + rowH / 2;
@@ -438,7 +439,7 @@ final class EntityBox {
             indents.add(in);
           }
           c.depth.add(indents.size() - 1);
-          c.texts.add(lay(treeText(mb), mf, Align.LEFT));
+          c.texts.add(lay(treeText(mb), mf, Align.LEFT, minRow(mf)));
           continue;
         }
         indents.clear();
@@ -446,12 +447,12 @@ final class EntityBox {
         if (mb.kind() == Member.Kind.BLANK) {
           c.texts.add(new TextLayout(0, m.lineHeight(mf), List.of(), List.of(), List.of()));
         } else {
-          c.texts.add(lay(memberText(mb), mf, Align.LEFT));
+          c.texts.add(lay(memberText(mb), mf, Align.LEFT, minRow(mf)));
         }
       }
       double h = c.rows.isEmpty() && plain ? 2 * EMPTY_BODY : 2 * ROW_PAD;
       for (TextLayout t : c.texts) {
-        h += Math.max(t.height(), m.lineHeight(mf));
+        h += rowHeight(t, mf);
       }
       for (int i = 0; i < c.rows.size(); i++) {
         if (c.depth.get(i) >= 0) {
@@ -474,6 +475,18 @@ final class EntityBox {
     }
   }
 
+  /** The least height of a member row (a row of 6 px text is 10 high: TXT-14-icon-font-size). */
+  private static final double MIN_ROW = 10;
+
+  /**
+   * A row is as high as its text but at least a plain line of the member font (10 at most); a row of nothing but
+   * icons is as high as its icons.
+   */
+  private double rowHeight(TextLayout t, FontSpec f) {
+    boolean iconsOnly = !t.texts().isEmpty() && t.texts().stream().allMatch(x -> x.isIcon());
+    return iconsOnly ? t.height() : Math.max(t.height(), Math.min(MIN_ROW, m.lineHeight(f)));
+  }
+
   /** The text drawn; a run of only a no-break space (a blank line) carries no text length, as in the oracle. */
   private List<Element> drawText(TextLayout t, double x, double y, Paint colour) {
     List<Element> out = new ArrayList<>();
@@ -488,7 +501,15 @@ final class EntityBox {
     return out;
   }
 
+  private double minRow(FontSpec f) {
+    return Math.min(MIN_ROW, m.lineHeight(f));
+  }
+
   private TextLayout lay(String raw, FontSpec f, Align a) {
+    return lay(raw, f, a, 0);
+  }
+
+  private TextLayout lay(String raw, FontSpec f, Align a, double minLine) {
     // written guillemets show as typographic ones (corpus nuts-foundation: a name holding "<<zib>>" shows «zib»)
     raw = raw.replace("<<", "«").replace(">>", "»");
     if (plain && raw.contains("\\n")) {
@@ -502,7 +523,13 @@ final class EntityBox {
       }
       raw = String.join("\\n", parts);
     }
-    return TextBlockLayout.layout(CreoleParser.parseLabel(raw), m, LayoutOptions.of(f, a));
+    RichText rt = CreoleParser.parseLabel(raw);
+    if (!raw.isBlank() && rt.plainText().isEmpty() && rt.blocks().stream().allMatch(b -> b instanceof RichText.Line l
+        && l.runs().stream().allMatch(r -> r.style().icon() != null && !r.style().icon().known()))) {
+      // a line of nothing but unknown icons draws the no-break space of a blank line (spec/openiconic.md 6)
+      rt = CreoleParser.parseLabel(NBSP);
+    }
+    return TextBlockLayout.layout(rt, m, LayoutOptions.of(f, a).withMinLineHeight(minLine));
   }
 
   // ------------------------------------------------------------------ drawing
@@ -543,6 +570,14 @@ final class EntityBox {
     Stroke border = look.entityStroke(e, inline);
     double rc = look.roundCorner();
     out.add(new Rect(x, y, width, height, rc, rc, fill, border, 1));
+    if (e.kind() == EntityKind.MAP && plain && inline.header() != null) {
+      // a map written "#back:X;header:Y": the header band is its own path, rounded at the top only
+      // (corpus ansforge mapping_TDDUIOrganization)
+      out.add(new org.hl7.fhir.uml.draw.PathShape(new org.hl7.fhir.uml.draw.PathData().moveTo(x + rc, y)
+          .lineTo(x + width - rc, y).arcTo(rc, rc, 0, false, true, x + width, y + rc)
+          .lineTo(x + width, y + headerH).lineTo(x, y + headerH).lineTo(x, y + rc).arcTo(rc, rc, 0, false, true, x + rc, y),
+          inline.header(), Stroke.of(border.paint(), border.width())));
+    }
     Paint header = look.headerFill(e);
     if (header != null) {
       // header band: rounded rect, a strip squaring its lower corners, then the outline again unfilled
@@ -626,7 +661,7 @@ final class EntityBox {
       for (int i = 0; i < c.rows.size(); i++) {
         Member mb = c.rows.get(i);
         TextLayout t = c.texts.get(i);
-        double rowH = Math.max(t.height(), m.lineHeight(look.memberFont(e)));
+        double rowH = rowHeight(t, look.memberFont(e));
         int d = c.depth.get(i);
         if (d >= 0) {
           if (i == 0 || c.depth.get(i - 1) < 0) {

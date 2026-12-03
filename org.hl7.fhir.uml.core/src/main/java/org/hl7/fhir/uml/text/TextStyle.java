@@ -46,56 +46,73 @@ public record TextStyle(
     Color background,
     Double size,
     String family,
-    Link link) {
+    Link link,
+    Icon icon) {
 
   public static final TextStyle PLAIN =
-      new TextStyle(false, false, false, false, false, false, null, null, null, null, null);
+      new TextStyle(false, false, false, false, false, false, null, null, null, null, null, null);
 
   /** A hyperlink: {@code [[url{tooltip} label]]}. Tooltip is null when absent. */
   public record Link(String url, String tooltip) {}
 
+  /**
+   * An Open Iconic icon, written {@code <&name>} or {@code <&name*N>}: {@code scale} is the multiplier N. A run
+   * whose style holds an icon has empty text and draws the icon (decision 1314).
+   */
+  public record Icon(String name, double scale) {
+
+    /** Whether the name is one of the bundled icons; a run with an unknown name is empty and splits its text. */
+    public boolean known() {
+      return OpenIconic.has(name);
+    }
+  }
+
   public TextStyle withBold(boolean v) {
-    return new TextStyle(v, italic, underline, strike, wave, mono, color, background, size, family, link);
+    return new TextStyle(v, italic, underline, strike, wave, mono, color, background, size, family, link, icon);
   }
 
   public TextStyle withItalic(boolean v) {
-    return new TextStyle(bold, v, underline, strike, wave, mono, color, background, size, family, link);
+    return new TextStyle(bold, v, underline, strike, wave, mono, color, background, size, family, link, icon);
   }
 
   public TextStyle withUnderline(boolean v) {
-    return new TextStyle(bold, italic, v, strike, wave, mono, color, background, size, family, link);
+    return new TextStyle(bold, italic, v, strike, wave, mono, color, background, size, family, link, icon);
   }
 
   public TextStyle withStrike(boolean v) {
-    return new TextStyle(bold, italic, underline, v, wave, mono, color, background, size, family, link);
+    return new TextStyle(bold, italic, underline, v, wave, mono, color, background, size, family, link, icon);
   }
 
   public TextStyle withWave(boolean v) {
-    return new TextStyle(bold, italic, underline, strike, v, mono, color, background, size, family, link);
+    return new TextStyle(bold, italic, underline, strike, v, mono, color, background, size, family, link, icon);
   }
 
   public TextStyle withMono(boolean v) {
-    return new TextStyle(bold, italic, underline, strike, wave, v, color, background, size, family, link);
+    return new TextStyle(bold, italic, underline, strike, wave, v, color, background, size, family, link, icon);
   }
 
   public TextStyle withColor(Color v) {
-    return new TextStyle(bold, italic, underline, strike, wave, mono, v, background, size, family, link);
+    return new TextStyle(bold, italic, underline, strike, wave, mono, v, background, size, family, link, icon);
   }
 
   public TextStyle withBackground(Color v) {
-    return new TextStyle(bold, italic, underline, strike, wave, mono, color, v, size, family, link);
+    return new TextStyle(bold, italic, underline, strike, wave, mono, color, v, size, family, link, icon);
   }
 
   public TextStyle withSize(Double v) {
-    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, v, family, link);
+    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, v, family, link, icon);
   }
 
   public TextStyle withFamily(String v) {
-    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, size, v, link);
+    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, size, v, link, icon);
   }
 
   public TextStyle withLink(Link v) {
-    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, size, family, v);
+    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, size, family, v, icon);
+  }
+
+  public TextStyle withIcon(Icon v) {
+    return new TextStyle(bold, italic, underline, strike, wave, mono, color, background, size, family, link, v);
   }
 
   /** The font to measure and draw this run with, given the role's base font. */

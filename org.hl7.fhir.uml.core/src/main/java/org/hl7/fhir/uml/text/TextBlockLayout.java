@@ -67,6 +67,10 @@ public final class TextBlockLayout {
     boolean bullet;
     double markerX;
     double refSize;
+    /** The line holds icons and no text at all: each icon's top is the line's top. */
+    boolean iconOnly;
+    /** Height added below the text by {@link LayoutOptions#minLineHeight()}; part of {@code descent}. */
+    double extra;
   }
 
   private sealed interface Row permits TextRow, RuleRow, TableRow, TreeRow {}
@@ -340,9 +344,20 @@ public final class TextBlockLayout {
   private void emit(VLine v, double x0, double lineBaseline, List<TextLayout.Text> out) {
     double x = x0;
     for (Piece p : v.pieces) {
+      if (p.style().icon() != null && !p.style().icon().known()) {
+        continue;
+      }
+      if (p.style().icon() != null) {
+        // an icon's Text holds its box's left edge and top; it is never merged or measured
+        double size = iconSize(p);
+        double top = v.iconOnly ? lineBaseline - v.ascent : lineBaseline + v.descent - iconGap(p) - size;
+        out.add(new TextLayout.Text(x + 1, lineBaseline, "", p.style(), p.font(), size, top));
+        x += p.width();
+        continue;
+      }
       // runs of the line's size sit on the bottom edge; other sizes share the baseline
       double baseline = p.font().size() == v.refSize
-          ? lineBaseline + v.descent - (p.height() - p.ascent())
+          ? lineBaseline + v.descent - v.extra - (p.height() - p.ascent())
           : lineBaseline;
       if (p.text().indexOf(TextMeasurer.TAB) < 0) {
         out.add(new TextLayout.Text(x, baseline, p.text(), p.style(), p.font(), p.width()));
@@ -366,6 +381,11 @@ public final class TextBlockLayout {
 
   private Piece piece(String text, TextStyle style) {
     FontSpec f = style.apply(opt.base());
+    if (style.icon() != null) {
+      // an icon advances its 8s box plus a 1 px margin on each side; an unknown name takes no room
+      return new Piece("", style, f, style.icon().known() ? iconSize(new Piece("", style, f, 0, 0, 0)) + 2 : 0, 0,
+          0);
+    }
     return new Piece(text, style, f, measurer.width(text, f), measurer.ascent(text, f),
         measurer.lineHeight(text, f));
   }
@@ -380,23 +400,72 @@ public final class TextBlockLayout {
     // evidence (SEQ notes with monospace runs): the line is as tall as its tallest run and the runs sit on the
     // bottom edge, each by its own descent
     double height = 0;
+    boolean text = false;
+    boolean icons = false;
     for (Piece p : v.pieces) {
       v.width += p.width();
+      if (p.style().icon() != null) {
+        icons |= p.style().icon().known();
+        continue;
+      }
+      text = true;
       v.ascent = Math.max(v.ascent, p.ascent());
       if (p.height() > height) {
         height = p.height();
         v.refSize = p.font().size();
       }
     }
-    v.descent = height - v.ascent;
+    if (text && opt.minLineHeight() > height) {
+      v.extra = opt.minLineHeight() - height; // the extra is below the text; its baseline does not move
+      height = opt.minLineHeight();
+    }
+    if (!icons) {
+      if (!text) { // only unknown icons: a line as high as an empty one
+        FontSpec f = opt.base();
+        v.ascent = measurer.ascent(f);
+        v.descent = measurer.lineHeight(f) - v.ascent;
+        return v;
+      }
+      v.descent = height - v.ascent;
+      return v;
+    }
+    if (text) {
+      // icons (spec/openiconic.md 3.1): the line is as tall as its text, or as an icon plus its bottom gap when
+      // that is more; the extra height goes above the baseline
+      v.descent = height - v.ascent;
+      for (Piece p : v.pieces) {
+        if (p.style().icon() != null && p.style().icon().known()) {
+          v.ascent = Math.max(v.ascent, iconSize(p) + iconGap(p) - v.descent);
+        }
+      }
+    } else {
+      // only icons: the line is as high as the tallest one
+      v.iconOnly = true;
+      for (Piece p : v.pieces) {
+        if (p.style().icon().known()) {
+          v.ascent = Math.max(v.ascent, iconSize(p));
+        }
+      }
+      v.descent = 0;
+    }
     return v;
+  }
+
+  /** The icon piece's box size {@code 8s}, with {@code s = fontSize / 12 * multiplier}. */
+  private static double iconSize(Piece p) {
+    return OpenIconic.SIZE * p.font().size() / 12 * p.style().icon().scale();
+  }
+
+  /** The gap between an icon's bottom and the bottom of a line that also holds text: multiplier times size / 4. */
+  private static double iconGap(Piece p) {
+    return p.style().icon().scale() * p.font().size() / 4;
   }
 
   /** One unwrapped visual line. */
   private VLine line(List<Run> runs) {
     VLine v = new VLine();
     for (Run r : runs) {
-      if (!r.text().isEmpty()) {
+      if (!r.text().isEmpty() || r.style().icon() != null) {
         v.pieces.add(piece(r.text(), r.style()));
       }
     }
@@ -414,6 +483,12 @@ public final class TextBlockLayout {
     List<Piece> cur = new ArrayList<>();
     double curW = 0;
     for (Run r : runs) {
+      if (r.style().icon() != null) {
+        Piece ip = piece("", r.style());
+        cur.add(ip);
+        curW += ip.width();
+        continue;
+      }
       String t = r.text();
       int i = 0;
       while (i < t.length()) {
@@ -447,14 +522,14 @@ public final class TextBlockLayout {
   private VLine close(List<Piece> pieces) {
     List<Piece> merged = new ArrayList<>();
     for (Piece p : pieces) {
-      if (!merged.isEmpty() && merged.get(merged.size() - 1).style().equals(p.style())) {
+      if (!merged.isEmpty() && p.style().icon() == null && merged.get(merged.size() - 1).style().equals(p.style())) {
         Piece prev = merged.remove(merged.size() - 1);
         merged.add(piece(prev.text() + p.text(), p.style()));
       } else {
         merged.add(p);
       }
     }
-    if (!merged.isEmpty()) {
+    if (!merged.isEmpty() && merged.get(merged.size() - 1).style().icon() == null) {
       Piece last = merged.remove(merged.size() - 1);
       String stripped = stripTrailingSpaces(last.text());
       if (!stripped.isEmpty()) {

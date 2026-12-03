@@ -43,6 +43,7 @@ import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
  * Hand-written, line-oriented parser for class diagrams, following {@code docs/spec/class.md}. Input is untrusted:
@@ -247,7 +248,8 @@ public final class ClassParser {
         statement(t, sl);
       }
       // an unclosed brace is tolerated, as by the oracle
-      if (objectSeen && !classSeen || entities.isEmpty()) {
+      // a diagram of nothing but floating notes is a class diagram too (decision 1314)
+      if (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty()) {
         return null;
       }
       List<Entity> es = new ArrayList<>();
@@ -937,7 +939,7 @@ public final class ClassParser {
         }
         char c = t.charAt(p);
         if (t.startsWith("<<", p)) {
-          int e = t.indexOf(">>", p + 2);
+          int e = OpenIconic.indexOfClose(t, p + 2);
           if (e < 0) {
             throw syntax();
           }

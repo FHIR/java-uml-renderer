@@ -21,4 +21,20 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- the attribution for every bundled third-party work ships in the jar (decision 1300 item 5) -->
+      <resource>
+        <directory>${maven.multiModuleProjectDirectory}</directory>
+        <includes>
+          <include>THIRD-PARTY-NOTICES.md</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+  </build>
 </project>

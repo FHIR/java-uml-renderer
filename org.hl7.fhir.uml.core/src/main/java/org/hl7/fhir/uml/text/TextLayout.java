@@ -53,10 +53,23 @@ public record TextLayout(
 
   /**
    * One run of text: {@code x} is the left edge, {@code baseline} the baseline y, {@code width}
-   * the measured advance, {@code font} the font it was measured with.
+   * the measured advance, {@code font} the font it was measured with. An icon ({@code style.icon() != null})
+   * has empty text, and its own top edge in {@code iconTop}.
    */
   public record Text(
-      double x, double baseline, String text, TextStyle style, FontSpec font, double width) {}
+      double x, double baseline, String text, TextStyle style, FontSpec font, double width, double iconTop) {
+
+    /** A text run (no icon). */
+    public Text(double x, double baseline, String text, TextStyle style, FontSpec font, double width) {
+      this(x, baseline, text, style, font, width, Double.NaN);
+    }
+
+    /** Whether this is an icon: {@code x} is then its box's left edge, {@code width} its box width and
+     *  {@code iconTop} the box's top; {@code baseline} stays the baseline of the line it is on. */
+    public boolean isIcon() {
+      return style != null && style.icon() != null;
+    }
+  }
 
   /** A horizontal rule segment from {@code x1} to {@code x2} at {@code y}. */
   public record RuleLine(double x1, double x2, double y, char kind) {}

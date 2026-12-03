@@ -389,9 +389,9 @@ public final class ClassLook {
    * An inline colour specification written on a declaration: {@code #pink;line:red;line.bold;line.dashed;text:blue},
    * {@code #red/blue}, {@code ##[dashed]red}.
    */
-  public record InlineStyle(Paint fill, Paint line, double lineWidth, double[] dash, Paint text) {
+  public record InlineStyle(Paint fill, Paint line, double lineWidth, double[] dash, Paint text, Paint header) {
 
-    public static final InlineStyle NONE = new InlineStyle(null, null, 0, null, null);
+    public static final InlineStyle NONE = new InlineStyle(null, null, 0, null, null, null);
 
     public static InlineStyle parse(String spec) {
       if (spec == null || spec.isBlank()) {
@@ -402,6 +402,7 @@ public final class ClassLook {
       double width = 0;
       double[] dash = null;
       Paint text = null;
+      Paint header = null;
       String s = spec.strip();
       // "##[style]colour" and "##colour" set the border
       int dd = s.indexOf("##");
@@ -416,7 +417,8 @@ public final class ClassLook {
           continue;
         }
         String low = p.toLowerCase(Locale.ROOT);
-        if (low.startsWith("#") && !low.startsWith("#line") && !low.startsWith("#text")) {
+        if (low.startsWith("#") && !low.startsWith("#line") && !low.startsWith("#text") && !low.startsWith("#back:")
+            && !low.startsWith("#header:")) {
           Paint v = parsePaint(p);
           if (v != null) {
             fill = v;
@@ -431,6 +433,11 @@ public final class ClassLook {
           if (v != null) {
             fill = v;
           }
+        } else if (low.startsWith("header:") || low.startsWith("#header:")) {
+          Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
+          if (v != null) {
+            header = v;
+          }
         } else if (low.startsWith("text:") || low.startsWith("#text:")) {
           Paint v = parsePaint(p.substring(p.indexOf(':') + 1));
           if (v != null) {
@@ -442,7 +449,7 @@ public final class ClassLook {
           dash = new double[] {7, 7};
         } else if (low.contains("line.dotted") || low.equals("dotted")) {
           dash = new double[] {1, 3};
-        } else if (!low.startsWith("line") && !low.startsWith("text")) {
+        } else if (!low.startsWith("line") && !low.startsWith("text") && !low.startsWith("header:")) {
           Paint v = parsePaint(p);
           if (v != null) {
             fill = v;
@@ -473,7 +480,7 @@ public final class ClassLook {
           }
         }
       }
-      return new InlineStyle(fill, line, width, dash, text);
+      return new InlineStyle(fill, line, width, dash, text, header);
     }
   }
 }

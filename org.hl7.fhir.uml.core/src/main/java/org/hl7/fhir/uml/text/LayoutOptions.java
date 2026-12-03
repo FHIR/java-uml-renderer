@@ -41,7 +41,14 @@ public record LayoutOptions(
     double listIndent,
     double cellPadX,
     double cellPadY,
-    double ruleHeight) {
+    double ruleHeight,
+    double minLineHeight) {
+
+  /** Options with no minimum line height. */
+  public LayoutOptions(FontSpec base, Align align, double wrapWidth, double listIndent, double cellPadX,
+      double cellPadY, double ruleHeight) {
+    this(base, align, wrapWidth, listIndent, cellPadX, cellPadY, ruleHeight, 0);
+  }
 
   public LayoutOptions {
     if (align == null || align == Align.DEFAULT) {
@@ -56,7 +63,15 @@ public record LayoutOptions(
     return new LayoutOptions(base, align, 0, 12, 2, 2, 10);
   }
 
+  /**
+   * A line that holds text is at least this high, the extra below its baseline (a class member row is 10 high at
+   * least, TXT-14-icon-font-size); icons are placed against the line's bottom edge.
+   */
+  public LayoutOptions withMinLineHeight(double h) {
+    return new LayoutOptions(base, align, wrapWidth, listIndent, cellPadX, cellPadY, ruleHeight, h);
+  }
+
   public LayoutOptions withWrapWidth(double w) {
-    return new LayoutOptions(base, align, w, listIndent, cellPadX, cellPadY, ruleHeight);
+    return new LayoutOptions(base, align, w, listIndent, cellPadX, cellPadY, ruleHeight, minLineHeight);
   }
 }

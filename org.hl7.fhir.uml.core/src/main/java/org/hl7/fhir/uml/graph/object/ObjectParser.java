@@ -56,6 +56,7 @@ import org.hl7.fhir.uml.graph.clazz.Stereotype;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
  * Parses a block as an object diagram (decision 1000): {@code object} and {@code map} declarations with bodies,
@@ -829,7 +830,7 @@ public final class ObjectParser {
         }
         char c = t.charAt(p);
         if (t.startsWith("<<", p)) {
-          int e = t.indexOf(">>", p + 2);
+          int e = OpenIconic.indexOfClose(t, p + 2);
           if (e < 0) {
             throw GraphFail.syntax(sl);
           }

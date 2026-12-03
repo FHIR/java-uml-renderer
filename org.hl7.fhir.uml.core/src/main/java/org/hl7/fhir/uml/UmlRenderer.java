@@ -195,7 +195,8 @@ public final class UmlRenderer {
       case ERROR -> {
         if (!descriptionBlock(pr, blockLimits, block, name, images, issues)
             && !classBlock(pr, blockLimits, block, name, images, issues, true)
-            && !graphBlock(pr, blockLimits, block, name, images, issues)) {
+            && !graphBlock(pr, blockLimits, block, name, images, issues)
+            && !noteOnlyBlock(pr, blockLimits, block, name, images, issues)) {
           issues.addAll(r.issues());
         }
       }
@@ -315,6 +316,23 @@ public final class UmlRenderer {
   }
 
   /**
+   * A diagram of nothing but floating notes is a class diagram, which the sequence parser rejects at its first
+   * {@code note as} (decision 1314: the OpenIconic note probes). Returns true when drawn as one.
+   */
+  private boolean noteOnlyBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues) {
+    return noteOnly(ClassParser.parse(pr, lim)) && classBlock(pr, lim, block, name, images, issues, false);
+  }
+
+  private static boolean noteOnly(ClassParseResult c) {
+    if (c.outcome() != ClassParseResult.Outcome.CLASS) {
+      return false;
+    }
+    var d = c.diagram().orElseThrow();
+    return !d.notes().isEmpty() && d.entities().isEmpty() && d.relations().isEmpty();
+  }
+
+  /**
    * Object diagrams (the class parser leaves them: decision 1000) are drawn by the object renderer (decision 1010).
    * Returns true when the block is one, with its image or its parse error added.
    */
@@ -388,7 +406,7 @@ public final class UmlRenderer {
       return descriptionBlock(pr, lim, block, name, images, issues);
     }
     if (!c.diagram().orElseThrow().classSyntax()) {
-      return false;
+      return noteOnly(c) && classBlock(pr, lim, block, name, images, issues, false);
     }
     return classBlock(pr, lim, block, name, images, issues, true);
   }

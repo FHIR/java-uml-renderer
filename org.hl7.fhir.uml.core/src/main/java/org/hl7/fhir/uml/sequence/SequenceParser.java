@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
  * Hand-written, line-oriented parser for sequence diagrams. Each statement kind has its own recogniser; they are tried
@@ -605,7 +606,7 @@ public final class SequenceParser {
       int order = 0;
       while (p < s.length()) {
         if (s.startsWith("<<", p)) {
-          int q = s.indexOf(">>", p + 2);
+          int q = OpenIconic.indexOfClose(s, p + 2);
           if (q < 0) {
             throw Fail.syntax();
           }
@@ -901,7 +902,7 @@ public final class SequenceParser {
       }
       String stereotype = null;
       if (s.startsWith("<<", p)) {
-        int q = s.indexOf(">>", p + 2);
+        int q = OpenIconic.indexOfClose(s, p + 2);
         if (q < 0) {
           throw Fail.syntax();
         }

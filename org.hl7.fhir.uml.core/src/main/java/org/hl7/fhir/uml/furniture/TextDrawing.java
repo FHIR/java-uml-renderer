@@ -31,10 +31,13 @@ import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.TextRun;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.OpenIconic;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
 import org.hl7.fhir.uml.text.TextStyle;
@@ -108,6 +111,10 @@ public final class TextDrawing {
     List<TextLayout.Text> all = layout.texts();
     for (int idx = 0; idx < all.size(); idx++) {
       TextLayout.Text t = all.get(idx);
+      if (t.style().icon() != null) {
+        drawIcon(t, ox, oy, defaultFill, out);
+        continue;
+      }
       String s = t.text();
       String core = s.strip();
       if (core.isEmpty()) {
@@ -171,6 +178,31 @@ public final class TextDrawing {
       out.add(new Line(x + 8, oy + t.fromY(), x + 8, cy, thin));
     }
     return out;
+  }
+
+  /**
+   * One path for an icon (spec/openiconic.md): its box has its left edge at {@code t.x()} and its top at
+   * {@code t.iconTop()}; the fill is the colour of the run (the link colour inside a link); no decoration.
+   */
+  private static void drawIcon(TextLayout.Text t, double ox, double oy, Paint defaultFill, List<Element> out) {
+    TextStyle st = t.style();
+    PathData pd = OpenIconic.path(st.icon().name(), t.font().size() / 12 * st.icon().scale(), ox + t.x(),
+        oy + t.iconTop());
+    if (pd == null) {
+      return;
+    }
+    Paint fill = st.color() == null ? defaultFill : Paint.orElse(st.color().toSvg(), defaultFill);
+    if (st.link() != null) {
+      fill = LINK_COLOUR;
+    }
+    PathShape shape = new PathShape(pd, fill, null);
+    if (st.link() != null) {
+      String tip = st.link().tooltip() == null || st.link().tooltip().isEmpty()
+          ? st.link().url() : st.link().tooltip();
+      out.add(new Anchor(st.link().url(), tip, "_top", List.of(shape)));
+    } else {
+      out.add(shape);
+    }
   }
 
   private static TextRun blank(double x, double y, String family, FontSpec font, Paint fill) {

@@ -46,6 +46,7 @@ import org.hl7.fhir.uml.graph.SharedStatements;
 import org.hl7.fhir.uml.graph.state.State.StateKind;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
  * Hand-written, line-oriented parser for state diagrams, following {@code docs/spec/state.md} (decision 0900). Input
@@ -452,7 +453,7 @@ public final class StateParser {
             p = m.end();
           }
         } else if (rest.startsWith("<<", p)) {
-          int q = rest.indexOf(">>", p + 2);
+          int q = OpenIconic.indexOfClose(rest, p + 2);
           if (q < 0) {
             throw GraphFail.syntax(sl);
           }

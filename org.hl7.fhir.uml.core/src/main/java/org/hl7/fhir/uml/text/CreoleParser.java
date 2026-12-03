@@ -64,6 +64,10 @@ public final class CreoleParser {
   private static final Pattern TAG = Pattern.compile("<(/)?([a-zA-Z]+)(?:[: ]([^<>]*))?>");
   private static final Pattern ATTR = Pattern.compile("([a-zA-Z]+)\\s*=\\s*\"?([^\"\\s>]+)\"?");
   private static final Pattern CHARREF = Pattern.compile("&#([xX][0-9a-fA-F]{1,6}|[0-9]{1,7});");
+  /** {@code <&name>} or {@code <&name*N>}: the multiplier is digits with an optional point (spec/openiconic.md 2). */
+  private static final Pattern ICON = OpenIconic.TOKEN;
+  /** The largest icon multiplier kept; a larger one is clamped (decision 1314, untrusted input). */
+  private static final double MAX_ICON_SCALE = 1000;
   private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
   private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3,}\\s*$");
   private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
@@ -166,6 +170,15 @@ public final class CreoleParser {
         Matcher tm = TITLED_RULE.matcher(text);
         if (tm.matches()) {
           out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(tm.group(2), 0)));
+          i++;
+          continue;
+        }
+        if (text.startsWith("== ") && !text.substring(3).isBlank()) {
+          // a second-level heading with no closing marks: bold, two larger than the base
+          // (TXT-14-icon-creole/b-list-heading: a 15 px bold line in a 13 px note)
+          Inline h = new Inline();
+          h.cur = TextStyle.PLAIN.withBold(true).withSize(-2.0);
+          out.add(new RichText.Line(h.line(text.substring(3).strip(), 0), align));
           i++;
           continue;
         }
@@ -344,6 +357,12 @@ public final class CreoleParser {
       int i = 0;
       while (i < n) {
         char c = s.charAt(i);
+        // a tilde does not escape an icon: it is dropped and the icon is drawn
+        if (c == '~' && i + 2 < n && s.charAt(i + 1) == '<' && s.charAt(i + 2) == '&'
+            && ICON.matcher(s).region(i + 1, n).lookingAt()) {
+          i++;
+          continue;
+        }
         // escapes
         if (c == '~' && i + 1 < n && ESCAPABLE.indexOf(s.charAt(i + 1)) >= 0) {
           buf.append(s.charAt(i + 1));
@@ -389,6 +408,12 @@ public final class CreoleParser {
             i += 2;
             continue;
           }
+          Matcher im = ICON.matcher(s).region(i, n);
+          if (im.lookingAt()) {
+            icon(im, out, buf);
+            i = im.end();
+            continue;
+          }
           Matcher um = UNICODE.matcher(s).region(i, n);
           if (um.lookingAt()) {
             int cp = codePoint("x" + um.group(1));
@@ -420,6 +445,23 @@ public final class CreoleParser {
       }
       flush(out, buf);
       return merge(out);
+    }
+
+    /** An icon run; a name that is not in the bundled set draws nothing (spec/openiconic.md 6). */
+    private void icon(Matcher m, List<Run> out, StringBuilder buf) {
+      String name = m.group(1);
+      double scale = 1;
+      if (m.group(2) != null) {
+        try {
+          scale = Math.min(Double.parseDouble(m.group(2)), MAX_ICON_SCALE);
+        } catch (NumberFormatException e) {
+          return;
+        }
+      }
+      // an unknown name keeps its (empty) run: it draws nothing and takes no room, but it splits the text around it
+      // into two runs as the reference output does
+      flush(out, buf);
+      out.add(new Run("", cur.withIcon(new TextStyle.Icon(name, scale))));
     }
 
     /** The index of the {@code ]]} that closes a link, skipping a bracket escaped with a tilde; -1 when none. */
@@ -667,7 +709,7 @@ public final class CreoleParser {
     private static List<Run> merge(List<Run> runs) {
       List<Run> out = new ArrayList<>();
       for (Run r : runs) {
-        if (!out.isEmpty() && out.get(out.size() - 1).style().equals(r.style())) {
+        if (!out.isEmpty() && r.style().icon() == null && out.get(out.size() - 1).style().equals(r.style())) {
           Run prev = out.remove(out.size() - 1);
           out.add(new Run(prev.text() + r.text(), prev.style()));
         } else {
