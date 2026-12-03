@@ -106,4 +106,10 @@ class SequenceRound5KTest {
     double gapPadded = pb.stream().distinct().sorted().toList().get(1) - pb.stream().distinct().sorted().toList().get(0);
     assertEquals(40, gapPadded - gapPlain, 0.01);
   }
+
+  @Test
+  void blankLineAfterTableRowsInANoteIsStillALine() {
+    String s = svg("A -> B : x\nnote left of B\n|_ a\n|_ b\n\nplain\nend note");
+    assertTrue(s.contains("\u00a0"), "the blank line is a non-breaking space text");
+  }
 }

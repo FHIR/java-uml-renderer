@@ -1156,11 +1156,19 @@ final class SequenceLayout {
     }
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
-    if (!raw.contains("|")) {
-      // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q)
-      raw = String.join("\n", java.util.Arrays.stream(raw.split("\n", -1)).map(l -> l.isEmpty() ? SeqText.NOTE_BLANK : l)
-          .toList());
+    // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q); inside a table (rows on both
+    // sides) it stays empty, and one after a last row is still a line of its own (corpus fhir-cow-ig ex4)
+    String[] noteLines = raw.split("\n", -1);
+    for (int li = 0; li < noteLines.length; li++) {
+      if (noteLines[li].isEmpty()) {
+        boolean inTable = li > 0 && li + 1 < noteLines.length && noteLines[li - 1].stripLeading().startsWith("|")
+            && noteLines[li + 1].stripLeading().startsWith("|");
+        if (!inTable) {
+          noteLines[li] = SeqText.NOTE_BLANK;
+        }
+      }
     }
+    raw = String.join("\n", noteLines);
     FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
