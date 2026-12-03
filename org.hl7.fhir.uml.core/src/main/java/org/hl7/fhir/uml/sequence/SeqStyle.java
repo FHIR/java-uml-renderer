@@ -134,7 +134,8 @@ final class SeqStyle {
     if (c.isTransparent()) {
       return Paint.NONE;
     }
-    return Paint.orElse(c.toSvg(), fallback);
+    Paint plain = Paint.orElse(c.toSvg(), fallback);
+    return plain == null || c.a() >= 255 ? plain : plain.withOpacity(c.opacity());
   }
 
   /** Colour text as written in the source ({@code #red}, {@code #F00}) to a paint; null when invalid. */

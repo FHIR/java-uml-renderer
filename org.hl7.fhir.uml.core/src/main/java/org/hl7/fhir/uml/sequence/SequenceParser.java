@@ -140,6 +140,7 @@ public final class SequenceParser {
     boolean tabColor;
     String condition;
     SourceLine branchSource;
+    String branchColor;
     List<Item> items = new ArrayList<>();
 
     GB(Item.GroupKind kind, String tab, String label, String color, SourceLine source) {
@@ -152,7 +153,7 @@ public final class SequenceParser {
     }
 
     Item.Group close() {
-      done.add(new Item.Branch(condition, items, branchSource));
+      done.add(new Item.Branch(condition, items, branchSource, branchColor));
       return new Item.Group(kind, tab, label, color, tabColor, done, source);
     }
   }
@@ -1042,9 +1043,19 @@ public final class SequenceParser {
         throw Fail.of("Cannot create group");
       }
       GB g = groups.peek();
-      g.done.add(new Item.Branch(g.condition, g.items, g.branchSource));
+      g.done.add(new Item.Branch(g.condition, g.items, g.branchSource, g.branchColor));
       g.items = new ArrayList<>();
-      g.condition = blankToNull(rest.strip());
+      String cond = rest.strip();
+      g.branchColor = null;
+      if (cond.startsWith("#")) {
+        int e = cond.indexOf(' ');
+        String tok = e < 0 ? cond : cond.substring(0, e);
+        if (validColour(tok)) {
+          g.branchColor = tok;
+          cond = e < 0 ? "" : cond.substring(e).strip();
+        }
+      }
+      g.condition = blankToNull(cond);
       g.branchSource = sl;
     }
 

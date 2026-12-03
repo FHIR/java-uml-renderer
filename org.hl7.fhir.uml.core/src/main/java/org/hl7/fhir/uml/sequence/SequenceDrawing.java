@@ -747,7 +747,13 @@ final class SequenceDrawing {
       }
       bodyFill = st.paintOrNull("groupbodybackgroundcolor", sel);
     }
-    if (bodyFill != null) {
+    boolean branchColours = false;
+    for (int i = 1; i < f.item.branches().size(); i++) {
+      branchColours |= f.item.branches().get(i).color() != null;
+    }
+    if (branchColours || bodyFill != null && bodyFill.opacity() < 1 && !f.elseLines.isEmpty()) {
+      sectionFills(f, bodyFill, rad);
+    } else if (bodyFill != null) {
       out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, bodyFill, Stroke.of(bodyFill, 1)));
     }
     Stroke tabStroke = Stroke.of(border, 1.5);
@@ -773,6 +779,50 @@ final class SequenceDrawing {
       if (b != null) {
         out.addAll(text(b.layout(), f.x1 + 5, ey + 12.64 - SeqText.firstBaseline(b.layout()), body.fill()));
       }
+    }
+  }
+
+  /**
+   * A frame whose branches carry their own colours: one filled shape without an outline per branch, the first one
+   * rounded at the top and the last one at the bottom (measured on the corpus: the shapes carry {@code fill-opacity}
+   * when the colour has an alpha).
+   */
+  private void sectionFills(Placed.Frame f, Paint first, double r) {
+    List<Double> ys = new ArrayList<>();
+    ys.add(f.y1);
+    for (double[] e : f.elseLines) {
+      ys.add(e[0]);
+    }
+    ys.add(f.y2);
+    double x1 = f.x1;
+    double x2 = f.x2;
+    for (int k = 0; k + 1 < ys.size(); k++) {
+      Paint c = k == 0 ? first : paintOf(f.item.branches().get(k).color(), null);
+      if (c == null || c.isNone()) {
+        continue;
+      }
+      double a = ys.get(k);
+      double b = ys.get(k + 1);
+      boolean top = k == 0;
+      boolean bottom = k + 2 == ys.size();
+      PathData pd = new PathData();
+      if (top && r > 0) {
+        pd.moveTo(x1 + r, a).lineTo(x2 - r, a).arcTo(r, r, 0, false, true, x2, a + r);
+      } else {
+        pd.moveTo(x1, a).lineTo(x2, a);
+      }
+      if (bottom && r > 0) {
+        pd.lineTo(x2, b - r).arcTo(r, r, 0, false, true, x2 - r, b).lineTo(x1 + r, b)
+            .arcTo(r, r, 0, false, true, x1, b - r);
+      } else {
+        pd.lineTo(x2, b).lineTo(x1, b);
+      }
+      if (top && r > 0) {
+        pd.lineTo(x1, a + r).arcTo(r, r, 0, false, true, x1 + r, a);
+      } else {
+        pd.lineTo(x1, a);
+      }
+      out.add(new PathShape(pd, c, Stroke.of(Paint.NONE, 0)));
     }
   }
 

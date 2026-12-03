@@ -41,17 +41,40 @@ public final class Paint {
   private final String text;
   private final Paint to;
   private final char direction;
+  private final double opacity;
 
   private Paint(String text) {
     this.text = text;
     this.to = null;
     this.direction = 0;
+    this.opacity = 1;
   }
 
   private Paint(Paint from, Paint to, char direction) {
     this.text = from.text;
     this.to = to;
     this.direction = direction;
+    this.opacity = from.opacity;
+  }
+
+  private Paint(Paint plain, double opacity) {
+    this.text = plain.text;
+    this.to = null;
+    this.direction = 0;
+    this.opacity = opacity;
+  }
+
+  /** The same colour with an alpha (0 to 1) that fills write as {@code fill-opacity}; 1 or more gives the colour. */
+  public Paint withOpacity(double alpha) {
+    if (isNone() || isGradient() || alpha >= 1) {
+      return this;
+    }
+    return new Paint(this, Math.max(0, alpha));
+  }
+
+  /** Alpha of a fill in this paint, 1 when opaque. */
+  public double opacity() {
+    return opacity;
   }
 
   /**
@@ -138,7 +161,7 @@ public final class Paint {
   @Override
   public boolean equals(Object o) {
     return o instanceof Paint p && p.text.equals(text) && java.util.Objects.equals(p.to, to)
-        && p.direction == direction;
+        && p.direction == direction && p.opacity == opacity;
   }
 
   @Override

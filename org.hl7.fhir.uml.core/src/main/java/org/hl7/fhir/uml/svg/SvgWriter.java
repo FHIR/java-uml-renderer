@@ -334,6 +334,9 @@ public final class SvgWriter {
       return;
     }
     rawAttr("fill", p == null ? "none" : p.text());
+    if (p != null && p.opacity() < 1) {
+      num("fill-opacity", p.opacity());
+    }
   }
 
   /** Registers the gradient (once per distinct paint) and returns its id. */
