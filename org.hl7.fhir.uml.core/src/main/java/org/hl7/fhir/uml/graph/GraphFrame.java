@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph;
 import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Paint;
@@ -106,12 +107,21 @@ public final class GraphFrame {
     return skinparams.get(name).map(String::strip).orElse("");
   }
 
-  /** Composes the furniture around the body and writes the SVG. */
-  public String finish(String diagramType, Body body, TextMeasurer measurer, List<Issue> issues) {
+  /**
+   * Composes the furniture around the body and writes the SVG. A drawing longer than {@code limits.maxOutputChars()}
+   * is refused: an error issue ("the drawing is too large") is added and the result is empty (decision 1210).
+   */
+  public String finish(String diagramType, Body body, TextMeasurer measurer, List<Issue> issues, String file,
+      Limits limits) {
     FurnitureResult fr = FurnitureComposer.compose(diagramType, body, commands, settings, style, measurer,
         FurnitureMetrics.GRAPH);
     DisplayList list = withBackgroundRect(fr.list());
     SvgDocument doc = SvgWriter.write(list, fr.options(""));
+    if (limits != null && doc.text().length() > limits.maxOutputChars()) {
+      issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+          + " characters)"));
+      return "";
+    }
     return doc.text();
   }
 

@@ -70,7 +70,7 @@ public final class StateRenderer {
       StateScene scene = new StateScene(d, frame.look(), measurer, limits);
       Body body = scene.build();
       issues.addAll(scene.issues(file));
-      return new Result(frame.finish("STATE", body, measurer, issues), issues);
+      return new Result(frame.finish("STATE", body, measurer, issues, file, limits), issues);
     } catch (RuntimeException | StackOverflowError e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the state diagram: " + e));
       return new Result("", issues);

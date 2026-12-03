@@ -186,6 +186,8 @@ class HostileResourceTest {
     contained("activity 10k nested while and fork", uml("start\n" + "while (c)\nfork\n".repeat(10_000)), null);
     contained("class 20k nested packages", uml("package p {\n".repeat(20_000)), null);
     contained("state 20k nested", uml("state s {\n".repeat(20_000)), null);
+    contained("legacy 20k nested partitions", uml("(*) --> \"A\"\n" + "partition p {\n".repeat(20_000)), null);
+    contained("legacy 20k nested ifs", uml("(*) --> \"A\"\n" + "if \"c\" then\n".repeat(20_000)), null);
     contained("paren and bracket runs", uml("A -> B : " + "(".repeat(100_000) + "[[".repeat(50_000)), null);
   }
 
@@ -237,6 +239,8 @@ class HostileResourceTest {
     // state (parsed; drawing is not implemented yet)
     contained("state 5k transitions", uml(repeat("S%d --> S0", 5_000)), null);
     contained("state 20k states in a state", uml("state s {\n" + repeat("state S%d", 20_000) + "\n}"), null);
+    contained("legacy 5k transitions", uml("(*) --> \"A0\"\n" + repeat("\"A%d\" --> \"A0\"", 5_000)), null);
+    contained("legacy long labels", uml("(*) -->[" + "label ".repeat(100_000) + "] \"A\""), null);
     contained("state long labels", uml("S1 --> S2 : " + "label ".repeat(100_000)), null);
   }
 
@@ -246,6 +250,11 @@ class HostileResourceTest {
     RenderRequest req = RenderRequest.of(src).limits(FuzzRunner.limits().withMaxOutputChars(10_000));
     RenderResult r = UmlRenderer.builder().build().render(req);
     mustTrip("output limit", r, "too large");
+    mustTrip("output limit state", UmlRenderer.builder().build().render(RenderRequest.of(uml(repeat("state S%d", 200)))
+        .limits(FuzzRunner.limits().withMaxOutputChars(10_000))), "too large");
+    mustTrip("output limit legacy activity", UmlRenderer.builder().build().render(RenderRequest.of(
+        uml("(*) --> \"A0\"\n" + repeat("\"A%d\" --> \"A0\"", 200)))
+        .limits(FuzzRunner.limits().withMaxOutputChars(10_000))), "too large");
   }
 
   @Test
