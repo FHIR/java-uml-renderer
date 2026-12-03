@@ -24,7 +24,7 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 **Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
 
-Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session). The SEQ-01 to SEQ-40 rows are `In progress` as of WP-1.8: the parser and model are done and agree with the oracle on every probe and corpus sequence file ([decision 0014](decisions/0014-sequence-parser-and-model.md)); layout and drawing are not built.
+Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session). The SEQ-01 to SEQ-40 rows are `In progress` as of WP-1.10: the parser and model agree with the oracle on every probe and corpus sequence file ([decision 0014](decisions/0014-sequence-parser-and-model.md)), and layout, drawing and the `SequenceRenderer` facade are built ([decision 0015](decisions/0015-sequence-layout-and-drawing.md)); the publisher suite passes T0 to T2 and the corpus sequence files are scored in `testdata/corpus/baseline/scorecard.json` ([decision 0016](decisions/0016-sequence-fit-and-gaps.md)).
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
 
@@ -122,7 +122,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Not started |
 | STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
-| STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | Not started |
+| STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | In progress (the sequence parameters act since WP-1.10) |
 | STY-11 | `skinparam monochrome true/reverse` | 4 / 2 (M0) | Changes every colour. | P1 | M5 | Not started |
 | STY-12 | `skinparam handwritten true` | 4 / 4 (M0) | Jittered lines. Proposal: ignore with a warning (D8). | P2 | M5 | Not started |
 | STY-13 | `skinparam shadowing` on/off | 115 / 36 (M0) | Mostly used to turn shadows off; the current default is already off, so mainly must not error. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
@@ -152,47 +152,47 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| SEQ-01 | `participant`, with `as` alias and quoted names | 722 / 110 | Core. | P0 | In progress |
-| SEQ-02 | `actor` | 315 / 54 | Core; also generated by the core library. | P0 | In progress |
-| SEQ-03 | `database` 41/14, `control` 15/6, `entity` 7/4, `boundary` 6/4, `collections` 4/2, `queue` | ~70 | Participant shapes. | P0 | In progress |
-| SEQ-04 | Implicit participants (declared by first use) | most | Core. | P0 | In progress |
-| SEQ-05 | Participant colour, stereotype, `order N` | ~178 colour, 8 stereotype, ~7 order | — | P0 | In progress |
-| SEQ-06 | Multi-line participant body `participant X [ … ]` | ~15 | — | P1 | In progress |
-| SEQ-07 | Messages `->`, `-->`, reversed `<-`, `<--` | all (reversed ~184) | Core. | P0 | In progress |
-| SEQ-08 | Self messages | ~448 / 90 | Over half of sequence files. | P0 | In progress |
-| SEQ-09 | Arrow heads: thin `->>`, bidirectional `<->`, half `-\`, `-/`, lost/found `->x`, `->o` | ~20, ~46, ~9, ~25 | — | P1 | In progress |
-| SEQ-10 | Incoming/outgoing `[->`, `->]`, short `?->` | ~1 | — | P2 | In progress |
-| SEQ-11 | Arrow colour and style `-[#red]>`, `-[bold]>` | ~41 | — | P1 | In progress |
-| SEQ-12 | `activate` / `deactivate`, nested activations, activation colour | 369 / 65 (colour ~8) | Half of sequence files. Also generated by the core library. | P0 | In progress |
-| SEQ-13 | Shortcuts `++`, `--`, `**`, `!!` on messages | 16 / 10 (M0): `++` 12, `--` 14, `**` 1, `!!` 0 | Written as `A -> B ++ : text` or `B --> A -- : text`. | P1 | In progress |
-| SEQ-14 | `autoactivate on` | 26 / 5 | — | P1 | In progress |
-| SEQ-15 | `return` | ~36 / 11 | Needs the activation stack. | P1 | In progress |
-| SEQ-16 | `create`, `destroy` | 2 / 1, 3 / 2 | — | P2 | In progress |
-| SEQ-17 | `autonumber` plain | 283 / 44 | A third of sequence files. | P0 | In progress |
-| SEQ-18 | `autonumber` with start, increment, format string; `stop`, `resume`, `inc` | ~100 with arguments; ~14 stop/resume | — | P0 | In progress |
-| SEQ-19 | Grouping: `alt`/`else`, `opt`, `loop`, `group`, `par`, `break`, `critical`, nested | 314 / 79 (`group` 148, `alt` 121, `loop` 69, `opt` 31, `par` 4) | Also generated by the core library (`group`). | P0 | In progress |
-| SEQ-20 | Group header with secondary label `group Title [label]` and links in the title | — | The core library puts a `[[link]]` in group titles. | P0 | In progress |
-| SEQ-21 | Notes `note left/right/over`, multi-line, coloured | 248 / 62 (`over` ~157) | — | P0 | In progress |
-| SEQ-22 | `note across`, `hnote`, `rnote`, notes aligned with `/` | ~5, ~1 | — | P2 | In progress |
-| SEQ-23 | `ref over` | ~18 / 3 | — | P1 | In progress |
-| SEQ-24 | Dividers `== text ==` | ~109 / 34 | — | P0 | In progress |
-| SEQ-25 | Delays `...`, `... text ...` | ~66 / 23 | — | P0 | In progress |
-| SEQ-26 | Spacing `\|\|\|`, `\|\|45\|\|` | ~49 / 13 | — | P1 | In progress |
-| SEQ-27 | `box "name" #colour` … `end box` | 93 / 21 | — | P0 | In progress |
-| SEQ-28 | `hide footbox` | ~382 | Half of sequence files. | P0 | In progress |
-| SEQ-29 | `hide unlinked` | 0 | — | P3 | In progress |
-| SEQ-30 | `skinparam responseMessageBelowArrow` | 66 / 7 | Moves labels. | P0 | In progress |
-| SEQ-31 | `skinparam sequenceMessageAlign` (incl. `direction`, `center`) | 43 / 8 (+15 as `…Alignment`) | Moves labels. | P1 | In progress |
-| SEQ-32 | `skinparam lifelineStrategy solid/nosolid` | 30 / 3 | — | P1 | In progress |
-| SEQ-33 | `skinparam boxPadding`, `participantPadding` | 57 / 6, 36 / 5 | Changes widths. | P0 | In progress |
-| SEQ-34 | `skinparam style strictuml` | 38 / 2 | Changes arrow heads and removes actor footers. | P1 | In progress |
-| SEQ-35 | `skinparam maxMessageSize` | ~10 | Wraps message labels. | P1 | In progress |
-| SEQ-36 | `skinparam sequence { … }` block: arrow, lifeline, participant, actor, group colours, fonts, thickness | ~59 / 14 | — | P0 | In progress |
-| SEQ-37 | `skinparam actorStyle awesome/hollow` | 27 / 8 (all types) | Different actor glyph. | P1 | In progress |
-| SEQ-38 | Links in messages, notes, participants | 124 files | — | P0 | In progress |
-| SEQ-39 | `newpage` in a sequence | 1 | — | P2 | In progress |
-| SEQ-40 | `!pragma teoz true`: parallel messages `&`, anchors `{start}`/`{end}`, nested boxes | 18 / 4 (anchors ~29, over-matches) | A different layout mode in the reference tool. Plan: one engine, with teoz-only syntax added in M5. | P1 | In progress |
-| SEQ-41 | Legend, header, footer, caption around a sequence | 12 legend, 50 header/footer | Covered by COM-*. | P0 | Not started |
+| SEQ-01 | `participant`, with `as` alias and quoted names | 722 / 110 | Core. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-02 | `actor` | 315 / 54 | Core; also generated by the core library. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-03 | `database` 41/14, `control` 15/6, `entity` 7/4, `boundary` 6/4, `collections` 4/2, `queue` | ~70 | Participant shapes. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-04 | Implicit participants (declared by first use) | most | Core. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-05 | Participant colour, stereotype, `order N` | ~178 colour, 8 stereotype, ~7 order | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-06 | Multi-line participant body `participant X [ … ]` | ~15 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-07 | Messages `->`, `-->`, reversed `<-`, `<--` | all (reversed ~184) | Core. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-08 | Self messages | ~448 / 90 | Over half of sequence files. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-09 | Arrow heads: thin `->>`, bidirectional `<->`, half `-\`, `-/`, lost/found `->x`, `->o` | ~20, ~46, ~9, ~25 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-10 | Incoming/outgoing `[->`, `->]`, short `?->` | ~1 | — | P2 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-11 | Arrow colour and style `-[#red]>`, `-[bold]>` | ~41 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-12 | `activate` / `deactivate`, nested activations, activation colour | 369 / 65 (colour ~8) | Half of sequence files. Also generated by the core library. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-13 | Shortcuts `++`, `--`, `**`, `!!` on messages | 16 / 10 (M0): `++` 12, `--` 14, `**` 1, `!!` 0 | Written as `A -> B ++ : text` or `B --> A -- : text`. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-14 | `autoactivate on` | 26 / 5 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-15 | `return` | ~36 / 11 | Needs the activation stack. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-16 | `create`, `destroy` | 2 / 1, 3 / 2 | — | P2 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-17 | `autonumber` plain | 283 / 44 | A third of sequence files. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-18 | `autonumber` with start, increment, format string; `stop`, `resume`, `inc` | ~100 with arguments; ~14 stop/resume | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-19 | Grouping: `alt`/`else`, `opt`, `loop`, `group`, `par`, `break`, `critical`, nested | 314 / 79 (`group` 148, `alt` 121, `loop` 69, `opt` 31, `par` 4) | Also generated by the core library (`group`). | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-20 | Group header with secondary label `group Title [label]` and links in the title | — | The core library puts a `[[link]]` in group titles. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-21 | Notes `note left/right/over`, multi-line, coloured | 248 / 62 (`over` ~157) | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-22 | `note across`, `hnote`, `rnote`, notes aligned with `/` | ~5, ~1 | — | P2 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-23 | `ref over` | ~18 / 3 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-24 | Dividers `== text ==` | ~109 / 34 | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-25 | Delays `...`, `... text ...` | ~66 / 23 | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-26 | Spacing `\|\|\|`, `\|\|45\|\|` | ~49 / 13 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-27 | `box "name" #colour` … `end box` | 93 / 21 | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-28 | `hide footbox` | ~382 | Half of sequence files. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-29 | `hide unlinked` | 0 | — | P3 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-30 | `skinparam responseMessageBelowArrow` | 66 / 7 | Moves labels. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-31 | `skinparam sequenceMessageAlign` (incl. `direction`, `center`) | 43 / 8 (+15 as `…Alignment`) | Moves labels. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-32 | `skinparam lifelineStrategy solid/nosolid` | 30 / 3 | — | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-33 | `skinparam boxPadding`, `participantPadding` | 57 / 6, 36 / 5 | Changes widths. | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-34 | `skinparam style strictuml` | 38 / 2 | Changes arrow heads and removes actor footers. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-35 | `skinparam maxMessageSize` | ~10 | Wraps message labels. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-36 | `skinparam sequence { … }` block: arrow, lifeline, participant, actor, group colours, fonts, thickness | ~59 / 14 | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-37 | `skinparam actorStyle awesome/hollow` | 27 / 8 (all types) | Different actor glyph. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-38 | Links in messages, notes, participants | 124 files | — | P0 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-39 | `newpage` in a sequence | 1 | — | P2 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-40 | `!pragma teoz true`: parallel messages `&`, anchors `{start}`/`{end}`, nested boxes | 18 / 4 (anchors ~29, over-matches) | A different layout mode in the reference tool. Plan: one engine, with teoz-only syntax added in M5. | P1 | In progress (renderer built in WP-1.10; gaps in [decision 0016](decisions/0016-sequence-fit-and-gaps.md)) |
+| SEQ-41 | Legend, header, footer, caption around a sequence | 12 legend, 50 header/footer | Covered by COM-*. | P0 | In progress (furniture wired in WP-1.10; publisher suite passes) |
 
 ## 7. Class diagrams — 372 files, 74 repos (M3)
 
