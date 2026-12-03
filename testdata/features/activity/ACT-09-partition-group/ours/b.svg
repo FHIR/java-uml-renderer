@@ -13,7 +13,7 @@
 <ellipse cx="94.879" cy="213.207" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="94.879" y1="35" x2="94.879" y2="81.941" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="90.879,71.941,94.879,81.941,98.879,71.941,94.879,75.941" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="94.879" y1="128.074" x2="94.879" y2="148.074" style="stroke:#181818;stroke-width:1;"/>
+<line x1="94.879" y1="116.074" x2="94.879" y2="148.074" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="90.879,138.074,94.879,148.074,98.879,138.074,94.879,142.074" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="94.879" y1="182.207" x2="94.879" y2="202.207" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="90.879,192.207,94.879,202.207,98.879,192.207,94.879,196.207" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

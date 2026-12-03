@@ -49,11 +49,12 @@ and similar statements is an activity diagram (corpus: `@startuml`). A diagram o
 | `Syntax Error?` | `;` alone (ACT-01/h); a text line outside `:...;` (ACT-01/q); `#pink:start` (ACT-02/l); `#pink;line:red:A;` (ACT-01/r, s); `hnote`, `rnote`, `note over` (ACT-12/p, q, r); `:B|` followed by lines that never end with `;` (ACT-13/g, h) |
 | `No such color` | unknown colour in `<<#name>>` (ACT-01/y) and in arrows `-[plain]->`, `-[thickness=3]->`, `-[#nosuch]->` (ACT-10/k, m, p) |
 | `Cannot find if` | `else` inside `switch` (ACT-04/k) |
+| (crash) | `switch` with no `case` (ACT-04/i): the oracle draws a stack-trace page. We report the error `A switch needs at least one case` at the `switch` line and draw no image |
 | `Cannot find fork` | `end merge` closing a `split` (ACT-07/m; `end merge` closing a `fork` is accepted, section 8) |
 
 Not errors (they render): a missing `endif` at the end of the diagram (ACT-03/r, s: no `endif`, the diagram is closed implicitly); `start` twice or
 `start` after `stop` (ACT-02/h, k); `start` alone; `stop` alone; `end` after `stop`; `stop` or `end` without `start` (ACT-02/c-e, i); `:;` (ACT-01/n); an
-empty `while`, `repeat`, `case` or `switch` (ACT-04/i, j; ACT-05/l; ACT-06/i); a goto to an unknown label (ACT-14/d); a second `label` with the same name
+empty `while`, `repeat` or `case` (ACT-04/j; ACT-05/l; ACT-06/i); a goto to an unknown label (ACT-14/d); a second `label` with the same name
 (ACT-14/e); an unknown stereotype `<<unknown>>` (ACT-13/q).
 
 ### 1.3 Colour prefix syntax is ignored with a banner
@@ -194,7 +195,14 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   (`114.322,72.066 -> 102.322,72.066`, arrowhead). The body is 20 below that action.
 - `backward :Back;` (ACT-05/d, m): an extra action drawn to the right of the loop body, level with the first body element (ACT-05/d: body A at x = 39.009..67.288, `Back` at x = 105.296, y = 99); the back edge goes
   hexagon right tip -> right to the centre x of `Back` (128.641), up to its bottom edge, then from its top edge up to the opening diamond's level (y = 67) and left into the diamond's right tip (arrowhead).
-- `break` inside `repeat` or `while` is accepted (ACT-05/k, ACT-06/g); `repeat` nested (ACT-05/h) and with an `if` inside (ACT-05/j) render.
+- Empty body (ACT-05/l): one edge from the opening diamond straight to the condition, which is 40 below it.
+- A body that ends closed (`stop`, ACT-05/g) has no edge to the condition, which is 10 below the body (as after any `stop`).
+- `break` as the last statement of a `repeat` body (ACT-05/k, exact): no edge from the body to the condition, which is 20.433 below the body. The break
+  edge leaves the body bottom, goes 15.433 down, left to `hexagon left tip - 10`, down to the centre of a merge diamond (24 x 24, on the axis, its top
+  20 below the condition) and right into its left tip (arrowhead). The condition's exit is an edge from its bottom to the diamond's top; the next
+  element is 20 below the diamond.
+- The loop-back line carries an upward arrowhead halfway between the condition centre and the opening centre (ACT-05/a-c, f, h-j; off by up to 17 in k, l, g).
+- `break` inside `while`: see section 7 (ACT-06/g); `repeat` nested (ACT-05/h) and with an `if` inside (ACT-05/j) render.
 - Fits (exact): ACT-05/a canvas 128 x 239; ACT-05/c 149 x 249; ACT-05/d 171 x 249.
 
 ## 7. while (ACT-06)
@@ -202,10 +210,18 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
 - `while (cond) is (yes)` ... `endwhile (no)` (ACT-06/a, exact coordinates): hexagon (40 to 96.296, y 55 to 79) on the lane centre (68.148); `yes` (11 px) at x = lane centre + 4, baseline hexagon bottom + 10.635 (89.635); body below (A at y = 115.955,
   i.e. 36.955 under the hexagon); **without** the `is (yes)` label the body is 20 below (ACT-06/b: 99).
 - Loop back: from the body's last element bottom (150.088) 10 down, right to `hexagon right tip + 12` (108.296), up to the hexagon's centre level (67) and left into the right tip (arrowhead).
+  The vertical part carries an upward arrowhead halfway (within 1.6 of the midpoint, ACT-06/a-d, h-k), except when the body ends with a nested `while` whose exit line it continues (ACT-06/f).
+- When the exit runs down beside the body to the element below the loop (not into a `stop` placed beside it), that vertical exit line carries a downward arrowhead halfway (ACT-06/c, f).
 - Exit: from the left tip (40, 67) left to x = 29 and down; the label `no` (11 px) is right aligned ending at the tip (x = 26.417) with baseline 64.68. The element after the loop (here the end ring, centre (29, 114)) is placed in that exit lane
   **beside the loop body** (its top is 24 below the hexagon, not below the body); the canvas height follows the loop-back edge (193 = 160.088 + ~33).
   This is not a simple flow layout; ACT-06/a-d, h are the references (section 18).
-- `backward` in `while` (ACT-06/e), nested while (ACT-06/f), `end while` (ACT-06/k), `not (done)` (ACT-06/j) render.
+- `backward` in `while` (ACT-06/e), `end while` (ACT-06/k), `not (done)` (ACT-06/j) render.
+- Nested `while` (ACT-06/f, every x exact): the exit line sits `max(hexagon half width + 12, body left extent + 13)` left of the axis, so the outer exit
+  passes left of the inner loop's exit line (outer exit at 29, inner at 54, axis 94.052). The loop-back line sits 12 right of the hexagon tip or of the
+  body's own loop-back line, whichever is further (inner 134.103, outer 146.103). When the body ends with the inner loop, the inner exit line runs
+  straight on as the outer loop-back line, at the inner loop's bottom (no 10 drop, no arrowhead). The canvas width does not grow for the outer line (169).
+- `break` ending a `while` body (ACT-06/g, exact): no loop-back. From the body bottom 14 down, then left into the exit line (arrowhead pointing left).
+  The exit line turns to the axis 23 below the body (not 22) and the next element is 15 below that turn. The right extent is hexagon half width + 11 (canvas 128).
 
 ## 8. fork and split (ACT-07)
 
@@ -216,7 +232,12 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   The two-lane value 28 versus the three-lane value 10 is not explained (section 18). The next element after the join bar is 20 below it; the bar centre is the diagram lane centre.
 - A fork with one branch (ACT-07/k) is a 52.279 wide bar pair around the single lane. Nested forks (ACT-07/n) and an `if` inside a branch (ACT-07/q) render.
 - `end fork {and}` / `{or}`: the text `{and}` (11 px, `w` 26.979) is drawn right of the closing bar (x = bar right + 5, baseline bar y + 4.16) (ACT-07/g, h).
-- `end merge` after a `fork` draws **no closing bar**: the branches' edges end in the next element (ACT-07/c, ring at 180.133). After a `split`: error.
+- `end merge` after a `fork` draws **no closing bar** but a merge diamond (24 x 24) on the axis, its top 10 below the longest branch. Each open branch runs down
+  to the diamond's centre level and into its side tip (arrowhead); the next element is 20 below the diamond (ACT-07/c, exact: diamond 125.133..149.133, ring at 180.133). After a `split`: error.
+- Elements inside one branch of a fork with two or more branches are **35** apart, not 20 (ACT-07/d: A1 to A2; ACT-07/i: A to `stop`). An `if` after an
+  action keeps 20 (ACT-07/q has 22.566, not fitted).
+- A shorter branch is centred vertically on the longest one: its top is `(longest - own height) / 2` lower and its edges from and to the bars grow
+  (ACT-07/d: B at 115.566; ACT-07/i: B at 109.5; nested fork ACT-07/n: C at 107; all exact). In ACT-07/q, B is 5 lower than the oracle's.
 - `split` / `split again` / `end split` (ACT-07/e, f, p): no bars. A `line` stroke 1.5 spans from the first to the last lane centre at y = 55 (the top "bar") and another at the bottom of the longest branch + 20; branch
   edges start 1.5 below the top line (y = 56.5) and the edge after the join starts 1.5 below the bottom line. Lane spacing is again 28 for two lanes and 10 for three (ACT-07/e, f).
 - `detach` inside split branches (ACT-07/o) renders.
@@ -233,6 +254,10 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   understood). Content flows are as usual, with the first element 5 below the header band (first element top 43.496 = band bottom 38.496 + 5, start ellipse r = 10).
 - A transition between lanes is drawn as an elbow edge: from the source element's bottom centre down 5, horizontally to the target's centre x, down to the target's top (ACT-08/a: `51.635,117.629 -> 122.629 -> 114.179,122.629 -> 137.629`).
   The next element in another lane is still 20 below the previous element's bottom (137.629 = 117.629 + 20). Edges back to a lane use the same shape mirrored.
+- A lane with no element on its own axis that holds branch columns of an `if` (ACT-08/f: B from the `then` branch and C from the `else` branch in Lane2)
+  packs those columns left to right in branch order, 10 apart, starting 6 inside the lane (B centre 136.174, C centre 173.777). The decision's edges
+  go to where the branch's elements are drawn: the `else` edge runs from the tip to C's centre and down. A branch that ended in another lane than it
+  started returns from its last element 4 down, across to its first element's x + 4, then down to the join diamond (ACT-08/f: `136.174,215.762 -> 219.762 -> 44.14 -> 237.762`).
 - Content x centre per lane is the lane centre +0.2 to +0.6 (51.635 vs 51.06 for ACT-08/a): not understood.
 - `W = ceil(lastLaneRightLine + 27.8)` (ACT-08/a 173, c 235, d 294, e 347, g 118, i 220); `H = ceil(bottom + 20)` where bottom is the end of the lane lines (the last element's bottom).
 - `skinparam SwimlaneTitleBackgroundColor` fills the title band (ACT-15/r), `SwimlaneTitleFontColor` colours titles; `SwimlaneBorderColor` was not seen to act (ACT-15/r); `<style> swimlane { BackgroundColor pink; LineColor red }` colours the first
@@ -245,6 +270,9 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   (stroke `#000` 1.5, `fill none`); tab right = left + title width + 10; the title is regular weight 14 px at x = left + 3, first baseline = top + 14.535 (ACT-09/a, b).
 - Frame: left = lane left - 10 (x = 16 for content at 26), top = previous element bottom + 10 (start bottom 35 -> 45); content (first element top) = frame top + 36.488 (tab 19.488 + 17); frame bottom = last element bottom + 12 (ACT-09/a: frame height 136.754 for two
   actions). Width = max(content + 20, title width + 15). The edge from the previous element to the first element crosses the frame border (one 20 + 26.488 long edge, ACT-09/a).
+  Edges in and out of a frame always meet its innermost content: the edge entering nested frames ends on the first
+  element inside the innermost one, and the edge leaving starts at the bottom of the last element inside the innermost
+  one (a merge diamond for a frame ending in an `if`), crossing every frame border (ACT-09/g, h; decision 0362).
 - Elements after the partition are 20 below the frame bottom (ACT-09/b).
 - Keywords: `group` is the same shape and a banner `Missing '{': write 'group G {' and close it with '}'` + `'end group' is deprecated: close the group with '}' instead` when written with `end group` (ACT-09/c); `package` draws a folder:
   polygon `25,45 46.921,45 53.921,67.488 73.279,67.488 73.279,135.621 25,135.621` with a line under the tab, content offset 10 further right (ACT-09/d); `rectangle` draws a plain frame with the title centred at the top (no tab, height +8, ACT-09/e); `card` draws
@@ -401,7 +429,12 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 - `while`: the position of the element after the loop (exit lane) is read from three probes; `repeat while` without a condition; the exit label `not (no)`.
 - `switch` (section 5): why the lead and the label baseline change with the case count and label height; four or more cases.
 - Two-lane (28) versus three-lane (10) spacing in `fork` and `split`.
-- Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `fork`, plus `partition`, plus notes (ACT-08/f, o render, not fitted).
+- Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `partition`, plus notes (ACT-08/f is fitted, section 9).
+- Swimlane plus `fork` is fitted on one probe only (ACT-08/o, decision 0362): the fork bar holds the branches that
+  start in the fork's lane, the join bar is drawn in the lane current at `end fork` and holds the branches that end
+  there. A branch in another lane leaves the fork bar 15 beside its axis (4 down, across, down) and reaches the join
+  bar 16 beside the join axis (6 down, across, down); each bar extends 7 past such a point, and the next element's
+  edge starts at the join's axis. `split`, `end merge` and three or more lanes are not probed.
 - `goto`/`label` routing; `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
 - Colour of notes attached to partitions, `legend` inside swimlanes, `<style>` `title`, `header`, `footer`, `caption`.
 

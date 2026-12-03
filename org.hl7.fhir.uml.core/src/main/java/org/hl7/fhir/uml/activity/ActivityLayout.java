@@ -227,6 +227,52 @@ final class ActivityLayout {
   private final List<String> laneColors = new ArrayList<>();
   private double[] laneAxis = new double[0];
   private int curLane = -1;
+  /** For a lane without an element on its own axis: branch column offset (x1000) to position relative to the axis. */
+  private final Map<Integer, java.util.TreeMap<Long, Double>> laneColPos = new java.util.HashMap<>();
+
+  /**
+   * Where an element of a flow whose axis is {@code ax} (in the coordinates of the context lane) is drawn: in its own
+   * lane, at the same offset from that lane's axis, or at its column's place when the lane packs branch columns.
+   */
+  private double laneX(Node node, double ax) {
+    if (!laneMode) {
+      return ax;
+    }
+    int k = laneIndex(node);
+    double off = ax - laneAxis[ctxLane];
+    java.util.TreeMap<Long, Double> pos = laneColPos.get(k);
+    if (pos != null) {
+      long key = Math.round(off * 1000);
+      Map.Entry<Long, Double> lo = pos.floorEntry(key);
+      Map.Entry<Long, Double> hi = pos.ceilingEntry(key);
+      if (lo != null && key - lo.getKey() <= 10) {
+        return laneAxis[k] + lo.getValue();
+      }
+      if (hi != null && hi.getKey() - key <= 10) {
+        return laneAxis[k] + hi.getValue();
+      }
+    }
+    return laneAxis[k] + off;
+  }
+
+  /** The first and last drawn node of a flow, or null. */
+  private static Node firstDrawn(List<Item> f) {
+    for (Item i : f) {
+      if (!(i.node instanceof Node.Detach)) {
+        return i.node;
+      }
+    }
+    return null;
+  }
+
+  private static Node lastDrawn(List<Item> f) {
+    for (int k = f.size() - 1; k >= 0; k--) {
+      if (!(f.get(k).node instanceof Node.Detach)) {
+        return f.get(k).node;
+      }
+    }
+    return null;
+  }
 
   /** Swimlanes are drawn only when the diagram names at least two different ones. */
   private static boolean hasLane(List<Node> nodes) {
@@ -264,6 +310,11 @@ final class ActivityLayout {
     return out;
   }
 
+  /** The lane current at a fork's end: its join bar is drawn there (ACT-08/o). */
+  private final Map<Node, Integer> forkEndLane = new IdentityHashMap<>();
+  /** Set by an element whose outgoing edge leaves from another x than its axis (a fork joining in another lane). */
+  private Double exitX;
+
   private int laneIndex(Node n) {
     Integer i = laneOf.get(n);
     return i == null ? 0 : i;
@@ -293,6 +344,9 @@ final class ActivityLayout {
       laneOf.put(n, curLane);
       for (List<Node> sub : children(n)) {
         assignLanes(sub);
+      }
+      if (n instanceof Node.Fork) {
+        forkEndLane.put(n, curLane);
       }
     }
   }
@@ -345,6 +399,27 @@ final class ActivityLayout {
         laneContent(ee.branches().get(0).body(), off, lo, hi, cols, main);
         continue;
       }
+      if (n instanceof Node.Fork fk && k < lo.length && crossesLanes(fk)) {
+        // a fork whose branches cross lanes: each lane holds its own part of a bar (ACT-08/o)
+        List<List<Item>> fs = fk.branches().stream().map(this::flow).toList();
+        List<Size> bs = fs.stream().map(this::measureFlow).toList();
+        double[] rel = forkOffsets(bs);
+        int jl = forkEndLane.getOrDefault(fk, k);
+        double[] fb = laneBar(fs, bs, rel, k, k, true);
+        double[] jb = laneBar(fs, bs, rel, k, jl, false);
+        lo[k] = Math.min(lo[k], off + fb[0]);
+        hi[k] = Math.max(hi[k], off + fb[1]);
+        column(cols, k, off, fb[1] - fb[0]);
+        main[k] |= Math.abs(off) < 0.01;
+        lo[jl] = Math.min(lo[jl], off + jb[0]);
+        hi[jl] = Math.max(hi[jl], off + jb[1]);
+        column(cols, jl, off, jb[1] - jb[0]);
+        main[jl] |= Math.abs(off) < 0.01;
+        for (int i = 0; i < fs.size(); i++) {
+          laneContent(fk.branches().get(i), off + rel[i], lo, hi, cols, main);
+        }
+        continue;
+      }
       Size s = measureNode(new Item(n));
       if (k < lo.length) {
         // a stop ring counts as its inner disc (12) when sizing a lane
@@ -384,6 +459,14 @@ final class ActivityLayout {
         }
         lo[k] = -c / 2;
         hi[k] = c / 2;
+        // each column then sits at its place in that row, left to right in branch order (ACT-08/f: B, then C)
+        java.util.TreeMap<Long, Double> pos = new java.util.TreeMap<>();
+        double p = lo[k];
+        for (Map.Entry<Long, Double> e : cols.get(k).entrySet()) {
+          pos.put(e.getKey(), p + e.getValue() / 2);
+          p += e.getValue() + 10;
+        }
+        laneColPos.put(k, pos);
       }
       if (lo[k] <= hi[k]) {
         content[k] = hi[k] - lo[k];
@@ -487,6 +570,11 @@ final class ActivityLayout {
   /** Branch bodies whose second element is pushed down because a sibling branch opens with a label. */
   private final java.util.Set<List<Node>> labelSiblings = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
+  /** Branch bodies of a fork with at least two branches, and their flows: their elements stand 35 apart (ACT-07/d, i). */
+  private final java.util.Set<List<Node>> forkBodies = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+  private final java.util.Set<List<Item>> forkFlows = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+  private static final double FORK_GAP = 35;
+
   private static boolean opensWithLabel(List<Node> body) {
     for (Node n : body) {
       if (n instanceof Node.Arrow) {
@@ -510,6 +598,8 @@ final class ActivityLayout {
         }
       } else if (n instanceof Node.Switch sw) {
         sw.cases().forEach(c -> branchBodies.add(c.body()));
+      } else if (n instanceof Node.Fork fk && !fk.split() && fk.branches().size() >= 2) {
+        forkBodies.addAll(fk.branches());
       }
       for (List<Node> sub : children(n)) {
         markBranches(sub);
@@ -587,6 +677,9 @@ final class ActivityLayout {
       // the lane starts with the note; the action is centred on it (UC_eMed_01_01_plancheck)
       out.get(0).lead += noteExcess(out.get(0));
     }
+    if (forkBodies.contains(nodes)) {
+      forkFlows.add(out);
+    }
     flows.put(nodes, out);
     return out;
   }
@@ -655,6 +748,14 @@ final class ActivityLayout {
       TextLayout tl = label(it.arrow.label());
       gap = tl.height() + 28.315;
     }
+    if (prev != null && prev.node instanceof Node.While pw && whileBreaks(pw) && gap == GAP) {
+      // the exit line of a loop left by break turns to the axis 15 above the next element (ACT-06/g)
+      gap = 15;
+    }
+    if (forkFlows.contains(items) && gap == GAP && prev != null && !(it.node instanceof Node.If)) {
+      // a fork branch ranks its elements further apart than a plain flow (ACT-07/d: A1 to A2, ACT-07/i: A to stop)
+      gap = FORK_GAP;
+    }
     Double lg = loopGap.get(items);
     if (lg != null && prev != null && prev.node instanceof Node.Action && it.node instanceof Node.Action
         && !(it.arrow != null && it.arrow.label() != null)) {
@@ -719,7 +820,7 @@ final class ActivityLayout {
         edgeFrom = y;
       }
       if (laneMode) {
-        iax = ax + laneAxis[laneIndex(it.node)] - laneAxis[ctxLane];
+        iax = laneX(it.node, ax);
       }
       if (any) {
         double gap = gapBefore(items, i, it);
@@ -747,6 +848,7 @@ final class ActivityLayout {
         ctxLane = laneIndex(it.node);
       }
       int firstShape = shapes.size();
+      exitX = null;
       emitItem(it, iax, y, s);
       if (laneMode) {
         for (int q = firstShape; q < shapes.size(); q++) {
@@ -754,9 +856,10 @@ final class ActivityLayout {
         }
       }
       ctxLane = savedLane;
-      prevAx = iax;
+      prevAx = exitX != null ? exitX : iax;
+      exitX = null;
       if (!(it.node instanceof Node.Partition ep2 && flow(ep2.body()).isEmpty() && any && prevOpen)) {
-        edgeFrom = y + s.h();
+        edgeFrom = y + s.h() - partitionExit(it.node);
       }
       prevBottom = y + s.h();
       prevOpen = s.open();
@@ -766,8 +869,28 @@ final class ActivityLayout {
     return prevBottom;
   }
 
+  /** Distance from a frame's top to where the entering edge ends: the top of its innermost first element (ACT-09/g). */
   private double partitionEntry(Item it) {
-    return it.node instanceof Node.Partition p ? contentOffset(p) : 36.488;
+    if (!(it.node instanceof Node.Partition p)) {
+      return 36.488;
+    }
+    List<Item> f = flow(p.body());
+    double inner = !f.isEmpty() && f.get(0).node instanceof Node.Partition q && !flow(q.body()).isEmpty()
+        ? partitionEntry(f.get(0)) : 0;
+    return contentOffset(p) + inner;
+  }
+
+  /** Distance from a frame's bottom up to where the leaving edge starts: the bottom of its innermost last element. */
+  private double partitionExit(Node n) {
+    if (!(n instanceof Node.Partition p)) {
+      return 0;
+    }
+    List<Item> f = flow(p.body());
+    if (f.isEmpty()) {
+      return 0;
+    }
+    double pad = p.kind().equals("partition") || p.kind().equals("group") ? 12 : 20;
+    return pad + bottomExcess(p) + partitionExit(f.get(f.size() - 1).node);
   }
 
   // ------------------------------------------------------------------------------------------------- items
@@ -1470,38 +1593,62 @@ final class ActivityLayout {
       emitFlow(f2, c2, top, false);
       Node.EdgeStyle e1 = firstEdge(f1);
       Node.EdgeStyle e2 = firstEdge(f2);
-      edgeElbowH(hl, mid, c1, top, e1, true);
-      edgeElbowH(hl + hx.w, mid, c2, top, e2, true);
       double bottom1 = top + b1.h();
       double bottom2 = top + b2.h();
+      // in swimlanes a branch may start in, or move to, another lane: its edges meet its elements there (ACT-08/f)
+      double in1 = f1.isEmpty() ? c1 : laneX(firstDrawn(f1), c1);
+      double in2 = f2.isEmpty() ? c2 : laneX(firstDrawn(f2), c2);
+      edgeElbowH(hl, mid, in1, top, e1, true);
+      edgeElbowH(hl + hx.w, mid, in2, top, e2, true);
+      double out1 = f1.isEmpty() ? c1 : laneX(lastDrawn(f1), c1);
+      double out2 = f2.isEmpty() ? c2 : laneX(lastDrawn(f2), c2);
+      if (Math.abs(out1 - in1) > 0.01 && b1.open()) {
+        // a branch that changed lanes comes back 4 below its end and runs down 4 inside its own column (ACT-08/f)
+        edgeLine(out1, bottom1, out1, bottom1 + 4, Node.EdgeStyle.PLAIN);
+        edgeLine(out1, bottom1 + 4, in1 + 4, bottom1 + 4, Node.EdgeStyle.PLAIN);
+        out1 = in1 + 4;
+      } else {
+        out1 = in1;
+      }
+      if (Math.abs(out2 - in2) > 0.01 && b2.open()) {
+        edgeLine(out2, bottom2, out2, bottom2 + 4, Node.EdgeStyle.PLAIN);
+        edgeLine(out2, bottom2 + 4, in2 - 4, bottom2 + 4, Node.EdgeStyle.PLAIN);
+        out2 = in2 - 4;
+      } else {
+        out2 = in2;
+      }
+      double from1 = Math.abs(out1 - in1) > 0.01 ? bottom1 + 4 : bottom1;
+      double from2 = Math.abs(out2 - in2) > 0.01 ? bottom2 + 4 : bottom2;
+      c1 = out1;
+      c2 = out2;
       double jt = Math.max(bottom1, bottom2) + (laneDiagram ? 10 : 6);
       boolean any = b1.open() || b2.open();
       if (b1.open() != b2.open() && !hline) {
         // one branch ends (stop, kill, detach): no join diamond, the open branch bends to the axis 5 below the lower end
         double jb = Math.max(bottom1, bottom2) + 5;
         if (b1.open()) {
-          edgeLine(c1, bottom1, c1, jb, Node.EdgeStyle.PLAIN);
+          edgeLine(c1, from1, c1, jb, Node.EdgeStyle.PLAIN);
           edgeLine(c1, jb, ax, jb, Node.EdgeStyle.PLAIN);
         } else {
-          edgeLine(c2, bottom2, c2, jb, Node.EdgeStyle.PLAIN);
+          edgeLine(c2, from2, c2, jb, Node.EdgeStyle.PLAIN);
           edgeLine(c2, jb, ax, jb, Node.EdgeStyle.PLAIN);
         }
       } else if (any && !hline) {
         double jc = jt + 12;
         emitDiamond(ax, jc);
         if (b1.open()) {
-          edgeElbowJoin(c1, bottom1, jc, ax - 12);
+          edgeElbowJoin(c1, from1, jc, ax - 12);
         }
         if (b2.open()) {
-          edgeElbowJoin(c2, bottom2, jc, ax + 12);
+          edgeElbowJoin(c2, from2, jc, ax + 12);
         }
       } else if (any) {
         double jc = Math.max(bottom1, bottom2) + 6;
         if (b1.open()) {
-          edgeDown(c1, bottom1, jc, Node.EdgeStyle.PLAIN);
+          edgeDown(c1, from1, jc, Node.EdgeStyle.PLAIN);
         }
         if (b2.open()) {
-          edgeDown(c2, bottom2, jc, Node.EdgeStyle.PLAIN);
+          edgeDown(c2, from2, jc, Node.EdgeStyle.PLAIN);
         }
         edgeLine(c1, jc, c2, jc, Node.EdgeStyle.PLAIN);
       }
@@ -1689,20 +1836,62 @@ final class ActivityLayout {
     return lastBackward(n.backward()) != null ? 22 : GAP;
   }
 
+  /**
+   * Distance from the axis to the exit line left of a while: 12 left of the hexagon's tip, or 13 left of what the body
+   * takes on the left (a nested while and its own exit line, ACT-06/f).
+   */
+  private double whileExit(Node.While n) {
+    Hex hx = hex(n, n.condition());
+    return Math.max(hx.w / 2 + 12, measureFlow(flow(n.body())).l() + 13);
+  }
+
+  /** Distance from the axis to the loop-back line right of a while: 12 right of the tip or of the body's own lines. */
+  private double whileXb(Node.While n) {
+    Hex hx = hex(n, n.condition());
+    double r = 0;
+    for (Item i : flow(n.body())) {
+      if (i.node instanceof Node.While w) {
+        r = Math.max(r, whileBreaks(w) ? measureItem(i).r() : whileXb(w));
+      } else if (i.node instanceof Node.Repeat rp) {
+        r = Math.max(r, repeatXb(rp) + 6);
+      } else if (!(i.node instanceof Node.Detach)) {
+        r = Math.max(r, measureItem(i).r());
+      }
+    }
+    return Math.max(hx.w / 2 + 12, r + 12);
+  }
+
+  /** A while whose open body ends with {@code break}: it leaves into the exit line, no loop-back (ACT-06/g). */
+  private boolean whileBreaks(Node.While n) {
+    return endsWithBreak(n.body()) && lastBackward(n.backward()) == null && measureFlow(flow(n.body())).open();
+  }
+
+  /** The body ends with an open nested while whose exit line runs on as this loop's loop-back line (ACT-06/f). */
+  private boolean nestedTail(List<Item> f) {
+    if (f.isEmpty()) {
+      return false;
+    }
+    Item last = f.get(f.size() - 1);
+    return last.node instanceof Node.While w && !last.absorbedStop && !whileBreaks(w) && measureItem(last).open();
+  }
+
   private Size measureWhile(Item it, Node.While n) {
     Hex hx = hex(n, n.condition());
     loopGap.put(flow(n.body()), n.label() != null ? 29.022 : 27.5);
     Size b = measureFlow(flow(n.body()));
     Node.Action back = lastBackward(n.backward());
     double firstGap = whileFirstGap(n, flow(n.body()));
-    double l = hx.w / 2 + 24;
-    double r = Math.max(b.r(), hx.w / 2 + 12 + 15);
+    double l = whileExit(n) + 12;
+    boolean brk = whileBreaks(n);
+    // a nested loop's loop-back line stays inside the room the inner loop already reserves (ACT-06/f: canvas 169)
+    double r = Math.max(b.r(), hx.w / 2 + (brk ? 11 : 12 + 15));
+    double tail = (nestedTail(flow(n.body())) ? -10 : 0) + (brk ? 1 : 0);
     double h;
     if (it.absorbedStop) {
-      h = hx.h + firstGap + b.h() + 22 + (back != null ? 1 : 0);
+      h = hx.h + firstGap + b.h() + 22 + tail + (back != null ? 1 : 0);
       return new Size(l, r, h, false);
     }
-    h = hx.h + firstGap + b.h() + 22;
+    h = hx.h + firstGap + b.h() + 22 + tail;
     if (back != null) {
       r = Math.max(r, hx.w / 2 + 12 + actionBox(back).w);
     }
@@ -1726,9 +1915,17 @@ final class ActivityLayout {
     edgeDown(ax, y + hx.h, top, firstEdge(f));
     emitFlow(f, ax, top, false);
     double bottom = top + b.h();
-    double yb = bottom + 10;
-    double xb = hl + hx.w + 12;
-    if (back != null) {
+    boolean tail = nestedTail(f);
+    boolean brk = whileBreaks(n);
+    double yb = bottom + (tail ? 0 : 10);
+    double xb = ax + whileXb(n);
+    double exitOff = whileExit(n);
+    if (brk) {
+      // break: down 14 and left into the exit line; nothing loops back (ACT-06/g)
+      double ex = it.absorbedStop ? ax - exitOff + 1 : ax - exitOff;
+      edgeLine(ax, bottom, ax, bottom + 14, Node.EdgeStyle.PLAIN);
+      edgeHoriz(ax, bottom + 14, ex);
+    } else if (back != null) {
       Box bb = actionBox(back);
       double bax = hl + hx.w + 12 + bb.w / 2;
       double by = y + hx.h + 10;
@@ -1742,9 +1939,16 @@ final class ActivityLayout {
       edgeLine(bax, mid, hl + hx.w, mid, Node.EdgeStyle.PLAIN);
       head(hl + hx.w, mid, -1, 0);
     } else if (b.open()) {
-      edgeLine(ax, bottom, ax, yb, Node.EdgeStyle.PLAIN);
+      if (!tail) {
+        edgeLine(ax, bottom, ax, yb, Node.EdgeStyle.PLAIN);
+      }
       edgeLine(ax, yb, xb, yb, Node.EdgeStyle.PLAIN);
       edgeLine(xb, mid, xb, yb, Node.EdgeStyle.PLAIN);
+      // the loop-back line carries an upward arrowhead halfway (ACT-06/a-d), unless it continues the exit line of a
+      // nested while that ends the body (ACT-06/f)
+      if (!tail) {
+        head(xb, (mid + yb) / 2, 0, -1);
+      }
       edgeLine(xb, mid, hl + hx.w, mid, Node.EdgeStyle.PLAIN);
       head(hl + hx.w, mid, -1, 0);
     }
@@ -1752,17 +1956,19 @@ final class ActivityLayout {
       branchLabel(n.exitLabel(), hl, y + hx.h / 2 - 2.32, true);
     }
     if (it.absorbedStop) {
-      double ex = 29;
+      double ex = ax - exitOff + 1;
       double ringTop = y + hx.h + (n.label() != null ? 24 : back != null ? 22 : 20);
       edgeLine(hl, mid, ex, mid, Node.EdgeStyle.PLAIN);
       edgeDown(ex, mid, ringTop, Node.EdgeStyle.PLAIN);
       emitStop(it.absorbed, ex, ringTop);
       return;
     }
-    double ex = hl - 12;
-    double ye = yb + 12;
+    double ex = ax - exitOff;
+    double ye = brk ? bottom + 23 : yb + 12;
     edgeLine(hl, mid, ex, mid, Node.EdgeStyle.PLAIN);
     edgeLine(ex, mid, ex, ye, Node.EdgeStyle.PLAIN);
+    // the exit line beside the body carries a downward arrowhead halfway (ACT-06/c, f)
+    head(ex, (mid + ye) / 2, 0, 1);
     edgeLine(ex, ye, ax, ye, Node.EdgeStyle.PLAIN);
   }
 
@@ -1792,6 +1998,36 @@ final class ActivityLayout {
     return Math.max(base, edgeRight(flow(n.body())) + 12);
   }
 
+  /** True when the last statement of a loop body is {@code break}: the body then leaves the loop instead of closing it. */
+  private static boolean endsWithBreak(List<Node> body) {
+    for (int i = body.size() - 1; i >= 0; i--) {
+      Node x = body.get(i);
+      if (x instanceof Node.Break) {
+        return true;
+      }
+      if (!(x instanceof Node.Note || x instanceof Node.Arrow)) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /** The break path leaves the body 15.433 below its last element; the condition is 0.433 lower than usual (ACT-05/k). */
+  private static final double BREAK_DROP = 15.433;
+  private static final double BREAK_EXTRA = 0.433;
+
+  /** Vertical space between the bottom of a repeat body and its closing condition. */
+  private double repeatHexGap(Node.Repeat n, List<Item> f, Size b) {
+    if (f.isEmpty()) {
+      return GAP;
+    }
+    if (endsWithBreak(n.body()) && b.open()) {
+      return GAP + BREAK_EXTRA;
+    }
+    // a body closed by stop keeps 10 to the condition, as after any stop (ACT-05/g)
+    return b.open() ? GAP : 10;
+  }
+
   /** Gap constants for consecutive actions inside a loop body, keyed by the body flow. */
   private final Map<Object, Double> loopGap = new IdentityHashMap<>();
 
@@ -1803,7 +2039,11 @@ final class ActivityLayout {
     double openHalf = n.first() != null ? actionBox(n.first()).w / 2 : 12;
     double hexW = n.hasCondition() ? hx.w : 24;
     double hexH = n.hasCondition() ? hx.h : 24;
-    double h = openH + GAP + b.h() + (b.open() ? GAP : 0) + hexH + (n.backward().isEmpty() ? 0 : 10);
+    double h = openH + GAP + b.h() + repeatHexGap(n, flow(n.body()), b) + hexH + (n.backward().isEmpty() ? 0 : 10);
+    if (endsWithBreak(n.body()) && b.open()) {
+      // the merge diamond where the break path rejoins the exit, 20 below the condition
+      h += GAP + 24;
+    }
     double l = Math.max(Math.max(hexW / 2 + 9, b.l()), openHalf);
     double r = Math.max(b.r(), repeatXb(n) + 12);
     Node.Action back = lastBackward(n.backward());
@@ -1837,13 +2077,27 @@ final class ActivityLayout {
       openRight = ax + 12;
     }
     double top = y + openH + GAP;
-    edgeDown(ax, y + openH, top, firstEdge(f));
+    boolean brk = endsWithBreak(n.body()) && b.open();
+    if (!f.isEmpty()) {
+      edgeDown(ax, y + openH, top, firstEdge(f));
+    }
     emitFlow(f, ax, top, false);
-    double bottom = top + b.h();
-    double hy = bottom + (b.open() ? GAP : 0) + (n.backward().isEmpty() ? 0 : 10);
+    double bottom = f.isEmpty() ? y + openH : top + b.h();
+    double hy = top + b.h() + repeatHexGap(n, f, b) + (n.backward().isEmpty() ? 0 : 10);
     double hexW = n.hasCondition() ? hx.w : 24;
     double hexH = n.hasCondition() ? hx.h : 24;
-    if (b.open()) {
+    if (brk) {
+      // break: down, out to the left of the condition, down to the merge diamond below it and in at its left tip
+      double dc = hy + hexH + GAP + 12;
+      double lx = ax - hexW / 2 - 10;
+      double turn = bottom + BREAK_DROP;
+      edgeLine(ax, bottom, ax, turn, Node.EdgeStyle.PLAIN);
+      edgeLine(ax, turn, lx, turn, Node.EdgeStyle.PLAIN);
+      edgeLine(lx, turn, lx, dc, Node.EdgeStyle.PLAIN);
+      edgeHoriz(lx, dc, ax - 12);
+      edgeDown(ax, hy + hexH, dc - 12, Node.EdgeStyle.PLAIN);
+      emitDiamond(ax, dc);
+    } else if (b.open()) {
       edgeDown(ax, bottom, hy, Node.EdgeStyle.PLAIN);
     }
     double mid = hy + hexH / 2;
@@ -1914,7 +2168,8 @@ final class ActivityLayout {
       h = 1.5 + GAP + maxH + (open ? GAP + 1.5 : 0);
       half = span / 2;
     } else {
-      h = 6 + GAP + maxH + (open ? GAP + (merge ? 0 : 6) : 0);
+      // end merge: the open branches meet in a merge diamond 10 below the longest one (ACT-07/c)
+      h = 6 + GAP + maxH + (open ? (merge ? 10 + 24 : GAP + 6) : 0);
     }
     double r = half;
     if (!n.split() && (n.end().equals("and") || n.end().equals("or"))) {
@@ -1923,7 +2178,147 @@ final class ActivityLayout {
     return new Size(half, r, h, open);
   }
 
+  /** Offsets of the branch axes from the fork's axis. */
+  private double[] forkOffsets(List<Size> bs) {
+    double gap = laneGap(bs.size());
+    double span = 0;
+    for (int i = 0; i < bs.size(); i++) {
+      span += bs.get(i).l() + bs.get(i).r() + (i > 0 ? gap : 0);
+    }
+    double[] rel = new double[bs.size()];
+    double x = -span / 2;
+    for (int i = 0; i < bs.size(); i++) {
+      rel[i] = x + bs.get(i).l();
+      x += bs.get(i).l() + bs.get(i).r() + gap;
+    }
+    return rel;
+  }
+
+  /** Whether a fork bar pair has a branch starting or ending outside the fork's lane, or joins in another lane. */
+  private boolean crossesLanes(Node.Fork n) {
+    if (!laneMode || n.split() || n.end().equals("merge")) {
+      return false;
+    }
+    int fl = laneIndex(n);
+    if (forkEndLane.getOrDefault(n, fl) != fl) {
+      return true;
+    }
+    for (List<Node> b : n.branches()) {
+      List<Item> f = flow(b);
+      if (!f.isEmpty() && (laneIndex(firstDrawn(f)) != fl || laneIndex(lastDrawn(f)) != fl)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private int branchLane(List<Item> f, int fl, boolean first) {
+    Node e = f.isEmpty() ? null : first ? firstDrawn(f) : lastDrawn(f);
+    return e == null ? fl : laneIndex(e);
+  }
+
+  /**
+   * Where a branch in another lane meets a bar: 15 beside the fork's axis, 16 beside the join's, toward that lane
+   * (ACT-08/o, the one sample; decision 0362).
+   */
+  private static double laneLink(int from, int to, boolean entry) {
+    return (to > from ? 1 : -1) * (entry ? 15 : 16);
+  }
+
+  /**
+   * Extent, relative to the bar's own axis, of the part of a fork (entry) or join (exit) bar drawn in {@code lane}: the
+   * branches in that lane as usual, and 7 around the point where an edge leaves for (or comes from) another lane.
+   */
+  private double[] laneBar(List<List<Item>> fs, List<Size> bs, double[] rel, int fl, int lane, boolean entry) {
+    double a = Double.MAX_VALUE;
+    double b = -Double.MAX_VALUE;
+    for (int i = 0; i < fs.size(); i++) {
+      int li = branchLane(fs.get(i), fl, entry);
+      if (li == lane) {
+        a = Math.min(a, rel[i] - bs.get(i).l() - 12);
+        b = Math.max(b, rel[i] + bs.get(i).r() + 12);
+      } else {
+        double c = laneLink(lane, li, entry);
+        a = Math.min(a, c - 7);
+        b = Math.max(b, c + 7);
+      }
+    }
+    return new double[] {a, b};
+  }
+
+  /** A bar fork whose branches cross lanes: the fork bar stays in its lane, the join bar is drawn in the end lane. */
+  private void emitLaneFork(Node.Fork n, double ax, double y) {
+    List<List<Item>> fs = n.branches().stream().map(this::flow).toList();
+    List<Size> bs = fs.stream().map(this::measureFlow).toList();
+    double maxH = bs.stream().mapToDouble(Size::h).max().orElse(0);
+    double[] rel = forkOffsets(bs);
+    int fl = ctxLane;
+    int jl = forkEndLane.getOrDefault(n, fl);
+    double jx = laneAxis[jl] + (ax - laneAxis[fl]);
+    Stroke bar = Stroke.of(barPaint, 1);
+    double[] fb = laneBar(fs, bs, rel, fl, fl, true);
+    shapes.add(Rect.rounded(ax + fb[0], y, fb[1] - fb[0], 6, 2.5, 2.5, barPaint, bar));
+    bound(ax + fb[0], y, ax + fb[1], y + 6);
+    double topEdge = y + 6;
+    double top = topEdge + GAP;
+    double[] bottoms = new double[fs.size()];
+    for (int i = 0; i < fs.size(); i++) {
+      List<Item> f = fs.get(i);
+      double axis = ax + rel[i];
+      double bt = top + (maxH - bs.get(i).h()) / 2;
+      Node.EdgeStyle es = firstEdge(f);
+      int li = branchLane(f, fl, true);
+      if (li == fl) {
+        edgeDown(axis, topEdge, bt, es);
+      } else {
+        // leaves the bar beside the axis, runs 4 down, across to its lane, then down (ACT-08/o)
+        double d = ax + laneLink(fl, li, true);
+        double in = laneX(firstDrawn(f), axis);
+        edgeLine(d, topEdge, d, topEdge + 4, es);
+        edgeLine(d, topEdge + 4, in, topEdge + 4, es);
+        edgeDown(in, topEdge + 4, bt, es);
+      }
+      emitFlow(f, axis, bt, false);
+      bottoms[i] = bt + bs.get(i).h();
+    }
+    boolean open = bs.stream().anyMatch(Size::open);
+    if (open) {
+      double by = top + maxH + GAP;
+      for (int i = 0; i < fs.size(); i++) {
+        if (!bs.get(i).open()) {
+          continue;
+        }
+        List<Item> f = fs.get(i);
+        double out = f.isEmpty() ? ax + rel[i] : laneX(lastDrawn(f), ax + rel[i]);
+        int li = branchLane(f, fl, false);
+        if (li == jl) {
+          edgeDown(out, bottoms[i], by, Node.EdgeStyle.PLAIN);
+        } else {
+          // comes over 6 below its end to a point beside the join's axis (ACT-08/o)
+          double a = jx + laneLink(jl, li, false);
+          edgeLine(out, bottoms[i], out, bottoms[i] + 6, Node.EdgeStyle.PLAIN);
+          edgeLine(out, bottoms[i] + 6, a, bottoms[i] + 6, Node.EdgeStyle.PLAIN);
+          edgeDown(a, bottoms[i] + 6, by, Node.EdgeStyle.PLAIN);
+        }
+      }
+      double[] jb = laneBar(fs, bs, rel, fl, jl, false);
+      shapes.add(Rect.rounded(jx + jb[0], by, jb[1] - jb[0], 6, 2.5, 2.5, barPaint, bar));
+      bound(jx + jb[0], by, jx + jb[1], by + 6);
+      if (n.end().equals("and") || n.end().equals("or")) {
+        TextLayout tl = label("{" + n.end() + "}");
+        double tx = jx + jb[1] + 5;
+        shapes.addAll(TextDrawing.draw(tl, tx, by + 4.16 - m.ascent(condLook.font()), condLook.fill(), m));
+        bound(tx, by, tx + tl.width(), by + 6);
+      }
+    }
+    exitX = jx;
+  }
+
   private void emitFork(Node.Fork n, double ax, double y) {
+    if (crossesLanes(n)) {
+      emitLaneFork(n, ax, y);
+      return;
+    }
     List<List<Item>> fs = new ArrayList<>();
     List<Size> bs = new ArrayList<>();
     double maxH = 0;
@@ -1959,15 +2354,33 @@ final class ActivityLayout {
       topEdge = y + 6;
     }
     double top = topEdge + GAP;
+    double[] bottoms = new double[fs.size()];
     for (int i = 0; i < fs.size(); i++) {
-      edgeDown(axes.get(i), topEdge, top, firstEdge(fs.get(i)));
-      emitFlow(fs.get(i), axes.get(i), top, false);
+      // a shorter branch is centred on the longest one (ACT-07/d: B between A1 and A2; ACT-07/i)
+      double bt = top + (maxH - bs.get(i).h()) / 2;
+      edgeDown(axes.get(i), topEdge, bt, firstEdge(fs.get(i)));
+      emitFlow(fs.get(i), axes.get(i), bt, false);
+      bottoms[i] = bt + bs.get(i).h();
     }
-    if (open) {
+    if (open && merge && !n.split()) {
+      double jc = top + maxH + 10 + 12;
+      emitDiamond(ax, jc);
+      for (int i = 0; i < fs.size(); i++) {
+        if (!bs.get(i).open()) {
+          continue;
+        }
+        double bx = axes.get(i);
+        if (Math.abs(bx - ax) < 0.01) {
+          edgeDown(ax, bottoms[i], jc - 12, Node.EdgeStyle.PLAIN);
+        } else {
+          edgeElbowJoin(bx, bottoms[i], jc, bx < ax ? ax - 12 : ax + 12);
+        }
+      }
+    } else if (open) {
       double by = top + maxH + GAP;
       for (int i = 0; i < fs.size(); i++) {
         if (bs.get(i).open()) {
-          edgeDown(axes.get(i), top + bs.get(i).h(), by, Node.EdgeStyle.PLAIN);
+          edgeDown(axes.get(i), bottoms[i], by, Node.EdgeStyle.PLAIN);
         }
       }
       if (n.split()) {

@@ -27,7 +27,7 @@
 <polygon points="93.73,125.133,97.73,135.133,101.73,125.133,97.73,129.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="69.591" y1="141.133" x2="69.591" y2="187.621" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="65.591,177.621,69.591,187.621,73.591,177.621,69.591,181.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="69.591" y1="233.754" x2="69.591" y2="253.754" style="stroke:#181818;stroke-width:1;"/>
+<line x1="69.591" y1="221.754" x2="69.591" y2="253.754" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="65.591,243.754,69.591,253.754,73.591,243.754,69.591,247.754" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

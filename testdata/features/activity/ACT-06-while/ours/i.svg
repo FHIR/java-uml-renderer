@@ -13,6 +13,7 @@
 <line x1="68.148" y1="99" x2="68.148" y2="109" style="stroke:#181818;stroke-width:1;"/>
 <line x1="68.148" y1="109" x2="108.296" y2="109" style="stroke:#181818;stroke-width:1;"/>
 <line x1="108.296" y1="67" x2="108.296" y2="109" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="104.296,98,108.296,88,112.296,98,108.296,94" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="108.296" y1="67" x2="96.296" y2="67" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="106.296,63,96.296,67,106.296,71,102.296,67" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="40" y1="67" x2="29" y2="67" style="stroke:#181818;stroke-width:1;"/>

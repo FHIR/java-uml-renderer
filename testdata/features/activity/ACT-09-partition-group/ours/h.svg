@@ -30,7 +30,7 @@
 <line x1="119" y1="149.621" x2="119" y2="167.621" style="stroke:#181818;stroke-width:1;"/>
 <line x1="119" y1="167.621" x2="97" y2="167.621" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="107,163.621,97,167.621,107,171.621,103,167.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="85" y1="191.621" x2="85" y2="211.621" style="stroke:#181818;stroke-width:1;"/>
+<line x1="85" y1="179.621" x2="85" y2="211.621" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="81,201.621,85,211.621,89,201.621,85,205.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

@@ -908,6 +908,10 @@ public final class ActivityParser {
         if (x.inCase) {
           cs.add(new Node.Case(x.label, x.items));
         }
+        if (cs.isEmpty()) {
+          // the oracle crashes on a switch without a case (ACT-04/i); we report it instead of drawing half a switch
+          throw new Fail("A switch needs at least one case", x.source);
+        }
         return new Node.Switch(x.condition, cs, x.source);
       }
       if (f instanceof ForkFrame x) {

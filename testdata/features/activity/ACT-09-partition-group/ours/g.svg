@@ -12,9 +12,9 @@
 <text x="49.33" y="133.031" fill="#000" font-size="12">A</text>
 <ellipse cx="53.469" cy="200.562" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="53.469" cy="200.562" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="53.469" y1="35" x2="53.469" y2="74.941" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="49.469,64.941,53.469,74.941,57.469,64.941,53.469,68.941" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="53.469" y1="169.562" x2="53.469" y2="189.562" style="stroke:#181818;stroke-width:1;"/>
+<line x1="53.469" y1="35" x2="53.469" y2="111.43" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.469,101.43,53.469,111.43,57.469,101.43,53.469,105.43" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="53.469" y1="145.562" x2="53.469" y2="189.562" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="49.469,179.562,53.469,189.562,57.469,179.562,53.469,183.562" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

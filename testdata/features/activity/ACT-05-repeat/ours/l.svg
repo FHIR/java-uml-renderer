@@ -9,9 +9,7 @@
 <ellipse cx="53.148" cy="174" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="53.148" y1="35" x2="53.148" y2="55" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="49.148,45,53.148,55,57.148,45,53.148,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="53.148" y1="79" x2="53.148" y2="99" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="49.148,89,53.148,99,57.148,89,53.148,93" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="53.148" y1="99" x2="53.148" y2="119" style="stroke:#181818;stroke-width:1;"/>
+<line x1="53.148" y1="79" x2="53.148" y2="119" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="49.148,109,53.148,119,57.148,109,53.148,113" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="81.296" y1="131" x2="93.296" y2="131" style="stroke:#181818;stroke-width:1;"/>
 <line x1="93.296" y1="131" x2="93.296" y2="67" style="stroke:#181818;stroke-width:1;"/>
