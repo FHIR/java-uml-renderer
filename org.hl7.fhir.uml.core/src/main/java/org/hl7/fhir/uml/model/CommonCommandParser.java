@@ -55,7 +55,7 @@ public final class CommonCommandParser {
   private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
   private static final Pattern SCALE_FORM = Pattern.compile(
       "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s*(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
-          + "))?$", FLAGS);
+          + ")|\\s*/\\s*(" + NUMBER.pattern() + "))?$", FLAGS);
 
   /** A warning about a command that could not be used. */
   public record CommandWarning(int line, String message) {}
@@ -246,6 +246,11 @@ public final class CommonCommandParser {
     } else if (m.group(4) != null) {
       kind = ScaleSpec.Kind.BOX;
       b = Double.parseDouble(m.group(4));
+    } else if (m.group(5) != null) {
+      // a ratio, scale 2/3: the factor is the quotient (corpus journeymap)
+      kind = ScaleSpec.Kind.FACTOR;
+      double den = Double.parseDouble(m.group(5));
+      a = den > 0 ? a / den : 0;
     } else {
       kind = ScaleSpec.Kind.FACTOR;
     }

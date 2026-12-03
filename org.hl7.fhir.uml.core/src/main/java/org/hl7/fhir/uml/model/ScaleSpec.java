@@ -25,7 +25,8 @@ package org.hl7.fhir.uml.model;
 
 /**
  * The {@code scale} command. Forms: {@code scale 1.5} (factor), {@code scale 600 width},
- * {@code scale 400 height}, {@code scale 300*500} (a box; also {@code 300x500}), each optionally
+ * {@code scale 400 height}, {@code scale 300*500} (a box; also {@code 300x500}), {@code scale 2/3} (a ratio: the
+ * factor is the quotient), each optionally
  * prefixed {@code max} (only ever shrinks). When several scale lines occur the last one wins
  * (corpus: a file with {@code scale 320 width} then {@code scale 320 height} is sized by height).
  *

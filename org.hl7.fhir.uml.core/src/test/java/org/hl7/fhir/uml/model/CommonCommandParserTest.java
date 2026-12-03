@@ -118,7 +118,10 @@ class CommonCommandParserTest {
         feed("scale 300x500").build().scale());
     assertEquals(new ScaleSpec(ScaleSpec.Kind.HEIGHT, true, 400, 0),
         feed("scale max 400 height").build().scale());
-    CommonCommandParser bad = feed("scale 0", "scale 1/2");
+    assertEquals(new ScaleSpec(ScaleSpec.Kind.FACTOR, false, 2.0 / 3, 0),
+        feed("scale 2/3").build().scale()); // a ratio is its quotient (corpus journeymap)
+    assertEquals(new ScaleSpec(ScaleSpec.Kind.FACTOR, true, 0.5, 0), feed("scale max 1 / 2").build().scale());
+    CommonCommandParser bad = feed("scale 0", "scale 1/0");
     assertNull(bad.build().scale());
     assertEquals(2, bad.warnings().size());
   }
