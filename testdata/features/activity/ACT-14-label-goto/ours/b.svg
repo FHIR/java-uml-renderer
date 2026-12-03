@@ -6,12 +6,12 @@
 <text x="44.86" y="76.602" fill="#000" font-size="12">A</text>
 <rect x="35.549" y="109.133" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="45.549" y="130.734" fill="#000" font-size="12">B</text>
+<rect x="34.849" y="211.744" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="44.849" y="233.345" fill="#000" font-size="12">C</text>
 <polygon points="37,163.266,61,163.266,73,175.266,61,187.266,37,187.266,25,175.266,37,163.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="42.874" y="179.423" fill="#000" font-size="11" textLength="12.251">C?</text>
 <text x="53" y="197.901" fill="#000" font-size="11">n</text>
 <text x="73" y="172.946" fill="#000" font-size="11">y</text>
-<rect x="34.849" y="211.744" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="44.849" y="233.345" fill="#000" font-size="12">C</text>
 <polygon points="49,265.876,61,277.876,49,289.876,37,277.876,49,265.876" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <ellipse cx="49" cy="320.876" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="49" cy="320.876" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>

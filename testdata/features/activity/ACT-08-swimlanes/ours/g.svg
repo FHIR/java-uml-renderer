@@ -4,9 +4,9 @@
 <ellipse cx="40.14" cy="53.496" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <rect x="26" y="83.496" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="36" y="105.098" fill="#000" font-size="12">A</text>
+<line x1="20" y1="17.297" x2="20" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
 <ellipse cx="71.14" cy="148.629" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="71.14" cy="148.629" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="20" y1="17.297" x2="20" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="59.14" y1="17.297" x2="59.14" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="90.14" y1="17.297" x2="90.14" y2="159.629" style="stroke:#000;stroke-width:1.5;"/>
 <text x="29.08" y="34.699" fill="#000" font-size="18" textLength="20.979">L1</text>

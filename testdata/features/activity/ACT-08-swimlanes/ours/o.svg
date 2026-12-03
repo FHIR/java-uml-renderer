@@ -5,12 +5,12 @@
 <rect x="26" y="83.496" width="107.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
 <rect x="38" y="109.496" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="48" y="131.098" fill="#000" font-size="12">A</text>
+<rect x="26" y="163.629" width="107.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<line x1="20" y1="17.297" x2="20" y2="211.629" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="183.5" y="109.496" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="193.5" y="131.098" fill="#000" font-size="12">B</text>
-<rect x="26" y="163.629" width="107.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
 <ellipse cx="168.811" cy="200.629" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="168.811" cy="200.629" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="20" y1="17.297" x2="20" y2="211.629" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="137.182" y1="17.297" x2="137.182" y2="211.629" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="199.301" y1="17.297" x2="199.301" y2="211.629" style="stroke:#000;stroke-width:1.5;"/>
 <text x="52.531" y="34.699" fill="#000" font-size="18" textLength="52.119">Lane1</text>

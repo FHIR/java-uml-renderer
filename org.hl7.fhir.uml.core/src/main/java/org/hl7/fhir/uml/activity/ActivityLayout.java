@@ -84,6 +84,8 @@ final class ActivityLayout {
     double col;
     /** Extra space above the item when a {@code label} opens its flow (a branch). */
     double lead;
+    /** Extra space between the previous item and this one (rank effect of a sibling branch's label, decision 0340). */
+    double extraGap;
 
     Item(Node node) {
       this.node = node;
@@ -175,6 +177,7 @@ final class ActivityLayout {
 
   /** Lays the diagram out with the axis of the top flow at its natural place; offsetY shifts everything down. */
   Result layout(ActivityDiagram d, double offsetY) {
+    markBranches(d.body());
     List<Item> flow = flow(d.body());
     laneDiagram = hasLane(d.body());
     rootFirst = !flow.isEmpty() && flow.get(0).node instanceof Node.Partition ? flow.get(0).node : null;
@@ -207,6 +210,8 @@ final class ActivityLayout {
   // ------------------------------------------------------------------------------------------------- swimlanes
 
   private boolean laneMode;
+  /** The lane each drawn shape belongs to, to draw lane by lane. */
+  private final Map<Element, Integer> shapeLane = new IdentityHashMap<>();
   /** Set before measuring: swimlane diagrams give decisions more room (ACT-08/f). */
   private boolean laneDiagram;
   private int ctxLane;
@@ -285,20 +290,65 @@ final class ActivityLayout {
     }
   }
 
-  private void laneContent(List<Node> nodes, double[] w) {
+  private static void column(List<java.util.TreeMap<Long, Double>> cols, int k, double off, double w) {
+    cols.get(k).merge(Math.round(off * 1000), w, Math::max);
+  }
+
+  /** Whether the decision is the plain two-branch kind, whose branch columns sit symmetrically about its axis. */
+  private boolean plainTwoBranch(Node.If n) {
+    return effectiveBranches(n).size() == 2 && n.hasElse() && !sideBranch(n) && !sideElse(n)
+        && !flow(n.branches().get(1).body()).isEmpty();
+  }
+
+  /**
+   * Horizontal extent of the content of each lane, relative to the lane's own axis. An element of a branch column sits
+   * at the column's offset from the decision's axis whatever lane it is in, so one lane can hold several columns
+   * (use-case-14-impfcheck-arzt: decision 0340).
+   */
+  private void laneContent(List<Node> nodes, double off, double[] lo, double[] hi, List<java.util.TreeMap<Long, Double>> cols, boolean[] main) {
     for (Node n : nodes) {
       if (n instanceof Node.Lane || n instanceof Node.Note || n instanceof Node.Arrow || n instanceof Node.Label
           || n instanceof Node.Goto || n instanceof Node.Break || n instanceof Node.Detach) {
         continue;
       }
-      Size s = measureNode(new Item(n));
       int k = laneIndex(n);
-      if (k < w.length) {
+      if (n instanceof Node.If x && plainTwoBranch(x) && k < lo.length) {
+        Hex hx = hex(x, x.branches().get(0).condition());
+        List<Node.Branch> bs = x.branches();
+        Size b1 = measureFlow(flow(bs.get(0).body()));
+        Size b2 = measureFlow(flow(bs.get(1).body()));
+        double sp = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
+        double lw = bs.get(0).label() == null ? 0 : label(bs.get(0).label()).width();
+        double rw = bs.get(1).label() == null ? 0 : label(bs.get(1).label()).width() + 1;
+        lo[k] = Math.min(lo[k], off - hx.w / 2 - lw);
+        hi[k] = Math.max(hi[k], off + hx.w / 2 + rw);
+        column(cols, k, off, hx.w);
+        main[k] |= Math.abs(off) < 0.01;
+        laneContent(bs.get(0).body(), off - sp / 2, lo, hi, cols, main);
+        laneContent(bs.get(1).body(), off + sp / 2, lo, hi, cols, main);
+        continue;
+      }
+      if (n instanceof Node.If ee && emptyElse(ee) && k < lo.length) {
+        // the empty path is a column of its own, 13 wider than its line on the outside (patient-fr)
+        Hex hx = hex(ee, ee.branches().get(0).condition());
+        lo[k] = Math.min(lo[k], off - emptyElsePath(hx, measureFlow(flow(ee.branches().get(0).body()))) - 13);
+        hi[k] = Math.max(hi[k], off + hx.w / 2);
+        column(cols, k, off, hx.w);
+        main[k] |= Math.abs(off) < 0.01;
+        laneContent(ee.branches().get(0).body(), off, lo, hi, cols, main);
+        continue;
+      }
+      Size s = measureNode(new Item(n));
+      if (k < lo.length) {
         // a stop ring counts as its inner disc (12) when sizing a lane
-        w[k] = Math.max(w[k], n instanceof Node.Stop ? 12 : s.l() + s.r());
+        double w = n instanceof Node.Stop ? 12 : s.l() + s.r();
+        lo[k] = Math.min(lo[k], off - w / 2);
+        hi[k] = Math.max(hi[k], off + w / 2);
+        column(cols, k, off, w);
+        main[k] |= Math.abs(off) < 0.01;
       }
       for (List<Node> sub : children(n)) {
-        laneContent(sub, w);
+        laneContent(sub, off, lo, hi, cols, main);
       }
     }
   }
@@ -307,8 +357,34 @@ final class ActivityLayout {
     laneMode = true;
     assignLanes(d.body());
     int n = laneNames.size();
+    double[] lo = new double[n];
+    double[] hi = new double[n];
+    java.util.Arrays.fill(lo, Double.MAX_VALUE);
+    java.util.Arrays.fill(hi, -Double.MAX_VALUE);
+    List<java.util.TreeMap<Long, Double>> cols = new ArrayList<>();
+    for (int k = 0; k < n; k++) {
+      cols.add(new java.util.TreeMap<>());
+    }
+    boolean[] main = new boolean[n];
+    laneContent(d.body(), 0, lo, hi, cols, main);
     double[] content = new double[n];
-    laneContent(d.body(), content);
+    for (int k = 0; k < n; k++) {
+      if (lo[k] <= hi[k] && !main[k]) {
+        // no element on the lane's own axis: the columns of branches stand 10 apart (ACT-08/f)
+        double c = 10 * (cols.get(k).size() - 1);
+        for (double cw : cols.get(k).values()) {
+          c += cw;
+        }
+        lo[k] = -c / 2;
+        hi[k] = c / 2;
+      }
+      if (lo[k] <= hi[k]) {
+        content[k] = hi[k] - lo[k];
+      } else {
+        lo[k] = 0;
+        hi[k] = 0;
+      }
+    }
     FontSpec tf = st.look("swimlanetitle", 18).font();
     Paint titleFill = st.paint("swimlanetitlefontcolor", Paint.BLACK);
     Paint titleBg = st.paint("swimlanetitlebackgroundcolor", null);
@@ -329,7 +405,7 @@ final class ActivityLayout {
     double x = 20;
     for (int k = 0; k < n; k++) {
       left[k] = x;
-      laneAxis[k] = titleDriven[k] ? x + width[k] / 2 + 0.57 : x + 6 + content[k] / 2;
+      laneAxis[k] = titleDriven[k] ? x + width[k] / 2 + 0.57 - (lo[k] + hi[k]) / 2 : x + 6 - lo[k];
       x += width[k];
     }
     double bandTop = 17.297 + offsetY;
@@ -337,22 +413,28 @@ final class ActivityLayout {
     ctxLane = flow.isEmpty() ? 0 : laneIndex(flow.get(0).node);
     emitFlow(flow, laneAxis[ctxLane], top, true);
     double bottom = Math.max(maxY, top);
-    List<Element> pre = new ArrayList<>();
+    Paint lineColor = st.paint("swimlanebordercolor", Paint.BLACK);
+    double bw = st.number("swimlaneborderthickness", 1.5);
+    // drawing order of the oracle: per lane its band, its elements, then its left border (decision 0340)
+    List<Element> ordered = new ArrayList<>();
     for (int k = 0; k < n; k++) {
       Paint c = laneColors.get(k) == null ? null : ActStyle.fromSource(laneColors.get(k));
       if (c != null && !c.isNone()) {
-        pre.add(Rect.of(left[k], bandTop, width[k], bottom - bandTop, c, Stroke.of(c, 1)));
+        ordered.add(Rect.of(left[k], bandTop, width[k], bottom - bandTop, c, Stroke.of(c, 1)));
       } else if (titleBg != null && !titleBg.isNone()) {
-        pre.add(Rect.of(left[k], bandTop, width[k], titleH, titleBg, Stroke.of(titleBg, 1)));
+        ordered.add(Rect.of(left[k], bandTop, width[k], titleH, titleBg, Stroke.of(titleBg, 1)));
       }
+      for (Element e : shapes) {
+        Integer lk = shapeLane.get(e);
+        if ((lk == null ? 0 : Math.min(lk, n - 1)) == k) {
+          ordered.add(e);
+        }
+      }
+      ordered.add(new Line(left[k], bandTop, left[k], bottom, Stroke.of(lineColor, bw)));
     }
-    shapes.addAll(0, pre);
-    Paint lineColor = st.paint("swimlanebordercolor", Paint.BLACK);
-    double bw = st.number("swimlaneborderthickness", 1.5);
-    for (int k = 0; k <= n; k++) {
-      double lx = k < n ? left[k] : x;
-      shapes.add(new Line(lx, bandTop, lx, bottom, Stroke.of(lineColor, bw)));
-    }
+    ordered.add(new Line(x, bandTop, x, bottom, Stroke.of(lineColor, bw)));
+    shapes.clear();
+    shapes.addAll(ordered);
     for (int k = 0; k < n; k++) {
       TextLayout tl = titles.get(k);
       shapes.addAll(TextDrawing.draw(tl, left[k] + (width[k] - tl.width()) / 2, bandTop, titleFill, m));
@@ -388,6 +470,42 @@ final class ActivityLayout {
   }
 
   // ------------------------------------------------------------------------------------------------- flows
+
+  /** The bodies of if branches and switch cases: a note taller than the first action moves it down (decision 0340). */
+  private final java.util.Set<List<Node>> branchBodies = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /** Branch bodies whose second element is pushed down because a sibling branch opens with a label. */
+  private final java.util.Set<List<Node>> labelSiblings = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+  private static boolean opensWithLabel(List<Node> body) {
+    for (Node n : body) {
+      if (n instanceof Node.Arrow) {
+        continue;
+      }
+      return n instanceof Node.Label;
+    }
+    return false;
+  }
+
+  private void markBranches(List<Node> nodes) {
+    for (Node n : nodes) {
+      if (n instanceof Node.If x) {
+        x.branches().forEach(b -> branchBodies.add(b.body()));
+        if (x.branches().size() == 2 && x.hasElse()) {
+          for (int i = 0; i < 2; i++) {
+            if (opensWithLabel(x.branches().get(i).body()) && !opensWithLabel(x.branches().get(1 - i).body())) {
+              labelSiblings.add(x.branches().get(1 - i).body());
+            }
+          }
+        }
+      } else if (n instanceof Node.Switch sw) {
+        sw.cases().forEach(c -> branchBodies.add(c.body()));
+      }
+      for (List<Node> sub : children(n)) {
+        markBranches(sub);
+      }
+    }
+  }
 
   /** Attaches notes and arrows to items and drops nodes that draw nothing. */
   private List<Item> flow(List<Node> nodes) {
@@ -446,6 +564,14 @@ final class ActivityLayout {
     }
     for (Item it : out) {
       it.col = col;
+    }
+    if (labelSiblings.contains(nodes) && out.size() >= 2) {
+      // orders-activity: the other branch's second element is 15 lower (the label takes a rank of its own)
+      out.get(1).extraGap += 15;
+    }
+    if (branchBodies.contains(nodes) && !out.isEmpty()) {
+      // the lane starts with the note; the action is centred on it (UC_eMed_01_01_plancheck)
+      out.get(0).lead += noteExcess(out.get(0));
     }
     flows.put(nodes, out);
     return out;
@@ -535,6 +661,7 @@ final class ActivityLayout {
     if (prev != null && prev.node instanceof Node.Repeat pr && pr.exitLabel() != null) {
       gap += 12.135;
     }
+    gap += it.extraGap;
     Notes tn = notesOf(it);
     Size ts = measureItem(it);
     if (tn.height > ts.h()) {
@@ -604,7 +731,13 @@ final class ActivityLayout {
       if (laneMode) {
         ctxLane = laneIndex(it.node);
       }
+      int firstShape = shapes.size();
       emitItem(it, iax, y, s);
+      if (laneMode) {
+        for (int q = firstShape; q < shapes.size(); q++) {
+          shapeLane.putIfAbsent(shapes.get(q), laneIndex(it.node));
+        }
+      }
       ctxLane = savedLane;
       prevAx = iax;
       if (!(it.node instanceof Node.Partition ep2 && flow(ep2.body()).isEmpty() && any && prevOpen)) {
@@ -1031,16 +1164,83 @@ final class ActivityLayout {
     if (bs.size() == 2 && n.hasElse() && flow(bs.get(0).body()).isEmpty() && !flow(bs.get(1).body()).isEmpty()) {
       return List.of(bs.get(1));
     }
+    if (emptyElse(n)) {
+      return List.of(bs.get(0));
+    }
     return bs;
   }
 
+  /**
+   * An explicit {@code else} with nothing in it: the decision is drawn as one without else, but the empty path leaves
+   * from the left tip and carries the else label there (use-case-14-impfcheck-patient, decision 0340).
+   */
+  private boolean emptyElse(Node.If n) {
+    List<Node.Branch> bs = n.branches();
+    return bs.size() == 2 && n.hasElse() && !bs.get(0).body().isEmpty() && bs.get(1).body().isEmpty()
+        && !flow(bs.get(0).body()).isEmpty() && flow(bs.get(1).body()).isEmpty();
+  }
+
+  /**
+   * Distance of the empty path of {@link #emptyElse} left of the decision's axis: 10 left of the branch column or
+   * 19.2 left of the tip, whichever is further (patient-fr and patient-de; empirical fit of two files).
+   */
+  private double emptyElsePath(Hex hx, Size b) {
+    return Math.max(hx.w / 2 + 19.2, b.l() + 10);
+  }
+
   private String emptyThenLabel(Node.If n) {
-    return effectiveBranches(n).size() == 1 && n.branches().size() == 2 ? n.branches().get(0).label() : null;
+    return effectiveBranches(n).size() == 1 && n.branches().size() == 2 && !emptyElse(n) ? n.branches().get(0).label()
+        : null;
+  }
+
+  private final java.util.Set<Object> alignedRanks = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+  private static boolean rankSimple(Item i) {
+    return i.node instanceof Node.Action && i.lead == 0 && i.notes.isEmpty() && i.arrow == null && i.extraGap == 0;
+  }
+
+  /**
+   * Elements at the same position in two sibling branches share a rank: the later one starts 20 below the taller
+   * element of the earlier rank (use-case-14-impfcheck-arzt-de: the shorter branch's second action is 14.13 lower;
+   * decision 0340, empirical, only for plain actions).
+   */
+  private void alignRanks(List<Item> f1, List<Item> f2) {
+    if (!alignedRanks.add(f1)) {
+      return;
+    }
+    int n = Math.max(f1.size(), f2.size());
+    if (n < 2 || !rankSimple(f1.get(0)) || !rankSimple(f2.get(0))) {
+      return;
+    }
+    double b1 = measureItem(f1.get(0)).h();
+    double b2 = measureItem(f2.get(0)).h();
+    for (int i = 1; i < n; i++) {
+      Item a = i < f1.size() ? f1.get(i) : null;
+      Item b = i < f2.size() ? f2.get(i) : null;
+      if (a != null && !rankSimple(a) || b != null && !rankSimple(b)) {
+        return;
+      }
+      // a branch that has already ended still holds its rank: the next rank starts 20 below it
+      double t1 = b1 + (a != null ? gapBefore(f1, i, a) : GAP);
+      double t2 = b2 + (b != null ? gapBefore(f2, i, b) : GAP);
+      double t = Math.max(a != null || i - 1 < f1.size() ? t1 : 0, b != null || i - 1 < f2.size() ? t2 : 0);
+      if (a != null) {
+        a.extraGap += t - t1;
+        b1 = t + measureItem(a).h();
+      }
+      if (b != null) {
+        b.extraGap += t - t2;
+        b2 = t + measureItem(b).h();
+      }
+    }
   }
 
   private Size measureIf(Item it, Node.If n) {
     Hex hx = hex(n, n.branches().get(0).condition());
     List<Node.Branch> bs = effectiveBranches(n);
+    if (bs.size() == 2 && n.hasElse() && !sideBranch(n) && !sideElse(n)) {
+      alignRanks(flow(bs.get(0).body()), flow(bs.get(1).body()));
+    }
     double hh = hx.h;
     if (sideBranch(n)) {
       Size side = measureFlow(flow(bs.get(0).body()));
@@ -1081,6 +1281,10 @@ final class ActivityLayout {
       double firstGap = bs.get(0).label() != null ? 24.478 : GAP;
       double l = Math.max(hx.w / 2 + 9, b.l());
       double r = Math.max(hx.w / 2 + 12 + 15, b.r());
+      if (emptyElse(n)) {
+        l = Math.max(hx.w / 2 + 12 + 15, emptyElsePath(hx, b));
+        r = Math.max(hx.w / 2 + 9, b.r());
+      }
       double h = hh + firstGap + b.h();
       h += hline ? 12 : GAP + 24;
       if (hline) {
@@ -1277,9 +1481,9 @@ final class ActivityLayout {
       List<Item> f = flow(bs.get(0).body());
       Size b = measureFlow(f);
       double firstGap = bs.get(0).label() != null ? 24.478 : GAP;
-      emitHex(hx, hl, y);
       double top = y + hh + firstGap;
       Node.EdgeStyle es = firstEdge(f);
+      int labelsFrom = shapes.size();
       if (!es.hidden() && !f.isEmpty()) {
         edgeDown(ax, y + hh, top, es);
       }
@@ -1289,8 +1493,31 @@ final class ActivityLayout {
       if (emptyThenLabel(n) != null) {
         branchLabel(emptyThenLabel(n), hl + hx.w, mid - 2.32, false);
       }
+      // the oracle draws the branch before the decision when there is no else (decision 0340)
+      int labelShapes = shapes.size();
       emitFlow(f, ax, top, false);
+      List<Element> flowShapes = new ArrayList<>(shapes.subList(labelShapes, shapes.size()));
+      shapes.subList(labelShapes, shapes.size()).clear();
+      List<Element> labels = new ArrayList<>(shapes.subList(labelsFrom, shapes.size()));
+      shapes.subList(labelsFrom, shapes.size()).clear();
+      shapes.addAll(flowShapes);
+      emitHex(hx, hl, y);
+      shapes.addAll(labels);
       double bottom = top + b.h();
+      if (emptyElse(n) && !hline) {
+        branchLabel(n.branches().get(1).label(), hl, mid - 2.32, true);
+        double xl = ax - emptyElsePath(hx, b);
+        double jt2 = bottom + GAP;
+        double jc2 = jt2 + 12;
+        emitDiamond(ax, jc2);
+        if (b.open()) {
+          edgeDown(ax, bottom, jt2, Node.EdgeStyle.PLAIN);
+        }
+        edgeLine(hl, mid, xl, mid, Node.EdgeStyle.PLAIN);
+        edgeLine(xl, mid, xl, jc2, Node.EdgeStyle.PLAIN);
+        edgeHoriz(xl, jc2, ax - 12);
+        return;
+      }
       double xe = hl + hx.w + 12;
       if (hline) {
         double jc = bottom + 12;
