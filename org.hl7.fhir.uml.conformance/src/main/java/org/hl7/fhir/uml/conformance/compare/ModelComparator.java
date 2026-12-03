@@ -33,6 +33,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.hl7.fhir.uml.conformance.graph.Constraint;
+import org.hl7.fhir.uml.conformance.graph.GraphDrawing;
+import org.hl7.fhir.uml.conformance.graph.GraphInvariants;
 import org.hl7.fhir.uml.conformance.svg.Box;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
 
@@ -345,41 +348,31 @@ public final class ModelComparator {
         r.fail("containment added: " + c);
       }
     }
-    // invariants that must hold in ours unless the oracle breaks them too
-    Set<String> offV = violations(off, offLR);
-    Set<String> oursV = violations(ours, oursLR);
+    // invariants (graph-layout.md section 13) judged per decision 0003: a violation of ours counts only when the
+    // official drawing does not have the same one. The source is not available here, so the rank constraints
+    // (I3 same rank, I4 forward, I2 up) are read from the official drawing's own ranks.
+    GraphDrawing gOff = GraphDrawing.fromSvg(off);
+    GraphDrawing gOurs = GraphDrawing.fromSvg(ours);
+    boolean ltr = GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
+    List<Constraint> constraints = rankConstraints(gOff, ltr);
+    Set<String> offV = GraphInvariants.violations(gOff, constraints, ltr);
     int newViolations = 0;
-    for (String v : oursV) {
-      if (!offV.contains(v)) {
-        newViolations++;
-        r.fail("invariant broken: " + v);
-      }
-    }
-    // same rank
     int rankBad = 0;
+    for (String v : GraphInvariants.newViolations(gOff, gOurs, constraints, ltr)) {
+      // I1 (main direction) and I12 (canvas area) are the checks above
+      if (v.startsWith("I1 ") || v.startsWith("I12 ")) {
+        continue;
+      }
+      if (v.startsWith("I3 ")) {
+        rankBad++;
+        r.fail("same rank in official, not in ours: " + v.substring("I3 same rank ".length()));
+        continue;
+      }
+      newViolations++;
+      r.fail("invariant broken: " + v);
+    }
     Map<String, SvgModel.Obj> oursNodes = nodesByName(ours);
     Map<String, SvgModel.Obj> offNodes = nodesByName(off);
-    for (SvgModel.Obj l : off.objects) {
-      if (!l.kind().equals("link")) {
-        continue;
-      }
-      SvgModel.Obj a = off.find(l.end1());
-      SvgModel.Obj b = off.find(l.end2());
-      if (a == null || b == null || !isNode(a) || !isNode(b)) {
-        continue;
-      }
-      double od = offLR ? Math.abs(a.box().cx() - b.box().cx()) : Math.abs(a.box().cy() - b.box().cy());
-      SvgModel.Obj oa = oursNodes.get(nodeName(a));
-      SvgModel.Obj ob = oursNodes.get(nodeName(b));
-      if (od <= 1.0 && oa != null && ob != null) {
-        double td =
-            oursLR ? Math.abs(oa.box().cx() - ob.box().cx()) : Math.abs(oa.box().cy() - ob.box().cy());
-        if (td > tol.rankPx()) {
-          rankBad++;
-          r.fail("same rank in official, not in ours: " + nodeName(a) + " / " + nodeName(b));
-        }
-      }
-    }
     // informational: direction agreement of links
     int agree = 0;
     int total = 0;
@@ -485,55 +478,26 @@ public final class ModelComparator {
     return out;
   }
 
-  private Set<String> violations(SvgModel m, boolean lr) {
-    Set<String> v = new TreeSet<>();
-    List<SvgModel.Obj> nodes = new ArrayList<>();
-    for (SvgModel.Obj o : m.objects) {
-      if (isNode(o)) {
-        nodes.add(o);
-      }
-    }
-    for (int i = 0; i < nodes.size(); i++) {
-      for (int j = i + 1; j < nodes.size(); j++) {
-        if (nodes.get(i).box().overlaps(nodes.get(j).box(), tol.overlapPx())) {
-          String a = nodeName(nodes.get(i));
-          String b = nodeName(nodes.get(j));
-          v.add("node overlap " + (a.compareTo(b) < 0 ? a + " / " + b : b + " / " + a));
-        }
-      }
-    }
-    int li = 0;
-    for (int oi = 0; oi < m.objects.size(); oi++) {
-      SvgModel.Obj l = m.objects.get(oi);
-      if (!l.kind().equals("link")) {
+  /**
+   * Rank constraints read from the official drawing, the comparator having no source: a link whose ends the official
+   * puts on one rank to within a pixel stands for a one-rank edge (the rule this comparator had before decision 0003
+   * was revised), and ours must then hold it within {@link GraphInvariants#SAME_RANK}. Forward and hint constraints
+   * cannot be told from where the oracle happened to put nodes, so none are read.
+   */
+  static List<Constraint> rankConstraints(GraphDrawing off, boolean ltr) {
+    List<Constraint> cs = new ArrayList<>();
+    for (GraphDrawing.Link l : off.links) {
+      Box a = off.nodes.get(l.from());
+      Box b = off.nodes.get(l.to());
+      if (a == null || b == null || l.from().equals(l.to())) {
         continue;
       }
-      li++;
-      SvgModel.Obj ea = m.find(l.end1());
-      SvgModel.Obj eb = m.find(l.end2());
-      for (SvgModel.Obj n : nodes) {
-        if (n == ea || n == eb) {
-          continue;
-        }
-        Box inner = new Box(n.box().x() + 2, n.box().y() + 2, n.box().w() - 4, n.box().h() - 4);
-        if (inner.w() <= 0 || inner.h() <= 0) {
-          continue;
-        }
-        for (SvgModel.Shape s : m.shapes) {
-          if (s.owner() == oi && (s.kind().equals("path") || s.kind().equals("line")) && crosses(s.poly(), inner)) {
-            v.add("edge " + m.nameOfRef(l.end1()) + " -> " + m.nameOfRef(l.end2()) + " passes through " + nodeName(n));
-            break;
-          }
-        }
-        for (SvgModel.Text t : m.texts) {
-          if (t.owner() == oi && t.box().overlaps(inner, 1.0)) {
-            v.add("label of " + m.nameOfRef(l.end1()) + " -> " + m.nameOfRef(l.end2()) + " overlaps " + nodeName(n));
-            break;
-          }
-        }
+      double d = ltr ? Math.abs(a.cx() - b.cx()) : Math.abs(a.cy() - b.cy());
+      if (d <= 1.0) {
+        cs.add(new Constraint(l.from(), l.to(), Constraint.Kind.SAME_RANK, 0));
       }
     }
-    return v;
+    return cs;
   }
 
   /** True when any segment of the polyline passes through the interior of the box. */
