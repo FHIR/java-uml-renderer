@@ -297,8 +297,8 @@ One element model and one layout for all three: boxes of different shapes, neste
 | ACT-12 | Notes `note left/right`, `floating note` | 9 / 6; floating ~5 | — | P2 | In progress |
 | ACT-13 | SDL end shapes `\|`, `<`, `>`, `/`, `]`, `}` | 2 / 1 (M0) | One repository (`IHE/ITI.Finance`); one of its two files is an oracle syntax error, so one usable case. | P2 | In progress |
 | ACT-14 | `label` / `goto`, connectors `(A)` | 3 / 2; 0 | — | P2 | In progress |
-| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | — | P1 | In progress |
-| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. | P0 | In progress |
+| ACT-15 | `<style>` and `skinparam activity*` (`ActivityDiamondBackgroundColor` 14 / 2) | 5; 14 | Own minimal `<style>` reader in `ActStyle` (single-line rules, `.class`, diagram background); `!theme plain` built in; decisions 0321, 0322. | P1 | In progress |
+| ACT-16 | Title, links, Creole in actions | 19, 6, 9 | Shared. `title:` form, legend look, `scale` cap done; `<&icon>` and tables unbuilt (not in the corpus). | P0 | In progress |
 
 ## 12. Activity diagrams, old syntax — 8 files, 5 repos (M4)
 

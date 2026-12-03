@@ -134,12 +134,14 @@ final class ActivityLayout {
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
         st.userNumber("defaultfontsize", null, 11)),
-        st.paint("activitydiamondfontcolor", actionLook.fill()));
+        st.paint("defaultfontcolor", Paint.BLACK));
     hexLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("activityfontsize", "defaultfontsize", 11)), condLook.fill());
+        st.userNumber("activityfontsize", "defaultfontsize", 11)),
+        st.paint("activitydiamondfontcolor", actionLook.fill()));
     noteLook = st.look("note", 13);
     partLook = st.look("partition", 14);
-    actionFill = st.paint("activitybackgroundcolor", Paint.of("#F1F1F1"));
+    actionFill = st.userPaint("activitybackgroundcolor",
+        st.userPaint("diagrambackgroundcolor", Paint.of("#F1F1F1")));
     actionLine = st.paint("activitybordercolor", Paint.of("#181818"));
     actionLineW = st.number("activityborderthickness", 0.5);
     diaFill = st.userPaint("activitydiamondbackgroundcolor", actionFill);
@@ -147,9 +149,10 @@ final class ActivityLayout {
     arrowPaint = st.userPaint("arrowcolor", st.userPaint("activityarrowcolor", EDGE));
     arrowW = st.number("arrowthickness", st.number("activityarrowthickness", 1));
     ring = st.plain() ? Paint.BLACK : Paint.of("#222");
-    startPaint = st.userPaint("activitystartcolor", st.plain() ? Paint.WHITE : Paint.of("#222"));
+    startPaint = st.userPaint("activitystartcolor",
+        st.userPaint("diagrambackgroundcolor", st.plain() ? Paint.WHITE : Paint.of("#222")));
     // ActivityEndColor does not colour the stop symbol (decision 0321)
-    endPaint = st.plain() ? Paint.WHITE : Paint.of("#222");
+    endPaint = st.userPaint("diagrambackgroundcolor", st.plain() ? Paint.WHITE : Paint.of("#222"));
     barPaint = st.paint("activitybarcolor", Paint.of("#555"));
     noteFill = st.paint("notebackgroundcolor", Paint.of("#FEFFDD"));
     noteLine = st.paint("notebordercolor", Paint.of("#181818"));
@@ -718,10 +721,10 @@ final class ActivityLayout {
   private void emitAction(Node.Action a, double ax, double y) {
     Box b = actionBox(a);
     double x = ax - b.w / 2;
-    Paint fill = actionFill;
-    Paint line = actionLine;
-    Paint text = actionLook.fill();
     String ss = a.stereotype();
+    Paint fill = st.classPaint("activitybackgroundcolor", ss, actionFill);
+    Paint line = st.classPaint("activitybordercolor", ss, actionLine);
+    Paint text = st.classPaint("activityfontcolor", ss, actionLook.fill());
     if (ss != null && ss.strip().startsWith("#")) {
       String[] parts = ss.strip().split(";");
       Paint f = ActStyle.fromSource(parts[0].strip());
@@ -899,7 +902,7 @@ final class ActivityLayout {
         new Point(x + 12 + w, y + h), new Point(x + 12, y + h), new Point(x, y + h / 2), new Point(x + 12, y)),
         diaFill, s));
     double tx = x + 12 + (w - hx.text.width()) / 2;
-    shapes.addAll(TextDrawing.draw(hx.text, tx, y + (h - hx.text.height()) / 2, condLook.fill(), m));
+    shapes.addAll(TextDrawing.draw(hx.text, tx, y + (h - hx.text.height()) / 2, hexLook.fill(), m));
     bound(x, y, x + hx.w, y + h);
   }
 

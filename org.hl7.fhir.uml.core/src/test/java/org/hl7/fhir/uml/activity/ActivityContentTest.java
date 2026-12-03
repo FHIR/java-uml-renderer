@@ -147,4 +147,31 @@ class ActivityContentTest {
     assertTrue(s.contains("rx=\"5\""), s);
     assertTrue(s.contains("fill=\"none\" style=\"stroke:#000;stroke-width:1;\""), s);
   }
+
+  @Test
+  void styleBlockOnTheDiagramColoursStartActionAndStop() {
+    String s = svg("<style>\nactivityDiagram {\n  BackgroundColor lightblue\n}\n</style>\nstart\n:A;\nstop");
+    assertEquals(4, count(s, "fill=\"#ADD8E6\""), s);
+  }
+
+  @Test
+  void singleLineStyleRulesAndClassRulesWork() {
+    String s = svg("<style>\nactivityDiagram {\n  start { BackgroundColor red }\n  .task {\n    BackgroundColor pink\n  }\n}\n"
+        + "</style>\nstart\n:A; <<task>>\nstop");
+    assertTrue(s.contains("fill=\"#F00\""), s);
+    assertTrue(s.contains("fill=\"#FFC0CB\""), s);
+  }
+
+  @Test
+  void decisionTextColourIsNotUsedForBranchLabels() {
+    String s = svg("skinparam ActivityDiamondFontColor blue\nstart\nif (C?) then (y)\n:A;\nendif\nstop");
+    assertTrue(s.matches("(?s).*fill=\"#00F\"[^>]*>C\\?<.*"), s);
+    assertTrue(s.matches("(?s).*fill=\"#000\"[^>]*>y<.*"), s);
+  }
+
+  @Test
+  void scaleToWidthDoesNotEnlargeBeyondFour() {
+    String s = svg("scale 800 width\nstart\n:A;\nstop");
+    assertTrue(s.contains("font-size=\"48\""), s);
+  }
 }

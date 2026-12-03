@@ -16,3 +16,11 @@ Status: accepted. Evidence: stored official SVGs of the corpus files named below
   position (22 down when there is no title) is not fitted yet.
 - Legend dedent changes the shared common-command parser, so it applies to sequence legends too; the old unit test that
   assumed every line was stripped was updated. The sequence corpus ratchet is unchanged.
+- **`<style>` additions** (ACT-15/a, i, j): `activityDiagram { BackgroundColor }` also fills start, actions and stop disc;
+  one-line rules such as `start { BackgroundColor red }` are read; `.class { BackgroundColor, LineColor, FontColor }`
+  colours actions carrying that stereotype. This is a minimal reader inside `ActStyle`; no shared style-blocks parser had
+  reached `dev` when this was written (switch to it when it lands).
+- **Decision text colour.** `ActivityDiamondFontColor` colours the text inside the decision only; branch labels use the
+  default font colour (ACT-15/m).
+- **`scale` enlargement cap.** A width, height or box `scale` enlarges by at most 4 (`ScaleSpec.MAX_FIT_ENLARGEMENT`;
+  ACT-16/k: 800 width on a 65 px diagram gives 4, not 12.3). Shared with sequence; the sequence ratchet is unchanged.
