@@ -1,0 +1,1414 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.graph.clazz;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
+import org.hl7.fhir.uml.graph.clazz.Relation.End;
+import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.style.Color;
+
+/**
+ * Hand-written, line-oriented parser for class diagrams, following {@code docs/spec/class.md}. Input is untrusted:
+ * nothing here throws, the first problem becomes one error {@link Issue} (decision D8) reported against the file and
+ * line it is on, and no model is produced.
+ *
+ * <p>
+ * The parser also decides whether the block is a class diagram at all: statements of another family before the first
+ * class statement give {@link ClassParseResult.Outcome#NOT_CLASS}.
+ */
+public final class ClassParser {
+
+  private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
+      + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
+  private static final Pattern NAME_AT = Pattern.compile(NAME);
+  private static final Pattern WORD = Pattern.compile("^(\\S+)");
+  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2,}|={2,}|_{2,})$");
+  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
+  private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
+  private static final String NOTE_EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
+  private static final String NOTE_REF = "(\"[^\"]*\"|(?:[^\\s:#\"]|::)+)";
+  private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
+      + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
+      + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)" + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_FLOAT_TEXT = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+\"([^\"]*)\"\\s+as\\s+(" + NAME
+      + ")(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_FLOAT_BLOCK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+as\\s+(" + NAME
+      + ")(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern DECL_KEYWORD = Pattern.compile("^(abstract\\s+class|abstract\\s+interface|abstract|class|interface|enum|annotation|entity|exception|metaclass"
+      + "|stereotype|struct|protocol|object|map|diamond|circle)(?=\\s|$)", Pattern.CASE_INSENSITIVE);
+  private static final Set<String> GROUP_WORDS = Set.of("package", "namespace", "rectangle", "frame", "folder", "node",
+      "cloud", "database", "together");
+  private static final Set<String> FOREIGN_WORDS = Set.of("component", "usecase", "actor", "artifact", "queue",
+      "boundary", "control", "agent", "card", "file", "hexagon", "label", "stack", "storage", "person", "collections",
+      "action", "process", "rectangle", "frame", "folder", "node", "cloud", "database");
+  private static final Set<String> NEVER_CLASS_WORDS = Set.of("state", "participant", "start", "stop", "end", "repeat",
+      "while", "partition", "swimlane", "fork", "split", "mindmap", "wbs", "salt", "json", "yaml", "autonumber",
+      "activate", "deactivate", "box", "alt", "opt", "loop", "par", "ref", "return", "robust", "concise", "clock",
+      "binary", "analog", "gantt", "project", "chen", "ditaa", "jcckit");
+  /** Colour names of the archimate palette, which the oracle knows by name. */
+  private static final Set<String> ARCHIMATE_COLOURS = Set.of("business", "application", "motivation", "strategy",
+      "technology", "physical", "implementation");
+  private static final Set<String> HIDE_FEATURES = Set.of("circle", "stereotype", "members", "fields", "methods",
+      "attributes", "description", "unlinked", "footbox", "stereotypes");
+  private static final Set<String> SINGLE_DIRECTIVES = Set.of("scale", "mainframe", "skin", "allowmixing",
+      "allow_mixing");
+
+  private ClassParser() {
+  }
+
+  /** Parses a preprocessed block. */
+  public static ClassParseResult parse(PreprocessResult pre, Limits limits) {
+    return parse(pre.lines(), pre.block().file(), pre.pragmas(), limits);
+  }
+
+  /**
+   * Parses preprocessed lines.
+   *
+   * @param lines       the lines with their origins
+   * @param diagramFile the file the diagram is in (issues are reported against it)
+   * @param pragmas     pragmas from the preprocessor, lower-case names
+   * @param limits      size limits; {@link Limits#maxElements()} bounds entities, members, relations and notes
+   */
+  public static ClassParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits) {
+    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    String file = diagramFile == null ? "" : diagramFile;
+    try {
+      ClassDiagram d = run.run();
+      if (d == null) {
+        return new ClassParseResult(ClassParseResult.Outcome.NOT_CLASS, Optional.empty(), List.of());
+      }
+      return new ClassParseResult(ClassParseResult.Outcome.CLASS, Optional.of(d), List.of());
+    } catch (Fail f) {
+      if (f.foreign || !run.classEvidence) {
+        // an error before anything shows this is a class diagram is not ours to report
+        return new ClassParseResult(ClassParseResult.Outcome.NOT_CLASS, Optional.empty(), List.of());
+      }
+      SourceLine at = f.at != null ? f.at : run.current;
+      Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
+          : Issue.error(file, 0, f.getMessage());
+      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (RuntimeException | StackOverflowError e) {
+      SourceLine at = run.current;
+      String msg = "Internal error while reading the diagram";
+      Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, msg) : Issue.error(file, 0, msg);
+      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    }
+  }
+
+  /** Stops the parse: an error at a line, or "this is not a class diagram". */
+  private static final class Fail extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+    final transient SourceLine at;
+    final boolean foreign;
+
+    Fail(String message, SourceLine at, boolean foreign) {
+      super(message, null, false, false);
+      this.at = at;
+      this.foreign = foreign;
+    }
+  }
+
+  private static Fail syntax() {
+    return new Fail("Syntax Error?", null, false);
+  }
+
+  /** An entity while it is being built. */
+  private static final class EB {
+    String id;
+    String display;
+    EntityKind kind = EntityKind.CLASS;
+    String kindWord = "class";
+    String generic = "";
+    final List<Stereotype> stereotypes = new ArrayList<>();
+    String colour = "";
+    Link link;
+    final List<Member> members = new ArrayList<>();
+    String group = "";
+    boolean implicit = true;
+    boolean hasBody;
+    SourceLine source;
+
+    Entity build() {
+      return new Entity(id, display, kind, generic, stereotypes, colour, link, members, group, implicit, hasBody,
+          kindWord, source);
+    }
+  }
+
+  /** An open brace. */
+  private static final class Frame {
+    final char kind; // 'G' group, 'B' class body, 'T' together
+    final String groupId;
+    final EB entity;
+    final List<String> together;
+    final SourceLine opened;
+
+    Frame(char kind, String groupId, EB entity, List<String> together, SourceLine opened) {
+      this.kind = kind;
+      this.groupId = groupId;
+      this.entity = entity;
+      this.together = together;
+      this.opened = opened;
+    }
+  }
+
+  private static final class Run {
+    private final List<SourceLine> lines;
+    private final Map<String, String> pragmas;
+    private final Limits limits;
+    private int i;
+    SourceLine current;
+
+    private final Map<String, EB> entities = new LinkedHashMap<>();
+    private final Map<String, Group> groups = new LinkedHashMap<>();
+    private final List<Relation> relations = new ArrayList<>();
+    private final List<Note> notes = new ArrayList<>();
+    private final List<Association> associations = new ArrayList<>();
+    private final List<HideShow> visibility = new ArrayList<>();
+    private final List<List<String>> together = new ArrayList<>();
+    private final List<Directive> directives = new ArrayList<>();
+    private final Set<String> noteAliases = new java.util.HashSet<>();
+    private final Deque<Frame> frames = new ArrayDeque<>();
+    /** Something that only a class-family diagram has was seen (it makes foreign statements errors). */
+    private boolean decided;
+    /** A class-family declaration ({@code class}, {@code interface}, ...) was seen. */
+    private boolean classSeen;
+    /** A class declaration, a member by colon or a class-only arrow was seen. */
+    boolean classEvidence;
+    /** An {@code object} or {@code map} was seen. */
+    private boolean objectSeen;
+    /** The entity of the last declaration line without a body, which a lone {@code {} on the next line opens. */
+    private EB openable;
+    private boolean leftToRight;
+    private String separator = ".";
+    private String lastEntity = "";
+    private int elements;
+
+    Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
+      this.lines = lines == null ? List.of() : lines;
+      this.pragmas = pragmas == null ? Map.of() : pragmas;
+      this.limits = limits;
+    }
+
+    /** Returns the diagram, or null when the block is another kind. */
+    ClassDiagram run() {
+      while (i < lines.size()) {
+        SourceLine sl = lines.get(i++);
+        current = sl;
+        String t = sl.text().strip();
+        Frame top = frames.peek();
+        if (top != null && top.kind == 'B') {
+          body(top, t, sl);
+          continue;
+        }
+        if (t.isEmpty()) {
+          continue;
+        }
+        statement(t, sl);
+      }
+      // an unclosed brace is tolerated, as by the oracle
+      if (objectSeen && !classSeen || entities.isEmpty()) {
+        return null;
+      }
+      List<Entity> es = new ArrayList<>();
+      for (EB e : entities.values()) {
+        es.add(e.build());
+      }
+      return new ClassDiagram(es, new ArrayList<>(groups.values()), relations, notes, associations, visibility,
+          together, directives, leftToRight, separator, pragmas, classEvidence);
+    }
+
+    private void count() {
+      if (++elements > limits.maxElements()) {
+        throw new Fail("The diagram has more than " + limits.maxElements() + " elements", current, false);
+      }
+    }
+
+    // ------------------------------------------------------------------------------------------------ dispatch
+
+    private void statement(String t, SourceLine sl) {
+      EB wasOpenable = openable;
+      openable = null;
+      if (t.equals("{") && wasOpenable != null) {
+        wasOpenable.hasBody = true;
+        frames.push(new Frame('B', "", wasOpenable, null, sl));
+        return;
+      }
+      String lw = t.toLowerCase(Locale.ROOT);
+      Matcher wm = WORD.matcher(lw);
+      String word = wm.find() ? wm.group(1) : "";
+      int colon = word.indexOf(':');
+      String bare = colon > 0 ? word.substring(0, colon) : word;
+      boolean directiveWord = switch (bare) {
+        case "title", "header", "footer", "caption", "legend", "skinparam", "hide", "show", "remove", "set",
+            "note", "hnote", "rnote", "floating", "scale", "mainframe", "skin" -> true;
+        default -> false;
+      };
+      if (t.equals("}")) {
+        close(sl);
+        return;
+      }
+      if (!(directiveWord && !word.equals(bare)) && tryRelation(t, sl, directiveWord)) {
+        return;
+      }
+      if (directive(t, lw, bare, sl)) {
+        return;
+      }
+      if (tryDeclaration(t, lw, sl)) {
+        return;
+      }
+      if (tryColonMember(t, sl)) {
+        return;
+      }
+      if (tryAssociation(t, sl)) {
+        return;
+      }
+      if (!decided && foreignStart(t, bare)) {
+        throw new Fail("", sl, true);
+      }
+      throw syntax();
+    }
+
+    private boolean foreignStart(String t, String word) {
+      char c = t.charAt(0);
+      return FOREIGN_WORDS.contains(word) || NEVER_CLASS_WORDS.contains(word) || c == '[' || c == ':' || c == '('
+          || c == '"' || c == '@' || c == '|' || c == '=' || c == '*' || c == '+' || c == '-' || c == '.';
+    }
+
+    // ------------------------------------------------------------------------------------------------ frames
+
+    private void close(SourceLine sl) {
+      frames.poll(); // a closing brace with nothing open is ignored, as by the oracle
+    }
+
+    private String currentGroup() {
+      for (Frame f : frames) {
+        if (f.kind == 'G') {
+          return f.groupId;
+        }
+      }
+      return "";
+    }
+
+    // ------------------------------------------------------------------------------------------------ directives
+
+    private boolean directive(String t, String lw, String word, SourceLine sl) {
+      switch (word) {
+        case "title", "header", "footer", "caption" -> {
+          return textDirective(t, lw, word, sl);
+        }
+        case "left", "right", "center" -> {
+          Matcher m = Pattern.compile("^(left|right|center)\\s+(header|footer)\\b.*$").matcher(lw);
+          if (m.matches()) {
+            return textDirective(t, lw, m.group(2), sl, true);
+          }
+          if (lw.matches("^left\\s+to\\s+right\\s+direction$")) {
+            leftToRight = true;
+            return true;
+          }
+          return false;
+        }
+        case "top" -> {
+          if (lw.matches("^top\\s+to\\s+bottom\\s+direction$")) {
+            leftToRight = false;
+            return true;
+          }
+          return false;
+        }
+        case "legend" -> {
+          if (!lw.matches("^legend(\\s+(top|bottom))?(\\s+(left|right|center))?$")) {
+            return false;
+          }
+          blockDirective("legend", t, sl, "^end\\s*legend$");
+          return true;
+        }
+        case "skinparam" -> {
+          if (!lw.startsWith("skinparam") || lw.length() > 9 && !Character.isWhitespace(lw.charAt(9))) {
+            return false;
+          }
+          if (t.endsWith("{")) {
+            blockDirective("skinparam", t, sl, "^}$");
+          } else {
+            directives.add(new Directive("skinparam", List.of(t), sl));
+          }
+          return true;
+        }
+        case "<style>" -> {
+          blockDirective("style", t, sl, "^</style>$");
+          return true;
+        }
+        case "sprite" -> {
+          if (t.endsWith("{")) {
+            blockDirective("sprite", t, sl, "^}$");
+          } else if (lw.contains("<svg") && !lw.contains("</svg>")) {
+            blockDirective("sprite", t, sl, ".*</svg>.*");
+          } else {
+            directives.add(new Directive("sprite", List.of(t), sl));
+          }
+          return true;
+        }
+        case "!theme" -> {
+          directives.add(new Directive("theme", List.of(t), sl));
+          return true;
+        }
+        case "hide", "show", "remove" -> {
+          return hideShow(t, word, sl);
+        }
+        case "url" -> {
+          if (lw.matches("^url\\s+(of|for)\\s+\\S+\\s+(is\\s+)?\\[\\[.*\\]\\]\\s*$")) {
+            directives.add(new Directive("url", List.of(t), sl));
+            return true;
+          }
+          return false;
+        }
+        case "set" -> {
+          return setStatement(t, sl);
+        }
+        case "note", "hnote", "rnote", "floating" -> {
+          return note(t, sl);
+        }
+        default -> {
+          if (SINGLE_DIRECTIVES.contains(word) && (lw.length() == word.length()
+              || Character.isWhitespace(lw.charAt(word.length())))) {
+            if (word.equals("scale") || word.equals("mainframe") || word.equals("skin")) {
+              directives.add(new Directive(word, List.of(t), sl));
+            }
+            return true;
+          }
+          return false;
+        }
+      }
+    }
+
+    private boolean textDirective(String t, String lw, String word, SourceLine sl) {
+      return textDirective(t, lw, word, sl, false);
+    }
+
+    private boolean textDirective(String t, String lw, String word, SourceLine sl, boolean aligned) {
+      String after;
+      if (aligned) {
+        after = t.replaceFirst("(?i)^(left|right|center)\\s+(header|footer)", "");
+      } else {
+        after = t.substring(word.length());
+        if (after.startsWith(":")) {
+          after = after.substring(1);
+          directives.add(new Directive(word, List.of(word + " " + after.strip()), sl));
+          return true;
+        }
+      }
+      if (!after.isEmpty() && !Character.isWhitespace(after.charAt(0))) {
+        return false;
+      }
+      if (after.strip().startsWith(":")) {
+        return false; // "Title : x" is a member of an entity called Title
+      }
+      if (after.strip().isEmpty()) {
+        blockDirective(word, t, sl, "^end\\s*" + word + "$");
+      } else {
+        directives.add(new Directive(word, List.of(t), sl));
+      }
+      return true;
+    }
+
+    /** Reads lines up to the one that matches {@code endRegex} and keeps them all as one directive. */
+    private void blockDirective(String keyword, String first, SourceLine sl, String endRegex) {
+      Pattern end = Pattern.compile(endRegex, Pattern.CASE_INSENSITIVE);
+      List<String> out = new ArrayList<>();
+      out.add(first);
+      boolean sameLineEnd = !endRegex.startsWith("^") && end.matcher(first).matches();
+      if (sameLineEnd) {
+        directives.add(new Directive(keyword, out, sl));
+        return;
+      }
+      while (i < lines.size()) {
+        SourceLine l = lines.get(i++);
+        current = l;
+        out.add(l.text());
+        if (end.matcher(l.text().strip()).matches()) {
+          directives.add(new Directive(keyword, out, sl));
+          return;
+        }
+      }
+      throw new Fail("Syntax Error?", sl, false);
+    }
+
+    private boolean hideShow(String t, String word, SourceLine sl) {
+      String rest = t.substring(word.length()).strip();
+      if (rest.isEmpty()) {
+        throw syntax();
+      }
+      List<String> toks = new ArrayList<>(List.of(rest.split("\\s+")));
+      boolean empty = false;
+      for (int k = 0; k < toks.size(); k++) {
+        if (toks.get(k).equalsIgnoreCase("empty")) {
+          empty = true;
+          toks.remove(k);
+          break;
+        }
+      }
+      String feature = "";
+      if (!toks.isEmpty()) {
+        String last = toks.get(toks.size() - 1).toLowerCase(Locale.ROOT);
+        if (last.startsWith("@")) {
+          last = last.substring(1);
+        }
+        if (HIDE_FEATURES.contains(last)) {
+          feature = last;
+          toks.remove(toks.size() - 1);
+        }
+      }
+      String scope = String.join(" ", toks);
+      HideShow.Action action = word.equals("hide") ? HideShow.Action.HIDE
+          : word.equals("show") ? HideShow.Action.SHOW : HideShow.Action.REMOVE;
+      visibility.add(new HideShow(action, scope, feature, empty, rest, sl));
+      return true;
+    }
+
+    private boolean setStatement(String t, SourceLine sl) {
+      Matcher m = Pattern.compile("^set\\s+(separator|namespaceseparator)\\s+(\\S+)\\s*$", Pattern.CASE_INSENSITIVE)
+          .matcher(t);
+      if (!m.matches()) {
+        return false;
+      }
+      String v = m.group(2);
+      separator = v.equalsIgnoreCase("none") ? "" : v;
+      return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ names
+
+    private static String unquote(String s) {
+      return s.length() >= 2 && s.startsWith("\"") && s.endsWith("\"") ? s.substring(1, s.length() - 1) : s;
+    }
+
+    /** A reference token at {@code p}: quoted text or a name. Returns the end index or -1. */
+    private static int refEnd(String t, int p) {
+      if (p >= t.length()) {
+        return -1;
+      }
+      if (t.charAt(p) == '"') {
+        int q = t.indexOf('"', p + 1);
+        return q < 0 ? -1 : q + 1;
+      }
+      Matcher m = NAME_AT.matcher(t);
+      m.region(p, t.length());
+      return m.lookingAt() ? m.end() : -1;
+    }
+
+    private String prefix(String group) {
+      return group.isEmpty() ? "" : group + ".";
+    }
+
+    /** Finds the entity a reference names, or null. */
+    private EB find(String name) {
+      String g = currentGroup();
+      while (true) {
+        EB e = entities.get(prefix(g) + name);
+        if (e != null) {
+          return e;
+        }
+        if (g.isEmpty()) {
+          break;
+        }
+        Group gr = groups.get(g);
+        g = gr == null ? "" : gr.parent();
+      }
+      EB found = null;
+      String suffix = "." + name;
+      for (Map.Entry<String, EB> en : entities.entrySet()) {
+        if (en.getKey().endsWith(suffix)) {
+          if (found != null) {
+            return found;
+          }
+          found = en.getValue();
+        }
+      }
+      return found;
+    }
+
+    /** Resolves a reference, creating an implicit class if it is new. */
+    private EB entityFor(String text) {
+      String name = text;
+      EB e = find(name);
+      if (e != null) {
+        return e;
+      }
+      if (!separator.equals("::") && name.contains("::")) {
+        // a port: A::member refers to A
+        EB base = find(name.substring(0, name.indexOf("::")));
+        if (base != null) {
+          return base;
+        }
+      }
+      return create(name, name, true);
+    }
+
+    /** Creates an entity under {@code local}, which may be dotted (then its containers are created too). */
+    private EB create(String local, String display, boolean splitDots) {
+      count();
+      String g = currentGroup();
+      String name = local;
+      if (splitDots && !separator.isEmpty() && name.contains(separator) && !name.startsWith(separator)) {
+        String[] parts = name.split(Pattern.quote(separator), -1);
+        boolean ok = true;
+        for (String p : parts) {
+          if (p.isEmpty()) {
+            ok = false;
+          }
+        }
+        if (ok) {
+          for (int k = 0; k < parts.length - 1; k++) {
+            g = ensureGroup(g, parts[k]);
+          }
+          name = parts[parts.length - 1];
+        }
+      }
+      EB e = new EB();
+      e.id = prefix(g) + name;
+      e.display = display.equals(local) ? name : display;
+      e.group = g;
+      e.source = current;
+      entities.put(e.id, e);
+      for (Frame f : frames) {
+        if (f.kind == 'T') {
+          f.together.add(e.id);
+        }
+      }
+      lastEntity = e.id;
+      return e;
+    }
+
+    private String ensureGroup(String parent, String name) {
+      String id = prefix(parent) + name;
+      if (!groups.containsKey(id)) {
+        groups.put(id, new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
+      }
+      return id;
+    }
+
+    // ------------------------------------------------------------------------------------------------ relations
+
+    private boolean tryRelation(String t, SourceLine sl, boolean directiveWord) {
+      char c0 = t.charAt(0);
+      int p = 0;
+      int le = refEnd(t, p);
+      if (c0 == '(' || c0 == '[' || c0 == ':' || le < 0) {
+        return false;
+      }
+      String leftText = unquote(t.substring(0, le));
+      boolean leftQuoted = t.charAt(0) == '"';
+      p = skipWs(t, le);
+      String leftLabel = null;
+      String leftQualifier = null;
+      if (p < t.length() && t.charAt(p) == '"') {
+        int q = t.indexOf('"', p + 1);
+        if (q < 0) {
+          return false;
+        }
+        leftLabel = t.substring(p + 1, q);
+        p = skipWs(t, q + 1);
+      }
+      if (p < t.length() && t.charAt(p) == '[' && !t.startsWith("[[", p)) {
+        int q = t.indexOf(']', p);
+        if (q < 0) {
+          return false;
+        }
+        leftQualifier = t.substring(p + 1, q);
+        p = skipWs(t, q + 1);
+      }
+      Optional<ArrowSyntax.Scan> so = ArrowSyntax.scan(t, p);
+      if (so.isEmpty()) {
+        return false;
+      }
+      ArrowSyntax.Scan s = so.get();
+      if (directiveWord && s.length() == 1 && t.substring(0, le).equals(t.substring(0, le).toLowerCase(Locale.ROOT))) {
+        return false; // "scale 0.5", "title - x": a lower-case command word, not an entity
+      }
+      boolean glued = s.end() < t.length() && t.charAt(s.end()) == '[';
+      p = skipWs(t, s.end());
+      String rightQualifier = null;
+      if (p < t.length() && t.charAt(p) == '[' && !t.startsWith("[[", p)) {
+        if (glued) {
+          return false; // ->[label] is the legacy activity syntax, not a qualifier
+        }
+        int q = t.indexOf(']', p);
+        if (q < 0) {
+          return false;
+        }
+        rightQualifier = t.substring(p + 1, q);
+        p = skipWs(t, q + 1);
+      }
+      String rightLabel = null;
+      String rightText;
+      int re;
+      if (p < t.length() && t.charAt(p) == '"') {
+        int q = t.indexOf('"', p + 1);
+        if (q < 0) {
+          return false;
+        }
+        int after = skipWs(t, q + 1);
+        int r2 = after < t.length() && t.charAt(after) != ':' ? refEnd(t, after) : -1;
+        if (r2 > 0) {
+          rightLabel = t.substring(p + 1, q);
+          rightText = unquote(t.substring(after, r2));
+          re = r2;
+        } else {
+          rightText = t.substring(p + 1, q);
+          re = q + 1;
+        }
+      } else {
+        re = refEnd(t, p);
+        if (re < 0) {
+          return false;
+        }
+        rightText = t.substring(p, re);
+      }
+      int q = skipWs(t, re);
+      String label = null;
+      if (q < t.length()) {
+        if (t.charAt(q) != ':') {
+          return false;
+        }
+        label = t.substring(q + 1).strip();
+        if (label.isEmpty()) {
+          throw new Fail("Syntax Error?", sl, false);
+        }
+      }
+      if (s.error() != null) {
+        throw new Fail(s.error(), sl, false);
+      }
+      // from here the line is a relation
+      decided = true;
+      if (s.leftEnd() == End.EXTENDS || s.rightEnd() == End.EXTENDS || s.leftEnd() == End.COMPOSITION
+          || s.rightEnd() == End.COMPOSITION || s.leftEnd() == End.AGGREGATION || s.rightEnd() == End.AGGREGATION) {
+        classEvidence = true;
+      }
+      if (s.leftLollipop() && find(rightText) == null && !noteAliases.contains(rightText)) {
+        throw new Fail("No class " + rightText, sl, false);
+      }
+      if (s.rightLollipop() && find(leftText) == null && !noteAliases.contains(leftText)) {
+        throw new Fail("No class " + leftText, sl, false);
+      }
+      String left = refId(leftText);
+      String right = refId(rightText);
+      LabelArrow arrow = LabelArrow.NONE;
+      if (label != null) {
+        String[] r = labelArrow(label);
+        label = r[0];
+        arrow = r[1].equals(">") ? LabelArrow.RIGHT : r[1].equals("<") ? LabelArrow.LEFT : LabelArrow.NONE;
+      }
+      count();
+      relations.add(new Relation(left, right, s.leftEnd(), s.rightEnd(), s.dotted(), s.length(), s.direction(),
+          s.hidden(), s.norank(), s.style(), leftLabel, rightLabel, leftQualifier, rightQualifier, label, arrow,
+          false, sl));
+      return true;
+    }
+
+    private String refId(String text) {
+      if (noteAliases.contains(text)) {
+        return text;
+      }
+      return entityFor(text).id;
+    }
+
+    /**
+     * Splits a direction marker off a label: {@code label >} and {@code < label} lose it; {@code label>} and
+     * {@code label >>} keep theirs. Only the first marker is removed ({@code < label >} gives {@code label >}).
+     */
+    private static String[] labelArrow(String label) {
+      String l = label;
+      if (l.length() >= 2 && (l.charAt(0) == '<' || l.charAt(0) == '>') && Character.isWhitespace(l.charAt(1))) {
+        return new String[] { l.substring(1).strip(), String.valueOf(l.charAt(0)) };
+      }
+      int n = l.length();
+      if (n >= 2 && (l.charAt(n - 1) == '<' || l.charAt(n - 1) == '>') && Character.isWhitespace(l.charAt(n - 2))) {
+        return new String[] { l.substring(0, n - 1).strip(), String.valueOf(l.charAt(n - 1)) };
+      }
+      return new String[] { l, "" };
+    }
+
+    private static int skipWs(String t, int p) {
+      int q = p;
+      while (q < t.length() && Character.isWhitespace(t.charAt(q))) {
+        q++;
+      }
+      return q;
+    }
+
+    private boolean tryAssociation(String t, SourceLine sl) {
+      Matcher m = Pattern.compile("^\\(\\s*(" + "\"[^\"]*\"|" + NAME + ")\\s*,\\s*(" + "\"[^\"]*\"|" + NAME
+          + ")\\s*\\)\\s*(-+|\\.+)\\s*(" + "\"[^\"]*\"|" + NAME + ")\\s*(?::\\s*(.+))?$").matcher(t);
+      if (!m.matches()) {
+        return false;
+      }
+      decided = true;
+      String a = entityFor(unquote(m.group(1))).id;
+      String b = entityFor(unquote(m.group(2))).id;
+      String c = entityFor(unquote(m.group(4))).id;
+      count();
+      associations.add(new Association(a, b, c, m.group(3).charAt(0) == '.', m.group(5), sl));
+      return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ declarations
+
+    private boolean tryDeclaration(String t, String lw, SourceLine sl) {
+      Matcher m = DECL_KEYWORD.matcher(t);
+      int p;
+      String kw;
+      if (m.find()) {
+        kw = m.group(1).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        p = m.end();
+      } else {
+        Matcher gm = WORD.matcher(lw);
+        String w = gm.find() ? gm.group(1) : "";
+        if (GROUP_WORDS.contains(w) && (t.length() == w.length() || Character.isWhitespace(t.charAt(w.length())))) {
+          return group(t, w, sl);
+        }
+        if (FOREIGN_WORDS.contains(w) && (t.length() == w.length() || Character.isWhitespace(t.charAt(w.length())))) {
+          if (!decided) {
+            throw new Fail("", sl, true);
+          }
+          kw = w;
+          p = w.length();
+        } else if (w.equals("<>") || w.equals("()")) {
+          return shortcut(t, w, sl);
+        } else {
+          return false;
+        }
+      }
+      if (kw.equals("object") || kw.equals("map")) {
+        objectSeen = true;
+      } else {
+        classEvidence = true;
+        if (!kw.equals("diamond") && !kw.equals("circle")) {
+          classSeen = true;
+        }
+      }
+      return entity(t, p, kw, sl);
+    }
+
+    private boolean shortcut(String t, String w, SourceLine sl) {
+      decided = true;
+      return entity(t, w.length(), w.equals("<>") ? "diamond" : "()", sl);
+    }
+
+    private static EntityKind kindOf(String kw) {
+      return switch (kw) {
+        case "class" -> EntityKind.CLASS;
+        case "abstract", "abstract class" -> EntityKind.ABSTRACT_CLASS;
+        case "interface", "abstract interface" -> EntityKind.INTERFACE;
+        case "enum" -> EntityKind.ENUM;
+        case "annotation" -> EntityKind.ANNOTATION;
+        case "entity" -> EntityKind.ENTITY;
+        case "exception" -> EntityKind.EXCEPTION;
+        case "metaclass" -> EntityKind.METACLASS;
+        case "stereotype" -> EntityKind.STEREOTYPE;
+        case "struct" -> EntityKind.STRUCT;
+        case "protocol" -> EntityKind.PROTOCOL;
+        case "object" -> EntityKind.OBJECT;
+        case "map" -> EntityKind.MAP;
+        case "diamond" -> EntityKind.DIAMOND;
+        case "circle" -> EntityKind.CIRCLE;
+        case "()" -> EntityKind.LOLLIPOP;
+        default -> EntityKind.OTHER;
+      };
+    }
+
+    /** The tail of a declaration, shared by entities and containers. */
+    private static final class Tail {
+      String name;
+      boolean nameQuoted;
+      String alias;
+      boolean aliasQuoted;
+      String generic = "";
+      final List<Stereotype> stereotypes = new ArrayList<>();
+      String colour = "";
+      Link link;
+      boolean open;
+      String inline = "";
+      final List<String> extendsNames = new ArrayList<>();
+      final List<String> implementsNames = new ArrayList<>();
+    }
+
+    private Tail tail(String t, int from, boolean nameRequired, SourceLine sl) {
+      Tail d = new Tail();
+      int p = skipWs(t, from);
+      if (p >= t.length() || t.charAt(p) == '{') {
+        if (nameRequired) {
+          throw syntax();
+        }
+      } else {
+        int e = refEnd(t, p);
+        if (e < 0) {
+          throw syntax();
+        }
+        d.nameQuoted = t.charAt(p) == '"';
+        d.name = unquote(t.substring(p, e));
+        p = e;
+        if (p < t.length() && t.charAt(p) == '<' && !t.startsWith("<<", p)) {
+          p = generic(t, p, d);
+        }
+      }
+      while (true) {
+        p = skipWs(t, p);
+        if (p >= t.length()) {
+          break;
+        }
+        char c = t.charAt(p);
+        if (t.startsWith("<<", p)) {
+          int e = t.indexOf(">>", p + 2);
+          if (e < 0) {
+            throw syntax();
+          }
+          d.stereotypes.add(stereotype(t.substring(p + 2, e)));
+          p = e + 2;
+        } else if (c == '<' && d.generic.isEmpty()) {
+          p = generic(t, p, d);
+        } else if (c == '#') {
+          int e = p;
+          while (e < t.length() && !Character.isWhitespace(t.charAt(e)) && t.charAt(e) != '{') {
+            e++;
+          }
+          String token = t.substring(p, e);
+          if (token.startsWith("##")) {
+            // a line style: ##[dashed] or ##colour
+            d.colour = d.colour.isEmpty() ? token : d.colour + " " + token;
+          } else {
+            d.colour = d.colour.isEmpty() ? token : d.colour + " " + token;
+            checkColour(token);
+            if (t.startsWith("[[", skipWs(t, e))) {
+              throw new Fail("Syntax Error?", sl, false);
+            }
+          }
+          p = e;
+        } else if (t.startsWith("[[", p)) {
+          int e = t.indexOf("]]", p + 2);
+          if (e < 0) {
+            throw syntax();
+          }
+          d.link = new Link(t.substring(p + 2, e));
+          p = e + 2;
+        } else if (c == '{') {
+          d.open = true;
+          d.inline = t.substring(p + 1).strip();
+          p = t.length();
+        } else {
+          Matcher wm = Pattern.compile("^(as|extends|implements)(?=\\s)", Pattern.CASE_INSENSITIVE).matcher(t.substring(p));
+          if (!wm.find()) {
+            throw syntax();
+          }
+          String w = wm.group(1).toLowerCase(Locale.ROOT);
+          p = skipWs(t, p + w.length());
+          if (w.equals("as")) {
+            int e = refEnd(t, p);
+            if (e < 0 || d.name == null) {
+              throw syntax();
+            }
+            d.aliasQuoted = t.charAt(p) == '"';
+            d.alias = unquote(t.substring(p, e));
+            p = e;
+          } else {
+            while (true) {
+              int e = refEnd(t, p);
+              if (e < 0) {
+                throw syntax();
+              }
+              String n = unquote(t.substring(p, e));
+              p = e;
+              if (p < t.length() && t.charAt(p) == '<') {
+                throw syntax();
+              }
+              (w.equals("extends") ? d.extendsNames : d.implementsNames).add(n);
+              int q = skipWs(t, p);
+              if (q < t.length() && t.charAt(q) == ',') {
+                p = skipWs(t, q + 1);
+              } else {
+                break;
+              }
+            }
+          }
+        }
+      }
+      return d;
+    }
+
+    private int generic(String t, int p, Tail d) {
+      int depth = 0;
+      int e = p;
+      while (e < t.length()) {
+        char c = t.charAt(e);
+        if (c == '<') {
+          depth++;
+        } else if (c == '>') {
+          depth--;
+          if (depth == 0) {
+            break;
+          }
+        }
+        e++;
+      }
+      if (e >= t.length()) {
+        throw syntax();
+      }
+      d.generic = t.substring(p + 1, e).strip();
+      return e + 1;
+    }
+
+    private static Stereotype stereotype(String inner) {
+      String s = inner.strip();
+      Matcher m = Pattern.compile("^\\(\\s*([^,)]+?)\\s*,\\s*([^)]*?)\\s*\\)\\s*(.*)$").matcher(s);
+      if (m.matches()) {
+        return new Stereotype(m.group(3).strip(), m.group(1), m.group(2));
+      }
+      return new Stereotype(s, "", "");
+    }
+
+    private void checkColour(String spec) {
+      String first = spec.substring(1);
+      int cut = first.length();
+      for (char sep : new char[] { ';', '/', '|', '\\', '-' }) {
+        int k = first.indexOf(sep);
+        if (k >= 0 && k < cut) {
+          cut = k;
+        }
+      }
+      String name = first.substring(0, cut);
+      if (name.startsWith("#")) {
+        name = name.substring(1);
+      }
+      if (!name.isEmpty() && Color.parse(name).isEmpty() && !name.contains(":") && !name.contains(".")
+          && !ARCHIMATE_COLOURS.contains(name.toLowerCase(Locale.ROOT))) {
+        throw new Fail("No such color", current, false);
+      }
+    }
+
+    private boolean entity(String t, int from, String kw, SourceLine sl) {
+      Tail d = tail(t, from, true, sl);
+      if (d.alias != null && !d.nameQuoted && !d.aliasQuoted) {
+        throw syntax(); // "class A as B": one of the two must be a quoted long name
+      }
+      decided = true;
+      String local;
+      String display;
+      boolean bareId;
+      if (d.alias == null) {
+        local = d.name;
+        display = d.name;
+        bareId = !d.nameQuoted;
+      } else if (d.aliasQuoted && !d.nameQuoted) {
+        local = d.name;
+        display = d.alias;
+        bareId = true;
+      } else {
+        local = d.alias;
+        display = d.name;
+        bareId = !d.aliasQuoted;
+      }
+      EB e = lookup(local, !bareId);
+      boolean created = e == null;
+      if (created) {
+        e = create(local, display, bareId);
+      }
+      if (created || e.implicit) {
+        e.kind = kindOf(kw);
+        e.kindWord = kw;
+        e.display = display;
+      }
+      e.implicit = false;
+      if (!d.generic.isEmpty()) {
+        e.generic = d.generic;
+      }
+      e.stereotypes.addAll(d.stereotypes);
+      if (!d.colour.isEmpty()) {
+        e.colour = d.colour;
+      }
+      if (d.link != null) {
+        e.link = d.link;
+      }
+      lastEntity = e.id;
+      for (String n : d.extendsNames) {
+        generated(n, e, false, sl);
+      }
+      for (String n : d.implementsNames) {
+        generated(n, e, true, sl);
+      }
+      if (d.open) {
+        e.hasBody = true;
+        String in = d.inline;
+        if (in.equals("}")) {
+          return true;
+        }
+        if (in.endsWith("}") && !in.isEmpty()) {
+          String inner = in.substring(0, in.length() - 1).strip();
+          if (!inner.isEmpty()) {
+            addMember(e, inner, sl);
+          }
+          return true;
+        }
+        if (!in.isEmpty()) {
+          addMember(e, in, sl);
+        }
+        frames.push(new Frame('B', "", e, null, sl));
+      } else {
+        openable = e;
+      }
+      return true;
+    }
+
+    private EB lookup(String local, boolean quoted) {
+      String g = currentGroup();
+      if (!quoted && !separator.isEmpty() && local.contains(separator)) {
+        String[] parts = local.split(Pattern.quote(separator), -1);
+        String gg = g;
+        for (int k = 0; k < parts.length - 1; k++) {
+          gg = prefix(gg) + parts[k];
+        }
+        return entities.get(prefix(gg) + parts[parts.length - 1]);
+      }
+      return entities.get(prefix(g) + local);
+    }
+
+    private void generated(String target, EB e, boolean dotted, SourceLine sl) {
+      EB other = entityFor(target);
+      count();
+      relations.add(new Relation(other.id, e.id, End.EXTENDS, End.NONE, dotted, 2, null, false, false,
+          Relation.Style.NONE, null, null, null, null, null, LabelArrow.NONE, true, sl));
+    }
+
+    // ------------------------------------------------------------------------------------------------ groups
+
+    private boolean group(String t, String word, SourceLine sl) {
+      if (word.equals("together")) {
+        String rest = t.substring(word.length()).strip();
+        if (!rest.equals("{")) {
+          throw syntax();
+        }
+        List<String> ids = new ArrayList<>();
+        together.add(ids);
+        frames.push(new Frame('T', "", null, ids, sl));
+        return true;
+      }
+      Tail d = tail(t, word.length(), false, sl);
+      boolean needsBody = !word.equals("package") && !word.equals("namespace");
+      if (!d.open && needsBody) {
+        if (!decided) {
+          throw new Fail("", sl, true);
+        }
+        // a description-diagram element without a body: an ordinary node
+        if (d.name == null) {
+          throw syntax();
+        }
+        EB e = lookup(d.alias != null ? d.alias : d.name, false);
+        if (e == null) {
+          e = create(d.alias != null ? d.alias : d.name, d.name, true);
+        }
+        e.implicit = false;
+        e.kind = EntityKind.OTHER;
+        e.kindWord = word;
+        return true;
+      }
+      String parent = currentGroup();
+      if (d.name == null) {
+        d.name = "#" + groups.size();
+        d.nameQuoted = true;
+      }
+      String local = d.alias != null ? d.alias : d.name;
+      String id = prefix(parent) + local;
+      String display = d.alias == null ? d.name : d.aliasQuoted && !d.nameQuoted ? d.alias : d.name;
+      if (d.alias != null && d.aliasQuoted && !d.nameQuoted) {
+        local = d.name;
+        id = prefix(parent) + local;
+      }
+      if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
+        String[] parts = local.split(Pattern.quote(separator), -1);
+        String g = parent;
+        for (int k = 0; k < parts.length - 1; k++) {
+          g = ensureGroup(g, parts[k]);
+        }
+        parent = g;
+        local = parts[parts.length - 1];
+        id = prefix(parent) + local;
+      }
+      GroupKind kind = switch (word) {
+        case "namespace" -> GroupKind.NAMESPACE;
+        case "rectangle" -> GroupKind.RECTANGLE;
+        case "frame" -> GroupKind.FRAME;
+        case "folder" -> GroupKind.FOLDER;
+        case "node" -> GroupKind.NODE;
+        case "cloud" -> GroupKind.CLOUD;
+        case "database" -> GroupKind.DATABASE;
+        default -> GroupKind.PACKAGE;
+      };
+      count();
+      Group g = new Group(id, display, kind, parent, d.stereotypes,
+          d.colour, d.link, d.open, false, sl);
+      Group old = groups.get(id);
+      if (old == null || old.implicit()) {
+        groups.put(id, g);
+      }
+      if (d.open) {
+        frames.push(new Frame('G', id, null, null, sl));
+        if (!d.inline.isEmpty()) {
+          throw syntax();
+        }
+      }
+      return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ members
+
+    private boolean tryColonMember(String t, SourceLine sl) {
+      int e = refEnd(t, 0);
+      if (e < 0 || t.charAt(0) == '[') {
+        return false;
+      }
+      int p = skipWs(t, e);
+      if (p >= t.length() || t.charAt(p) != ':') {
+        return false;
+      }
+      String text = t.substring(p + 1).strip();
+      if (p == e && p + 1 < t.length() && "+-#~".indexOf(t.charAt(p + 1)) >= 0) {
+        throw new Fail("Syntax Error?", sl, false);
+      }
+      decided = true;
+      classEvidence = true;
+      EB en = entityFor(unquote(t.substring(0, e)));
+      if (!text.isEmpty()) {
+        addMember(en, text, sl);
+      }
+      return true;
+    }
+
+    private void body(Frame f, String t, SourceLine sl) {
+      if (t.equals("}")) {
+        frames.poll();
+        return;
+      }
+      if (t.isEmpty()) {
+        addRow(f.entity, new Member(Member.Kind.BLANK, "", "", Visibility.NONE, false, false, '\0', sl));
+        return;
+      }
+      addMember(f.entity, t, sl);
+    }
+
+    private void addRow(EB e, Member m) {
+      count();
+      e.members.add(m);
+    }
+
+    private void addMember(EB e, String t, SourceLine sl) {
+      if (SEPARATOR_ROW.matcher(t).matches()) {
+        addRow(e, new Member(Member.Kind.SEPARATOR, "", t, Visibility.NONE, false, false, t.charAt(0), sl));
+        return;
+      }
+      Matcher st = SEPARATOR_TITLED.matcher(t);
+      if (st.matches() && !st.group(2).isEmpty()) {
+        addRow(e, new Member(Member.Kind.SEPARATOR, st.group(2), t, Visibility.NONE, false, false, t.charAt(0), sl));
+        return;
+      }
+      String rest = t;
+      boolean isStatic = false;
+      boolean isAbstract = false;
+      Boolean forcedMethod = null;
+      Visibility vis = Visibility.NONE;
+      boolean markerTried = false;
+      while (true) {
+        rest = rest.strip();
+        if (rest.startsWith("{")) {
+          int q = rest.indexOf('}');
+          if (q > 0) {
+            String w = rest.substring(1, q).toLowerCase(Locale.ROOT);
+            boolean known = true;
+            switch (w) {
+              case "static", "classifier" -> isStatic = true;
+              case "abstract" -> isAbstract = true;
+              case "field" -> forcedMethod = Boolean.FALSE;
+              case "method" -> forcedMethod = Boolean.TRUE;
+              default -> known = false;
+            }
+            if (known) {
+              rest = rest.substring(q + 1);
+              continue;
+            }
+          }
+        }
+        if (!markerTried && !rest.isEmpty() && "+-#~".indexOf(rest.charAt(0)) >= 0) {
+          markerTried = true;
+          String after = rest.substring(1).strip();
+          if (after.length() > 1) {
+            vis = switch (rest.charAt(0)) {
+              case '+' -> Visibility.PUBLIC;
+              case '-' -> Visibility.PRIVATE;
+              case '#' -> Visibility.PROTECTED;
+              default -> Visibility.PACKAGE;
+            };
+            rest = after;
+            continue;
+          }
+        }
+        break;
+      }
+      boolean method = forcedMethod != null ? forcedMethod : rest.indexOf('(') >= 0;
+      addRow(e, new Member(method ? Member.Kind.METHOD : Member.Kind.FIELD, rest, t, vis, isStatic, isAbstract, '\0',
+          sl));
+    }
+
+    // ------------------------------------------------------------------------------------------------ notes
+
+    private boolean note(String t, SourceLine sl) {
+      Matcher m = NOTE_OF.matcher(t);
+      if (m.matches()) {
+        decided = true;
+        String refText = unquote(m.group(2));
+        String target = noteTarget(refText, sl);
+        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), target, false, "", m.group(3), m.group(4),
+            sl);
+        return true;
+      }
+      m = NOTE_ON_LINK.matcher(t);
+      if (m.matches()) {
+        decided = true;
+        Note.Placement pl = m.group(1) == null ? Note.Placement.NONE
+            : Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT));
+        finishNote(pl, "", true, "", m.group(2), m.group(3), sl);
+        return true;
+      }
+      m = NOTE_FLOAT_TEXT.matcher(t);
+      if (m.matches()) {
+        decided = true;
+        noteAliases.add(m.group(2));
+        count();
+        notes.add(new Note(Note.Placement.NONE, "", false, m.group(2), m.group(3) == null ? "" : m.group(3), null,
+            List.of(m.group(1)), sl));
+        return true;
+      }
+      m = NOTE_FLOAT_BLOCK.matcher(t);
+      if (m.matches()) {
+        decided = true;
+        noteAliases.add(m.group(1));
+        finishNote(Note.Placement.NONE, "", false, m.group(1), m.group(2), null, sl);
+        return true;
+      }
+      m = NOTE_LAST.matcher(t);
+      if (m.matches()) {
+        decided = true;
+        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), lastEntity, false, "", m.group(2),
+            m.group(3), sl);
+        return true;
+      }
+      return false;
+    }
+
+    private String noteTarget(String ref, SourceLine sl) {
+      EB e = find(ref);
+      if (e != null) {
+        return e.id;
+      }
+      Group g = groups.get(prefix(currentGroup()) + ref);
+      if (g == null) {
+        g = groups.get(ref);
+      }
+      if (g != null) {
+        return g.id();
+      }
+      if (noteAliases.contains(ref)) {
+        return ref;
+      }
+      int k = ref.indexOf("::");
+      if (k > 0 && !separator.equals("::")) {
+        EB base = find(ref.substring(0, k));
+        if (base != null) {
+          String member = ref.substring(k + 2).toLowerCase(Locale.ROOT);
+          for (Member mm : base.members) {
+            if (mm.kind() == Member.Kind.FIELD && mm.text().toLowerCase(Locale.ROOT).startsWith(member)) {
+              return base.id;
+            }
+          }
+          throw new Fail("Not known: " + ref, sl, false);
+        }
+      }
+      // unknown name: the oracle creates nothing; keep the text so a later stage can decide
+      return ref;
+    }
+
+    private void finishNote(Note.Placement pl, String target, boolean onLink, String alias, String extra, String text,
+        SourceLine sl) {
+      String colour = "";
+      Link link = null;
+      if (extra != null) {
+        Matcher em = Pattern.compile("#\\S+|\\[\\[(.*?)\\]\\]").matcher(extra);
+        while (em.find()) {
+          if (em.group().startsWith("#")) {
+            colour = em.group();
+          } else {
+            link = new Link(em.group(1));
+          }
+        }
+      }
+      List<String> out = new ArrayList<>();
+      if (text != null && !text.isEmpty()) {
+        out.add(text);
+      } else {
+        boolean closed = false;
+        while (i < lines.size()) {
+          SourceLine l = lines.get(i++);
+          current = l;
+          if (END_NOTE.matcher(l.text().strip()).matches()) {
+            closed = true;
+            break;
+          }
+          out.add(l.text());
+        }
+        if (!closed) {
+          throw new Fail("Syntax Error?", sl, false);
+        }
+      }
+      if (!colour.isEmpty()) {
+        checkColour(colour);
+      }
+      count();
+      notes.add(new Note(pl, target, onLink, alias, colour, link, out, sl));
+    }
+  }
+}

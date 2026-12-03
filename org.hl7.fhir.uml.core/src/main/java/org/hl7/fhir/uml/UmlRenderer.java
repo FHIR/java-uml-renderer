@@ -30,6 +30,8 @@ import java.util.Objects;
 import org.hl7.fhir.uml.activity.ActivityParser;
 import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
+import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
+import org.hl7.fhir.uml.graph.clazz.ClassParser;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
@@ -168,9 +170,16 @@ public final class UmlRenderer {
           images.add(new RenderedImage(name.fileName(pg.index()), pg.svg()));
         }
       }
-      case ERROR -> issues.addAll(r.issues());
+      case ERROR -> {
+        if (!classBlock(pr, blockLimits, block, issues, true)) {
+          issues.addAll(r.issues());
+        }
+      }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
+        if (classBlock(pr, blockLimits, block, issues, false)) {
+          return;
+        }
         issues.add(Issue.error(block.file(), block.startLine(),
             "This diagram type is not yet supported (only sequence diagrams can be rendered)"));
       }
@@ -185,6 +194,29 @@ public final class UmlRenderer {
     if (r.ok()) {
       images.add(new RenderedImage(name.fileName(0), r.svg()));
     }
+  }
+
+  /**
+   * Class diagrams are parsed (decision 0600) but not drawn yet. Returns true when the block is a class diagram, with
+   * the parse error or the "not yet supported" error added to {@code issues}.
+   */
+  private static boolean classBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues,
+      boolean needClassSyntax) {
+    ClassParseResult c = ClassParser.parse(pr, lim);
+    switch (c.outcome()) {
+      case CLASS -> {
+        if (needClassSyntax && !c.diagram().orElseThrow().classSyntax()) {
+          return false;
+        }
+        issues.add(Issue.error(block.file(), block.startLine(),
+          "Class diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+      }
+      case ERROR -> issues.addAll(c.issues());
+      default -> {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static String internal(Throwable t) {
