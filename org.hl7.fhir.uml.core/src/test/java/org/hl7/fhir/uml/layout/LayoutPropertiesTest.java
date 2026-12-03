@@ -1,0 +1,390 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.layout;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Property tests on generated graphs (WP-3.2 acceptance): no overlaps, containment, constraints hold or are reported,
+ * deterministic output, bounded time up to 500 nodes, and no exception for hostile input. The generator's seeds are
+ * fixed, so a failure is reproducible.
+ */
+class LayoutPropertiesTest {
+
+  /** A generated graph plus what the generator knows about it. */
+  record Generated(LayoutGraph graph, Map<String, String> clusterOf) {}
+
+  /**
+   * A random graph whose directed edges all go from a lower to a higher node number (so every down/up constraint can
+   * hold), with optional same-rank edges, hints, labels, hidden edges, notes and nested clusters.
+   */
+  static Generated generate(long seed, int n, double edgeFactor, int clusters, boolean labels) {
+    Random rnd = new Random(seed);
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    Map<String, String> clusterOf = new java.util.TreeMap<>();
+    List<String> cl = new ArrayList<>();
+    for (int c = 0; c < clusters; c++) {
+      String parent = c > 0 && rnd.nextInt(3) == 0 ? cl.get(rnd.nextInt(c)) : null;
+      cl.add("P" + c);
+      b.cluster(ClusterSpec.of("P" + c, parent));
+    }
+    for (int i = 0; i < n; i++) {
+      String c = clusters > 0 && rnd.nextInt(2) == 0 ? cl.get(rnd.nextInt(clusters)) : null;
+      double w = 30 + rnd.nextInt(60) + rnd.nextDouble();
+      double h = 36 + rnd.nextInt(5) * 12;
+      NodeShape shape = NodeShape.values()[rnd.nextInt(3)];
+      b.node(new NodeSpec("N" + i, w, h, shape, c));
+      if (c != null) {
+        clusterOf.put("N" + i, c);
+      }
+    }
+    int m = (int) (n * edgeFactor);
+    for (int k = 0; k < m; k++) {
+      int u = rnd.nextInt(n);
+      int v = rnd.nextInt(n);
+      if (u == v && rnd.nextInt(4) != 0) {
+        continue;
+      }
+      int lo = Math.min(u, v);
+      int hi = Math.max(u, v);
+      EdgeSpec e;
+      int kind = rnd.nextInt(10);
+      if (kind == 0) {
+        e = EdgeSpec.of("E" + k, "N" + lo, "N" + hi).withMinLength(0);
+      } else if (kind == 1) {
+        e = EdgeSpec.of("E" + k, "N" + lo, "N" + hi).withHint(rnd.nextBoolean() ? Hint.LEFT : Hint.RIGHT);
+      } else if (kind == 2) {
+        e = EdgeSpec.of("E" + k, "N" + hi, "N" + lo).withHint(Hint.UP);
+      } else if (kind == 3) {
+        e = EdgeSpec.of("E" + k, "N" + lo, "N" + hi).withHint(Hint.DOWN).withMinLength(1 + rnd.nextInt(2));
+      } else {
+        e = EdgeSpec.of("E" + k, "N" + lo, "N" + hi).withMinLength(1 + (rnd.nextInt(5) == 0 ? 1 : 0));
+      }
+      if (rnd.nextInt(8) == 0) {
+        e = e.withHidden(true);
+      }
+      if (labels && rnd.nextInt(3) == 0) {
+        e = e.withLabel(new Size(20 + rnd.nextInt(80), 15.311 * (1 + rnd.nextInt(2))));
+      }
+      if (labels && rnd.nextInt(4) == 0) {
+        e = e.withEndLabels(new Size(7 + rnd.nextInt(20), 15), new Size(7 + rnd.nextInt(20), 15));
+      }
+      b.edge(e);
+    }
+    return new Generated(b.build(), clusterOf);
+  }
+
+  static LayoutResult layout(LayoutGraph g) {
+    return new LayeredLayoutEngine().layout(g, LayoutOptions.defaults());
+  }
+
+  /** Node overlaps, containment and constraint checks; returns messages for violations. */
+  static List<String> check(LayoutGraph g, LayoutResult r) {
+    List<String> bad = new ArrayList<>();
+    List<String> ids = new ArrayList<>(r.nodes().keySet());
+    for (int i = 0; i < ids.size(); i++) {
+      for (int j = i + 1; j < ids.size(); j++) {
+        if (r.nodes().get(ids.get(i)).overlaps(r.nodes().get(ids.get(j)), 0.01)) {
+          bad.add("overlap " + ids.get(i) + " / " + ids.get(j));
+        }
+      }
+    }
+    // containment: members inside, non-members outside, clusters nested or disjoint
+    Map<String, String> parent = new java.util.TreeMap<>();
+    for (ClusterSpec c : g.clusters()) {
+      if (c.parent() != null) {
+        parent.put(c.id(), c.parent());
+      }
+    }
+    for (NodeSpec n : g.nodes()) {
+      Box nb = r.nodes().get(n.id());
+      for (ClusterSpec c : g.clusters()) {
+        Box cb = r.clusters().get(c.id());
+        boolean member = isWithin(n.cluster(), c.id(), parent);
+        if (member && !cb.contains(nb, 0.01)) {
+          bad.add("not contained " + n.id() + " in " + c.id());
+        }
+        if (!member && cb.overlaps(nb, 0.01)) {
+          bad.add("non-member " + n.id() + " overlaps " + c.id());
+        }
+      }
+    }
+    for (ClusterSpec a : g.clusters()) {
+      for (ClusterSpec c : g.clusters()) {
+        if (a == c) {
+          continue;
+        }
+        Box ab = r.clusters().get(a.id());
+        Box cb = r.clusters().get(c.id());
+        if (isWithin(a.id(), c.id(), parent)) {
+          if (!cb.contains(ab, 0.01)) {
+            bad.add("cluster " + a.id() + " not inside " + c.id());
+          }
+        } else if (!isWithin(c.id(), a.id(), parent) && ab.overlaps(cb, 0.01)) {
+          bad.add("clusters overlap " + a.id() + " / " + c.id());
+        }
+      }
+    }
+    // constraints between nodes of the same level (cross-level ones are weak, graph-layout.md 4.3)
+    for (EdgeSpec e : g.edges()) {
+      if (e.from().equals(e.to()) || !sameLevel(g, e.from(), e.to())) {
+        continue;
+      }
+      Box a = r.nodes().get(e.from());
+      Box b = r.nodes().get(e.to());
+      if (a == null || b == null) {
+        continue;
+      }
+      boolean reported = r.issues().stream().anyMatch(s -> s.contains(" " + e.from() + " / " + e.to())
+          || s.contains(" " + e.to() + " / " + e.from()));
+      switch (e.hint()) {
+        case UP -> require(bad, b.bottom() <= a.y() + 0.01, "up " + e.id());
+        case DOWN -> require(bad, b.y() >= a.bottom() - 0.01, "down " + e.id());
+        case LEFT -> require(bad, reported || (b.right() <= a.x() + 0.01 && sameRow(a, b)), "left " + e.id());
+        case RIGHT -> require(bad, reported || (b.x() >= a.right() - 0.01 && sameRow(a, b)), "right " + e.id());
+        default -> {
+          if (e.minLength() == 0) {
+            require(bad, reported || sameRow(a, b), "same rank " + e.id());
+          } else {
+            require(bad, b.y() >= a.bottom() - 0.01, "down " + e.id());
+            require(bad, r.rank(e.to()) - r.rank(e.from()) >= e.minLength(), "length " + e.id());
+          }
+        }
+      }
+    }
+    return bad;
+  }
+
+  static boolean sameRow(Box a, Box b) {
+    return Math.abs(a.centerY() - b.centerY()) <= 0.6;
+  }
+
+  static boolean sameLevel(LayoutGraph g, String a, String b) {
+    String ca = null;
+    String cb = null;
+    for (NodeSpec n : g.nodes()) {
+      if (n.id().equals(a)) {
+        ca = n.cluster();
+      }
+      if (n.id().equals(b)) {
+        cb = n.cluster();
+      }
+    }
+    return java.util.Objects.equals(ca, cb);
+  }
+
+  static boolean isWithin(String cluster, String target, Map<String, String> parent) {
+    String c = cluster;
+    int guard = 0;
+    while (c != null && guard++ < 1000) {
+      if (c.equals(target)) {
+        return true;
+      }
+      c = parent.get(c);
+    }
+    return false;
+  }
+
+  static void require(List<String> bad, boolean ok, String what) {
+    if (!ok) {
+      bad.add(what);
+    }
+  }
+
+  /** Edges through unrelated nodes and labels over nodes (invariants I8, I9), counted. */
+  static int[] softViolations(LayoutGraph g, LayoutResult r) {
+    int through = 0;
+    int labels = 0;
+    for (EdgeSpec e : g.edges()) {
+      EdgeRoute route = r.edges().get(e.id());
+      if (route.hidden()) {
+        continue;
+      }
+      double[] s = route.sampled(8);
+      for (Map.Entry<String, Box> en : r.nodes().entrySet()) {
+        if (en.getKey().equals(e.from()) || en.getKey().equals(e.to())) {
+          continue;
+        }
+        Box inner = en.getValue().inflate(-2);
+        boolean hit = false;
+        for (int k = 0; k + 3 < s.length && !hit; k += 2) {
+          hit = Geometry.segmentHits(s[k], s[k + 1], s[k + 2], s[k + 3], inner);
+        }
+        if (hit) {
+          through++;
+        }
+        if (route.label() != null && route.label().overlaps(inner, 1)) {
+          labels++;
+        }
+      }
+    }
+    return new int[] {through, labels};
+  }
+
+  @Test
+  void generatedGraphsKeepInvariants() {
+    int totalEdges = 0;
+    int through = 0;
+    int labelHits = 0;
+    for (long seed = 1; seed <= 60; seed++) {
+      int n = 5 + (int) (seed * 7 % 60);
+      Generated gen = generate(seed, n, 1.3, (int) (seed % 4), seed % 2 == 0);
+      LayoutResult r = layout(gen.graph());
+      assertFalse(r.degraded(), "seed " + seed + " " + r.issues());
+      List<String> bad = check(gen.graph(), r);
+      if (!bad.isEmpty()) {
+        fail("seed " + seed + ": " + bad.subList(0, Math.min(8, bad.size())));
+      }
+      int[] soft = softViolations(gen.graph(), r);
+      through += soft[0];
+      labelHits += soft[1];
+      totalEdges += gen.graph().edges().size();
+    }
+    System.out.printf("generated: %d edges, %d edge-through-node, %d label-over-node%n", totalEdges, through,
+        labelHits);
+    assertTrue(through <= totalEdges / 50, "edges through nodes: " + through + " of " + totalEdges);
+    assertTrue(labelHits <= totalEdges / 50, "labels over nodes: " + labelHits + " of " + totalEdges);
+  }
+
+  @Test
+  void leftToRightKeepsInvariants() {
+    for (long seed = 100; seed < 120; seed++) {
+      Generated gen = generate(seed, 30, 1.2, (int) (seed % 3), true);
+      LayoutResult r = new LayeredLayoutEngine().layout(gen.graph(),
+          LayoutOptions.defaults().withDirection(Direction.LEFT_TO_RIGHT));
+      assertTrue(r.issues().stream().noneMatch(s -> s.startsWith("layout failed")), r.issues().toString());
+      // only overlap and containment (hint words turn by a quarter in this direction)
+      List<String> bad = check(gen.graph(), r).stream().filter(s -> s.startsWith("overlap") || s.contains("contain")
+          || s.contains("cluster")).toList();
+      assertTrue(bad.isEmpty(), "seed " + seed + ": " + bad);
+    }
+  }
+
+  @Test
+  void deterministic() {
+    for (long seed = 7; seed < 12; seed++) {
+      Generated gen = generate(seed, 80, 1.5, 3, true);
+      String a = dump(layout(gen.graph()));
+      String b = dump(layout(gen.graph()));
+      assertEquals(a, b, "seed " + seed);
+      // a rebuilt identical graph gives the same answer too
+      String c = dump(layout(generate(seed, 80, 1.5, 3, true).graph()));
+      assertEquals(a, c, "seed " + seed);
+    }
+  }
+
+  static String dump(LayoutResult r) {
+    StringBuilder sb = new StringBuilder();
+    sb.append(r.width()).append('x').append(r.height()).append('\n');
+    r.nodes().forEach((k, v) -> sb.append(k).append(v).append('\n'));
+    r.clusters().forEach((k, v) -> sb.append(k).append(v).append('\n'));
+    r.edges().forEach((k, v) -> sb.append(k).append(v).append('\n'));
+    sb.append(r.issues());
+    return sb.toString();
+  }
+
+  @Test
+  void fiveHundredNodesWithinTimeBound() {
+    for (long seed = 1; seed <= 3; seed++) {
+      Generated gen = generate(seed * 31, 500, 1.5, 6, true);
+      long t0 = System.nanoTime();
+      LayoutResult r = layout(gen.graph());
+      long ms = (System.nanoTime() - t0) / 1_000_000;
+      System.out.printf("500 nodes, %d edges: %d ms, canvas %.0f x %.0f, degraded %s%n",
+          gen.graph().edges().size(), ms, r.width(), r.height(), r.degraded());
+      assertTrue(ms < 10_000, "took " + ms + " ms");
+      assertFalse(r.degraded());
+      List<String> bad = check(gen.graph(), r);
+      assertTrue(bad.isEmpty(), bad.subList(0, Math.min(5, bad.size())).toString());
+    }
+  }
+
+  @Test
+  void budgetIsHonouredOnHugeInput() {
+    Generated gen = generate(99, 4000, 3, 20, true);
+    long t0 = System.nanoTime();
+    LayoutResult r = new LayeredLayoutEngine().layout(gen.graph(),
+        LayoutOptions.defaults().withBudget(Duration.ofMillis(300)));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    System.out.printf("4000 nodes with a 300 ms budget: %d ms, degraded %s%n", ms, r.degraded());
+    assertTrue(ms < 15_000, "took " + ms + " ms");
+    assertEquals(4000, r.nodes().size());
+  }
+
+  @Test
+  void hostileInputNeverThrows() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    b.node(new NodeSpec("nan", Double.NaN, Double.POSITIVE_INFINITY, null, "missing"));
+    b.node(new NodeSpec("neg", -5, -1e9, NodeShape.ELLIPSE, null));
+    b.node("dup", 10, 10).node("dup", 20, 20);
+    b.cluster(ClusterSpec.of("C1", "C2")).cluster(ClusterSpec.of("C2", "C1"));
+    b.cluster(ClusterSpec.of("C1", null));
+    b.edge(EdgeSpec.of("x", "nan", "nowhere"));
+    b.edge(EdgeSpec.of("y", "nan", "nan"));
+    b.edge(EdgeSpec.of("y", "neg", "nan"));
+    b.edge(EdgeSpec.of("z", "C1", "nan").withMinLength(-3).withLabel(new Size(Double.NaN, 5)));
+    b.edge(EdgeSpec.of("w", "C2", "C1"));
+    b.note(new NoteSpec("neg", "neg", Side.LEFT));
+    b.note(new NoteSpec("ghost", "neg", Side.TOP));
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(), null);
+    assertNotNull(r);
+    assertFalse(r.issues().isEmpty());
+    assertTrue(Double.isFinite(r.width()) && Double.isFinite(r.height()));
+    // deep nesting
+    LayoutGraph.Builder d = LayoutGraph.builder();
+    String prev = null;
+    for (int i = 0; i < 400; i++) {
+      d.cluster(ClusterSpec.of("D" + i, prev));
+      prev = "D" + i;
+    }
+    d.node(NodeSpec.of("leaf", 10, 10).inCluster(prev)).node("top", 10, 10).edge(EdgeSpec.of("e", "top", "leaf"));
+    LayoutResult dr = new LayeredLayoutEngine().layout(d.build(), LayoutOptions.defaults());
+    assertTrue(dr.clusters().get("D0").contains(dr.nodes().get("leaf"), 0.01));
+    // empty graph and null graph
+    assertEquals(0, new LayeredLayoutEngine().layout(LayoutGraph.builder().build(), null).nodes().size());
+    assertEquals(0, new LayeredLayoutEngine().layout(null, null).nodes().size());
+    // a long chain of same-rank and hint cycles
+    LayoutGraph.Builder c = LayoutGraph.builder();
+    for (int i = 0; i < 50; i++) {
+      c.node("Q" + i, 20, 20);
+    }
+    for (int i = 0; i < 50; i++) {
+      c.edge(EdgeSpec.of("r" + i, "Q" + i, "Q" + ((i + 1) % 50)).withHint(Hint.RIGHT));
+      c.edge(EdgeSpec.of("u" + i, "Q" + i, "Q" + ((i + 7) % 50)).withHint(Hint.UP));
+    }
+    LayoutResult cr = new LayeredLayoutEngine().layout(c.build(), LayoutOptions.defaults());
+    assertTrue(check(c.build(), cr).stream().noneMatch(s -> s.startsWith("overlap")));
+  }
+}

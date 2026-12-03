@@ -336,23 +336,31 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| LAY-01 | Layered layout: cycle removal, ranking, crossing reduction, coordinate assignment | ~800 files | Core. | P0 | M3 | Spec |
-| LAY-02 | Rank constraints from arrow length (`-` same rank, `--` next, `---` two) | all | Authors rely on this. | P0 | M3 | Spec |
-| LAY-03 | Direction hints (`up`, `down`, `left`, `right`) reverse or flatten an edge | 178 / 54 | See CLS-13. | P0 | M3 | Spec |
-| LAY-04 | Hidden edges take part in layout but are not drawn | 225 / 56 | See CLS-14. | P0 | M3 | Spec |
-| LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | Spec |
-| LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | Spec |
-| LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | Spec |
-| LAY-08 | Polyline routing | 80 / 25 (M0): 66 class/object, 14 component | — | P0 | M3 | Spec |
-| LAY-09 | Orthogonal routing | 180 / 42 (M0): 148 class/object (122 class, 11 object by the survey's label), 25 component/use case, 2 state; 5 sequence files set it to no effect | Mainly class diagrams, so it is on the M3 critical path, not M4. | P0 | M3 | Spec |
-| LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | Spec |
-| LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | Spec |
-| LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | Spec |
-| LAY-13 | `together` groups | 8 / 4 | — | P2 | M4 | Spec |
-| LAY-14 | Notes attached to nodes and edges | 100+ | — | P0 | M3 | Spec |
+| LAY-01 | Layered layout: cycle removal, ranking, crossing reduction, coordinate assignment | ~800 files | Core. | P0 | M3 | In progress |
+| LAY-02 | Rank constraints from arrow length (`-` same rank, `--` next, `---` two) | all | Authors rely on this. | P0 | M3 | In progress |
+| LAY-03 | Direction hints (`up`, `down`, `left`, `right`) reverse or flatten an edge | 178 / 54 | See CLS-13. | P0 | M3 | In progress |
+| LAY-04 | Hidden edges take part in layout but are not drawn | 225 / 56 | See CLS-14. | P0 | M3 | In progress |
+| LAY-05 | `left to right direction` | 97 / 38 | — | P0 | M3 | In progress |
+| LAY-06 | Edge labels and end labels placed without overlap | ~291 | — | P0 | M3 | In progress |
+| LAY-07 | Curved edge routing (default) | default | — | P0 | M3 | In progress |
+| LAY-08 | Polyline routing | 80 / 25 (M0): 66 class/object, 14 component | — | P0 | M3 | In progress |
+| LAY-09 | Orthogonal routing | 180 / 42 (M0): 148 class/object (122 class, 11 object by the survey's label), 25 component/use case, 2 state; 5 sequence files set it to no effect | Mainly class diagrams, so it is on the M3 critical path, not M4. | P0 | M3 | In progress |
+| LAY-10 | Clusters (containers), nested, with edges crossing borders | ~62 nested; packages 95+ | — | P0 | M4 | In progress |
+| LAY-11 | `nodesep`, `ranksep` | 35 / 19, 50 / 20 | — | P0 | M3 | In progress |
+| LAY-12 | Self loops, multi-edges | — | Correctness. | P1 | M3 | In progress |
+| LAY-13 | `together` groups | 8 / 4 | — | P2 | M4 | In progress |
+| LAY-14 | Notes attached to nodes and edges | 100+ | — | P0 | M3 | In progress |
 | LAY-15 | Ports and row-anchored edges (map rows, component ports) | ~50 | — | P1 | M4 | Spec |
-| LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | Spec |
-| LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | Spec |
+| LAY-16 | Deterministic output: same input, same coordinates, on every platform | — | The publisher's builds are compared run to run. | P0 | M3 | In progress |
+| LAY-17 | Bounded time and memory on large or hostile graphs | — | Untrusted input; one diagram must not stall a build. | P0 | M3 | In progress |
+
+**Engine status (WP-3.2, 3.3, 3.4, 3.6, 2026-12-02).** `org.hl7.fhir.uml.layout` implements the rows marked *In progress*
+behind `LayoutEngine` (decision [0500](decisions/0500-layered-layout-engine.md)): ranking with lengths, hints, hidden
+edges and same-rank constraints, LR, labels and end labels, spline routing (LAY-07; LAY-08/09 need nothing more because
+`linetype` has no effect, graph-layout.md 11.3), nested clusters, `nodesep`/`ranksep`, self loops and multi-edges,
+notes, determinism and a time budget. `together` (LAY-13) needs no layout feature. A row becomes *Done* when the class
+renderer (WP-3.8) draws through the engine and the feature cases and corpus scorecard pass. LAY-15 (ports, row anchors)
+is not built.
 
 ## 15. SVG output
 

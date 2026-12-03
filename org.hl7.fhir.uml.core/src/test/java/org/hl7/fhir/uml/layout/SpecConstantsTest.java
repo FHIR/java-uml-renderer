@@ -1,0 +1,267 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.layout;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/** The measured constants of docs/spec/graph-layout.md, on small graphs mirroring the LAY probes. */
+class SpecConstantsTest {
+
+  static final double WA = 41.659;
+  static final double WB = 40.053;
+
+  static LayoutResult run(LayoutGraph g) {
+    return new LayeredLayoutEngine().layout(g, LayoutOptions.defaults());
+  }
+
+  static LayoutResult run(LayoutGraph g, LayoutOptions o) {
+    return new LayeredLayoutEngine().layout(g, o);
+  }
+
+  static LayoutGraph.Builder ab() {
+    return LayoutGraph.builder().node("A", WA, 48).node("B", WB, 48);
+  }
+
+  @Test
+  void twoDashesPitch84AndOrigin() { // LAY-02/b
+    LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B")).build());
+    Box a = r.nodes().get("A");
+    Box b = r.nodes().get("B");
+    assertEquals(6, a.x(), 1e-9);
+    assertEquals(12, a.y(), 1e-9);
+    assertEquals(96, b.y(), 1e-9);
+    assertEquals(64, r.width(), 1e-9);
+    assertEquals(160, r.height(), 1e-9);
+    EdgeRoute e = r.edges().get("e");
+    assertEquals(60, e.tailPoint().y(), 1e-6);
+    assertEquals(96, e.headPoint().y(), 1e-6);
+  }
+
+  @Test
+  void singleDashSameRankGap18() { // LAY-02/a
+    LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withMinLength(0)).build());
+    Box a = r.nodes().get("A");
+    Box b = r.nodes().get("B");
+    assertEquals(a.y(), b.y(), 1e-9);
+    assertEquals(66, b.x(), 1e-9);
+  }
+
+  @Test
+  void emptyRankAddsRanksepPlusOne() { // LAY-02/c..e
+    for (int len = 2; len <= 4; len++) {
+      LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withMinLength(len)).build());
+      assertEquals(84 + 37 * (len - 1), r.nodes().get("B").y() - r.nodes().get("A").y(), 1e-9, "len " + len);
+    }
+  }
+
+  @Test
+  void labelWidensRankGap() { // LAY-06/b: gap 55 for one 15.311 line
+    LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withLabel(new Size(30, 15.311))).build());
+    double gap = r.nodes().get("B").y() - r.nodes().get("A").bottom();
+    assertEquals(55, gap, 0.5);
+    Box l = r.edges().get("e").label();
+    assertNotNull(l);
+    assertTrue(l.y() > r.nodes().get("A").bottom() && l.bottom() < r.nodes().get("B").y());
+  }
+
+  @Test
+  void nodesepAndRanksep() { // LAY-11
+    LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withMinLength(0)).build(),
+        LayoutOptions.defaults().withNodeSep(40));
+    assertEquals(40, r.nodes().get("B").x() - r.nodes().get("A").right(), 0.5);
+    LayoutResult s = run(ab().edge(EdgeSpec.of("e", "A", "B")).build(), LayoutOptions.defaults().withRankSep(3));
+    assertEquals(8, s.nodes().get("B").y() - s.nodes().get("A").bottom(), 1e-9);
+    LayoutResult t = run(ab().edge(EdgeSpec.of("e", "A", "B")).build(), LayoutOptions.defaults().withRankSep(80));
+    assertEquals(80, t.nodes().get("B").y() - t.nodes().get("A").bottom(), 1e-9);
+  }
+
+  @Test
+  void leftToRightSwapsAxes() { // LAY-05/a
+    LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B")).build(),
+        LayoutOptions.defaults().withDirection(Direction.LEFT_TO_RIGHT));
+    Box a = r.nodes().get("A");
+    Box b = r.nodes().get("B");
+    assertEquals(36, b.x() - a.right(), 1.0); // CMP-12/a measures 36.3
+    assertEquals(a.centerY(), b.centerY(), 0.6);
+    assertEquals(WA, a.width(), 1e-9);
+  }
+
+  @Test
+  void hintsPlaceTargets() { // LAY-03
+    for (Hint h : Hint.values()) {
+      if (h == Hint.NONE) {
+        continue;
+      }
+      LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withHint(h)).build());
+      Box a = r.nodes().get("A");
+      Box b = r.nodes().get("B");
+      switch (h) {
+        case UP -> assertTrue(b.bottom() <= a.y(), "up");
+        case DOWN -> assertTrue(b.y() >= a.bottom(), "down");
+        case LEFT -> assertTrue(b.right() <= a.x() && Math.abs(a.centerY() - b.centerY()) < 1, "left");
+        case RIGHT -> assertTrue(b.x() >= a.right() && Math.abs(a.centerY() - b.centerY()) < 1, "right");
+        default -> { }
+      }
+    }
+  }
+
+  @Test
+  void rightHintsFirstDeclaredFarthest() { // LAY-03/i: C -right-> E1, E2, E3 gives C E3 E2 E1
+    LayoutGraph.Builder b = LayoutGraph.builder().node("C", 40, 48).node("E1", 40, 48).node("E2", 40, 48)
+        .node("E3", 40, 48);
+    for (int i = 1; i <= 3; i++) {
+      b.edge(EdgeSpec.of("e" + i, "C", "E" + i).withHint(Hint.RIGHT));
+    }
+    LayoutResult r = run(b.build());
+    assertTrue(r.nodes().get("C").x() < r.nodes().get("E3").x());
+    assertTrue(r.nodes().get("E3").x() < r.nodes().get("E2").x());
+    assertTrue(r.nodes().get("E2").x() < r.nodes().get("E1").x());
+  }
+
+  @Test
+  void sameRankBackEdgeLoses() { // LAY-02/w
+    LayoutGraph g = LayoutGraph.builder().node("A", 40, 48).node("B", 40, 48).node("C", 40, 48)
+        .edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "B", "C"))
+        .edge(EdgeSpec.of("3", "C", "A").withMinLength(0)).build();
+    LayoutResult r = run(g);
+    assertTrue(r.nodes().get("C").y() > r.nodes().get("B").y());
+    assertTrue(r.issues().stream().anyMatch(s -> s.contains("same-rank")));
+  }
+
+  @Test
+  void sameRankDragsNodes() { // LAY-02/s
+    LayoutGraph g = LayoutGraph.builder().node("X", 40, 48).node("A", 40, 48).node("Y", 40, 48).node("B", 40, 48)
+        .edge(EdgeSpec.of("1", "X", "A")).edge(EdgeSpec.of("2", "X", "Y")).edge(EdgeSpec.of("3", "Y", "B"))
+        .edge(EdgeSpec.of("4", "A", "B").withMinLength(0)).build();
+    LayoutResult r = run(g);
+    assertEquals(r.nodes().get("A").y(), r.nodes().get("B").y(), 1e-9);
+  }
+
+  @Test
+  void hiddenEdgeConstrainsButHasNoPath() { // LAY-04/c
+    LayoutGraph g = LayoutGraph.builder().node("A", 40, 48).node("B", 40, 48).node("C", 40, 48).node("D", 40, 48)
+        .edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "C", "D"))
+        .edge(EdgeSpec.of("h", "B", "C").withHidden(true)).build();
+    LayoutResult r = run(g);
+    assertEquals(4, r.nodes().values().stream().map(Box::y).distinct().count());
+    assertTrue(r.edges().get("h").hidden());
+    assertTrue(r.edges().get("h").path().isEmpty());
+    assertNull(r.edges().get("h").tailPoint());
+  }
+
+  @Test
+  void unlinkedNodesFormGrid() { // LAY-01/q
+    int[][] cases = {{2, 2}, {4, 2}, {5, 3}, {9, 3}, {10, 4}, {17, 5}};
+    for (int[] c : cases) {
+      LayoutGraph.Builder b = LayoutGraph.builder();
+      for (int i = 0; i < c[0]; i++) {
+        b.node("N" + i, 40, 48);
+      }
+      LayoutResult r = run(b.build());
+      long cols = r.nodes().values().stream().map(Box::y).filter(y -> y == 12).count();
+      assertEquals(c[1], cols, "N=" + c[0]);
+    }
+  }
+
+  @Test
+  void componentsTopAlignedLeftToRight() { // LAY-01/g
+    LayoutGraph g = LayoutGraph.builder().node("A", 40, 48).node("B", 40, 48).node("X", 40, 48).node("Y", 40, 48)
+        .edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "X", "Y")).build();
+    LayoutResult r = run(g);
+    assertEquals(12, r.nodes().get("X").y(), 1e-9);
+    assertEquals(6, r.nodes().get("A").x(), 1e-9);
+    assertEquals(64, r.nodes().get("X").x(), 1e-9); // 6 + 40 + 18
+  }
+
+  @Test
+  void clusterPaddingAndMargins() { // LAY-10/h
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P")).build();
+    LayoutResult r = run(g);
+    Box p = r.clusters().get("P");
+    Box a = r.nodes().get("A");
+    assertEquals(14, p.x(), 1e-9);
+    assertEquals(4, p.y(), 1e-9);
+    assertEquals(74, p.width(), 1e-9);
+    assertEquals(107, p.height(), 1e-9);
+    assertEquals(30, a.x(), 1e-9);
+    assertEquals(47, a.y(), 1e-9);
+    assertEquals(96, r.width(), 1e-9);
+    assertEquals(135, r.height(), 1e-9);
+  }
+
+  @Test
+  void clusterToClusterGap8() { // LAY-10/b
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P1", null)).node(NodeSpec.of("A", WA, 48)
+        .inCluster("P1")).cluster(ClusterSpec.of("P2", null)).node(NodeSpec.of("B", WB, 48).inCluster("P2"))
+        .edge(EdgeSpec.of("e", "A", "B")).build();
+    LayoutResult r = run(g);
+    assertEquals(8, r.clusters().get("P2").y() - r.clusters().get("P1").bottom(), 1e-9);
+    assertTrue(r.clusters().get("P1").contains(r.nodes().get("A"), 0));
+    assertTrue(r.clusters().get("P2").contains(r.nodes().get("B"), 0));
+  }
+
+  @Test
+  void selfLoopOnTheRight() { // LAY-12/a
+    LayoutResult r = run(LayoutGraph.builder().node("A", 47.7, 48).edge(EdgeSpec.of("e", "A", "A")).build());
+    EdgeRoute e = r.edges().get("e");
+    Box a = r.nodes().get("A");
+    assertEquals(a.right(), e.tailPoint().x(), 1e-9);
+    double maxX = 0;
+    double[] s = e.sampled(16);
+    for (int i = 0; i < s.length; i += 2) {
+      maxX = Math.max(maxX, s[i]);
+    }
+    assertEquals(a.right() + 18.3, maxX, 0.5);
+    assertTrue(r.width() >= maxX);
+  }
+
+  @Test
+  void notesBesideAndAbove() { // LAY-14
+    LayoutGraph g = LayoutGraph.builder().node("A", 40, 48).node("N", 29, 25.3).node("T", 29, 25.3)
+        .note(new NoteSpec("N", "A", Side.RIGHT)).note(new NoteSpec("T", "A", Side.TOP)).build();
+    LayoutResult r = run(g);
+    Box a = r.nodes().get("A");
+    Box n = r.nodes().get("N");
+    Box t = r.nodes().get("T");
+    assertEquals(18, n.x() - a.right(), 0.6);
+    assertEquals(a.centerY(), n.centerY(), 0.6);
+    assertTrue(t.bottom() <= a.y());
+  }
+
+  @Test
+  void parallelEdgesSeparated() { // LAY-12/f
+    LayoutResult r = run(ab().edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "A", "B")).build());
+    double[] s1 = r.edges().get("1").sampled(8);
+    double[] s2 = r.edges().get("2").sampled(8);
+    double x1 = s1[s1.length / 2 - (s1.length / 2) % 2];
+    double x2 = s2[s2.length / 2 - (s2.length / 2) % 2];
+    assertTrue(Math.abs(x1 - x2) > 6, x1 + " " + x2);
+  }
+}
