@@ -119,6 +119,8 @@ public final class SequenceParser {
     List<String> body = List.of();
     int boxIndex = -1;
     boolean implicit;
+    /** Made by an activate, deactivate or destroy before anything declared or used it (decision 0130). */
+    boolean byLifecycle;
     boolean created;
     int index;
     SourceLine source;
@@ -651,6 +653,16 @@ public final class SequenceParser {
       }
       PB pb = byId.get(id);
       if (pb != null) {
+        if (pb.byLifecycle) {
+          // a later declaration of a participant that only an activate has named keeps its plain display but takes
+          // the declaration's place in the row (corpus nl-generic-functions GFI-001)
+          pb.byLifecycle = false;
+          parts.remove(pb);
+          parts.add(pb);
+          for (int k = 0; k < parts.size(); k++) {
+            parts.get(k).index = k;
+          }
+        }
         return;
       }
       if (pb == null) {
@@ -730,7 +742,9 @@ public final class SequenceParser {
         }
         color = colourOrFail(tok);
       }
+      boolean known = byId.containsKey((String) n[0]);
       PB pb = resolve((String) n[0], (Boolean) n[2], sl);
+      pb.byLifecycle |= !known;
       append(new Item.Lifecycle(act, pb.id, color, sl));
     }
 

@@ -104,7 +104,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
 | TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started |
-| TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | Not started |
+| TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | In progress (inline SVG sprites in sequence labels and notes per [decision 0130](decisions/0130-sequence-round-5-lane-l.md); other families and pixel sprites not started) |
 | TXT-16 | `<img …>` | ~1 | Reads a file or URL; blocked by the sandbox today. Reject with an error. | P2 | M5 | Not started |
 | TXT-17 | `<code>`, `<sub>`, `<sup>`, `<plain>` | ~2 | Rare. | P2 | M5 | Not started |
 | TXT-18 | Text wrapping (`maxMessageSize`, `wrapWidth`) | ~13 | Changes layout when present. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |

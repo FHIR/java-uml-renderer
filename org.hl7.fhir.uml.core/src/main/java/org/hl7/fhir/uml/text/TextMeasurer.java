@@ -48,4 +48,14 @@ public interface TextMeasurer {
 
   /** Distance from the top of a line to its baseline in px. */
   double ascent(FontSpec font);
+
+  /** As {@link #ascent(FontSpec)} for one run of text; a measurer that draws inline objects may raise it. */
+  default double ascent(String text, FontSpec font) {
+    return ascent(font);
+  }
+
+  /** As {@link #lineHeight(FontSpec)} for one run of text; a measurer that draws inline objects may raise it. */
+  default double lineHeight(String text, FontSpec font) {
+    return lineHeight(font);
+  }
 }

@@ -192,13 +192,75 @@ final class SequenceDrawing {
 
   private List<Element> text(TextLayout l, double ox, double oy, Paint fill, boolean edgeSpaces) {
     List<Element> drawn = new ArrayList<>();
-    for (Element e : restyleLinks(TextDrawing.draw(l, ox, oy, fill, m, Paint.NONE, edgeSpaces))) {
+    for (Element e : expandSprites(restyleLinks(TextDrawing.draw(l, ox, oy, fill, m, Paint.NONE, edgeSpaces)))) {
       drawn.add(e instanceof TextRun t && t.text().equals(SeqText.BLANK_LINE)
           ? new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
               t.decoration(), Double.NaN)
           : e);
     }
     return drawn;
+  }
+
+  /**
+   * Replaces a run holding sprite markers by the text before it, the sprite's converted paths and the text after it
+   * (decision 0130). The paths sit 13.245 above the baseline of 13 px text, scaled with the font size.
+   */
+  private List<Element> expandSprites(List<Element> in) {
+    if (!(m instanceof Sprites sp)) {
+      return in;
+    }
+    List<Element> res = new ArrayList<>();
+    for (Element e : in) {
+      if (!(e instanceof TextRun t) || t.text().chars().noneMatch(c -> Sprites.isMarker((char) c))) {
+        res.add(e);
+        continue;
+      }
+      FontSpec font = new FontSpec(t.fontFamily() == null ? FontSpec.DEFAULT_FAMILY : t.fontFamily(), t.fontSize(),
+          t.bold(), t.italic());
+      String s = t.text();
+      double x = t.x();
+      int from = 0;
+      for (int i = 0; i <= s.length(); i++) {
+        boolean marker = i < s.length() && Sprites.isMarker(s.charAt(i)) && sp.sprite(s.charAt(i)) != null;
+        if (i < s.length() && !marker) {
+          continue;
+        }
+        String seg = s.substring(from, i);
+        String core = seg.strip();
+        if (!core.isEmpty()) {
+          int lead = seg.length() - seg.stripLeading().length();
+          res.add(new TextRun(x + (lead > 0 ? m.width(seg.substring(0, lead), font) : 0), t.y(), core,
+              t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(), t.decoration(), m.width(core, font)));
+        }
+        x += m.width(seg, font);
+        if (marker) {
+          Sprites.Sprite spr = sp.sprite(s.charAt(i));
+          double top = t.y() - Sprites.RISE * t.fontSize() / 13;
+          for (org.hl7.fhir.uml.draw.PathData pd : spr.paths()) {
+            res.add(new PathShape(shift(pd, x, top), t.fill(), null));
+          }
+          x += spr.width();
+        }
+        from = i + 1;
+      }
+    }
+    return res;
+  }
+
+  private static org.hl7.fhir.uml.draw.PathData shift(org.hl7.fhir.uml.draw.PathData pd, double dx, double dy) {
+    org.hl7.fhir.uml.draw.PathData moved = new org.hl7.fhir.uml.draw.PathData();
+    for (org.hl7.fhir.uml.draw.PathData.Command c : pd.commands()) {
+      double[] a = c.args();
+      switch (c.letter()) {
+        case 'M' -> moved.moveTo(a[0] + dx, a[1] + dy);
+        case 'L' -> moved.lineTo(a[0] + dx, a[1] + dy);
+        case 'C' -> moved.cubicTo(a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy, a[4] + dx, a[5] + dy);
+        case 'Q' -> moved.quadTo(a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy);
+        case 'A' -> moved.arcTo(a[0], a[1], a[2], a[3] != 0, a[4] != 0, a[5] + dx, a[6] + dy);
+        default -> moved.close();
+      }
+    }
+    return moved;
   }
 
   /** Applies {@code HyperlinkColor} and {@code HyperlinkUnderline} to the runs inside anchors. */
@@ -357,7 +419,7 @@ final class SequenceDrawing {
     if (b.title != null) {
       SeqStyle.Look look = st.look("box", sel, 13, true);
       double ox = b.x1 + ((b.x2 - b.x1) - b.title.layout().width()) / 2;
-      out.addAll(text(b.title.layout(), ox, b.y1, look.fill()));
+      out.addAll(text(b.title.layout(), ox, b.y1 + p.pad, look.fill()));
     }
   }
 
@@ -423,7 +485,7 @@ final class SequenceDrawing {
       case ACTOR -> {
         double gt = tail ? top + th : top;
         String as = SeqStyle.lower(st.string("actorstyle", sel));
-        double tyy = tail ? top : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60);
+        double tyy = tail ? top + p.pad : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60 - p.pad);
         kids.addAll(nameText(h, left + (w - tw) / 2 - 3 + 0, tyy, look.fill()));
         if (as.equals("awesome")) {
           kids.add(new Ellipse(cx, gt + 16.5, 16, 16, fill, stroke));
@@ -631,7 +693,7 @@ final class SequenceDrawing {
       kids.add(new TextRun(mm.numberX, numBase, mm.number, null, fnum.size(), numFill, fnum.bold(), false,
           org.hl7.fhir.uml.draw.Decoration.NONE, mm.numberWidth));
       if (lab == null) {
-        kids.add(new TextRun(mm.numberX + mm.numberWidth + 4, numBase, " ", null, look.font().size(), look.fill(),
+        kids.add(new TextRun(mm.numberX + mm.numberWidth + 4 + 2 * p.pad, numBase, " ", null, look.font().size(), look.fill(),
             false, false, org.hl7.fhir.uml.draw.Decoration.NONE, Double.NaN));
       }
     }
@@ -856,7 +918,7 @@ final class SequenceDrawing {
     for (int i = 1; i < f.item.branches().size(); i++) {
       branchColours |= f.item.branches().get(i).color() != null;
     }
-    if (branchColours || bodyFill != null && bodyFill.opacity() < 1 && !f.elseLines.isEmpty()) {
+    if (branchColours) {
       sectionFills(f, bodyFill, rad);
     } else if (bodyFill != null) {
       out.add(rect(f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, rad, bodyFill, Stroke.of(bodyFill.withAlphaInText(), 1)));
@@ -948,6 +1010,12 @@ final class SequenceDrawing {
       double b = ys.get(last + 1);
       boolean top = k == 0;
       boolean bottom = last + 2 == ys.size();
+      if (top && bottom) {
+        // every section has the one colour: the oracle draws the plain frame body (contribute-write-workflow)
+        out.add(rect(x1, a, x2 - x1, b - a, r, c, Stroke.of(c.withAlphaInText(), 1)));
+        k = last;
+        continue;
+      }
       if (!top && !bottom) {
         // a middle section is a plain rectangle outlined with its own colour, alpha included (corpus)
         out.add(Rect.of(x1, a, x2 - x1, b - a, c, Stroke.of(c.withAlphaInText(), 1)));

@@ -598,3 +598,16 @@ All folders are `testdata/features/sequence/<id>-<slug>/`. Error blocks are name
 
 - Global `skinparam Padding N`: group tab +2N (width and height), numbers +N (self +2N), title text +N and body +2N, first group branch +2N, no group end pad. This supersedes earlier Padding wording.
 - A frame with a divider starts 16 left of the lowest head; a ref over one head starts 2 inside the head edge; box canvas margin is 6.
+
+
+### Round 5 corrections, lane L (decision 0130)
+
+Evidence: stored official SVGs of the corpus (no oracle runs); each rule names the files it was fitted on.
+
+- `rnote` holding a creole list is drawn like a `note` (path with fold, `w + 20` wide, bullets as `ellipse` r 2.5, list text 12 in); a plain `rnote` stays a `rect`. A short-form `rnote` leaves 2 less before the next row than a note (gh-dicom-2). The gap to the next lifeline after a framed `note right of` the right-most participant of the frame counts the note's real start (after a self message: label end + 12; with a bar: `5 L + 5`) instead of 5 (gh-dicom-2: 116 from the lifeline).
+- A bar opened by `activate X #colour` after a `deactivate` of a participant that is neither end of the last message loses its colour (white, `#FFF`) (gh-dicom-2: `pet -> dose`, `deactivate PACS`, `activate dose`).
+- A group body background with an alpha and `else` branches but no branch colours is one `rect` with the alpha in `fill-opacity` and in the stroke text (`stroke:#EEEEFF50`), not section paths (tewhatuora contribute-write-workflow).
+- Inline SVG sprites: `sprite name <svg ...>` and `<$name>` in a label or note. The token is one unit as wide as the sprite's `width`; the oracle draws its `path` elements converted to absolute `M L C Q A` (no `Z`, subpaths restart from the start point), filled with the text colour, top 13.245 above the baseline of 13 px text, scaled with the font size, and the text before and after it as separate runs with the blank between kept as its width. A line with a sprite is as tall as the sprite requires above the baseline (ascent raised to 13.245; line height grows by the same) (ELGA patient_journey_overview).
+- `A <- A` on an activated lifeline: loop, tip and label move left by 5 per bar level. When it is the left-most thing in its frame the frame starts 16 left of the label and at least 9 right of the previous lifeline: next lifeline distance `labelWidth + 32 + 5 L` (HL7 comm-rest-request).
+- A participant first named by `activate`/`deactivate` and declared later (`participant X as "Y"`) keeps its plain name but takes the declaration's place in the row (nuts-foundation GFI-001, GFI-003).
+- `skinparam Padding N` (further to round 4): a note is `2N` wider and `2N` taller (the next row moves `2N`), its text moves `N` right and `N` down; a box title moves `N` down, the heads of a box move `4N` lower, the box edge is `N` further from the first head and `2N` wider, its bottom `2N` lower; an actor head is `2N` wider with its label `N` higher; a tail label of an actor is `N` lower; the blank text of a numbered message without label sits `2N` further right; the next lifeline after a self message in a box needs `4N` more; a message into a bar it opens adds the number padding (`4N`) to its lifeline distance (ehealthsuisse ch-epr-fhir, ch-health-dossier; fhir-subscription-backport channel-email).
