@@ -49,6 +49,18 @@ class SequenceRound6Test {
     return r.pages().get(0).svg();
   }
 
+  private static String svgWithInclude(String body, String name, String included) {
+    String text = "@startuml\n" + body + "\n@enduml\n";
+    Limits limits = Limits.defaults();
+    BlockSplitter.Result split = BlockSplitter.split("t.puml", text, limits);
+    PreprocessResult pr = new Preprocessor("t.puml",
+        (including, target) -> target.equals(name) ? IncludeResolver.Result.found(name, included)
+            : IncludeResolver.Result.notFound(), limits).preprocess(split.blocks().get(0));
+    SequenceRenderer.Result r = SequenceRenderer.render(pr, limits);
+    assertEquals(ParseResult.Outcome.SEQUENCE, r.outcome(), r.issues().toString());
+    return r.pages().get(0).svg();
+  }
+
   private static double first(String svg, String regex) {
     Matcher m = Pattern.compile(regex).matcher(svg);
     assertTrue(m.find(), regex + " in " + svg);
@@ -132,5 +144,25 @@ class SequenceRound6Test {
         .matcher(svg);
     assertTrue(m.find(), svg);
     return Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2));
+  }
+
+  @Test
+  void elementsFromAnIncludedFileAreWrittenInWalkOrderNotByFileLine() {
+    String s = svgWithInclude("A -> B : one\n!include inc.txt\nA -> B : four", "inc.txt",
+        "alt first\nA -> B : two\nend");
+    int one = s.indexOf(">one</text>");
+    int alt = s.indexOf(">alt</text>");
+    int two = s.indexOf(">two</text>");
+    int four = s.indexOf(">four</text>");
+    assertTrue(one > 0 && one < alt && alt < two && two < four, s);
+  }
+
+  @Test
+  void paddingMovesTheStickFigureTwoPerUnitAwayFromItsName() {
+    String plain = svg("actor A\nA -> A : x");
+    String padded = svg("skinparam Padding 1\nactor A\nA -> A : x");
+    double e0 = first(plain, "<ellipse cx=\"[0-9.]+\" cy=\"([0-9.]+)\"");
+    double e1 = first(padded, "<ellipse cx=\"[0-9.]+\" cy=\"([0-9.]+)\"");
+    assertEquals(-2, e1 - e0, 0.01);
   }
 }

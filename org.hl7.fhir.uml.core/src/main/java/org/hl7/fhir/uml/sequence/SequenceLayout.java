@@ -158,6 +158,7 @@ final class SequenceLayout {
 
   private static final class NoteSpec {
     Item.Note item;
+    int seq;
     int i1;
     int i2;
     double y;
@@ -612,6 +613,7 @@ final class SequenceLayout {
     pm.reversed = it.reversed();
     pm.self = a >= 0 && a == b;
     pm.sourceLine = it.source() == null ? 0 : it.source().line();
+    pm.seq = ++seqCounter;
     pm.idFrom = a >= 0 ? "part" + (parts.get(a).declarationIndex() + 1) : null;
     pm.idTo = b >= 0 ? "part" + (parts.get(b).declarationIndex() + 1) : null;
     messageCommon(pm, it.label(), frame, it.shortcuts(), it.reversed());
@@ -671,6 +673,7 @@ final class SequenceLayout {
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
+    pm.seq = ++seqCounter;
     pm.idFrom = "part" + (parts.get(from).declarationIndex() + 1);
     pm.idTo = "part" + (parts.get(to).declarationIndex() + 1);
     pm.item = new Item.Message(parts.get(from).id(), parts.get(to).id(), End.PARTICIPANT, End.PARTICIPANT, Tip.NONE,
@@ -1155,11 +1158,13 @@ final class SequenceLayout {
   // ---- notes
 
   private boolean noteBarFollows;
+  private int seqCounter;
 
   private void note(Item.Note it, Placed.Frame frame) {
     NoteSpec ns = new NoteSpec();
     ns.item = it;
     ns.sourceLine = it.source() == null ? 0 : it.source().line();
+    ns.seq = ++seqCounter;
     List<Integer> ids = new ArrayList<>();
     for (String p : it.participants()) {
       int i = idx(p);
@@ -1328,6 +1333,7 @@ final class SequenceLayout {
     f.parent = parent;
     f.level = depth;
     f.sourceLine = g.source() == null ? 0 : g.source().line();
+    f.seq = ++seqCounter;
     out.frames.add(f);
     if (parent != null) {
       parent.children.add(f);
@@ -1361,6 +1367,7 @@ final class SequenceLayout {
     boolean first = true;
     for (Item.Branch br : g.branches()) {
       if (!first) {
+        f.elseSeq.add(++seqCounter);
         double elseY = cur + 9;
         f.elseLines.add(new double[] {elseY});
         String cond = br.condition();
@@ -1480,6 +1487,7 @@ final class SequenceLayout {
     Placed.Ref pr = new Placed.Ref();
     pr.item = r;
     pr.sourceLine = r.source() == null ? 0 : r.source().line();
+    pr.seq = ++seqCounter;
     int lo = n;
     int hi = -1;
     for (String p : r.participants()) {
@@ -1523,6 +1531,7 @@ final class SequenceLayout {
     Placed.Divider pd = new Placed.Divider();
     pd.item = dv;
     pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
+    pd.seq = ++seqCounter;
     String t = dv.text() == null ? "" : dv.text();
     double boxTop = cur + 18;
     pd.y = boxTop;
@@ -1575,6 +1584,7 @@ final class SequenceLayout {
     Placed.Delay pd = new Placed.Delay();
     pd.item = dl;
     pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
+    pd.seq = ++seqCounter;
     double band = 28;
     if (dl.text() != null && !dl.text().isBlank()) {
       TextLayout lay = tx.label(dl.text(), delayFont, Align.CENTER, 0);
@@ -1972,12 +1982,12 @@ final class SequenceLayout {
       bf.last = last;
       int nIn = last - first + 1;
       TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.CENTER, 0);
-      double span = h2.left + h2.width - h1.left + 8 + 2 * pad;
+      double span = h2.left + h2.width - h1.left + 8;
       double w = span;
       if (tl != null) {
         w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
       }
-      bf.x1 = h1.left - 4 - pad - (w - span) / 2;
+      bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
@@ -2492,6 +2502,7 @@ final class SequenceLayout {
       textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - narrow / 2 - 0.5 + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
     }
     double textY = ns.y + (shape.equals("note") ? 5 + pad : 4);
+    out.noteSeq.put(ns.item, ns.seq);
     return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
         ns.item.position() == Item.NotePosition.LEFT);
   }

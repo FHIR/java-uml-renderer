@@ -126,30 +126,29 @@ final class SequenceDrawing {
     List<Placed.Frame> frames = new ArrayList<>(p.frames);
     frames.sort((x, y) -> Double.compare(x.y1, y.y1));
     for (Placed.Frame f : frames) {
-      events.add(new Object[] {f.sourceLine, 0, f});
+      events.add(new Object[] {f.seq, 0, f});
       // the else line and text are written where the else sits in the flow (decision 0100)
       for (int i = 0; i < f.elseLines.size() && i + 1 < f.item.branches().size(); i++) {
-        Item.Branch br = f.item.branches().get(i + 1);
-        if (br.source() != null) {
-          events.add(new Object[] {br.source().line(), 0, new ElseMark(f, i)});
+        if (i < f.elseSeq.size()) {
+          events.add(new Object[] {f.elseSeq.get(i), 0, new ElseMark(f, i)});
         }
       }
     }
     for (Placed.Divider dv : p.dividers) {
-      events.add(new Object[] {dv.sourceLine, 1, dv});
+      events.add(new Object[] {dv.seq, 1, dv});
     }
     for (Placed.Delay dl : p.delays) {
-      events.add(new Object[] {dl.sourceLine, 1, dl});
+      events.add(new Object[] {dl.seq, 1, dl});
     }
     for (Placed.Ref r : p.refs) {
-      events.add(new Object[] {r.sourceLine, 1, r});
+      events.add(new Object[] {r.seq, 1, r});
     }
     int k = 0;
     for (Placed.Message msg : p.messages) {
-      events.add(new Object[] {msg.sourceLine, 2, msg});
+      events.add(new Object[] {msg.seq, 2, msg});
     }
     for (Placed.Note n : p.notes) {
-      events.add(new Object[] {noteLine(n), 3, n});
+      events.add(new Object[] {p.noteSeq.getOrDefault(n.item(), 0), 3, n});
     }
     events.sort((x, y) -> (int) x[0] != (int) y[0] ? Integer.compare((int) x[0], (int) y[0])
         : Integer.compare((int) x[1], (int) y[1]));
@@ -178,10 +177,6 @@ final class SequenceDrawing {
     for (double[] pl : p.pageLines) {
       out.add(new Line(10, pl[0], p.maxX, pl[0], Stroke.dashed(LINE, 0.5, 2, 2)));
     }
-  }
-
-  private static int noteLine(Placed.Note n) {
-    return n.item().source() == null ? 0 : n.item().source().line();
   }
 
   // ---- text helpers
@@ -505,6 +500,8 @@ final class SequenceDrawing {
               .lineTo(cx + 12.5, gt + 16.5).lineTo(cx + 12.5, gt + 11.5).lineTo(cx - 12.5, gt + 11.5);
           kids.add(new PathShape(pd, fill, stroke));
         } else {
+          // Padding N moves the stick figure 2N away from the name (corpus ehealthsuisse)
+          gt += tail ? 2 * p.pad : -2 * p.pad;
           kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
           PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
               .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)
