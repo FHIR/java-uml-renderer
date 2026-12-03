@@ -1716,6 +1716,17 @@
    "t2": true,
    "t3": true
   },
+  "HL7/FHIR-us-pq-cmc-fda/input/images-source/legend.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/Vulcan-schedule-ig/input/images-source/def-ref.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
@@ -1736,6 +1747,39 @@
    "t0": true,
    "t1": true,
    "t2": false,
+   "t3": true
+  },
+  "HL7/Vulcan-schedule-ig/input/images-source/implementation-plan-def.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/Vulcan-schedule-ig/input/images-source/odm-fhir-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/Vulcan-schedule-ig/input/images-source/plandef-actions.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
    "t3": true
   },
   "HL7/cgm/input/images-source/flow.plantuml": {
@@ -1892,14 +1936,102 @@
    "t2": true,
    "t3": true
   },
+  "HL7/dicom-sr/input/images-source/4_2_dicom_sr_measurement_report_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_3_dicom_document_ie_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_4_imaging_measurements_container_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_5_imaging_measurement_group_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_6_imaging_measurement_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_7_imaging_qualitative_evaluation_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/4_8_derived_imaging_measurement_mapping.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/dicom-sr/input/images-source/dicom_sr_device.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/dicom_sr_measurement_report_inheritance.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -1907,10 +2039,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -2739,6 +2871,39 @@
    "t2": true,
    "t3": true
   },
+  "HL7/fhir-radiation-dose-summary-ig/input/images-source/example1.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-radiation-dose-summary-ig/input/images-source/example2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-radiation-dose-summary-ig/input/images-source/example3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/fhir-radiation-dose-summary-ig/input/images-source/seq-simplified.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -3487,6 +3652,17 @@
    "t2": false,
    "t3": true
   },
+  "HL7/fhir-us-ndh/input/images-source/ITI-Comprehensive-multi-perspective.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/fhir-us-ndh/input/images-source/ITI-Comprehensive-multi-seq.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -3496,6 +3672,94 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/Multiple-practitionerRoles.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/Ndh-update-usecase-actor.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/Ndh-usecase-actor.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE4.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/PayerToPay-endpoints.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/Provider-api.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-us-ndh/input/images-source/Provider-in-out-network.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7/fhir-us-ndh/input/images-source/Query-Information-flow.plantuml": {
@@ -5159,6 +5423,17 @@
    "t2": true,
    "t3": true
   },
+  "IHE/ITI.PIXm/input/images-source/uc_1_domains.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/ITI.PIXm/input/images-source/uc_2.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -5632,6 +5907,94 @@
    "t2": true,
    "t3": true
   },
+  "IHE/ITI.mCSD/input/images-source/dir-endpoint-to-hybrid-org-structure.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-endpoint-to-org-affiliates.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-endpoint-to-org-hierarchy.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-endpoint-xdr-mhd.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-affil.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-inter.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-parent.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-self.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/ITI.mCSD/input/images-source/usecase1-processflow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -5676,9 +6039,31 @@
    "t2": true,
    "t3": true
   },
+  "IHE/ITI.mCSD/input/images-source/usecase5-diagram.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/ITI.mCSD/input/images-source/usecase5-processflow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.mCSD/input/images-source/usecase6-diagram.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7205,14 +7590,25 @@
    "t2": false,
    "t3": true
   },
+  "JohnMoehrke/RelatedPersonConsent/input/images-source/example.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "JohnMoehrke/testMermaid/input/images-source/class-person-student.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -7220,10 +7616,10 @@
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
-   "level": 0,
+   "level": 3,
    "rendered": true,
    "t0": true,
-   "t1": false,
+   "t1": true,
    "t2": true,
    "t3": true
   },
@@ -8052,6 +8448,17 @@
    "t2": false,
    "t3": true
   },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/donnees_admin.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/flux1.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -8096,7 +8503,315 @@
    "t2": true,
    "t3": true
   },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIBasicDroitDecision.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUICarePlanProjetPerso.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIConsentAccord.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIEncounterEvenement.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIEncounterSejour.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIGoalAttente.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIGoalObjectif.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIGoalProjetVie.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIObservationPeriodeScolaire.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIObservationRepas.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIOrganization.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIPatient.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIPatientINS.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIPractitioner.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIPractitionerRole.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIProjetPersonnalise.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIQuestionnaireResponse.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIRelatedPersonContact.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIServiceRequestBesoin.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIServiceRequestDemandeOrientation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUISlotPresenceAbsence.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskAction.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskBilan.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskMoyenRessource.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskPrestation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskTransport.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskTransportProfessionnel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskTransportUsager.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/representation_globale.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
@@ -9097,6 +9812,17 @@
    "t2": true,
    "t3": true
   },
+  "frankoemig/bloodpressure/input/images-source/magic_code.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "frankoemig/bloodpressure/input/images-source/notation.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
@@ -9188,6 +9914,39 @@
   "frankoemig/vital-signs-demo/input/images-source/bmi_mm.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/vital-signs-demo/input/images-source/profile_hierarchy2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/vital-signs-demo/input/images-source/profile_hierarchy3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/vital-signs-demo/input/images-source/profile_hierarchy4.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -10263,6 +11022,39 @@
    "t2": false,
    "t3": true
   },
+  "hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview-no-colors.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
   "hl7-eu/idea4rc/input/images-source/PatientFollowUp-map.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
@@ -10484,6 +11276,50 @@
    "t3": true
   },
   "hl7-eu/laboratory/input/images-source/microbiology/labReport-core-components.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/laboratory/input/images-source/microbiology/microscopyObservationExample.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/laboratory/input/images-source/microbiology/microscopyObservationExample1.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/laboratory/input/images-source/microbiology/phenotypeSusceptExample.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/laboratory/input/images-source/microbiology/specificCultureExample.plantuml": {
    "diagramType": "",
    "family": "",
    "images": 0,
@@ -10791,6 +11627,17 @@
    "t2": true,
    "t3": true
   },
+  "hl7-pt/obs-neonat-ig/input/images-source/composition.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "hl7-pt/obs-neonat-ig/input/images-source/mapping-overview.plantuml": {
    "diagramType": "CLASS",
    "family": "GRAPH",
@@ -10800,6 +11647,17 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "hl7ch/ch-emed/input/images-source/repeated-dispense.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "hl7ch/ch-vacd/input/images-source/TCA01.plantuml": {
@@ -11300,6 +12158,39 @@
   "hl7ch/ch-vacd/input/images-source/ext-resolution-conflict-process.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation-duplicates.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation-references.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -12848,6 +13739,28 @@
    "t2": true,
    "t3": true
   },
+  "servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-bestpractice.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-nowState.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "sfaassn2025-source/CRA-IG/input/images-source/sequence-daycare.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -14053,11 +14966,11 @@
   "t3Pass": 0.9
  },
  "totals": {
-  "cases": 1276,
-  "rendered": 1257,
-  "t0": 1276,
-  "t1": 1230,
-  "t2": 1094,
-  "t3": 1276
+  "cases": 1359,
+  "rendered": 1336,
+  "t0": 1359,
+  "t1": 1286,
+  "t2": 1169,
+  "t3": 1359
  }
 }
