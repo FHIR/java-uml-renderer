@@ -761,14 +761,20 @@ final class SequenceDrawing {
     double h = r.y2 - r.y1;
     double rad = corner();
     out.add(rect(r.x1, r.y1, w, h, rad, bg, Stroke.of(border, 1.5)));
-    out.add(new PathShape(tabPath(r.x1, r.y1, 63, 17, 10, rad), headBg, Stroke.of(border, 2)));
-    FontSpec bold = look.font().withSize(13).withBold(true);
+    FontSpec bold = st.refTagFont(sel);
+    double tagLine = m.lineHeight(bold);
+    double tabH = Math.ceil(tagLine + 1);
+    double tagW = m.width("ref", bold);
+    double tabW = Math.round(tagW + 44.1);
+    out.add(new PathShape(tabPath(r.x1, r.y1, tabW, tabH, 10, rad), headBg, Stroke.of(border, 2)));
     TextLayout rl = org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("ref"),
         m, org.hl7.fhir.uml.text.LayoutOptions.of(bold, org.hl7.fhir.uml.text.Align.LEFT));
-    out.addAll(text(rl, r.x1 + 13, r.y1 + 13.2 - SeqText.firstBaseline(rl), look.fill()));
+    out.addAll(text(rl, r.x1 + 13, r.y1 + 13.2 + (bold.size() - 13) * 1.932 - SeqText.firstBaseline(rl),
+        look.fill()));
     TextLayout lay = r.text.layout();
     double tx = r.x1 + (w - lay.width()) / 2;
-    out.addAll(text(lay, tx, r.y1 + 17 + 15.6 - SeqText.firstBaseline(lay), look.fill()));
+    double bodyBase = 15.6 + (look.font().size() - 12) * 0.765;
+    out.addAll(text(lay, tx, r.y1 + tabH + bodyBase - SeqText.firstBaseline(lay), look.fill()));
   }
 
   private void divider(Placed.Divider dv) {

@@ -39,9 +39,46 @@ public final class Paint {
   public static final Paint WHITE = new Paint("#FFF");
 
   private final String text;
+  private final Paint to;
+  private final char direction;
 
   private Paint(String text) {
     this.text = text;
+    this.to = null;
+    this.direction = 0;
+  }
+
+  private Paint(Paint from, Paint to, char direction) {
+    this.text = from.text;
+    this.to = to;
+    this.direction = direction;
+  }
+
+  /**
+   * A two-colour linear gradient. {@code direction} is the author's separator: {@code -} top to bottom, {@code |}
+   * left to right, {@code /} bottom-left to top-right, backslash top-left to bottom-right. Where a plain colour is
+   * needed ({@link #text()}) a gradient reads as its first colour; only fills draw the gradient.
+   */
+  public static Paint gradient(Paint from, Paint to, char direction) {
+    if (from == null || to == null || from.isNone() || to.isNone() || from.isGradient() || to.isGradient()) {
+      throw new IllegalArgumentException("a gradient needs two plain colours");
+    }
+    return new Paint(from, to, direction);
+  }
+
+  /** True for a gradient paint. */
+  public boolean isGradient() {
+    return to != null;
+  }
+
+  /** The second colour of a gradient, else null. */
+  public Paint gradientTo() {
+    return to;
+  }
+
+  /** The gradient direction character, or 0. */
+  public char gradientDirection() {
+    return direction;
   }
 
   /**
@@ -100,12 +137,13 @@ public final class Paint {
 
   @Override
   public boolean equals(Object o) {
-    return o instanceof Paint p && p.text.equals(text);
+    return o instanceof Paint p && p.text.equals(text) && java.util.Objects.equals(p.to, to)
+        && p.direction == direction;
   }
 
   @Override
   public int hashCode() {
-    return text.hashCode();
+    return text.hashCode() * 31 + (to == null ? 0 : to.hashCode());
   }
 
   @Override

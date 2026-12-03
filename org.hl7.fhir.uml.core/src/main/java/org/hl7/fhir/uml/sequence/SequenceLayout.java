@@ -900,7 +900,7 @@ final class SequenceLayout {
     if (n == 0) {
       return;
     }
-    String raw = String.join("\n", it.text());
+    String raw = joinStripped(it.text());
     FontSpec f = noteFont;
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
@@ -977,6 +977,15 @@ final class SequenceLayout {
   }
 
   private double lastNoteTop = Double.NaN;
+
+  /** Block lines joined with the leading blanks of each line dropped (the reference output trims them). */
+  private static String joinStripped(List<String> lines) {
+    List<String> out2 = new ArrayList<>();
+    for (String l : lines) {
+      out2.add(l.stripLeading());
+    }
+    return String.join("\n", out2);
+  }
 
   // ---- groups
 
@@ -1127,10 +1136,10 @@ final class SequenceLayout {
     }
     pr.index1 = lo;
     pr.index2 = hi;
-    TextLayout lay = tx.block(String.join("\n", r.text()), refFont, Align.CENTER, 0);
+    TextLayout lay = tx.block(joinStripped(r.text()), refFont, Align.CENTER, 0);
     pr.text = new Placed.Block(lay, 0, 0);
     pr.textWidth = lay.width();
-    double h = 39.44 + (Math.max(1, Math.round(lay.height() / 14.133)) - 1) * 14.133;
+    double h = tx.lineHeight(st.refTagFont(st.plain())) + lay.height() + 10;
     pr.y1 = cur + 8;
     pr.y2 = pr.y1 + h;
     cur = pr.y2 - 3;

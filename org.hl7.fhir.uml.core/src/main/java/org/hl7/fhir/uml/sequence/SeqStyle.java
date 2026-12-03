@@ -75,6 +75,13 @@ final class SeqStyle {
     return new Look(font, fill);
   }
 
+  /** The font of the "ref" tab text: bold, 13 px unless the document sets {@code defaultFontSize}. */
+  FontSpec refTagFont(Selector sel) {
+    FontSpec f = look("reference", sel, 12, false).font();
+    double size = r.userNumber("defaultfontsize", null, sel).orElse(13);
+    return f.withSize(size).withBold(true);
+  }
+
   Paint paint(String name, Selector sel, Paint fallback) {
     Optional<Fill> f = r.fill(name, sel);
     if (f.isEmpty() && name.equals("arrowcolor")) {
@@ -104,9 +111,20 @@ final class SeqStyle {
     return r.string(name, sel).orElse(null);
   }
 
-  /** A gradient is flattened to its first colour (the display list has no gradients yet). */
+  /** A two-colour gradient becomes a gradient paint; where a plain colour is read it counts as its first colour. */
   static Paint paint(Fill f) {
-    return paint(f.primary(), Paint.NONE);
+    Paint first = paint(f.primary(), Paint.NONE);
+    if (f instanceof Fill.Gradient g && !first.isNone()) {
+      Paint second = paint(g.to(), Paint.NONE);
+      char dir = switch (g.direction()) {
+        case HORIZONTAL -> '|';
+        case VERTICAL -> '-';
+        case DIAGONAL_UP -> '/';
+        case DIAGONAL_DOWN -> '\\';
+      };
+      return second.isNone() ? first : Paint.gradient(first, second, dir);
+    }
+    return first;
   }
 
   static Paint paint(Color c, Paint fallback) {
