@@ -83,6 +83,10 @@ class ThemeSuiteTest {
     // T2 holds for default, toy and vibrant (plain: Verdana line heights of messages are not fitted)
     assertTrue(passing(run, "THM-01-sequence", 1) >= 4, "sequence T1");
     assertTrue(passing(run, "THM-01-sequence", 2) >= 3, "sequence T2");
+    // class (and object) diagrams take the theme through DirectiveReplay: all five looks pass T2 and T1 but spacelab,
+    // whose title frame gradient (furniture, as in the sequence probe) is not drawn
+    assertTrue(passing(run, "THM-02-class", 1) >= 4, "class T1");
+    assertTrue(passing(run, "THM-02-class", 2) >= 5, "class T2");
     // the error cases are the oracle's: no image for the file theme and the unknown theme
     for (CaseResult r : run.results()) {
       if (r.id.equals("THM-07-file-and-errors")) {

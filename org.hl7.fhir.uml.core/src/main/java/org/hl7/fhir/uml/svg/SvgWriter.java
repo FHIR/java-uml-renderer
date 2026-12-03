@@ -367,7 +367,8 @@ public final class SvgWriter {
       return;
     }
     StringBuilder sb = new StringBuilder();
-    sb.append("stroke:").append(s.paint().text()).append(";stroke-width:")
+    sb.append("stroke:").append(s.paint().isGradient() ? "url(#" + gradientId(s.paint()) + ")" : s.paint().text())
+        .append(";stroke-width:")
         .append(Numbers.format(Math.max(0, s.width()))).append(';');
     List<String> parts = new ArrayList<>();
     for (double d : s.dash()) {

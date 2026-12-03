@@ -38,11 +38,11 @@ import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 public final class ThemeSuite {
 
   /**
-   * The probe cases whose family has a renderer on this branch; the others (class, state, description) are rendered and
+   * The probe cases whose family has a renderer on this branch; the others (state, description) are rendered and
    * compared too but are not snapshotted until their renderers take the theme layer (decision 1100).
    */
-  public static final List<String> IMPLEMENTED = List.of("THM-01-sequence", "THM-03-activity", "THM-06-mindmap",
-      "THM-07-file-and-errors");
+  public static final List<String> IMPLEMENTED = List.of("THM-01-sequence", "THM-02-class", "THM-03-activity",
+      "THM-06-mindmap", "THM-07-file-and-errors");
 
   private ThemeSuite() {
   }
