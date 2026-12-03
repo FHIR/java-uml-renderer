@@ -1,0 +1,48 @@
+# tools/stdlib
+
+Rerunnable generators for third-party icon and library data that ships inside the core jar
+([decision 1300](../../docs/decisions/1300-standard-library-icons-and-scope.md), items 2 to 4). Python 3,
+standard library only. Each generator reads a **pinned upstream checkout** (outside this repository, never
+committed), writes resources under `org.hl7.fhir.uml.core/src/main/resources/`, and writes a lock file under
+`tools/stdlib/lock/`. Generated resources and lock files are committed because they ship.
+
+Clean room: only SVG sources read from the upstream's own repository are used. PlantUML's packaged copies
+of any library are never read.
+
+## Open Iconic (WP-5.3)
+
+```sh
+python3 tools/stdlib/gen_openiconic.py            # generate (clones the checkout if missing)
+python3 tools/stdlib/gen_openiconic.py --check    # read-only: checkout at pin, outputs match, nothing written
+python3 tools/stdlib/gen_openiconic.py --checkout /path/to/open-iconic
+```
+
+- **Upstream:** https://github.com/iconic/open-iconic, pinned in `gen_openiconic.py` (`PINNED_COMMIT`). Icons are
+  MIT (`ICON-LICENSE`); the font files (SIL OFL) are not used. Only `svg/*.svg` is read.
+- **Checkout location:** `--checkout`, else `$OPEN_ICONIC_DIR`, else the sibling directory `../open-iconic`.
+  If it is missing, generate mode clones it and checks out the pin; `--check` never clones.
+- **Refuses to run** unless the checkout's `HEAD` equals the pin and `svg/` and `ICON-LICENSE` have no local
+  changes. To move the pin, edit `PINNED_COMMIT`, check out that commit, regenerate, review the diff, and update
+  `THIRD-PARTY-NOTICES.md`.
+- **Output:** `org/hl7/fhir/uml/text/openiconic/icons.tsv`, `#` comment header, then one line per icon,
+  sorted by name: `name<TAB>viewBox<TAB>path data`. Upstream `translate()` transforms are baked into the path
+  data; any other transform or unexpected element stops the run. All 223 upstream icons are included.
+- **Lock file:** `lock/open-iconic.lock.json`: upstream URL, commit, licence (SPDX, file, SHA-256), SHA-256 of
+  every consumed upstream SVG, SHA-256 of each generated resource.
+- **Determinism:** sorted order, LF newlines, UTF-8, no timestamps. Running it twice gives identical bytes.
+
+## Tests
+
+```sh
+cd tools/stdlib && python3 -m unittest
+```
+
+Unit tests need no checkout; the all-icons check runs when the Open Iconic checkout is present.
+
+## Adding a generator (for example google/material-design-icons, Apache-2.0)
+
+Add `gen_<name>.py` next to `gen_openiconic.py`. Reuse `stdlib_common.py`: `make_parser`/`run_main` (the
+`--check` and `--checkout` conventions), `ensure_checkout`/`verify_checkout` (pin enforcement),
+`svg_to_icon` (SVG shapes to path data), `tsv_bytes`/`lock_bytes` (deterministic output), `sha256_*`. Pin the
+upstream in the generator, write one lock file per upstream, and update `THIRD-PARTY-NOTICES.md` in the same
+change.

@@ -45,7 +45,7 @@ here until the owners socialise a complete pass (D14). See
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor |
-| `tools/stdlib/` *(planned, WP-5.3/5.6)* | Rerunnable generator for bundled third-party icon/library resources from pinned upstreams (decision 1300) |
+| `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py` (`--check` is read-only); see its `README.md`. Material/Archimate generators planned (WP-5.6) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
 | `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI, conformance tooling (see plan §6.1) |
@@ -68,7 +68,7 @@ agents, and `scratch/` are ignored locally via `.git/info/exclude`.
 - **Maven via wrapper** (`./mvnw`) — Maven is not assumed installed (and is
   not on this machine's path). The wrapper pins Maven 3.9.11 (downloaded from Maven
   Central on first use into `~/.m2/wrapper`).
-- **Python 3** (stdlib only) for `tools/corpus/`. Not pinned.
+- **Python 3** (stdlib only) for `tools/corpus/` and `tools/stdlib/`. Not pinned.
 - **Oracle**: the `plantuml` command on the path, version **1.2026.1 or
   later** (decision D11). Used only by spec work and the oracle runner.
 - **`gh` CLI** is needed only for `build_manifest.py --licenses`.
