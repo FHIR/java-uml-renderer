@@ -32,6 +32,10 @@ import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
+import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
+import org.hl7.fhir.uml.graph.oldactivity.OldActivityParser;
+import org.hl7.fhir.uml.graph.state.StateParseResult;
+import org.hl7.fhir.uml.graph.state.StateParser;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
@@ -176,13 +180,13 @@ public final class UmlRenderer {
         }
       }
       case ERROR -> {
-        if (!classBlock(pr, blockLimits, block, issues, true)) {
+        if (!classBlock(pr, blockLimits, block, issues, true) && !graphBlock(pr, blockLimits, block, issues)) {
           issues.addAll(r.issues());
         }
       }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
-        if (classBlock(pr, blockLimits, block, issues, false)) {
+        if (classBlock(pr, blockLimits, block, issues, false) || graphBlock(pr, blockLimits, block, issues)) {
           return;
         }
         issues.add(Issue.error(block.file(), block.startLine(),
@@ -237,6 +241,34 @@ public final class UmlRenderer {
       }
     }
     return true;
+  }
+
+  /**
+   * State and legacy activity diagrams are parsed (decisions 0900, 0901) but not drawn yet. Returns true when the
+   * block is one of them, with the parse error or the "not yet supported" error added to {@code issues}.
+   */
+  private static boolean graphBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+    StateParseResult s = StateParser.parse(pr, lim);
+    if (s.outcome() == StateParseResult.Outcome.ERROR) {
+      issues.addAll(s.issues());
+      return true;
+    }
+    if (s.outcome() == StateParseResult.Outcome.STATE) {
+      issues.add(Issue.error(block.file(), block.startLine(),
+          "State diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+      return true;
+    }
+    OldActivityParseResult o = OldActivityParser.parse(pr, lim);
+    if (o.outcome() == OldActivityParseResult.Outcome.ERROR) {
+      issues.addAll(o.issues());
+      return true;
+    }
+    if (o.outcome() == OldActivityParseResult.Outcome.OLD_ACTIVITY) {
+      issues.add(Issue.error(block.file(), block.startLine(),
+          "Activity diagrams in the old syntax are not yet supported (the diagram was read but cannot be drawn yet)"));
+      return true;
+    }
+    return false;
   }
 
   private static String internal(Throwable t) {
