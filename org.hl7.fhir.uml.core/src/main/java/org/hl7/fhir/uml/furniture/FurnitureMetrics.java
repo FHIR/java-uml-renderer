@@ -38,23 +38,40 @@ package org.hl7.fhir.uml.furniture;
  * @param legendAlignHonoured whether {@code legend left/right} moves the legend; the oracle
  *     ignores it on sequence diagrams (the box stays centred) and honours it on graph diagrams
  * @param legendSideMargin distance of a left or right legend from the frame edge when honoured
+ * @param legendPad padding between the legend box and its text (5 unless a style sets {@code legend { Padding }})
+ * @param bottomTrail the canvas is at least {@code floor(last furniture bottom + bottomTrail)} high (7 sequence and
+ *     graph, 24 trees)
  * @param sidePad space kept on each side of a title or caption that is wider than the body (15, JSON and YAML 20)
  */
 public record FurnitureMetrics(double inset, double frameTrim, double widthTrail,
-    double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin, double sidePad) {
+    double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin, double legendPad,
+    double bottomTrail, double sidePad) {
 
+  /** The usual side padding of 15. */
   public FurnitureMetrics(double inset, double frameTrim, double widthTrail, double bodyBottomGap,
-      boolean legendAlignHonoured, double legendSideMargin) {
-    this(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, 15);
+      boolean legendAlignHonoured, double legendSideMargin, double legendPad, double bottomTrail) {
+    this(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, legendPad, bottomTrail, 15);
+  }
+
+  /** The same metrics with another legend padding. */
+  public FurnitureMetrics withLegendPad(double pad) {
+    return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, pad,
+        bottomTrail, sidePad);
   }
 
   /** Sequence diagrams (DEF-08 a, b; DEF-19 h). */
   public static final FurnitureMetrics SEQUENCE =
-      new FurnitureMetrics(5, 1, 2, 6.287, false, 0);
+      new FurnitureMetrics(5, 1, 2, 6.287, false, 0, 5, 7);
 
   /** Class, description, state and activity diagrams (DEF-08 c; corpus legends). */
-  public static final FurnitureMetrics GRAPH = new FurnitureMetrics(0, 7, 7, 6, true, 12);
+  public static final FurnitureMetrics GRAPH = new FurnitureMetrics(0, 7, 7, 6, true, 12, 5, 7);
 
   /** JSON and YAML diagrams (JSN-01/n, JSN-02/k): title at x = 20 over a frame 40 wider than it, body shifted 37.488. */
-  public static final FurnitureMetrics DATA = new FurnitureMetrics(10, 1, 2, 6, false, 0, 20);
+  public static final FurnitureMetrics DATA = new FurnitureMetrics(10, 1, 2, 6, false, 0, 5, 7, 20);
+
+  /**
+   * Mindmap and WBS diagrams (corpus titles: the title is 20 below the top, the frame is the unrounded body width minus
+   * 1 and the canvas is {@code ceil(frame) + 1}).
+   */
+  public static final FurnitureMetrics TREE = new FurnitureMetrics(10, 1, 2, 2, true, 22, 5, 24);
 }

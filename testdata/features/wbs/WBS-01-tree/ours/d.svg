@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="WBS" style="width:82px;height:131px;background:#FFF;" width="82px" height="131px" viewBox="0 0 82 131" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<line x1="25.64" y1="74.133" x2="25.64" y2="94.133" style="stroke:#181818;stroke-width:1.5;"/>
+<text x="20" y="106.734" fill="#000" font-size="12">A</text>
+<line x1="56.23" y1="74.133" x2="56.23" y2="94.133" style="stroke:#181818;stroke-width:1.5;"/>
+<text x="51.279" y="106.734" fill="#000" font-size="12">B</text>
+<line x1="25.64" y1="74.133" x2="56.23" y2="74.133" style="stroke:#181818;stroke-width:1.5;"/>
+<rect x="27.141" y="20" width="27.588" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
+<text x="37.141" y="41.602" fill="#000" font-size="12">R</text>
+<line x1="40.935" y1="54.133" x2="40.935" y2="74.133" style="stroke:#181818;stroke-width:1.5;"/>
+</g>
+</svg>

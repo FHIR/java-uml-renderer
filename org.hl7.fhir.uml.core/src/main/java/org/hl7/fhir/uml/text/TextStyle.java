@@ -102,7 +102,7 @@ public record TextStyle(
   public FontSpec apply(FontSpec base) {
     FontSpec f = base;
     if (mono) {
-      f = f.withFamily("monospaced");
+      f = f.withFamily("monospace");
     } else if (family != null) {
       f = f.withFamily(family);
     }

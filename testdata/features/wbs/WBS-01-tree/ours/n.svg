@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="WBS" style="width:69px;height:186px;background:#FFF;" width="69px" height="186px" viewBox="0 0 69 186" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="84">
+<text x="28.81" y="33.535" fill="#000" font-size="14" font-weight="700">T</text>
+</g>
+<line x1="34.14" y1="111.621" x2="34.14" y2="131.621" style="stroke:#181818;stroke-width:1.5;"/>
+<rect x="20" y="131.621" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
+<text x="30" y="153.223" fill="#000" font-size="12">A</text>
+<line x1="34.14" y1="111.621" x2="34.14" y2="111.621" style="stroke:#181818;stroke-width:1.5;"/>
+<rect x="20.346" y="57.488" width="27.588" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
+<text x="30.346" y="79.09" fill="#000" font-size="12">R</text>
+<line x1="34.14" y1="91.621" x2="34.14" y2="111.621" style="stroke:#181818;stroke-width:1.5;"/>
+</g>
+</svg>

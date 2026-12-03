@@ -141,7 +141,7 @@ class UmlRendererTest {
 
   @Test
   void otherDiagramKindsAreAnErrorIssueWithTheLineAndNoImage() {
-    RenderResult r = render("\n\n@startmindmap\n* root\n** child\n@endmindmap\n");
+    RenderResult r = render("\n\n@startgantt\n[Task] lasts 3 days\n@endgantt\n");
     assertTrue(r.images().isEmpty());
     assertEquals(1, r.issues().size());
     Issue i = r.issues().get(0);

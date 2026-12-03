@@ -169,8 +169,8 @@ public final class CommonCommandParser {
       to--;
     }
     String text = String.join("\n", blockLines.subList(from, to));
-    if (blockKind.equals("title") && to < blockLines.size() && to > from) {
-      text += "\n"; // a blank last line of a title still takes a line (decision 0060)
+    if ((blockKind.equals("title") || blockKind.equals("legend")) && to < blockLines.size() && to > from) {
+      text += "\n"; // a blank last line of a title or legend still takes a line (decision 0060, corpus HL7-cz)
     }
     if (blockKind.equals("legend")) {
       legend = new Legend(text, blockVertical == null ? VAlign.BOTTOM : blockVertical,

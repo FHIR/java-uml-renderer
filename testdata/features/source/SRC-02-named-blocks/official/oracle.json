@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b7131f175614820cbc815e276242c336afbea2cba0b3f7a3286d0f2920a4da42",
+  "expanded_sha256": "d3b9a4e70bad72c77ff791a2c1617002010767037b7d4f4bbb95f34b52c6f0ac",
+  "status": "ok",
+  "images": [
+    {
+      "name": "case.svg",
+      "bytes": 2734,
+      "sha256": "64a9f08cb0b9a8274c280edf3bd2949186e2caf4270b3b949c86404a59f667fe"
+    },
+    {
+      "name": "flow.svg",
+      "bytes": 2727,
+      "sha256": "841e52759e6a3fd1bd8784ceafb6114f52b717abf8f007cff4f92a9546156351"
+    },
+    {
+      "name": "name with spaces.svg",
+      "bytes": 2727,
+      "sha256": "ef3a333e1a2b218e3b8dac66cf6d2ec2db548f7d9ad13fc9082ddbb61df943f1"
+    },
+    {
+      "name": "picture.svg",
+      "bytes": 2734,
+      "sha256": "30d8af814ebc60b26df80c5cb33ebf999573abc782ae7519b994ddbfaef5ac2e"
+    },
+    {
+      "name": "quoted name.svg",
+      "bytes": 2727,
+      "sha256": "313d2e1cfa4b1c3fd420b7bc085ed61cceb0022ba9a2c262135deeca091e0927"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.95
+}

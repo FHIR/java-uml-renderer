@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:145px;height:78px;background:#FFF;" width="145px" height="78px" viewBox="0 0 145 78" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="15" width="36.646" height="47.555" fill="#F1F1F1" style="stroke:#F00;stroke-width:3;"/>
+<text x="22" y="46.336" fill="#00F" font-size="20">R</text>
+<rect x="86.646" y="15" width="37.799" height="47.555" fill="#F1F1F1" style="stroke:#F00;stroke-width:3;"/>
+<text x="98.646" y="46.336" fill="#00F" font-size="20">A</text>
+<path d="M46.646,38.777 L56.646,38.777 C71.646,38.777,61.646,38.777,76.646,38.777 L86.646,38.777" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</svg>

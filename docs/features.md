@@ -123,7 +123,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | STY-04 | `skinparam name value` | 871 / 144 | In half of all files. See STY-10 for which parameters. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-05 | `skinparam group { … }` blocks | ~282 | The common way to style sequence and class diagrams. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-06 | Stereotype-scoped skinparams `BackgroundColor<<x>>` | ~179 | The standard way IG class diagrams colour profiles, extensions and resources differently. | P0 | M3 | Not started |
-| STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | Spec |
+| STY-07 | `<style>` blocks (CSS-like) | 21 / 13; mindmaps 6 / 4 (M0) | Mostly mindmap and activity. | P1 | M2 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
 | STY-08 | Default look (colours, fonts, paddings, corner radii) matching the oracle version | all | Without it nothing matches. Captured by black-box measurement, see [plan.md](plan.md) §3.3. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-09 | Unknown skinparam is ignored, not an error | — | Authors use old and misspelt names; the oracle tolerates them. | P0 | M1 | In progress (library done in WP-1.3; official output pending) |
 | STY-10 | Skinparams in use (M0: 185 distinct names in 855 files; full list with counts by diagram type in [survey/skinparams.csv](survey/skinparams.csv)). Files / repos: `linetype` 255/57 (ortho 180, polyline 80, other 5), `svgDimensionStyle` 183/50, `class*` 218/37 (`classBackgroundColor` 167/34, `classBorderColor` 37/19, `classAttributeIconSize` 33/8), `default*` 138/40 (`defaultFontName` 95/18, `defaultFontSize` 67/18, `defaultFontColor` 41/3, `defaultTextAlignment` 24/15), `sequence*` 115/24 (`sequenceMessageAlign` 44/9), `shadowing` 115/36, `roundCorner` 100/10, `note*` 95/22, `backgroundColor` 83/24, `responseMessageBelowArrow` 66/8, `boxPadding` 57/6, `ranksep` 48/22, `participant*` 46/9, `actor*` 41/17, `hyperlink*` 39/3, `style strictuml` 38/2, `node*` 36/21 (`nodesep` 35/21), `padding` 35/9, `topurl` 31/5, `lifelineStrategy` 30/3, `component*` 30/20 (`componentStyle` 26/17), `package*` 28/17, `rectangle*` 27/20, `noteTextAlignment` 22/4, `dpi` 17/2, `sameClassWidth` 14/3, `usecase*` 14/9, `arrowColor` 13/7 | 855 | This list is the skinparam backlog in priority order. Each one gets a feature case. | P0–P1 | M1–M4 | In progress (the sequence parameters act since WP-1.10) |
@@ -315,17 +315,17 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | Spec |
-| MM-02 | `+` / `-` hierarchy (branches on right and left) | 11 / 8 (M0): `+` 8, `-` 8; 3 mix them with `*` | Decides which side a branch is on. | P1 | Spec |
-| MM-03 | Indentation (markdown-style) hierarchy | 1 (M0) | — | P2 | Spec |
-| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | 0 (M0) | Not used. Default layout only. | P3 | Spec |
-| MM-05 | Boxless nodes `*_` | 34 / 13 (M0) | — | P1 | Spec |
-| MM-06 | Node colour `*[#color]` | 15 (M0) | — | P1 | Spec |
-| MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | Spec |
-| MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | Spec |
-| MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | Spec |
-| MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | Spec |
-| WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | Spec |
+| MM-01 | `*` / `**` / `***` hierarchy | 91 / 35 | Core. | P0 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-02 | `+` / `-` hierarchy (branches on right and left) | 11 / 8 (M0): `+` 8, `-` 8; 3 mix them with `*` | Decides which side a branch is on. | P1 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-03 | Indentation (markdown-style) hierarchy | 1 (M0) | — | P2 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-04 | `left side` / `right side` switch; `left to right`, `top to bottom` direction | 0 (M0) | Not used. Default layout only. | P3 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-05 | Boxless nodes `*_` | 34 / 13 (M0) | — | P1 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-06 | Node colour `*[#color]` | 15 (M0) | — | P1 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-07 | Multi-line nodes `*: … ;` | 0 | — | P3 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-08 | Links and Creole in nodes | 40, 13 | Nearly half of mindmaps link out. | P0 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-09 | `<style>` with `mindmapDiagram { node, :depth(n), .class }` and `<<class>>` on nodes | 6; ~3 | — | P2 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| MM-10 | `skinparam` on mindmaps | 37 files (M0): `topurl` 31, `svgDimensionStyle` 5, `monochrome` 1, `shadowing` 1 | `topurl` is the link prefix; the others are page-level. No mindmap-specific skinparam (`mindmap*`, `node*`) is used. | P1 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
+| WBS-01 | `@startwbs` tree (shares the mindmap parser; different layout) | 1 | Cheap once MM exists. | P2 | In progress (WP-2.2 to 2.4, [decision 0200](decisions/0200-style-blocks-trees-and-wbs.md)) |
 | JSN-01 | `@startjson` rendering of objects, arrays, nesting | 4 / 3 | Small, self-contained. | P2 | Done (WP-2.7: all 26 probes pass T0 to T2, corpus JSON files T0 and T1 100%; one large nested file is placed 45 px off, see [decision 0400](decisions/0400-data-diagrams.md)) |
 | JSN-02 | `@startyaml` | 1 | Needs a small YAML subset parser. | P2 | Done (WP-2.7: all 20 probes pass T0 to T2, the corpus file passes; subset in [decision 0400](decisions/0400-data-diagrams.md)) |
 | JSN-03 | `#highlight` in JSON | — | — | P3 | Done (WP-2.7: one row highlight per path; the corpus resource examples match T1) |

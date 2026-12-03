@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:307px;height:190px;background:#FFF;" width="307px" height="190px" viewBox="0 0 307 190" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="89.687" y="76.488" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="99.687" y="100.023" fill="#000" font-size="14">R</text>
+<rect x="168.539" y="76.488" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="178.539" y="100.023" fill="#000" font-size="14">A</text>
+<rect x="248.198" y="20" width="38.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="258.198" y="43.535" fill="#000" font-size="14" textLength="18.512">A1</text>
+<path d="M198.198,94.732 L208.198,94.732 C223.198,94.732,223.198,38.244,238.198,38.244 L248.198,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="248.198" y="76.488" width="38.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="258.198" y="100.023" fill="#000" font-size="14" textLength="18.512">A2</text>
+<path d="M198.198,94.732 L208.198,94.732 C223.198,94.732,223.198,94.732,238.198,94.732 L248.198,94.732" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="248.198" y="132.977" width="38.512" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="258.198" y="156.512" fill="#000" font-size="14" textLength="18.512">A3</text>
+<path d="M198.198,94.732 L208.198,94.732 C223.198,94.732,223.198,151.221,238.198,151.221 L248.198,151.221" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M118.539,94.732 L128.539,94.732 C143.539,94.732,143.539,94.732,158.539,94.732 L168.539,94.732" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="11.634" y="48.244" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="21.634" y="71.779" fill="#000" font-size="14">B</text>
+<path d="M89.687,94.732 L79.687,94.732 C64.687,94.732,64.687,66.488,49.687,66.488 L39.687,66.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="10" y="104.732" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="20" y="128.268" fill="#000" font-size="14">C</text>
+<path d="M89.687,94.732 L79.687,94.732 C64.687,94.732,64.687,122.977,49.687,122.977 L39.687,122.977" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</svg>

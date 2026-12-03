@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="MINDMAP" style="width:172px;height:133px;background:#FFF;" width="172px" height="133px" viewBox="0 0 172 133" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="48.244" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="20" y="71.779" fill="#000" font-size="14">R</text>
+<rect x="88.853" y="20" width="62.807" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="98.853" y="43.535" fill="#000" font-size="14" textLength="42.807">:  one;</text>
+<path d="M38.853,66.488 L48.853,66.488 C63.853,66.488,63.853,38.244,78.853,38.244 L88.853,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="88.853" y="76.488" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;" rx="12.5" ry="12.5"/>
+<text x="98.853" y="100.023" fill="#000" font-size="14">B</text>
+<path d="M38.853,66.488 L48.853,66.488 C63.853,66.488,63.853,94.732,78.853,94.732 L88.853,94.732" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</svg>

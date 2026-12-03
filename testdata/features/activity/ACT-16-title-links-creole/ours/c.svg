@@ -7,7 +7,7 @@
 <text x="53.469" y="76.602" fill="#000" font-size="12"> </text>
 <text x="57.266" y="76.602" fill="#000" font-size="12" textLength="27.668" font-style="italic">italic</text>
 <text x="84.934" y="76.602" fill="#000" font-size="12"> </text>
-<text x="88.73" y="76.303" fill="#000" font-size="12" textLength="28.898" font-family="monospaced">mono</text>
+<text x="88.73" y="76.303" fill="#000" font-size="12" textLength="28.898" font-family="monospace">mono</text>
 <ellipse cx="71.814" cy="120.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="71.814" cy="120.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="71.814" y1="35" x2="71.814" y2="55" style="stroke:#181818;stroke-width:1;"/>

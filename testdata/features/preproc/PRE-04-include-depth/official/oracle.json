@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "a44e09d692dbd1cb30fccb6f771dfa9562b03bf94637cf0ba4591f4990c3fdbb",
+  "expanded_sha256": null,
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 0,
+      "message": "PlantUML: includes are nested more than 20 deep, so the diagram hasn't been rendered"
+    }
+  ],
+  "seconds": 0.0
+}

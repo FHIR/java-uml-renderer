@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9a6bf45a583a3d6adf0605ae40302ace2efe86eab8c506308526d42222b75a6a",
+  "expanded_sha256": "aaa5851d0d59499448263d1c1b47f4c37b7524e682b1ec8b58f92633881b20c6",
+  "status": "error",
+  "images": [
+    {
+      "name": "a-factor.svg",
+      "bytes": 384,
+      "sha256": "1f961ddb966552ba71a776f99191310893fa90654acfee4ffd643e8599a55ca2"
+    },
+    {
+      "name": "b-width.svg",
+      "bytes": 384,
+      "sha256": "790c1e5fcb53b41611a3e27e4014288591045900c258669ada2dde206b85297f"
+    },
+    {
+      "name": "c-max-not-exceeded.svg",
+      "bytes": 384,
+      "sha256": "fde65a7496c68f57e7444e0e19341b39186c856005017ddd693a40463180e6db"
+    },
+    {
+      "name": "d-max-shrinks.svg",
+      "bytes": 384,
+      "sha256": "fde65a7496c68f57e7444e0e19341b39186c856005017ddd693a40463180e6db"
+    },
+    {
+      "name": "e-box.svg",
+      "bytes": 384,
+      "sha256": "790c1e5fcb53b41611a3e27e4014288591045900c258669ada2dde206b85297f"
+    },
+    {
+      "name": "f-last-wins.svg",
+      "bytes": 384,
+      "sha256": "790c1e5fcb53b41611a3e27e4014288591045900c258669ada2dde206b85297f"
+    },
+    {
+      "name": "h-dpi.svg",
+      "bytes": 384,
+      "sha256": "1f961ddb966552ba71a776f99191310893fa90654acfee4ffd643e8599a55ca2"
+    },
+    {
+      "name": "i-dpi-with-max-scale.svg",
+      "bytes": 384,
+      "sha256": "1f961ddb966552ba71a776f99191310893fa90654acfee4ffd643e8599a55ca2"
+    }
+  ],
+  "errors": [
+    {
+      "line": 21,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 1.04
+}
