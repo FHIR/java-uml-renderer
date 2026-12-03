@@ -1528,8 +1528,35 @@ final class SequenceLayout {
       if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
           && m.frame.maxIndex == m.fromIndex) {
         double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
-        cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25));
+        // each enclosing frame that also ends at this participant ends 25 further right (decision 0100)
+        int outer = 0;
+        for (Placed.Frame a = m.frame.parent; a != null && a.maxIndex == m.fromIndex; a = a.parent) {
+          outer++;
+        }
+        cs.add(new Constraint(m.fromIndex, m.fromIndex + 1, x0off + 7 + m.labelWidth + 25 + 25 * outer));
       }
+    }
+    // a frame wider than its lifelines (a long tab label or else text) keeps the next lifeline 9 outside its right
+    // edge; each enclosing frame ending at the same lifeline adds 25 (corpus uzinfocom referral-sequence)
+    for (Placed.Frame f : out.frames) {
+      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate) {
+        continue;
+      }
+      double w = f.tabWidth + 16;
+      if (f.label != null) {
+        w = Math.max(w, f.tabWidth + 15 + f.label.layout().width() + 16);
+      }
+      for (int i = 0; i < f.elseTexts.size(); i++) {
+        Placed.Block b = f.elseTexts.get(i);
+        if (b != null) {
+          w = Math.max(w, 5 + b.layout().width() + 16);
+        }
+      }
+      int k = 0;
+      for (Placed.Frame a = f.parent; a != null && a.maxIndex == f.maxIndex; a = a.parent) {
+        k++;
+      }
+      cs.add(new Constraint(f.minIndex, f.maxIndex + 1, w - 16 + 25 * k + 9));
     }
     cs.sort((p, q) -> Integer.compare(p.hi - p.lo, q.hi - q.lo));
     for (Constraint c : cs) {
