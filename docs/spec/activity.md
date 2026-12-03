@@ -275,7 +275,7 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   one (a merge diamond for a frame ending in an `if`), crossing every frame border (ACT-09/g, h; decision 0362).
 - Elements after the partition are 20 below the frame bottom (ACT-09/b).
 - Keywords: `group` is the same shape and a banner `Missing '{': write 'group G {' and close it with '}'` + `'end group' is deprecated: close the group with '}' instead` when written with `end group` (ACT-09/c); `package` draws a folder:
-  polygon `25,45 46.921,45 53.921,67.488 73.279,67.488 73.279,135.621 25,135.621` with a line under the tab, content offset 10 further right (ACT-09/d); `rectangle` draws a plain frame with the title centred at the top (no tab, height +8, ACT-09/e); `card` draws
+  polygon `25,45 46.921,45 53.921,67.488 73.279,67.488 73.279,135.621 25,135.621` with a line under the tab (`25,67.488` to `53.921,67.488`, the tab's slanted end), content offset 10 further right (ACT-09/d); `rectangle` draws a plain frame with the title centred at the top (no tab, height +8, ACT-09/e); `card` draws
   a frame with a line under a centred title (ACT-09/k).
 - Colour: `partition #pink P {` fills the frame; `partition "P" #lightblue {` also accepted; `#pink;line:red` was not an error (ACT-09/f, l, q; q renders).
 - Nested partitions (ACT-09/g): the inner frame is 10 inside the outer, outer top tab then inner tab 29.941 below. A partition containing `if` (ACT-09/h), two partitions in a row (ACT-09/i), an empty partition (ACT-09/j), `stop` inside (ACT-09/p), `start` inside (ACT-09/s) render.
@@ -291,8 +291,11 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   A left note (ACT-12/b) mirrors it: body right edge 20 left of the action's left edge; the diagram shifts right (the note box starts at x = 15).
 - A note taller than the action pushes the next element down by half the excess on each side (ACT-12/c: two lines, 40.622 vs 34.133: gap to the next element 23.244 instead of 20). A note shorter than the action changes nothing.
 - `floating note right: t` (ACT-12/d): the same box without a pointer and only 10 right of the action (x = 54.279), vertically centred on it.
-- Notes on `start` (ACT-12/f), `stop` (ACT-12/g), in branches (ACT-12/h), in loops (ACT-12/s), two notes on one action (ACT-12/l, m), Creole in notes (ACT-12/i), a coloured note `note right #pink: t` (ACT-12/j), several lines (ACT-12/t) all render; positions follow the same rule relative to
+- Notes on `start` (ACT-12/f), `stop` (ACT-12/g), in branches (ACT-12/h), in loops (ACT-12/s), a left and a right note on one action (ACT-12/l), Creole in notes (ACT-12/i), a coloured note `note right #pink: t` (ACT-12/j), several lines (ACT-12/t) all render; positions follow the same rule relative to
   the element. The canvas grows to `noteRight + 20`.
+- Two notes on the same side of one element (ACT-12/m) stack vertically instead: one column starting 10 beside the element, each note centred in the column (width of the widest), 20 apart, no pointer;
+  the stack counts 10 above and below for spacing (its height is the notes plus 20 each), is centred on the element, and the canvas reaches 30 beyond the column.
+- A loop's return line passes 12 right of the notes in its body (ACT-12/s: note right edge 147.989, line at 159.989).
 - `skinparam NoteBackgroundColor`, `NoteBorderColor` and `<style> note { BackgroundColor }` act (ACT-15/g, s).
 
 ## 12. Arrows and labels (ACT-10)
@@ -301,7 +304,7 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   `-->` and `->` without text are the plain edge (ACT-10/h, n).
 - `-[#red]->`: line and arrowhead fill and stroke `#F00` (ACT-10/b). `-[dashed]->`: stroke width 1.5, `stroke-dasharray:7,7`; `-[dotted]->`: 1.5, `1,3`; `-[bold]->`: stroke width 2 (ACT-10/c-e). Combined `-[#blue,bold]->`, `-[#green,dashed]->` work
   (ACT-10/g, j, o). `-[hidden]->`: the edge is not drawn and the elements it joins are 20 apart without it (ACT-10/f: no `line`, B at y = 109.133). Unknown option words and `thickness=` are `No such color` (ACT-10/k, m, p).
-- Creole in labels: `<color:red>` and `**bold**` accepted (ACT-10/q). An arrow statement inside a branch labels the first edge of the branch (ACT-10/l).
+- Creole in labels: `<color:red>` and `**bold**` accepted (ACT-10/q). An arrow statement opening a branch labels the first edge of the branch: its label replaces the branch label in the same place (`then (y)` + `-> label in branch;` shows only `label in branch`, right aligned at the left tip), its style stays on the edge (ACT-10/l). An arrow that is the whole branch (`else (no)` then `-> Continue;` before `endif`) instead labels the edge leaving the branch and the guard label stays (corpus `fhir-patient-correction/workflow-basic`).
 - `skinparam ArrowColor red` and `<style> arrow { LineColor; LineThickness }` restyle every edge (line, arrowhead fill and stroke, thickness 3 gives `stroke-width:3`, arrowhead stroke stays 1, ACT-15/d, n).
 
 ## 13. label, goto, connectors (ACT-14)
@@ -319,10 +322,11 @@ All forms render (no error): `label L` / `goto L`, `(A)` connectors, undefined l
 - The same shapes exist as stereotypes after the `;`: `:A; <<input>>`, `<<output>>`, `<<procedure>>`, `<<load>>`, `<<save>>`, `<<continuous>>`, `<<task>>` (ACT-13/i-p). For text width `t` (8.279 for `A`), height `h` = 34.133, top-left (x, y), text at x + 10:
   - `input`: polygon `x,y  x+t+30,y  x+t+20,y+h/2  x+t+30,y+h  x,y+h`  (a notch at the right; `t + 30` wide)
   - `output`: polygon `x,y  x+t+20,y  x+t+30,y+h/2  x+t+20,y+h  x,y+h`  (an arrow point at the right)
-  - `procedure`: plain `rect` without radius (same size as an action, ACT-13/l)
+  - `procedure`: plain `rect` without radius (same size as an action) plus a vertical bar 5 inside each side (`line` x + 5 and x + w - 5, full height, ACT-13/l)
   - `load`: parallelogram `x,y  x+t+10,y  x+t+20,y+h  x+10,y+h` (ACT-13/m: `25,55 43.279,55 53.279,89.133 35,89.133`)
   - `save`: parallelogram `x+10,y  x+t+20,y  x+t+10,y+h  x,y+h` (ACT-13/n: `35,55 53.279,55 43.279,89.133 25,89.133`)
-  - `continuous`: a `path` with two curved sides (`M20,55 L15,72.066 L20,89.133 M38.279,55 L43.279,72.066 L38.279,89.133`)
+  - `continuous`: `t + 20` wide from point to point, no rectangle: one `path` of two open brackets `M x+5,y L x,y+h/2 L x+5,y+h M x+t+15,y L x+t+20,y+h/2 L x+t+15,y+h`
+    (`M20,55 L15,72.066 L20,89.133 M38.279,55 L43.279,72.066 L38.279,89.133`, ACT-13/o); the fill colours only the two bracket wedges, the text area stays white; text at x + 10
   - `task`: plain `rect` without radius (ACT-13/p, ACT-15/j).
   All have `fill #F1F1F1`, stroke `#181818` 0.5 and the text at x + 10; the shapes are 20 to 30 wider than the plain action and the lane is centred on them (ACT-13/j-p).
 - An unknown stereotype changes nothing (ACT-13/q). Two stereotypes: the first one wins (ACT-13/r). A multi line action with `<<input>>` grows the polygon height (ACT-13/s).

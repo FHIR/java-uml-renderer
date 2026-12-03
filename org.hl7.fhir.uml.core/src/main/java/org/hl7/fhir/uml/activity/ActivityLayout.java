@@ -1049,7 +1049,7 @@ final class ActivityLayout {
     double pad = st.number("padding", 0);
     double w = tl.width() + 20 + 2 * pad;
     switch (shape) {
-      case "input", "output", "continuous" -> w = tl.width() + 30 + 2 * pad;
+      case "input", "output" -> w = tl.width() + 30 + 2 * pad;
       default -> {
       }
     }
@@ -1108,7 +1108,13 @@ final class ActivityLayout {
     double h = b.h;
     double t = b.text.width();
     switch (b.shape) {
-      case "procedure", "task" -> shapes.add(Rect.of(x, y, b.w, h, fill, stroke));
+      case "task" -> shapes.add(Rect.of(x, y, b.w, h, fill, stroke));
+      case "procedure" -> {
+        // a rectangle with an inner bar 5 inside each side (ACT-13/l)
+        shapes.add(Rect.of(x, y, b.w, h, fill, stroke));
+        shapes.add(new Line(x + 5, y, x + 5, y + h, stroke));
+        shapes.add(new Line(x + b.w - 5, y, x + b.w - 5, y + h, stroke));
+      }
       case "input" -> shapes.add(new Polygon(List.of(new Point(x, y), new Point(x + t + 30, y),
           new Point(x + t + 20, y + h / 2), new Point(x + t + 30, y + h), new Point(x, y + h)), fill, stroke));
       case "output" -> shapes.add(new Polygon(List.of(new Point(x, y), new Point(x + t + 20, y),
@@ -1118,9 +1124,9 @@ final class ActivityLayout {
       case "save" -> shapes.add(new Polygon(List.of(new Point(x + 10, y), new Point(x + t + 20, y),
           new Point(x + t + 10, y + h), new Point(x, y + h)), fill, stroke));
       case "continuous" -> {
-        shapes.add(Rect.of(x, y, b.w, h, fill, Stroke.of(Paint.NONE, 0)));
-        shapes.add(new PathShape(new PathData().moveTo(x, y).lineTo(x - 5, y + h / 2).lineTo(x, y + h)
-            .moveTo(x + t + 20, y).lineTo(x + t + 25, y + h / 2).lineTo(x + t + 20, y + h), Paint.NONE, stroke));
+        // two open brackets whose points are the box edges; only the bracket wedges are filled (ACT-13/o)
+        shapes.add(new PathShape(new PathData().moveTo(x + 5, y).lineTo(x, y + h / 2).lineTo(x + 5, y + h)
+            .moveTo(x + b.w - 5, y).lineTo(x + b.w, y + h / 2).lineTo(x + b.w - 5, y + h), fill, stroke));
       }
       default -> shapes.add(Rect.rounded(x, y, b.w, h, round, round, fill, stroke));
     }
@@ -1149,7 +1155,22 @@ final class ActivityLayout {
         || it.node instanceof Node.Stop || it.node instanceof Node.Connector)) {
       Size own = it.node instanceof Node.Action a ? new Size(actionBox(a).w / 2, actionBox(a).w / 2, actionBox(a).h, true)
           : it.node instanceof Node.Stop sp ? new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false) : new Size(10, 10, 20, true);
+      for (String side : List.of("left", "right")) {
+        Stack stk = stack(it, side);
+        if (stk != null) {
+          double ext = own.r() + STACK_OFF + stk.w;
+          if (side.equals("left")) {
+            n.left = Math.max(n.left, ext);
+          } else {
+            n.right = Math.max(n.right, ext);
+          }
+          n.height = Math.max(n.height, stk.h);
+        }
+      }
       for (Node.Note note : it.notes) {
+        if (stack(it, note.side()) != null) {
+          continue;
+        }
         TextLayout tl = block(note.text(), noteLook.font(), Align.LEFT);
         double w = tl.width() + 21;
         double h = tl.height() + 10;
@@ -1179,15 +1200,33 @@ final class ActivityLayout {
     double cy = y + s.h() / 2;
     double rightUsed = 0;
     double leftUsed = 0;
+    Stack leftStack = stack(it, "left");
+    Stack rightStack = stack(it, "right");
+    double leftTop = leftStack == null ? 0 : cy - leftStack.h / 2 + STACK_GAP / 2;
+    double rightTop = rightStack == null ? 0 : cy - rightStack.h / 2 + STACK_GAP / 2;
     for (Node.Note note : it.notes) {
       TextLayout tl = block(note.text(), noteLook.font(), Align.LEFT);
       double w = tl.width() + 21;
       double h = tl.height() + 10;
       double off = note.floating() ? 10 : 20;
       boolean left = note.side().equals("left");
+      Stack stk = left ? leftStack : rightStack;
       double base = note.floating() ? Math.max(hl, it.col) : hl;
       double x = left ? ax - base - leftUsed - off - w : ax + base + rightUsed + off;
       double top = cy - h / 2;
+      boolean tail = !note.floating();
+      if (stk != null) {
+        // stacked notes: one column, each centred in it, without a tail
+        x = left ? ax - hl - STACK_OFF - stk.w + (stk.w - w) / 2 : ax + hl + STACK_OFF + (stk.w - w) / 2;
+        if (left) {
+          top = leftTop;
+          leftTop += h + STACK_GAP;
+        } else {
+          top = rightTop;
+          rightTop += h + STACK_GAP;
+        }
+        tail = false;
+      }
       Paint fill = noteFill;
       if (note.color() != null) {
         Paint p = ActStyle.fromSource(note.color());
@@ -1200,7 +1239,7 @@ final class ActivityLayout {
       double bottom = top + h;
       if (!left) {
         p.moveTo(x, top);
-        if (note.floating()) {
+        if (!tail) {
           p.lineTo(x, bottom).lineTo(x + w, bottom);
         } else {
           p.lineTo(x, cy - 4).lineTo(x - 20, cy).lineTo(x, cy + 4).lineTo(x, bottom).arcTo(0, 0, 0, false, false, x, bottom)
@@ -1209,7 +1248,7 @@ final class ActivityLayout {
         p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
       } else {
         p.moveTo(x, top).lineTo(x, bottom).lineTo(x + w, bottom);
-        if (!note.floating()) {
+        if (tail) {
           double up = Math.max(cy - 4, top + 10);
           p.lineTo(x + w, up + 8).lineTo(x + w + 20, cy).lineTo(x + w, up);
         }
@@ -1219,14 +1258,39 @@ final class ActivityLayout {
       shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
           .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
       shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
-      // the canvas reaches 20 beyond a note's right edge (19 beyond other shapes)
-      bound(x, top, x + w + 1, bottom);
-      if (left) {
-        leftUsed += w + 10;
-      } else {
-        rightUsed += w + 10;
+      // the canvas reaches 20 beyond a note's right edge (19 beyond other shapes), 30 beyond a stack (ACT-12/m)
+      bound(x, top, x + w + 1 + (stk != null && !left ? STACK_OFF : 0), bottom);
+      if (stk == null) {
+        if (left) {
+          leftUsed += w + 10;
+        } else {
+          rightUsed += w + 10;
+        }
       }
     }
+  }
+
+  /** Stacked notes start 10 beside the element, keep 20 between them, and 10 above and below the stack (ACT-12/m). */
+  private static final double STACK_OFF = 10;
+  private static final double STACK_GAP = 20;
+
+  /** Two or more notes on one side of an element: their column width and height including its margins. */
+  private record Stack(double w, double h) {
+  }
+
+  private Stack stack(Item it, String side) {
+    double w = 0;
+    double h = 0;
+    int count = 0;
+    for (Node.Note note : it.notes) {
+      if (note.side().equals(side)) {
+        TextLayout tl = block(note.text(), noteLook.font(), Align.LEFT);
+        w = Math.max(w, tl.width() + 21);
+        h += tl.height() + 10;
+        count++;
+      }
+    }
+    return count < 2 ? null : new Stack(w, h + STACK_GAP * count);
   }
 
   // ------------------------------------------------------------------------------------------------- if
@@ -1418,7 +1482,8 @@ final class ActivityLayout {
       double s = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
       double lw = bs.get(0).label() == null ? 0 : label(bs.get(0).label()).width();
       double rw = bs.get(1).label() == null ? 0 : label(bs.get(1).label()).width();
-      double l = Math.max(Math.max(hx.w / 2 + lw, hx.w / 2), s / 2 + b1.l());
+      // a left label wider than the body reaches 1 closer to the canvas edge than a shape (ACT-10/l)
+      double l = Math.max(Math.max(hx.w / 2 + lw - 1, hx.w / 2), s / 2 + b1.l());
       double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 + b2.r() + 2);
       boolean any = b1.open() || b2.open();
       double h = hh + (laneDiagram ? 20 : 10) + Math.max(b1.h(), b2.h()) + (laneDiagram && !(b1.open() != b2.open()) ? 4 : 0);
@@ -1985,6 +2050,8 @@ final class ActivityLayout {
       } else if (!(it.node instanceof Node.Detach)) {
         r = Math.max(r, measureItem(it).r());
       }
+      // the return line passes right of the body's notes too (ACT-12/s)
+      r = Math.max(r, notesOf(it).right);
     }
     return r;
   }
@@ -2728,6 +2795,8 @@ final class ActivityLayout {
       shapes.add(new Polygon(List.of(new Point(left, top), new Point(left + tw, top), new Point(left + tw + 7, top + 22.488),
           new Point(right, top + 22.488), new Point(right, top + h), new Point(left, top + h), new Point(left, top)),
           fill, stroke));
+      // the tab's bottom edge closes the title box
+      shapes.add(new Line(left, top + 22.488, left + tw + 7, top + 22.488, stroke));
       shapes.addAll(TextDrawing.draw(tl, left + 4, top + 2, partLook.fill(), m));
     } else {
       shapes.add(Rect.of(left, top, w, h, fill, stroke));

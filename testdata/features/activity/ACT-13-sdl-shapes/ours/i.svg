@@ -7,14 +7,15 @@
 <polygon points="16.688,109.133,43.591,109.133,53.591,126.199,43.591,143.266,16.688,143.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="26.688" y="130.734" fill="#000" font-size="12">B</text>
 <rect x="20.988" y="163.266" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="25.988" y1="163.266" x2="25.988" y2="197.398" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="44.291" y1="163.266" x2="44.291" y2="197.398" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="30.988" y="184.867" fill="#000" font-size="12">C</text>
 <polygon points="20.646,217.398,39.634,217.398,49.634,251.531,30.646,251.531" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="30.646" y="239" fill="#000" font-size="12">D</text>
 <polygon points="31.888,271.531,48.392,271.531,38.392,305.664,21.888,305.664" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="31.888" y="293.133" fill="#000" font-size="12">E</text>
-<rect x="16.923" y="325.664" width="36.434" height="34.133" fill="#F1F1F1"/>
-<path d="M16.923,325.664 L11.923,342.73 L16.923,359.797 M43.356,325.664 L48.356,342.73 L43.356,359.797" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="26.923" y="347.266" fill="#000" font-size="12">F</text>
+<path d="M26.923,325.664 L21.923,342.73 L26.923,359.797 M43.356,325.664 L48.356,342.73 L43.356,359.797" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="31.923" y="347.266" fill="#000" font-size="12">F</text>
 <rect x="20.804" y="379.797" width="28.672" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="30.804" y="401.398" fill="#000" font-size="12">G</text>
 <ellipse cx="35.14" cy="444.93" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>

@@ -894,7 +894,7 @@ public final class ActivityParser {
     private Node build(Frame f) {
       if (f instanceof IfFrame x) {
         List<Node.Branch> bs = new ArrayList<>(x.done);
-        bs.add(new Node.Branch(x.hasElse ? null : x.condition, x.label, x.items));
+        bs.add(branch(x.hasElse ? null : x.condition, x.label, x.items));
         return new Node.If(bs, x.hasElse, x.source);
       }
       if (f instanceof WhileFrame x) {
@@ -973,12 +973,27 @@ public final class ActivityParser {
       elements++;
     }
 
+    /**
+     * A labelled arrow statement opening a branch before an element labels the branch's first edge, which is where the
+     * guard label sits: its label replaces the guard label (ACT-10/l). Its style stays on the edge. An arrow that is the
+     * whole branch labels the edge leaving it and keeps the guard label (corpus fhir-patient-correction/workflow-basic).
+     */
+    private static Node.Branch branch(String condition, String label, List<Node> items) {
+      if (items.size() > 1 && items.get(0) instanceof Node.Arrow a && a.label() != null
+          && !(items.get(1) instanceof Node.Arrow)) {
+        List<Node> rest = new ArrayList<>(items);
+        rest.set(0, new Node.Arrow(null, a.style(), a.source()));
+        return new Node.Branch(condition, a.label(), rest);
+      }
+      return new Node.Branch(condition, label, items);
+    }
+
     private void elseif(Matcher m, SourceLine sl) {
       Frame top = stack.peek();
       if (!(top instanceof IfFrame f) || f.hasElse) {
         throw new Fail("Cannot find if", null);
       }
-      f.done.add(new Node.Branch(f.condition, f.label, f.items));
+      f.done.add(branch(f.condition, f.label, f.items));
       f.items = new ArrayList<>();
       f.condition = clean(m.group(1));
       f.label = firstNonNull(m.group(3), m.group(2));
@@ -989,7 +1004,7 @@ public final class ActivityParser {
       if (!(top instanceof IfFrame f) || f.hasElse) {
         throw new Fail("Cannot find if", null);
       }
-      f.done.add(new Node.Branch(f.condition, f.label, f.items));
+      f.done.add(branch(f.condition, f.label, f.items));
       f.items = new ArrayList<>();
       f.hasElse = true;
       f.condition = null;

@@ -3,6 +3,8 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <ellipse cx="30.14" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <rect x="16" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="21" y1="55" x2="21" y2="89.133" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="39.279" y1="55" x2="39.279" y2="89.133" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="26" y="76.602" fill="#000" font-size="12">A</text>
 <ellipse cx="30.14" cy="120.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="30.14" cy="120.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
