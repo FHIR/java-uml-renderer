@@ -136,3 +136,4 @@ and the baseline scorecard is re-approved with the reason stated. Never loosen a
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-02 | Initial values accepted | Gate M0 |
+| 2026-12-02 | Flagged for revision (no change yet): graph-family same-rank tolerance of 2 px is too tight | WP-3.1 found only 66% of single-dash edges in the corpus land within 2 px of the same rank in the oracle itself (80% within 6 px), and direction hints across container borders are broken 23.5% of the time. The graph T2 bar must be judged against violations the official output does not also have. Revise when the graph comparator is first run on our output (M3). See `docs/spec/graph-layout.md`. |
