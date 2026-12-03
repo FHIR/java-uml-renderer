@@ -1,0 +1,330 @@
+# Activity diagrams (new syntax): observable behaviour
+
+Status: measured 2026-12-02 on the pinned oracle (PlantUML 1.2026.10, Smetana layout pragma, SANDBOX
+profile, SVG without metadata, macOS, Java 21; see each `oracle.json`). Written for WP-2.1. This describes
+what the output looks like and what input the oracle accepts, not how it is produced. Clean-room: every
+statement comes from probes we wrote (`testdata/features/activity/`), from the corpus (58 new-syntax files,
+50 usable in the publisher) and from the public language documentation used only as a list of feature names.
+
+Scope: the new activity syntax (`:action;`, `start`, `if`, `while`, `repeat`, `fork`, `split`, `switch`, swimlanes,
+`partition`, notes, arrows). The legacy syntax (`(*) --> "x"`) is another session's work (`activity-legacy/`).
+
+Related: [defaults.md](defaults.md) (palette, fonts, text widths), [oracle-svg-structure.md](oracle-svg-structure.md),
+[style-blocks.md](style-blocks.md), [sequence.md](sequence.md) (same method and conventions).
+
+## 0. Conventions
+
+- Lengths are SVG user units. `w` is a measured text width (`textLength`, omitted by the oracle for one-character
+  runs). Line heights: 12 px 14.133, 11 px 12.96, 13 px 15.311, 14 px 16.488, 16 px 18.844, 18 px 21.2.
+- A probe is cited as `ACT-nn/image`: folder `testdata/features/activity/ACT-nn-<slug>/`, source `case.puml`
+  (one `@startuml <image>` block per variant), output `official/<image>.svg`. A block the oracle rejects has no SVG;
+  `official/oracle.json` lists the error. Those blocks are deliberate cases: our parser must fail on them too.
+  Index in section 17.
+- "Exact" means every probe checked agrees to within 0.001. A "lane" is a vertical column of the flow.
+- Drawing order in the SVG: first all node shapes (start, actions, decisions, bars, partitions, notes) in the order they
+  were created by the layout, **then all connectors** (each a `line` or several `line`s, then its arrowhead `polygon`), then
+  edge label texts interleaved with their line. oracle-svg-structure.md lists attribute spelling.
+- Common shape vocabulary (all measured, ACT-02/a, ACT-01/a):
+  - Start: `ellipse` r = 10, `fill #222`, `style stroke:#222;stroke-width:1`. Stop and end: an `ellipse` r = 11 `fill none` stroke
+    `#222` 1 plus an `ellipse` r = 6 `fill #222` stroke `#222` 1 (same centre). `end` and `stop` draw the same.
+  - Action: `rect`, `rx = ry = 12.5`, `fill #F1F1F1`, `style stroke:#181818;stroke-width:0.5`; text 12 px, x = box + 10; first
+    baseline = box top + 21.602; width = text width + 20; height = 14.133 x lines + 20 (34.133, 48.266, 62.398); further lines + 14.133
+    (ACT-01/a, d, i). Lines are left aligned.
+  - Arrow: `line` stroke `#181818` width 1, then a `polygon` (tip at the end, `x-4,y-10  x,y  x+4,y-10  x,y-6`, fill `#181818`,
+    `stroke-linejoin:miter;stroke-miterlimit:10`): 10 long, 8 wide, notch 4. For a horizontal arrow rotate the same shape.
+
+## 1. Source recognition and errors (ACT-01, ACT-02)
+
+### 1.1 What makes the diagram an activity diagram
+
+A block holding `start`, `stop`, `end`, `:text;`, `if (..) then`, `while`, `repeat`, `fork`, `split`, `switch`, swimlane `|x|`, `partition`
+and similar statements is an activity diagram (corpus: `@startuml`). A diagram of only `:A;` lines is an activity diagram (ACT-01/a).
+`#pink;line:red:A;` is read as a sequence/other statement and fails with `Syntax Error?` (ACT-01/r, s).
+
+### 1.2 Errors the oracle reports
+
+| Message | Cause (probe) |
+|---|---|
+| `Syntax Error?` | `;` alone (ACT-01/h); a text line outside `:...;` (ACT-01/q); `#pink:start` (ACT-02/l); `#pink;line:red:A;` (ACT-01/r, s); `hnote`, `rnote`, `note over` (ACT-12/p, q, r); `:B|` followed by lines that never end with `;` (ACT-13/g, h) |
+| `No such color` | unknown colour in `<<#name>>` (ACT-01/y) and in arrows `-[plain]->`, `-[thickness=3]->`, `-[#nosuch]->` (ACT-10/k, m, p) |
+| `Cannot find if` | `else` inside `switch` (ACT-04/k) |
+| `Cannot find fork` | `end merge` closing a `split` (ACT-07/m; `end merge` closing a `fork` is accepted, section 8) |
+
+Not errors (they render): a missing `endif` at the end of the diagram (ACT-03/r, s: no `endif`, the diagram is closed implicitly); `start` twice or
+`start` after `stop` (ACT-02/h, k); `start` alone; `stop` alone; `end` after `stop`; `stop` or `end` without `start` (ACT-02/c-e, i); `:;` (ACT-01/n); an
+empty `while`, `repeat`, `case` or `switch` (ACT-04/i, j; ACT-05/l; ACT-06/i); a goto to an unknown label (ACT-14/d); a second `label` with the same name
+(ACT-14/e); an unknown stereotype `<<unknown>>` (ACT-13/q).
+
+### 1.3 Colour prefix syntax is ignored with a banner
+
+`#pink:A;`, `#FF0000:C;`, `#lightblue/pink:A;`, `#lightblue|pink:A;` and even `#nosuchcolor:A;` draw the action **uncoloured** (`#F1F1F1`, stroke `#181818`)
+and a warning banner at the top of the image (ACT-01/f, t, u, v; ACT-03/u; ACT-04 corpus pattern `#pink:return 422...;`). The banner has the text
+`This syntax is deprecated and the color is ignored: write ':A; <<#pink>>' instead of '#pink:A;'` (one banner line per statement, `<` written
+`&lt;`, the user's own colour spelling is copied). Banner geometry: `rect` at (13, 13), `fill #FFC`, `stroke:#FD8;stroke-width:3`, `rx=ry=2.5`, width = widest
+line + 10 (606.03 for a 596.03 wide line); each line is a 10 px `monospace` text at x = 20, first baseline y = 23.641, pitch 21.64; height
+16.641 for one line and 38.281 for two. Everything else is shifted down by the banner height + 5 (ACT-01/f: first action at y = 59.281). The canvas
+width is banner right edge + 17.97 (`ACT-01/f` 637).
+
+The accepted way to colour an action is the stereotype form (ACT-01/w):
+
+- `:A; <<#pink>>` fills the action `#FFC0CB`; `<<#pink;line:red>>` also sets the border (`stroke:#F00;stroke-width:0.5`);
+  `;text:blue` sets the text fill (`fill="#00F"`); `;line.bold` and `;line.dashed` were accepted and gave no visible change in the probe (bold is not
+  visible, as in sequence diagrams); `<<#pink|lightblue>>` gives a linear gradient fill `url(#id)`. An unknown colour name is `No such color`.
+- The same `<<...>>` suffix names a style class (`<<task>>` with `.task { }`, ACT-15/j) and, for seven keywords, a shape (section 14).
+
+## 2. Actions (ACT-01)
+
+- `:text;` is an action. The text may span lines until the `;` (ACT-01/d, i); `\n` inside is a line break (ACT-01/e). Both give the same box
+  (14.133 per extra line). A `:` inside the text is allowed (ACT-01/l); `|`, `/`, `]`, `>`, `<`, `}` inside are ordinary characters (ACT-01/p).
+- Spaces are **not trimmed**: `:  leading spaces;` is a 113.369 wide box whose text starts 7.594 (two spaces) after the padding (x = 34.807), and
+  `:trailing spaces   ;` is 115.795 wide, i.e. three trailing spaces (3 x 3.797) are in the width (ACT-01/k). Keywords are case-insensitive (`Start`, `STOP`, ACT-02/j).
+- Text is Creole: bold `**`, italic `//`, links `[[url text]]`, colours, tables, lists, `<&icon>`, `<size:n>` (ACT-16/b-e, m, n, p). `<size:20>` inside gives the
+  line the 20 px height. A link draws an `<a>` with the usual attributes and `#00F` underlined text (defaults.md section 1).
+- Vertical flow: first element top at y = 15 (ellipse) or 16 (action); then **every consecutive pair of elements is 20 apart** (bottom edge to top
+  edge of the next element, ACT-01/c: A 16-50.133, Second action 70.133, C 124.266). The arrow joins them in the lane centre.
+- Lane centre: the horizontal centre of the widest element in the lane (ACT-01/c: `Second action` is 101.012 wide at x = 16, the lane centre is 66.506,
+  A and C are centred on it). Narrower elements are centred on the lane centre (A at 52.366).
+- Canvas: `H = floor(maxBottom + 19) + 1` (190 of 228 probes exact; the rest are probes with notes, labels or branches whose `maxBottom` is
+  understated by my bounding box); `W` is about `maxRight + 20` and is exact in 81 of 213 probes with that formula. Single action (ACT-01/a): 64 x 70;
+  two actions (ACT-01/b): 65 x 124; `start; :A; stop` (ACT-02/a): 65 x 151; `start` alone: 55 x 55; `stop` alone: 57 x 57. The width rule is not
+  solved: a diagram of one action is one pixel narrower than the same action with an arrow (section 18).
+- Colour and font properties: `skinparam ActivityBackgroundColor`, `ActivityBorderColor`, `ActivityFontColor`, `ActivityFontSize` (ACT-15/l); in
+  `<style>`: `activity { BackgroundColor, LineColor, FontColor, FontSize }` (ACT-15/b). `skinparam roundCorner 0` removes `rx`/`ry` (ACT-15/p); `shadowing true` has no
+  visible effect here.
+
+## 3. start, stop, end, detach, kill (ACT-02, ACT-11)
+
+- `start`: the start ellipse; `stop` and `end`: the end ring. Position: first at the top. Edge `start` to the next element 20 long (35 -> 55).
+- A flow that ends without `stop` simply stops after the last element; `H` follows `maxBottom`.
+- `detach` and `kill` after an action draw **nothing** in the probes (ACT-11/a, b: only the action and the edge into it); the canvas ends 20 below the action. Inside
+  a branch the detached branch is drawn without its outgoing edge and the other branch continues; the detached branch's boxes may move up beside the decision
+  rather than below it (ACT-11/c: action `A` at y = 49.934, right of the decision; `B` below at y = 103.478). `end` inside a branch: the branch has no ring in the
+  probes (ACT-11/g-i were rendered but not measured beyond that).
+- `stop` inside a branch: the branch is closed with its own ring and the other branch continues to the join (ACT-11/i, ACT-03/k).
+
+## 4. if / elseif / else (ACT-03)
+
+Grammar accepted: `if (cond) then (label)`, `if (cond) is (label) then`, `if (cond) then` (no label), `else (label)`, `else`, `elseif (c) then (l)`, `endif`, `end if`,
+`if (cond)` alone (ACT-03/q), `if () then (yes)` (empty condition, ACT-03/n), `\n` in the condition (ACT-03/m), colour stereotype inside branches (ACT-03/u), a missing
+`endif` (ACT-03/s), an empty `then` branch (ACT-03/j).
+
+### 4.1 The condition shape (default `conditionStyle inside`)
+
+A flat hexagon, `fill #F1F1F1`, `style stroke:#181818;stroke-width:0.5`, drawn as a `polygon` of six points:
+`(x+12, y) (x+12+w, y) (x+24+w, y+12) (x+12+w, y+24) (x+12, y+24) (x, y+12)` where `w` is the width of the condition text at 11 px (`Cond?` w = 32.758 gives a
+56.758 wide hexagon) and the height is always 24. The text is 11 px at x + 12, baseline y + 16.157. A condition with `\n` has more lines (ACT-03/m, hexagon
+taller; not fitted). `skinparam conditionStyle diamond` gives a 24 x 24 diamond with the text **above** it (ACT-15/v); `inside` is the default (ACT-15/u).
+
+### 4.2 Two branches (`then` and `else`, both non empty) - fitted on ACT-03/a, f, g, i, k, l, o, t
+
+- Branch lanes are the two columns of the content of each branch. Their lane centres are `c1` and `c2`. The condition hexagon and the join diamond are
+  centred on `(c1 + c2) / 2`. The edge into the hexagon is the normal 20 long one from the previous element.
+- `c2 - c1 = max(hexagonWidth + 20, w1/2 + w2/2 + 20)` where `w1`, `w2` are the lane widths (widest element in each branch, e.g. 50.68 and 205.953 in ACT-03/f:
+  gap between the two lanes exactly 20). In ACT-03/a the hexagon (56.758) decides: lanes 76.758 apart; in ACT-03/i (hexagon 194.21) 214.21 apart; in ACT-03/f the lanes
+  decide.
+- Branch edges: from the hexagon's left tip `(x, y+12)` a `line` horizontally to `c1`, a vertical `line` down to the top of the first branch element (arrowhead
+  there); right branch likewise from the right tip. Vertical distance hexagon bottom to the first branch element top: 10 (ACT-03/a: hexagon bottom 79, action top 89).
+  Branch labels (11 px): the left label is right aligned and ends at the left tip (`yes`: x = tip x - label width, ACT-03/a 22.657 = 40.14 - 17.483), the right label starts at the
+  right tip x (`no` at x = 96.898); both baselines are hexagon top + 9.68 (64.68).
+- Branch content: the normal flow (20 gaps) in each lane, left branch first. Lanes top at the same y (hexagon bottom + 10).
+- Join: a diamond (24 x 24, `fill #F1F1F1`, stroke `#181818` 0.5) whose **top is 6 below the bottom of the lower branch** (centre 18 below it; ACT-03/a: action bottom 123.133,
+  diamond y 129.133 to 153.133, centre 141.133). Each branch edge leaves its last element's bottom centre, goes straight down to the diamond's centre y, turns toward
+  the diamond and ends with a horizontal arrowhead on the diamond's side tip. The shorter branch's vertical edge is longer (ACT-03/g). The next element is 20 below the diamond.
+- If both branches are `stop`ped (ACT-03/k) the diamond is still drawn when only one branch ends.
+- `skinparam conditionEndStyle hline` replaces the diamond by joining the branches without a shape (ACT-15/w: the next element is 12 higher: the ring at 172.133 instead of 184.133);
+  `diamond` is the default (ACT-15/x).
+- Colours: `skinparam ActivityDiamondBackgroundColor`, `ActivityDiamondBorderColor`, `ActivityDiamondFontColor` and `<style> diamond { BackgroundColor, LineColor }` colour **both** the
+  hexagon and the join diamond (ACT-15/c, m).
+- Fits (exact): ACT-03/a canvas 141 x 215; ACT-03/f 312 x 269; ACT-03/g 145 x 323; ACT-03/i 279 x 215.
+
+### 4.3 `if` without `else` (ACT-03/b, q) and with `elseif` (ACT-03/c, o)
+
+- `if (Cond?) then (yes) :A; endif` (ACT-03/b): the `then` branch runs **straight down** from the hexagon's bottom centre; its label `yes` is at (x + 4, line start + 10.635) to the
+  right of that edge; the first branch element is 24.478 below the hexagon (103.478 vs hexagon bottom 79). The `else` path is a line from the right tip `+12` right, down to
+  the join diamond's centre level, then left to the diamond's right tip (arrowhead). The lane centre of the main column is the hexagon centre; the join diamond is below the `then` branch
+  (its top 6 below the last element). The empty else path adds `12 + ...` to the canvas width (ACT-03/b 128 x 243).
+- `elseif` (ACT-03/c, o): the hexagons of the conditions are laid **side by side** (first at x = 25, second 20 to its right: hexagon 1 right tip 73, hexagon 2 left tip 93, a horizontal edge
+  with arrowhead between them), each `then` branch runs straight down from its own hexagon, the `else` branch from the last hexagon's right tip down. All branches end in one
+  join diamond below the lowest (ACT-03/c: three branch bottoms at 146.088, 146.088, 142.61; the join drawn as a horizontal line at y = 166.088 from the first to the last branch
+  and an edge down to the next element). Heights: the `yes`/`maybe` labels sit below their hexagons (x = hexagon centre + 4, y = hexagon bottom + 10.635); `no` (else) right of the last
+  hexagon tip. Only measured on two probes; treat as a worked example, not a formula.
+- A nested `if` inside a branch (ACT-03/d, p): the inner hexagon/branches are laid out as a flow inside the branch lane; the outer lane widths are the inner structure widths. Positions
+  are measured but not fitted (section 18).
+
+## 5. switch / case (ACT-04)
+
+- `switch (T)` draws the same hexagon (11 px text); every `case (label)` is a vertical branch below it, in source order from left to right. Worked example ACT-04/a (three cases `one`, `two`, `three`, one action each): hexagon
+  59.852 to 111.298 (width 27.446 + 24) at y 55; branch actions at x = 16, 65.177, 117.974, all at y = 114.91; lane centres 30.14, 78.628, 132.126; join diamond centre (85.575, 181.043) which is also the hexagon centre.
+  The hexagon centre is **not** the mean of the lane centres (81.13), the rule is not understood.
+- Edges: the first and last cases leave the hexagon's side tips (`line` to the lane centre, then down, ACT-04/a: `59.852,67 -> 30.14,67 -> 30.14,114.91`), the middle case leaves the bottom centre with a jog
+  (`85.575,79 -> 85.575,90.97 -> 78.628,90.97 -> 78.628,114.91`). Case labels are 11 px texts centred on the branch's vertical line just above the branch element (`one`, `three`: baseline 95.112; the middle one 96.112).
+- Join: a diamond drawn as `85.575,169.043 85.575,169.043 97.575,181.043 85.575,193.043 85.575,193.043 73.575,181.043` (24 high); each case ends with an edge from its last element down to the diamond's centre
+  level and horizontally into its tip; the middle case goes to the diamond's top (`78.628,149.043 -> 154.043 -> 85.575,154.043 -> 169.043`). The next element is 20 below the diamond.
+- Two cases (ACT-04/b): the branch actions are at y = 121.955 (42.955 below the hexagon) and both leave from the side tips; canvas 151 x 252. Three cases: 180 x 255. `case ()` (empty label) and a case without actions render
+  (ACT-04/c, j). The geometry beyond these two probes is not fitted (section 18).
+
+## 6. repeat (ACT-05)
+
+- `repeat` ... `repeat while (cond) is (yes) not (no)`: an opening 24 x 24 diamond `(x, 55)..(x, 79)` right under the previous element, the body below it (20 gap), the closing hexagon with
+  the condition text (ACT-05/a). The back edge leaves the hexagon's right tip `+12` right (label `yes` right of the tip, 4 above the line: `x = tip x + 0`, baseline hexagon centre - 2.32), goes up to the opening
+  diamond's centre level and left into the diamond's right tip (arrowhead). `repeat while` without a condition draws the closing diamond only (ACT-05/f, not measured). Exit below the hexagon with
+  20 gap and no label in the probes (the `not (no)` label was written in ACT-05/b but not measured).
+- `repeat :Start action;` (ACT-05/c): the first action replaces the opening diamond (box at y = 55, 20 below `start`); the back edge returns into the right edge of this action at its vertical centre
+  (`114.322,72.066 -> 102.322,72.066`, arrowhead). The body is 20 below that action.
+- `backward :Back;` (ACT-05/d, m): an extra action drawn to the right of the loop body, level with the first body element (ACT-05/d: body A at x = 39.009..67.288, `Back` at x = 105.296, y = 99); the back edge goes
+  hexagon right tip -> right to the centre x of `Back` (128.641), up to its bottom edge, then from its top edge up to the opening diamond's level (y = 67) and left into the diamond's right tip (arrowhead).
+- `break` inside `repeat` or `while` is accepted (ACT-05/k, ACT-06/g); `repeat` nested (ACT-05/h) and with an `if` inside (ACT-05/j) render.
+- Fits (exact): ACT-05/a canvas 128 x 239; ACT-05/c 149 x 249; ACT-05/d 171 x 249.
+
+## 7. while (ACT-06)
+
+- `while (cond) is (yes)` ... `endwhile (no)` (ACT-06/a, exact coordinates): hexagon (40 to 96.296, y 55 to 79) on the lane centre (68.148); `yes` (11 px) at x = lane centre + 4, baseline hexagon bottom + 10.635 (89.635); body below (A at y = 115.955,
+  i.e. 36.955 under the hexagon); **without** the `is (yes)` label the body is 20 below (ACT-06/b: 99).
+- Loop back: from the body's last element bottom (150.088) 10 down, right to `hexagon right tip + 12` (108.296), up to the hexagon's centre level (67) and left into the right tip (arrowhead).
+- Exit: from the left tip (40, 67) left to x = 29 and down; the label `no` (11 px) is right aligned ending at the tip (x = 26.417) with baseline 64.68. The element after the loop (here the end ring, centre (29, 114)) is placed in that exit lane
+  **beside the loop body** (its top is 24 below the hexagon, not below the body); the canvas height follows the loop-back edge (193 = 160.088 + ~33).
+  This is not a simple flow layout; ACT-06/a-d, h are the references (section 18).
+- `backward` in `while` (ACT-06/e), nested while (ACT-06/f), `end while` (ACT-06/k), `not (done)` (ACT-06/j) render.
+
+## 8. fork and split (ACT-07)
+
+- `fork` / `fork again` / `end fork`: a **bar** `rect`, 6 high, `fill #555`, `stroke:#555;stroke-width:1`, `rx=ry=2.5`, 20 below the previous element (y = 55) and a second bar 20 below the longest branch (ACT-07/a: bars at y = 55 and
+  135.133, branches 81 to 115.133). Branch tops are 20 below the top bar's bottom (61 -> 81). Each branch is a lane: its edge leaves the bar at the lane centre (a vertical `line` 20 long + arrowhead).
+  Bar width = lanes span + 24 (12 each side: ACT-07/a bar x = 16, 107.182 wide, lanes from x = 28 to 111.181).
+- Lane spacing: with **two** lanes the lanes are separated by 28 (ACT-07/a: A right 56.279, B left 84.279; ACT-07/d: 28); with **three** lanes by 10 (ACT-07/b: 10, 10); with a very wide lane by 10 (ACT-07/j: 10).
+  The two-lane value 28 versus the three-lane value 10 is not explained (section 18). The next element after the join bar is 20 below it; the bar centre is the diagram lane centre.
+- A fork with one branch (ACT-07/k) is a 52.279 wide bar pair around the single lane. Nested forks (ACT-07/n) and an `if` inside a branch (ACT-07/q) render.
+- `end fork {and}` / `{or}`: the text `{and}` (11 px, `w` 26.979) is drawn right of the closing bar (x = bar right + 5, baseline bar y + 4.16) (ACT-07/g, h).
+- `end merge` after a `fork` draws **no closing bar**: the branches' edges end in the next element (ACT-07/c, ring at 180.133). After a `split`: error.
+- `split` / `split again` / `end split` (ACT-07/e, f, p): no bars. A `line` stroke 1.5 spans from the first to the last lane centre at y = 55 (the top "bar") and another at the bottom of the longest branch + 20; branch
+  edges start 1.5 below the top line (y = 56.5) and the edge after the join starts 1.5 below the bottom line. Lane spacing is again 28 for two lanes and 10 for three (ACT-07/e, f).
+- `detach` inside split branches (ACT-07/o) renders.
+- Fits: ACT-07/a canvas 143 x 203; ACT-07/b 163 x 203; ACT-07/e 120 x 191; ACT-07/g 176 x 203 (the `{and}` label widens the canvas).
+
+## 9. Swimlanes (ACT-08)
+
+- `|Name|` switches lane; `|#colour|Name|` colours it (the colour covers the lane's header and body; later `|Name|` without the colour keeps it, ACT-08/n). Lanes are created in order of first appearance and drawn left to right in that order; a lane
+  holding no element still takes its width (ACT-08/g: lane `L2` holds only `stop`... it is 31 wide, title driven). `start` belongs to the lane named before it.
+- Drawing: a header band `rect` (x = 20, y = 17.297, width = all lanes, height 21.199 per header line, `fill none`) and, when lanes are coloured, one `rect` per coloured lane from the header top to the
+  bottom (fill = colour, `stroke` same colour 1). Lane separators are vertical `line`s at the lane boundaries (x = 20, then each lane right edge) from y = 17.297 to the bottom of the content, `stroke:#000;stroke-width:1.5`
+  (the lane lines are black, not `#181818`). Lane title: `text`, **18 px**, centred in the lane, first baseline y = 34.699 (second line + 21.199, ACT-08/i).
+- Lane width = max(title width + 10, content width + 12) - the content starts 6 right of the lane's left line; the right padding was 4.0 to 5.55 (ACT-08/e: 4.0; ACT-08/d, g: 4.86, 5.549; not
+  understood). Content flows are as usual, with the first element 5 below the header band (first element top 43.496 = band bottom 38.496 + 5, start ellipse r = 10).
+- A transition between lanes is drawn as an elbow edge: from the source element's bottom centre down 5, horizontally to the target's centre x, down to the target's top (ACT-08/a: `51.635,117.629 -> 122.629 -> 114.179,122.629 -> 137.629`).
+  The next element in another lane is still 20 below the previous element's bottom (137.629 = 117.629 + 20). Edges back to a lane use the same shape mirrored.
+- Content x centre per lane is the lane centre +0.2 to +0.6 (51.635 vs 51.06 for ACT-08/a): not understood.
+- `W = ceil(lastLaneRightLine + 27.8)` (ACT-08/a 173, c 235, d 294, e 347, g 118, i 220); `H = ceil(bottom + 20)` where bottom is the end of the lane lines (the last element's bottom).
+- `skinparam SwimlaneTitleBackgroundColor` fills the title band (ACT-15/r), `SwimlaneTitleFontColor` colours titles; `SwimlaneBorderColor` was not seen to act (ACT-15/r); `<style> swimlane { BackgroundColor pink; LineColor red }` colours the first
+  lane's band and **all** lane separators red (ACT-15/f).
+- Fits (exact): ACT-08/a 173 x 288; ACT-08/b 173 x 234; ACT-08/g 118 x 180; ACT-08/i 220 x 255.
+
+## 10. partition, group, package, rectangle, card (ACT-09)
+
+- `partition Name {` ... `}` draws a frame `rect` (no radius, `fill none`, `stroke:#000;stroke-width:1.5`) around its content with a tab: a `path` `M tabRight,top L tabRight,top+9.488 L tabRight-10,top+19.488 L left,top+19.488`
+  (stroke `#000` 1.5, `fill none`); tab right = left + title width + 10; the title is regular weight 14 px at x = left + 3, first baseline = top + 14.535 (ACT-09/a, b).
+- Frame: left = lane left - 10 (x = 16 for content at 26), top = previous element bottom + 10 (start bottom 35 -> 45); content (first element top) = frame top + 36.488 (tab 19.488 + 17); frame bottom = last element bottom + 12 (ACT-09/a: frame height 136.754 for two
+  actions). Width = max(content + 20, title width + 15). The edge from the previous element to the first element crosses the frame border (one 20 + 26.488 long edge, ACT-09/a).
+- Elements after the partition are 20 below the frame bottom (ACT-09/b).
+- Keywords: `group` is the same shape and a banner `Missing '{': write 'group G {' and close it with '}'` + `'end group' is deprecated: close the group with '}' instead` when written with `end group` (ACT-09/c); `package` draws a folder:
+  polygon `25,45 46.921,45 53.921,67.488 73.279,67.488 73.279,135.621 25,135.621` with a line under the tab, content offset 10 further right (ACT-09/d); `rectangle` draws a plain frame with the title centred at the top (no tab, height +8, ACT-09/e); `card` draws
+  a frame with a line under a centred title (ACT-09/k).
+- Colour: `partition #pink P {` fills the frame; `partition "P" #lightblue {` also accepted; `#pink;line:red` was not an error (ACT-09/f, l, q; q renders).
+- Nested partitions (ACT-09/g): the inner frame is 10 inside the outer, outer top tab then inner tab 29.941 below. A partition containing `if` (ACT-09/h), two partitions in a row (ACT-09/i), an empty partition (ACT-09/j), `stop` inside (ACT-09/p), `start` inside (ACT-09/s) render.
+- `<style> partition { BackgroundColor; LineColor }` and `skinparam PartitionBackgroundColor`, `PartitionBorderColor` (ACT-15/e, o).
+- Fits: ACT-09/a 84 x 243; ACT-09/b 188 x 244; ACT-09/g 109 x 231.
+
+## 11. Notes (ACT-12)
+
+- `note right: text` or `note right` ... `end note`, `note left`, plain `note` (no side = right, ACT-12/k), `floating note left|right`. `hnote`, `rnote`, `note over` are **errors** (ACT-12/p, q, r).
+- Attached note (`note right`): a `path` for the body with a pointer `M x,top L x,cy-4 L x-20,cy L x,cy+4 L x,bottom L x+w,bottom L x+w,top+10 L x+w-10,top L x,top` (fold of 10 at the top right, `fill #FEFFDD`,
+  `stroke:#181818;stroke-width:0.5`) and a second `path` for the fold. Geometry (ACT-12/a): the body's left `x` is 20 right of the action's right edge (44.279 + 20 = 64.279), width = text width + 21, height = 15.311 x lines + 10 (25.311 for one line,
+  40.622 for two), vertically centred on the action centre (action y 55..89.133, centre 72.066, note 59.411..84.722). Text 13 px at x + 6, first baseline top + 17.568. The pointer tip touches the action's edge at its centre.
+  A left note (ACT-12/b) mirrors it: body right edge 20 left of the action's left edge; the diagram shifts right (the note box starts at x = 15).
+- A note taller than the action pushes the next element down by half the excess on each side (ACT-12/c: two lines, 40.622 vs 34.133: gap to the next element 23.244 instead of 20). A note shorter than the action changes nothing.
+- `floating note right: t` (ACT-12/d): the same box without a pointer and only 10 right of the action (x = 54.279), vertically centred on it.
+- Notes on `start` (ACT-12/f), `stop` (ACT-12/g), in branches (ACT-12/h), in loops (ACT-12/s), two notes on one action (ACT-12/l, m), Creole in notes (ACT-12/i), a coloured note `note right #pink: t` (ACT-12/j), several lines (ACT-12/t) all render; positions follow the same rule relative to
+  the element. The canvas grows to `noteRight + 20`.
+- `skinparam NoteBackgroundColor`, `NoteBorderColor` and `<style> note { BackgroundColor }` act (ACT-15/g, s).
+
+## 12. Arrows and labels (ACT-10)
+
+- `-> label;` puts a label on the next edge: 11 px at x = line + 4, the edge gets longer: A bottom 89.133, label edge 41.275 long (ACT-10/a: next element 41.275 below instead of 20; the label baseline is 21.455 below A's bottom). Several lines are allowed (ACT-10/i).
+  `-->` and `->` without text are the plain edge (ACT-10/h, n).
+- `-[#red]->`: line and arrowhead fill and stroke `#F00` (ACT-10/b). `-[dashed]->`: stroke width 1.5, `stroke-dasharray:7,7`; `-[dotted]->`: 1.5, `1,3`; `-[bold]->`: stroke width 2 (ACT-10/c-e). Combined `-[#blue,bold]->`, `-[#green,dashed]->` work
+  (ACT-10/g, j, o). `-[hidden]->`: the edge is not drawn and the elements it joins are 20 apart without it (ACT-10/f: no `line`, B at y = 109.133). Unknown option words and `thickness=` are `No such color` (ACT-10/k, m, p).
+- Creole in labels: `<color:red>` and `**bold**` accepted (ACT-10/q). An arrow statement inside a branch labels the first edge of the branch (ACT-10/l).
+- `skinparam ArrowColor red` and `<style> arrow { LineColor; LineThickness }` restyle every edge (line, arrowhead fill and stroke, thickness 3 gives `stroke-width:3`, arrowhead stroke stays 1, ACT-15/d, n).
+
+## 13. label, goto, connectors (ACT-14)
+
+All forms render (no error): `label L` / `goto L`, `(A)` connectors, undefined labels, duplicate labels. Measured:
+
+- A connector `(A)` is a circle: `ellipse` r = 10, `fill #F1F1F1`, `stroke:#181818;stroke-width:0.5`; its letter is drawn as a **vector `path`** (fill `#000`), not as text (ACT-14/c). Elements join it with ordinary edges (20 gaps).
+- `label` draws nothing visible; `goto` draws an extra line along the lane (ACT-14/a: a vertical line from y = 40 to 109.133 through the action). The exact routing of goto edges was not understood (section 18). The two labelled forms with a branch (ACT-14/b) lay the
+  decision and branches as usual, with the goto branch ending after a short stub.
+
+## 14. Shapes by stereotype (ACT-13)
+
+- SDL end characters (`:text|`, `:text<`, `:text>`, `:text/`, `:text]`, `:text}`) are **not recognised** by this oracle: the line is continued until a `;` appears (ACT-13/a-f render `A|` and `:B` as the two lines of one action; ACT-13/g, h fail with
+  `Syntax Error?` because no `;` comes). The corpus files of IHE/ITI.Finance are oracle errors for this reason.
+- The same shapes exist as stereotypes after the `;`: `:A; <<input>>`, `<<output>>`, `<<procedure>>`, `<<load>>`, `<<save>>`, `<<continuous>>`, `<<task>>` (ACT-13/i-p). For text width `t` (8.279 for `A`), height `h` = 34.133, top-left (x, y), text at x + 10:
+  - `input`: polygon `x,y  x+t+30,y  x+t+20,y+h/2  x+t+30,y+h  x,y+h`  (a notch at the right; `t + 30` wide)
+  - `output`: polygon `x,y  x+t+20,y  x+t+30,y+h/2  x+t+20,y+h  x,y+h`  (an arrow point at the right)
+  - `procedure`: plain `rect` without radius (same size as an action, ACT-13/l)
+  - `load`: parallelogram `x,y  x+t+10,y  x+t+20,y+h  x+10,y+h` (ACT-13/m: `25,55 43.279,55 53.279,89.133 35,89.133`)
+  - `save`: parallelogram `x+10,y  x+t+20,y  x+t+10,y+h  x,y+h` (ACT-13/n: `35,55 53.279,55 43.279,89.133 25,89.133`)
+  - `continuous`: a `path` with two curved sides (`M20,55 L15,72.066 L20,89.133 M38.279,55 L43.279,72.066 L38.279,89.133`)
+  - `task`: plain `rect` without radius (ACT-13/p, ACT-15/j).
+  All have `fill #F1F1F1`, stroke `#181818` 0.5 and the text at x + 10; the shapes are 20 to 30 wider than the plain action and the lane is centred on them (ACT-13/j-p).
+- An unknown stereotype changes nothing (ACT-13/q). Two stereotypes: the first one wins (ACT-13/r). A multi line action with `<<input>>` grows the polygon height (ACT-13/s).
+
+## 15. Styles and skinparams (ACT-15)
+
+`<style>` selectors that acted (details in [style-blocks.md](style-blocks.md)): `activityDiagram { BackgroundColor }` (paints the whole canvas **and** the start ellipse, actions and stop disc: the colour is inherited by everything, ACT-15/a), `activity { BackgroundColor, LineColor, FontColor, FontSize }`
+(ACT-15/b), `diamond { BackgroundColor, LineColor }` (ACT-15/c), `arrow { LineColor, LineThickness }` (ACT-15/d), `partition { BackgroundColor, LineColor }` (ACT-15/e), `swimlane { BackgroundColor, LineColor }` (ACT-15/f), `note { BackgroundColor }` (ACT-15/g), `.task { }` for `<<task>>` (ACT-15/j),
+`start { BackgroundColor }` colours the start ellipse fill (ACT-15/i); `end { }` did not touch the stop ring; `fork { BackgroundColor red }` did not change the bars (ACT-15/k; use `skinparam ActivityBarColor`).
+`element { MinimumWidth 150 }` (used by ch-vacd) makes every action 150 wide, centred on the lane (ACT-15/h: boxes 16 to 166, lane centre 91).
+
+Skinparams that acted: `ActivityBackgroundColor`, `ActivityBorderColor`, `ActivityFontColor`, `ActivityFontSize` (ACT-15/l), `ActivityDiamondBackgroundColor`, `ActivityDiamondBorderColor`, `ActivityDiamondFontColor` (ACT-15/m), `ArrowColor` (line, arrowhead fill and stroke), `ActivityStartColor green` (start fill `#008000`; the
+stop ring unchanged by `ActivityEndColor`), `ActivityBarColor`, `PartitionBackgroundColor`, `PartitionBorderColor` (ACT-15/n, o), `roundCorner 0` (ACT-15/p), `defaultFontName`/`defaultFontSize` (ACT-15/q), `SwimlaneTitleBackgroundColor`, `SwimlaneTitleFontColor` (ACT-15/r), `NoteBackgroundColor`, `NoteBorderColor` (ACT-15/s),
+`conditionStyle` and `conditionEndStyle` (section 4). `monochrome true` changed nothing visible (ACT-15/t); `shadowing true` changed nothing visible on activity shapes (ACT-15/p).
+
+## 16. Page level and furniture (ACT-16)
+
+- `title T` (bold 14 px): in ACT-16/a the 58.126 wide `My Title` is at x = 20 in a 100 wide canvas, baseline y = 33.535, and the flow is shifted down by 76.488 (first action at y = 92.488 instead of 16); the horizontal centring rule is not measured.
+  With header, title and caption (ACT-16/f): header 10 px `#888` (y = 19.668), title baseline 46.313, caption 14 px centred below the flow (y = 204.934); the flow starts 89 down. Legend: `#DDD` rect, 7.5 radius, below the flow (ACT-16/g). Same furniture rules as defaults.md section 5.
+- `scale 2` multiplies every coordinate, stroke width, font size and radius by 2 (ACT-16/j: 130 x 302; `rx` 25, font 24); `scale 800 width` gave a factor 4 (260 x 604, ACT-16/k; the factor is not 800/65); `scale max 100 width` did not scale a 65 wide diagram (ACT-16/l). The numbers are written already scaled, no `transform`.
+- `skinparam svgDimensionStyle false` removes `width`, `height`, `style` from the root (ACT-16/o).
+- Links in conditions and labels (`[[url text]]`) render as links (ACT-16/h); a Creole table inside an action (ACT-16/p) and `<&icon>` (ACT-16/m) render.
+
+## 17. Probe index
+
+| Case | Probes | Rows |
+|---|---|---|
+| `activity/ACT-01-actions` | a-y (h, q, r, s, y are errors) | ACT-01, ACT-16 |
+| `activity/ACT-02-start-stop` | a-l (l is an error) | ACT-02 |
+| `activity/ACT-03-if` | a-u | ACT-03 |
+| `activity/ACT-04-switch` | a-j (k is an error) | ACT-04 |
+| `activity/ACT-05-repeat` | a-m | ACT-05 |
+| `activity/ACT-06-while` | a-k | ACT-06 |
+| `activity/ACT-07-fork-split` | a-q (m is an error) | ACT-07 |
+| `activity/ACT-08-swimlanes` | a-o | ACT-08 |
+| `activity/ACT-09-partition-group` | a-s | ACT-09 |
+| `activity/ACT-10-arrows` | a-q (k, m, p are errors) | ACT-10 |
+| `activity/ACT-11-detach-kill` | a-i | ACT-11 |
+| `activity/ACT-12-notes` | a-t (p, q, r are errors) | ACT-12 |
+| `activity/ACT-13-sdl-shapes` | a-s (g, h are errors) | ACT-13 |
+| `activity/ACT-14-label-goto` | a-g | ACT-14 |
+| `activity/ACT-15-style-skinparam` | a-x | ACT-15 |
+| `activity/ACT-16-title-links-creole` | a-p | ACT-16 |
+
+## 18. Not measured or not understood
+
+- The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d, p) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
+- Vertical branch geometry for `if` without `else`: the first branch element is 24.478 (label `yes`) or 32.955 (when elseif exists) below the hexagon and the formulas are only fitted on those probes.
+- `while`: the position of the element after the loop (exit lane) is read from three probes; `repeat while` without a condition; the exit label `not (no)`.
+- `switch` branch geometry (tops 35.9 to 54.955 below the hexagon depending on the case count) and the middle case jog.
+- Two-lane (28) versus three-lane (10) spacing in `fork` and `split`.
+- Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `fork`, plus `partition`, plus notes (ACT-08/f, o render, not fitted).
+- `goto`/`label` routing; `end` and `kill` in branches; `skinparam SwimlaneBorderColor`; shadows; `monochrome`; `handwritten`; themes (`!theme` appears in 2 corpus activity files).
+- Colour of notes attached to partitions, `legend` inside swimlanes, `<style>` `title`, `header`, `footer`, `caption`.
