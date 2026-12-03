@@ -88,6 +88,17 @@
    "t2": true,
    "t3": true
   },
+  "EEHRxF/logical-model/input/images-source/dispense.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "EEHRxF/logical-model/input/images-source/imgManifest_CIM.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -146,6 +157,39 @@
   "EEHRxF/logical-model/input/images-source/labReport_simplified.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "EEHRxF/logical-model/input/images-source/laboratory_report.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "EEHRxF/logical-model/input/images-source/observation_microbiology.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "EEHRxF/logical-model/input/images-source/prescription.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -319,6 +363,72 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/cz-ems/input/images-source/emsAttach-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/cz-ems/input/images-source/emsAttach-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/cz-ems/input/images-source/emsBody-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/cz-ems/input/images-source/emsBody-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/cz-ems/input/images-source/emsHead-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/cz-ems/input/images-source/emsHead-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "HL7-cz/cz-ems/input/images-source/header-mindmap-cs.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -333,6 +443,28 @@
   "HL7-cz/cz-ems/input/images-source/header-mindmap.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/elp/input/images-source/elpBody-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/elp/input/images-source/elpBody-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -361,6 +493,28 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7-cz/elp/input/images-source/elpHead-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/elp/input/images-source/elpHead-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7-cz/elp/input/images-source/elpHead_CIM-cs.plantuml": {
@@ -399,6 +553,171 @@
   "HL7-cz/elp/input/images-source/elp_CIM.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/AdmissionEvaluation-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/AdvanceDirectives-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/Alerts-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/Attachment-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/BirthSummary-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/FunctionalStatus-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/HospitalDischargeReport-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/HospitalStay-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/InPatientEncounter-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/MedicationSummary-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/ObjectiveFindings-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/PatientHistory-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/PatientHistoryEhn-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/hdr/input/images-source/PlanOfCare-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -528,6 +847,50 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/img-order/input/images-source/imgOrderAttach-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img-order/input/images-source/imgOrderAttach-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img-order/input/images-source/imgOrderBody-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/img-order/input/images-source/imgOrderBody-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7-cz/img-order/input/images-source/imgOrderBody_CIM-CZ.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -548,6 +911,28 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7-cz/img-order/input/images-source/imgOrderHead-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img-order/input/images-source/imgOrderHead-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7-cz/img-order/input/images-source/imgOrderHead_CIM-CZ.plantuml": {
@@ -594,6 +979,50 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/img/input/images-source/imgReportAttach-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img/input/images-source/imgReportAttach-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img/input/images-source/imgReportBody-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/img/input/images-source/imgReportBody-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7-cz/img/input/images-source/imgReportBody_CIM-cs.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -614,6 +1043,28 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7-cz/img/input/images-source/imgReportHead-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/img/input/images-source/imgReportHead-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7-cz/img/input/images-source/imgReportHead_CIM-cs.plantuml": {
@@ -652,6 +1103,149 @@
   "HL7-cz/img/input/images-source/imgReport_CIM.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Attachment-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Attachment-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Body-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Body-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Header-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/FT-Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Attachment-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Attachment-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Body-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Body-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Header-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/k-order/input/images-source/K-Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -704,6 +1298,72 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/ps/input/images-source/PS_Alerts-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_Attachements-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_CarePlan-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_HealthIssues-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_HealthStatusInfo-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7-cz/ps/input/images-source/PS_HistorieTehotenstvi.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -718,6 +1378,28 @@
   "HL7-cz/ps/input/images-source/PS_Hlavicka.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_MedicationSummary-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_PatientProvidedData-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -748,9 +1430,53 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/ps/input/images-source/PS_PregnancyHistory-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_PresentedForm-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "HL7-cz/ps/input/images-source/PS_Prilohy.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_Result-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/ps/input/images-source/PS_SocialHistory-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -825,6 +1551,17 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/ps/input/images-source/PS_map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7-cz/ps/input/images-source/ps-body-mindmap-cs.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -880,6 +1617,28 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/szz/input/images-source/szz-ezz-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/szz/input/images-source/szz-ezz-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7-cz/szz/input/images-source/szz-mindmap-cs.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -902,6 +1661,50 @@
    "t2": true,
    "t3": true
   },
+  "HL7-cz/szz/input/images-source/szz-scr-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/szz/input/images-source/szz-scr-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7-cz/szz/input/images-source/szzHead-map-cs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7-cz/szz/input/images-source/szzHead-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "HL7/CardX-CIED/input/images-source/connectivity-sequence.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -911,6 +1714,28 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7/Vulcan-schedule-ig/input/images-source/def-ref.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/Vulcan-schedule-ig/input/images-source/form-hierarchy.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7/cgm/input/images-source/flow.plantuml": {
@@ -1067,9 +1892,42 @@
    "t2": true,
    "t3": true
   },
+  "HL7/dicom-sr/input/images-source/dicom_sr_device.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/dicom_sr_measurement_report_inheritance_alternate.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "HL7/dicom-sr/input/images-source/dicom_sr_measurement_report_inheritence_sequence.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7/dicom-sr/input/images-source/dicom_sr_resource_relationships.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 1,
    "rendered": true,
@@ -1290,6 +2148,39 @@
   "HL7/fhir-cow-ig/input/images-source/ex8-nutrition-order.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-cow-ig/input/images-source/group-dependentrequests.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-cow-ig/input/images-source/group-groupedrequests.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-cow-ig/input/images-source/group-independentrequests.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -1537,6 +2428,17 @@
    "rendered": true,
    "t0": true,
    "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "HL7/fhir-gender-harmony/input/images-source/2023genderharmony.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
    "t2": false,
    "t3": true
   },
@@ -1826,6 +2728,17 @@
    "t2": true,
    "t3": true
   },
+  "HL7/fhir-radiation-dose-summary-ig/input/images-source/archi.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/fhir-radiation-dose-summary-ig/input/images-source/seq-simplified.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -1989,6 +2902,17 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-saner/input/images-source/Model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "HL7/fhir-saner/input/images-source/transaction-1-seq.plantuml": {
@@ -2277,6 +3201,61 @@
    "t2": true,
    "t3": true
   },
+  "HL7/fhir-spl/input/images-source/EstablishmentRegistrationLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-spl/input/images-source/GDUFAFacilityIdentificationLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-spl/input/images-source/LabelerCodeRequestLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-spl/input/images-source/ProductSubmissionDocumentLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-spl/input/images-source/SubmittedMedicationLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/fhir-subscription-backport-ig/input/images-source/channel-email.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -2423,6 +3402,17 @@
   "HL7/fhir-symptoms-ig/input/images-source/SymptomDiagnosis.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/fhir-symptoms-ig/input/images-source/SymptomLogicalModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -2662,6 +3652,17 @@
    "t2": true,
    "t3": true
   },
+  "HL7/imaging-service-request-ig/input/images-source/CreateMWL.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "HL7/imaging-service-request-ig/input/images-source/imaging_service_request_workflow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -2671,6 +3672,28 @@
    "t0": true,
    "t1": true,
    "t2": false,
+   "t3": true
+  },
+  "HL7/imaging-service-request-ig/input/images-source/mwl_information_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "HL7/phd/input/images-source/acom-observations.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
    "t3": true
   },
   "HL7/smart-app-launch/input/images-source/overview-app-launch.plantuml": {
@@ -3300,6 +4323,50 @@
    "t2": true,
    "t3": true
   },
+  "IHE-Germany/ITI.XDS.VS/input/images-source/explanation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE-Germany/ITI.XDS.VS/input/images-source/metadata.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "IHE-Germany/ITI.XDS.VS/input/images-source/submissionset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE-Germany/fachbereich/input/images-source/info_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE-Germany/fachbereich/input/images-source/level.plantuml": {
    "diagramType": "WBS",
    "family": "RULE",
@@ -3919,6 +4986,50 @@
   "IHE/ITI.PCF/input/images-source/ITI-108-seq.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.PCF/input/images-source/post-enforcement-searchset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.PCF/input/images-source/post-id-enforcement-searchset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.PCF/input/images-source/post-sls-searchset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/ITI.PCF/input/images-source/pre-sls-searchset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -5390,6 +6501,17 @@
    "t2": true,
    "t3": true
   },
+  "IHE/RAD.MADO/doc/ImagingStudy.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/RO.SMRT/input/images-source/usecase2-processflow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -5423,6 +6545,50 @@
    "t2": true,
    "t3": true
   },
+  "IHE/pharm-medo/input/images-source/data-model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-medo/input/images-source/overview-model.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/IHEMedicationOrderModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/IHEMultilineOrder.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/pharm-mm/input/images-source/alternative1.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -5445,8 +6611,184 @@
    "t2": true,
    "t3": true
   },
+  "IHE/pharm-mm/input/images-source/dependencies.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-dispense.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-dosaginginformation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-medication.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-order-multiline.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-order-single-multiline.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-order-singleline.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-prescription-ml.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-prescription-sl.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/dm-prescription.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/pharm-mm/input/images-source/interoperabilitymodel.plantuml": {
    "diagramType": "ACTIVITY",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/med-concept-drug-cycle.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/medication-concepts.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/multiline-singleline.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/multiline-singleline_all.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/multiline.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-mm/input/images-source/overall-model.plantuml": {
+   "diagramType": "CLASS",
    "family": "GRAPH",
    "images": 1,
    "level": 1,
@@ -5544,6 +6886,17 @@
    "t2": true,
    "t3": true
   },
+  "IHE/pharm-mm/input/images-source/single-line.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "IHE/pharm-mm/input/images-source/state_transition_ihe_pharm_whitepaper_community.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "GRAPH",
@@ -5564,6 +6917,72 @@
    "t0": true,
    "t1": true,
    "t2": false,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/model-inventorystatus.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/model-receiptnotice.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/model-shipmentnotice.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/model-supplyrequest.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/model-supplyrequestsatus.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "IHE/pharm-supply/input/images-source/models.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
    "t3": true
   },
   "IHE/pharm-supply/input/images-source/pharm-s1.plantuml": {
@@ -5784,6 +7203,28 @@
    "t0": true,
    "t1": true,
    "t2": false,
+   "t3": true
+  },
+  "JohnMoehrke/testMermaid/input/images-source/class-person-student.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "JohnMoehrke/testMermaid/input/images-source/erd-customer-order.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
    "t3": true
   },
   "JohnMoehrke/testMermaid/input/images-source/flowchart-debugging.plantuml": {
@@ -6215,9 +7656,207 @@
    "t2": true,
    "t3": true
   },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/concept-dictionary.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/dependencies.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/extraction.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_codesystem.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_conceptmap.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_form.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_logicalmodel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_overall.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_persona.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_process.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_profile.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_requirements.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_scenario.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_structuremap.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_valueset.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/publication.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/vaccines-opt1.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/vaccines-opt2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -6303,6 +7942,116 @@
    "t2": true,
    "t3": true
   },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_PresenceAbsence_repas.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_autorisations_administratives.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_droits_sociaux_sante.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_environnement_ressources.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_evaluation-grille.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_evenement.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_identification_coordonnees.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_periode_scolaire.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_projet_personnalise.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_sejours.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/flux1.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -6347,6 +8096,17 @@
    "t2": true,
    "t3": true
   },
+  "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIProjetPersonnalise.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/sfe_cas_usage_RAMA.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -6356,6 +8116,17 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "ansforge/interop-ig-portabilite/input/images-source/sf-activity-pdlgc-export-archive-portabilite.plantuml": {
@@ -7007,6 +8778,17 @@
    "t2": true,
    "t3": true
   },
+  "fhir-ru/RuCoreIG/input/images/Class_diagram_with_VMPexample.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "frankoemig/ack-ig/input/images-source/Basic-ACK.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -7161,9 +8943,64 @@
    "t2": true,
    "t3": true
   },
+  "frankoemig/bloodpressure/input/images-source/average_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/base_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/bloodpressure_cda.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "frankoemig/bloodpressure/input/images-source/bloodpressure_dimensions.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/bloodpressure_hierarchy.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/bloodpressure_intro.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7183,9 +9020,97 @@
    "t2": true,
    "t3": true
   },
+  "frankoemig/bloodpressure/input/images-source/bloodpressure_profile.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/calculation_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/interpretation_model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/its_CDA.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/its_FHIR.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "frankoemig/bloodpressure/input/images-source/its_v2.plantuml": {
    "diagramType": "YAML",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/its_v3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bloodpressure/input/images-source/notation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bodyheight/input/images-source/body_height_im.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7205,9 +9130,53 @@
    "t2": true,
    "t3": true
   },
+  "frankoemig/bodyweight/input/images-source/body_weight_hierarchy.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bodyweight/input/images-source/body_weight_im.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "frankoemig/bodyweight/input/images-source/body_weight_mm.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "frankoemig/bodyweight/input/images-source/body_weight_profile.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "frankoemig/vital-signs-demo/input/images-source/bmi_im.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7222,6 +9191,105 @@
    "images": 1,
    "level": 3,
    "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/childrecord/input/images-source/childrecordmodel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/core-clinical/input/images-source/overview-BEModel-short.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/BeModelDosagingInformation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/BeModelMedication.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/BeModelMedicationDispense.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/BeModelMedicationLine.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/BeModelMedicationPrescription.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/overview-BEModel-short.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/medication/input/images-source/overview-BEModel.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
    "t0": true,
    "t1": true,
    "t2": true,
@@ -7280,6 +9348,28 @@
    "t0": true,
    "t1": true,
    "t2": false,
+   "t3": true
+  },
+  "hl7-be/patient-monitoring/input/images-source/monitoring-model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-be/patient-monitoring/input/images-source/profile-layers.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
    "t3": true
   },
   "hl7-be/public-health/input/images-source/send-update-screening-information.plantuml": {
@@ -7447,6 +9537,160 @@
    "t2": true,
    "t3": true
   },
+  "hl7-be/referral/input/images-source/complex.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/referral/input/images-source/hier-diff-requestgroup.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/referral/input/images-source/hier-requestgroup.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/referral/input/images-source/lm-remote-monitoring-prescription.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/referral/input/images-source/simple.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-be/referral/input/images-source/test.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/ActiveSurveillance_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerConditionAtDiagnosis_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution1.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution4.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution5.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerDataEvolution6.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "hl7-eu/cancer-common/input/images-source/CancerJourney.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
@@ -7483,6 +9727,193 @@
   "hl7-eu/cancer-common/input/images-source/CancerJourneyData3.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerLogicalModel_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerLogicalModel_LM_refs.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/CancerModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/FollowUp_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/Imaging_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/OverallCancerTreatmentResponse_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/Patient_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/Surgery_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-death.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-diagnosis.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-followup1.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-followup2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-followup3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-followup4.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-followup5.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-overalltreatmentresponse.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/cancer-common/input/images-source/journey-example-treatment.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7601,6 +10032,149 @@
    "t2": true,
    "t3": true
   },
+  "hl7-eu/hdr/_attic/images-source/AdmissionEvaluation-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/AdvanceDirectives-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/Alerts-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/FunctionalStatus-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/Header-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/HospitalDischargeReport-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/HospitalStay-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/InPatientEncounter-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/MedicationSummary-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/ObjectiveFindings-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/PatientHistory-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/PlanOfCare-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/hdr/_attic/images-source/Subject-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "hl7-eu/hdr/_attic/images-source/body-mindmap.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
@@ -7620,6 +10194,116 @@
    "rendered": true,
    "t0": true,
    "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/AdverseEvent-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/CancerEpisode-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/EpisodeEvent-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/GeneticTestExpression-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/HnStage-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/HospitalPatientRecords-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/PatientFollowUp-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/Radiotherapy-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/Subject-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/idea4rc/input/images-source/Surgery-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
    "t2": true,
    "t3": true
   },
@@ -7667,6 +10351,105 @@
    "t2": true,
    "t3": true
   },
+  "hl7-eu/imaging-r4/input/images-source/data-format-basic-metadata.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/data-format-section-structured.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-semi-structured.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-structured-base.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-structured-conclusion.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-structured-findings.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-structured-history.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-structured.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/example-unstructured.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "hl7-eu/imaging-r4/input/images-source/mado-volume1-eu2-report-driven-retrieval.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -7676,6 +10459,50 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r4/input/images-source/narrative-report-diagram.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/imaging-r5/input/images-source/example-structured-findings.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/laboratory/input/images-source/microbiology/labReport-core-components.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/abstractmodel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "hl7-eu/medtechlabel-wp2-im/input/images-source/cooperation.plantuml": {
@@ -7700,9 +10527,64 @@
    "t2": false,
    "t3": true
   },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/framework.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/framework3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/infomodel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/leg2dle.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "hl7-eu/medtechlabel-wp2-im/input/images-source/mindmap.plantuml": {
    "diagramType": "MINDMAP",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/notation.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -7722,6 +10604,171 @@
    "t2": true,
    "t3": true
   },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/std2dle.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/terms1.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/medtechlabel-wp2-im/input/images-source/terms2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/DataSet-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/HealthIndicators-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/HealthMeasure-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/IndicatorsOah-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/Sample-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/SimpleIndicator-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/oah/input/images-source/StructuredIndicator-map.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/phoenix-sact/input/images-source/SACTRegimenCatalog_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/phoenix-sact/input/images-source/SACTRegimen_LM.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/phoenix-sact/input/images-source/SactConceptualModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/phoenix-sact/input/images-source/SactFhirModel.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "hl7-pt/adr-ig/input/images-source/wf1.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -7736,6 +10783,17 @@
   "hl7-pt/adr-ig/input/images-source/wf2.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "hl7-pt/obs-neonat-ig/input/images-source/mapping-overview.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -8305,6 +11363,17 @@
    "t2": true,
    "t3": true
   },
+  "hl7dk/kl-gateway/puml/GatewayModel.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "jembi/botswana-hie-fhir-ig/input/images-source/dataFlow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -8514,6 +11583,17 @@
    "t2": false,
    "t3": true
   },
+  "litlfred/smart-pcmt/input/images-source/product-model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "litlfred/smart-trust/input/images-source/dsa_breach.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
@@ -8569,9 +11649,229 @@
    "t2": true,
    "t3": true
   },
+  "medcomdk/dk-ehmi-sbdh/images-source/ClassSbdBasic.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhBasic.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhBusinessScopeBasic.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhBusinessScopeComplex.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhScope.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "medcomdk/dk-ehmi-sbdh/images-source/MessageFlowSequenceDiagram.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-acknowledgement/puml/Acknowledgement.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-acknowledgement/puml/AcknowledgementError.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-acknowledgement/puml/AcknowledgementMessageHeader.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-acknowledgement/puml/AcknowledgementOK.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunication.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationCommunication.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationForwardMessage.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationMessageHeader.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationNewMessage.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationNewMessageCancelled.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationNewMessageModify.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationNewMessageWAttachement.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationReplyMessage.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-carecommunication/puml/CareCommunicationReplyMessageToOIOXML.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-document/puml/MedComDocument.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -8723,6 +12023,182 @@
    "t2": true,
    "t3": true
   },
+  "medcomdk/dk-medcom-ekg/input/puml/MedComEkgRecording.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ekg/input/puml/MedComEkgRecordingOLD.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotification.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationAdmit.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationAdmitEnteredInError.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationAdmitTwoEOCid.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationDischarge.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationEncounter.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationEndOnleave.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationMessageHeader.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationMors.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationStartOnleave.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-notes/input/puml/MedComNotes.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/ehmi-henvisning-lm.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/ehmi-henvisning-meddelelse-lm.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
+   "t3": true
+  },
   "medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-messaging.puml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -8743,6 +12219,39 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/henvisningsmodel m organisationer.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/henvisningsmodel-henviser-visitator.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "medcomdk/dk-medcom-ref-lm/input/plantuml/henvisningsmodel.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": false,
    "t3": true
   },
   "medcomdk/ehmiTransitionsModel/input/plantuml/k1.puml": {
@@ -8877,6 +12386,28 @@
    "t2": false,
    "t3": true
   },
+  "medizininformatik-initiative/kerndatensatz-dokument/input/images-source/Informationsmodell.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
+  "medizininformatik-initiative/kerndatensatz-dokument/input/images-source/Paketabhaengigkeiten.puml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "medizininformatik-initiative/kerndatensatzmodul-proms/input/Images/MII-PRO-Terminologie-Entscheidungsbaum.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
@@ -8921,6 +12452,28 @@
    "t2": false,
    "t3": true
   },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-bridge.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-datasetconcept.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
+   "t2": true,
+   "t3": true
+  },
   "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-evaluation.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
@@ -8930,6 +12483,50 @@
    "t0": true,
    "t1": true,
    "t2": true,
+   "t3": true
+  },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer2.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer3.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-nictiz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-role-resolution.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
    "t3": true
   },
   "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization.plantuml": {
@@ -9196,6 +12793,17 @@
    "t2": true,
    "t3": true
   },
+  "nw-gmsa/nw-gmsa.github.com/input/images-source/orders-model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "nw-gmsa/nw-gmsa.github.com/input/images-source/routing-mdm-t02.plantuml": {
    "diagramType": "ACTIVITY",
    "family": "RULE",
@@ -9328,6 +12936,17 @@
    "t2": true,
    "t3": true
   },
+  "tewhatuora/fhir-sdhr/input/images-source/api-logical-overview.plantuml": {
+   "diagramType": "",
+   "family": "",
+   "images": 0,
+   "level": 3,
+   "rendered": false,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "tewhatuora/fhir-sdhr/input/images-source/consent-sequence.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9347,6 +12966,17 @@
    "rendered": true,
    "t0": true,
    "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 0,
+   "rendered": true,
+   "t0": true,
+   "t1": false,
    "t2": true,
    "t3": true
   },
@@ -9515,6 +13145,17 @@
    "t2": true,
    "t3": true
   },
+  "uzinfocom-org/digital-health-ig/input/images-source/lab-references.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "uzinfocom-org/digital-health-ig/input/images-source/lab-sequence.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9570,6 +13211,83 @@
    "t2": true,
    "t3": true
   },
+  "uzinfocom-org/digital-health-ig/input/images-source/resource-relationships.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/cancer-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/cancer-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/cancer-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "uzinfocom-org/digital-health-integration/input/images-source/forms-journey-inpatient-ru.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9603,6 +13321,39 @@
    "t2": true,
    "t3": true
   },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
   "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-flow-ru.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9628,6 +13379,39 @@
   "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-flow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-structure-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-structure-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-structure.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -9768,6 +13552,39 @@
    "t2": true,
    "t3": true
   },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-structure-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-structure-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-structure.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "uzinfocom-org/digital-health-integration/input/images-source/forms-vol07-flow-ru.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9826,6 +13643,39 @@
   "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-flow.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
    "images": 1,
    "level": 3,
    "rendered": true,
@@ -9933,6 +13783,237 @@
    "t2": true,
    "t3": true
   },
+  "uzinfocom-org/digital-health-integration/input/images-source/hepatitis-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/hepatitis-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/hepatitis-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/narcology-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/narcology-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/narcology-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 1,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": false,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/sick-leave-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/sick-leave-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/sick-leave-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/tuberculosis-model-en.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/tuberculosis-model-ru.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
+  "uzinfocom-org/digital-health-integration/input/images-source/tuberculosis-model-uz.plantuml": {
+   "diagramType": "CLASS",
+   "family": "GRAPH",
+   "images": 1,
+   "level": 3,
+   "rendered": true,
+   "t0": true,
+   "t1": true,
+   "t2": true,
+   "t3": true
+  },
   "vadi2/MRI-Scheduling/input/images-source/workflow-with-moh.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
@@ -9972,11 +14053,11 @@
   "t3Pass": 0.9
  },
  "totals": {
-  "cases": 905,
-  "rendered": 903,
-  "t0": 905,
-  "t1": 903,
-  "t2": 802,
-  "t3": 905
+  "cases": 1276,
+  "rendered": 1257,
+  "t0": 1276,
+  "t1": 1230,
+  "t2": 1094,
+  "t3": 1276
  }
 }
