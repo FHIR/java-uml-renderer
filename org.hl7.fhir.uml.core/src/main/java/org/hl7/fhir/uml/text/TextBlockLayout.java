@@ -204,6 +204,15 @@ public final class TextBlockLayout {
     List<TextLayout.Bullet> bullets = new ArrayList<>();
     double y = 0;
     double lastCy = 0;
+    // the lines of a block that is one link sit at its left edge; a linked line among plain ones is centred
+    // (corpus smart-trust-phw heads "[[url Holder]]\n(as VHL Holder)"; decision 0120)
+    boolean blockAllLinked = true;
+    for (Row r0 : rows) {
+      if (r0 instanceof TextRow t0 && !allLinked(t0.line()) && !isBlankLine(t0.line())) {
+        blockAllLinked = false;
+        break;
+      }
+    }
     for (int i = 0; i < rows.size(); i++) {
       Row r = rows.get(i);
       if (r instanceof TextRow tr) {
@@ -212,7 +221,7 @@ public final class TextBlockLayout {
         double x;
         Align a = v.align == Align.DEFAULT ? opt.align() : v.align;
         double avail = width - v.indent;
-        if (a == Align.CENTER && allLinked(v)) {
+        if (a == Align.CENTER && blockAllLinked && allLinked(v)) {
           // evidence: the oracle draws the lines of a link at the block's left edge, not centred
           x = v.indent;
         } else if (a == Align.CENTER) {
@@ -296,6 +305,15 @@ public final class TextBlockLayout {
       }
     }
     return new TextLayout(width, y, texts, rules, boxes, trees, bullets);
+  }
+
+  private static boolean isBlankLine(VLine v) {
+    for (Piece p : v.pieces) {
+      if (!p.text().isBlank()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static boolean allLinked(VLine v) {

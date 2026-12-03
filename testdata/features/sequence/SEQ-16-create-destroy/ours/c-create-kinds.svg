@@ -18,22 +18,22 @@
 <g class="participant-lifeline" data-qualified-name="C" data-entity-uid="part3" id="part3-lifeline" data-source-line="2">
 <g>
 <title>C</title>
-<rect x="85.712" y="41.488" width="8" height="135.242" fill="#000" fill-opacity="0"/>
-<line x1="89.212" y1="41.488" x2="89.212" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="85.712" y="78.798" width="8" height="97.932" fill="#000" fill-opacity="0"/>
+<line x1="89.212" y1="78.798" x2="89.212" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant-lifeline" data-qualified-name="D" data-entity-uid="part4" id="part4-lifeline" data-source-line="4">
 <g>
 <title>D</title>
-<rect x="127.212" y="41.488" width="8" height="135.242" fill="#000" fill-opacity="0"/>
-<line x1="130.712" y1="41.488" x2="130.712" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="127.212" y="108.109" width="8" height="68.622" fill="#000" fill-opacity="0"/>
+<line x1="130.712" y1="108.109" x2="130.712" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant-lifeline" data-qualified-name="E" data-entity-uid="part5" id="part5-lifeline" data-source-line="6">
 <g>
 <title>E</title>
-<rect x="166.006" y="41.488" width="8" height="135.242" fill="#000" fill-opacity="0"/>
-<line x1="169.506" y1="41.488" x2="169.506" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="166.006" y="137.419" width="8" height="39.311" fill="#000" fill-opacity="0"/>
+<line x1="169.506" y1="137.419" x2="169.506" y2="176.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
@@ -45,18 +45,18 @@
 <text x="50.659" y="30.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="participant participant-head" data-qualified-name="C" data-entity-uid="part3" id="part3-head" data-source-line="2">
-<text x="81.369" y="38.535" fill="#000" font-size="14">C</text>
-<ellipse cx="89.212" cy="-26.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M89.212,-18.5 L89.212,8.5 M76.212,-10.5 L102.212,-10.5 M89.212,8.5 L76.212,23.5 M89.212,8.5 L102.212,23.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="81.369" y="152.334" fill="#000" font-size="14">C</text>
+<ellipse cx="89.212" cy="87.298" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M89.212,95.298 L89.212,122.298 M76.212,103.298 L102.212,103.298 M89.212,122.298 L76.212,137.298 M89.212,122.298 L102.212,137.298" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="participant participant-head" data-qualified-name="D" data-entity-uid="part4" id="part4-head" data-source-line="4">
-<text x="122.469" y="38.535" fill="#000" font-size="14">D</text>
-<path d="M112.712,-11 C112.712,-21,130.712,-21,130.712,-21 C130.712,-21,148.712,-21,148.712,-11 L148.712,15 C148.712,25,130.712,25,130.712,25 C130.712,25,112.712,25,112.712,15 L112.712,-11" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M112.712,-11 C112.712,-1,130.712,-1,130.712,-1 C130.712,-1,148.712,-1,148.712,-11" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="122.469" y="167.644" fill="#000" font-size="14">D</text>
+<path d="M112.712,118.109 C112.712,108.109,130.712,108.109,130.712,108.109 C130.712,108.109,148.712,108.109,148.712,118.109 L148.712,144.109 C148.712,154.109,130.712,154.109,130.712,154.109 C130.712,154.109,112.712,154.109,112.712,144.109 L112.712,118.109" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M112.712,118.109 C112.712,128.109,130.712,128.109,130.712,128.109 C130.712,128.109,148.712,128.109,148.712,118.109" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="participant participant-head" data-qualified-name="E" data-entity-uid="part5" id="part5-head" data-source-line="6">
-<rect x="158.712" y="10" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="165.712" y="30.535" fill="#000" font-size="14">E</text>
+<rect x="158.712" y="137.419" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="165.712" y="157.955" fill="#000" font-size="14">E</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
 <rect x="10" y="176.73" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -86,18 +86,18 @@
 <text x="28.83" y="66.057" fill="#000" font-size="13">x</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part3" id="msg2" data-source-line="3">
-<polygon points="77.212,96.109,87.212,100.109,77.212,104.109,81.212,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="100.109" x2="83.212" y2="100.109" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="63.712,96.109,73.712,100.109,63.712,104.109,67.712,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="100.109" x2="69.712" y2="100.109" style="stroke:#181818;stroke-width:1;"/>
 <text x="28.83" y="95.367" fill="#000" font-size="13" textLength="34.157">make</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part4" id="msg3" data-source-line="5">
-<polygon points="118.712,125.42,128.712,129.42,118.712,133.42,122.712,129.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="129.42" x2="124.712" y2="129.42" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="100.712,125.42,110.712,129.42,100.712,133.42,104.712,129.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="129.42" x2="106.712" y2="129.42" style="stroke:#181818;stroke-width:1;"/>
 <text x="28.83" y="124.678" fill="#000" font-size="13" textLength="34.157">make</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part5" id="msg4" data-source-line="7">
-<polygon points="157.506,154.73,167.506,158.73,157.506,162.73,161.506,158.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="21.83" y1="158.73" x2="163.506" y2="158.73" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="146.712,154.73,156.712,158.73,146.712,162.73,150.712,158.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.83" y1="158.73" x2="152.712" y2="158.73" style="stroke:#181818;stroke-width:1;"/>
 <text x="28.83" y="153.988" fill="#000" font-size="13" textLength="34.157">make</text>
 </g>
 </g>
