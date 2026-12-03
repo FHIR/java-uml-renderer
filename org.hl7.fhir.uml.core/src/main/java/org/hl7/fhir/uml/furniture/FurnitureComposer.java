@@ -350,13 +350,17 @@ public final class FurnitureComposer {
     } else {
       x = (frame - w) / 2;
     }
-    Paint fill = style.color("legendbackgroundcolor", Selector.NONE)
-        .map(c -> Paint.orElse(c.toSvg(), Paint.of("#DDD"))).orElse(Paint.of("#DDD"));
+    // by the stored output a document that sets its own page colour draws the legend without a fill (decision 0322)
+    Paint dflt = style.userSets("backgroundcolor", Selector.NONE) ? Paint.NONE : Paint.of("#DDD");
+    Paint fill = !style.userSets("legendbackgroundcolor", Selector.NONE) ? dflt
+        : style.color("legendbackgroundcolor", Selector.NONE).map(c -> Paint.orElse(c.toSvg(), dflt)).orElse(dflt);
+    double radius = style.userNumber("roundcorner", null, Selector.NONE).stream().map(v -> v / 2).findFirst()
+        .orElse(LEGEND_RADIUS);
     Paint border = style.color("legendbordercolor", Selector.NONE)
         .map(c -> Paint.orElse(c.toSvg(), Paint.BLACK)).orElse(Paint.BLACK);
     double thickness = style.number("legendborderthickness", Selector.NONE).orElse(1);
     List<Element> kids = new ArrayList<>();
-    kids.add(Rect.rounded(x, top, w, h, LEGEND_RADIUS, LEGEND_RADIUS, fill,
+    kids.add(Rect.rounded(x, top, w, h, radius, radius, fill,
         Stroke.of(border, thickness)));
     kids.addAll(TextDrawing.draw(ll, x + LEGEND_PAD, top + LEGEND_PAD, look.fill, m));
     return group("legend", legend.sourceLine(), kids);

@@ -111,4 +111,40 @@ class ActivityContentTest {
     assertTrue(s.matches("(?s).*font-size=\"14\"[^>]*font-weight=\"700\">Big.*"), s);
     assertTrue(s.matches("(?s).*font-size=\"16\"[^>]*>yes<.*"), s);
   }
+
+  @Test
+  void plainThemeDrawsBlackOutlinesOnWhite() {
+    String s = svg("!theme plain\nstart\n:A;\nif (x?) then (y)\n:B;\nendif\nstop");
+    assertFalse(s.contains("#F1F1F1") || s.contains("#181818") || s.contains("#222"), s);
+    assertTrue(s.contains("Verdana"), s);
+  }
+
+  @Test
+  void decisionsFollowTheActivityColoursUnlessTheyHaveTheirOwn() {
+    String own = svg("skinparam activity {\nBackgroundColor #ABCDEF\n}\nstart\nif (x?) then (y)\n:B;\nendif\nstop");
+    assertEquals(3, count(own, "fill=\"#ABCDEF\""), own);
+    String other = svg("skinparam activity {\nBackgroundColor #ABCDEF\nDiamondBackgroundColor #123456\n}\n"
+        + "start\nif (x?) then (y)\n:B;\nendif\nstop");
+    assertTrue(other.contains("fill=\"#123456\""), other);
+  }
+
+  @Test
+  void activityArrowColourAppliesToEdges() {
+    String s = svg("skinparam activity {\nArrowColor #111827\n}\nstart\n:A;\nstop");
+    assertTrue(s.contains("stroke:#111827"), s);
+  }
+
+  @Test
+  void conditionTextUsesActivityFontSizeButBranchLabelsUseTheDefault() {
+    String s = svg("skinparam activity {\nFontSize 10\n}\nstart\nif (cond?) then (yes)\n:B;\nendif\nstop");
+    assertTrue(s.matches("(?s).*font-size=\"10\"[^>]*>cond\\?<.*"), s);
+    assertTrue(s.matches("(?s).*font-size=\"11\"[^>]*>yes<.*"), s);
+  }
+
+  @Test
+  void legendKeepsIndentationAndDropsItsFillWhenThePageHasAColour() {
+    String s = svg("skinparam backgroundColor white\nskinparam roundcorner 10\nlegend\n  a\n    b\nendlegend\nstart\n:A;\nstop");
+    assertTrue(s.contains("rx=\"5\""), s);
+    assertTrue(s.contains("fill=\"none\" style=\"stroke:#000;stroke-width:1;\""), s);
+  }
 }

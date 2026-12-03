@@ -16,8 +16,9 @@ Status: accepted. Each rule is evidenced by a stored official SVG; none is guess
 - **`defaultFontSize` and furniture.** In activity diagrams the title keeps 14 px bold under `defaultFontSize 16`
   (`push-onboarding-flow`): `FurnitureMetrics.defaultFontSizeApplies` is false for the graph preset. Decision 0090 had
   no evidence either way; sequence and data keep their behaviour.
-- **Branch and condition labels** take `defaultFontSize` when the document sets it (16 gives 16, 14 gives 14:
-  `tewhatuora`, `UC_eMed_01_01_plancheck`), else 11. `ActivityFontSize` alone no longer changes them (not evidenced;
-  it gave size minus 1 before).
+- **Label sizes.** Branch labels, case labels and `{and}` take `defaultFontSize` when the document sets it, else 11
+  (`tewhatuora` 16, `UC_eMed_01_01_plancheck` 14, `MII-PRO` 11 with `activity FontSize 10`). The text inside a decision
+  hexagon takes `activity FontSize`, else `defaultFontSize`, else 11 (`MII-PRO` 10). The swimlane title takes
+  `defaultFontSize` when set, else 18 (`sf-activity-pdlgc`: 12).
 - **Start and stop colours.** `ActivityStartColor` sets only the start fill; the ring stroke is `#222`; the stop symbol
   ignores `ActivityEndColor` (corrects ACT-15/n; the probe and `UC_eMed_01_01_plancheck` agree).

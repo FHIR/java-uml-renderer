@@ -239,6 +239,7 @@ public final class ActivityParser {
     private final List<String> banner = new ArrayList<>();
     private int elements;
     boolean legacy;
+    private boolean plain;
     private final List<LegacyActivity.Link> links = new ArrayList<>();
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
@@ -273,7 +274,7 @@ public final class ActivityParser {
       while (stack.size() > 1) {
         close();
       }
-      return new ActivityDiagram(stack.peek().items, directives, styleLines, banner, pragmas, links);
+      return new ActivityDiagram(stack.peek().items, directives, styleLines, banner, pragmas, links, plain);
     }
 
     // -------------------------------------------------------------------------------------------- helpers
@@ -333,6 +334,9 @@ public final class ActivityParser {
         return true;
       }
       if (l.startsWith("!theme") || l.startsWith("!pragma") || l.startsWith("!")) {
+        if (l.matches("!theme\\s+plain(\\s.*)?")) {
+          plain = true;
+        }
         return true;
       }
       String word = firstWord(l);

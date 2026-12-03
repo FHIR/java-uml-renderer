@@ -83,7 +83,9 @@ public final class CommonCommandParser {
         closeBlock();
       } else {
         // a title line keeps its trailing blanks: they count for the width, not for the drawing (decision 0090)
-        blockLines.add("title".equals(blockKind) ? line.stripLeading() : line.strip());
+        // a legend keeps its indentation relative to its least indented line (decision 0322)
+        blockLines.add("title".equals(blockKind) ? line.stripLeading()
+            : "legend".equals(blockKind) ? line.stripTrailing() : line.strip());
       }
       return true;
     }
@@ -168,7 +170,11 @@ public final class CommonCommandParser {
     while (to > from && blockLines.get(to - 1).isBlank()) {
       to--;
     }
-    String text = String.join("\n", blockLines.subList(from, to));
+    List<String> kept = blockLines.subList(from, to);
+    if (blockKind.equals("legend")) {
+      kept = dedent(kept);
+    }
+    String text = String.join("\n", kept);
     if (blockKind.equals("title") && to < blockLines.size() && to > from) {
       text += "\n"; // a blank last line of a title still takes a line (decision 0060)
     }
@@ -180,6 +186,20 @@ public final class CommonCommandParser {
     }
     blockKind = null;
     blockLines.clear();
+  }
+
+  private static List<String> dedent(List<String> lines) {
+    int common = Integer.MAX_VALUE;
+    for (String l : lines) {
+      if (!l.isBlank()) {
+        common = Math.min(common, l.length() - l.stripLeading().length());
+      }
+    }
+    List<String> out = new ArrayList<>();
+    for (String l : lines) {
+      out.add(l.isBlank() || common == Integer.MAX_VALUE ? l.strip() : l.substring(common));
+    }
+    return out;
   }
 
   private void store(String kind, FurnitureText t) {

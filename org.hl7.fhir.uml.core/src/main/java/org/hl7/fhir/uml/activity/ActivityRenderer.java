@@ -99,8 +99,8 @@ public final class ActivityRenderer {
       reader.finish();
       common.finish();
       ActStyle.applyStyleBlocks(d.styleLines(), sp);
-      StyleResolver style = StyleResolver.withDefaults(null, sp);
-      ActStyle as = new ActStyle(style);
+      StyleResolver style = StyleResolver.withDefaults(d.plainTheme() ? ActStyle.plainTheme() : null, sp);
+      ActStyle as = new ActStyle(style, d.plainTheme());
       CommonCommands commands = common.build();
       CommonSettings settings = CommonSettings.from(style);
       double bannerH = 0;

@@ -46,8 +46,28 @@ final class ActStyle {
 
   private final StyleResolver r;
 
+  private final boolean plain;
+
   ActStyle(StyleResolver resolver) {
+    this(resolver, false);
+  }
+
+  ActStyle(StyleResolver resolver, boolean plain) {
     this.r = resolver;
+    this.plain = plain;
+  }
+
+  /** True under {@code !theme plain}: decisions, start and stop follow the activity colours (decision 0322). */
+  boolean plain() {
+    return plain;
+  }
+
+  /** The built-in {@code plain} theme as seen in the stored output (decision 0322). */
+  static org.hl7.fhir.uml.style.SkinparamStore plainTheme() {
+    return new org.hl7.fhir.uml.style.SkinparamStore()
+        .set("activitybackgroundcolor", "#FFFFFF").set("activitybordercolor", "#000000")
+        .set("activityborderthickness", "1").set("arrowcolor", "#000000")
+        .set("defaultfontname", "Verdana").set("titlefontsize", "22");
   }
 
   Paint paint(String name, Paint fallback) {
@@ -56,6 +76,12 @@ final class ActStyle {
       return fallback;
     }
     return paint(f.get());
+  }
+
+  /** As {@link #paint(String, Paint)}, but only a colour the document or theme sets; else the fallback. */
+  Paint userPaint(String name, Paint fallback) {
+    Optional<Fill> f = r.userFill(name, Selector.NONE);
+    return f.isEmpty() ? fallback : paint(f.get());
   }
 
   static Paint paint(Fill f) {
@@ -119,8 +145,8 @@ final class ActStyle {
   }
 
   /** A number the document sets itself (not the built-in default), or the fallback. */
-  double userNumber(String name, double fallback) {
-    return r.userNumber(name, null, Selector.NONE).orElse(fallback);
+  double userNumber(String name, String alternative, double fallback) {
+    return r.userNumber(name, alternative, Selector.NONE).orElse(fallback);
   }
 
   boolean has(String name) {

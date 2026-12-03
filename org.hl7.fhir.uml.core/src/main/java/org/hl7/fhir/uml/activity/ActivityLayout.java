@@ -104,6 +104,8 @@ final class ActivityLayout {
   // resolved style
   private final ActStyle.Look actionLook;
   private final ActStyle.Look condLook;
+  /** The text inside a decision hexagon: the activity font size when set, else defaultFontSize, else 11. */
+  private final ActStyle.Look hexLook;
   private final ActStyle.Look noteLook;
   private final ActStyle.Look partLook;
   private final Paint actionFill;
@@ -113,7 +115,7 @@ final class ActivityLayout {
   private final Paint diaLine;
   private final Paint arrowPaint;
   private final double arrowW;
-  private static final Paint RING = Paint.of("#222");
+  private final Paint ring;
   private final Paint startPaint;
   private final Paint endPaint;
   private final Paint barPaint;
@@ -131,20 +133,23 @@ final class ActivityLayout {
     this.deadline = System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos());
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
-        st.userNumber("defaultfontsize", 11)),
+        st.userNumber("defaultfontsize", null, 11)),
         st.paint("activitydiamondfontcolor", actionLook.fill()));
+    hexLook = new ActStyle.Look(actionLook.font().withSize(
+        st.userNumber("activityfontsize", "defaultfontsize", 11)), condLook.fill());
     noteLook = st.look("note", 13);
     partLook = st.look("partition", 14);
     actionFill = st.paint("activitybackgroundcolor", Paint.of("#F1F1F1"));
     actionLine = st.paint("activitybordercolor", Paint.of("#181818"));
     actionLineW = st.number("activityborderthickness", 0.5);
-    diaFill = st.paint("activitydiamondbackgroundcolor", Paint.of("#F1F1F1"));
-    diaLine = st.paint("activitydiamondbordercolor", Paint.of("#181818"));
-    arrowPaint = st.paint("arrowcolor", EDGE);
-    arrowW = st.number("arrowthickness", 1);
-    startPaint = st.paint("activitystartcolor", Paint.of("#222"));
+    diaFill = st.userPaint("activitydiamondbackgroundcolor", actionFill);
+    diaLine = st.userPaint("activitydiamondbordercolor", actionLine);
+    arrowPaint = st.userPaint("arrowcolor", st.userPaint("activityarrowcolor", EDGE));
+    arrowW = st.number("arrowthickness", st.number("activityarrowthickness", 1));
+    ring = st.plain() ? Paint.BLACK : Paint.of("#222");
+    startPaint = st.userPaint("activitystartcolor", st.plain() ? Paint.WHITE : Paint.of("#222"));
     // ActivityEndColor does not colour the stop symbol (decision 0321)
-    endPaint = Paint.of("#222");
+    endPaint = st.plain() ? Paint.WHITE : Paint.of("#222");
     barPaint = st.paint("activitybarcolor", Paint.of("#555"));
     noteFill = st.paint("notebackgroundcolor", Paint.of("#FEFFDD"));
     noteLine = st.paint("notebordercolor", Paint.of("#181818"));
@@ -283,8 +288,7 @@ final class ActivityLayout {
     int n = laneNames.size();
     double[] content = new double[n];
     laneContent(d.body(), content);
-    FontSpec tf = st.look("swimlanetitle", 18).font().withSize(
-        st.has("swimlanetitlefontsize") ? st.look("swimlanetitle", 18).font().size() : 18);
+    FontSpec tf = st.look("swimlanetitle", 18).font();
     Paint titleFill = st.paint("swimlanetitlefontcolor", Paint.BLACK);
     Paint titleBg = st.paint("swimlanetitlebackgroundcolor", null);
     List<TextLayout> titles = new ArrayList<>();
@@ -602,7 +606,7 @@ final class ActivityLayout {
   private void emitItem(Item it, double ax, double y, Size s) {
     Node n = it.node;
     if (n instanceof Node.Start) {
-      shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(RING, 1)));
+      shapes.add(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1)));
       bound(ax - 10, y, ax + 10, y + 20);
     } else if (n instanceof Node.Stop) {
       emitStop(ax, y);
@@ -634,8 +638,8 @@ final class ActivityLayout {
   }
 
   private void emitStop(double ax, double y) {
-    shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(RING, 1)));
-    shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(RING, 1)));
+    shapes.add(new Ellipse(ax, y + 11, 11, 11, Paint.NONE, Stroke.of(ring, 1)));
+    shapes.add(new Ellipse(ax, y + 11, 6, 6, endPaint, Stroke.of(ring, 1)));
     bound(ax - 11, y, ax + 11, y + 22);
   }
 
@@ -875,7 +879,7 @@ final class ActivityLayout {
 
     Hex(String cond, double minW) {
       this.text = cond == null || cond.isEmpty() ? new TextLayout(0, 0, List.of(), List.of(), List.of())
-          : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(condLook.font(), Align.LEFT));
+          : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(hexLook.font(), Align.LEFT));
       this.w = text.width() == 0 ? 30 : Math.max(text.width() + 24, minW);
       this.h = Math.max(24, text.height());
     }
