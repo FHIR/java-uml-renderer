@@ -66,6 +66,8 @@ final class SequenceLayout {
   // ---- fonts
   private FontSpec msgFont;
   private FontSpec noteFont;
+  /** {@code skinparam boxPadding}: the first box starts N later, a box clears its right neighbour by 2N more. */
+  private double boxPad;
   private FontSpec groupFont;
   private FontSpec groupSmallFont;
   private FontSpec dividerFont;
@@ -253,6 +255,7 @@ final class SequenceLayout {
     numberFont = msgFont; // the number takes the message font (corpus tewhatuora ArrowFontSize 16)
     boxFont = st.look("box", sel, 13, true).font();
     pad = st.number("padding", sel, 0);
+    boxPad = st.number("boxpadding", sel, 0);
     out.pad = pad;
     double mm = st.number("maxmessagesize", sel, 0);
     wrapWidth = mm > 0 ? mm : 0;
@@ -1658,6 +1661,8 @@ final class SequenceLayout {
    * Boxes keep their heads at the natural spacing, centre them in a box wider than the heads (a long title), start
    * no further left than x = 16 and sit 16 before the next head or 12 before the next box (evidence: SEQ-27 probes).
    */
+  private static final double BOX_PAD_BEFORE = 2;
+
   private void boxPadding(double[] gap) {
     List<Box> boxes = d.boxes();
     for (int bi = 0; bi < boxes.size(); bi++) {
@@ -1686,12 +1691,12 @@ final class SequenceLayout {
       }
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
       if (first > 0 && !prevInBox) {
-        gap[first - 1] += 4 + extra / 2;
+        gap[first - 1] += 4 + extra / 2 + BOX_PAD_BEFORE * boxPad;
       } else if (first > 0) {
         gap[first - 1] += extra / 2;
       }
       if (last + 1 < n) {
-        gap[last] += 10 + extra / 2;
+        gap[last] += 10 + extra / 2 + 2 * boxPad;
         // a self message of the last participant widens the box beyond its head: the next head clears it by 16
         for (Placed.Message m : allMessages) {
           if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
@@ -1702,7 +1707,7 @@ final class SequenceLayout {
           }
         }
       }
-      minX[first] = Math.max(minX[first], 20 + extra / 2 + out.heads.get(first).width / 2);
+      minX[first] = Math.max(minX[first], 20 + boxPad + extra / 2 + out.heads.get(first).width / 2);
     }
   }
 

@@ -71,4 +71,39 @@ class SequenceRound5KTest {
     double[] n = notePath(s);
     assertTrue(n[1] - n[0] < 400);
   }
+
+  private static double firstLifeline(String svg) {
+    Matcher m = Pattern.compile("<line x1=\"([-0-9.]+)\"[^>]*stroke-dasharray").matcher(svg);
+    assertTrue(m.find(), "lifeline");
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void createdParticipantWithAliasHasItsHeadAtTheMessage() {
+    String s = svg("participant S\nparticipant C\nC -> S : x\ncreate Endpoint as E\nC -> E : Create");
+    // the head sits at the message row (second head text), not at the top
+    Matcher m = Pattern.compile("<text x=\"[-0-9.]+\" y=\"([-0-9.]+)\"[^>]*>Endpoint</text>").matcher(s);
+    assertTrue(m.find());
+    assertTrue(Double.parseDouble(m.group(1)) > 60, "head below the first message: " + m.group(1));
+  }
+
+  @Test
+  void boxPaddingMovesTheFirstBoxAndWidensTheGapBetweenBoxes() {
+    String plain = svg("box \"b\"\nparticipant A\nend box\nbox \"c\"\nparticipant B\nend box\nA -> B : x");
+    String padded = svg("skinparam boxPadding 20\nbox \"b\"\nparticipant A\nend box\nbox \"c\"\nparticipant B\nend box\nA -> B : x");
+    assertEquals(20, firstLifeline(padded) - firstLifeline(plain), 0.01);
+    Matcher a = Pattern.compile("<line x1=\"([-0-9.]+)\"[^>]*stroke-dasharray").matcher(plain);
+    Matcher b = Pattern.compile("<line x1=\"([-0-9.]+)\"[^>]*stroke-dasharray").matcher(padded);
+    java.util.List<Double> pa = new java.util.ArrayList<>();
+    java.util.List<Double> pb = new java.util.ArrayList<>();
+    while (a.find()) {
+      pa.add(Double.parseDouble(a.group(1)));
+    }
+    while (b.find()) {
+      pb.add(Double.parseDouble(b.group(1)));
+    }
+    double gapPlain = pa.stream().distinct().sorted().toList().get(1) - pa.stream().distinct().sorted().toList().get(0);
+    double gapPadded = pb.stream().distinct().sorted().toList().get(1) - pb.stream().distinct().sorted().toList().get(0);
+    assertEquals(40, gapPadded - gapPlain, 0.01);
+  }
 }
