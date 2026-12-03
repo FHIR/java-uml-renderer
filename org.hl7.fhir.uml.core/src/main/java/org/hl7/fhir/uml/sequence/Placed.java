@@ -105,6 +105,8 @@ final class Placed {
     boolean numberBold = true;
     String numberColor;
     int sourceLine;
+    /** Position in the walk over the items, the order the reference output writes elements in. */
+    int seq;
     /** Self message: out line end and return end x; drop. */
     double loopOut;
     double loopBack;
@@ -163,6 +165,7 @@ final class Placed {
     Block label;
     final List<double[]> elseLines = new ArrayList<>();
     final List<Block> elseTexts = new ArrayList<>();
+    final List<Integer> elseSeq = new ArrayList<>();
     int level;
     Frame parent;
     final List<Frame> children = new ArrayList<>();
@@ -171,6 +174,8 @@ final class Placed {
     int maxIndex = -1;
     boolean degenerate;
     int sourceLine;
+    /** Position in the walk over the items, the order the reference output writes elements in. */
+    int seq;
   }
 
   static final class Ref {
@@ -185,6 +190,8 @@ final class Placed {
     double minWidth;
     double textWidth;
     int sourceLine;
+    /** Position in the walk over the items, the order the reference output writes elements in. */
+    int seq;
   }
 
   static final class Divider {
@@ -194,6 +201,8 @@ final class Placed {
     double boxHeight;
     Block text;
     int sourceLine;
+    /** Position in the walk over the items, the order the reference output writes elements in. */
+    int seq;
     double boxX;
   }
 
@@ -212,6 +221,8 @@ final class Placed {
     Block text;
     double textWidth;
     int sourceLine;
+    /** Position in the walk over the items, the order the reference output writes elements in. */
+    int seq;
   }
 
   static final class BoxFrame {
@@ -263,4 +274,6 @@ final class Placed {
   double tailSlack;
   /** Creation order of all drawn items for the draw pass. */
   final List<Object> order = new ArrayList<>();
+  /** Walk position of each note, by the identity of its source item. */
+  final java.util.Map<Item.Note, Integer> noteSeq = new java.util.IdentityHashMap<>();
 }

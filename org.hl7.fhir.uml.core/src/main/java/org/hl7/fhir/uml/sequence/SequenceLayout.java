@@ -158,6 +158,7 @@ final class SequenceLayout {
 
   private static final class NoteSpec {
     Item.Note item;
+    int seq;
     int i1;
     int i2;
     double y;
@@ -363,7 +364,10 @@ final class SequenceLayout {
       String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
       shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
-      TextLayout lay = tx.block(shown, f, Align.CENTER, 0);
+      // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)
+      String dta = SeqStyle.lower(st.string("defaulttextalignment", sel));
+      Align nameAlign = "left".equals(dta) ? Align.LEFT : "right".equals(dta) ? Align.RIGHT : Align.CENTER;
+      TextLayout lay = tx.block(shown, f, nameAlign, 0);
       h.name = lay;
       String tt = text.toString();
       int tb = 0;
@@ -534,7 +538,8 @@ final class SequenceLayout {
   }
 
   private void walk(List<Item> items, Placed.Frame frame, int depth) {
-    for (Item it : items) {
+    for (int ix = 0; ix < items.size(); ix++) {
+      Item it = items.get(ix);
       checkBudget();
       if (it instanceof Item.Message m) {
         message(m, frame);
@@ -550,7 +555,18 @@ final class SequenceLayout {
           }
         }
       } else if (it instanceof Item.Note nt) {
+        // a 'note right of P' that an 'activate P' follows sits beside the bar the activation opens at the last
+        // message row (corpus fhircast ContentExchange*)
+        noteBarFollows = false;
+        for (int k = ix + 1; k < items.size() && nt.participants().size() == 1
+            && items.get(k) instanceof Item.Lifecycle lc && lc.action() != LifecycleAction.CREATE; k++) {
+          if (lc.action() == LifecycleAction.ACTIVATE && nt.participants().get(0).equals(lc.participant())) {
+            noteBarFollows = true;
+            break;
+          }
+        }
         note(nt, frame);
+        noteBarFollows = false;
       } else if (it instanceof Item.Group g) {
         if (depth >= MAX_DEPTH) {
           for (Item.Branch b : g.branches()) {
@@ -600,6 +616,7 @@ final class SequenceLayout {
     pm.reversed = it.reversed();
     pm.self = a >= 0 && a == b;
     pm.sourceLine = it.source() == null ? 0 : it.source().line();
+    pm.seq = ++seqCounter;
     pm.idFrom = a >= 0 ? "part" + (parts.get(a).declarationIndex() + 1) : null;
     pm.idTo = b >= 0 ? "part" + (parts.get(b).declarationIndex() + 1) : null;
     messageCommon(pm, it.label(), frame, it.shortcuts(), it.reversed());
@@ -659,6 +676,7 @@ final class SequenceLayout {
     pm.dotted = true;
     pm.self = from == to;
     pm.sourceLine = r.source() == null ? 0 : r.source().line();
+    pm.seq = ++seqCounter;
     pm.idFrom = "part" + (parts.get(from).declarationIndex() + 1);
     pm.idTo = "part" + (parts.get(to).declarationIndex() + 1);
     pm.item = new Item.Message(parts.get(from).id(), parts.get(to).id(), End.PARTICIPANT, End.PARTICIPANT, Tip.NONE,
@@ -865,7 +883,8 @@ final class SequenceLayout {
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
       double loop = 42 + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel);
       double need = Math.max(x0off + loop + 8,
-          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7);
+          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7
+              + (w > 0 ? (pm.number != null ? 4 : 2) * pad : 0));
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
         need = Math.max(50, w + 14 + 5 * pm.srcLevel);
@@ -1141,10 +1160,14 @@ final class SequenceLayout {
 
   // ---- notes
 
+  private boolean noteBarFollows;
+  private int seqCounter;
+
   private void note(Item.Note it, Placed.Frame frame) {
     NoteSpec ns = new NoteSpec();
     ns.item = it;
     ns.sourceLine = it.source() == null ? 0 : it.source().line();
+    ns.seq = ++seqCounter;
     List<Integer> ids = new ArrayList<>();
     for (String p : it.participants()) {
       int i = idx(p);
@@ -1252,6 +1275,9 @@ final class SequenceLayout {
     // level of activation to the right edge of bar
     if (it.position() == Item.NotePosition.RIGHT || it.position() == Item.NotePosition.LEFT) {
       ns.level = stacks.get(ns.i1).size();
+      if (noteBarFollows && it.position() == Item.NotePosition.RIGHT) {
+        ns.level++;
+      }
     }
     noteSpecs.add(ns);
     if (frame != null) {
@@ -1310,6 +1336,7 @@ final class SequenceLayout {
     f.parent = parent;
     f.level = depth;
     f.sourceLine = g.source() == null ? 0 : g.source().line();
+    f.seq = ++seqCounter;
     out.frames.add(f);
     if (parent != null) {
       parent.children.add(f);
@@ -1343,6 +1370,7 @@ final class SequenceLayout {
     boolean first = true;
     for (Item.Branch br : g.branches()) {
       if (!first) {
+        f.elseSeq.add(++seqCounter);
         double elseY = cur + 9;
         f.elseLines.add(new double[] {elseY});
         String cond = br.condition();
@@ -1357,8 +1385,8 @@ final class SequenceLayout {
       }
       boolean first0 = f.elseLines.isEmpty() && f.elseTexts.isEmpty();
       first = false;
-      if (!br.items().isEmpty() || first0) {
-        // the first branch always moves down 2N, even an empty one (decision 0100)
+      if (!br.items().isEmpty() || first0 || (pad > 0 && !f.elseLines.isEmpty())) {
+        // the first branch always moves down 2N, even an empty one (decision 0100); an empty last 'else' too
         cur += 2 * pad;
       }
       walk(br.items(), f, depth + 1);
@@ -1462,6 +1490,7 @@ final class SequenceLayout {
     Placed.Ref pr = new Placed.Ref();
     pr.item = r;
     pr.sourceLine = r.source() == null ? 0 : r.source().line();
+    pr.seq = ++seqCounter;
     int lo = n;
     int hi = -1;
     for (String p : r.participants()) {
@@ -1505,6 +1534,7 @@ final class SequenceLayout {
     Placed.Divider pd = new Placed.Divider();
     pd.item = dv;
     pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
+    pd.seq = ++seqCounter;
     String t = dv.text() == null ? "" : dv.text();
     double boxTop = cur + 18;
     pd.y = boxTop;
@@ -1557,6 +1587,7 @@ final class SequenceLayout {
     Placed.Delay pd = new Placed.Delay();
     pd.item = dl;
     pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
+    pd.seq = ++seqCounter;
     double band = 28;
     if (dl.text() != null && !dl.text().isBlank()) {
       TextLayout lay = tx.label(dl.text(), delayFont, Align.CENTER, 0);
@@ -1591,13 +1622,24 @@ final class SequenceLayout {
       if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
         double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
+        double tail = 30.5;
         if (ns.afterSelfLoop == 1) {
+          tail = 23.5; // a note after a self message clears the next lifeline by 7 less (corpus authorization-consent)
           start = 55;
           if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
             start = Math.max(start, 7 + 5 * ns.selfMsg.srcLevel + ns.selfMsg.labelWidth + 12);
           }
         }
-        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + 30.5);
+        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + tail);
+      }
+    }
+    // a note left of the first participant of a box lies inside the box, which starts 6 after the previous head: the
+    // note starts 15 after it (corpus medcomdk ehmiTransitionsModel k3)
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 >= 1 && parts.get(ns.i1).boxIndex() >= 0
+          && parts.get(ns.i1 - 1).boxIndex() != parts.get(ns.i1).boxIndex()) {
+        double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        gap[ns.i1 - 1] = Math.max(gap[ns.i1 - 1], out.heads.get(ns.i1 - 1).width / 2 + 15 + 6 + wExact);
       }
     }
     List<Constraint> cs = new ArrayList<>(constraints);
@@ -1691,6 +1733,11 @@ final class SequenceLayout {
         if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
           double mid = (x[ns.i1] + x[ns.i2]) / 2;
           double left = mid - (ns.tw + 20) / 2 - 0.5;
+          // a note in a frame widened by its end heads (decision 0120) must fit as wide as it is drawn
+          double span = x[ns.i2] + out.heads.get(ns.i2).width / 2 - (x[ns.i1] - out.heads.get(ns.i1).width / 2) - 10;
+          if (ns.frame != null && span > ns.w + 0.5) {
+            left = mid - span / 2 - 0.5;
+          }
           if (left < ns.leftMin) {
             minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (ns.leftMin - left));
             changed = true;
@@ -1952,12 +1999,12 @@ final class SequenceLayout {
       bf.last = last;
       int nIn = last - first + 1;
       TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.CENTER, 0);
-      double span = h2.left + h2.width - h1.left + 8 + 2 * pad;
+      double span = h2.left + h2.width - h1.left + 8;
       double w = span;
       if (tl != null) {
         w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
       }
-      bf.x1 = h1.left - 4 - pad - (w - span) / 2;
+      bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
       for (Placed.Message m : out.messages) {
@@ -1966,8 +2013,17 @@ final class SequenceLayout {
           bf.x2 = Math.max(bf.x2, end);
         }
       }
+      // a note left of a member pulls the box's left edge to 9 before the note (corpus medcomdk k3)
+      double leftEdge = bf.x1;
+      for (int k = 0; k < noteSpecs.size() && k < out.notes.size(); k++) {
+        NoteSpec ns = noteSpecs.get(k);
+        if (ns.i1 >= first && ns.i1 <= last && ns.item.position() == Item.NotePosition.LEFT) {
+          leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
+        }
+      }
+      bf.x1 = leftEdge;
       bf.y1 = top0 + 1;
-      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height : 0) + 7 + 2 * pad;
+      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height + 7 : 6) + 2 * pad; // 6 without a foot row (corpus)
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
     }
@@ -2032,8 +2088,18 @@ final class SequenceLayout {
           }
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m, false) + 16);
+        if (m.self && !m.reversed && !m.hidden && m.label != null && m.fromIndex == n - 1 && m.srcLevel == 0
+            && m.srcLevelAfter == 0 && barOpenedInside(f, m.fromIndex)) {
+          // a bar of the participant opened inside the frame moves the right end of its bar-less self labels 5
+          // (corpus fhircast ContentExchangeBasic, fhir-patient-correction use-case-4)
+          rightTerm = Math.max(rightTerm, m.labelX + m.labelWidth + 21 + pad);
+        }
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
+        if (noteX(ns) - 21 < 14.5) {
+          // a widened note that reaches the left margin pulls its frame there (corpus euridice patient-summary-auth)
+          leftTerm = Math.min(leftTerm, noteX(ns) - 21);
+        }
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
         rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
             + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
@@ -2466,6 +2532,7 @@ final class SequenceLayout {
       textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - narrow / 2 - 0.5 + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
     }
     double textY = ns.y + (shape.equals("note") ? 5 + pad : 4);
+    out.noteSeq.put(ns.item, ns.seq);
     return new Placed.Note(ns.item, x, ns.y, w, ns.h, new Placed.Block(ns.text, textX, textY), textX, textY, shape,
         ns.item.position() == Item.NotePosition.LEFT);
   }
