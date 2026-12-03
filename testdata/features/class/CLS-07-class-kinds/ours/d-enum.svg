@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:66px;height:109px;background:#FFF;" width="66px" height="109px" viewBox="0 0 66 109" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="E" id="ent0001" data-source-line="10">
+<rect x="6" y="12" width="43.705" height="80.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="22.853" cy="28" rx="11" ry="11" fill="#EB937F" style="stroke:#181818;stroke-width:1;"/>
+<path d="M18.819,34.143 L18.819,21.857 L26.497,21.857 L26.497,23.542 L21.375,23.542 L21.375,26.971 L25.575,26.971 L25.575,28.614 L21.375,28.614 L21.375,32.399 L26.887,32.399 L26.887,34.143 Z" fill="#000"/>
+<text x="37.264" y="33.291" fill="#000" font-size="14">E</text>
+<line x1="7" y1="44" x2="48.705" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="61.535" fill="#000" font-size="14" textLength="28.807">ONE</text>
+<text x="12" y="78.023" fill="#000" font-size="14" textLength="31.705">TWO</text>
+<line x1="7" y1="84.977" x2="48.705" y2="84.977" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

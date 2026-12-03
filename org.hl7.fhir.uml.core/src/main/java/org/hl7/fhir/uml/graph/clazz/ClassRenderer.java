@@ -1,0 +1,158 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.graph.clazz;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.draw.DisplayList;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.FurnitureComposer;
+import org.hl7.fhir.uml.furniture.FurnitureMetrics;
+import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.model.CommonCommandParser;
+import org.hl7.fhir.uml.model.CommonCommands;
+import org.hl7.fhir.uml.model.CommonSettings;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.style.SkinparamReader;
+import org.hl7.fhir.uml.style.SkinparamStore;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.svg.SvgDocument;
+import org.hl7.fhir.uml.svg.SvgWriter;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Draws a parsed class diagram (WP-3.8): style, box sizes, the layout graph, the layout engine, the drawing, the
+ * furniture and the SVG. Never throws; an unexpected failure becomes an error issue.
+ */
+public final class ClassRenderer {
+
+  /** The outcome: the SVG (empty on error) and the issues found. */
+  public record Result(String svg, List<Issue> issues) {
+    public Result {
+      issues = List.copyOf(issues);
+    }
+
+    /** True when an error issue prevented the image. */
+    public boolean hasErrors() {
+      return issues.stream().anyMatch(Issue::isError);
+    }
+  }
+
+  private ClassRenderer() {
+  }
+
+  /** Renders with the JDK text measurer. */
+  public static Result render(ClassDiagram d, PreprocessResult pre, Limits limits) {
+    return render(d, pre, limits, new JdkTextMeasurer());
+  }
+
+  /** Renders a parsed class diagram of the preprocessed block {@code pre}. */
+  public static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    List<Issue> issues = new ArrayList<>();
+    String file = pre == null || pre.block() == null ? "" : pre.block().file();
+    try {
+      SkinparamStore sp = new SkinparamStore();
+      SkinparamReader reader = new SkinparamReader(sp);
+      CommonCommandParser common = new CommonCommandParser();
+      List<String> styleLines = new ArrayList<>();
+      for (Directive dv : d.directives()) {
+        int line = dv.source() == null ? 0 : dv.source().line();
+        if (dv.keyword().equals("style")) {
+          styleLines.addAll(dv.lines());
+          continue;
+        }
+        for (int i = 0; i < dv.lines().size(); i++) {
+          String l = dv.lines().get(i);
+          if (!reader.accept(line + i, l)) {
+            common.accept(line + i, l);
+          }
+        }
+      }
+      reader.finish();
+      common.finish();
+      ClassStyleBlocks.apply(styleLines, sp);
+      StyleResolver style = StyleResolver.withDefaults(null, sp);
+      ClassLook look = new ClassLook(style);
+      CommonCommands commands = common.build();
+      CommonSettings settings = CommonSettings.from(style);
+      ClassScene scene = new ClassScene(d, look, measurer, limits);
+      Body body = scene.build();
+      if (sp.get("handwritten").isPresent()) {
+        body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
+            + sp.get("handwritten").get().strip() + "' instead", measurer);
+      }
+      issues.addAll(scene.issues(file));
+      FurnitureResult fr = FurnitureComposer.compose("CLASS", body, commands, settings, style, measurer,
+          FurnitureMetrics.GRAPH);
+      DisplayList list = withBackgroundRect(fr.list(), settings);
+      SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      return new Result(doc.text(), issues);
+    } catch (RuntimeException | StackOverflowError e) {
+      issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
+      return new Result("", issues);
+    }
+  }
+
+  /** Banner line height: one 10 px monospace line. */
+  private static final double BANNER_LINE = 11.641;
+
+  /**
+   * The oracle's warning banner over the drawing: a pale yellow box at (3, 3) spanning the drawing, one monospace line
+   * in it, and the drawing moved down by the box height plus 5 (corpus imaging-r4, the three class files with
+   * {@code skinparam handwritten}: the box ends 16 short of the canvas).
+   */
+  private static Body withBanner(Body body, String text, TextMeasurer m) {
+    org.hl7.fhir.uml.text.FontSpec mono = new org.hl7.fhir.uml.text.FontSpec("monospace", 10, false, false);
+    double tw = m.width(text, mono);
+    double h = 5 + BANNER_LINE;
+    double w = Math.max(tw + 14, body.naturalWidth() - 15.669);
+    List<Element> els = new ArrayList<>();
+    els.add(Rect.rounded(3, 3, w, h, 2.5, 2.5, Paint.of("#FFC"), Stroke.of(Paint.of("#FD8"), 3)));
+    els.add(new org.hl7.fhir.uml.draw.TextRun(10, 13.641, text, "monospace", 10, Paint.BLACK, false,
+        false, org.hl7.fhir.uml.draw.Decoration.NONE, tw));
+    els.addAll(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), 0, h + 5));
+    double nw = Math.max(body.naturalWidth(), 3 + w);
+    double nh = body.naturalHeight() + h + 5;
+    return new Body(els, Math.ceil(nw), Math.ceil(nh), nw, nh);
+  }
+
+  /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
+  private static DisplayList withBackgroundRect(DisplayList l, CommonSettings settings) {
+    if (settings.backgroundIsDefault() || l.background() == null || l.background().isNone()) {
+      return l;
+    }
+    List<Element> els = new ArrayList<>();
+    els.add(Rect.of(0, 0, l.width(), l.height(), l.background(), Stroke.of(Paint.NONE, 0)));
+    els.addAll(l.elements());
+    return new DisplayList(l.diagramType(), l.width(), l.height(), l.background(), els, l.exactWidth(),
+        l.exactHeight());
+  }
+}

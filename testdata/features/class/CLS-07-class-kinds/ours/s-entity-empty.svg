@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:53px;height:135px;background:#FFF;" width="53px" height="135px" viewBox="0 0 53 135" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="En" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>En</title>
+<rect x="22.5" y="58.488" width="8" height="18" fill="#000" fill-opacity="0"/>
+<line x1="26" y1="58.488" x2="26" y2="76.488" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="En" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="14.862" y="55.535" fill="#000" font-size="14" textLength="16.276">En</text>
+<ellipse cx="26" cy="26" rx="12" ry="12" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="14" y1="40" x2="38" y2="40" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="En" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="14.862" y="90.023" fill="#000" font-size="14" textLength="16.276">En</text>
+<ellipse cx="26" cy="108.977" rx="12" ry="12" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="14" y1="122.977" x2="38" y2="122.977" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

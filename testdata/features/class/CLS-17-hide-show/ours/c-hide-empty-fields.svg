@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:129px;height:93px;background:#FFF;" width="129px" height="93px" viewBox="0 0 129 93" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="14">
+<rect x="6" y="16" width="48.176" height="56.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="23.932" cy="32" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M29.257,37.653 Q27.473,38.45,24.999,38.45 Q21.978,38.45,20.293,36.748 Q18.608,35.046,18.608,32 Q18.608,28.896,20.305,27.223 Q22.003,25.55,25.149,25.55 Q27.157,25.55,29.141,26.023 L29.141,28.024 Q26.892,27.235,25.373,27.235 Q23.43,27.235,22.376,28.468 Q21.322,29.701,21.322,31.967 Q21.322,34.191,22.455,35.437 Q23.588,36.682,25.605,36.682 Q27.415,36.682,29.257,35.769 Z" fill="#000"/>
+<text x="38.584" y="37.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="48" x2="53.176" y2="48" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_METHOD">
+<ellipse cx="17" cy="60.744" rx="3" ry="3" fill="#84BE84" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="65.535" fill="#000" font-size="14" textLength="22.176">m()</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="17">
+<rect x="72" y="12" width="40.053" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="87" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M92.325,33.653 Q90.54,34.45,88.067,34.45 Q85.045,34.45,83.36,32.748 Q81.675,31.046,81.675,28 Q81.675,24.896,83.373,23.223 Q85.07,21.55,88.216,21.55 Q90.225,21.55,92.209,22.023 L92.209,24.024 Q89.959,23.235,88.44,23.235 Q86.498,23.235,85.444,24.468 Q84.389,25.701,84.389,27.967 Q84.389,30.191,85.522,31.437 Q86.656,32.682,88.673,32.682 Q90.482,32.682,92.325,31.769 Z" fill="#000"/>
+<text x="101" y="33.291" fill="#000" font-size="14">B</text>
+<line x1="73" y1="44" x2="111.053" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="78" y="61.535" fill="#000" font-size="14" textLength="16.276">+f</text>
+<line x1="73" y1="68.488" x2="111.053" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

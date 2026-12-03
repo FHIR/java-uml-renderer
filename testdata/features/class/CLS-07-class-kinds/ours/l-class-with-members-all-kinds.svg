@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:152px;height:209px;background:#FFF;" width="152px" height="209px" viewBox="0 0 152 209" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="I" id="ent0001" data-source-line="42">
+<rect x="6" y="12" width="48.176" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="26.464" cy="28" rx="11" ry="11" fill="#B4A7E5" style="stroke:#181818;stroke-width:1;"/>
+<path d="M25.186,34.143 L25.186,21.857 L27.742,21.857 L27.742,34.143 Z" fill="#000"/>
+<text x="41.678" y="33.291" fill="#000" font-size="14" font-style="italic">I</text>
+<line x1="7" y1="44" x2="53.176" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="52" x2="53.176" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_METHOD">
+<ellipse cx="17" cy="64.744" rx="3" ry="3" fill="#84BE84" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="69.535" fill="#000" font-size="14" textLength="22.176">m()</text>
+</g>
+<g class="entity" data-qualified-name="Ab" id="ent0002" data-source-line="45">
+<rect x="73" y="12" width="62.408" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="93.372" cy="28" rx="11" ry="11" fill="#A9DCDF" style="stroke:#181818;stroke-width:1;"/>
+<path d="M87.312,34.143 L92.094,21.857 L94.65,21.857 L99.431,34.143 L96.808,34.143 L95.53,30.864 L90.45,30.864 L89.172,34.143 Z M91.081,29.229 L94.899,29.229 L92.99,24.331 Z" fill="#000"/>
+<text x="108.566" y="33.291" fill="#000" font-size="14" textLength="18.471" font-style="italic">Ab</text>
+<line x1="74" y1="44" x2="134.408" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="84" cy="56.744" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="93" y="61.535" fill="#000" font-size="14" textLength="36.408">f : int</text>
+<line x1="74" y1="68.488" x2="134.408" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="E" id="ent0003" data-source-line="48">
+<rect x="10" y="121" width="40.807" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="25.548" cy="137" rx="11" ry="11" fill="#EB937F" style="stroke:#181818;stroke-width:1;"/>
+<path d="M21.514,143.143 L21.514,130.857 L29.192,130.857 L29.192,132.542 L24.071,132.542 L24.071,135.971 L28.271,135.971 L28.271,137.614 L24.071,137.614 L24.071,141.399 L29.583,141.399 L29.583,143.143 Z" fill="#000"/>
+<text x="39.67" y="142.291" fill="#000" font-size="14">E</text>
+<line x1="11" y1="153" x2="49.807" y2="153" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="170.535" fill="#000" font-size="14" textLength="28.807">ONE</text>
+<line x1="11" y1="177.488" x2="49.807" y2="177.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="En" id="ent0004" data-source-line="51">
+<rect x="72" y="112" width="63.29" height="80.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="93.756" cy="128" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M89.722,134.143 L89.722,121.857 L97.4,121.857 L97.4,123.542 L92.279,123.542 L92.279,126.971 L96.479,126.971 L96.479,128.614 L92.279,128.614 L92.279,132.399 L97.79,132.399 L97.79,134.143 Z" fill="#000"/>
+<text x="109.258" y="133.291" fill="#000" font-size="14" textLength="16.276">En</text>
+<line x1="73" y1="144" x2="134.29" y2="144" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="IE_MANDATORY">
+<ellipse cx="83" cy="157.744" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+<text x="92" y="161.535" fill="#000" font-size="14" textLength="12.858">id</text>
+<line x1="73" y1="168.488" x2="134.29" y2="168.488" style="stroke:#181818;stroke-width:1;"/>
+<text x="92" y="186.023" fill="#000" font-size="14" textLength="37.29">name</text>
+</g>
+</g>
+</svg>

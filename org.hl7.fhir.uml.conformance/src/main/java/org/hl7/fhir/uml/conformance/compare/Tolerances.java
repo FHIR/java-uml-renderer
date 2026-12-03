@@ -47,7 +47,8 @@ public record Tolerances(
     boolean requireMarkers) {
 
   public static Tolerances defaults() {
-    return new Tolerances(0.02, 2.0, 2.0, 0.6, 1.6, 1.0, 2.0, 0.1, 0.90, true);
+    // rankPx 6 (was 2): graph same rank as in GraphInvariants.SAME_RANK, decision 0003 revision of 2026-12-02
+    return new Tolerances(0.02, 2.0, 2.0, 0.6, 1.6, 1.0, 6.0, 0.1, 0.90, true);
   }
 
   /** Overrides the defaults with values from a properties file (keys are the record component names). */

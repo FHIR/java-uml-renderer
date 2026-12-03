@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:70px;height:85px;background:#FFF;" width="70px" height="85px" viewBox="0 0 70 85" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="16">
+<rect x="6" y="12" width="47.934" height="56.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="32.311" rx="11" ry="11" fill="#F00" style="stroke:#181818;stroke-width:1;"/>
+<path d="M21.946,35.888 Q20.718,37.075,19.315,37.075 Q18.12,37.075,17.373,36.345 Q16.625,35.614,16.625,34.452 Q16.625,32.941,17.833,32.124 Q19.041,31.306,21.291,31.306 L21.946,31.306 L21.946,30.476 Q21.946,29.057,20.328,29.057 Q18.892,29.057,17.422,29.87 L17.422,28.177 Q19.091,27.546,20.726,27.546 Q24.304,27.546,24.304,30.393 L24.304,34.427 Q24.304,35.498,24.993,35.498 Q25.117,35.498,25.316,35.465 L25.375,36.843 Q24.594,37.075,23.997,37.075 Q22.486,37.075,22.054,35.888 Z M21.946,34.568 L21.946,32.717 L21.365,32.717 Q18.983,32.717,18.983,34.211 Q18.983,34.718,19.327,35.062 Q19.672,35.407,20.178,35.407 Q21.042,35.407,21.946,34.568 Z" fill="#000"/>
+<text x="33" y="28.602" fill="#000" font-size="12" textLength="19.934" font-style="italic">«x»</text>
+<text x="38.137" y="44.668" fill="#000" font-size="14">A</text>
+<line x1="7" y1="52.621" x2="52.934" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="60.621" x2="52.934" y2="60.621" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

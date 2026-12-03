@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:89px;height:85px;background:#FFF;" width="89px" height="85px" viewBox="0 0 89 85" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="1">
+<rect x="6" y="12" width="66.449" height="56.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="32.311" rx="11" ry="11" fill="#F70" style="stroke:#181818;stroke-width:1;"/>
+<path d="M15.721,38.453 L19.655,32.402 L15.895,26.168 L18.875,26.168 L21.374,30.302 L24.08,26.168 L26.146,26.168 L22.378,31.962 L26.279,38.453 L23.308,38.453 L20.643,34.062 L17.788,38.453 Z" fill="#000"/>
+<text x="33" y="28.602" fill="#000" font-size="12" textLength="38.449" font-style="italic">«Spot»</text>
+<text x="47.395" y="44.668" fill="#000" font-size="14">A</text>
+<line x1="7" y1="52.621" x2="71.449" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="60.621" x2="71.449" y2="60.621" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

@@ -59,7 +59,7 @@ public final class ClassParser {
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))+";
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
-  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2,}|={2,}|_{2,})$");
+  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
   private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final String NOTE_EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
@@ -733,9 +733,15 @@ public final class ClassParser {
       String right = refId(rightText);
       LabelArrow arrow = LabelArrow.NONE;
       if (label != null) {
-        String[] r = labelArrow(label);
+        // a label broken with \n keeps its arrow character as text (corpus medtechlabel framework3)
+        String[] r = label.contains("\\n") ? new String[] {label, ""} : labelArrow(label);
         label = r[0];
         arrow = r[1].equals(">") ? LabelArrow.RIGHT : r[1].equals("<") ? LabelArrow.LEFT : LabelArrow.NONE;
+        // a label written in quotes shows without them (corpus EEHRxF dispense: ': "0..1"' shows 0..1)
+        if (label.length() >= 2 && label.startsWith("\"") && label.endsWith("\"")
+            && label.indexOf('"', 1) == label.length() - 1) {
+          label = label.substring(1, label.length() - 1);
+        }
       }
       count();
       relations.add(new Relation(left, right, s.leftEnd(), s.rightEnd(), s.dotted(), s.length(), s.direction(),
@@ -747,6 +753,34 @@ public final class ClassParser {
     private String refId(String text) {
       if (noteAliases.contains(text)) {
         return text;
+      }
+      if (find(text) == null) {
+        // a link may end at a package already declared (corpus frankoemig base_model: "s ... orc")
+        String g = currentGroup();
+        while (true) {
+          if (groups.containsKey(prefix(g) + text)) {
+            return prefix(g) + text;
+          }
+          if (g.isEmpty()) {
+            break;
+          }
+          Group gr = groups.get(g);
+          g = gr == null ? "" : gr.parent();
+        }
+        // or a nested package named by its last segment, when only one has it (corpus dicom-sr dicom_sr_device)
+        String found = null;
+        for (String id : groups.keySet()) {
+          if (id.endsWith("." + text)) {
+            if (found != null) {
+              found = null;
+              break;
+            }
+            found = id;
+          }
+        }
+        if (found != null) {
+          return found;
+        }
       }
       return entityFor(text).id;
     }
@@ -1035,7 +1069,9 @@ public final class ClassParser {
       if (d.alias == null) {
         local = d.name;
         display = d.name;
-        bareId = !d.nameQuoted;
+        // a quoted name without alias is split at the separator too (corpus HL7-cz img: the four such names all
+        // become package + class in the oracle's output)
+        bareId = true;
       } else if (d.aliasQuoted && !d.nameQuoted) {
         local = d.name;
         display = d.alias;
@@ -1053,13 +1089,20 @@ public final class ClassParser {
       if (created || e.implicit) {
         e.kind = kindOf(kw);
         e.kindWord = kw;
-        e.display = display;
+        if (!display.equals(local)) {
+          e.display = display;
+        }
       }
       e.implicit = false;
       if (!d.generic.isEmpty()) {
         e.generic = d.generic;
       }
-      e.stereotypes.addAll(d.stereotypes);
+      for (Stereotype st : d.stereotypes) {
+        // a redeclaration repeating a stereotype does not show it twice (corpus idea4rc GeneticTestExpression-map)
+        if (e.stereotypes.stream().noneMatch(x -> x.text().equals(st.text()))) {
+          e.stereotypes.add(st);
+        }
+      }
       if (!d.colour.isEmpty()) {
         e.colour = d.colour;
       }
@@ -1273,7 +1316,9 @@ public final class ClassParser {
             }
           }
         }
-        if (!markerTried && !rest.isEmpty() && "+-#~".indexOf(rest.charAt(0)) >= 0) {
+        // a doubled marker is text (corpus imaging-r4 example-structured-base: "-- entry: Ultrasound")
+        if (!markerTried && !rest.isEmpty() && "+-#~".indexOf(rest.charAt(0)) >= 0
+            && !(rest.length() > 1 && rest.charAt(1) == rest.charAt(0))) {
           markerTried = true;
           String after = rest.substring(1).strip();
           if (after.length() > 1) {
@@ -1320,7 +1365,7 @@ public final class ClassParser {
         noteAliases.add(m.group(2));
         count();
         notes.add(new Note(Note.Placement.NONE, "", false, m.group(2), m.group(3) == null ? "" : m.group(3), null,
-            List.of(m.group(1)), sl));
+            List.of(m.group(1)), currentGroup(), "", sl));
         return true;
       }
       m = NOTE_FLOAT_BLOCK.matcher(t);
@@ -1340,7 +1385,11 @@ public final class ClassParser {
       return false;
     }
 
+    /** The member named by the last {@link #noteTarget} call, taken by the next note. */
+    private String noteMember = "";
+
     private String noteTarget(String ref, SourceLine sl) {
+      noteMember = "";
       EB e = find(ref);
       if (e != null) {
         return e.id;
@@ -1362,6 +1411,7 @@ public final class ClassParser {
           String member = ref.substring(k + 2).toLowerCase(Locale.ROOT);
           for (Member mm : base.members) {
             if (mm.kind() == Member.Kind.FIELD && mm.text().toLowerCase(Locale.ROOT).startsWith(member)) {
+              noteMember = ref.substring(k + 2);
               return base.id;
             }
           }
@@ -1408,7 +1458,8 @@ public final class ClassParser {
         checkColour(colour);
       }
       count();
-      notes.add(new Note(pl, target, onLink, alias, colour, link, out, sl));
+      notes.add(new Note(pl, target, onLink, alias, colour, link, out, currentGroup(), noteMember, sl));
+      noteMember = "";
     }
   }
 }

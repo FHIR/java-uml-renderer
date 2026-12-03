@@ -244,7 +244,7 @@ class DescriptionCasesTest {
     }
     System.out.println("corpus: " + files + " files, " + t.blocks + " blocks, " + t.quirks + " quirks");
     t.both.forEach(w -> System.out.println("  BOTH " + w));
-    assertEquals(4, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
+    assertEquals(1, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
     t.matrix.forEach((k, v) -> System.out.println("  " + k + ": " + v));
     t.wrong.forEach(w -> System.out.println("  WRONG " + w));
     assertTrue(t.wrong.isEmpty(), t.wrong.size() + " disagreements");

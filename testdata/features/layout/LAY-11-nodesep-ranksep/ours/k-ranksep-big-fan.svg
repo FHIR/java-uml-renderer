@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:123px;height:224px;background:#FFF;" width="123px" height="224px" viewBox="0 0 123 224" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="177">
+<rect x="36" y="12" width="40.853" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="51" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M56.325,33.653 Q54.54,34.45,52.067,34.45 Q49.045,34.45,47.36,32.748 Q45.675,31.046,45.675,28 Q45.675,24.896,47.373,23.223 Q49.07,21.55,52.216,21.55 Q54.225,21.55,56.209,22.023 L56.209,24.024 Q53.959,23.235,52.44,23.235 Q50.498,23.235,49.444,24.468 Q48.389,25.701,48.389,27.967 Q48.389,30.191,49.522,31.437 Q50.656,32.682,52.673,32.682 Q54.482,32.682,56.325,31.769 Z" fill="#000"/>
+<text x="65" y="33.291" fill="#000" font-size="14">R</text>
+<line x1="37" y1="44" x2="75.853" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="37" y1="52" x2="75.853" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0002" data-source-line="178">
+<rect x="6" y="160" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="176" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,181.653 Q24.54,182.45,22.067,182.45 Q19.045,182.45,17.36,180.748 Q15.675,179.046,15.675,176 Q15.675,172.896,17.373,171.223 Q19.07,169.55,22.216,169.55 Q24.225,169.55,26.209,170.023 L26.209,172.024 Q23.959,171.235,22.44,171.235 Q20.498,171.235,19.444,172.468 Q18.389,173.701,18.389,175.967 Q18.389,178.191,19.522,179.437 Q20.656,180.682,22.673,180.682 Q24.482,180.682,26.325,179.769 Z" fill="#000"/>
+<text x="35" y="181.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="192" x2="46.659" y2="192" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="200" x2="46.659" y2="200" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0003" data-source-line="179">
+<rect x="66" y="160" width="40.053" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="81" cy="176" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M86.325,181.653 Q84.54,182.45,82.067,182.45 Q79.045,182.45,77.36,180.748 Q75.675,179.046,75.675,176 Q75.675,172.896,77.373,171.223 Q79.07,169.55,82.216,169.55 Q84.225,169.55,86.209,170.023 L86.209,172.024 Q83.959,171.235,82.44,171.235 Q80.498,171.235,79.444,172.468 Q78.389,173.701,78.389,175.967 Q78.389,178.191,79.522,179.437 Q80.656,180.682,82.673,180.682 Q84.482,180.682,86.325,179.769 Z" fill="#000"/>
+<text x="95" y="181.291" fill="#000" font-size="14">B</text>
+<line x1="67" y1="192" x2="105.053" y2="192" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="67" y1="200" x2="105.053" y2="200" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="31.592,160,29.42,150.394,32.565,155.096,37.267,151.951,31.592,160" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M51.59,60 C49.911,68.333,44.685,94.151,41.514,110 C38.343,125.849,34.057,147.58,32.565,155.096" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="81.134,160,75.417,151.98,80.135,155.101,83.256,150.382,81.134,160" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M61.134,60 C62.769,68.333,67.775,94.15,70.942,110 C74.109,125.85,78.603,147.584,80.135,155.101" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:94px;height:142px;background:#FFF;" width="94px" height="142px" viewBox="0 0 94 142" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="97">
+<rect x="6" y="12" width="71.261" height="113.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="34.321" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M39.646,33.653 Q37.861,34.45,35.387,34.45 Q32.366,34.45,30.681,32.748 Q28.996,31.046,28.996,28 Q28.996,24.896,30.693,23.223 Q32.391,21.55,35.537,21.55 Q37.546,21.55,39.529,22.023 L39.529,24.024 Q37.28,23.235,35.761,23.235 Q33.819,23.235,32.764,24.468 Q31.71,25.701,31.71,27.967 Q31.71,30.191,32.843,31.437 Q33.976,32.682,35.993,32.682 Q37.803,32.682,39.646,31.769 Z" fill="#000"/>
+<text x="51.281" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="76.261" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="56.744" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="61.535" fill="#000" font-size="14" textLength="36.408">f : int</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="73.232" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="78.023" fill="#000" font-size="14" textLength="45.261">f2 : int</text>
+<line x1="7" y1="84.977" x2="76.261" y2="84.977" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_METHOD">
+<ellipse cx="17" cy="97.721" rx="3" ry="3" fill="#84BE84" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="102.512" fill="#000" font-size="14" textLength="22.176">m()</text>
+<g data-visibility-modifier="PUBLIC_METHOD">
+<ellipse cx="17" cy="114.209" rx="3" ry="3" fill="#84BE84" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="119" fill="#000" font-size="14" textLength="31.028">m2()</text>
+</g>
+</g>
+</svg>

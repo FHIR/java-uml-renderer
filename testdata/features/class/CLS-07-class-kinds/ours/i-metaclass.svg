@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:74px;height:76px;background:#FFF;" width="74px" height="76px" viewBox="0 0 74 76" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Mc" id="ent0001" data-source-line="33">
+<rect x="6" y="12" width="51.229" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="28" rx="11" ry="11" fill="#CCC" style="stroke:#181818;stroke-width:1;"/>
+<path d="M14.82,34.143 L14.82,21.857 L18.207,21.857 L21.162,30.499 L24.208,21.857 L27.18,21.857 L27.18,34.143 L24.823,34.143 L24.823,24.871 L21.826,33.321 L19.767,33.321 L16.829,24.746 L16.829,34.143 Z" fill="#000"/>
+<text x="35" y="33.291" fill="#000" font-size="14" textLength="19.229">Mc</text>
+<line x1="7" y1="44" x2="56.229" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="52" x2="56.229" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

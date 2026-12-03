@@ -1,0 +1,1013 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.graph.clazz;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Markers;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.draw.PathShape;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Box;
+import org.hl7.fhir.uml.layout.ClusterSpec;
+import org.hl7.fhir.uml.layout.Coord;
+import org.hl7.fhir.uml.layout.Direction;
+import org.hl7.fhir.uml.layout.EdgeRoute;
+import org.hl7.fhir.uml.layout.EdgeSpec;
+import org.hl7.fhir.uml.layout.Hint;
+import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
+import org.hl7.fhir.uml.layout.LayoutGraph;
+import org.hl7.fhir.uml.layout.LayoutOptions;
+import org.hl7.fhir.uml.layout.LayoutResult;
+import org.hl7.fhir.uml.layout.NodeSpec;
+import org.hl7.fhir.uml.layout.NoteSpec;
+import org.hl7.fhir.uml.layout.Side;
+import org.hl7.fhir.uml.layout.Size;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextBlockLayout;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * One class diagram turned into a drawing: hide/show/remove evaluated, entities, notes and packages sized, the layout
+ * graph built (decision 0500's mapping: dashes minus one is the minimum rank distance, hints, hidden edges, packages as
+ * clusters, notes as attached nodes, a note on a link as a label of the note's size), laid out, and drawn with the
+ * oracle's structural markers (oracle-svg-structure.md: {@code entity}, {@code cluster}, {@code link}, ids numbered in
+ * creation order, {@code data-entity-1/2}, {@code data-link-type}).
+ */
+final class ClassScene {
+
+  private final ClassDiagram d;
+  private final ClassLook look;
+  private final TextMeasurer m;
+  private final Limits limits;
+  private final List<String> problems = new ArrayList<>();
+
+  private final Map<String, Entity> entities = new LinkedHashMap<>();
+  private final Map<String, Group> groups = new LinkedHashMap<>();
+  private final Set<String> removed = new HashSet<>();
+  private final Set<String> hiddenEntities = new HashSet<>();
+  private final Map<String, EntityBox.Hidden> hidden = new HashMap<>();
+
+  /** Creation number of each item (the oracle's ent/lnk numbering): keys "e:", "g:", "r:", "n:". */
+  private final Map<String, Integer> numbers = new HashMap<>();
+  /** For unnamed notes the generated name number (GMNn). */
+  private final Map<Integer, Integer> noteNameNumber = new HashMap<>();
+
+  ClassScene(ClassDiagram d, ClassLook look, TextMeasurer m, Limits limits) {
+    this.d = d;
+    this.look = look;
+    this.m = m;
+    this.limits = limits;
+    for (Entity e : d.entities()) {
+      entities.put(e.id(), e);
+    }
+    for (Group g : d.groups()) {
+      groups.put(g.id(), g);
+    }
+  }
+
+  List<Issue> issues(String file) {
+    List<Issue> out = new ArrayList<>();
+    for (String p : problems) {
+      out.add(Issue.warning(file, 0, p));
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ hide / show / remove
+
+  private static final Set<String> KIND_WORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
+      "entity", "exception", "metaclass", "stereotype", "struct", "protocol", "object", "map", "circle", "diamond",
+      "abstract class");
+
+  private void evaluateVisibility() {
+    Map<String, boolean[]> flags = new HashMap<>(); // circle, stereotype, fields, methods, emptyF, emptyM
+    for (Entity e : d.entities()) {
+      flags.put(e.id(), new boolean[6]);
+    }
+    for (HideShow h : d.visibility()) {
+      boolean on = h.action() != HideShow.Action.SHOW;
+      String feature = h.feature();
+      String scope = h.scope().strip();
+      String lowScope = scope.toLowerCase(Locale.ROOT);
+      if (feature.isEmpty()) {
+        switch (lowScope) {
+          case "attribute", "attributes", "field", "fields" -> {
+            feature = "fields";
+            scope = "";
+          }
+          case "method", "methods" -> {
+            feature = "methods";
+            scope = "";
+          }
+          case "member", "members" -> {
+            feature = "members";
+            scope = "";
+          }
+          default -> {
+            // an entity or a kind
+          }
+        }
+      }
+      if (feature.equals("unlinked") || feature.equals("description") || feature.equals("footbox")) {
+        if (feature.equals("unlinked") && h.action() == HideShow.Action.REMOVE) {
+          for (Entity e : d.entities()) {
+            if (!linked(e.id())) {
+              removed.add(e.id());
+            }
+          }
+        }
+        continue;
+      }
+      for (Entity e : d.entities()) {
+        if (!matches(e, scope)) {
+          continue;
+        }
+        boolean[] f = flags.get(e.id());
+        switch (feature) {
+          case "circle" -> f[0] = on;
+          case "stereotype", "stereotypes" -> f[1] = on;
+          case "members" -> {
+            if (h.empty()) {
+              f[4] = on;
+              f[5] = on;
+            } else {
+              f[2] = on;
+              f[3] = on;
+            }
+          }
+          case "fields", "attributes" -> {
+            if (h.empty()) {
+              f[4] = on;
+            } else {
+              f[2] = on;
+            }
+          }
+          case "methods" -> {
+            if (h.empty()) {
+              f[5] = on;
+            } else {
+              f[3] = on;
+            }
+          }
+          case "" -> {
+            if (scope.isEmpty()) {
+              continue;
+            }
+            if (h.action() == HideShow.Action.REMOVE) {
+              removed.add(e.id());
+            } else if (h.action() == HideShow.Action.HIDE) {
+              hiddenEntities.add(e.id());
+            } else {
+              hiddenEntities.remove(e.id());
+              removed.remove(e.id());
+            }
+          }
+          default -> {
+            // features without an effect on classes
+          }
+        }
+      }
+    }
+    for (Map.Entry<String, boolean[]> en : flags.entrySet()) {
+      boolean[] f = en.getValue();
+      hidden.put(en.getKey(), new EntityBox.Hidden(f[0], f[1], f[2], f[3], f[4], f[5]));
+    }
+  }
+
+  private boolean linked(String id) {
+    for (Relation r : d.relations()) {
+      if (r.left().equals(id) || r.right().equals(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean matches(Entity e, String scope) {
+    if (scope.isEmpty()) {
+      return true;
+    }
+    String low = scope.toLowerCase(Locale.ROOT);
+    if (scope.startsWith("<<") && scope.endsWith(">>")) {
+      String st = scope.substring(2, scope.length() - 2).strip();
+      return e.stereotypes().stream().anyMatch(s -> s.text().equalsIgnoreCase(st));
+    }
+    if (KIND_WORDS.contains(low)) {
+      return switch (low) {
+        case "class" -> e.kind() == EntityKind.CLASS;
+        case "interface" -> e.kind() == EntityKind.INTERFACE;
+        case "enum" -> e.kind() == EntityKind.ENUM;
+        case "abstract", "abstract class" -> e.kind() == EntityKind.ABSTRACT_CLASS;
+        case "annotation" -> e.kind() == EntityKind.ANNOTATION;
+        case "entity" -> e.kind() == EntityKind.ENTITY;
+        case "exception" -> e.kind() == EntityKind.EXCEPTION;
+        case "metaclass" -> e.kind() == EntityKind.METACLASS;
+        case "stereotype" -> e.kind() == EntityKind.STEREOTYPE;
+        case "struct" -> e.kind() == EntityKind.STRUCT;
+        case "protocol" -> e.kind() == EntityKind.PROTOCOL;
+        case "object" -> e.kind() == EntityKind.OBJECT;
+        case "map" -> e.kind() == EntityKind.MAP;
+        case "circle" -> e.kind() == EntityKind.CIRCLE;
+        default -> e.kind() == EntityKind.DIAMOND;
+      };
+    }
+    if (e.id().equals(scope) || e.display().equals(scope)) {
+      return true;
+    }
+    String last = e.id().contains(".") ? e.id().substring(e.id().lastIndexOf('.') + 1) : e.id();
+    if (last.equals(scope)) {
+      return true;
+    }
+    // a package name hides its content
+    String g = e.group();
+    while (g != null && !g.isEmpty()) {
+      if (g.equals(scope)) {
+        return true;
+      }
+      Group gr = groups.get(g);
+      g = gr == null ? null : gr.parent();
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------------ numbering
+
+  private record Event(int line, int kind, int seq, String key) {}
+
+  /**
+   * The oracle numbers entities, packages, links and notes with one counter in creation order ({@code ent0001},
+   * {@code lnk3}); an unnamed note takes one number for its generated name ({@code GMN2}) and one for itself, and a
+   * note attached to something one more for the attachment.
+   */
+  private void number() {
+    List<Event> ev = new ArrayList<>();
+    int s = 0;
+    for (Group g : d.groups()) {
+      ev.add(new Event(line(g.source()), 0, s++, "g:" + g.id()));
+    }
+    for (Entity e : d.entities()) {
+      ev.add(new Event(line(e.source()), 1, s++, "e:" + e.id()));
+    }
+    for (int i = 0; i < d.relations().size(); i++) {
+      ev.add(new Event(line(d.relations().get(i).source()), 2, s++, "r:" + i));
+    }
+    for (int j = 0; j < d.associations().size(); j++) {
+      ev.add(new Event(line(d.associations().get(j).source()), 2, s++, "a:" + j));
+    }
+    for (int i = 0; i < d.notes().size(); i++) {
+      // a note on a member is drawn loose and takes no number (corpus cancer-common CancerLogicalModel_LM)
+      if (!d.notes().get(i).member().isEmpty()) {
+        continue;
+      }
+      ev.add(new Event(line(d.notes().get(i).source()), 3, s++, "n:" + i));
+    }
+    ev.sort((a, b) -> a.line() != b.line() ? Integer.compare(a.line(), b.line())
+        : a.kind() != b.kind() ? Integer.compare(a.kind(), b.kind()) : Integer.compare(a.seq(), b.seq()));
+    int n = 1;
+    for (Event e : ev) {
+      if (e.key().startsWith("n:")) {
+        int idx = Integer.parseInt(e.key().substring(2));
+        Note note = d.notes().get(idx);
+        if (note.alias().isEmpty()) {
+          noteNameNumber.put(idx, n++);
+        }
+        numbers.put(e.key(), n++);
+        if (!note.target().isEmpty() || note.onLink()) {
+          n++;
+        }
+      } else if (e.key().startsWith("a:")) {
+        // an association class: one number unused, then the point, then its three links (corpus frankoemig
+        // bloodpressure_cda, medtechlabel notation)
+        int j = Integer.parseInt(e.key().substring(2));
+        numbers.put(e.key(), n);
+        numbers.put("g:" + POINT + j, n + 1);
+        numbers.put("r:a1:" + j, n + 2);
+        numbers.put("r:a2:" + j, n + 3);
+        numbers.put("r:a3:" + j, n + 4);
+        n += 5;
+      } else {
+        if (e.key().startsWith("r:") && inverted(d.relations().get(Integer.parseInt(e.key().substring(2))))) {
+          n++;
+        }
+        numbers.put(e.key(), n++);
+      }
+    }
+  }
+
+  /**
+   * An up or left link is stored the other way round by the oracle: it takes one more number (its id is the
+   * second) and its ends are listed swapped (corpus frankoemig base_model, medtechlabel abstractmodel).
+   */
+  static boolean inverted(Relation r) {
+    return r.direction() == Relation.Direction.UP || r.direction() == Relation.Direction.LEFT;
+  }
+
+  private static int line(org.hl7.fhir.uml.source.SourceLine sl) {
+    return sl == null ? Integer.MAX_VALUE : sl.line();
+  }
+
+  private static int sourceLine(org.hl7.fhir.uml.source.SourceLine sl) {
+    return sl == null ? 0 : Math.max(0, sl.line() - 1);
+  }
+
+  // ------------------------------------------------------------------ building
+
+  private final Map<String, EntityBox> boxes = new LinkedHashMap<>();
+  private final Map<Integer, NoteBox> noteBoxes = new LinkedHashMap<>();
+  private final Map<String, Integer> noteByAlias = new HashMap<>();
+  private final Set<String> clusters = new HashSet<>();
+  private final Map<String, TextLayout> clusterTitles = new HashMap<>();
+
+  Body build() {
+    evaluateVisibility();
+    number();
+    double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
+    for (Entity e : d.entities()) {
+      if (removed.contains(e.id())) {
+        continue;
+      }
+      boxes.put(e.id(), new EntityBox(e, look, m, hidden.get(e.id()), minW));
+    }
+    for (int i = 0; i < d.notes().size(); i++) {
+      Note n = d.notes().get(i);
+      if (!n.target().isEmpty() && removed.contains(n.target())) {
+        continue;
+      }
+      noteBoxes.put(i, new NoteBox(n, look, m));
+      if (!n.alias().isEmpty()) {
+        noteByAlias.put(n.alias(), i);
+      }
+    }
+    // packages that hold something become clusters
+    for (Entity e : d.entities()) {
+      if (boxes.containsKey(e.id())) {
+        markClusters(e.group());
+      }
+    }
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      String g = noteGroup(d.notes().get(en.getKey()));
+      if (g != null) {
+        markClusters(g);
+      }
+    }
+    LayoutGraph.Builder gb = LayoutGraph.builder();
+    // declaration order: packages and entities interleaved by creation number
+    List<String> order = new ArrayList<>(numbers.keySet());
+    order.removeIf(k -> !k.startsWith("g:") && !k.startsWith("e:") && !k.startsWith("n:"));
+    order.sort((a, b) -> Integer.compare(numbers.get(a), numbers.get(b)));
+    for (String k : order) {
+      if (k.startsWith("g:")) {
+        Group g = groups.get(k.substring(2));
+        if (g == null) {
+          continue;
+        }
+        if (clusters.contains(g.id())) {
+          TextLayout t = title(g);
+          clusterTitles.put(g.id(), t);
+          double tab = Math.max(t.height(), 16.488) + 6;
+          String parent = g.parent().isEmpty() || !clusters.contains(g.parent()) ? null : "g:" + g.parent();
+          gb.cluster(new ClusterSpec("g:" + g.id(), parent, tab + 20.5, 16, 16, 16, t.width() + 24, 0));
+        } else if (!g.hasBody()) {
+          // a package without braces is a node of its own
+          gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
+        } else {
+          gb.node(new NodeSpec("g:" + g.id(), 67, 48, null, clusterOf(g.parent())));
+        }
+      } else if (k.startsWith("e:")) {
+        String id = k.substring(2);
+        EntityBox b = boxes.get(id);
+        if (b == null) {
+          continue;
+        }
+        gb.node(new NodeSpec("e:" + id, b.width, b.height, b.shape(), clusterOf(entities.get(id).group())));
+      } else {
+        int idx = Integer.parseInt(k.substring(2));
+        NoteBox nb = noteBoxes.get(idx);
+        Note n = d.notes().get(idx);
+        if (nb == null || n.onLink()) {
+          continue;
+        }
+        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
+      }
+    }
+    // a note on a member takes no number but is still placed beside its class (drawn loose, outside any group)
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (!n.member().isEmpty() && !n.onLink() && boxes.containsKey(n.target())) {
+        NoteBox nb = en.getValue();
+        gb.node(new NodeSpec(noteNode(en.getKey()), nb.width, nb.height, null,
+            clusterOf(entities.get(n.target()).group())));
+      }
+    }
+    // relations
+    List<String> drawn = new ArrayList<>();
+    Map<Integer, Integer> linkNote = new HashMap<>();
+    for (int i = 0; i < d.notes().size(); i++) {
+      Note n = d.notes().get(i);
+      if (n.onLink() && noteBoxes.containsKey(i)) {
+        int rel = relationBefore(n);
+        if (rel >= 0) {
+          linkNote.put(rel, i);
+        }
+      }
+    }
+    for (Relation r : d.relations()) {
+      for (String id : List.of(r.left(), r.right())) {
+        String nn = node(id);
+        if (nn != null && nn.startsWith("n:")) {
+          noteLinkCount.merge(nn, 1, Integer::sum);
+        }
+      }
+    }
+    Map<Integer, Integer> replaced = associationTargets();
+    for (int i = 0; i < d.relations().size(); i++) {
+      Integer j = replaced.get(i);
+      if (j == null) {
+        addEdge(gb, String.valueOf(i), d.relations().get(i), linkNote.get(i), drawn);
+        continue;
+      }
+      // the link of an association class is drawn through a point that the class hangs from
+      Relation r = d.relations().get(i);
+      Association as = d.associations().get(j);
+      String pt = POINT + j;
+      gb.node(new NodeSpec("p:" + j, 4, 4, null, null));
+      Relation a1 = new Relation(r.left(), pt, r.leftEnd(), Relation.End.NONE, r.dotted(), r.length(),
+          r.direction(), false, r.norank(), r.style(), r.leftLabel(), null, r.leftQualifier(), null, r.label(),
+          r.labelArrow(), false, r.source());
+      Relation a2 = new Relation(pt, r.right(), Relation.End.NONE, r.rightEnd(), r.dotted(), r.length(),
+          r.direction(), false, r.norank(), r.style(), null, r.rightLabel(), null, r.rightQualifier(), null,
+          Relation.LabelArrow.NONE, false, r.source());
+      Relation a3 = new Relation(pt, as.via(), Relation.End.NONE, Relation.End.NONE, as.dotted(), 2, null, false,
+          false, Relation.Style.NONE, null, null, null, null, as.label(), Relation.LabelArrow.NONE, false,
+          as.source());
+      addEdge(gb, "a1:" + j, a1, null, drawn);
+      addEdge(gb, "a2:" + j, a2, null, drawn);
+      addEdge(gb, "a3:" + j, a3, null, drawn);
+    }
+    // attached notes
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink() || n.target().isEmpty()) {
+        continue;
+      }
+      String t = target(n.target());
+      if (t == null) {
+        continue;
+      }
+      Side side = switch (n.placement()) {
+        case LEFT -> Side.LEFT;
+        case TOP -> Side.TOP;
+        case BOTTOM -> Side.BOTTOM;
+        default -> Side.RIGHT;
+      };
+      gb.note(new NoteSpec(noteNode(en.getKey()), t, side));
+    }
+    LayoutGraph graph = gb.build();
+    problems.addAll(graph.issues());
+    LayoutOptions opt = LayoutOptions.defaults()
+        .withDirection(d.leftToRight() ? Direction.LEFT_TO_RIGHT : Direction.TOP_TO_BOTTOM);
+    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
+    if (nodesep >= 1) {
+      opt = opt.withNodeSep(nodesep);
+    }
+    double ranksep = look.resolver().number("ranksep", Selector.NONE).orElse(-1);
+    if (ranksep >= 1) {
+      opt = opt.withRankSep(ranksep);
+    }
+    if (limits != null) {
+      opt = opt.withBudget(limits.layoutBudget());
+    }
+    LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt);
+    if (lr.degraded()) {
+      problems.add("the layout time budget ran out; a simpler layout was used");
+    }
+    return draw(lr, drawn, linkNote);
+  }
+
+  private void markClusters(String g) {
+    while (g != null && !g.isEmpty()) {
+      Group gr = groups.get(g);
+      if (gr == null || !gr.hasBody() && !gr.implicit()) {
+        return;
+      }
+      clusters.add(g);
+      g = gr.parent();
+    }
+  }
+
+  private String clusterOf(String g) {
+    return g == null || g.isEmpty() || !clusters.contains(g) ? null : "g:" + g;
+  }
+
+  /** The package a note belongs to: its target's package. */
+  private String noteGroup(Note n) {
+    if (n.target().isEmpty()) {
+      return n.group().isEmpty() ? null : n.group();
+    }
+    Entity e = entities.get(n.target());
+    if (e != null) {
+      return e.group().isEmpty() ? null : e.group();
+    }
+    Group g = groups.get(n.target());
+    if (g != null) {
+      return g.parent().isEmpty() ? null : g.parent();
+    }
+    return null;
+  }
+
+  private String noteNode(int idx) {
+    return "n:" + idx;
+  }
+
+  /** The layout node of a relation end: an entity, a floating note by alias, or a package node. */
+  private String node(String id) {
+    if (id.startsWith(POINT)) {
+      return "p:" + id.substring(POINT.length());
+    }
+    if (boxes.containsKey(id)) {
+      return "e:" + id;
+    }
+    Integer n = noteByAlias.get(id);
+    if (n != null && noteBoxes.containsKey(n)) {
+      return noteNode(n);
+    }
+    if (groups.containsKey(id)) {
+      return "g:" + id;
+    }
+    return null;
+  }
+
+  private String target(String id) {
+    if (boxes.containsKey(id)) {
+      return "e:" + id;
+    }
+    if (groups.containsKey(id)) {
+      return "g:" + id;
+    }
+    Integer n = noteByAlias.get(id);
+    return n == null ? null : noteNode(n);
+  }
+
+  /** The relation a {@code note on link} belongs to: the last one written before it. */
+  private int relationBefore(Note n) {
+    int best = -1;
+    int line = line(n.source());
+    for (int i = 0; i < d.relations().size(); i++) {
+      Relation r = d.relations().get(i);
+      if (r.generated()) {
+        continue;
+      }
+      if (line(r.source()) <= line) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  private TextLayout title(Group g) {
+    String text = g.display() == null ? g.id() : g.display().strip();
+    FontSpec f = look.packageFont(g.stereotypes());
+    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
+  }
+
+  private TextLayout label(String text) {
+    // a guillemet pair written with spaces inside is dropped (corpus uzinfocom: ": « request »" shows "request")
+    text = text.replaceAll("«\\s+([^«»]*?)\\s+»", "$1");
+    // blank lines of a label keep their line and draw a no-break space (corpus smart-ig model_logicalmodel)
+    String[] lines = text.replace("\\n", "\n").split("\n", -1);
+    if (lines.length > 1) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < lines.length; i++) {
+        sb.append(i > 0 ? "\n" : "").append(lines[i].isBlank() ? BLANK : lines[i]);
+      }
+      text = sb.toString();
+    }
+    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(), Align.CENTER));
+  }
+
+  private static final String BLANK = "\u00A0";
+
+  /** A link label drawn; a blank line's no-break space carries no text length, as in the oracle. */
+  private List<Element> drawLabel(TextLayout t, double x, double y, Paint colour) {
+    List<Element> out = new ArrayList<>();
+    for (Element e : TextDrawing.draw(t, x, y, colour, m)) {
+      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().equals(BLANK)) {
+        out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), r.text(), r.fontFamily(), r.fontSize(), r.fill(),
+            r.bold(), r.italic(), r.decoration(), Double.NaN));
+      } else {
+        out.add(e);
+      }
+    }
+    return out;
+  }
+
+  private static Size size(TextLayout t) {
+    return new Size(t.width(), t.height());
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  private Body draw(LayoutResult lr, List<String> drawn, Map<Integer, Integer> linkNote) {
+    List<Element> out = new ArrayList<>();
+    // clusters, outermost first (groups are listed parents first)
+    for (Group g : d.groups()) {
+      Box b = lr.clusters().get("g:" + g.id());
+      if (b == null || !clusters.contains(g.id())) {
+        continue;
+      }
+      out.add(ClusterShape.draw(g, b, clusterTitles.get(g.id()), look, m,
+          Markers.of("cluster").qualifiedName(qn(g.id())).id(ent(numbers.get("g:" + g.id())))
+              .sourceLine(sourceLine(g.source()))));
+    }
+    // nodes: those outside any package first, then package by package, each in creation order
+    List<Drawn> nodes = new ArrayList<>();
+    // package nodes (no braces)
+    for (Group g : d.groups()) {
+      Box b = lr.nodes().get("g:" + g.id());
+      if (b == null || g.hasBody()) {
+        continue;
+      }
+      nodes.add(new Drawn(groupOrder(g.parent()), numbers.get("g:" + g.id()), ClusterShape.draw(g, b, title(g), look,
+          m, Markers.of("entity").qualifiedName(qn(g.id())).id(ent(numbers.get("g:" + g.id())))
+              .sourceLine(sourceLine(g.source())))));
+    }
+    // notes
+    List<Element> loose = new ArrayList<>();
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink()) {
+        continue;
+      }
+      if (!n.member().isEmpty()) {
+        Box b = lr.nodes().get(noteNode(en.getKey()));
+        Box eb = lr.nodes().get("e:" + n.target());
+        EntityBox box = boxes.get(n.target());
+        if (b != null && eb != null && box != null) {
+          double cy = box.memberCentre(n.member());
+          Box tip = null;
+          if (cy >= 0) {
+            double tx = b.right() <= eb.x() + 1 ? eb.x() + 5 : eb.right() - 5;
+            tip = new Box(tx, eb.y() + cy, 0, 0);
+          }
+          loose.addAll(en.getValue().drawLoose(b, tip));
+        }
+        continue;
+      }
+      Box b = lr.nodes().get(noteNode(en.getKey()));
+      if (b == null) {
+        continue;
+      }
+      Box target = null;
+      if (!n.target().isEmpty()) {
+        String t = target(n.target());
+        if (t != null && !t.startsWith("g:")) {
+          target = lr.nodes().get(t);
+        }
+      } else if (!n.alias().isEmpty()) {
+        target = linkedTarget(n.alias(), lr);
+      }
+      String name = noteName(en.getKey());
+      Integer num = numbers.get("n:" + en.getKey());
+      String ng = noteGroup(n);
+      nodes.add(new Drawn(groupOrder(ng == null || !clusters.contains(ng) ? "" : ng), num == null ? 0 : num,
+          en.getValue().draw(b, target, Markers.of("entity").qualifiedName(qn(name)).id(ent(num))
+              .sourceLine(sourceLine(n.source())))));
+    }
+    // entities
+    for (Entity e : d.entities()) {
+      EntityBox eb = boxes.get(e.id());
+      Box b = lr.nodes().get("e:" + e.id());
+      if (eb == null || b == null || hiddenEntities.contains(e.id())) {
+        continue;
+      }
+      Integer num = numbers.get("e:" + e.id());
+      nodes.add(new Drawn(groupOrder(e.group()), num == null ? 0 : num, eb.draw(b.x(), b.y(),
+          Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num)).sourceLine(sourceLine(e.source())))));
+    }
+    nodes.sort((p, q) -> p.group() != q.group() ? Integer.compare(p.group(), q.group())
+        : Integer.compare(p.num(), q.num()));
+    for (Drawn dn : nodes) {
+      out.add(dn.element());
+    }
+    out.addAll(loose);
+    // links
+    for (String key : drawn) {
+      Relation r = relByKey.get(key);
+      EdgeRoute route = lr.edges().get("r" + key);
+      if (route == null || route.hidden() || route.path().isEmpty()) {
+        continue;
+      }
+      Integer ln = key.indexOf(':') < 0 ? linkNote.get(Integer.parseInt(key)) : null;
+      out.add(link(r, key, route, ln == null ? null : noteBoxes.get(ln)));
+    }
+    // notes attached to packages are joined by a dashed link
+    for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      Note n = d.notes().get(en.getKey());
+      if (n.onLink() || n.target().isEmpty() || !groups.containsKey(n.target()) || entities.containsKey(n.target())) {
+        continue;
+      }
+      Box nb = lr.nodes().get(noteNode(en.getKey()));
+      Box cb = lr.clusters().get("g:" + n.target());
+      if (nb == null || cb == null) {
+        continue;
+      }
+      int num = numbers.get("n:" + en.getKey()) + 1;
+      PathData p = new PathData();
+      Coord a = border(cb, nb);
+      Coord b = border(nb, cb);
+      p.moveTo(a.x(), a.y()).cubicTo((2 * a.x() + b.x()) / 3, (2 * a.y() + b.y()) / 3, (a.x() + 2 * b.x()) / 3,
+          (a.y() + 2 * b.y()) / 3, b.x(), b.y());
+      Markers mk = Markers.of("link").ends(ent(numbers.get("g:" + n.target())), ent(numbers.get("n:" + en.getKey())))
+          .id("lnk" + num).linkType("association");
+      out.add(new org.hl7.fhir.uml.draw.Group(mk, null, List.of(new PathShape(p, Paint.NONE,
+          Stroke.dashed(look.arrowColour(List.of()), look.arrowThickness(), 7, 7)))));
+    }
+    double w = Math.max(1, lr.width());
+    double h = Math.max(1, lr.height());
+    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+  }
+
+  private record Drawn(int group, int num, Element element) {}
+
+  /** Position of a package in declaration order; -1 for the top level. */
+  private int groupOrder(String id) {
+    if (id == null || id.isEmpty()) {
+      return -1;
+    }
+    for (int i = 0; i < d.groups().size(); i++) {
+      if (d.groups().get(i).id().equals(id)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /** Prefix of the id of an association class's point. */
+  private static final String POINT = "\u0001point:";
+
+  /** Effective relations by key: the written ones by index, and the three links of each association class. */
+  private final Map<String, Relation> relByKey = new HashMap<>();
+
+  /**
+   * For each association class (by index), the relation it hangs from: the last one written before it between the
+   * same two classes, in either direction. Relation index to association index.
+   */
+  private Map<Integer, Integer> associationTargets() {
+    Map<Integer, Integer> out = new HashMap<>();
+    for (int j = 0; j < d.associations().size(); j++) {
+      Association as = d.associations().get(j);
+      int at = line(as.source());
+      int best = -1;
+      for (int i = 0; i < d.relations().size(); i++) {
+        Relation r = d.relations().get(i);
+        boolean same = r.left().equals(as.left()) && r.right().equals(as.right())
+            || r.left().equals(as.right()) && r.right().equals(as.left());
+        if (same && line(r.source()) <= at && !out.containsKey(i)) {
+          best = i;
+        }
+      }
+      if (best >= 0) {
+        out.put(best, j);
+      }
+    }
+    return out;
+  }
+
+  private void addEdge(LayoutGraph.Builder gb, String key, Relation r, Integer noteIdx, List<String> drawn) {
+    relByKey.put(key, r);
+    String a = node(r.left());
+    String b = node(r.right());
+    if (a == null || b == null) {
+      return;
+    }
+    Size label = null;
+    if (r.label() != null && !r.label().isEmpty()) {
+      TextLayout t = label(r.label());
+      label = new Size(t.width(), t.height());
+    }
+    if (noteIdx != null) {
+      NoteBox nb = noteBoxes.get(noteIdx);
+      label = new Size(nb.width + 2, nb.height + 6);
+    }
+    Size tail = r.leftLabel() == null || r.leftLabel().isEmpty() ? null : size(label(r.leftLabel()));
+    Size head = r.rightLabel() == null || r.rightLabel().isEmpty() ? null : size(label(r.rightLabel()));
+    Hint hint = r.direction() == null ? Hint.NONE : switch (r.direction()) {
+      case UP -> Hint.UP;
+      case DOWN -> Hint.DOWN;
+      case LEFT -> Hint.LEFT;
+      case RIGHT -> Hint.RIGHT;
+    };
+    // a floating note linked once points at its partner; linked more often, its links are drawn as such
+    // (features CLS-21 f/g against LAY-14 q, corpus dicom-sr dicom_sr_device)
+    boolean noteEnd = pointerNote(a) || pointerNote(b);
+    gb.edge(new EdgeSpec("r" + key, a, b, Math.max(0, r.length() - 1), hint, r.hidden(), noteEnd ? null : label,
+        noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(r.leftEnd()),
+        LinkDrawing.inset(r.rightEnd())));
+    if (!r.hidden() && !noteEnd && !hiddenEntities.contains(r.left()) && !hiddenEntities.contains(r.right())) {
+      drawn.add(key);
+    }
+  }
+
+  private final Map<String, Integer> noteLinkCount = new HashMap<>();
+
+  private boolean pointerNote(String node) {
+    return node.startsWith("n:") && noteLinkCount.getOrDefault(node, 0) == 1;
+  }
+
+  /** The node a floating note is joined to by a relation, for its pointer. */
+  private Box linkedTarget(String alias, LayoutResult lr) {
+    Integer idx = noteByAlias.get(alias);
+    if (idx == null || !pointerNote(noteNode(idx))) {
+      return null;
+    }
+    for (Relation r : d.relations()) {
+      String other = r.left().equals(alias) ? r.right() : r.right().equals(alias) ? r.left() : null;
+      if (other != null) {
+        String t = node(other);
+        if (t != null) {
+          return lr.nodes().get(t);
+        }
+      }
+    }
+    return null;
+  }
+
+  private String noteName(int idx) {
+    Note n = d.notes().get(idx);
+    // the name is qualified by the package block the note is written in, not by its target's package (corpus
+    // pharm-mm dependencies: a note on a class of EU written after the blocks is plain GMN16)
+    String g = n.group();
+    String prefix = g.isEmpty() ? "" : g + ".";
+    if (!n.alias().isEmpty()) {
+      return prefix + n.alias();
+    }
+    Integer k = noteNameNumber.get(idx);
+    return prefix + "GMN" + (k == null ? idx : k);
+  }
+
+  private static String ent(Integer n) {
+    return String.format(Locale.ROOT, "ent%04d", n == null ? 0 : n);
+  }
+
+  /** The point on {@code from}'s outline facing {@code to}. */
+  private static Coord border(Box from, Box to) {
+    double cx = to.centerX();
+    double cy = to.centerY();
+    if (to.x() >= from.right()) {
+      return new Coord(from.right(), clamp(cy, from.y(), from.bottom()));
+    }
+    if (to.right() <= from.x()) {
+      return new Coord(from.x(), clamp(cy, from.y(), from.bottom()));
+    }
+    if (to.y() >= from.bottom()) {
+      return new Coord(clamp(cx, from.x(), from.right()), from.bottom());
+    }
+    return new Coord(clamp(cx, from.x(), from.right()), from.y());
+  }
+
+  static double clamp(double v, double lo, double hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  private org.hl7.fhir.uml.draw.Group link(Relation r, String i, EdgeRoute route, NoteBox note) {
+    String e1 = ent(numbers.get(numberKey(r.left())));
+    String e2 = ent(numbers.get(numberKey(r.right())));
+    Markers mk = (inverted(r) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
+        .id("lnk" + numbers.get("r:" + i));
+    String type = LinkDrawing.linkType(r.leftEnd(), r.rightEnd());
+    if (type != null) {
+      mk.linkType(type);
+    }
+    Relation.Style st = r.style();
+    Paint colour = look.arrowColour(List.of());
+    if (!st.colour().isEmpty()) {
+      Paint p = ClassLook.parsePaint(st.colour());
+      if (p != null) {
+        colour = p.isGradient() ? Paint.of(p.text()) : p;
+      }
+    }
+    double width = look.arrowThickness();
+    if (st.bold()) {
+      width = 2;
+    }
+    if (st.thickness() > 0) {
+      width = st.thickness();
+    }
+    double[] dash = null;
+    if (r.dotted() || st.dashed()) {
+      dash = new double[] {7, 7};
+    }
+    if (st.dotted()) {
+      dash = new double[] {1, 3};
+    }
+    List<Element> els = new ArrayList<>();
+    List<Coord> path = route.path();
+    if (r.leftEnd() != Relation.End.NONE && route.tailPoint() != null) {
+      Coord start = path.get(0);
+      els.addAll(glyph(r.leftEnd(), route.tailPoint(), start, colour));
+    }
+    if (r.rightEnd() != Relation.End.NONE && route.headPoint() != null) {
+      Coord end = path.get(path.size() - 1);
+      els.addAll(glyph(r.rightEnd(), route.headPoint(), end, colour));
+    }
+    PathData pd = new PathData();
+    pd.moveTo(path.get(0).x(), path.get(0).y());
+    for (int k = 1; k + 2 < path.size(); k += 3) {
+      pd.cubicTo(path.get(k).x(), path.get(k).y(), path.get(k + 1).x(), path.get(k + 1).y(), path.get(k + 2).x(),
+          path.get(k + 2).y());
+    }
+    els.add(new PathShape(pd, Paint.NONE, new Stroke(colour, width, dash, false)));
+    Paint fc = look.arrowFontColour();
+    if (note != null && route.label() != null) {
+      Box lb = route.label();
+      els.addAll(note.drawPlain(new Box(lb.x() + 2, lb.y() + 3, note.width, note.height)));
+    } else if (r.label() != null && !r.label().isEmpty() && route.label() != null) {
+      els.addAll(drawLabel(label(r.label()), route.label().x(), route.label().y(), fc));
+    }
+    List<Element> head = new ArrayList<>();
+    List<Element> tail = new ArrayList<>();
+    if (r.rightLabel() != null && !r.rightLabel().isEmpty() && route.headLabel() != null) {
+      head = drawLabel(label(r.rightLabel()), route.headLabel().x(), route.headLabel().y(), fc);
+    }
+    if (r.leftLabel() != null && !r.leftLabel().isEmpty() && route.tailLabel() != null) {
+      tail = drawLabel(label(r.leftLabel()), route.tailLabel().x(), route.tailLabel().y(), fc);
+    }
+    // the oracle lists the label at its own head end first; an inverted link has the written left end there
+    // (corpus nuts-foundation authorization-model-nictiz)
+    els.addAll(inverted(r) ? tail : head);
+    els.addAll(inverted(r) ? head : tail);
+    return new org.hl7.fhir.uml.draw.Group(mk, null, els);
+  }
+
+  private String numberKey(String id) {
+    if (entities.containsKey(id)) {
+      return "e:" + id;
+    }
+    Integer n = noteByAlias.get(id);
+    if (n != null) {
+      return "n:" + n;
+    }
+    return "g:" + id;
+  }
+
+  private static List<Element> glyph(Relation.End end, Coord tip, Coord from, Paint colour) {
+    double dx = tip.x() - from.x();
+    double dy = tip.y() - from.y();
+    double len = Math.hypot(dx, dy);
+    if (len < 1e-6) {
+      dx = 0;
+      dy = 1;
+      len = 1;
+    }
+    return LinkDrawing.glyph(end, tip, dx / len, dy / len, colour, 1);
+  }
+
+  /** The oracle's qualified name: letters, digits, underscore, space, dot and hyphen stay; anything else is a dot. */
+  static String qn(String id) {
+    StringBuilder b = new StringBuilder();
+    id.codePoints().forEach(c -> b.append(c < 128 && (Character.isLetterOrDigit(c) || "_ .-".indexOf(c) >= 0)
+        ? (char) c : '.'));
+    return b.toString();
+  }
+}

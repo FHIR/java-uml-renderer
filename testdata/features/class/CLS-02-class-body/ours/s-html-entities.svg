@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:151px;height:93px;background:#FFF;" width="151px" height="93px" viewBox="0 0 151 93" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="116">
+<rect x="6" y="12" width="128.806" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="61.323" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M66.648,33.653 Q64.864,34.45,62.39,34.45 Q59.368,34.45,57.683,32.748 Q55.998,31.046,55.998,28 Q55.998,24.896,57.696,23.223 Q59.393,21.55,62.539,21.55 Q64.548,21.55,66.532,22.023 L66.532,24.024 Q64.282,23.235,62.763,23.235 Q60.821,23.235,59.767,24.468 Q58.713,25.701,58.713,27.967 Q58.713,30.191,59.846,31.437 Q60.979,32.682,62.996,32.682 Q64.805,32.682,66.648,31.769 Z" fill="#000"/>
+<text x="81.823" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="133.806" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="56.744" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="61.535" fill="#000" font-size="14" textLength="102.806">f : List&amp;lt;T&amp;gt;</text>
+<line x1="7" y1="68.488" x2="133.806" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

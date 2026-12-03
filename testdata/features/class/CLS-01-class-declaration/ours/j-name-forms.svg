@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:327px;height:286px;background:#FFF;" width="327px" height="286px" viewBox="0 0 327 286" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="a" id="ent0005" data-source-line="47">
+<path d="M85.5,96 L93.73,96 A3.75,3.75,0,0,1,96.23,98.5 L103.23,118.488 L186.5,118.488 A2.5,2.5,0,0,1,189,120.988 L189,259.5 A2.5,2.5,0,0,1,186.5,262 L85.5,262 A2.5,2.5,0,0,1,83,259.5 L83,98.5 A2.5,2.5,0,0,1,85.5,96" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="83" y1="118.488" x2="103.23" y2="118.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="87" y="111.535" fill="#000" font-size="14" font-weight="700">a</text>
+</g>
+<g class="cluster" data-qualified-name="a.b" id="ent0006" data-source-line="47">
+<path d="M101.5,138.988 L110.776,138.988 A3.75,3.75,0,0,1,113.276,141.488 L120.276,161.477 L170.5,161.477 A2.5,2.5,0,0,1,173,163.977 L173,243.488 A2.5,2.5,0,0,1,170.5,245.988 L101.5,245.988 A2.5,2.5,0,0,1,99,243.488 L99,141.488 A2.5,2.5,0,0,1,101.5,138.988" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="99" y1="161.477" x2="120.276" y2="161.477" style="stroke:#000;stroke-width:1.5;"/>
+<text x="103" y="154.523" fill="#000" font-size="14" font-weight="700">b</text>
+</g>
+<g class="entity" data-qualified-name="a1" id="ent0001" data-source-line="43">
+<rect x="11" y="12" width="48.584" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="26" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M31.325,33.653 Q29.54,34.45,27.067,34.45 Q24.045,34.45,22.36,32.748 Q20.675,31.046,20.675,28 Q20.675,24.896,22.373,23.223 Q24.07,21.55,27.216,21.55 Q29.225,21.55,31.209,22.023 L31.209,24.024 Q28.959,23.235,27.44,23.235 Q25.498,23.235,24.444,24.468 Q23.389,25.701,23.389,27.967 Q23.389,30.191,24.522,31.437 Q25.656,32.682,27.673,32.682 Q29.482,32.682,31.325,31.769 Z" fill="#000"/>
+<text x="40" y="33.291" fill="#000" font-size="14" textLength="16.584">a1</text>
+<line x1="12" y1="44" x2="58.584" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="12" y1="52" x2="58.584" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="A_b" id="ent0002" data-source-line="44">
+<rect x="107" y="12" width="57.471" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="122" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M127.325,33.653 Q125.54,34.45,123.067,34.45 Q120.045,34.45,118.36,32.748 Q116.675,31.046,116.675,28 Q116.675,24.896,118.373,23.223 Q120.07,21.55,123.216,21.55 Q125.225,21.55,127.209,22.023 L127.209,24.024 Q124.959,23.235,123.44,23.235 Q121.498,23.235,120.444,24.468 Q119.389,25.701,119.389,27.967 Q119.389,30.191,120.522,31.437 Q121.656,32.682,123.673,32.682 Q125.482,32.682,127.325,31.769 Z" fill="#000"/>
+<text x="136" y="33.291" fill="#000" font-size="14" textLength="25.471">A_b</text>
+<line x1="108" y1="44" x2="163.471" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="108" y1="52" x2="163.471" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="with space" id="ent0003" data-source-line="45">
+<rect x="207" y="12" width="103.839" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="222" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M227.325,33.653 Q225.54,34.45,223.067,34.45 Q220.045,34.45,218.36,32.748 Q216.675,31.046,216.675,28 Q216.675,24.896,218.373,23.223 Q220.07,21.55,223.216,21.55 Q225.225,21.55,227.209,22.023 L227.209,24.024 Q224.959,23.235,223.44,23.235 Q221.498,23.235,220.444,24.468 Q219.389,25.701,219.389,27.967 Q219.389,30.191,220.522,31.437 Q221.656,32.682,223.673,32.682 Q225.482,32.682,227.325,31.769 Z" fill="#000"/>
+<text x="236" y="33.291" fill="#000" font-size="14" textLength="71.839">with space</text>
+<line x1="208" y1="44" x2="309.839" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="208" y1="52" x2="309.839" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name=".ml" id="ent0004" data-source-line="46">
+<rect x="6" y="155" width="58.817" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="171" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,176.653 Q24.54,177.45,22.067,177.45 Q19.045,177.45,17.36,175.748 Q15.675,174.046,15.675,171 Q15.675,167.896,17.373,166.223 Q19.07,164.55,22.216,164.55 Q24.225,164.55,26.209,165.023 L26.209,167.024 Q23.959,166.235,22.44,166.235 Q20.498,166.235,19.444,167.468 Q18.389,168.701,18.389,170.967 Q18.389,173.191,19.522,174.437 Q20.656,175.682,22.673,175.682 Q24.482,175.682,26.325,174.769 Z" fill="#000"/>
+<text x="35" y="176.291" fill="#000" font-size="14" textLength="26.817">Üml</text>
+<line x1="7" y1="187" x2="63.817" y2="187" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="195" x2="63.817" y2="195" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="a.b.C" id="ent0007" data-source-line="47">
+<rect x="115" y="181.977" width="41.687" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="130" cy="197.977" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M135.325,203.629 Q133.54,204.426,131.067,204.426 Q128.045,204.426,126.36,202.725 Q124.675,201.023,124.675,197.977 Q124.675,194.872,126.373,193.199 Q128.07,191.527,131.216,191.527 Q133.225,191.527,135.209,192 L135.209,194 Q132.959,193.212,131.44,193.212 Q129.498,193.212,128.444,194.445 Q127.389,195.677,127.389,197.943 Q127.389,200.168,128.522,201.413 Q129.656,202.658,131.673,202.658 Q133.482,202.658,135.325,201.745 Z" fill="#000"/>
+<text x="144" y="203.268" fill="#000" font-size="14">C</text>
+<line x1="116" y1="213.977" x2="155.687" y2="213.977" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="116" y1="221.977" x2="155.687" y2="221.977" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>
