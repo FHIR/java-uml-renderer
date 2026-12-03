@@ -176,9 +176,12 @@ public final class FurnitureComposer {
       shiftY = bodyTop;
       Group topLegend = null;
       if (legend != null && legend.vertical() == VAlign.TOP) {
-        topLegend = legendGroup(legend, ll, legendW, legendH, frame, shiftY, metrics, legendLook,
+        // evidence: corpus medcomdk/ehmiTransitionsModel k1-k9 (title, then 'legend top'): the legend sits 17 below the
+        // body top and the body starts 8 below the legend
+        double legendTop = shiftY + (tl != null || hl != null ? 17 : 0);
+        topLegend = legendGroup(legend, ll, legendW, legendH, frame, legendTop, metrics, legendLook,
             style, measurer);
-        shiftY += legendH + 10;
+        shiftY = legendTop + legendH + (tl != null || hl != null ? 8 : 10);
       }
       if (topLegend != null) {
         elements.add(topLegend);

@@ -342,6 +342,13 @@ class SequenceRendererTest {
     assertEquals(polygonPoints(shortcut), polygonPoints(later));
   }
 
+  @Test
+  void aTopLegendSitsSeventeenBelowTheTitleBand() {
+    // evidence: corpus medcomdk/ehmiTransitionsModel k4 (one-line title, legend rect at y 54.488)
+    String s = svg("title T\nlegend top\nx\nendlegend\nA -> B : m");
+    assertTrue(s.contains("<rect x=\"") && s.contains("y=\"54.488\""), s);
+  }
+
   private static double height(String svg) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").matcher(svg);
     assertTrue(m.find());
