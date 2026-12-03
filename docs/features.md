@@ -24,7 +24,7 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 **Milestone** refers to [roadmap.md](roadmap.md). **Status** is one of: `Not started` · `Spec` (behaviour spec written) · `In progress` · `Done` (feature cases pass and corpus scorecard updated) · `Won't do`.
 
-Sequence corpus after round 4 lane I: T1 757, T2 612 of 761 ([decision 0100](decisions/0100-sequence-round-4-lane-i.md)).
+Sequence corpus after round 6: T1 760, T2 679 of 761 ([decision 0140](decisions/0140-sequence-round-6.md)).
 
 Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session). The SEQ-01 to SEQ-40 rows are `In progress` as of WP-1.10: the parser and model agree with the oracle on every probe and corpus sequence file ([decision 0014](decisions/0014-sequence-parser-and-model.md)), and layout, drawing and the `SequenceRenderer` facade are built ([decision 0015](decisions/0015-sequence-layout-and-drawing.md)); the publisher suite passes T0 to T2 and the corpus sequence files are scored in `testdata/corpus/baseline/scorecard.json` ([decision 0016](decisions/0016-sequence-fit-and-gaps.md)).
 

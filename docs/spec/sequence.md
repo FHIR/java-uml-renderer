@@ -620,3 +620,7 @@ Evidence: stored official SVGs of the corpus (no oracle runs); each rule names t
 - Blank note lines next to table rows are nbsp lines; a blank between two table rows is empty.
 - A linked line among plain lines of a head is centred. Numbered `..text..` labels keep the text at the plain position, rule in the number gap.
 - `create Name as Alias` places the head at the message row. A self message ending a frame skips the next-lifeline clearance when a `note left` follows.
+
+## 16. Round 6 rules (decision 0140)
+
+Padding adds 2N to a self-message gap (4N when numbered) and to an empty last else; boxes do not widen with Padding and the box bottom adds 2N; the actor figure shifts by 2N. A right note followed by `activate` of its participant sits one bar level in. A note after a self message uses a 23.5 tail. A bar-less last-participant self label widens its frame to label end + 21 + Padding when the bar opened inside the frame. Left notes of box members pull the box edge to 9 before the note. Drawing follows walk order. Ordered-list indent unit is the marker width times 4/3. See decision 0140 for the evidence and the open items.
