@@ -646,7 +646,7 @@ public final class SequenceParser {
       }
       List<String> body = List.of();
       if (bodyStart) {
-        body = readUntil(sl, x -> x.strip().equals("]"));
+        body = new ArrayList<>(readUntil(sl, x -> x.strip().equals("]")).stream().map(String::strip).toList());
         if (body.isEmpty()) {
           throw new Fail("Internal error: empty participant body", lines.get(i - 1), false);
         }

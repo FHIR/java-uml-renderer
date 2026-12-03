@@ -30,7 +30,8 @@ import org.hl7.fhir.uml.style.Color;
  *
  * @param color text colour, or null for the role's colour
  * @param background {@code <back:...>} colour, or null
- * @param size absolute font size in px from {@code <size:n>}, or null
+ * @param size absolute font size in px from {@code <size:n>}, a negative value for "base size plus its magnitude"
+ *     (headings), or null
  * @param family font family from {@code <font:name>}; monospace text sets {@code mono} instead
  * @param link hyperlink target, or null
  */
@@ -107,6 +108,8 @@ public record TextStyle(
     }
     if (size != null && size > 0 && size <= 10000) {
       f = f.withSize(size);
+    } else if (size != null && size < 0 && size >= -100) {
+      f = f.withSize(base.size() - size); // a heading: the base size plus the magnitude
     }
     if (bold) {
       f = f.withBold(true);

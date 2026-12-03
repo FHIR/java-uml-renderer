@@ -34,6 +34,7 @@ import org.hl7.fhir.uml.draw.Markers;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.TextRun;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonCommands.FurnitureText;
 import org.hl7.fhir.uml.model.CommonCommands.HAlign;
@@ -118,7 +119,7 @@ public final class FurnitureComposer {
       Align headerAlign = align(header == null ? null : header.align(), Align.RIGHT);
       Align footerAlign = align(footer == null ? null : footer.align(), Align.CENTER);
       TextLayout tl = title == null ? null
-          : layout(title.text(), titleLook.font, Align.CENTER, measurer);
+          : layout(blankLastLine(title.text()), titleLook.font, Align.CENTER, measurer);
       TextLayout hl = header == null ? null
           : layout(header.text(), headerLook.font, headerAlign, measurer);
       TextLayout fl = footer == null ? null
@@ -168,7 +169,7 @@ public final class FurnitureComposer {
       if (tl != null) {
         double top = hl != null ? headerBottom + HEADER_TO_TITLE : 10 + inset;
         elements.add(group("title", title.sourceLine(),
-            TextDrawing.draw(tl, (frame - tl.width()) / 2, top, titleLook.fill, measurer)));
+            plainSpaces(TextDrawing.draw(tl, (frame - tl.width()) / 2, top, titleLook.fill, measurer))));
         bodyTop = top + tl.height() + TITLE_TO_BODY + (5 - inset);
       } else if (hl != null) {
         bodyTop = headerBottom + TITLE_TO_BODY + (5 - inset);
@@ -273,6 +274,34 @@ public final class FurnitureComposer {
       case RIGHT -> Align.RIGHT;
       default -> Align.CENTER;
     };
+  }
+
+  private static final String BLANK_LINE = "\u00A0";
+
+  /**
+   * A title whose last line is blank keeps that line (written as a lone space, decision 0060): it
+   * takes a line of height and draws a space.
+   */
+  private static String blankLastLine(String text) {
+    String src = text.replace("\\n", "\n");
+    int nl = src.lastIndexOf('\n');
+    if (nl < 0 || !src.substring(nl + 1).isBlank()) {
+      return text;
+    }
+    return src.substring(0, nl + 1) + BLANK_LINE;
+  }
+
+  private static List<Element> plainSpaces(List<Element> in) {
+    List<Element> out = new ArrayList<>();
+    for (Element e : in) {
+      if (e instanceof TextRun t && t.text().equals(BLANK_LINE)) {
+        out.add(new TextRun(t.x(), t.y(), " ", t.fontFamily(), t.fontSize(), t.fill(), t.bold(),
+            t.italic(), t.decoration(), Double.NaN));
+      } else {
+        out.add(e);
+      }
+    }
+    return out;
   }
 
   private static TextLayout layout(String text, FontSpec font, Align align, TextMeasurer m) {

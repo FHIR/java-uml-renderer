@@ -201,7 +201,13 @@ final class SequenceDrawing {
 
   /** A head's name; each empty line is written as a single space, as the reference output does. */
   private List<Element> nameText(Placed.Head h, double ox, double oy, Paint fill) {
-    return withBlanks(h.name, text(h.name, ox, oy, fill), ox, oy, fill, true, h.trailingBlank);
+    List<Element> shown = new ArrayList<>();
+    for (Element e : text(h.name, ox, oy, fill)) {
+      // a rule in a participant body spans the box and is drawn in the line colour (corpus, `----`)
+      shown.add(e instanceof Line ln && h.kind != ParticipantKind.ACTOR
+          ? new Line(h.left, ln.y1(), h.left + h.width, ln.y2(), Stroke.of(LINE, 1)) : e);
+    }
+    return withBlanks(h.name, shown, ox, oy, fill, true, h.trailingBlank);
   }
 
   /**
@@ -353,6 +359,10 @@ final class SequenceDrawing {
     boolean actor = h.kind == ParticipantKind.ACTOR;
     String kindName = h.kind.name().toLowerCase(Locale.ROOT);
     SeqStyle.Look look = st.look(actor ? "actor" : "participant", sel, 14, false);
+    if (h.kind == ParticipantKind.DATABASE) {
+      // the participant font colour does not reach a database name (corpus, ParticipantFontColor)
+      look = new SeqStyle.Look(look.font(), st.look("database", sel, 14, false).fill());
+    }
     Paint fill = paintOf(part.color(), st.paint(kindName + "backgroundcolor", sel, Paint.of("#E2E2F0")));
     Paint border = st.paint(kindName + "bordercolor", sel, LINE);
     double thick = st.number(kindName + "borderthickness", sel, 0.5);
@@ -711,7 +721,7 @@ final class SequenceDrawing {
   // ---- notes
 
   private void note(Placed.Note n) {
-    Selector sel = st.plain();
+    Selector sel = st.selector(n.item().stereotype());
     Paint fill = n.item().color() == null ? st.paint("notebackgroundcolor", sel, Paint.of("#FEFFDD"))
         : paintOf(n.item().color(), Paint.of("#FEFFDD"));
     Paint border = st.paint("notebordercolor", sel, LINE);

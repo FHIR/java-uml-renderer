@@ -129,6 +129,14 @@ public final class CreoleParser {
           i++;
           continue;
         }
+        if (text.length() > 1 && text.charAt(0) == '=' && text.charAt(1) != '=' && text.charAt(1) != ' ') {
+          // a heading: bold, four larger than the base (participant bodies; spec/sequence 2.4)
+          Inline h = new Inline();
+          h.cur = TextStyle.PLAIN.withBold(true).withSize(-4.0);
+          out.add(new RichText.Line(h.line(text.substring(1), 0), align));
+          i++;
+          continue;
+        }
         Matcher rm = RULE.matcher(text);
         if (rm.matches()) {
           out.add(new RichText.Rule(rm.group(1).charAt(0), List.of()));
@@ -275,6 +283,9 @@ public final class CreoleParser {
           out.addAll(line(s.substring(e + 2), 0));
         }
         return merge(out);
+      }
+      if (depth == 0 && cur.color() != null) {
+        cur = cur.withColor(null); // a colour tag does not span lines (decision 0060)
       }
       StringBuilder buf = new StringBuilder();
       boolean[] active = new boolean[MARKS.length];

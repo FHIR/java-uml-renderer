@@ -526,6 +526,16 @@ final class SequenceLayout {
     messageCommon(pm, it.label(), frame, it.shortcuts(), it.reversed());
   }
 
+  /** An explicit deactivation ends the innermost call into {@code participant}, so a later return skips it. */
+  private void popCall(int participant) {
+    for (java.util.Iterator<int[]> it = callStack.iterator(); it.hasNext();) {
+      if (it.next()[0] == participant) {
+        it.remove();
+        return;
+      }
+    }
+  }
+
   private void returnMessage(Item.Return r, Placed.Frame frame) {
     int from;
     int to;
@@ -601,6 +611,11 @@ final class SequenceLayout {
       h.top = y - 21.311 - (labelH > lh ? labelH - lh : 0);
       h.tail = true;
     }
+    boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
+        && !pm.below && !below;
+    if (parallel) {
+      y = lastMsgY; // '&' shares the row of the previous message (teoz, spec section 11)
+    }
     pm.y = y;
     pm.label = label == null ? null : new Placed.Block(label, 0, 0);
     // levels before the shortcuts
@@ -621,7 +636,10 @@ final class SequenceLayout {
           activate(pi, pm.self ? y + 13 : y, s.color());
           callStack.push(new int[] {pi, a == pi ? b : a});
         }
-        case DEACTIVATE -> deactivateAt(pi, y);
+        case DEACTIVATE -> {
+          deactivateAt(pi, y);
+          popCall(pi);
+        }
         case DESTROY -> destroy(pi, y);
         case CREATE -> {
           // handled through createPendingIdx
@@ -650,13 +668,14 @@ final class SequenceLayout {
       createPendingIdx = -1;
     }
     // vertical pitch
-    cur = y + (pm.self ? 13 : 0);
+    cur = parallel ? Math.max(cur, y + (pm.self ? 13 : 0)) : y + (pm.self ? 13 : 0);
     if (below) {
       // the label hangs under the shaft and takes its height plus 2 (evidence: corpus responseMessageBelowArrow)
       cur = y + labelH + 2;
     }
     lastMsgY = y;
     lastMessage = pm;
+    lastNoteTop = Double.NaN;
     msgCount++;
     out.messages.add(pm);
     allMessages.add(pm);
@@ -862,7 +881,10 @@ final class SequenceLayout {
         int caller = lastMessage != null && lastMessage.toIndex == i ? lastMessage.fromIndex : i;
         callStack.push(new int[] {i, caller < 0 ? i : caller});
       }
-      case DEACTIVATE -> deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+      case DEACTIVATE -> {
+        deactivateAt(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
+        popCall(i);
+      }
       case DESTROY -> destroy(i, Double.isNaN(lastMsgY) ? cur : lastMsgY);
       case CREATE -> createPendingIdx = i;
     }
@@ -954,7 +976,7 @@ final class SequenceLayout {
     }
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
-    FontSpec f = noteFont;
+    FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
     TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
     ns.text = lay;
     double th = lay.height();
@@ -987,7 +1009,7 @@ final class SequenceLayout {
     if (sameRow && lastMessage != null) {
       yTop = lastMsgY - 16.311 - (lastMessage.labelHeight > 15.311 ? lastMessage.labelHeight - 15.311 : 0);
       ns.sameRow = true;
-      if (it.sameRow() && !it.shortForm() && lastNoteTop != Double.NaN) {
+      if (it.sameRow() && !it.shortForm() && !Double.isNaN(lastNoteTop)) {
         yTop = lastNoteTop;
       }
       // a note taller than the message row pushes the next item down (evidence: SEQ notes with tree items)
