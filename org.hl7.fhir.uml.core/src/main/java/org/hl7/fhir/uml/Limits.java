@@ -33,7 +33,7 @@ import java.util.Objects;
 public final class Limits {
 
   private static final Limits DEFAULTS = new Limits(1 << 20, 100_000, 20, 20_000, Duration.ofSeconds(30), 100,
-      32 << 20);
+      32 << 20, 64, 1_000_000);
 
   private final int maxSourceChars;
   private final int maxExpandedLines;
@@ -42,9 +42,11 @@ public final class Limits {
   private final Duration layoutBudget;
   private final int maxNestingDepth;
   private final int maxOutputChars;
+  private final int maxMacroDepth;
+  private final int maxMacroSteps;
 
   private Limits(int maxSourceChars, int maxExpandedLines, int maxIncludeDepth, int maxElements,
-      Duration layoutBudget, int maxNestingDepth, int maxOutputChars) {
+      Duration layoutBudget, int maxNestingDepth, int maxOutputChars, int maxMacroDepth, int maxMacroSteps) {
     this.maxSourceChars = positive(maxSourceChars, "maxSourceChars");
     this.maxExpandedLines = positive(maxExpandedLines, "maxExpandedLines");
     this.maxIncludeDepth = positive(maxIncludeDepth, "maxIncludeDepth");
@@ -52,6 +54,8 @@ public final class Limits {
     this.layoutBudget = Objects.requireNonNull(layoutBudget, "layoutBudget");
     this.maxNestingDepth = positive(maxNestingDepth, "maxNestingDepth");
     this.maxOutputChars = positive(maxOutputChars, "maxOutputChars");
+    this.maxMacroDepth = positive(maxMacroDepth, "maxMacroDepth");
+    this.maxMacroSteps = positive(maxMacroSteps, "maxMacroSteps");
     if (layoutBudget.isNegative() || layoutBudget.isZero()) {
       throw new IllegalArgumentException("layoutBudget must be positive");
     }
@@ -109,33 +113,64 @@ public final class Limits {
     return maxOutputChars;
   }
 
+  /**
+   * How many procedure and function calls may be nested (a macro that calls itself without end stops here with an
+   * error).
+   */
+  public int maxMacroDepth() {
+    return maxMacroDepth;
+  }
+
+  /**
+   * Most steps (source lines run, expressions evaluated, macro calls made) the preprocessor takes for one diagram
+   * block: the bound on run time of macro code, which has no loops but can call itself many times.
+   */
+  public int maxMacroSteps() {
+    return maxMacroSteps;
+  }
+
   public Limits withMaxSourceChars(int v) {
-    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
+    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements,
+        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withMaxExpandedLines(int v) {
-    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
+    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements,
+        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withMaxIncludeDepth(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements, layoutBudget, maxNestingDepth, maxOutputChars);
+    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements,
+        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withMaxElements(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v, layoutBudget, maxNestingDepth, maxOutputChars);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v,
+        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withLayoutBudget(Duration v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v, maxNestingDepth, maxOutputChars);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v,
+        maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withMaxNestingDepth(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, v,
-        maxOutputChars);
+        maxOutputChars, maxMacroDepth, maxMacroSteps);
   }
 
   public Limits withMaxOutputChars(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget,
-        maxNestingDepth, v);
+        maxNestingDepth, v, maxMacroDepth, maxMacroSteps);
+  }
+
+  public Limits withMaxMacroDepth(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, v, maxMacroSteps);
+  }
+
+  public Limits withMaxMacroSteps(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, v);
   }
 }

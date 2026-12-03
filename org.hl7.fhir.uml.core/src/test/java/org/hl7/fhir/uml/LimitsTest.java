@@ -51,6 +51,20 @@ class LimitsTest {
   }
 
   @Test
+  void macroLimitsHaveDefaultsAndKeepTheOtherValues() {
+    Limits d = Limits.defaults();
+    assertEquals(64, d.maxMacroDepth());
+    assertEquals(1_000_000, d.maxMacroSteps());
+    Limits c = d.withMaxMacroDepth(3).withMaxMacroSteps(10).withMaxElements(5);
+    assertEquals(3, c.maxMacroDepth());
+    assertEquals(10, c.maxMacroSteps());
+    assertEquals(5, c.maxElements());
+    assertEquals(d.maxOutputChars(), c.maxOutputChars());
+    assertThrows(IllegalArgumentException.class, () -> d.withMaxMacroDepth(0));
+    assertThrows(IllegalArgumentException.class, () -> d.withMaxMacroSteps(-1));
+  }
+
+  @Test
   void nonPositiveValuesAreRejected() {
     assertThrows(IllegalArgumentException.class, () -> Limits.defaults().withMaxElements(0));
     assertThrows(IllegalArgumentException.class, () -> Limits.defaults().withLayoutBudget(Duration.ZERO));

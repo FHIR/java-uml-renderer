@@ -67,6 +67,10 @@ import org.junit.jupiter.api.TestFactory;
  * issue SEVERITY FILE:LINE | MESSAGE
  * </pre>
  *
+ * {@code expected-lines.txt} (optional) is the expansion without origins: the text of every expanded line with leading
+ * white space removed, one per line, for the blocks of the case in order (a library's expansion, checked against the
+ * oracle's rendering, is recorded this way).
+ *
  * Lines that start with {@code #} and blank lines are ignored; trailing white space is not significant.
  */
 class FeatureCaseTest {
@@ -102,6 +106,23 @@ class FeatureCaseTest {
       assertEquals(normalise(Files.readAllLines(pre)), normalise(describePreproc(dir)),
           "preprocessing of " + dir.getFileName());
     }
+    Path lines = dir.resolve("expected-lines.txt");
+    if (Files.exists(lines)) {
+      assertEquals(normalise(Files.readAllLines(lines)), expandedTexts(dir), "expanded lines of " + dir.getFileName());
+    }
+  }
+
+  /** The text of every expanded line of the case, without origins, leading white space or blank lines. */
+  static List<String> expandedTexts(Path dir) throws IOException {
+    List<String> out = new ArrayList<>();
+    for (String l : describePreproc(dir)) {
+      if (l.startsWith("out ")) {
+        out.add(l.substring(l.indexOf(" | ") + 3).strip());
+      } else if (l.startsWith("issue ")) {
+        out.add(l);
+      }
+    }
+    return normalise(out);
   }
 
   /** What preprocessing makes of every block of the case, in order. */

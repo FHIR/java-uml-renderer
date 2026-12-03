@@ -113,9 +113,11 @@ class PreprocessorTest {
   }
 
   @Test
-  void standardLibraryIncludeIsAnErrorNamingTheLibrary() {
-    PreprocessResult r = run("!include <material/key>");
-    assertEquals("Cannot include <material/key>: the standard library is not supported", firstError(r));
+  void unsupportedStandardLibraryIncludeIsAnErrorNamingTheLibrary() {
+    assertEquals("Cannot include <material/key>: standard library \"material\" is not supported yet",
+        firstError(run("!include <material/key>")));
+    assertEquals("Cannot include <C4/C4_Container>: standard library \"C4\" is not supported",
+        firstError(run("!include <C4/C4_Container>")));
   }
 
   @Test
@@ -192,7 +194,7 @@ class PreprocessorTest {
 
   @Test
   void unsupportedStatementsAreErrorsWithTheirLine() {
-    for (String d : List.of("!function $f()", "!procedure $p()", "!if 1 == 1", "!while true", "!import x",
+    for (String d : List.of("!function $f()", "!procedure $p()", "!assert 1 == 2", "!while true", "!import x",
         "!define M(a) a", "!unknown", "!")) {
       PreprocessResult r = run("a\n" + d);
       assertTrue(r.hasErrors(), d);

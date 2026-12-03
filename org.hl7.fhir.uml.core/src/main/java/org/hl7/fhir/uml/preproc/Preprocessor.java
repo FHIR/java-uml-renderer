@@ -50,14 +50,25 @@ import org.hl7.fhir.uml.source.SourceText;
  * <li>removes comments ({@code '} line comments and {@code /' ... '/} block comments that begin a line);</li>
  * <li>joins directive lines that end in a backslash with the next line;</li>
  * <li>expands {@code !include}, {@code !include_once}, {@code !include_many} and {@code !includesub} through the
- * {@link IncludeResolver}, by the publisher's rules (see below);</li>
+ * {@link IncludeResolver}, by the publisher's rules (see below), and {@code !include <library/file>} from the
+ * bundled standard library ({@link StandardLibrary});</li>
  * <li>handles {@code !define}, {@code !definelong}, {@code !undef}, {@code !$variable = value},
  * {@code !ifdef}/{@code !ifndef}/{@code !else}/{@code !endif} and substitutes the results into later lines;</li>
+ * <li>runs the macro subset the bundled libraries are written in (docs/spec/stdlib.md section 3, decision 1313):
+ * {@code !procedure}, {@code !unquoted procedure}, {@code !function}, {@code !return}, {@code !if}, {@code !elseif},
+ * {@code !global}, {@code !option}, the operators of {@link Expr} and the built-ins {@code %true() %false() %n()
+ * %version()} and a few more;</li>
  * <li>collects {@code !pragma} settings;</li>
  * <li>leaves {@code !theme} lines in place for the style stage.</li>
  * </ul>
- * Any other {@code !} statement is an error (decision D8), as is an include of a URL or of the standard library
- * ({@code !include <lib/file>}, decision D6).
+ * Any other {@code !} statement is an error (decision D8), as is an include of a URL or of a library that is not
+ * bundled.
+ *
+ * <p>
+ * Every line a procedure call produces takes the file and line of the call. A value that has been substituted is not
+ * searched for {@code $names} again; a procedure's parameter default is evaluated when the procedure is defined. Macro
+ * code has no loops, but a macro may call itself: the depth of calls, the number of steps and the size of every value
+ * and line are bounded by the {@link Limits}.
  *
  * <p>
  * Include rules, reproducing the publisher's {@code ImageSourceRenderer}: only the part between the first
@@ -66,15 +77,22 @@ import org.hl7.fhir.uml.source.SourceText;
  * nested up to {@link Limits#maxIncludeDepth()}; a file the resolver refuses or cannot find is an error. Because the
  * once-only memory lives in this object, use one {@code Preprocessor} per source file and call
  * {@link #preprocess(SourceBlock)} for its blocks in order: later blocks do not see a file that an earlier block
- * included with {@code !include}. Definitions and variables, in contrast, start fresh in every block.
+ * included with {@code !include}. Definitions and variables, in contrast, start fresh in every block, and so does the
+ * once-only memory for standard library files.
  *
  * <p>
  * Never throws for bad input and does no I/O. Not thread-safe; one instance per source file.
  */
 public final class Preprocessor {
 
-  private static final Pattern VAR_ASSIGN = Pattern
-      .compile("^!\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(\\?=|=)\\s*(.*)$");
+  private static final Pattern ASSIGN = Pattern
+      .compile("^\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(\\?=|=)\\s*(.*)$", Pattern.DOTALL);
+  private static final Pattern NAMED_ARG = Pattern
+      .compile("^\\s*\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*=(?!=)\\s*(.*)$", Pattern.DOTALL);
+  private static final Pattern HEADER = Pattern
+      .compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\((.*)\\)\\s*$", Pattern.DOTALL);
+  private static final Pattern CALL = Pattern.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
+  private static final Pattern PARAM_NAME = Pattern.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final int MAX_SUBSTITUTION_PASSES = 10;
   private static final int MAX_LINE_CHARS = 65_536;
   private static final Set<String> KNOWN_PRAGMAS = Set.of("layout", "teoz");
@@ -117,29 +135,74 @@ public final class Preprocessor {
     }
   }
 
-  /** One open {@code !ifdef}. */
+  /** One open {@code !if}, {@code !ifdef} or {@code !ifndef}. */
   private static final class Cond {
     final boolean parentActive;
-    final boolean condition;
+    /** An {@code !ifdef} must be closed; a missing {@code !endif} of an {@code !if} is accepted. */
+    final boolean strict;
+    boolean current;
+    boolean taken;
     boolean inElse;
 
-    Cond(boolean parentActive, boolean condition) {
+    Cond(boolean parentActive, boolean strict, boolean first) {
       this.parentActive = parentActive;
-      this.condition = condition;
+      this.strict = strict;
+      this.current = first;
+      this.taken = first;
     }
 
     boolean active() {
-      return parentActive && (inElse ? !condition : condition);
+      return parentActive && current;
+    }
+  }
+
+  /** One parameter of a procedure or function; a null default means it must be given. */
+  private record Param(String name, boolean dollar, String defaultValue) {
+  }
+
+  /** A {@code !procedure}, {@code !unquoted procedure} or {@code !function}. */
+  private record Macro(String name, boolean unquoted, boolean function, List<Param> params,
+      List<SourceLine> body) {
+    int required() {
+      int n = 0;
+      for (Param p : params) {
+        if (p.defaultValue() == null) {
+          n++;
+        }
+      }
+      return n;
+    }
+  }
+
+  /** The local variables of one procedure or function call. */
+  private static final class Frame {
+    final boolean function;
+    /** Parameters written with a {@code $}, and variables assigned in the body. */
+    final Map<String, String> vars = new HashMap<>();
+    /** Parameters written without a {@code $}: replaced wherever they appear as a whole word. */
+    final Map<String, String> bare = new HashMap<>();
+    boolean returned;
+    String result = "";
+
+    Frame(boolean function) {
+      this.function = function;
     }
   }
 
   /** The state of preprocessing one block. */
-  private final class Run {
+  private final class Run implements Expr.Env {
     final List<SourceLine> out = new ArrayList<>();
     final List<Issue> issues = new ArrayList<>();
     final Map<String, String> pragmas = new LinkedHashMap<>();
     final Map<String, String> defines = new HashMap<>();
     final Map<String, String> vars = new HashMap<>();
+    final Map<String, List<Macro>> procedures = new HashMap<>();
+    final Map<String, List<Macro>> functions = new HashMap<>();
+    final Set<String> libraryFiles = new HashSet<>();
+    Frame frame;
+    int callDepth;
+    long steps;
+    SourceLine current = new SourceLine("", diagramFile, 0);
 
     Stop fail(SourceLine at, String message) {
       issues.add(at.report(Issue.Severity.ERROR, diagramFile, message));
@@ -153,12 +216,70 @@ public final class Preprocessor {
       out.add(line);
     }
 
+    // ---------------------------------------------------------------- Expr.Env
+
+    @Override
+    public String variable(String name) {
+      if (frame != null) {
+        String v = frame.vars.get(name);
+        if (v != null) {
+          return v;
+        }
+      }
+      return vars.get(name);
+    }
+
+    @Override
+    public String word(String word) {
+      if (frame != null) {
+        String v = frame.bare.get(word);
+        if (v != null) {
+          return v;
+        }
+      }
+      return defines.get(word);
+    }
+
+    @Override
+    public boolean isFunction(String name) {
+      return functions.containsKey(name);
+    }
+
+    @Override
+    public String call(String name, List<String> args) {
+      return callFunction(current, name, args);
+    }
+
+    @Override
+    public void tick() {
+      if (++steps > limits.maxMacroSteps()) {
+        throw fail(current, "The macros ran for more than " + limits.maxMacroSteps() + " steps");
+      }
+    }
+
+    @Override
+    public int maxChars() {
+      return MAX_LINE_CHARS;
+    }
+
+    @Override
+    public RuntimeException error(String message) {
+      return fail(current, message);
+    }
+
+    // ---------------------------------------------------------------- the line loop
+
     void process(List<SourceLine> lines, int depth) {
       Deque<Cond> conds = new ArrayDeque<>();
       boolean inComment = false;
       int i = 0;
       while (i < lines.size()) {
+        if (frame != null && frame.returned) {
+          return;
+        }
         SourceLine sl = lines.get(i++);
+        current = sl;
+        tick();
         String text = sl.text();
         if (inComment) {
           int e = text.indexOf("'/");
@@ -192,32 +313,53 @@ public final class Preprocessor {
         }
         boolean active = conds.isEmpty() || conds.peek().active();
         if (!t.startsWith("!")) {
-          if (active) {
-            emitText(sl);
+          if (active && (frame == null || !frame.function)) {
+            textLine(sl, depth);
           }
           continue;
         }
         String keyword = keyword(t);
+        String rest = t.substring(1 + keyword.length()).strip();
         // conditionals are tracked even in inactive regions, so nesting balances
         switch (keyword) {
         case "ifdef", "ifndef" -> {
-          String name = t.substring(1 + keyword.length()).strip();
-          boolean known = name.startsWith("$") ? vars.containsKey(name.substring(1)) : defines.containsKey(name);
-          conds.push(new Cond(active, keyword.equals("ifdef") == known));
+          String name = rest;
+          boolean known = name.startsWith("$") ? variable(name.substring(1)) != null : defines.containsKey(name);
+          conds.push(new Cond(active, true, active && keyword.equals("ifdef") == known));
+          continue;
+        }
+        case "if" -> {
+          conds.push(new Cond(active, false, active && condition(sl, rest)));
+          continue;
+        }
+        case "elseif" -> {
+          Cond top = conds.peek();
+          if (top == null || top.inElse) {
+            throw fail(sl, "!elseif without a matching !if");
+          }
+          top.current = top.parentActive && !top.taken && condition(sl, rest);
+          top.taken |= top.current;
           continue;
         }
         case "else" -> {
           if (conds.isEmpty() || conds.peek().inElse) {
-            throw fail(sl, "!else without a matching !ifdef or !ifndef");
+            throw fail(sl, "!else without a matching !if, !ifdef or !ifndef");
           }
-          conds.peek().inElse = true;
+          Cond top = conds.peek();
+          top.inElse = true;
+          top.current = !top.taken;
+          top.taken = true;
           continue;
         }
         case "endif" -> {
           if (conds.isEmpty()) {
-            throw fail(sl, "!endif without a matching !ifdef or !ifndef");
+            throw fail(sl, "!endif without a matching !if, !ifdef or !ifndef");
           }
           conds.pop();
+          continue;
+        }
+        case "procedure", "function", "unquoted" -> {
+          i = defineMacro(sl, keyword, rest, lines, i, active);
           continue;
         }
         default -> {
@@ -229,15 +371,15 @@ public final class Preprocessor {
         // a directive may continue on the next line with a trailing backslash
         while (t.endsWith("\\") && i < lines.size()) {
           t = t.substring(0, t.length() - 1).stripTrailing() + " " + lines.get(i++).text().strip();
+          rest = t.substring(1 + keyword.length()).strip();
         }
         if (t.length() > MAX_LINE_CHARS) {
           throw fail(sl, "The statement is longer than " + MAX_LINE_CHARS + " characters");
         }
         if (t.startsWith("!$")) {
-          assign(sl, t);
+          assign(sl, t.substring(1), false);
           continue;
         }
-        String rest = t.substring(1 + keyword.length()).strip();
         switch (keyword) {
         case "define" -> define(sl, rest);
         case "definelong" -> {
@@ -261,29 +403,72 @@ public final class Preprocessor {
           defines.put(name, String.join("\n", body));
         }
         case "undef" -> defines.remove(firstWord(rest));
+        case "global" -> assign(sl, rest, true);
+        case "return" -> {
+          if (frame == null || !frame.function) {
+            throw fail(sl, "!return is only allowed inside a !function");
+          }
+          frame.result = evalValue(rest);
+          frame.returned = true;
+          return;
+        }
+        case "option" -> issues.add(sl.report(Issue.Severity.WARNING, diagramFile,
+            "!option " + firstWord(rest) + " is ignored"));
+        case "endprocedure", "endfunction" -> {
+          // a closing statement without its opening one is ignored
+        }
         case "include", "include_once", "include_many", "includesub", "includeurl" ->
-          include(sl, keyword, subst(sl, rest), depth);
-        case "pragma" -> pragma(sl, subst(sl, rest));
-        case "theme" -> emit(sl.withText(subst(sl, sl.text())));
+          include(sl, keyword, expand(sl, rest), depth);
+        case "pragma" -> pragma(sl, expand(sl, rest));
+        case "theme" -> emit(sl.withText(expand(sl, sl.text())));
         case "startsub", "endsub" -> {
           // markers for !includesub; meaningless when the file is used whole
         }
         default -> throw fail(sl, "The preprocessor statement !" + keyword + " is not supported");
         }
       }
-      if (!conds.isEmpty()) {
-        SourceLine last = lines.isEmpty() ? new SourceLine("", diagramFile, 0) : lines.get(lines.size() - 1);
-        throw fail(last, "!ifdef or !ifndef is never closed with !endif");
+      for (Cond c : conds) {
+        if (c.strict) {
+          SourceLine last = lines.isEmpty() ? new SourceLine("", diagramFile, 0) : lines.get(lines.size() - 1);
+          throw fail(last, "!ifdef or !ifndef is never closed with !endif");
+        }
       }
     }
 
-    void emitText(SourceLine sl) {
-      String text = sl.text();
-      if (!defines.isEmpty() || !vars.isEmpty()) {
-        text = subst(sl, text);
+    boolean condition(SourceLine at, String text) {
+      try {
+        return Expr.eval(text, this).truthy();
+      } catch (Expr.NotExpression e) {
+        throw fail(at, "Cannot read the condition: " + text);
       }
+    }
+
+    // ---------------------------------------------------------------- text, defines, variables
+
+    void textLine(SourceLine sl, int depth) {
+      String lead = sl.text().stripLeading();
+      Matcher m = CALL.matcher(lead);
+      if (m.find() && procedures.containsKey(m.group(1))) {
+        int open = m.end() - 1;
+        int close = Expr.matchParen(lead, open);
+        if (close >= 0) {
+          int before = out.size();
+          callProcedure(sl, m.group(1), Expr.splitArgs(lead.substring(open + 1, close)), depth);
+          String after = lead.substring(close + 1);
+          if (!after.isBlank() && out.size() > before) {
+            SourceLine last = out.get(out.size() - 1);
+            out.set(out.size() - 1, last.withText(last.text() + after));
+          }
+          return;
+        }
+      }
+      emitText(sl);
+    }
+
+    void emitText(SourceLine sl) {
+      String text = expand(sl, sl.text());
       if (text.indexOf('\n') < 0) {
-        emit(text == sl.text() ? sl : sl.withText(text));
+        emit(text.equals(sl.text()) ? sl : sl.withText(text));
       } else {
         for (String part : text.split("\n", -1)) {
           emit(sl.withText(part));
@@ -302,20 +487,30 @@ public final class Preprocessor {
       defines.put(name, rest.substring(name.length()).strip());
     }
 
-    void assign(SourceLine sl, String t) {
-      Matcher m = VAR_ASSIGN.matcher(t);
+    /** {@code $name = value}, {@code $name ?= value}; {@code global} for {@code !global}. */
+    void assign(SourceLine sl, String text, boolean global) {
+      Matcher m = ASSIGN.matcher(text);
       if (!m.matches()) {
-        throw fail(sl, "Cannot read the variable assignment: " + t);
+        throw fail(sl, "Cannot read the variable assignment: " + text);
       }
       String name = m.group(1);
-      if (m.group(2).equals("?=") && vars.containsKey(name)) {
+      if (m.group(2).equals("?=") && variable(name) != null) {
         return;
       }
-      String value = subst(sl, m.group(3).strip());
-      if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
-        value = value.substring(1, value.length() - 1);
+      String value = evalValue(m.group(3).strip());
+      if (value.length() > MAX_LINE_CHARS) {
+        throw fail(sl, "A value is longer than " + MAX_LINE_CHARS + " characters");
       }
-      vars.put(name, value);
+      (frame != null && !global ? frame.vars : vars).put(name, value);
+    }
+
+    /** The value of a right-hand side: the expression's value, or the text itself with substitutions. */
+    String evalValue(String text) {
+      try {
+        return Expr.eval(text, this).text();
+      } catch (Expr.NotExpression e) {
+        return expand(current, text.strip());
+      }
     }
 
     void pragma(SourceLine sl, String rest) {
@@ -336,33 +531,212 @@ public final class Preprocessor {
       }
     }
 
+    // ---------------------------------------------------------------- procedures and functions
+
+    /** Reads a definition; returns the index of the line after its end statement. */
+    int defineMacro(SourceLine sl, String keyword, String rest, List<SourceLine> lines, int next, boolean active) {
+      boolean unquoted = keyword.equals("unquoted");
+      String kind = keyword;
+      if (unquoted) {
+        kind = firstWord(rest);
+        rest = rest.substring(kind.length()).strip();
+        if (!kind.equals("procedure") && !kind.equals("function")) {
+          throw fail(sl, "!unquoted must be followed by procedure or function");
+        }
+      }
+      boolean function = kind.equals("function");
+      String end = function ? "!endfunction" : "!endprocedure";
+      List<SourceLine> body = new ArrayList<>();
+      boolean closed = false;
+      int i = next;
+      while (i < lines.size()) {
+        SourceLine b = lines.get(i++);
+        if (b.text().strip().startsWith(end)) {
+          closed = true;
+          break;
+        }
+        body.add(b);
+      }
+      if (!closed) {
+        throw fail(sl, "!" + kind + " " + firstWord(rest) + " is never closed with " + end);
+      }
+      if (!active) {
+        return i;
+      }
+      Matcher h = HEADER.matcher(rest);
+      if (!h.matches()) {
+        throw fail(sl, "Cannot read the header of !" + kind + ": " + rest);
+      }
+      List<Param> params = new ArrayList<>();
+      Set<String> seen = new HashSet<>();
+      for (String raw : Expr.splitArgs(h.group(2))) {
+        int eq = raw.indexOf('=');
+        String name = (eq < 0 ? raw : raw.substring(0, eq)).strip();
+        Matcher pm = PARAM_NAME.matcher(name);
+        if (!pm.matches() || !seen.add(pm.group(1))) {
+          throw fail(sl, "Cannot read the parameter \"" + name + "\" of " + h.group(1));
+        }
+        String def = eq < 0 ? null : evalValue(raw.substring(eq + 1).strip());
+        params.add(new Param(pm.group(1), name.startsWith("$"), def));
+      }
+      Macro m = new Macro(h.group(1), unquoted, function, List.copyOf(params), List.copyOf(body));
+      List<Macro> defs = (function ? functions : procedures).computeIfAbsent(m.name(), k -> new ArrayList<>());
+      defs.removeIf(d -> d.params().size() == m.params().size());
+      defs.add(m);
+      return i;
+    }
+
+    /** The definition a call with this many arguments uses, or null. */
+    Macro pick(List<Macro> defs, int args) {
+      Macro fallback = null;
+      for (Macro m : defs) {
+        if (m.params().size() == args) {
+          return m;
+        }
+        if (args >= m.required() && args <= m.params().size()) {
+          fallback = m;
+        }
+      }
+      return fallback;
+    }
+
+    void callProcedure(SourceLine at, String name, List<String> args, int depth) {
+      Macro m = pick(procedures.get(name), args.size());
+      if (m == null) {
+        throw fail(at, "Function not found " + name);
+      }
+      Frame f = bind(at, m, args, false);
+      run(at, m, f, depth);
+    }
+
+    String callFunction(SourceLine at, String name, List<String> values) {
+      Macro m = pick(functions.get(name), values.size());
+      if (m == null) {
+        throw fail(at, "Function not found " + name);
+      }
+      Frame f = bind(at, m, values, true);
+      run(at, m, f, 0);
+      return f.result;
+    }
+
+    void run(SourceLine at, Macro m, Frame f, int depth) {
+      if (callDepth >= limits.maxMacroDepth()) {
+        throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
+      }
+      tick();
+      List<SourceLine> body = new ArrayList<>(m.body().size());
+      for (SourceLine l : m.body()) {
+        body.add(new SourceLine(l.text(), at.file(), at.line()));
+      }
+      Frame saved = frame;
+      SourceLine savedCurrent = current;
+      frame = f;
+      callDepth++;
+      try {
+        process(body, depth);
+      } finally {
+        frame = saved;
+        current = savedCurrent;
+        callDepth--;
+      }
+    }
+
+    /** Evaluates the arguments in the caller's scope and fills the parameters of the new call. */
+    Frame bind(SourceLine at, Macro m, List<String> args, boolean evaluated) {
+      List<Param> params = m.params();
+      String[] values = new String[params.size()];
+      int pos = 0;
+      for (String raw : args) {
+        Matcher named = evaluated ? null : NAMED_ARG.matcher(raw);
+        int index = -1;
+        String text = raw;
+        if (named != null && named.matches() && indexOf(params, named.group(1)) >= 0) {
+          index = indexOf(params, named.group(1));
+          text = named.group(2);
+        } else {
+          while (pos < values.length && values[pos] != null) {
+            pos++;
+          }
+          if (pos >= values.length) {
+            throw fail(at, "Function not found " + m.name());
+          }
+          index = pos++;
+        }
+        values[index] = evaluated ? text : argument(at, m, text);
+      }
+      Frame f = new Frame(m.function());
+      for (int k = 0; k < values.length; k++) {
+        Param p = params.get(k);
+        String v = values[k] != null ? values[k] : p.defaultValue();
+        if (v == null) {
+          throw fail(at, "Function not found " + m.name());
+        }
+        (p.dollar() ? f.vars : f.bare).put(p.name(), v);
+      }
+      return f;
+    }
+
+    int indexOf(List<Param> params, String name) {
+      for (int k = 0; k < params.size(); k++) {
+        if (params.get(k).name().equals(name)) {
+          return k;
+        }
+      }
+      return -1;
+    }
+
+    /** The value of one argument: an expression for a procedure, text with {@code $names} filled in if unquoted. */
+    String argument(SourceLine at, Macro m, String raw) {
+      if (!m.unquoted()) {
+        return Expr.evalLoose(raw, this).text();
+      }
+      String r = raw.strip();
+      if (r.length() >= 2 && r.startsWith("\"") && r.endsWith("\"")) {
+        String inner = r.substring(1, r.length() - 1);
+        if (inner.indexOf('"') >= 0) {
+          throw fail(at, "unquoted function/procedure cannot use expression");
+        }
+        return expandValues(at, inner);
+      }
+      return expandValues(at, r);
+    }
+
+    // ---------------------------------------------------------------- includes
+
     void include(SourceLine at, String keyword, String arg, int depth) {
-      String target = unquote(arg.strip());
+      String written = arg.strip();
+      String target = unquote(written);
       if (target.isEmpty()) {
         throw fail(at, "!" + keyword + " needs a file name");
       }
-      if (keyword.equals("includeurl") || target.contains("://")) {
+      boolean library = StandardLibrary.isLibraryTarget(target)
+          || StandardLibrary.isLibraryFile(at.file()) && !target.contains("://");
+      if (!library && (keyword.equals("includeurl") || target.contains("://"))) {
         throw fail(at, "Cannot include " + target + ": includes of URLs are not allowed");
       }
-      if (target.startsWith("<")) {
-        throw fail(at, "Cannot include " + target + ": the standard library is not supported");
+      if (library && StandardLibrary.isLibraryTarget(target) && !target.equals(written)) {
+        throw fail(at, "Cannot include " + target + ": a standard library file is not written in quotes");
       }
       String sub = null;
-      if (keyword.equals("includesub")) {
-        int bang = target.lastIndexOf('!');
-        if (bang <= 0 || bang == target.length() - 1) {
-          throw fail(at, "!includesub needs file!NAME");
-        }
-        sub = target.substring(bang + 1);
-        target = target.substring(0, bang);
-      } else if (target.indexOf('!') >= 0) {
-        throw fail(at, "Cannot include " + target + ": including a part of a file with ! is not supported");
-      }
       IncludeResolver.Result res;
-      try {
-        res = resolver.resolve(at.file(), target);
-      } catch (RuntimeException e) {
-        throw fail(at, "Cannot include " + target + ": " + e);
+      if (library) {
+        res = StandardLibrary.resolve(at.file(), target);
+      } else {
+        if (keyword.equals("includesub")) {
+          int bang = target.lastIndexOf('!');
+          if (bang <= 0 || bang == target.length() - 1) {
+            throw fail(at, "!includesub needs file!NAME");
+          }
+          sub = target.substring(bang + 1);
+          target = target.substring(0, bang);
+        } else if (target.indexOf('!') >= 0) {
+          throw fail(at, "Cannot include " + target + ": including a part of a file with ! is not supported");
+        }
+        try {
+          res = resolver.resolve(at.file(), target);
+        } catch (RuntimeException e) {
+          throw fail(at, "Cannot include " + target + ": " + e);
+        }
       }
       if (res == null || (!res.isFound() && !res.isRefused())) {
         throw fail(at, "Cannot include " + target + ": no such file");
@@ -376,7 +750,9 @@ public final class Preprocessor {
       if (res.text().length() > limits.maxSourceChars()) {
         throw fail(at, "The included file " + target + " is longer than " + limits.maxSourceChars() + " characters");
       }
-      if (sub == null && !includedOnce.add(res.name()) && !keyword.equals("include_many")) {
+      // a library file is included once per block; a file of the author's once per source file
+      Set<String> once = library ? libraryFiles : includedOnce;
+      if (sub == null && !once.add(res.name()) && !keyword.equals("include_many")) {
         return;
       }
       List<String> raw = SourceText.lines(res.text());
@@ -418,9 +794,19 @@ public final class Preprocessor {
       process(inc, depth + 1);
     }
 
-    /** Replaces defined names and {@code $variables} in a line, repeatedly, up to a bound. */
-    String subst(SourceLine at, String s) {
-      if (defines.isEmpty() && vars.isEmpty()) {
+    // ---------------------------------------------------------------- substitution
+
+    /**
+     * Fills in a text line: {@code !define} names (and again, up to a bound, for what they produced), then
+     * {@code $variables}, user functions, built-in functions and parameters, once: a value that has been put in is not
+     * searched again.
+     */
+    String expand(SourceLine at, String s) {
+      return expandValues(at, expandDefines(at, s));
+    }
+
+    String expandDefines(SourceLine at, String s) {
+      if (defines.isEmpty()) {
         return s;
       }
       for (int pass = 0; pass < MAX_SUBSTITUTION_PASSES; pass++) {
@@ -432,13 +818,11 @@ public final class Preprocessor {
           char c = s.charAt(i);
           boolean isVar = c == '$' && i + 1 < n && isNameChar(s.charAt(i + 1));
           if (isVar || isNameChar(c)) {
-            int from = isVar ? i + 1 : i;
-            int j = from;
+            int j = isVar ? i + 1 : i;
             while (j < n && isNameChar(s.charAt(j))) {
               j++;
             }
-            String word = s.substring(from, j);
-            String value = isVar ? vars.get(word) : defines.get(word);
+            String value = isVar || i > 0 && s.charAt(i - 1) == '%' ? null : defines.get(s.substring(i, j));
             if (value != null) {
               if (sb == null) {
                 sb = new StringBuilder(n + 16);
@@ -462,9 +846,75 @@ public final class Preprocessor {
       }
       return s;
     }
+
+    String expandValues(SourceLine at, String s) {
+      boolean bare = frame != null && !frame.bare.isEmpty();
+      if (s.indexOf('$') < 0 && s.indexOf('%') < 0 && functions.isEmpty() && !bare) {
+        return s;
+      }
+      StringBuilder sb = new StringBuilder(s.length() + 16);
+      int n = s.length();
+      int i = 0;
+      while (i < n) {
+        char c = s.charAt(i);
+        if (c == '$' && i + 1 < n && isNameChar(s.charAt(i + 1))) {
+          int j = i + 1;
+          while (j < n && isNameChar(s.charAt(j))) {
+            j++;
+          }
+          String v = variable(s.substring(i + 1, j));
+          sb.append(v != null ? v : s.substring(i, j));
+          i = j;
+        } else if (c == '%' && i + 1 < n && Character.isLetter(s.charAt(i + 1))) {
+          int j = i + 1;
+          while (j < n && Character.isLetter(s.charAt(j))) {
+            j++;
+          }
+          int close = j < n && s.charAt(j) == '(' ? Expr.matchParen(s, j) : -1;
+          String v = close < 0 ? null : Expr.builtin(s.substring(i + 1, j), argumentValues(s.substring(j + 1, close)));
+          if (v != null) {
+            sb.append(v);
+            i = close + 1;
+          } else {
+            sb.append(c);
+            i++;
+          }
+        } else if (isNameChar(c)) {
+          int j = i;
+          while (j < n && isNameChar(s.charAt(j))) {
+            j++;
+          }
+          String w = s.substring(i, j);
+          int close = j < n && s.charAt(j) == '(' && functions.containsKey(w) ? Expr.matchParen(s, j) : -1;
+          if (close >= 0) {
+            sb.append(callFunction(at, w, argumentValues(s.substring(j + 1, close))));
+            i = close + 1;
+          } else {
+            String bv = bare ? frame.bare.get(w) : null;
+            sb.append(bv != null ? bv : w);
+            i = j;
+          }
+        } else {
+          sb.append(c);
+          i++;
+        }
+        if (sb.length() > MAX_LINE_CHARS) {
+          throw fail(at, "A line is longer than " + MAX_LINE_CHARS + " characters after substitution");
+        }
+      }
+      return sb.toString();
+    }
+
+    List<String> argumentValues(String inner) {
+      List<String> out = new ArrayList<>();
+      for (String a : Expr.splitArgs(inner)) {
+        out.add(Expr.evalLoose(a, this).text());
+      }
+      return out;
+    }
   }
 
-  private static boolean isNameChar(char c) {
+  static boolean isNameChar(char c) {
     return c == '_' || Character.isLetterOrDigit(c);
   }
 
