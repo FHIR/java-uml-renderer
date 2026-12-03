@@ -240,7 +240,8 @@ public final class SvgWriter {
     num("y", t.y());
     rawAttr("fill", t.fill().text());
     num("font-size", t.fontSize() > 0 ? t.fontSize() : 0);
-    boolean single = t.text().codePointCount(0, t.text().length()) == 1;
+    // one UTF-16 unit: a character outside the BMP (an emoji) still gets its length (corpus ansforge)
+    boolean single = t.text().length() == 1;
     if (!single && !Double.isNaN(t.textLength()) && !Double.isInfinite(t.textLength())) {
       num("textLength", Math.max(0, t.textLength()));
     }

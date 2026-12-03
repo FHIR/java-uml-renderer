@@ -514,6 +514,12 @@ public final class CreoleParser {
         }
         return true;
       }
+      if (name.equals("img") && arg != null) {
+        // no image files are read: the reference draws a monospace placeholder for an image it cannot decode
+        flush(out, buf);
+        out.add(new Run("(Cannot decode)", cur.withMono(true)));
+        return true;
+      }
       TextStyle next;
       switch (name) {
         case "b":

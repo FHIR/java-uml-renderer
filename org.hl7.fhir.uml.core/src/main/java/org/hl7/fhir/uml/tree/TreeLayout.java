@@ -90,6 +90,11 @@ final class TreeLayout {
       return descLo != Double.POSITIVE_INFINITY;
     }
 
+    /** The size along the depth axis including the 10 long stub that leaves a node with children. */
+    double extent() {
+      return size + (hasDesc() ? STUB : 0);
+    }
+
     double lo() {
       return Math.min(boxLo, descLo);
     }
@@ -219,11 +224,11 @@ final class TreeLayout {
         // boxes never overlap
         need = Math.max(need, oq + q.boxHi - s.boxLo);
         // an earlier box wider than this node's connector stub also clears this node's descendants
-        if (s.hasDesc() && q.size > s.size + STUB) {
+        if (s.hasDesc() && q.extent() > s.extent()) {
           need = Math.max(need, oq + q.boxHi - s.descLo);
         }
         // and the other way round: this box clears the earlier descendants
-        if (q.hasDesc() && s.size > q.size + STUB) {
+        if (q.hasDesc() && s.extent() > q.extent()) {
           need = Math.max(need, oq + q.descHi - s.boxLo);
         }
         // descendants clear each other once both reach beyond the wider node plus a stub

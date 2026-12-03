@@ -166,7 +166,9 @@ final class TreeStyle {
 
   /** The connector stroke for the link to a node. */
   Stroke arrow(TreeNode n) {
-    StyleSheet.Query q = new StyleSheet.Query(kind.wrapper(), List.of("arrow"), Set.of(), n.level());
+    // the classes of the parent apply to the connector leaving it (corpus ansforge: .archive { LineColor }; MM-09/h)
+    Set<String> classes = n.parent() == null ? Set.of() : new HashSet<>(n.parent().stereotypes());
+    StyleSheet.Query q = new StyleSheet.Query(kind.wrapper(), List.of("arrow"), classes, n.level());
     Optional<String> lc = sheet.get(q, "linecolor");
     if (lc.isEmpty()) {
       lc = skin("arrowcolor");
