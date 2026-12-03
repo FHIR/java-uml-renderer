@@ -1,0 +1,5 @@
+@startuml
+participant A
+participant B
+A —> B : an em dash is not an arrow shaft
+@enduml

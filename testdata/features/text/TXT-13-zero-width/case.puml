@@ -1,0 +1,12 @@
+@startuml
+participant A
+participant B
+A -> B : a​b​c zero-width space
+B -> A : zero‍joiner
+A -> B : soft­hyphen
+B -> A : combíined decomposed and composed é
+A -> B : keycap 1️⃣ and ⚠️ and ❤️
+B -> A : marks ‎ ‏ ‪ ⁦ ⁩ ⁠
+A -> B : narrow no-break
+note over A : em en thin ideographic　done
+@enduml

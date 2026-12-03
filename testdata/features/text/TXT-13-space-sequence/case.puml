@@ -1,0 +1,24 @@
+@startuml
+title  T  two   spaces  here 
+participant "P  one  two" as A
+participant B
+A -> B :   lead
+A -> B : trail   
+A -> B : in  side   many    spaces
+A -> B : ""mono  two   three""
+A -> B : x ""  m  "" y
+A -> B : a **bold  two** b
+A -> B : [[http://e.org/a  two  words  ]]
+A -> B : [[http://e.org/a link  two   words]] after
+A -> B :  [[http://e.org/a lead-link]]
+A -> B : before  [[http://e.org/a link]]  after
+note over A
+   indented  note
+ line two  
+end note
+note over B : one-line   note  
+legend
+  legend  two  spaces
+   indented
+endlegend
+@enduml

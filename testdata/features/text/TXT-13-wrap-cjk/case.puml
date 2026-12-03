@@ -1,0 +1,10 @@
+@startuml
+skinparam wrapWidth 120
+participant A
+note over A : 这是一个很长的中文句子用来测试换行行为是否会在字符之间断开
+note over A : Привет мир это длинное предложение для проверки переноса слов
+note over A : 日本語のテキストと English words 混在 のテスト 文章 です
+note over A : 한국어 텍스트는 공백으로 나누어 줄바꿈이 됩니다 정말로
+note over A : สวัสดีครับยินดีต้อนรับสู่การทดสอบการตัดบรรทัดภาษาไทย
+note over A : 中文verylongwordwithoutspacesinside中文
+@enduml

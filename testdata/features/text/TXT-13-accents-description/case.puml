@@ -1,0 +1,11 @@
+@startuml
+actor "Пользователь" as U
+component "Сервис данных" as S
+database "База данных (БД)" as D
+node "服务器" as N
+rectangle "Zürich – Köln" as R
+U --> S : запрос → ответ
+S --> D : чтение
+S --> N : 呼び出し
+N --> R : naïve café
+@enduml

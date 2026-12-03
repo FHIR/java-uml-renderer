@@ -1,0 +1,16 @@
+@startuml
+class "Hlavička zprávy" <<LogicalModel>> {
+  + název : řetězec [0..1]
+  + typ : kód <<Povinné>>
+  - příjemce : Osoba
+}
+class "Příjemce péče" {
+  identifikátor : řetězec
+}
+interface "Žádost" {
+  odeslat(částka : číslo)
+}
+"Hlavička zprávy" --> "Příjemce péče" : má příjemce
+"Hlavička zprávy" ..> "Žádost" : «použije»
+note right of "Příjemce péče" : Poznámka – česky: ěščřžýáíé
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+title Größe und Übung: Příliš žluťoučký kůň
+participant "Zürich" as A
+participant "Kraków" as B
+A -> B : Æblegrød på øen, naïve café
+B -> A : Où est l'élève ? Ça va très bien
+note over A, B : Straße, señor, çedilha, İstanbul, ğüzel
+@enduml

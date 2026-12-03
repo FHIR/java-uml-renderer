@@ -1,0 +1,20 @@
+@startuml
+participant "Alice" as P1
+participant "中文名称" as P2
+participant "مرحبا" as P3
+participant "שלום" as P4
+participant "สวัสดี" as P5
+participant "हिन्दी" as P6
+participant "😀" as P7
+participant "Привет" as P8
+participant "Ünï Çøde" as P9
+P1 -> P2 : Alice
+P2 -> P3 : 中文
+P3 -> P4 : مرحبا
+P4 -> P5 : שלום
+P5 -> P6 : สวัสดี
+P6 -> P7 : हिन्दी
+P7 -> P8 : 😀
+P8 -> P9 : Привет
+P9 -> P1 : mix ab中文é
+@enduml

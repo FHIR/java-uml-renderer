@@ -1,0 +1,17 @@
+@startuml
+participant A
+participant B
+A -> B :    lead
+A -> B : trail   
+A -> B : a   b
+A -> B : mid  dle
+A -> B : nbsp around the arrow
+A -> B :   nbsp lead
+A -> B : nbsp trail 
+A -> B : in   side
+note over A :     one line note
+note over B
+  two lead
+  mix
+end note
+@enduml

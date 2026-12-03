@@ -1,0 +1,11 @@
+@startuml
+class A
+class B
+A --> B : « request »
+A --> B : «tight»
+A --> B : x « sp » y
+A --> B : «d» «e»
+A --> B : « g »\nsecond
+A --> B : <<i>>
+A --> B : <<j>> k
+@enduml

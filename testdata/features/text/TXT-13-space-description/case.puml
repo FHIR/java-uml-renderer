@@ -1,0 +1,17 @@
+@startuml
+agent "  [[http://e.org/x two  words  ]]" as a1
+agent " [[http://e.org/y Lead Space ]]" as a2
+agent "plain  two  spaces" as a3
+rectangle "rect  two  spaces" as r1
+usecase "uc  two" as u1
+component "comp  two" as c1
+package "pkg  two  spaces" {
+  node "n  two" as n1
+}
+a1 -r- a2 : " [[http://e.org/z lab ]] →  "
+a2 -r- a3 : " plain lab  two   "
+a3 --> r1
+r1 --> u1
+u1 --> c1
+c1 --> n1
+@enduml

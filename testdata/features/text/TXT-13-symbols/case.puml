@@ -1,0 +1,10 @@
+@startuml
+participant A
+participant B
+A -> B : arrows → ← ↑ ↓ ↕ ⇒
+B -> A : dashes — − ‐ and ellipsis …
+A -> B : quotes “a” ‘b’ «c» ‹d› „e“
+B -> A : bullets • · ° ± × € £ © ™ § µ
+A -> B : math ≤ ≥ ≠ ∞ √ ✓ ★ ♥
+note over A : box ═ ─ │ ⚠
+@enduml

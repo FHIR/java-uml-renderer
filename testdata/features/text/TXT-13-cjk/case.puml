@@ -1,0 +1,10 @@
+@startuml
+participant "用户" as A
+participant "系統" as B
+A -> B : 請求資料
+B -> A : 回應
+A -> B : 中
+A -> B : 日本語のテキストとひらがなカタカナ
+B -> A : 한국어 텍스트 예시
+note over A, B : 漢字 mixed with Latin 123 and 漢字
+@enduml

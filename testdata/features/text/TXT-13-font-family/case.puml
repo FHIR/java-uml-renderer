@@ -1,0 +1,6 @@
+@startuml
+skinparam defaultFontName "Microsoft JhengHei"
+participant "中文" as A
+participant "Café" as B
+A -> B : 日本語 text <font:Arial>fôo</font> <font:'Noto Sans'>bär</font> ""mönö""
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+class Foo {
+  + a : code << Spaced >>
+  + b : code <<  Two  >>
+  + c : x <<A B>> y
+  + d : x << >> y
+  + e : « real » kept
+}
+package "Pkg <<Res>>" as P1 <<Tag>> {
+  class Inner
+}
+note "note <<n>> text" as N1
+Foo --> Inner : plain << sp2 >> label
+class "Name << sp3 >>" as K
+@enduml

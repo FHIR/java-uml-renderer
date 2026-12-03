@@ -1,0 +1,8 @@
+@startuml
+participant "Привет" as A
+participant "Κόσμος" as B
+A -> B : Это пример текста на русском языке
+B -> A : Ελληνικό κείμενο δοκιμής ΑΒΓΔ αβγδ
+note over A : ЖЫЪ жыъ Ёё
+note over B : Ωω λ μ π Σσς
+@enduml

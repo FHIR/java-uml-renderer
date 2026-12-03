@@ -1,0 +1,14 @@
+@startuml
+class "é"
+class "Hé"
+class "a é b"
+class "日本"
+class "😀x"
+class "éz"
+class "a-b"
+class "a_b"
+class "a/b"
+class "Привет"
+class "שלום"
+class "a b"
+@enduml

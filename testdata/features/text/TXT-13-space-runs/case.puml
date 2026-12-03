@@ -1,0 +1,15 @@
+@startuml
+agent "  [[http://e.example/x two  words]]" as a1
+agent "[[http://e.example/y Trail]]   " as a2
+agent "  plain lead" as a3
+agent "a  [[http://e.example/z mid]]  b" as a4
+rectangle "   \l" as r1
+a1 -- a2 : " [[http://e.example/q lab]] → "
+a3 -- a4
+a4 -- r1
+legend
+|<#LightGray>     | cell one |
+|=  head  |  two  |
+|     |     |
+endlegend
+@enduml

@@ -1,0 +1,11 @@
+@startuml
+participant A
+participant B
+A -> B : m << sp >> x
+A -> B : <<a>><<b>>
+A -> B : << unclosed
+A -> B : closing >> only
+A -> B : <<<tri>>>
+A -> B : <<a <<nested>> b>>
+A -> B : real « sp » and «tight»
+@enduml

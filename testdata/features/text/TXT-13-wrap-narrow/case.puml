@@ -1,0 +1,9 @@
+@startuml
+skinparam wrapWidth 80
+participant A
+note over A : 한국어 텍스트는 공백으로 나누어 줄바꿈이 됩니다 정말로
+note over A : สวัสดีครับยินดีต้อนรับสู่การทดสอบการตัดบรรทัดภาษาไทย
+note over A : 你好，世界。这是测试，请看结果。再来一次！好的。
+note over A : 中文verylongwordwithoutspacesinside中文
+note over A : eine sehr lange Zeile über Umlaute äöüß zum Umbrechen hier
+@enduml

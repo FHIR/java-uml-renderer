@@ -1,0 +1,17 @@
+@startuml
+class "  Name  Two  " as K1
+class K2 {
+  field  two  spaces
+    indented field
+  trailing field   
+  +method  ( a ,  b )
+}
+class K3
+K3 : colon  member  two
+K3 : "" mono  member ""
+note "note  with   spaces" as N1
+K1 --> K2 : "  lab  two  "
+legend
+ a  b
+endlegend
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+title Range 10–20 – title
+participant "Köln – Wien" as A
+participant B
+A –> B : arrow typed with an en dash
+A –-> B : dotted typed with an en dash
+B -> A : a–b ""m–n"" **b–c** [[http://e.example/a–b t–u]]
+B -> A : entity &#8211; and <U+2013> stay
+note over A : x–y
+@enduml
