@@ -68,6 +68,13 @@ class SvgTest(unittest.TestCase):
         vb, d = self.icon('<path d="M0 0h1v1z" transform="translate(1 2)"/>', 'viewBox="0 0 8 8"')
         self.assertEqual((vb, d), ("0 0 8 8", "M1 2h1v1z"))
 
+    def test_negative_translate_dropped_on_request(self):
+        body = '<path d="M1 1h1v1z" transform="translate(-1 2)"/>'
+        self.assertEqual(self.icon(body)[1], "M0 3h1v1z")
+        self.assertEqual(self.icon(body.replace("-1 2", "-1"), "")[1], "M0 1h1v1z")
+        args = ('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">%s</svg>' % body).encode()
+        self.assertEqual(C.svg_to_icon(args, drop_negative_translate=True)[1], "M1 3h1v1z")
+
     def test_viewbox_fallback_and_shapes(self):
         vb, d = self.icon('<rect width="2" height="3"/><circle cx="1" cy="1" r="1"/>')
         self.assertEqual(vb, "0 0 8 8")
@@ -95,11 +102,12 @@ class OpenIconicTest(unittest.TestCase):
             self.skipTest("no Open Iconic checkout")
         for fn in sorted(os.listdir(svgdir)):
             el = ET.fromstring(C.read_bytes(os.path.join(svgdir, fn)))
-            _, d = C.svg_to_icon(C.read_bytes(os.path.join(svgdir, fn)))
+            _, d = C.svg_to_icon(C.read_bytes(os.path.join(svgdir, fn)), drop_negative_translate=True)
             orig = [c for c in el if C._local(c.tag) == "path"]
             self.assertEqual(len(orig), 1, fn)
             t = orig[0].get("transform")
             tx, ty = C._parse_translate(t) if t else (Decimal(0), Decimal(0))
+            tx, ty = max(tx, Decimal(0)), max(ty, Decimal(0))  # spec/openiconic.md 1.1: negative parts dropped
             exp = [(x + tx, y + ty) for x, y in absolute_points(orig[0].get("d"))]
             self.assertEqual(exp, absolute_points(d), fn)
 

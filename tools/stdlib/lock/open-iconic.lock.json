@@ -2,7 +2,7 @@
   "generator": "tools/stdlib/gen_openiconic.py",
   "icon_count": 223,
   "outputs": {
-    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/openiconic/icons.tsv": "4037d12d92e7fd412173dcfe104833342ee0181102085f5337c182be481c39c2"
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/openiconic/icons.tsv": "077e216e4926c4253f60a14f3c252954197c489953fc7396e7b74b089e80d47e"
   },
   "sources": {
     "svg/account-login.svg": "a83f72eb022ad7f59b33d109ee75da8b6d8351df4c3d5be3ddfe65e9cf00b071",

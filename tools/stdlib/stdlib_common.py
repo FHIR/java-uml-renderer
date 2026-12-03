@@ -267,10 +267,12 @@ def shape_to_path(el):
 _SHAPES = {"path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
 
 
-def svg_to_icon(data):
+def svg_to_icon(data, drop_negative_translate=False):
     """Parse one icon SVG into (viewBox, path data). Shapes are concatenated in document order.
 
     Only translate() transforms are accepted (on shapes or <g>), and are baked into the path data.
+    With `drop_negative_translate` a negative component of any translate() is treated as 0 (the
+    reference output does this for Open Iconic's `euro`, spec/openiconic.md 1.1 point 5).
     Any other construct raises StdlibError so a new upstream surprise is loud, not silent.
     """
     root = ET.fromstring(data)
@@ -290,6 +292,8 @@ def svg_to_icon(data):
             cx, cy = tx, ty
             if child.get("transform"):
                 dx, dy = _parse_translate(child.get("transform"))
+                if drop_negative_translate:
+                    dx, dy = max(dx, Decimal(0)), max(dy, Decimal(0))
                 cx, cy = tx + dx, ty + dy
             if tag == "g":
                 walk(child, cx, cy)
