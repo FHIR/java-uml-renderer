@@ -23,16 +23,129 @@
  */
 package org.hl7.fhir.uml.cli;
 
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.RenderRequest;
+import org.hl7.fhir.uml.RenderResult;
+import org.hl7.fhir.uml.RenderedImage;
+import org.hl7.fhir.uml.UmlRenderer;
 import org.hl7.fhir.uml.Version;
+import org.hl7.fhir.uml.source.SourceText;
 
-/** Command line entry point. Rendering is added in later work packages. */
+/**
+ * Command line entry point.
+ *
+ * <pre>
+ * render &lt;file...&gt; [-o dir]   render each file's diagrams to SVG files in dir (default: the current directory)
+ * --version                    print the version
+ * </pre>
+ *
+ * Issues go to standard error as {@code file:line: severity: message}. Exit status: 0 when every file rendered without
+ * an error, 1 when any issue is an error or a file could not be read or written, 2 for a usage error. Includes are
+ * resolved relative to the including file and confined to the folder of the file given on the command line.
+ */
 public final class Main {
 
   private Main() {
   }
 
-  /** Prints the library version. */
   public static void main(String[] args) {
-    System.out.println("java-uml-renderer " + Version.get());
+    // the library never sets this; a launcher that owns the process does
+    if (System.getProperty("java.awt.headless") == null) {
+      System.setProperty("java.awt.headless", "true");
+    }
+    System.exit(run(args, System.out, System.err));
   }
+
+  /** The whole program, with its streams passed in so it can be tested. Returns the exit status. */
+  public static int run(String[] args, PrintStream out, PrintStream err) {
+    if (args.length == 0 || args[0].equals("-h") || args[0].equals("--help") || args[0].equals("help")) {
+      (args.length == 0 ? err : out).println(USAGE);
+      return args.length == 0 ? 2 : 0;
+    }
+    if (args[0].equals("--version") || args[0].equals("version")) {
+      out.println("java-uml-renderer " + Version.get());
+      return 0;
+    }
+    if (!args[0].equals("render")) {
+      err.println("Unknown command '" + args[0] + "'");
+      err.println(USAGE);
+      return 2;
+    }
+    List<Path> files = new ArrayList<>();
+    Path outDir = Path.of(".");
+    for (int i = 1; i < args.length; i++) {
+      String a = args[i];
+      if (a.equals("-o") || a.equals("--output")) {
+        if (i + 1 >= args.length) {
+          err.println(a + " needs a directory");
+          return 2;
+        }
+        outDir = Path.of(args[++i]);
+      } else if (a.startsWith("-") && a.length() > 1) {
+        err.println("Unknown option '" + a + "'");
+        return 2;
+      } else {
+        files.add(Path.of(a));
+      }
+    }
+    if (files.isEmpty()) {
+      err.println("render needs at least one file");
+      err.println(USAGE);
+      return 2;
+    }
+    return render(files, outDir, err);
+  }
+
+  private static int render(List<Path> files, Path outDir, PrintStream err) {
+    int status = 0;
+    try {
+      Files.createDirectories(outDir);
+    } catch (IOException e) {
+      err.println("Cannot create " + outDir + ": " + e.getMessage());
+      return 1;
+    }
+    for (Path file : files) {
+      String text;
+      try {
+        text = SourceText.decode(Files.readAllBytes(file));
+      } catch (IOException e) {
+        err.println(file + ": error: cannot read the file: " + e.getMessage());
+        status = 1;
+        continue;
+      }
+      Path root = file.toAbsolutePath().normalize().getParent();
+      String name = file.getFileName().toString();
+      UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
+      RenderResult result = renderer.render(RenderRequest.of(text).sourceName(name));
+      for (RenderedImage image : result.images()) {
+        try {
+          Files.write(outDir.resolve(image.name()), image.bytes());
+        } catch (IOException e) {
+          err.println(file + ": error: cannot write " + image.name() + ": " + e.getMessage());
+          status = 1;
+        }
+      }
+      for (Issue issue : result.issues()) {
+        err.println(format(file, name, issue));
+        if (issue.isError()) {
+          status = 1;
+        }
+      }
+    }
+    return status;
+  }
+
+  private static String format(Path file, String name, Issue i) {
+    String where = i.file().isEmpty() || i.file().equals(name) ? file.toString() : i.file();
+    return where + (i.line() > 0 ? ":" + i.line() : "") + ": "
+        + (i.isError() ? "error" : "warning") + ": " + i.message();
+  }
+
+  private static final String USAGE = "Usage: render <file...> [-o dir]\n" + "       --version";
 }

@@ -45,10 +45,11 @@ public final class JdkTextMeasurer implements TextMeasurer {
   private final Map<FontSpec, Font> fonts = new ConcurrentHashMap<>();
   private final Map<FontSpec, double[]> vertical = new ConcurrentHashMap<>();
 
+  /**
+   * Does not touch system properties (API-04). Font measurement needs no display; a launcher that wants to be sure
+   * AWT never starts a UI toolkit sets {@code java.awt.headless} itself, as the command line does.
+   */
   public JdkTextMeasurer() {
-    if (System.getProperty("java.awt.headless") == null) {
-      System.setProperty("java.awt.headless", "true");
-    }
   }
 
   @Override

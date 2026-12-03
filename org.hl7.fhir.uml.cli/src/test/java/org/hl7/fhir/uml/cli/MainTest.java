@@ -23,14 +23,97 @@
  */
 package org.hl7.fhir.uml.cli;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+/** API-06: the command line runner. */
 class MainTest {
 
+  private record Outcome(int status, String out, String err) {
+  }
+
+  private static Outcome run(String... args) {
+    ByteArrayOutputStream o = new ByteArrayOutputStream();
+    ByteArrayOutputStream e = new ByteArrayOutputStream();
+    int s = Main.run(args, new PrintStream(o, true, StandardCharsets.UTF_8),
+        new PrintStream(e, true, StandardCharsets.UTF_8));
+    return new Outcome(s, o.toString(StandardCharsets.UTF_8), e.toString(StandardCharsets.UTF_8));
+  }
+
   @Test
-  void mainRuns() {
-    assertDoesNotThrow(() -> Main.main(new String[0]));
+  void versionAndUsage() {
+    Outcome v = run("--version");
+    assertEquals(0, v.status());
+    assertTrue(v.out().startsWith("java-uml-renderer "));
+    assertEquals(2, run().status());
+    assertEquals(2, run("bogus").status());
+    assertEquals(2, run("render").status());
+    assertEquals(2, run("render", "x.puml", "-o").status());
+    assertEquals(2, run("render", "--nope", "x.puml").status());
+  }
+
+  @Test
+  void rendersFilesToTheOutputDirectory(@TempDir Path dir) throws IOException {
+    Path src = dir.resolve("flow.puml");
+    Files.writeString(src, "@startuml\nA -> B : hi\n@enduml\n@startuml\nB -> A\n@enduml\n");
+    Path out = dir.resolve("out");
+    Outcome r = run("render", src.toString(), "-o", out.toString());
+    assertEquals(0, r.status(), r.err());
+    assertEquals("", r.err());
+    assertTrue(Files.readString(out.resolve("flow.svg")).contains("<svg"));
+    assertTrue(Files.exists(out.resolve("flow_001.svg")));
+  }
+
+  @Test
+  void includesAreResolvedInsideTheFolderOnly(@TempDir Path dir) throws IOException {
+    Files.createDirectories(dir.resolve("sub"));
+    Files.writeString(dir.resolve("sub/common.puml"), "A -> B : shared\n");
+    Files.writeString(dir.resolve("ok.puml"), "@startuml\n!include sub/common.puml\n@enduml\n");
+    Files.createDirectories(dir.resolve("inner"));
+    Files.writeString(dir.resolve("secret.txt"), "A -> B\n");
+    Files.writeString(dir.resolve("inner/bad.puml"), "@startuml\n!include ../secret.txt\n@enduml\n");
+    Path out = dir.resolve("out");
+    assertEquals(0, run("render", dir.resolve("ok.puml").toString(), "-o", out.toString()).status());
+    assertTrue(Files.readString(out.resolve("ok.svg")).contains("shared"));
+    // ../secret.txt is outside inner/, the folder of the file named on the command line
+    Outcome bad = run("render", dir.resolve("inner/bad.puml").toString(), "-o", out.toString());
+    assertEquals(1, bad.status());
+    assertTrue(bad.err().contains("bad.puml:2: error:"), bad.err());
+    assertFalse(Files.exists(out.resolve("bad.svg")));
+  }
+
+  @Test
+  void issuesGoToStderrAndSetTheExitStatus(@TempDir Path dir) throws IOException {
+    Path good = dir.resolve("good.puml");
+    Path bad = dir.resolve("bad.puml");
+    Files.writeString(good, "@startuml\nA -> B\n@enduml\n");
+    Files.writeString(bad, "@startuml\nA -> B\nnonsense ->->\n@enduml\n");
+    Outcome r = run("render", bad.toString(), good.toString(), dir.resolve("missing.puml").toString(), "-o",
+        dir.toString());
+    assertEquals(1, r.status());
+    assertEquals("", r.out());
+    assertTrue(r.err().contains("bad.puml:3: error:"), r.err());
+    assertTrue(r.err().contains("missing.puml: error: cannot read"), r.err());
+    assertTrue(Files.exists(dir.resolve("good.svg")), "later files are still rendered");
+    assertFalse(Files.exists(dir.resolve("bad.svg")));
+  }
+
+  @Test
+  void anUnsupportedDiagramKindIsAnError(@TempDir Path dir) throws IOException {
+    Path src = dir.resolve("m.puml");
+    Files.writeString(src, "@startmindmap\n* a\n@endmindmap\n");
+    Outcome r = run("render", src.toString(), "-o", dir.toString());
+    assertEquals(1, r.status());
+    assertTrue(r.err().contains("m.puml:1: error:") && r.err().contains("not yet supported"), r.err());
   }
 }

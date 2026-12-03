@@ -365,18 +365,18 @@ Shared by class, object, component, deployment, use-case, state and old-activity
 
 | ID | Feature | Evidence | Why it is needed | Pri | MS | Status |
 |---|---|---|---|---|---|---|
-| API-01 | Java 17 library, no runtime dependencies beyond the JDK, MIT-licensed | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. MIT is compatible with both. | P0 | M0 | Not started |
-| API-02 | Render source text to a list of named SVG images plus a list of issues | — | Replaces `SourceStringReader` use in `ImageSourceRenderer` (publisher) and `ExampleScenarioRenderer` (core, two copies). | P0 | M1 | Not started |
-| API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | In progress |
-| API-04 | Thread-safe, no global state, no system properties | — | The current code has to set a global security property before anything else runs; the replacement should not need that. | P0 | M1 | Not started |
-| API-05 | Nothing written to stdout or stderr | — | The current code has to redirect both to silence the renderer. | P0 | M1 | Not started |
-| API-06 | Command-line runner | — | For authors and for the conformance harness. | P1 | M1 | Not started |
-| ERR-01 | Syntax errors reported with file and line, no image produced | ~40–105 corpus files fail today | The publisher turns each into a build error on the right line of the right file. | P0 | M1 | Not started |
-| ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | In progress |
+| API-01 | Java 17 library, no runtime dependencies beyond the JDK, MIT-licensed | — | Must drop into `fhir-ig-publisher` and `org.hl7.fhir.core`, both Java 17 and Apache-2.0. MIT is compatible with both. | P0 | M0 | Done (WP-1.11: no runtime dependencies; MIT) |
+| API-02 | Render source text to a list of named SVG images plus a list of issues | — | Replaces `SourceStringReader` use in `ImageSourceRenderer` (publisher) and `ExampleScenarioRenderer` (core, two copies). | P0 | M1 | Done for sequence diagrams (WP-1.11: `UmlRenderer.render`); other kinds give a "not yet supported" error issue |
+| API-03 | Include-resolver interface supplied by the caller | — | Keeps the publisher's folder confinement. The library never opens a file itself. | P0 | M1 | Done (WP-1.11: wired through the pipeline; URLs never reach the resolver) |
+| API-04 | Thread-safe, no global state, no system properties | — | The current code has to set a global security property before anything else runs; the replacement should not need that. | P0 | M1 | Done (WP-1.11: `JdkTextMeasurer` no longer sets `java.awt.headless`; parallel-render test) |
+| API-05 | Nothing written to stdout or stderr | — | The current code has to redirect both to silence the renderer. | P0 | M1 | Done (WP-1.11: stdout/stderr capture test) |
+| API-06 | Command-line runner | — | For authors and for the conformance harness. | P1 | M1 | Done (WP-1.11: `render <file...> [-o dir]`) |
+| ERR-01 | Syntax errors reported with file and line, no image produced | ~40–105 corpus files fail today | The publisher turns each into a build error on the right line of the right file. | P0 | M1 | Done for sequence diagrams (WP-1.11) |
+| ERR-02 | Errors inside included files reported against the including diagram with "at line N of file" | — | Existing behaviour. | P0 | M1 | Done (WP-1.11) |
 | ERR-03 | Warnings for accepted-but-ignored features | — | New capability: tells authors what was not honoured (D8). | P1 | M1 | Not started |
-| ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | In progress |
-| SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | In progress |
-| SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | In progress |
+| ERR-04 | Any internal failure becomes an issue, never an exception that stops the build | — | Existing behaviour. | P0 | M1 | Done (WP-1.11: includes `StackOverflowError` and `OutOfMemoryError`; tests) |
+| SEC-01 | No file, network, process or reflection access from diagram content | 11+ files try URL includes | IG content is untrusted and built on shared infrastructure. | P0 | M1 | Done (WP-1.11: URL include tests; the library does no I/O) |
+| SEC-02 | Resource limits: input size, element count, include depth, layout time | — | Same reason. | P0 | M1 | Done for sequence diagrams (WP-1.11: whole-source layout budget; hostile-input tests) |
 | SEC-03 | Link sanitising: `javascript:` and similar schemes not emitted as `href` | — | SVG is inlined into published pages. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
 | SEC-04 | Text and attribute escaping in SVG | — | Same reason. | P0 | M1 | Done (WP-1.5: display list + writer; pipeline wiring in WP-1.6/1.10) |
 
