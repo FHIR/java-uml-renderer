@@ -78,6 +78,7 @@ final class ClassScene {
   private final ClassLook look;
   private final TextMeasurer m;
   private final Limits limits;
+  private final boolean objects;
   private final List<String> problems = new ArrayList<>();
 
   private final Map<String, Entity> entities = new LinkedHashMap<>();
@@ -92,6 +93,12 @@ final class ClassScene {
   private final Map<Integer, Integer> noteNameNumber = new HashMap<>();
 
   ClassScene(ClassDiagram d, ClassLook look, TextMeasurer m, Limits limits) {
+    this(d, look, m, limits, false);
+  }
+
+  /** {@code objects}: the diagram came from the object parser, so object and map boxes follow the object spec. */
+  ClassScene(ClassDiagram d, ClassLook look, TextMeasurer m, Limits limits, boolean objects) {
+    this.objects = objects;
     this.d = d;
     this.look = look;
     this.m = m;
@@ -365,7 +372,7 @@ final class ClassScene {
       if (removed.contains(e.id())) {
         continue;
       }
-      boxes.put(e.id(), new EntityBox(e, look, m, hidden.get(e.id()), minW));
+      boxes.put(e.id(), new EntityBox(e, look, m, hidden.get(e.id()), minW, objects));
     }
     for (int i = 0; i < d.notes().size(); i++) {
       Note n = d.notes().get(i);
@@ -613,6 +620,8 @@ final class ClassScene {
   private TextLayout label(String text) {
     // a guillemet pair written with spaces inside is dropped (corpus uzinfocom: ": « request »" shows "request")
     text = text.replaceAll("«\\s+([^«»]*?)\\s+»", "$1");
+    // written guillemets show as typographic ones (corpus RelatedPersonConsent: "<<extension>> x" shows «extension»)
+    text = text.replaceAll("<<([^<>]*)>>", "«$1»");
     // blank lines of a label keep their line and draw a no-break space (corpus smart-ig model_logicalmodel)
     String[] lines = text.replace("\\n", "\n").split("\n", -1);
     if (lines.length > 1) {
@@ -915,7 +924,7 @@ final class ClassScene {
     String e2 = ent(numbers.get(numberKey(r.right())));
     Markers mk = (inverted(r) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
         .id("lnk" + numbers.get("r:" + i));
-    String type = LinkDrawing.linkType(r.leftEnd(), r.rightEnd());
+    String type = objects && r.generated() ? "dependency" : LinkDrawing.linkType(r.leftEnd(), r.rightEnd());
     if (type != null) {
       mk.linkType(type);
     }

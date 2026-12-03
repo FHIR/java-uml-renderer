@@ -33,6 +33,7 @@ import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.graph.DirectiveReplay;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
@@ -43,6 +44,7 @@ import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.Theme;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -76,34 +78,39 @@ public final class ClassRenderer {
 
   /** Renders a parsed class diagram of the preprocessed block {@code pre}. */
   public static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    return render(d, pre, limits, measurer, false);
+  }
+
+  /**
+   * Renders a diagram the object parser read, converted to the class model (decision 1010): object and map boxes
+   * follow the object spec instead of the class one.
+   */
+  public static Result renderObjects(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    return render(d, pre, limits, measurer, true);
+  }
+
+  private static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer,
+      boolean objects) {
     List<Issue> issues = new ArrayList<>();
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
     try {
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
-      List<String> styleLines = new ArrayList<>();
+      List<DirectiveReplay.Item> items = new ArrayList<>();
       for (Directive dv : d.directives()) {
-        int line = dv.source() == null ? 0 : dv.source().line();
-        if (dv.keyword().equals("style")) {
-          styleLines.addAll(dv.lines());
-          continue;
-        }
-        for (int i = 0; i < dv.lines().size(); i++) {
-          String l = dv.lines().get(i);
-          if (!reader.accept(line + i, l)) {
-            common.accept(line + i, l);
-          }
-        }
+        items.add(new DirectiveReplay.Item(dv.keyword(), dv.lines(), dv.source() == null ? 0 : dv.source().line()));
       }
+      DirectiveReplay.Result replay = DirectiveReplay.replay(items, Theme.Family.CLASS, sp, reader, common);
       reader.finish();
       common.finish();
+      List<String> styleLines = replay.styleLines();
       ClassStyleBlocks.apply(styleLines, sp);
       StyleResolver style = StyleResolver.withDefaults(null, sp);
       ClassLook look = new ClassLook(style);
-      CommonCommands commands = common.build();
+      CommonCommands commands = common.build().withThemeScale(replay.theme());
       CommonSettings settings = CommonSettings.from(style);
-      ClassScene scene = new ClassScene(d, look, measurer, limits);
+      ClassScene scene = new ClassScene(d, look, measurer, limits, objects);
       Body body = scene.build();
       if (sp.get("handwritten").isPresent()) {
         body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "

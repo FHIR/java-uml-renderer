@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.graph.description.DescriptionParseResult;
 import org.hl7.fhir.uml.graph.description.DescriptionParser;
 import org.hl7.fhir.uml.graph.object.ObjectParseResult;
 import org.hl7.fhir.uml.graph.object.ObjectParser;
+import org.hl7.fhir.uml.graph.object.ObjectRenderer;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParser;
 import org.hl7.fhir.uml.graph.state.StateParseResult;
@@ -309,21 +310,28 @@ public final class UmlRenderer {
       }
       case ERROR -> issues.addAll(c.issues());
       default -> {
-        return objectBlock(pr, lim, block, issues);
+        return objectBlock(pr, lim, block, name, images, issues);
       }
     }
     return true;
   }
 
   /**
-   * Object diagrams (the class parser leaves them: decision 1000) are parsed but not drawn yet. Returns true when
-   * the block is one, with the parse error or the "not yet supported" error added to {@code issues}.
+   * Object diagrams (the class parser leaves them: decision 1000) are drawn by the object renderer (decision 1010).
+   * Returns true when the block is one, with its image or its parse error added.
    */
-  private static boolean objectBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+  private boolean objectBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+      List<RenderedImage> images, List<Issue> issues) {
     ObjectParseResult o = ObjectParser.parse(pr, lim);
     switch (o.outcome()) {
-      case OBJECT -> issues.add(Issue.error(block.file(), block.startLine(),
-          "Object diagrams are not yet supported (the diagram was read but cannot be drawn yet)"));
+      case OBJECT -> {
+        issues.addAll(o.issues());
+        ClassRenderer.Result r = ObjectRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer);
+        issues.addAll(r.issues());
+        if (!r.hasErrors()) {
+          images.add(new RenderedImage(name.fileName(0), r.svg()));
+        }
+      }
       case ERROR -> issues.addAll(o.issues());
       default -> {
         return false;

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:45px;height:65px;background:#FFF;" width="45px" height="65px" viewBox="0 0 45 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="o" id="ent0001" data-source-line="80">
+<a target="_top" href="http://example.org/o" xlink:href="http://example.org/o" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://example.org/o" xlink:title="http://example.org/o">
+<rect x="6" y="12" width="22.6" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="13" y="27.535" fill="#000" font-size="14">o</text>
+<line x1="7" y1="32.488" x2="27.6" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
+</a>
+</g>
+</g>
+</svg>

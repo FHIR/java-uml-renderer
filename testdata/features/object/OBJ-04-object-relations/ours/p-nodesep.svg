@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:77px;height:137px;background:#FFF;" width="77px" height="137px" viewBox="0 0 77 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="85">
+<rect x="23" y="12" width="21.731" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="30" y="27.535" fill="#000" font-size="14">a</text>
+<line x1="24" y1="32.488" x2="43.731" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="b" id="ent0002" data-source-line="86">
+<rect x="6" y="84" width="22.812" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="13" y="99.535" fill="#000" font-size="14">b</text>
+<line x1="7" y1="104.488" x2="27.812" y2="104.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="c" id="ent0003" data-source-line="87">
+<rect x="39" y="84" width="21.171" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="46" y="99.535" fill="#000" font-size="14">c</text>
+<line x1="40" y1="104.488" x2="59.171" y2="104.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="21.689,84,19.852,74.324,22.832,79.132,27.64,76.152,21.689,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M29.807,48.488 C29.149,51.448,27.02,61.137,25.858,66.244 C24.695,71.351,23.336,76.984,22.832,79.132" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="45.667,84,39.866,76.041,44.617,79.111,47.688,74.361,45.667,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M37.914,48.488 C38.57,51.448,40.736,61.14,41.853,66.244 C42.97,71.348,44.156,76.967,44.617,79.111" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
