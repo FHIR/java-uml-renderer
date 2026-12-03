@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:679px;height:183px;background:#FFF;" width="679px" height="183px" viewBox="0 0 679 183" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="qa" id="ent0001" data-source-line="23">
+<rect x="6" y="64" width="107.063" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="90.488" x2="113.063" y2="90.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="82.535" fill="#000" font-size="14" textLength="87.063">Quoted Alias</text>
+</g>
+<g class="entity" data-qualified-name="ua" id="ent0002" data-source-line="24">
+<rect x="131.063" y="64" width="86.705" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="131.063" y1="90.488" x2="217.768" y2="90.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="141.063" y="82.535" fill="#000" font-size="14" textLength="66.705">Alias First</text>
+</g>
+<g class="entity" data-qualified-name="Plain Quoted" id="ent0003" data-source-line="25">
+<rect x="235.768" y="64" width="106.693" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="235.768" y1="90.488" x2="342.461" y2="90.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="245.768" y="82.535" fill="#000" font-size="14" textLength="86.693">Plain Quoted</text>
+</g>
+<g class="entity" data-qualified-name="Unquoted" id="ent0004" data-source-line="26">
+<rect x="360.461" y="64" width="86.336" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="360.461" y1="90.488" x2="446.797" y2="90.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="370.461" y="82.535" fill="#000" font-size="14" textLength="66.336">Unquoted</text>
+</g>
+<g class="entity" data-qualified-name="Dotted" id="ent0007" data-source-line="27">
+<path d="M477.297,12 L552.313,12 A12.5,12.5,0,0,1,564.813,24.5 L564.813,38.488 L464.797,38.488 L464.797,24.5 A12.5,12.5,0,0,1,477.297,12" fill="#F1F1F1"/>
+<rect x="464.797" y="12" width="100.017" height="154.977" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="464.797" y1="38.488" x2="564.813" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="491.72" y="30.535" fill="#000" font-size="14" textLength="46.17">Dotted</text>
+<g class="entity" data-qualified-name="Dotted.name" id="ent0006" data-source-line="27">
+<path d="M483.297,49.488 L533.313,49.488 A12.5,12.5,0,0,1,545.813,61.988 L545.813,75.977 L470.797,75.977 L470.797,61.988 A12.5,12.5,0,0,1,483.297,49.488" fill="#F1F1F1"/>
+<rect x="470.797" y="49.488" width="75.017" height="102.488" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="470.797" y1="75.977" x2="545.813" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="489.66" y="68.023" fill="#000" font-size="14" textLength="37.29">name</text>
+<g class="entity" data-qualified-name="Dotted.name.here" id="ent0005" data-source-line="27">
+<rect x="476.797" y="86.977" width="50.017" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="476.797" y1="113.465" x2="526.813" y2="113.465" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="486.797" y="105.512" fill="#000" font-size="14" textLength="30.017">here</text>
+</g>
+</g>
+</g>
+<g class="entity" data-qualified-name="dq" id="ent0008" data-source-line="28">
+<rect x="582.813" y="64" width="79.411" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="582.813" y1="90.488" x2="662.225" y2="90.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="592.813" y="82.535" fill="#000" font-size="14" textLength="59.411">Dotted.q</text>
+</g>
+</g>
+</svg>

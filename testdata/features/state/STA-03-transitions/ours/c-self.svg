@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:115px;height:78px;background:#FFF;" width="115px" height="78px" viewBox="0 0 115 78" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="18">
+<rect x="6" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="38.488" x2="56" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.17" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0001" data-link-type="dependency" id="lnk2">
+<polygon points="56,46,65,42,61,46,65,50,56,46" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M56,28 C80.4,28,80.4,46,61,46" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="76.3" y="41.913" fill="#000" font-size="13" textLength="22.407">self</text>
+</g>
+</g>
+</svg>

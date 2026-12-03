@@ -33,7 +33,7 @@ import java.util.Objects;
 public final class LayoutOptions {
 
   private static final LayoutOptions DEFAULTS = new LayoutOptions(Direction.TOP_TO_BOTTOM, 18, 36,
-      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24});
+      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24}, false);
 
   private final Direction direction;
   private final double nodeSep;
@@ -41,15 +41,17 @@ public final class LayoutOptions {
   private final Duration budget;
   private final double[] nodeMargins;
   private final double[] clusterMargins;
+  private final boolean unlinkedRanked;
 
   private LayoutOptions(Direction direction, double nodeSep, double rankSep, Duration budget, double[] nodeMargins,
-      double[] clusterMargins) {
+      double[] clusterMargins, boolean unlinkedRanked) {
     this.direction = direction;
     this.nodeSep = nodeSep;
     this.rankSep = rankSep;
     this.budget = budget;
     this.nodeMargins = nodeMargins;
     this.clusterMargins = clusterMargins;
+    this.unlinkedRanked = unlinkedRanked;
   }
 
   public static LayoutOptions defaults() {
@@ -90,36 +92,50 @@ public final class LayoutOptions {
 
   public LayoutOptions withDirection(Direction d) {
     return new LayoutOptions(Objects.requireNonNull(d, "direction"), nodeSep, rankSep, budget, nodeMargins,
-        clusterMargins);
+        clusterMargins, unlinkedRanked);
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withNodeSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins)
+        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked)
         : this;
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withRankSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins)
+        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins, unlinkedRanked)
         : this;
   }
 
   /** Zero or negative durations are ignored. */
   public LayoutOptions withBudget(Duration d) {
     return d != null && !d.isNegative() && !d.isZero()
-        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins)
+        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins, unlinkedRanked)
         : this;
   }
 
+  /**
+   * True when nodes without an edge are ranked as components of their own (one row, vertically centred, the way
+   * the state and legacy activity diagrams of the oracle place them) instead of going to the grid of unlinked nodes
+   * the class diagrams use (graph-layout.md section 6). Default false.
+   */
+  public boolean unlinkedRanked() {
+    return unlinkedRanked;
+  }
+
+  /** Selects ranking of unlinked nodes (see {@link #unlinkedRanked()}). */
+  public LayoutOptions withUnlinkedRanked(boolean v) {
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, v);
+  }
+
   public LayoutOptions withNodeMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins, unlinkedRanked);
   }
 
   public LayoutOptions withClusterMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom));
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom), unlinkedRanked);
   }
 
   private static double[] margins(double l, double t, double r, double b) {

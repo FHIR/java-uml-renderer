@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:208px;height:81px;background:#FFF;" width="208px" height="81px" viewBox="0 0 208 81" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="52">
+<rect x="6" y="13" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="39.488" x2="56" y2="39.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.17" y="31.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="53">
+<rect x="74" y="13" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="74" y1="39.488" x2="124" y2="39.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="94.974" y="31.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="54">
+<rect x="142" y="12" width="50" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="142" y1="54.977" x2="192" y2="54.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="152.88" y="30.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="153" y="47.023" fill="#000" font-size="14" textLength="28">Line</text>
+</g>
+</g>
+</svg>

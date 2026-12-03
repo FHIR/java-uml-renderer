@@ -260,6 +260,20 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
   diagram; the relation between 600 and 4 is not measured).
 - `linetype ortho` and `ranksep` / `nodesep` produce no visible change in these probes (STA-08/h, i).
 
+## 9a. Corpus findings (WP-4.6)
+
+Read from the stored corpus output after the renderer was built (decision 0910).
+
+- A state with an empty body (`state X {}` or `state X #c { }`) is drawn as a full box with its title rule and an
+  entity group, also under `hide empty description`; only a plain state without a body loses the group and the rule.
+- A link label with `<back:#RRGGBB>` is a Creole background (a filter flood behind the text, the tag is not shown); a
+  tag with a colour name or a theme colour is shown as text.
+- Implicit containers of a dotted name are bold group clusters when an explicit composite sits below them, and also
+  when they sit inside an explicit composite that is a cluster (hl7-be servicerequeststatus: `active.Task`,
+  `active.Task.status`).
+- `scale N width` divides N by the natural width, so it depends on the layout width of the whole diagram (IHE
+  order-statuses: factor 1.6529 on 600 / 363).
+
 ## 10. Not measured
 
 - Label placement formula for transitions (only examples are given, section 5); multi-label parallel links.

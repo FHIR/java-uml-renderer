@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:90px;height:201px;background:#FFF;" width="90px" height="201px" viewBox="0 0 90 201" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="9">
+<rect x="15" y="73" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="15" y1="99.488" x2="65" y2="99.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="35.17" y="91.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="10">
+<path d="M19,12 L19,37.311 L36,37.311 L40,73 L44,37.311 L61.03,37.311 L61.03,22 L51.03,12 L19,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M51.03,12 L51.03,22 L61.03,22 L51.03,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="25" y="29.568" fill="#000" font-size="13" textLength="21.03">top</text>
+</g>
+<g class="entity" data-qualified-name="GMN5" id="ent0006" data-source-line="11">
+<path d="M6,159 L6,184.311 L73.014,184.311 L73.014,169 L63.014,159 L44,159 L40,123 L36,159 L6,159" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M63.014,159 L63.014,169 L73.014,169 L63.014,159" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="176.568" fill="#000" font-size="13" textLength="46.014">bottom</text>
+</g>
+</g>
+</svg>

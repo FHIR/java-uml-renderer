@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:51px;height:122px;background:#FFF;" width="51px" height="122px" viewBox="0 0 51 122" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="6" y="12" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="16" y="33.602" fill="#000" font-size="12">A</text>
+<g class="end_entity" data-qualified-name="end" id="ent0002" data-source-line="43">
+<ellipse cx="20" cy="93" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
+<ellipse cx="20" cy="93" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="20,82,16,73,20,77,24,73,20,82" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M20.072,46.133 C20.06,49.122,20.012,58.922,20,64.066 C19.988,69.211,20,74.844,20,77" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

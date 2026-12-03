@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:202px;height:208px;background:#FFF;" width="202px" height="208px" viewBox="0 0 202 208" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="62">
+<rect x="71" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="71" y1="38.488" x2="121" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="91.17" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="63">
+<rect x="6" y="142" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="168.488" x2="56" y2="168.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.974" y="160.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="64">
+<rect x="136" y="142" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="136" y1="168.488" x2="186" y2="168.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="156.157" y="160.535" fill="#000" font-size="14">C</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="43.5,142,43.947,132.161,45.736,137.528,51.103,135.739,43.5,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M83.5,62 C80.167,68.667,69.794,89.412,63.5,102 C57.206,114.588,48.697,131.607,45.736,137.528" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="148.5,142,140.897,135.739,146.264,137.528,148.053,132.161,148.5,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M108.5,62 C111.833,68.667,122.206,89.412,128.5,102 C134.794,114.588,143.303,131.607,146.264,137.528" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

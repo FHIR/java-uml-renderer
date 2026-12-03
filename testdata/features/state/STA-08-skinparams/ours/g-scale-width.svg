@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:288px;height:656px;background:#FFF;" width="288px" height="656px" viewBox="0 0 288 656" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="47">
+<rect x="24" y="48" width="200" height="200" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;" rx="50" ry="50"/>
+<line x1="24" y1="153.953" x2="224" y2="153.953" style="stroke:#181818;stroke-width:2;"/>
+<text x="104.682" y="122.141" fill="#000" font-size="56">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="48">
+<rect x="24" y="392" width="200" height="200" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;" rx="50" ry="50"/>
+<line x1="24" y1="497.953" x2="224" y2="497.953" style="stroke:#181818;stroke-width:2;"/>
+<text x="107.895" y="466.141" fill="#000" font-size="56">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="124,392,108,356,124,372,140,356,124,392" fill="#181818" style="stroke:#181818;stroke-width:4;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M124,248 C124,260,124,299.333,124,320 C124,340.667,124,363.333,124,372" fill="none" style="stroke:#181818;stroke-width:4;"/>
+</g>
+</g>
+</svg>

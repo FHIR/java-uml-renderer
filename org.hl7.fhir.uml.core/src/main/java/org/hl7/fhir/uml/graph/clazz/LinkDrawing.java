@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.graph.GraphDraw;
 import org.hl7.fhir.uml.layout.Coord;
 import org.hl7.fhir.uml.layout.EdgeRoute;
 import org.hl7.fhir.uml.text.Align;
@@ -206,8 +207,7 @@ public final class LinkDrawing {
     double tx = tip.x();
     double ty = tip.y();
     switch (end) {
-      case ARROW -> out.add(poly(colour, mitred, tx, ty, tx - 9 * ux + 4 * nx, ty - 9 * uy + 4 * ny, tx - 5 * ux,
-          ty - 5 * uy, tx - 9 * ux - 4 * nx, ty - 9 * uy - 4 * ny));
+      case ARROW -> out.add(GraphDraw.arrowHead(tip, ux, uy, colour, width));
       case OPEN_ARROW -> out.add(poly(colour, mitred, tx, ty, tx - 8 * ux + 3 * nx, ty - 8 * uy + 3 * ny,
           tx - 8 * ux - 3 * nx, ty - 8 * uy - 3 * ny));
       case EXTENDS -> out.add(poly(Paint.NONE, mitred, tx, ty, tx - 18 * ux + 6 * nx, ty - 18 * uy + 6 * ny,

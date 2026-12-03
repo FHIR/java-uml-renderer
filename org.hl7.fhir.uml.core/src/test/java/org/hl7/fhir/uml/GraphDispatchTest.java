@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** The renderer hands state and legacy activity blocks to their parsers (decision 0902). */
+/** The renderer hands state and legacy activity blocks to their parsers and drawers (decisions 0902, 0910, 0911). */
 class GraphDispatchTest {
 
   private static RenderResult render(String body) {
@@ -36,10 +36,11 @@ class GraphDispatchTest {
   }
 
   @Test
-  void stateDiagramsAreReadButNotDrawnYet() {
+  void stateDiagramsAreDrawn() {
     RenderResult r = render("[*] --> A\nA --> [*]");
-    assertTrue(r.images().isEmpty());
-    assertTrue(r.issues().get(0).message().startsWith("State diagrams are not yet supported"), r.issues().toString());
+    assertEquals(1, r.images().size());
+    assertTrue(r.issues().isEmpty(), r.issues().toString());
+    assertTrue(r.images().get(0).svg().contains("data-diagram-type=\"STATE\""));
   }
 
   @Test
@@ -50,10 +51,11 @@ class GraphDispatchTest {
   }
 
   @Test
-  void legacyActivityDiagramsAreReadButNotDrawnYet() {
+  void legacyActivityDiagramsAreDrawn() {
     RenderResult r = render("(*) --> \"A\"\n\"A\" --> (*)");
-    assertTrue(r.images().isEmpty());
-    assertTrue(r.issues().get(0).message().startsWith("Activity diagrams in the old syntax"), r.issues().toString());
+    assertEquals(1, r.images().size());
+    assertTrue(r.issues().isEmpty(), r.issues().toString());
+    assertTrue(r.images().get(0).svg().contains("data-diagram-type=\"ACTIVITY\""));
   }
 
   @Test

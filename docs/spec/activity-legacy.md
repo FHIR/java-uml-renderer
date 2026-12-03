@@ -161,6 +161,19 @@ Corpus weight (features.md): ACO-01 about 8 files, ACO-02 1, ACO-03 5, ACO-04 `p
   separately verified.
 - `skinparam ArrowColor red` colours link stroke and head (ACO-01/r).
 
+## 8a. Findings from the renderer work (WP-4.7)
+
+- Numbering is one counter in source order. A partition takes one number at its line; each link takes its new
+  endpoints in order (source, target) and then its own number (ACO-01/b: start 1, First 2, link 3, Second 4, link 5).
+  An up or left link takes two numbers and swaps `data-entity-1/2` (ACO-03/a). A decision takes a name number n
+  (`.n`) and the entity number n+1, an aliased one a single number and the alias as name (ACO-02/a, g). A note takes
+  three numbers: block form `GMN`, `note left: text` form `GN` (ACO-01/m, p).
+- Activity boxes sit at lefts rounded to a half unit (ACO-01/b: 14.5 and 11.5 around the axis 37).
+- A branch that ends in a closed nested `if` has no open end: after the outer `endif` a bare `-->` links only from
+  the last branch (ACO-02/e: one link into the end ring).
+- The draw order is clusters, then groups outside any partition, then those inside (end ring before the partition's
+  start, ACO-04/b), then links by number.
+
 ## 9. Not measured
 
 - The branch geometry (diamond to branch offsets) beyond the cases shown; wide branches; unbalanced labels.
