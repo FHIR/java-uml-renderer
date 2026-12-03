@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:96px;height:205px;background:#FFF;" width="96px" height="205px" viewBox="0 0 96 205" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="57">
+<text x="29.547" y="23.535" fill="#000" font-size="14" textLength="30.68" font-weight="700">Two</text>
+<text x="15" y="40.023" fill="#000" font-size="14" textLength="59.773" font-weight="700">line title</text>
+</g>
+<ellipse cx="46.526" cy="78.977" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="32.387" y="108.977" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="42.387" y="130.578" fill="#000" font-size="12">A</text>
+<ellipse cx="46.526" cy="174.109" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="46.526" cy="174.109" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="46.526" y1="88.977" x2="46.526" y2="108.977" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="42.526,98.977,46.526,108.977,50.526,98.977,46.526,102.977" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="46.526" y1="143.109" x2="46.526" y2="163.109" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="42.526,153.109,46.526,163.109,50.526,153.109,46.526,157.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

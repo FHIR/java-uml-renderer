@@ -1,0 +1,169 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.activity;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.draw.DisplayList;
+import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.draw.Rect;
+import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.draw.TextRun;
+import org.hl7.fhir.uml.furniture.Body;
+import org.hl7.fhir.uml.furniture.FurnitureComposer;
+import org.hl7.fhir.uml.furniture.FurnitureMetrics;
+import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.model.CommonCommandParser;
+import org.hl7.fhir.uml.model.CommonCommands;
+import org.hl7.fhir.uml.model.CommonSettings;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.style.SkinparamReader;
+import org.hl7.fhir.uml.style.SkinparamStore;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.svg.SvgDocument;
+import org.hl7.fhir.uml.svg.SvgWriter;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
+
+/**
+ * Renders one preprocessed block as a new-syntax activity diagram: parse, style, layout and drawing, furniture, SVG
+ * (decision 0300). Never throws; every problem becomes an {@link Issue}. A block that is not an activity diagram
+ * comes back as {@link ActivityParser.Outcome#NOT_ACTIVITY} with no image.
+ */
+public final class ActivityRenderer {
+
+  /** The rendered image of the block. */
+  public record Page(int index, String svg) {
+  }
+
+  /** The outcome: pages (empty on error or for another kind) and the issues found. */
+  public record Result(ActivityParser.Outcome outcome, List<Page> pages, List<Issue> issues) {
+    public Result {
+      pages = List.copyOf(pages);
+      issues = List.copyOf(issues);
+    }
+  }
+
+  private ActivityRenderer() {
+  }
+
+  /** Renders with the JDK measurer. */
+  public static Result render(PreprocessResult pre, Limits limits) {
+    return render(pre, limits, new JdkTextMeasurer());
+  }
+
+  /** Renders a preprocessed block. */
+  public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    ActivityParser.Result pr = ActivityParser.parse(pre, limits);
+    if (pr.outcome() != ActivityParser.Outcome.ACTIVITY || pr.diagram().isEmpty()) {
+      return new Result(pr.outcome(), List.of(), pr.issues());
+    }
+    ActivityDiagram d = pr.diagram().get();
+    List<Issue> issues = new ArrayList<>(pr.issues());
+    String file = pre.block() == null ? "" : pre.block().file();
+    try {
+      SkinparamStore sp = new SkinparamStore();
+      SkinparamReader reader = new SkinparamReader(sp);
+      CommonCommandParser common = new CommonCommandParser();
+      for (SourceLine sl : d.directives()) {
+        if (!reader.accept(sl.line(), sl.text())) {
+          common.accept(sl.line(), sl.text());
+        }
+      }
+      reader.finish();
+      common.finish();
+      ActStyle.applyStyleBlocks(d.styleLines(), sp);
+      StyleResolver style = StyleResolver.withDefaults(null, sp);
+      ActStyle as = new ActStyle(style);
+      CommonCommands commands = common.build();
+      CommonSettings settings = CommonSettings.from(style);
+      double bannerH = 0;
+      double bannerW = 0;
+      List<Element> banner = new ArrayList<>();
+      List<String> banner0 = List.of();
+      double offset = 0;
+      if (!d.banner().isEmpty()) {
+        FontSpec mono = new FontSpec("monospace", 10, false, false);
+        List<String> fixed = new ArrayList<>();
+        for (String l : d.banner()) {
+          fixed.add(l.replace(' ', '\u00A0'));
+        }
+        banner0 = fixed;
+        for (String l : banner0) {
+          bannerW = Math.max(bannerW, measurer.width(l, mono));
+        }
+        bannerH = 16.641 + 21.64 * (d.banner().size() - 1);
+        offset = bannerH + 5;
+        banner.add(Rect.rounded(13, 13, bannerW + 10, bannerH, 2.5, 2.5, Paint.of("#FFC"),
+            Stroke.of(Paint.of("#FD8"), 3)));
+        double y = 23.641;
+        for (String l : banner0) {
+          banner.add(new TextRun(20, y, l, "monospace", 10, Paint.BLACK, false, false,
+              org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(l, mono)));
+          y += 21.64;
+        }
+      }
+      ActivityLayout layout = new ActivityLayout(as, measurer, limits == null ? null : limits.layoutBudget());
+      ActivityLayout.Result lr = layout.layout(d, offset);
+      List<Element> els = new ArrayList<>(banner);
+      els.addAll(lr.elements());
+      double natW = lr.maxX() + 19;
+      double natH = lr.maxY() + 19;
+      if (!d.banner().isEmpty()) {
+        natW = Math.max(natW, 13 + bannerW + 10 + 17.97);
+      }
+      natW = Math.max(natW, 1);
+      natH = Math.max(natH, 1);
+      Body body = new Body(els, Math.floor(natW) + 1, Math.floor(natH) + 1, natW, natH);
+      FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
+          FurnitureMetrics.GRAPH);
+      DisplayList list = withBackgroundRect(fr.list(), settings);
+      SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
+    } catch (ActivityLayout.Timeout e) {
+      issues.add(Issue.error(file, 0, "layout budget exceeded"));
+      return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
+    } catch (RuntimeException | StackOverflowError e) {
+      issues.add(Issue.error(file, 0, "internal error while drawing the activity diagram: " + e));
+      return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
+    }
+  }
+
+  /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
+  private static DisplayList withBackgroundRect(DisplayList l, CommonSettings settings) {
+    if (settings.backgroundIsDefault() || l.background() == null || l.background().isNone()) {
+      return l;
+    }
+    List<Element> els = new ArrayList<>();
+    els.add(Rect.of(0, 0, l.width(), l.height(), l.background(), Stroke.of(Paint.NONE, 0)));
+    els.addAll(l.elements());
+    return new DisplayList(l.diagramType(), l.width(), l.height(), l.background(), els, l.exactWidth(),
+        l.exactHeight());
+  }
+}

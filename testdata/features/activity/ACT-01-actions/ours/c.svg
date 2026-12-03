@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:137px;height:178px;background:#FFF;" width="137px" height="178px" viewBox="0 0 137 178" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="52.366" y="16" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="62.366" y="37.602" fill="#000" font-size="12">A</text>
+<rect x="16" y="70.133" width="101.012" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26" y="91.734" fill="#000" font-size="12" textLength="81.012">Second action</text>
+<rect x="52.354" y="124.266" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="62.354" y="145.867" fill="#000" font-size="12">C</text>
+<line x1="66.506" y1="50.133" x2="66.506" y2="70.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="62.506,60.133,66.506,70.133,70.506,60.133,66.506,64.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="66.506" y1="104.266" x2="66.506" y2="124.266" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="62.506,114.266,66.506,124.266,70.506,114.266,66.506,118.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

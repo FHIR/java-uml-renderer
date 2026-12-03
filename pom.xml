@@ -128,6 +128,9 @@
               <includes>
                 <include>**/*.java</include>
               </includes>
+              <excludes>
+                <exclude>.claude/**</exclude>
+              </excludes>
             </licenseSet>
           </licenseSets>
           <mapping>

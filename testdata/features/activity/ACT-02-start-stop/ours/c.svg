@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:57px;height:97px;background:#FFF;" width="57px" height="97px" viewBox="0 0 57 97" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="26" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="26" cy="66" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="26" cy="66" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="26" y1="35" x2="26" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="22,45,26,55,30,45,26,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

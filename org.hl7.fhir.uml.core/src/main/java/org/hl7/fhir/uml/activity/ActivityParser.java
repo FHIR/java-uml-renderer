@@ -1,0 +1,1002 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.activity;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.style.Color;
+
+/**
+ * Hand-written, line-oriented parser for new-syntax activity diagrams (docs/spec/activity.md sections 1 to 14). The
+ * block is an activity diagram when one of its statements is unambiguously one ({@code start}, {@code :text;},
+ * {@code if (..)}, ...); otherwise the result is {@link Outcome#NOT_ACTIVITY} and the caller tries another family.
+ * Input is untrusted: nothing here throws, the first problem becomes one error issue and no model is produced.
+ */
+public final class ActivityParser {
+
+  /** What the parser decided. */
+  public enum Outcome {
+    ACTIVITY, NOT_ACTIVITY, ERROR
+  }
+
+  /** The result: a model only for {@link Outcome#ACTIVITY}. */
+  public record Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues) {
+    public Result {
+      issues = List.copyOf(issues);
+    }
+  }
+
+  private static final Pattern IF = Pattern.compile(
+      "^if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern ELSEIF = Pattern.compile(
+      "^else\\s*if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern ELSE = Pattern.compile("^else\\s*(?:\\((.*)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDIF = Pattern.compile("^end\\s*if$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern WHILE = Pattern.compile(
+      "^while\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDWHILE = Pattern.compile("^end\\s*while\\s*(?:\\((.*)\\))?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern REPEAT_WHILE = Pattern.compile(
+      "^repeat\\s*while\\s*(?:\\((.*?)\\))?\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*(?:not\\s*\\((.*?)\\))?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern SWITCH = Pattern.compile("^switch\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern CASE = Pattern.compile("^case\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern END_FORK = Pattern.compile("^end\\s*(fork|merge|split)\\s*(?:\\{(\\w+)\\})?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern PARTITION = Pattern.compile(
+      "^(partition|group|package|rectangle|card)\\b\\s*(.*?)\\s*(\\{)?\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern LANE = Pattern.compile("^\\|(?:(#[^|]*)\\|)?\\s*([^|]*?)\\s*\\|$");
+  private static final Pattern NOTE = Pattern.compile(
+      "^(floating\\s+)?note\\s*(left|right)?\\s*(#\\S+)?\\s*(?::(.*))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ARROW = Pattern.compile("^-+(?:\\[([^\\]]*)\\])?-*>(.*)$");
+  private static final Pattern DEPRECATED_COLOR = Pattern.compile("^#([^:;\\s]+)(:.*)$");
+  private static final Pattern CONNECTOR = Pattern.compile("^\\(([^*()\\s][^()]*)\\)$");
+  private static final Pattern STEREO = Pattern.compile("<<(.*?)>>");
+  private static final Pattern LANE_NUMERIC = Pattern.compile("^\\|+\\s*\\d*\\s*\\|+$");
+
+  private ActivityParser() {
+  }
+
+  /** Parses a preprocessed block. */
+  public static Result parse(PreprocessResult pre, Limits limits) {
+    String file = pre.block() == null ? "" : pre.block().file();
+    return parse(pre.lines(), file, pre.pragmas(), limits);
+  }
+
+  /** Parses preprocessed lines. */
+  public static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits) {
+    String file = diagramFile == null ? "" : diagramFile;
+    if (!decides(lines)) {
+      return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
+    }
+    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    try {
+      return new Result(Outcome.ACTIVITY, Optional.of(run.run()), List.of());
+    } catch (Fail f) {
+      SourceLine at = f.at != null ? f.at : run.current;
+      Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
+          : Issue.error(file, 0, f.getMessage());
+      return new Result(Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (RuntimeException | StackOverflowError e) {
+      SourceLine at = run.current;
+      String msg = "Internal error while reading the diagram";
+      Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, msg) : Issue.error(file, 0, msg);
+      return new Result(Outcome.ERROR, Optional.empty(), List.of(issue));
+    }
+  }
+
+  /** True when some statement is one only an activity diagram has. */
+  static boolean decides(List<SourceLine> lines) {
+    for (SourceLine sl : lines) {
+      String t = sl.text().strip();
+      if (t.isEmpty()) {
+        continue;
+      }
+      if (deciding(t)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean deciding(String t) {
+    char c = t.charAt(0);
+    if (c == ':') {
+      return true;
+    }
+    String l = t.toLowerCase(Locale.ROOT);
+    if (l.equals("start") || l.equals("stop") || l.equals("detach") || l.equals("kill")
+        || l.equals("fork") || l.equals("split") || l.equals("repeat") || l.startsWith("repeat ")
+        || l.equals("fork again") || l.equals("split again") || l.equals("endwhile") || l.equals("endif")
+        || l.equals("endswitch") || l.equals("end fork") || l.equals("end split")) {
+      return true;
+    }
+    if (IF.matcher(t).matches() && l.startsWith("if") && (l.startsWith("if (") || l.startsWith("if("))) {
+      return true;
+    }
+    if ((l.startsWith("while (") || l.startsWith("while(")) && WHILE.matcher(t).matches()) {
+      return true;
+    }
+    if ((l.startsWith("switch (") || l.startsWith("switch(")) && SWITCH.matcher(t).matches()) {
+      return true;
+    }
+    if (l.startsWith("partition ") || l.startsWith("floating note")) {
+      return true;
+    }
+    if (c == '|' && !LANE_NUMERIC.matcher(t).matches()) {
+      Matcher m = LANE.matcher(t);
+      return m.matches();
+    }
+    if (c == '#' && DEPRECATED_COLOR.matcher(t).matches()) {
+      return t.indexOf(':') > 0 && t.endsWith(";") || t.indexOf(":") > 0 && t.contains(";");
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /** Internal control flow: a statement that cannot be accepted. */
+  private static final class Fail extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+    final transient SourceLine at;
+
+    Fail(String message, SourceLine at) {
+      super(message, null, false, false);
+      this.at = at;
+    }
+  }
+
+  private abstract static class Frame {
+    List<Node> items = new ArrayList<>();
+    SourceLine source;
+  }
+
+  private static final class RootFrame extends Frame {
+  }
+
+  private static final class IfFrame extends Frame {
+    final List<Node.Branch> done = new ArrayList<>();
+    String condition;
+    String label;
+    boolean hasElse;
+  }
+
+  private static final class WhileFrame extends Frame {
+    String condition;
+    String label;
+    List<Node> backward = List.of();
+  }
+
+  private static final class RepeatFrame extends Frame {
+    Node.Action first;
+    List<Node> backward = List.of();
+  }
+
+  private static final class SwitchFrame extends Frame {
+    String condition;
+    final List<Node.Case> done = new ArrayList<>();
+    String label;
+    boolean inCase;
+  }
+
+  private static final class ForkFrame extends Frame {
+    boolean split;
+    final List<List<Node>> done = new ArrayList<>();
+  }
+
+  private static final class PartFrame extends Frame {
+    String kind;
+    String title;
+    String color;
+    boolean braced;
+  }
+
+  private static final class Run {
+    private final List<SourceLine> lines;
+    private final Map<String, String> pragmas;
+    private final Limits limits;
+    private int i;
+    SourceLine current;
+    private final Deque<Frame> stack = new ArrayDeque<>();
+    private final List<SourceLine> directives = new ArrayList<>();
+    private final List<String> styleLines = new ArrayList<>();
+    private final List<String> banner = new ArrayList<>();
+    private int elements;
+
+    Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
+      this.lines = lines == null ? List.of() : lines;
+      this.pragmas = pragmas == null ? Map.of() : pragmas;
+      this.limits = limits;
+      stack.push(new RootFrame());
+    }
+
+    ActivityDiagram run() {
+      while (i < lines.size()) {
+        SourceLine sl = lines.get(i);
+        current = sl;
+        String t = sl.text().strip();
+        i++;
+        if (t.isEmpty()) {
+          continue;
+        }
+        if (directive(t, sl)) {
+          continue;
+        }
+        statement(t, sl);
+      }
+      while (stack.size() > 1) {
+        close();
+      }
+      return new ActivityDiagram(stack.peek().items, directives, styleLines, banner, pragmas);
+    }
+
+    // -------------------------------------------------------------------------------------------- helpers
+
+    private List<Node> flow() {
+      return stack.peek().items;
+    }
+
+    private void add(Node n) {
+      if (++elements > limits.maxElements()) {
+        throw new Fail("Too many elements in the diagram (limit " + limits.maxElements() + ")", current);
+      }
+      flow().add(n);
+    }
+
+    private static Fail syntax() {
+      return new Fail("Syntax Error?", null);
+    }
+
+    private static String clean(String s) {
+      return s == null ? null : s.strip();
+    }
+
+    private static void checkColor(String c) {
+      String name = c.strip();
+      if (!name.startsWith("#")) {
+        name = "#" + name;
+      }
+      if (Color.parse(name).isEmpty()) {
+        throw new Fail("No such color " + c.strip().replaceFirst("^#", ""), null);
+      }
+    }
+
+    // -------------------------------------------------------------------------------------------- directives
+
+    private boolean directive(String t, SourceLine sl) {
+      String l = t.toLowerCase(Locale.ROOT);
+      if (l.startsWith("<style>") || l.equals("<style>")) {
+        String rest = t.substring(7).strip();
+        if (!rest.isEmpty() && rest.toLowerCase(Locale.ROOT).endsWith("</style>")) {
+          styleLines.add(rest.substring(0, rest.length() - 8));
+          return true;
+        }
+        if (!rest.isEmpty()) {
+          styleLines.add(rest);
+        }
+        while (i < lines.size()) {
+          String x = lines.get(i).text();
+          i++;
+          int end = x.toLowerCase(Locale.ROOT).indexOf("</style>");
+          if (end >= 0) {
+            styleLines.add(x.substring(0, end));
+            break;
+          }
+          styleLines.add(x);
+        }
+        return true;
+      }
+      if (l.startsWith("!theme") || l.startsWith("!pragma") || l.startsWith("!")) {
+        return true;
+      }
+      String word = firstWord(l);
+      switch (word) {
+        case "title", "header", "footer", "caption", "legend", "centered", "center", "left", "right", "top",
+            "bottom" -> {
+          return blockDirective(t, sl, word);
+        }
+        case "skinparam" -> {
+          directives.add(sl);
+          if (t.endsWith("{") || l.equals("skinparam")) {
+            while (i < lines.size()) {
+              SourceLine x = lines.get(i);
+              i++;
+              directives.add(x);
+              if (x.text().strip().startsWith("}")) {
+                break;
+              }
+            }
+          }
+          return true;
+        }
+        case "hide", "show", "scale", "mainframe", "skin" -> {
+          directives.add(sl);
+          return true;
+        }
+        default -> {
+          if (l.equals("left to right direction") || l.equals("top to bottom direction")) {
+            directives.add(sl);
+            return true;
+          }
+          return false;
+        }
+      }
+    }
+
+    private boolean blockDirective(String t, SourceLine sl, String word) {
+      String l = t.toLowerCase(Locale.ROOT);
+      String kw = word;
+      String[] ws = l.split("\\s+");
+      int k = 0;
+      // header/footer/legend/title may be preceded by alignment words ("left header", "center footer")
+      if (word.equals("left") || word.equals("right") || word.equals("center") || word.equals("centered")
+          || word.equals("top") || word.equals("bottom")) {
+        while (k < ws.length && (ws[k].equals("left") || ws[k].equals("right") || ws[k].equals("center")
+            || ws[k].equals("centered") || ws[k].equals("top") || ws[k].equals("bottom"))) {
+          k++;
+        }
+        if (k >= ws.length) {
+          return false;
+        }
+        kw = ws[k];
+        if (!(kw.equals("header") || kw.equals("footer") || kw.equals("legend") || kw.equals("title")
+            || kw.equals("caption"))) {
+          return false;
+        }
+      }
+      directives.add(sl);
+      boolean singleLine = ws.length > k + 1 && !kw.equals("legend");
+      if (singleLine && !(ws.length == k + 1)) {
+        return true;
+      }
+      // block form: until "end <kw>" or "end<kw>"
+      while (i < lines.size()) {
+        SourceLine x = lines.get(i);
+        i++;
+        directives.add(x);
+        String xl = x.text().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        if (xl.equals("end" + kw) || xl.equals("end" + kw.replace("centered", "center"))) {
+          break;
+        }
+      }
+      return true;
+    }
+
+    private static String firstWord(String l) {
+      int e = 0;
+      while (e < l.length() && (Character.isLetterOrDigit(l.charAt(e)) || l.charAt(e) == '_')) {
+        e++;
+      }
+      return l.substring(0, e);
+    }
+
+    // -------------------------------------------------------------------------------------------- statements
+
+    private void statement(String t, SourceLine sl) {
+      char c = t.charAt(0);
+      String l = t.toLowerCase(Locale.ROOT);
+      if (c == ':') {
+        action(t, sl, null);
+        return;
+      }
+      if (c == '#') {
+        Matcher m = DEPRECATED_COLOR.matcher(t);
+        if (!m.matches()) {
+          throw syntax();
+        }
+        String prefix = "#" + m.group(1);
+        action(m.group(2), sl, prefix);
+        return;
+      }
+      if (c == '-') {
+        Matcher m = ARROW.matcher(t);
+        if (m.matches()) {
+          arrow(m, sl);
+          return;
+        }
+        throw syntax();
+      }
+      if (c == '|') {
+        Matcher m = LANE.matcher(t);
+        if (m.matches()) {
+          add(new Node.Lane(m.group(2), m.group(1) == null ? null : m.group(1).strip(), sl));
+          return;
+        }
+        throw syntax();
+      }
+      if (c == '(') {
+        Matcher m = CONNECTOR.matcher(t);
+        if (m.matches()) {
+          add(new Node.Connector(m.group(1).strip(), sl));
+          return;
+        }
+        throw syntax();
+      }
+      if (c == '}') {
+        closePartition(sl);
+        return;
+      }
+      switch (l) {
+        case "start" -> {
+          add(new Node.Start(sl));
+          return;
+        }
+        case "stop", "end" -> {
+          add(new Node.Stop(sl));
+          return;
+        }
+        case "detach", "kill" -> {
+          add(new Node.Detach(sl));
+          return;
+        }
+        case "break" -> {
+          add(new Node.Break(sl));
+          return;
+        }
+        case "endif", "end if" -> {
+          end(IfFrame.class, "if");
+          return;
+        }
+        case "endwhile" -> {
+          endWhile(null);
+          return;
+        }
+        case "endswitch", "end switch" -> {
+          end(SwitchFrame.class, "switch");
+          return;
+        }
+        case "fork", "split" -> {
+          ForkFrame f = new ForkFrame();
+          f.split = l.equals("split");
+          f.source = sl;
+          stack.push(f);
+          return;
+        }
+        case "fork again", "split again" -> {
+          again(l.startsWith("split"));
+          return;
+        }
+        case "repeat" -> {
+          RepeatFrame f = new RepeatFrame();
+          f.source = sl;
+          stack.push(f);
+          return;
+        }
+        default -> {
+          // fall through to the pattern based statements
+        }
+      }
+      Matcher m;
+      if ((m = ENDWHILE.matcher(t)).matches()) {
+        endWhile(m.group(1));
+        return;
+      }
+      if (ENDIF.matcher(t).matches()) {
+        end(IfFrame.class, "if");
+        return;
+      }
+      if ((m = END_FORK.matcher(t)).matches()) {
+        endFork(m.group(1).toLowerCase(Locale.ROOT), m.group(2), sl);
+        return;
+      }
+      if (l.startsWith("end ")) {
+        String w = l.substring(4).strip();
+        if (w.equals("group") || w.equals("partition") || w.equals("package") || w.equals("rectangle")
+            || w.equals("card")) {
+          closePartition(sl);
+          return;
+        }
+        if (w.equals("note")) {
+          throw syntax();
+        }
+        throw syntax();
+      }
+      if (l.startsWith("elseif") && (m = ELSEIF.matcher(t)).matches()) {
+        elseif(m, sl);
+        return;
+      }
+      if (l.startsWith("else") && (m = ELSE.matcher(t)).matches()) {
+        elseBranch(m.group(1), sl);
+        return;
+      }
+      if (l.startsWith("if") && (m = IF.matcher(t)).matches()) {
+        IfFrame f = new IfFrame();
+        f.source = sl;
+        f.condition = clean(m.group(1));
+        f.label = firstNonNull(m.group(3), m.group(2));
+        stack.push(f);
+        return;
+      }
+      if (l.startsWith("while") && (m = WHILE.matcher(t)).matches()) {
+        WhileFrame f = new WhileFrame();
+        f.source = sl;
+        f.condition = clean(m.group(1));
+        f.label = clean(m.group(2));
+        stack.push(f);
+        return;
+      }
+      if (l.startsWith("repeat")) {
+        if ((m = REPEAT_WHILE.matcher(t)).matches()) {
+          repeatEnd(m, sl);
+          return;
+        }
+        String rest = t.substring(6).strip();
+        if (rest.startsWith(":")) {
+          RepeatFrame f = new RepeatFrame();
+          f.source = sl;
+          stack.push(f);
+          Node.Action a = (Node.Action) action(rest, sl, null, false);
+          f.first = a;
+          return;
+        }
+        throw syntax();
+      }
+      if (l.startsWith("backward")) {
+        String rest = t.substring(8).strip();
+        if (rest.startsWith(":")) {
+          Frame top = stack.peek();
+          Node.Action a = (Node.Action) action(rest, sl, null, false);
+          if (top instanceof WhileFrame w) {
+            w.backward = List.of(a);
+          } else if (top instanceof RepeatFrame r) {
+            r.backward = List.of(a);
+          } else {
+            throw syntax();
+          }
+          return;
+        }
+        throw syntax();
+      }
+      if (l.startsWith("switch") && (m = SWITCH.matcher(t)).matches()) {
+        SwitchFrame f = new SwitchFrame();
+        f.source = sl;
+        f.condition = clean(m.group(1));
+        stack.push(f);
+        return;
+      }
+      if (l.startsWith("case") && (m = CASE.matcher(t)).matches()) {
+        caseBranch(clean(m.group(1)));
+        return;
+      }
+      if (l.startsWith("label ") || l.startsWith("goto ")) {
+        String name = t.substring(l.startsWith("label") ? 5 : 4).strip();
+        add(l.startsWith("label") ? new Node.Label(name, sl) : new Node.Goto(name, sl));
+        return;
+      }
+      if ((l.startsWith("note") || l.startsWith("floating")) && (m = NOTE.matcher(t)).matches()) {
+        note(m, sl);
+        return;
+      }
+      if ((m = PARTITION.matcher(t)).matches() && (m.group(3) != null || l.startsWith("group")
+          || l.startsWith("partition"))) {
+        partition(m, sl);
+        return;
+      }
+      throw syntax();
+    }
+
+    private static String firstNonNull(String a, String b) {
+      String x = a != null ? a : b;
+      return x == null ? null : x.strip();
+    }
+
+    // ---- actions
+
+    private void action(String text, SourceLine sl, String deprecatedPrefix) {
+      action(text, sl, deprecatedPrefix, true);
+    }
+
+    private Node action(String text, SourceLine sl, String deprecatedPrefix, boolean addIt) {
+      StringBuilder sb = new StringBuilder(text);
+      // the action ends with a line whose last character (before an optional stereotype) is ';'; after
+      // "repeat" or "backward" (addIt false) it has to end on the same line
+      while (!endsAction(sb)) {
+        if (!addIt || i >= lines.size()) {
+          throw syntax();
+        }
+        SourceLine x = lines.get(i);
+        i++;
+        sb.append('\n').append(x.text());
+      }
+      String all = sb.toString();
+      int semi = actionEnd(all);
+      String body = all.substring(1, semi);
+      String tail = all.substring(semi + 1);
+      String stereo = null;
+      Matcher sm = STEREO.matcher(tail);
+      while (sm.find()) {
+        if (stereo == null) {
+          stereo = sm.group(1);
+        }
+      }
+      if (stereo != null) {
+        checkStereotype(stereo);
+      }
+      if (deprecatedPrefix != null) {
+        String shown = body.split("\n", -1)[0];
+        banner.add("This syntax is deprecated and the color is ignored: write ':" + shown + "; <<"
+            + deprecatedPrefix + ">>' instead of '" + deprecatedPrefix + ":" + shown + ";'");
+      }
+      Node.Action a = new Node.Action(body, stereo, sl);
+      if (addIt) {
+        add(a);
+      }
+      return a;
+    }
+
+    private static boolean endsAction(StringBuilder sb) {
+      return actionEnd(sb.toString()) >= 0;
+    }
+
+    /** Index of the {@code ;} that ends the action (the last one before an optional stereotype tail), or -1. */
+    private static int actionEnd(String all) {
+      String s = all.stripTrailing();
+      if (s.endsWith(";")) {
+        return s.length() - 1;
+      }
+      if (s.endsWith(">>")) {
+        int open = s.lastIndexOf("<<");
+        while (open > 0) {
+          String before = s.substring(0, open).stripTrailing();
+          if (before.endsWith(">>")) {
+            open = before.lastIndexOf("<<");
+            continue;
+          }
+          if (before.endsWith(";")) {
+            return before.length() - 1;
+          }
+          break;
+        }
+      }
+      return -1;
+    }
+
+    private void checkStereotype(String st) {
+      String s = st.strip();
+      if (s.startsWith("#")) {
+        for (String part : s.split(";")) {
+          String p = part.strip();
+          if (p.isEmpty()) {
+            continue;
+          }
+          if (p.startsWith("#")) {
+            for (String cpart : p.split("[|/\\\\-]")) {
+              if (!cpart.isBlank()) {
+                checkColor(cpart.startsWith("#") ? cpart : "#" + cpart);
+              }
+            }
+          } else if (p.toLowerCase(Locale.ROOT).startsWith("line:") || p.toLowerCase(Locale.ROOT).startsWith("text:")) {
+            checkColor(p.substring(5));
+          }
+        }
+      }
+    }
+
+    // ---- arrows
+
+    private void arrow(Matcher m, SourceLine sl) {
+      String spec = m.group(1);
+      String rest = m.group(2);
+      String color = null;
+      boolean bold = false;
+      boolean dashed = false;
+      boolean dotted = false;
+      boolean hidden = false;
+      if (spec != null) {
+        for (String tok : spec.split(",")) {
+          String x = tok.strip();
+          String lx = x.toLowerCase(Locale.ROOT);
+          if (x.isEmpty()) {
+            continue;
+          }
+          switch (lx) {
+            case "bold" -> bold = true;
+            case "dashed" -> dashed = true;
+            case "dotted" -> dotted = true;
+            case "hidden" -> hidden = true;
+            default -> {
+              if (x.startsWith("#")) {
+                checkColor(x);
+                color = x;
+              } else {
+                throw new Fail("No such color " + x, sl);
+              }
+            }
+          }
+        }
+      }
+      String label = null;
+      String r = rest.strip();
+      if (!r.isEmpty()) {
+        StringBuilder sb = new StringBuilder(rest);
+        while (!sb.toString().stripTrailing().endsWith(";")) {
+          if (i >= lines.size()) {
+            throw syntax();
+          }
+          sb.append('\n').append(lines.get(i).text());
+          i++;
+        }
+        String all = sb.toString().stripTrailing();
+        label = all.substring(0, all.length() - 1).strip();
+        if (label.isEmpty()) {
+          label = null;
+        }
+      }
+      add(new Node.Arrow(label, new Node.EdgeStyle(color, bold, dashed, dotted, hidden), sl));
+    }
+
+    // ---- notes
+
+    private void note(Matcher m, SourceLine sl) {
+      boolean floating = m.group(1) != null;
+      String side = m.group(2) == null ? "right" : m.group(2).toLowerCase(Locale.ROOT);
+      String color = m.group(3);
+      if (color != null) {
+        checkColor(color);
+      }
+      String text = m.group(4);
+      if (text == null) {
+        StringBuilder sb = new StringBuilder();
+        boolean closed = false;
+        while (i < lines.size()) {
+          SourceLine x = lines.get(i);
+          i++;
+          String xt = x.text().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+          if (xt.equals("endnote")) {
+            closed = true;
+            break;
+          }
+          if (sb.length() > 0) {
+            sb.append('\n');
+          }
+          sb.append(x.text().strip());
+        }
+        if (!closed) {
+          throw syntax();
+        }
+        text = sb.toString();
+      } else {
+        text = text.strip();
+      }
+      add(new Node.Note(side, floating, color, text, sl));
+    }
+
+    // ---- structures
+
+    private void closeTop() {
+      Frame f = stack.pop();
+      Node n = build(f);
+      if (n != null) {
+        flow().add(n);
+        elements++;
+      }
+    }
+
+    private void close() {
+      closeTop();
+    }
+
+    private Node build(Frame f) {
+      if (f instanceof IfFrame x) {
+        List<Node.Branch> bs = new ArrayList<>(x.done);
+        bs.add(new Node.Branch(x.hasElse ? null : x.condition, x.label, x.items));
+        return new Node.If(bs, x.hasElse, x.source);
+      }
+      if (f instanceof WhileFrame x) {
+        return new Node.While(x.condition, x.label, null, x.items, x.backward, x.source);
+      }
+      if (f instanceof RepeatFrame x) {
+        return new Node.Repeat(x.first, x.items, x.backward, null, null, null, false, x.source);
+      }
+      if (f instanceof SwitchFrame x) {
+        List<Node.Case> cs = new ArrayList<>(x.done);
+        if (x.inCase) {
+          cs.add(new Node.Case(x.label, x.items));
+        }
+        return new Node.Switch(x.condition, cs, x.source);
+      }
+      if (f instanceof ForkFrame x) {
+        List<List<Node>> bs = new ArrayList<>(x.done);
+        bs.add(x.items);
+        return new Node.Fork(x.split, bs, x.split ? "split" : "fork", x.source);
+      }
+      if (f instanceof PartFrame x) {
+        return new Node.Partition(x.kind, x.title, x.color, x.items, x.source);
+      }
+      return null;
+    }
+
+    private <T extends Frame> void end(Class<T> type, String what) {
+      // close inner open frames of other kinds only when the wanted one is below them
+      boolean found = false;
+      for (Frame f : stack) {
+        if (type.isInstance(f)) {
+          found = true;
+          break;
+        }
+        if (f instanceof RootFrame) {
+          break;
+        }
+      }
+      if (!found) {
+        throw new Fail("Cannot find " + what, null);
+      }
+      while (!type.isInstance(stack.peek())) {
+        closeTop();
+      }
+      closeTop();
+    }
+
+    private void endWhile(String exit) {
+      boolean found = stack.stream().anyMatch(f -> f instanceof WhileFrame);
+      if (!found) {
+        throw new Fail("Cannot find while", null);
+      }
+      while (!(stack.peek() instanceof WhileFrame)) {
+        closeTop();
+      }
+      WhileFrame f = (WhileFrame) stack.pop();
+      flow().add(new Node.While(f.condition, f.label, clean(exit), f.items, f.backward, f.source));
+      elements++;
+    }
+
+    private void repeatEnd(Matcher m, SourceLine sl) {
+      boolean found = stack.stream().anyMatch(f -> f instanceof RepeatFrame);
+      if (!found) {
+        throw new Fail("Cannot find repeat", null);
+      }
+      while (!(stack.peek() instanceof RepeatFrame)) {
+        closeTop();
+      }
+      RepeatFrame f = (RepeatFrame) stack.pop();
+      flow().add(new Node.Repeat(f.first, f.items, f.backward, clean(m.group(1)), clean(m.group(2)),
+          clean(m.group(3)), m.group(1) != null, f.source));
+      elements++;
+    }
+
+    private void elseif(Matcher m, SourceLine sl) {
+      Frame top = stack.peek();
+      if (!(top instanceof IfFrame f) || f.hasElse) {
+        throw new Fail("Cannot find if", null);
+      }
+      f.done.add(new Node.Branch(f.condition, f.label, f.items));
+      f.items = new ArrayList<>();
+      f.condition = clean(m.group(1));
+      f.label = firstNonNull(m.group(3), m.group(2));
+    }
+
+    private void elseBranch(String label, SourceLine sl) {
+      Frame top = stack.peek();
+      if (!(top instanceof IfFrame f) || f.hasElse) {
+        throw new Fail("Cannot find if", null);
+      }
+      f.done.add(new Node.Branch(f.condition, f.label, f.items));
+      f.items = new ArrayList<>();
+      f.hasElse = true;
+      f.condition = null;
+      f.label = clean(label);
+    }
+
+    private void caseBranch(String label) {
+      Frame top = stack.peek();
+      if (!(top instanceof SwitchFrame f)) {
+        throw new Fail("Cannot find switch", null);
+      }
+      if (f.inCase) {
+        f.done.add(new Node.Case(f.label, f.items));
+      }
+      f.items = new ArrayList<>();
+      f.inCase = true;
+      f.label = label;
+    }
+
+    private void again(boolean split) {
+      Frame top = stack.peek();
+      if (!(top instanceof ForkFrame f) || f.split != split) {
+        throw new Fail("Cannot find " + (split ? "split" : "fork"), null);
+      }
+      f.done.add(f.items);
+      f.items = new ArrayList<>();
+    }
+
+    private void endFork(String word, String label, SourceLine sl) {
+      boolean wantSplit = word.equals("split");
+      boolean found = false;
+      for (Frame f : stack) {
+        if (f instanceof ForkFrame x && (word.equals("merge") ? !x.split : x.split == wantSplit)) {
+          found = true;
+          break;
+        }
+        if (f instanceof RootFrame) {
+          break;
+        }
+      }
+      if (!found) {
+        throw new Fail("Cannot find fork", null);
+      }
+      while (!(stack.peek() instanceof ForkFrame)) {
+        closeTop();
+      }
+      ForkFrame f = (ForkFrame) stack.pop();
+      List<List<Node>> bs = new ArrayList<>(f.done);
+      bs.add(f.items);
+      String end = word.equals("merge") ? "merge" : label != null ? label.toLowerCase(Locale.ROOT) : word;
+      flow().add(new Node.Fork(f.split, bs, end, f.source));
+      elements++;
+    }
+
+    private void partition(Matcher m, SourceLine sl) {
+      String kind = m.group(1).toLowerCase(Locale.ROOT);
+      String rest = m.group(2).strip();
+      String color = null;
+      Matcher cm = Pattern.compile("(?:^|\\s)(#[^\\s{]+)").matcher(rest);
+      if (cm.find()) {
+        color = cm.group(1);
+        rest = (rest.substring(0, cm.start()) + " " + rest.substring(cm.end())).strip();
+        String cname = color.split(";")[0];
+        checkColor(cname.contains("|") ? cname.split("\\|")[0] : cname);
+      }
+      String title = rest;
+      String shownTitle = rest;
+      if (title.length() >= 2 && title.startsWith("\"") && title.endsWith("\"")) {
+        title = title.substring(1, title.length() - 1);
+      }
+      PartFrame f = new PartFrame();
+      f.source = sl;
+      f.kind = kind;
+      f.title = title;
+      f.color = color;
+      f.braced = m.group(3) != null;
+      if (!f.braced) {
+        banner.add("Missing '{': write '" + kind + " " + shownTitle + " {' and close it with '}'");
+        banner.add("'end " + kind + "' is deprecated: close the " + kind + " with '}' instead");
+      }
+      stack.push(f);
+    }
+
+    private void closePartition(SourceLine sl) {
+      boolean found = stack.stream().anyMatch(f -> f instanceof PartFrame);
+      if (!found) {
+        throw syntax();
+      }
+      while (!(stack.peek() instanceof PartFrame)) {
+        closeTop();
+      }
+      closeTop();
+    }
+  }
+}

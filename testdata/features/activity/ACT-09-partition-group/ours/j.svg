@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:63px;height:138px;background:#FFF;" width="63px" height="138px" viewBox="0 0 63 138" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="29.869" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="45" width="27.738" height="31.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M33.738,45 L33.738,54.488 L23.738,64.488 L16,64.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="19" y="59.535" fill="#000" font-size="14">P</text>
+<ellipse cx="29.869" cy="107.488" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="29.869" cy="107.488" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="29.869" y1="35" x2="29.869" y2="96.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="25.869,86.488,29.869,96.488,33.869,86.488,29.869,90.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>
