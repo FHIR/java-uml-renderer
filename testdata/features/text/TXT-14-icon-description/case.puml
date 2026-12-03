@@ -1,0 +1,18 @@
+@startuml a-component-usecase
+component "<&plus> Comp" as C
+usecase "<&person> UC" as U
+rectangle "<&layers> R\n<&clock> second" as R
+C --> U : <&check> use
+@enduml
+@startuml b-node-multiline
+node N [
+<&plus> multi
+line2
+]
+@enduml
+@startuml c-state
+state "<&plus> State One" as S1
+S1 : <&clock> desc line
+S1 : plain
+[*] --> S1 : <&check> go
+@enduml

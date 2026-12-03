@@ -1,0 +1,36 @@
+@startuml a-multipliers
+class A {
+  <&plus*0.5> half
+  <&plus*1.5> one and a half
+  <&plus*2> two
+  <&plus*2.0> two point zero
+  <&plus*3> three
+  <&plus*.5> point five
+  <&plus*2.> two dot
+  <&plus*2><&plus*2>
+}
+@enduml
+@startuml b-invalid-forms
+class A {
+  <&plus*> star
+  <&plus*abc> letters
+  <&plus*-1> negative
+  <&plus*+2> signed
+  <&plus*1e1> exponent
+  <&plus*2*3> two stars
+}
+@enduml
+@startuml c-zero
+class A {
+  before
+  <&plus*0> zero
+  after
+}
+@enduml
+@startuml d-large
+class A {
+  plain
+  <&plus*10> ten
+  plain
+}
+@enduml

@@ -1,0 +1,42 @@
+@startuml a-colour-tags
+hide circle
+class A {
+  <&plus> default
+  <color:red><&plus></color> red tag
+  <color:#00AA00><&plus> green</color>
+  <font color=red><&plus></font> font colour
+  <color:blue>text</color> <&plus> icon outside
+}
+@enduml
+@startuml b-skinparam-font-colour
+skinparam ClassAttributeFontColor #0000FF
+hide circle
+class A {
+  <&plus> blue attribute
+  <color:red><&plus> red</color>
+}
+@enduml
+@startuml c-link
+hide circle
+class A {
+  [[http://example.com <&plus> link]]
+  <&plus>[[http://example.com link2]]
+}
+@enduml
+@startuml d-styles
+hide circle
+class A {
+  <b><&plus> bold</b>
+  <i><&plus> italic</i>
+  <u><&plus> underline</u>
+  <s><&plus> strike</s>
+  <font:monospaced><&plus> mono</font>
+}
+@enduml
+@startuml e-class-font-colour
+skinparam ClassFontColor #0000FF
+hide circle
+class A {
+  <&plus> member icon
+}
+@enduml

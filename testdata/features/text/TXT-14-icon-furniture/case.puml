@@ -1,0 +1,28 @@
+@startuml a-title-header-footer-caption
+title <&plus> Title <&clock>
+header <&plus> hdr
+footer ftr <&plus>
+caption <&plus> cap
+class A
+@enduml
+@startuml b-legend
+legend right
+  <&plus> in legend
+  second line
+end legend
+class A
+@enduml
+@startuml c-note
+class A
+note right of A : <&plus> note one
+note as N1
+  <&plus> multi
+  <&clock>
+end note
+@enduml
+@startuml d-relation-label
+class A
+class B
+A --> B : <&plus> label
+A -> B : (<&plus>)
+@enduml

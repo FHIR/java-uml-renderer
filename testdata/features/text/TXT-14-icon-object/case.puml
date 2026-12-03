@@ -1,0 +1,38 @@
+@startuml a-object-fields
+object "<&plus> Obj" as o1 {
+  f = <&plus> v
+  <&clock> g = x
+  h = <&plus*2> big
+}
+@enduml
+@startuml b-map-cells
+map m {
+  k => <&plus> v
+  <&clock> k2 => w
+  k3 => <&plus><&clock>
+  k4 => a <&plus> b
+  k5 => <&plus*2> big
+}
+@enduml
+@startuml c-map-title
+map "<&layers> usual" as m1 {
+  a => b
+}
+map "Name : <&layers> identifier:x" as m2 {
+  c => d
+}
+m1 --> m2
+@enduml
+@startuml d-map-link-rows
+map "<&layers> target" as t {
+  a => b
+}
+map "Owner" as o {
+  key => <&plus> value
+  <&layers> name:usual *--> t
+  other => plain
+}
+@enduml
+@startjson e-json
+{"a": "<&plus> v", "<&clock> k": 1}
+@endjson

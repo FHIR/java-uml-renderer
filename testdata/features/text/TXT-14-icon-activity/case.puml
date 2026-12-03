@@ -1,0 +1,24 @@
+@startuml a-action
+start
+:<&plus> action one;
+:two <&check>
+<&clock> three;
+stop
+@enduml
+@startuml b-if-branch
+start
+if (<&plus> cond?) then (<&check> yes)
+  :a;
+else (no)
+  :b;
+endif
+stop
+@enduml
+@startuml c-partition-note
+start
+partition "<&layers> Part" {
+  :c;
+}
+note right: <&plus> n
+stop
+@enduml

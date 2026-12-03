@@ -1,0 +1,26 @@
+@startuml a-unknown-name
+hide circle
+class A {
+  <&nosuchicon> after
+  before <&nosuchicon> after
+  <&nosuchicon>
+  plain
+}
+@enduml
+@startuml b-case-sensitive
+hide circle
+class A {
+  <&plus> lower
+  <&PLUS> upper
+  <&Plus> mixed
+}
+@enduml
+@startuml c-malformed
+hide circle
+class A {
+  <& plus> space after amp
+  <&plus > space before gt
+  <&> empty name
+  <&plus*> star only
+}
+@enduml

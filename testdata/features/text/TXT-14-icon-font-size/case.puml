@@ -1,0 +1,123 @@
+@startuml a-size6
+class A {
+  <size:6>x</size>
+  <size:6><&plus> x</size>
+  <size:6>x</size>
+  <size:6><&plus></size>
+  <size:6>x</size>
+}
+@enduml
+@startuml b-size8
+class A {
+  <size:8>x</size>
+  <size:8><&plus> x</size>
+  <size:8>x</size>
+  <size:8><&plus></size>
+  <size:8>x</size>
+}
+@enduml
+@startuml c-size9
+class A {
+  <size:9>x</size>
+  <size:9><&plus> x</size>
+  <size:9>x</size>
+  <size:9><&plus></size>
+  <size:9>x</size>
+}
+@enduml
+@startuml d-size10
+class A {
+  <size:10>x</size>
+  <size:10><&plus> x</size>
+  <size:10>x</size>
+  <size:10><&plus></size>
+  <size:10>x</size>
+}
+@enduml
+@startuml e-size11
+class A {
+  <size:11>x</size>
+  <size:11><&plus> x</size>
+  <size:11>x</size>
+  <size:11><&plus></size>
+  <size:11>x</size>
+}
+@enduml
+@startuml f-size12
+class A {
+  <size:12>x</size>
+  <size:12><&plus> x</size>
+  <size:12>x</size>
+  <size:12><&plus></size>
+  <size:12>x</size>
+}
+@enduml
+@startuml g-size13
+class A {
+  <size:13>x</size>
+  <size:13><&plus> x</size>
+  <size:13>x</size>
+  <size:13><&plus></size>
+  <size:13>x</size>
+}
+@enduml
+@startuml h-size14
+class A {
+  <size:14>x</size>
+  <size:14><&plus> x</size>
+  <size:14>x</size>
+  <size:14><&plus></size>
+  <size:14>x</size>
+}
+@enduml
+@startuml i-size16
+class A {
+  <size:16>x</size>
+  <size:16><&plus> x</size>
+  <size:16>x</size>
+  <size:16><&plus></size>
+  <size:16>x</size>
+}
+@enduml
+@startuml j-size18
+class A {
+  <size:18>x</size>
+  <size:18><&plus> x</size>
+  <size:18>x</size>
+  <size:18><&plus></size>
+  <size:18>x</size>
+}
+@enduml
+@startuml k-size20
+class A {
+  <size:20>x</size>
+  <size:20><&plus> x</size>
+  <size:20>x</size>
+  <size:20><&plus></size>
+  <size:20>x</size>
+}
+@enduml
+@startuml l-size28
+class A {
+  <size:28>x</size>
+  <size:28><&plus> x</size>
+  <size:28>x</size>
+  <size:28><&plus></size>
+  <size:28>x</size>
+}
+@enduml
+@startuml m-skinparam-attribute
+skinparam ClassAttributeFontSize 9
+hide circle
+class A {
+  <&plus> nine
+  <&plus*2> two nine
+}
+@enduml
+@startuml n-skinparam-default
+skinparam defaultFontSize 20
+hide circle
+class A {
+  <&plus> twenty
+}
+@enduml

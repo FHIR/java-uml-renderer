@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c1ca981048f3e5ac7b217d8eb409c4b91aeb7f43210e338a3fdaa93b08290f50",
+  "expanded_sha256": "d12733152d8fdf3f2dd5fb62e1738fd5ea402477ef8dcf87b5b9f91ef7298723",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-action.svg",
+      "bytes": 2979,
+      "sha256": "46e75bdfd2a8fa70ce2d124514c41048bdf6ec36591e83d2e9c700d84697f448"
+    },
+    {
+      "name": "b-if-branch.svg",
+      "bytes": 4063,
+      "sha256": "ba656a8ac9b72ed3e256d63814c8e36526335b2a58647c42c4375990e6aa082a"
+    },
+    {
+      "name": "c-partition-note.svg",
+      "bytes": 2692,
+      "sha256": "0e431904a95e86993049362d2d28432c85e9b19e1d5b8b6d0c1afbd130615ebc"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.32
+}

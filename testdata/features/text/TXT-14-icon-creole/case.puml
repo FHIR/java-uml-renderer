@@ -1,0 +1,20 @@
+@startuml a-table
+note as N
+  | <&plus> a | b <&clock> |
+  |= <&layers> h |= h2 |
+end note
+@enduml
+@startuml b-list-heading
+note as N
+  * <&plus> bullet
+  # <&check> numbered
+  == <&plus> Heading
+end note
+@enduml
+@startuml c-mixed-styles
+note as N
+  <b><&plus> bold</b> and **<&plus> b2**
+  //<&plus> ital//
+  <&plus>  two spaces
+end note
+@enduml

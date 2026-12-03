@@ -1,0 +1,456 @@
+@startuml a-size12
+hide circle
+class K {
+  <size:12><&account-login></size>
+  <size:12><&account-logout></size>
+  <size:12><&action-redo></size>
+  <size:12><&action-undo></size>
+  <size:12><&align-center></size>
+  <size:12><&align-left></size>
+  <size:12><&align-right></size>
+  <size:12><&aperture></size>
+  <size:12><&arrow-bottom></size>
+  <size:12><&arrow-circle-bottom></size>
+  <size:12><&arrow-circle-left></size>
+  <size:12><&arrow-circle-right></size>
+  <size:12><&arrow-circle-top></size>
+  <size:12><&arrow-left></size>
+  <size:12><&arrow-right></size>
+  <size:12><&arrow-thick-bottom></size>
+  <size:12><&arrow-thick-left></size>
+  <size:12><&arrow-thick-right></size>
+  <size:12><&arrow-thick-top></size>
+  <size:12><&arrow-top></size>
+  <size:12><&audio></size>
+  <size:12><&audio-spectrum></size>
+  <size:12><&badge></size>
+  <size:12><&ban></size>
+  <size:12><&bar-chart></size>
+  <size:12><&basket></size>
+  <size:12><&battery-empty></size>
+  <size:12><&battery-full></size>
+  <size:12><&beaker></size>
+  <size:12><&bell></size>
+  <size:12><&bluetooth></size>
+  <size:12><&bold></size>
+  <size:12><&bolt></size>
+  <size:12><&book></size>
+  <size:12><&bookmark></size>
+  <size:12><&box></size>
+  <size:12><&briefcase></size>
+  <size:12><&british-pound></size>
+  <size:12><&browser></size>
+  <size:12><&brush></size>
+  <size:12><&bug></size>
+  <size:12><&bullhorn></size>
+  <size:12><&calculator></size>
+  <size:12><&calendar></size>
+  <size:12><&camera-slr></size>
+  <size:12><&caret-bottom></size>
+  <size:12><&caret-left></size>
+  <size:12><&caret-right></size>
+  <size:12><&caret-top></size>
+  <size:12><&cart></size>
+  <size:12><&chat></size>
+  <size:12><&check></size>
+  <size:12><&chevron-bottom></size>
+  <size:12><&chevron-left></size>
+  <size:12><&chevron-right></size>
+  <size:12><&chevron-top></size>
+  <size:12><&circle-check></size>
+  <size:12><&circle-x></size>
+  <size:12><&clipboard></size>
+  <size:12><&clock></size>
+  <size:12><&cloud></size>
+  <size:12><&cloud-download></size>
+  <size:12><&cloud-upload></size>
+  <size:12><&cloudy></size>
+  <size:12><&code></size>
+  <size:12><&cog></size>
+  <size:12><&collapse-down></size>
+  <size:12><&collapse-left></size>
+  <size:12><&collapse-right></size>
+  <size:12><&collapse-up></size>
+  <size:12><&command></size>
+  <size:12><&comment-square></size>
+  <size:12><&compass></size>
+  <size:12><&contrast></size>
+  <size:12><&copywriting></size>
+  <size:12><&credit-card></size>
+  <size:12><&crop></size>
+  <size:12><&dashboard></size>
+  <size:12><&data-transfer-download></size>
+  <size:12><&data-transfer-upload></size>
+  <size:12><&delete></size>
+  <size:12><&dial></size>
+  <size:12><&document></size>
+  <size:12><&dollar></size>
+  <size:12><&double-quote-sans-left></size>
+  <size:12><&double-quote-sans-right></size>
+  <size:12><&double-quote-serif-left></size>
+  <size:12><&double-quote-serif-right></size>
+  <size:12><&droplet></size>
+  <size:12><&eject></size>
+  <size:12><&elevator></size>
+  <size:12><&ellipses></size>
+  <size:12><&envelope-closed></size>
+  <size:12><&envelope-open></size>
+  <size:12><&euro></size>
+  <size:12><&excerpt></size>
+  <size:12><&expand-down></size>
+  <size:12><&expand-left></size>
+  <size:12><&expand-right></size>
+  <size:12><&expand-up></size>
+  <size:12><&external-link></size>
+  <size:12><&eye></size>
+  <size:12><&eyedropper></size>
+  <size:12><&file></size>
+  <size:12><&fire></size>
+  <size:12><&flag></size>
+  <size:12><&flash></size>
+  <size:12><&folder></size>
+  <size:12><&fork></size>
+  <size:12><&fullscreen-enter></size>
+  <size:12><&fullscreen-exit></size>
+  <size:12><&globe></size>
+  <size:12><&graph></size>
+  <size:12><&grid-four-up></size>
+  <size:12><&grid-three-up></size>
+  <size:12><&grid-two-up></size>
+  <size:12><&hard-drive></size>
+  <size:12><&header></size>
+  <size:12><&headphones></size>
+  <size:12><&heart></size>
+  <size:12><&home></size>
+  <size:12><&image></size>
+  <size:12><&inbox></size>
+  <size:12><&infinity></size>
+  <size:12><&info></size>
+  <size:12><&italic></size>
+  <size:12><&justify-center></size>
+  <size:12><&justify-left></size>
+  <size:12><&justify-right></size>
+  <size:12><&key></size>
+  <size:12><&laptop></size>
+  <size:12><&layers></size>
+  <size:12><&lightbulb></size>
+  <size:12><&link-broken></size>
+  <size:12><&link-intact></size>
+  <size:12><&list></size>
+  <size:12><&list-rich></size>
+  <size:12><&location></size>
+  <size:12><&lock-locked></size>
+  <size:12><&lock-unlocked></size>
+  <size:12><&loop></size>
+  <size:12><&loop-circular></size>
+  <size:12><&loop-square></size>
+  <size:12><&magnifying-glass></size>
+  <size:12><&map></size>
+  <size:12><&map-marker></size>
+  <size:12><&media-pause></size>
+  <size:12><&media-play></size>
+  <size:12><&media-record></size>
+  <size:12><&media-skip-backward></size>
+  <size:12><&media-skip-forward></size>
+  <size:12><&media-step-backward></size>
+  <size:12><&media-step-forward></size>
+  <size:12><&media-stop></size>
+  <size:12><&medical-cross></size>
+  <size:12><&menu></size>
+  <size:12><&microphone></size>
+  <size:12><&minus></size>
+  <size:12><&monitor></size>
+  <size:12><&moon></size>
+  <size:12><&move></size>
+  <size:12><&musical-note></size>
+  <size:12><&paperclip></size>
+  <size:12><&pencil></size>
+  <size:12><&people></size>
+  <size:12><&person></size>
+  <size:12><&phone></size>
+  <size:12><&pie-chart></size>
+  <size:12><&pin></size>
+  <size:12><&play-circle></size>
+  <size:12><&plus></size>
+  <size:12><&power-standby></size>
+  <size:12><&print></size>
+  <size:12><&project></size>
+  <size:12><&pulse></size>
+  <size:12><&puzzle-piece></size>
+  <size:12><&question-mark></size>
+  <size:12><&rain></size>
+  <size:12><&random></size>
+  <size:12><&reload></size>
+  <size:12><&resize-both></size>
+  <size:12><&resize-height></size>
+  <size:12><&resize-width></size>
+  <size:12><&rss></size>
+  <size:12><&rss-alt></size>
+  <size:12><&script></size>
+  <size:12><&share></size>
+  <size:12><&share-boxed></size>
+  <size:12><&shield></size>
+  <size:12><&signal></size>
+  <size:12><&signpost></size>
+  <size:12><&sort-ascending></size>
+  <size:12><&sort-descending></size>
+  <size:12><&spreadsheet></size>
+  <size:12><&star></size>
+  <size:12><&sun></size>
+  <size:12><&tablet></size>
+  <size:12><&tag></size>
+  <size:12><&tags></size>
+  <size:12><&target></size>
+  <size:12><&task></size>
+  <size:12><&terminal></size>
+  <size:12><&text></size>
+  <size:12><&thumb-down></size>
+  <size:12><&thumb-up></size>
+  <size:12><&timer></size>
+  <size:12><&transfer></size>
+  <size:12><&trash></size>
+  <size:12><&underline></size>
+  <size:12><&vertical-align-bottom></size>
+  <size:12><&vertical-align-center></size>
+  <size:12><&vertical-align-top></size>
+  <size:12><&video></size>
+  <size:12><&volume-high></size>
+  <size:12><&volume-low></size>
+  <size:12><&volume-off></size>
+  <size:12><&warning></size>
+  <size:12><&wifi></size>
+  <size:12><&wrench></size>
+  <size:12><&x></size>
+  <size:12><&yen></size>
+  <size:12><&zoom-in></size>
+  <size:12><&zoom-out></size>
+}
+@enduml
+@startuml b-default
+hide circle
+class K {
+  <&account-login> account-login
+  <&account-logout> account-logout
+  <&action-redo> action-redo
+  <&action-undo> action-undo
+  <&align-center> align-center
+  <&align-left> align-left
+  <&align-right> align-right
+  <&aperture> aperture
+  <&arrow-bottom> arrow-bottom
+  <&arrow-circle-bottom> arrow-circle-bottom
+  <&arrow-circle-left> arrow-circle-left
+  <&arrow-circle-right> arrow-circle-right
+  <&arrow-circle-top> arrow-circle-top
+  <&arrow-left> arrow-left
+  <&arrow-right> arrow-right
+  <&arrow-thick-bottom> arrow-thick-bottom
+  <&arrow-thick-left> arrow-thick-left
+  <&arrow-thick-right> arrow-thick-right
+  <&arrow-thick-top> arrow-thick-top
+  <&arrow-top> arrow-top
+  <&audio> audio
+  <&audio-spectrum> audio-spectrum
+  <&badge> badge
+  <&ban> ban
+  <&bar-chart> bar-chart
+  <&basket> basket
+  <&battery-empty> battery-empty
+  <&battery-full> battery-full
+  <&beaker> beaker
+  <&bell> bell
+  <&bluetooth> bluetooth
+  <&bold> bold
+  <&bolt> bolt
+  <&book> book
+  <&bookmark> bookmark
+  <&box> box
+  <&briefcase> briefcase
+  <&british-pound> british-pound
+  <&browser> browser
+  <&brush> brush
+  <&bug> bug
+  <&bullhorn> bullhorn
+  <&calculator> calculator
+  <&calendar> calendar
+  <&camera-slr> camera-slr
+  <&caret-bottom> caret-bottom
+  <&caret-left> caret-left
+  <&caret-right> caret-right
+  <&caret-top> caret-top
+  <&cart> cart
+  <&chat> chat
+  <&check> check
+  <&chevron-bottom> chevron-bottom
+  <&chevron-left> chevron-left
+  <&chevron-right> chevron-right
+  <&chevron-top> chevron-top
+  <&circle-check> circle-check
+  <&circle-x> circle-x
+  <&clipboard> clipboard
+  <&clock> clock
+  <&cloud> cloud
+  <&cloud-download> cloud-download
+  <&cloud-upload> cloud-upload
+  <&cloudy> cloudy
+  <&code> code
+  <&cog> cog
+  <&collapse-down> collapse-down
+  <&collapse-left> collapse-left
+  <&collapse-right> collapse-right
+  <&collapse-up> collapse-up
+  <&command> command
+  <&comment-square> comment-square
+  <&compass> compass
+  <&contrast> contrast
+  <&copywriting> copywriting
+  <&credit-card> credit-card
+  <&crop> crop
+  <&dashboard> dashboard
+  <&data-transfer-download> data-transfer-download
+  <&data-transfer-upload> data-transfer-upload
+  <&delete> delete
+  <&dial> dial
+  <&document> document
+  <&dollar> dollar
+  <&double-quote-sans-left> double-quote-sans-left
+  <&double-quote-sans-right> double-quote-sans-right
+  <&double-quote-serif-left> double-quote-serif-left
+  <&double-quote-serif-right> double-quote-serif-right
+  <&droplet> droplet
+  <&eject> eject
+  <&elevator> elevator
+  <&ellipses> ellipses
+  <&envelope-closed> envelope-closed
+  <&envelope-open> envelope-open
+  <&euro> euro
+  <&excerpt> excerpt
+  <&expand-down> expand-down
+  <&expand-left> expand-left
+  <&expand-right> expand-right
+  <&expand-up> expand-up
+  <&external-link> external-link
+  <&eye> eye
+  <&eyedropper> eyedropper
+  <&file> file
+  <&fire> fire
+  <&flag> flag
+  <&flash> flash
+  <&folder> folder
+  <&fork> fork
+  <&fullscreen-enter> fullscreen-enter
+  <&fullscreen-exit> fullscreen-exit
+  <&globe> globe
+  <&graph> graph
+  <&grid-four-up> grid-four-up
+  <&grid-three-up> grid-three-up
+  <&grid-two-up> grid-two-up
+  <&hard-drive> hard-drive
+  <&header> header
+  <&headphones> headphones
+  <&heart> heart
+  <&home> home
+  <&image> image
+  <&inbox> inbox
+  <&infinity> infinity
+  <&info> info
+  <&italic> italic
+  <&justify-center> justify-center
+  <&justify-left> justify-left
+  <&justify-right> justify-right
+  <&key> key
+  <&laptop> laptop
+  <&layers> layers
+  <&lightbulb> lightbulb
+  <&link-broken> link-broken
+  <&link-intact> link-intact
+  <&list> list
+  <&list-rich> list-rich
+  <&location> location
+  <&lock-locked> lock-locked
+  <&lock-unlocked> lock-unlocked
+  <&loop> loop
+  <&loop-circular> loop-circular
+  <&loop-square> loop-square
+  <&magnifying-glass> magnifying-glass
+  <&map> map
+  <&map-marker> map-marker
+  <&media-pause> media-pause
+  <&media-play> media-play
+  <&media-record> media-record
+  <&media-skip-backward> media-skip-backward
+  <&media-skip-forward> media-skip-forward
+  <&media-step-backward> media-step-backward
+  <&media-step-forward> media-step-forward
+  <&media-stop> media-stop
+  <&medical-cross> medical-cross
+  <&menu> menu
+  <&microphone> microphone
+  <&minus> minus
+  <&monitor> monitor
+  <&moon> moon
+  <&move> move
+  <&musical-note> musical-note
+  <&paperclip> paperclip
+  <&pencil> pencil
+  <&people> people
+  <&person> person
+  <&phone> phone
+  <&pie-chart> pie-chart
+  <&pin> pin
+  <&play-circle> play-circle
+  <&plus> plus
+  <&power-standby> power-standby
+  <&print> print
+  <&project> project
+  <&pulse> pulse
+  <&puzzle-piece> puzzle-piece
+  <&question-mark> question-mark
+  <&rain> rain
+  <&random> random
+  <&reload> reload
+  <&resize-both> resize-both
+  <&resize-height> resize-height
+  <&resize-width> resize-width
+  <&rss> rss
+  <&rss-alt> rss-alt
+  <&script> script
+  <&share> share
+  <&share-boxed> share-boxed
+  <&shield> shield
+  <&signal> signal
+  <&signpost> signpost
+  <&sort-ascending> sort-ascending
+  <&sort-descending> sort-descending
+  <&spreadsheet> spreadsheet
+  <&star> star
+  <&sun> sun
+  <&tablet> tablet
+  <&tag> tag
+  <&tags> tags
+  <&target> target
+  <&task> task
+  <&terminal> terminal
+  <&text> text
+  <&thumb-down> thumb-down
+  <&thumb-up> thumb-up
+  <&timer> timer
+  <&transfer> transfer
+  <&trash> trash
+  <&underline> underline
+  <&vertical-align-bottom> vertical-align-bottom
+  <&vertical-align-center> vertical-align-center
+  <&vertical-align-top> vertical-align-top
+  <&video> video
+  <&volume-high> volume-high
+  <&volume-low> volume-low
+  <&volume-off> volume-off
+  <&warning> warning
+  <&wifi> wifi
+  <&wrench> wrench
+  <&x> x
+  <&yen> yen
+  <&zoom-in> zoom-in
+  <&zoom-out> zoom-out
+}
+@enduml

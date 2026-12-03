@@ -1,0 +1,53 @@
+@startuml a-before-after
+class A {
+  plain
+  <&plus> after
+  before <&plus>
+  a<&plus>b
+  <&plus>x<&clock>y
+}
+@enduml
+@startuml b-adjacent
+class A {
+  <&plus><&plus>
+  <&plus><&layers><&clock>
+  <&plus> <&layers> <&clock>
+}
+@enduml
+@startuml c-icon-only
+class A {
+  plain
+  <&plus>
+  <&plus>
+  plain
+}
+@enduml
+@startuml d-spaces
+class A {
+  <&plus> one space
+  <&plus>  two spaces
+  <&plus>   three spaces
+  trailing <&plus>   
+}
+@enduml
+@startuml e-corpus-icons
+class A {
+  <&plus> plus
+  <&text> text
+  <&layers> layers
+  <&list> list
+  <&ellipses> ellipses
+  <&person> person
+  <&link-intact> link-intact
+  <&calendar> calendar
+  <&check> check
+  <&clock> clock
+}
+@enduml
+@startuml f-hide-circle
+hide circle
+class A {
+  <&person> who
+  <&calendar> when
+}
+@enduml

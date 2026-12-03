@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e4e9bece41af843f7738a4c3d8e8a682366c597a9bfbe6aac893b8f6ff3aa3cd",
+  "expanded_sha256": "5120c7b7dd8d6c25d55a3b12a0564e28bf23a6daa5cfe5177c7483d36ebce6d2",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-before-after.svg",
+      "bytes": 3388,
+      "sha256": "5077d4155f547414b20530ebb252cbcaf8789e2099366a3fa62b4556b78dd1e2"
+    },
+    {
+      "name": "b-adjacent.svg",
+      "bytes": 3965,
+      "sha256": "0d0f02c3dfc78375a2ca6c87a36ca1c8726d394bcd2ae72e679491f89cd6baef"
+    },
+    {
+      "name": "c-icon-only.svg",
+      "bytes": 2028,
+      "sha256": "f257ee6d2b610ecea4df8809054ebf8c296674e86900c9976393a2b9cbaffcf2"
+    },
+    {
+      "name": "d-spaces.svg",
+      "bytes": 2650,
+      "sha256": "c8697a4499e45e45c7275a991e8724be33b39b08c8892e94582e00e97c6a38b5"
+    },
+    {
+      "name": "e-corpus-icons.svg",
+      "bytes": 7571,
+      "sha256": "7aff8b1b7302607b8f44696b23e3c9fa8dae0eaf460fecc2a9260e0844cf85cf"
+    },
+    {
+      "name": "f-hide-circle.svg",
+      "bytes": 2019,
+      "sha256": "a5095f069cb4bec90206de18f6fda25bad5c7ca1a1f0b28b8f8a3d07f91162a4"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.16
+}

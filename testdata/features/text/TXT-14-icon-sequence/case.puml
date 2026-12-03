@@ -1,0 +1,22 @@
+@startuml a-participants
+participant "<&person> Alice" as A
+actor Bob
+A -> Bob : <&plus> hello
+Bob --> A : back <&check>
+@enduml
+@startuml b-note-divider-delay
+participant A
+note over A : <&clock> n
+== <&plus> divider ==
+... <&plus> delay ...
+A -> A : x
+@enduml
+@startuml c-group
+participant A
+participant B
+alt <&plus> cond
+  A -> B : x
+else <&clock> other
+  B -> A : y
+end
+@enduml

@@ -1,0 +1,19 @@
+@startuml a-members
+hide circle
+class A {
+  <&text> comment
+  <&list> status
+  <&link-intact> medication
+  <&person> patient
+  <&calendar> validFrom
+}
+@enduml
+@startuml b-name
+class "<&plus> Name" as A
+class "Left <&layers> Right" as B
+A --> B
+@enduml
+@startuml c-stereotype
+hide circle
+class B <<st <&clock>>>
+@enduml

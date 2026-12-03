@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "648b0063cc3479ebc3cb92f6b2f727fe3fc4c027b8d3527b8461c33bc3872c73",
+  "expanded_sha256": "34e79d5fd98233f4db691f0fc9c1c39c6bdcb549a4f5eae3d28f4c1bc7a891da",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-colour-tags.svg",
+      "bytes": 2482,
+      "sha256": "ef4162bfeb7434364626d480f6e7bf2886bd2adf69b0912c8dde8d5bf95e289d"
+    },
+    {
+      "name": "b-skinparam-font-colour.svg",
+      "bytes": 1441,
+      "sha256": "7c9560dc38746bf5e14dd8581f99c987b24320d3b1f4061ed64746f9ab164e2c"
+    },
+    {
+      "name": "c-link.svg",
+      "bytes": 2090,
+      "sha256": "4a4750939f68920d6d1aa609f44fda9e4290567727e77e42edff5db6e3c42c4f"
+    },
+    {
+      "name": "d-styles.svg",
+      "bytes": 2431,
+      "sha256": "f97d0bdb4fb4e39d22e3e323fcc9df9d5cdf71393de513b8015591636e9439b1"
+    },
+    {
+      "name": "e-class-font-colour.svg",
+      "bytes": 1150,
+      "sha256": "d34c32d0b3056941228aeb774be06a864d00040142bf5f4c804194dd5bd3432f"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.21
+}

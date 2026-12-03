@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "b67f1589594af3de6aa0945bf0d1ee346271d8ee14088e5fbd11e56836b443ba",
+  "expanded_sha256": "f5dab4c50e36cf2aec3657056452cef1a1f12cf9ecfcdbf54c6866a6b99f84b6",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-object-fields.svg",
+      "bytes": 2347,
+      "sha256": "05b0ab4d072e50cfe63b45cb4058e6e1e36ac545fc6935456248886e0c487089"
+    },
+    {
+      "name": "b-map-cells.svg",
+      "bytes": 4285,
+      "sha256": "d3a25a8b22f5c1b778b4cdc2d58b2cd431bbeb14fb9fc8d19606dd33b5793d71"
+    },
+    {
+      "name": "c-map-title.svg",
+      "bytes": 2661,
+      "sha256": "f4eff31b04bce06adbb62d6b62d4ff8ade4a41474a90f0a059779e4c62286edb"
+    },
+    {
+      "name": "d-map-link-rows.svg",
+      "bytes": 3449,
+      "sha256": "36496e268af137ae2477c667b874ca36551f404b04319e9532eda7a76eb2f089"
+    },
+    {
+      "name": "e-json.svg",
+      "bytes": 1893,
+      "sha256": "9b33b1c0a41d2479dc52af3dbcde1d8f3ad9e55ec4a23215f659f47f7570406d"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.09
+}
