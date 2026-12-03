@@ -11,7 +11,7 @@
 </g>
 <g class="entity" data-qualified-name="A" id="ent0002" data-source-line="94">
 <rect x="19" y="96" width="15.659" height="42.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="22" y="114.535" fill="#000" font-size="14" text-decoration="underline">A</text>
+<text x="22" y="114.535" fill="#000" font-size="14">A</text>
 <line x1="20" y1="122.488" x2="33.659" y2="122.488" style="stroke:#181818;stroke-width:0.5;"/>
 <line x1="20" y1="130.488" x2="33.659" y2="130.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>

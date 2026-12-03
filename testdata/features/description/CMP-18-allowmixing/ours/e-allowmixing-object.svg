@@ -3,13 +3,13 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="O" id="ent0001" data-source-line="26">
 <rect x="6" y="90" width="16.876" height="42.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="9" y="108.535" fill="#000" font-size="14" text-decoration="underline">O</text>
+<text x="9" y="108.535" fill="#000" font-size="14">O</text>
 <line x1="7" y1="116.488" x2="21.876" y2="116.488" style="stroke:#181818;stroke-width:0.5;"/>
 <line x1="7" y1="124.488" x2="21.876" y2="124.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="A" id="ent0002" data-source-line="27">
 <rect x="6" y="12" width="15.659" height="42.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="9" y="30.535" fill="#000" font-size="14" text-decoration="underline">A</text>
+<text x="9" y="30.535" fill="#000" font-size="14">A</text>
 <line x1="7" y1="38.488" x2="20.659" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
 <line x1="7" y1="46.488" x2="20.659" y2="46.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>

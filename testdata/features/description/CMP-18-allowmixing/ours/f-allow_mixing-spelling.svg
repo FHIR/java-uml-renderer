@@ -11,7 +11,7 @@
 </g>
 <g class="entity" data-qualified-name="K" id="ent0002" data-source-line="33">
 <rect x="66" y="15" width="15.14" height="42.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="69" y="33.535" fill="#000" font-size="14" text-decoration="underline">K</text>
+<text x="69" y="33.535" fill="#000" font-size="14">K</text>
 <line x1="67" y1="41.488" x2="80.14" y2="41.488" style="stroke:#181818;stroke-width:0.5;"/>
 <line x1="67" y1="49.488" x2="80.14" y2="49.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
