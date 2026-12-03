@@ -113,6 +113,9 @@ final class LevelLayout {
   final List<String> issues = new ArrayList<>();
   final String[] names;
 
+  /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
+  double[] anchor;
+
   // output
   final double[] x;
   final double[] y;
@@ -153,6 +156,10 @@ final class LevelLayout {
     return Math.ceil(18.3 + 8 * (loops[i] - 1) + 2 + (loopLabel[i] > 0 ? loopLabel[i] + 2 : 0));
   }
 
+  private double above(int i) {
+    return anchor == null || Double.isNaN(anchor[i]) ? h[i] / 2 : anchor[i];
+  }
+
   double leftExt(int i) {
     return w[i] / 2 + (p.labelSide < 0 ? loopReserve(i) : 0);
   }
@@ -171,11 +178,18 @@ final class LevelLayout {
     IntList dL = new IntList();
     IntList sA = new IntList();
     IntList sB = new IntList();
-    List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0}
+    List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
       linked[i] = linkedElsewhere[i] || p.unlinkedRanked;
     }
+    // Edges between one pair of items collapse into one rank constraint (graph-layout.md 16.3): any flat edge makes
+    // the pair flat (minimum length 0), otherwise the longest wins. Flat edges are preferences, not equalities
+    // (16.1): a directed constraint of length 0 in the network simplex. A flat edge that reaches a cluster is weak
+    // (4.3) and loses against a directed edge of the pair. Notes are not edges: their side is strict.
+    Map<Long, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0}
+    Map<Long, int[]> pairInsert = new TreeMap<>();
+    List<long[]> reals = new ArrayList<>(); // {key, tail, head, len} in statement order
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
       linked[le.u] = true;
@@ -196,43 +210,121 @@ final class LevelLayout {
           case TOP -> Hint.UP;
           case BOTTOM -> Hint.DOWN;
         };
-      }
-      switch (hint) {
-        case LEFT, RIGHT -> {
-          sA.add(le.u);
-          sB.add(le.v);
-          inserts.add(new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0});
-        }
-        case UP -> {
-          dT.add(le.v);
-          dH.add(le.u);
-          dL.add(Math.max(1, le.minLength));
-        }
-        case DOWN -> {
-          dT.add(le.u);
-          dH.add(le.v);
-          dL.add(Math.max(1, le.minLength));
-        }
-        default -> {
-          if (le.minLength == 0) {
+        switch (hint) {
+          case LEFT, RIGHT -> {
             sA.add(le.u);
             sB.add(le.v);
-            inserts.add(new int[] {le.u, le.v, 0});
-          } else {
+            inserts.add(new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, 0});
+          }
+          case UP -> {
+            dT.add(le.v);
+            dH.add(le.u);
+            dL.add(Math.max(1, le.minLength));
+          }
+          default -> {
             dT.add(le.u);
             dH.add(le.v);
-            dL.add(le.minLength);
+            dL.add(Math.max(1, le.minLength));
           }
         }
+        continue;
+      }
+      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || (hint == Hint.NONE && le.minLength == 0);
+      int tail;
+      int head;
+      int len;
+      switch (hint) {
+        case LEFT -> {
+          tail = le.v;
+          head = le.u;
+          len = 0;
+        }
+        case UP -> {
+          tail = le.v;
+          head = le.u;
+          len = Math.max(1, le.minLength);
+        }
+        case DOWN -> {
+          tail = le.u;
+          head = le.v;
+          len = Math.max(1, le.minLength);
+        }
+        default -> {
+          tail = le.u;
+          head = le.v;
+          len = flat ? 0 : le.minLength;
+        }
+      }
+      long key = pairKey(le.u, le.v);
+      boolean weak = flat && (isCluster[le.u] || isCluster[le.v]);
+      int[] cur = pairs.get(key);
+      if (cur == null) {
+        cur = new int[] {0, 0, -1, 0, 0, 0, 0};
+        pairs.put(key, cur);
+      }
+      if (flat) {
+        if (cur[3] == 0) {
+          cur[3] = 1;
+          cur[4] = tail;
+          cur[5] = head;
+          cur[6] = weak ? 1 : 0;
+        }
+        // order insertion: the first flat edge of the pair says which side the items sit on
+        pairInsert.putIfAbsent(key, new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0});
+      } else {
+        cur[2] = Math.max(cur[2], len);
+        reals.add(new long[] {key, tail, head, len});
       }
     }
+    // directed edges go in individually, in statement order: cycle removal decides which of two opposite edges between
+    // a pair points the other way, and parallel ones are merged to the longest there
+    for (long[] re : reals) {
+      int[] c = pairs.get(re[0]);
+      if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
+        continue; // the pair is flat
+      }
+      dT.add((int) re[1]);
+      dH.add((int) re[2]);
+      dL.add((int) re[3]);
+    }
+    for (Map.Entry<Long, int[]> en : pairs.entrySet()) {
+      int[] c = en.getValue();
+      if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
+        c[0] = c[4];
+        c[1] = c[5];
+        c[2] = 0;
+        if (pairInsert.containsKey(en.getKey())) {
+          inserts.add(pairInsert.get(en.getKey()));
+        }
+      } else {
+        c[3] = 0;
+      }
+    }
+    for (Map.Entry<Long, int[]> en : pairs.entrySet()) {
+      int[] c = en.getValue();
+      if (c[3] == 1) {
+        dT.add(c[0]);
+        dH.add(c[1]);
+        dL.add(0);
+      }
+    }
+    boolean[] dW = new boolean[dT.size()];
+    for (int e = 0; e < dW.length; e++) {
+      dW[e] = isCluster[dT.get(e)] || isCluster[dH.get(e)];
+    }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), sA.toArray(), sB.toArray(), deadline);
+    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, sA.toArray(), sB.toArray(), deadline);
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
     for (int s = 0; s < rk.merged.length; s++) {
       if (!rk.merged[s]) {
         issues.add("same-rank constraint not honoured: " + names[sA.get(s)] + " / " + names[sB.get(s)]);
+      }
+    }
+    // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks
+    for (int[] c : pairs.values()) {
+      if (c[3] == 1 && rank[c[0]] != rank[c[1]]) {
+        issues.add("same-rank constraint not honoured: " + names[c[0]] + " / " + names[c[1]]);
       }
     }
     // 3. components over all non-self constraints
@@ -278,6 +370,8 @@ final class LevelLayout {
       block[i].add(i);
       blockOf[i] = i;
     }
+    // in statement order, the target goes right beside the source (a source with several targets gets the last one
+    // nearest); a plain flat edge whose tail is alone and whose head already has company goes right before the head
     for (int[] ins : inserts) {
       int xi = ins[0];
       int yi = ins[1];
@@ -287,7 +381,18 @@ final class LevelLayout {
       int bx = blockOf[xi];
       int by = blockOf[yi];
       if (bx == by) {
-        issues.add("order constraint not honoured: " + names[xi] + " / " + names[yi]);
+        boolean before = block[bx].indexOf(xi) < block[bx].indexOf(yi);
+        if (ins[3] == 1 ? !before : before == (ins[2] == 1)) {
+          issues.add("order constraint not honoured: " + names[xi] + " / " + names[yi]);
+        }
+        continue;
+      }
+      if (ins[3] == 1 && block[bx].size() == 1 && block[by].size() > 1) {
+        IntList target = block[by];
+        int at = target.indexOf(yi);
+        target.insert(at, xi);
+        blockOf[xi] = by;
+        block[bx] = new IntList(1);
         continue;
       }
       IntList target = block[bx];
@@ -322,6 +427,8 @@ final class LevelLayout {
     }
     int ranks = comps.isEmpty() ? 0 : maxRank + 1;
     double[] bandH = new double[ranks];
+    double[] bandAbove = new double[ranks];
+    double[] bandBelow = new double[ranks];
     double[] gapLabel = new double[Math.max(0, ranks - 1)];
     boolean[] bandHasPlain = new boolean[ranks];
     boolean[] bandHasAny = new boolean[ranks];
@@ -329,6 +436,8 @@ final class LevelLayout {
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         bandH[rank[i]] = Math.max(bandH[rank[i]], h[i]);
+        bandAbove[rank[i]] = Math.max(bandAbove[rank[i]], above(i));
+        bandBelow[rank[i]] = Math.max(bandBelow[rank[i]], h[i] - above(i));
         bandHasAny[rank[i]] = true;
         if (!isCluster[i]) {
           bandHasPlain[rank[i]] = true;
@@ -498,12 +607,17 @@ final class LevelLayout {
       a[5] = level;
       topExtra[a[1]] = Math.max(topExtra[a[1]], p.arcStep * level);
     }
+    for (int r = 0; r < ranks; r++) {
+      bandAbove[r] = Math.max(bandAbove[r], bandH[r] / 2);
+      bandBelow[r] = Math.max(bandBelow[r], bandH[r] / 2);
+      bandH[r] = Math.max(bandH[r], bandAbove[r] + bandBelow[r]);
+    }
     // 7. vertical positions
     double[] bandTop = new double[ranks];
     double cursor = 0;
     for (int r = 0; r < ranks; r++) {
       cursor += topExtra[r];
-      bandTop[r] = Math.floor(cursor + 1e-6);
+      bandTop[r] = Math.round(cursor); // the oracle rounds the top of a rank band (fractional heights come from text)
       cursor = bandTop[r] + bandH[r];
       if (r + 1 < ranks) {
         double gap;
@@ -522,7 +636,7 @@ final class LevelLayout {
         int i = c.get(k);
         int r = rank[i];
         x[i] = vx[ci][vertexOfItem[i]];
-        double top = Math.round(bandTop[r] + (bandH[r] - h[i]) / 2);
+        double top = Math.round(bandTop[r] + (bandH[r] - bandAbove[r] - bandBelow[r]) / 2 + bandAbove[r] - above(i));
         y[i] = top + h[i] / 2;
       }
     }

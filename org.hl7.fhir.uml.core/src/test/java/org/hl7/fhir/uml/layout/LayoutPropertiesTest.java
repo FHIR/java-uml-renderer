@@ -158,8 +158,18 @@ class LayoutPropertiesTest {
       }
     }
     // constraints between nodes of the same level (cross-level ones are weak, graph-layout.md 4.3)
+    // parallel edges collapse to one constraint, flat if any of them is (graph-layout.md 16.3)
+    java.util.Set<String> flatPairs = new java.util.TreeSet<>();
+    for (EdgeSpec e : g.edges()) {
+      if (isFlat(e)) {
+        flatPairs.add(pairOf(e));
+      }
+    }
     for (EdgeSpec e : g.edges()) {
       if (e.from().equals(e.to()) || !sameLevel(g, e.from(), e.to())) {
+        continue;
+      }
+      if (!isFlat(e) && flatPairs.contains(pairOf(e))) {
         continue;
       }
       Box a = r.nodes().get(e.from());
@@ -185,6 +195,14 @@ class LayoutPropertiesTest {
       }
     }
     return bad;
+  }
+
+  static boolean isFlat(EdgeSpec e) {
+    return e.hint() == Hint.LEFT || e.hint() == Hint.RIGHT || (e.hint() == Hint.NONE && e.minLength() == 0);
+  }
+
+  static String pairOf(EdgeSpec e) {
+    return e.from().compareTo(e.to()) < 0 ? e.from() + "|" + e.to() : e.to() + "|" + e.from();
   }
 
   static boolean sameRow(Box a, Box b) {

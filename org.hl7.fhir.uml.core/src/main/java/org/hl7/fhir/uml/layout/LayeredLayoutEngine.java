@@ -224,6 +224,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return root;
     }
 
+    int[] slotOf;
+
     LayoutResult execute() {
       int ne = nn + nc;
       // levels, deepest clusters first
@@ -251,7 +253,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         members.get(container[e]).add(e);
       }
       levelItems = new int[nc + 1][];
-      int[] slotOf = new int[ne];
+      slotOf = new int[ne];
       for (int l = 0; l <= nc; l++) {
         levelItems[l] = members.get(l).toArray();
         for (int k = 0; k < levelItems[l].length; k++) {
@@ -266,8 +268,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       edgeKindOverride = new int[m];
       boolean[] touched = new boolean[ne];
       List<List<LevelLayout.LevelEdge>> levelEdges = new ArrayList<>();
+      List<List<int[]>> anchorReqs = new ArrayList<>();
       for (int l = 0; l <= nc; l++) {
         levelEdges.add(new ArrayList<>());
+        anchorReqs.add(new ArrayList<>());
       }
       for (int i = 0; i < m; i++) {
         EdgeSpec e = es.get(i);
@@ -287,6 +291,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         Size lab = e.label() == null ? null : (ltr ? e.label().transpose() : e.label());
         List<LevelLayout.LevelEdge> le = levelEdges.get(l);
         edgeSlot[i] = le.size();
+        if ((ia >= nn || ib >= nn) && (e.hint() == Hint.LEFT || e.hint() == Hint.RIGHT
+            || (e.hint() == Hint.NONE && e.minLength() == 0))) {
+          anchorReqs.get(l).add(new int[] {a, b, ia, ib});
+        }
         le.add(new LevelLayout.LevelEdge(slotOf[ia], slotOf[ib], e.minLength(), e.hint(), e.hidden(),
             lab == null ? 0 : lab.width(), lab == null ? 0 : lab.height()));
       }
@@ -330,6 +338,27 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           names[k] = ids[items[k]];
         }
         LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, levelEdges.get(l), params, deadline);
+        // a flat edge or left/right hint that reaches into a cluster puts the two members on one row: the cluster
+        // aligns on its member instead of on its centre (graph-layout.md 16.6)
+        double[] anchor = null;
+        for (int[] rq : anchorReqs.get(l)) {
+          for (int side = 0; side < 2; side++) {
+            int el = rq[side];
+            int item = rq[2 + side];
+            int sl = slotOf[item];
+            if (item < nn || el == item) {
+              continue;
+            }
+            if (anchor == null) {
+              anchor = new double[items.length];
+              Arrays.fill(anchor, Double.NaN);
+            }
+            if (Double.isNaN(anchor[sl])) {
+              anchor[sl] = offsetIn(el, item);
+            }
+          }
+        }
+        lv.anchor = anchor;
         lv.run();
         levels[l] = lv;
         degraded |= lv.degraded;
@@ -376,6 +405,17 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         issues.add("layout simplified: time budget or size cap reached");
       }
       return finish(routes);
+    }
+
+    /** Distance from the top of cluster element {@code item} to the centre of element {@code e} inside it. */
+    double offsetIn(int e, int item) {
+      if (e == item) {
+        return eh[e] / 2;
+      }
+      int c = container[e];
+      double inside = pads[c][0] + levels[c].y[slotOf[e]];
+      int ce = nn + c;
+      return ce == item ? inside : offsetIn(ce, item) - eh[ce] / 2 + inside;
     }
 
     Box box(int e) {

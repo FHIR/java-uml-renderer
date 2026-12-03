@@ -264,4 +264,44 @@ class SpecConstantsTest {
     double x2 = s2[s2.length / 2 - (s2.length / 2) % 2];
     assertTrue(Math.abs(x1 - x2) > 6, x1 + " " + x2);
   }
+
+  @Test
+  void hubTakesTheLowestRankPartner() { // LAY-18/a: a single-dash edge is a preference of minimum length 0
+    LayoutGraph g = LayoutGraph.builder().node("H", 40, 48).node("C0", 40, 48).node("C1", 40, 48)
+        .node("C2", 40, 48).node("C3", 40, 48)
+        .edge(EdgeSpec.of("1", "C0", "C1")).edge(EdgeSpec.of("2", "C1", "C2")).edge(EdgeSpec.of("3", "C2", "C3"))
+        .edge(EdgeSpec.of("4", "H", "C1").withMinLength(0)).edge(EdgeSpec.of("5", "H", "C0").withMinLength(0))
+        .edge(EdgeSpec.of("6", "H", "C2").withMinLength(0)).build();
+    LayoutResult r = run(g);
+    assertEquals(r.nodes().get("C0").y(), r.nodes().get("H").y(), 1e-9);
+    assertTrue(r.nodes().get("C1").y() > r.nodes().get("C0").y());
+    assertTrue(r.nodes().get("C3").y() > r.nodes().get("C2").y());
+  }
+
+  @Test
+  void parallelEdgesCollapseToOneConstraint() { // LAY-22/g, /p: any flat edge makes the pair flat, else the longest wins
+    LayoutResult flat = run(ab().edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "A", "B").withMinLength(0))
+        .build());
+    assertEquals(flat.nodes().get("A").y(), flat.nodes().get("B").y(), 1e-9);
+    LayoutResult one = run(ab().edge(EdgeSpec.of("1", "A", "B")).build());
+    LayoutResult longer = run(ab().edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "A", "B").withMinLength(2))
+        .build());
+    assertTrue(longer.nodes().get("B").y() > one.nodes().get("B").y());
+    LayoutResult opposite = run(ab().edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "B", "A")).build());
+    assertEquals(one.nodes().get("B").y() - one.nodes().get("A").y(),
+        Math.abs(opposite.nodes().get("B").y() - opposite.nodes().get("A").y()), 1e-9);
+  }
+
+  @Test
+  void ranksFollowCreationOrderAndChildrenAlignUnderTheirParent() { // LAY-19/a, LAY-20/b
+    LayoutGraph g = LayoutGraph.builder().node("P", 40, 48).node("X", 40, 48).node("Y", 40, 48)
+        .edge(EdgeSpec.of("1", "P", "Y")).edge(EdgeSpec.of("2", "P", "X")).build();
+    LayoutResult r = run(g);
+    assertTrue(r.nodes().get("X").x() < r.nodes().get("Y").x()); // creation order, not edge order
+    LayoutGraph chain = LayoutGraph.builder().node("A", 40, 48).node("B", 90, 48).node("C", 60, 48)
+        .edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "B", "C")).build();
+    LayoutResult c = run(chain);
+    assertEquals(c.nodes().get("A").centerX(), c.nodes().get("B").centerX(), 0.6);
+    assertEquals(c.nodes().get("B").centerX(), c.nodes().get("C").centerX(), 0.6);
+  }
 }
