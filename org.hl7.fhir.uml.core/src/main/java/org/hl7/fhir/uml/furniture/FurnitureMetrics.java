@@ -38,9 +38,15 @@ package org.hl7.fhir.uml.furniture;
  * @param legendAlignHonoured whether {@code legend left/right} moves the legend; the oracle
  *     ignores it on sequence diagrams (the box stays centred) and honours it on graph diagrams
  * @param legendSideMargin distance of a left or right legend from the frame edge when honoured
+ * @param sidePad space kept on each side of a title or caption that is wider than the body (15, JSON and YAML 20)
  */
 public record FurnitureMetrics(double inset, double frameTrim, double widthTrail,
-    double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin) {
+    double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin, double sidePad) {
+
+  public FurnitureMetrics(double inset, double frameTrim, double widthTrail, double bodyBottomGap,
+      boolean legendAlignHonoured, double legendSideMargin) {
+    this(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, 15);
+  }
 
   /** Sequence diagrams (DEF-08 a, b; DEF-19 h). */
   public static final FurnitureMetrics SEQUENCE =
@@ -48,4 +54,7 @@ public record FurnitureMetrics(double inset, double frameTrim, double widthTrail
 
   /** Class, description, state and activity diagrams (DEF-08 c; corpus legends). */
   public static final FurnitureMetrics GRAPH = new FurnitureMetrics(0, 7, 7, 6, true, 12);
+
+  /** JSON and YAML diagrams (JSN-01/n, JSN-02/k): title at x = 20 over a frame 40 wider than it, body shifted 37.488. */
+  public static final FurnitureMetrics DATA = new FurnitureMetrics(10, 1, 2, 6, false, 0, 20);
 }
