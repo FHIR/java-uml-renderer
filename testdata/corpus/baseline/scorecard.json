@@ -1764,11 +1764,11 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhir-patient-correction/input/images-source/use-case-5.plantuml": {
@@ -1819,11 +1819,11 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhir-radiation-dose-summary-ig/input/images-source/seq-simplified.plantuml": {
@@ -2545,22 +2545,22 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhircast-docs/input/images-source/ContentExchangeBasic.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhircast-docs/input/images-source/ContentExchangeClosure.plantuml": {
@@ -2578,22 +2578,22 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhircast-docs/input/images-source/ContentExchangeShareContent.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "HL7/fhircast-docs/input/images-source/DeniedSubscriptionSequence.plantuml": {
@@ -5504,22 +5504,22 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "IHE/pharm-mm/input/images-source/presc-use-case-2.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "IHE/pharm-mm/input/images-source/scheduledAdministrationworkflowmma.plantuml": {
@@ -6483,55 +6483,55 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_read_pat.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_read_smartonfhir_hcp_option.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_read_smartonfhir_pat_option.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_write_hcp.plantuml": {
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "ehealthsuisse/ch-epr-fhir/input/images-source/3_02_write_tcu.plantuml": {
@@ -6978,11 +6978,11 @@
    "diagramType": "SEQUENCE",
    "family": "RULE",
    "images": 1,
-   "level": 1,
+   "level": 3,
    "rendered": true,
    "t0": true,
    "t1": true,
-   "t2": false,
+   "t2": true,
    "t3": true
   },
   "euridice-org/eu-health-data-api/input/images-source/resource-transactions-sequence.plantuml": {
@@ -9976,7 +9976,7 @@
   "rendered": 903,
   "t0": 905,
   "t1": 896,
-  "t2": 769,
+  "t2": 783,
   "t3": 905
  }
 }
