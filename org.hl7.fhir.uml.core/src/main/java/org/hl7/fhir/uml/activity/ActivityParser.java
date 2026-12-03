@@ -84,6 +84,8 @@ public final class ActivityParser {
       "^(floating\\s+)?note\\s*(left|right)?\\s*(#\\S+)?\\s*(?::(.*))?$", Pattern.CASE_INSENSITIVE);
   private static final Pattern ARROW = Pattern.compile("^-+(?:\\[([^\\]]*)\\])?-*>(.*)$");
   private static final Pattern DEPRECATED_COLOR = Pattern.compile("^#([^:;\\s]+)(:.*)$");
+  private static final Pattern ACTOR_SHORTHAND = Pattern
+      .compile("^:[^:;]+:/?(?:\\s+(?:as\\s|<<|#|[-.<*+^]).*)?$");
   private static final Pattern CONNECTOR = Pattern.compile("^\\(([^*()\\s][^()]*)\\)$");
   private static final Pattern STEREO = Pattern.compile("<<(.*?)>>");
   private static final Pattern LANE_NUMERIC = Pattern.compile("^\\|+\\s*\\d*\\s*\\|+$");
@@ -141,22 +143,31 @@ public final class ActivityParser {
 
   /** True when some statement is one only an activity diagram has. */
   static boolean decides(List<SourceLine> lines) {
+    boolean actionEnd = false;
+    for (SourceLine sl : lines) {
+      if (sl.text().strip().endsWith(";")) {
+        actionEnd = true;
+        break;
+      }
+    }
     for (SourceLine sl : lines) {
       String t = sl.text().strip();
       if (t.isEmpty()) {
         continue;
       }
-      if (deciding(t)) {
+      if (deciding(t, actionEnd)) {
         return true;
       }
     }
     return false;
   }
 
-  private static boolean deciding(String t) {
+  private static boolean deciding(String t, boolean actionEnd) {
     char c = t.charAt(0);
     if (c == ':') {
-      return true;
+      // ":Name:" with an alias, a stereotype, a colour or an arrow is a use case actor when no line ends an action
+      // with ';' (decision 0800)
+      return actionEnd || t.indexOf(';') >= 0 || !ACTOR_SHORTHAND.matcher(t).matches();
     }
     String l = t.toLowerCase(Locale.ROOT);
     if (l.equals("start") || l.equals("stop") || l.equals("detach") || l.equals("kill")

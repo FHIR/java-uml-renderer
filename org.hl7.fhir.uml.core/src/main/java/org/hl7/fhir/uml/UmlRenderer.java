@@ -32,6 +32,8 @@ import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
+import org.hl7.fhir.uml.graph.description.DescriptionParseResult;
+import org.hl7.fhir.uml.graph.description.DescriptionParser;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParseResult;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityParser;
 import org.hl7.fhir.uml.graph.state.StateParseResult;
@@ -180,13 +182,15 @@ public final class UmlRenderer {
         }
       }
       case ERROR -> {
-        if (!classBlock(pr, blockLimits, block, issues, true) && !graphBlock(pr, blockLimits, block, issues)) {
+        if (!descriptionBlock(pr, blockLimits, block, issues) && !classBlock(pr, blockLimits, block, issues, true)
+            && !graphBlock(pr, blockLimits, block, issues)) {
           issues.addAll(r.issues());
         }
       }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
-        if (classBlock(pr, blockLimits, block, issues, false) || graphBlock(pr, blockLimits, block, issues)) {
+        if (descriptionBlock(pr, blockLimits, block, issues) || classBlock(pr, blockLimits, block, issues, false)
+            || graphBlock(pr, blockLimits, block, issues)) {
           return;
         }
         issues.add(Issue.error(block.file(), block.startLine(),
@@ -218,6 +222,25 @@ public final class UmlRenderer {
     if (!r.hasErrors()) {
       images.add(new RenderedImage(name.fileName(0), r.svg()));
     }
+  }
+
+  /**
+   * Description diagrams (component, deployment, use case) are parsed (decision 0800) but not drawn yet. Offered
+   * before the class parser, which also accepts some of their syntax. Returns true when the block is a description
+   * diagram, with the parse error or the "not yet supported" error added to {@code issues}.
+   */
+  private static boolean descriptionBlock(PreprocessResult pr, Limits lim, SourceBlock block, List<Issue> issues) {
+    DescriptionParseResult d = DescriptionParser.parse(pr, lim);
+    switch (d.outcome()) {
+      case DESCRIPTION -> issues.add(Issue.error(block.file(), block.startLine(),
+          "Component, deployment and use case diagrams are not yet supported (the diagram was read but cannot be "
+              + "drawn yet)"));
+      case ERROR -> issues.addAll(d.issues());
+      default -> {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**

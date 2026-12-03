@@ -31,6 +31,7 @@ Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked
 The CLS rows that describe syntax (CLS-01 to CLS-24 and CLS-29) are `In progress` as of WP-3.7: the class parser and model agree with the oracle on every class probe and every corpus class file ([decision 0600](decisions/0600-class-parser-and-model.md)); layout and drawing are not built, so the renderer reports class diagrams as not yet supported.
 
 The STA-01 to STA-07 and ACO-01 to ACO-04 rows are `In progress` as of WP-4.6 and WP-4.7: the state parser and the legacy-activity (`(*)`) parser agree with the oracle on every probe and corpus file of their kind ([decision 0900](decisions/0900-state-parser-and-model.md), [decision 0901](decisions/0901-legacy-activity-parser-and-model.md), dispatch in [decision 0902](decisions/0902-state-and-legacy-dispatch.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported (the three quoted-arrow files keep the placeholder drawing of decision 0320).
+The CMP rows are `In progress` as of WP-4.3/4.4: the description parser and model agree with the oracle on every description probe and corpus file, and the shape library reproduces the stored outlines ([decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md)); layout and drawing are not built, so the renderer reports these diagrams as not yet supported.
 
 Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
 
@@ -253,23 +254,23 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| CMP-01 | `agent` | 117 / 43 | The most-used element here. | P0 | Spec |
-| CMP-02 | `rectangle` (also as container) | 85 / 36 | — | P0 | Spec |
-| CMP-03 | `component` and `[Name]` shorthand; `skinparam componentStyle` (`uml1`, `uml2`, `rectangle`) | 25 / 17, shorthand within ~80; 21 / 14 | — | P0 | Spec |
-| CMP-04 | `package`, `node`, `cloud`, `folder`, `frame`, `database`, `card`, `storage`, `artifact`, `file`, `collections`, `queue`, `stack`, `hexagon`, `person`, `label` | package 36/21, node 22/12, cloud 17/13, card 14/5, storage 9/3, database 8/7, artifact 8/5, file 5/3, others ≤3 | Each has its own outline. | P0–P2 | Spec |
-| CMP-05 | Nested containers, any depth | ~62 | Needs compound-graph layout. The hardest layout feature. | P0 | Spec |
-| CMP-06 | `actor` and `:Name:` shorthand; `actorStyle` | 30 / 13; 27 / 8 | — | P0 | Spec |
-| CMP-07 | `usecase` and `(Name)` shorthand | 37 / 12 | — | P0 | Spec |
-| CMP-08 | `interface` and `()` shorthand | 3 / 3, ~6 | — | P2 | Spec |
-| CMP-09 | `port`, `portin`, `portout` | ~2 / 2 | — | P2 | Spec |
-| CMP-10 | Edges: `-->`, `..>`, `--`, `-(0)-`, labels, direction hints, hidden, length, colour/style | hints 75 + 7, hidden 41, styling 20 | Shared with CLS-09…16. | P0 | Spec |
-| CMP-11 | Edges to and from containers | — | Clipped at the container border. | P1 | Spec |
-| CMP-12 | `left to right direction` | 38 + 23 | Nearly every use-case diagram. | P0 | Spec |
-| CMP-13 | Notes | 20 + 4 | — | P1 | Spec |
-| CMP-14 | `together { … }` | 8 / 4 | — | P2 | Spec |
-| CMP-15 | Sprites and icons inside elements | 6 definitions | See TXT-15. | P2 | Spec |
-| CMP-16 | ArchiMate elements (`archimate #color "x" <<type>>`) | ~8 / 2 | Tied to the stdlib decision (D6). | P2 | Spec |
-| CMP-17 | `skinparam rectangle/component/usecase/agent { … }`, `roundCorner` | 32/18, —, 14/6, —; 100/10 | — | P0 | Spec |
+| CMP-01 | `agent` | 117 / 43 | The most-used element here. | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-02 | `rectangle` (also as container) | 85 / 36 | — | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-03 | `component` and `[Name]` shorthand; `skinparam componentStyle` (`uml1`, `uml2`, `rectangle`) | 25 / 17, shorthand within ~80; 21 / 14 | — | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-04 | `package`, `node`, `cloud`, `folder`, `frame`, `database`, `card`, `storage`, `artifact`, `file`, `collections`, `queue`, `stack`, `hexagon`, `person`, `label` | package 36/21, node 22/12, cloud 17/13, card 14/5, storage 9/3, database 8/7, artifact 8/5, file 5/3, others ≤3 | Each has its own outline. | P0–P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-05 | Nested containers, any depth | ~62 | Needs compound-graph layout. The hardest layout feature. | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-06 | `actor` and `:Name:` shorthand; `actorStyle` | 30 / 13; 27 / 8 | — | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-07 | `usecase` and `(Name)` shorthand | 37 / 12 | — | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-08 | `interface` and `()` shorthand | 3 / 3, ~6 | — | P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-09 | `port`, `portin`, `portout` | ~2 / 2 | — | P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-10 | Edges: `-->`, `..>`, `--`, `-(0)-`, labels, direction hints, hidden, length, colour/style | hints 75 + 7, hidden 41, styling 20 | Shared with CLS-09…16. | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-11 | Edges to and from containers | — | Clipped at the container border. | P1 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-12 | `left to right direction` | 38 + 23 | Nearly every use-case diagram. | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-13 | Notes | 20 + 4 | — | P1 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-14 | `together { … }` | 8 / 4 | — | P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-15 | Sprites and icons inside elements | 6 definitions | See TXT-15. | P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-16 | ArchiMate elements (`archimate #color "x" <<type>>`) | ~8 / 2 | Tied to the stdlib decision (D6). | P2 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
+| CMP-17 | `skinparam rectangle/component/usecase/agent { … }`, `roundCorner` | 32/18, —, 14/6, —; 100/10 | — | P0 | In progress (parser, model and shapes built in WP-4.3/4.4, [decision 0800](decisions/0800-description-parser-and-model.md), [0801](decisions/0801-description-shape-library.md); not laid out or drawn yet) |
 
 ## 10. State diagrams — 14 files, 16 repos (M4)
 
