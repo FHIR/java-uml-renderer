@@ -158,6 +158,37 @@ class ArchimateSpritesTest(unittest.TestCase):
         self.assertEqual(len([r for r in rows if r[0] == "@alias"]), 8)
 
 
+class ArchimatePumlTest(unittest.TestCase):
+    def test_file_list_is_closed(self):
+        import gen_archimate_puml as G
+        self.assertEqual(len(G.EXPECTED), 9)
+        self.assertIn("Archimate.puml", G.EXPECTED)
+        self.assertIn("themes/shared_style.puml", G.EXPECTED)
+        self.assertEqual(sorted(G.EXPECTED), sorted(set(G.EXPECTED)))
+
+    def test_index_lists_sorted_paths_after_a_comment(self):
+        import gen_archimate_puml as G
+        text = G.index_bytes(["b/x.puml", "A.puml"]).decode()
+        lines = text.splitlines()
+        self.assertTrue(lines[0].startswith("# "))
+        self.assertEqual(lines[1:], ["A.puml", "b/x.puml"])
+
+    def test_checkout_matches_committed_resources(self):
+        import gen_archimate_puml as G
+        checkout = os.environ.get(G.ENV_VAR) or G.DEFAULT_CHECKOUT
+        if not os.path.isdir(checkout):
+            self.skipTest("no Archimate-PlantUML checkout")
+        C.verify_checkout(checkout, G.PINNED_COMMIT, [G.SOURCE_DIR, G.LICENSE_FILE])
+        files, lock = G.build(checkout)
+        self.assertEqual(lock, C.read_bytes(G.LOCK_PATH))
+        self.assertEqual(G.existing_files(), sorted(files))
+        for rel, data in files.items():
+            self.assertEqual(data, C.read_bytes(os.path.join(G.RESOURCE_DIR, *rel.split("/"))), rel)
+        # verbatim: the library files are the upstream blobs, byte for byte
+        for rel in G.EXPECTED:
+            self.assertEqual(files[rel], C.blob_bytes(checkout, G.PINNED_COMMIT, G.SOURCE_DIR + "/" + rel))
+
+
 class BlobTest(unittest.TestCase):
     """Generators read the pinned commit's blobs, so a working tree that git status does not show cannot leak in."""
 

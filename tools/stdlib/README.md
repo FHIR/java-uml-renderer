@@ -48,6 +48,24 @@ python3 tools/stdlib/gen_archimate_sprites.py --check    # read-only: checkout a
 - **Lock file:** `lock/archimate-sprites.lock.json`: commit, SHA-256 of each consumed SVG, the alias table, SHA-256
   of the resource. Reruns are byte-identical.
 
+## Archimate library files (WP-5.6)
+
+```sh
+python3 tools/stdlib/gen_archimate_puml.py            # generate
+python3 tools/stdlib/gen_archimate_puml.py --check    # read-only: checkout at pin, outputs match, nothing written
+```
+
+- **Upstream:** the same Archimate-PlantUML checkout and pin as the sprites (MIT). Only
+  `dist/plantuml-stdlib/stdlib/archimate/*.puml` and `themes/*.puml` are read, as the pinned commit's blobs. The
+  repository's root-level `Archimate.puml` (a stub that includes a URL), the README and `_examples_/` are not used.
+- **Output:** `org/hl7/fhir/uml/preproc/stdlib/archimate/`: the 9 library files **byte for byte** (so
+  `!include <archimate/Archimate>` runs the upstream macros through the preprocessor's macro subset), plus
+  `index.txt`, the sorted list of those files that `StandardLibrary` reads because a class path cannot be listed.
+  The directory is replaced as a whole; a file that is not in the generator's list fails the run.
+- **Lock file:** `lock/archimate-puml.lock.json`: commit, SHA-256 of each source and output, the index.
+- `ArchimateVersion()` therefore says `3.2.1` (the constant inside the v3.2.3 file); the oracle's own copy says `3.2.2`
+  ([decision 1313](../../docs/decisions/1313-stdlib-spec.md) item 5).
+
 ## Tests
 
 ```sh

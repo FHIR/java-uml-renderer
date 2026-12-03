@@ -1,0 +1,39 @@
+{
+  "file_count": 9,
+  "generator": "tools/stdlib/gen_archimate_puml.py",
+  "index": {
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/index.txt": "ff75a2af6eeada2009bec3d7817d4bd390d813d3b5b890a8c13b57cfd78caeeb"
+  },
+  "outputs": {
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/Archimate.puml": "e873ecbfd8ea3ffaa9a28a5cd6185eb3df17d71bc69ab7ff78a154b5121fc38c",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/ArchimateSequenceDiagramSupport.puml": "fa56bc836c2c1861788f7d732ee1ca113f2058ee1432bf5f05994080a47694a6",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/ArchimateSprites.puml": "29f16edb696fe7e65c518ba9bd7ae639601b60a2e25225dab856de0c94a04fb4",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/puml-theme-archimate-alternate.puml": "ddbf8d916e4ec81120ca694603d8a6efad519f02faaaa960ff3f3ffc25b13b5f",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/puml-theme-archimate-handwriting.puml": "cdca326fde3a00bc02f7c37050ea662ea35ceb601190b076135d211f04752e7d",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/puml-theme-archimate-lowsaturation.puml": "2f6383bd3c6692ea7c808a80b75ef70116b94968ff10d7acb98a1a959733c648",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/puml-theme-archimate-saturated.puml": "cc924ef31427adf45a68b7287e87dc48cec1cef25215dcc60e85bff83f0a2c69",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/puml-theme-archimate-standard.puml": "ed0cdcfe73276db89786775005fb5f634cbb96640d93ae2492e847caf08e56e8",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/preproc/stdlib/archimate/themes/shared_style.puml": "4be279f70bc92dc19ac3a7934642a1e2223516f3cde4821565c7b83d3bd1445f"
+  },
+  "sources": {
+    "Archimate.puml": "e873ecbfd8ea3ffaa9a28a5cd6185eb3df17d71bc69ab7ff78a154b5121fc38c",
+    "ArchimateSequenceDiagramSupport.puml": "fa56bc836c2c1861788f7d732ee1ca113f2058ee1432bf5f05994080a47694a6",
+    "ArchimateSprites.puml": "29f16edb696fe7e65c518ba9bd7ae639601b60a2e25225dab856de0c94a04fb4",
+    "themes/puml-theme-archimate-alternate.puml": "ddbf8d916e4ec81120ca694603d8a6efad519f02faaaa960ff3f3ffc25b13b5f",
+    "themes/puml-theme-archimate-handwriting.puml": "cdca326fde3a00bc02f7c37050ea662ea35ceb601190b076135d211f04752e7d",
+    "themes/puml-theme-archimate-lowsaturation.puml": "2f6383bd3c6692ea7c808a80b75ef70116b94968ff10d7acb98a1a959733c648",
+    "themes/puml-theme-archimate-saturated.puml": "cc924ef31427adf45a68b7287e87dc48cec1cef25215dcc60e85bff83f0a2c69",
+    "themes/puml-theme-archimate-standard.puml": "ed0cdcfe73276db89786775005fb5f634cbb96640d93ae2492e847caf08e56e8",
+    "themes/shared_style.puml": "4be279f70bc92dc19ac3a7934642a1e2223516f3cde4821565c7b83d3bd1445f"
+  },
+  "upstream": {
+    "commit": "12f7a140bdd4d9f82ec730b8ac51f2294e45f53e",
+    "license": {
+      "file": "LICENSE",
+      "scope": "the library files under dist/plantuml-stdlib/stdlib/archimate",
+      "sha256": "cbca6165b618433550f518b08c5dc7a08a46ce033863eb1ba2de8b43e4601900",
+      "spdx": "MIT"
+    },
+    "url": "https://github.com/plantuml-stdlib/Archimate-PlantUML"
+  }
+}
