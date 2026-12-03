@@ -9,7 +9,6 @@ files are not used) and writes:
 
 Usage: see tools/stdlib/README.md. Standard library only. Output is byte-identical on rerun.
 """
-import glob
 import os
 import sys
 
@@ -37,13 +36,14 @@ FORMAT_DOC = [
 
 def build(checkout):
     """Return (resource bytes, lock bytes) for the checkout, which must already be verified."""
-    svgs = sorted(glob.glob(os.path.join(checkout, "svg", "*.svg")))
+    # the bytes come from the pinned commit's blobs, not from the working tree (which may differ unseen)
+    svgs = C.list_blobs(checkout, PINNED_COMMIT, "svg", ".svg")
     if not svgs:
-        raise C.StdlibError("no svg/*.svg under %s" % checkout)
+        raise C.StdlibError("no svg/*.svg in %s at %s" % (checkout, PINNED_COMMIT))
     rows, sources = [], {}
     for path in svgs:
         name = os.path.basename(path)[:-4]
-        data = C.read_bytes(path)
+        data = C.blob_bytes(checkout, PINNED_COMMIT, path)
         try:
             view_box, d = C.svg_to_icon(data, drop_negative_translate=True)
         except C.StdlibError as e:
@@ -60,7 +60,7 @@ def build(checkout):
             "license": {
                 "spdx": LICENSE_SPDX,
                 "file": LICENSE_FILE,
-                "sha256": C.sha256_file(os.path.join(checkout, LICENSE_FILE)),
+                "sha256": C.sha256_bytes(C.blob_bytes(checkout, PINNED_COMMIT, LICENSE_FILE)),
                 "scope": "icons (svg/) only; the SIL OFL font files are not used",
             },
         },

@@ -139,5 +139,9 @@ class TextSuiteTest {
     }
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+    // the snapshots may be approved after a change; the score of the probes still may not fall (decision 1317)
+    assertTrue(total(run, "t0") >= t0, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= t1, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= t2, "T2 " + run.scorecard().totals());
   }
 }

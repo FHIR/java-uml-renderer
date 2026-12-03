@@ -46,7 +46,7 @@ here until the owners socialise a complete pass (D14). See
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py`, `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor |
-| `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py` (`--check` is read-only); see its `README.md`. Material/Archimate generators planned (WP-5.6) |
+| `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py` (`--check` is read-only; both read the pinned commit's blobs); see its `README.md`. Material generator planned (WP-5.6) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
 | `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI, conformance tooling (see plan §6.1) |

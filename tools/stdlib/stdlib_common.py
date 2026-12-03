@@ -89,6 +89,24 @@ def verify_checkout(checkout, commit, paths):
         raise StdlibError("checkout %s has local changes under %s:\n%s" % (checkout, " ".join(paths), dirty))
 
 
+def list_blobs(checkout, commit, directory, suffix):
+    """Sorted paths (relative to the repository root) of the files under `directory` in `commit`'s tree."""
+    out = _git(checkout, "ls-tree", "-r", "--name-only", commit, "--", directory)
+    return sorted(p for p in out.splitlines() if p.endswith(suffix) and p.startswith(directory.rstrip("/") + "/"))
+
+
+def blob_bytes(checkout, commit, path):
+    """The bytes of `path` as committed in `commit`: what a generator consumes, whatever the working tree holds."""
+    try:
+        r = subprocess.run(["git", "-C", checkout, "cat-file", "blob", "%s:%s" % (commit, path)],
+                           capture_output=True)
+    except FileNotFoundError:
+        raise StdlibError("git is not on the path")
+    if r.returncode != 0:
+        raise StdlibError("no %s at %s in %s: %s" % (path, commit, checkout, r.stderr.decode(errors="replace").strip()))
+    return r.stdout
+
+
 # ---------------------------------------------------------------- lock file
 
 def lock_bytes(lock):

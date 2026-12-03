@@ -9,7 +9,6 @@ at the pinned commit (MIT) and writes:
 
 Usage: see tools/stdlib/README.md. Standard library only. Output is byte-identical on rerun.
 """
-import glob
 import math
 import os
 import re
@@ -125,13 +124,14 @@ def convert(data):
 
 def build(checkout):
     """Return (resource bytes, lock bytes) for the checkout, which must already be verified."""
-    files = sorted(glob.glob(os.path.join(checkout, *SPRITE_DIR.split("/"), "*.svg")))
+    # the bytes come from the pinned commit's blobs, not from the working tree (which may differ unseen)
+    files = C.list_blobs(checkout, PINNED_COMMIT, SPRITE_DIR, ".svg")
     if len(files) != EXPECTED_SPRITES:
         raise C.StdlibError("expected %d sprite files, found %d" % (EXPECTED_SPRITES, len(files)))
     rows, sources = [], {}
     for path in files:
         name = os.path.basename(path)[:-4]
-        data = C.read_bytes(path)
+        data = C.blob_bytes(checkout, PINNED_COMMIT, path)
         try:
             w, h, svg = convert(data)
         except (C.StdlibError, ET.ParseError) as e:
@@ -153,7 +153,7 @@ def build(checkout):
             "license": {
                 "spdx": LICENSE_SPDX,
                 "file": LICENSE_FILE,
-                "sha256": C.sha256_file(os.path.join(checkout, LICENSE_FILE)),
+                "sha256": C.sha256_bytes(C.blob_bytes(checkout, PINNED_COMMIT, LICENSE_FILE)),
                 "scope": "the sprite SVGs under " + SPRITE_DIR,
             },
         },

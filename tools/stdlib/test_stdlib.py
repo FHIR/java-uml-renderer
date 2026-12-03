@@ -158,5 +158,34 @@ class ArchimateSpritesTest(unittest.TestCase):
         self.assertEqual(len([r for r in rows if r[0] == "@alias"]), 8)
 
 
+class BlobTest(unittest.TestCase):
+    """Generators read the pinned commit's blobs, so a working tree that git status does not show cannot leak in."""
+
+    def test_blobs_ignore_a_hidden_working_tree_change(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*a):
+                subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid"] + list(a),
+                               check=True, capture_output=True)
+            git("init", "--quiet")
+            os.makedirs(os.path.join(repo, "svg"))
+            with open(os.path.join(repo, "svg", "a.svg"), "wb") as f:
+                f.write(b"committed")
+            with open(os.path.join(repo, "svg", "b.txt"), "wb") as f:
+                f.write(b"other")
+            git("add", ".")
+            git("commit", "--quiet", "-m", "x")
+            commit = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True,
+                                    text=True).stdout.strip()
+            git("update-index", "--assume-unchanged", "svg/a.svg")
+            with open(os.path.join(repo, "svg", "a.svg"), "wb") as f:
+                f.write(b"edited")
+            self.assertEqual(C.list_blobs(repo, commit, "svg", ".svg"), ["svg/a.svg"])
+            self.assertEqual(C.blob_bytes(repo, commit, "svg/a.svg"), b"committed")
+            with self.assertRaises(C.StdlibError):
+                C.blob_bytes(repo, commit, "svg/missing.svg")
+
+
 if __name__ == "__main__":
     unittest.main()
