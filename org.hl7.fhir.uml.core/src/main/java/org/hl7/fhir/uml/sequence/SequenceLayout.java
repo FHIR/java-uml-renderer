@@ -534,7 +534,8 @@ final class SequenceLayout {
   }
 
   private void walk(List<Item> items, Placed.Frame frame, int depth) {
-    for (Item it : items) {
+    for (int ix = 0; ix < items.size(); ix++) {
+      Item it = items.get(ix);
       checkBudget();
       if (it instanceof Item.Message m) {
         message(m, frame);
@@ -550,7 +551,18 @@ final class SequenceLayout {
           }
         }
       } else if (it instanceof Item.Note nt) {
+        // a 'note right of P' that an 'activate P' follows sits beside the bar the activation opens at the last
+        // message row (corpus fhircast ContentExchange*)
+        noteBarFollows = false;
+        for (int k = ix + 1; k < items.size() && nt.participants().size() == 1
+            && items.get(k) instanceof Item.Lifecycle lc && lc.action() != LifecycleAction.CREATE; k++) {
+          if (lc.action() == LifecycleAction.ACTIVATE && nt.participants().get(0).equals(lc.participant())) {
+            noteBarFollows = true;
+            break;
+          }
+        }
         note(nt, frame);
+        noteBarFollows = false;
       } else if (it instanceof Item.Group g) {
         if (depth >= MAX_DEPTH) {
           for (Item.Branch b : g.branches()) {
@@ -865,7 +877,8 @@ final class SequenceLayout {
       double x0off = pm.srcLevel > 0 ? 5 * pm.srcLevel : 0;
       double loop = 42 + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel);
       double need = Math.max(x0off + loop + 8,
-          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7);
+          x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7
+              + (w > 0 ? (pm.number != null ? 4 : 2) * pad : 0));
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
         need = Math.max(50, w + 14 + 5 * pm.srcLevel);
@@ -1141,6 +1154,8 @@ final class SequenceLayout {
 
   // ---- notes
 
+  private boolean noteBarFollows;
+
   private void note(Item.Note it, Placed.Frame frame) {
     NoteSpec ns = new NoteSpec();
     ns.item = it;
@@ -1252,6 +1267,9 @@ final class SequenceLayout {
     // level of activation to the right edge of bar
     if (it.position() == Item.NotePosition.RIGHT || it.position() == Item.NotePosition.LEFT) {
       ns.level = stacks.get(ns.i1).size();
+      if (noteBarFollows && it.position() == Item.NotePosition.RIGHT) {
+        ns.level++;
+      }
     }
     noteSpecs.add(ns);
     if (frame != null) {
@@ -1357,8 +1375,8 @@ final class SequenceLayout {
       }
       boolean first0 = f.elseLines.isEmpty() && f.elseTexts.isEmpty();
       first = false;
-      if (!br.items().isEmpty() || first0) {
-        // the first branch always moves down 2N, even an empty one (decision 0100)
+      if (!br.items().isEmpty() || first0 || (pad > 0 && !f.elseLines.isEmpty())) {
+        // the first branch always moves down 2N, even an empty one (decision 0100); an empty last 'else' too
         cur += 2 * pad;
       }
       walk(br.items(), f, depth + 1);
@@ -1591,13 +1609,15 @@ final class SequenceLayout {
       if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
         double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
+        double tail = 30.5;
         if (ns.afterSelfLoop == 1) {
+          tail = 23.5; // a note after a self message clears the next lifeline by 7 less (corpus authorization-consent)
           start = 55;
           if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
             start = Math.max(start, 7 + 5 * ns.selfMsg.srcLevel + ns.selfMsg.labelWidth + 12);
           }
         }
-        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + 30.5);
+        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + tail);
       }
     }
     List<Constraint> cs = new ArrayList<>(constraints);
@@ -2032,6 +2052,12 @@ final class SequenceLayout {
           }
         }
         rightTerm = Math.max(rightTerm, messageMaxX(m, false) + 16);
+        if (m.self && !m.reversed && !m.hidden && m.label != null && m.fromIndex == n - 1 && m.srcLevel == 0
+            && m.srcLevelAfter == 0 && barOpenedInside(f, m.fromIndex)) {
+          // a bar of the participant opened inside the frame moves the right end of its bar-less self labels 5
+          // (corpus fhircast ContentExchangeBasic, fhir-patient-correction use-case-4)
+          rightTerm = Math.max(rightTerm, m.labelX + m.labelWidth + 21 + pad);
+        }
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
         // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
