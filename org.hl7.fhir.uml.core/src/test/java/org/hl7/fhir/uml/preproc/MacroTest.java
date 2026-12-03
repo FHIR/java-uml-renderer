@@ -221,6 +221,218 @@ class MacroTest {
     }
   }
 
+  // ------------------------------------------------------------------ budgets across blocks, time and volume
+
+  private static String callTree(int levels) {
+    StringBuilder sb = new StringBuilder("!procedure P0()\n!endprocedure\n");
+    for (int i = 1; i <= levels; i++) {
+      sb.append("!procedure P").append(i).append("()\nP").append(i - 1).append("()\nP").append(i - 1)
+          .append("()\n!endprocedure\n");
+    }
+    return sb.append("P").append(levels).append("()").toString();
+  }
+
+  private static String repeat(String s, int n) {
+    return s.repeat(n);
+  }
+
+  @Test
+  void theStepBudgetIsForTheWholeSourceNotForEachBlock() {
+    // one block costs about 17,000 steps; three of them do not fit in a budget of 40,000
+    String block = "@startuml\n" + callTree(12) + "\n@enduml\n";
+    Limits limits = Limits.defaults().withMaxMacroSteps(40_000);
+    BlockSplitter.Result s = BlockSplitter.split(FILE, repeat(block, 30), limits);
+    Preprocessor p = new Preprocessor(FILE, IncludeResolver.none(), limits);
+    int failed = 0;
+    int firstFailure = -1;
+    for (int i = 0; i < s.blocks().size(); i++) {
+      PreprocessResult r = p.preprocess(s.blocks().get(i));
+      if (r.hasErrors()) {
+        failed++;
+        firstFailure = firstFailure < 0 ? i : firstFailure;
+        assertTrue(error(r).startsWith("The macros ran for more than 40000 steps"), error(r));
+      }
+    }
+    assertTrue(firstFailure >= 1 && firstFailure <= 4, "first failure at block " + firstFailure);
+    assertEquals(30 - firstFailure, failed, "every block after the budget is spent fails at once");
+  }
+
+  @Test
+  void manyBlocksOfAHeavyMacroAreStoppedQuickly() {
+    String heavy = "@startuml\n!function f($d)\n!if $d < 17\n!$a = f($d + 1)\n!$b = f($d + 1)\n!endif\n!return \"x\"\n"
+        + "!endfunction\n!$z = f(0)\nA -> B\n@enduml\n";
+    Limits limits = Limits.defaults();
+    BlockSplitter.Result s = BlockSplitter.split(FILE, repeat(heavy, 100), limits);
+    Preprocessor p = new Preprocessor(FILE, IncludeResolver.none(), limits);
+    long start = System.nanoTime();
+    int failed = 0;
+    for (var b : s.blocks()) {
+      failed += p.preprocess(b).hasErrors() ? 1 : 0;
+    }
+    assertTrue(failed >= 95, "failed " + failed);
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 20);
+  }
+
+  @Test
+  void copyingBigValuesIsChargedByTheirSize() {
+    // each call assigns a 60,000 character value four times: the copies, not only the calls, use up the budget
+    String big = "x".repeat(60_000);
+    String src = "!function f($d)\n!if $d < 16\n!$a = f($d + 1)\n!$b = f($d + 1)\n!endif\n"
+        + "!$c1 = \"" + big + "\"\n!$c2 = \"" + big + "\"\n!$c3 = \"" + big + "\"\n!$c4 = \"" + big + "\"\n"
+        + "!return \"x\"\n!endfunction\n!$z = f(0)";
+    long start = System.nanoTime();
+    PreprocessResult r = run(src);
+    assertTrue(error(r).startsWith("The macros ran for more than"), error(r));
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 8);
+  }
+
+  @Test
+  void theTimeBudgetStopsTheMacros() {
+    Limits limits = Limits.defaults().withMaxMacroDepth(100).withMaxMacroSteps(Integer.MAX_VALUE)
+        .withLayoutBudget(Duration.ofMillis(200));
+    BlockSplitter.Result s = BlockSplitter.split(FILE, "@startuml\n" + callTree(60) + "\n@enduml", limits);
+    long start = System.nanoTime();
+    PreprocessResult r = new Preprocessor(FILE, IncludeResolver.none(), limits).preprocess(s.blocks().get(0));
+    assertTrue(error(r).startsWith("The macros ran for longer than the time budget"), error(r));
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 5);
+    // a budget that began long ago is spent already: the first block that runs enough steps fails
+    Limits tiny = Limits.defaults().withLayoutBudget(Duration.ofMillis(1));
+    PreprocessResult late = new Preprocessor(FILE, IncludeResolver.none(), tiny, System.nanoTime() - 1_000_000_000L)
+        .preprocess(BlockSplitter.split(FILE, "@startuml\n" + callTree(12) + "\n@enduml", tiny).blocks().get(0));
+    assertTrue(error(late).startsWith("The macros ran for longer than the time budget"), error(late));
+  }
+
+  @Test
+  void theCharactersOfAllEmittedLinesAreBounded() {
+    String src = "!$s = \"" + "a".repeat(10_000) + "\"\n!procedure P()\n$s\n!endprocedure\n" + repeat("P()\n", 40);
+    PreprocessResult r = run(src, Limits.defaults().withMaxExpandedChars(200_000));
+    assertTrue(error(r).startsWith("The diagram is longer than 200000 characters after includes and macros"), error(r));
+    assertFalse(run(src).hasErrors());
+    // a procedure that emits a long line from a branching call tree cannot fill the heap either
+    String tree = "!$s = \"" + "b".repeat(60_000) + "\"\n!procedure t($d)\n!if $d < 20\nt($d + 1)\nt($d + 1)\n!else\n"
+        + "note \"$s\" as N\n!endif\n!endprocedure\nt(0)";
+    long start = System.nanoTime();
+    PreprocessResult big = run(tree);
+    assertTrue(big.hasErrors());
+    assertTrue(big.lines().stream().mapToLong(l -> l.text().length() + 1L).sum() <= Limits.defaults().maxExpandedChars());
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 20);
+  }
+
+  @Test
+  void aCallSuffixCannotPushALineOverTheLimit() {
+    String src = "!$s = \"" + "a".repeat(65_000) + "\"\n!procedure P()\n$s\n!endprocedure\nP()" + "b".repeat(1_000);
+    PreprocessResult r = run(src);
+    assertTrue(error(r).startsWith("A line is longer than 65536 characters"), error(r));
+    assertTrue(r.lines().stream().allMatch(l -> l.text().length() <= 65_536));
+  }
+
+  @Test
+  void aSubstitutionIsCheckedBeforeItIsBuilt() {
+    // the define would make a line of 40,000 x 9 characters: refused without building it
+    String src = "!define LONG " + "w".repeat(40_000) + "\nLONG LONG LONG LONG";
+    PreprocessResult r = run(src);
+    assertTrue(error(r).startsWith("A definition expands to more than 65536 characters"), error(r));
+  }
+
+  @Test
+  void unmatchedCallsInALongLineAreChargedNotQuadratic() {
+    String src = "!function f($a)\n!return $a\n!endfunction\n" + "f(".repeat(32_000) + "x";
+    long start = System.nanoTime();
+    PreprocessResult r = run(src);
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 8);
+    assertFalse(r.issues().stream().anyMatch(x -> x.message().startsWith("Internal error")), error(r));
+    // %name( too
+    String pct = "%upper(".repeat(9_000) + "x";
+    long start2 = System.nanoTime();
+    run(pct);
+    assertTrue(Duration.ofNanos(System.nanoTime() - start2).toSeconds() < 8);
+  }
+
+  @Test
+  void deeplyNestedExpressionsAreALimitErrorNotAStackOverflow() throws Exception {
+    String parens = "!$x = " + "(".repeat(20_000) + "1" + ")".repeat(20_000);
+    String calls = "!function f($a)\n!return $a\n!endfunction\n!$x = " + "f(".repeat(15_000) + "1" + ")".repeat(15_000);
+    String pct = "!$x = " + "%upper(".repeat(8_000) + "1" + ")".repeat(8_000);
+    for (String src : List.of(parens, calls, pct)) {
+      PreprocessResult[] out = new PreprocessResult[1];
+      // a small stack: the limit must come before the JVM's
+      Thread t = new Thread(null, () -> out[0] = run(src), "small-stack", 512 * 1024);
+      t.start();
+      t.join();
+      assertTrue(error(out[0]).startsWith("Expressions are nested more than"), error(out[0]));
+    }
+  }
+
+  @Test
+  void aRecursionWithExpressionsAtEveryLevelStillFitsTheStack() throws Exception {
+    // 60 nested calls, each evaluating a few nested expressions: a limit error or a result, never an internal error
+    String src = "!function f($n)\n!if $n == 0\n!return 0\n!endif\n!return (($n + (1 + (2 + 3)))) + f($n + -1)\n!endfunction\n"
+        + "!$x = f(60)\n$x";
+    PreprocessResult[] out = new PreprocessResult[1];
+    Thread t = new Thread(null, () -> out[0] = run(src), "small-stack", 512 * 1024);
+    t.start();
+    t.join();
+    assertFalse(out[0].issues().stream().anyMatch(x -> x.message().startsWith("Internal error")), error(out[0]));
+  }
+
+  // ------------------------------------------------------------------ expression details
+
+  @Test
+  void signedNumbersAddAndAnUnsetVariableIsNotEqualToAnything() {
+    assertEquals(List.of("1", "-5", "3"), texts(run("!$a = -2+3\n$a\n!$b = -2 + -3\n$b\n!$c = 5 + -2\n$c")));
+    assertEquals(List.of("no", "yes", "no", "yes"), texts(run("!if $u == $u\nyes\n!else\nno\n!endif\n"
+        + "!if $u != $u\nyes\n!endif\n!if $u == \"$u\"\nyes\n!else\nno\n!endif\n!if $u != 0\nyes\n!endif")));
+    // a number of more than 18 digits is a limit error, not text and not a wrapped value
+    String big = "999999999999999999";
+    assertEquals(List.of(big), texts(run("!$a = " + big + " + 0\n$a")));
+    assertEquals("A number is longer than 18 digits", error(run("!$a = " + big + " + 1")));
+    assertEquals(List.of("ab"), texts(run("!$a = \"" + big + "9\" + 1\n!$b = \"a\" + \"b\"\n$b")));
+  }
+
+  @Test
+  void theRightSideOfAndAndOrIsNotEvaluatedWhenTheLeftSideDecides() {
+    String defs = "!global $n = 0\n!function f()\n!global $n = $n + 1\n!return 1\n!endfunction\n";
+    assertEquals(List.of("0"), texts(run(defs + "!if %false() && f()\nyes\n!endif\n$n")));
+    assertEquals(List.of("yes", "0"), texts(run(defs + "!if %true() || f()\nyes\n!endif\n$n")));
+    assertEquals(List.of("yes", "1"), texts(run(defs + "!if %true() && f()\nyes\n!endif\n$n")));
+    assertEquals(List.of("yes", "1"), texts(run(defs + "!if %false() || f()\nyes\n!endif\n$n")));
+    assertEquals(List.of("0"), texts(run(defs + "!if %false() && (f() == 1 && f())\nyes\n!endif\n$n")));
+  }
+
+  @Test
+  void aStrayEndStatementWithMoreLettersDoesNotCloseABody() {
+    assertTrue(error(run("!procedure P()\nx\n!endprocedurex\nP()")).contains("is never closed"));
+    assertEquals(List.of("x"), texts(run("!procedure P()\nx\n!endprocedure\nP()")));
+  }
+
+  @Test
+  void anIncludeInsideAProcedureIsReadFromTheFileThatDefinedIt() {
+    List<String> asked = new java.util.ArrayList<>();
+    IncludeResolver resolver = (from, target) -> {
+      asked.add(from + " -> " + target);
+      return target.equals("lib.puml")
+          ? IncludeResolver.Result.found("sub/lib.puml", "!procedure P()\n!include other.puml\n!endprocedure")
+          : IncludeResolver.Result.found("sub/other.puml", "inner");
+    };
+    Limits limits = Limits.defaults();
+    BlockSplitter.Result s = BlockSplitter.split(FILE, "@startuml\n!include lib.puml\nP()\n@enduml", limits);
+    PreprocessResult r = new Preprocessor(FILE, resolver, limits).preprocess(s.blocks().get(0));
+    assertEquals(List.of("inner"), texts(r));
+    assertEquals(List.of(FILE + " -> lib.puml", "sub/lib.puml -> other.puml"), asked);
+  }
+
+  @Test
+  void aSourceNamedLikeALibraryFileIsNotTreatedAsOne() {
+    for (String name : List.of("<stdin>", "<archimate/Archimate.puml>", "<x>")) {
+      IncludeResolver resolver = (from, target) -> IncludeResolver.Result.found("inc.puml", "included");
+      Limits limits = Limits.defaults();
+      BlockSplitter.Result s = BlockSplitter.split(name, "@startuml\n!include inc.puml\n@enduml", limits);
+      PreprocessResult r = new Preprocessor(name, resolver, limits).preprocess(s.blocks().get(0));
+      assertFalse(r.hasErrors(), name + " " + error(r));
+      assertEquals(List.of("included"), texts(r), name);
+    }
+  }
+
   // ------------------------------------------------------------------ the standard library
 
   private static PreprocessResult include(String directive) {

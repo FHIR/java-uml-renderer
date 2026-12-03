@@ -49,9 +49,13 @@ final class StandardLibrary {
 
   private static final String RESOURCE_ROOT = "/org/hl7/fhir/uml/preproc/stdlib/";
   private static final Set<String> BUNDLED = Set.of("archimate");
-  private static final Set<String> RECOGNISED = Set.of("c4", "tupadr3", "awslib", "aws", "azure", "cloudinsight", "cicon",
-      "kubernetes", "logos", "osa", "office", "gcp", "elastic", "material", "edgy", "font-awesome", "font-awesome-5",
-      "devicons", "devicons2", "classy", "classy-c4", "azure-pu", "eip", "ionicons", "ibm");
+  /**
+   * The other libraries the reference tool's documentation page lists (plantuml.com/stdlib, read 2026-12-03), and the
+   * three of them the oracle was seen to accept (spec stdlib.md section 2). Only the wording of the refusal depends
+   * on this list: a library named here "is not supported", any other one is "unknown".
+   */
+  private static final Set<String> RECOGNISED = Set.of("c4", "tupadr3", "awslib", "aws", "azure", "cloudinsight",
+      "cloudogu", "edgy", "elastic", "kubernetes", "logos", "office", "osa", "material");
   private static final Map<String, List<String>> INDEX = new ConcurrentHashMap<>();
 
   private StandardLibrary() {
@@ -62,21 +66,18 @@ final class StandardLibrary {
     return target.startsWith("<");
   }
 
-  /** True if a file of this name came from {@link #resolve}. */
-  static boolean isLibraryFile(String name) {
-    return name.startsWith("<");
-  }
-
   /**
-   * Finds the file a library include names. {@code includingFile} matters only for a relative target written inside a
-   * library file, which is looked up in the same library.
+   * Finds the file a library include names. {@code includingFile} is the name of a standard library file the caller
+   * knows to be one (an earlier result of this method), or null for any other file; it matters only for a relative
+   * target, which is looked up in the same library.
    *
    * @return the file, or a refusal whose reason says what is wrong; never not-found
    */
   static IncludeResolver.Result resolve(String includingFile, String target) {
     String t = target.strip();
     if (!isLibraryTarget(t)) {
-      return resolveRelative(includingFile, t);
+      return includingFile == null ? IncludeResolver.Result.refused("only standard library files can be included "
+          + "from the standard library") : resolveRelative(includingFile, t);
     }
     if (!t.endsWith(">") || t.length() < 3) {
       return IncludeResolver.Result.refused("a standard library file is written <library/file>");
@@ -95,7 +96,7 @@ final class StandardLibrary {
   private static IncludeResolver.Result resolveRelative(String includingFile, String target) {
     // "<archimate/Archimate.puml>" includes "themes/shared_style.puml" from the same library
     int slash = includingFile.indexOf('/');
-    if (!isLibraryFile(includingFile) || slash < 0 || target.isEmpty() || target.startsWith("/")) {
+    if (slash < 0 || target.isEmpty() || target.startsWith("/")) {
       return IncludeResolver.Result.refused("only standard library files can be included from the standard library");
     }
     String lib = includingFile.substring(1, slash);

@@ -137,7 +137,7 @@ public final class UmlRenderer {
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    Preprocessor pre = new Preprocessor(name, resolver, lim);
+    Preprocessor pre = new Preprocessor(name, resolver, lim, start);
     for (int b = 0; b < split.blocks().size(); b++) {
       SourceBlock block = split.blocks().get(b);
       try {

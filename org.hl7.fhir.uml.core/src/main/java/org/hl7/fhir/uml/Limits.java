@@ -33,7 +33,7 @@ import java.util.Objects;
 public final class Limits {
 
   private static final Limits DEFAULTS = new Limits(1 << 20, 100_000, 20, 20_000, Duration.ofSeconds(30), 100,
-      32 << 20, 64, 1_000_000);
+      32 << 20, 64, 1_000_000, 4 << 20);
 
   private final int maxSourceChars;
   private final int maxExpandedLines;
@@ -44,9 +44,11 @@ public final class Limits {
   private final int maxOutputChars;
   private final int maxMacroDepth;
   private final int maxMacroSteps;
+  private final int maxExpandedChars;
 
   private Limits(int maxSourceChars, int maxExpandedLines, int maxIncludeDepth, int maxElements,
-      Duration layoutBudget, int maxNestingDepth, int maxOutputChars, int maxMacroDepth, int maxMacroSteps) {
+      Duration layoutBudget, int maxNestingDepth, int maxOutputChars, int maxMacroDepth, int maxMacroSteps,
+      int maxExpandedChars) {
     this.maxSourceChars = positive(maxSourceChars, "maxSourceChars");
     this.maxExpandedLines = positive(maxExpandedLines, "maxExpandedLines");
     this.maxIncludeDepth = positive(maxIncludeDepth, "maxIncludeDepth");
@@ -56,6 +58,7 @@ public final class Limits {
     this.maxOutputChars = positive(maxOutputChars, "maxOutputChars");
     this.maxMacroDepth = positive(maxMacroDepth, "maxMacroDepth");
     this.maxMacroSteps = positive(maxMacroSteps, "maxMacroSteps");
+    this.maxExpandedChars = positive(maxExpandedChars, "maxExpandedChars");
     if (layoutBudget.isNegative() || layoutBudget.isZero()) {
       throw new IllegalArgumentException("layoutBudget must be positive");
     }
@@ -122,55 +125,70 @@ public final class Limits {
   }
 
   /**
-   * Most steps (source lines run, expressions evaluated, macro calls made) the preprocessor takes for one diagram
-   * block: the bound on run time of macro code, which has no loops but can call itself many times.
+   * Most steps (directives run, expressions evaluated, macro calls made, and one for every 128 characters copied or
+   * scanned) the preprocessor takes for one whole source file, all its diagram blocks together: the bound on run time
+   * of macro code, which has no loops but can call itself many times. The layout budget is checked while the macros
+   * run, too.
    */
   public int maxMacroSteps() {
     return maxMacroSteps;
   }
 
+  /**
+   * Most characters one diagram block may have in all, after includes and macros are expanded (the lines are bounded
+   * separately, so many long lines cannot add up to more memory than this).
+   */
+  public int maxExpandedChars() {
+    return maxExpandedChars;
+  }
+
   public Limits withMaxSourceChars(int v) {
-    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements,
-        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
+    return new Limits(v, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxExpandedLines(int v) {
-    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements,
-        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
+    return new Limits(maxSourceChars, v, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxIncludeDepth(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements,
-        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
+    return new Limits(maxSourceChars, maxExpandedLines, v, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxElements(int v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v,
-        layoutBudget, maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, v, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withLayoutBudget(Duration v) {
-    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v,
-        maxNestingDepth, maxOutputChars, maxMacroDepth, maxMacroSteps);
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, v, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxNestingDepth(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, v,
-        maxOutputChars, maxMacroDepth, maxMacroSteps);
+        maxOutputChars, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxOutputChars(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget,
-        maxNestingDepth, v, maxMacroDepth, maxMacroSteps);
+        maxNestingDepth, v, maxMacroDepth, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxMacroDepth(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
-        maxOutputChars, v, maxMacroSteps);
+        maxOutputChars, v, maxMacroSteps, maxExpandedChars);
   }
 
   public Limits withMaxMacroSteps(int v) {
     return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
-        maxOutputChars, maxMacroDepth, v);
+        maxOutputChars, maxMacroDepth, v, maxExpandedChars);
+  }
+
+  public Limits withMaxExpandedChars(int v) {
+    return new Limits(maxSourceChars, maxExpandedLines, maxIncludeDepth, maxElements, layoutBudget, maxNestingDepth,
+        maxOutputChars, maxMacroDepth, maxMacroSteps, v);
   }
 }

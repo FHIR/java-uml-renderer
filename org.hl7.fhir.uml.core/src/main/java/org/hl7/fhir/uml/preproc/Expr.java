@@ -45,7 +45,10 @@ final class Expr {
   /** The version string {@code %version()} gives: the oracle pin (decision 1313). */
   static final String ORACLE_VERSION = "1.2026.10";
 
-  private static final Pattern INTEGER = Pattern.compile("-?\\d{1,17}");
+  /** The integers a sum is made of: up to {@value #MAX_DIGITS} digits, with an optional sign. */
+  private static final Pattern INTEGER = Pattern.compile("[-+]?\\d{1,18}");
+  private static final int MAX_DIGITS = 18;
+  private static final long MAX_INTEGER = 999_999_999_999_999_999L;
   private static final Pattern NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?");
 
   /** A value, and whether it stands for a variable that is not set (then {@code text} is its {@code $name}). */
@@ -84,6 +87,15 @@ final class Expr {
     /** Counts one step against the run's budget; throws when it is spent. */
     void tick();
 
+    /** Counts the work of copying or scanning this many characters against the run's budget. */
+    void charge(long chars);
+
+    /** Enters one more level of nested expression; throws when the nesting is too deep. */
+    void enter();
+
+    /** Leaves a level entered with {@link #enter()}. */
+    void leave();
+
     /** The longest value allowed. */
     int maxChars();
 
@@ -103,6 +115,8 @@ final class Expr {
   private final String s;
   private final Env env;
   private int p;
+  /** More than zero while the right side of a decided {@code &&} or {@code ||} is only being read, not evaluated. */
+  private int skipping;
 
   private Expr(String s, Env env) {
     this.s = s;
@@ -232,7 +246,7 @@ final class Expr {
       i++;
     }
     int digits = i;
-    while (i < t.length() && Character.isDigit(t.charAt(i)) && i - digits < 17) {
+    while (i < t.length() && Character.isDigit(t.charAt(i)) && i - digits < MAX_DIGITS) {
       i++;
     }
     if (i == digits) {
@@ -254,12 +268,16 @@ final class Expr {
     return s.startsWith(op, p);
   }
 
+  /** The right side of {@code ||} and {@code &&} is read but not evaluated when the left side has decided. */
   private Val or() {
     Val l = and();
     while (at("||")) {
       p += 2;
+      boolean decided = skipping == 0 && l.truthy();
+      skipping += decided ? 1 : 0;
       Val r = and();
-      l = Val.bool(l.truthy() | r.truthy());
+      skipping -= decided ? 1 : 0;
+      l = Val.bool(decided || r.truthy());
     }
     return l;
   }
@@ -268,8 +286,11 @@ final class Expr {
     Val l = equality();
     while (at("&&")) {
       p += 2;
+      boolean decided = skipping == 0 && !l.truthy();
+      skipping += decided ? 1 : 0;
       Val r = equality();
-      l = Val.bool(l.truthy() & r.truthy());
+      skipping -= decided ? 1 : 0;
+      l = Val.bool(!decided && l.truthy() && r.truthy());
     }
     return l;
   }
@@ -283,7 +304,8 @@ final class Expr {
       }
       p += 2;
       Val r = relation();
-      l = Val.bool(compare(l, r) == 0 == eq);
+      // a variable that is not set is not equal to anything, itself included (docs/spec/stdlib.md 3.3)
+      l = Val.bool(l.unset() || r.unset() ? !eq : compare(l, r) == 0 == eq);
     }
   }
 
@@ -314,12 +336,17 @@ final class Expr {
       env.tick();
       String a = l.text();
       String b = r.text();
-      if (INTEGER.matcher(a.strip()).matches() && INTEGER.matcher(b.strip()).matches()) {
-        l = Val.of(Long.toString(Long.parseLong(a.strip()) + Long.parseLong(b.strip())));
+      if (!l.unset() && !r.unset() && INTEGER.matcher(a.strip()).matches() && INTEGER.matcher(b.strip()).matches()) {
+        long total = Long.parseLong(a.strip()) + Long.parseLong(b.strip());
+        if (Math.abs(total) > MAX_INTEGER) {
+          throw env.error("A number is longer than " + MAX_DIGITS + " digits");
+        }
+        l = Val.of(Long.toString(total));
       } else {
         if ((long) a.length() + b.length() > env.maxChars()) {
           throw env.error("A value is longer than " + env.maxChars() + " characters");
         }
+        env.charge((long) a.length() + b.length());
         l = Val.of(a + b);
       }
     }
@@ -344,7 +371,13 @@ final class Expr {
     char c = s.charAt(p);
     if (c == '(') {
       p++;
-      Val v = or();
+      env.enter();
+      Val v;
+      try {
+        v = or();
+      } finally {
+        env.leave();
+      }
       skip();
       if (p >= s.length() || s.charAt(p) != ')') {
         throw new NotExpression();
@@ -352,11 +385,26 @@ final class Expr {
       p++;
       return v;
     }
+    if (c == '-' && p + 1 < s.length() && Character.isDigit(s.charAt(p + 1))) {
+      // a negative number is one token: -2+3 is 1
+      int from = p++;
+      while (p < s.length() && Character.isDigit(s.charAt(p))) {
+        p++;
+      }
+      if (p + 1 < s.length() && s.charAt(p) == '.' && Character.isDigit(s.charAt(p + 1))) {
+        p++;
+        while (p < s.length() && Character.isDigit(s.charAt(p))) {
+          p++;
+        }
+      }
+      return Val.of(s.substring(from, p));
+    }
     if (c == '"') {
       int end = s.indexOf('"', p + 1);
       if (end < 0) {
         throw new NotExpression();
       }
+      env.charge(end - p);
       String lit = s.substring(p + 1, end);
       p = end + 1;
       return Val.of(lit);
@@ -383,9 +431,16 @@ final class Expr {
         throw new NotExpression();
       }
       List<String> args = argumentValues();
+      if (skipping > 0) {
+        return Val.of("");
+      }
       String v = builtin(name, args);
       if (v == null) {
         throw new NotExpression();
+      }
+      env.charge(v.length());
+      if (v.length() > env.maxChars()) {
+        throw env.error("A value is longer than " + env.maxChars() + " characters");
       }
       return Val.of(v);
     }
@@ -402,7 +457,8 @@ final class Expr {
       }
       String word = s.substring(from, p);
       if (p < s.length() && s.charAt(p) == '(' && env.isFunction(word)) {
-        return Val.of(env.call(word, argumentValues()));
+        List<String> args = argumentValues();
+        return Val.of(skipping > 0 ? "" : env.call(word, args));
       }
       String w = env.word(word);
       return Val.of(w != null ? w : word);
@@ -413,12 +469,23 @@ final class Expr {
   /** Reads {@code ( args )} at the current position and returns the evaluated arguments. */
   private List<String> argumentValues() {
     int close = matchParen(s, p);
+    env.charge((close < 0 ? s.length() : close + 1) - p);
     if (close < 0) {
       throw new NotExpression();
     }
     List<String> out = new ArrayList<>();
-    for (String a : splitArgs(s.substring(p + 1, close))) {
-      out.add(evalLoose(a, env).text());
+    if (skipping > 0) {
+      // the arguments of a call that is not made are not evaluated
+      p = close + 1;
+      return out;
+    }
+    env.enter();
+    try {
+      for (String a : splitArgs(s.substring(p + 1, close))) {
+        out.add(evalLoose(a, env).text());
+      }
+    } finally {
+      env.leave();
     }
     p = close + 1;
     return out;

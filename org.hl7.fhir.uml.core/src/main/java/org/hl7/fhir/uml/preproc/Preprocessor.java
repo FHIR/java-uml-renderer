@@ -95,22 +95,44 @@ public final class Preprocessor {
   private static final Pattern PARAM_NAME = Pattern.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final int MAX_SUBSTITUTION_PASSES = 10;
   private static final int MAX_LINE_CHARS = 65_536;
+  /** One step is charged for this many characters copied or scanned. */
+  private static final int CHARS_PER_STEP = 128;
+  /** The clock is read once per this many steps. */
+  private static final int CLOCK_EVERY = 1024;
+  /** Most nested expressions (parentheses, arguments) open at once. */
+  private static final int MAX_EXPRESSION_DEPTH = 64;
   private static final Set<String> KNOWN_PRAGMAS = Set.of("layout", "teoz");
 
   private final String diagramFile;
   private final IncludeResolver resolver;
   private final Limits limits;
   private final Set<String> includedOnce = new HashSet<>();
+  /** When the layout budget of the source runs out; the macros stop then, too. */
+  private final long deadline;
+  /** The macro work done so far for the whole source file, in steps (see {@link Limits#maxMacroSteps()}). */
+  private long steps;
+  private long nextClock = CLOCK_EVERY;
 
   /**
+   * A preprocessor whose time budget starts now.
+   *
    * @param diagramFile the name of the source file the blocks come from, as passed to the splitter
    * @param resolver    where includes are looked up; null means {@link IncludeResolver#none()}
    * @param limits      resource limits; null means {@link Limits#defaults()}
    */
   public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits) {
+    this(diagramFile, resolver, limits, System.nanoTime());
+  }
+
+  /**
+   * @param startNanos the {@link System#nanoTime()} at which work on the source began: the macros stop when the layout
+   *                   budget of the limits, counted from here, is spent
+   */
+  public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits, long startNanos) {
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
+    this.deadline = startNanos + this.limits.layoutBudget().toNanos();
   }
 
   /** Preprocesses one block. Never throws; problems are in the result's issues. */
@@ -120,7 +142,10 @@ public final class Preprocessor {
       run.process(block.lines(), 0);
     } catch (Stop stop) {
       // the issue is already recorded
-    } catch (RuntimeException | StackOverflowError e) {
+    } catch (StackOverflowError e) {
+      run.issues.add(run.current.report(Issue.Severity.ERROR, diagramFile,
+          "The macros are nested too deeply to be run"));
+    } catch (RuntimeException e) {
       run.issues.add(Issue.error(diagramFile, 0, "Internal error while preprocessing: " + e));
     }
     return new PreprocessResult(block, run.out, run.pragmas, run.issues);
@@ -162,7 +187,7 @@ public final class Preprocessor {
 
   /** A {@code !procedure}, {@code !unquoted procedure} or {@code !function}. */
   private record Macro(String name, boolean unquoted, boolean function, List<Param> params,
-      List<SourceLine> body) {
+      List<SourceLine> body, String file) {
     int required() {
       int n = 0;
       for (Param p : params) {
@@ -201,7 +226,11 @@ public final class Preprocessor {
     final Set<String> libraryFiles = new HashSet<>();
     Frame frame;
     int callDepth;
-    long steps;
+    int expressionDepth;
+    /** The characters of every line emitted so far. */
+    long expandedChars;
+    /** The file the running statement was written in, when that is not the file of its line (a macro body). */
+    String lexical;
     SourceLine current = new SourceLine("", diagramFile, 0);
 
     Stop fail(SourceLine at, String message) {
@@ -213,7 +242,30 @@ public final class Preprocessor {
       if (out.size() >= limits.maxExpandedLines()) {
         throw fail(line, "The diagram is longer than " + limits.maxExpandedLines() + " lines after includes");
       }
+      grow(line, line.text().length() + 1L);
       out.add(line);
+    }
+
+    /** Counts characters added to the output against the limit and the budget, before they are kept. */
+    void grow(SourceLine at, long chars) {
+      expandedChars += chars;
+      if (expandedChars > limits.maxExpandedChars()) {
+        throw fail(at, "The diagram is longer than " + limits.maxExpandedChars()
+            + " characters after includes and macros");
+      }
+      charge(chars);
+    }
+
+    /** The file a statement was written in, which decides how a relative include is read. */
+    String where(SourceLine at) {
+      return lexical != null ? lexical : at.file();
+    }
+
+    /** The {@code )} that closes the {@code (} at {@code open} in {@code s}, or -1; the scan is charged. */
+    int matchParen(String s, int open) {
+      int close = Expr.matchParen(s, open);
+      charge((close < 0 ? s.length() : close + 1) - open);
+      return close;
     }
 
     // ---------------------------------------------------------------- Expr.Env
@@ -252,9 +304,40 @@ public final class Preprocessor {
 
     @Override
     public void tick() {
-      if (++steps > limits.maxMacroSteps()) {
+      spend(1);
+    }
+
+    @Override
+    public void charge(long chars) {
+      if (chars >= CHARS_PER_STEP) {
+        spend(chars / CHARS_PER_STEP);
+      }
+    }
+
+    /** Spends steps of the source's budget; also reads the clock now and then. */
+    void spend(long n) {
+      steps += n;
+      if (steps > limits.maxMacroSteps()) {
         throw fail(current, "The macros ran for more than " + limits.maxMacroSteps() + " steps");
       }
+      if (steps >= nextClock) {
+        nextClock = steps + CLOCK_EVERY;
+        if (System.nanoTime() - deadline > 0) {
+          throw fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
+        }
+      }
+    }
+
+    @Override
+    public void enter() {
+      if (++expressionDepth > MAX_EXPRESSION_DEPTH) {
+        throw fail(current, "Expressions are nested more than " + MAX_EXPRESSION_DEPTH + " deep");
+      }
+    }
+
+    @Override
+    public void leave() {
+      expressionDepth--;
     }
 
     @Override
@@ -270,6 +353,14 @@ public final class Preprocessor {
     // ---------------------------------------------------------------- the line loop
 
     void process(List<SourceLine> lines, int depth) {
+      process(lines, depth, null);
+    }
+
+    /**
+     * Runs lines. A macro body is run {@code as} the line of its call: every line it produces and every issue it
+     * causes takes that file and line.
+     */
+    void process(List<SourceLine> lines, int depth, SourceLine as) {
       Deque<Cond> conds = new ArrayDeque<>();
       boolean inComment = false;
       int i = 0;
@@ -278,8 +369,16 @@ public final class Preprocessor {
           return;
         }
         SourceLine sl = lines.get(i++);
+        if (as != null) {
+          sl = new SourceLine(sl.text(), as.file(), as.line());
+        }
         current = sl;
-        tick();
+        // plain lines of the diagram itself cost nothing: they are bounded by the source size; everything run
+        // inside a macro or an include is metered, comments included
+        boolean metered = frame != null || depth > 0;
+        if (metered) {
+          tick();
+        }
         String text = sl.text();
         if (inComment) {
           int e = text.indexOf("'/");
@@ -317,6 +416,9 @@ public final class Preprocessor {
             textLine(sl, depth);
           }
           continue;
+        }
+        if (!metered) {
+          tick();
         }
         String keyword = keyword(t);
         String rest = t.substring(1 + keyword.length()).strip();
@@ -391,7 +493,7 @@ public final class Preprocessor {
           boolean closed = false;
           while (i < lines.size()) {
             String raw = lines.get(i++).text();
-            if (raw.strip().startsWith("!enddefinelong")) {
+            if (closes(raw.strip(), "!enddefinelong")) {
               closed = true;
               break;
             }
@@ -450,13 +552,18 @@ public final class Preprocessor {
       Matcher m = CALL.matcher(lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
         int open = m.end() - 1;
-        int close = Expr.matchParen(lead, open);
+        int close = matchParen(lead, open);
         if (close >= 0) {
           int before = out.size();
           callProcedure(sl, m.group(1), Expr.splitArgs(lead.substring(open + 1, close)), depth);
           String after = lead.substring(close + 1);
           if (!after.isBlank() && out.size() > before) {
             SourceLine last = out.get(out.size() - 1);
+            // the joined line must stay inside the limits: check before building it
+            if ((long) last.text().length() + after.length() > MAX_LINE_CHARS) {
+              throw fail(sl, "A line is longer than " + MAX_LINE_CHARS + " characters after substitution");
+            }
+            grow(sl, after.length());
             out.set(out.size() - 1, last.withText(last.text() + after));
           }
           return;
@@ -466,6 +573,7 @@ public final class Preprocessor {
     }
 
     void emitText(SourceLine sl) {
+      current = sl;
       String text = expand(sl, sl.text());
       if (text.indexOf('\n') < 0) {
         emit(text.equals(sl.text()) ? sl : sl.withText(text));
@@ -551,7 +659,7 @@ public final class Preprocessor {
       int i = next;
       while (i < lines.size()) {
         SourceLine b = lines.get(i++);
-        if (b.text().strip().startsWith(end)) {
+        if (closes(b.text().strip(), end)) {
           closed = true;
           break;
         }
@@ -579,7 +687,8 @@ public final class Preprocessor {
         String def = eq < 0 ? null : evalValue(raw.substring(eq + 1).strip());
         params.add(new Param(pm.group(1), name.startsWith("$"), def));
       }
-      Macro m = new Macro(h.group(1), unquoted, function, List.copyOf(params), List.copyOf(body));
+      // where the macro was written: a relative include in its body is read from there, not from the caller's file
+      Macro m = new Macro(h.group(1), unquoted, function, List.copyOf(params), List.copyOf(body), where(sl));
       List<Macro> defs = (function ? functions : procedures).computeIfAbsent(m.name(), k -> new ArrayList<>());
       defs.removeIf(d -> d.params().size() == m.params().size());
       defs.add(m);
@@ -624,19 +733,18 @@ public final class Preprocessor {
         throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
       }
       tick();
-      List<SourceLine> body = new ArrayList<>(m.body().size());
-      for (SourceLine l : m.body()) {
-        body.add(new SourceLine(l.text(), at.file(), at.line()));
-      }
       Frame saved = frame;
       SourceLine savedCurrent = current;
+      String savedLexical = lexical;
       frame = f;
+      lexical = m.file();
       callDepth++;
       try {
-        process(body, depth);
+        process(m.body(), depth, at);
       } finally {
         frame = saved;
         current = savedCurrent;
+        lexical = savedLexical;
         callDepth--;
       }
     }
@@ -709,8 +817,10 @@ public final class Preprocessor {
       if (target.isEmpty()) {
         throw fail(at, "!" + keyword + " needs a file name");
       }
-      boolean library = StandardLibrary.isLibraryTarget(target)
-          || StandardLibrary.isLibraryFile(at.file()) && !target.contains("://");
+      // the file the statement was written in: only a file this run took from the standard library is one
+      String from = where(at);
+      boolean fromLibrary = libraryFiles.contains(from);
+      boolean library = StandardLibrary.isLibraryTarget(target) || fromLibrary && !target.contains("://");
       if (!library && (keyword.equals("includeurl") || target.contains("://"))) {
         throw fail(at, "Cannot include " + target + ": includes of URLs are not allowed");
       }
@@ -720,7 +830,7 @@ public final class Preprocessor {
       String sub = null;
       IncludeResolver.Result res;
       if (library) {
-        res = StandardLibrary.resolve(at.file(), target);
+        res = StandardLibrary.resolve(fromLibrary ? from : null, target);
       } else {
         if (keyword.equals("includesub")) {
           int bang = target.lastIndexOf('!');
@@ -733,7 +843,7 @@ public final class Preprocessor {
           throw fail(at, "Cannot include " + target + ": including a part of a file with ! is not supported");
         }
         try {
-          res = resolver.resolve(at.file(), target);
+          res = resolver.resolve(from, target);
         } catch (RuntimeException e) {
           throw fail(at, "Cannot include " + target + ": " + e);
         }
@@ -791,7 +901,13 @@ public final class Preprocessor {
       for (int k = start; k < end; k++) {
         inc.add(new SourceLine(raw.get(k), res.name(), k + 1));
       }
-      process(inc, depth + 1);
+      String savedLexical = lexical;
+      lexical = res.name();
+      try {
+        process(inc, depth + 1);
+      } finally {
+        lexical = savedLexical;
+      }
     }
 
     // ---------------------------------------------------------------- substitution
@@ -812,6 +928,7 @@ public final class Preprocessor {
       for (int pass = 0; pass < MAX_SUBSTITUTION_PASSES; pass++) {
         StringBuilder sb = null;
         int n = s.length();
+        charge(n);
         int i = 0;
         int copied = 0;
         while (i < n) {
@@ -825,7 +942,11 @@ public final class Preprocessor {
             String value = isVar || i > 0 && s.charAt(i - 1) == '%' ? null : defines.get(s.substring(i, j));
             if (value != null) {
               if (sb == null) {
-                sb = new StringBuilder(n + 16);
+                sb = new StringBuilder(Math.min(n + 16, 2 * MAX_LINE_CHARS));
+              }
+              // the line stays inside the limit while it is built, not only when it is done
+              if ((long) sb.length() + (i - copied) + value.length() > MAX_LINE_CHARS) {
+                throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
               }
               sb.append(s, copied, i).append(value);
               copied = j;
@@ -838,11 +959,11 @@ public final class Preprocessor {
         if (sb == null) {
           return s;
         }
-        sb.append(s, copied, n);
-        s = sb.toString();
-        if (s.length() > MAX_LINE_CHARS) {
+        if ((long) sb.length() + (n - copied) > MAX_LINE_CHARS) {
           throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
         }
+        sb.append(s, copied, n);
+        s = sb.toString();
       }
       return s;
     }
@@ -852,8 +973,9 @@ public final class Preprocessor {
       if (s.indexOf('$') < 0 && s.indexOf('%') < 0 && functions.isEmpty() && !bare) {
         return s;
       }
-      StringBuilder sb = new StringBuilder(s.length() + 16);
+      StringBuilder sb = new StringBuilder(Math.min(s.length() + 16, 2 * MAX_LINE_CHARS));
       int n = s.length();
+      charge(n);
       int i = 0;
       while (i < n) {
         char c = s.charAt(i);
@@ -863,17 +985,17 @@ public final class Preprocessor {
             j++;
           }
           String v = variable(s.substring(i + 1, j));
-          sb.append(v != null ? v : s.substring(i, j));
+          append(at, sb, v != null ? v : s.substring(i, j));
           i = j;
         } else if (c == '%' && i + 1 < n && Character.isLetter(s.charAt(i + 1))) {
           int j = i + 1;
           while (j < n && Character.isLetter(s.charAt(j))) {
             j++;
           }
-          int close = j < n && s.charAt(j) == '(' ? Expr.matchParen(s, j) : -1;
+          int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
           String v = close < 0 ? null : Expr.builtin(s.substring(i + 1, j), argumentValues(s.substring(j + 1, close)));
           if (v != null) {
-            sb.append(v);
+            append(at, sb, v);
             i = close + 1;
           } else {
             sb.append(c);
@@ -885,13 +1007,13 @@ public final class Preprocessor {
             j++;
           }
           String w = s.substring(i, j);
-          int close = j < n && s.charAt(j) == '(' && functions.containsKey(w) ? Expr.matchParen(s, j) : -1;
+          int close = j < n && s.charAt(j) == '(' && functions.containsKey(w) ? matchParen(s, j) : -1;
           if (close >= 0) {
-            sb.append(callFunction(at, w, argumentValues(s.substring(j + 1, close))));
+            append(at, sb, callFunction(at, w, argumentValues(s.substring(j + 1, close))));
             i = close + 1;
           } else {
             String bv = bare ? frame.bare.get(w) : null;
-            sb.append(bv != null ? bv : w);
+            append(at, sb, bv != null ? bv : w);
             i = j;
           }
         } else {
@@ -905,13 +1027,33 @@ public final class Preprocessor {
       return sb.toString();
     }
 
+    /** Appends a value to a line being built, after checking that the line stays inside the limit. */
+    void append(SourceLine at, StringBuilder sb, String value) {
+      if ((long) sb.length() + value.length() > MAX_LINE_CHARS) {
+        throw fail(at, "A line is longer than " + MAX_LINE_CHARS + " characters after substitution");
+      }
+      charge(value.length());
+      sb.append(value);
+    }
+
     List<String> argumentValues(String inner) {
       List<String> out = new ArrayList<>();
-      for (String a : Expr.splitArgs(inner)) {
-        out.add(Expr.evalLoose(a, this).text());
+      charge(inner.length());
+      enter();
+      try {
+        for (String a : Expr.splitArgs(inner)) {
+          out.add(Expr.evalLoose(a, this).text());
+        }
+      } finally {
+        leave();
       }
       return out;
     }
+  }
+
+  /** True if the line is the end statement {@code end} (for example {@code !endprocedure}) and nothing longer. */
+  private static boolean closes(String line, String end) {
+    return line.startsWith(end) && (line.length() == end.length() || !isNameChar(line.charAt(end.length())));
   }
 
   static boolean isNameChar(char c) {

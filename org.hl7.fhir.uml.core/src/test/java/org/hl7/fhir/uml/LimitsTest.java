@@ -55,13 +55,18 @@ class LimitsTest {
     Limits d = Limits.defaults();
     assertEquals(64, d.maxMacroDepth());
     assertEquals(1_000_000, d.maxMacroSteps());
-    Limits c = d.withMaxMacroDepth(3).withMaxMacroSteps(10).withMaxElements(5);
+    assertEquals(4 << 20, d.maxExpandedChars());
+    Limits c = d.withMaxMacroDepth(3).withMaxMacroSteps(10).withMaxElements(5).withMaxExpandedChars(77);
     assertEquals(3, c.maxMacroDepth());
     assertEquals(10, c.maxMacroSteps());
+    assertEquals(77, c.maxExpandedChars());
+    assertEquals(10, c.withMaxSourceChars(9).maxMacroSteps());
+    assertEquals(77, c.withMaxSourceChars(9).maxExpandedChars());
     assertEquals(5, c.maxElements());
     assertEquals(d.maxOutputChars(), c.maxOutputChars());
     assertThrows(IllegalArgumentException.class, () -> d.withMaxMacroDepth(0));
     assertThrows(IllegalArgumentException.class, () -> d.withMaxMacroSteps(-1));
+    assertThrows(IllegalArgumentException.class, () -> d.withMaxExpandedChars(0));
   }
 
   @Test
