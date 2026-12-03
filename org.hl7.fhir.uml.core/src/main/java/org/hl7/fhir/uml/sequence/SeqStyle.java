@@ -1,0 +1,133 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.sequence;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.Fill;
+import org.hl7.fhir.uml.style.ResolvedFont;
+import org.hl7.fhir.uml.style.Selector;
+import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.text.FontSpec;
+
+/**
+ * The sequence-diagram view of a {@link StyleResolver}: every skinparam the sequence engine reads, resolved through
+ * the {@code sequence} family prefix (spec section 10.7). Colours come back as display-list {@link Paint}s.
+ */
+final class SeqStyle {
+
+  /** A font role resolved to a font and a fill. */
+  record Look(FontSpec font, Paint fill) {
+  }
+
+  private final StyleResolver r;
+  private final Selector base = Selector.of("sequence");
+
+  SeqStyle(StyleResolver resolver) {
+    this.r = resolver;
+  }
+
+  StyleResolver resolver() {
+    return r;
+  }
+
+  Selector selector(String stereotype) {
+    return stereotype == null || stereotype.isBlank() ? base : base.withStereotypes(List.of(stereotype));
+  }
+
+  Selector plain() {
+    return base;
+  }
+
+  /** The font of a role. {@code defaultBold} applies when the style names no font style. */
+  Look look(String prefix, Selector sel, double defaultSize, boolean defaultBold) {
+    ResolvedFont rf = r.font(prefix, sel);
+    OptionalDouble own = r.number(prefix + "fontsize", sel);
+    double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : defaultSize;
+    boolean bold = r.string(prefix + "fontstyle", sel).isPresent() ? rf.bold() : defaultBold;
+    FontSpec font = new FontSpec(rf.name(), size, bold, rf.italic());
+    Paint fill = rf.color() == null ? Paint.BLACK : paint(rf.color(), Paint.BLACK);
+    return new Look(font, fill);
+  }
+
+  Paint paint(String name, Selector sel, Paint fallback) {
+    Optional<Fill> f = r.fill(name, sel);
+    if (f.isEmpty() && name.equals("arrowcolor")) {
+      // observed: an arrow colour written in a usecase block also colours sequence arrows
+      f = r.fill("usecasearrowcolor", sel);
+    }
+    if (f.isEmpty()) {
+      return fallback;
+    }
+    return paint(f.get());
+  }
+
+  Paint paintOrNull(String name, Selector sel) {
+    Optional<Fill> f = r.fill(name, sel);
+    return f.map(SeqStyle::paint).orElse(null);
+  }
+
+  double number(String name, Selector sel, double fallback) {
+    return r.number(name, sel).orElse(fallback);
+  }
+
+  boolean bool(String name, Selector sel, boolean fallback) {
+    return r.bool(name, sel, fallback);
+  }
+
+  String string(String name, Selector sel) {
+    return r.string(name, sel).orElse(null);
+  }
+
+  /** A gradient is flattened to its first colour (the display list has no gradients yet). */
+  static Paint paint(Fill f) {
+    return paint(f.primary(), Paint.NONE);
+  }
+
+  static Paint paint(Color c, Paint fallback) {
+    if (c == null) {
+      return fallback;
+    }
+    if (c.isTransparent()) {
+      return Paint.NONE;
+    }
+    return Paint.orElse(c.toSvg(), fallback);
+  }
+
+  /** Colour text as written in the source ({@code #red}, {@code #F00}) to a paint; null when invalid. */
+  static Paint fromSource(String text) {
+    if (text == null) {
+      return null;
+    }
+    return Color.parse(text).map(c -> paint(c, null)).orElse(null);
+  }
+
+  static String lower(String s) {
+    return s == null ? "" : s.toLowerCase(Locale.ROOT);
+  }
+}
