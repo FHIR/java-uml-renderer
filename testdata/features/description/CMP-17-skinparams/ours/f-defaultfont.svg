@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:77px;height:178px;background:#FFF;" width="77px" height="178px" viewBox="0 0 77 178" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="61">
+<rect x="6" y="12" width="32.041" height="43.281" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="40.564" fill="#000" font-size="20" font-family="Courier">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="62">
+<rect x="6" y="118" width="32.041" height="43.281" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="146.564" fill="#000" font-size="20" font-family="Courier">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="22.012,118,18.009,109.002,22.01,113,26.009,108.998,22.012,118" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M22.012,55.281 C22.01,60.508,22,77.021,22,86.641 C22,96.26,22.008,108.607,22.01,113" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="24" y="93.564" fill="#000" font-size="20" textLength="36.123" font-family="Courier">lbl</text>
+</g>
+</g>
+</svg>

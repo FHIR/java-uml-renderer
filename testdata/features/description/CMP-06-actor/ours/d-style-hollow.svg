@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:303px;height:195px;background:#FFF;" width="303px" height="195px" viewBox="0 0 303 195" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="25">
+<rect x="49" y="18" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="59" y="41.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="26">
+<ellipse cx="196.5" cy="16.5" rx="4.5" ry="4.5" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M184,23 L184,28 L193.5,28 L193.5,30.257 L184,39.757 L188.243,44 L196.5,35.743 L204.757,44 L209,39.757 L199.5,30.257 L199.5,28 L209,28 L209,23 L184,23" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="191.67" y="58.035" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="27">
+<ellipse cx="259.238" cy="16.5" rx="4.5" ry="4.5" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M246.738,23 L246.738,28 L256.238,28 L256.238,30.257 L246.738,39.757 L250.981,44 L259.238,35.743 L267.495,44 L271.738,39.757 L262.238,30.257 L262.238,28 L271.738,28 L271.738,23 L246.738,23" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="232" y="58.035" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="28">
+<ellipse cx="83.591" cy="117.5" rx="4.5" ry="4.5" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M71.091,124 L71.091,129 L80.591,129 L80.591,131.257 L71.091,140.757 L75.334,145 L83.591,136.743 L91.848,145 L96.091,140.757 L86.591,131.257 L86.591,129 L96.091,129 L96.091,124 L71.091,124" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="159.035" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="29">
+<ellipse cx="196.568" cy="109.5" rx="4.5" ry="4.5" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M184.068,116 L184.068,121 L193.568,121 L193.568,123.257 L184.068,132.757 L188.311,137 L196.568,128.743 L204.825,137 L209.068,132.757 L199.568,123.257 L199.568,121 L209.068,121 L209.068,116 L184.068,116" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="179" y="151.035" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="179" y="167.523" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="30">
+<ellipse cx="259.435" cy="101.5" rx="4.5" ry="4.5" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M246.935,108 L246.935,113 L256.435,113 L256.435,115.257 L246.935,124.757 L251.178,129 L259.435,120.743 L267.692,129 L271.935,124.757 L262.435,115.257 L262.435,113 L271.935,113 L271.935,108 L246.935,108" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="240" y="143.035" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="240" y="159.523" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="240" y="176.012" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:303px;height:180px;background:#FFF;" width="303px" height="180px" viewBox="0 0 303 180" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="129">
+<rect x="49" y="15" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="59" y="38.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="130">
+<ellipse cx="197" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="192.17" y="50.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="131">
+<ellipse cx="259.238" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="232" y="50.535" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="132">
+<ellipse cx="83.591" cy="114" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="144.535" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="133">
+<ellipse cx="196.568" cy="106" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="179" y="136.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="179" y="153.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="134">
+<ellipse cx="259.435" cy="97" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="240" y="127.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="240" y="144.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="240" y="160.512" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

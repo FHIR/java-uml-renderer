@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:122px;height:187px;background:#FFF;" width="122px" height="187px" viewBox="0 0 122 187" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="9">
+<rect x="41" y="73" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="51" y="96.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="10">
+<path d="M19,12 L19,37.311 L51.83,37.311 L55.83,73 L59.83,37.311 L93.301,37.311 L93.301,22 L83.301,12 L19,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M83.301,12 L83.301,22 L93.301,22 L83.301,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="25" y="29.568" fill="#000" font-size="13" textLength="53.301">top note</text>
+</g>
+<g class="entity" data-qualified-name="GMN5" id="ent0006" data-source-line="11">
+<path d="M6,145 L6,170.311 L105.286,170.311 L105.286,155 L95.286,145 L59.83,145 L55.83,109.488 L51.83,145 L6,145" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M95.286,145 L95.286,155 L105.286,155 L95.286,145" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="162.568" fill="#000" font-size="13" textLength="78.286">bottom note</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:66px;height:81px;background:#FFF;" width="66px" height="81px" viewBox="0 0 66 81" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="S" id="ent0001" data-source-line="174">
+<path d="M17.794,21.177 C19.75,14.301,23.695,12,28.656,17.771 C33.542,13.3,37.251,15.224,39.125,21.606 C47.496,22.014,48.871,30.096,45.017,36.771 C49.54,45.107,46.371,51.677,38.067,52.56 C39.125,60.478,34.875,64.225,28.419,61.881 C20.066,64.488,16.885,61.081,18.375,51.326 C11.955,50.592,8.544,44.664,12.668,37.979 C6,30.316,8.592,22.45,17.794,21.177" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="24" y="40.535" fill="#000" font-size="14">S</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:116px;height:65px;background:#FFF;" width="116px" height="65px" viewBox="0 0 116 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="127">
+<rect x="6" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="128">
+<path d="M54,18 L54,26.244 L35.659,30.244 L54,34.244 L54,43.311 L99.94,43.311 L99.94,28 L89.94,18 L54,18" fill="#FED" style="stroke:#F00;stroke-width:0.5;"/>
+<path d="M89.94,18 L89.94,28 L99.94,28 L89.94,18" fill="#FED" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="60" y="35.568" fill="#00F" font-size="13" textLength="24.94">text</text>
+</g>
+</g>
+</svg>

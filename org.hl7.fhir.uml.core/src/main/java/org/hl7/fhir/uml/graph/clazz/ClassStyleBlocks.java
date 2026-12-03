@@ -33,12 +33,21 @@ import org.hl7.fhir.uml.style.SkinparamStore;
  * the equivalent skinparams: {@code class}, {@code note}, {@code arrow}, {@code package} and stereotype class selectors
  * ({@code .name}), inside or outside a {@code classDiagram} wrapper.
  */
-final class ClassStyleBlocks {
+public final class ClassStyleBlocks {
 
   private ClassStyleBlocks() {
   }
 
   static void apply(List<String> lines, SkinparamStore into) {
+    apply(lines, into, ClassStyleBlocks::classPrefix);
+  }
+
+  /**
+   * Applies the rules, mapping each selector element name to a skinparam prefix ({@code null}: not read) with
+   * {@code prefixOf}. A bare stereotype selector ({@code .name}) has the element name {@code null}.
+   */
+  public static void apply(List<String> lines, SkinparamStore into,
+      java.util.function.Function<String, String> prefixOf) {
     List<String> path = new ArrayList<>();
     for (String raw : split(lines)) {
       String l = raw.strip();
@@ -80,15 +89,7 @@ final class ClassStyleBlocks {
           }
         }
       }
-      String prefix = element == null ? (stereo != null ? "class" : null) : switch (element) {
-        case "class", "classdiagram", "interface", "enum", "abstract", "entity" -> "class";
-        case "note" -> "note";
-        case "arrow" -> "arrow";
-        case "package", "folder", "namespace", "rectangle", "frame" -> "package";
-        case "stereotype" -> "classstereotype";
-        case "root", "element", "document" -> "default";
-        default -> null;
-      };
+      String prefix = prefixOf.apply(element == null && stereo != null ? "" : element);
       if (prefix == null) {
         continue;
       }
@@ -109,6 +110,24 @@ final class ClassStyleBlocks {
       }
       into.set(full, stereo, value);
     }
+  }
+
+  private static String classPrefix(String element) {
+    if (element == null) {
+      return null;
+    }
+    if (element.isEmpty()) {
+      return "class";
+    }
+    return switch (element) {
+      case "class", "classdiagram", "interface", "enum", "abstract", "entity" -> "class";
+      case "note" -> "note";
+      case "arrow" -> "arrow";
+      case "package", "folder", "namespace", "rectangle", "frame" -> "package";
+      case "stereotype" -> "classstereotype";
+      case "root", "element", "document" -> "default";
+      default -> null;
+    };
   }
 
   /** One rule or brace per entry: {@code a { b c }} on one line becomes three entries. */

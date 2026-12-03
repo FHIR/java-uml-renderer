@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:116px;height:183px;background:#FFF;" width="116px" height="183px" viewBox="0 0 116 183" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="O" id="ent0001" data-source-line="133">
+<rect x="14" y="4" width="94" height="155" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="55.237" y="19.535" fill="#000" font-size="14" font-weight="700">O</text>
+</g>
+<g class="cluster" data-qualified-name="O.I" id="ent0002" data-source-line="134">
+<rect x="30" y="46.988" width="62" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="58.679" y="62.523" fill="#000" font-size="14" font-weight="700">I</text>
+</g>
+<g class="entity" data-qualified-name="O.I.A" id="ent0003" data-source-line="135">
+<rect x="46" y="89.977" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="56" y="113.512" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</svg>

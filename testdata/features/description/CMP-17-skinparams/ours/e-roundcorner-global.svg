@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:186px;height:147px;background:#FFF;" width="186px" height="147px" viewBox="0 0 186 147" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="51">
+<rect x="16" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="10" ry="10"/>
+<text x="26" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="52">
+<rect x="84" y="12" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="10" ry="10"/>
+<text x="94" y="35.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="53">
+<rect x="140" y="19" width="29.687" height="22.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="10" ry="10"/>
+<text x="150" y="35.535" fill="#000" font-size="14">C</text>
+</g>
+<g class="entity" data-qualified-name="D" id="ent0004" data-source-line="54">
+<rect x="6" y="84" width="50.486" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="10" ry="10"/>
+<rect x="36.486" y="89" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="34.486" y="91" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="34.486" y="95" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="117.535" fill="#000" font-size="14">D</text>
+</g>
+<g class="entity" data-qualified-name="E" id="ent0005" data-source-line="55">
+<polygon points="74,94,84,84,121.588,84,121.588,120.488,111.588,130.488,74,130.488,74,94" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="111.588" y1="94" x2="121.588" y2="84" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="74" y1="94" x2="111.588" y2="94" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="111.588" y1="94" x2="111.588" y2="130.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="89" y="117.535" fill="#000" font-size="14">E</text>
+</g>
+<g class="entity" data-qualified-name="F" id="ent0006" data-source-line="56">
+<ellipse cx="154.662" cy="107.481" rx="13.662" ry="11.481" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="150.909" y="112.225" fill="#000" font-size="14">F</text>
+</g>
+</g>
+</svg>

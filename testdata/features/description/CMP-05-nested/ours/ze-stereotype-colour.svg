@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:184px;height:272px;background:#FFF;" width="184px" height="272px" viewBox="0 0 184 272" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs><linearGradient x1="0%" y1="100%" x2="100%" y2="0%" id="g1"><stop stop-color="#FFF" offset="0%"/><stop stop-color="#90EE90" offset="100%"/></linearGradient></defs>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="194">
+<path d="M17.5,4 L27.086,4 A3.75,3.75,0,0,1,29.586,6.5 L36.586,26.488 L74.5,26.488 A2.5,2.5,0,0,1,77,28.988 L77,113.5 A2.5,2.5,0,0,1,74.5,116 L17.5,116 A2.5,2.5,0,0,1,15,113.5 L15,6.5 A2.5,2.5,0,0,1,17.5,4" fill="#FFC0CB" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="15" y1="26.488" x2="36.586" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="25" y="43.535" fill="#000" font-size="14" textLength="21.807" font-style="italic">«s»</text>
+<text x="19" y="19.535" fill="#000" font-size="14" font-weight="700">P</text>
+</g>
+<g class="cluster" data-qualified-name="N" id="ent0003" data-source-line="197">
+<polygon points="95,16,105,6,176,6,176,105,166,115,95,115,95,16" fill="#ADD8E6" style="stroke:#F00;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="166" y1="16" x2="176" y2="6" style="stroke:#F00;stroke-width:1;"/>
+<line x1="95" y1="16" x2="166" y2="16" style="stroke:#F00;stroke-width:1;"/>
+<line x1="166" y1="16" x2="166" y2="115" style="stroke:#F00;stroke-width:1;"/>
+<text x="126.12" y="32.535" fill="#00F" font-size="14" font-weight="700">N</text>
+</g>
+<g class="cluster" data-qualified-name="C" id="ent0005" data-source-line="200">
+<path d="M31.065,168.784 C33.895,156.208,39.604,152,46.782,162.555 C53.852,154.378,59.219,157.897,61.93,169.569 C74.042,170.316,76.032,185.098,70.456,197.306 C77,212.552,72.414,224.568,60.399,226.183 C61.93,240.666,55.78,247.519,46.439,243.232 C34.353,248,29.749,241.768,31.906,223.926 C22.616,222.584,17.681,211.741,23.648,199.515 C14,185.5,17.751,171.112,31.065,168.784" fill="url(#g1)" style="stroke:#181818;stroke-width:1;"/>
+<text x="40.513" y="181.769" fill="#000" font-size="14" font-weight="700">C</text>
+</g>
+<g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="195">
+<rect x="31" y="63.477" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="41" y="87.012" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="N.B" id="ent0004" data-source-line="198">
+<rect x="121" y="57.988" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="131" y="81.523" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C.D" id="ent0006" data-source-line="201">
+<rect x="30" y="194.988" width="30.486" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="218.523" fill="#000" font-size="14">D</text>
+</g>
+</g>
+</svg>

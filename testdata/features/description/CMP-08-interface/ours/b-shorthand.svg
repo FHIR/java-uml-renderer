@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:181px;height:163px;background:#FFF;" width="181px" height="163px" viewBox="0 0 181 163" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="9">
+<rect x="24" y="15" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34" y="38.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="Short" id="ent0002" data-source-line="10">
+<ellipse cx="146.896" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="129" y="50.535" fill="#000" font-size="14" textLength="35.793">Short</text>
+</g>
+<g class="entity" data-qualified-name="ll" id="ent0003" data-source-line="11">
+<ellipse cx="58.397" cy="106" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="136.535" fill="#000" font-size="14" textLength="104.795">Long label here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0004" data-source-line="12">
+<ellipse cx="146.568" cy="97" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="129" y="127.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="129" y="144.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+</g>
+</svg>

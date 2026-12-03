@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:211px;height:124px;background:#FFF;" width="211px" height="124px" viewBox="0 0 211 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="R" id="ent0001" data-source-line="37">
+<rect x="14" y="4" width="62" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="40.17" y="19.535" fill="#000" font-size="14" font-weight="700">R</text>
+</g>
+<g class="entity" data-qualified-name="GMN3" id="ent0004" data-source-line="40">
+<path d="M94,39 L94,64.311 L194.308,64.311 L194.308,49 L184.308,39 L94,39" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M184.308,39 L184.308,49 L194.308,49 L184.308,39" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="100" y="56.568" fill="#000" font-size="13" textLength="79.308">on container</text>
+</g>
+<g class="entity" data-qualified-name="R.A" id="ent0002" data-source-line="38">
+<rect x="30" y="46.988" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="70.523" fill="#000" font-size="14">A</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0004" data-link-type="association" id="lnk5">
+<path d="M76,51.655 C82,51.77,88,51.885,94,52" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+</g>
+</g>
+</svg>

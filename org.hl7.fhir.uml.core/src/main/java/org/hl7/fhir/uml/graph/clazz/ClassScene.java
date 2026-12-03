@@ -618,37 +618,11 @@ final class ClassScene {
   }
 
   private TextLayout label(String text) {
-    // a guillemet pair written with spaces inside is dropped (corpus uzinfocom: ": « request »" shows "request")
-    text = text.replaceAll("«\\s+([^«»]*?)\\s+»", "$1");
-    // written guillemets show as typographic ones (corpus RelatedPersonConsent: "<<extension>> x" shows «extension»)
-    text = text.replaceAll("<<([^<>]*)>>", "«$1»");
-    // blank lines of a label keep their line and draw a no-break space (corpus smart-ig model_logicalmodel)
-    String[] lines = text.replace("\\n", "\n").split("\n", -1);
-    if (lines.length > 1) {
-      StringBuilder sb = new StringBuilder();
-      for (int i = 0; i < lines.length; i++) {
-        sb.append(i > 0 ? "\n" : "").append(lines[i].isBlank() ? BLANK : lines[i]);
-      }
-      text = sb.toString();
-    }
-    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
-        org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(), Align.CENTER));
+    return LinkDrawing.labelLayout(text, look, m);
   }
 
-  private static final String BLANK = "\u00A0";
-
-  /** A link label drawn; a blank line's no-break space carries no text length, as in the oracle. */
   private List<Element> drawLabel(TextLayout t, double x, double y, Paint colour) {
-    List<Element> out = new ArrayList<>();
-    for (Element e : TextDrawing.draw(t, x, y, colour, m)) {
-      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().equals(BLANK)) {
-        out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), r.text(), r.fontFamily(), r.fontSize(), r.fill(),
-            r.bold(), r.italic(), r.decoration(), Double.NaN));
-      } else {
-        out.add(e);
-      }
-    }
-    return out;
+    return LinkDrawing.drawLabel(t, x, y, colour, m);
   }
 
   private static Size size(TextLayout t) {
@@ -950,23 +924,7 @@ final class ClassScene {
     if (st.dotted()) {
       dash = new double[] {1, 3};
     }
-    List<Element> els = new ArrayList<>();
-    List<Coord> path = route.path();
-    if (r.leftEnd() != Relation.End.NONE && route.tailPoint() != null) {
-      Coord start = path.get(0);
-      els.addAll(glyph(r.leftEnd(), route.tailPoint(), start, colour));
-    }
-    if (r.rightEnd() != Relation.End.NONE && route.headPoint() != null) {
-      Coord end = path.get(path.size() - 1);
-      els.addAll(glyph(r.rightEnd(), route.headPoint(), end, colour));
-    }
-    PathData pd = new PathData();
-    pd.moveTo(path.get(0).x(), path.get(0).y());
-    for (int k = 1; k + 2 < path.size(); k += 3) {
-      pd.cubicTo(path.get(k).x(), path.get(k).y(), path.get(k + 1).x(), path.get(k + 1).y(), path.get(k + 2).x(),
-          path.get(k + 2).y());
-    }
-    els.add(new PathShape(pd, Paint.NONE, new Stroke(colour, width, dash, false)));
+    List<Element> els = new ArrayList<>(LinkDrawing.drawRoute(r.leftEnd(), r.rightEnd(), route, colour, width, dash));
     Paint fc = look.arrowFontColour();
     if (note != null && route.label() != null) {
       Box lb = route.label();
@@ -998,18 +956,6 @@ final class ClassScene {
       return "n:" + n;
     }
     return "g:" + id;
-  }
-
-  private static List<Element> glyph(Relation.End end, Coord tip, Coord from, Paint colour) {
-    double dx = tip.x() - from.x();
-    double dy = tip.y() - from.y();
-    double len = Math.hypot(dx, dy);
-    if (len < 1e-6) {
-      dx = 0;
-      dy = 1;
-      len = 1;
-    }
-    return LinkDrawing.glyph(end, tip, dx / len, dy / len, colour, 1);
   }
 
   /** The oracle's qualified name: letters, digits, underscore, space, dot and hyphen stay; anything else is a dot. */

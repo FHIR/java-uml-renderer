@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:135px;height:216px;background:#FFF;" width="135px" height="216px" viewBox="0 0 135 216" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="43">
+<rect x="6" y="32" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="55.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0002" data-source-line="44">
+<ellipse cx="106" cy="20" rx="8" ry="8" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M106,28 L106,55 M93,36 L119,36 M106,55 L93,70 M106,55 L119,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="101.17" y="85.035" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0003" data-source-line="45">
+<ellipse cx="40" cy="132" rx="8" ry="8" fill="#ADD8E6" style="stroke:#F00;stroke-width:0.5;"/>
+<path d="M40,140 L40,167 M27,148 L53,148 M40,167 L27,182 M40,167 L53,182" fill="none" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="35.974" y="197.035" fill="#00F" font-size="14">B</text>
+</g>
+</g>
+</svg>

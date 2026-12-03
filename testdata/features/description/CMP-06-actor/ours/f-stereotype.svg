@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:146px;height:265px;background:#FFF;" width="146px" height="265px" viewBox="0 0 146 265" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="38">
+<rect x="6" y="40" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="63.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0002" data-source-line="39">
+<ellipse cx="111.112" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M111.112,28 L111.112,55 M98.112,36 L124.112,36 M111.112,55 L98.112,70 M111.112,55 L124.112,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="106.282" y="85.035" fill="#000" font-size="14">A</text>
+<text x="93" y="25.535" fill="#000" font-size="14" textLength="36.224" font-style="italic">«svc»</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0003" data-source-line="40">
+<ellipse cx="40.112" cy="148" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M40.112,156 L40.112,183 M27.112,164 L53.112,164 M40.112,183 L27.112,198 M40.112,183 L53.112,198" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="25.992" y="213.035" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="25.992" y="229.523" fill="#000" font-size="14" textLength="28">Line</text>
+<text x="22" y="153.535" fill="#000" font-size="14" textLength="36.224" font-style="italic">«svc»</text>
+</g>
+</g>
+</svg>

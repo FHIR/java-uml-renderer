@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:278px;height:124px;background:#FFF;" width="278px" height="124px" viewBox="0 0 278 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="O" id="ent0001" data-source-line="164">
+<rect x="14" y="4" width="256" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="21.575" y="19.535" fill="#000" font-size="14" textLength="240.851" font-weight="700">A very long cluster title for width</text>
+</g>
+<g class="entity" data-qualified-name="O.A" id="ent0002" data-source-line="165">
+<rect x="30" y="46.988" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="70.523" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</svg>

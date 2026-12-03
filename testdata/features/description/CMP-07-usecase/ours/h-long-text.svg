@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:482px;height:176px;background:#FFF;" width="482px" height="176px" viewBox="0 0 482 176" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="44">
+<rect x="6" y="33" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="56.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="45">
+<ellipse cx="279.131" cy="51.626" rx="186.131" ry="39.626" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="101.602" y="56.37" fill="#000" font-size="14" textLength="355.059">A use case with a rather long label text that goes on</text>
+</g>
+<g class="entity" data-qualified-name="s" id="ent0003" data-source-line="46">
+<ellipse cx="40.309" cy="143.659" rx="28.309" ry="14.659" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="22.413" y="148.403" fill="#000" font-size="14" textLength="35.793">Short</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0004" data-source-line="47">
+<ellipse cx="278.826" cy="143.365" rx="69.826" ry="16.365" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="226.913" y="148.109" fill="#000" font-size="14" textLength="103.824">Mid length text</text>
+</g>
+</g>
+</svg>

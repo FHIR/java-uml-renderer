@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:51px;height:111px;background:#FFF;" width="51px" height="111px" viewBox="0 0 51 111" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="77">
+<ellipse cx="20.159" cy="23.898" rx="14.159" ry="11.898" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="15.329" y="28.642" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="77">
+<ellipse cx="19.782" cy="82.582" rx="13.782" ry="11.582" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="15.756" y="87.326" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="19.869,71,15.936,61.971,19.906,66,23.936,62.03,19.869,71" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M20.095,35.796 C20.079,38.729,20.031,48.364,20,53.398 C19.969,58.432,19.922,63.9,19.906,66" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

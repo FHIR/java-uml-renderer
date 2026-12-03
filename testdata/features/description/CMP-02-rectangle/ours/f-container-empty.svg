@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:100px;height:65px;background:#FFF;" width="100px" height="65px" viewBox="0 0 100 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="39">
+<rect x="6" y="12" width="28.853" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14">R</text>
+</g>
+<g class="entity" data-qualified-name="Q" id="ent0002" data-source-line="41">
+<rect x="53" y="12" width="30.876" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="63" y="35.535" fill="#000" font-size="14">Q</text>
+</g>
+</g>
+</svg>

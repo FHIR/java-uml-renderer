@@ -74,7 +74,7 @@ final class Arrows {
     String body = m.group("body");
     LinkEnd le = l == null ? LinkEnd.NONE : end(l, true);
     LinkEnd re = r == null ? LinkEnd.NONE : end(r, false);
-    boolean dotted = body.charAt(0) == '.';
+    boolean dotted = false;
     boolean doubleBody = body.charAt(0) == '=';
     int length = 0;
     Direction dir = null;
@@ -95,6 +95,7 @@ final class Arrows {
       String lp = part.toLowerCase(Locale.ROOT);
       if (c == '-' || c == '.' || c == '=') {
         length += part.length();
+        dotted |= c == '.';
       } else if (c == '[') {
         for (String tok : part.substring(1, part.length() - 1).split(",")) {
           String s = tok.strip();

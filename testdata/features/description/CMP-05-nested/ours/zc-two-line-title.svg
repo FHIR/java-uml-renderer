@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:84px;height:140px;background:#FFF;" width="84px" height="140px" viewBox="0 0 84 140" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="O" id="ent0001" data-source-line="174">
+<rect x="14" y="4" width="62" height="112" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="29.66" y="19.535" fill="#000" font-size="14" textLength="30.68" font-weight="700">Two</text>
+<text x="25.996" y="36.023" fill="#000" font-size="14" textLength="38.008" font-weight="700">Lines</text>
+</g>
+<g class="entity" data-qualified-name="O.A" id="ent0002" data-source-line="175">
+<rect x="30" y="63.477" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="87.012" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</svg>

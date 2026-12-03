@@ -136,15 +136,32 @@ public final class ClassRenderer {
    * in it, and the drawing moved down by the box height plus 5 (corpus imaging-r4, the three class files with
    * {@code skinparam handwritten}: the box ends 16 short of the canvas).
    */
-  private static Body withBanner(Body body, String text, TextMeasurer m) {
+  public static Body withBanner(Body body, String text, TextMeasurer m) {
+    return withBanner(body, List.of(text), m);
+  }
+
+  /**
+   * The banner with several lines (a skinparam the oracle ignores, description diagrams: {@code ParticipantPadding}).
+   * A line's leading spaces move its text right by the width of the spaces (corpus PDQm-Actor-Diagram).
+   */
+  public static Body withBanner(Body body, List<String> lines, TextMeasurer m) {
     org.hl7.fhir.uml.text.FontSpec mono = new org.hl7.fhir.uml.text.FontSpec("monospace", 10, false, false);
-    double tw = m.width(text, mono);
-    double h = 5 + BANNER_LINE;
+    double tw = 0;
+    List<Element> texts = new ArrayList<>();
+    for (int i = 0; i < lines.size(); i++) {
+      String line = lines.get(i);
+      String stripped = line.stripLeading();
+      double indent = m.width(line.substring(0, line.length() - stripped.length()), mono);
+      double w = m.width(stripped, mono);
+      tw = Math.max(tw, indent + w);
+      texts.add(new org.hl7.fhir.uml.draw.TextRun(10 + indent, 13.641 + i * BANNER_LINE, stripped, "monospace", 10,
+          Paint.BLACK, false, false, org.hl7.fhir.uml.draw.Decoration.NONE, w));
+    }
+    double h = 5 + BANNER_LINE * lines.size();
     double w = Math.max(tw + 14, body.naturalWidth() - 15.669);
     List<Element> els = new ArrayList<>();
     els.add(Rect.rounded(3, 3, w, h, 2.5, 2.5, Paint.of("#FFC"), Stroke.of(Paint.of("#FD8"), 3)));
-    els.add(new org.hl7.fhir.uml.draw.TextRun(10, 13.641, text, "monospace", 10, Paint.BLACK, false,
-        false, org.hl7.fhir.uml.draw.Decoration.NONE, tw));
+    els.addAll(texts);
     els.addAll(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), 0, h + 5));
     double nw = Math.max(body.naturalWidth(), 3 + w);
     double nh = body.naturalHeight() + h + 5;
@@ -152,7 +169,7 @@ public final class ClassRenderer {
   }
 
   /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
-  private static DisplayList withBackgroundRect(DisplayList l, CommonSettings settings) {
+  public static DisplayList withBackgroundRect(DisplayList l, CommonSettings settings) {
     if (settings.backgroundIsDefault() || l.background() == null || l.background().isNone()) {
       return l;
     }

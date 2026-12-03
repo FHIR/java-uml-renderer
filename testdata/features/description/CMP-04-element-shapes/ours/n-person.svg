@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:363px;height:219px;background:#FFF;" width="363px" height="219px" viewBox="0 0 363 219" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="105">
+<rect x="59" y="23" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="69" y="46.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="106">
+<ellipse cx="226.83" cy="22.908" rx="6.908" ry="6.908" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="212" y="29.817" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="6.908" ry="6.908"/>
+<text x="222" y="53.352" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="107">
+<ellipse cx="309.238" cy="22.947" rx="10.947" ry="10.947" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="272" y="33.894" width="74.476" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="10.947" ry="10.947"/>
+<text x="282" y="57.43" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="108">
+<ellipse cx="93.591" cy="136.79" rx="16.79" ry="16.79" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="6" y="153.579" width="175.183" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="16.79" ry="16.79"/>
+<text x="16" y="177.114" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="109">
+<ellipse cx="226.568" cy="128.35" rx="11.35" ry="11.35" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="199" y="139.699" width="55.137" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="11.35" ry="11.35"/>
+<text x="209" y="163.234" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="209" y="179.723" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="110">
+<ellipse cx="309.435" cy="119.429" rx="13.429" ry="13.429" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="280" y="132.858" width="58.869" height="69.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="13.429" ry="13.429"/>
+<text x="290" y="156.393" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="290" y="172.882" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="290" y="189.37" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>

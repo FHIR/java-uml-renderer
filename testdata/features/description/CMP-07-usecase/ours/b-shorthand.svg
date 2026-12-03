@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:369px;height:178px;background:#FFF;" width="369px" height="178px" viewBox="0 0 369 178" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Alone" id="ent0001" data-source-line="9">
+<ellipse cx="45.431" cy="36.659" rx="30.431" ry="14.659" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.034" y="41.403" fill="#000" font-size="14" textLength="38.794">Alone</text>
+</g>
+<g class="entity" data-qualified-name="w" id="ent0002" data-source-line="10">
+<ellipse cx="189.054" cy="36.611" rx="86.054" ry="19.611" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="118.124" y="41.355" fill="#000" font-size="14" textLength="141.859">Wide Use Case Name</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0003" data-source-line="11">
+<ellipse cx="322.982" cy="36.677" rx="29.982" ry="24.677" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="305.414" y="33.176" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="305.414" y="49.665" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0004" data-source-line="12">
+<ellipse cx="45.329" cy="129.106" rx="39.329" ry="32.106" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="25.895" y="117.361" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="25.895" y="133.85" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="25.895" y="150.338" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0005" data-source-line="13">
+<ellipse cx="189.159" cy="129.898" rx="14.159" ry="11.898" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="184.329" y="134.642" fill="#000" font-size="14">A</text>
+</g>
+</g>
+</svg>

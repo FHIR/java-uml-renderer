@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:112px;height:169px;background:#FFF;" width="112px" height="169px" viewBox="0 0 112 169" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="User" id="ent0001" data-source-line="53">
+<ellipse cx="51.183" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M51.183,28 L51.183,55 M38.183,36 L64.183,36 M51.183,55 L38.183,70 M51.183,55 L64.183,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="36" y="85.035" fill="#000" font-size="14" textLength="30.365">User</text>
+</g>
+<g class="entity" data-qualified-name="UC" id="ent0002" data-source-line="54">
+<ellipse cx="50.652" cy="137.659" rx="44.652" ry="14.659" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21.2" y="142.403" fill="#000" font-size="14" textLength="58.905">Do thing</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="50.811,123,46.908,113.957,50.865,118,54.908,114.044,50.811,123" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M51.058,87.988 C51.048,90.906,51.032,100.492,51,105.494 C50.968,110.496,50.887,115.916,50.865,118" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

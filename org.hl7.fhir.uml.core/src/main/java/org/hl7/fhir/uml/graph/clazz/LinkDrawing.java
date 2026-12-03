@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.graph.clazz;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.hl7.fhir.uml.draw.Anchor;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
 import org.hl7.fhir.uml.draw.Line;
@@ -35,20 +36,112 @@ import org.hl7.fhir.uml.draw.Point;
 import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.furniture.TextDrawing;
 import org.hl7.fhir.uml.layout.Coord;
+import org.hl7.fhir.uml.layout.EdgeRoute;
+import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.TextBlockLayout;
+import org.hl7.fhir.uml.text.TextLayout;
+import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * The end glyphs of a relation (class.md section 4, the CLS-09 and CLS-10 probes): arrow heads, triangles, diamonds,
  * crow's feet, circles, squares and crosses, each drawn at the point where the edge meets the end's outline and
  * pointing along the edge.
  */
-final class LinkDrawing {
+public final class LinkDrawing {
 
   private LinkDrawing() {
   }
 
+  /** A blank line of a link label draws a no-break space. */
+  private static final String BLANK = "\u00A0";
+
+  /**
+   * The layout of a link label in the arrow font. A guillemet pair written with spaces inside is dropped (corpus
+   * uzinfocom: {@code : « request »} shows {@code request}); blank lines of a multi-line label keep their line and
+   * draw a no-break space (corpus smart-ig model_logicalmodel).
+   */
+  public static TextLayout labelLayout(String text, ClassLook look, TextMeasurer m) {
+    return labelLayout(text, look, m, Align.CENTER);
+  }
+
+  /** As {@link #labelLayout(String, ClassLook, TextMeasurer)} with the given alignment of the lines. */
+  public static TextLayout labelLayout(String text, ClassLook look, TextMeasurer m, Align align) {
+    text = text.replaceAll("«\\s+([^«»]*?)\\s+»", "$1");
+    // written guillemets show as typographic ones (corpus RelatedPersonConsent: "<<extension>> x" shows «extension»)
+    text = text.replaceAll("<<([^<>]*)>>", "«$1»");
+    String[] lines = text.replace("\\n", "\n").split("\n", -1);
+    if (lines.length > 1) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < lines.length; i++) {
+        sb.append(i > 0 ? "\n" : "").append(lines[i].isBlank() ? BLANK : lines[i]);
+      }
+      text = sb.toString();
+    }
+    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(), align));
+  }
+
+  /** A link label drawn; a blank line's no-break space carries no text length, as in the oracle. */
+  public static List<Element> drawLabel(TextLayout t, double x, double y, Paint colour, TextMeasurer m) {
+    List<Element> out = new ArrayList<>();
+    for (Element e : TextDrawing.draw(t, x, y, colour, m)) {
+      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().equals(BLANK)) {
+        out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), r.text(), r.fontFamily(), r.fontSize(), r.fill(),
+            r.bold(), r.italic(), r.decoration(), Double.NaN));
+      } else {
+        out.add(e);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The glyphs at both ends of a routed edge and the line between them. The glyphs point along the line from its
+   * start (tail) to the outline point of each end.
+   */
+  public static List<Element> drawRoute(Relation.End leftEnd, Relation.End rightEnd, EdgeRoute route, Paint colour,
+      double width, double[] dash) {
+    List<Element> els = new ArrayList<>();
+    List<Coord> path = route.path();
+    if (leftEnd != Relation.End.NONE && route.tailPoint() != null) {
+      els.addAll(endGlyph(leftEnd, route.tailPoint(), path.get(0), colour));
+    }
+    if (rightEnd != Relation.End.NONE && route.headPoint() != null) {
+      els.addAll(endGlyph(rightEnd, route.headPoint(), path.get(path.size() - 1), colour));
+    }
+    PathData pd = new PathData();
+    pd.moveTo(path.get(0).x(), path.get(0).y());
+    for (int k = 1; k + 2 < path.size(); k += 3) {
+      pd.cubicTo(path.get(k).x(), path.get(k).y(), path.get(k + 1).x(), path.get(k + 1).y(), path.get(k + 2).x(),
+          path.get(k + 2).y());
+    }
+    els.add(new PathShape(pd, Paint.NONE, new Stroke(colour, width, dash, false)));
+    return els;
+  }
+
+  private static List<Element> endGlyph(Relation.End end, Coord tip, Coord from, Paint colour) {
+    double dx = tip.x() - from.x();
+    double dy = tip.y() - from.y();
+    double len = Math.hypot(dx, dy);
+    if (len < 1e-6) {
+      dx = 0;
+      dy = 1;
+      len = 1;
+    }
+    return glyph(end, tip, dx / len, dy / len, colour, 1);
+  }
+
+  /** The elements wrapped in an anchor when {@code raw} ({@code url{tooltip} label}) names a link; else unchanged. */
+  public static List<Element> wrapLink(String raw, List<Element> els) {
+    EntityBox.LinkSpec ls = EntityBox.LinkSpec.parse(raw);
+    return ls == null ? els : List.of(new Anchor(ls.url(), ls.tooltip(), "_top", els));
+  }
+
   /** How far the line stops short of the outline to leave room for the glyph. */
-  static double inset(Relation.End end) {
+  public static double inset(Relation.End end) {
     return switch (end) {
       case NONE, LOLLIPOP -> 0;
       case ARROW, SQUARE -> 5;
@@ -62,7 +155,7 @@ final class LinkDrawing {
   }
 
   /** The {@code data-link-type} of a relation, or null when the oracle writes none. */
-  static String linkType(Relation.End a, Relation.End b) {
+  public static String linkType(Relation.End a, Relation.End b) {
     Relation.End[] order = {Relation.End.EXTENDS, Relation.End.COMPOSITION, Relation.End.AGGREGATION};
     for (Relation.End e : order) {
       if (a == e || b == e) {
@@ -104,7 +197,7 @@ final class LinkDrawing {
    * The glyph for {@code end} whose tip is {@code tip} (on the outline) and which points along {@code u} (a unit vector
    * from the line towards the outline).
    */
-  static List<Element> glyph(Relation.End end, Coord tip, double ux, double uy, Paint colour, double width) {
+  public static List<Element> glyph(Relation.End end, Coord tip, double ux, double uy, Paint colour, double width) {
     List<Element> out = new ArrayList<>();
     double nx = -uy;
     double ny = ux;

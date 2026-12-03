@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:363px;height:188px;background:#FFF;" width="363px" height="188px" viewBox="0 0 363 188" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Anchor" id="ent0001" data-source-line="33">
+<rect x="59" y="17" width="68.535" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="69" y="40.535" fill="#000" font-size="14" textLength="48.535">Anchor</text>
+</g>
+<g class="entity" data-qualified-name="a" id="ent0002" data-source-line="34">
+<path d="M212,22 C212,12,226.83,12,226.83,12 C226.83,12,241.659,12,241.659,22 L241.659,47.488 C241.659,57.488,226.83,57.488,226.83,57.488 C226.83,57.488,212,57.488,212,47.488 L212,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M212,22 C212,32,226.83,32,226.83,32 C226.83,32,241.659,32,241.659,22" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="222" y="49.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="m" id="ent0003" data-source-line="35">
+<path d="M272,22 C272,12,309.238,12,309.238,12 C309.238,12,346.476,12,346.476,22 L346.476,47.488 C346.476,57.488,309.238,57.488,309.238,57.488 C309.238,57.488,272,57.488,272,47.488 L272,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M272,22 C272,32,309.238,32,309.238,32 C309.238,32,346.476,32,346.476,22" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="282" y="49.535" fill="#000" font-size="14" textLength="54.476">Medium</text>
+</g>
+<g class="entity" data-qualified-name="l" id="ent0004" data-source-line="36">
+<path d="M6,120 C6,110,93.591,110,93.591,110 C93.591,110,181.183,110,181.183,120 L181.183,145.488 C181.183,155.488,93.591,155.488,93.591,155.488 C93.591,155.488,6,155.488,6,145.488 L6,120" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M6,120 C6,130,93.591,130,93.591,130 C93.591,130,181.183,130,181.183,120" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="147.535" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+</g>
+<g class="entity" data-qualified-name="t" id="ent0005" data-source-line="37">
+<path d="M199,112 C199,102,226.568,102,226.568,102 C226.568,102,254.137,102,254.137,112 L254.137,153.977 C254.137,163.977,226.568,163.977,226.568,163.977 C226.568,163.977,199,163.977,199,153.977 L199,112" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M199,112 C199,122,226.568,122,226.568,122 C226.568,122,254.137,122,254.137,112" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="209" y="139.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="209" y="156.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+</g>
+<g class="entity" data-qualified-name="h" id="ent0006" data-source-line="38">
+<path d="M280,103 C280,93,309.435,93,309.435,93 C309.435,93,338.869,93,338.869,103 L338.869,161.465 C338.869,171.465,309.435,171.465,309.435,171.465 C309.435,171.465,280,171.465,280,161.465 L280,103" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M280,103 C280,113,309.435,113,309.435,113 C309.435,113,338.869,113,338.869,103" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="290" y="130.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="290" y="147.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="290" y="163.512" fill="#000" font-size="14" textLength="31.719">lines</text>
+</g>
+</g>
+</svg>
