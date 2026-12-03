@@ -110,7 +110,7 @@ Rule-based, tree and structured-flow layouts (sequence, mindmap, activity, JSON,
 | TXT-11 | Tree drawing `\|_` | 65 / 14 (M0) | All real: `\|_ name 0..*` lines in class and object bodies that show nested FHIR element paths (`pharm-*`, `smart-ig-starter-kit`, `medication`, `fhir-cow-ig`). Consider pulling it into M3 with class bodies. | P1 | M5 | Not started |
 | TXT-12 | Unicode escapes `<U+XXXX>`, `&#NNN;` | ~11 | Small. | P1 | M1 | In progress (library done in WP-1.4; official output pending) |
 | TXT-13 | Non-Latin scripts (CJK, Cyrillic, Arabic) measured and emitted correctly | ~44 / 10 | Text must not be dropped or mis-measured. Right-to-left shaping is a known hard case; see risk R6. | P1 | M5 | Not started |
-| TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Not started; icons generated from the Open Iconic SVG upstream by `tools/stdlib/` ([decision 1300](decisions/1300-standard-library-icons-and-scope.md)) |
+| TXT-14 | OpenIconic icons `<&name>` | ~33 / 3 | Icon set is MIT-licensed; bundle from its own upstream. | P1 | M5 | Built in every family ([decision 1314](decisions/1314-openiconic-implementation.md), [spec/openiconic.md](spec/openiconic.md), probes `testdata/features/text/TXT-14-*`); open: furniture offsets with icons, unknown-name issue. Icons generated from the Open Iconic SVG upstream by `tools/stdlib/` ([decision 1300](decisions/1300-standard-library-icons-and-scope.md)) |
 | TXT-15 | Sprites: `sprite $name […]` definitions and `<$name>` use | 41 / 6 (survey, includes OpenIconic); ~6 definitions | Inline pixel icons. | P2 | M5 | In progress (inline SVG sprites in sequence labels and notes per [decision 0130](decisions/0130-sequence-round-5-lane-l.md); spec for every family, stereotypes and `jar:archimate` in [spec/sprites.md](spec/sprites.md), probes `testdata/features/text/TXT-15-*`; other families not built; pixel sprites not planned) |
 | TXT-16 | `<img …>` | ~1 | Reads a file or URL; blocked by the sandbox today. Reject with an error. | P2 | M5 | Not started |
 | TXT-17 | `<code>`, `<sub>`, `<sup>`, `<plain>` | ~2 | Rare. | P2 | M5 | Not started |
@@ -248,7 +248,7 @@ Also the only diagram type the FHIR core library generates itself (`ExampleScena
 | OBJ-02 | `map` tables with `key => value` rows | 36 / 4 | A third of object diagrams. | P1 | Done (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
 | OBJ-03 | Links from a map row `key *-> Other` | ~48 (with OBJ-02) | Edges that start at a row, not at the box. | P1 | In progress: boxes and links drawn, rows do not yet anchor edges (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
 | OBJ-04 | Relations, hints, hidden edges (same as class) | hints 41, colours 40 | Shared with CLS. | P0 | Done (parsed and drawn, [decision 1000](decisions/1000-object-parser-and-model.md), [decision 1010](decisions/1010-object-renderer.md)) |
-| OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Spec |
+| OBJ-05 | Icons in object text `<&icon>` | 27 files | See TXT-14. | P1 | Built (see TXT-14; 27 corpus files at T1) |
 
 ## 9. Component, deployment and use-case diagrams — 283 files (M4)
 
