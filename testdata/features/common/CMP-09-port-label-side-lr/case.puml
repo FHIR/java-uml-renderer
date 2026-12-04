@@ -1,0 +1,143 @@
+@startuml n1-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+component "Srv" as S {
+  port "p1" as p1
+}
+p1 -up- I1
+@enduml
+@startuml n2-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+p1 -up- I1
+p2 -up- I2
+@enduml
+@startuml n3-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+interface "I3" as I3
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+}
+p1 -up- I1
+p2 -up- I2
+p3 -up- I3
+@enduml
+@startuml n4-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+interface "I3" as I3
+interface "I4" as I4
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+  port "p4" as p4
+}
+p1 -up- I1
+p2 -up- I2
+p3 -up- I3
+p4 -up- I4
+@enduml
+@startuml n5-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+interface "I3" as I3
+interface "I4" as I4
+interface "I5" as I5
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+  port "p4" as p4
+  port "p5" as p5
+}
+p1 -up- I1
+p2 -up- I2
+p3 -up- I3
+p4 -up- I4
+p5 -up- I5
+@enduml
+@startuml n6-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+interface "I3" as I3
+interface "I4" as I4
+interface "I5" as I5
+interface "I6" as I6
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+  port "p4" as p4
+  port "p5" as p5
+  port "p6" as p6
+}
+p1 -up- I1
+p2 -up- I2
+p3 -up- I3
+p4 -up- I4
+p5 -up- I5
+p6 -up- I6
+@enduml
+@startuml n7-lr-ports
+allowmixing
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+interface "I3" as I3
+interface "I4" as I4
+interface "I5" as I5
+interface "I6" as I6
+interface "I7" as I7
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+  port "p4" as p4
+  port "p5" as p5
+  port "p6" as p6
+  port "p7" as p7
+}
+p1 -up- I1
+p2 -up- I2
+p3 -up- I3
+p4 -up- I4
+p5 -up- I5
+p6 -up- I6
+p7 -up- I7
+@enduml
+@startuml u2-lr-ports-unlinked
+allowmixing
+left to right direction
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+@enduml
+@startuml u3-lr-ports-unlinked
+allowmixing
+left to right direction
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+  port "p3" as p3
+}
+@enduml

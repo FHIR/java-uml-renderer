@@ -1,0 +1,111 @@
+@startuml a-two-anchors-slicer
+rectangle P1 {
+  agent A1
+  agent A2
+  A1 == A2
+}
+rectangle P2 {
+  agent B1
+  agent B2
+  B1 ==> B2
+}
+B1 -> A1
+B2 -> A2
+@enduml
+@startuml b-two-anchors-class
+package P1 {
+  class A1
+  class A2
+  class A3
+  A1 --> A2
+  A2 --> A3
+}
+package P2 {
+  class B1
+  class B2
+  class B3
+  B1 --> B2
+  B2 --> B3
+}
+A2 - B3
+A3 - B1
+@enduml
+@startuml c-one-anchor-chain-outside
+package P1 {
+  class A1
+  class A2
+  class A3
+  A1 --> A2
+  A2 --> A3
+}
+class X
+class Y
+X - A2
+Y - A3
+@enduml
+@startuml d-outside-chain-shifts-cluster
+package P1 {
+  class A1
+  class A2
+}
+class X
+class Y
+class Z
+X --> Y
+Y --> Z
+Y - A2
+@enduml
+@startuml e-two-clusters-cross-diagonal
+package P1 {
+  class A1
+  class A2
+  A1 --> A2
+}
+package P2 {
+  class B1
+  class B2
+  B1 --> B2
+}
+A1 --> B2
+@enduml
+@startuml f-cluster-edge-vertical-two-clusters
+package P1 {
+  class A1
+  class A2
+}
+package P2 {
+  class B1
+  class B2
+}
+A1 --> B1
+A2 --> B2
+@enduml
+@startuml g-cluster-internal-long-cross-flat
+package P1 {
+  class A1
+  class A2
+  class A3
+  A1 ---> A3
+  A1 --> A2
+}
+package P2 {
+  class B1
+  class B2
+  B1 --> B2
+}
+A2 - B1
+@enduml
+@startuml h-cross-both-first
+package P1 {
+  class A1
+  class A2
+  A1 --> A2
+}
+package P2 {
+  class B1
+  class B2
+  B1 --> B2
+}
+A1 - B1
+A2 - B2
+@enduml

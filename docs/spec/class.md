@@ -174,6 +174,9 @@ the end glyphs never change the rank.
   **Correction (section 15.2):** a braced package with no member at all is drawn, as an entity-styled folder, whether or not a link
   ends at it.
 
+**Anonymous groups (2026-12-04, CMP-20, graph-layout.md 19.6).** `rectangle { }` with no name takes two ids (a hidden one N, then the group) and is named `..N`
+(members `..N.B`, nested groups `..N...M`), where ours writes `.0`, `.1`. An unnamed `package { }` is an oracle error in this version.
+
 ## 6. Notes (CLS-21)
 
 Placement and sizing in graph-layout.md section 12. Syntax accepted: `note left of A`, `note right of A`, `note top of

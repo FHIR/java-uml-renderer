@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0d3664f8fb9797464e73a5fae38e3be9b7bf7b3fe12208ca64faeaf61c5ada10",
+  "expanded_sha256": "b5ccd498a13365b17b09529fe7df8bf9134fe87843491d9df99f816ce2d0e95f",
+  "status": "ok",
+  "images": [
+    {
+      "name": "n1-lr-ports.svg",
+      "bytes": 2249,
+      "sha256": "9d27fbd50c6446082bc09b2c3fa7abf9a33fcbab6bea7ad89fa4cd1292f1d3e7"
+    },
+    {
+      "name": "n2-lr-ports.svg",
+      "bytes": 3570,
+      "sha256": "793a17e1b9e0971709c6a19f7dfe01397bcd21508326a9e2b368c94fa60c6446"
+    },
+    {
+      "name": "n3-lr-ports.svg",
+      "bytes": 4857,
+      "sha256": "7b7473f9e527a2d089e34414a3a7375b05327d73a4046f3ccce3edf2b3b4d411"
+    },
+    {
+      "name": "n4-lr-ports.svg",
+      "bytes": 6171,
+      "sha256": "c7405dcebe585954d4797aafd0be64dc028e6503563a76a773f0864458acd849"
+    },
+    {
+      "name": "n5-lr-ports.svg",
+      "bytes": 7459,
+      "sha256": "22883aad79a635786cb4bfb805343b1e8df95b30f3041cd21d796db3196f37b8"
+    },
+    {
+      "name": "n6-lr-ports.svg",
+      "bytes": 8777,
+      "sha256": "a9c3d9a4bbc99a142d6f1a92fdefa2a545e41b05362326d1cd5b82e2979eb5a9"
+    },
+    {
+      "name": "n7-lr-ports.svg",
+      "bytes": 10084,
+      "sha256": "a8c345bcf6ca227855d2348c8957f6ba925064fd494e3a6176f1a04b828d6304"
+    },
+    {
+      "name": "u2-lr-ports-unlinked.svg",
+      "bytes": 1526,
+      "sha256": "d7889a5bef70e03b1e83c052d91134f7dc6aecfb6ff51e5abad7d5cb48c8377b"
+    },
+    {
+      "name": "u3-lr-ports-unlinked.svg",
+      "bytes": 1800,
+      "sha256": "78ea5750d2c2f319e2488c73769cba3504457312ad4fb5c54ac59ff09b3b76a4"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

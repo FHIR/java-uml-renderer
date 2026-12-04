@@ -1,0 +1,60 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cf0e026cf5f503ed3e6503bb4571db3a1b34a6d2e55c98a4c28b4a9d95ee03c4",
+  "expanded_sha256": "2938f973fdd293a74ca81c2b0e4a0d446b0cc21747550212871ce05598fb25b4",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-two-anchors-slicer.svg",
+      "bytes": 3646,
+      "sha256": "8e356e6b2b8f5fe8e2add395a167edebd8e15b1d47e920b4d6dc9ee16974572f"
+    },
+    {
+      "name": "b-two-anchors-class.svg",
+      "bytes": 10465,
+      "sha256": "6bd37c329d13bd34947341f0db82f24150844e855cb9e796f9434f8c4c1e41ee"
+    },
+    {
+      "name": "c-one-anchor-chain-outside.svg",
+      "bytes": 7708,
+      "sha256": "ae171d45bd6983b7c02de6a587106222a1fb63b0204ce040a32bc62c6d0f738a"
+    },
+    {
+      "name": "d-outside-chain-shifts-cluster.svg",
+      "bytes": 7493,
+      "sha256": "a411a4406ee8bcabb65c311f4678070db94d98e3ba9f9b8b87e61bf3f21a98c6"
+    },
+    {
+      "name": "e-two-clusters-cross-diagonal.svg",
+      "bytes": 7216,
+      "sha256": "abdf961006f9c255e4f9eebd7645f0e6d999c6cad3c31e03c69b09e2b8ad0f47"
+    },
+    {
+      "name": "f-cluster-edge-vertical-two-clusters.svg",
+      "bytes": 6866,
+      "sha256": "cb7f4f76d676e4dac6be5901b0e1f913c0c8c86a18f2620e72e61c3a6b22d768"
+    },
+    {
+      "name": "g-cluster-internal-long-cross-flat.svg",
+      "bytes": 8696,
+      "sha256": "d15a9d4597a25ee797c437100cea94bf0be0866afb04ebc3967534203710ad61"
+    },
+    {
+      "name": "h-cross-both-first.svg",
+      "bytes": 7230,
+      "sha256": "11629867c3ea8b31fd334f114392e2249c16a4525df2a7c4c7633c875ad562f3"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.03
+}

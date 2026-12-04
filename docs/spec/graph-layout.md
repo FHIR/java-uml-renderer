@@ -951,3 +951,107 @@ for any of the seven files. What each needs is the natural width inside a window
 1328.3 to 1333.3 (1328.4, ours 1348.0), `concept-mappings` 1045.2 to 1051.6 (1046.0, ours natural 730, so unscaled under `max 800`),
 `2023genderharmony` height 500.6 to 502.0, in practice 501.96 (501.6, ours 503.0), `gfe_coordination` 1124.4 to 1132.9 (1131.0, ours 1139.0). The
 table above is from the 2026-12-03 run and is superseded by scale.md section 6 (for example `gfe_coordination` is 0.7 % wider now, not 37 %).
+
+## 19. Remaining graph T2 and T1 causes (spec session, 2026-12-04)
+
+Spec session (oracle run, no library code, no build, baseline and comparator untouched). Source: the stored run of the graph
+suites (class, description, state; 81 failing T2 files by a scratch re-run of the comparator, the scorecard counts 92), the stored official
+output, and six probe cases under `testdata/features/common/` (`LAY-32` to `LAY-35`, `CMP-09-port-label-side-lr`, `CMP-20-anonymous-group-names`).
+They sit in `common/` so that no suite scans them before an `ours/` snapshot exists; move them to `layout/` and `description/` with
+the engine change. Decision: [1352](../decisions/1352-graph-t2-spec.md).
+
+### 19.1 The comparator decides 21 of the files before layout does
+
+Re-running the comparator in a scratch copy (stored `ours/` and `official/`, 755 files) with the three direction rules and the I10 floor:
+
+| Rule | Graph T2 failures | Change |
+|-|-|-|
+| as built (infer from link extent, bias over 1.3) | 84 | |
+| declared direction when present, else inferred (owner decision 1348) | 81 | 3 files gained, none lost |
+| declared when present, else top to bottom | 72 | 24 gained, 13 lost |
+| inferred, I10 floor not scaled by `scale` | 79 | 2 gained |
+| declared else top to bottom, floor not scaled | 64 | 20 gained over the first row |
+
+Only 13 of the 81 failing files declare a direction. Of 34 failures of "same rank in official, not in ours", 21 (18 flat, 3 clustered)
+disappear when an undeclared diagram is read top to bottom, the PlantUML default; the 13 files lost by the same rule are
+`imgReportAttach*`, `imgOrderAttach*` (link-extent bias 100 in the official drawing), `ActorsAndTransactions`, `Slicer`, `FHIRServer`,
+`overview`, `data-model`, `high-level-overview`, `2023genderharmony` and `IDEA4RC_ModelOverview-no-colors`, where the inferred axis
+passes and top to bottom does not (their real axis was not examined). Neither rule is the oracle's; the oracle knows the direction, the
+comparator does not. **Status: measured, owner-decided (1348); the two rules differ by 11 files, so the inferred-else-top-to-bottom
+disagreement is worth a second look at the comparator, not at the layout.** The unscaled I10 floor (spec 13: the gap floor is 17 for every
+`scale`) accounts for 2 to 8 files that fail only because a scaled diagram's gap floor is scaled in the comparator.
+
+### 19.2 Clusters rank globally; the engine lays each cluster out as a box
+
+Probe `LAY-35-cluster-rank-grid` (8 blocks, `pr/cl1`); numbers are official unless marked.
+
+- **R-C1 One rank grid across clusters.** Two clusters joined by `A1 --> B2` (e) are side by side with `A1`, `B1` on y 47 and `A2`, `B2` on
+  y 131; P1 and P2 are both 195 wide. Ours stacks P2 below P1 (y 246, 330), as if the cross edge ranked the whole of P2 under P1.
+  Edges between clusters are min-length constraints on the nodes (spec 16), not on the boxes. Same in `h` (flat links between the
+  nodes: matches ours), `f` (`A1 --> B1`, `A2 --> B2`: stacked, 162 = 47 + 115; matches).
+- **R-C2 The gap above a rank where a cluster starts is 51, not 36.** `d` (`X --> Y --> Z`, `Y - A2`, `A1`, `A2` in a package): `X` y 12 to 60,
+  `Y` y 111, `Z` y 195 (to 243): `X` to `Y` is 51, `Y` to `Z` is 36. The cluster top sits 8 below `X` and its content 43 below that
+  (spec 8: title 43, gap 8): 8 + 43 = 51. Ours adds the 43 to the usual 36 (79). `g` is the same inside one diagram: `A1` y 47 to 95, `A2` y 146 (gap 51)
+  and `A3` y 230 (gap 36), because `A2` is on the rank where `P2` starts (`B1`, flat with `A2`). Pinned on two probes (d, g) and consistent with the
+  8 / 43 numbers of section 8. Not probed: a cluster that starts below a cluster, a cluster whose first rank has a note.
+- **R-C3 Cluster order is creation order.** `a` (two clusters, `B1 -> A1` and `B2 -> A2`, flat `==` inside each): P1 (created first) is left, x 14 to 86;
+  P2 right, x 102 to 172; ours swaps them. The edge direction between the clusters does not reorder them. One probe; the corpus
+  `Slicer` has the same signature.
+- **R-C4 Two outside anchors on one cluster.** `c` (`X - A2`, `Y - A3`, `A1 --> A2 --> A3` in P1): `X` y 131 on `A2`'s rank, `Y` y 215 on `A3`'s,
+  `X` and `Y` at x 6 stacked vertically. Ours puts `Y` on `A2`'s rank (y 148 beside `X`): the second flat link to the same cluster is not
+  honoured. This is the corpus `Slicer` failure. `b` (two packages, `A2 - B3`, `A3 - B1` as in a "ladder") likewise: official `B1` y 230 on `A3`,
+  `B3` y 398; ours aligns `B3` with `A2` and leaves `B1` at the top.
+- **Not derived: the order inside a cluster in `f`.** `A1 --> B1` and `A2 --> B2` with no other links: P1 holds `A2` (x 30) left of `A1` (x 99), and P2 holds
+  `B2` left of `B1`: the declaration order is reversed in both clusters (ours keeps it). `e` and `h` keep the order. The difference is two parallel
+  vertical edges; compare section 19.3 (the same reversal of a pair of siblings).
+
+**Status.** R-C1 to R-C4 pinned on the probes; they are the shared signature of the 36 clustered files with rank differences (42 clustered
+files of the 81 fail). They are a change of the engine from box to rank grid (decision 0500's deviation), which is the largest item and the one most likely to stall;
+R-C2 and R-C3 are independent of it and can be done first. The expected gain is not estimable from the probes: the corpus files combine
+several effects (the 42 clustered failures split 8 on "same rank", 17 on I8, 10 on I9, 6 on I6, 4 on I7, 8 on containment and 6 on area).
+
+### 19.3 Order within a rank (crossing removal): partial, not derivable as an algorithm
+
+Probes `LAY-32-order-exhaustive-2x2` (all 96 distinct 2 x 2 graphs with a fixed creation order), `LAY-33` (150 random 3-rank graphs) and
+`LAY-34` (120 random wider graphs). Findings:
+
+- The initial order is not creation order. A breadth-first initial order from the first created node, followed by the median passes starting
+  upwards (a bottom-up pass first), reproduces **all 96** of the 2 x 2 blocks and about 85 % of the random blocks.
+- The remaining random blocks differ by a tie that the probes do not separate (equal medians, equal crossing counts, a different pick). A
+  patched scratch engine (`-Dord.bfs`, `-Dord.upfirst`) that does exactly this moves **no corpus T2 file** (the failing count stays at 81). The up-first sweep also costs files, as decision 1334 found.
+- **Status: partial; the tie-break is not derivable from outputs, and the rule that explains the probes does not explain the corpus.** The
+  reversal in 19.2 (`f`) and the up-first sweep are the same kind of observation: a pair of siblings is placed the other way round when nothing
+  separates them. Candidate exceptions (per file, decision 1348): a file whose only failure is "same rank in official, not in ours" with the
+  rank axis measured as correct and a tie in the order; the flat files in that state (8 after the axis artifacts of 19.1) are listed in decision 1352.
+
+### 19.4 Edge and label invariants (I8, I9): not investigated to a rule
+
+I8 (edge through a node) fails in 23 files (17 clustered), I9 (label over a node) in 20 (10 clustered). Both are effects of the rank and order differences above
+and of the route through a cluster; No independent rule was derived and no probe was run for them. **Status: follows from 19.2 and 19.3; nothing to implement separately.**
+
+### 19.5 T1 files of the graph family (13)
+
+| File | Cause | Status |
+|-|-|-|
+| `using-rules` | anonymous group names: the oracle consumes two ids per `rectangle {`; see 19.6 | pinned (`CMP-20`) |
+| `interaction_overview` (HL7Austria, 2 files) | `port` inside a bodied component in a class-mixed diagram is not drawn; also the label side; see 19.7 | pinned (spec description.md 15.5, `CMP-09-port-label-side-lr`) |
+| `flow`, `sample`, `order-statuses`, `microbiology-workflow`, `concept-mappings`, `2023genderharmony`, `gfe_coordination` | natural width must sit in a window (decision 1350, scale.md 6) | **not derivable**: depends on the layout width of the file; candidate exceptions after the layout work, not before |
+| `fhir-sdhr-resource-model` | `scale max 340 width` (475 texts differ in size, an eighth scale-width file: layout width) and a footer `%date(...)` (the clock rule is decision 1346); I9 of a link label (19.4) | **not derivable** (width) |
+| `smart-trust` (3 files: `aggregation`, `verification`, `business_rule_validation`) | the oracle draws the material icons (`!include <material/...>`); ours reports an error and writes no SVG | not an exception: the material resources of decision 1349 (WP-5.6) |
+
+### 19.6 Anonymous groups: names and ids (CMP-20)
+
+`rectangle { ... }` with no name consumes **two** ids: a hidden one (N), then the group (N + 1). The group's `data-qualified-name` is `..N`; its members are
+`..N.B`. In `d`: `..1`, id `ent0002`, member `..1.B` `ent0003`. In `a` (an entity `A`, a group, `C`, a group with two members, `F`): `A` ent0001, `..2` ent0003,
+`..2.B` ent0004, `C` ent0005, `..6` ent0007, `..6.D` ent0008, `..6.E` ent0009, `F` ent0010. Nested (`c`): the child is `..1...4` (the parent's name, a dot, then
+its own `..4`), id `ent0005`, its member `..1...4.D`. Ours writes `.0`, `.1`, `.3` (a single dot, a count that does not follow the hidden id) and one id per group. An anonymous
+`package { }` is an oracle error in this version (not a case: the block was dropped from the probe because the oracle reports an error for the whole file).
+Corpus: `using-rules` (3 groups `..1`, `..4`, `..9`) fails T1 on these names (12 objects missing, 12 unexpected, links by name). **Expected gain: 1 file.**
+
+### 19.7 Port labels in a bodied component (CMP-09-port-label-side-lr)
+
+Extends description.md 15.5. A component with a body is a cluster with a bold title (700), its ports 12 x 12 squares (fill `#F1F1F1`) on the boundary; in the
+left-to-right layout the squares are stacked 42 apart. Labels, by declaration order, `A` above the square (baseline 15 above its top, 47.0 for a square at 62) or
+`B` below (baseline 25.5 below its top, 171.5 for a square at 146): `n = 1` B; 2 AB; 3 AAB; 4 AABB; 5 AAABB; 6 AAABBB; 7 AAAABBB. The first
+ceil(n/2) labels are above, except a single port, which is below. Probes `u2` and `u3` (ports with no link) are not this rule: `u3` is two columns, its labels B, A, B in declaration order; not specified. The corpus (4 ports, linked) is AABB, as the rule gives.
+**Expected gain: 2 T1 files; their T2 is a different matter.**

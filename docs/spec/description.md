@@ -632,7 +632,8 @@ is a CLASS diagram whose component is the **cluster** of section 6 (not a class 
 - Labels: 14 px (12 under `defaultFontSize 12`), centred on the square: left to right the first label is above the
   square (baseline 15 above its top), the second below (13.5 under its bottom); with four ports (corpus ELGA) the first two
   are above and the last two below. Top to bottom the labels sit below the squares (baseline 144.5 for squares ending at 131).
-  The rule that chooses above or below is not derived.
+  The rule that chooses above or below is derived for the left-to-right layout in graph-layout.md 19.7 (`CMP-09-port-label-side-lr`: the first
+  ceil(n/2) labels above, the rest below, a single port below); the top-to-bottom case is all below. Unlinked ports are not specified.
 - A link ends on the square's border (a: `M51.337,60.771 ... 86.998,71.829`, the right end at x 87).
 The same cluster and ports in a plain description diagram (c, d) are the CMP-09 shapes. A cluster of only ports with no link
 is 32 x 78 (e). Rank placement of the interfaces against the ports is layout (LAY-15); it is not specified here.

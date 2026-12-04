@@ -1,0 +1,28 @@
+@startuml a-two-anon-rects
+allow_mixing
+class A
+rectangle {
+  class B
+}
+class C
+rectangle {
+  class D
+  class E
+}
+class F
+@enduml
+@startuml c-anon-nested
+allow_mixing
+rectangle {
+  class B
+  rectangle {
+    class D
+  }
+}
+@enduml
+@startuml d-anon-first
+allow_mixing
+rectangle {
+  class B
+}
+@enduml
