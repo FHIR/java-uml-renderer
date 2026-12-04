@@ -31,32 +31,27 @@ import java.util.Arrays;
  * <ol>
  *   <li>Cycle removal on the strong edges of positive length (not touching a cluster): a depth-first search in declaration order reverses every edge
  *       that closes a cycle (Gansner et al. 1993, section 2.1). Reversed edges keep their length.
- *   <li>Notes on a side are strict: their same-rank constraints merge two items into one group, unless a directed path
- *       already joins the two groups (then the constraint cannot hold and is dropped).
- *   <li>Flat edges (length 0) are preferences, not equalities (graph-layout.md 16.1): each is a directed constraint of
+ *   <li>Flat edges (length 0; the side hints of notes among them, graph-layout.md 17.3) are preferences, not equalities (graph-layout.md 16.1): each is a directed constraint of
  *       length 0 in the network simplex. Together with the weak edges that reach a cluster (4.3) they are added in
  *       declaration order after the strong ones; one that would close a cycle is reversed, so the later statement
  *       loses.
- *   <li>Network simplex on the graph of groups, then the tie rule (median of the cost-neutral range, rounded up).
+ *   <li>Network simplex, then the tie rule (median of the cost-neutral range, rounded up).
  * </ol>
  */
 final class Ranking {
 
   final int[] rank;
   final boolean[] reversed;
-  final boolean[] merged;
   boolean degraded;
 
-  private Ranking(int n, int nd, int ns) {
+  private Ranking(int n, int nd) {
     rank = new int[n];
     reversed = new boolean[nd];
-    merged = new boolean[ns];
   }
 
-  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, boolean[] dWeak, int[] sA, int[] sB,
-      Deadline deadline) {
+  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, boolean[] dWeak, Deadline deadline) {
     int nd = dTail.length;
-    Ranking r = new Ranking(n, nd, sA.length);
+    Ranking r = new Ranking(n, nd);
     // 1. cycle removal on the edges of positive length
     IntList realIdx = new IntList();
     IntList flatIdx = new IntList();
@@ -79,96 +74,19 @@ final class Ranking {
       tail[k] = rrev[k] ? rh[k] : rt[k];
       head[k] = rrev[k] ? rt[k] : rh[k];
     }
-    // 2. strict same-rank groups (notes)
-    int[] group = new int[n];
-    for (int i = 0; i < n; i++) {
-      group[i] = i;
-    }
-    int[][] outOriented = adjacency(n, tail, nr);
-    IntList[] members = new IntList[n];
-    for (int i = 0; i < n; i++) {
-      members[i] = new IntList(1);
-      members[i].add(i);
-    }
-    long work = 0;
-    long workCap = 40_000_000L;
-    int[] stamp = new int[n];
-    int[] queue = new int[n];
-    int stampNo = 0;
-    for (int s = 0; s < sA.length; s++) {
-      int a = NetworkSimplex.find(group, sA[s]);
-      int b = NetworkSimplex.find(group, sB[s]);
-      if (a == b) {
-        r.merged[s] = true;
-        continue;
-      }
-      boolean path = false;
-      if (work < workCap && !deadline.expired()) {
-        for (int dir = 0; dir < 2 && !path; dir++) {
-          int from = dir == 0 ? a : b;
-          int to = dir == 0 ? b : a;
-          stampNo++;
-          int qh = 0;
-          int qt = 0;
-          queue[qt++] = from;
-          stamp[from] = stampNo;
-          while (qh < qt && !path) {
-            int g = queue[qh++];
-            IntList ms = members[g];
-            for (int k = 0; k < ms.size() && !path; k++) {
-              for (int e : outOriented[ms.get(k)]) {
-                work++;
-                int h = NetworkSimplex.find(group, head[e]);
-                if (h == to) {
-                  path = true;
-                  break;
-                }
-                if (stamp[h] != stampNo) {
-                  stamp[h] = stampNo;
-                  queue[qt++] = h;
-                }
-              }
-            }
-          }
-        }
-      } else {
-        r.degraded = true;
-      }
-      if (path) {
-        continue;
-      }
-      r.merged[s] = true;
-      int keep = Math.min(a, b);
-      int drop = Math.max(a, b);
-      group[drop] = keep;
-      for (int k = 0; k < members[drop].size(); k++) {
-        members[keep].add(members[drop].get(k));
-      }
-      members[drop] = new IntList(1);
-    }
-    // 3. quotient graph; a final cycle check covers merges made without the path test
-    int[] gid = new int[n];
-    Arrays.fill(gid, -1);
-    int ng = 0;
+    // 2. one node per group: a flat constraint is a directed edge of length 0
+    int ng = n;
     int[] rootOf = new int[n];
     for (int i = 0; i < n; i++) {
-      int g = NetworkSimplex.find(group, i);
-      if (gid[g] < 0) {
-        gid[g] = ng++;
-      }
-      rootOf[i] = gid[g];
+      rootOf[i] = i;
     }
     IntList qt = new IntList();
     IntList qh = new IntList();
     IntList ql = new IntList();
     for (int k = 0; k < nr; k++) {
-      int a = rootOf[tail[k]];
-      int b = rootOf[head[k]];
-      if (a != b) {
-        qt.add(a);
-        qh.add(b);
-        ql.add(dLen[realIdx.get(k)]);
-      }
+      qt.add(tail[k]);
+      qh.add(head[k]);
+      ql.add(dLen[realIdx.get(k)]);
     }
     int[] t0 = qt.toArray();
     int[] h0 = qh.toArray();
@@ -182,6 +100,11 @@ final class Ranking {
         h0[e] = x;
       }
     }
+    int[] stamp;
+    int[] queue;
+    int stampNo;
+    long work;
+    long workCap = 40_000_000L;
     // flat edges, in declaration order; one that would close a cycle points the other way
     IntList[] adj = new IntList[ng];
     for (int i = 0; i < ng; i++) {

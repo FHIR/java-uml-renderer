@@ -86,12 +86,12 @@ final class Ordering {
         int u = g.unit[v];
         if (!placed[u]) {
           placed[u] = true;
-          ukey[u] = Double.MAX_VALUE;
           us.add(u);
         }
       }
-      for (int v : vs) {
-        ukey[g.unit[v]] = Math.min(ukey[g.unit[v]], key[v]);
+      // a unit sits where its first member was created (graph-layout.md 17.3: a block moves as a unit)
+      for (int u : us) {
+        ukey[u] = key[g.units.get(u).get(0)];
       }
       us.sort((x, y) -> Double.compare(ukey[x], ukey[y])); // stable
       for (int u : us) {
@@ -99,6 +99,11 @@ final class Ordering {
       }
     }
     apply();
+    // the odd layers follow from the real ones, so the initial order starts without crossings that only the dummy
+    // order would cause
+    for (int l = 1; l < g.layerCount; l += 2) {
+      deriveOdd(l);
+    }
   }
 
   /** Writes the unit order into the vertex order and positions. */

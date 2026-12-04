@@ -309,9 +309,16 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         if (ia == ib || ia < 0 || ib < 0) {
           continue;
         }
-        // the note is the 'to' end, placed relative to the target
-        levelEdges.get(l).add(new LevelLayout.LevelEdge(slotOf[ib], slotOf[ia], 1, Hint.NONE, true, 0, 0, true,
-            ns.side()));
+        // a note is a node created at its statement, ordered like a hint edge to a new node (graph-layout.md 17.3):
+        // right of X is X -right-> N, left of X is N -right-> X, top and bottom are down hints of length 1. The sides
+        // are the sides on the page; a left-to-right layout turns them into rank neighbours (17.6).
+        Side side = ns.side();
+        boolean before = side == Side.LEFT || side == Side.TOP;
+        boolean rankAxis = ltr ? (side == Side.LEFT || side == Side.RIGHT) : (side == Side.TOP || side == Side.BOTTOM);
+        int tu = slotOf[before ? ia : ib];
+        int tv = slotOf[before ? ib : ia];
+        levelEdges.get(l).add(new LevelLayout.LevelEdge(tu, tv, rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT,
+            true, 0, 0, true));
       }
       // lay out levels bottom-up
       levels = new LevelLayout[nc + 1];

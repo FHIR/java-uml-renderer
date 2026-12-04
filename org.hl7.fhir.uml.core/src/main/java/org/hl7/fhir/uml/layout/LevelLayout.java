@@ -42,7 +42,7 @@ final class LevelLayout {
   static final int FLAT_ARC = 4;
   static final int DIRECT = 5;
 
-  /** An edge of the level, between item indices. {@code note} marks a note attachment (no geometry). */
+  /** An edge of the level, between item indices. */
   static final class LevelEdge {
     final int u;
     final int v;
@@ -51,15 +51,14 @@ final class LevelLayout {
     final boolean hidden;
     final double labelW;
     final double labelH;
+    /** A note's ordering hint: it has no geometry, so no arc is reserved for it when its ends are not adjacent. */
     final boolean note;
-    final Side side;
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH) {
-      this(u, v, minLength, hint, hidden, labelW, labelH, false, null);
+      this(u, v, minLength, hint, hidden, labelW, labelH, false);
     }
 
-    LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
-        Side side) {
+    LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note) {
       this.u = u;
       this.v = v;
       this.minLength = minLength;
@@ -68,7 +67,6 @@ final class LevelLayout {
       this.labelW = labelW;
       this.labelH = labelH;
       this.note = note;
-      this.side = side;
     }
 
     boolean hasLabel() {
@@ -176,8 +174,6 @@ final class LevelLayout {
     IntList dT = new IntList();
     IntList dH = new IntList();
     IntList dL = new IntList();
-    IntList sA = new IntList();
-    IntList sB = new IntList();
     List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
@@ -186,7 +182,7 @@ final class LevelLayout {
     // Edges between one pair of items collapse into one rank constraint (graph-layout.md 16.3): any flat edge makes
     // the pair flat (minimum length 0), otherwise the longest wins. Flat edges are preferences, not equalities
     // (16.1): a directed constraint of length 0 in the network simplex. A flat edge that reaches a cluster is weak
-    // (4.3) and loses against a directed edge of the pair. Notes are not edges: their side is strict.
+    // (4.3) and loses against a directed edge of the pair. Notes enter as hidden hint edges (17.3).
     Map<Long, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0}
     Map<Long, int[]> pairInsert = new TreeMap<>();
     List<long[]> reals = new ArrayList<>(); // {key, tail, head, len} in statement order
@@ -196,39 +192,13 @@ final class LevelLayout {
       linked[le.v] = true;
       if (le.u == le.v) {
         geom[e].kind = SELF;
-        if (!le.hidden && !le.note) {
+        if (!le.hidden) {
           geom[e].loopIndex = loops[le.u]++;
           loopLabel[le.u] = Math.max(loopLabel[le.u], le.hasLabel() ? le.labelW : 0);
         }
         continue;
       }
       Hint hint = le.hint;
-      if (le.note) {
-        hint = switch (le.side) {
-          case LEFT -> Hint.LEFT;
-          case RIGHT -> Hint.RIGHT;
-          case TOP -> Hint.UP;
-          case BOTTOM -> Hint.DOWN;
-        };
-        switch (hint) {
-          case LEFT, RIGHT -> {
-            sA.add(le.u);
-            sB.add(le.v);
-            inserts.add(new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, 0});
-          }
-          case UP -> {
-            dT.add(le.v);
-            dH.add(le.u);
-            dL.add(Math.max(1, le.minLength));
-          }
-          default -> {
-            dT.add(le.u);
-            dH.add(le.v);
-            dL.add(Math.max(1, le.minLength));
-          }
-        }
-        continue;
-      }
       boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || (hint == Hint.NONE && le.minLength == 0);
       int tail;
       int head;
@@ -313,14 +283,9 @@ final class LevelLayout {
       dW[e] = isCluster[dT.get(e)] || isCluster[dH.get(e)];
     }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, sA.toArray(), sB.toArray(), deadline);
+    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, deadline);
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
-    for (int s = 0; s < rk.merged.length; s++) {
-      if (!rk.merged[s]) {
-        issues.add("same-rank constraint not honoured: " + names[sA.get(s)] + " / " + names[sB.get(s)]);
-      }
-    }
     // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks
     for (int[] c : pairs.values()) {
       if (c[3] == 1 && rank[c[0]] != rank[c[1]]) {
@@ -588,7 +553,7 @@ final class LevelLayout {
         }
       }
       geom[e].kind = adjacent ? FLAT_ADJACENT : FLAT_ARC;
-      if (!adjacent) {
+      if (!adjacent && !le.note) {
         arcs.add(new int[] {e, rank[le.u], lo, hi, ci, 0});
       }
     }
