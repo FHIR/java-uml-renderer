@@ -204,6 +204,18 @@ public final class UmlRenderer {
     }
   }
 
+  /** True when the first statement of the block is {@code scale -3} (or another {@code scale - name}): a link. */
+  private static boolean startsWithScaleLink(PreprocessResult pr) {
+    for (var sl : pr.lines()) {
+      String t = sl.text().strip();
+      if (t.isEmpty() || t.startsWith("'")) {
+        continue;
+      }
+      return org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t);
+    }
+    return false;
+  }
+
   /**
    * The block kinds (besides {@code uml}) the oracle recognises; a block of another kind is unknown and fails without a
    * line. Every entry and its source (a plantuml.com page or a committed oracle case) is in docs/spec/errors.md
@@ -246,6 +258,13 @@ public final class UmlRenderer {
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
+    if (startsWithScaleLink(pr)
+        && (descriptionBlock(pr, blockLimits, block, name, images, issues)
+            || classBlock(pr, blockLimits, block, name, images, issues, false))) {
+      // "scale -3" is the link "scale - 3": the oracle reads the block as a class or description diagram from its
+      // first line on, so a state, activity or sequence statement after it is the error (spec scale.md 11)
+      return;
+    }
     ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer);
     if (ar.outcome() == ActivityParser.Outcome.ERROR && classOverride(pr, blockLimits, block, name, images, issues)) {
       return;

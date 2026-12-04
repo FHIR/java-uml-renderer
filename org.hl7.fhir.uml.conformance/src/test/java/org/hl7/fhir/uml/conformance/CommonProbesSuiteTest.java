@@ -69,6 +69,9 @@ class CommonProbesSuiteTest {
     System.out.println("COMMON features: " + run.scorecard().totals());
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+    // Decision 1364 rule 7: COM-14 now matches the oracle in 47 of its 49 blocks (scale abc/0/bare error at the statement,
+    // scale -3 is a link, a line later in state, activity and mindmap blocks); the two left, mind-zero-width and
+    // mind-one-width, are an activity diagram of the bullet lines "* a" / "** b", which no activity parser reads yet.
     // 24 case files (decision 1363 registered the eight round 3A/3B probes: COM-13 passes every tier; COM-14 and LAY-50
     // fail T0 because ours renders other blocks or errors in one, LAY-51 to LAY-55 pass T0 and T1 and fail T2 on the
     // graph invariants of the oracle's layout), a file passes a tier when all its images do. Known gaps (not passes), decisions 1350, 1352, 1356,

@@ -1317,7 +1317,15 @@ public final class SequenceParser {
           if (r.isEmpty() || r.charAt(0) == '-' && r.length() > 1 && !Character.isDigit(r.charAt(1)) || r.charAt(0) == '<') {
             return false; // "scale -> Bob": a message from a participant called scale
           }
-          throw Fail.syntax(); // COM-05 g-invalid: the oracle rejects a scale statement that is none of its forms
+          if (org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t)) {
+            return false; // "scale -3" is the link scale - 3: not a sequence statement (spec scale.md 11)
+          }
+          String problem = org.hl7.fhir.uml.model.CommonCommandParser.scaleProblem(t);
+          throw new Fail(problem == null ? "Syntax Error?" : problem, null, false);
+        }
+        String zero = org.hl7.fhir.uml.model.CommonCommandParser.scaleProblem(t);
+        if (zero != null) {
+          throw new Fail(zero, null, false); // scale 0: "Scale cannot be zero"
         }
         directives.add(new Directive(lw, "", r, List.of(), sl));
       }

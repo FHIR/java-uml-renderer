@@ -125,6 +125,15 @@ public final class ClassParser {
       }
       return new ClassParseResult(ClassParseResult.Outcome.CLASS, Optional.of(d), List.of());
     } catch (Fail f) {
+      if (run.scaleLinkFirst && run.statements > 1 && (f.foreign || !run.classEvidence) && run.current != null) {
+        // "scale -3" first made this a class diagram (the link scale - 3): the first statement that is not class
+        // syntax is the error, whatever family it belongs to (spec scale.md 11)
+        String word = run.current.text().strip().split("\\s+")[0].toLowerCase(Locale.ROOT);
+        String msg = word.equals("state") ? "Use 'allowmixing' if you want to mix classes and other UML elements"
+            : "Syntax Error?";
+        return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
+            List.of(run.current.report(Issue.Severity.ERROR, file, msg)));
+      }
       if (f.foreign || !run.classEvidence) {
         // an error before anything shows this is a class diagram is not ours to report
         return new ClassParseResult(ClassParseResult.Outcome.NOT_CLASS, Optional.empty(), List.of());
@@ -237,6 +246,9 @@ public final class ClassParser {
     private int elements;
     private SourceLine newpageLine;
     private boolean hideBeforeDeclaration;
+    /** The first statement was the link {@code scale - 3}; {@code statements} counts the statements read so far. */
+    boolean scaleLinkFirst;
+    int statements;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -261,6 +273,9 @@ public final class ClassParser {
         if (hideBeforeDeclaration) {
           classEvidence = true;
           throw new Fail("Syntax Error?", sl, false);
+        }
+        if (statements++ == 0 && org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t)) {
+          scaleLinkFirst = true;
         }
         statement(t, sl);
       }
@@ -463,6 +478,12 @@ public final class ClassParser {
         default -> {
           if (SINGLE_DIRECTIVES.contains(word) && (lw.length() == word.length()
               || Character.isWhitespace(lw.charAt(word.length())))) {
+            if (word.equals("scale")) {
+              String problem = org.hl7.fhir.uml.model.CommonCommandParser.scaleProblem(t);
+              if (problem != null) {
+                throw new Fail(problem, sl, false);
+              }
+            }
             if (word.equals("scale") || word.equals("mainframe") || word.equals("skin")) {
               directives.add(new Directive(word, List.of(t), sl));
             } else if (word.equals("allowmixing") || word.equals("allow_mixing")) {
@@ -764,8 +785,9 @@ public final class ClassParser {
         return false;
       }
       ArrowSyntax.Scan s = so.get();
-      if (directiveWord && s.length() == 1 && t.substring(0, le).equals(t.substring(0, le).toLowerCase(Locale.ROOT))) {
-        return false; // "scale 0.5", "title - x": a lower-case command word, not an entity
+      if (directiveWord && s.length() == 1 && t.substring(0, le).equals(t.substring(0, le).toLowerCase(Locale.ROOT))
+          && !org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t)) {
+        return false; // "scale 0.5", "title - x": a lower-case command word, not an entity ("scale -3" is a link)
       }
       boolean glued = s.end() < t.length() && t.charAt(s.end()) == '[';
       p = skipWs(t, s.end());

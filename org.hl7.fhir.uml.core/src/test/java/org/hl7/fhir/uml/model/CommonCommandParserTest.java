@@ -215,4 +215,21 @@ class CommonCommandParserTest {
     assertEquals("\"Head Q", partial.header().text());
     assertEquals("Foot Q\"", partial.footer().text());
   }
+
+  @Test
+  void scaleStatementProblemsFollowTheOracle() {
+    // spec scale.md 11 / errors.md 10: syntax errors and zero are errors, "scale -3" is the link scale - 3
+    assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale"));
+    assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale abc"));
+    assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale 2 x"));
+    assertEquals("Scale cannot be zero", CommonCommandParser.scaleProblem("scale 0"));
+    assertEquals(null, CommonCommandParser.scaleProblem("scale 0 width"));
+    assertEquals(null, CommonCommandParser.scaleProblem("scale 1 width"));
+    assertEquals(null, CommonCommandParser.scaleProblem("scale 2"));
+    assertEquals(null, CommonCommandParser.scaleProblem("scale -3"));
+    assertTrue(CommonCommandParser.isScaleLink("scale -3"));
+    assertTrue(CommonCommandParser.isScaleLink("scale - 3"));
+    assertFalse(CommonCommandParser.isScaleLink("scale 3"));
+    assertFalse(CommonCommandParser.isScaleLink("scale"));
+  }
 }

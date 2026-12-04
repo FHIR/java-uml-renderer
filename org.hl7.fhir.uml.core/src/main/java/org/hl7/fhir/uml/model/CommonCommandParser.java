@@ -247,6 +247,43 @@ public final class CommonCommandParser {
   }
 
   /**
+   * Whether a line starting with the word {@code scale} is, in the oracle's reading, the link {@code scale - 3} (a
+   * name, a minus sign, a name) and no statement at all (spec scale.md 11). Class, object, description and sequence
+   * blocks then draw two elements and a link; state, activity and mindmap blocks fail on the next line.
+   */
+  public static boolean isScaleLink(String line) {
+    String t = line.strip();
+    return t.length() > 5 && t.regionMatches(true, 0, "scale", 0, 5) && Character.isWhitespace(t.charAt(5))
+        && t.substring(6).strip().startsWith("-") && !isScaleStatement(t);
+  }
+
+  /**
+   * What the oracle says about a line that starts with the word {@code scale} and is not a link: null when the
+   * statement is fine, {@code "Syntax Error?"} for a bare {@code scale}, a stray word, {@code scale 2 x} and the like,
+   * {@code "Scale cannot be zero"} for {@code scale 0} (a plain factor; {@code scale 0 width} is accepted). The error
+   * is at the statement's own line in every family (spec scale.md 11, errors.md 10).
+   */
+  public static String scaleProblem(String line) {
+    String t = line.strip();
+    if (t.equalsIgnoreCase("scale")) {
+      return "Syntax Error?";
+    }
+    if (isScaleLink(t)) {
+      return null;
+    }
+    Matcher m = SCALE.matcher(t);
+    if (!m.matches()) {
+      return null; // not a scale statement at all ("scalefoo")
+    }
+    Matcher f = SCALE_FORM.matcher(m.group(1));
+    if (!f.matches()) {
+      return "Syntax Error?";
+    }
+    boolean plain = f.group(3) == null && f.group(4) == null && f.group(5) == null;
+    return plain && Double.parseDouble(f.group(2)) == 0 ? "Scale cannot be zero" : null;
+  }
+
+  /**
    * Reads the body of a scale statement. False when it is not one of the forms (a stray word, {@code 100width},
    * {@code 1e2}, a minus sign): the oracle rejects the whole block there (COM-10 err-*), so the line is left to the
    * family parser, which reports it as it does any unknown line.

@@ -603,8 +603,9 @@ public final class ObjectParser {
         return false;
       }
       ArrowSyntax.Scan s = so.get();
-      if (directiveWord && s.length() == 1 && t.substring(0, le).equals(t.substring(0, le).toLowerCase(Locale.ROOT))) {
-        return false; // "scale 0.5", "title - x": a lower-case command word, not a node
+      if (directiveWord && s.length() == 1 && t.substring(0, le).equals(t.substring(0, le).toLowerCase(Locale.ROOT))
+          && !org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t)) {
+        return false; // "scale 0.5", "title - x": a lower-case command word, not a node ("scale -3" is a link)
       }
       boolean glued = s.end() < t.length() && t.charAt(s.end()) == '[';
       p = skipWs(t, s.end());
