@@ -157,4 +157,4 @@ Answered on 2026-12-03 ([decision 1300](decisions/1300-standard-library-icons-an
 | M5 | In progress | — | Themes (WP-5.1) done; stdlib now in scope (D6); burn-down to the §5 bar (D15) |
 | M6a | Deferred (D14) | — | Waits for owners' socialisation |
 | M6b | Deferred (D14) | — | Waits for owners' socialisation |
-| M7 | Started | — | Fuzzing and timing (WP-7.1/7.2) run; rerun needed on state and legacy renderers |
+| M7 | Started | — | Fuzzing and timing (WP-7.1/7.2) rerun on the state and legacy renderers and everything added since ([decision 1347](decisions/1347-fuzzing-and-timing-round-2.md)): 5 defects fixed, corpus 2.1 s cold and 0.8 s warm in one JVM, no file over 14 ms warm; cross-platform (WP-7.3) and the independent scan still open |
