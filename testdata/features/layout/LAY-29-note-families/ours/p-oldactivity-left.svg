@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:123px;height:193px;background:#FFF;" width="123px" height="193px" viewBox="0 0 123 193" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="start_entity" data-qualified-name="start" id="ent0001" data-source-line="95">
+<ellipse cx="76" cy="22" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<rect x="54" y="72" width="45.418" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="64" y="93.602" fill="#000" font-size="12" textLength="25.418">First</text>
+<g class="entity" data-qualified-name="GN4" id="ent0005" data-source-line="96">
+<path d="M6,76 L6,101.311 L35.068,101.311 L35.068,94 L54.2,90 L35.068,86 L35.068,86 L25.068,76 L6,76" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M25.068,76 L25.068,86 L35.068,86 L25.068,76" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="93.568" fill="#000" font-size="13">n</text>
+</g>
+<rect x="45" y="142" width="61.666" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="55" y="163.602" fill="#000" font-size="12" textLength="41.666">Second</text>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="76.486,72,72.368,63.053,76.42,67,80.367,62.948,76.486,72" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M76.1,36 C76.125,39,76.197,48.833,76.25,54 C76.303,59.167,76.392,64.834,76.42,67" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0007" data-link-type="dependency" id="lnk8">
+<polygon points="76.036,142,72.144,132.953,76.096,137,80.143,133.048,76.036,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M76.485,106.133 C76.446,109.122,76.315,118.922,76.25,124.066 C76.185,129.211,76.122,134.845,76.096,137" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

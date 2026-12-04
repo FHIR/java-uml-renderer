@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:115px;height:226px;background:#FFF;" width="115px" height="226px" viewBox="0 0 115 226" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="51">
+<rect x="48" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="48" y1="38.488" x2="98" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="68.17" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="52">
+<rect x="49" y="98" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="49" y1="124.488" x2="99" y2="124.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="69.974" y="116.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="54">
+<path d="M6,110 L6,135.311 L30.758,135.311 L30.758,128 L49.2,124 L30.758,120 L30.758,120 L20.758,110 L6,110" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M20.758,110 L20.758,120 L30.758,120 L20.758,110" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="127.568" fill="#000" font-size="13">l</text>
+</g>
+<g class="entity" data-qualified-name="GMN7" id="ent0008" data-source-line="55">
+<path d="M59,184 L59,209.311 L88.182,209.311 L88.182,194 L78.182,184 L78,184 L74,147.8 L70,184 L59,184" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M78.182,184 L78.182,194 L88.182,194 L78.182,184" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="65" y="201.568" fill="#000" font-size="13">b</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="73.64,98,69.51,89.059,73.567,93.001,77.509,88.943,73.64,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M73.221,62 C73.247,65,73.322,74.833,73.38,80 C73.438,85.167,73.536,90.834,73.567,93.001" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

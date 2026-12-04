@@ -389,7 +389,8 @@ class LayoutFidelityTest {
   }
 
   /**
-   * Probe blocks written for M5 (decisions 1320 and 1331) that the engine does not match yet; decision 1325 lists the rest. The
+   * Probe blocks written for M5 (decision 1320) that the engine does not match yet; decision 1325 lists the rest. The note
+   * probes of decision 1331 (LAY-23 to LAY-31) left this list in decision 1334. The
    * LAY-18 q, y, z and zc blocks put the second hub on the first hub's rank for a reason the probes do not explain (spec
    * 16.9); k puts a right hint 0.1 px off after positioning. Entries are block ids; remove one when its block passes.
    */
@@ -398,9 +399,7 @@ class LayoutFidelityTest {
       "LAY-18-same-rank-conflicts/q-three-hubs-one-chain",
       "LAY-18-same-rank-conflicts/y-q-reversed-edge-order",
       "LAY-18-same-rank-conflicts/z-q-hub-edge-first",
-      "LAY-18-same-rank-conflicts/zc-q-long-arrow",
-      // decision 1331: note placement, unlinked-node order and crossing controls (graph-layout.md 17), engine not matched
-      "LAY-23-", "LAY-24-", "LAY-25-", "LAY-26-", "LAY-27-", "LAY-28-", "LAY-29-", "LAY-30-", "LAY-31-");
+      "LAY-18-same-rank-conflicts/zc-q-long-arrow");
 
   /** Probe blocks with accepted differences, each with the reason (see decision 0500). */
   static final Map<String, String> KNOWN = new TreeMap<>(Map.of(

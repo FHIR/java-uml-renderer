@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:56px;height:198px;background:#FFF;" width="56px" height="198px" viewBox="0 0 56 198" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="O1" id="ent0001" data-source-line="84">
+<rect x="6" y="12" width="33.729" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="13" y="27.535" fill="#000" font-size="14" textLength="19.729">O1</text>
+<line x1="7" y1="32.488" x2="38.729" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="O2" id="ent0002" data-source-line="85">
+<rect x="6" y="84" width="33.729" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="13" y="99.535" fill="#000" font-size="14" textLength="19.729">O2</text>
+<line x1="7" y1="104.488" x2="38.729" y2="104.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="87">
+<path d="M8,156 L8,181.311 L37.068,181.311 L37.068,166 L27.068,156 L26.864,156 L22.864,120.288 L18.864,156 L8,156" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M27.068,156 L27.068,166 L37.068,166 L27.068,156" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="14" y="173.568" fill="#000" font-size="13">n</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="22.933,84,18.967,74.985,22.952,79,26.967,75.015,22.933,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M22.933,48.488 C22.944,51.448,22.997,61.159,23,66.244 C23.003,71.329,22.96,76.874,22.952,79" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

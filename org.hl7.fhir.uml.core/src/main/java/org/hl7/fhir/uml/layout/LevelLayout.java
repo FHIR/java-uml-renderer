@@ -393,9 +393,31 @@ final class LevelLayout {
         runs.add(run);
       }
     }
+    boolean[] inNote = new boolean[n];
+    for (LevelEdge le : edges) {
+      if (le.note) {
+        inNote[le.u] = true;
+        inNote[le.v] = true;
+      }
+    }
     List<int[]> entries = new ArrayList<>(); // {first item, 0 component / 1 run, index}
     for (int ci = 0; ci < comps.size(); ci++) {
-      entries.add(new int[] {comps.get(ci).get(0), 0, ci});
+      // a note's hint block moves to the creation place of its first member (the note), so a component follows the
+      // earliest block head, not its earliest item
+      int key = Integer.MAX_VALUE;
+      IntList c = comps.get(ci);
+      for (int k = 0; k < c.size(); k++) {
+        int i = c.get(k);
+        IntList b = block[blockOf[i]];
+        boolean noted = false;
+        for (int m = 0; m < b.size() && !noted; m++) {
+          noted = inNote[b.get(m)];
+        }
+        if (!noted || b.get(0) == i) {
+          key = Math.min(key, i);
+        }
+      }
+      entries.add(new int[] {key == Integer.MAX_VALUE ? c.get(0) : key, 0, ci});
     }
     for (int ri = 0; ri < runs.size(); ri++) {
       entries.add(new int[] {runs.get(ri).get(0), 1, ri});

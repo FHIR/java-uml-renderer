@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:130px;height:192px;background:#FFF;" width="130px" height="192px" viewBox="0 0 130 192" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="24">
+<rect x="6" y="12" width="49.659" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="35.659" y="17" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="33.659" y="19" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="33.659" y="23" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="45.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="25">
+<rect x="7" y="129" width="48.053" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="35.053" y="134" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="33.053" y="136" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="33.053" y="140" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="22" y="162.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="31.016,129,27.012,120.002,31.014,124,35.012,119.998,31.016,129" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M30.897,58.488 C30.914,64.364,30.981,82.826,31,93.744 C31.019,104.663,31.011,118.957,31.014,124" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M36,81 L36,106 L124,106 L124,91 L114,81 L36,81" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M114,81 L114,91 L124,91 L114,81" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="42" y="98.568" fill="#000" font-size="13" textLength="67.634">on the link</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:157px;height:135px;background:#FFF;" width="157px" height="135px" viewBox="0 0 157 135" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="77">
+<path d="M77.5,4 L86.086,4 A3.75,3.75,0,0,1,88.586,6.5 L95.586,26.488 L146.5,26.488 A2.5,2.5,0,0,1,149,28.988 L149,108.5 A2.5,2.5,0,0,1,146.5,111 L77.5,111 A2.5,2.5,0,0,1,75,108.5 L75,6.5 A2.5,2.5,0,0,1,77.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="75" y1="26.488" x2="95.586" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="79" y="19.535" fill="#000" font-size="14" font-weight="700">P</text>
+</g>
+<g class="entity" data-qualified-name="GMN3" id="ent0004" data-source-line="80">
+<path d="M6,58 L6,83.311 L56.383,83.311 L56.383,76 L91.2,72 L56.383,68 L56.383,68 L46.383,58 L6,58" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M46.383,58 L46.383,68 L56.383,68 L46.383,58" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="75.568" fill="#000" font-size="13" textLength="29.383">after</text>
+</g>
+<g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="78">
+<rect x="91" y="46.988" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="106" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M111.325,68.641 Q109.54,69.438,107.067,69.438 Q104.045,69.438,102.36,67.736 Q100.675,66.035,100.675,62.988 Q100.675,59.884,102.373,58.211 Q104.07,56.539,107.216,56.539 Q109.225,56.539,111.209,57.012 L111.209,59.012 Q108.959,58.224,107.44,58.224 Q105.498,58.224,104.444,59.456 Q103.389,60.689,103.389,62.955 Q103.389,65.18,104.522,66.425 Q105.656,67.67,107.673,67.67 Q109.482,67.67,111.325,66.757 Z" fill="#000"/>
+<text x="120" y="68.279" fill="#000" font-size="14">A</text>
+<line x1="92" y1="78.988" x2="131.659" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="92" y1="86.988" x2="131.659" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

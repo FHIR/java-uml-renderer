@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:72px;height:225px;background:#FFF;" width="72px" height="225px" viewBox="0 0 72 225" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="72">
+<rect x="6" y="73" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="99.488" x2="56" y2="99.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.17" y="91.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="73">
+<rect x="6" y="159" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="185.488" x2="56" y2="185.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26.974" y="177.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="75">
+<path d="M18,12 L18,37.311 L27,37.311 L31,73.2 L35,37.311 L43.862,37.311 L43.862,22 L33.862,12 L18,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M33.862,12 L33.862,22 L43.862,22 L33.862,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="24" y="29.568" fill="#000" font-size="13">t</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="31,159,27,150,31,154,35,150,31,159" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M31,123 C31,126,31,135.833,31,141 C31,146.167,31,151.833,31,154" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

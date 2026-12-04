@@ -546,16 +546,15 @@ final class ClassScene {
     return g == null || g.isEmpty() || !clusters.contains(g) ? null : "g:" + g;
   }
 
-  /** The package a note belongs to: its target's package. */
+  /**
+   * The package a note belongs to: the one whose block it was written in. A note written outside the block, even
+   * one that names a member, stays outside (graph-layout.md 17.9); a note on a package sits beside it.
+   */
   private String noteGroup(Note n) {
-    if (n.target().isEmpty()) {
-      return n.group().isEmpty() ? null : n.group();
+    if (!n.group().isEmpty()) {
+      return n.group();
     }
-    Entity e = entities.get(n.target());
-    if (e != null) {
-      return e.group().isEmpty() ? null : e.group();
-    }
-    Group g = groups.get(n.target());
+    Group g = n.target().isEmpty() ? null : groups.get(n.target());
     if (g != null) {
       return g.parent().isEmpty() ? null : g.parent();
     }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:100px;height:196px;background:#FFF;" width="100px" height="196px" viewBox="0 0 100 196" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="31">
+<path d="M16.5,4 L25.086,4 A3.75,3.75,0,0,1,27.586,6.5 L34.586,26.488 L89.5,26.488 A2.5,2.5,0,0,1,92,28.988 L92,169.5 A2.5,2.5,0,0,1,89.5,172 L16.5,172 A2.5,2.5,0,0,1,14,169.5 L14,6.5 A2.5,2.5,0,0,1,16.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="14" y1="26.488" x2="34.586" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="18" y="19.535" fill="#000" font-size="14" font-weight="700">P</text>
+</g>
+<g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="32">
+<rect x="32" y="107.988" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="47" cy="123.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M52.325,129.641 Q50.54,130.438,48.067,130.438 Q45.045,130.438,43.36,128.736 Q41.675,127.035,41.675,123.988 Q41.675,120.884,43.373,119.211 Q45.07,117.539,48.216,117.539 Q50.225,117.539,52.209,118.012 L52.209,120.012 Q49.959,119.224,48.44,119.224 Q46.498,119.224,45.444,120.456 Q44.389,121.689,44.389,123.955 Q44.389,126.18,45.522,127.425 Q46.656,128.67,48.673,128.67 Q50.482,128.67,52.325,127.757 Z" fill="#000"/>
+<text x="61" y="129.279" fill="#000" font-size="14">A</text>
+<line x1="33" y1="139.988" x2="72.659" y2="139.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="33" y1="147.988" x2="72.659" y2="147.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="P.N" id="ent0003" data-source-line="33">
+<path d="M30,46.988 L30,72.299 L48.83,72.299 L52.83,108.188 L56.83,72.299 L75.94,72.299 L75.94,56.988 L65.94,46.988 L30,46.988" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M65.94,46.988 L65.94,56.988 L75.94,56.988 L65.94,46.988" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="36" y="64.557" fill="#000" font-size="13" textLength="24.94">text</text>
+</g>
+</g>
+</svg>

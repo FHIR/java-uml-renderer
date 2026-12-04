@@ -314,12 +314,21 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         // right of X is X -right-> N, left of X is N -right-> X, top and bottom are down hints of length 1. The sides
         // are the sides on the page; a left-to-right layout turns them into rank neighbours (17.6).
         Side side = ns.side();
+        if (ia == a && ib >= nn && ib != b && (side == Side.LEFT || side == Side.RIGHT) && !ltr) {
+          // a note outside the cluster that holds its target is drawn left of that cluster, whatever side was written
+          // (graph-layout.md 17.9)
+          side = Side.LEFT;
+        }
         boolean before = side == Side.LEFT || side == Side.TOP;
         boolean rankAxis = ltr ? (side == Side.LEFT || side == Side.RIGHT) : (side == Side.TOP || side == Side.BOTTOM);
         int tu = slotOf[before ? ia : ib];
         int tv = slotOf[before ? ib : ia];
         levelEdges.get(l).add(new LevelLayout.LevelEdge(tu, tv, rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT,
             true, 0, 0, true));
+        if ((ia >= nn || ib >= nn) && !rankAxis) {
+          // the note and the member inside the cluster share a row: the cluster aligns on that member
+          anchorReqs.get(l).add(before ? new int[] {a, b, ia, ib} : new int[] {b, a, ib, ia});
+        }
       }
       // lay out levels bottom-up
       levels = new LevelLayout[nc + 1];
