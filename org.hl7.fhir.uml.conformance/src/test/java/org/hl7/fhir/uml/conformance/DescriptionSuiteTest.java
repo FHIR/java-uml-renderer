@@ -129,9 +129,11 @@ class DescriptionSuiteTest {
     boolean seen = false;
     for (var r : run.results()) {
       if (r.id.equals("CMP-09-port-class-mixing")) {
-        // ports of a class-mixed component are not drawn: no tier passes
+        // ports of a class-mixed component are drawn (decision 1358): T0 passes; the port geometry (rank gaps, the
+        // 26 px offset above the ports, TB ports) is still open, so T1 and T2 fail
         seen = true;
-        assertFalse(r.t0() || r.t1() || r.t2(), "CMP-09 class-mixing now passes a tier: update the floors and features.md");
+        assertTrue(r.t0(), "CMP-09 class-mixing T0");
+        assertFalse(r.t1() || r.t2(), "CMP-09 class-mixing now passes T1 or T2: update the floors and features.md");
       }
       if (r.id.equals("CMP-16-archimate-library")) {
         // the library probe: T0 and T2 pass, T1 fails on CMP-16/i, a grouping nested in a library group (decision 1342)

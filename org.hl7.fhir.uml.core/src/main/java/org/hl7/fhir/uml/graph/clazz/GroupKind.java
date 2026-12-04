@@ -25,5 +25,5 @@ package org.hl7.fhir.uml.graph.clazz;
 
 /** The container keyword a {@link Group} was declared with. */
 public enum GroupKind {
-  PACKAGE, NAMESPACE, RECTANGLE, FRAME, FOLDER, NODE, CLOUD, DATABASE, OTHER
+  PACKAGE, NAMESPACE, RECTANGLE, FRAME, FOLDER, NODE, CLOUD, DATABASE, COMPONENT, OTHER
 }

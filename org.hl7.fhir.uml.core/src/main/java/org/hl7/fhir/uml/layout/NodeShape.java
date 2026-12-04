@@ -27,5 +27,7 @@ package org.hl7.fhir.uml.layout;
 public enum NodeShape {
   RECTANGLE,
   ELLIPSE,
-  DIAMOND
+  DIAMOND,
+  /** A port: the box is wider than the square that edges end on, a 12 x 12 square centred in it. */
+  PORT
 }

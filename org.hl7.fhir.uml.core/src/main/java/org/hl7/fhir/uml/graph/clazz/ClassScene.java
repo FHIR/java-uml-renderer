@@ -32,6 +32,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.draw.Element;
@@ -363,6 +365,10 @@ final class ClassScene {
     List<Event> ev = new ArrayList<>();
     int s = 0;
     for (Group g : d.groups()) {
+      if (ANON_TAIL.matcher(g.id()).find()) {
+        // an unnamed container takes a hidden number first, and is named after it (..N, graph-layout.md 19.6)
+        ev.add(new Event(line(g.source()), 0, s++, "h:" + g.id()));
+      }
       ev.add(new Event(line(g.source()), 0, s++, "g:" + g.id()));
     }
     for (Entity e : d.entities()) {
@@ -387,7 +393,9 @@ final class ClassScene {
     int n = 1;
     for (Event e : ev) {
       checkTime();
-      if (e.key().startsWith("n:")) {
+      if (e.key().startsWith("h:")) {
+        n++;
+      } else if (e.key().startsWith("n:")) {
         int idx = Integer.parseInt(e.key().substring(2));
         Note note = d.notes().get(idx);
         if (note.alias().isEmpty()) {
@@ -451,7 +459,16 @@ final class ClassScene {
         continue;
       }
       checkTime();
-      boxes.put(e.id(), new EntityBox(e, look, m, hidden.get(e.id()), minW, objects));
+      EntityBox box = new EntityBox(e, look, m, hidden.get(e.id()), minW, objects);
+      if (e.kind() == EntityKind.PORT) {
+        // a port is laid out as a node of 12 on the rank axis; across it the square has 6 (left to right) or 2 (top to
+        // bottom) to each side, which gives the 42 and 34 steps of the oracle (description.md 15.5)
+        // and as wide as its label on the rank axis, so that a long label stays clear of its neighbours
+        double lw = portLabel(e).width();
+        box.width = d.leftToRight() ? Math.max(12, lw) : Math.max(16, lw);
+        box.height = d.leftToRight() ? 24 : 12;
+      }
+      boxes.put(e.id(), box);
     }
     for (int i = 0; i < d.notes().size(); i++) {
       Note n = d.notes().get(i);
@@ -480,6 +497,7 @@ final class ClassScene {
     List<String> order = new ArrayList<>(numbers.keySet());
     order.removeIf(k -> !k.startsWith("g:") && !k.startsWith("e:") && !k.startsWith("n:"));
     order.sort((a, b) -> Integer.compare(numbers.get(a), numbers.get(b)));
+    orderPorts(order);
     for (String k : order) {
       if (k.startsWith("g:")) {
         Group g = groups.get(k.substring(2));
@@ -491,7 +509,14 @@ final class ClassScene {
           clusterTitles.put(g.id(), t);
           double tab = Math.max(t.height(), 16.488) + 6;
           String parent = g.parent().isEmpty() || !clusters.contains(g.parent()) ? null : "g:" + g.parent();
-          gb.cluster(new ClusterSpec("g:" + g.id(), parent, tab + 20.5, 16, 16, 16, t.width() + 24, 0));
+          if (g.kind() == GroupKind.COMPONENT) {
+            gb.cluster(componentSpec(g, t, parent));
+            continue;
+          }
+          // an unnamed container has no title row: 16 above its content like on the other sides (CMP-20)
+          boolean untitled = ANON_TAIL.matcher(g.id()).find() && g.display().isBlank();
+          gb.cluster(new ClusterSpec("g:" + g.id(), parent, untitled ? 16 : tab + 20.5, 16, 16, 16,
+              untitled ? 0 : t.width() + 24, 0));
         } else if (!g.hasBody()) {
           // a package without braces is a node of its own
           gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
@@ -508,7 +533,9 @@ final class ClassScene {
         if (b == null) {
           continue;
         }
-        gb.node(new NodeSpec("e:" + id, b.width, b.height, b.shape(), clusterOf(entities.get(id).group())));
+        gb.node(new NodeSpec("e:" + id, b.width, b.height,
+            entities.get(id).kind() == EntityKind.PORT ? org.hl7.fhir.uml.layout.NodeShape.PORT : b.shape(),
+            clusterOf(entities.get(id).group())));
       } else {
         int idx = Integer.parseInt(k.substring(2));
         NoteBox nb = noteBoxes.get(idx);
@@ -723,9 +750,162 @@ final class ClassScene {
     return best;
   }
 
+  // ------------------------------------------------------------------ components with ports (description.md 15.5)
+
+  /** The ports of each component group, in declaration order. */
+  private Map<String, List<Entity>> portsByGroup;
+
+  private List<Entity> portsOf(String group) {
+    if (portsByGroup == null) {
+      portsByGroup = new HashMap<>();
+      for (Entity e : d.entities()) {
+        if (e.kind() == EntityKind.PORT && boxes.containsKey(e.id())) {
+          portsByGroup.computeIfAbsent(e.group(), k -> new ArrayList<>()).add(e);
+        }
+      }
+    }
+    return portsByGroup.getOrDefault(group, List.of());
+  }
+
+  /**
+   * The padding of a component cluster. With ports the cluster is as wide as its title plus 9 and the ports line the
+   * first rank (left to right) or the last (top to bottom) of it; the outline is then drawn 3 (left to right) or 6
+   * (top to bottom) inside the nodes' edge (see {@link #drawComponent}). Without ports it is a plain container.
+   */
+  private ClusterSpec componentSpec(Group g, TextLayout t, String parent) {
+    double th = Math.max(t.height(), 16.488);
+    String key = "g:" + g.id();
+    if (portsOf(g.id()).isEmpty()) {
+      return new ClusterSpec(key, parent, 26.5 + th, 16, 16, 16, Math.floor(t.width()) + 16, 0);
+    }
+    double w = Math.ceil(t.width() + 9);
+    return d.leftToRight() ? new ClusterSpec(key, parent, 6, 0, 0, 6, w + 3, 0)
+        : new ClusterSpec(key, parent, 26.5 + th, 10, 10, 0, w, 0);
+  }
+
+  /**
+   * The ports of a component are not linked to each other, so the engine places them by declaration (reversed left to
+   * right) whatever their outside neighbours are. The oracle ranks the whole graph and keeps the ports in the order of
+   * what they are linked to; the same is done here: a port goes before another when its neighbours were declared
+   * earlier (ties keep the declaration order), and the slots in {@code order} are refilled to suit the engine.
+   */
+  private void orderPorts(List<String> order) {
+    Map<String, List<Integer>> slots = new LinkedHashMap<>();
+    for (int i = 0; i < order.size(); i++) {
+      String k = order.get(i);
+      if (k.startsWith("e:") && entities.get(k.substring(2)) != null
+          && entities.get(k.substring(2)).kind() == EntityKind.PORT && boxes.containsKey(k.substring(2))) {
+        slots.computeIfAbsent(entities.get(k.substring(2)).group(), x -> new ArrayList<>()).add(i);
+      }
+    }
+    for (List<Integer> at : slots.values()) {
+      if (at.size() < 2) {
+        continue;
+      }
+      List<String> ports = new ArrayList<>();
+      for (int i : at) {
+        ports.add(order.get(i));
+      }
+      Map<String, Double> key = new HashMap<>();
+      for (String pk : ports) {
+        String id = pk.substring(2);
+        double sum = 0;
+        int cnt = 0;
+        for (Relation r : d.relations()) {
+          String other = r.left().equals(id) ? r.right() : r.right().equals(id) ? r.left() : null;
+          Integer num = other == null ? null : numbers.get(numberKey(other));
+          if (num != null) {
+            sum += num;
+            cnt++;
+          }
+        }
+        key.put(pk, cnt == 0 ? numbers.get(pk) : sum / cnt);
+      }
+      List<String> sorted = new ArrayList<>(ports);
+      sorted.sort((a, b) -> Double.compare(key.get(a), key.get(b)));
+      if (d.leftToRight()) {
+        java.util.Collections.reverse(sorted);
+      }
+      for (int j = 0; j < at.size(); j++) {
+        order.set(at.get(j), sorted.get(j));
+      }
+    }
+  }
+
+  /** The laid-out boxes of the ports, by id (set before the clusters are drawn). */
+  private final Map<String, Box> portBoxes = new HashMap<>();
+
+  private org.hl7.fhir.uml.draw.Group drawComponent(Group g, Box b, TextLayout title, Markers markers) {
+    double x = b.x();
+    double y = b.y();
+    double w = b.width();
+    double h = b.height();
+    List<Entity> ports = portsOf(g.id());
+    if (!ports.isEmpty()) {
+      if (d.leftToRight()) {
+        // the outline is as wide as its title needs, whatever the labels need: the ports sit 3 inside its left edge,
+        // or 16 when a label is wider than the title (two measured regimes, not one formula: description.md 15.5)
+        double widest = 0;
+        for (Entity e : ports) {
+          widest = Math.max(widest, portLabel(e).width());
+        }
+        Box first = null;
+        for (Entity e : ports) {
+          first = portBoxes.get(e.id());
+          if (first != null) {
+            break;
+          }
+        }
+        w = Math.ceil(title.width() + 9);
+        if (first != null) {
+          x = first.centerX() - (widest > title.width() ? 16 : 3);
+        } else {
+          x += 3;
+        }
+      } else {
+        h -= 6;
+      }
+    }
+    org.hl7.fhir.uml.draw.shapes.ContainerShapes.Outline o = org.hl7.fhir.uml.draw.shapes.ContainerShapes.outline(
+        org.hl7.fhir.uml.draw.shapes.ContainerShapes.ContainerKind.COMPONENT, w, h, title.width(),
+        look.componentFill(g), look.componentStroke(g), look.roundCorner());
+    List<Element> els = new ArrayList<>(org.hl7.fhir.uml.draw.DisplayTransform.translate(o.elements(), x, y));
+    els.addAll(TextDrawing.draw(title, x + (w - title.width()) / 2, y + o.titleBaseline() - 13.535,
+        look.componentFontColour(g), m));
+    return new org.hl7.fhir.uml.draw.Group(markers, null, els);
+  }
+
+  /**
+   * A port: its label, then the 12 x 12 square. Left to right the first ceil(n / 2) labels of a component with n ports
+   * are above the square and the rest below (a single port: below); top to bottom all are below (graph-layout.md 19.7).
+   */
+  private TextLayout portLabel(Entity e) {
+    return TextBlockLayout.layout(CreoleParser.parseLabel(Guillemets.apply(e.display())), m,
+        org.hl7.fhir.uml.text.LayoutOptions.of(look.nameFont(e), Align.CENTER));
+  }
+
+  private org.hl7.fhir.uml.draw.Group drawPort(Entity e, Box b, Markers markers) {
+    double sx = b.x() + (b.width() - 12) / 2;
+    double sy = d.leftToRight() ? b.y() + 6 : b.y();
+    // above or below is decided by the place along the border (top to bottom), not the declaration order (ELGA
+    // e-Medikation declares p4, p3, p2, p1 and the oracle puts the labels of the top two above)
+    List<Entity> siblings = new ArrayList<>(portsOf(e.group()));
+    siblings.sort((a, c) -> Double.compare(portBoxes.containsKey(a.id()) ? portBoxes.get(a.id()).y() : 0,
+        portBoxes.containsKey(c.id()) ? portBoxes.get(c.id()).y() : 0));
+    int index = siblings.indexOf(e);
+    int n = siblings.size();
+    boolean above = d.leftToRight() && n > 1 && index < (n + 1) / 2;
+    TextLayout t = portLabel(e);
+    double ty = above ? sy - 12 - t.height() : sy + 12;
+    List<Element> els = new ArrayList<>(TextDrawing.draw(t, sx + 6 - t.width() / 2, ty, look.nameColour(e, null), m));
+    els.add(org.hl7.fhir.uml.draw.Rect.of(sx, sy, 12, 12, Paint.of("#F1F1F1"),
+        Stroke.of(Paint.of("#181818"), 1.5)));
+    return new org.hl7.fhir.uml.draw.Group(markers, null, els);
+  }
+
   private TextLayout title(Group g) {
     String text = g.display() == null ? g.id() : g.display().strip();
-    FontSpec f = look.packageFont(g.stereotypes());
+    FontSpec f = g.kind() == GroupKind.COMPONENT ? look.componentFont(g) : look.packageFont(g.stereotypes());
     // a stereotype that selects no outline is written above the title in italics (corpus HL7-cz hdr composition)
     StringBuilder st = new StringBuilder();
     for (Stereotype s : g.stereotypes()) {
@@ -758,15 +938,22 @@ final class ClassScene {
 
   private Body draw(LayoutResult lr, List<String> drawn, Map<Integer, Integer> linkNote) {
     List<Element> out = new ArrayList<>();
+    for (Entity e : d.entities()) {
+      Box pb = e.kind() == EntityKind.PORT ? lr.nodes().get("e:" + e.id()) : null;
+      if (pb != null) {
+        portBoxes.put(e.id(), pb);
+      }
+    }
     // clusters, outermost first (groups are listed parents first)
     for (Group g : d.groups()) {
       Box b = lr.clusters().get("g:" + g.id());
       if (b == null || !clusters.contains(g.id())) {
         continue;
       }
-      out.add(ClusterShape.draw(g, b, clusterTitles.get(g.id()), look, m,
-          Markers.of("cluster").qualifiedName(qn(g.id())).id(ent(numbers.get("g:" + g.id())))
-              .sourceLine(sourceLine(g.source()))));
+      Markers cm = Markers.of("cluster").qualifiedName(qname(g.id())).id(ent(numbers.get("g:" + g.id())))
+          .sourceLine(sourceLine(g.source()));
+      out.add(g.kind() == GroupKind.COMPONENT ? drawComponent(g, b, clusterTitles.get(g.id()), cm)
+          : ClusterShape.draw(g, b, clusterTitles.get(g.id()), look, m, cm));
     }
     // nodes: those outside any package first, then package by package, each in creation order
     List<Drawn> nodes = new ArrayList<>();
@@ -779,7 +966,7 @@ final class ClassScene {
       // a braced package that a link ends at is drawn bare, with no entity group (corpus vital-signs-demo)
       Markers mk = g.hasBody() && g.stereotypes().stream().noneMatch(t -> ClusterShape.isStyle(t.text().toLowerCase(java.util.Locale.ROOT)))
           ? Markers.none()
-          : Markers.of("entity").qualifiedName(qn(g.id()))
+          : Markers.of("entity").qualifiedName(qname(g.id()))
           .id(ent(numbers.get("g:" + g.id()))).sourceLine(sourceLine(g.source()));
       nodes.add(new Drawn(groupOrder(g.parent()), numbers.get("g:" + g.id()), ClusterShape.draw(g, b, title(g), look,
           m, mk, g.hasBody())));
@@ -823,7 +1010,7 @@ final class ClassScene {
       Integer num = numbers.get("n:" + en.getKey());
       String ng = noteGroup(n);
       nodes.add(new Drawn(groupOrder(ng == null || !clusters.contains(ng) ? "" : ng), num == null ? 0 : num,
-          en.getValue().draw(b, target, Markers.of("entity").qualifiedName(qn(name)).id(ent(num))
+          en.getValue().draw(b, target, Markers.of("entity").qualifiedName(qname(name)).id(ent(num))
               .sourceLine(sourceLine(n.source())))));
     }
     // entities
@@ -834,8 +1021,9 @@ final class ClassScene {
         continue;
       }
       Integer num = numbers.get("e:" + e.id());
-      nodes.add(new Drawn(groupOrder(e.group()), num == null ? 0 : num, eb.draw(b.x(), b.y(),
-          Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num)).sourceLine(sourceLine(e.source())))));
+      Markers em = Markers.of("entity").qualifiedName(qname(e.id())).id(ent(num)).sourceLine(sourceLine(e.source()));
+      nodes.add(new Drawn(groupOrder(e.group()), num == null ? 0 : num,
+          e.kind() == EntityKind.PORT ? drawPort(e, b, em) : eb.draw(b.x(), b.y(), em)));
     }
     // the dot of an association class: a small filled circle in the arrow colour, listed among the entities by its number
     for (int j = 0; j < d.associations().size(); j++) {
@@ -1153,6 +1341,26 @@ final class ClassScene {
       return "n:" + n;
     }
     return "g:" + id;
+  }
+
+  /** An unnamed container's id segment as the parser writes it: {@code #k#}. */
+  private static final Pattern ANON_SEGMENT = Pattern.compile("#\\d+#");
+  private static final Pattern ANON_TAIL = Pattern.compile("#\\d+#$");
+
+  /**
+   * The qualified name of an id: every unnamed container segment becomes {@code ..N}, N the hidden number taken just
+   * before the container's own (nested: {@code ..1...4}), then {@link #qn}.
+   */
+  private String qname(String id) {
+    Matcher m = ANON_SEGMENT.matcher(id);
+    StringBuilder b = new StringBuilder();
+    int last = 0;
+    while (m.find()) {
+      Integer num = numbers.get("g:" + id.substring(0, m.end()));
+      b.append(id, last, m.start()).append("..").append(num == null ? 0 : num - 1);
+      last = m.end();
+    }
+    return qn(b.append(id, last, id.length()).toString());
   }
 
   /** The oracle's qualified name: letters, digits, underscore, space, dot and hyphen stay; anything else is a dot. */

@@ -373,6 +373,48 @@ public final class ClassLook {
     return styled ? LINE : Paint.BLACK;
   }
 
+  // ------------------------------------------------------------------ component clusters (description.md 15.5)
+
+  /** The title font of a component that holds ports: bold unless {@code componentFontStyle} is set. */
+  FontSpec componentFont(Group g) {
+    FontSpec f = font("component", sel(g.stereotypes()), 14);
+    return r.string("componentfontstyle", sel(g.stereotypes())).isPresent() ? f : f.withBold(true);
+  }
+
+  Paint componentFontColour(Group g) {
+    if (!g.colour().isEmpty()) {
+      Paint t = InlineStyle.parse(g.colour()).text();
+      if (t != null) {
+        return t;
+      }
+    }
+    return fontColour("component", sel(g.stereotypes()));
+  }
+
+  /** The fill of a component outline: inline colour, else {@code componentBackgroundColor}, else none. */
+  Paint componentFill(Group g) {
+    if (!g.colour().isEmpty()) {
+      Paint p = InlineStyle.parse(g.colour()).fill();
+      if (p != null) {
+        return p;
+      }
+    }
+    return r.userFill("componentbackgroundcolor", sel(g.stereotypes())).map(ClassLook::paint).orElse(Paint.NONE);
+  }
+
+  Stroke componentStroke(Group g) {
+    Selector s = sel(g.stereotypes());
+    Paint c = null;
+    if (!g.colour().isEmpty()) {
+      c = InlineStyle.parse(g.colour()).line();
+    }
+    if (c == null && r.userSets("componentbordercolor", s)) {
+      c = colour("componentbordercolor", s);
+    }
+    double w = r.userNumber("componentborderthickness", null, s).orElse(1);
+    return Stroke.of(c == null ? LINE : c, w);
+  }
+
   public String packageStyle() {
     return r.string("packagestyle", Selector.NONE).orElse("").strip().toLowerCase(Locale.ROOT);
   }

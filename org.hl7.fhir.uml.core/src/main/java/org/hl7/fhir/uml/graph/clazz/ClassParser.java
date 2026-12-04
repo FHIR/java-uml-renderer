@@ -83,7 +83,7 @@ public final class ClassParser {
       "cloud", "database", "together");
   private static final Set<String> FOREIGN_WORDS = Set.of("component", "usecase", "actor", "artifact", "queue",
       "boundary", "control", "agent", "card", "file", "hexagon", "label", "stack", "storage", "person", "collections",
-      "action", "process", "rectangle", "frame", "folder", "node", "cloud", "database");
+      "action", "process", "rectangle", "frame", "folder", "node", "cloud", "database", "port", "portin", "portout");
   private static final Set<String> NEVER_CLASS_WORDS = Set.of("state", "participant", "start", "stop", "end", "repeat",
       "while", "partition", "swimlane", "fork", "split", "mindmap", "wbs", "salt", "json", "yaml", "autonumber",
       "activate", "deactivate", "box", "alt", "opt", "loop", "par", "ref", "return", "robust", "concise", "clock",
@@ -219,6 +219,8 @@ public final class ClassParser {
     private final Deque<Frame> frames = new ArrayDeque<>();
     /** Something that only a class-family diagram has was seen (it makes foreign statements errors). */
     private boolean decided;
+    /** {@code allowmixing} was written: component containers and their ports are read here, not by the description parser. */
+    private boolean mixing;
     /** A class-family declaration ({@code class}, {@code interface}, ...) was seen. */
     private boolean classSeen;
     /** A class declaration, a member by colon or a class-only arrow was seen. */
@@ -461,6 +463,8 @@ public final class ClassParser {
               || Character.isWhitespace(lw.charAt(word.length())))) {
             if (word.equals("scale") || word.equals("mainframe") || word.equals("skin")) {
               directives.add(new Directive(word, List.of(t), sl));
+            } else if (word.equals("allowmixing") || word.equals("allow_mixing")) {
+              mixing = true;
             }
             return true;
           }
@@ -972,8 +976,19 @@ public final class ClassParser {
           return group(t, w, sl);
         }
         if (FOREIGN_WORDS.contains(w) && (t.length() == w.length() || Character.isWhitespace(t.charAt(w.length())))) {
-          if (!decided) {
+          if (!decided && !(mixing && (w.startsWith("port")
+              || w.equals("component") && t.stripTrailing().endsWith("{")))) {
             throw new Fail("", sl, true);
+          }
+          if (w.equals("component") && t.stripTrailing().endsWith("{") && (decided || mixing)) {
+            // a component with a body is a cluster that holds ports (description.md 15.5); under allowmixing it makes
+            // the diagram a class diagram by itself (CMP-09-port-label-side-lr u2, u3)
+            classEvidence = true;
+            return group(t, w, sl);
+          }
+          if (w.startsWith("port")) {
+            // a port of the component being written (no class evidence: the diagram is already mixed)
+            return entity(t, w.length(), w, sl);
           }
           kw = w;
           p = w.length();
@@ -1017,6 +1032,7 @@ public final class ClassParser {
         case "diamond" -> EntityKind.DIAMOND;
         case "circle" -> EntityKind.CIRCLE;
         case "()" -> EntityKind.LOLLIPOP;
+        case "port", "portin", "portout" -> EntityKind.PORT;
         default -> EntityKind.OTHER;
       };
     }
@@ -1324,7 +1340,7 @@ public final class ClassParser {
       String parent = currentGroup();
       boolean anonymous = d.name == null;
       if (anonymous) {
-        d.name = "#" + groups.size();
+        d.name = "#" + groups.size() + "#"; // the scene turns it into ..N (ClassScene.qname)
         d.nameQuoted = true;
       }
       String local = d.alias != null ? d.alias : d.name;
@@ -1359,6 +1375,7 @@ public final class ClassParser {
         case "node" -> GroupKind.NODE;
         case "cloud" -> GroupKind.CLOUD;
         case "database" -> GroupKind.DATABASE;
+        case "component" -> GroupKind.COMPONENT;
         default -> GroupKind.PACKAGE;
       };
       count();

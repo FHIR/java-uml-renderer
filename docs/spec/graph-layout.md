@@ -980,6 +980,7 @@ passes and top to bottom does not (their real axis was not examined). Neither ru
 comparator does not. **Status: measured, owner-decided (1348); the two rules differ by 11 files, so the inferred-else-top-to-bottom
 disagreement is worth a second look at the comparator, not at the layout.** The unscaled I10 floor (spec 13: the gap floor is 17 for every
 `scale`) accounts for 2 to 8 files that fail only because a scaled diagram's gap floor is scaled in the comparator.
+**Decided (decision 1358): the comparator now reads the floor in layout units (`LayoutUnit`); `CancerDataEvolution2` and `5` gain T2, none is lost. Open for the owner: the same for an unscaled file with a small `nodesep` (5 files), which needs a floor derived from `nodesep`.**
 
 ### 19.2 Clusters rank globally; the engine lays each cluster out as a box
 
@@ -1047,6 +1048,7 @@ and of the route through a cluster; No independent rule was derived and no probe
 its own `..4`), id `ent0005`, its member `..1...4.D`. Ours writes `.0`, `.1`, `.3` (a single dot, a count that does not follow the hidden id) and one id per group. An anonymous
 `package { }` is an oracle error in this version (not a case: the block was dropped from the probe because the oracle reports an error for the whole file).
 Corpus: `using-rules` (3 groups `..1`, `..4`, `..9`) fails T1 on these names (12 objects missing, 12 unexpected, links by name). **Expected gain: 1 file.**
+**Implemented (decision 1358):** the number comes from the one id counter, a hidden event per anonymous group; `using-rules` passes T1.
 
 ### 19.7 Port labels in a bodied component (CMP-09-port-label-side-lr)
 
@@ -1055,3 +1057,4 @@ left-to-right layout the squares are stacked 42 apart. Labels, by declaration or
 `B` below (baseline 25.5 below its top, 171.5 for a square at 146): `n = 1` B; 2 AB; 3 AAB; 4 AABB; 5 AAABB; 6 AAABBB; 7 AAAABBB. The first
 ceil(n/2) labels are above, except a single port, which is below. Probes `u2` and `u3` (ports with no link) are not this rule: `u3` is two columns, its labels B, A, B in declaration order; not specified. The corpus (4 ports, linked) is AABB, as the rule gives.
 **Expected gain: 2 T1 files; their T2 is a different matter.**
+**Implemented (decision 1358), with one correction:** the side follows the vertical position of the square after layout (the top ceil(n/2) are above), which is declaration order only when the engine does not reverse the component; the corpus `Medikation` declares `p4..p1`. The cluster outline is `ceil(title + 9)` wide and starts at the port centre - 3 (or - 16 when a label is wider than the title); a port box is as wide as its label.

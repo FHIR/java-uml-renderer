@@ -2226,10 +2226,10 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 3,
       "rendered": true,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": true
     },
@@ -5548,10 +5548,10 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 3,
       "rendered": true,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": true
     },
@@ -5735,11 +5735,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 1,
       "rendered": true,
       "t0": true,
-      "t1": false,
-      "t2": true,
+      "t1": true,
+      "t2": false,
       "t3": true
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/interaction_planwrite_error.plantuml": {
@@ -13160,11 +13160,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/cancer-common/input/images-source/CancerDataEvolution3.plantuml": {
@@ -13193,11 +13193,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/cancer-common/input/images-source/CancerDataEvolution6.plantuml": {
@@ -18709,8 +18709,8 @@
     "cases": 1699,
     "rendered": 1658,
     "t0": 1699,
-    "t1": 1688,
-    "t2": 1576,
+    "t1": 1691,
+    "t2": 1577,
     "t3": 1699
   }
 }

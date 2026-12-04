@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:57px;height:66px;background:#FFF;" width="57px" height="66px" viewBox="0 0 57 66" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="S" id="ent0001" data-source-line="69">
+<rect x="19.832" y="6" width="32" height="36" fill="#E97232" fill-opacity="0.741" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="31.832" y="11" width="15" height="10" fill="#E97232" fill-opacity="0.741" style="stroke:#181818;stroke-width:1;"/>
+<rect x="29.832" y="13" width="4" height="2" fill="#E97232" fill-opacity="0.741" style="stroke:#181818;stroke-width:1;"/>
+<rect x="29.832" y="17" width="4" height="2" fill="#E97232" fill-opacity="0.741" style="stroke:#181818;stroke-width:1;"/>
+<text x="24.498" y="32.535" fill="#000" font-size="14" textLength="22.668" font-weight="700">Srv</text>
+</g>
+<g class="entity" data-qualified-name="S.p1" id="ent0002" data-source-line="70">
+<text x="14" y="43.535" fill="#000" font-size="14" textLength="17.664">p1</text>
+<rect x="16.832" y="18" width="12" height="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
+</g>
+</g>
+</svg>

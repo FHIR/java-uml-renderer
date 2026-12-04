@@ -635,5 +635,6 @@ is a CLASS diagram whose component is the **cluster** of section 6 (not a class 
   The rule that chooses above or below is derived for the left-to-right layout in graph-layout.md 19.7 (`CMP-09-port-label-side-lr`: the first
   ceil(n/2) labels above, the rest below, a single port below); the top-to-bottom case is all below. Unlinked ports are not specified.
 - A link ends on the square's border (a: `M51.337,60.771 ... 86.998,71.829`, the right end at x 87).
+**Implemented (decision 1358):** ports are `PORT` entities of a `COMPONENT` cluster in the class scene; sides by vertical position, outline `ceil(title + 9)` wide at port centre - 3 (- 16 when a label is wider than the title), a port box as wide as its label when that exceeds 12.
 The same cluster and ports in a plain description diagram (c, d) are the CMP-09 shapes. A cluster of only ports with no link
 is 32 x 78 (e). Rank placement of the interfaces against the ports is layout (LAY-15); it is not specified here.

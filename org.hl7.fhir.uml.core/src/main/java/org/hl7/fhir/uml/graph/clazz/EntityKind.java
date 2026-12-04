@@ -37,5 +37,7 @@ public enum EntityKind {
   /** {@code map}, only after the diagram is a class diagram. */
   MAP,
   /** A description-diagram element mixed into a class diagram. */
-  OTHER
+  OTHER,
+  /** {@code port}, {@code portin} or {@code portout} inside a {@code component} body (description.md 15.5). */
+  PORT
 }

@@ -40,8 +40,8 @@ final class Geometry {
     double cy = b.centerY();
     double dx = tx - cx;
     double dy = ty - cy;
-    double a = b.width() / 2;
-    double c = b.height() / 2;
+    double a = shape == NodeShape.PORT ? Math.min(b.width() / 2, 6) : b.width() / 2;
+    double c = shape == NodeShape.PORT ? Math.min(b.height() / 2, 6) : b.height() / 2;
     if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) {
       return new Coord(cx, b.bottom());
     }

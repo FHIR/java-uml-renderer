@@ -175,7 +175,7 @@ the end glyphs never change the rank.
   ends at it.
 
 **Anonymous groups (2026-12-04, CMP-20, graph-layout.md 19.6).** `rectangle { }` with no name takes two ids (a hidden one N, then the group) and is named `..N`
-(members `..N.B`, nested groups `..N...M`), where ours writes `.0`, `.1`. An unnamed `package { }` is an oracle error in this version.
+(members `..N.B`, nested groups `..N...M`), where ours writes `.0`, `.1`. An unnamed `package { }` is an oracle error in this version. **Implemented (decision 1358).**
 
 ## 6. Notes (CLS-21)
 
