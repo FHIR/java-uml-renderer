@@ -219,7 +219,7 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
 **Release bar** (M7), measured over every corpus file the oracle renders:
 
 - T0: 100%.
-- T1: at least 99%, every exception listed with a reason in `testdata/corpus/baseline/exceptions.md`.
+- T1: at least 99%, every exception listed with a reason in `testdata/corpus/baseline/exceptions.md`. An exception names the file, the tier and the cause, linked to its decision or spec section (grammar at the top of that file; `merge_scorecards.py` checks it and reports accepted and failing files apart, decision 1353).
 - T2: at least 95% of rule-based files within tolerance; 100% of graph files satisfy all invariants.
 - T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery.
 

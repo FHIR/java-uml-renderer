@@ -13,6 +13,10 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * a corpus file in two suites is an error (double counting);
   * every non-duplicate corpus file whose stored oracle.json has status `ok` must be in the union, or be listed in
     `testdata/corpus/baseline/exceptions.md` (a line `- `repo/path` ...` naming it);
+  * per-tier exceptions (decision 1353): an entry `- `repo/path` — T1: cause — decision 13xx` accepts that failure of a
+    scored file. It must name a file of the corpus manifest that is in the union, name a tier the file actually fails
+    (otherwise the exception is stale), and carry a decision or spec reference. Accepted failures are reported apart
+    from failing ones, and the per-tier counts are printed raw and with the accepted files left out of the denominator;
   * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3). --approve is refused while
     the ratchet fails unless --force is given (the same change must then say why).
 
@@ -32,6 +36,13 @@ BASELINE = os.path.join(CORPUS, "baseline", "scorecard.json")
 EXCEPTIONS = os.path.join(CORPUS, "baseline", "exceptions.md")
 TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conformance")
 TIERS = ("t0", "t1", "t2", "t3")
+
+# One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference" (an em dash, or " - ", between the parts).
+# The first backticked span is the file; a line that does not match is a file-level entry (every backticked span in it
+# is a file the scorecard need not hold).
+TIER_ENTRY = re.compile(
+    r"^-\s+`(?P<file>[^`]+)`\s+(?:—|--?)\s+(?P<tiers>T[0-3](?:\s*[,/]\s*T[0-3])*)\s*:\s*(?P<rest>.+)$")
+REFERENCE = re.compile(r"decision\s+\d{4}|docs/spec/|spec/[\w.-]+\.md|decisions/\d{4}", re.I)
 
 
 def load_union(target):
@@ -66,13 +77,117 @@ def rendered_tiers(cases):
     return t
 
 
-def exception_keys():
-    keys = set()
+def entry_lines():
+    """The entries of exceptions.md as single strings (an indented continuation line joins its entry)."""
+    out = []
+    open_entry = False
+    fenced = False
     if os.path.isfile(EXCEPTIONS):
-        for line in open(EXCEPTIONS, encoding="utf-8"):
-            if line.startswith("- "):
-                keys.update(re.findall(r"`([^`]+)`", line))
-    return keys
+        with open(EXCEPTIONS, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+        for line in lines:
+            if line.startswith("```"):
+                fenced = not fenced  # a fenced example of the grammar is not an entry
+                open_entry = False
+            elif fenced:
+                continue
+            elif line.startswith("- "):
+                out.append(line)
+                open_entry = True
+            elif open_entry and line.startswith((" ", "\t")) and line.strip():
+                out[-1] += " " + line.strip()
+            else:
+                open_entry = False
+    return out
+
+
+def parse_exceptions(lines):
+    """Returns (file_level, tiered, errors): file_level is the set of keys of file-level entries; tiered maps a key to
+    {tier: (cause, line)}; errors are grammar problems."""
+    file_level, tiered, errors = set(), {}, []
+    for line in lines:
+        m = TIER_ENTRY.match(line)
+        if not m:
+            file_level.update(re.findall(r"`([^`]+)`", line))
+            continue
+        key = m.group("file")
+        tiers = [t.lower() for t in re.findall(r"T[0-3]", m.group("tiers"))]
+        rest = m.group("rest").strip()
+        if not REFERENCE.search(rest):
+            errors.append("exception without a decision or spec reference: " + line[:120])
+        for t in tiers:
+            if t in tiered.setdefault(key, {}):
+                errors.append("%s lists %s twice" % (key, t.upper()))
+            tiered[key][t] = rest
+    return file_level, tiered, errors
+
+
+def exception_keys():
+    file_level, tiered, _ = parse_exceptions(entry_lines())
+    return file_level | set(tiered)
+
+
+def manifest_keys():
+    with open(os.path.join(CORPUS, "manifest.csv"), encoding="utf-8", newline="") as fh:
+        return {row["repo"] + "/" + row["path"] for row in csv.DictReader(fh)}
+
+
+def check_tier_exceptions(cases, tiered):
+    """Problems of the per-tier entries against the union: not in the corpus, not scored, listed tier passes."""
+    problems = []
+    manifest = manifest_keys() if os.path.isfile(os.path.join(CORPUS, "manifest.csv")) else None
+    for key, tiers in sorted(tiered.items()):
+        if manifest is not None and key not in manifest:
+            problems.append("exception for a file that is not in the corpus manifest: " + key)
+            continue
+        case = cases.get(key)
+        if case is None:
+            problems.append("exception for a file that is not in the scorecard: " + key)
+            continue
+        for t in tiers:
+            if case[t]:
+                problems.append("stale exception: %s passes %s" % (key, t.upper()))
+    return problems
+
+
+def tier_report(cases, tiered, label):
+    """Prints per-tier counts: raw, accepted (failing with an exception), failing, and the rate with the accepted
+    files taken out of the denominator."""
+    accepted = {k: 0 for k in TIERS}
+    for key, tiers in tiered.items():
+        case = cases.get(key)
+        if case is None:
+            continue
+        for t in tiers:
+            if not case[t]:
+                accepted[t] += 1
+    n = len(cases)
+    print("%s (%d cases)" % (label, n))
+    print("  tier  pass   accepted  failing  raw rate   rate without accepted")
+    for k in TIERS:
+        p = sum(1 for c in cases.values() if c[k])
+        fail = n - p - accepted[k]
+        print("  %-4s %5d  %8d  %7d  %7.2f%%  %7.2f%% (%d of %d)" % (
+            k.upper(), p, accepted[k], fail, 100.0 * p / n if n else 0.0,
+            100.0 * p / (n - accepted[k]) if n - accepted[k] else 0.0, p, n - accepted[k]))
+
+
+def family_t2(cases, tiered):
+    """T2 by layout family and, for the rule-based family, by diagram type (the owner's bar question, 1348 item 3)."""
+    groups = {}
+    for key, c in cases.items():
+        if not c["rendered"]:
+            continue
+        fam = c.get("family") or "?"
+        groups.setdefault(fam, []).append((key, c))
+        if fam == "RULE":
+            groups.setdefault("RULE / " + (c.get("diagramType") or "?"), []).append((key, c))
+    print("T2 by family (files that produced an image):")
+    for g in sorted(groups):
+        rows = groups[g]
+        p = sum(1 for _, c in rows if c["t2"])
+        acc = sum(1 for k, c in rows if not c["t2"] and "t2" in tiered.get(k, {}))
+        print("  %-22s %4d of %4d  (accepted %d, failing %d)" % (g, p, len(rows), acc, len(rows) - p - acc))
 
 
 def oracle_ok_files():
@@ -106,14 +221,21 @@ def main():
         for k in TIERS:
             if old[k] and not new[k]:
                 ratchet.append("%s dropped %s" % (key, k.upper()))
-    allowed = exception_keys()
+    file_level, tiered, grammar = parse_exceptions(entry_lines())
+    allowed = file_level | set(tiered)
     uncovered = [k for k in oracle_ok_files() if k not in cases and k not in allowed]
     problems += ["not scored and not an exception: " + k for k in uncovered]
+    problems += grammar
+    problems += check_tier_exceptions(cases, tiered)
 
     print("union: %s" % totals(cases))
     print("union, files that produced an image only: %s" % rendered_tiers(cases))
     print("baseline header: %s ; baseline cases: %s" % (base["totals"], totals(base["cases"])))
-    print("exceptions listed: %d" % len(allowed))
+    print("exceptions listed: %d files (%d file-level, %d per-tier entries covering %d tiers)" % (
+        len(allowed), len(file_level - set(tiered)), len(tiered), sum(len(t) for t in tiered.values())))
+    tier_report(cases, tiered, "tiers, all scored cases")
+    tier_report({k: c for k, c in cases.items() if c["rendered"]}, tiered, "tiers, files that produced an image")
+    family_t2(cases, tiered)
     for p in problems + ratchet:
         print("FAIL " + p)
     if args.approve:
