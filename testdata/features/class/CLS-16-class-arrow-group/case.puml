@@ -1,0 +1,69 @@
+@startuml a-class-block-colour
+skinparam class {
+ArrowColor red
+}
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml b-flat-classarrow-colour
+skinparam classArrowColor red
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml c-class-block-font-thickness
+skinparam class {
+ArrowFontColor red
+ArrowThickness 3
+}
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml d-class-block-font-size-name-style
+skinparam class {
+ArrowFontSize 20
+ArrowFontName Courier
+ArrowFontStyle bold
+}
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml e-arrow-then-class
+skinparam arrowColor green
+skinparam classArrowColor red
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml f-class-then-arrow
+skinparam classArrowColor red
+skinparam arrowColor green
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml g-class-arrow-scoped
+skinparam classArrowColor<<S>> red
+class A <<S>>
+class B
+A --> B : lbl
+@enduml
+@startuml h-arrow-block
+skinparam arrow {
+Color red
+}
+class A
+class B
+A --> B : lbl
+@enduml
+@startuml i-component-block-in-class-diagram
+skinparam component {
+ArrowColor red
+}
+class A
+class B
+A --> B : lbl
+@enduml

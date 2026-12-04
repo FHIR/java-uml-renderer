@@ -1,0 +1,260 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "feba6dfc7488afdb7c2f70452309dbe4f9f7a857f6b582c643ba67ce547a8820",
+  "expanded_sha256": "f4e3430153e19def01e9d4f47c899add4c44ea8f40f89b8165f4755e8b8a61d9",
+  "status": "ok",
+  "images": [
+    {
+      "name": "colour-attr-then-class.svg",
+      "bytes": 1814,
+      "sha256": "df07eacca6e23fdfd5a12269860dd4909a7ca993a5ba4670458806dedbf2fdac"
+    },
+    {
+      "name": "colour-attr-then-default.svg",
+      "bytes": 1808,
+      "sha256": "78a39d15437a81aa23f8d6ee75f703b0fbed6a64db78590fe9f938268b9ed040"
+    },
+    {
+      "name": "colour-attr-then-stereo.svg",
+      "bytes": 1814,
+      "sha256": "32dbc016b825c1ba369e245923263cb8aedc18a506f12e7885e9cd268c5fa3a5"
+    },
+    {
+      "name": "colour-class-then-attr.svg",
+      "bytes": 1817,
+      "sha256": "bc2fff6af50712d3eadb2f2edd1ff0f2875fa178a43cbad83d1458f65aa9fd4d"
+    },
+    {
+      "name": "colour-class-then-default.svg",
+      "bytes": 1808,
+      "sha256": "eaca0d291dc30563823ede408bc7456c04bc5e41a5d761c5adc590ce3cc8d8f4"
+    },
+    {
+      "name": "colour-class-then-stereo.svg",
+      "bytes": 1808,
+      "sha256": "da410794cdd183809bbfeeebd22fafdbfc9d298546151c48f6faa4c50202f322"
+    },
+    {
+      "name": "colour-default-then-attr.svg",
+      "bytes": 1817,
+      "sha256": "e5a9d0f73aef15e3ea5a8a6a852cb52ede6d3f71ed2e847e7bbfbbf340b95087"
+    },
+    {
+      "name": "colour-default-then-class.svg",
+      "bytes": 1808,
+      "sha256": "bef609acdfea155ac2ae6f8aa6600293f536ec2dbf30674558eb687e185aa2d4"
+    },
+    {
+      "name": "colour-default-then-stereo.svg",
+      "bytes": 1808,
+      "sha256": "9b4d6e18afc81002bbd8c6f3bbafb984064c11433099b2304bb5ff8170eafff9"
+    },
+    {
+      "name": "colour-only-attr.svg",
+      "bytes": 1817,
+      "sha256": "9e8cdcd425a0da771e2e8c03297ac47dd75ab7b885101d4c12171b63c912730d"
+    },
+    {
+      "name": "colour-only-class.svg",
+      "bytes": 1808,
+      "sha256": "eaac905e34ae61fd8c2343b2f02dde3b8b6aacdf77d75c0bea86e356e2a42e4e"
+    },
+    {
+      "name": "colour-only-default.svg",
+      "bytes": 1808,
+      "sha256": "7b7f804799634038824c7822dc0c7ffc8557b2d727809579e162664d8bf4ad67"
+    },
+    {
+      "name": "colour-only-stereo.svg",
+      "bytes": 1808,
+      "sha256": "cd2aa9f987ec89f97f55afa25cc8d756d5859f7bfa1c89a428f5c0c35b5c901b"
+    },
+    {
+      "name": "colour-stereo-then-attr.svg",
+      "bytes": 1817,
+      "sha256": "943adca725998cd26d9e7aa217201eea966754c44af021a63a4b29b17dbac413"
+    },
+    {
+      "name": "colour-stereo-then-class.svg",
+      "bytes": 1808,
+      "sha256": "8b8aea9f4dc1aec37a8c3505c6733771136b4ff5cfd6c5986161fce7dec84590"
+    },
+    {
+      "name": "colour-stereo-then-default.svg",
+      "bytes": 1808,
+      "sha256": "376547f335cbdbe5e00aa399558c25119ea32178ad6c796e49bb071f91baa628"
+    },
+    {
+      "name": "size-attr-then-class.svg",
+      "bytes": 1804,
+      "sha256": "ff867a93f390815900dff2cc87375bd7d112121ac16ad48ac9520a912e11c01a"
+    },
+    {
+      "name": "size-attr-then-default.svg",
+      "bytes": 1808,
+      "sha256": "6b228a08ae1be331d5654b8e7cbbab74398863497f3e1bbbe7e5ddf550c08863"
+    },
+    {
+      "name": "size-attr-then-stereo.svg",
+      "bytes": 1780,
+      "sha256": "627728ee2088473688409ab04a45ebd7127ef5845344c61b07f2e3448e877708"
+    },
+    {
+      "name": "size-class-then-attr.svg",
+      "bytes": 1775,
+      "sha256": "1f9ac383c743ade2f3beb4c032873a66a273797a43fdb9c9d848e74b82e76109"
+    },
+    {
+      "name": "size-class-then-default.svg",
+      "bytes": 1808,
+      "sha256": "260dcb230baef0e9404471d57b8832d631344ed86b728e534cf12e1ac369b43c"
+    },
+    {
+      "name": "size-class-then-stereo.svg",
+      "bytes": 1806,
+      "sha256": "a02a81e08c787a45ba504ce6fff0ba29cfc963528272d1987a4dfac1d8d36e2b"
+    },
+    {
+      "name": "size-default-then-attr.svg",
+      "bytes": 1773,
+      "sha256": "485def1ed3633d42dc37ca807112df41c695466d934396dcc9fb2e07442f05e7"
+    },
+    {
+      "name": "size-default-then-class.svg",
+      "bytes": 1806,
+      "sha256": "848b927be37bd79e825ab69ac4644125d38aada40bbd03ddc6af129468f1bd70"
+    },
+    {
+      "name": "size-default-then-stereo.svg",
+      "bytes": 1806,
+      "sha256": "01dfef333c64a688ad2c6ef2bd219a5493b9ab2e61d21839792e415dbfd762f3"
+    },
+    {
+      "name": "size-only-attr.svg",
+      "bytes": 1775,
+      "sha256": "29c055cf964ac68d3fe689e042b2ded421d87303bea28f30f2dad19fd450b391"
+    },
+    {
+      "name": "size-only-class.svg",
+      "bytes": 1802,
+      "sha256": "3d6316ebd4dd23e12b43c07f08d970f6f68881fc793ec3293d4d6c608ec0f166"
+    },
+    {
+      "name": "size-only-default.svg",
+      "bytes": 1808,
+      "sha256": "84eb0f615ceb522ad1273c080ad79698aed7e5728429d432f5d69962d20592b6"
+    },
+    {
+      "name": "size-only-stereo.svg",
+      "bytes": 1802,
+      "sha256": "bd09c282d17723077e50f30df6973c070104f674050c10f1e1c30eaba2e530ff"
+    },
+    {
+      "name": "size-stereo-then-attr.svg",
+      "bytes": 1775,
+      "sha256": "c30b0cbbc890836e5aabba72651b452f32e779fa5e69fdef2596d21bce423403"
+    },
+    {
+      "name": "size-stereo-then-class.svg",
+      "bytes": 1806,
+      "sha256": "260adb09bbf9e1519178bd09a2e6e2adeda8af8905f939e08ec7d85044927d47"
+    },
+    {
+      "name": "size-stereo-then-default.svg",
+      "bytes": 1808,
+      "sha256": "3fe02bbd7d63df338d3578fcf43209677ee0db806ba5d4dc7db04a2467ecf461"
+    },
+    {
+      "name": "style-attr-then-class.svg",
+      "bytes": 1808,
+      "sha256": "281a78e8e19c9f80d297b4cdb79de6fce78e20864acc9c84a4dd1baa1a9ecbb2"
+    },
+    {
+      "name": "style-attr-then-default.svg",
+      "bytes": 1788,
+      "sha256": "438cac49666f999f3b77857be33521dffe72fb3b8cc227bd4f524d7cd18eb4be"
+    },
+    {
+      "name": "style-attr-then-stereo.svg",
+      "bytes": 1804,
+      "sha256": "7400010406dc3f4b0b3f3589b4ef955e6d49b11940b8310e35c7acdd9211e656"
+    },
+    {
+      "name": "style-class-then-attr.svg",
+      "bytes": 1788,
+      "sha256": "5b2671bd8de65bbf6549becc8e62e2add67355be12a30cc5de46233ba8e36360"
+    },
+    {
+      "name": "style-class-then-default.svg",
+      "bytes": 1828,
+      "sha256": "c87f3e383132377b16fe420656959b972761390b44f55c8e9b17fc40dd59acef"
+    },
+    {
+      "name": "style-class-then-stereo.svg",
+      "bytes": 1824,
+      "sha256": "88833c35eff0d2271df3985ca2ee1689a21532c266dbc26a7407a79288e922d5"
+    },
+    {
+      "name": "style-default-then-attr.svg",
+      "bytes": 1788,
+      "sha256": "adca23d54a9d3aac0213740888e45684212a14c219004bdf2120d25b5558a60d"
+    },
+    {
+      "name": "style-default-then-class.svg",
+      "bytes": 1828,
+      "sha256": "7fe85721cf7d92ddf357d75f943d6527fd0aae62df61f441e9a87b8df2a21a61"
+    },
+    {
+      "name": "style-default-then-stereo.svg",
+      "bytes": 1804,
+      "sha256": "973c993bc4f38568f0c8767a0f9e6b92025d4036f198beb6fb0bbea690c531ab"
+    },
+    {
+      "name": "style-only-attr.svg",
+      "bytes": 1788,
+      "sha256": "f6a8cb013a5c3609bc61f8956e89b0ec605eb6ed5a8b0620ec693bb04d817467"
+    },
+    {
+      "name": "style-only-class.svg",
+      "bytes": 1828,
+      "sha256": "12a1500e24bd75c6936ded68c72d4fb7ec0a72def2b78d2b186af6eb6333be4e"
+    },
+    {
+      "name": "style-only-default.svg",
+      "bytes": 1808,
+      "sha256": "f15eddd876e3b6ffe7dd03a86dc08c279300f6d3be5255444a00279aff1b5891"
+    },
+    {
+      "name": "style-only-stereo.svg",
+      "bytes": 1804,
+      "sha256": "41f20976d9b0ca1e13536aa8064be383bfd807818431467b05fb0273edc8913b"
+    },
+    {
+      "name": "style-stereo-then-attr.svg",
+      "bytes": 1788,
+      "sha256": "26651dd2b730198321ed68c1355d7e8da9106c81808a0261e040a0ec5e657b34"
+    },
+    {
+      "name": "style-stereo-then-class.svg",
+      "bytes": 1824,
+      "sha256": "43e2e0283e7e0b56c57f9653c6561791df031d3b864764189bc790f94d7349c1"
+    },
+    {
+      "name": "style-stereo-then-default.svg",
+      "bytes": 1804,
+      "sha256": "fa536245d2954455db68b4cf61b7d118f5d0fd03493b9d246c90113abe0b10c8"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.05
+}

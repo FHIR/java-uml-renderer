@@ -1,0 +1,324 @@
+@startuml size-default-then-class
+skinparam defaultFontSize 20
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-default-then-attr
+skinparam defaultFontSize 20
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-default-then-stereo
+skinparam defaultFontSize 20
+skinparam classStereotypeFontSize 8
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-class-then-default
+skinparam classFontSize 16
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-class-then-attr
+skinparam classFontSize 16
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-class-then-stereo
+skinparam classFontSize 16
+skinparam classStereotypeFontSize 8
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-attr-then-default
+skinparam classAttributeFontSize 9
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-attr-then-class
+skinparam classAttributeFontSize 9
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-attr-then-stereo
+skinparam classAttributeFontSize 9
+skinparam classStereotypeFontSize 8
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-stereo-then-default
+skinparam classStereotypeFontSize 8
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-stereo-then-class
+skinparam classStereotypeFontSize 8
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-stereo-then-attr
+skinparam classStereotypeFontSize 8
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-only-default
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-only-class
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-only-attr
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml size-only-stereo
+skinparam classStereotypeFontSize 8
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-default-then-class
+skinparam defaultFontColor red
+skinparam classFontColor blue
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-default-then-attr
+skinparam defaultFontColor red
+skinparam classAttributeFontColor green
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-default-then-stereo
+skinparam defaultFontColor red
+skinparam classStereotypeFontColor #FF00FF
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-class-then-default
+skinparam classFontColor blue
+skinparam defaultFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-class-then-attr
+skinparam classFontColor blue
+skinparam classAttributeFontColor green
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-class-then-stereo
+skinparam classFontColor blue
+skinparam classStereotypeFontColor #FF00FF
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-attr-then-default
+skinparam classAttributeFontColor green
+skinparam defaultFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-attr-then-class
+skinparam classAttributeFontColor green
+skinparam classFontColor blue
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-attr-then-stereo
+skinparam classAttributeFontColor green
+skinparam classStereotypeFontColor #FF00FF
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-stereo-then-default
+skinparam classStereotypeFontColor #FF00FF
+skinparam defaultFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-stereo-then-class
+skinparam classStereotypeFontColor #FF00FF
+skinparam classFontColor blue
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-stereo-then-attr
+skinparam classStereotypeFontColor #FF00FF
+skinparam classAttributeFontColor green
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-only-default
+skinparam defaultFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-only-class
+skinparam classFontColor blue
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-only-attr
+skinparam classAttributeFontColor green
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml colour-only-stereo
+skinparam classStereotypeFontColor #FF00FF
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-default-then-class
+skinparam defaultFontStyle bold
+skinparam classFontStyle italic
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-default-then-attr
+skinparam defaultFontStyle bold
+skinparam classAttributeFontStyle plain
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-default-then-stereo
+skinparam defaultFontStyle bold
+skinparam classStereotypeFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-class-then-default
+skinparam classFontStyle italic
+skinparam defaultFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-class-then-attr
+skinparam classFontStyle italic
+skinparam classAttributeFontStyle plain
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-class-then-stereo
+skinparam classFontStyle italic
+skinparam classStereotypeFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-attr-then-default
+skinparam classAttributeFontStyle plain
+skinparam defaultFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-attr-then-class
+skinparam classAttributeFontStyle plain
+skinparam classFontStyle italic
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-attr-then-stereo
+skinparam classAttributeFontStyle plain
+skinparam classStereotypeFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-stereo-then-default
+skinparam classStereotypeFontStyle bold
+skinparam defaultFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-stereo-then-class
+skinparam classStereotypeFontStyle bold
+skinparam classFontStyle italic
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-stereo-then-attr
+skinparam classStereotypeFontStyle bold
+skinparam classAttributeFontStyle plain
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-only-default
+skinparam defaultFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-only-class
+skinparam classFontStyle italic
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-only-attr
+skinparam classAttributeFontStyle plain
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml style-only-stereo
+skinparam classStereotypeFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml

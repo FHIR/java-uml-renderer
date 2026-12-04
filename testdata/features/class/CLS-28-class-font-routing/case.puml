@@ -1,0 +1,261 @@
+@startuml a-attr-size
+skinparam defaultFontSize 10
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml b-attr-size-display-newline
+skinparam defaultFontSize 10
+skinparam classAttributeFontSize 9
+class "A\n<<B>>" as A {
++x : int
+}
+@enduml
+@startuml c-attr-colour-only
+skinparam classAttributeFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml d-class-and-attr
+skinparam classFontSize 20
+skinparam classFontColor blue
+skinparam classAttributeFontSize 9
+skinparam classAttributeFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml e-class-only
+skinparam classFontSize 20
+skinparam classFontColor blue
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml f-class-bold-attr-size-colour
+skinparam classFontStyle bold
+skinparam classAttributeFontSize 9
+skinparam classAttributeFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml g-attr-bold
+skinparam classAttributeFontStyle bold
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml h-attr-italic-class-bold
+skinparam classFontStyle bold
+skinparam classAttributeFontStyle italic
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml i-attr-fontname
+skinparam classAttributeFontName Courier
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml j-class-fontname
+skinparam classFontName Courier
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml k-block-form
+skinparam class {
+AttributeFontSize 9
+AttributeFontColor red
+}
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml l-stereo-and-attr-size
+skinparam classStereotypeFontSize 8
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml m-stereo-colour-and-attr-colour
+skinparam classStereotypeFontColor green
+skinparam classAttributeFontColor red
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml n-kinds
+skinparam classAttributeFontSize 9
+skinparam classAttributeFontColor red
+interface I <<S>> {
++f()
+}
+enum E {
+X
+}
+abstract class C {
++g
+}
+@enduml
+@startuml o-other-elements
+skinparam classAttributeFontSize 9
+skinparam classAttributeFontColor red
+package P {
+class A
+}
+class B
+A --> B : lbl
+note right of A : nt
+object O {
+k = 1
+}
+
+@enduml
+@startuml p-generic-spot
+skinparam classAttributeFontSize 9
+skinparam classAttributeFontColor red
+class A<T> <<S>> {
++f : int
+}
+class B << (X,#FF7700) Name >> {
++g
+}
+@enduml
+@startuml q-default-size-then-attr
+skinparam defaultFontSize 20
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml r-attr-then-default-size
+skinparam classAttributeFontSize 9
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml s-default-name-then-attr
+skinparam defaultFontName Courier
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml t-attr-then-class
+skinparam classAttributeFontSize 9
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml u-class-then-attr
+skinparam classFontSize 16
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml v-attr-then-stereo
+skinparam classAttributeFontSize 9
+skinparam classStereotypeFontSize 8
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml w-class-then-default
+skinparam classFontSize 16
+skinparam defaultFontSize 20
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml x-default-then-class
+skinparam defaultFontSize 20
+skinparam classFontSize 16
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml y-style-then-attr
+<style>
+classDiagram {
+class {
+FontSize 20
+}
+}
+</style>
+skinparam classAttributeFontSize 9
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml z-attr-then-style
+skinparam classAttributeFontSize 9
+<style>
+classDiagram {
+class {
+FontSize 20
+}
+}
+</style>
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml za-style-alone
+<style>
+classDiagram {
+class {
+FontSize 20
+FontColor red
+}
+}
+</style>
+class A <<S>> {
++f : int
+}
+@enduml
+@startuml zb-attr-scoped
+skinparam classAttributeFontSize<<S>> 9
+class A <<S>> {
++f : int
+}
+class B {
++g
+}
+@enduml
+@startuml zc-class-scoped
+skinparam classFontColor<<S>> red
+skinparam classFontSize<<S>> 20
+class A <<S>> {
++f : int
+}
+class B {
++g
+}
+@enduml
+@startuml zd-medcom-like
+skinparam defaultFontName "IBM Plex Sans"
+skinparam defaultFontSize 11
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #1B2333
+skinparam classFontColor #FFFFFF
+skinparam classFontSize 11
+skinparam classFontStyle bold
+skinparam classAttributeFontSize 10
+skinparam classAttributeFontColor #3D4E63
+class Henvisning {
++id : string
+}
+class Behandler <<ref>> {
++navn : string
+}
+Henvisning --> Behandler : x
+@enduml

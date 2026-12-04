@@ -1,0 +1,114 @@
+@startuml a-plain-members
+class A [[http://x/a]] {
+f1
+f2
+}
+@enduml
+@startuml b-icon-members
+class A [[http://x/a]] {
++f1
+-f2
+#f3
+~f4
+}
+@enduml
+@startuml c-bullets
+class A [[http://x/a]] {
+* f1
+* f2
+}
+@enduml
+@startuml d-methods
+class A [[http://x/a]] {
++f1 : int
++m1()
+-m2()
+}
+@enduml
+@startuml e-separators
+class A [[http://x/a]] {
+f0
++f1
+--
+g0
++g1
+..
++m()
+}
+@enduml
+@startuml f-tooltip-label
+class A [[http://x/a{tip} label]] {
++f1
+f2
+}
+@enduml
+@startuml g-member-link
+class A [[http://x/a]] {
++f1 [[http://x/m]]
+f2
+}
+@enduml
+@startuml h-kinds
+enum E [[http://x/e]] {
+X
+Y
+}
+interface I [[http://x/i]] {
++m()
+}
+abstract class C [[http://x/c]] {
++m()
+}
+@enduml
+@startuml i-no-circle-stereotype
+hide circle
+class A <<S>> [[http://x/a]] {
++f1
+}
+@enduml
+@startuml j-static-abstract
+class A [[http://x/a]] {
+{static} +f1
+{abstract} +m()
+}
+@enduml
+@startuml k-no-members
+class A [[http://x/a]]
+class B [[http://x/b]] {
+}
+@enduml
+@startuml l-object-and-map
+object O [[http://x/o]] {
+k = 1
+}
+map M [[http://x/m]] {
+a => b
+}
+object P [[http://x/p]]
+@enduml
+@startuml m-hide-members
+hide members
+class A [[http://x/a]] {
++f1
+}
+@enduml
+@startuml n-icon-size-zero
+skinparam classAttributeIconSize 0
+class A [[http://x/a]] {
++f1
+-f2
+}
+@enduml
+@startuml o-single-char-marker
+class A [[http://x/a]] {
++x
++yy
+}
+@enduml
+@startuml p-package-link
+package P [[http://x/p]] {
+class A {
++f
+}
+}
+@enduml

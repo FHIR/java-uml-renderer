@@ -1,0 +1,102 @@
+@startuml default
+title T
+box "Bx" #E3F2FD
+actor A
+participant B
+end box
+control C
+entity D
+boundary E
+queue F
+collections G
+A -> B : m1
+== Divider ==
+B -> C : m2
+... delay ...
+C -> D : m3
+ref over A, B : refx
+note over A : n1
+hnote over B : n2
+rnote over C : n3
+group G1 [g]
+D -> E : m4
+else other
+E -> F : m5
+end
+A -> A : self
+legend right
+  |= H |= I |
+  | a | b |
+endlegend
+
+@enduml
+@startuml plain
+!theme plain
+title T
+box "Bx" #E3F2FD
+actor A
+participant B
+end box
+control C
+entity D
+boundary E
+queue F
+collections G
+A -> B : m1
+== Divider ==
+B -> C : m2
+... delay ...
+C -> D : m3
+ref over A, B : refx
+note over A : n1
+hnote over B : n2
+rnote over C : n3
+group G1 [g]
+D -> E : m4
+else other
+E -> F : m5
+end
+A -> A : self
+legend right
+  |= H |= I |
+  | a | b |
+endlegend
+
+@enduml
+@startuml plain-actor-skin
+!theme plain
+skinparam actor {
+BackgroundColor #EEEAF7
+BorderColor #4B3F8A
+}
+title T
+box "Bx" #E3F2FD
+actor A
+participant B
+end box
+control C
+entity D
+boundary E
+queue F
+collections G
+A -> B : m1
+== Divider ==
+B -> C : m2
+... delay ...
+C -> D : m3
+ref over A, B : refx
+note over A : n1
+hnote over B : n2
+rnote over C : n3
+group G1 [g]
+D -> E : m4
+else other
+E -> F : m5
+end
+A -> A : self
+legend right
+  |= H |= I |
+  | a | b |
+endlegend
+
+@enduml

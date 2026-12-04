@@ -1,0 +1,69 @@
+@startuml default
+title T
+actor "Act" as AC
+usecase "UC" as UC
+node "Nd" as ND
+cloud "Cl" as CL
+database "Db" as DB
+queue "Qu" as QU
+folder "Fo" as FO
+file "Fi" as FI
+artifact "Ar" as AR
+card "Ca" as CA
+frame "Fr" as FR
+component "Co" as CO
+interface "If" as IF
+package "Pk" {
+  rectangle "Rc" as RC
+}
+package "Pr" <<Rectangle>> {
+  rectangle "Rc2" as RC2
+}
+AC --> UC : l1
+ND ..> CL : l2
+DB -- QU
+note right of RC : n1
+note as N2
+  free
+end note
+legend right
+  |= H |= I |
+  | a | b |
+endlegend
+
+@enduml
+@startuml plain
+!theme plain
+title T
+actor "Act" as AC
+usecase "UC" as UC
+node "Nd" as ND
+cloud "Cl" as CL
+database "Db" as DB
+queue "Qu" as QU
+folder "Fo" as FO
+file "Fi" as FI
+artifact "Ar" as AR
+card "Ca" as CA
+frame "Fr" as FR
+component "Co" as CO
+interface "If" as IF
+package "Pk" {
+  rectangle "Rc" as RC
+}
+package "Pr" <<Rectangle>> {
+  rectangle "Rc2" as RC2
+}
+AC --> UC : l1
+ND ..> CL : l2
+DB -- QU
+note right of RC : n1
+note as N2
+  free
+end note
+legend right
+  |= H |= I |
+  | a | b |
+endlegend
+
+@enduml

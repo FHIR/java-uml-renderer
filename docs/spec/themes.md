@@ -4,7 +4,7 @@ Status: WP-5.1 spec half. Source of truth is black-box oracle output (PlantUML 1
 layout; `oracle.json` records fonts and OS). Theme sources were never read; every value below was measured from the
 SVG. Probes: `testdata/features/themes/THM-01..07` (`case.puml` + `official/`). Each of THM-01..06 holds five diagrams of
 the same body: `default` (no theme), `plain`, `spacelab`, `toy`, `vibrant`; a citation such as `THM-01/plain` means
-`THM-01-sequence/official/plain.svg`. Related: [defaults.md](defaults.md), [style-blocks.md](style-blocks.md),
+`THM-01-sequence/official/plain.svg`. Sections 10 to 13 were added by the WP-5.8-d spec session on 2026-12-03 (probes THM-08 to THM-10). Related: [defaults.md](defaults.md), [style-blocks.md](style-blocks.md),
 [mindmap.md](mindmap.md), decisions 0006, 0060, 0322.
 
 ## 1. Corpus usage
@@ -62,7 +62,7 @@ every `text` (it appears on each element, not on the root `g`). Canvas backgroun
 | Activity start / stop | disc `#222` | disc `#FFF` with `#000` outline; ring `#000` | THM-03 |
 | Activity note | `#FEFFDD` | `#FFF`, `#000` w 1 | THM-03 |
 | State box | `#F1F1F1`, `#181818` w 0.5 | `#FFF`, `#000` w 1; `rx` 12.5 kept | THM-04 |
-| State initial / final | `#222` | initial disc `#000`; final ring `#000`, inner disc `#FFF` | THM-04 |
+| State initial / final | disc `#222`, stroke `#222`; final ring `#222` stroke, inner disc `#222` | initial: ellipse r 10 **fill `#FFF`**, stroke `#000` w 1; final: ring r 11 fill none, stroke `#000` w 1, inner disc r 6 fill `#FFF`, stroke `#000` w 1 (THM-04/plain; corrected 2026-12-03, the earlier row read the outline as the fill) | THM-04 |
 | State arrows, heads | `#181818` | `#000` w 1 | THM-04 |
 | Description (component, node, use case, actor, rectangle) | `#F1F1F1`, `#181818` w 0.5 | `#FFF`, `#000` w 1 (rectangle container fill `#FFF`) | THM-05 |
 | Mindmap node | `#F1F1F1`, `#181818` w 1.5, rx 12.5 | `#FFF`, `#000` w **1**, rx 12.5 kept | THM-06 |
@@ -174,3 +174,108 @@ rendering them is out of scope unless the sandbox is ever lifted (see style-bloc
   `#454645`, guard `#333` / `#696969`).
 - An unquoted `Verdana` (plain) is written word by word (one `text` per word and per space, single characters without
   `textLength`); the quoted `'Verdana'` of spacelab is written as whole runs.
+
+## 10. Corpus status of the `!theme` files (2026-12-03, stored output and the probes below)
+
+Which files of the corpus use a theme and fail, and which part of the theme layer they need. "Ours" is the build at
+`ff63f8f`. Probes: `testdata/features/themes/THM-08..10`; every row was confirmed by reading the official SVG against ours.
+
+| File (`!theme plain` unless noted) | Family | Fails | Cause |
+|---|---|---|---|
+| `JohnMoehrke/testMermaid` observation-profiles | description | T1 | the description renderer does not take the theme layer: `node` stays `#F1F1F1` / `#181818`, official `#FFF` / `#000` w 1 (section 11); the blank-run text is the NBSP item of text-nonlatin |
+| `eabuenaventura/eab-ph-core` layers, `niccoreyes/ph-core` layers | description | T1, T2 | the same (title 22, Verdana, white boxes), **and** `skinparam packageStyle rectangle` before `skinparam package { FontSize 12 }`: the official packages stay at 14 because the style routes to the `rectangle` group (section 13). Ours draws 12 |
+| `medcomdk/dk-medcom-ref-lm` fhir-henvisning-use-cases-claude, block `FHIR_Henvisning_UC_Overview` | description | T1 | title 22 and Verdana missing (theme not applied) |
+| same file, block `FHIR_Henvisning_Use_Cases` (a **sequence** diagram with `actor` and `participant`) | sequence | T1 | `== divider ==` fill `#EEE` where plain draws `#FFF`; `skinparam actor` colours keep the theme stroke width 1 (ours 0.5); see section 12 |
+| `JohnMoehrke/testMermaid` state-processing | state | T1 | initial `[*]` ellipse is `#FFF` with a `#000` stroke under plain (ours `#222`); also fixed in the section 3 row |
+| `JohnMoehrke/testMermaid` sequence-diagram, user-journey-login | sequence | T2 | geometry of `plain`: margins and row heights, section 12 |
+| `JohnMoehrke/testMermaid` flowchart-debugging | activity | T2 | not probed in this pass |
+| `JohnMoehrke/testMermaid` mindmap-topics | mindmap | T2 | unquoted Verdana is written word by word (decision 1102 gap) |
+| `HL7/fhir-gender-harmony` 2023genderharmony (`toy`), `hl7-eu/cancer-common` CancerModel (`vibrant`) | class | T1 | not the theme: `scale N width` and blank-row NBSP |
+
+`spacelab` (14 mindmap files) and the five `ihe-ro from ./themes` files pass or are errors as specified in sections 4 and 7.
+
+## 11. `plain` for every description kind (THM-08-description-plain-kinds)
+
+The probe draws actor, usecase, node, cloud, database, queue, folder, file, artifact, card, frame, component, interface,
+package, a `<<Rectangle>>` package, rectangle, links, notes, a free note and a legend, once without a theme and once with
+`plain`. The rule is uniform, not per kind:
+
+- Every element fill (`#F1F1F1` boxes, `#FEFFDD` notes, the interface's `#FEFFDD` half circle and
+  lollipop) becomes `#FFF`, including the component's two small rectangles, the file's folded corner, the artifact's
+  tab and the card.
+- The legend frame goes from `#DDD` to fill `none` (the `#000` w 1 stroke is kept).
+- Every stroke becomes `#000` with width **1** (default 0.5); package outlines go from 1.5 to 1; the package fill goes
+  from `none` to `#FFF`; arrow heads (`#181818` polygons) become `#000`.
+- Corner radii, shapes and sizes are kept, except that Verdana changes text widths (an ellipse around `UC` is 17.605 wide
+  against 17.148). The title is 22 bold, every other text keeps its size; family Verdana on every text.
+- The `<<Rectangle>>` package stereotype text still prints `«Rectangle»` in plain.
+
+So the implementation does not need a table per shape: map the default look's fill, stroke colour and stroke width
+once. A `skinparam` written after `!theme` still wins for colours, but not for the stroke width: with
+`skinparam actor { BorderColor #4B3F8A }` the actor keeps the theme's width 1 (THM-10/plain-actor-skin).
+
+## 12. `plain` for sequence constructs and geometry (THM-10-sequence-plain-kinds, 2026-12-03)
+
+Beyond THM-01 (participant, actor, database, activation, arrows, note, group), measured against the default look:
+
+| Construct | default | `plain` |
+|---|---|---|
+| `control`, `entity`, `boundary`, `queue`, `collections` heads | `#E2E2F0`, `#181818` w 0.5 | `#FFF`, `#000` w 1 |
+| `== divider ==` | `#EEE` rects (strokes `#EEE` w 1 and `#000` w 2) | `#FFF` rects (strokes `#FFF` w 1 and `#000` w 1), the two thin lines `#000` w 0.5 |
+| `ref over` | frame `#000` w 1.5, header `#EEE` | frame `#000` w 1, header `#FFF` |
+| `box "x" #E3F2FD` | `#E3F2FD`, `#181818` w 0.5 | explicit colour kept, stroke `#000` w 1; without a colour `#DDD` becomes `#FFF` |
+| `hnote`, `rnote` | `#FEFFDD`, `#181818` w 0.5 | `#FFF`, `#000` w 1 |
+| `legend` | frame `#DDD`, `#000` w 1 | frame fill **`none`**, `#000` w 1 |
+| `group` / `loop` tab | `#EEE` path, `#000` w 1.5 frame | `#FFF` path, `#000` w 1 frame |
+| `create`, `destroy` | `#A80036` w 2 | `#000` w 1 |
+
+Geometry of a plain sequence diagram (official, one `participant A, B` with `A -> B: m1`, one-line labels). All numbers
+are SVG units; "default" is the same source without a theme:
+
+| Quantity | default | `plain` |
+|---|---:|---:|
+| Left and right canvas margin (first head x; canvas minus the last head's right edge, plus 0.8 text pad) | 10 | **20** |
+| Top margin (head y) | 10 | **15** |
+| Bottom margin (canvas minus the tail's bottom) | 11.7 | **16.2** |
+| Head height | 30.488 | 27.015 |
+| First message line below the head's bottom | 30.3 | **35.8** |
+| Pitch of consecutive one-line messages | 29.3 | **29.8** (ours draws 25.8) |
+| Pitch without labels | 14 | 14 |
+| Self message: second line 13 below the first | 13 | 13 |
+| Title: head y with a one-line title | 47.5 | **62.7** (title 22 bold) |
+| Distance between the left edges of two heads (A, B) | 45.2 | **49.6** (heads 19.6 wide) |
+
+The whole diagram is the default one shifted by (+10, +5) and with taller rows, so the T2 failures of
+`JohnMoehrke` sequence-diagram (canvas 264x174 against our 250x146) and user-journey-login are these three effects: right
+margin 20 (ours 10), top margin 15 (ours 10), message rows 35.8 / 29.8 (ours 26.8 / 25.8). Decision 1102's "shapes sit 10 px
+further right" holds; the right margin and the vertical numbers were missing.
+
+## 13. `skinparam packageStyle X` selects the shape's skinparam group (THM-09-package-style-group, 2026-12-03)
+
+Applies to **description** diagrams (a `package` that holds `rectangle`, `node`, `component`, ...). In a **class**
+diagram (a package that holds only classes) `packageStyle rectangle` keeps reading the `package` group (stroke `#008000`
+1.5, font 12 when so set; class.md section 5; i-class-diagram-rectangle-style).
+
+For `packageStyle` in {`rectangle`, `frame`, `node`, `cloud`, `database`, `card`} the package is drawn as that shape
+and its look comes from the shape's group, not from `package*`:
+
+| Property | Rule (probe) |
+|---|---|
+| Font size, font colour | **only** from `<shape>FontSize` / `<shape>FontColor` (a, b). `packageFontSize 12` is ignored: the title and the `«Layer»` stereotype stay 14 |
+| Border thickness | **only** from `<shape>BorderThickness`; `packageBorderThickness` is ignored (b-only-package-*: width 1) |
+| Background colour, border colour | the shape's value, else the `package` value, else the default (b: `packageBackgroundColor pink` and `packageBorderColor green` apply; with both set the shape wins, a) |
+| Stereotype-scoped (`<<L>>`) | the same, scoped on either group (e, f) |
+| Block form `skinparam rectangle { ... }` | the same as the flat form (d) |
+
+Defaults with no skinparam (l-default-*): stroke `#181818` width **1**, fill none, text 14 `#000`, for all six; `rx` 2.5 for
+rectangle, frame and card (`node` is a polygon, `cloud` and `database` are paths). The default folder style keeps
+`#000` w 1.5. Styles other than the six (`folder`, `component`, `file`, `hexagon`, `label`, `queue`, `stack`, `collection`)
+draw the folder look and read the `package*` group. A `<<Rectangle>>` **stereotype** on the package does not route: the
+font stays that of `packageFontSize` (j). Package size follows the text size, so the 12-versus-14 difference moves the
+packages of a `layers` diagram: with `plain`, `packageStyle rectangle` and `package { FontSize 12 }` the oracle's package
+titles are 14 (k-plain-layers-like).
+
+Ours reads `package*` for every style, so a description diagram with `packageStyle rectangle` draws stroke `#000` w 1.5
+where the oracle draws `#181818` w 1 (25 corpus files set `packageStyle`, all `rectangle`; the ones that hold shapes
+rather than only classes are affected).
+

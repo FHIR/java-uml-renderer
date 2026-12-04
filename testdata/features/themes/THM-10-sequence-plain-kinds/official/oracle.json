@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ac601631d1db23e03b4a41a403b5b5452d69d79adf89dee030d2ffb5d96aedf2",
+  "expanded_sha256": "e1c3de41f0a991649ecff75e69e2b0417a274b4ea96ed58fd18e04609ad1a81d",
+  "status": "ok",
+  "images": [
+    {
+      "name": "default.svg",
+      "bytes": 18886,
+      "sha256": "69050594fcbd08fbbe285a23fd0248f24ff554418f6ac81a060b82030a0c60bf"
+    },
+    {
+      "name": "plain-actor-skin.svg",
+      "bytes": 19399,
+      "sha256": "4678d245f55bef6383a17b1a4278e3f49c8eea2ba8ec0e8dda7d1915f8bb5e09"
+    },
+    {
+      "name": "plain.svg",
+      "bytes": 19381,
+      "sha256": "fa70b48c9f4d974a69e653c819c505fca99445b58e15cf0269fc17e9e104924f"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}

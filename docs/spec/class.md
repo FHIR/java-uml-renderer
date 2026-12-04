@@ -191,6 +191,38 @@ note, a name, text inside a body: CLS-23/d, e, f, h, m) the link text is drawn u
 are kept verbatim (CLS-23/g, l). `class A <<S>> [[url]]` is accepted (CLS-23/k); with a colour the combination
 `#pink [[url{t}]]` errors (CLS-01/q). Sanitising of URLs is a security rule (SEC-03), not a layout rule.
 
+### 7.1 Anchor structure of a class-level link (CLS-23-class-link-anchors, measured 2026-12-03)
+
+The class-level `[[url]]` is not one `a` around the whole box. Every `a` of one box carries the same attributes
+(`href`, `title` = the tooltip or the url, `target`) and they are laid out as a sequence inside `g class="entity"`:
+
+- **One `a` holds a run of drawn items** (box rectangle, circle and its letter, stereotype and name texts, divider
+  `line`s, member texts, the closing `line`). The run is cut only by a **visibility glyph**: each member that draws a
+  glyph (the `+ - # ~` icons and the `*` bullet) is drawn as `g data-visibility-modifier="..."` holding its **own** `a`
+  with the glyph shape only (`ellipse`, `rect` or `polygon`). The `a` of the surrounding run closes just before that `g`
+  and a new one opens just after it.
+- So a box with glyph members reads: `a`(header run up to and including the first divider) `g`(`a`(glyph)) `a`(text of
+  member 1) `g`(`a`(glyph)) `a`(text of member 2 and the following divider lines) and so on. The last `a` ends with the
+  closing divider `line`. Rows that draw no glyph (plain members, `-- text` rows, single-character `+x`, every member
+  when `classAttributeIconSize 0`, a blank row) stay inside the run of the neighbouring text; a box with no glyph
+  members is one `a`.
+- `--`, `..` separators and titled separators do not cut the run (CLS-23-class-link-anchors/e).
+- Text counts for the comparator per `a`: the header `a` reads `<stereotype> <name>` (with the divider), each glyph `a` is
+  empty text, each member `a` is the member text (consecutive plain rows share one `a`).
+- A link written on a **member** (`+f1 [[url2]]`) is an `a` of its own **beside** the class `a`s, never nested: the
+  class `a` closes before the member link text and a new one opens after it (CLS-23-class-link-anchors/g).
+- Tooltip and label: `[[url{tip} label]]` gives `title` = `tip` on every `a` of the box and the label is not drawn
+  (f). Without a tooltip the title is the url.
+- `enum`, `interface`, `abstract class` follow the same rule (h). `hide circle` (i), `hide members` (m) and a class
+  without members (k) do not change it.
+- **Objects and maps with a body draw no `a` at all** for a class-level `[[url]]` (l: `object O [[u]] { k = 1 }`,
+  `map M [[u]] { a => b }`); a bodiless `object P [[u]]` is one `a` around the box.
+- A package link wraps the tab only (`path`, `line`, title), not the contents (p).
+
+Corpus: only the `hl7-eu/imaging-r4` family draws glyph members under a class-level link (five official files: example-
+semi-structured, example-structured-base, example-structured, data-format-basic-metadata, example-unstructured).
+A comparator "link" is one `a`, so a single-`a` box fails every one of them.
+
 ## 8. Lollipop, association class, diamonds (CLS-24, CLS-29)
 
 - `A ()- I` and `A -() I` with `I` declared: the interface end is drawn as a small circle (16 x 16 entity, or 10 x 10
@@ -228,6 +260,61 @@ section 2. Several stereotypes stack. Stereotype-specific skinparam (`Background
 | `minClassWidth N` | Minimum box width N (ignored when the box is already wider) | CLS-27/b, c |
 | `classAttributeIconSize` | See section 2 | CLS-05/e to g |
 
+### 11.1 Which font setting reaches which text (CLS-28-class-font-routing, CLS-28-class-font-order-matrix; 2026-12-03)
+
+A class box has three text roles: the **name** (header line(s), including the second line of a display name written
+`"A\n<<B>>"`, whose `<<B>>` is drawn as plain `«B»` in the name role, and the generic `<T>`), the **stereotype** (`«S»`
+line, the name of a custom spot) and the **members** (field and method rows, enum values, titled-separator text).
+Each role has four independent properties: size, family, colour, style. Defaults: name 14, stereotype 12 italic, members
+14, colour `#000`, family inherited.
+
+Which setting writes which role:
+
+| Setting | Name | Stereotype | Members |
+|---|:-:|:-:|:-:|
+| `defaultFontSize/Name/Color` | yes | yes (the value, not 12) | yes |
+| `classAttributeFontSize/Name/Color/Style` (also `skinparam class { AttributeFontSize ... }`) | **yes** | **yes** | yes |
+| `classFontSize/Name/Color/Style` (also `skinparam class { FontSize ... }`) | yes | no | no |
+| `classStereotypeFontSize/Name/Color/Style` | no | yes | no |
+| `<style> classDiagram { class { FontSize ... } }` | yes | yes | yes |
+
+- `defaultFontStyle` is not a parameter (no effect, CLS-28-class-font-order-matrix/style-only-default).
+- **Last writer wins, per role and per property, in document order.** A later `classAttribute*` replaces an earlier
+  `class*` on the name, an earlier `classStereotype*` on the stereotype and an earlier `default*` on all three. A later
+  `class*` replaces an earlier `classAttribute*` on the name only (stereotype and members keep the attribute value); a later
+  `classStereotype*` replaces the stereotype only; a later `default*` replaces **everything earlier** on all three roles,
+  including the more specific ones. Unwritten properties keep the value another setting gave them.
+  Examples (size, `class 16 / attr 9 / stereo 8 / default 20`, name-stereotype-member): `class, attr` 9-9-9; `attr, class`
+  16-9-9; `attr, stereo` 9-8-9; `default, class` 16-20-20; `class, default` 20-20-20; `only class` 16-12-14;
+  `only attr` 9-9-9. Colour follows the same table; style differs only in that the stereotype's default italic is
+  **replaced** by an explicit style: `classAttributeFontStyle bold` draws the stereotype bold and upright, `plain` draws it
+  upright.
+- Stereotype-scoped forms (`classAttributeFontColor<<S>>`, `classFontColor<<S>>`) act the same way for the classes
+  carrying `<<S>>` only: `classAttributeFontSize<<S>> 9` reaches name, stereotype and members of the `<<S>>` class and leaves
+  the others at 14; `classFontColor<<S>>` and `classFontSize<<S>>` reach that class's name only (CLS-28-class-font-routing/zb, zc).
+- `<style>` and skinparam compete by position as well: the later wins (y, z). A style `class` rule reaches all three roles, unlike
+  `classFont*`.
+- Roles that are **not** reached by any of these: relation labels (`ArrowFont*`, 13), notes, package titles, objects and
+  maps (their text stays 14 even with `classAttributeFontSize` set, CLS-28-class-font-routing/o).
+- The box measures what it draws: `classAttributeFontSize 9` shrinks name, stereotype and members together, which is how a
+  corpus diagram with `defaultFontSize 10` and `classAttributeFontSize 9` shows every class text at 9.
+- Corpus (13 files set `classAttributeFont*`; 4 are in the scorecard and fail T1, the other 9 are not scored: `hl7-eu/imaging-r5` and `oijauregui` copies):
+  `hl7-eu/imaging-r4` data-format-basic-metadata, data-format-section-structured, example-unstructured (`defaultFontSize 10`,
+  `classAttributeFontSize 9`: name, `«stereotype»` and members at 9) and `medcomdk` fhir-henvisning-logisk-model (names,
+  stereotype and members at 10 in `#3D4E63`, name bold from `classFontStyle bold`; header fill from `ClassHeaderBackgroundColor`
+  is unchanged).
+
+### 11.2 Arrow settings under the class group (CLS-16-class-arrow-group)
+
+In a class diagram the `class` group also carries the link settings: `skinparam class { ArrowColor ... }` is the same
+as `skinparam classArrowColor ...`, and likewise `ArrowThickness`, `ArrowFontColor`, `ArrowFontSize`, `ArrowFontName`,
+`ArrowFontStyle`. They colour the line **and the arrow head** (head fill and stroke) and set the label font; thickness
+applies to the line only (the head stays 1). They compete with the plain `ArrowColor` by position, last wins (e, f).
+The stereotype-scoped `classArrowColor<<S>>` has no effect on links (g), and a `component { ArrowColor }` block also
+colours links of a class diagram (i). Our renderer ignores the `class` group form, so heads stay `#181818` where the
+oracle draws `#000` (`hl7-eu/imaging-r4` data-format-section-structured and example-unstructured fail T1 on that fill;
+`medcomdk` henvisningsmodel-henviser-visitator on the stroke).
+
 ## 12. Layout-related rows covered elsewhere
 
 CLS-13 (hints), CLS-14 (hidden), CLS-15 (arrow length), CLS-22 (`together`) and CLS-26 (`nodesep`, `ranksep`) are
@@ -250,3 +337,8 @@ Rectangle/Frame/Folder/Node/Cloud/Database each differ by a few pixels in the ti
 - Qualified associations `[q]` were not probed (zero corpus use).
 - Arrow-head geometry: sizes are measured on a few edge directions; heads on diagonal edges are rotated polygons whose
   exact corner coordinates are not fitted.
+- Name family (`FontName`) routing was measured on name and stereotype only; members under a font family were not part of
+  the order matrix. `classFontStyle` / `classAttributeFontStyle` take `bold`, `italic`, `plain`; combined values untested.
+- Whether a later `defaultFont*` also replaces earlier specific font skinparams of other families is true for sequence
+  participants and description components (one probe each, 2026-12-03) but no corpus file relies on it; see 11.1.
+

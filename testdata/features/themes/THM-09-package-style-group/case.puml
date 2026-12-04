@@ -1,0 +1,319 @@
+@startuml a-both-rectangle
+skinparam packageStyle rectangle
+skinparam packageFontSize 12
+skinparam rectangleFontSize 16
+skinparam packageFontColor red
+skinparam rectangleFontColor blue
+skinparam packageBackgroundColor pink
+skinparam rectangleBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam rectangleBorderColor orange
+skinparam packageBorderThickness 3
+skinparam rectangleBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-frame
+skinparam packageStyle frame
+skinparam packageFontSize 12
+skinparam frameFontSize 16
+skinparam packageFontColor red
+skinparam frameFontColor blue
+skinparam packageBackgroundColor pink
+skinparam frameBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam frameBorderColor orange
+skinparam packageBorderThickness 3
+skinparam frameBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-node
+skinparam packageStyle node
+skinparam packageFontSize 12
+skinparam nodeFontSize 16
+skinparam packageFontColor red
+skinparam nodeFontColor blue
+skinparam packageBackgroundColor pink
+skinparam nodeBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam nodeBorderColor orange
+skinparam packageBorderThickness 3
+skinparam nodeBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-cloud
+skinparam packageStyle cloud
+skinparam packageFontSize 12
+skinparam cloudFontSize 16
+skinparam packageFontColor red
+skinparam cloudFontColor blue
+skinparam packageBackgroundColor pink
+skinparam cloudBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam cloudBorderColor orange
+skinparam packageBorderThickness 3
+skinparam cloudBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-database
+skinparam packageStyle database
+skinparam packageFontSize 12
+skinparam databaseFontSize 16
+skinparam packageFontColor red
+skinparam databaseFontColor blue
+skinparam packageBackgroundColor pink
+skinparam databaseBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam databaseBorderColor orange
+skinparam packageBorderThickness 3
+skinparam databaseBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-folder
+skinparam packageStyle folder
+skinparam packageFontSize 12
+skinparam folderFontSize 16
+skinparam packageFontColor red
+skinparam folderFontColor blue
+skinparam packageBackgroundColor pink
+skinparam folderBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam folderBorderColor orange
+skinparam packageBorderThickness 3
+skinparam folderBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml a-both-card
+skinparam packageStyle card
+skinparam packageFontSize 12
+skinparam cardFontSize 16
+skinparam packageFontColor red
+skinparam cardFontColor blue
+skinparam packageBackgroundColor pink
+skinparam cardBackgroundColor yellow
+skinparam packageBorderColor green
+skinparam cardBorderColor orange
+skinparam packageBorderThickness 3
+skinparam cardBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-rectangle
+skinparam packageStyle rectangle
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-frame
+skinparam packageStyle frame
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-node
+skinparam packageStyle node
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-cloud
+skinparam packageStyle cloud
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-database
+skinparam packageStyle database
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml b-only-package-card
+skinparam packageStyle card
+skinparam packageFontSize 12
+skinparam packageFontColor red
+skinparam packageBackgroundColor pink
+skinparam packageBorderColor green
+skinparam packageBorderThickness 3
+package "P" {
+rectangle R
+}
+@enduml
+@startuml c-only-shape-folder-style
+skinparam rectangleFontSize 16
+skinparam rectangleFontColor blue
+skinparam rectangleBackgroundColor yellow
+skinparam rectangleBorderColor orange
+skinparam rectangleBorderThickness 4
+package "P" {
+rectangle R
+}
+@enduml
+@startuml d-shape-block-form
+skinparam packageStyle rectangle
+skinparam rectangle {
+FontSize 16
+BackgroundColor yellow
+BorderColor orange
+}
+package "P" {
+rectangle R
+}
+@enduml
+@startuml e-shape-stereotype-scoped
+skinparam packageStyle rectangle
+skinparam rectangleBackgroundColor<<L>> yellow
+package "P" <<L>> {
+rectangle R
+}
+@enduml
+@startuml f-package-stereotype-scoped
+skinparam packageStyle rectangle
+skinparam packageBackgroundColor<<L>> yellow
+package "P" <<L>> {
+rectangle R
+}
+@enduml
+@startuml g-default-folder
+package "P" {
+rectangle R
+}
+@enduml
+@startuml h-default-rectangle-style
+skinparam packageStyle rectangle
+package "P" {
+rectangle R
+}
+@enduml
+@startuml i-class-diagram-rectangle-style
+skinparam packageStyle rectangle
+skinparam packageFontSize 12
+skinparam rectangleFontSize 16
+skinparam packageBorderColor green
+skinparam rectangleBorderColor orange
+package "P" {
+class R
+}
+@enduml
+@startuml j-stereotype-style-no-routing
+skinparam packageFontSize 12
+skinparam rectangleFontSize 16
+package "P" <<Rectangle>> {
+rectangle R
+}
+@enduml
+@startuml k-plain-layers-like
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam wrapWidth 150
+skinparam class {
+BackgroundColor #FEFEFE
+BorderColor #999999
+FontSize 11
+}
+skinparam package {
+BackgroundColor #FEFEFE
+BorderColor #666666
+FontSize 12
+}
+skinparam note {
+BackgroundColor #FFFFCC
+BorderColor #999999
+FontSize 10
+}
+title PH Core Layers
+package "FHIR R4 Base" <<Layer>> #E3F2FD {
+rectangle "Patient" as P1
+rectangle "Encounter" as E1
+note right
+  HL7 FHIR R4
+end note
+}
+package "PH Core" <<Layer>> #E8F5E9 {
+package "Profiles" #C8E6C9 {
+rectangle "Patient" as P2
+}
+}
+P2 --|> P1
+@enduml
+@startuml l-default-rectangle
+skinparam packageStyle rectangle
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-frame
+skinparam packageStyle frame
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-node
+skinparam packageStyle node
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-cloud
+skinparam packageStyle cloud
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-database
+skinparam packageStyle database
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-folder
+skinparam packageStyle folder
+package "P" {
+rectangle R
+}
+@enduml
+@startuml l-default-card
+skinparam packageStyle card
+package "P" {
+rectangle R
+}
+@enduml

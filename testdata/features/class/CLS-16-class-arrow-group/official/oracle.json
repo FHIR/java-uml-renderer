@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "84f1d80c2fbe6af762a8d5420628f4c20de348af4089e1c30a925c5cee03b785",
+  "expanded_sha256": "e51c6a594e5608411564bea91f0cccdfdeceb57e76e1f40628d18f15eedac259",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-class-block-colour.svg",
+      "bytes": 2983,
+      "sha256": "b89876ea15cd7aeeb7831d5f461324856e6af03bd4b2922937bb4cec7ed5b066"
+    },
+    {
+      "name": "b-flat-classarrow-colour.svg",
+      "bytes": 2985,
+      "sha256": "b890b6d5059fba40bfda9db453afaa919110c60bc6db75a5195853c3100db954"
+    },
+    {
+      "name": "c-class-block-font-thickness.svg",
+      "bytes": 2994,
+      "sha256": "9af90aee31e2232f6a7b7af856fba94de92212e275f9ae3ccde71e0248f3fb97"
+    },
+    {
+      "name": "d-class-block-font-size-name-style.svg",
+      "bytes": 3034,
+      "sha256": "a4032cc4e6938835af194bc790dea0d8be069b703f72da48d24495db925a2df9"
+    },
+    {
+      "name": "e-arrow-then-class.svg",
+      "bytes": 2985,
+      "sha256": "87943056650d74fb91584148582a61e78df39bb1e7992cd8486843a262b9ff70"
+    },
+    {
+      "name": "f-class-then-arrow.svg",
+      "bytes": 2994,
+      "sha256": "671f72f8a32eece66b0c6487beb2cb811078db5093d3c9cddbcf9878acf81c16"
+    },
+    {
+      "name": "g-class-arrow-scoped.svg",
+      "bytes": 3160,
+      "sha256": "10bd4dd8b09bcdc032b197085bbabc5a604f899ec67574f282496f16d323ef0c"
+    },
+    {
+      "name": "h-arrow-block.svg",
+      "bytes": 2985,
+      "sha256": "01d59780f224a6103f4b720bf36a7008b190108873103f151c66699c0da8d282"
+    },
+    {
+      "name": "i-component-block-in-class-diagram.svg",
+      "bytes": 2985,
+      "sha256": "58ed0a4d35bd50e6a07a89a5d46956f0e8b37664b5a8209451e50b148e6bee51"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}
