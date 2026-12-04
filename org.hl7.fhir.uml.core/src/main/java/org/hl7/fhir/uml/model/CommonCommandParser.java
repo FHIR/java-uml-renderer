@@ -258,6 +258,26 @@ public final class CommonCommandParser {
   }
 
   /**
+   * Whether a line is the link {@code scale - 3} as the first statement that decides the diagram family: a {@link
+   * #isScaleLink scale link} whose minus sign is followed (after spaces) by a name, as in the probes ({@code scale -3},
+   * spec scale.md 11). {@code scale -> Bob}, {@code scale --> Bob} or {@code scale -[#red]> Bob} is an arrow from an
+   * element called {@code scale}, which in a sequence block is a message; the probes do not decide those, so they are
+   * left to the family parsers (decision 1367).
+   */
+  public static boolean isScaleLinkFirst(String line) {
+    if (!isScaleLink(line)) {
+      return false;
+    }
+    String t = line.strip();
+    String after = t.substring(t.indexOf('-', 5) + 1).stripLeading();
+    if (after.isEmpty()) {
+      return false;
+    }
+    char c = after.charAt(0);
+    return Character.isLetterOrDigit(c) || c == '_' || c == '"';
+  }
+
+  /**
    * What the oracle says about a line that starts with the word {@code scale} and is not a link: null when the
    * statement is fine, {@code "Syntax Error?"} for a bare {@code scale}, a stray word, {@code scale 2 x} and the like,
    * {@code "Scale cannot be zero"} for {@code scale 0} (a plain factor; {@code scale 0 width} is accepted). The error

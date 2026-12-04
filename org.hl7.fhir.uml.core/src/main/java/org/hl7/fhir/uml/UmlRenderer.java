@@ -211,7 +211,7 @@ public final class UmlRenderer {
       if (t.isEmpty() || t.startsWith("'")) {
         continue;
       }
-      return org.hl7.fhir.uml.model.CommonCommandParser.isScaleLink(t);
+      return org.hl7.fhir.uml.model.CommonCommandParser.isScaleLinkFirst(t);
     }
     return false;
   }
