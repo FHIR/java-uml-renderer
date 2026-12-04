@@ -159,7 +159,9 @@ public final class ClassRenderer {
       double indent = m.width(line.substring(0, line.length() - stripped.length()), mono);
       double w = m.width(stripped, mono);
       tw = Math.max(tw, indent + w);
-      texts.add(new org.hl7.fhir.uml.draw.TextRun(10 + indent, 13.641 + i * BANNER_LINE, stripped, "monospace", 10,
+      // the oracle writes the banner's blanks as no-break spaces
+      texts.add(new org.hl7.fhir.uml.draw.TextRun(10 + indent, 13.641 + i * BANNER_LINE,
+          stripped.replace(' ', '\u00A0'), "monospace", 10,
           Paint.BLACK, false, false, org.hl7.fhir.uml.draw.Decoration.NONE, w));
     }
     double h = 5 + BANNER_LINE * lines.size();

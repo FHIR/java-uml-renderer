@@ -82,8 +82,16 @@ public record Theme(String name, double scale, Map<Family, Map<String, String>> 
 
   /** Writes the family's values into {@code target}; an earlier value of the same name is replaced. */
   public void apply(SkinparamStore target, Family family) {
-    for (Map.Entry<String, String> e : values(family).entrySet()) {
-      target.set(e.getKey(), null, e.getValue());
+    // the values of every family first, then the family's own, so a setting that competes by position
+    // (a font role, spec/class.md 11.1) lets the family's value win over the all-family default
+    Map<String, String> merged = values(family);
+    for (String key : layers.getOrDefault(Family.ALL, Map.of()).keySet()) {
+      target.set(key, null, merged.get(key));
+    }
+    if (family != Family.ALL) {
+      for (Map.Entry<String, String> e : layers.getOrDefault(family, Map.of()).entrySet()) {
+        target.set(e.getKey(), null, e.getValue());
+      }
     }
   }
 

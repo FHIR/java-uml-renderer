@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:72px;height:95px;background:#FFF;" width="72px" height="95px" viewBox="0 0 72 95" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="52">
+<rect x="6" y="12" width="49.405" height="66.043" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="23.207" cy="31.722" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M28.532,37.375 Q26.748,38.171,24.274,38.171 Q21.253,38.171,19.567,36.47 Q17.882,34.768,17.882,31.722 Q17.882,28.617,19.58,26.945 Q21.277,25.272,24.423,25.272 Q26.432,25.272,28.416,25.745 L28.416,27.746 Q26.167,26.957,24.648,26.957 Q22.705,26.957,21.651,28.19 Q20.597,29.422,20.597,31.688 Q20.597,33.913,21.73,35.158 Q22.863,36.403,24.88,36.403 Q26.69,36.403,28.532,35.49 Z" fill="#000"/>
+<text x="35.92" y="25.701" fill="#000" font-size="9" textLength="14.278" font-style="italic">«S»</text>
+<text x="37.539" y="43.068" fill="#000" font-size="16">A</text>
+<line x1="7" y1="51.443" x2="54.405" y2="51.443" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="61.243" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="64.145" fill="#000" font-size="9" textLength="23.405">f : int</text>
+<line x1="7" y1="70.043" x2="54.405" y2="70.043" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

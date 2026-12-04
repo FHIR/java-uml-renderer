@@ -182,6 +182,91 @@ public final class StyleResolver {
     return new ResolvedFont(name, size, style.contains("bold"), style.contains("italic"), color);
   }
 
+  /**
+   * A font role written by several settings that compete by position (class.md 11.1): each of {@code prefixes} and
+   * {@code default} writes the role, and for each of the four properties the setting written last in the document
+   * (a stereotype-scoped one before an unscoped one) wins. A property no setting writes keeps the value of
+   * {@link #font(String, Selector)} for the first prefix.
+   */
+  public ResolvedFont font(List<String> prefixes, Selector sel) {
+    return font(prefixes, sel, true);
+  }
+
+  /** As {@link #font(List, Selector)}; with {@code withDefault} false a {@code default...} setting does not compete. */
+  public ResolvedFont font(List<String> prefixes, Selector sel, boolean withDefault) {
+    ResolvedFont base = font(prefixes.get(0), sel);
+    String name = positioned(prefixes, "fontname", sel, withDefault).orElse(null);
+    String size = positioned(prefixes, "fontsize", sel, withDefault).orElse(null);
+    String style = positioned(prefixes, "fontstyle", sel, withDefault).orElse(null);
+    String colour = positioned(prefixes, "fontcolor", sel, withDefault).orElse(null);
+    double sz = base.size();
+    if (size != null) {
+      try {
+        double d = Double.parseDouble(size.strip());
+        if (Double.isFinite(d) && d > 0 && d <= 1000) {
+          sz = d;
+        }
+      } catch (NumberFormatException e) {
+        // keep the value of the base role
+      }
+    }
+    boolean bold = base.bold();
+    boolean italic = base.italic();
+    if (style != null) {
+      String st = style.toLowerCase(Locale.ROOT);
+      bold = st.contains("bold");
+      italic = st.contains("italic");
+    }
+    Color color = base.color();
+    if (colour != null) {
+      color = Color.parse(colour).orElse(base.color());
+    }
+    return new ResolvedFont(name != null ? name : base.name(), sz, bold, italic, color);
+  }
+
+  /** The value of the setting among {@code <prefix><property>} and {@code default<property>} written last. */
+  private Optional<String> positioned(List<String> prefixes, String property, Selector sel, boolean withDefault) {
+    List<String> names = new java.util.ArrayList<>();
+    for (String p : prefixes) {
+      names.add(p + property);
+    }
+    if (withDefault) {
+      names.add("default" + property);
+    }
+    return positionedAmong(names, sel);
+  }
+
+  /** The value of the document or theme setting among {@code names} that was written last (scoped ones first). */
+  public Optional<String> positionedAmong(List<String> names, Selector sel) {
+    for (SkinparamStore layer : new SkinparamStore[] {skinparams, theme}) {
+      String best = null;
+      boolean bestScoped = false;
+      long bestPos = -1;
+      for (String n : names) {
+        List<String> keys = sel.family() == null ? List.of(n) : List.of(sel.family() + n, n);
+        for (String k : keys) {
+          for (String st : sel.stereotypes()) {
+            long pos = layer.position(k, st);
+            if (pos >= 0 && (!bestScoped || pos > bestPos)) {
+              best = layer.get(k, st).orElse(null);
+              bestScoped = true;
+              bestPos = pos;
+            }
+          }
+          long pos = layer.position(k, null);
+          if (!bestScoped && pos > bestPos) {
+            best = layer.get(k, null).orElse(null);
+            bestPos = pos;
+          }
+        }
+      }
+      if (best != null) {
+        return Optional.of(best);
+      }
+    }
+    return Optional.empty();
+  }
+
   private Optional<String> resolve(String name, String fallback, Selector sel) {
     // Inline layer: exact name only.
     if (sel.inline() != null) {

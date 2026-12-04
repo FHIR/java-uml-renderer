@@ -38,6 +38,9 @@ import java.util.Set;
 public final class SkinparamStore {
 
   private final Map<String, String> values = new HashMap<>();
+  /** The write position of each key (the last write of a key counts), for settings that compete by position. */
+  private final Map<String, Long> written = new HashMap<>();
+  private long writes;
 
   /** The canonical key for a name and optional stereotype. */
   static String key(String name, String stereotype) {
@@ -47,7 +50,9 @@ public final class SkinparamStore {
 
   /** Sets a value; later sets replace earlier ones. {@code stereotype} may be null. */
   public SkinparamStore set(String name, String stereotype, String value) {
-    values.put(key(name, stereotype), value);
+    String k = key(name, stereotype);
+    values.put(k, value);
+    written.put(k, ++writes);
     return this;
   }
 
@@ -58,6 +63,11 @@ public final class SkinparamStore {
   /** Exact lookup of a name in one scope (null stereotype = unscoped). */
   public Optional<String> get(String name, String stereotype) {
     return Optional.ofNullable(values.get(key(name, stereotype)));
+  }
+
+  /** The position at which the key was last written (higher is later), or -1 when it is not set. */
+  public long position(String name, String stereotype) {
+    return written.getOrDefault(key(name, stereotype), -1L);
   }
 
   public Optional<String> get(String name) {

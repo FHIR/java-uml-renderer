@@ -572,13 +572,40 @@ final class EntityBox {
       default -> drawBox(x, y, out);
     }
     List<Element> children = out;
-    if (e.link() != null) {
+    if (e.link() != null && !(plain && e.hasBody() && !e.members().isEmpty())) {
+      // objects and maps with a braced body that has rows draw no class-level anchor at all (spec/class.md 7.1; an empty
+      // body, or rows added with {@code name : value} lines, keep it: corpus idea4rc, RelatedPersonConsent)
       LinkSpec ls = LinkSpec.parse(e.link().raw());
       if (ls != null) {
-        children = List.of(new org.hl7.fhir.uml.draw.Anchor(ls.url(), ls.tooltip(), "_top", out));
+        children = anchorRuns(ls, out);
       }
     }
     return new Group(markers, null, children);
+  }
+
+  /**
+   * The class-level link as a sequence of anchors (spec/class.md 7.1): the run of drawn items is cut at every
+   * visibility glyph group, whose glyph sits in an anchor of its own; the run continues in a new anchor after it.
+   */
+  private static List<Element> anchorRuns(LinkSpec ls, List<Element> drawn) {
+    List<Element> result = new ArrayList<>();
+    List<Element> run = new ArrayList<>();
+    for (Element el : drawn) {
+      if (el instanceof Group g && g.markers().visibilityModifier() != null) {
+        if (!run.isEmpty()) {
+          result.add(new org.hl7.fhir.uml.draw.Anchor(ls.url(), ls.tooltip(), "_top", run));
+          run = new ArrayList<>();
+        }
+        result.add(new Group(g.markers(), g.tooltip(), List.of(
+            new org.hl7.fhir.uml.draw.Anchor(ls.url(), ls.tooltip(), "_top", g.children()))));
+      } else {
+        run.add(el);
+      }
+    }
+    if (!run.isEmpty()) {
+      result.add(new org.hl7.fhir.uml.draw.Anchor(ls.url(), ls.tooltip(), "_top", run));
+    }
+    return result;
   }
 
   private void drawBox(double x, double y, List<Element> out) {
@@ -635,6 +662,10 @@ final class EntityBox {
         PathData glyph = GlyphOutline.spot(letter, cx, cy);
         if (glyph != null) {
           Paint glyphColour = look.themed("themespotglyphcolor");
+          if (glyphColour == null) {
+            // the spot letter takes the document's default font colour, wherever it is written (CLS-28 order matrix)
+            glyphColour = look.defaultFontColour();
+          }
           out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));
         }
       }

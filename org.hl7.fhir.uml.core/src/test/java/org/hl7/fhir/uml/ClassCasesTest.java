@@ -39,6 +39,8 @@ import java.util.stream.Stream;
 
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
+import org.hl7.fhir.uml.graph.object.ObjectParseResult;
+import org.hl7.fhir.uml.graph.object.ObjectParser;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.ParseResult;
@@ -127,6 +129,9 @@ class ClassCasesTest {
         String kind = oracleKind(svgDir, image);
         if (oracleOk && !kind.isEmpty() && !kind.equals("CLASS")) {
           t.otherKind++;
+        } else if (oracleOk && ObjectParser.parse(pr, limits).outcome() == ObjectParseResult.Outcome.OBJECT) {
+          // the oracle draws object diagrams as CLASS; here the object parser owns them
+          t.agreeOk++;
         } else {
           t.disagreements.add(id + ": taken for another kind (oracle " + (oracleOk ? kind : "failed") + ")");
         }

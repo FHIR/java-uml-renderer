@@ -132,35 +132,57 @@ public final class ClassLook {
     return v.isPresent() && v.getAsDouble() >= 0 ? v.getAsDouble() / 2 : 2.5;
   }
 
+  /** Roles of a class box written by several settings, last written wins (spec/class.md 11.1). */
+  private static final List<String> NAME_ROLE = List.of("class", "classattribute");
+  private static final List<String> STEREO_ROLE = List.of("classstereotype", "classattribute");
+  private static final List<String> MEMBER_ROLE = List.of("classattribute");
+
+  /** Objects and maps ignore the class font roles (spec/class.md 11.1). */
+  private static final List<String> OBJECT_ROLE = List.of("object");
+
+  private static boolean isObject(Entity e) {
+    return e.kind() == EntityKind.OBJECT || e.kind() == EntityKind.MAP;
+  }
+
   FontSpec nameFont(Entity e) {
-    return font("class", sel(e.stereotypes()), 14);
+    if (isObject(e)) {
+      return fontOf(r.font(OBJECT_ROLE, sel(e.stereotypes())), 14);
+    }
+    return fontOf(r.font(NAME_ROLE, sel(e.stereotypes())), 14);
   }
 
   Paint nameColour(Entity e, InlineStyle inline) {
     if (inline != null && inline.text() != null) {
       return inline.text();
     }
-    return fontColour("class", sel(e.stereotypes()));
+    return paint(r.font(isObject(e) ? OBJECT_ROLE : NAME_ROLE, sel(e.stereotypes())).color(), Paint.BLACK);
   }
 
   FontSpec memberFont(Entity e) {
-    return font("classattribute", sel(e.stereotypes()), 14);
+    if (isObject(e)) {
+      return fontOf(r.font(OBJECT_ROLE, sel(e.stereotypes())), 14);
+    }
+    return fontOf(r.font(MEMBER_ROLE, sel(e.stereotypes())), 14);
   }
 
   Paint memberColour(Entity e, InlineStyle inline) {
     if (inline != null && inline.text() != null) {
       return inline.text();
     }
-    return fontColour("classattribute", sel(e.stereotypes()));
+    return paint(r.font(isObject(e) ? OBJECT_ROLE : MEMBER_ROLE, sel(e.stereotypes())).color(), Paint.BLACK);
   }
 
   FontSpec stereoFont(Entity e) {
-    FontSpec f = font("classstereotype", sel(e.stereotypes()), 12);
-    return f;
+    return fontOf(r.font(STEREO_ROLE, sel(e.stereotypes())), 12);
   }
 
   Paint stereoColour(Entity e) {
-    return fontColour("classstereotype", sel(e.stereotypes()));
+    return paint(r.font(STEREO_ROLE, sel(e.stereotypes())).color(), Paint.BLACK);
+  }
+
+  /** The colour the document sets with {@code defaultFontColor}, or null. */
+  Paint defaultFontColour() {
+    return colour("defaultfontcolor", Selector.NONE);
   }
 
   /** Visibility icon size ({@code classAttributeIconSize}); 10 by default. */
@@ -238,21 +260,52 @@ public final class ClassLook {
 
   // ------------------------------------------------------------------ links, notes, packages
 
+  /** Groups that carry link settings in a class diagram; the one written last wins (spec/class.md 11.2). */
+  private static final List<String> ARROW_GROUPS = List.of("arrow", "classarrow", "componentarrow");
+
+  private Optional<String> arrowSetting(String property) {
+    List<String> names = new ArrayList<>();
+    for (String g : ARROW_GROUPS) {
+      names.add(g + property);
+    }
+    return r.positionedAmong(names, Selector.NONE);
+  }
+
   public Paint arrowColour(List<Stereotype> st) {
+    Optional<String> v = arrowSetting("color");
+    if (v.isPresent()) {
+      Paint p = fillPaint(v.get());
+      return p == null ? LINE : p;
+    }
     Paint c = colour("arrowcolor", sel(st));
     return c == null ? LINE : c;
   }
 
   public double arrowThickness() {
+    Optional<String> v = arrowSetting("thickness");
+    if (v.isPresent()) {
+      try {
+        double d = Double.parseDouble(v.get().strip());
+        if (Double.isFinite(d)) {
+          return d;
+        }
+      } catch (NumberFormatException e) {
+        // fall through to the plain setting
+      }
+    }
     return r.number("arrowthickness", Selector.NONE).orElse(1);
   }
 
   public FontSpec arrowFont() {
-    return font("arrow", Selector.NONE, 13);
+    return fontOf(r.font(ARROW_GROUPS, Selector.NONE, false), 13);
   }
 
   public Paint arrowFontColour() {
-    return fontColour("arrow", Selector.NONE);
+    return paint(r.font(ARROW_GROUPS, Selector.NONE, false).color(), Paint.BLACK);
+  }
+
+  private static Paint fillPaint(String text) {
+    return Fill.parse(text).map(ClassLook::paint).orElse(null);
   }
 
   public Paint noteFill(String inlineColour) {
@@ -320,7 +373,10 @@ public final class ClassLook {
   // ------------------------------------------------------------------ helpers
 
   public FontSpec font(String prefix, Selector s, double dflt) {
-    ResolvedFont f = r.font(prefix, s);
+    return fontOf(r.font(prefix, s), dflt);
+  }
+
+  private static FontSpec fontOf(ResolvedFont f, double dflt) {
     double size = f.size();
     String family = f.name() == null || f.name().isBlank() ? FontSpec.DEFAULT_FAMILY : f.name();
     return new FontSpec(family, size > 0 ? size : dflt, f.bold(), f.italic());

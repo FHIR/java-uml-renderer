@@ -109,6 +109,11 @@ public final class ClassStyleBlocks {
         continue;
       }
       into.set(full, stereo, value);
+      if (prefix.equals("class") && name.startsWith("font")) {
+        // a style rule for class reaches the name, the stereotype and the members (spec/class.md 11.1)
+        into.set("classattribute" + name, stereo, value);
+        into.set("classstereotype" + name, stereo, value);
+      }
     }
   }
 
