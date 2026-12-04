@@ -1,0 +1,7 @@
+@startnetwork
+nwdiag {
+  network n {
+    a;
+  }
+}
+@endnetwork

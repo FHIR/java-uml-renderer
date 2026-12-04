@@ -1,4 +1,4 @@
-# Error parity: what the oracle rejects, where, and what "no diagram" means (ERR-01, ERR-02, ERR-05 to ERR-11, WP-5.7)
+# Error parity: what the oracle rejects, where, and what "no diagram" means (ERR-01, ERR-02, ERR-05 to ERR-12, WP-5.7)
 
 Behaviour spec for WP-5.7 ([decision 1328](../decisions/1328-error-parity-spec.md); implemented by [decision 1332](../decisions/1332-error-parity-implementation.md): sections 2, 3, 6 and 8 say what was true when written and what changed). It describes what the oracle (PlantUML
 1.2026.10, the oracle runner's configuration: sandbox security profile, layout engine `smetana`, `--no-error-image`) does with the
@@ -67,8 +67,82 @@ A diagram block is `@start<kind>` … `@end<kind>`. The rules below were probed 
 | Indented `@startuml`/`@enduml` | recognised (ERR-05-indented-start) |
 | `@startuml` closed by a different kind (`@endmindmap`) | `ok` (the end line only needs to start with `@end`; ERR-05-mismatched-end) |
 | A second `@startuml` inside an open block | `ok`: the inner line is ignored (ERR-05-start-inside-block; ours ignores it since decision 1332) |
-| An unknown kind (`@startfoo`) | `error` with line 0 and no label of use (the run exits with a generic failure); not kept as a case because the message carries the host's Java diagnostics. Ours: line 0 for a kind no PlantUML diagram has, the start line ("not yet supported") for a kind it has |
+| An unknown kind (`@startfoo`) | `error` with line 0 (the run exits with a generic failure and no `Error line N`); images of other blocks in the same file are kept; an unclosed one is `no-diagram`. See the next subsection for which kinds count as unknown (ERR-12-unknown-kind*). Ours: line 0 for such a kind; the start line ("not yet supported") for a kind the oracle recognises |
 | `@startsalt`, `@startgantt` | rendered by the oracle (out of scope here: decision 1300, `testdata/corpus/baseline/exceptions.md`) |
+
+### Provenance of the kind list
+
+`UmlRenderer.KNOWN_KINDS` decides, for a block whose kind we do not render, between **line 0** and **the start line** in our
+error. The only thing that list may encode is what the oracle does, so each entry below has an allowed source: a page of the
+public documentation (plantuml.com, fetched 2026-12-03) or a black-box probe of the oracle (a tiny `@start<kind>` ... `@end<kind>`
+file; cases `ERR-12-*`, oracle 1.2026.10). Nothing was taken from the reference tool's source, jar or packaged files. (One run of the
+documented command-line flag that prints the tool's keyword list was seen while probing; it is not a source for any entry, and no
+entry depends on it.)
+
+**What was observed** (the observable classes, per kind):
+
+| Class | What the oracle does | Ours |
+|---|---|---|
+| A. unknown | exits with failure and no line (`errors[].line` 0) whatever the body; a good block elsewhere in the file still renders, an unclosed block gives `no-diagram` | line 0 |
+| B. recognised, bad body | `Error line N` with N the first bad body line (or 1, the start line, when the kind rejects even an empty body) | the start line (N is not reproduced for kinds we do not render) |
+| C. recognised, renders | an image (possibly a degenerate one, e.g. `def` draws only its own start line as text, `hcl` and `json` draw a notice for a body that is not their data) | error "not yet supported" at the start line |
+
+Recognition cannot be told from the documentation alone: two kinds with a documentation page (`chronology`, `jcckit`) are class A in
+this oracle even with the documented syntax, and one documented kind (`chart`, new in 1.2026) was missing from the old list.
+
+**The list (25 kinds)** with the source of each. "URL" is a plantuml.com page that documents `@start<kind>`; "case" is the committed
+oracle output; "probe" is a scratch probe of the same oracle run (class C unless noted; not kept as cases because the kind is
+documented and the result is the same as the case of the same class).
+
+| Kind | Source | Oracle result |
+|---|---|---|
+| `uml` | https://plantuml.com/ (all UML pages) | renders (not handled by this list: the main path) |
+| `salt` | https://plantuml.com/salt | probe: renders (`{ [OK] }`) |
+| `gantt` | https://plantuml.com/gantt-diagram | probe: renders |
+| `mindmap` | https://plantuml.com/mindmap-diagram | probe: renders |
+| `wbs` | https://plantuml.com/wbs-diagram | probe: renders |
+| `json` | https://plantuml.com/json | probe: renders |
+| `yaml` | https://plantuml.com/yaml | probe: renders |
+| `ditaa` | https://plantuml.com/ditaa | probe: renders (ASCII box) |
+| `dot` | https://plantuml.com/dot | ERR-12-kind-dot-body-error: class B, line 2 |
+| `latex` | https://plantuml.com/ascii-math (`@startlatex`) | probe: renders |
+| `math` | https://plantuml.com/ascii-math (`@startmath`) | probe: renders |
+| `ebnf` | https://plantuml.com/ebnf | ERR-12-kind-ebnf-renders |
+| `regex` | https://plantuml.com/regex | probe: renders |
+| `files` | https://plantuml.com/files-diagram | probe: renders |
+| `chart` | https://plantuml.com/chart-diagram (new in 1.2026, **added**) | ERR-12-kind-chart-renders |
+| `chen` | https://plantuml.com/er-diagram (`@startchen`) | probe: renders (entity with an attribute) |
+| `creole` | https://plantuml.com/creole ("Creole on Creole", `@startcreole`) | probe: renders |
+| `nwdiag` | https://plantuml.com/nwdiag | probe: renders |
+| `board` | no page found (404 for /board, /board-diagram) | ERR-12-kind-board-renders |
+| `flow` | no page found | ERR-12-kind-flow-error-at-start: class B, line 1 for any body, even empty |
+| `git` | no page found | ERR-12-kind-git-renders |
+| `hcl` | no page found | ERR-12-kind-hcl-renders |
+| `def` | no page found | ERR-12-kind-def-renders (draws only the start line as text) |
+| `project` | no page found (`project starts ...` is a statement inside gantt) | ERR-12-kind-project-renders (same image as `gantt`) |
+| `wire` | no page found (the wireframe page is Salt) | ERR-12-kind-wire-renders (empty body); a non-empty bad body is class B at the body line |
+
+**Dropped from the old list** (class A in the oracle, so they take line 0 like any unknown kind):
+
+| Kind | Why it was there | Observed |
+|---|---|---|
+| `chronology` | documented (https://plantuml.com/chronology-diagram) | ERR-12-kind-chronology: line 0 with the documented syntax |
+| `jcckit` | documented (https://plantuml.com/jcckit, written `@startjcckit(600,300)`) | ERR-12-kind-jcckit: line 0 |
+| `eer` | no page (the ER page uses `@startchen`) | ERR-12-kind-eer: line 0 |
+| `network` | no page (the page is `@startnwdiag`) | ERR-12-kind-network: line 0 |
+
+The kind is the keyword after `@start`, ASCII letters only, compared in lower case (the parenthesised size of `@startjcckit(600,300)`
+is not part of it); the oracle accepts `@startUML` as `uml`, and `@startFOO` is class A.
+
+The Java list should therefore be: `salt gantt mindmap wbs json yaml ditaa dot latex math ebnf regex files chart chen creole nwdiag
+board flow git hcl def project wire` (`uml` is dispatched before the list). Probing is a sample, not a proof of completeness: a
+kind the oracle knows and the list lacks reports line 0 where the oracle reports a line or renders; the status (error against ok)
+is what T0 scores, so the cost of a miss is a line number in a message for a diagram we cannot draw.
+
+**Cases that differ from ours by design** (the kinds we do not render; the implementation session adjusts the `ErrorSuite` floors and
+the first-line list, they are not defects of the list): the eight `*-renders` cases (oracle `ok`, ours error) and
+`ERR-12-kind-dot-body-error` (oracle line 2, ours the start line 1). The other `ERR-12-*` cases agree once `KNOWN_KINDS` follows the list
+above (`kind-eer`, `-network`, `-chronology`, `-jcckit` need the four removals).
 
 Image names for the blocks that do render follow decision 0007 and are unaffected by errors elsewhere in the file.
 
@@ -138,7 +212,7 @@ errors and we render (T0 outcome mismatch); "line" = both error, lines differ.
 | 3 | `skinparam <name>` with no value, `skinparam <namespace>` alone | error at that line | renders | ERR-10-skinparam-without-value, -skinparam-namespace-only, -skinparam-without-value-class |
 | 4 | An unbalanced `(` as a use-case form (`(A -> (B)`) | error (line of the form) | renders, or errors on a later line | ERR-11-usecase-unbalanced-paren, -unbalanced-paren-first |
 | 5 | `@startuml` inside an open block | the inner line is ignored | error | ERR-05-start-inside-block |
-| 6 | `@startfoo` (unknown kind) | error, line 0 | error, line 1 | (no case, see section 3) |
+| 6 | `@startfoo` (unknown kind) | error, line 0 | error, line 0 (closed by decision 1332); four kinds on the old list are also line 0 in the oracle | ERR-12-unknown-kind*, ERR-12-kind-eer, -network, -chronology, -jcckit (decision 1336) |
 | 7 | `@startsalt`, `@startgantt` | rendered | error "not yet supported" | (no case: out of scope, exceptions.md) |
 
 Before decision 1332 everything else probed agreed on both status and line: 67 of the 83 cases; the 16 that differed were rows 1 to 5 above
@@ -162,7 +236,7 @@ most useful first. Only the first has a corpus file behind it, and only if error
 3. `skinparam` with no value: an error at that line (3 cases).
 4. Unbalanced `(` forms in the use-case classifier: an error at the form's line (2 cases).
 5. `@startuml` inside an open block: ignore the line (1 case).
-6. An unknown block kind: report line 0 (no case).
+6. An unknown block kind: report line 0 (cases ERR-12-*; the list of kinds is in the provenance subsection of section 3).
 
 ## 7. Cases
 
@@ -179,6 +253,7 @@ list in section 6 is the list.
 | ERR-09 | Unterminated constructs: error at the opening line, or accepted | 33 |
 | ERR-10 | `skinparam` without a value | 4 |
 | ERR-11 | Use-case forms with unbalanced parentheses | 4 |
+| ERR-12 | Block kinds: unknown (line 0), recognised and rejected at a line, recognised and rendered; provenance of the kind list | 18 |
 
 (ERR-02, an error inside an included file, stays in `testdata/features/preproc/`.)
 

@@ -1,0 +1,5 @@
+@starteer
+entity Person {
+  Name
+}
+@endeer

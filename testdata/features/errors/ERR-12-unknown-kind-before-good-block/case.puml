@@ -1,0 +1,6 @@
+@startfoo
+A -> B
+@endfoo
+@startuml
+A -> B
+@enduml

@@ -1,0 +1,30 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "4a0354a3598a12cc7795995b42013635989be458de2ee8e74bcd1af54dcea188",
+  "expanded_sha256": "af19b99624ebe25c2996e361e9456c586b96c32bc64dc9893d0f0388447c41d4",
+  "status": "error",
+  "images": [
+    {
+      "name": "case.svg",
+      "bytes": 2723,
+      "sha256": "ac1cd91e14e4617caa98c34eae14f2c63563ff1f7d8700fcb136a21e4795f808"
+    }
+  ],
+  "errors": [
+    {
+      "line": 0,
+      "message": "PlantUML: PlantUML exited with code 200: Picked up JAVA_TOOL_OPTIONS: -Djava.awt.headless=true | Some diagram description contains errors"
+    }
+  ],
+  "seconds": 1.03
+}

@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "22713583974355cc7a8bd399e75a015b90f8851dab8ce01d0c071ddc56c0d099",
+  "expanded_sha256": "2ccf84a3ca786e77a799b475ef1374732e2bd7963604ddf3b139e99c61ac8e8e",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 1,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: flow)"
+    }
+  ],
+  "seconds": 1.0
+}

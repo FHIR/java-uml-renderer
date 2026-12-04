@@ -1,0 +1,5 @@
+@startjcckit(600,300)
+data/curves = c1
+data/c1/x = 1 2 3
+data/c1/y = 1 4 9
+@endjcckit
