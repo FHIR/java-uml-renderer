@@ -1,0 +1,6 @@
+@startuml
+' the community set spells key_variant with a hyphen in its own files; the include name takes underscores only:
+' error at the include line, no image
+!include <material/key-variant>
+rectangle X
+@enduml

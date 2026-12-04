@@ -1,0 +1,6 @@
+@startuml
+' a name of the later releases of the community set (cog replaced settings in 2018) is not in the library: error at the
+' include line, no image
+!include <material/cog>
+rectangle X
+@enduml

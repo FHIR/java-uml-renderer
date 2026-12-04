@@ -1,0 +1,60 @@
+@startuml
+' icons by glyph source (decision 1349): the four icons of the corpus, twelve names that the community set and
+' Google's set both have (some with the same drawing, some with a different one), and eight names only the community
+' set has. Each label is the icon name, so the icon of an element is found by its text.
+hide stereotype
+!include <material/common>
+!include <material/key>
+!include <material/key_variant>
+!include <material/qrcode>
+!include <material/ruler>
+!include <material/folder>
+!include <material/stop>
+!include <material/label>
+!include <material/home>
+!include <material/email>
+!include <material/priority_high>
+!include <material/arrow_left>
+!include <material/share>
+!include <material/help>
+!include <material/group>
+!include <material/facebook>
+!include <material/account>
+!include <material/database>
+!include <material/home_outline>
+!include <material/alert>
+!include <material/file_document>
+!include <material/ticket>
+!include <material/rss>
+!include <material/twitter>
+
+MA_KEY(Black,1,i01,rectangle,key)
+MA_KEY_VARIANT(Black,1,i02,rectangle,key_variant)
+MA_QRCODE(Black,1,i03,rectangle,qrcode)
+MA_RULER(Black,1,i04,rectangle,ruler)
+MA_FOLDER(Black,1,i05,rectangle,folder)
+MA_STOP(Black,1,i06,rectangle,stop)
+MA_LABEL(Black,1,i07,rectangle,label)
+MA_HOME(Black,1,i08,rectangle,home)
+MA_EMAIL(Black,1,i09,rectangle,email)
+MA_PRIORITY_HIGH(Black,1,i10,rectangle,priority_high)
+MA_ARROW_LEFT(Black,1,i11,rectangle,arrow_left)
+MA_SHARE(Black,1,i12,rectangle,share)
+MA_HELP(Black,1,i13,rectangle,help)
+MA_GROUP(Black,1,i14,rectangle,group)
+MA_FACEBOOK(Black,1,i15,rectangle,facebook)
+MA_ACCOUNT(Black,1,i16,rectangle,account)
+MA_DATABASE(Black,1,i17,rectangle,database)
+MA_HOME_OUTLINE(Black,1,i18,rectangle,home_outline)
+MA_ALERT(Black,1,i19,rectangle,alert)
+MA_FILE_DOCUMENT(Black,1,i20,rectangle,file_document)
+MA_TICKET(Black,1,i21,rectangle,ticket)
+MA_RSS(Black,1,i22,rectangle,rss)
+MA_TWITTER(Black,1,i23,rectangle,twitter)
+i01 -[hidden]-> i02
+i02 -[hidden]-> i03
+i03 -[hidden]-> i04
+i05 -[hidden]-> i06
+i09 -[hidden]-> i10
+i13 -[hidden]-> i14
+@enduml

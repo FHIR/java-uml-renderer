@@ -5,7 +5,8 @@ oracle (PlantUML 1.2026.10, `plantuml` 1.2026.10 on macOS, the oracle runner's c
 `!include <lib/file>`, for the preprocessor statements the libraries need, and for the two libraries in scope, `archimate` and
 `material`. It never says how the reference computes anything. Cases: `testdata/features/preproc/PRE-11-*` and `PRE-12-*`
 (each has `official/`; the PRE-12 positive cases and four of the PRE-11 archimate cases also have the expected expansion, see
-section 9). Decisions made here: [decision 1313](../decisions/1313-stdlib-spec.md).
+section 9). Decisions made here: [decision 1313](../decisions/1313-stdlib-spec.md). The `material` library (icon sources, names, glyph
+measurement, generator contract) continues in [material.md](material.md) ([decision 1349](../decisions/1349-material-spec.md)).
 
 Method. Everything below was observed on rendered output or on the error the oracle reports. The pinned upstream
 `Archimate-PlantUML` clone (MIT, commit `12f7a140bdd4d9f82ec730b8ac51f2294e45f53e`) was read as input, as decision 1300 allows;
@@ -288,9 +289,10 @@ Measured at the default font (sans-serif 14, line height 16.488) with `hide ster
   each further line.
 - A label with `[[url text]]` spanning a `\n` (business_rule_validation) produces the link text lines in blue with underline
   as usual, and one extra blank (`\xa0`) text at the left edge of the last line. That is the only case in the corpus.
-- Icon pixels: `Black` gives RGB 0,0,0 with anti-aliased alpha; `red` 255,0,0; `#00AA00` 0,170,0. The glyph is the 48 x 48 design
-  grid of the icon, 2 px from the PNG edge (so the picture is 52 px at scale 1: 48 + 2 + 2). Partial-alpha pixels carry the
-  colour blended with the element's fill (`#F1F1F1`), not a pure colour.
+- Icon pixels: `Black` gives RGB 0,0,0 with anti-aliased alpha; `red` 255,0,0; `#00AA00` 0,170,0. The glyph is the icon's whole 24 x 24
+  design grid drawn over the whole PNG, with **no margin** (1 unit = png / 24 pixels; corrected in [material.md](material.md) section 5,
+  the earlier text of this bullet said 48 + 2 + 2). Partial-alpha pixels carry the colour blended with the element's fill (`#F1F1F1`),
+  not a pure colour.
 
 ### 5.3 Stereotype
 
@@ -308,13 +310,17 @@ Rejected (`cannot include`): `vpn_key`, `qr_code`, `straighten` (Google's names)
 `settings_outline`, `ruler_triangle`, `ruler_square`, `qrcode_plus`, `qrcode_minus`, `key_chain`, `key_wireless`, `shield_key`,
 `github`, `docker`, `key_arrow_right`, `3d_rotation`, `file_cabinet`, `ab_testing`, `abacus`, `badge_account`, `web_box`.
 
+**Settled by [decision 1348](../decisions/1348-owner-answers-after-m5.md) section 1 and [material.md](material.md): the community set
+`MaterialDesign-SVG` (pinned at `v2.1.19`, MIT) supplies the names, Google's `google/material-design-icons` the drawing where it has the same
+name.** The observation follows.
+
 These are the names of the **community Material Design Icons** set (Templarian / Pictogrammers `MaterialDesign`, hyphens written
 as underscores), in an old snapshot (it has `github_circle` and `home_assistant` but not `github`, `docker`, `cogs`, `cog`). The
 four corpus icons are those designs on a 24-unit grid drawn at 2x, as the alpha channel of the PNGs shows (a key lying
 diagonally, `key_variant` upright, a QR code of three finder squares, a diagonal ruler). Google's `google/material-design-icons`
 has none of `key_variant`, `qrcode`, `ruler`; its names for these designs are `vpn_key`, `qr_code`, `straighten`, which the oracle
 **rejects**. Decision 1300 section 3 bundles Google's SVGs; with that source the names the corpus uses do not exist.
-**This needs an owner decision**: use the MDI SVGs (`Templarian/MaterialDesign-SVG`, licence file "Pictogrammers Free
+**This needed an owner decision** (now made, see above): use the MDI SVGs (`Templarian/MaterialDesign-SVG`, licence file "Pictogrammers Free
 License": icons Apache 2.0, fonts Apache 2.0, code MIT, no copyright line in the file; to be confirmed) instead, pinned to a
 release near the oracle's snapshot, or an alias table from Google names, which cannot cover `key_variant`. See
 [decision 1313](../decisions/1313-stdlib-spec.md).
@@ -335,7 +341,7 @@ unchanged (an inline `<path>` would add a fill colour to T1's set), needs no AWT
 | 2 | `<lib/file>` resolution (section 2) over bundled resources, `archimate` files (4.1), error issues for other libraries (C4 and the rest) and for unknown files | T0 of `overall-process` and `Functionaliteiten`, provided the description parser takes the expansion (the three skinparams, the style block, `-->>`, `archimate #BUSINESS ... <<x>>`) |
 | 3 | `material`: `<material/common>`, icon files for `key`, `key_variant`, `qrcode`, `ruler`, the `MA_*` macros as native elements, the layout rules of 5.2, stereotype 5.3 | T0 of `aggregation`, `business_rule_validation`, `verification` (the three WHO copies follow as duplicates) |
 | 4 | Stereotype sprite icons for the two ArchiMate files ([sprites.md](sprites.md) 7, the `jar:archimate` set; this step reads the same SVG resources as `sprite ... jar:archimate/...`) | T1/T2 fidelity of the two ArchiMate files; none of the 5 fails T0 for lack of it |
-| 5 | Wider `material`: the rest of the icon set, the owner decision of 5.4 first | no corpus file |
+| 5 | Wider `material`: the rest of the icon set, with Google first and the community set as the supplement ([material.md](material.md)) | no corpus file |
 | 6 | Themes from the library (`!theme archimate-X from <archimate/themes>`), the sequence support | no corpus file |
 
 The five files then enter T1/T2 for the first time; any T1 miss needs the usual exception entry or a fix. `tewhatuora`
@@ -376,7 +382,9 @@ in its own `expected-preproc.txt`.
 
 PRE-11 material: `-material-corpus-form`, `-material-stereotype-shown`, `-material-scale-colour`, `-material-shapes`,
 `-material-labels`, `-material-sprite-direct`, `-material-include-forms`; errors `-error-material-unknown-icon`,
-`-error-material-no-common`, `-error-material-macro-case`.
+`-error-material-no-common`, `-error-material-macro-case`. Added with [material.md](material.md): `-material-glyph-sets`,
+`-material-names`, `-material-macro-forms`; errors `-error-material-hyphen-name`, `-error-material-new-name`,
+`-error-material-two-args`, `-error-material-six-args`.
 
 ## 10. Implementation notes (decision 1324)
 

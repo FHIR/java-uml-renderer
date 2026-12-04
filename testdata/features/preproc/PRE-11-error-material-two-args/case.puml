@@ -1,0 +1,6 @@
+@startuml
+' the icon macro takes three to five arguments; with two the call is no call, and the line is a syntax error
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,2)
+@enduml

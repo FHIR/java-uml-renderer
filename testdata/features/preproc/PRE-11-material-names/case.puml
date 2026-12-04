@@ -1,0 +1,14 @@
+@startuml
+' name rules (decision 1349): a name with digits and several underscores, the macro name upper-cased with the
+' underscores kept, the include name in any case, the sprite name lower-cased with the prefix ma_
+hide stereotype
+!include <material/common>
+!include <material/BRIGHTNESS_1>
+!include <material/Battery_Charging_100>
+!include <material/account_multiple_plus_outline>
+MA_BRIGHTNESS_1(Black,1,n1,rectangle,"brightness_1")
+MA_BATTERY_CHARGING_100(Black,1,n2,rectangle,"battery_charging_100")
+MA_ACCOUNT_MULTIPLE_PLUS_OUTLINE(Black,1,n3,rectangle,"account_multiple_plus_outline")
+rectangle "<$ma_brightness_1> sprite one\n<$ma_battery_charging_100> sprite two" as n4
+n1 -[hidden]-> n2
+@enduml

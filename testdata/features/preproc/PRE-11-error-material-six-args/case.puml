@@ -1,0 +1,6 @@
+@startuml
+' six arguments: no definition fits, the error names the macro
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,1,a,rectangle,x,extra)
+@enduml

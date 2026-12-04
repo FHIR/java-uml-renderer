@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ae3a9fc8d0c5a5df4d10b42616e188c2765399ceb087d2cab2aa69cec351b30b",
+  "expanded_sha256": "7615d32ba21a2729b504ed9cb2dfee37acee96b92e98faac306898435a55bc54",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: cannot include <material/cog>"
+    }
+  ],
+  "seconds": 0.79
+}

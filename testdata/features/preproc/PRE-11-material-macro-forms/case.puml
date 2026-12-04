@@ -1,0 +1,17 @@
+@startuml
+' the argument forms of the icon macro (decision 1349): three, four or five arguments (a missing shape is a
+' rectangle, a missing label is no label line); a quoted colour or scale; a 3-digit hex colour; an 8-digit colour
+' with alpha is not a colour (black); sizes at the ends of the range (the icon is round(51.692 x scale) pixels)
+hide stereotype
+!include <material/common>
+!include <material/key>
+MA_KEY(Black,1,f1)
+MA_KEY(Black,1,f2,agent)
+MA_KEY("red","2",f3,rectangle,"quoted")
+MA_KEY(#0A0,1,f4,rectangle,"three digits")
+MA_KEY(#80FF0000,1,f5,rectangle,"alpha")
+MA_KEY(Black,0.25,f6,rectangle,"quarter")
+MA_KEY(Black,4,f7,rectangle,"four")
+MA_KEY(Black,0.01,f8,rectangle,"tiny")
+MA_KEY(Black,-1,f9,rectangle,"negative")
+@enduml
