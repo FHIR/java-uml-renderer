@@ -25,10 +25,12 @@ package org.hl7.fhir.uml.graph.description;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.shapes.ShapeStyle;
 import org.hl7.fhir.uml.graph.clazz.ClassLook;
+import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.style.StyleResolver;
 import org.hl7.fhir.uml.text.Align;
@@ -170,15 +172,48 @@ final class DescriptionLook {
 
   // ------------------------------------------------------------------ containers
 
+  /**
+   * The element kind whose skinparam group a container reads: a {@code package} whose {@code packageStyle} is one of
+   * rectangle, frame, node, cloud, database or card reads that shape's group for font and thickness, and for colours
+   * after the {@code package} group (spec/themes.md 13); every other element reads its own.
+   */
+  ElementKind group(Element e) {
+    if (e.kind() != ElementKind.PACKAGE) {
+      return e.kind();
+    }
+    return switch (packageStyle()) {
+      case "rectangle", "rect" -> ElementKind.RECTANGLE;
+      case "frame" -> ElementKind.FRAME;
+      case "node" -> ElementKind.NODE;
+      case "cloud" -> ElementKind.CLOUD;
+      case "database" -> ElementKind.DATABASE;
+      case "card" -> ElementKind.CARD;
+      default -> ElementKind.PACKAGE;
+    };
+  }
+
+  /**
+   * The user's colour for a container: its own group's, or for a routed package whichever of the shape's and the
+   * {@code package} setting was written last (a theme's shape value loses to a later {@code package} skinparam).
+   */
+  private Paint userColour(Element e, String part, Selector s) {
+    String p = prefix(group(e));
+    if (group(e) == e.kind()) {
+      return r.userSets(p + part, s) ? base.colour(p + part, s) : null;
+    }
+    Optional<String> v = r.positionedAmong(List.of(p + part, "package" + part), s);
+    return v.flatMap(Fill::parse).map(f -> ClassLook.paint(f)).orElse(null);
+  }
+
   /** The outline stroke of a container: width 1 (1.5 and black for the tabbed package and folder). */
   Stroke containerStroke(Element e) {
-    String p = prefix(e.kind());
+    String p = prefix(group(e));
     Selector s = selector(e.stereotypes());
-    boolean tabbed = e.kind() == ElementKind.PACKAGE || e.kind() == ElementKind.FOLDER;
+    boolean tabbed = group(e) == ElementKind.PACKAGE || group(e) == ElementKind.FOLDER;
     ClassLook.InlineStyle inline = inline(e.colour());
     Paint c = inline.line();
-    if (c == null && r.userSets(p + "bordercolor", s)) {
-      c = base.colour(p + "bordercolor", s);
+    if (c == null) {
+      c = userColour(e, "bordercolor", s);
     }
     if (c == null) {
       c = tabbed ? Paint.BLACK : LINE;
@@ -196,14 +231,19 @@ final class DescriptionLook {
     if (inline.fill() != null) {
       return inline.fill();
     }
-    String p = prefix(e.kind());
+    String p = prefix(group(e));
     Selector s = selector(e.stereotypes());
-    return r.userFill(p + "backgroundcolor", s).map(ClassLook::paint).orElse(Paint.NONE);
+    if (group(e) == e.kind()) {
+      return r.userFill(p + "backgroundcolor", s).map(ClassLook::paint).orElse(Paint.NONE);
+    }
+    Paint own = userColour(e, "backgroundcolor", s);
+    return own != null ? own : Paint.NONE;
   }
 
   FontSpec containerFont(Element e) {
-    FontSpec f = base.font(prefix(e.kind()), selector(e.stereotypes()), 14);
-    return r.string(prefix(e.kind()) + "fontstyle", selector(e.stereotypes())).isPresent() ? f : f.withBold(true);
+    String p = prefix(group(e));
+    FontSpec f = base.font(p, selector(e.stereotypes()), 14);
+    return r.string(p + "fontstyle", selector(e.stereotypes())).isPresent() ? f : f.withBold(true);
   }
 
   Paint containerTextColour(Element e) {
@@ -211,6 +251,6 @@ final class DescriptionLook {
     if (in.text() != null) {
       return in.text();
     }
-    return base.fontColour(prefix(e.kind()), selector(e.stereotypes()));
+    return base.fontColour(prefix(group(e)), selector(e.stereotypes()));
   }
 }

@@ -75,7 +75,7 @@ final class SequenceDrawing {
   static Body draw(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart) {
     SequenceDrawing w = new SequenceDrawing(p, d, st, m, blockStart);
     w.all();
-    double natW = p.maxX + 10;
+    double natW = Math.max(p.maxX + 10, p.headsRight + 10 + p.headRightMargin);
     if (p.banner != null) {
       natW = Math.max(natW, 8 + p.banner.width() + 12); // the banner's right edge is 12 short of the canvas (SEQ-33)
     }
@@ -432,7 +432,7 @@ final class SequenceDrawing {
       case ACTOR -> {
         double gt = tail ? top + th : top;
         String as = SeqStyle.lower(st.string("actorstyle", sel));
-        double tyy = tail ? top + p.pad : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60 - p.pad);
+        double tyy = tail ? top + p.headPad : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60 - p.headPad);
         kids.addAll(nameText(h, left + (w - tw) / 2 - 3 + 0, tyy, look.fill()));
         if (as.equals("awesome")) {
           kids.add(new Ellipse(cx, gt + 16.5, 16, 16, fill, stroke));
@@ -453,7 +453,7 @@ final class SequenceDrawing {
           kids.add(new PathShape(pd, fill, stroke));
         } else {
           // Padding N moves the stick figure 2N away from the name (corpus ehealthsuisse)
-          gt += tail ? 2 * p.pad : -2 * p.pad;
+          gt += tail ? 2 * p.headPad : -2 * p.headPad;
           kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
           PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
               .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)
@@ -520,7 +520,7 @@ final class SequenceDrawing {
       }
       default -> {
         kids.add(Rect.rounded(left, top, w, h.height, rx, rx, fill, stroke));
-        kids.addAll(nameText(h, left + 7 + p.pad, top + 7 + p.pad, look.fill()));
+        kids.addAll(nameText(h, left + 7 + p.headPad, top + 7 + p.headPad, look.fill()));
       }
     }
     if (part.link() != null) {
@@ -1013,13 +1013,14 @@ final class SequenceDrawing {
     double w = r.x2 - r.x1;
     double h = r.y2 - r.y1;
     double rad = corner();
-    out.add(rect(r.x1, r.y1, w, h, rad, bg, Stroke.of(border, 1.5)));
+    out.add(rect(r.x1, r.y1, w, h, rad, bg, Stroke.of(border, st.number("themerefframewidth", sel, 1.5))));
     FontSpec bold = st.refTagFont(sel);
     double tagLine = m.lineHeight(bold);
     double tabH = Math.ceil(tagLine + 1);
     double tagW = m.width("ref", bold);
     double tabW = Math.round(tagW + 44.1);
-    out.add(new PathShape(tabPath(r.x1, r.y1, tabW, tabH, 10, rad), headBg, Stroke.of(border, 2)));
+    out.add(new PathShape(tabPath(r.x1, r.y1, tabW, tabH, 10, rad), headBg,
+        Stroke.of(border, st.number("themereftabwidth", sel, 2))));
     TextLayout rl = org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("ref"),
         m, org.hl7.fhir.uml.text.LayoutOptions.of(bold, org.hl7.fhir.uml.text.Align.LEFT));
     out.addAll(text(rl, r.x1 + 13, r.y1 + 13.2 + (bold.size() - 13) * 1.932 - SeqText.firstBaseline(rl),
@@ -1040,11 +1041,13 @@ final class SequenceDrawing {
     double l1 = mid - 1;
     double l2 = mid + 2;
     out.add(Rect.of(10, l1, right - 10, 3, fill, Stroke.of(fill, 1)));
-    out.add(new Line(10, l1, right, l1, Stroke.of(border, 1)));
-    out.add(new Line(10, l2, right, l2, Stroke.of(border, 1)));
+    double lineW = st.number("themedividerlinewidth", sel, 1);
+    out.add(new Line(10, l1, right, l1, Stroke.of(border, lineW)));
+    out.add(new Line(10, l2, right, l2, Stroke.of(border, lineW)));
     if (dv.text != null) {
       double bx = 10 + (right - 10 - dv.boxWidth) / 2;
-      out.add(Rect.of(bx, dv.y, dv.boxWidth, dv.boxHeight, fill, Stroke.of(border, 2)));
+      out.add(Rect.of(bx, dv.y, dv.boxWidth, dv.boxHeight, fill,
+          Stroke.of(border, st.number("themedividerboxwidth", sel, 2))));
       out.addAll(text(dv.text.layout(), bx + 6, dv.y + 4, look.fill()));
     }
   }

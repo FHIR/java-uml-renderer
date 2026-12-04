@@ -2,8 +2,8 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="235">
-<rect x="14" y="4" width="62" height="96" fill="none" style="stroke:#000;stroke-width:1.5;" rx="2.5" ry="2.5"/>
-<path d="M32.586,4 L32.586,13.488 L22.586,23.488 L14,23.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="14" y="4" width="62" height="96" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<path d="M32.586,4 L32.586,13.488 L22.586,23.488 L14,23.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <text x="17" y="18.535" fill="#000" font-size="14" font-weight="700">P</text>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="236">

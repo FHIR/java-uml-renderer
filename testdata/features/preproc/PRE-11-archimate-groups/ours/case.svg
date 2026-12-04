@@ -4,7 +4,9 @@
 <g class="entity" data-qualified-name="g1" id="ent0001" data-source-line="4">
 <rect x="167" y="12" width="128.072" height="49.168" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
 <text x="178" y="34.064" fill="#000" font-size="12" textLength="106.072" font-style="italic" font-family="Verdana">«other-grouping»</text>
-<text x="185.251" y="48.648" fill="#000" font-size="12" textLength="91.57" font-family="Verdana">Other grouping</text>
+<text x="185.251" y="48.648" fill="#000" font-size="12" textLength="34.037" font-family="Verdana">Other</text>
+<text x="219.288" y="48.648" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="223.507" y="48.648" fill="#000" font-size="12" textLength="53.314" font-family="Verdana">grouping</text>
 </g>
 <g class="entity" data-qualified-name="g2" id="ent0002" data-source-line="5">
 <path d="M8.5,147 L49.5,147 A3.75,3.75,0,0,1,52,149.5 L59,168 L104.248,168 A2.5,2.5,0,0,1,106.748,170.5 L106.748,211.668 A2.5,2.5,0,0,1,104.248,214.168 L8.5,214.168 A2.5,2.5,0,0,1,6,211.668 L6,149.5 A2.5,2.5,0,0,1,8.5,147" fill="#F1F1F1" style="stroke:#444;stroke-width:0.5;"/>

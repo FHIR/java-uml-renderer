@@ -78,6 +78,10 @@ final class SequenceLayout {
   private FontSpec boxFont;
   /** {@code skinparam Padding}: heads grow by it on every side, messages and delays by twice it (corpus backport-ig). */
   private double pad;
+  /** The padding of the participant heads: {@code Padding}, else the theme's (plain narrows the heads by 2 per side). */
+  private double headPad;
+  /** A theme's extra space between a head and its lifeline, and between the lifeline's end and the tail (plain: 5). */
+  private double lifeGap;
   private double wrapWidth;
   private boolean responseBelow;
   private String align;
@@ -294,9 +298,13 @@ final class SequenceLayout {
     refFont = st.look("reference", sel, 12, false).font();
     numberFont = msgFont; // the number takes the message font (corpus tewhatuora ArrowFontSize 16)
     boxFont = st.look("box", sel, 13, true).font();
-    pad = st.number("padding", sel, st.number("themeparticipantpadding", sel, 0));
+    pad = st.number("padding", sel, 0);
+    headPad = st.number("padding", sel, st.number("themeparticipantpadding", sel, 0));
+    lifeGap = st.number("themelifelinegap", sel, 0);
     boxPad = st.number("boxpadding", sel, 0);
     out.pad = pad;
+    out.headPad = headPad;
+    out.headRightMargin = st.number("themeheadrightmargin", sel, 0);
     double mm = st.number("maxmessagesize", sel, 0);
     wrapWidth = mm > 0 ? mm : 0;
     out.wrapped = wrapWidth > 0;
@@ -428,7 +436,7 @@ final class SequenceLayout {
             h.height = 33 + th;
           } else {
             // Padding N widens an actor head by 2N and (corpus ehealthsuisse, decision 0130)
-            h.width = Math.max(tw + 6 + 2 * pad, 27);
+            h.width = Math.max(tw + 6 + 2 * headPad, 27);
             h.height = 59 + th;
           }
         }
@@ -453,8 +461,8 @@ final class SequenceLayout {
           h.height = th + 2 * HEAD_PAD;
         }
         default -> {
-          h.width = tw + 2 * (HEAD_PAD + pad);
-          h.height = th + 2 * (HEAD_PAD + pad);
+          h.width = tw + 2 * (HEAD_PAD + headPad);
+          h.height = th + 2 * (HEAD_PAD + headPad);
         }
       }
       h.hasTail = out.footbox;
@@ -472,7 +480,7 @@ final class SequenceLayout {
     for (Placed.Head h : out.heads) {
       h.top = h.participant.created() ? Double.NaN : headBottom - h.height;
     }
-    cur = n == 0 ? top0 + 31.488 : headBottom + 1;
+    cur = n == 0 ? top0 + 31.488 : headBottom + 1 + lifeGap;
     lastBottom = headBottom;
   }
 
@@ -2096,12 +2104,13 @@ final class SequenceLayout {
       if (Double.isNaN(h.top)) {
         h.top = headBottom - h.height;
       }
-      h.lifeStart = created ? h.top : headBottom + 1;
+      h.lifeStart = created ? h.top : headBottom + 1 + lifeGap;
       h.lifeEnd = h.destroyed ? h.destroyEnd : lifeEnd;
-      h.tailTop = lifeEnd;
+      h.tailTop = lifeEnd + lifeGap;
       maxX = Math.max(maxX, h.left + h.width);
+      out.headsRight = Math.max(out.headsRight, h.left + h.width);
       if (h.hasTail) {
-        tailBottom = Math.max(tailBottom, lifeEnd + h.height);
+        tailBottom = Math.max(tailBottom, lifeEnd + lifeGap + h.height);
       }
     }
     // bars

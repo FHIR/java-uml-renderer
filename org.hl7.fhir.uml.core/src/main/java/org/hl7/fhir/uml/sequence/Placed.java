@@ -303,6 +303,11 @@ final class Placed {
   boolean lowestIsTail;
   /** {@code skinparam Padding} (see SequenceLayout). */
   double pad;
+  /** The padding of participant heads (the theme\'s unless {@code Padding} is set). */
+  double headPad;
+  /** The right edge of the right-most head and the extra margin a theme leaves after it. */
+  double headsRight;
+  double headRightMargin;
   /** Drawn tail height minus the height furniture below the body counts (figures and cylinders count less). */
   double tailSlack;
   /** Creation order of all drawn items for the draw pass. */

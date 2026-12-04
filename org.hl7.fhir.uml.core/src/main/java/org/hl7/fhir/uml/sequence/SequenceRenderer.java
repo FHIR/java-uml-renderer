@@ -148,11 +148,16 @@ public final class SequenceRenderer {
         placed.banner = b;
         Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart);
         double shift = seq.number("themeleftshift", seq.plain(), 0);
-        if (shift != 0) {
-          // a theme that indents the whole diagram from the left edge (plain: 10, THM-01/plain)
-          body = new Body(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), shift, 0),
-              body.canvasWidth() + shift, body.canvasHeight(), body.naturalWidth() + shift, body.naturalHeight(),
-              body.bottomSlack());
+        double shiftY = seq.number("themetopshift", seq.plain(), 0);
+        double extraW = seq.number("themeextrawidth", seq.plain(), 0);
+        double extraH = seq.number("themeextraheight", seq.plain(), 0);
+        if (shift != 0 || shiftY != 0 || extraW != 0 || extraH != 0) {
+          // a theme that indents the whole diagram and widens its margins (plain: 10 and 5, margins 20 / 15 / 16.2,
+          // THM-01/plain, THM-10/plain; spec/themes.md 12)
+          double nw = body.naturalWidth() + extraW;
+          double nh = body.naturalHeight() + extraH;
+          body = new Body(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), shift, shiftY),
+              Math.floor(nw) + 1, Math.floor(nh) + 1, nw, nh, body.bottomSlack());
         }
         CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,

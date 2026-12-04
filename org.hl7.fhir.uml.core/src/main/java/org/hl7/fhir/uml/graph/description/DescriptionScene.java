@@ -245,7 +245,15 @@ final class DescriptionScene {
    * (as no-break spaces by the writer). A link's text counts as ink.
    */
   private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill) {
+    return drawText(t, x, y, fill, true);
+  }
+
+  /** As above; {@code words} writes Verdana text word by word ({@link TextDrawing#verdanaWords}). */
+  private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill, boolean words) {
     List<org.hl7.fhir.uml.draw.Element> els = TextDrawing.draw(t, x, y, fill, m);
+    if (words) {
+      els = TextDrawing.verdanaWords(els, m);
+    }
     java.util.Set<Double> inked = new HashSet<>();
     for (org.hl7.fhir.uml.draw.Element e : els) {
       if (e instanceof org.hl7.fhir.uml.draw.TextRun r && !r.text().isBlank()) {
@@ -851,7 +859,8 @@ final class DescriptionScene {
    */
   private List<org.hl7.fhir.uml.draw.Element> label(TextLayout t, Element e, double x, double y, Paint fill, Box b,
       Leaf lf) {
-    List<org.hl7.fhir.uml.draw.Element> els = drawText(t, x, y, fill);
+    // a use case's label is written whole (THM-05/plain), the other labels word by word
+    List<org.hl7.fhir.uml.draw.Element> els = drawText(t, x, y, fill, e.kind() != ElementKind.USECASE);
     if (!e.bracketBody()) {
       return els;
     }

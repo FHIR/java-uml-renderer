@@ -9,7 +9,9 @@
 <g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="6">
 <rect x="110" y="24" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
 <text x="121" y="46.064" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
-<text x="141.921" y="60.648" fill="#000" font-size="12" textLength="61.529" font-family="Verdana">Actor nest</text>
+<text x="141.921" y="60.648" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
+<text x="173.509" y="60.648" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="177.728" y="60.648" fill="#000" font-size="12" textLength="25.723" font-family="Verdana">nest</text>
 </g>
 <g class="entity" data-qualified-name="r" id="ent0003" data-source-line="7">
 <path d="M267,22 L303.068,22 C308.068,22,308.068,48.876,308.068,48.876 C308.068,48.876,308.068,75.752,303.068,75.752 L267,75.752 C262,75.752,262,48.876,262,48.876 C262,48.876,262,22,267,22" fill="#FFC" style="stroke:#181818;stroke-width:0.5;"/>
@@ -54,7 +56,9 @@
 </g>
 <g class="entity" data-qualified-name="vs" id="ent0010" data-source-line="14">
 <polygon points="112,243,221.793,243,231.793,260.292,221.793,277.584,112,277.584,122,260.292" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<text x="132" y="265.064" fill="#000" font-size="12" textLength="79.793" font-family="Verdana">Value stream</text>
+<text x="132" y="265.064" fill="#000" font-size="12" textLength="33.445" font-family="Verdana">Value</text>
+<text x="165.445" y="265.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="169.664" y="265.064" fill="#000" font-size="12" textLength="42.129" font-family="Verdana">stream</text>
 </g>
 </g>
 </svg>

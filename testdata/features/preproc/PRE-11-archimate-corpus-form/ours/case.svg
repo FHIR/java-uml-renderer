@@ -14,7 +14,9 @@
 <g class="entity" data-qualified-name="ev2" id="ent0003" data-source-line="9">
 <rect x="339.2" y="9.6" width="102.791" height="39.334" fill="#FFC" style="stroke:#181818;stroke-width:0.4;" rx="10" ry="10"/>
 <text x="348" y="27.252" fill="#000" font-size="9.6" textLength="85.191" font-style="italic" font-family="Verdana">«business-event»</text>
-<text x="356.665" y="38.919" fill="#000" font-size="9.6" textLength="67.861" font-family="Verdana">Follow-up end</text>
+<text x="356.665" y="38.919" fill="#000" font-size="9.6" textLength="46.711" font-family="Verdana">Follow-up</text>
+<text x="403.376" y="38.919" fill="#000" font-size="9.6" font-family="Verdana"> </text>
+<text x="406.751" y="38.919" fill="#000" font-size="9.6" textLength="17.775" font-family="Verdana">end</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
 <polygon points="168,29.484,161.61,31.908,161.591,27.108,168,29.484" fill="#000" style="stroke:#000;stroke-width:0.8;stroke-linejoin:miter;stroke-miterlimit:10;"/>

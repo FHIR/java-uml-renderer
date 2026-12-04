@@ -33,6 +33,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.graph.DirectiveReplay;
 import org.hl7.fhir.uml.graph.clazz.ClassLook;
 import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassStyleBlocks;
@@ -43,6 +44,7 @@ import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.Theme;
 import org.hl7.fhir.uml.svg.SvgDocument;
 import org.hl7.fhir.uml.svg.SvgWriter;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -83,26 +85,17 @@ public final class DescriptionRenderer {
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
-      List<String> styleLines = new ArrayList<>();
+      List<DirectiveReplay.Item> items = new ArrayList<>();
       for (Directive dv : d.directives()) {
-        int line = dv.source() == null ? 0 : dv.source().line();
-        if (dv.keyword().equals("style")) {
-          styleLines.addAll(dv.lines());
-          continue;
-        }
-        for (int i = 0; i < dv.lines().size(); i++) {
-          String l = dv.lines().get(i);
-          if (!reader.accept(line + i, l)) {
-            common.accept(line + i, l);
-          }
-        }
+        items.add(new DirectiveReplay.Item(dv.keyword(), dv.lines(), dv.source() == null ? 0 : dv.source().line()));
       }
+      DirectiveReplay.Result replay = DirectiveReplay.replay(items, Theme.Family.DESCRIPTION, sp, reader, common);
       reader.finish();
       common.finish();
-      ClassStyleBlocks.apply(styleLines, sp, DescriptionRenderer::stylePrefix);
+      ClassStyleBlocks.apply(replay.styleLines(), sp, DescriptionRenderer::stylePrefix);
       StyleResolver style = StyleResolver.withDefaults(null, sp);
       DescriptionLook look = new DescriptionLook(new ClassLook(style));
-      CommonCommands commands = common.build();
+      CommonCommands commands = common.build().withThemeScale(replay.theme());
       CommonSettings settings = CommonSettings.from(style);
       DescriptionScene scene = new DescriptionScene(d, look, measurer, limits);
       Body body = scene.build();

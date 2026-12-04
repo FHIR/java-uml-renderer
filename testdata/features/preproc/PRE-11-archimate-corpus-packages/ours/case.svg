@@ -40,7 +40,9 @@
 <rect x="110" y="220.976" width="156.578" height="63.752" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="121" y="243.04" fill="#000" font-size="12" textLength="134.578" font-style="italic" font-family="Verdana">«application-function»</text>
 <text x="144.625" y="257.624" fill="#000" font-size="12" textLength="47.666" font-family="Verdana">Plannen</text>
-<text x="144.625" y="272.208" fill="#000" font-size="12" textLength="87.328" font-family="Verdana">adhv diagnose</text>
+<text x="144.625" y="272.208" fill="#000" font-size="12" textLength="29.379" font-family="Verdana">adhv</text>
+<text x="174.004" y="272.208" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="178.223" y="272.208" fill="#000" font-size="12" textLength="53.73" font-family="Verdana">diagnose</text>
 </g>
 </g>
 </svg>

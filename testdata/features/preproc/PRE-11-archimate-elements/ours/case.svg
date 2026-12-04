@@ -39,7 +39,9 @@
 <g class="entity" data-qualified-name="a3" id="ent0008" data-source-line="10">
 <rect x="630" y="97" width="171.66" height="49.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
 <text x="641" y="119.064" fill="#000" font-size="12" textLength="149.66" font-style="italic" font-family="Verdana">«application-dataobject»</text>
-<text x="681.017" y="133.648" fill="#000" font-size="12" textLength="69.627" font-family="Verdana">Data object</text>
+<text x="681.017" y="133.648" fill="#000" font-size="12" textLength="28.389" font-family="Verdana">Data</text>
+<text x="709.405" y="133.648" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="713.624" y="133.648" fill="#000" font-size="12" textLength="37.02" font-family="Verdana">object</text>
 </g>
 <g class="entity" data-qualified-name="t1" id="ent0009" data-source-line="11">
 <rect x="12" y="182" width="138.145" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
@@ -49,7 +51,9 @@
 <g class="entity" data-qualified-name="t2" id="ent0010" data-source-line="12">
 <rect x="174" y="182" width="203.57" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
 <text x="185" y="204.064" fill="#000" font-size="12" textLength="181.57" font-style="italic" font-family="Verdana">«technology-systemsoftware»</text>
-<text x="225.233" y="218.648" fill="#000" font-size="12" textLength="101.104" font-family="Verdana">System software</text>
+<text x="225.233" y="218.648" fill="#000" font-size="12" textLength="45.105" font-family="Verdana">System</text>
+<text x="270.339" y="218.648" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="274.558" y="218.648" fill="#000" font-size="12" textLength="51.779" font-family="Verdana">software</text>
 </g>
 <g class="entity" data-qualified-name="t3" id="ent0011" data-source-line="13">
 <rect x="428" y="182" width="151.398" height="49.168" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
@@ -74,7 +78,9 @@
 <g class="entity" data-qualified-name="i1" id="ent0015" data-source-line="17">
 <rect x="396" y="268" width="216.121" height="49.168" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="407" y="290.064" fill="#000" font-size="12" textLength="194.121" font-style="italic" font-family="Verdana">«implementation-workpackage»</text>
-<text x="461.331" y="304.648" fill="#000" font-size="12" textLength="85.459" font-family="Verdana">Work package</text>
+<text x="461.331" y="304.648" fill="#000" font-size="12" textLength="31.371" font-family="Verdana">Work</text>
+<text x="492.702" y="304.648" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="496.921" y="304.648" fill="#000" font-size="12" textLength="49.869" font-family="Verdana">package</text>
 </g>
 <g class="entity" data-qualified-name="o1" id="ent0016" data-source-line="18">
 <rect x="674" y="268" width="84.402" height="49.168" fill="#EFD1E4" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>

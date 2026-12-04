@@ -2,10 +2,10 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="P" id="ent0001" data-source-line="228">
-<polygon points="14,14,24,4,96,4,96,103,86,113,14,113,14,14" fill="none" style="stroke:#000;stroke-width:1.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="86" y1="14" x2="96" y2="4" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="14" y1="14" x2="86" y2="14" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="86" y1="14" x2="86" y2="113" style="stroke:#000;stroke-width:1.5;"/>
+<polygon points="14,14,24,4,96,4,96,103,86,113,14,113,14,14" fill="none" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="86" y1="14" x2="96" y2="4" style="stroke:#181818;stroke-width:1;"/>
+<line x1="14" y1="14" x2="86" y2="14" style="stroke:#181818;stroke-width:1;"/>
+<line x1="86" y1="14" x2="86" y2="113" style="stroke:#181818;stroke-width:1;"/>
 <text x="46.707" y="30.535" fill="#000" font-size="14" font-weight="700">P</text>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="229">

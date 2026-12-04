@@ -3,7 +3,9 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="style only" id="ent0001" data-source-line="33">
 <rect x="6" y="12" width="78.014" height="34.584" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="16" y="34.064" fill="#000" font-size="12" textLength="58.014" font-family="Verdana">style only</text>
+<text x="16" y="34.064" fill="#000" font-size="12" textLength="28.523" font-family="Verdana">style</text>
+<text x="44.523" y="34.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="48.742" y="34.064" fill="#000" font-size="12" textLength="25.271" font-family="Verdana">only</text>
 </g>
 </g>
 </svg>

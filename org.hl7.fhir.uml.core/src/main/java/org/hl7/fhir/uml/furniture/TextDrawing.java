@@ -77,6 +77,35 @@ public final class TextDrawing {
   }
 
   /**
+   * Text in the unquoted {@code Verdana} family (the {@code plain} theme) of a description diagram is written one text
+   * per word and one per space (themes.md 9; corpus observation-profiles and the two {@code layers} files); single
+   * characters carry no {@code textLength}. Text in other families is left whole.
+   */
+  public static List<Element> verdanaWords(List<Element> in, TextMeasurer measurer) {
+    List<Element> out = new ArrayList<>(in.size());
+    for (Element e : in) {
+      if (e instanceof TextRun t && "Verdana".equals(t.fontFamily()) && t.text().indexOf(' ') >= 0
+          && !t.text().isBlank()) {
+        FontSpec f = new FontSpec(t.fontFamily(), t.fontSize(), t.bold(), t.italic());
+        double x = t.x();
+        java.util.regex.Matcher mt = java.util.regex.Pattern.compile(" |[^ ]+").matcher(t.text());
+        while (mt.find()) {
+          String w = mt.group();
+          double wd = measurer.width(w, f);
+          out.add(new TextRun(x, t.y(), w, t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
+              t.decoration(), w.equals(" ") || w.length() == 1 ? Double.NaN : wd));
+          x += wd;
+        }
+      } else if (e instanceof Anchor a) {
+        out.add(new Anchor(a.href(), a.tooltip(), a.target(), verdanaWords(a.children(), measurer)));
+      } else {
+        out.add(e);
+      }
+    }
+    return out;
+  }
+
+  /**
    * The elements for {@code layout} placed with its top-left at {@code (ox, oy)}; text without its
    * own colour uses {@code defaultFill}.
    */

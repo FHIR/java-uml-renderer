@@ -251,15 +251,21 @@ final class StateBox {
         double cx = ltr ? x + START_R : x + w / 2;
         double cy = ltr ? y + h / 2 : y + START_R;
         Paint c = Paint.of("#222");
-        out.add(new Ellipse(cx, cy, START_R, START_R, c, Stroke.of(c, 1)));
+        Paint themedFill = look.colourOf("themepseudobackgroundcolor", Selector.NONE);
+        Paint themedLine = look.colourOf("themepseudobordercolor", Selector.NONE);
+        out.add(new Ellipse(cx, cy, START_R, START_R, themedFill != null ? themedFill : c,
+            Stroke.of(themedLine != null ? themedLine : c, 1)));
         return List.of(new Group(markers, null, out));
       }
       case END -> {
         double cx = ltr ? x + END_R : x + w / 2;
         double cy = ltr ? y + h / 2 : y + END_R;
         Paint c = Paint.of("#222");
-        out.add(new Ellipse(cx, cy, END_R, END_R, Paint.NONE, Stroke.of(c, 1)));
-        out.add(new Ellipse(cx, cy, 6, 6, c, Stroke.of(c, 1)));
+        Paint themedFill = look.colourOf("themepseudobackgroundcolor", Selector.NONE);
+        Paint themedLine = look.colourOf("themepseudobordercolor", Selector.NONE);
+        Paint line = themedLine != null ? themedLine : c;
+        out.add(new Ellipse(cx, cy, END_R, END_R, Paint.NONE, Stroke.of(line, 1)));
+        out.add(new Ellipse(cx, cy, 6, 6, themedFill != null ? themedFill : c, Stroke.of(line, 1)));
         return List.of(new Group(markers, null, out));
       }
       case CHOICE -> {
