@@ -787,7 +787,7 @@ edge between ranks) and a `top` or `bottom` note is a neighbour of X inside X's 
 C with `right of B`, `left of C`, `top of B`, `bottom of C`: the right note at x 162 (tip on B's right edge, at B's
 centre y 79.5), the left note of C at x 14.5 to 39.3 in A's column (tip on C's left edge 83.8), the top note at y 12 to 37.3
 and the bottom note at y 188 to 213.3 in the columns of B and C (gap to the target 18.2 along the cross axis). The gaps
-along the rank axis are the ordinary rank gap. Our engine rotates the hints for LTR, which gets the sides wrong (fix 2).
+along the rank axis are the ordinary rank gap. Implemented (decision 1334): the engine no longer rotates the note hints in LTR.
 
 ### 17.7 Note on a link
 
@@ -804,7 +804,9 @@ along the rank axis are the ordinary rank gap. Our engine rotates the hints for 
 - `note on link` binds to the **last link written before it** (LAY-26/b: the second of two edges; /c: the second edge of
   a chain; /l: each note on its own link; a note on link after a note on link of another statement is independent). With
   no link at all the oracle reports an error (the probe was dropped, no SVG). A node note written after a link note
-  is drawn as usual (LAY-26/k: `GMN4` right of A on A's rank); ours loses it.
+  is drawn as usual (LAY-26/k: `GMN4` right of A on A's rank). Implemented (decision 1334): the label is stacked above the
+  floor-sized note box, the note x is edge+5, the canvas margin is label right + 7 (the oracle's is +6 in the file; the 7 is
+  the engineering choice that keeps the stored cases within a pixel).
 - `note bottom on link` and `note right on link` (LAY-26/i, j) put the note at the same place as the plain form (body
   x 32, y 83 to 108); only the text differs, which is why those canvases are narrower (70 and 68). The side words of
   section 12 are therefore not a position in TB diagrams; `left on link` in LTR is LAY-26/f only.
@@ -832,6 +834,11 @@ with the *upper* layer would explain a, b and g but not e (there the oracle's re
 single sweep direction explains all, so the rule is **not understood** (the same 16.9 family). It is the main unknown
 behind the six N1 corpus files (17.11).
 
+**Attempted in decision 1334 (D15, two attempts):** a sweep that starts with the upper layer reproduces LAY-31/a, b and g.
+On the corpus it loses files (T2 -4/+1, then -3/+0 with a narrower variant; the I10 pairs depend on which neighbour gets
+which side). Reverted; the rule stays unexplained. Also found: LAY-31/e and f are separate components (the X cross is
+not connected to the fan), so they do not constrain the sweep direction.
+
 ### 17.9 Notes and containers
 
 - A note declared **inside** a package block, or next to a member by qualified name, is a member of the cluster
@@ -848,7 +855,13 @@ behind the six N1 corpus files (17.11).
 - Padding of a cluster that contains a note: 16 on the sides and bottom, 43 on top (title), equal to a cluster of nodes.
 - A bottom note inside a package adds a rank **to the cluster** (LAY-27/b: P from 4 to 172 for one member and one note),
   and an outside node linked from the member shares that rank beside the cluster (LAY-27/k: X at the note's rank,
-  y 131). Our engine stacks a cluster as one box (decision 0500) and cannot reproduce that; fix 6.
+  y 131). Our engine stacks a cluster as one box (decision 0500) and cannot reproduce that; fix 6 stalled for these.
+
+**Implemented in class diagrams (decision 1334):** an outside note is a root-level node, ordered as a hint to the
+cluster (left of it whatever side was written) and anchored on the member's row; the cluster no longer widens. A
+counter-example is CLS-28/o: `note right of A` outside P, with an edge `A --> B` to a root-level B, is drawn **right** of
+P in the oracle's output; the rule above gives left, and the difference is not explained. Description diagrams still put
+the note in the target's container.
 
 ### 17.10 Unlinked nodes (found in LAY-30, not note-specific)
 
@@ -867,7 +880,8 @@ components**, a component being any connected group (or a note with its target).
 
 The grid is two columns wide for n = 2 (one row), 3 and 4 (two rows), filled in creation order, rows on the ordinary
 rank pitch (y 12 and 96 in LAY-30/k, l); I measured n up to 4 only, `ceil(sqrt(n))` is a guess for larger n. Ours puts
-the unlinked grid at the right regardless of creation order; fix 3.
+the unlinked grid at the right regardless of creation order. Implemented (decision 1334, `LevelLayout`): runs and components share one
+sequence by first creation (a component with a note follows the head of the note's hint block), reversed in LTR.
 
 ### 17.11 The 19 corpus files and what explains each
 
