@@ -114,6 +114,13 @@ final class LevelLayout {
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
 
+  /**
+   * For a cluster item: the distance from its box edge (top, bottom) to the nearest plain node inside it, or null
+   * (graph-layout.md 19.2: the rank gap is measured between member rows, the cluster padding sits inside it).
+   */
+  double[] inkTop;
+  double[] inkBottom;
+
   // output
   final double[] x;
   final double[] y;
@@ -239,8 +246,11 @@ final class LevelLayout {
           cur[5] = head;
           cur[6] = weak ? 1 : 0;
         }
-        // order insertion: the first flat edge of the pair says which side the items sit on
-        pairInsert.putIfAbsent(key, new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0});
+        // order insertion: the first flat edge of the pair says which side the items sit on. A plain flat edge between
+        // two clusters does not order them: clusters stay in creation order (graph-layout.md 19.2, R-C3)
+        if (!(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
+          pairInsert.putIfAbsent(key, new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0});
+        }
       } else {
         cur[2] = Math.max(cur[2], len);
         reals.add(new long[] {key, tail, head, len});
@@ -442,6 +452,7 @@ final class LevelLayout {
     double[] gapLabel = new double[Math.max(0, ranks - 1)];
     boolean[] bandHasPlain = new boolean[ranks];
     boolean[] bandHasAny = new boolean[ranks];
+    boolean[] bandHasDummy = new boolean[ranks];
     for (IntList c : comps) {
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
@@ -537,6 +548,7 @@ final class LevelLayout {
             bandH[layer / 2] = Math.max(bandH[layer / 2], 1);
             bandHasAny[layer / 2] = true;
             bandHasPlain[layer / 2] = true;
+            bandHasDummy[layer / 2] = true;
           } else if (layer == labelLayer) {
             gapLabel[layer / 2] = Math.max(gapLabel[layer / 2], le.labelH);
           }
@@ -627,6 +639,53 @@ final class LevelLayout {
       bandBelow[r] = Math.max(bandBelow[r], bandH[r] / 2);
       bandH[r] = Math.max(bandH[r], bandAbove[r] + bandBelow[r]);
     }
+    // The rank gap is the gap between the member rows (graph-layout.md 19.2): 36 between the boxes of plain items, and
+    // for a cluster item the padding it adds beyond its members counts against it, with its own box 8 away from any
+    // neighbour at least. Per band: the least distance from the band's bottom (top) edge to the ink of a plain item.
+    double[] minPadBelow = new double[ranks];
+    double[] minPadAbove = new double[ranks];
+    double[] minSlackBelowC = new double[ranks];
+    double[] minSlackAboveC = new double[ranks];
+    double[] minSlackBelowAny = new double[ranks];
+    double[] minSlackAboveAny = new double[ranks];
+    Arrays.fill(minSlackBelowAny, Double.POSITIVE_INFINITY);
+    Arrays.fill(minSlackAboveAny, Double.POSITIVE_INFINITY);
+    Arrays.fill(minPadBelow, Double.POSITIVE_INFINITY);
+    Arrays.fill(minPadAbove, Double.POSITIVE_INFINITY);
+    Arrays.fill(minSlackBelowC, Double.POSITIVE_INFINITY);
+    Arrays.fill(minSlackAboveC, Double.POSITIVE_INFINITY);
+    for (int r = 0; r < ranks; r++) {
+      if (bandHasDummy[r]) {
+        minPadBelow[r] = Math.min(minPadBelow[r], bandBelow[r] - 0.5);
+        minPadAbove[r] = Math.min(minPadAbove[r], bandAbove[r] - 0.5);
+        minSlackBelowAny[r] = Math.min(minSlackBelowAny[r], bandBelow[r] - 0.5);
+        minSlackAboveAny[r] = Math.min(minSlackAboveAny[r], bandAbove[r] - 0.5);
+      }
+    }
+    for (IntList c : comps) {
+      for (int k = 0; k < c.size(); k++) {
+        int i = c.get(k);
+        int r = rank[i];
+        double sb = bandBelow[r] - (h[i] - above(i));
+        double sa = bandAbove[r] - above(i);
+        double padB = isCluster[i] && inkBottom != null ? inkBottom[i] : 0;
+        double padA = isCluster[i] && inkTop != null ? inkTop[i] : 0;
+        minPadBelow[r] = Math.min(minPadBelow[r], sb + padB);
+        minPadAbove[r] = Math.min(minPadAbove[r], sa + padA);
+        minSlackBelowAny[r] = Math.min(minSlackBelowAny[r], sb);
+        minSlackAboveAny[r] = Math.min(minSlackAboveAny[r], sa);
+        if (isCluster[i]) {
+          minSlackBelowC[r] = Math.min(minSlackBelowC[r], sb);
+          minSlackAboveC[r] = Math.min(minSlackAboveC[r], sa);
+        }
+      }
+    }
+    for (int r = 0; r < ranks; r++) {
+      if (Double.isInfinite(minPadBelow[r])) {
+        minPadBelow[r] = 0;
+        minPadAbove[r] = 0;
+      }
+    }
     // 7. vertical positions
     double[] bandTop = new double[ranks];
     double cursor = 0;
@@ -639,8 +698,12 @@ final class LevelLayout {
         if (gapLabel[r] > 0) {
           gap = Math.max(p.rankSep, p.labelGapFloor) + p.labelGapExtra + gapLabel[r];
         } else {
-          boolean clusterOnly = (bandHasAny[r] && !bandHasPlain[r]) || (bandHasAny[r + 1] && !bandHasPlain[r + 1]);
-          gap = clusterOnly ? Math.min(p.clusterRankGap, p.rankSep) : p.rankSep;
+          gap = p.rankSep - minPadBelow[r] - minPadAbove[r + 1];
+          double viaCluster = Math.min(minSlackBelowC[r] + minSlackAboveAny[r + 1],
+              minSlackBelowAny[r] + minSlackAboveC[r + 1]);
+          if (!Double.isInfinite(viaCluster)) {
+            gap = Math.max(gap, Math.min(p.clusterRankGap, p.rankSep) - viaCluster);
+          }
         }
         cursor += gap;
       }

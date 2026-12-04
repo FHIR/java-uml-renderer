@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:106px;height:206px;background:#FFF;" width="106px" height="206px" viewBox="0 0 106 206" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:106px;height:217px;background:#FFF;" width="106px" height="217px" viewBox="0 0 106 217" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="Long Part" id="ent0001" data-source-line="16">
@@ -7,8 +7,8 @@
 <text x="18" y="19.535" fill="#000" font-size="14" textLength="68.981" font-weight="700">Long Part</text>
 </g>
 <g class="end_entity" data-qualified-name="end" id="ent0005" data-source-line="19">
-<ellipse cx="56" cy="177" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
-<ellipse cx="56" cy="177" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="56" cy="188" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
+<ellipse cx="56" cy="188" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 </g>
 <g class="start_entity" data-qualified-name="Long Part.start" id="ent0002" data-source-line="17">
 <ellipse cx="44" cy="57" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
@@ -20,8 +20,8 @@
 <path d="M44,71 C44,74,43.991,83.833,44,89 C44.009,94.167,44.043,99.833,44.052,102" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0005" data-link-type="dependency" id="lnk6">
-<polygon points="56,166,52,157,56,161,60,157,56,166" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M49.476,141.133 C50.563,144.611,54.913,158.389,56,162 C57.087,165.611,56,162.667,56,162.8" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="56,177,52,168,56,172,60,168,56,177" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M48.8,141.133 C50,145.527,54.8,162.355,56,167.5 C57.2,172.645,56,171.25,56,172" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

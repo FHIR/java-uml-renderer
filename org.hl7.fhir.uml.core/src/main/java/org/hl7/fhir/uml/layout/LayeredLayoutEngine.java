@@ -129,6 +129,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     int[][] levelItems;
     final double[] ox;
     final double[] oy;
+    /** Per cluster: distance from its top (bottom) edge to the nearest plain node inside it (internal frame). */
+    final double[] inkT;
+    final double[] inkB;
     /** Element centres (absolute, internal frame). */
     final double[] cx;
     final double[] cy;
@@ -177,6 +180,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       ox = new double[nc + 1];
       oy = new double[nc + 1];
+      inkT = new double[nc];
+      inkB = new double[nc];
       cx = new double[ne];
       cy = new double[ne];
     }
@@ -376,6 +381,14 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           }
         }
         lv.anchor = anchor;
+        lv.inkTop = new double[items.length];
+        lv.inkBottom = new double[items.length];
+        for (int k = 0; k < items.length; k++) {
+          if (items[k] >= nn) {
+            lv.inkTop[k] = inkT[items[k] - nn];
+            lv.inkBottom[k] = inkB[items[k] - nn];
+          }
+        }
         lv.run();
         levels[l] = lv;
         degraded |= lv.degraded;
@@ -387,6 +400,17 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           double minH = ltr ? s.minWidth() : s.minHeight();
           ew[nn + l] = Math.ceil(Math.max(lv.width + pd[1] + pd[2], minW) - 1e-9);
           eh[nn + l] = Math.ceil(Math.max(lv.height + pd[0] + pd[3], minH) - 1e-9);
+          // the nearest plain node to the cluster's top and bottom edges (nested clusters add their own padding)
+          double top = Double.POSITIVE_INFINITY;
+          double bottom = Double.POSITIVE_INFINITY;
+          for (int k = 0; k < items.length; k++) {
+            double it = lv.y[k] - eh[items[k]] / 2 + (items[k] >= nn ? inkT[items[k] - nn] : 0);
+            double ib = lv.height - (lv.y[k] + eh[items[k]] / 2) + (items[k] >= nn ? inkB[items[k] - nn] : 0);
+            top = Math.min(top, it);
+            bottom = Math.min(bottom, ib);
+          }
+          inkT[l] = pd[0] + (Double.isInfinite(top) ? 0 : top);
+          inkB[l] = (eh[nn + l] - lv.height - pd[0]) + (Double.isInfinite(bottom) ? 0 : bottom);
         }
       }
       // absolute positions, top-down

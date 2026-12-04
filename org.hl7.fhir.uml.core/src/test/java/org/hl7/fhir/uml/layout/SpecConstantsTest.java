@@ -228,6 +228,31 @@ class SpecConstantsTest {
   }
 
   @Test
+  void gapAboveAClusterRankIs51AndBelowItIs36() { // LAY-35/d: X -> Y -> Z with Y - A2 in a package
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P1", null))
+        .node(NodeSpec.of("A1", 50.5, 48).inCluster("P1")).node(NodeSpec.of("A2", 50.5, 48).inCluster("P1"))
+        .node("X", 40.8, 48).node("Y", 40.7, 48).node("Z", 40.5, 48)
+        .edge(EdgeSpec.of("1", "X", "Y")).edge(EdgeSpec.of("2", "Y", "Z"))
+        .edge(EdgeSpec.of("3", "Y", "A2").withMinLength(0)).build();
+    LayoutResult r = run(g);
+    Box x = r.nodes().get("X");
+    Box y = r.nodes().get("Y");
+    Box z = r.nodes().get("Z");
+    assertEquals(51, y.y() - x.bottom(), 1e-9); // the cluster top sits 8 below X and its members 43 below that
+    assertEquals(8, r.clusters().get("P1").y() - x.bottom(), 1e-9);
+    assertEquals(36, z.y() - y.bottom(), 1e-9); // the cluster's 16 bottom padding lies inside the gap
+  }
+
+  @Test
+  void aFlatEdgeBetweenClustersDoesNotReorderThem() { // LAY-35/a: B1 -> A1 across two clusters
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P1", null))
+        .node(NodeSpec.of("A1", WA, 48).inCluster("P1")).cluster(ClusterSpec.of("P2", null))
+        .node(NodeSpec.of("B1", WB, 48).inCluster("P2")).edge(EdgeSpec.of("e", "B1", "A1").withMinLength(0)).build();
+    LayoutResult r = run(g);
+    assertTrue(r.clusters().get("P1").x() < r.clusters().get("P2").x());
+  }
+
+  @Test
   void selfLoopOnTheRight() { // LAY-12/a
     LayoutResult r = run(LayoutGraph.builder().node("A", 47.7, 48).edge(EdgeSpec.of("e", "A", "A")).build());
     EdgeRoute e = r.edges().get("e");

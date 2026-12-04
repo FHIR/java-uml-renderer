@@ -2523,11 +2523,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/dicom-sr/input/images-source/tid_1500_measurement_report.plantuml": {
@@ -14766,11 +14766,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7ch/ch-vacd/input/images-source/TCA01.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1699,
     "t1": 1691,
-    "t2": 1577,
+    "t2": 1579,
     "t3": 1699
   }
 }
