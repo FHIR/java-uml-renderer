@@ -59,7 +59,8 @@ public final class DataSuite {
     String text = SourceText.decode(Files.readAllBytes(source));
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
-    Preprocessor pre = new Preprocessor(name, SequenceSuite.resolver(includeRoot), limits);
+    Preprocessor pre = new Preprocessor(name, SequenceSuite.resolver(includeRoot), limits, System.nanoTime(),
+        SequenceSuite.FIXED_NOW);
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
     List<String> images = new ArrayList<>();
     List<String> notes = new ArrayList<>();

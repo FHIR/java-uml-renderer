@@ -148,6 +148,9 @@ A procedure may be named with a leading `$` (`!procedure $stakeholder($label, $n
 - Built-ins seen working: `%true() %false() %n() %version() %not() %lower() %upper() %strlen() %substr(s,start,len)
   %string() %intval() %mod() %size() %dec2hex() %date()`. Names are case-sensitive: `%TRUE()` is left as text, no error. Only
   `%true() %false() %n() %version()` are required.
+- `%date()` prints the day the oracle ran (`footer %date('yyyy')` gives the year of the run; no argument gives an ISO-like date and
+  time, not probed). Ours formats an instant read once per render from an injectable clock (default the system clock) in UTC
+  (decision 1346); a format the JDK formatter rejects leaves the call as text. Reproducible output needs a fixed clock.
 - `%n()` becomes the two characters backslash and `n` in the expanded line (rendering a label that way equals writing `\n`);
   it is not a real line break. `%version()` is the PlantUML version string, `1.2026.10` here; ours returns a constant
   (decision 1313).

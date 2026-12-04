@@ -84,7 +84,7 @@ public final class TreeSuite {
 
   /** Renders the cases below suiteRoot (each holds case.puml and official/) into oursRoot/case/ours. */
   public static void renderCases(Path suiteRoot, Path oursRoot) throws IOException {
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     List<Path> cases;
     try (Stream<Path> s = Files.walk(suiteRoot)) {
       cases = s.filter(p -> p.getFileName().toString().equals("case.puml")).sorted().toList();
@@ -124,7 +124,7 @@ public final class TreeSuite {
     Path ours = work.resolve("ours-corpus-tree");
     SequenceSuite.deleteTree(offTree);
     SequenceSuite.deleteTree(ours);
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
       jsons = s.filter(p -> p.getFileName().toString().equals("oracle.json")).sorted().toList();

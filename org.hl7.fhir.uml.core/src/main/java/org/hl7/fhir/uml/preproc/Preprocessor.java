@@ -107,6 +107,8 @@ public final class Preprocessor {
   private final IncludeResolver resolver;
   private final Limits limits;
   private final Set<String> includedOnce = new HashSet<>();
+  /** The instant {@code %date()} formats. */
+  private final java.time.Instant now;
   /** When the layout budget of the source runs out; the macros stop then, too. */
   private final long deadline;
   /** The macro work done so far for the whole source file, in steps (see {@link Limits#maxMacroSteps()}). */
@@ -130,6 +132,15 @@ public final class Preprocessor {
    *                   budget of the limits, counted from here, is spent
    */
   public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits, long startNanos) {
+    this(diagramFile, resolver, limits, startNanos, java.time.Clock.systemUTC().instant());
+  }
+
+  /**
+   * @param now the instant {@code %date()} formats (in UTC); the caller reads its clock once per render (decision 1346)
+   */
+  public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits, long startNanos,
+      java.time.Instant now) {
+    this.now = Objects.requireNonNull(now, "now");
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
@@ -346,6 +357,11 @@ public final class Preprocessor {
     @Override
     public void leave() {
       expressionDepth--;
+    }
+
+    @Override
+    public java.time.Instant now() {
+      return now;
     }
 
     @Override
@@ -1026,7 +1042,7 @@ public final class Preprocessor {
             j++;
           }
           int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
-          String v = close < 0 ? null : Expr.builtin(s.substring(i + 1, j), argumentValues(s.substring(j + 1, close)));
+          String v = close < 0 ? null : Expr.builtin(s.substring(i + 1, j), argumentValues(s.substring(j + 1, close)), now);
           if (v != null) {
             append(at, sb, v);
             i = close + 1;

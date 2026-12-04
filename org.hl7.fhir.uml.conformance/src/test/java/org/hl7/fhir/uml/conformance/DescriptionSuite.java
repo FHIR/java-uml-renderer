@@ -109,7 +109,7 @@ public final class DescriptionSuite {
     Path ours = work.resolve("ours-corpus-description");
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     Set<String> wanted = descriptionEntries(corpus);
     for (String key : wanted) {
       Path dir = official.resolve(key);

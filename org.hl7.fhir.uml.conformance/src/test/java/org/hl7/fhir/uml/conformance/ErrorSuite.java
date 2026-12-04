@@ -52,7 +52,7 @@ public final class ErrorSuite {
 
   /** Renders the cases below suiteRoot (each holds case.puml and official/) into oursRoot/case/ours. */
   public static void renderCases(Path suiteRoot, Path oursRoot) throws IOException {
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     List<Path> cases;
     try (Stream<Path> s = Files.walk(suiteRoot)) {
       cases = s.filter(p -> p.getFileName().toString().equals("case.puml")).sorted().toList();
@@ -107,7 +107,7 @@ public final class ErrorSuite {
     Path ours = work.resolve("ours-corpus-errors");
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     for (String key : errorEntries(corpus)) {
       Path dir = official.resolve(key);
       Path source = src.resolve(key);

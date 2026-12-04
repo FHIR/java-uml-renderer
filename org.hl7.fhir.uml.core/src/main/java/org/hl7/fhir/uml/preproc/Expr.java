@@ -99,6 +99,9 @@ final class Expr {
     /** The longest value allowed. */
     int maxChars();
 
+    /** The instant {@code %date()} formats: read once when the render started (decision 1346). */
+    java.time.Instant now();
+
     /** An exception that ends the run with this message. */
     RuntimeException error(String message);
   }
@@ -144,7 +147,7 @@ final class Expr {
   }
 
   /** The built-in function {@code name} applied to evaluated arguments, or null if there is no such function. */
-  static String builtin(String name, List<String> a) {
+  static String builtin(String name, List<String> a, java.time.Instant now) {
     switch (name) {
     case "true":
       return a.isEmpty() ? "1" : null;
@@ -182,7 +185,9 @@ final class Expr {
         f = f.substring(1, f.length() - 1);
       }
       try {
-        return new java.text.SimpleDateFormat(f, Locale.ROOT).format(new java.util.Date());
+        java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat(f, Locale.ROOT);
+        fmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        return fmt.format(java.util.Date.from(now));
       } catch (IllegalArgumentException e) {
         return null;
       }
@@ -453,7 +458,7 @@ final class Expr {
       if (skipping > 0) {
         return Val.of("");
       }
-      String v = builtin(name, args);
+      String v = builtin(name, args, env.now());
       if (v == null) {
         throw new NotExpression();
       }

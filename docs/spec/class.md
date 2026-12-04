@@ -430,8 +430,9 @@ nothing (d, f, g); the same inside a package (b). A `note bottom of A` still tak
 
 `header "Head Q"`, `footer`, `title` and `caption` strip one pair of double quotes in every diagram type (a to e). A pair of
 single quotes stays in the text (`'Head S'`, TXT-19/j) and a quote that is not closed on the line stays too (f: `"Head Q`
-and `Foot Q"`). Ours strips them for `title` only (header, footer and caption keep the quotes). A `%date('yyyy')` inside
-the quotes is expanded by the preprocessor to the run date (g: `Built 2026`); ours leaves the call as text.
+and `Foot Q"`). Ours strips the pair for all four (decision 1342; one `unquoteText` for every family). A `%date('yyyy')` inside
+the quotes is expanded by the preprocessor to the run date (g: `Built 2026`); ours expands it from an injectable clock in
+UTC (decision 1346).
 
 ### 15.7 Page-furniture styles in class diagrams (STY-07-style-blocks-class-furniture)
 

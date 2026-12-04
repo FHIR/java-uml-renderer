@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml;
 
+import java.time.Clock;
 import java.util.Objects;
 
 /**
@@ -38,17 +39,19 @@ public final class RenderRequest {
   private final String sourceName;
   private final IncludeResolver includeResolver;
   private final Limits limits;
+  private final Clock clock;
 
-  private RenderRequest(String source, String sourceName, IncludeResolver includeResolver, Limits limits) {
+  private RenderRequest(String source, String sourceName, IncludeResolver includeResolver, Limits limits, Clock clock) {
     this.source = source;
     this.sourceName = sourceName;
     this.includeResolver = includeResolver;
     this.limits = limits;
+    this.clock = clock;
   }
 
   /** A request for this source text (already decoded; see {@code SourceText.decode} for bytes). */
   public static RenderRequest of(String source) {
-    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null);
+    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null, null);
   }
 
   /**
@@ -56,17 +59,25 @@ public final class RenderRequest {
    * ({@code flow.plantuml} gives {@code flow.svg}, {@code flow_001.svg}, ...).
    */
   public RenderRequest sourceName(String name) {
-    return new RenderRequest(source, Objects.requireNonNull(name, "name"), includeResolver, limits);
+    return new RenderRequest(source, Objects.requireNonNull(name, "name"), includeResolver, limits, clock);
   }
 
   /** Replaces the renderer's include resolver for this request. */
   public RenderRequest includeResolver(IncludeResolver resolver) {
-    return new RenderRequest(source, sourceName, Objects.requireNonNull(resolver, "resolver"), limits);
+    return new RenderRequest(source, sourceName, Objects.requireNonNull(resolver, "resolver"), limits, clock);
   }
 
   /** Replaces the renderer's limits for this request. */
   public RenderRequest limits(Limits newLimits) {
-    return new RenderRequest(source, sourceName, includeResolver, Objects.requireNonNull(newLimits, "limits"));
+    return new RenderRequest(source, sourceName, includeResolver, Objects.requireNonNull(newLimits, "limits"), clock);
+  }
+
+  /**
+   * Replaces the renderer's clock for this request: the instant {@code %date()} formats, read once at the start of the
+   * render and formatted in UTC (decision 1346). Pass {@link Clock#fixed} for reproducible output.
+   */
+  public RenderRequest clock(Clock newClock) {
+    return new RenderRequest(source, sourceName, includeResolver, limits, Objects.requireNonNull(newClock, "clock"));
   }
 
   public String source() {
@@ -85,5 +96,10 @@ public final class RenderRequest {
   /** The request's own limits, or null to use the renderer's. */
   public Limits limits() {
     return limits;
+  }
+
+  /** The request's own clock, or null to use the renderer's. */
+  public Clock clock() {
+    return clock;
   }
 }

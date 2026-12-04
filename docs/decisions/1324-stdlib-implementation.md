@@ -11,7 +11,7 @@ Date: 2026-12-03. Work package: WP-5.6, implementation session (the `archimate` 
    outside), `!option` (accepted, a warning, no effect), a stray `!endprocedure` ignored; the operators `|| && == != < <= > >= +`
    with parentheses; the built-ins `%true() %false() %n() %version() %not() %lower() %upper() %strlen() %substr() %string()
    %intval() %mod()`. Every `!` statement outside this subset is still an error naming it (D8): `!assert`, `!while`, `!foreach`,
-   `!local`, `!theme ... from`, ... A built-in name we do not implement (`%date(...)`) is left as text, as are wrongly cased names
+   `!local`, `!theme ... from`, ... A built-in name we do not implement (`%date(...)` at the time; now implemented, decision 1346) is left as text, as are wrongly cased names
    (`%TRUE()`), exactly like the oracle leaves the wrongly cased ones; nothing errors on them, so the one corpus file that
    uses `%date(` is unchanged.
 2. **Library includes** (`preproc/StandardLibrary.java`): `!include`, `_once`, `_many` and `!includeurl` of `<archimate/...>` resolve

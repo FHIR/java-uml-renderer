@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,8 +73,10 @@ public final class UmlRenderer {
   private final IncludeResolver includeResolver;
   private final Limits limits;
   private final TextMeasurer measurer;
+  private final Clock clock;
 
   private UmlRenderer(Builder b) {
+    this.clock = b.clock == null ? Clock.systemUTC() : b.clock;
     this.includeResolver = b.includeResolver == null ? IncludeResolver.none() : b.includeResolver;
     this.limits = b.limits == null ? Limits.defaults() : b.limits;
     this.measurer = b.measurer == null ? new JdkTextMeasurer() : b.measurer;
@@ -89,6 +92,7 @@ public final class UmlRenderer {
     private IncludeResolver includeResolver;
     private Limits limits;
     private TextMeasurer measurer;
+    private Clock clock;
 
     private Builder() {
     }
@@ -110,6 +114,16 @@ public final class UmlRenderer {
       return this;
     }
 
+    /**
+     * The clock {@code %date()} reads. The instant is read once when a render starts and formatted in UTC, so a render
+     * is internally consistent and a fixed clock gives byte-identical output (decision 1346). The default is
+     * {@link Clock#systemUTC()}. A request may replace it with {@link RenderRequest#clock}.
+     */
+    public Builder clock(Clock newClock) {
+      this.clock = Objects.requireNonNull(newClock, "clock");
+      return this;
+    }
+
     public UmlRenderer build() {
       return new UmlRenderer(this);
     }
@@ -124,20 +138,21 @@ public final class UmlRenderer {
     try {
       Limits lim = request.limits() == null ? limits : request.limits();
       IncludeResolver resolver = request.includeResolver() == null ? includeResolver : request.includeResolver();
-      renderAll(request.source(), name, lim, resolver, images, issues);
+      Clock c = request.clock() == null ? clock : request.clock();
+      renderAll(request.source(), name, lim, resolver, c.instant(), images, issues);
     } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
       issues.add(Issue.error(name, 0, internal(t)));
     }
     return new RenderResult(images, issues);
   }
 
-  private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, List<RenderedImage> images,
-      List<Issue> issues) {
+  private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now,
+      List<RenderedImage> images, List<Issue> issues) {
     long start = System.nanoTime();
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    Preprocessor pre = new Preprocessor(name, resolver, lim, start);
+    Preprocessor pre = new Preprocessor(name, resolver, lim, start, now);
     for (int b = 0; b < split.blocks().size(); b++) {
       SourceBlock block = split.blocks().get(b);
       try {

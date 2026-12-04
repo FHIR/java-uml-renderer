@@ -128,7 +128,7 @@ public final class ClassSuite {
     Path ours = work.resolve("ours-corpus-class");
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     Set<String> wanted = classEntries(corpus);
     for (String key : wanted) {
       Path dir = official.resolve(key);

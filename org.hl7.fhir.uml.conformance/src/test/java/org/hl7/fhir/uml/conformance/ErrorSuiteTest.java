@@ -119,7 +119,7 @@ class ErrorSuiteTest {
   @Test
   void errorCasesReportTheOraclesFirstLine() throws IOException {
     Path root = repoRoot().resolve("testdata/features/errors");
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     List<String> differ = new ArrayList<>();
     List<Path> cases;
     try (Stream<Path> s = Files.list(root)) {
@@ -151,7 +151,7 @@ class ErrorSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     Path official = corpus.resolve("official");
     List<String> differ = new ArrayList<>();
     int checked = 0;

@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.UmlRenderer;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.conformance.report.HtmlReport;
@@ -56,6 +57,17 @@ public final class SequenceSuite {
   private SequenceSuite() {
   }
 
+  /**
+   * The instant every suite pins {@code %date()} to (UTC, decision 1346): the oracle output was recorded in 2026, so
+   * a snapshot does not change with the day the suite runs.
+   */
+  public static final java.time.Instant FIXED_NOW = java.time.Instant.parse("2026-12-03T12:00:00Z");
+
+  /** A renderer builder whose clock is {@link #FIXED_NOW}. */
+  public static UmlRenderer.Builder builder() {
+    return UmlRenderer.builder().clock(java.time.Clock.fixed(FIXED_NOW, java.time.ZoneOffset.UTC));
+  }
+
   /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
   static int renderSource(Path source, String name, Path includeRoot, Path oursDir, JdkTextMeasurer measurer)
       throws IOException {
@@ -63,7 +75,7 @@ public final class SequenceSuite {
     String text = SourceText.decode(Files.readAllBytes(source));
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
-    Preprocessor pre = new Preprocessor(name, resolver(includeRoot), limits);
+    Preprocessor pre = new Preprocessor(name, resolver(includeRoot), limits, System.nanoTime(), FIXED_NOW);
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
     List<String> images = new ArrayList<>();
     List<String> notes = new ArrayList<>();

@@ -54,7 +54,7 @@ public final class ActivitySuite {
   static int renderSource(Path source, String name, Path includeRoot, Path oursDir) throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
-    UmlRenderer renderer = UmlRenderer.builder().includeResolver(SequenceSuite.resolver(includeRoot)).build();
+    UmlRenderer renderer = SequenceSuite.builder().includeResolver(SequenceSuite.resolver(includeRoot)).build();
     RenderResult rr = renderer.render(RenderRequest.of(text).sourceName(name));
     List<String> notes = new ArrayList<>();
     rr.issues().forEach(i -> notes.add(i.toString()));

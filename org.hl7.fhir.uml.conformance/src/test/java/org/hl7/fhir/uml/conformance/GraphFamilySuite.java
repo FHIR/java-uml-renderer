@@ -117,7 +117,7 @@ public final class GraphFamilySuite {
     Path ours = work.resolve("ours-corpus-" + name);
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
-    UmlRenderer renderer = UmlRenderer.builder().build();
+    UmlRenderer renderer = SequenceSuite.builder().build();
     for (String key : entries(corpus)) {
       Path dir = official.resolve(key);
       Path source = src.resolve(key);
