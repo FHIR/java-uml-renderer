@@ -2278,6 +2278,8 @@ final class SequenceLayout {
         selfFrom.computeIfAbsent(m.fromIndex, k -> new ArrayList<>()).add(m);
       }
     }
+    double[] addBefore = new double[n];
+    double[] addAfter = new double[n];
     for (int bi = 0; bi < boxes.size(); bi++) {
       checkBudget();
       int first = firstOfBox(bi);
@@ -2297,13 +2299,14 @@ final class SequenceLayout {
       }
       boxExtra[bi] = extra;
       boolean prevInBox = first > 0 && parts.get(first - 1).boxIndex() >= 0;
+      // boxes that share the lane they start or end at add to the gap once, as the widest of them (spec 21.4)
       if (first > 0 && !prevInBox) {
-        gap[first - 1] += extra / 2 + BOX_PAD_BEFORE * boxPad;
+        gap[first - 1] += raise(addBefore, first - 1, extra / 2 + BOX_PAD_BEFORE * boxPad);
       } else if (first > 0) {
-        gap[first - 1] += extra / 2;
+        gap[first - 1] += raise(addBefore, first - 1, extra / 2);
       }
       if (last + 1 < n) {
-        gap[last] += 10 + extra / 2 + 2 * boxPad;
+        gap[last] += raise(addAfter, last, 10 + extra / 2 + 2 * boxPad);
         // a self message of the last participant widens the box beyond its head: the next head clears it by 16
         for (Placed.Message m : selfFrom.getOrDefault(last, List.of())) {
           double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
@@ -2316,6 +2319,13 @@ final class SequenceLayout {
       double shift = first == 0 && dividerDepth >= 0 ? 19 + 19 * dividerDepth : 0;
       minX[first] = Math.max(minX[first], 20 + shift + boxPad + extra / 2 + out.heads.get(first).width / 2);
     }
+  }
+
+  /** Raises the amount already added at {@code i} to {@code v}; returns what is still to add (nested boxes add once). */
+  private static double raise(double[] added, int i, double v) {
+    double delta = Math.max(0, v - added[i]);
+    added[i] += delta;
+    return delta;
   }
 
   private double barRight(int lvl) {
@@ -2614,6 +2624,14 @@ final class SequenceLayout {
         bf.x2 = outer.x2;
         bf.x2Heads = Math.max(bf.x2Heads, outer.x2Heads);
       }
+    }
+    // boxes that start at the same lane form one chain and share the leftmost left edge (spec 21.4)
+    Map<Integer, Double> leftOf = new HashMap<>();
+    for (Placed.BoxFrame bf : out.boxes) {
+      leftOf.merge(bf.first, bf.x1, Math::min);
+    }
+    for (Placed.BoxFrame bf : out.boxes) {
+      bf.x1 = leftOf.get(bf.first);
     }
   }
 

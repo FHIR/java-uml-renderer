@@ -3,8 +3,8 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="16" y="11" width="85.018" height="168.908" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="39.491" y="23.568" fill="#000" font-size="13" textLength="38.035" font-weight="700">Outer</text>
-<rect x="17.562" y="31.311" width="83.456" height="148.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="41.833" y="43.879" fill="#000" font-size="13" textLength="34.912" font-weight="700">Inner</text>
+<rect x="16" y="31.311" width="85.018" height="148.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="41.053" y="43.879" fill="#000" font-size="13" textLength="34.912" font-weight="700">Inner</text>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="3">
 <g>
 <title>A</title>
