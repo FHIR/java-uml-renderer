@@ -366,13 +366,12 @@ class SpecConstantsTest {
     // the pointer runs from the note to the target; with the note above, the drawn box ends at the target's top
     Box drawn = new Box(n.x(), n.y(), n.width(), Math.max(n.height(), t.y() - n.y() + 0.2));
     for (EdgeRoute e : r.edges().values()) {
-      java.util.List<Coord> p = e.path();
-      for (int i = 0; i + 1 < p.size(); i++) {
-        for (int k = 0; k <= 10; k++) {
-          double x = p.get(i).x() + (p.get(i + 1).x() - p.get(i).x()) * k / 10;
-          double y = p.get(i).y() + (p.get(i + 1).y() - p.get(i).y()) * k / 10;
-          assertTrue(!drawn.inflate(-2).containsPoint(x, y), "edge " + e.id() + " crosses the note at " + x + "," + y);
-        }
+      // the drawn curve, not its control polygon (path() holds Bezier control points)
+      double[] p = e.sampled(20);
+      for (int i = 0; i + 1 < p.length; i += 2) {
+        double x = p[i];
+        double y = p[i + 1];
+        assertTrue(!drawn.inflate(-2).containsPoint(x, y), "edge " + e.id() + " crosses the note at " + x + "," + y);
       }
     }
   }
