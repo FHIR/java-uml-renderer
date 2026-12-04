@@ -505,7 +505,7 @@ final class SequenceLayout {
     if (b.title() == null || b.title().isBlank()) {
       return 5 + 4 * pad;
     }
-    TextLayout t = tx.label(b.title(), boxFont, Align.CENTER, 0);
+    TextLayout t = tx.label(b.title(), boxFont, Align.LEFT, 0);
     return t.height() + 5 + 4 * pad;
   }
 
@@ -1495,6 +1495,10 @@ final class SequenceLayout {
     }
     ns.frame = frame;
     ns.leftMin = frame == null ? 15 : 34 + 19 * frame.level;
+    if (frame == null && it.position() == Item.NotePosition.LEFT && ns.i1 > 0) {
+      // a note left of the lane after a box starts 25 right of the box's last head (corpus RIVO-Noord zorgviewer-ig)
+      ns.boxRel = parts.get(ns.i1).boxIndex() < 0 && parts.get(ns.i1 - 1).boxIndex() >= 0;
+    }
     if (frame == null && it.position() == Item.NotePosition.OVER) {
       int cb = parts.get(ns.i1).boxIndex();
       if (ns.i1 == 0 && cb >= 0 && ns.i1 == ns.i2) {
@@ -2028,6 +2032,15 @@ final class SequenceLayout {
       }
       // a note over lanes beside a box (spec 19.5): relative to the head before it, and the lane after the box clears it
       for (NoteSpec ns : noteSpecs) {
+        if (ns.item.position() == Item.NotePosition.LEFT && ns.boxRel) {
+          double left = x[ns.i1] - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+          double deficit = x[ns.i1 - 1] + out.heads.get(ns.i1 - 1).width / 2 + 25.0 - left;
+          if (deficit > 0.0005) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            changed = true;
+          }
+          continue;
+        }
         if (ns.item.position() != Item.NotePosition.OVER) {
           continue;
         }
@@ -2186,7 +2199,7 @@ final class SequenceLayout {
       }
       double extra = 0;
       if (b.title() != null && !b.title().isBlank()) {
-        double tw = tx.label(b.title(), boxFont, Align.CENTER, 0).width();
+        double tw = tx.label(b.title(), boxFont, Align.LEFT, 0).width();
         extra = Math.max(0, tw + 14 + 10 * (last - first + 1) - (span + 8));
       }
       boxExtra[bi] = extra;
@@ -2400,7 +2413,7 @@ final class SequenceLayout {
       bf.first = first;
       bf.last = last;
       int nIn = last - first + 1;
-      TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.CENTER, 0);
+      TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.LEFT, 0);
       double span = h2.left + h2.width - h1.left + 8;
       double w = span;
       if (tl != null) {
