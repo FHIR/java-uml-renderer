@@ -942,3 +942,11 @@ width": the cause is not scaling, and not the link label font size of decision 1
 These are layout matches of the graph engine (sections 16 and 17); none is fixed by a rule in this file. The files
 whose natural width is within 0.3 % of the official pass. Decision for the owners: whether to pursue them or list them in
 `exceptions.md`; see decision 1341.
+
+**Update 2026-12-04 (decision 1350, [scale.md](scale.md)).** The rule is measured: `f = N / X` with `X` the unrounded natural width (canvas =
+`floor(X) + 1`), `max` as `min(1, f)`, a cap of 4 for every form, last statement wins; ours implements it, so there is no scale-specific cause
+for any of the seven files. What each needs is the natural width inside a window, because T1 rounds a font size to 0.1: `flow` `X` 719.0 to 725.4
+(official 723.4, ours 699.4), `sample` 543.7 to 547.2 (546.7, ours 518.0), `order-statuses` 362.9 to 364.4 (363, ours 489), `microbiology-workflow`
+1328.3 to 1333.3 (1328.4, ours 1348.0), `concept-mappings` 1045.2 to 1051.6 (1046.0, ours natural 730, so unscaled under `max 800`),
+`2023genderharmony` height 500.6 to 502.0, in practice 501.96 (501.6, ours 503.0), `gfe_coordination` 1124.4 to 1132.9 (1131.0, ours 1139.0). The
+table above is from the 2026-12-03 run and is superseded by scale.md section 6 (for example `gfe_coordination` is 0.7 % wider now, not 37 %).

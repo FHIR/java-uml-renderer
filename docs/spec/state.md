@@ -278,7 +278,8 @@ Read from the stored corpus output after the renderer was built (decision 0910).
   when they sit inside an explicit composite that is a cluster (hl7-be servicerequeststatus: `active.Task`,
   `active.Task.status`).
 - `scale N width` divides N by the natural width, so it depends on the layout width of the whole diagram (IHE
-  order-statuses: factor 1.6529 on 600 / 363).
+  order-statuses: factor 1.6529 on 600 / 363). The full rule, including the 5 px of canvas that a link through a composite
+  state's border adds and the scale does not see: [scale.md](scale.md) 3.3.
 
 ## 10. Not measured
 
@@ -289,7 +290,7 @@ Read from the stored corpus output after the renderer was built (decision 0910).
 - `entryPoint` / `exitPoint` on nested borders, `<<sdlreceive>>` and the SDL stereotypes beyond the probes
   (STA-05/k).
 - Skinparam names beyond those listed; `hide` / `show` of other items.
-- Exact `scale` factor rules.
+- (`scale` factor rules: measured, see [scale.md](scale.md).)
 - Sprites and links in descriptions.
 - Text widths are for the probe machine's font (defaults.md).
 

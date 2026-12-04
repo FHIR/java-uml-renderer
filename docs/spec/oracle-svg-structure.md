@@ -99,4 +99,5 @@ Contents of a group, by kind:
    valid SVG and cost nothing. The comparator's `requireMarkers` setting turns the check off.
 5. Text widths come with the SVG (`textLength`), so text boxes can be reconstructed without fonts.
 6. Where a label wraps and, in some activity diagrams, the font size (the drawing is scaled to a
-   maximum width) depend on font metrics. See `docs/decisions/0003-comparator-tolerances.md`.
+   maximum width) depend on font metrics. The font size under `scale N width` is `base x N / X` with `X` the diagram's natural
+   width: [scale.md](scale.md). See `docs/decisions/0003-comparator-tolerances.md`.

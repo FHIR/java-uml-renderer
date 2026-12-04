@@ -1,0 +1,677 @@
+@startuml state-natural
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w100
+scale 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w200
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w119
+scale 119 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w120
+scale 120 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w118
+scale 118 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-w1000
+scale 1000 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-h150
+scale 150 height
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-h163
+scale 163 height
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-box-200x100
+scale 200*100
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-box-600x600
+scale 600*600
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-w100
+scale max 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-w500
+scale max 500 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-h100
+scale max 100 height
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-h163
+scale max 163 height
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-box-100x300
+scale max 100*300
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-max-box-300x100
+scale max 300*100
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-last-wins-wh
+scale 100 width
+scale 150 height
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-last-wins-hw
+scale 150 height
+scale 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-last-wins-box-factor
+scale 100*100
+scale 2
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-plain-5
+scale 5
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-plain-4
+scale 4
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-plain-3p99
+scale 3.99
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-plain-0p5
+scale 0.5
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-ratio-3-2
+scale 3/2
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-ratio-8-2
+scale 8/2
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-w200
+skinparam dpi 192
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-title-w200
+title Hello there
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-header-footer-w200
+header the header
+footer the footer
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-legend-w200
+legend
+Some legend
+end legend
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml class-natural
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-w100
+scale 100 width
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-w200
+scale 200 width
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-w300
+scale 300 width
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-h150
+scale 150 height
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-box-200x100
+scale 200*100
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-max-w100
+scale max 100 width
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-plain-5
+scale 5
+class Foo
+Foo --> Bar
+@enduml
+@startuml class-w1000
+scale 1000 width
+class Foo
+Foo --> Bar
+@enduml
+@startuml seq-natural
+Alice -> Bob : hi
+@enduml
+@startuml seq-w100
+scale 100 width
+Alice -> Bob : hi
+@enduml
+@startuml seq-w200
+scale 200 width
+Alice -> Bob : hi
+@enduml
+@startuml seq-w300
+scale 300 width
+Alice -> Bob : hi
+@enduml
+@startuml seq-h150
+scale 150 height
+Alice -> Bob : hi
+@enduml
+@startuml seq-box-200x100
+scale 200*100
+Alice -> Bob : hi
+@enduml
+@startuml seq-max-w100
+scale max 100 width
+Alice -> Bob : hi
+@enduml
+@startuml seq-plain-5
+scale 5
+Alice -> Bob : hi
+@enduml
+@startuml seq-w1000
+scale 1000 width
+Alice -> Bob : hi
+@enduml
+@startuml act-natural
+:Hello;
+:There is more;
+@enduml
+@startuml act-w100
+scale 100 width
+:Hello;
+:There is more;
+@enduml
+@startuml act-w200
+scale 200 width
+:Hello;
+:There is more;
+@enduml
+@startuml act-w300
+scale 300 width
+:Hello;
+:There is more;
+@enduml
+@startuml act-h150
+scale 150 height
+:Hello;
+:There is more;
+@enduml
+@startuml act-box-200x100
+scale 200*100
+:Hello;
+:There is more;
+@enduml
+@startuml act-max-w100
+scale max 100 width
+:Hello;
+:There is more;
+@enduml
+@startuml act-plain-5
+scale 5
+:Hello;
+:There is more;
+@enduml
+@startuml act-w1000
+scale 1000 width
+:Hello;
+:There is more;
+@enduml
+@startuml comp-natural
+[Hello] --> [World]
+@enduml
+@startuml comp-w100
+scale 100 width
+[Hello] --> [World]
+@enduml
+@startuml comp-w200
+scale 200 width
+[Hello] --> [World]
+@enduml
+@startuml comp-w300
+scale 300 width
+[Hello] --> [World]
+@enduml
+@startuml comp-h150
+scale 150 height
+[Hello] --> [World]
+@enduml
+@startuml comp-box-200x100
+scale 200*100
+[Hello] --> [World]
+@enduml
+@startuml comp-max-w100
+scale max 100 width
+[Hello] --> [World]
+@enduml
+@startuml comp-plain-5
+scale 5
+[Hello] --> [World]
+@enduml
+@startuml comp-w1000
+scale 1000 width
+[Hello] --> [World]
+@enduml
+@startuml class-two-natural
+class Foo
+class Bar
+Foo -> Bar
+@enduml
+@startuml class-two-w100
+scale 100 width
+class Foo
+class Bar
+Foo -> Bar
+@enduml
+@startuml class-two-w300
+scale 300 width
+class Foo
+class Bar
+Foo -> Bar
+@enduml
+@startuml act-long-natural
+:A very long text that is wide;
+@enduml
+@startuml act-long-w100
+scale 100 width
+:A very long text that is wide;
+@enduml
+@startuml act-long-w300
+scale 300 width
+:A very long text that is wide;
+@enduml
+@startuml seq-three-natural
+Alice -> Bob : a longer message here
+Bob -> Carol : x
+@enduml
+@startuml seq-three-w100
+scale 100 width
+Alice -> Bob : a longer message here
+Bob -> Carol : x
+@enduml
+@startuml seq-three-w300
+scale 300 width
+Alice -> Bob : a longer message here
+Bob -> Carol : x
+@enduml
+@startuml st-cross-in-natural
+state S {
+ state a
+}
+state x
+x --> a
+@enduml
+@startuml st-cross-in-w200
+scale 200 width
+state S {
+ state a
+}
+state x
+x --> a
+@enduml
+@startuml st-cross-in-h200
+scale 200 height
+state S {
+ state a
+}
+state x
+x --> a
+@enduml
+@startuml st-cross-out-natural
+state S {
+ state a
+}
+state x
+a --> x
+@enduml
+@startuml st-cross-out-w200
+scale 200 width
+state S {
+ state a
+}
+state x
+a --> x
+@enduml
+@startuml st-cross-out-h200
+scale 200 height
+state S {
+ state a
+}
+state x
+a --> x
+@enduml
+@startuml st-cross-start-natural
+state S {
+ state a
+}
+[*] --> a
+@enduml
+@startuml st-cross-start-w200
+scale 200 width
+state S {
+ state a
+}
+[*] --> a
+@enduml
+@startuml st-cross-start-h200
+scale 200 height
+state S {
+ state a
+}
+[*] --> a
+@enduml
+@startuml st-cross-side-natural
+state S {
+ state a
+}
+state x
+x -r-> a
+@enduml
+@startuml st-cross-side-w200
+scale 200 width
+state S {
+ state a
+}
+state x
+x -r-> a
+@enduml
+@startuml st-cross-side-h200
+scale 200 height
+state S {
+ state a
+}
+state x
+x -r-> a
+@enduml
+@startuml st-cross-two-natural
+state S {
+ state a
+ state b
+}
+state x
+x -d-> a
+x -d-> b
+@enduml
+@startuml st-cross-two-w200
+scale 200 width
+state S {
+ state a
+ state b
+}
+state x
+x -d-> a
+x -d-> b
+@enduml
+@startuml st-cross-two-h200
+scale 200 height
+state S {
+ state a
+ state b
+}
+state x
+x -d-> a
+x -d-> b
+@enduml
+@startuml st-to-cluster-natural
+state S {
+ state a
+}
+state x
+x --> S
+@enduml
+@startuml st-to-cluster-w200
+scale 200 width
+state S {
+ state a
+}
+state x
+x --> S
+@enduml
+@startuml st-to-cluster-h200
+scale 200 height
+state S {
+ state a
+}
+state x
+x --> S
+@enduml
+@startuml st-inner-link-natural
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+a --> e
+@enduml
+@startuml st-inner-link-w200
+scale 200 width
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+a --> e
+@enduml
+@startuml st-inner-link-h200
+scale 200 height
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+a --> e
+@enduml
+@startuml st-nested-start-natural
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+[*] --> a
+e --> [*]
+@enduml
+@startuml st-nested-start-w200
+scale 200 width
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+[*] --> a
+e --> [*]
+@enduml
+@startuml st-nested-start-h200
+scale 200 height
+state S {
+ state a
+ state e {
+  state s1
+  state s2
+ }
+}
+[*] --> a
+e --> [*]
+@enduml
+@startuml cls-pkg-cross-natural
+package P {
+ class a
+}
+class x
+x --> a
+@enduml
+@startuml cls-pkg-cross-w200
+scale 200 width
+package P {
+ class a
+}
+class x
+x --> a
+@enduml
+@startuml cls-pkg-cross-h200
+scale 200 height
+package P {
+ class a
+}
+class x
+x --> a
+@enduml
+@startuml cmp-pkg-cross-natural
+package P {
+ [a]
+}
+[x]
+[x] --> [a]
+@enduml
+@startuml cmp-pkg-cross-w200
+scale 200 width
+package P {
+ [a]
+}
+[x]
+[x] --> [a]
+@enduml
+@startuml cmp-pkg-cross-h200
+scale 200 height
+package P {
+ [a]
+}
+[x]
+[x] --> [a]
+@enduml
+@startuml state-title-natural
+title Hello there
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-header-footer-natural
+header the header
+footer the footer
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-legend-natural
+legend
+Some legend
+end legend
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-natural
+skinparam dpi 192
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-w1000
+skinparam dpi 192
+scale 1000 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-plain-5
+skinparam dpi 192
+scale 5
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-plain-2
+skinparam dpi 192
+scale 2
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dpi-max-w100
+skinparam dpi 192
+scale max 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-dimension-style-w200
+skinparam svgDimensionStyle false
+scale 200 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-title-wide-w100
+title A title that is considerably wider than the box
+scale 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml state-title-wide-natural
+title A title that is considerably wider than the box
+state "Hello World" as A
+A --> B
+@enduml

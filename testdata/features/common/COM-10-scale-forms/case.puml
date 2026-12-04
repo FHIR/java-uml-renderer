@@ -1,0 +1,85 @@
+@startuml ok-upper-width
+scale 100 Width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-upper-max
+scale MAX 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-double-space
+scale 100  width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-max-double-space
+scale  max 100 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-box-x
+scale 100x100
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-box-spaced
+scale 100 * 100
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-box-star
+scale 100*100
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-leading-dot
+scale .5
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-zero-width
+scale 0 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-tiny-width
+scale 1 width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-tiny-factor
+scale 0.001
+state "Hello World" as A
+A --> B
+@enduml
+@startuml ok-box-first-small
+scale 2*3
+state "Hello World" as A
+A --> B
+@enduml
+@startuml err-trailing-word
+scale 100 width x
+state "Hello World" as A
+A --> B
+@enduml
+@startuml err-no-space
+scale 100width
+state "Hello World" as A
+A --> B
+@enduml
+@startuml err-exponent
+scale 1e2
+state "Hello World" as A
+A --> B
+@enduml
+@startuml err-negative
+scale -3
+state "Hello World" as A
+A --> B
+@enduml
+@startuml err-word
+scale abc
+state "Hello World" as A
+A --> B
+@enduml

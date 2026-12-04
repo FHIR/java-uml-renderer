@@ -382,7 +382,7 @@ Measured on the stored official output of the 47 corpus files; each point names 
   (`flowchart-debugging`, `MII-PRO`).
 - `<style>`: `activityDiagram { BackgroundColor c }` also colours start, actions and stop disc (ACT-15/a); `start { BackgroundColor c }` on one line works
   (ACT-15/i); `.task { BackgroundColor c }` colours actions with `<<task>>` (ACT-15/j).
-- `scale N width` enlarges by at most 4 (ACT-16/k). The canvas of ACT-15/a and ACT-16/k is one unit wider than the plain `:A;` diagram (65 against 64); the rule is not known.
+- `scale N width` enlarges by at most 4 (ACT-16/k); the cap is 4 for every `scale` form and the rule is in [scale.md](scale.md). The canvas of ACT-15/a and ACT-16/k is one unit wider than the plain `:A;` diagram (65 against 64); the rule is not known.
 - Legend: lines keep their indentation relative to the least indented one; no fill when the document sets `backgroundColor`; corner radius is half of
   `roundCorner`; a legend at the top with no title starts 22 down (see 16b).
 - Old-syntax arrows between quoted names (`"A" -[#cyan]r->[label] "B"`, three `IHE/pharm-mm` files): see decision 0320 and activity-legacy.md.
