@@ -152,8 +152,10 @@ public final class ActivityRenderer {
           : LegacyActivity.layout(d.legacy(), as, measurer);
       List<Element> els = new ArrayList<>(banner);
       els.addAll(lr.elements());
-      double natW = lr.maxX() + 19;
-      double natH = lr.maxY() + 19;
+      // the plain theme's margin is 5 smaller on the right and below as well (spec activity 16d)
+      double cut = as.plain() && d.legacy().isEmpty() ? ActivityLayout.PLAIN_SHIFT : 0;
+      double natW = lr.maxX() + 19 - cut;
+      double natH = lr.maxY() + 19 - cut;
       if (bannerW > 0) {
         natW = Math.max(natW, 13 + bannerW + 10 + 16.97);
       }

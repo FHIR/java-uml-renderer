@@ -189,6 +189,9 @@ final class ActivityLayout {
 
   // ------------------------------------------------------------------------------------------------- driver
 
+  /** How far under {@code !theme plain} the page margin is smaller than without a theme (spec activity 16d). */
+  static final double PLAIN_SHIFT = 5;
+
   /** Lays the diagram out with the axis of the top flow at its natural place; offsetY shifts everything down. */
   Result layout(ActivityDiagram d, double offsetY) {
     markBranches(d.body());
@@ -202,8 +205,10 @@ final class ActivityLayout {
     double first = firstTop(flow);
     boolean thin = s.l() <= 11.0001 || leftNote(flow);
     double margin = thin ? 15 : 16;
-    double ax = margin + s.l();
-    emitFlow(flow, ax, first + offsetY, true);
+    // under !theme plain every element sits 5 up and 5 left of where it sits without a theme (spec activity 16d)
+    double shift = st.plain() ? PLAIN_SHIFT : 0;
+    double ax = margin + s.l() - shift;
+    emitFlow(flow, ax, first + offsetY - shift, true);
     // the canvas covers what the root flow reserved, not only what was drawn
     double reserved = 0;
     for (Item i : flow) {
@@ -214,7 +219,7 @@ final class ActivityLayout {
       reserved = Math.max(reserved, measureItem(i).r() - cut);
     }
     maxX = Math.max(maxX, ax + Math.min(s.r(), Math.max(reserved, 0) + 0.0001));
-    maxY = Math.max(maxY, first + offsetY + s.h());
+    maxY = Math.max(maxY, first + offsetY - shift + s.h());
     List<Element> all = new ArrayList<>(shapes);
     all.addAll(edges);
     return new Result(all, maxX, maxY, minX);
@@ -1510,6 +1515,48 @@ final class ActivityLayout {
     }
   }
 
+  /** How far apart the two branch lanes of {@code n} are (the distance between their axes). */
+  private double branchSpread(Node.If n) {
+    Hex hx = hex(n, n.branches().get(0).condition());
+    List<Node.Branch> bs = n.branches();
+    Size b1 = measureFlow(flow(bs.get(0).body()));
+    Size b2 = measureFlow(flow(bs.get(1).body()));
+    return Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
+  }
+
+  /**
+   * The inner decision when the then branch of {@code outer} is that one decision alone (a two-branch decision with an
+   * else), else null.
+   */
+  private Node.If loneInnerIf(Node.If outer) {
+    List<Item> f = flow(outer.branches().get(0).body());
+    if (f.size() == 1 && f.get(0).node instanceof Node.If in && plainTwoBranch(in)) {
+      return in;
+    }
+    return null;
+  }
+
+  /**
+   * Spec activity 16d, nested decision: the else lane of the outer decision is at least 60 right of the inner else
+   * lane's axis and 0.85 further than the label alone needs; once the inner else label is wider than 71.2 the lane
+   * moves back left by half the surplus, at most 10.84, while the decision keeps the place the unmoved lane gives it.
+   * Returns {spread, pull}, or null when the then branch is not a lone decision.
+   */
+  private double[] nestedThenSpread(Node.If outer, double spread) {
+    Node.If in = loneInnerIf(outer);
+    if (in == null) {
+      return null;
+    }
+    double wide = spread + 0.85;
+    double floor = branchSpread(in) / 2 + 60;
+    double pull = 0;
+    if (in.branches().get(1).label() != null) {
+      double w = label(in.branches().get(1).label()).width();
+      pull = Math.min(Math.max((w - 71.2) / 2, 0), 10.84);
+    }
+    return new double[] {Math.max(wide, floor), pull};
+  }
+
   private Size measureIf(Item it, Node.If n) {
     Hex hx = hex(n, n.branches().get(0).condition());
     List<Node.Branch> bs = effectiveBranches(n);
@@ -1538,11 +1585,19 @@ final class ActivityLayout {
       Size b1 = measureFlow(flow(bs.get(0).body()));
       Size b2 = measureFlow(flow(bs.get(1).body()));
       double s = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
+      double pull = 0;
+      if (!laneDiagram && !n.branches().get(0).body().isEmpty()) {
+        double[] np = nestedThenSpread(n, s);
+        if (np != null) {
+          s = np[0];
+          pull = np[1];
+        }
+      }
       double lw = bs.get(0).label() == null ? 0 : label(bs.get(0).label()).width();
       double rw = bs.get(1).label() == null ? 0 : label(bs.get(1).label()).width();
       // a left label wider than the body reaches 1 closer to the canvas edge than a shape (ACT-10/l)
       double l = Math.max(Math.max(hx.w / 2 + lw - 1, hx.w / 2), s / 2 + b1.l());
-      double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 + b2.r() + 2);
+      double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 - pull + b2.r() + 2);
       boolean any = b1.open() || b2.open();
       double h = hh + (laneDiagram ? 20 : 10) + Math.max(b1.h(), b2.h()) + (laneDiagram && !(b1.open() != b2.open()) ? 4 : 0);
       if (b1.open() != b2.open() && !hline) {
@@ -1607,11 +1662,13 @@ final class ActivityLayout {
       Hex hx = new Hex(bs.get(i).condition(), HEX_MIN);
       Size b = measureFlow(flow(bs.get(i).body()));
       if (i > 0) {
-        double prevRight = axis + c.hexes.get(i - 1).w / 2;
-        double a = prevRight + 20 + hx.w / 2;
-        double prevBodyRight = axis + c.bodies.get(i - 1).r();
-        a = Math.max(a, prevBodyRight + 20 + b.l());
-        axis = a;
+        // the gap to the next lane is 20 when its decision hexagon is the second element and 10 when its action box is
+        // (spec activity 16d)
+        double prevHex = c.hexes.get(i - 1).w / 2;
+        double prevBody = c.bodies.get(i - 1).r();
+        double d = Math.max(Math.max(prevHex + hx.w / 2 + 20, prevBody + hx.w / 2 + 20),
+            Math.max(prevHex + b.l() + 10, prevBody + b.l() + 10));
+        axis += d;
       }
       c.hexes.add(hx);
       c.bodies.add(b);
@@ -1629,7 +1686,15 @@ final class ActivityLayout {
       Size e = measureFlow(flow(bs.get(bs.size() - 1).body()));
       c.elseBody = e;
       double lastTip = axis + c.hexes.get(conds - 1).w / 2;
-      c.elseAxis = lastTip + 25.143 + e.l();
+      // the else action starts 10 right of the else label, which follows the last hexagon's tip, and 10 right of the
+      // last branch's action (spec activity 16d)
+      String elseLabel = bs.get(bs.size() - 1).label();
+      double labelW = elseLabel == null ? 0 : label(elseLabel).width();
+      // and 10 right of the label of the last branch, which starts 4 right of its axis (ACT-03-if/c)
+      String thenLabel = bs.get(conds - 1).label();
+      double thenW = thenLabel == null ? 0 : label(thenLabel).width();
+      c.elseAxis = Math.max(Math.max(lastTip + labelW + 10 + e.l(), axis + c.bodies.get(conds - 1).r() + 10 + e.l()),
+          thenLabel == null ? 0 : axis + 4 + thenW + 10 + e.l());
       rb = Math.max(rb, c.elseAxis + e.r());
       maxBottom = Math.max(maxBottom, hexH + 29.478 + e.h());
     } else {
@@ -1707,8 +1772,16 @@ final class ActivityLayout {
       Size b1 = measureFlow(f1);
       Size b2 = measureFlow(f2);
       double s = Math.max(Math.max(hx.w, 30) + 20, b1.r() + b2.l() + 20);
+      double pull = 0;
+      if (!laneDiagram && !n.branches().get(0).body().isEmpty()) {
+        double[] np = nestedThenSpread(n, s);
+        if (np != null) {
+          s = np[0];
+          pull = np[1];
+        }
+      }
       double c1 = ax - s / 2;
-      double c2 = ax + s / 2;
+      double c2 = ax + s / 2 - pull;
       emitHex(hx, hl, y);
       double top = y + hh + (laneDiagram ? 20 : 10);
       branchLabel(bs.get(0).label(), hl, y + hh / 2 - 2.32, true);
