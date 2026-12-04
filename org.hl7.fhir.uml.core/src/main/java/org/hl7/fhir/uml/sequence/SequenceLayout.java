@@ -977,10 +977,17 @@ final class SequenceLayout {
       anySelf |= m.self;
     }
     double msgShaft = s;
+    // a message label of several lines lowers the shaft; a note that joins the row is placed by the shaft of a
+    // one-line label (spec sequence 19.8: first arrow = max(message shaft, 59.5 + 7.65 n))
+    double extraLabel = 0;
+    for (Placed.Message m : rowMsgs) {
+      extraLabel = Math.max(extraLabel, m.labelHeight > 15.311 ? m.labelHeight - 15.311 : 0);
+    }
     for (NoteSpec ns : rowNotes) {
       // a note that opened the row sits where a note alone would (13 below the cursor); one that follows a message
       // is 16.312 above that message's shaft
-      s = Math.max(s, ns.rowFirst ? rowCur0 + 13 + rowNoteHeight(ns) / 2 : msgShaft - 16.312 + rowNoteHeight(ns) / 2);
+      s = Math.max(s, ns.rowFirst ? rowCur0 + 13 + rowNoteHeight(ns) / 2
+          : msgShaft - extraLabel - 16.312 + rowNoteHeight(ns) / 2);
     }
     double next = anySelf ? s - 2.5 + 13 : s;
     for (NoteSpec ns : rowNotes) {
