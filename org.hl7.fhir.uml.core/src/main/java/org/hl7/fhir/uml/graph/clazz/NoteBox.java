@@ -71,7 +71,10 @@ public final class NoteBox {
     this.look = look;
     this.m = m;
     // the reference drops the indentation of every line of a note block (spec/openiconic.md, TXT-14-icon-furniture/c)
-    String raw = lines.stream().map(String::stripLeading).collect(java.util.stream.Collectors.joining("\n"));
+    // a blank line of the note is a line of its own holding one no-break space (class.md 15.6)
+    String raw = lines.stream().map(String::stripLeading).flatMap(l -> java.util.Arrays.stream(l.split("\\\\n", -1)))
+        .map(l -> l.isBlank() ? "\u00A0" : l)
+        .collect(java.util.stream.Collectors.joining("\n"));
     this.text = TextBlockLayout.layout(CreoleParser.parse(Guillemets.apply(raw)), m, LayoutOptions.of(look.noteFont(), Align.LEFT));
     this.width = text.width() + 21;
     this.height = text.height() + 10;

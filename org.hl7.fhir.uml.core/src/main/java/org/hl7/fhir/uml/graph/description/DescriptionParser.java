@@ -280,8 +280,25 @@ public final class DescriptionParser {
       }
       char c = t.charAt(0);
       String lw = t.toLowerCase(Locale.ROOT);
+      if ((n & 1) == 1 && quoteInLabel(t)) {
+        return false; // a link label is judged on its own line (description.md 15.4)
+      }
       return (n & 1) == 1 && (Character.isLetter(c) || c == '"') && !lw.startsWith("note") && !lw.startsWith("title")
           && !lw.startsWith("legend") && !lw.startsWith("header") && !lw.startsWith("footer");
+    }
+
+    /** True when the first colon outside a quoted pair is followed by a double quote: the quote is in a label. */
+    private static boolean quoteInLabel(String t) {
+      boolean in = false;
+      for (int k = 0; k < t.length(); k++) {
+        char c = t.charAt(k);
+        if (c == '"') {
+          in = !in;
+        } else if (c == ':' && !in) {
+          return t.indexOf('"', k) >= 0;
+        }
+      }
+      return false;
     }
 
     /** A quoted name that spans lines: the line breaks become the two characters backslash and n, as the oracle shows them. */
