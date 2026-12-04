@@ -398,3 +398,12 @@ PRE-11 material: `-material-corpus-form`, `-material-stereotype-shown`, `-materi
   `Rel_Association_dir`, `Rel_Realization` and the whole `Rel_Access*` family, each with its `_Up/_Down/_Left/_Right` variants); an anonymous
   container (`cloud {`) was missing and is now accepted, named `..N` (N = elements made so far + 1); the T1 causes listed in
   decision 1324 (stereotype icon, 140 minimum width from `element { MinimumWidth }`, link label size, cluster fill).
+
+## 11. Implementation notes (decision 1355)
+
+- `material` is built: `<material/common>` and `<material/<icon>>` resolve to the bundled icon set ([material.md](material.md)), an icon include
+  defines the sprite `ma_<icon>` (`sprite $ma_<icon> jar:material/<icon>`), and `MA_<ICON>(color, scale, alias, shape, label)` with three to five
+  arguments expands, in the preprocessor, to `shape "<color:#..><$ma_<icon>{scale=S}></color>\l label" as alias <<MA ICON>>`. The `\l` form gives
+  the layout of 5.2 (left-aligned block, first label line one space in) and keeps the diagram a `DESCRIPTION`; a `[ ... ]` body gives the same
+  box but the oracle then calls the diagram `CLASS` (description.md, decision 0800).
+- The icon is an `<image>` with an svg data URI, in the colour of the call; the fuzz invariants accept that one `<image>` form only.
