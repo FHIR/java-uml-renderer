@@ -23,10 +23,20 @@ file stays in the scorecard and is scored as before; the entry only reclassifies
 
 The parts are separated by an em dash (or ` - `); the tiers are `T0` to `T3` joined by `,` or `/`. `python3
 tools/corpus/merge_scorecards.py` fails on an entry for a file that is not in `manifest.csv` or not in the scorecard, on a listed
-tier the file passes (a stale exception: delete the entry), on a tier listed twice, and on a per-tier entry with no decision or
-spec reference. It prints the tier counts raw, with the accepted failures counted apart from the failing ones, and as a rate with
-the accepted files taken out of the denominator. An accepted tier stays under the ratchet: once the file passes it, it may not drop
-again.
+tier the file passes (a stale exception: delete the entry), on a tier listed twice, on a tier token other than `T0` to `T3`
+(`T22:` is an error, not a file-level entry), on a per-tier entry with no cause before its reference, and on a reference that does
+not resolve (`decision NNNN` needs `docs/decisions/NNNN-*.md`, `docs/spec/<area>.md section n` needs that file and a heading
+numbered `n`; decision 1368). A T2 entry needs a failing **graph** image: the owners authorised graph T2 exceptions only (decision
+1348), and the tool reads the family of each image of a multi-image file. In a file-level entry every backticked span that is a
+path (it holds a `/`, is no URL and does not start with `!`, `%` or `@`) must be a file of `manifest.csv`; other backticked words
+(`@startsalt`) are not files. It prints the tier counts raw, with the accepted failures counted apart from the failing ones, and as
+a rate with the accepted files taken out of the denominator. An accepted tier stays under the ratchet: once the file passes it, it
+may not drop again.
+
+**Partial exception (decision 1368).** When a file fails a tier for an accepted cause and also for one that is not accepted, the
+entry keeps the accepted cause and says so in its cause text with the marker `(partial: also fails for <cause>)`. A partial
+exception does not excuse the tier: the file is counted as failing (printed as `accepted A, partial P, failing F (+P partial)`),
+the viewer marks it `partial`, and the entry goes stale like any other once the file passes.
 
 ## Scored files with an accepted failing tier (per-tier entries)
 
@@ -35,7 +45,7 @@ The file is in the scorecard and fails the tier; the cause is outside the librar
 
 ### T1
 
-- `tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml` — T1: `%date('dd/MM/yyyy')` prints the day the oracle ran (`02/12/2026`), so the text can match only on that day (the clock is injectable and read once per render, UTC; the file also fails today on font sizes that follow the layout width under `scale N width`, decision 1341 owner decision 1) — decision 1346
+- `tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml` — T1: `%date('dd/MM/yyyy')` prints the day the oracle ran (`02/12/2026`), so the text can match only on that day (the clock is injectable and read once per render, UTC) (partial: also fails for font sizes that follow the layout width under `scale max 340 width`, decision 1341 owner decision 1, which the owners asked to be fixed and not excepted) — decision 1346, decision 1368
 
 Generated note ids (decision 1348 section 7 expected three files): no entry. Decision 1342 item 6 made a note on a link take no
 entity number, and none of the 14 files that fail T1 now fails on a note name (`GMN`, `GN`; checked in the stored diffs, decision
@@ -44,8 +54,9 @@ fails on generated note ids, list it here.
 
 ### T2 (graph)
 
-Every graph file that fails T2 after the burn-down of decisions 1352 to 1365 (43 of 758; decision 1366 lists them, the owners
-authorised graph T2 exceptions in decision 1348 sections 2 and 7). Each was given one bounded attempt per cause (D15); the causes are
+Every graph file that fails T2 after the burn-down of decisions 1352 to 1365 (42 of 758; decision 1366 lists them, decision 1368
+removed `fhir-henvisning-use-cases-claude`, whose failing image is a sequence diagram; the owners authorised graph T2 exceptions in
+decision 1348 sections 2 and 7). Each was given one bounded attempt per cause (D15); the causes are
 the ones the decisions and specs record, grouped by the cause codes of decisions 1360 and 1365. The comparator's issue text names the
 pair, edge or note. An entry goes stale, and must be deleted, the day the file passes.
 
@@ -96,14 +107,13 @@ other invariant is broken. The order within a rank is the crossing tie-break, wh
 - `hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml` — T2: state notes overlap each other (I6 twice) and an edge crosses one (I8): the notes' slots within their ranks; T1 fails apart from this on the scale N width font sizes (not an exception) — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
 - `uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml` — T2: the note bottom of active lies between completed and revoked on the rank below, and an edge crosses it (I8): order inside a rank — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
 
-#### R, A, C, I9, T: the other six files
+#### R, A, C, I9: the other five files
 
 - `hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml` — T2: four edges through nodes and a label over a node (I8, I9); ours is 286 px wider: the order inside the rank (crossing tie-break), plus an edge control-point margin of 5 in the oracle against 8 in ours — decision 1365, docs/spec/graph-layout.md section 20.6 (round 3B)
 - `hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml` — T2: two same-rank pairs and three edges through nodes (I8): order inside a rank and the rank-axis edge margin, as IDEA4RC_DATAMODEL — decision 1365, docs/spec/graph-layout.md section 20.6 (round 3B)
 - `ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml` — T2: canvas area 1.91 against the 0.60 to 1.60 window (width 1495 against 1046): the oracle puts the notes of two cluster members right of the clusters and the first note in the top row; the side of such a note is not derived (R-N3) — decision 1365 item (a), docs/spec/graph-layout.md section 20.4 (round 3A)
 - `hl7-eu/gravitate-health/input/images-source/overview.plantuml` — T2: containment added (Data sources > Data sources.documents): a node ours places inside a cluster that the oracle draws outside; cluster layout and member order (C1 not applied, decision 1363 item 1) — decision 1365, docs/spec/graph-layout.md section 20.1 (round 3B)
 - `tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml` — T2: four edge labels over allergyintolerance (I9): the whole arrangement differs from the oracle's (every node elsewhere, 3.2 % wider) — decision 1365, decision 1356
-- `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml` — T2: its second image draws three section titles 5 px off: a plain-theme text offset, not a layout cause — decision 1365, decision 1360 spec request 9
 
 ## Oracle renders it, we do not (not in the scorecard)
 
@@ -123,9 +133,11 @@ for all of them (sandboxed oracle, network blocked; PRE-05, SEC-01).
 - URL includes (`!include https://…`, `!includeurl`), scored as errors: `hl7-be/core-clinical/input/images-source/overview-BEModel-short.plantuml`,
   `hl7-be/medication/input/images-source/overview-BEModel.plantuml`,
   `hl7-be/medication/input/images-source/overview-BEModel-short.plantuml`,
-  `IHE/pharm-medo/input/images-source/overview-model.plantuml`, and the eight `IHE/pharm-mm/input/images-source/*`
-  files `dm-dispense`, `dm-prescription`, `dm-prescription-ml`, `dm-prescription-sl`, `multiline`,
-  `multiline-singleline`, `multiline-singleline_all`, `single-line` (`.plantuml`).
+  `IHE/pharm-medo/input/images-source/overview-model.plantuml`, and eight files of the IHE pharm-mm repository:
+  `IHE/pharm-mm/input/images-source/dm-dispense.plantuml`, `IHE/pharm-mm/input/images-source/dm-prescription.plantuml`,
+  `IHE/pharm-mm/input/images-source/dm-prescription-ml.plantuml`, `IHE/pharm-mm/input/images-source/dm-prescription-sl.plantuml`,
+  `IHE/pharm-mm/input/images-source/multiline.plantuml`, `IHE/pharm-mm/input/images-source/multiline-singleline.plantuml`,
+  `IHE/pharm-mm/input/images-source/multiline-singleline_all.plantuml`, `IHE/pharm-mm/input/images-source/single-line.plantuml`.
 
 ## Files with no oracle image
 

@@ -60,6 +60,24 @@ public final class Scorecard {
     m.put("t1", r.t1());
     m.put("t2", r.t2());
     m.put("t3", r.t3());
+    if (r.t3Skipped()) {
+      m.put("t3Skipped", true);
+    }
+    if (r.images.size() > 1) {
+      // per image, so that a report can count each image in its own family (decision 1368 item 1)
+      List<Map<String, Object>> per = new ArrayList<>();
+      for (CaseResult.Image im : r.images) {
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("name", im.name);
+        p.put("family", im.family.name());
+        p.put("diagramType", im.diagramType);
+        p.put("t1", r.t0() && im.t1 != null && im.t1.pass);
+        p.put("t2", r.t0() && im.t2 != null && im.t2.pass);
+        p.put("t3", r.t0() && im.t3 != null && im.t3.pass);
+        per.add(p);
+      }
+      m.put("perImage", per);
+    }
     double s = r.minT3Score();
     if (!Double.isNaN(s)) {
       m.put("t3Score", s);
@@ -72,10 +90,14 @@ public final class Scorecard {
     Map<String, Object> t = new LinkedHashMap<>();
     t.put("cases", cases.size());
     int rendered = 0;
+    int t3Skipped = 0;
     int[] pass = new int[4];
     for (Map<String, Object> c : cases.values()) {
       if (Boolean.TRUE.equals(c.get("rendered"))) {
         rendered++;
+      }
+      if (Boolean.TRUE.equals(c.get("t3Skipped"))) {
+        t3Skipped++;
       }
       for (int i = 0; i < 4; i++) {
         if (Boolean.TRUE.equals(c.get("t" + i))) {
@@ -87,6 +109,8 @@ public final class Scorecard {
     for (int i = 0; i < 4; i++) {
       t.put("t" + i, pass[i]);
     }
+    // of the T3 passes, the cases where no image was rasterised: T3 is "passed (not rasterised)" for them
+    t.put("t3Skipped", t3Skipped);
     return t;
   }
 
