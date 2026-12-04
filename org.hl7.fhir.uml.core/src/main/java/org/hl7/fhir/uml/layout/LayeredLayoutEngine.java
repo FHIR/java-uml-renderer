@@ -598,7 +598,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
       repair(pts, obstacles, a, b);
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
-      if (startOnBox && endOnBox && crossesAny(pts, ink, a, b)) {
+      if (startOnBox && endOnBox && !deadline.expired() && crossesAny(pts, ink, a, b)) {
         // the detours of repair did not clear the drawn boxes (a note with its pointer): shortest way around them
         List<Coord> alt = visibilityRoute(ba, bb, ink, a, b);
         if (alt != null) {
@@ -939,7 +939,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           return t;
         }
       }
-      // slide along the edge, on either side of it: the first place that touches no node
+      // slide along the edge, on either side of it: the first place that touches no node (skipped once the budget is spent)
+      if (deadline.expired()) {
+        return label;
+      }
       Size lab = new Size(label.width(), label.height());
       for (double f : new double[] {0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9}) {
         for (int sd : new int[] {side, -side}) {
@@ -956,12 +959,15 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       if (label == null || !obstacles.overlapsAny(label.inflate(LABEL_CLEAR))) {
         return label;
       }
-      // the other side of the edge, then further along it from the end, on either side
+      // the other side of the edge, then further along it from the end, on either side (not once the budget is spent)
       for (double shift : new double[] {0, 8, 16, 24, 32}) {
         double len = dist(p, q);
         Coord pp = len < 1e-9 || shift == 0 ? p
             : new Coord(p.x() + (q.x() - p.x()) * Math.min(shift, len / 2) / len,
                 p.y() + (q.y() - p.y()) * Math.min(shift, len / 2) / len);
+        if (shift > 0 && deadline.expired()) {
+          break;
+        }
         for (int sd : new int[] {side, -side}) {
           Box other = endLabel(s, pp, q, sd);
           if (other != null && !obstacles.overlapsAny(other.inflate(LABEL_CLEAR))) {
