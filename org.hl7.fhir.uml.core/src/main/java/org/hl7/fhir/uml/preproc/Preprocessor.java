@@ -111,7 +111,8 @@ public final class Preprocessor {
   private final long deadline;
   /** The macro work done so far for the whole source file, in steps (see {@link Limits#maxMacroSteps()}). */
   private long steps;
-  private long nextClock = CLOCK_EVERY;
+  /** The clock is read at the first step of work (so a block that runs macros under a spent budget stops at once). */
+  private long nextClock = 1;
 
   /**
    * A preprocessor whose time budget starts now.
@@ -383,10 +384,12 @@ public final class Preprocessor {
         // plain lines of the diagram itself cost nothing: they are bounded by the source size; everything run
         // inside a macro or an include is metered, comments included
         boolean metered = frame != null || depth > 0;
-        if (metered) {
-          tick();
-        }
         String text = sl.text();
+        if (metered) {
+          // a comment or a long line costs by its length, too, not one step
+          tick();
+          charge(text.length());
+        }
         if (inComment) {
           int e = text.indexOf("'/");
           if (e < 0) {
@@ -479,6 +482,12 @@ public final class Preprocessor {
         }
         // a directive may continue on the next line with a trailing backslash
         while (t.endsWith("\\") && i < lines.size()) {
+          String more = lines.get(i).text();
+          // the statement stays inside the limit while it is joined, not only when it is done
+          if ((long) t.length() + more.length() > MAX_LINE_CHARS) {
+            throw fail(sl, "The statement is longer than " + MAX_LINE_CHARS + " characters");
+          }
+          charge(more.length());
           t = t.substring(0, t.length() - 1).stripTrailing() + " " + lines.get(i++).text().strip();
           rest = t.substring(1 + keyword.length()).strip();
         }
@@ -500,6 +509,8 @@ public final class Preprocessor {
           boolean closed = false;
           while (i < lines.size()) {
             String raw = lines.get(i++).text();
+            tick();
+            charge(raw.length());
             if (closes(raw.strip(), "!enddefinelong")) {
               closed = true;
               break;
@@ -666,6 +677,8 @@ public final class Preprocessor {
       int i = next;
       while (i < lines.size()) {
         SourceLine b = lines.get(i++);
+        tick();
+        charge(b.text().length());
         if (closes(b.text().strip(), end)) {
           closed = true;
           break;
@@ -878,6 +891,12 @@ public final class Preprocessor {
       Set<String> once = library ? libraryFiles : includedOnce;
       if (sub == null && !once.add(res.name()) && !keyword.equals("include_many")) {
         return;
+      }
+      if (!library) {
+        // the file is split and searched whole: that work is spent from the source's budget before it is done
+        current = at;
+        tick();
+        charge(res.text().length());
       }
       List<String> raw = SourceText.lines(res.text());
       int start = 0;

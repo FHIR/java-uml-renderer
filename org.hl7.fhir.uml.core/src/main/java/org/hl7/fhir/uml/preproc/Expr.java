@@ -333,6 +333,11 @@ final class Expr {
     while (at("+")) {
       p++;
       Val r = primary();
+      if (skipping > 0) {
+        // the operand is only read, not evaluated: no arithmetic, conversion or concatenation, so no overflow error
+        l = Val.of("");
+        continue;
+      }
       env.tick();
       String a = l.text();
       String b = r.text();
