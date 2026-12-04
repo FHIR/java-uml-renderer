@@ -53,7 +53,7 @@
 </g>
 <rect x="12" y="78.799" width="95.604" height="39.443" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <path d="M12,78.799 L75,78.799 L75,85.799 L65,95.799 L12,95.799 L12,78.799" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
-<text x="25" y="91.999" fill="#000" font-size="13" textLength="18.916" font-weight="700">ref</text>
+<text x="25" y="93.369" fill="#000" font-size="13" textLength="18.916" font-weight="700">ref</text>
 <text x="16" y="111.399" fill="#000" font-size="12" textLength="87.604">spanning three</text>
 </g>
 </svg>

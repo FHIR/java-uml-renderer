@@ -44,7 +44,7 @@
 </g>
 <rect x="19.704" y="114.109" width="63.92" height="39.443" fill="#90EE90" style="stroke:#F00;stroke-width:1.5;"/>
 <path d="M19.704,114.109 L82.704,114.109 L82.704,121.109 L72.704,131.109 L19.704,131.109 L19.704,114.109" fill="#FF0" style="stroke:#F00;stroke-width:2;"/>
-<text x="32.704" y="127.309" fill="#00F" font-size="13" textLength="18.916" font-weight="700">ref</text>
+<text x="32.704" y="128.679" fill="#00F" font-size="13" textLength="18.916" font-weight="700">ref</text>
 <text x="49.209" y="146.709" fill="#00F" font-size="12">r</text>
 </g>
 </svg>

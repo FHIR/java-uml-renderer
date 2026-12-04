@@ -33,7 +33,7 @@
 </g>
 <rect x="12" y="49.488" width="63.92" height="39.443" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <path d="M12,49.488 L75,49.488 L75,56.488 L65,66.488 L12,66.488 L12,49.488" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
-<text x="25" y="62.688" fill="#000" font-size="13" textLength="18.916" font-weight="700">ref</text>
+<text x="25" y="64.058" fill="#000" font-size="13" textLength="18.916" font-weight="700">ref</text>
 <text x="32.262" y="82.088" fill="#000" font-size="12" textLength="23.396">first</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="2">
 <polygon points="54.894,111.242,64.894,115.242,54.894,119.242,58.894,115.242" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

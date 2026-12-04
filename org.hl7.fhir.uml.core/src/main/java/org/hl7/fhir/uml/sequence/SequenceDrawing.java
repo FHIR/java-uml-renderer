@@ -1023,7 +1023,7 @@ final class SequenceDrawing {
         Stroke.of(border, st.number("themereftabwidth", sel, 2))));
     TextLayout rl = org.hl7.fhir.uml.text.TextBlockLayout.layout(org.hl7.fhir.uml.text.CreoleParser.parseLabel("ref"),
         m, org.hl7.fhir.uml.text.LayoutOptions.of(bold, org.hl7.fhir.uml.text.Align.LEFT));
-    out.addAll(text(rl, r.x1 + 13, r.y1 + 13.2 + (bold.size() - 13) * 1.932 - SeqText.firstBaseline(rl),
+    out.addAll(text(rl, r.x1 + 13, r.y1 + 14.57 + (bold.size() - 13) * 1.932 - SeqText.firstBaseline(rl),
         look.fill()));
     TextLayout lay = r.text.layout();
     double tx = r.x1 + (w - lay.width()) / 2;
