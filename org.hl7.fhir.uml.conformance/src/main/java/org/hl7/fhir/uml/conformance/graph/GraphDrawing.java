@@ -45,6 +45,11 @@ public final class GraphDrawing {
 
   public double width;
   public double height;
+  /**
+   * The size of one layout unit in this drawing: 1, or the factor of a {@code scale} statement. The oracle multiplies
+   * every number of a scaled drawing, gaps included, and the node-gap floor (I10) is a layout quantity.
+   */
+  public double unit = 1;
   public final Map<String, Box> nodes = new LinkedHashMap<>();
   public final Map<String, Box> clusters = new LinkedHashMap<>();
   public final List<Link> links = new ArrayList<>();

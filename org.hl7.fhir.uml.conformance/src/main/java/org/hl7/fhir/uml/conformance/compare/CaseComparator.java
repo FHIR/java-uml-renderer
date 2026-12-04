@@ -203,7 +203,8 @@ public final class CaseComparator {
     }
     im.t1 = models.content(off, ours);
     im.t2 = models.geometry(im.family, off, ours,
-        im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null);
+        im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null,
+        im.family == Family.GRAPH ? LayoutUnit.forCase(officialDir, name) : LayoutUnit.Hints.NONE);
     im.t3 = new TierResult("T3");
     if (raster) {
       try {

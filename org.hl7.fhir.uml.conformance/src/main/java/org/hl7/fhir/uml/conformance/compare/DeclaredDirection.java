@@ -160,6 +160,12 @@ public final class DeclaredDirection {
    * image matches no block.
    */
   public static Boolean forImage(String source, String imageName, Path includeDir) {
+    Block pick = blockFor(source, imageName);
+    return pick == null ? null : ofText(pick.text(), includeDir);
+  }
+
+  /** The block of a source that one image came from (see {@link #forImage}), or null. */
+  static Block blockFor(String source, String imageName) {
     List<Block> blocks = blocks(source);
     if (blocks.isEmpty()) {
       return null;
@@ -183,7 +189,7 @@ public final class DeclaredDirection {
       }
       pick = blocks.get(index);
     }
-    return ofText(pick.text(), includeDir);
+    return pick;
   }
 
   /**

@@ -89,7 +89,7 @@ public final class GraphInvariants {
         if (Math.abs(along(a, ltr) - along(b, ltr)) <= SAME_RANK) {
           double gap = ltr ? Math.max(a.y(), b.y()) - Math.min(a.bottom(), b.bottom())
               : Math.max(a.x(), b.x()) - Math.min(a.right(), b.right());
-          if (gap >= 0 && gap < GAP_FLOOR) {
+          if (gap >= 0 && gap < GAP_FLOOR * d.unit) {
             v.add("I10 gap " + pair);
           }
         }

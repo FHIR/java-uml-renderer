@@ -208,7 +208,12 @@ public final class ModelComparator {
    * false top to bottom) or null when it declares none; the graph check then infers the rank axis from the links.
    */
   public TierResult geometry(Family family, SvgModel off, SvgModel ours, Boolean declaredLtr) {
-    return family == Family.RULE ? ruleGeometry(off, ours) : graphGeometry(off, ours, declaredLtr);
+    return geometry(family, off, ours, declaredLtr, LayoutUnit.Hints.NONE);
+  }
+
+  /** As above; {@code units} says whether the source scales the drawing ({@link LayoutUnit}, decision 1358). */
+  public TierResult geometry(Family family, SvgModel off, SvgModel ours, Boolean declaredLtr, LayoutUnit.Hints units) {
+    return family == Family.RULE ? ruleGeometry(off, ours) : graphGeometry(off, ours, declaredLtr, units);
   }
 
   private record Item(String key, Box box) {}
@@ -328,6 +333,10 @@ public final class ModelComparator {
   }
 
   TierResult graphGeometry(SvgModel off, SvgModel ours, Boolean declaredLtr) {
+    return graphGeometry(off, ours, declaredLtr, LayoutUnit.Hints.NONE);
+  }
+
+  TierResult graphGeometry(SvgModel off, SvgModel ours, Boolean declaredLtr, LayoutUnit.Hints units) {
     TierResult r = new TierResult("T2");
     double ratio = off.width * off.height == 0 ? 1 : (ours.width * ours.height) / (off.width * off.height);
     r.metric("areaRatio", Math.round(ratio * 1000) / 1000.0);
@@ -366,6 +375,11 @@ public final class ModelComparator {
     // answer 1348 section 5); only a diagram that declares none gets it from the geometry of the official links.
     GraphDrawing gOff = GraphDrawing.fromSvg(off);
     GraphDrawing gOurs = GraphDrawing.fromSvg(ours);
+    gOff.unit = LayoutUnit.of(off, units);
+    gOurs.unit = LayoutUnit.of(ours, units);
+    if (units != null && units.scaled()) {
+      r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit));
+    }
     boolean ltr = declaredLtr != null ? declaredLtr : GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
     r.metric("rankAxis", (ltr ? "left to right" : "top to bottom") + (declaredLtr != null ? " (declared)" : " (inferred)"));
     List<Constraint> constraints = rankConstraints(gOff, ltr);
