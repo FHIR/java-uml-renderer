@@ -1,0 +1,160 @@
+@startuml a_label_P2P4_0
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : y
+note over P1, P4 : s
+end
+@enduml
+@startuml a_label_P2P4_1
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml a_label_P2P4_2
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml a_label_P2P4_3
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml a_label_P2P4_5
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : 0123456789 0123456789 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml a_label_P2P4_8
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml b_label_P3P4_1
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P3 -> P4 : 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml b_label_P3P4_2
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P3 -> P4 : 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml b_label_P3P4_3
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P3 -> P4 : 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml b_label_P3P4_5
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P3 -> P4 : 0123456789 0123456789 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml c_label_P1P2_1
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P1 -> P2 : 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml c_label_P1P2_2
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P1 -> P2 : 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml c_label_P1P2_3
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P1 -> P2 : 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml d_label_P2P3_1
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : 0123456789
+note over P1, P4 : s
+end
+@enduml
+@startuml d_label_P2P3_3
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : 0123456789 0123456789 0123456789
+note over P1, P4 : s
+end
+@enduml

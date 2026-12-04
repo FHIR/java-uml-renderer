@@ -959,3 +959,167 @@ not probed either. On the evidence here, 95 percent from the sequence family alo
 Fixes 1, 3, 4, 5 and 6 are built; fix 2 (`note over` several lanes in a frame) is not. The corpus sequence T2 count went
 from 692 to 713 of 761 (T1 760 to 761), the rule-based family from 812 to 833 of 900 (bar 855). Two causes beyond the
 list were found on the way: the delay rule generalises (18.4) and the plain theme moved the banner (18.8).
+
+## 19. Round 9: the note clamp, frame edges, boxes and the vertical-only group (decision 1338)
+
+Evidence: oracle 1.2026.10, probes of this session (folders in 19.10; each folder is one `case.puml` with several
+`@startuml name` blocks, `official/<name>.svg` per block). All numbers are px at the default fonts. This section adds
+to 17 and 18 and replaces nothing; where it corrects 18.3 it says so.
+
+### 19.1 The 48 sequence files that still miss T2 (rule-based family 833 of 900, bar 855)
+
+Verified by reading the stored official and our SVGs side by side (lane, frame, note and row deltas). "M" = the rule
+below reproduces the numbers of the real file; "P" = the cause is isolated by a probe and the rule is given, the
+whole file was not recomputed; "S" = same signature (lane deltas, frame and note kinds), cause not probed.
+
+| # | Group (cause) | Files | Count |
+|---|---|---|---|
+| G1 | `note over` several lanes in a frame (19.2, 19.3) **M** | cow `messaging-rest-general-task-at-fulfiller`, `-at-placer`, `request-fulfiller-messaging-rest-task-at-placer`, cow `ex2-single-lab-order-flow-with-phlebotomist`, ehealthsuisse `IUA_ActorDiagram_ITI-71` | 5 |
+| G1s | same family, single lane or less clear **S** | imaging `imaging_service_request_workflow`, aphl-chronic `surveillance-workflow`, `surveillance-workflow-measure`, `IHE multi_app`, `EMS push-processflow` | 5 |
+| G2 | Vertical only, rule isolated **P** (19.6 to 19.8) | `smart-anc` registration and first-contact (dpi 300 height, `ref` label), nuts `overview-getting-data-from-careteam-members` and `overview-task-negotiation-1-2` (`&` note rows), `QRPH.CCG image17` (font size 18 frame header) | 5 |
+| G3 | Notes over/near box members (19.5) **M for uc4, S for the rest** | RAD.IMR `uc3b`, `uc4`, `uc5`, ITI.PCF `usecase3-processflow`, ITI.mXDE `usecase-processflowC`, PIXm `uc_3`, `usecase2-processflow`, `QRPH.CCG image8`, `dicom_sr ... inheritence_sequence`, RIVO-Noord `NutsXzorgviewer`, `Security-Design-seq`, `Zorgviewer-seq-1-fhir`, `-viplive`, `-zp`, nuts `nl-360 sequence-diagram-pull`, `-indexed-pull`, nl-zorginzage `sequence-diagram-pull` | 17 |
+| G4 | `note left/right of` and frame after the note **S** | cqf-measures `data-element-submission` (two copies), `payer-provider-scenario`, `ITI.Finance overview`, `pharm-supply usecase-5-diagram1`, `vadi2 workflow-with-moh` | 6 |
+| G5 | Vertical or small, cause not isolated **S** | cow `ex6` (order flips), ELGA `write_summary_list_error`, subscription `channel-websocket`, `3_02_write_tcu`, nuts `workflow-base-f`, hl7-be `usecase-dispense-1`, `-2` | 7 |
+| G6 | Other | `actor-sequence` (patient-correction), `payload-comparison` (teoz, 481 px), `QRPH.CCG image7` | 3 |
+| | | | 48 |
+
+### 19.2 `note over` several lanes: width and position (SEQ-19-note-over-span, -first-lane, -single, -text-vs-heads)
+
+Lanes `i` to `k`, `m = k - i - 1` lanes between, `hw` the head widths, `L` the lane x.
+
+- Width: heads-driven `W_h = (L_k - L_i) + (hw_i + hw_k)/2 - 10` or text-driven `W_t = T + 21` (T the widest text line);
+  the note is the larger. `note across` is `note over` the first to the last lane (same numbers).
+- Position: centred on the middle of `L_i` and `L_k`.
+- **The natural width `W0`** is the same width computed with the lanes at their message-free spacing (heads 10
+  apart). A message label that widens a gap widens the note (`W` grows) but not `W0`.
+
+### 19.3 Frame edges and the lane push (SEQ-19-group-note-over-heads, SEQ-19-note-over-*, SEQ-19-frame-*)
+
+Corrects 18.3 (the clamp is not on the note's left edge; it is on the note placed at its natural width).
+
+1. **Frame edges.** Every item gives an interval; the frame is `[min left, max right]`. A message gives
+   `[x_from - 16, x_to + 16]` (a self message the lane), a note over `[left - pad, right + pad]` with
+   `pad = 16 - 5m` when the note is heads-driven and `pad = 21` when it is text-driven, and a `note over` with `k > i`
+   adds the heads item `[head_left_i - 16, head_right_k + 16]`. Nested frames: outer left = inner left - 19, outer
+   right = inner right + 25.
+2. **Push from the left edge (first involved lane is lane 0).** The lanes move right until the **natural** note
+   (`W0`, centred where the note is) satisfies `centre >= 13 + 19(d-1) + pad + W0/2`, `d` the frame depth
+   (unframed: left edge `>= 10 - 5m` heads-driven, `>= 15` text-driven, i.e. 15 for a plain single-lane note).
+   The shift moves every lane. Probe, four lanes `User, User Agent, Authorization Client, Authorization Server`,
+   `group g`, a message, then `note over` first to last (W0 = 448.6, bound centre 243.7):
+
+   | variant | lane 1 | lane 4 | note left | note width | centre | verdict |
+   |---|---|---|---|---|---|---|
+   | message P2 to P4 label 0 to 3 repeats of the digits | 61.40 | 426.03 | 19.00 | 449 | 243.72 | at the bound |
+   | P2 to P3 label of 10 `m` | 53.67 | 433.76 | 11.27 | 464 | 243.72 | at the bound, partial push (6.49) |
+   | P2 to P3 label of 14 `m` | 47.18 | 475.81 | 4.78 | 513 | 261.50 | above the bound, no push |
+   | P2 to P4 label of 5 repeats | 47.18 | 571.28 | 4.78 | 608 | 309.23 | above, no push |
+   | P1 to P2 label of 1 repeat | 47.18 | 445.37 | 4.78 | 482 | 246.28 | above, no push |
+
+   The pushed amount falls by half a pixel for every pixel the labels widen the span, to zero (SEQ-19-note-over-push-threshold,
+   `d_10` to `d_14`). Real file: IUA ITI-71 has a 935 px note whose centre (472.6) is far above the bound 243.7, so
+   its note sits at 4.78 and the frame at 13 with the lanes unmoved; this was the "contradiction" noted in 18.3.
+3. **Frame left clamp.** The frame left is not below 13, nested 13 + 19(d-1) for the innermost, 13 for the outer.
+4. **Push from a lane that is not lane 0 (SEQ-19-frame-prev-lane, SEQ-19-note-over-uninvolved).** Only the lanes
+   from the first involved lane move, so that for the frame of depth level `e'` (1 plus the ancestors that also
+   enclose the lane) `F_l >= x_p + 9 + 25(e'-1)` and `F_r <= x_q - 9 - 25(e'-1)`, `x_p` the lane before the first and
+   `x_q` the lane after the last involved lane. Checked on all 634 official corpus frames, 0 violations; this is the
+   rule that makes ex2 move 25 per nesting level.
+5. **Canvas.** Framed `ceil(F_r_outer + 19)`; unframed `ceil(last head right + 10)`.
+
+Worked real files: cow `messaging-rest-general-task-at-*`: lane 1 floor 29 (head left), note left 31.29, outer frame
+right = Fulfiller head right + 16 = 969.271; ex2: lanes move 25 at each of two nesting levels (-25, -49.62).
+
+### 19.4 Note over, no frame
+
+Unframed `note over` several lanes: the lanes move until the natural note's left edge is `>= 10 - 5m`
+(heads-driven) or `>= 15` (text-driven) (SEQ-19-note-over-first-lane, `nf_*` blocks); nothing else changes.
+
+### 19.5 Notes next to box members (SEQ-19-note-over-box-prev-lane, SEQ-19-note-box-members)
+
+Without a box nothing changes (the 15 left bound). With a box, **the bound is relative to what is left of the box**,
+and the lanes that move are those from the note's lane on (not every lane):
+
+- `note over` the first member of a box that has a lane before it: note left `= previous head right + 15`
+  (`box_actor`: 52.00 = 23.5 + 13.5 + 15; `box_part`: 48.7 = 21.8 + 11.8 + 15.1), independent of the text width; the
+  member lane moves right instead of the diagram. A box at the left edge: note left `>= 25`.
+- `note over E, F` both inside the box: note left `= previous head right + 20.1` (53.7 for a participant before).
+- `note over` the last member: the lane after the box clears the note: its head left `= note right + 9.75 + 16`
+  (t1: note right 111.8, next lane 149.4, head half 11.8: 111.8 + 9.75 + 16 + 11.8 = 149.35). Our stored output does
+  not widen for this form; it does for `note right of`.
+- `note over` a lane after a box: left `= last head of the box right + 24.0` (one box, one participant after).
+  With two boxes side by side and the note on the second: `previous head right + 26.1`.
+- Real file uc4 (RAD.IMR): Clinician is lane 0 (head half 32.077); the note over EMR (the first member, 526 wide)
+  has left 89.153 = 42.077 + 32.077 + 15; EMR sits at 352.5 = note centre. We put the note at 15 and move everything
+  by 48.9, which is the whole -74 lane error of the file.
+
+### 19.6 Canvas height rounding (SEQ-19-title-*-height, SEQ-19-dpi-height-rounding)
+
+Official canvas height, at any `dpi`, in unscaled units: **`ceil(lowest lifeline end + 10)`** with `hide footbox`;
+**`ceil(bottom of the lowest head box + 11)`** with the footbox. 285 corpus files with `hide footbox` and 186 with a
+footbox agree exactly; 45 + 45 probes (one to three title lines x plain, alt, alt/else, loop, group x one to three
+messages) agree. We are 1 high in 18 of the 45 `hide footbox` probes and in 12 of the 45 footbox ones (a title is present in
+all of them). At dpi 300 one unit is 3.125 px, so this alone fails smart-anc `registration` (2262.5 against 2259.375) and
+`first-contact`: the comparator scales positions by the canvas ratio and the bottom rows move 3 px.
+
+### 19.7 `ref over` label baseline (SEQ-19-dpi-frame-labels, SEQ-19-ref-font-sizes)
+
+The word `ref` in a `ref over` tab sits **1.37 below** where we draw it (units, default fonts; -2.14, -2.85, -4.28 px at
+dpi 150, 200, 300). Invisible at dpi 96 (inside the tolerance), the second miss of first-contact. `ref over` also
+ignores `defaultFontSize` when we size the gap it needs between its lanes (probe df9, df10, df12: our second lane
+5.75, 2.15 right of the oracle for 10 and 12; zero at 13): the label scales with the default font.
+
+### 19.8 Parallel `&` notes and the first arrow (SEQ-19-parallel-note-rows, SEQ-19-teoz-autonumber-rows)
+
+A message followed by `& note over C` with the note of `n` lines, the message label of `l` lines, plain first arrow at
+`70.80 + 15.31 (l - 1)` and a second message below:
+
+- First arrow y = **`max(70.80 + 15.31 (l - 1), 59.5 + 7.65 n)`** (the arrow is centred on the note when the note is the
+  taller). We add the two: for `l >= 2`, 4 too low per probe (`l=2, n=2`: 86.11 official, 90.1 ours).
+- Second arrow = first arrow + `39.0 + 7.65 (n - 1)`, independent of `l` (we match).
+- Same with or without `!pragma teoz true` and `autonumber`. This is the first row error of the nuts overview files.
+
+### 19.9 Frame header at a font size other than 13 (SEQ-19-fontsize-frame-rows, SEQ-19-group-font-sizes)
+
+`skinparam defaultFontSize 18` (image17) and `GroupFontSize 18`: the first message after a frame header is lower than
+ours: frame top to first arrow 48.9 (size 13, same as ours), **66.6** (size 18, ours 61.5), **87.8** (size 24, ours 75.6);
+each further header line adds 15.4 / 21.2 / 28.2 (ours 0.79 less each). The message label baseline is
+`4.7 / 5.8 / 7.0` above the arrow at 13 / 18 / 24 (ours fixed 4.7). Sizes 9 to 14 and `GroupHeaderFontSize` or
+`ArrowFontSize` alone agree with ours.
+
+### 19.10 Case index
+
+All under `testdata/features/sequence/`, ids SEQ-19-*:
+`note-over-span`, `note-over-first-lane`, `note-over-single`, `note-over-text-vs-heads`, `note-over-nesting`,
+`note-over-uninvolved`, `note-over-after-message`, `note-over-label-gaps`, `note-over-push-threshold`,
+`frame-edges-plain`, `frame-prev-lane`, `note-over-box-prev-lane`, `note-box-members`, `title-frame-height`,
+`title-hide-height`, `title-alt-height`, `dpi-height-rounding`, `dpi-frame-labels`, `ref-font-sizes`,
+`parallel-note-rows`, `teoz-autonumber-rows`, `fontsize-frame-rows`, `group-font-sizes`. They carry `official/` only;
+`ours/` is approved by the implementation session (`-Dconformance.approve`). Probes of this session that our code
+does not reproduce yet: all of 19.5 to 19.9 and `note-over-text-vs-heads/fr_wide_label`, `nf_wide_label` (a wide
+message label under a heads-driven note, left open: 18.3 text-driven wide label unmodelled).
+
+### 19.11 Ranked fix list and honest estimate
+
+| Rank | Fix | Rule | Files it should repair | Confidence |
+|---|---|---|---|---|
+| 1 | Box-relative note bound and the lane after a box | 19.5 | uc4 (M), then uc3b, uc5, usecase3, processflowC, uc_3, usecase2, image8, Zorgviewer x3, nuts x3, NutsXzorgviewer, Security-Design, dicom_sr (S) | uc4 high; the 16 others 8 +/- 4 |
+| 2 | `note over` several lanes: centre bound on the natural width, frame edge items, relative clearance | 19.2 to 19.4 | cow x3, ex2, IUA (M); imaging, surveillance x2, multi_app, push-processflow (S) | 5 high, 5 about 3 |
+| 3 | Canvas height rule `ceil(lifeline end + 10)` / `ceil(head bottom + 11)` and the `ref` label +1.37 | 19.6, 19.7 | registration, first-contact (2) | high |
+| 4 | Parallel note row as `max` | 19.8 | overview-getting-data, overview-task-negotiation (2) | medium-high (more rows may follow) |
+| 5 | Frame header and label baseline at other font sizes | 19.9 | image17 (1) | medium |
+| 6 | Unprobed: G4 (6), G5 (7), G6 (3) | none | a few of 16 perhaps | low |
+
+Estimate for 833 to 855 (22 needed): the rules above give **5 + 1 (M) + 2 + 2 + 1 = 11 sure to probable**, and about
+**8 + 3 = 11 more if the signature guesses hold**. A realistic landing is **845 to 850**; **855 needs nearly every
+signature guess to be right** and the G4 and G5 files (13) to yield at least two. Not reachable from this spec alone
+without a second round on G4, G5 and the rest of G3 (the box rules of 19.5 were probed on notes only, not on dividers,
+delays, activations or a note inside a nested box stack).
+
+### 19.12 Stalled or open
+
+- 18.3's frame right edge when a note passes the last lane is unchanged; the left clamp of 19.3 explains the cow
+  rows and IUA but not the case of a wide message label under a heads-driven note (open).
+- `channel-websocket` (label offset on a `x -> x` self message across two lanes), dicom_sr (20 px at the end of nested boxes),
+  `ex6` order flips, ELGA 8 px in height and `3_02` were not probed (D15: not worth another grid before the ranked
+  fixes land).

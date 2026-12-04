@@ -1,0 +1,396 @@
+@startuml l1_n1
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+end note
+B -> C : y
+@enduml
+@startuml l1_n2
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+t1
+end note
+B -> C : y
+@enduml
+@startuml l1_n3
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+t1
+t2
+end note
+B -> C : y
+@enduml
+@startuml l1_n4
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+t1
+t2
+t3
+end note
+B -> C : y
+@enduml
+@startuml l1_n5
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+t1
+t2
+t3
+t4
+end note
+B -> C : y
+@enduml
+@startuml l1_n6
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+t0
+t1
+t2
+t3
+t4
+t5
+end note
+B -> C : y
+@enduml
+@startuml l2_n1
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+end note
+B -> C : y
+@enduml
+@startuml l2_n2
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+t1
+end note
+B -> C : y
+@enduml
+@startuml l2_n3
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+t1
+t2
+end note
+B -> C : y
+@enduml
+@startuml l2_n4
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+t1
+t2
+t3
+end note
+B -> C : y
+@enduml
+@startuml l2_n5
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+end note
+B -> C : y
+@enduml
+@startuml l2_n6
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+t5
+end note
+B -> C : y
+@enduml
+@startuml l3_n1
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+end note
+B -> C : y
+@enduml
+@startuml l3_n2
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+t1
+end note
+B -> C : y
+@enduml
+@startuml l3_n3
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+t1
+t2
+end note
+B -> C : y
+@enduml
+@startuml l3_n4
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+end note
+B -> C : y
+@enduml
+@startuml l3_n5
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+end note
+B -> C : y
+@enduml
+@startuml l3_n6
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+t5
+end note
+B -> C : y
+@enduml
+@startuml l4_n1
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+end note
+B -> C : y
+@enduml
+@startuml l4_n2
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+t1
+end note
+B -> C : y
+@enduml
+@startuml l4_n3
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+t1
+t2
+end note
+B -> C : y
+@enduml
+@startuml l4_n4
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+end note
+B -> C : y
+@enduml
+@startuml l4_n5
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+end note
+B -> C : y
+@enduml
+@startuml l4_n6
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+t5
+end note
+B -> C : y
+@enduml
+@startuml l5_n1
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+end note
+B -> C : y
+@enduml
+@startuml l5_n2
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+t1
+end note
+B -> C : y
+@enduml
+@startuml l5_n3
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+t1
+t2
+end note
+B -> C : y
+@enduml
+@startuml l5_n4
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+end note
+B -> C : y
+@enduml
+@startuml l5_n5
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+end note
+B -> C : y
+@enduml
+@startuml l5_n6
+participant A
+participant B
+participant C
+A -> B : line\nline\nline\nline\nline
+& note over C
+t0
+t1
+t2
+t3
+t4
+t5
+end note
+B -> C : y
+@enduml
+@startuml l1_plain
+participant A
+participant B
+participant C
+A -> B : line
+B -> C : y
+@enduml
+@startuml l2_plain
+participant A
+participant B
+participant C
+A -> B : line\nline
+B -> C : y
+@enduml
+@startuml l3_plain
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+B -> C : y
+@enduml

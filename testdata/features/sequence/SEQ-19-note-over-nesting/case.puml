@@ -1,0 +1,237 @@
+@startuml a_k2_d1
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g0
+P1 -> P2 : m
+note over P1, P2 : s
+end
+@enduml
+@startuml a_k2_d2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P2 : s
+end
+end
+@enduml
+@startuml a_k2_d3
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g2
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P2 : s
+end
+end
+end
+@enduml
+@startuml a_k3_d1
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g0
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml a_k3_d2
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P3 : s
+end
+end
+@enduml
+@startuml a_k3_d3
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g2
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P3 : s
+end
+end
+end
+@enduml
+@startuml b_k2_d1
+participant "A" as P1
+participant "m" as P2
+group g0
+P1 -> P2 : m
+note over P1, P2 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml b_k2_d2
+participant "A" as P1
+participant "m" as P2
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P2 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml b_k3_d1
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+group g0
+P1 -> P2 : m
+note over P1, P3 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml b_k3_d2
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P3 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml b_k4_d1
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+group g0
+P1 -> P2 : m
+note over P1, P4 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml b_k4_d2
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+group g1
+group g0
+P1 -> P2 : m
+note over P1, P4 : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml c_else_k2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g
+P1 -> P2 : m
+else other
+note over P1, P2 : s
+end
+@enduml
+@startuml c_alt_k2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+alt first
+P1 -> P2 : m
+else other
+P1 -> P2 : n
+note over P1, P2 : s
+end
+@enduml
+@startuml c_else_k3
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+else other
+note over P1, P3 : s
+end
+@enduml
+@startuml c_alt_k3
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+alt first
+P1 -> P2 : m
+else other
+P1 -> P2 : n
+note over P1, P3 : s
+end
+@enduml
+@startuml d_single05_fr
+participant "nnnnn" as P1
+participant "R" as P2
+group g
+P1 -> P2 : m
+note over P1 : s
+end
+@enduml
+@startuml d_single05_nf
+participant "nnnnn" as P1
+participant "R" as P2
+P1 -> P2 : m
+note over P1 : s
+@enduml
+@startuml d_single12_fr
+participant "nnnnnnnnnnnn" as P1
+participant "R" as P2
+group g
+P1 -> P2 : m
+note over P1 : s
+end
+@enduml
+@startuml d_single12_nf
+participant "nnnnnnnnnnnn" as P1
+participant "R" as P2
+P1 -> P2 : m
+note over P1 : s
+@enduml
+@startuml d_single30_fr
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as P1
+participant "R" as P2
+group g
+P1 -> P2 : m
+note over P1 : s
+end
+@enduml
+@startuml d_single30_nf
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as P1
+participant "R" as P2
+P1 -> P2 : m
+note over P1 : s
+@enduml
+@startuml e_across_nf
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+P1 -> P2 : m
+note across : s
+@enduml
+@startuml e_across_fr
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+note across : s
+end
+@enduml
+@startuml e_across_long_nf
+participant "A" as P1
+participant "m" as P2
+participant "B" as P3
+P1 -> P2 : m
+note across : 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml e_across_long_fr
+participant "A" as P1
+participant "m" as P2
+participant "B" as P3
+group g
+P1 -> P2 : m
+note across : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml

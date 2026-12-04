@@ -1,0 +1,204 @@
+@startuml nobox_actor_t1
+actor C
+participant E
+participant F
+C -> E : x
+note over E
+word
+end note
+@enduml
+@startuml nobox_part_t1
+participant C
+participant E
+participant F
+C -> E : x
+note over E
+word
+end note
+@enduml
+@startuml box_actor_t1
+actor C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word
+end note
+@enduml
+@startuml box_part_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word
+end note
+@enduml
+@startuml box1_part_t1
+participant C
+box "G"
+participant E
+end box
+participant F
+C -> E : x
+note over E
+word
+end note
+@enduml
+@startuml nobox_actor_t4
+actor C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word
+end note
+@enduml
+@startuml nobox_part_t4
+participant C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word
+end note
+@enduml
+@startuml box_actor_t4
+actor C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word
+end note
+@enduml
+@startuml box_part_t4
+participant C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word
+end note
+@enduml
+@startuml box1_part_t4
+participant C
+box "G"
+participant E
+end box
+participant F
+C -> E : x
+note over E
+word word word word
+end note
+@enduml
+@startuml nobox_actor_t8
+actor C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word word word word word
+end note
+@enduml
+@startuml nobox_part_t8
+participant C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word word word word word
+end note
+@enduml
+@startuml box_actor_t8
+actor C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word word word word word
+end note
+@enduml
+@startuml box_part_t8
+participant C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word word word word word
+end note
+@enduml
+@startuml box1_part_t8
+participant C
+box "G"
+participant E
+end box
+participant F
+C -> E : x
+note over E
+word word word word word word word word
+end note
+@enduml
+@startuml nobox_actor_t12
+actor C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml nobox_part_t12
+participant C
+participant E
+participant F
+C -> E : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml box_actor_t12
+actor C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml box_part_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+C -> E : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml box1_part_t12
+participant C
+box "G"
+participant E
+end box
+participant F
+C -> E : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml

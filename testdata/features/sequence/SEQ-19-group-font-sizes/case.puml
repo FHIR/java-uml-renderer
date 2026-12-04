@@ -1,0 +1,320 @@
+@startuml gh9
+skinparam sequence {
+GroupHeaderFontSize 9
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gf9
+skinparam sequence {
+GroupFontSize 9
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gb9
+skinparam sequence {
+GroupHeaderFontSize 9
+GroupFontSize 9
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml ar9
+skinparam sequence {
+ArrowFontSize 9
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml df9
+skinparam defaultFontSize 9
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gh10
+skinparam sequence {
+GroupHeaderFontSize 10
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gf10
+skinparam sequence {
+GroupFontSize 10
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gb10
+skinparam sequence {
+GroupHeaderFontSize 10
+GroupFontSize 10
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml ar10
+skinparam sequence {
+ArrowFontSize 10
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml df10
+skinparam defaultFontSize 10
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gh12
+skinparam sequence {
+GroupHeaderFontSize 12
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gf12
+skinparam sequence {
+GroupFontSize 12
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gb12
+skinparam sequence {
+GroupHeaderFontSize 12
+GroupFontSize 12
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml ar12
+skinparam sequence {
+ArrowFontSize 12
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml df12
+skinparam defaultFontSize 12
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gh14
+skinparam sequence {
+GroupHeaderFontSize 14
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gf14
+skinparam sequence {
+GroupFontSize 14
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gb14
+skinparam sequence {
+GroupHeaderFontSize 14
+GroupFontSize 14
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml ar14
+skinparam sequence {
+ArrowFontSize 14
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml df14
+skinparam defaultFontSize 14
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gh18
+skinparam sequence {
+GroupHeaderFontSize 18
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gf18
+skinparam sequence {
+GroupFontSize 18
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml gb18
+skinparam sequence {
+GroupHeaderFontSize 18
+GroupFontSize 18
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml ar18
+skinparam sequence {
+ArrowFontSize 18
+}
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml
+@startuml df18
+skinparam defaultFontSize 18
+participant A
+participant B
+alt first
+A -> B : x
+else second
+B -> A : y
+end
+A -> B : z
+@enduml

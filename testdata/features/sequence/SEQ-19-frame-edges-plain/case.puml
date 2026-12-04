@@ -1,0 +1,120 @@
+@startuml a_a01_b01
+participant "z" as Z
+participant "a" as A
+participant "b" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a01_b14
+participant "z" as Z
+participant "a" as A
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a06_b01
+participant "z" as Z
+participant "aaaaaa" as A
+participant "b" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a06_b14
+participant "z" as Z
+participant "aaaaaa" as A
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a14_b01
+participant "z" as Z
+participant "aaaaaaaaaaaaaa" as A
+participant "b" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a14_b14
+participant "z" as Z
+participant "aaaaaaaaaaaaaa" as A
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a30_b01
+participant "z" as Z
+participant "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as A
+participant "b" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml a_a30_b14
+participant "z" as Z
+participant "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as A
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml b_first_a01
+participant "a" as A
+participant "b" as B
+group g
+A -> B : m
+end
+@enduml
+@startuml b_first_a06
+participant "aaaaaa" as A
+participant "b" as B
+group g
+A -> B : m
+end
+@enduml
+@startuml b_first_a14
+participant "aaaaaaaaaaaaaa" as A
+participant "b" as B
+group g
+A -> B : m
+end
+@enduml
+@startuml b_first_a30
+participant "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as A
+participant "b" as B
+group g
+A -> B : m
+end
+@enduml
+@startuml c_span3
+participant "z" as Z
+participant "aaaaaaaaaaaaaa" as A
+participant "m" as M
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+A -> B : m
+end
+@enduml
+@startuml c_self_mid
+participant "z" as Z
+participant "aaaaaaaaaaaaaa" as A
+participant "m" as M
+participant "bbbbbbbbbbbbbb" as B
+participant "y" as Y
+group g
+M -> M : m
+end
+@enduml

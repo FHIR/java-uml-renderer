@@ -1,0 +1,224 @@
+@startuml base
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gh9
+skinparam sequence {
+GroupHeaderFontSize 9
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gf9
+skinparam sequence {
+GroupFontSize 9
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml ar9
+skinparam sequence {
+ArrowFontSize 9
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml df9
+skinparam defaultFontSize 9
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gh10
+skinparam sequence {
+GroupHeaderFontSize 10
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gf10
+skinparam sequence {
+GroupFontSize 10
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml ar10
+skinparam sequence {
+ArrowFontSize 10
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml df10
+skinparam defaultFontSize 10
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gh12
+skinparam sequence {
+GroupHeaderFontSize 12
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gf12
+skinparam sequence {
+GroupFontSize 12
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml ar12
+skinparam sequence {
+ArrowFontSize 12
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml df12
+skinparam defaultFontSize 12
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gh14
+skinparam sequence {
+GroupHeaderFontSize 14
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gf14
+skinparam sequence {
+GroupFontSize 14
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml ar14
+skinparam sequence {
+ArrowFontSize 14
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml df14
+skinparam defaultFontSize 14
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gh18
+skinparam sequence {
+GroupHeaderFontSize 18
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml gf18
+skinparam sequence {
+GroupFontSize 18
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml ar18
+skinparam sequence {
+ArrowFontSize 18
+}
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml df18
+skinparam defaultFontSize 18
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml multi
+participant A
+participant B
+ref over A, B : See thing\nsecond line
+A -> B : x
+@enduml

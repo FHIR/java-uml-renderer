@@ -1,0 +1,208 @@
+@startuml a_b01
+participant "A" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b03
+participant "A" as A
+participant "nnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b06
+participant "A" as A
+participant "nnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b10
+participant "A" as A
+participant "nnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b14
+participant "A" as A
+participant "nnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b20
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b30
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_b45
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml b_nf_b01
+participant "A" as A
+participant "n" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b03
+participant "A" as A
+participant "nnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b06
+participant "A" as A
+participant "nnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b10
+participant "A" as A
+participant "nnnnnnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b14
+participant "A" as A
+participant "nnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b20
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b30
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml b_nf_b45
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : s
+@enduml
+@startuml c_a01
+participant "n" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a03
+participant "nnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a06
+participant "nnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a10
+participant "nnnnnnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a14
+participant "nnnnnnnnnnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a20
+participant "nnnnnnnnnnnnnnnnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a30
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml c_a45
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml d_ab01
+participant "n" as A
+participant "n" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml d_ab06
+participant "nnnnnn" as A
+participant "nnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml d_ab14
+participant "nnnnnnnnnnnnnn" as A
+participant "nnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml d_ab30
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : s
+end
+@enduml

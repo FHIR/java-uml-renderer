@@ -1,0 +1,240 @@
+@startuml a_right_E_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note right of E
+word
+end note
+@enduml
+@startuml b_left_F_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note left of F
+word
+end note
+@enduml
+@startuml c_over_F_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over F
+word
+end note
+@enduml
+@startuml d_over_EF_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over E, F
+word
+end note
+@enduml
+@startuml e_firstbox_t1
+box "G"
+participant E
+participant F
+end box
+participant H
+E -> F : x
+note over E
+word
+end note
+@enduml
+@startuml f_twobox_over_F_t1
+participant C
+box "G"
+participant E
+end box
+box "K"
+participant F
+end box
+C -> E : x
+note over F
+word
+end note
+@enduml
+@startuml g_over_H_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over H
+word
+end note
+@enduml
+@startuml h_over_C_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over C
+word
+end note
+@enduml
+@startuml i_left_E_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note left of E
+word
+end note
+@enduml
+@startuml j_right_F_t1
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note right of F
+word
+end note
+@enduml
+@startuml a_right_E_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note right of E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml b_left_F_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note left of F
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml c_over_F_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over F
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml d_over_EF_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over E, F
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml e_firstbox_t12
+box "G"
+participant E
+participant F
+end box
+participant H
+E -> F : x
+note over E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml f_twobox_over_F_t12
+participant C
+box "G"
+participant E
+end box
+box "K"
+participant F
+end box
+C -> E : x
+note over F
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml g_over_H_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over H
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml h_over_C_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note over C
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml i_left_E_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note left of E
+word word word word word word word word word word word word
+end note
+@enduml
+@startuml j_right_F_t12
+participant C
+box "G"
+participant E
+participant F
+end box
+participant H
+C -> E : x
+note right of F
+word word word word word word word word word word word word
+end note
+@enduml

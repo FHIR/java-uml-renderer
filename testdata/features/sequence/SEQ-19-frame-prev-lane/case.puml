@@ -1,0 +1,153 @@
+@startuml a_over_d1
+participant "z" as Z
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnn" as B
+group g0
+A -> B : m
+note over A, B : s
+end
+@enduml
+@startuml a_over_d2
+participant "z" as Z
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnn" as B
+group g1
+group g0
+A -> B : m
+note over A, B : s
+end
+end
+@enduml
+@startuml a_over_d3
+participant "z" as Z
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnn" as B
+group g2
+group g1
+group g0
+A -> B : m
+note over A, B : s
+end
+end
+end
+@enduml
+@startuml b_left_d1
+participant "z" as Z
+participant "A" as A
+participant "B" as B
+group g0
+A -> B : m
+note left of A : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml b_left_d2
+participant "z" as Z
+participant "A" as A
+participant "B" as B
+group g1
+group g0
+A -> B : m
+note left of A : 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml b_left_d3
+participant "z" as Z
+participant "A" as A
+participant "B" as B
+group g2
+group g1
+group g0
+A -> B : m
+note left of A : 0123456789 0123456789 0123456789
+end
+end
+end
+@enduml
+@startuml c_right_d1
+participant "A" as A
+participant "B" as B
+participant "y" as Y
+group g0
+A -> B : m
+note right of B : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml c_right_d2
+participant "A" as A
+participant "B" as B
+participant "y" as Y
+group g1
+group g0
+A -> B : m
+note right of B : 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml c_right_d3
+participant "A" as A
+participant "B" as B
+participant "y" as Y
+group g2
+group g1
+group g0
+A -> B : m
+note right of B : 0123456789 0123456789 0123456789
+end
+end
+end
+@enduml
+@startuml d_single_d1
+participant "z" as Z
+participant "A" as A
+participant "y" as Y
+group g0
+A -> A : m
+note over A : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml d_single_d2
+participant "z" as Z
+participant "A" as A
+participant "y" as Y
+group g1
+group g0
+A -> A : m
+note over A : 0123456789 0123456789 0123456789
+end
+end
+@enduml
+@startuml d_single_d3
+participant "z" as Z
+participant "A" as A
+participant "y" as Y
+group g2
+group g1
+group g0
+A -> A : m
+note over A : 0123456789 0123456789 0123456789
+end
+end
+end
+@enduml
+@startuml e_left_nf
+participant "z" as Z
+participant "A" as A
+participant "B" as B
+A -> B : m
+note left of A : 0123456789 0123456789 0123456789
+@enduml
+@startuml e_right_nf
+participant "A" as A
+participant "B" as B
+participant "y" as Y
+A -> B : m
+note right of B : 0123456789 0123456789 0123456789
+@enduml
+@startuml e_single_nf
+participant "z" as Z
+participant "A" as A
+participant "y" as Y
+A -> A : m
+note over A : 0123456789 0123456789 0123456789
+@enduml

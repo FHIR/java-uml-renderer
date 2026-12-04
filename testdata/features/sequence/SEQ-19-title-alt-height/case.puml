@@ -1,0 +1,257 @@
+@startuml t_none
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_none
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_part14
+skinparam ActorFontSize 14
+skinparam ParticipantFontSize 14
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_part14
+skinparam ActorFontSize 14
+skinparam ParticipantFontSize 14
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_part14b
+skinparam ActorFontSize 14
+skinparam ParticipantFontSize 14
+skinparam ActorFontStyle bold
+skinparam ParticipantFontStyle bold
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_part14b
+skinparam ActorFontSize 14
+skinparam ParticipantFontSize 14
+skinparam ActorFontStyle bold
+skinparam ParticipantFontStyle bold
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_arrow12
+skinparam ArrowFontSize 12
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_arrow12
+skinparam ArrowFontSize 12
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_arrow12f
+skinparam ArrowFontSize 12
+skinparam ArrowFont Open Sans
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_arrow12f
+skinparam ArrowFontSize 12
+skinparam ArrowFont Open Sans
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_grp12
+skinparam sequence {
+GroupHeaderFontSize 12
+GroupFontSize 12
+}
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_grp12
+skinparam sequence {
+GroupHeaderFontSize 12
+GroupFontSize 12
+}
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_titleb
+skinparam TitleFontStyle bold
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_titleb
+skinparam TitleFontStyle bold
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_deffont
+skinparam defaultFontName Source Sans Pro
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_deffont
+skinparam defaultFontName Source Sans Pro
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml t_hide
+hide footbox
+title T
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml
+@startuml n_hide
+hide footbox
+actor "PW" as PW
+actor "Clerk" as C
+participant App
+PW -> C: one
+alt no
+C -> App: two
+else yes
+App -> C: three
+end
+C -> PW: four
+@enduml

@@ -1,0 +1,240 @@
+@startuml a_k2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g
+P1 -> P2 : m
+note over P1, P2 : s
+end
+@enduml
+@startuml a_k3
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml a_k4
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml a_k5
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+group g
+P1 -> P2 : m
+note over P1, P5 : s
+end
+@enduml
+@startuml a_k6
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "m" as P5
+participant "nnnnnnnnnnnnnnnnnnnn" as P6
+group g
+P1 -> P2 : m
+note over P1, P6 : s
+end
+@enduml
+@startuml b_k3
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml b_k4
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml b_k5
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+group g
+P1 -> P2 : m
+note over P1, P5 : s
+end
+@enduml
+@startuml b_k6
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+participant "nnnnnnnnnnnnnnnnnnnn" as P6
+group g
+P1 -> P2 : m
+note over P1, P6 : s
+end
+@enduml
+@startuml c_k2
+participant "z" as Z
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g
+P1 -> P2 : m
+note over P1, P2 : s
+end
+@enduml
+@startuml c_k3
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml c_k4
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml c_k5
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+group g
+P1 -> P2 : m
+note over P1, P5 : s
+end
+@enduml
+@startuml d_k2
+participant "zzzzzzzzzzzzzzzzzzzz" as Z
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+group g
+P1 -> P2 : m
+note over P1, P2 : s
+end
+@enduml
+@startuml d_k3
+participant "zzzzzzzzzzzzzzzzzzzz" as Z
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+group g
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml d_k4
+participant "zzzzzzzzzzzzzzzzzzzz" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml d_k5
+participant "zzzzzzzzzzzzzzzzzzzz" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+group g
+P1 -> P2 : m
+note over P1, P5 : s
+end
+@enduml
+@startuml e_nf_k2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+P1 -> P2 : m
+note over P1, P2 : s
+@enduml
+@startuml e_nf_k3
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+P1 -> P2 : m
+note over P1, P3 : s
+@enduml
+@startuml e_nf_k4
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+P1 -> P2 : m
+note over P1, P4 : s
+@enduml
+@startuml e_nf_k5
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+P1 -> P2 : m
+note over P1, P5 : s
+@enduml
+@startuml f_nf_k2
+participant "z" as Z
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+P1 -> P2 : m
+note over P1, P2 : s
+@enduml
+@startuml f_nf_k3
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "nnnnnnnnnnnnnnnnnnnn" as P3
+P1 -> P2 : m
+note over P1, P3 : s
+@enduml
+@startuml f_nf_k4
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+P1 -> P2 : m
+note over P1, P4 : s
+@enduml
+@startuml f_nf_k5
+participant "z" as Z
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "m" as P4
+participant "nnnnnnnnnnnnnnnnnnnn" as P5
+P1 -> P2 : m
+note over P1, P5 : s
+@enduml

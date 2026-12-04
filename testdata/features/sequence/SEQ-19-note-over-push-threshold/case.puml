@@ -1,0 +1,90 @@
+@startuml d_10
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_14
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_18
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_22
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_26
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_30
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_34
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_38
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml
+@startuml d_42
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P2 -> P3 : mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+note over P1, P4 : s
+end
+@enduml

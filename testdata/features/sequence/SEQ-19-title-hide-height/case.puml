@@ -1,0 +1,459 @@
+@startuml h1_plain_1
+hide footbox
+title T
+participant A
+participant B
+A -> B : m0
+@enduml
+@startuml h1_plain_2
+hide footbox
+title T
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+@enduml
+@startuml h1_plain_3
+hide footbox
+title T
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+A -> B : m2
+@enduml
+@startuml h1_alt_1
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+end
+@enduml
+@startuml h1_alt_2
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h1_alt_3
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h1_altelse_1
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+else b
+A -> B : m0
+end
+@enduml
+@startuml h1_altelse_2
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+else b
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h1_altelse_3
+hide footbox
+title T
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+else b
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h1_loop_1
+hide footbox
+title T
+participant A
+participant B
+loop 3
+A -> B : m0
+end
+@enduml
+@startuml h1_loop_2
+hide footbox
+title T
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h1_loop_3
+hide footbox
+title T
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h1_group_1
+hide footbox
+title T
+participant A
+participant B
+group g
+A -> B : m0
+end
+@enduml
+@startuml h1_group_2
+hide footbox
+title T
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h1_group_3
+hide footbox
+title T
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h2_plain_1
+hide footbox
+title T\nU
+participant A
+participant B
+A -> B : m0
+@enduml
+@startuml h2_plain_2
+hide footbox
+title T\nU
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+@enduml
+@startuml h2_plain_3
+hide footbox
+title T\nU
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+A -> B : m2
+@enduml
+@startuml h2_alt_1
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+end
+@enduml
+@startuml h2_alt_2
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h2_alt_3
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h2_altelse_1
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+else b
+A -> B : m0
+end
+@enduml
+@startuml h2_altelse_2
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+else b
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h2_altelse_3
+hide footbox
+title T\nU
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+else b
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h2_loop_1
+hide footbox
+title T\nU
+participant A
+participant B
+loop 3
+A -> B : m0
+end
+@enduml
+@startuml h2_loop_2
+hide footbox
+title T\nU
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h2_loop_3
+hide footbox
+title T\nU
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h2_group_1
+hide footbox
+title T\nU
+participant A
+participant B
+group g
+A -> B : m0
+end
+@enduml
+@startuml h2_group_2
+hide footbox
+title T\nU
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h2_group_3
+hide footbox
+title T\nU
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h3_plain_1
+hide footbox
+title T\nU\nV
+participant A
+participant B
+A -> B : m0
+@enduml
+@startuml h3_plain_2
+hide footbox
+title T\nU\nV
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+@enduml
+@startuml h3_plain_3
+hide footbox
+title T\nU\nV
+participant A
+participant B
+A -> B : m0
+A -> B : m1
+A -> B : m2
+@enduml
+@startuml h3_alt_1
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+end
+@enduml
+@startuml h3_alt_2
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h3_alt_3
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h3_altelse_1
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+else b
+A -> B : m0
+end
+@enduml
+@startuml h3_altelse_2
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+else b
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h3_altelse_3
+hide footbox
+title T\nU\nV
+participant A
+participant B
+alt a
+A -> B : m0
+A -> B : m1
+A -> B : m2
+else b
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h3_loop_1
+hide footbox
+title T\nU\nV
+participant A
+participant B
+loop 3
+A -> B : m0
+end
+@enduml
+@startuml h3_loop_2
+hide footbox
+title T\nU\nV
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h3_loop_3
+hide footbox
+title T\nU\nV
+participant A
+participant B
+loop 3
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml
+@startuml h3_group_1
+hide footbox
+title T\nU\nV
+participant A
+participant B
+group g
+A -> B : m0
+end
+@enduml
+@startuml h3_group_2
+hide footbox
+title T\nU\nV
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+end
+@enduml
+@startuml h3_group_3
+hide footbox
+title T\nU\nV
+participant A
+participant B
+group g
+A -> B : m0
+A -> B : m1
+A -> B : m2
+end
+@enduml

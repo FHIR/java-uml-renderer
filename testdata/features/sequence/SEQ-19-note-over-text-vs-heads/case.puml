@@ -1,0 +1,126 @@
+@startuml nf_t01
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789
+@enduml
+@startuml nf_t02
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789
+@enduml
+@startuml nf_t03
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_t04
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_t05
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_t06
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_t08
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml fr_t01
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789
+end
+@enduml
+@startuml fr_t02
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789
+end
+@enduml
+@startuml fr_t03
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_t04
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_t05
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_t06
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_t08
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml nf_twoline
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : m
+note over A, B : 0123456789 0123456789\n0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_wide_label
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+A -> B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 
+note over A, B : s
+@enduml
+@startuml fr_twoline
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : m
+note over A, B : 0123456789 0123456789\n0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_wide_label
+participant "A" as A
+participant "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" as B
+group g
+A -> B : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 
+note over A, B : s
+end
+@enduml

@@ -1,0 +1,240 @@
+@startuml np_msg1
+participant A
+participant B
+participant C
+A -> B : line
+B -> C : y
+@enduml
+@startuml np_par1
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml np_msg2
+participant A
+participant B
+participant C
+A -> B : line\nline
+B -> C : y
+@enduml
+@startuml np_par2
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml np_msg3
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+B -> C : y
+@enduml
+@startuml np_par3
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml na_msg1
+autonumber
+participant A
+participant B
+participant C
+A -> B : line
+B -> C : y
+@enduml
+@startuml na_par1
+autonumber
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml na_msg2
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline
+B -> C : y
+@enduml
+@startuml na_par2
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml na_msg3
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+B -> C : y
+@enduml
+@startuml na_par3
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml zp_msg1
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line
+B -> C : y
+@enduml
+@startuml zp_par1
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml zp_msg2
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line\nline
+B -> C : y
+@enduml
+@startuml zp_par2
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml zp_msg3
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+B -> C : y
+@enduml
+@startuml zp_par3
+!pragma teoz true
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml za_msg1
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line
+B -> C : y
+@enduml
+@startuml za_par1
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml za_msg2
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline
+B -> C : y
+@enduml
+@startuml za_par2
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml
+@startuml za_msg3
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+B -> C : y
+@enduml
+@startuml za_par3
+!pragma teoz true
+autonumber
+participant A
+participant B
+participant C
+A -> B : line\nline\nline
+& note over C
+hi
+there
+end note
+B -> C : y
+@enduml

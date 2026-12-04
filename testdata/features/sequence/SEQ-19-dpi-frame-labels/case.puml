@@ -1,0 +1,205 @@
+@startuml ref_d96
+skinparam dpi 96
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml alt_d96
+skinparam dpi 96
+participant A
+participant B
+participant C
+A -> B : x
+alt a
+B -> C : y
+else b
+C -> B : z
+end
+@enduml
+@startuml note_d96
+skinparam dpi 96
+participant A
+participant B
+participant C
+A -> B : x
+note over A : hello
+B -> C : y
+@enduml
+@startuml div_d96
+skinparam dpi 96
+participant A
+participant B
+participant C
+A -> B : x
+== split ==
+B -> C : y
+... d ...
+B -> C : y
+@enduml
+@startuml ref_d120
+skinparam dpi 120
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml alt_d120
+skinparam dpi 120
+participant A
+participant B
+participant C
+A -> B : x
+alt a
+B -> C : y
+else b
+C -> B : z
+end
+@enduml
+@startuml note_d120
+skinparam dpi 120
+participant A
+participant B
+participant C
+A -> B : x
+note over A : hello
+B -> C : y
+@enduml
+@startuml div_d120
+skinparam dpi 120
+participant A
+participant B
+participant C
+A -> B : x
+== split ==
+B -> C : y
+... d ...
+B -> C : y
+@enduml
+@startuml ref_d150
+skinparam dpi 150
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml alt_d150
+skinparam dpi 150
+participant A
+participant B
+participant C
+A -> B : x
+alt a
+B -> C : y
+else b
+C -> B : z
+end
+@enduml
+@startuml note_d150
+skinparam dpi 150
+participant A
+participant B
+participant C
+A -> B : x
+note over A : hello
+B -> C : y
+@enduml
+@startuml div_d150
+skinparam dpi 150
+participant A
+participant B
+participant C
+A -> B : x
+== split ==
+B -> C : y
+... d ...
+B -> C : y
+@enduml
+@startuml ref_d200
+skinparam dpi 200
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml alt_d200
+skinparam dpi 200
+participant A
+participant B
+participant C
+A -> B : x
+alt a
+B -> C : y
+else b
+C -> B : z
+end
+@enduml
+@startuml note_d200
+skinparam dpi 200
+participant A
+participant B
+participant C
+A -> B : x
+note over A : hello
+B -> C : y
+@enduml
+@startuml div_d200
+skinparam dpi 200
+participant A
+participant B
+participant C
+A -> B : x
+== split ==
+B -> C : y
+... d ...
+B -> C : y
+@enduml
+@startuml ref_d300
+skinparam dpi 300
+participant A
+participant B
+participant C
+A -> B : x
+ref over A, B : See thing
+B -> C : y
+@enduml
+@startuml alt_d300
+skinparam dpi 300
+participant A
+participant B
+participant C
+A -> B : x
+alt a
+B -> C : y
+else b
+C -> B : z
+end
+@enduml
+@startuml note_d300
+skinparam dpi 300
+participant A
+participant B
+participant C
+A -> B : x
+note over A : hello
+B -> C : y
+@enduml
+@startuml div_d300
+skinparam dpi 300
+participant A
+participant B
+participant C
+A -> B : x
+== split ==
+B -> C : y
+... d ...
+B -> C : y
+@enduml

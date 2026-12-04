@@ -1,0 +1,198 @@
+@startuml nf_L01_t03
+participant "l" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L01_t06
+participant "l" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L01_t10
+participant "l" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L15_t03
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L15_t06
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L15_t10
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L30_t03
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L30_t06
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_L30_t10
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_R15_t06
+participant "L" as L
+participant "X" as X
+participant "rrrrrrrrrrrrrrr" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml nf_R30_t06
+participant "L" as L
+participant "X" as X
+participant "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" as R
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+@enduml
+@startuml fr_L01_t03
+participant "l" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L01_t06
+participant "l" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L01_t10
+participant "l" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L15_t03
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L15_t06
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L15_t10
+participant "lllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L30_t03
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L30_t06
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_L30_t10
+participant "llllllllllllllllllllllllllllll" as L
+participant "X" as X
+participant "R" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_R15_t06
+participant "L" as L
+participant "X" as X
+participant "rrrrrrrrrrrrrrr" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml
+@startuml fr_R30_t06
+participant "L" as L
+participant "X" as X
+participant "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" as R
+group g
+L -> X : m
+X -> R : m
+note over X : 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789
+end
+@enduml

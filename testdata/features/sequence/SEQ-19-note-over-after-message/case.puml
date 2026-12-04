@@ -1,0 +1,79 @@
+@startuml x0_note_last
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : y
+note over P1, P4 : s
+end
+@enduml
+@startuml x1_msg_after
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : y
+note over P1, P4 : s
+P4 -> P2 : z
+end
+@enduml
+@startuml x2_msg_after_other
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : y
+note over P1, P4 : s
+P3 -> P2 : z
+end
+@enduml
+@startuml x3_msg_before_only
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+P2 -> P4 : y
+P4 -> P2 : z
+note over P1, P4 : s
+end
+@enduml
+@startuml x4_msg_after_nf
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+P3 -> P2 : x
+P2 -> P4 : y
+note over P1, P4 : s
+P4 -> P2 : z
+@enduml
+@startuml x5_after_self
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+note over P1, P4 : s
+P2 -> P2 : z
+end
+@enduml
+@startuml x6_after_msg_first_lane
+actor "User" as P1
+participant "User Agent" as P2
+participant "Authorization Client" as P3
+participant "Authorization Server" as P4
+group g
+P3 -> P2 : x
+note over P1, P4 : s
+P1 -> P2 : z
+end
+@enduml

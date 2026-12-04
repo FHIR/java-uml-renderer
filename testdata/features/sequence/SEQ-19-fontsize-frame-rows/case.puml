@@ -1,0 +1,138 @@
+@startuml f13_loop2_self
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> a: Prepare
+end
+@enduml
+@startuml f13_loop1_self
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> a: Prepare
+end
+@enduml
+@startuml f13_loop2_msg
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> b: Prepare
+end
+@enduml
+@startuml f13_loop1_msg
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> b: Prepare
+end
+@enduml
+@startuml f13_nofrm_self
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> a: Prepare
+b -> b: Prepare
+@enduml
+@startuml f13_nofrm_msg
+skinparam defaultFontSize 13
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> b: Prepare
+b -> a: Prepare
+@enduml
+@startuml f18_loop2_self
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> a: Prepare
+end
+@enduml
+@startuml f18_loop1_self
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> a: Prepare
+end
+@enduml
+@startuml f18_loop2_msg
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> b: Prepare
+end
+@enduml
+@startuml f18_loop1_msg
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> b: Prepare
+end
+@enduml
+@startuml f18_nofrm_self
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> a: Prepare
+b -> b: Prepare
+@enduml
+@startuml f18_nofrm_msg
+skinparam defaultFontSize 18
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> b: Prepare
+b -> a: Prepare
+@enduml
+@startuml f24_loop2_self
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> a: Prepare
+end
+@enduml
+@startuml f24_loop1_self
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> a: Prepare
+end
+@enduml
+@startuml f24_loop2_msg
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no Request resources returned in\n Apply Guideline Response
+a -> b: Prepare
+end
+@enduml
+@startuml f24_loop1_msg
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+loop until no
+a -> b: Prepare
+end
+@enduml
+@startuml f24_nofrm_self
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> a: Prepare
+b -> b: Prepare
+@enduml
+@startuml f24_nofrm_msg
+skinparam defaultFontSize 24
+participant "Guideline Performer" as a
+participant "Guideline Engine" as b
+a -> b: Prepare
+b -> a: Prepare
+@enduml

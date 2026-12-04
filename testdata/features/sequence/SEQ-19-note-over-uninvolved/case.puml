@@ -1,0 +1,95 @@
+@startuml a_msg1_2
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml a_msg2_3
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P2 -> P3 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml a_msg3_4
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P3 -> P4 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml a_msg2_4
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P2 -> P4 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml a_msg1_4
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P4 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml b_nf_msg2_3
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+P2 -> P3 : m
+note over P1, P4 : s
+@enduml
+@startuml b_nf_msg1_2
+participant "A" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+P1 -> P2 : m
+note over P1, P4 : s
+@enduml
+@startuml c_actor
+actor "User" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P2 -> P3 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml c_actor_msg1
+actor "User" as P1
+participant "m" as P2
+participant "m" as P3
+participant "nnnnnnnnnnnnnnnnnnnn" as P4
+group g
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml d_msg34_k2
+participant "A" as P1
+participant "nnnnnnnnnnnnnnnnnnnn" as P2
+participant "m" as P3
+group g
+P2 -> P3 : m
+note over P1, P2 : s
+end
+@enduml
