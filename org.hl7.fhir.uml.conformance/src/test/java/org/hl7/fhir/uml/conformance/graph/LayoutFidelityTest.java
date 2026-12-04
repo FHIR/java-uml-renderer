@@ -55,7 +55,8 @@ import org.junit.jupiter.api.Test;
  * Fidelity of the layout engine against the stored official output of the layout, class and object probes, judged by
  * the graph invariants of graph-layout.md section 13 the way decision 0003 sets the graph-family T2 bar: our drawing
  * may not break an invariant that the official drawing keeps. Node, label and cluster-title sizes are taken from the
- * official SVG, so only the layout differs. The oracle is never run.
+ * official SVG, so only the layout differs. The oracle is never run. A block with a statement the reduced reader does
+ * not know (a note on a link among them) is skipped and counted.
  */
 class LayoutFidelityTest {
 
@@ -371,6 +372,11 @@ class LayoutFidelityTest {
     long clean = all.stream().filter(o -> o.violations().isEmpty()).count();
     System.out.printf("layout fidelity: %d probe blocks checked, %d clean, %d skipped; new violations by invariant %s%n",
         all.size(), clean, skipped.size(), byInvariant);
+    // the reduced probe reader has no statement for a note on a link (its size and place come from the renderer's own
+    // note box), so those blocks are not judged here: the renderer-level checks of the LAY-26 feature cases and the
+    // unit tests of decision 1337 cover them; the count is printed so the skipped part stays visible (round 3 review)
+    long noteOnLink = skipped.stream().filter(x -> x.startsWith("LAY-26-note-on-link/")).count();
+    System.out.printf("  of the skipped blocks, %d are note-on-link blocks (LAY-26)%n", noteOnLink);
     failures.forEach(f -> System.out.println("  " + f));
     if (System.getProperty("fidelity.pending") != null) {
       long pending = all.stream().filter(o -> PENDING.stream().anyMatch(o.id()::startsWith)).count();

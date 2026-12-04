@@ -56,6 +56,16 @@ def totals(cases):
     return t
 
 
+def rendered_tiers(cases):
+    """The tier counts of the files that produced an image: the image-free error files pass the tiers vacuously
+    (exceptions.md), so a release-bar figure is read from here, not from the totals."""
+    drawn = [c for c in cases.values() if c["rendered"]]
+    t = {"rendered": len(drawn)}
+    for k in TIERS:
+        t[k] = sum(1 for c in drawn if c[k])
+    return t
+
+
 def exception_keys():
     keys = set()
     if os.path.isfile(EXCEPTIONS):
@@ -101,6 +111,7 @@ def main():
     problems += ["not scored and not an exception: " + k for k in uncovered]
 
     print("union: %s" % totals(cases))
+    print("union, files that produced an image only: %s" % rendered_tiers(cases))
     print("baseline header: %s ; baseline cases: %s" % (base["totals"], totals(base["cases"])))
     print("exceptions listed: %d" % len(allowed))
     for p in problems + ratchet:
