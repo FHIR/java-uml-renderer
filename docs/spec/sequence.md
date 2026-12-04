@@ -1123,3 +1123,37 @@ delays, activations or a note inside a nested box stack).
 - `channel-websocket` (label offset on a `x -> x` self message across two lanes), dicom_sr (20 px at the end of nested boxes),
   `ex6` order flips, ELGA 8 px in height and `3_02` were not probed (D15: not worth another grid before the ranked
   fixes land).
+
+### 19.13 Result of the implementation and corrections (decision 1340)
+
+Built from 19.2 to 19.9. The corpus sequence T2 count went from 713 to 733 of 761 (T0 and T1 stay 761 of 761), the
+rule-based family from 833 to 853 of 900 (bar 855, **2 short**). Corrections found while implementing:
+
+- **19.3, who gets the rule-4 clearance.** The relative clearance (the frame edge keeps its distance from the note, 25 per
+  enclosing frame) applies only to a note that is the frame's leftmost (`minIndex` = its first lane) or rightmost
+  (`maxIndex` = its last lane) member. A note that merely sits in the frame, or a framed leftmost note at a lane after
+  the first, takes no push from its left need; applying the clearance to every note regressed about 40 corpus files.
+- **19.3, reversed notes.** A `note over` whose lanes are written right to left (`note over C, A`) keeps the strict natural
+  threshold for the push; the heads item uses the actual lane positions, `W0` only bounds the push.
+- **19.3, a multi-note frame** clamps its left term to `13 + 19 * level` when a `note over` several lanes is inside.
+- **19.5, box values.** Clearances 15, 20.0, 24, 25 and 26.1 as probed; a note at the right end of a box ends 9.75 before
+  the box edge (`x2 = note right + 9.75`, only when the note's last lane is the box's last); a left note or the left pull
+  of a box applies only when the note's first lane is the box's first.
+- **19.5, a left note on the lane after a box** sits 25 right of the box's last head (not the head's centre).
+- **Right notes in frames:** the gap tail is `30.5 + 25 * outerEnds`, where `outerEnds` counts the enclosing frames that
+  end at that lane (23.5 after a self loop), not 25 per level.
+- **19.6.** The canvas is `ceil(shiftY + unrounded body height)` for a sequence diagram; the body's rounded height plus the
+  furniture is 1 high for a title or a legend. A test body must carry its unrounded height.
+- **19.7.** The `ref` tab label baseline is 14.57 below the tab top (was 13.2).
+- **19.9.** Above font size 14 the message label rise is `4.742 + 0.208 * (size - 13)`.
+- **New: multi-line box titles are left aligned.** The lines of a `box "a\nb"` title share one x; the block is centred on
+  its widest line (SEQ-27-box f, corpus Zorgviewer-seq-1-viplive: both lines at 266.589).
+
+Still failing (28 of 761), grouped by cause: teoz `?->` rows (`payload-comparison`, 481 px wide), nuts `sequence-diagram-pull`
+x3 and `NutsXzorgviewer` (box title and lane x 10 to 19 off), `Security-Design-seq` (54 y shift), cqf-measures
+`data-element-submission` x2 and `payer-provider-scenario` (G4), aphl-chronic `surveillance-workflow` x2 (G1s, canvas width
+64 px), `QRPH.CCG` `image7` and `image8`, `multi_app`, `push-processflow`, PIXm `uc_3`, `usecase2-processflow`,
+`imaging_service_request_workflow`, `dicom_sr`, `ex6`, `ELGA write_summary_list_error`, `channel-websocket`, `3_02_write_tcu`,
+hl7-be `usecase-dispense-1` and `-2`, `pharm-supply usecase-5-diagram1`, `vadi2 workflow-with-moh`, `patient-correction
+actor-sequence`, nuts `indexed-pull`. These need a second probe round (D15: no cause that did not move the scorecard after
+two attempts was kept in the code).
