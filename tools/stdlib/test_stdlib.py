@@ -231,6 +231,15 @@ class MaterialTest(unittest.TestCase):
         with self.assertRaises(C.StdlibError):
             G.community_name("3d-rotation.svg")
 
+    def test_community_authors(self):
+        import gen_material as G
+        meta = b'[{"name": "a-b", "author": "Google"}, {"name": "c", "author": "Austin Andrews"}]'
+        got = G.community_authors(meta, ["a_b", "c", "d"])
+        self.assertEqual(got["google"], ["a_b"])
+        self.assertEqual(got["counts"], {"(not in meta.json)": 1, "Austin Andrews": 1, "Google": 1})
+        with self.assertRaises(C.StdlibError):
+            G.community_authors(b"{", [])
+
     def test_checkouts_match_committed_resources(self):
         import gen_material as G
         com = os.environ.get(G.COMMUNITY_ENV) or G.COMMUNITY_DEFAULT

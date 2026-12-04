@@ -19,6 +19,7 @@ Writes:
 Usage: see tools/stdlib/README.md. Standard library only. Output is byte-identical on rerun. Every icon is on the
 24-unit grid. An icon the generator cannot convert exactly stops the run.
 """
+import json
 import os
 import re
 import sys
@@ -155,6 +156,27 @@ def community_name(file_name):
     return n
 
 
+def community_authors(meta_bytes, names):
+    """The upstream `author` field of each drawn community icon, from the pinned `meta.json` (decision 1368 item 11):
+    returns {"source", "counts": {author: n}, "google": [names whose author is Google]}. A record of the upstream
+    metadata only; the licence classification is the owners' (THIRD-PARTY-NOTICES.md)."""
+    try:
+        meta = json.loads(meta_bytes.decode("utf-8"))
+    except ValueError as e:
+        raise C.StdlibError("meta.json does not parse: %s" % e)
+    by = {}
+    for m in meta:
+        by[str(m.get("name", "")).replace("-", "_")] = str(m.get("author") or "")
+    counts, google = {}, []
+    for n in names:
+        a = by.get(n, "(not in meta.json)")
+        counts[a] = counts.get(a, 0) + 1
+        if a == "Google":
+            google.append(n)
+    return {"source": "meta.json at the pinned commit, field `author`, of the icons drawn from the community set",
+            "counts": dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))), "google": sorted(google)}
+
+
 # ---------------------------------------------------------------- build
 
 def _license_block(checkout, commit, spdx, extra):
@@ -234,6 +256,7 @@ def build(community, google):
         "sources": com_sources,
         "icons": com_used,
         "icon_count": len(com_used),
+        "upstream_author": community_authors(C.blob_bytes(community, COMMUNITY_COMMIT, "meta.json"), com_used),
         "name_count": len(com),
         "outputs": {res_key: res_sha},
     }
@@ -274,7 +297,7 @@ def main():
             "--sparse %s %s && git -C %s sparse-checkout set --no-cone '/LICENSE' '/README.md' "
             "'/src/*/*/materialicons/24px.svg' && git -C %s checkout %s"
             % (google, GOOGLE_URL, google, google, google, GOOGLE_COMMIT))
-    C.verify_checkout(community, COMMUNITY_COMMIT, ["svg", LICENSE_FILE])
+    C.verify_checkout(community, COMMUNITY_COMMIT, ["svg", LICENSE_FILE, "meta.json"])
     C.verify_checkout(google, GOOGLE_COMMIT, ["src", LICENSE_FILE])
     resource, com_lock, google_lock = build(community, google)
     outputs = ((RESOURCE_PATH, resource), (LOCK_COMMUNITY, com_lock), (LOCK_GOOGLE, google_lock))

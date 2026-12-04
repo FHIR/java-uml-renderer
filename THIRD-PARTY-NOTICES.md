@@ -262,7 +262,10 @@ file, which has no final newline, `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4a
 
 Icons from https://github.com/Templarian/MaterialDesign-SVG, tag `v2.1.19` (commit `78b94a6f95896c0f618b888f95d5cfd6b3e94b5e`),
 `svg/*.svg`, converted to the resource format by the generator `tools/stdlib/gen_material.py` (modified: path data only). The brand logos in the set remain the marks of
-their owners. Licence text reproduced verbatim from the repository `LICENSE` at that commit (SHA-256
+their owners. The upstream `meta.json` at that commit names `Google` in the `author` field of 485 of the 1,764 icons bundled
+from this set (read from the pinned checkout by `gen_material.py`; the names are listed under `upstream_author.google` in
+`tools/stdlib/lock/material-community.lock.json`; decision 1368); the Apache-2.0 text of the Google set is reproduced in the
+section above. Licence text reproduced verbatim from the repository `LICENSE` at that commit (SHA-256
 `3d3124173572322b4dd2d04a1895e2b20079e473e40bc837189c43f0a5f271ec`):
 
 ```
