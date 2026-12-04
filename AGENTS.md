@@ -413,50 +413,61 @@ An exploration carries no `Issue` binding.
 
 ### Subagent model policy
 
-Every `dev-*` skill reads this policy before dispatch. Each fanning-out
-skill classifies its roles by task and by **reasoning** / **mechanical**
-tier. **An absent or unreadable policy means `uniform`.** Resolve
-assignments with the installed skills' shared
-`dev-plan\references\model-assignment.md` contract; missing explicit
-assignments or unavailable capabilities block dispatch, not fall back.
+Every `dev-*` skill reads this policy before dispatch. The rules below are
+authoritative: route by activity, not file type (an engineering plan in
+Markdown is engineering). They apply to primary and delegated work and
+override skill defaults, including the role-table resolution in the
+skills' shared `model-assignment.md` contract.
+
+| Task | Model |
+|-|-|
+| Engineering: architecture, planning, implementation, debugging, tests | **Either Opus 5.5 or Sol 6.2** (`claude-opus-5-5` / `codex:gpt-6.2-sol`), one per task |
+| Documentation: authoring, editing, doc exploration | **Opus 5.5** (`claude-opus-5-5`) |
+| Review: code, plans, architecture, tests, docs | **Both Sol 6.2 and Opus 5.5**, as independent passes |
+| Other: mechanical execution, orchestration | Any suitable model |
+
+Engineering assignment:
+
+- The orchestrator assigns each task to exactly one model and records the
+  choice.
+- Split work between the models to run independent tasks in parallel. Run
+  them in parallel only when owned paths and shared types don't overlap;
+  otherwise serialize.
+- Fix rounds stay with the implementing model unless it is stuck; record
+  any reassignment and why.
+- Briefs state the required behavior explicitly. Never offer a refusal or
+  removal fallback for behavior that already works on the main development
+  branch.
+
+Review:
+
+- Every review, however small, gets independent passes from both models
+  over the same scope before findings are combined. One model in two roles
+  doesn't count.
+- Each review pass runs in a fresh context with no shared history with the
+  implementing session, whichever model implemented.
+
+Dispatch:
+
+- Pass model IDs explicitly at dispatch; don't pin `model:` in skill or
+  agent definitions.
+- Dispatch GPT models (including Sol 6.2) through the Codex provider:
+  `codex:gpt-6.2-sol` is provider `codex`, model `gpt-6.2-sol`, dispatched
+  cross-provider through T3 Code's `delegate_task`. Claude models run on
+  the `claudeAgent` provider.
+- If a required model is unavailable, report it and get an explicit
+  exception; never silently substitute.
+- A user override applies only to its stated scope and doesn't change this
+  policy.
+- Configuration cannot change a running caller: work already in progress
+  keeps its assignment; launch new owners with the selection above and
+  report a mismatch rather than pretending to switch.
+- Preserve concurrency and total-child budgets; count each review-model
+  invocation and recheck.
+
+Portable-skill fallback (used only when nothing above applies):
 
 | Setting | Value |
 |-|-|
-| Policy | role-based |
+| Policy | uniform |
 | Mechanical-tier model | n/a |
-
-- **`uniform`** — every sub-agent runs the spawning agent's model
-  configuration, whatever its role.
-- **`tiered`** — a sub-agent in a **reasoning** role runs the spawning
-  agent's configuration; a sub-agent in a **mechanical** role runs the
-  recorded mechanical-tier model.
-- **`role-based`** (alias **`role`**) — use the confirmed role assignments
-  below. Match the specific task role first, then its engineering or
-  documentation domain, then `default`. Multiple review models each
-  independently cover every required review track.
-- **`auto`** — use the harness's documented automatic-selection mechanism.
-  An omitted model field counts only if it requests auto, not inheritance.
-
-#### Role assignments
-
-| Role | Selection |
-|-|-|
-| orchestration | claude-sonnet-5-5 |
-| planning | claude-opus-5-5 |
-| review | claude-opus-5-5, codex:gpt-6.2-sol |
-| engineering | claude-sonnet-5-5 |
-| documentation | claude-sonnet-5-5 |
-| discovery | claude-haiku-5-5 |
-| verification | claude-haiku-5-5 |
-| default | claude-opus-5-5 |
-
-`codex:gpt-6.2-sol` is provider `codex`, model `gpt-6.2-sol` (dispatched
-cross-provider through T3 Code's `delegate_task`); the Claude models run on
-the `claudeAgent` provider. Judging between approaches has no row and
-resolves to `default`.
-
-Keep model IDs here, never in portable skills or agent front matter.
-Preserve concurrency and total-child budgets; count each review-model
-invocation and recheck. An assignment cannot change a running caller:
-launch the orchestrator or other in-process owner with the selected
-configuration, and report a mismatch rather than pretending to switch.
