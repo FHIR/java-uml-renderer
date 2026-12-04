@@ -637,3 +637,11 @@ actions. The probes are stored with official output (lane widths of `p4`, `p5`, 
 
 Expected activity files gained by the next implementation session from this round: **0 with confidence**; 19.2 and 19.3 may each move a file once the nested placement is
 implemented, but neither has a fitted number.
+
+### 19.7 Implementation round (decision 1357): nothing pinned, nothing built
+
+One attempt per cause on the stored probes, no code change. `ACT-03-nested-if-else-rows` `v-a`: the else branch of the outer `if` is 19.5 right of ours and its nested `if` row sits 15 lower
+than ours (`D?` 228.4 against 213.4) when **both** branches hold a nested `if` and the else branch has two actions before it; `v-b` (one action each side, identical branches) has the
+19.5 lane shift and no vertical gap, `v-c` and `v-d` (a nested `if` in the else branch only) have an 11.5 lane shift and our existing +15 matches. So the +15 depends on both branches
+holding an `if` and on the action count, and the lane shift on the then branch's inner extent: two parameters that the probes do not separate. `ACT-03-elseif-three-else` (12 of 18
+images pass), `ACT-04-switch-in-if-gap` (2 of 9) and `ACT-08-split-lanes-in-branches` (0 of 5) stay as 19.1, 19.3 and 19.5 describe them. No corpus activity file moves (25 of 42).

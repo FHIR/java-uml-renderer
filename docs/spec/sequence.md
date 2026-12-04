@@ -1389,3 +1389,30 @@ Stored official output only; no `ours/` snapshots (this round did not build).
 | 7 | NutsXzorgviewer, Security-Design-seq, image7, image8, aphl-chronic x2, and the rest of 21.8 | 12 | not derived | 0 |
 
 Rules 1 to 5 are small and independent; implement each with its probe case as the test.
+
+## 22. Round 11 implementation: corrections to section 21 (decision 1357)
+
+Implementation session, stored official output only. Section 21 stands except for these points, which the probes and the corpus showed once the rules were built.
+
+1. **21.1 is direction dependent, not a flat 5.** The +5 is added for a message that goes **right** (`from < to`) when the destination lane has a bar open at the row. A message that
+   goes **left** needs 5 per open level of the destination (the arrow ends at the bar's right edge `lifeline + 5 L`), and an explicit `activate` after the message counts once. A
+   flat +5 broke `SEQ-12` n-5 and c-g3dest and three corpus files (`IUA_ActorDiagram_ITI-71`, `Request-Response_with_Ack_and_Gateways2`, `epd-find-all-vaccination-docs`).
+2. **21.2:** the "+5 for a bar that ended earlier" is `5 x` the highest level that **ended** on the sender's lane since the previous message on that lane (`Placed.Message.endedLevel`),
+   added to the 5 per open level. This explains `s-1`, `t-2`, `t-3` (one level ended: +5) and `SEQ-08` r-e, where a hand-opened self bar is answered by a `return` that belongs to
+   the message that went elsewhere.
+3. **21.3:** a circle at the **right** tail with no head (`E <-o C`) ends the shaft 5 short of the right edge, and a marker at a bar on the right shifts by `5 (L - 1)`. The head
+   decides the direction of an arrow with a head only at one end (`<-o` is a message from C to E, the parser's `forward` flag follows the head, not the tail). The cross tail adds
+   10 to the **label x only**, not to the lane gap (adding it to the gap put the lanes 10 px past the oracle).
+4. **21.4:** nested boxes that share their first or last lane add the padding once, as the widest, and share the minimum left edge.
+5. **21.5:** the empty frame also moves the first lane (`13 + 19 x level + head width / 2`); the canvas is `ceil(right + 19)`.
+6. **21.6:**
+   - The canvas margin of a right-hand note is **16.0 past the note's exact width** (`tw + 20`, plus `2 pad` for a `note` shape), not past the drawn width, which is rounded up. Using
+     the drawn width moved about 14 `of`-note snapshots by 1 px; the exact width is exact on all of them. A note after an `end` keeps 25.2.
+   - `note left:` with no `of` only shifts the whole diagram right (`shift = max(0, 15 + noteWidth + 6 - L)`); the older rule that pushed lane 1 by 36 + note width is gone.
+   - A note after an `end` is bound to the frame: right `frame.x2 + 5`, left note right edge `frame.x1 - 6`; y is `frame.y1 + 5`; it never moves `lastNoteTop`.
+7. **Still open after this round (D15):**
+   - **A note bound to an inner frame, inside an outer frame** (`cqf-measures data-element-submission`, both copies): the oracle's outer frame ends `note right edge + 30.4`
+     (ours `+ 14.4`, 16 short) and the **next lane** is `outer frame x2 + 9.0` further right (lane 2 at 1146.8 against ours 928.2, a gap of 920.08 against 701.44). The cause is
+     derived (a bound note is part of the enclosing frame, and the frame pushes the lane to its right, as the frame/lane term already does for other contents) but the +16 and the
+     lane push are one file's evidence. Not implemented: the lane push needs a second solve after the frames are measured.
+   - The imaging frame left edge (21.7): the probes did not show 32 against 23.6.
