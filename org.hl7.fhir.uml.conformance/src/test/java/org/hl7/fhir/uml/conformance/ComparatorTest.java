@@ -233,8 +233,13 @@ class ComparatorTest {
     assertEquals(-1, r.level());
     // The oracle fails and so do we: pass. The oracle fails and we draw something: fail.
     Path errors = Files.createTempDirectory(tmp, "errors");
-    Files.writeString(errors.resolve("result.json"), "{\"status\": \"error\", \"images\": []}");
+    Files.writeString(errors.resolve("result.json"),
+        "{\"status\": \"error\", \"images\": [], \"errors\": [{\"line\": 2, \"message\": \"m\"}]}");
     assertTrue(compare("broken", errors).t0());
+    // the oracle names line 2 and we record no errors list: T0 fails (decision 1368 item 5)
+    Path noList = Files.createTempDirectory(tmp, "nolist");
+    Files.writeString(noList.resolve("result.json"), "{\"status\": \"error\", \"images\": []}");
+    assertFalse(compare("broken", noList).t0());
     Path drew = Files.createTempDirectory(tmp, "drew");
     Files.writeString(drew.resolve("x.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>");
     assertFalse(compare("broken", drew).t0());

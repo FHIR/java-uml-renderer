@@ -43,7 +43,10 @@ import org.hl7.fhir.uml.conformance.Json;
  * <p>The scan is textual, over one {@code @start} to {@code @end} block: comment lines (a leading {@code '} and
  * {@code /' ... '/} blocks) are ignored, the last declaration of a block wins, and a relative {@code !include} of a
  * file next to the source is followed (depth 3) because the corpus has one diagram whose direction lives in its
- * include. Preprocessor conditionals and library includes are not evaluated.
+ * include. Preprocessor conditionals and library includes are not evaluated. An include is read only when its real path
+ * (symbolic links resolved) is inside the source root the suites give the renderer (the case folder of a feature case,
+ * the corpus {@code src/} folder), as the suites' include resolver does, and no file larger than the renderer's
+ * source limit is read (decision 1368 item 8).
  */
 public final class DeclaredDirection {
 
@@ -55,6 +58,11 @@ public final class DeclaredDirection {
       Pattern.compile("^\\s*!include(?:_once)?\\s+([^\\s<>\"]+)\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern IMAGE_INDEX = Pattern.compile("^(.*)_(\\d{3})$");
   private static final int MAX_INCLUDE_DEPTH = 3;
+  /**
+   * The longest file read, in bytes: the renderer's source limit in characters, four bytes each (the longest UTF-8
+   * character), so that no file the renderer accepts is cut.
+   */
+  static final long MAX_READ_BYTES = 4L * org.hl7.fhir.uml.Limits.defaults().maxSourceChars();
 
   private DeclaredDirection() {}
 
@@ -104,13 +112,47 @@ public final class DeclaredDirection {
 
   /**
    * The direction declared in a block text: {@code TRUE} left to right, {@code FALSE} top to bottom, {@code null}
-   * when the block declares none. {@code includeDir} (nullable) is where a relative {@code !include} is looked up.
+   * when the block declares none. {@code includeDir} (nullable) is where a relative {@code !include} is looked up; an
+   * include is followed only inside {@code includeDir} itself (see {@link #ofText(String, Path, Path)}).
    */
   static Boolean ofText(String text, Path includeDir) {
-    return scan(text, includeDir, 0);
+    return scan(text, includeDir, includeDir, 0);
   }
 
-  private static Boolean scan(String text, Path includeDir, int depth) {
+  /** As {@link #ofText(String, Path)}, following only includes whose real path is inside {@code root}. */
+  static Boolean ofText(String text, Path includeDir, Path root) {
+    return scan(text, includeDir, root, 0);
+  }
+
+  /**
+   * The text of a file, or null when it is larger than {@link #MAX_READ_BYTES} or not a regular file.
+   */
+  static String readCapped(Path file) throws IOException {
+    if (!Files.isRegularFile(file) || Files.size(file) > MAX_READ_BYTES) {
+      return null;
+    }
+    return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+  }
+
+  /** The real path of an include target when it is a regular file inside {@code root}, else null. */
+  static Path contained(Path root, Path includeDir, String target) {
+    try {
+      if (root == null || target.contains("://")) {
+        return null;
+      }
+      Path p = Path.of(target);
+      Path file = (p.isAbsolute() ? p : includeDir.resolve(p)).normalize();
+      if (!Files.isRegularFile(file)) {
+        return null;
+      }
+      Path real = file.toRealPath();
+      return real.startsWith(root.toRealPath()) ? real : null;
+    } catch (IOException | RuntimeException e) {
+      return null; // an invalid path or an unreadable root
+    }
+  }
+
+  private static Boolean scan(String text, Path includeDir, Path root, int depth) {
     Boolean found = null;
     boolean inBlockComment = false;
     for (String line : text.split("\r\n|\r|\n", -1)) {
@@ -137,11 +179,11 @@ public final class DeclaredDirection {
       if (inc.matches() && includeDir != null && depth < MAX_INCLUDE_DEPTH) {
         String target = inc.group(1);
         int bang = target.indexOf('!');
-        Path file = includeDir.resolve(bang < 0 ? target : target.substring(0, bang)).normalize();
-        if (!target.contains("://") && Files.isRegularFile(file)) {
+        Path file = contained(root, includeDir, bang < 0 ? target : target.substring(0, bang));
+        if (file != null) {
           try {
-            Boolean viaInclude = scan(new String(Files.readAllBytes(file), StandardCharsets.UTF_8),
-                file.getParent(), depth + 1);
+            String included = readCapped(file);
+            Boolean viaInclude = included == null ? null : scan(included, file.getParent(), root, depth + 1);
             if (viaInclude != null) {
               found = viaInclude;
             }
@@ -160,8 +202,13 @@ public final class DeclaredDirection {
    * image matches no block.
    */
   public static Boolean forImage(String source, String imageName, Path includeDir) {
+    return forImage(source, imageName, includeDir, includeDir);
+  }
+
+  /** As {@link #forImage(String, String, Path)}, following only includes inside {@code root}. */
+  public static Boolean forImage(String source, String imageName, Path includeDir, Path root) {
     Block pick = blockFor(source, imageName);
-    return pick == null ? null : ofText(pick.text(), includeDir);
+    return pick == null ? null : ofText(pick.text(), includeDir, root);
   }
 
   /** The block of a source that one image came from (see {@link #forImage}), or null. */
@@ -233,6 +280,31 @@ public final class DeclaredDirection {
     }
   }
 
+  /**
+   * The folder includes of a located source may come from, as the suites' include resolver has it: the case folder of
+   * a feature or publisher case, the corpus {@code src/} folder of a corpus file. Null when {@code src} is null.
+   */
+  static Path rootOf(Path officialDir, Path src) {
+    if (src == null) {
+      return null;
+    }
+    if (src.getFileName().toString().equals("case.puml")) {
+      return src.getParent();
+    }
+    // corpus: <corpus>/src/<repo>/<source>; the oracle.json names repo and source
+    try {
+      Map<String, Object> m = Json.parseObject(Files.readString(officialDir.resolve("oracle.json")));
+      Path key = Path.of(m.get("repo") + "/" + m.get("source"));
+      Path root = src;
+      for (int i = 0; i < key.getNameCount(); i++) {
+        root = root.getParent();
+      }
+      return root;
+    } catch (IOException | RuntimeException e) {
+      return src.getParent();
+    }
+  }
+
   /** The declared direction of one image of the case in {@code officialDir}, or null (see {@link #locate}). */
   public static Boolean forCase(Path officialDir, String imageName) {
     Path src = locate(officialDir);
@@ -240,7 +312,8 @@ public final class DeclaredDirection {
       return null;
     }
     try {
-      return forImage(new String(Files.readAllBytes(src), StandardCharsets.UTF_8), imageName, src.getParent());
+      String text = readCapped(src);
+      return text == null ? null : forImage(text, imageName, src.getParent(), rootOf(officialDir, src));
     } catch (IOException e) {
       return null;
     }

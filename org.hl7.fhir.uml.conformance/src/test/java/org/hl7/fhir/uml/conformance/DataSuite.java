@@ -97,8 +97,7 @@ public final class DataSuite {
     }
     json.append(images.isEmpty() ? "]" : "\n  ]").append(",\n  \"notes\": [");
     for (int i = 0; i < notes.size(); i++) {
-      json.append(i == 0 ? "" : ", ").append('"')
-          .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
+      json.append(i == 0 ? "" : ", ").append(org.hl7.fhir.uml.conformance.Json.quote(notes.get(i)));
     }
     json.append("],\n  \"errors\": ").append(SequenceSuite.errorsJson(errors)).append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);

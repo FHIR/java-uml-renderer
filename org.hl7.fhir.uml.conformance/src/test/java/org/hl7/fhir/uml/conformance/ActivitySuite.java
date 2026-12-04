@@ -68,8 +68,7 @@ public final class ActivitySuite {
     }
     json.append(k == 0 ? "]" : "\n  ]").append(",\n  \"notes\": [");
     for (int i = 0; i < notes.size(); i++) {
-      json.append(i == 0 ? "" : ", ").append('"')
-          .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
+      json.append(i == 0 ? "" : ", ").append(org.hl7.fhir.uml.conformance.Json.quote(notes.get(i)));
     }
     json.append("],\n  \"errors\": ").append(SequenceSuite.errorsJson(rr.issues().stream().filter(Issue::isError).toList()))
         .append("\n}\n");

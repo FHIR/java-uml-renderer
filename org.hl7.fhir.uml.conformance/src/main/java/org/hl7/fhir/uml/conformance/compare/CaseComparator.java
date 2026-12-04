@@ -117,7 +117,10 @@ public final class CaseComparator {
   /** One reported error: its line (0 when it names none) and message. */
   record Error(int line, String message) {}
 
-  /** The errors of a side in the order reported, or null when the side records none under {@code errors}. */
+  /**
+   * The errors of a side in the order reported, or null when the side records no {@code errors} list or a malformed
+   * one (an entry that is not an object, or whose {@code line} is present but not a number).
+   */
   @SuppressWarnings("unchecked")
   static List<Error> errors(Side side) {
     Object o = side.meta().get("errors");
@@ -126,11 +129,15 @@ public final class CaseComparator {
     }
     List<Error> out = new ArrayList<>();
     for (Object e : list) {
-      if (e instanceof Map<?, ?> m) {
-        Object line = ((Map<String, Object>) m).get("line");
-        Object msg = ((Map<String, Object>) m).get("message");
-        out.add(new Error(line instanceof Number n ? n.intValue() : 0, msg == null ? "" : String.valueOf(msg)));
+      if (!(e instanceof Map<?, ?> m)) {
+        return null;
       }
+      Object line = ((Map<String, Object>) m).get("line");
+      Object msg = ((Map<String, Object>) m).get("message");
+      if (line != null && !(line instanceof Number)) {
+        return null;
+      }
+      out.add(new Error(line instanceof Number n ? n.intValue() : 0, msg == null ? "" : String.valueOf(msg)));
     }
     return out;
   }
@@ -138,8 +145,9 @@ public final class CaseComparator {
   /**
    * T0 includes the first error line (decision 1353, owner answer 1348 section 6): where the oracle rejects a source
    * at a line (a line above 0; 0 means it names none) and we reject it too, our first error must be at the same line.
-   * Not checked when either side records no errors list (an oracle.json or result.json written by other tools), or the
-   * statuses differ (that already fails T0).
+   * When the oracle names a line and our result records no {@code errors} list, an empty one or a malformed one, T0
+   * fails: the line cannot be checked, and a missing record must not pass (decision 1368 item 5). Not checked when the
+   * oracle records no line, or the statuses differ (that already fails T0).
    */
   private static void firstErrorLine(TierResult t0, Side off, Side ours) {
     if (!off.status().equals("error") || !ours.status().equals("error")) {
@@ -147,11 +155,16 @@ public final class CaseComparator {
     }
     List<Error> eo = errors(off);
     List<Error> eu = errors(ours);
-    if (eo == null || eo.isEmpty() || eu == null || eo.get(0).line() <= 0) {
+    if (eo == null || eo.isEmpty() || eo.get(0).line() <= 0) {
       return;
     }
     Error want = eo.get(0);
     t0.metric("officialFirstErrorLine", want.line());
+    if (eu == null) {
+      t0.fail("first error line: official " + want.line() + " (" + shorten(want.message())
+          + "), ours records no errors list (or a malformed one)");
+      return;
+    }
     if (eu.isEmpty()) {
       t0.fail("first error line: official " + want.line() + " (" + shorten(want.message()) + "), ours reports no error line");
       return;

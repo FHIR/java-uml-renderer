@@ -78,6 +78,37 @@ class DeclaredDirectionTest {
     assertNull(DeclaredDirection.ofText("!include https://example.org/common.iuml\n", tmp));
   }
 
+  /**
+   * Decision 1368 item 8: an include is read only inside the source root, as the suites' include resolver has it: not
+   * by an absolute path elsewhere, not through {@code ..}, not through a symbolic link that leaves the root; and no
+   * file over the byte cap is read.
+   */
+  @Test
+  void includesStayInsideTheSourceRoot() throws Exception {
+    Path root = Files.createDirectories(tmp.resolve("root"));
+    Path dir = Files.createDirectories(root.resolve("repo/images"));
+    Path outside = Files.createDirectories(tmp.resolve("outside"));
+    Files.writeString(outside.resolve("secret.iuml"), "left to right direction\n");
+    Files.writeString(root.resolve("repo/shared.iuml"), "left to right direction\n");
+    String abs = outside.resolve("secret.iuml").toAbsolutePath().toString();
+    assertNull(DeclaredDirection.ofText("!include " + abs + "\n", dir, root));
+    assertNull(DeclaredDirection.ofText("!include ../../../outside/secret.iuml\n", dir, root));
+    // inside the root, a parent folder is fine
+    assertEquals(Boolean.TRUE, DeclaredDirection.ofText("!include ../shared.iuml\n", dir, root));
+    // the two-argument form keeps the include next to the source
+    assertNull(DeclaredDirection.ofText("!include ../shared.iuml\n", dir));
+    try {
+      Files.createSymbolicLink(dir.resolve("link.iuml"), outside.resolve("secret.iuml"));
+      assertNull(DeclaredDirection.ofText("!include link.iuml\n", dir, root));
+    } catch (UnsupportedOperationException | java.io.IOException e) {
+      // no symbolic links on this file system
+    }
+    Path big = dir.resolve("big.iuml");
+    Files.write(big, new byte[(int) DeclaredDirection.MAX_READ_BYTES + 1]);
+    assertNull(DeclaredDirection.readCapped(big));
+    assertNull(DeclaredDirection.ofText("!include big.iuml\n", dir, root));
+  }
+
   @Test
   void anImageTakesTheDirectionOfItsBlock() {
     String src = "@startuml first\nA -> B\n@enduml\n"

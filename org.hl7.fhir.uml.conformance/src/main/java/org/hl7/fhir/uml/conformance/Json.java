@@ -106,6 +106,13 @@ public final class Json {
     }
   }
 
+  /** A string as a JSON string literal (quotes included), every control character escaped. */
+  public static String quote(String s) {
+    StringBuilder sb = new StringBuilder();
+    quote(sb, s == null ? "" : s);
+    return sb.toString();
+  }
+
   private static void indent(StringBuilder sb, int depth) {
     sb.append("  ".repeat(depth));
   }

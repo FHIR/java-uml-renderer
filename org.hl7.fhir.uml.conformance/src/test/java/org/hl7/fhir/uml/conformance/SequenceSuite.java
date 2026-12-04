@@ -120,18 +120,17 @@ public final class SequenceSuite {
     }
     json.append(images.isEmpty() ? "]" : "\n  ]").append(",\n  \"notes\": [");
     for (int i = 0; i < notes.size(); i++) {
-      json.append(i == 0 ? "" : ", ").append('"')
-          .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
+      json.append(i == 0 ? "" : ", ").append(org.hl7.fhir.uml.conformance.Json.quote(notes.get(i)));
     }
     json.append("],\n  \"errors\": ").append(errorsJson(errors)).append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
     return images.size();
   }
 
-  /** The first error of a list of issues (the first issue when none is an error), or a generic error without a line. */
+  /** The first error of a list of issues, or a generic error without a line when none is an error. */
   static Issue firstError(List<Issue> issues) {
-    return issues.stream().filter(Issue::isError).findFirst()
-        .orElse(issues.isEmpty() ? Issue.error("", 0, "error") : issues.get(0));
+    // a warning is never reported as the error (decision 1368 item 5)
+    return issues.stream().filter(Issue::isError).findFirst().orElse(Issue.error("", 0, "error"));
   }
 
   /** The {@code errors} array of a {@code result.json}: line and message of each error in the order reported. */
@@ -139,8 +138,8 @@ public final class SequenceSuite {
     StringBuilder b = new StringBuilder("[");
     for (int i = 0; i < errors.size(); i++) {
       Issue e = errors.get(i);
-      b.append(i == 0 ? "\n    " : ",\n    ").append("{\"line\": ").append(e.line()).append(", \"message\": \"")
-          .append(e.message().replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append("\"}");
+      b.append(i == 0 ? "\n    " : ",\n    ").append("{\"line\": ").append(e.line()).append(", \"message\": ")
+          .append(org.hl7.fhir.uml.conformance.Json.quote(e.message())).append("}");
     }
     return b.append(errors.isEmpty() ? "]" : "\n  ]").toString();
   }

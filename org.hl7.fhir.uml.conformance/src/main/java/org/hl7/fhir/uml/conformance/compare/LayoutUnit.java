@@ -36,28 +36,32 @@ import org.hl7.fhir.uml.conformance.graph.GraphInvariants;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
 
 /**
- * The size of one layout unit in a drawing, for the node-gap invariant I10 (decision 1358). The oracle multiplies every
- * number of a scaled drawing by the {@code scale} factor, gaps included (scale.md section 1: a gap of 18 is 9.05 to 9.2
- * at {@code scale 0.5} in the stored output), while "same-rank neighbours are at least nodesep apart" is a statement
+ * The size of one layout unit in a drawing, for the node-gap invariant I10 (decisions 1358, 1368). The oracle multiplies
+ * every number of a scaled drawing by the {@code scale} factor, gaps included (scale.md section 1: a gap of 18 is 9.05 to
+ * 9.2 at {@code scale 0.5} in the stored output), while "same-rank neighbours are at least nodesep apart" is a statement
  * about the layout (graph-layout.md section 13). The floor of 17 is therefore multiplied by the factor of the image it
  * is measured in.
  *
- * <p>The factor is not in the SVG. When the source has a {@code scale} statement it is estimated from the text: the most
- * common font size over the base size (14, or the {@code defaultFontSize} the source sets), because the font size is
- * multiplied like everything else. A source without {@code scale} has unit 1, whatever its fonts: a {@code defaultFontSize}
- * does not move the gaps.
+ * <p>The factor comes from the source's last {@code scale} statement, read as the renderer reads it (scale.md section
+ * 2 and section 11): {@code scale N} and {@code scale A/B} give the factor itself (capped at 4); a line such as
+ * {@code scale -3} is a link and {@code scale : int} a member, neither a statement. The fitting forms ({@code N width},
+ * {@code N height}, {@code W*H}, {@code max ...}) divide by the natural size, which the output does not carry; for those
+ * the factor is read from the drawing's edges, whose default stroke width is 1 and is multiplied like every other number
+ * (the most common stroke width of the shapes inside link groups). Font sizes are not used: a source with small fonts
+ * would read as a smaller scale (decision 1368 item 4). A source without a statement has unit 1.
  */
 public final class LayoutUnit {
 
   /**
-   * What the source says that bears on the unit and on the node gap: whether it scales, the base font, and the
+   * What the source says that bears on the unit and on the node gap: whether it scales, the factor its statement fixes
+   * ({@code NaN} for a fitting form, whose factor depends on the natural size; 1 when there is no statement), and the
    * {@code skinparam nodesep} it declares (0 when it declares none, or a value the oracle ignores).
    */
-  public record Hints(boolean scaled, double baseFont, double nodesep) {
-    public static final Hints NONE = new Hints(false, 14, 0);
+  public record Hints(boolean scaled, double factor, double nodesep) {
+    public static final Hints NONE = new Hints(false, 1, 0);
 
-    public Hints(boolean scaled, double baseFont) {
-      this(scaled, baseFont, 0);
+    public Hints(boolean scaled, double factor) {
+      this(scaled, factor, 0);
     }
 
     /**
@@ -71,19 +75,53 @@ public final class LayoutUnit {
     }
   }
 
-  private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+\\S.*$", Pattern.CASE_INSENSITIVE);
+  /** The cap of every scale form (scale.md section 2). */
+  static final double CAP = 4;
+
+  private static final String NUMBER = "[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+";
+  /** A line that starts with the word {@code scale}; group 1 is the rest. */
+  private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+(.*?)\\s*$", Pattern.CASE_INSENSITIVE);
+  /** The statement forms of scale.md section 2: [max] N [width|height | *H | /B]. */
+  private static final Pattern SCALE_FORM = Pattern.compile("^(max\\s+)?(" + NUMBER + ")(?:\\s+(width|height)|\\s*[*x]\\s*("
+      + NUMBER + ")|\\s*/\\s*(" + NUMBER + "))?$", Pattern.CASE_INSENSITIVE);
   /** {@code skinparam nodesep N}: the oracle accepts a whole number of 1 or more (graph-layout.md section 7). */
   private static final Pattern NODESEP =
       Pattern.compile("^\\s*skinparam\\s+nodesep\\s+(\\d+)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern FONT_SIZE =
-      Pattern.compile("^\\s*(?:skinparam\\s+)?defaultFontSize\\s+(\\d+(?:\\.\\d+)?)\\s*$", Pattern.CASE_INSENSITIVE);
 
   private LayoutUnit() {}
 
-  /** The hints in one block text: comment lines and {@code /' '/} blocks are skipped, the last font size wins. */
+  /**
+   * The factor a {@code scale} line fixes: the value for {@code scale N} and {@code scale A/B} (capped at 4), {@code
+   * NaN} for a fitting form, and null when the line is not a statement at all (no {@code scale} word, the link {@code
+   * scale -3}, a member {@code scale : int}, a stray word, {@code scale 0}).
+   */
+  static Double statementFactor(String line) {
+    Matcher m = SCALE.matcher(line);
+    if (!m.matches()) {
+      return null;
+    }
+    Matcher f = SCALE_FORM.matcher(m.group(1));
+    if (!f.matches()) {
+      return null; // a link (scale -3), a member (scale : int) or a syntax error: no statement
+    }
+    if (f.group(1) != null || f.group(3) != null || f.group(4) != null) {
+      return Double.NaN; // max, width, height, W*H: divided by the natural size
+    }
+    double v = Double.parseDouble(f.group(2));
+    if (f.group(5) != null) {
+      double b = Double.parseDouble(f.group(5));
+      if (b <= 0) {
+        return null;
+      }
+      v /= b;
+    }
+    return v > 0 ? Math.min(CAP, v) : null; // scale 0 is an error in the oracle
+  }
+
+  /** The hints in one block text: comment lines and {@code /' '/} blocks are skipped, the last statement wins. */
   static Hints scan(String text) {
     boolean scaled = false;
-    double base = 14;
+    double factor = 1;
     double nodesep = 0;
     boolean inBlock = false;
     for (String line : text.split("\r\n|\r|\n", -1)) {
@@ -99,20 +137,18 @@ public final class LayoutUnit {
       if (t.startsWith("'")) {
         continue;
       }
-      if (SCALE.matcher(line).matches()) {
+      Double f = statementFactor(line);
+      if (f != null) {
         scaled = true;
+        factor = f;
       }
       Matcher ns = NODESEP.matcher(line);
       if (ns.matches()) {
         double v = Double.parseDouble(ns.group(1));
         nodesep = v >= 1 ? v : nodesep;
       }
-      Matcher f = FONT_SIZE.matcher(line);
-      if (f.matches()) {
-        base = Double.parseDouble(f.group(1));
-      }
     }
-    return new Hints(scaled, base, nodesep);
+    return new Hints(scaled, scaled ? factor : 1, nodesep);
   }
 
   /** The hints of one image of the case in {@code officialDir}; {@link Hints#NONE} when the source is not found. */
@@ -122,24 +158,42 @@ public final class LayoutUnit {
       return Hints.NONE;
     }
     try {
-      DeclaredDirection.Block b =
-          DeclaredDirection.blockFor(new String(Files.readAllBytes(src), StandardCharsets.UTF_8), imageName);
+      String text = DeclaredDirection.readCapped(src);
+      DeclaredDirection.Block b = text == null ? null : DeclaredDirection.blockFor(text, imageName);
       return b == null ? Hints.NONE : scan(b.text());
     } catch (IOException e) {
       return Hints.NONE;
     }
   }
 
-  /** The unit of a drawing: 1 unless the source scales it, else the most common font size over the base size. */
+  /**
+   * The unit of a drawing: 1 unless the source scales it; the declared factor for {@code scale N} and {@code A/B}; for
+   * a fitting form the most common stroke width of the edges (default 1, multiplied by the factor), or 1 when the
+   * drawing has no edge to read.
+   */
   public static double of(SvgModel m, Hints h) {
-    if (h == null || !h.scaled() || h.baseFont() <= 0) {
+    if (h == null || !h.scaled()) {
       return 1;
     }
+    if (!Double.isNaN(h.factor())) {
+      return h.factor() > 0 ? h.factor() : 1;
+    }
+    double w = edgeStroke(m);
+    return w > 0 ? Math.max(0.05, Math.min(CAP, w)) : 1;
+  }
+
+  /** The most common stroke width of the shapes inside link groups (0 when there is none); a tie takes the larger. */
+  static double edgeStroke(SvgModel m) {
     Map<Double, Integer> count = new HashMap<>();
-    for (SvgModel.Text t : m.texts) {
-      if (t.size() > 0) {
-        count.merge(Math.round(t.size() * 100) / 100.0, 1, Integer::sum);
+    for (SvgModel.Shape s : m.shapes) {
+      if (s.owner() < 0 || s.owner() >= m.objects.size() || s.strokeWidth() <= 0
+          || !m.objects.get(s.owner()).kind().split(" ")[0].equals("link")) {
+        continue;
       }
+      if (!s.kind().equals("path") && !s.kind().equals("line")) {
+        continue; // the arrow heads are polygons, often with a thinner or no stroke
+      }
+      count.merge(Math.round(s.strokeWidth() * 1000) / 1000.0, 1, Integer::sum);
     }
     double mode = 0;
     int best = 0;
@@ -149,10 +203,7 @@ public final class LayoutUnit {
         mode = e.getKey();
       }
     }
-    if (mode <= 0) {
-      return 1;
-    }
-    return Math.max(0.05, Math.min(4, mode / h.baseFont()));
+    return mode;
   }
 
   /** For the log of the measures: a short text of the unit. */

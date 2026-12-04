@@ -91,14 +91,26 @@ class FirstErrorLineTest {
   }
 
   @Test
-  void noCheckWhenTheOracleNamesNoLineOrASideRecordsNoErrors() throws Exception {
+  void noCheckWhenTheOracleNamesNoLine() throws Exception {
     // line 0: the oracle names no line, so none is required of us
     assertTrue(compare(oracle("[{\"line\": 0, \"message\": \"generic\"}]"),
         ours("[{\"line\": 5, \"message\": \"m\"}]")).t0());
-    // a result.json written without an errors list (another tool): only the status is compared
-    assertTrue(compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"), ours(null)).t0());
     // no errors in the oracle file at all
     assertTrue(compare("{\"status\": \"error\", \"images\": []}", ours("[{\"line\": 1, \"message\": \"m\"}]")).t0());
+    // nor does a missing list on our side matter then
+    assertTrue(compare(oracle("[{\"line\": 0, \"message\": \"generic\"}]"), ours(null)).t0());
+  }
+
+  /** Decision 1368 item 5: a missing or malformed errors list cannot pass where the oracle names a line. */
+  @Test
+  void missingOrMalformedErrorMetadataFailsWhenTheOracleNamesALine() throws Exception {
+    CaseResult none = compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"), ours(null));
+    assertFalse(none.t0());
+    assertTrue(none.t0.issues.get(0).contains("records no errors list"), none.t0.issues.toString());
+    assertFalse(compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"), ours("[\"line 3\"]")).t0());
+    assertFalse(compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"),
+        ours("[{\"line\": \"3\", \"message\": \"m\"}]")).t0());
+    assertFalse(compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"), ours("{\"line\": 3}")).t0());
   }
 
   @Test
