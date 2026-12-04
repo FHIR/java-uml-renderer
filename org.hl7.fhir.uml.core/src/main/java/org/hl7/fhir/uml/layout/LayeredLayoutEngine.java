@@ -1080,12 +1080,19 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       double dy = Math.ceil(offY - 1e-9);
       double maxX = 0;
       double maxY = 0;
+      // the natural size the scale statement divides by (spec scale.md 10, decision 1364): a node counts with its
+      // width and height rounded to whole numbers and a margin of 15, a cluster with 7, a label with 7 and a path with
+      // 5 beyond its largest control point; the canvas above keeps its own margins
+      double natX = 0;
+      double natY = 0;
       Map<String, Box> fn = new LinkedHashMap<>();
       for (Map.Entry<String, Box> en : nodes.entrySet()) {
         Box b = en.getValue().translate(dx, dy);
         fn.put(en.getKey(), b);
         maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
+        natX = Math.max(natX, b.x() + Math.rint(b.width()) + 15);
+        natY = Math.max(natY, b.y() + Math.rint(b.height()) + 15);
       }
       Map<String, Box> fc = new LinkedHashMap<>();
       for (Map.Entry<String, Box> en : clusters.entrySet()) {
@@ -1093,6 +1100,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         fc.put(en.getKey(), b);
         maxX = Math.max(maxX, b.right() + opts.clusterMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.clusterMargin(3));
+        natX = Math.max(natX, b.right() + 7);
+        natY = Math.max(natY, b.bottom() + opts.clusterMargin(3));
       }
       Map<String, EdgeRoute> fe = new LinkedHashMap<>();
       for (Map.Entry<String, EdgeRoute> en : edges.entrySet()) {
@@ -1101,15 +1110,23 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         for (Box b : labels(r)) {
           maxX = Math.max(maxX, b.right() + (noteLabels.contains(r.id()) ? 7 : opts.nodeMargin(2)));
           maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
+          natX = Math.max(natX, b.right() + 7);
+          natY = Math.max(natY, b.bottom() + opts.nodeMargin(3));
         }
         for (int k = 0; k < r.path().size(); k += 3) {
           maxX = Math.max(maxX, r.path().get(k).x() + opts.nodeMargin(2));
           maxY = Math.max(maxY, r.path().get(k).y() + opts.nodeMargin(3));
         }
+        for (int k = 0; k < r.path().size(); k++) {
+          natX = Math.max(natX, r.path().get(k).x() + 5);
+          natY = Math.max(natY, r.path().get(k).y() + opts.nodeMargin(3));
+        }
         double[] ink = r.sampled(8);
         for (int k = 0; k + 1 < ink.length; k += 2) {
           maxX = Math.max(maxX, ink[k]);
           maxY = Math.max(maxY, ink[k + 1]);
+          natX = Math.max(natX, ink[k]);
+          natY = Math.max(natY, ink[k + 1]);
         }
       }
       Map<String, Integer> ranks = new LinkedHashMap<>();
@@ -1119,7 +1136,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           ranks.put(ids[items[k]], levels[l].rank[k]);
         }
       }
-      return new LayoutResult(Math.ceil(maxX - 1e-9), Math.ceil(maxY - 1e-9), maxX, maxY, fn, fc, fe, ranks, issues,
+      return new LayoutResult(Math.ceil(maxX - 1e-9), Math.ceil(maxY - 1e-9), natX, natY, fn, fc, fe, ranks, issues,
           degraded);
     }
 

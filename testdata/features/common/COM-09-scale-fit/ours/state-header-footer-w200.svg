@@ -1,25 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:201px;height:315px;background:#FFF;" width="201.04px" height="315.683px" viewBox="0 0 201 315" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:203px;height:317px;background:#FFF;" width="203.361px" height="317.647px" viewBox="0 0 203 317" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="header" data-source-line="146">
-<text x="103.114" y="16.063" fill="#888" font-size="16.615" textLength="86.295">the header</text>
+<text x="104.305" y="16.249" fill="#888" font-size="16.807" textLength="87.292">the header</text>
 </g>
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="148">
-<rect x="9.969" y="41.167" width="163.447" height="83.074" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.831;" rx="20.769" ry="20.769"/>
-<line x1="9.969" y1="85.177" x2="173.416" y2="85.177" style="stroke:#181818;stroke-width:0.831;"/>
-<text x="26.584" y="71.963" fill="#000" font-size="23.261" textLength="130.218">Hello World</text>
+<rect x="10.084" y="41.643" width="165.334" height="84.034" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.84;" rx="21.008" ry="21.008"/>
+<line x1="10.084" y1="86.161" x2="175.419" y2="86.161" style="stroke:#181818;stroke-width:0.84;"/>
+<text x="26.891" y="72.794" fill="#000" font-size="23.529" textLength="131.721">Hello World</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="149">
-<rect x="49.845" y="184.055" width="83.074" height="83.074" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.831;" rx="20.769" ry="20.769"/>
-<line x1="49.845" y1="228.065" x2="132.919" y2="228.065" style="stroke:#181818;stroke-width:0.831;"/>
-<text x="84.692" y="214.851" fill="#000" font-size="23.261">B</text>
+<rect x="50.42" y="186.18" width="84.034" height="84.034" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.84;" rx="21.008" ry="21.008"/>
+<line x1="50.42" y1="230.699" x2="134.454" y2="230.699" style="stroke:#181818;stroke-width:0.84;"/>
+<text x="85.67" y="217.332" fill="#000" font-size="23.529">B</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="91.382,184.055,84.736,169.102,91.382,175.748,98.028,169.102,91.382,184.055" fill="#181818" style="stroke:#181818;stroke-width:1.661;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M91.512,124.242 C91.49,129.226,91.404,145.564,91.382,154.148 C91.36,162.733,91.382,172.148,91.382,175.748" fill="none" style="stroke:#181818;stroke-width:1.661;"/>
+<polygon points="92.437,186.18,85.714,171.054,92.437,177.777,99.16,171.054,92.437,186.18" fill="#181818" style="stroke:#181818;stroke-width:1.681;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M92.569,125.676 C92.547,130.718,92.459,147.245,92.437,155.928 C92.415,164.612,92.437,174.136,92.437,177.777" fill="none" style="stroke:#181818;stroke-width:1.681;"/>
 </g>
 <g class="footer" data-source-line="147">
-<text x="54.79" y="301.469" fill="#888" font-size="16.615" textLength="79.829">the footer</text>
+<text x="55.423" y="303.269" fill="#888" font-size="16.807" textLength="80.751">the footer</text>
 </g>
 </g>
 </svg>

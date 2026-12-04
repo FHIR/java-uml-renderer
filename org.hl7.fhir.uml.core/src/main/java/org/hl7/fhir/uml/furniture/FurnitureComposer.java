@@ -103,6 +103,7 @@ public final class FurnitureComposer {
     double canvasH = body.canvasHeight();
     double slackW = body.canvasWidth() - body.naturalWidth();
     double slackH = body.canvasHeight() - body.naturalHeight();
+    double exactNaturalH = Double.NaN;
     List<Element> elements = new ArrayList<>();
 
     if (!any) {
@@ -247,10 +248,16 @@ public final class FurnitureComposer {
       }
       canvasW = w;
       canvasH = h;
+      if (!metrics.floorCanvas() && Double.isNaN(maxBottom) && !"SEQUENCE".equals(diagramType)) {
+        // the natural height the oracle holds is the body's plus the unrounded furniture above it; the integer canvas
+        // rounds the whole sum, not the furniture offset (2023genderharmony: header 24.555 + 477 = 501.555, not 502;
+        // spec scale 10, decision 1364)
+        exactNaturalH = shiftY + body.naturalHeight();
+      }
     }
 
     double naturalW = canvasW - slackW;
-    double naturalH = canvasH - slackH;
+    double naturalH = Double.isNaN(exactNaturalH) ? canvasH - slackH : exactNaturalH;
     double exactW = 0;
     double exactH = 0;
     double f = commands.scale() != null ? commands.scale().factor(naturalW, naturalH) : 1;

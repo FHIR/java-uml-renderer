@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:2px;height:2px;background:#FFF;" width="2.01px" height="2.725px" viewBox="0 0 2 2" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:2px;height:2px;background:#FFF;" width="2.034px" height="2.756px" viewBox="0 0 2 2" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="57">
-<rect x="0.1" y="0.199" width="1.634" height="0.831" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.008;" rx="0.208" ry="0.208"/>
-<line x1="0.1" y1="0.639" x2="1.734" y2="0.639" style="stroke:#181818;stroke-width:0.008;"/>
-<text x="0.266" y="0.507" fill="#000" font-size="0.233" textLength="1.302">Hello World</text>
+<rect x="0.101" y="0.202" width="1.653" height="0.84" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.008;" rx="0.21" ry="0.21"/>
+<line x1="0.101" y1="0.647" x2="1.754" y2="0.647" style="stroke:#181818;stroke-width:0.008;"/>
+<text x="0.269" y="0.513" fill="#000" font-size="0.235" textLength="1.317">Hello World</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="58">
-<rect x="0.498" y="1.628" width="0.831" height="0.831" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.008;" rx="0.208" ry="0.208"/>
-<line x1="0.498" y1="2.068" x2="1.329" y2="2.068" style="stroke:#181818;stroke-width:0.008;"/>
-<text x="0.847" y="1.936" fill="#000" font-size="0.233">B</text>
+<rect x="0.504" y="1.647" width="0.84" height="0.84" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.008;" rx="0.21" ry="0.21"/>
+<line x1="0.504" y1="2.092" x2="1.345" y2="2.092" style="stroke:#181818;stroke-width:0.008;"/>
+<text x="0.857" y="1.959" fill="#000" font-size="0.235">B</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="0.914,1.628,0.847,1.479,0.914,1.545,0.98,1.479,0.914,1.628" fill="#181818" style="stroke:#181818;stroke-width:0.017;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M0.915,1.03 C0.915,1.08,0.914,1.243,0.914,1.329 C0.914,1.415,0.914,1.509,0.914,1.545" fill="none" style="stroke:#181818;stroke-width:0.017;"/>
+<polygon points="0.924,1.647,0.857,1.496,0.924,1.563,0.992,1.496,0.924,1.647" fill="#181818" style="stroke:#181818;stroke-width:0.017;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M0.926,1.042 C0.925,1.092,0.925,1.258,0.924,1.345 C0.924,1.431,0.924,1.527,0.924,1.563" fill="none" style="stroke:#181818;stroke-width:0.017;"/>
 </g>
 </g>
 </svg>

@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:100px;height:155px;background:#FFF;" width="100.827px" height="155.195px" viewBox="0 0 100 155" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:102px;height:157px;background:#FFF;" width="102px" height="157px" viewBox="0 0 102 157" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="Hello" id="ent0001" data-source-line="287">
-<rect x="8.897" y="11.862" width="73.921" height="45.954" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;" rx="2.471" ry="2.471"/>
-<rect x="63.048" y="16.805" width="14.828" height="9.885" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<rect x="61.071" y="18.782" width="3.954" height="1.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<rect x="61.071" y="22.736" width="3.954" height="1.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<text x="23.724" y="45.012" fill="#000" font-size="13.839" textLength="34.381">Hello</text>
+<rect x="9" y="12" width="74.781" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="63.781" y="17" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="61.781" y="19" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="61.781" y="23" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="24" y="45.535" fill="#000" font-size="14" textLength="34.781">Hello</text>
 </g>
 <g class="entity" data-qualified-name="World" id="ent0002" data-source-line="287">
-<rect x="5.931" y="92.919" width="78.253" height="45.954" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;" rx="2.471" ry="2.471"/>
-<rect x="64.414" y="97.862" width="14.828" height="9.885" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<rect x="62.437" y="99.839" width="3.954" height="1.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<rect x="62.437" y="103.793" width="3.954" height="1.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.494;"/>
-<text x="20.759" y="126.069" fill="#000" font-size="13.839" textLength="38.713">World</text>
+<rect x="6" y="94" width="79.163" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="65.163" y="99" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="63.163" y="101" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="63.163" y="105" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="127.535" fill="#000" font-size="14" textLength="39.163">World</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="45.292,92.919,41.429,83.983,45.343,87.977,49.336,84.063,45.292,92.919" fill="#181818" style="stroke:#181818;stroke-width:0.989;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M45.638,57.816 C45.61,60.741,45.52,70.341,45.471,75.368 C45.422,80.394,45.364,85.875,45.342,87.977" fill="none" style="stroke:#181818;stroke-width:0.989;"/>
+<polygon points="45.819,94,41.911,84.96,45.87,89,49.91,85.041,45.819,94" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M46.169,58.488 C46.141,61.448,46.05,71.159,46,76.244 C45.95,81.329,45.892,86.874,45.87,89" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

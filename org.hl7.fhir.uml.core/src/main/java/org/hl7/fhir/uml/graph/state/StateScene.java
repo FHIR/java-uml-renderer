@@ -392,17 +392,16 @@ final class StateScene {
 
   /**
    * Whether a link joins a state inside a composite to one outside it, leaving or entering through the top or bottom
-   * of the composite: a transition across a composite's border that is not written with a side hint, in a diagram
-   * that runs top to bottom. The composite itself as an end does not count (COM-09 st-to-cluster), nor does a link
+   * of the composite: a transition across a composite's border that is drawn vertically (no side hint in a diagram that
+   * runs top to bottom, a side hint in one that runs left to right). The composite itself as an end does not count (COM-09 st-to-cluster), nor does a link
    * between two inner states (st-inner-link). Which geometries the oracle takes is only known from the probes.
    */
   private boolean crossesBorderVertically() {
-    if (ltr) {
-      return false;
-    }
     for (Transition t : transitions) {
-      if (t.arrow().hidden()
-          || t.arrow().hint().filter(h -> h == ArrowSpec.Hint.LEFT || h == ArrowSpec.Hint.RIGHT).isPresent()) {
+      // the extra 5 follows the DRAWN direction: a link is vertical when it has no side hint in a top to bottom diagram,
+      // or has one in a left to right diagram, where -r-> / -l-> turn the link vertical and -d-> flat (spec scale 11)
+      boolean sideHint = t.arrow().hint().filter(h -> h == ArrowSpec.Hint.LEFT || h == ArrowSpec.Hint.RIGHT).isPresent();
+      if (t.arrow().hidden() || sideHint != ltr) {
         continue;
       }
       for (String c : clusters) {
