@@ -74,7 +74,9 @@ final class NamedColors {
             // the same kind of non-CSS names, drawn by the oracle as #C2F0FF and #C9FFC9 (corpus HL7-cz img-order)
             + "application C2F0FF,technology C9FFC9,"
             // and "#business" is #FFFFCC, written #FFC (TXT-15-bdat-stereotype-colour; corpus hl7-eu xshare-ips-plus bdat*)
-            + "business FFFFCC";
+            + "business FFFFCC,"
+            // the remaining layer names (STY-01-colours-archimate-names; corpus IHE pharm-mm)
+            + "physical 97FF97,strategy F8E7C0,implementation FFE0E0";
     for (String entry : data.split(",")) {
       int sp = entry.indexOf(' ');
       TABLE.put(entry.substring(0, sp), Integer.parseInt(entry.substring(sp + 1), 16));
