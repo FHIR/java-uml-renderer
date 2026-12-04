@@ -220,8 +220,9 @@ class DescriptionCasesTest {
     t.wrong.forEach(w -> System.out.println("  WRONG " + w));
     t.lineWrong.forEach(w -> System.out.println("  LINE " + w));
     t.both.forEach(w -> System.out.println("  BOTH " + w));
-    // the class parser also accepts interface-first and container-only blocks; the dispatch offers description first
-    assertEquals(3, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
+    // the class parser also accepts interface-first and container-only blocks, and a component with ports next to
+    // interfaces (CMP-09-port-class-mixing c and d); the dispatch offers description first
+    assertEquals(5, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
     assertTrue(t.blocks > 200, "only " + t.blocks);
     assertTrue(t.wrong.isEmpty(), t.wrong.size() + " disagreements");
     assertTrue(t.lineWrong.isEmpty(), t.lineWrong.size() + " line disagreements");

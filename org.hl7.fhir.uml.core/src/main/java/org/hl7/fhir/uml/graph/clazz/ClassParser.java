@@ -225,6 +225,7 @@ public final class ClassParser {
     private String separator = ".";
     private String lastEntity = "";
     private int elements;
+    private SourceLine newpageLine;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -250,8 +251,18 @@ public final class ClassParser {
       }
       // a diagram of nothing but floating notes is a class diagram too (decision 1314)
       // (so is one of packages joined by links: corpus frankoemig vital-signs-demo)
-      if (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty() && (groups.isEmpty() || relations.isEmpty())) {
+      boolean nothing = entities.isEmpty() && notes.isEmpty() && groups.isEmpty() && relations.isEmpty()
+          && associations.isEmpty();
+      // a block whose statements are all configuration is an empty class diagram (errors.md 9)
+      if (!nothing && (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty()
+          && (groups.isEmpty() || relations.isEmpty()))) {
         return null;
+      }
+      if (nothing && objectSeen) {
+        return null;
+      }
+      if (!nothing && newpageLine != null) {
+        throw new Fail("Syntax Error?", newpageLine, false);
       }
       // a package or other group left open is accepted; a body left open is an error at its opening line
       for (Frame f : frames) {
@@ -296,6 +307,18 @@ public final class ClassParser {
             "note", "hnote", "rnote", "floating", "scale", "mainframe", "skin" -> true;
         default -> false;
       };
+      if (word.equals("autonumber")) {
+        // the one configuration-looking statement the class family rejects (errors.md 9)
+        classEvidence = true;
+        throw new Fail("Syntax Error?", sl, false);
+      }
+      if (lw.equals("newpage")) {
+        // accepted only in a block with nothing else in it (errors.md 9); checked at the end
+        if (newpageLine == null) {
+          newpageLine = sl;
+        }
+        return;
+      }
       if (t.equals("}")) {
         close(sl);
         return;

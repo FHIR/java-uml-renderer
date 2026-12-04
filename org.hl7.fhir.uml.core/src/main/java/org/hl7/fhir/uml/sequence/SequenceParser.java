@@ -178,6 +178,8 @@ public final class SequenceParser {
     private final List<Item> root = new ArrayList<>();
     private final List<Directive> directives = new ArrayList<>();
     private boolean decided;
+    /** A statement other than {@code autonumber} made this a sequence diagram. */
+    private boolean decidedByStatement;
     private boolean delaySeen;
     private boolean footbox = true;
     private boolean hideUnlinked;
@@ -230,6 +232,11 @@ public final class SequenceParser {
             pendingCreateLine, false);
       }
       if (!decided && delaySeen) {
+        throw Fail.foreign();
+      }
+      // a block with no statement that names a lifeline, a message or a note is not a sequence diagram: it is read
+      // as an (empty) class diagram (errors.md 9)
+      if (!decidedByStatement && parts.isEmpty()) {
         throw Fail.foreign();
       }
       if (hideUnlinked && notesAndMessages == 0) {
@@ -326,7 +333,8 @@ public final class SequenceParser {
         return;
       }
       case "autonumber" -> {
-        decide();
+        // the one configuration statement that does not make the block a sequence diagram on its own (errors.md 9)
+        decided = true;
         autonumber(t.substring(word.length()), sl);
         return;
       }
@@ -366,7 +374,7 @@ public final class SequenceParser {
         }
       }
       case "newpage" -> {
-        decide();
+        // a newpage alone does not make a sequence diagram (errors.md 9)
         pages++;
         append(new Item.NewPage(blankToNull(t.substring(word.length()).strip()), sl));
         return;
@@ -407,6 +415,7 @@ public final class SequenceParser {
 
     private void decide() {
       decided = true;
+      decidedByStatement = true;
     }
 
     /** A plain name followed by something that is spelled like an arrow: a sequence message that is wrong. */

@@ -813,8 +813,11 @@ final class ClassScene {
       out.add(new org.hl7.fhir.uml.draw.Group(mk, null, List.of(new PathShape(p, Paint.NONE,
           Stroke.dashed(look.arrowColour(List.of()), look.arrowThickness(), 7, 7)))));
     }
-    double w = Math.max(1, lr.width());
-    double h = Math.max(1, lr.height());
+    boolean emptyDiagram = d.entities().isEmpty() && d.relations().isEmpty() && d.groups().isEmpty()
+        && d.notes().isEmpty() && d.associations().isEmpty();
+    // a diagram with nothing in it is a 10 x 10 canvas (errors.md 9)
+    double w = emptyDiagram ? 10 : Math.max(1, lr.width());
+    double h = emptyDiagram ? 10 : Math.max(1, lr.height());
     return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
   }
 

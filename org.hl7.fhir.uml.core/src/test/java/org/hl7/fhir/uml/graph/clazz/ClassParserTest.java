@@ -439,7 +439,8 @@ class ClassParserTest {
     assertEquals(ClassParseResult.Outcome.NOT_CLASS, run("object O", "O : x").outcome());
     assertEquals(ClassParseResult.Outcome.NOT_CLASS, run("package P").outcome());
     assertEquals(ClassParseResult.Outcome.NOT_CLASS, run("state S").outcome());
-    assertEquals(ClassParseResult.Outcome.NOT_CLASS, run("", "title only").outcome());
+    // a block of nothing but configuration is an empty class diagram (errors.md 9)
+    assertEquals(ClassParseResult.Outcome.CLASS, run("", "title only").outcome());
     // objects next to classes are one diagram
     assertEquals(ClassParseResult.Outcome.CLASS, run("class A", "object O", "O --> A").outcome());
   }
