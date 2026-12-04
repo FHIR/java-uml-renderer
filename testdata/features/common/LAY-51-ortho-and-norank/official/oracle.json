@@ -1,0 +1,85 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "950614106d0fb9627e31f740a6ea1b35a4c0cbd6baece6d44bc5824747105b32",
+  "expanded_sha256": "86b201ec56293c93c50fa30772b21a207d07eb21c8c764cc8070026989dee621",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-rad-plain.svg",
+      "bytes": 2937,
+      "sha256": "58c796e2cfaee1f0bef2cfe32580d796ca56a318df9873e4e9155ce7e1539889"
+    },
+    {
+      "name": "b-rad-ortho.svg",
+      "bytes": 2941,
+      "sha256": "d2a6125a672ab605bb7126af2e5df37ad3043ad1839f8c50d2b3551fcf473407"
+    },
+    {
+      "name": "c-rad-no-norank.svg",
+      "bytes": 2941,
+      "sha256": "0cd0cfdd485d2ea9116a1efa395d0a7a4507e983d9aeecd7207d7d1917d01b8d"
+    },
+    {
+      "name": "d-rad-long-arrow.svg",
+      "bytes": 2941,
+      "sha256": "24600d1f45401ccf9b00d4eb732ac5ae0a75109c2ce1f663e3256babb485be37"
+    },
+    {
+      "name": "e-rad-without-norank-line.svg",
+      "bytes": 2462,
+      "sha256": "7f78ebb65d2b19c5b4c75510ba7d56bf4e70dacda3e55b479496d8a6b95acbbc"
+    },
+    {
+      "name": "f-rad-swapped.svg",
+      "bytes": 2940,
+      "sha256": "5e9707f333b344c5f8f86884b53cb986dd8875c79f6d72f03c3ea93714069ce6"
+    },
+    {
+      "name": "g-rad-reader-first.svg",
+      "bytes": 2933,
+      "sha256": "8eac0846767c94ce45c480b192527b3e5eedc27412e38dfdbf946d711d54d61c"
+    },
+    {
+      "name": "h-rx-plain-up.svg",
+      "bytes": 2941,
+      "sha256": "ab98023f5c734d990bc94f45bde5f01269e67ca695e4984c09fec2fba5b72b3c"
+    },
+    {
+      "name": "i-rx-two-edges.svg",
+      "bytes": 2996,
+      "sha256": "77d7f27d5a2120a8b1f003600a8a4731774963b34fa437929e64a834a33734bc"
+    },
+    {
+      "name": "j-presc.svg",
+      "bytes": 1993,
+      "sha256": "d2f82843b46fc8de96edb1201653ca9ed2043a47c830d00ad4f42d9d8e3d17e5"
+    },
+    {
+      "name": "k-presc-ortho.svg",
+      "bytes": 1997,
+      "sha256": "db6ad747ea15d5df8a519a7413f632b2301f9ab7831c76272379f69346b84d76"
+    },
+    {
+      "name": "l-presc-no-upedge.svg",
+      "bytes": 1768,
+      "sha256": "81be6ba4a7600ff139ee1563e062e4bafe99e93462fe585153862297533c66fc"
+    },
+    {
+      "name": "m-presc-labels.svg",
+      "bytes": 2355,
+      "sha256": "e8438262bf6abe20d97c7f5c7f003c79056757ad6a1f6af790d7a5e464ee70a2"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.93
+}

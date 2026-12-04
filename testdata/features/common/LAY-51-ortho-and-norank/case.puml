@@ -1,0 +1,135 @@
+@startuml a-rad-plain
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -[norank]-> Repository
+@enduml
+@startuml b-rad-ortho
+skinparam linetype ortho
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -[norank]-> Repository
+@enduml
+@startuml c-rad-no-norank
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -> Repository
+@enduml
+@startuml d-rad-long-arrow
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader --> Repository
+@enduml
+@startuml e-rad-without-norank-line
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+@enduml
+@startuml f-rad-swapped
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[norank]-> Repository
+Reader -[hidden]left-> Consumer
+@enduml
+@startuml g-rad-reader-first
+agent Reader
+agent Creator
+agent Repository
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -[norank]-> Repository
+@enduml
+@startuml h-rx-plain-up
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -up-> Repository
+@enduml
+@startuml i-rx-two-edges
+agent Creator
+agent Repository
+agent Reader
+agent Consumer
+Creator -down-> Repository
+Consumer -up-> Repository
+Reader -[hidden]left-> Consumer
+Reader -[norank]-> Repository : x
+@enduml
+@startuml j-presc
+agent P
+agent R
+agent S
+agent C
+P -d- R
+R -[hidden]r- S
+S -[hidden]r- C
+P -[hidden]r- C
+S -u- C
+@enduml
+@startuml k-presc-ortho
+skinparam linetype ortho
+skinparam linetype polyline
+agent P
+agent R
+agent S
+agent C
+P -d- R
+R -[hidden]r- S
+S -[hidden]r- C
+P -[hidden]r- C
+S -u- C
+@enduml
+@startuml l-presc-no-upedge
+agent P
+agent R
+agent S
+agent C
+P -d- R
+R -[hidden]r- S
+S -[hidden]r- C
+P -[hidden]r- C
+@enduml
+@startuml m-presc-labels
+agent P
+agent R
+agent S
+agent C
+P -d- R : "   one\ntwo   "
+R -[hidden]r- S : "\t\t\t "
+S -[hidden]r- C
+P -[hidden]r- C : "\t\t\t  "
+S -u- C: "   three\nfour   "
+@enduml

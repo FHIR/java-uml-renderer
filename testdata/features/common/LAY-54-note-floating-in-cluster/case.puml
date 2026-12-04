@@ -1,0 +1,176 @@
+@startuml class-float-in-B
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+N1 .. B
+@enduml
+@startuml class-float-in-X
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+N1 .. X
+@enduml
+@startuml class-float-in-none
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+@enduml
+@startuml class-float-out-B
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+N1 .. B
+@enduml
+@startuml class-float-out-X
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+N1 .. X
+@enduml
+@startuml class-float-out-none
+class X
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+@enduml
+@startuml component-float-in-B
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+N1 .. B
+@enduml
+@startuml component-float-in-X
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+N1 .. X
+@enduml
+@startuml component-float-in-none
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note as N1
+  text
+ end note
+}
+X --> A
+@enduml
+@startuml component-float-out-B
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+N1 .. B
+@enduml
+@startuml component-float-out-X
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+N1 .. X
+@enduml
+@startuml component-float-out-none
+component X
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note as N1
+  text
+end note
+X --> A
+@enduml

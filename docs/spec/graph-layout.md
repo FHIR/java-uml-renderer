@@ -862,7 +862,7 @@ not connected to the fan), so they do not constrain the sweep direction.
 cluster (left of it whatever side was written) and anchored on the member's row; the cluster no longer widens. A
 counter-example is CLS-28/o: `note right of A` outside P, with an edge `A --> B` to a root-level B, is drawn **right** of
 P in the oracle's output; the rule above gives left, and the difference is not explained. Description diagrams still put
-the note in the target's container.
+the note in the target's container. **Refined in 20.4 (R-N1, R-N3):** the membership follows the text for description diagrams too, and the side of an outside-declared note (far left or right of the cluster) depends on whether an outside node is linked to the cluster; the CLS-28/o counter-example is the anchored case.
 
 ### 17.10 Unlinked nodes (found in LAY-30, not note-specific)
 
@@ -1065,3 +1065,126 @@ left-to-right layout the squares are stacked 42 apart. Labels, by declaration or
 ceil(n/2) labels are above, except a single port, which is below. Probes `u2` and `u3` (ports with no link) are not this rule: `u3` is two columns, its labels B, A, B in declaration order; not specified. The corpus (4 ports, linked) is AABB, as the rule gives.
 **Expected gain: 2 T1 files; their T2 is a different matter.**
 **Implemented (decision 1358), with one correction:** the side follows the vertical position of the square after layout (the top ceil(n/2) are above), which is declaration order only when the engine does not reverse the component; the corpus `Medikation` declares `p4..p1`. The cluster outline is `ceil(title + 9)` wide and starts at the port centre - 3 (or - 16 when a label is wider than the title); a port box is as wide as its label.
+
+## 20. Spec round 3A (2026-12-04): requests 1, 2, 3, 4 and 10 of decision 1360
+
+Observation session (oracle 1.2026.10, smetana). Probes: `LAY-50` to `LAY-55` in `testdata/features/common/`, plus ad-hoc subsets of the `interoperabilitymodel` links (8100
+renderings, not kept: described in 20.2). Each rule says whether it is **pinned** (a probe and the corpus agree), **partial** or **not derivable**. Decision:
+[1361](../decisions/1361-spec-round-3a.md).
+
+### 20.1 Cycles are broken by one DFS over all edges, flat ones included (requests 1 and 2; LAY-50, LAY-51)
+
+**Model** (pinned: the blocks quoted below are reproduced by hand with it, none contradicts it; hint probes LAY-50 `h1` to `h5`, cycle probes `cy`, `tr`, `ch`, `lo`).
+
+- Every link is a constraint `tail -> head` with a **length**: 0 for a flat link (`-`, `->`, `-left-`, `-right-`), `L - 1` otherwise (spec 16.1). `-up-` and `-left-` swap tail and head
+  when the link is read; `[hidden]` links take part like any other (`h1/m`).
+- **R-D1 (cycle breaking).** One depth-first search over **all** edges, flat ones included, decides which edge of every cycle is reversed. Roots are visited in **creation order** (an
+  entity created by a `state "x" as y` or `agent` line counts at that line, an implicit one at its first link). The out-edges of a node are visited in **statement order**. An edge to a node
+  still on the DFS path is a back edge: it is **reversed and keeps its length** (a reversed flat edge stays flat, a reversed length-1 edge stays length 1).
+- **R-D2 (parallel edges between one pair, DESCRIPTION and STATE).** After R-D1 the edges of a pair that point the same way collapse to the **longest** (a pair is flat only when every edge is flat).
+  This differs from the CLASS family (class, object, interface, circle), where **any flat edge makes the whole pair flat** (`pt-class-*`: `A -right-> B` with `A -up-> B` is one row, in the
+  three orders; `pt-agent-*` and `pt-state-*` are one column, A above B). A link of the opposite direction in the same pair is not collapsed: R-D1 has already reversed it.
+- Flat edges stay **weak preferences** whatever the DFS decides: in `tr/c-XYZ` the flat `X -r-> Y` is not honoured (Y is one rank below X), the length-1 edge is.
+- `norank`, `linetype ortho` and `linetype polyline` change nothing in the rank (LAY-51 `a`, `b`, `c`, `d`, `f`, `h`, `k`): a `norank` link is simply not a constraint, a long arrow
+  `Reader --> Repository` and a plain one give the same drawing.
+
+Worked numbers (agent nodes, unit 72 per rank, A at y 12 is rank 0):
+
+| Probe | Statements | Result |
+|-|-|-|
+| `h1/b-right-up` | `A -right-> B`, `A -up-> B` | A y 12, B y 84: the `up` edge (B -> A) is the back edge of the DFS from A, so it is reversed to A -> B and keeps length 1 |
+| `h1/c-up-right` | `A -up-> B`, `A -right-> B` | the same (A y 12, B y 84): the creation-order root A decides, not the statement order |
+| `h1/f-left-up` | `A -left-> B`, `A -up-> B` | A y 84, B y 12: both read B -> A, no conflict, length 1 |
+| `h1/e-right-left` | `A -right-> B`, `A -left-> B` | one row (A x 6, B x 54): both flat, the cycle is a pair of flat edges |
+| `cy/a-flat-tree-directed-back` | `A - B`, `B --> C`, `C --> A` | A and B y 12, C y 84: the DFS from A reverses `C --> A`; a ranking that takes the directed edges first sees `B --> C --> A` as a chain and gives three rows |
+| `cy/c-created-C-first` | the same with C created first | C y 12, A and B y 84: the root changes the answer |
+| `tr/c-XYZ` | `X -r-> Y`, `Y -r-> Z`, `Z -d-> X` | X y 12, Y and Z y 84: the length-1 edge is the one reversed (X -> Z), the flat edges stay |
+| `h3/l-cycle3` | `A -down-> B`, `B -down-> C`, `C -> A` | A y 12, B y 84, C y 156: the closing flat edge is the back edge and loses (flat edges are weak preferences, spec 16): the chain keeps its three ranks |
+
+**Corpus.** The three files are one cause:
+
+| File | Why |
+|-|-|
+| `IHE/ITI.NPFS/actorDiagram` (request 1) | two links `-right->` and `-up->` between one pair, and `-left->` with `-up->` between another: R-D2 reads each pair as one non-flat edge, the diagram is top to bottom (area ratio 0.52 in ours came from a one-row reading) |
+| `IHE/RAD.IDR/ActorsAndTransactions` (request 2) | `-down->`, `-up->`, `-[hidden]left->` and a `-[norank]->` link: top to bottom in every variant (LAY-51 `a` to `h`: with and without `linetype ortho`, with a plain, a long or no `norank` link, Reader created first or last); the `norank` link is not a constraint and the hidden flat link ranks Reader with Consumer |
+| `IHE/pharm-mm/actors-transactions-prescription` (request 2) | `-d-` then a hidden flat chain `-[hidden]r-` and a `-u-` closing it (LAY-51 `j`): the `-u-` edge is the back edge of the DFS from P and is reversed, so C is one rank **below** S (y 156 against 84), which is the same-rank-pair distance of the stored RANK failure; without the `-u-` edge (`l`) all three are in one row. `linetype ortho` changes nothing (`k` = `j`) |
+
+Status: **pinned**. Implementation note: `Ranking.breakCycles` runs the DFS over the directed edges only and adds the flat edges afterwards with a path check; that is the difference to R-D1. Expected gain: up to 3 files (decision 1360 table rows 8, 9, 10; the rule fixes the rank, the other invariants of the file are not checked here).
+
+### 20.2 Legacy activity with direction hints (request 10; LAY-52)
+
+A legacy activity `"A" -r->[label] "B"` is ranked by the same model as 20.1 (`-r-` flat, `-d-` length 1, `-u-` reversed length 1). A block with labels (`LAY-52/c`) is drawn as an activity diagram (one canvas,
+no entity names); the same statements without `[label]` are a class-like diagram (`d`, equal to the class probe `b`), which is not the corpus case.
+
+- `IHE/state_transition_ihe_pharm_whitepaper_hospital`: the only cycle is `In Progress -r-> Suspended` with `Suspended -d-> In Progress`; R-D1 reverses the second (the edge closing the cycle in statement order), as the oracle does. **Pinned** (the whole file is explained by 20.1, 1 file).
+- `IHE/pharm-mm/interoperabilitymodel`: a cycle of two flat edges and one length-1 closing edge in which the oracle **keeps the length-1 edge and cuts a flat edge**. R-D1 (roots in creation order, out-edges in statement order) fits 94.6 % of 4869
+  random subsets of its 13 links drawn from the stored output, which means it is right for most cycles but the file contains the others. Variations tried and rejected (one attempt each, D15): out-edges by hint class, by length, by head index or in reverse order;
+  roots by in-degree or out-degree; incremental insertion with every natural edge order; a greedy feedback arc set. **Stalled: not derivable** from observations; the cause is the DFS's own visit order, which is unknown for this shape. 0 files.
+
+### 20.3 Ports of a bodied component (request 3)
+
+Extends 19.7. Measured on `CMP-09-port-label-side-lr` (left to right, ports linked to nodes outside) and on the `Medikation` ports of `ELGA-e-Medikation-R4/interaction_overview`.
+
+- **Height of the bodied component** (pinned, 7 data points): `n` ports on one side: `n = 1`: **67**; `n >= 2`: `42 * (n - 1) + 36`, that is 78, 120, 162, 204, 246, 288 for `n = 2` to 7. The 12 x 12 squares are 42 apart, the first and last square
+  18 from the top and bottom (`ELGA`: cluster 266.1 to 428.1 = 162 for four ports, centres 284.1, 326.1, 368.1, 410.1).
+- **Vertical position** (pinned, 9 data points, each within 0.5 px): a port square is a node whose layout box is 6 lower than the drawn square (the box centre is the square's centre + 6). The cluster top is the midpoint of the **median interval** of the
+  vertical positions that the linked nodes imply for the cluster, minus 6: for each linked edge take the partner's centre y minus the port's offset inside the cluster; sort; the interval is `[v((n-1)/2), v(n/2)]` (equal for an odd count); the cluster top is `(lo + hi) / 2 - 6`. Example `CMP-09-port-label-side-lr` with 2 ports: interval
+  [44, 68], midpoint 56, cluster y **50**; 4 ports: [49, 73], 61, cluster y 55; 7 ports: [97, 97], 97, y 91; the single port: [25, 25], cluster y 19.
+- **Width gap** (the x distance from the neighbouring column to the cluster): the corpus value 55.9 is **not derivable** (one observation, depends on the label widths and the rank gap together; the probes use one value).
+- **Top to bottom**: the ports of a bodied component in a diagram without `left to right direction` are not measured here; the only observation is the corpus file. **Partial.**
+
+Status: LTR **pinned**, TB **partial**. Expected gain: `HL7Austria/interaction_overview` (decision 1360 row 54; two stored files share the source): the I8 of 3.8 px is the port square 26 lower; with the position rule above the square should land within 0.5 px, so **1 file if the x gap is not needed for its edges** (not guaranteed).
+
+### 20.4 Notes in clusters (request 4)
+
+Probes: `LAY-53` (96 blocks: class and component, plain and with an outside node linked to the cluster, `note left/right/top/bottom of A/B/C`, note **declared inside** the package block `in-*` and **outside** it `out-*`), `LAY-54` (a floating note `note as N1`
+with and without a link, inside and outside), `LAY-55` (`left to right direction`, 32 blocks). Class and component results are identical (the table below is class).
+
+**R-N1 (membership, pinned).** A note is a member of the cluster **if and only if it is written inside the cluster's block**, for `note ... of X` and for `note as N`. This holds for description diagrams exactly as for class diagrams (all 96 blocks of `LAY-53`;
+the corpus agrees where checked by geometry: `base_model` inside-declared notes inside, `MII-PRO`, `seguridad-mhd-xroad`, `layers` GMN117 and GMN120 and `ehds-actors-usecases` outside-declared notes outside, `layers` GMN17 declared inside inside). The note does not become a member because its target is one. It follows that an outside-declared note of a member is a **root-level node** (not inside any cluster box: `I7` is not violated by a note outside) and
+that the stored output of `seguridad-mhd-xroad` (GMN34 y 41 to 156 above the consumer cluster y 172 to 383; GMN37 beside the provider), `layers` (GMN117, GMN120 outside, GMN17 inside `FHIR R4 Base` where it is written inside), `ehds-actors-usecases` (all three outside) and `MII-PRO` (all five
+outside, above or below the packages) draw them that way. Our description path puts such notes in the target's container ("containment added" in 1360 rows 14, 15, 17, 21): **fix: apply R-N1 in the description diagrams**.
+
+**R-N2 (inside-declared note, pinned).** It is an ordinary node of the cluster's level, with the rank rules of 17.2 to 17.4 applied inside: `left of A` is a flat edge `N -> A`, `right of A` a flat edge `A -> N`, `top of A` one rank above, `bottom of A` one rank below
+(`LAY-53/in-*`). The cluster grows to hold it with the usual padding (16 on the sides and bottom, 43 on top). A floating note `note as N1` written inside is a member too: unlinked it is in the cluster's **first row, left of the other members** (`LAY-54/in-none`: N at x 30, A at x 94 on the same row; corpus `base_model`: `N1` of `orc` x 102 left of `bw` x 252 on the same row, `N2` of `Participation` x 154 on the row of `pers`, left of it). With `N .. B` it is also in the first row (the link has length 1, B is one rank below). With `N .. X` where X is an outside node already above the cluster by another link, `N .. X` is the **conflicting** edge of
+R-D1 in the cluster grid (the note and its target's successor are on one row) and is reversed (consistent with both blocks, class and component): the note is below X, on the first row of the cluster (`LAY-54/in-X`, 2 of 2).
+
+**R-N3 (outside-declared note of a member, pinned for the cases measured).** The note is a root-level node on the **rank** of its target (`left`, `right`) or one rank above (`top`) or below (`bottom`) it, the sides written for `left` and `right` are **not used** (the outputs of `left` and `right` are identical). Class, TB:
+
+| Case (target in P, P of 3 classes A -> B, A -> C) | no link to P from outside | an outside node X linked to A (`X --> A`) |
+|-|-|-|
+| `left/right of A` | note on A's row at the **far left** (x 6 to 52), P shifted right by 54 (= note width + 8) | note on A's row **right of P** (x 162, P unchanged, 16 from its edge) |
+| `left/right of B, C` | the same, on the row of B and C | the same, on that row (`anchored-left-B`: the tip is on B's top edge, (66, 187), the pointer slants over C) |
+| `top of A` | note above P (y 4), cluster shifted down 33, centred on A | at the rank of X, right of it (x 88) |
+| `top of B, C` | far left, on A's row (one rank above B) | right of P, on A's row |
+| `bottom of A` | right of P (x 162), on the row of B and C | the same |
+| `bottom of B, C` | below P, centred under B or C (y 223) | below P (y 279) |
+
+The pointer tip is on the border of the target (17.4): for `left of A` at the middle of A's left side (84, 71 in the probe), on the border of the member that the line from its centre to the note's centre crosses. Left to right (`LAY-55`): the rank axis is horizontal; for a note **inside** the package `top of A` is one slot below A in the same rank and `bottom of A` one slot above A (a reversal of the sides on the page that the TB case does not show: `LAY-55/class-in-top-A` note y 124, A y 58; `bottom` note y 58, A y 102); `left` and `right` are the rank before and after. For an outside-declared note in LTR `top` and `bottom` of A give the same drawing, the note below the cluster (`out-top-A` = `out-bottom-A`, note y 202).
+Status: **partial**: the rows above are measured on two shapes and agree with the corpus (`layers` GMN120: note x 11 to 152, far left, pointer to (1408, 884) across the diagram; `layers` GMN117: note right of the cluster's first rank). The choice between "far left" and "right of the cluster" for notes **in a larger diagram** (an outside anchor that reaches the cluster from another rank) is the crossing tie-break of 19.3 and is **not derivable**.
+
+**R-N4 (floating note outside, standard).** `N1 .. X` makes N1 the rank before X (17.5), measured again on `screening-model-en` (left to right: N1 x 218 to 508 in the column before `ScreeningObservation` x 772; tip (771.3, 206.2) is the border point on the line from X's centre to the note's centre, 17.4). The vertical place within the column (between `ScreeningDocumentReference` and `ScreeningBreastBiopsyProcedure`) is crossing order: **not derivable** (19.3). **Pointer size**: not a rule: the tip is on the target and the base is the note's facing side, so the "546 wide" of ours is the note body plus the distance to the target; the stored bounding box of N1 (x 218 to 771) is the same.
+
+**Per-file expectations** (the 12 files; what the rules above fix, what they do not):
+
+| File | R-N1 | Other |
+|-|-|-|
+| `seguridad-mhd-xroad` | pinned: notes are outside the clusters (removes the two containment errors) | the two I8 crossings need the notes' ranks: LR `bottom of` an outside note is placed **above** its target here (y 41 above SSConsumer y 305) because the clusters are in one rank grid with other nodes: order, 19.3. Expected: containment fixed, I8 open |
+| `eab-ph-core` / `niccoreyes` / `UPM-NTHC` `layers` | pinned: GMN117 and GMN120 are outside, GMN17 inside `FHIR R4 Base` | the file also needs `wrapWidth 150` and LTR (decision 1333, stalled) |
+| `ehds-actors-usecases` | pinned: the three notes are outside (the cluster `Consumer actor...` is the only one) | two I8 crossings: `bottom of` a use case sits one rank below it, on the row of other use cases: 19.3 |
+| `base_model` | pinned: three notes written inside `calc2`/`Participation` are members, `N1` and `N2` are first-row floating members | I8/I9 (the edge through a note by 67 px): ranks of the inside notes are 17.2 (e.g. `Note bottom of ambbp` y 799 to 855 is two rows below ambbp, which is the rank grid of 19.2): partial |
+| `MII-PRO-Terminologie-Vergleichsmatrix` | pinned: the five notes are outside the packages, `top of` above and `bottom of` below | wide notes overlap nodes in ours: placement of root-level notes against the cluster boxes is R-N3 (the unlinked case): partial |
+| `screening-model-en`, `-ru`, `-uz` | none (the cluster is `Pathology`, N1 is outside) | rank pinned (R-N4), vertical place not derivable (19.3) |
+| `fhir-henvisning-logisk-model` | three outside-declared `bottom of`/`right of` notes | the file also reads an undeclared direction: partial |
+| `microbiology-workflow`, `referral-states` (state) | no cluster | `note top of s1` and `note bottom of active` follow 17.2; in `referral-states` the note (x 452 to 829) is on the rank below `active`, **between** `completed` x 333 and `revoked` x 847: order, 19.3. The cycle `active --> onhold`/`onhold --> active` is reversed so that `onhold` is above `active`: R-D1 with the root `onhold` (declared by `state ... as onhold` first) |
+
+### 20.5 Ranked by files that the rules could gain
+
+| Rank | Rule | Status | Files that could gain (T2) |
+|-|-|-|-|
+| 1 | R-D1 and R-D2 (20.1, 20.2) | pinned | `actorDiagram`, `ActorsAndTransactions`, `actors-transactions-prescription`, `state_transition_..._hospital` (4, and the state-diagram order of `referral-states`) |
+| 2 | R-N1 for description diagrams (20.4) | pinned | `seguridad-mhd-xroad`, 2 or 3 `layers` copies, `ehds-actors-usecases`: containment only, the other errors of each may remain (up to 4 to 6 files) |
+| 3 | R-N2 inside-declared notes as members, first row | pinned | `base_model` (partial) |
+| 4 | R-N3 outside-declared note placement and R-N4 | partial | `MII-PRO`, `screening-model-*` (3), `fhir-henvisning-logisk-model`: need the order of 19.3 |
+| 5 | ports (20.3) | LTR pinned, TB partial | `interaction_overview` (1) |
+| 6 | `interoperabilitymodel` | stalled | 0 |

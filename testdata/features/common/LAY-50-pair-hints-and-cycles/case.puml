@@ -1,0 +1,1262 @@
+@startuml h1-a-up-only
+agent A
+agent B
+A -up-> B
+@enduml
+@startuml h1-b-right-up
+agent A
+agent B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h1-c-up-right
+agent A
+agent B
+A -up-> B
+A -right-> B
+@enduml
+@startuml h1-d-right-down
+agent A
+agent B
+A -right-> B
+A -down-> B
+@enduml
+@startuml h1-e-right-left
+agent A
+agent B
+A -right-> B
+A -left-> B
+@enduml
+@startuml h1-f-left-up
+agent A
+agent B
+A -left-> B
+A -up-> B
+@enduml
+@startuml h1-g-plain-flat-up
+agent A
+agent B
+A -> B
+A -up-> B
+@enduml
+@startuml h1-h-right-up-labels
+agent A
+agent B
+A -right-> B : one
+A -up-> B : two
+@enduml
+@startuml h1-i-right-right
+agent A
+agent B
+A -right-> B
+A -right-> B
+@enduml
+@startuml h1-j-up-up
+agent A
+agent B
+A -up-> B
+A -up-> B
+@enduml
+@startuml h1-k-right-down-down
+agent A
+agent B
+A -right-> B
+A -down-> B
+A -down-> B
+@enduml
+@startuml h1-l-right-up-opposite
+agent A
+agent B
+A -right-> B
+B -up-> A
+@enduml
+@startuml h1-m-right-hidden-up
+agent A
+agent B
+A -right-> B
+A -[hidden]up-> B
+@enduml
+@startuml h1-n-down-right
+agent A
+agent B
+A -down-> B
+A -right-> B
+@enduml
+@startuml h1-o-right-up-up
+agent A
+agent B
+A -right-> B
+A -up-> B
+A -up-> B
+@enduml
+@startuml h2-a-left-down
+agent A
+agent B
+A -left-> B
+A -down-> B
+@enduml
+@startuml h2-b-down-up
+agent A
+agent B
+A -down-> B
+A -up-> B
+@enduml
+@startuml h2-c-up-down
+agent A
+agent B
+A -up-> B
+A -down-> B
+@enduml
+@startuml h2-d-long-up-flat
+agent A
+agent B
+A --> B
+A -up-> B
+@enduml
+@startuml h2-e-up-long
+agent A
+agent B
+A -up-> B
+A --> B
+@enduml
+@startuml h2-f-flat-longup
+agent A
+agent B
+A -> B
+A --up--> B
+@enduml
+@startuml h2-g-right-up-C
+agent A
+agent B
+agent C
+A -right-> B
+A -up-> B
+C -> A
+@enduml
+@startuml h2-h-left-down-left-up
+agent A
+agent B
+A -left-> B
+A -down-> B
+A -left-> B
+@enduml
+@startuml h2-i-plain-up-reverse
+agent A
+agent B
+B -> A
+A -up-> B
+@enduml
+@startuml h2-j-right-ltr-up
+left to right direction
+agent A
+agent B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h2-k-flat-down-left
+agent A
+agent B
+A -> B
+B -down-> A
+@enduml
+@startuml h2-l-right-longup
+agent A
+agent B
+A -right-> B
+A --up--> B
+@enduml
+@startuml h2-m-left-left-up
+agent A
+agent B
+agent C
+A -left-> B
+A -up-> B
+A -up-> C
+@enduml
+@startuml h3-a-b-first-right-up
+agent B
+agent A
+A -right-> B
+A -up-> B
+@enduml
+@startuml h3-b-b-first-left-down
+agent B
+agent A
+A -left-> B
+A -down-> B
+@enduml
+@startuml h3-c-b-first-plain-up
+agent B
+agent A
+A -> B
+A -up-> B
+@enduml
+@startuml h3-d-b-first-down-up
+agent B
+agent A
+A -down-> B
+A -up-> B
+@enduml
+@startuml h3-e-implicit-right-up
+A -right-> B
+A -up-> B
+@enduml
+@startuml h3-f-implicit-reverse
+B -right-> A
+B -up-> A
+@enduml
+@startuml h3-g-implicit-up-then-down
+agent B
+agent A
+A -up-> B
+A -down-> B
+@enduml
+@startuml h3-h-three-chain
+agent A
+agent B
+agent C
+A -right-> B
+A -up-> B
+B -right-> C
+B -up-> C
+@enduml
+@startuml h3-i-three-star
+agent S
+agent M
+agent C
+S -right-> M
+S -up-> M
+C -left-> M
+C -up-> M
+@enduml
+@startuml h3-j-three-star-labels
+agent "File Source" as S
+agent "File Consumer" as C
+agent "File Manager" as M
+S -right-> M : "Update Document Reference [ITI-89]"
+S -up-> M : "Submit File [ITI-87]"
+C -left-> M : "Search File [ITI-88]"
+C -up-> M : "Retrieve File [ITI-109]"
+@enduml
+@startuml h3-k-three-star-order2
+agent S
+agent C
+agent M
+S -right-> M
+S -up-> M
+C -left-> M
+C -up-> M
+@enduml
+@startuml h3-l-cycle3
+agent A
+agent B
+agent C
+A -down-> B
+B -down-> C
+C -up-> B
+C -> A
+@enduml
+@startuml h4-right-up-class
+class A
+class B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-object
+object A
+object B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-agent
+agent A
+agent B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-component
+component A
+component B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-rectangle
+rectangle A
+rectangle B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-actor
+actor A
+actor B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-usecase
+usecase A
+usecase B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-node
+node A
+node B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-interface
+interface A
+interface B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-database
+database A
+database B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-artifact
+artifact A
+artifact B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-folder
+folder A
+folder B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-cloud
+cloud A
+cloud B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-queue
+queue A
+queue B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-state
+state A
+state B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-right-up-circle
+circle A
+circle B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h4-left-down-class
+class A
+class B
+A -left-> B
+A -down-> B
+@enduml
+@startuml h4-plain-up-class
+class A
+class B
+A -> B
+A -up-> B
+@enduml
+@startuml h4-left-down-agent
+agent A
+agent B
+A -left-> B
+A -down-> B
+@enduml
+@startuml h4-plain-up-agent
+agent A
+agent B
+A -> B
+A -up-> B
+@enduml
+@startuml h4-left-down-component
+component A
+component B
+A -left-> B
+A -down-> B
+@enduml
+@startuml h4-plain-up-component
+component A
+component B
+A -> B
+A -up-> B
+@enduml
+@startuml h5-a-root-C-first
+agent C
+agent B
+agent A
+C --> A
+A -right-> B
+A -up-> B
+@enduml
+@startuml h5-b-x-feeds-b
+agent X
+agent A
+agent B
+X --> B
+A -right-> B
+A -up-> B
+@enduml
+@startuml h5-c-x-feeds-a
+agent X
+agent B
+agent A
+X --> A
+A -right-> B
+A -up-> B
+@enduml
+@startuml h5-d-b-first-flat-flat
+agent B
+agent A
+A -> B
+B -> A
+@enduml
+@startuml h5-e-b-first-left-right
+agent B
+agent A
+A -left-> B
+A -right-> B
+@enduml
+@startuml h5-f-b-first-right-left
+agent B
+agent A
+A -right-> B
+A -left-> B
+@enduml
+@startuml h5-g-opposing-flat-three
+agent A
+agent B
+agent C
+C --> A
+A -right-> B
+B -right-> A
+@enduml
+@startuml h5-h-b-feeds-x-last
+agent A
+agent B
+agent X
+B --> X
+A -right-> B
+A -up-> B
+@enduml
+@startuml h5-i-x-created-last-feeds-a
+agent A
+agent B
+agent X
+X --> A
+A -right-> B
+A -up-> B
+@enduml
+@startuml h5-j-x-created-last-feeds-b
+agent A
+agent B
+agent X
+X --> B
+A -right-> B
+A -up-> B
+@enduml
+@startuml cy-a-flat-tree-directed-back
+agent A
+agent B
+agent C
+A - B
+B --> C
+C --> A
+@enduml
+@startuml cy-b-directed-first-statement
+agent A
+agent B
+agent C
+C --> A
+B --> C
+A - B
+@enduml
+@startuml cy-c-created-C-first
+agent C
+agent A
+agent B
+A - B
+B --> C
+C --> A
+@enduml
+@startuml cy-d-created-B-first
+agent B
+agent C
+agent A
+A - B
+B --> C
+C --> A
+@enduml
+@startuml cy-e-flat-closes-at-end
+agent A
+agent B
+agent C
+A --> B
+B --> C
+C - A
+@enduml
+@startuml cy-f-flat-middle
+agent A
+agent B
+agent C
+A --> B
+B - C
+C --> A
+@enduml
+@startuml cy-g-four-ring
+agent A
+agent B
+agent C
+agent D
+A --> B
+B - C
+C --> D
+D --> A
+@enduml
+@startuml cy-h-four-ring-flat-last
+agent A
+agent B
+agent C
+agent D
+A --> B
+B --> C
+C --> D
+D - A
+@enduml
+@startuml cy-i-flat-tree-two-back
+agent A
+agent B
+agent C
+agent D
+A - B
+B --> C
+C --> D
+D --> A
+D --> B
+@enduml
+@startuml tr-c-XYZ
+agent X
+agent Y
+agent Z
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-XYZ
+agent X
+agent Y
+agent Z
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-XYZ
+agent X
+agent Y
+agent Z
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-c-XZY
+agent X
+agent Z
+agent Y
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-XZY
+agent X
+agent Z
+agent Y
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-XZY
+agent X
+agent Z
+agent Y
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-c-YXZ
+agent Y
+agent X
+agent Z
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-YXZ
+agent Y
+agent X
+agent Z
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-YXZ
+agent Y
+agent X
+agent Z
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-c-YZX
+agent Y
+agent Z
+agent X
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-YZX
+agent Y
+agent Z
+agent X
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-YZX
+agent Y
+agent Z
+agent X
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-c-ZXY
+agent Z
+agent X
+agent Y
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-ZXY
+agent Z
+agent X
+agent Y
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-ZXY
+agent Z
+agent X
+agent Y
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-c-ZYX
+agent Z
+agent Y
+agent X
+X -r-> Y
+Y -r-> Z
+Z -d-> X
+@enduml
+@startuml tr-d-ZYX
+agent Z
+agent Y
+agent X
+X -r-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml tr-e-ZYX
+agent Z
+agent Y
+agent X
+X -d-> Y
+Y -d-> Z
+Z -r-> X
+@enduml
+@startuml ch-BA-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+B -d-> A
+@enduml
+@startuml ch-BA-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+B ---> A
+@enduml
+@startuml ch-BA-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+B -d-> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-BA-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+B ---> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-CA-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+C -d-> A
+@enduml
+@startuml ch-CA-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+C ---> A
+@enduml
+@startuml ch-CA-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+C -d-> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-CA-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+C ---> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-CB-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+C -d-> B
+@enduml
+@startuml ch-CB-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+C ---> B
+@enduml
+@startuml ch-CB-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+C -d-> B
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-CB-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+C ---> B
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DA-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D -d-> A
+@enduml
+@startuml ch-DA-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D ---> A
+@enduml
+@startuml ch-DA-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+D -d-> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DA-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+D ---> A
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DB-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D -d-> B
+@enduml
+@startuml ch-DB-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D ---> B
+@enduml
+@startuml ch-DB-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+D -d-> B
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DB-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+D ---> B
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DC-back-0-d
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D -d-> C
+@enduml
+@startuml ch-DC-back-0-L
+agent A
+agent B
+agent C
+agent D
+A -r-> B
+B -r-> C
+C -r-> D
+D ---> C
+@enduml
+@startuml ch-DC-backfirst-1-d
+agent A
+agent B
+agent C
+agent D
+D -d-> C
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml ch-DC-backfirst-1-L
+agent A
+agent B
+agent C
+agent D
+D ---> C
+A -r-> B
+B -r-> C
+C -r-> D
+@enduml
+@startuml lo-loo00
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo01
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo02
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo03
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo04
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo05
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo06
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo07
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo08
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo09
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo10
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo11
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml lo-loo12
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+DP -d-> PV
+@enduml
+@startuml lo-loo13
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+@enduml
+@startuml pt-class-ru
+class A
+class B
+A -right-> B
+A -up-> B
+@enduml
+@startuml pt-class-ur
+class A
+class B
+A -up-> B
+A -right-> B
+@enduml
+@startuml pt-class-pu
+class A
+class B
+A -> B
+A -up-> B
+@enduml
+@startuml pt-agent-ru
+agent A
+agent B
+A -right-> B
+A -up-> B
+@enduml
+@startuml pt-agent-ur
+agent A
+agent B
+A -up-> B
+A -right-> B
+@enduml
+@startuml pt-agent-pu
+agent A
+agent B
+A -> B
+A -up-> B
+@enduml
+@startuml pt-state-ru
+state A
+state B
+A -right-> B
+A -up-> B
+@enduml
+@startuml pt-state-ur
+state A
+state B
+A -up-> B
+A -right-> B
+@enduml
+@startuml pt-state-pu
+state A
+state B
+A -> B
+A -up-> B
+@enduml

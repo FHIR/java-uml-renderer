@@ -1,0 +1,72 @@
+@startuml a-interop-agent
+agent Plan
+agent OE
+agent PV
+agent PD
+agent DP
+agent Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml b-interop-class
+class Plan
+class OE
+class PV
+class PD
+class DP
+class Admin
+Plan -r-> OE
+Plan -r-> PV
+OE -r-> PV
+PV -r-> PD
+PD -r-> DP
+DP -r-> Admin
+Admin -d-> OE
+OE -d-> Admin
+PV -d-> OE
+DP -d-> OE
+PV -d-> Admin
+Admin --> PD
+DP -d-> PV
+@enduml
+@startuml c-interop-oldact
+"Plan" -r->[Planning]  "OE"
+"Plan" -r->[Planning]  "PV"
+"OE" -r->[Prescription Order]  "PV"
+"PV" -r->[x]  "PD"
+"PD" -r->[x]  "DP"
+"DP" -r->[x]  "Admin"
+"Admin" -d->[x]  "OE"
+"OE" -d->[x]  "Admin"
+"PV" -d->[x]  "OE"
+"DP" -d->[x]  "OE"
+"PV" -d->[x]  "Admin"
+"Admin" -->[x]  "PD"
+"DP" -d->[x]  "PV"
+@enduml
+@startuml d-interop-oldact-nolabel
+"Plan" -r->  "OE"
+"Plan" -r->  "PV"
+"OE" -r->  "PV"
+"PV" -r->  "PD"
+"PD" -r->  "DP"
+"DP" -r->  "Admin"
+"Admin" -d->  "OE"
+"OE" -d->  "Admin"
+"PV" -d->  "OE"
+"DP" -d->  "OE"
+"PV" -d->  "Admin"
+"Admin" -->  "PD"
+"DP" -d->  "PV"
+@enduml

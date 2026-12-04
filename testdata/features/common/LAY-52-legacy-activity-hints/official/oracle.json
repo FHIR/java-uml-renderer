@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cc549f43297007d1b0b9d7fd1c23585d409ff86b62f626e1bd97ef496c5031a4",
+  "expanded_sha256": "522c59d7e249383b6bb90f65d4a0752b4e6d6d62d86bcb9ad2b29e0d816830d8",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-interop-agent.svg",
+      "bytes": 7707,
+      "sha256": "aacf4b081aad239038ace61f925b89d019750d2ae7fd9ac73cbc9c6abbde1e86"
+    },
+    {
+      "name": "b-interop-class.svg",
+      "bytes": 13000,
+      "sha256": "f4f788848d1465472fdbadc1165685e061e7e32f62fb4a95a419ec18e490a4e8"
+    },
+    {
+      "name": "c-interop-oldact.svg",
+      "bytes": 8572,
+      "sha256": "a85a8be25324f9a6966e08a1f6d4dade38e96716aba7ed25de1398ec111376d9"
+    },
+    {
+      "name": "d-interop-oldact-nolabel.svg",
+      "bytes": 12999,
+      "sha256": "4407a430aee50ef0381240197f72c300729623e8249c6897203b9ccc8ee490e8"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.97
+}

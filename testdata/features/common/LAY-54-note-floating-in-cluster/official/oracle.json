@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9e685f60249f0e8028ec2a274b54eaeaf65680935c6ede41e28bafba40f68838",
+  "expanded_sha256": "bebf8651b65e446c74f03c5165e112510b47d38b48307bdf176255ab46c92c1e",
+  "status": "ok",
+  "images": [
+    {
+      "name": "class-float-in-B.svg",
+      "bytes": 7121,
+      "sha256": "718d4832009f620b15b9002b768cce898cb1462861321ec2c17411a3f7ea608d"
+    },
+    {
+      "name": "class-float-in-X.svg",
+      "bytes": 7121,
+      "sha256": "0724c4b2d23feb97c62c94f2d4bf23336e5bdc9ea0a95830280096d8698e12de"
+    },
+    {
+      "name": "class-float-in-none.svg",
+      "bytes": 7012,
+      "sha256": "dd65ed4c1351be4169bec72ac5cca28c32cc54cba1f292b146c9006b965e6dcc"
+    },
+    {
+      "name": "class-float-out-B.svg",
+      "bytes": 7084,
+      "sha256": "694c8743c268815a57d2fcc12f242d859c55292720ba46cc5bc65673b877d359"
+    },
+    {
+      "name": "class-float-out-X.svg",
+      "bytes": 7037,
+      "sha256": "5108a352f6c88a5cb5de8a59386039e7b23cc0088a27fd87b6a3600942e0c2ca"
+    },
+    {
+      "name": "class-float-out-none.svg",
+      "bytes": 6948,
+      "sha256": "4b037fc06ba032c41e4af477370dd982e4a30bebcd29f1289581d31b441e6e84"
+    },
+    {
+      "name": "component-float-in-B.svg",
+      "bytes": 5083,
+      "sha256": "fdfe33ed2403f1d98aabd43fba14ee7202cc4ad11d21ba3de3691a90d96ecd58"
+    },
+    {
+      "name": "component-float-in-X.svg",
+      "bytes": 5125,
+      "sha256": "f80ceea58aea224f88c65a225ed73604009d040de737878c7a862772472adf51"
+    },
+    {
+      "name": "component-float-in-none.svg",
+      "bytes": 4984,
+      "sha256": "a136fdc1818319406cf510e2d918a79cc4a0688e5ceb2bcf438dc6e23220307f"
+    },
+    {
+      "name": "component-float-out-B.svg",
+      "bytes": 5093,
+      "sha256": "05c569da732d0a916407ff0308a99286830e3939e1aa8a395c0913d1777946de"
+    },
+    {
+      "name": "component-float-out-X.svg",
+      "bytes": 5051,
+      "sha256": "9225ab1953a230a5c6cc6bc59dc66d9a30d4dbd57574b053da11f55f6e1451e3"
+    },
+    {
+      "name": "component-float-out-none.svg",
+      "bytes": 4959,
+      "sha256": "93613c615b61624035ecc3f29c8ffb511c5ef1b47f5b4e1993e6fa9440e67c30"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

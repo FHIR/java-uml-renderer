@@ -1,0 +1,416 @@
+@startuml class-in-left-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note left of A
+  text
+ end note
+}
+@enduml
+@startuml class-in-left-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note left of B
+  text
+ end note
+}
+@enduml
+@startuml class-in-right-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note right of A
+  text
+ end note
+}
+@enduml
+@startuml class-in-right-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note right of B
+  text
+ end note
+}
+@enduml
+@startuml class-in-top-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note top of A
+  text
+ end note
+}
+@enduml
+@startuml class-in-top-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note top of B
+  text
+ end note
+}
+@enduml
+@startuml class-in-bottom-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note bottom of A
+  text
+ end note
+}
+@enduml
+@startuml class-in-bottom-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+ note bottom of B
+  text
+ end note
+}
+@enduml
+@startuml class-out-left-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note left of A
+text
+end note
+@enduml
+@startuml class-out-left-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note left of B
+text
+end note
+@enduml
+@startuml class-out-right-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note right of A
+text
+end note
+@enduml
+@startuml class-out-right-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note right of B
+text
+end note
+@enduml
+@startuml class-out-top-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note top of A
+text
+end note
+@enduml
+@startuml class-out-top-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note top of B
+text
+end note
+@enduml
+@startuml class-out-bottom-A
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note bottom of A
+text
+end note
+@enduml
+@startuml class-out-bottom-B
+left to right direction
+package P {
+ class A
+ class B
+ class C
+ A --> B
+ A --> C
+}
+note bottom of B
+text
+end note
+@enduml
+@startuml component-in-left-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note left of A
+  text
+ end note
+}
+@enduml
+@startuml component-in-left-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note left of B
+  text
+ end note
+}
+@enduml
+@startuml component-in-right-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note right of A
+  text
+ end note
+}
+@enduml
+@startuml component-in-right-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note right of B
+  text
+ end note
+}
+@enduml
+@startuml component-in-top-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note top of A
+  text
+ end note
+}
+@enduml
+@startuml component-in-top-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note top of B
+  text
+ end note
+}
+@enduml
+@startuml component-in-bottom-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note bottom of A
+  text
+ end note
+}
+@enduml
+@startuml component-in-bottom-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+ note bottom of B
+  text
+ end note
+}
+@enduml
+@startuml component-out-left-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note left of A
+text
+end note
+@enduml
+@startuml component-out-left-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note left of B
+text
+end note
+@enduml
+@startuml component-out-right-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note right of A
+text
+end note
+@enduml
+@startuml component-out-right-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note right of B
+text
+end note
+@enduml
+@startuml component-out-top-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note top of A
+text
+end note
+@enduml
+@startuml component-out-top-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note top of B
+text
+end note
+@enduml
+@startuml component-out-bottom-A
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note bottom of A
+text
+end note
+@enduml
+@startuml component-out-bottom-B
+left to right direction
+package P {
+ component A
+ component B
+ component C
+ A --> B
+ A --> C
+}
+note bottom of B
+text
+end note
+@enduml
