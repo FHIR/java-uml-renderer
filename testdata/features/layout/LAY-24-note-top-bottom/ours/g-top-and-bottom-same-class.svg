@@ -26,12 +26,12 @@
 <line x1="7" y1="220" x2="46.687" y2="220" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="49">
-<path d="M67,23 L67,48.311 L67,48.311 L71,96 L75,48.311 L92.862,48.311 L92.862,33 L82.862,23 L67,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M67,23 L67,48.311 L67,48.311 L71,96.2 L75,48.311 L92.862,48.311 L92.862,33 L82.862,23 L67,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M82.862,23 L82.862,33 L92.862,33 L82.862,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="73" y="40.568" fill="#000" font-size="13">t</text>
 </g>
 <g class="entity" data-qualified-name="GMN9" id="ent0010" data-source-line="50">
-<path d="M66,191 L66,216.311 L95.182,216.311 L95.182,201 L85.182,191 L74,191 L70,144 L66,191 L66,191" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M66,191 L66,216.311 L95.182,216.311 L95.182,201 L85.182,191 L74,191 L70,143.8 L66,191 L66,191" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M85.182,191 L85.182,201 L95.182,201 L85.182,191" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="72" y="208.568" fill="#000" font-size="13">b</text>
 </g>

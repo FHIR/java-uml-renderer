@@ -41,7 +41,7 @@
 <text x="410" y="230.535" fill="#000" font-size="14" textLength="145.947">odeslat(částka : číslo)</text>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="14">
-<path d="M183,193 L183,201.244 L164.152,205.244 L183,209.244 L183,218.311 L385.949,218.311 L385.949,203 L375.949,193 L183,193" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M183,193 L183,201.244 L163.952,205.244 L183,209.244 L183,218.311 L385.949,218.311 L385.949,203 L375.949,193 L183,193" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M375.949,193 L375.949,203 L385.949,203 L375.949,193" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="189" y="210.568" fill="#000" font-size="13" textLength="181.949">Poznámka - česky: ěščřžýáíé</text>
 </g>

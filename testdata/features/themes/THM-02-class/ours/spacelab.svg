@@ -47,7 +47,7 @@
 <line x1="64.583" y1="249.662" x2="103.079" y2="249.662" style="stroke:#304D6D;stroke-width:0.521;"/>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="44">
-<path d="M104.167,85.736 L104.167,94.453 L84.951,98.62 L104.167,102.787 L104.167,111.344 L165.812,111.344 L165.812,96.153 L155.396,85.736 L104.167,85.736" fill="url(#g3)" style="stroke:#246BAA;stroke-width:1.042;"/>
+<path d="M104.167,85.736 L104.167,94.453 L84.743,98.62 L104.167,102.787 L104.167,111.344 L165.812,111.344 L165.812,96.153 L155.396,85.736 L104.167,85.736" fill="url(#g3)" style="stroke:#246BAA;stroke-width:1.042;"/>
 <path d="M155.396,85.736 L155.396,96.153 L165.812,96.153 L155.396,85.736" fill="url(#g3)" style="stroke:#246BAA;stroke-width:1.042;"/>
 <text x="110.417" y="103.512" fill="#FFF" font-size="12.5" textLength="39.771" font-family="Verdana">a note</text>
 </g>

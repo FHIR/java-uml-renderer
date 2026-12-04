@@ -6,12 +6,12 @@
 <text x="16" y="35.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="65">
-<path d="M116,18 L116,26.244 L35.659,30.244 L116,34.244 L116,43.311 L160.296,43.311 L160.296,28 L150.296,18 L116,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M116,18 L116,26.244 L35.459,30.244 L116,34.244 L116,43.311 L160.296,43.311 L160.296,28 L150.296,18 L116,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M150.296,18 L150.296,28 L160.296,28 L150.296,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="122" y="35.568" fill="#000" font-size="13" textLength="23.296">one</text>
 </g>
 <g class="entity" data-qualified-name="GMN5" id="ent0006" data-source-line="66">
-<path d="M54,18 L54,26.244 L35.659,30.244 L54,34.244 L54,43.311 L97.864,43.311 L97.864,28 L87.864,18 L54,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M54,18 L54,26.244 L35.459,30.244 L54,34.244 L54,43.311 L97.864,43.311 L97.864,28 L87.864,18 L54,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M87.864,18 L87.864,28 L97.864,28 L87.864,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="60" y="35.568" fill="#000" font-size="13" textLength="22.864">two</text>
 </g>

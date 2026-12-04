@@ -7,7 +7,7 @@
 <rect x="75" y="72" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="85" y="93.602" fill="#000" font-size="12">A</text>
 <g class="entity" data-qualified-name="GN4" id="ent0005" data-source-line="78">
-<path d="M6,76 L6,101.311 L56.136,101.311 L56.136,94 L75,90 L56.136,86 L56.136,86 L46.136,76 L6,76" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M6,76 L6,101.311 L56.136,101.311 L56.136,94 L75.2,90 L56.136,86 L56.136,86 L46.136,76 L6,76" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M46.136,76 L46.136,86 L56.136,86 L46.136,76" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="12" y="93.568" fill="#000" font-size="13" textLength="29.136">on A</text>
 </g>

@@ -4,7 +4,7 @@
 <rect x="6" y="12" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26.17" y="37.291" fill="#000" font-size="14">A</text>
 <g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="68">
-<path d="M74,19 L74,28 L56,32 L74,36 L74,44.311 L103.068,44.311 L103.068,29 L93.068,19 L74,19" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M74,19 L74,28 L55.8,32 L74,36 L74,44.311 L103.068,44.311 L103.068,29 L93.068,19 L74,19" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M93.068,19 L93.068,29 L103.068,29 L93.068,19" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="80" y="36.568" fill="#000" font-size="13">n</text>
 </g>

@@ -18,7 +18,7 @@
 <line x1="7" y1="155" x2="45.053" y2="155" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="70">
-<path d="M65,96 L65,182.553 L94.22,182.553 L94.22,106 L84.22,96 L73,96 L69,60 L65,96 L65,96" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M65,96 L65,182.553 L94.22,182.553 L94.22,106 L84.22,96 L73,96 L69,59.8 L65,96 L65,96" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M84.22,96 L84.22,106 L94.22,106 L84.22,96" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="71" y="113.568" fill="#000" font-size="13">1</text>
 <text x="71" y="128.879" fill="#000" font-size="13">2</text>

@@ -26,7 +26,7 @@
 <line x1="7" y1="136" x2="46.687" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="N" id="ent0006" data-source-line="15">
-<path d="M66,23 L66,48.311 L82.026,48.311 L86.026,96 L90.026,48.311 L111.94,48.311 L111.94,33 L101.94,23 L66,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M66,23 L66,48.311 L82.026,48.311 L86.026,96.2 L90.026,48.311 L111.94,48.311 L111.94,33 L101.94,23 L66,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M101.94,23 L101.94,33 L111.94,33 L101.94,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="72" y="40.568" fill="#000" font-size="13" textLength="24.94">text</text>
 </g>

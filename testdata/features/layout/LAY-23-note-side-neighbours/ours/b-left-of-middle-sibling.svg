@@ -34,7 +34,7 @@
 <line x1="174" y1="136" x2="214.486" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN8" id="ent0009" data-source-line="18">
-<path d="M65,107 L65,132.311 L94.068,132.311 L94.068,125 L113,121 L94.068,117 L94.068,117 L84.068,107 L65,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M65,107 L65,132.311 L94.068,132.311 L94.068,125 L113.2,121 L94.068,117 L94.068,117 L84.068,107 L65,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M84.068,107 L84.068,117 L94.068,117 L84.068,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="71" y="124.568" fill="#000" font-size="13">n</text>
 </g>

@@ -26,7 +26,7 @@
 <line x1="7" y1="220" x2="46.687" y2="220" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="119">
-<path d="M66,107 L66,116 L47.053,120 L66,124 L66,132.311 L391.732,132.311 L391.732,117 L381.732,107 L66,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M66,107 L66,116 L46.853,120 L66,124 L66,132.311 L391.732,132.311 L391.732,117 L381.732,107 L66,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M381.732,107 L381.732,117 L391.732,117 L381.732,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="72" y="124.568" fill="#000" font-size="13" textLength="304.732">a really quite long single line note text for width</text>
 </g>

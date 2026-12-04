@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="N" id="ent0001" data-source-line="105">
-<path d="M13,12 L13,37.311 L22.83,37.311 L26.83,73 L30.83,37.311 L41.973,37.311 L41.973,22 L31.973,12 L13,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M13,12 L13,37.311 L22.83,37.311 L26.83,73.2 L30.83,37.311 L41.973,37.311 L41.973,22 L31.973,12 L13,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M31.973,12 L31.973,22 L41.973,22 L31.973,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="19" y="29.568" fill="#000" font-size="13">x</text>
 </g>

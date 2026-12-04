@@ -26,7 +26,7 @@
 <line x1="66" y1="136" x2="105.687" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="22">
-<path d="M11,180 L11,205.311 L40.068,205.311 L40.068,190 L30.068,180 L30.026,180 L26.026,144 L22.026,180 L11,180" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M11,180 L11,205.311 L40.068,205.311 L40.068,190 L30.068,180 L30.026,180 L26.026,143.8 L22.026,180 L11,180" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M30.068,180 L30.068,190 L40.068,190 L30.068,180" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="17" y="197.568" fill="#000" font-size="13">n</text>
 </g>

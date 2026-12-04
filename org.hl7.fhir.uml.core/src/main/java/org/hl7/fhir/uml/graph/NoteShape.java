@@ -34,6 +34,9 @@ public final class NoteShape {
 
   private static final double FOLD = 10;
 
+  /** The tip sits this far inside the target's border (graph-layout.md 17.4, decision 1334). */
+  private static final double TIP_INSET = 0.2;
+
   private NoteShape() {
   }
 
@@ -57,22 +60,22 @@ public final class NoteShape {
       if (t.x() >= r - 1) {
         side = 'R';
         at = GraphDraw.clamp(t.centerY(), y + FOLD + 4, btm - 4);
-        tipX = t.x();
+        tipX = t.x() + TIP_INSET;
         tipY = GraphDraw.clamp(at, t.y(), t.bottom());
       } else if (t.right() <= x + 1) {
         side = 'L';
         at = GraphDraw.clamp(t.centerY(), y + 4, btm - 4);
-        tipX = t.right();
+        tipX = t.right() - TIP_INSET;
         tipY = GraphDraw.clamp(at, t.y(), t.bottom());
       } else if (t.y() >= btm - 1) {
         side = 'B';
         at = GraphDraw.clamp(t.centerX(), x + 4, r - 4);
-        tipY = t.y();
+        tipY = t.y() + TIP_INSET;
         tipX = GraphDraw.clamp(at, t.x(), t.right());
       } else if (t.bottom() <= y + 1) {
         side = 'T';
         at = GraphDraw.clamp(t.centerX(), x + 4, r - FOLD - 4);
-        tipY = t.bottom();
+        tipY = t.bottom() - TIP_INSET;
         tipX = GraphDraw.clamp(at, t.x(), t.right());
       }
     }

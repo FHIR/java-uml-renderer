@@ -13,7 +13,7 @@
 </g>
 </g>
 <g class="entity" data-qualified-name="GMN3" id="ent0004" data-source-line="42">
-<path d="M99,51 L99,59.244 L81,63.244 L99,67.244 L99,76.311 L205.604,76.311 L205.604,61 L195.604,51 L99,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M99,51 L99,59.244 L80.8,63.244 L99,67.244 L99,76.311 L205.604,76.311 L205.604,61 L195.604,51 L99,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M195.604,51 L195.604,61 L205.604,61 L195.604,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="105" y="68.568" fill="#000" font-size="13" textLength="85.604">on composite</text>
 </g>

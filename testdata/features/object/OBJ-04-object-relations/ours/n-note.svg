@@ -7,7 +7,7 @@
 <line x1="7" y1="32.488" x2="26.731" y2="32.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="75">
-<path d="M46,18 L46,26.244 L27.731,30.244 L46,34.244 L46,43.311 L75.068,43.311 L75.068,28 L65.068,18 L46,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M46,18 L46,26.244 L27.531,30.244 L46,34.244 L46,43.311 L75.068,43.311 L75.068,28 L65.068,18 L46,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M65.068,18 L65.068,28 L75.068,28 L65.068,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="52" y="35.568" fill="#000" font-size="13">n</text>
 </g>

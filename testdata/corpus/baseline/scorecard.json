@@ -1489,11 +1489,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7-cz/ps/input/images-source/PS_HealthIssues-map.plantuml": {
@@ -3121,7 +3121,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-gender-harmony/input/uml/gh-dicom-2.plantuml": {
@@ -6065,11 +6065,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE-Germany/ITI.XDS.VS/input/images-source/submissionset.plantuml": {
@@ -11470,7 +11470,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "eabuenaventura/eab-ph-core/input/images-source/layers.plantuml": {
@@ -13263,7 +13263,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/cancer-common/input/images-source/CancerLogicalModel_LM_refs.plantuml": {
@@ -13274,7 +13274,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/cancer-common/input/images-source/CancerModel.plantuml": {
@@ -13864,11 +13864,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/GeneticTestExpression-map.plantuml": {
@@ -13897,11 +13897,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml": {
@@ -13963,11 +13963,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/idea4rc/input/images-source/Subject-map.plantuml": {
@@ -17362,11 +17362,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-nowState.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1696,
     "t1": 1645,
-    "t2": 1506,
+    "t2": 1516,
     "t3": 1696
   }
 }

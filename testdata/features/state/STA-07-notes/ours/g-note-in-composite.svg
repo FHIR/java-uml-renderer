@@ -12,7 +12,7 @@
 <text x="32.17" y="68.023" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="C.GMN3" id="ent0004" data-source-line="35">
-<path d="M80,61.488 L80,70.488 L62,74.488 L80,78.488 L80,86.799 L165.727,86.799 L165.727,71.488 L155.727,61.488 L80,61.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M80,61.488 L80,70.488 L61.8,74.488 L80,78.488 L80,86.799 L165.727,86.799 L165.727,71.488 L155.727,61.488 L80,61.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M155.727,61.488 L155.727,71.488 L165.727,71.488 L155.727,61.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="86" y="79.057" fill="#000" font-size="13" textLength="64.727">inner note</text>
 </g>

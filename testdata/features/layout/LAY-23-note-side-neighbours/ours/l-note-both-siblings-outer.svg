@@ -26,12 +26,12 @@
 <line x1="122" y1="136" x2="161.687" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="110">
-<path d="M6,107 L6,132.311 L43.25,132.311 L43.25,125 L62,121 L43.25,117 L43.25,117 L33.25,107 L6,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M6,107 L6,132.311 L43.25,132.311 L43.25,125 L62.2,121 L43.25,117 L43.25,117 L33.25,107 L6,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M33.25,107 L33.25,117 L43.25,117 L33.25,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="12" y="124.568" fill="#000" font-size="13" textLength="16.25">bn</text>
 </g>
 <g class="entity" data-qualified-name="GMN9" id="ent0010" data-source-line="111">
-<path d="M181,107 L181,116 L162.687,120 L181,124 L181,132.311 L216.727,132.311 L216.727,117 L206.727,107 L181,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M181,107 L181,116 L162.487,120 L181,124 L181,132.311 L216.727,132.311 L216.727,117 L206.727,107 L181,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M206.727,107 L206.727,117 L216.727,117 L206.727,107" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="187" y="124.568" fill="#000" font-size="13" textLength="14.727">cn</text>
 </g>

@@ -18,12 +18,12 @@
 <line x1="147" y1="52" x2="185.053" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="152">
-<path d="M6,51 L6,76.311 L31.862,76.311 L31.862,69 L68,65 L31.862,61 L31.862,61 L21.862,51 L6,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M6,51 L6,76.311 L31.862,76.311 L31.862,69 L68.2,65 L31.862,61 L31.862,61 L21.862,51 L6,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M21.862,51 L21.862,61 L31.862,61 L21.862,51" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="12" y="68.568" fill="#000" font-size="13">t</text>
 </g>
 <g class="entity" data-qualified-name="GMN7" id="ent0008" data-source-line="153">
-<path d="M151,78 L151,78 L109.659,82 L151,86 L151,103.311 L180.182,103.311 L180.182,88 L170.182,78 L151,78" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M151,78 L151,78 L109.459,82 L151,86 L151,103.311 L180.182,103.311 L180.182,88 L170.182,78 L151,78" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M170.182,78 L170.182,88 L180.182,88 L170.182,78" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="157" y="95.568" fill="#000" font-size="13">b</text>
 </g>

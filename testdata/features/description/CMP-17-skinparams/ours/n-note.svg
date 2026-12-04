@@ -6,7 +6,7 @@
 <text x="16" y="35.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="GMN2" id="ent0003" data-source-line="128">
-<path d="M54,18 L54,26.244 L35.659,30.244 L54,34.244 L54,43.311 L99.94,43.311 L99.94,28 L89.94,18 L54,18" fill="#FED" style="stroke:#F00;stroke-width:0.5;"/>
+<path d="M54,18 L54,26.244 L35.459,30.244 L54,34.244 L54,43.311 L99.94,43.311 L99.94,28 L89.94,18 L54,18" fill="#FED" style="stroke:#F00;stroke-width:0.5;"/>
 <path d="M89.94,18 L89.94,28 L99.94,28 L89.94,18" fill="#FED" style="stroke:#F00;stroke-width:0.5;"/>
 <text x="60" y="35.568" fill="#00F" font-size="13" textLength="24.94">text</text>
 </g>

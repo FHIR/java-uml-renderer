@@ -10,7 +10,7 @@
 <rect x="6" y="109.488" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="16" y="131.09" fill="#000" font-size="12">A</text>
 <g class="entity" data-qualified-name="GMN4" id="ent0005" data-source-line="60">
-<path d="M53,113.488 L53,122.555 L34.279,126.555 L53,130.555 L53,138.799 L113.451,138.799 L113.451,123.488 L103.451,113.488 L53,113.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M53,113.488 L53,122.555 L34.079,126.555 L53,130.555 L53,138.799 L113.451,138.799 L113.451,123.488 L103.451,113.488 L53,113.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M103.451,113.488 L103.451,123.488 L113.451,123.488 L103.451,113.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="59" y="131.057" fill="#000" font-size="13" textLength="39.451">a note</text>
 </g>
