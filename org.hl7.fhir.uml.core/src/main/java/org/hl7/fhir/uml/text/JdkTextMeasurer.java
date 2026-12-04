@@ -60,6 +60,13 @@ public final class JdkTextMeasurer implements TextMeasurer {
     if (text.isEmpty()) {
       return 0;
     }
+    // The JDK takes about a millisecond for each unpaired surrogate it lays out, so a line of them would run for
+    // minutes outside every deadline (decision 1347). Each one is measured as one em, the advance the JDK gives it, and
+    // taken out of the string.
+    int lone = loneSurrogates(text);
+    if (lone > 0) {
+      return lone * font.size() + width(withoutLoneSurrogates(text), font);
+    }
     String measured = withoutZeroWidth(text);
     if (measured.isEmpty()) {
       return 0;
@@ -81,6 +88,34 @@ public final class JdkTextMeasurer implements TextMeasurer {
           * (text.length() - text.replace(String.valueOf(TAB), "").length());
     }
     return awt(font).getStringBounds(text, FRC).getWidth();
+  }
+
+  /** The number of surrogate chars that are not half of a valid pair. */
+  static int loneSurrogates(String text) {
+    int n = 0;
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (Character.isHighSurrogate(c) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
+        i++;
+      } else if (Character.isSurrogate(c)) {
+        n++;
+      }
+    }
+    return n;
+  }
+
+  /** The text without its unpaired surrogates. */
+  static String withoutLoneSurrogates(String text) {
+    StringBuilder sb = new StringBuilder(text.length());
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (Character.isHighSurrogate(c) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
+        sb.append(c).append(text.charAt(++i));
+      } else if (!Character.isSurrogate(c)) {
+        sb.append(c);
+      }
+    }
+    return sb.toString();
   }
 
   /**

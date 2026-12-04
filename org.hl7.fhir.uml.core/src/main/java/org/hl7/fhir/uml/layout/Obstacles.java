@@ -37,7 +37,12 @@ final class Obstacles {
   private static final double SHRINK = 1;
 
   private final Box[] boxes;
+  /** A box that would fill more cells than this is not put in the grid: it is checked on every query instead. */
+  private static final long MAX_CELLS = 1024;
+
   private final Map<Long, IntList> grid = new HashMap<>();
+  /** The boxes too large for the grid (a composite state hundreds of levels deep is 10^5 cells on a side). */
+  private final IntList large = new IntList(2);
   private int[] stamp;
   private int stampNo;
 
@@ -53,6 +58,12 @@ final class Obstacles {
     for (int i = 0; i < boxes.length; i++) {
       Box b = boxes[i];
       if (b == null) {
+        continue;
+      }
+      long w = cell(b.right()) - cell(b.x()) + 1;
+      long h = cell(b.bottom()) - cell(b.y()) + 1;
+      if (w <= 0 || h <= 0 || w > MAX_CELLS || h > MAX_CELLS || w * h > MAX_CELLS) {
+        large.add(i);
         continue;
       }
       for (long cxi = cell(b.x()); cxi <= cell(b.right()); cxi++) {
@@ -98,6 +109,13 @@ final class Obstacles {
             out.add(v);
           }
         }
+      }
+    }
+    for (int k = 0; k < large.size(); k++) {
+      int v = large.get(k);
+      if (stamp[v] != stampNo) {
+        stamp[v] = stampNo;
+        out.add(v);
       }
     }
     int[] a = out.toArray();

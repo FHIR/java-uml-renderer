@@ -1061,6 +1061,10 @@ public final class SequenceParser {
         title = title.substring(1, title.length() - 1);
       }
       count();
+      if (boxStack.size() >= limits.maxNestingDepth()) {
+        // the layout walks the chain of enclosing boxes for every box: thousands of levels took minutes (decision 1347)
+        throw Fail.of("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)");
+      }
       boxes.add(new Box(blankToNull(title), color, boxStack.isEmpty() ? -1 : boxStack.peek(), sl));
       boxStack.push(boxes.size() - 1);
     }

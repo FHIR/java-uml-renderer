@@ -27,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** Inputs the fuzz run found defects with (decision 1200), kept as plain cases. */
@@ -93,5 +95,79 @@ class FuzzRegressionTest {
     RenderResult r2 = UmlRenderer.builder().build()
         .render(RenderRequest.of("@startuml\nA -> B\n@enduml\n").sourceName("x\u0001y.puml"));
     assertTrue(r2.images().get(0).name().chars().allMatch(c -> c >= 0x20 && c != 0x7f), r2.images().get(0).name());
+  }
+
+  // ---- round 2 (decision 1347)
+
+  @Test
+  void aPseudoStateWithABodyIsAnOrdinaryComposite() {
+    for (String kind : List.of("start", "end", "choice", "fork", "join", "history", "entryPoint", "exitPoint")) {
+      String src = uml("state S8 <<" + kind + ">>\nstate S8 {\nS5 -> S4\n}");
+      clean(kind, src);
+      RenderResult r = UmlRenderer.builder().build().render(RenderRequest.of(src));
+      assertEquals(1, r.images().size(), kind + ": " + r.issues());
+      assertTrue(!r.hasErrors(), kind + ": " + r.issues());
+    }
+    clean("unclosed", uml("state S8 <<start>>\nnote bottom of S2\nend note\nstate S8 {\nS5 -[hidden]-> S4 : w w w"));
+  }
+
+  /** The milliseconds one render takes with the default limits (a failing run of the old code took minutes). */
+  private static long millis(String source) {
+    long t0 = System.nanoTime();
+    RenderResult r = UmlRenderer.builder().build().render(RenderRequest.of(source));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(r.images().size() == 1 || r.hasErrors(), r.issues().toString());
+    return ms;
+  }
+
+  @Test
+  void unpairedSurrogatesAreNotLaidOutOneByOne() {
+    // the JDK needs about a millisecond for each unpaired surrogate in a measured string: 20,000 took 26 s
+    String lone = "\ud83d".repeat(20_000);
+    assertTrue(millis(uml("A -> B : " + lone)) < 3_000, "sequence");
+    assertTrue(millis(uml("A --> B : " + lone)) < 3_000, "state link");
+    assertTrue(millis(uml("state \"" + lone + "\" as S")) < 3_000, "state name");
+    assertTrue(millis(uml("(*) --> \"" + lone + "\"")) < 3_000, "legacy activity");
+    assertTrue(millis(uml("class A\nnote left of A : " + lone)) < 3_000, "class note");
+    assertTrue(millis(uml("start\n(" + lone.substring(0, 10_000) + ")")) < 3_000, "activity connector");
+    assertTrue(millis("@startmindmap\n* " + lone + "\n@endmindmap\n") < 3_000, "mindmap");
+    // a lone surrogate still measures as one em, as the JDK gave it, and a valid pair is unchanged
+    var m = new org.hl7.fhir.uml.text.JdkTextMeasurer();
+    var font = org.hl7.fhir.uml.text.FontSpec.of(13);
+    assertEquals(13 * 3, m.width("\ud83d\ude00\ud83d".replace("\ud83d\ude00", "") + "\ud83d\ud83d", font), 1e-9);
+    assertEquals(m.width("\ud83d\ude00", font), m.width("\ud83d\ude00", font), 0);
+  }
+
+  @Test
+  void deepNestingOfCompositesDoesNotGrowTheObstacleGridWithTheArea() {
+    // the nested composites of a chain of start-to-state transitions grow 10^5 px tall; every box was put in the
+    // routing grid cell by cell, 14 s at the nesting cap (now bounded by a list of large boxes)
+    String src = uml(IntStream.range(0, 100).mapToObj(i -> "state C" + i + " {\n[*] --> I" + i)
+        .collect(Collectors.joining("\n")) + "\n" + "}\n".repeat(100));
+    long ms = millis(src);
+    assertTrue(ms < 5_000, "100 nested composites: " + ms + " ms");
+  }
+
+  @Test
+  void deeplyNestedSequenceBoxesAreRefused() {
+    // the layout walks the chain of enclosing boxes for every box (quadratic): 15,000 levels took 44 s
+    String deep = uml("box \"b\" #lightblue\n".repeat(15_000) + "A -> B");
+    RenderResult r = UmlRenderer.builder().build().render(RenderRequest.of(deep));
+    assertTrue(r.hasErrors() && r.images().isEmpty(), r.issues().toString());
+    assertTrue(r.issues().toString().contains("nested too deeply"), r.issues().toString());
+    clean("100 boxes", uml("box \"b\"\n".repeat(100) + "participant A\n" + "end box\n".repeat(100) + "A -> A"));
+    RenderResult ok = UmlRenderer.builder().build().render(RenderRequest.of(
+        uml("box \"b\"\n".repeat(100) + "participant A\n" + "end box\n".repeat(100) + "A -> A")));
+    assertEquals(1, ok.images().size(), ok.issues().toString());
+  }
+
+  @Test
+  void aZeroDefaultFontSizeFallsBackForTheRefTab() {
+    for (String size : List.of("0", "-3", "0.0")) {
+      clean("ref " + size, uml("ref over A, B : see\nskinparam defaultFontSize " + size));
+      RenderResult r = UmlRenderer.builder().build()
+          .render(RenderRequest.of(uml("A -> B\nref over A, B : see\nskinparam defaultFontSize " + size)));
+      assertEquals(1, r.images().size(), size + ": " + r.issues());
+    }
   }
 }

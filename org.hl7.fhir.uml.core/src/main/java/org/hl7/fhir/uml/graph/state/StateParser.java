@@ -128,7 +128,10 @@ public final class StateParser {
     SourceLine source;
 
     State build() {
-      return new State(id, name, kind, stereotypes, colour, url, description, parent, composite, region,
+      // a pseudo state (start, end, choice, fork, history, port) that is given a body is an ordinary composite: the
+      // drawing needs a title, which only a plain or SDL state has (round 2 fuzzing, decision 1347)
+      StateKind k = composite && kind != StateKind.STATE && kind != StateKind.SDL ? StateKind.STATE : kind;
+      return new State(id, name, k, stereotypes, colour, url, description, parent, composite, region,
           dividers.toString(), implicit, source);
     }
   }

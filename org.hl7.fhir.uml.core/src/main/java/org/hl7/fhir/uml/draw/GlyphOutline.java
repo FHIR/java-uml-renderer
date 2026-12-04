@@ -86,6 +86,8 @@ public final class GlyphOutline {
 
   private static List<double[]> compute(String text, boolean bold, float size) {
     try {
+      // an unpaired surrogate costs the JDK about a millisecond to lay out (decision 1347)
+      text = text.replaceAll("[\\ud800-\\udbff](?![\\udc00-\\udfff])|(?<![\\ud800-\\udbff])[\\udc00-\\udfff]", "\ufffd");
       Font f = new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, 1).deriveFont(size);
       GlyphVector gv = f.createGlyphVector(FRC, text);
       Shape s = gv.getOutline();

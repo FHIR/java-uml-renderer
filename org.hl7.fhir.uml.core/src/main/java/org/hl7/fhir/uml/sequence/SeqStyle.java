@@ -78,7 +78,9 @@ final class SeqStyle {
   /** The font of the "ref" tab text: bold, 13 px unless the document sets {@code defaultFontSize}. */
   FontSpec refTagFont(Selector sel) {
     FontSpec f = look("reference", sel, 12, false).font();
-    double size = r.userNumber("defaultfontsize", null, sel).orElse(13);
+    OptionalDouble own = r.userNumber("defaultfontsize", null, sel);
+    // a size of zero or less falls back, as it does for every other role (decision 1347)
+    double size = own.isPresent() && own.getAsDouble() > 0 ? own.getAsDouble() : 13;
     return f.withSize(size).withBold(true);
   }
 
