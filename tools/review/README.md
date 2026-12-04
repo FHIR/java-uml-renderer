@@ -75,6 +75,22 @@ python3 tools/review/build.py --list scratch/0412-01/sample.txt --out target/rev
 open "file://$PWD/target/review/sample.html#filter=failing"
 ```
 
+## Gate review samples (`make_sample.py`)
+
+`testdata/corpus/baseline/review/` holds the committed review lists of the gates (decision 1366): the M3 sample
+(30 class, 15 object), the M4 sample (30 description-family, all state), every per-tier exception, and the failing
+files of M1 (sequence) and M2 (mindmap, activity, JSON, YAML, WBS) per tier, plus a Markdown summary of the M1/M2
+causes. `make_sample.py` regenerates the `.txt` lists from `scorecard.json`, `manifest.csv` and `exceptions.md`,
+deterministically (seed `1366`, stratified by failing and passing, spread over repositories; the rule is in its
+docstring and in that folder's `README.md`, which also lists the commands that open each list).
+
+```
+python3 tools/review/make_sample.py            # rewrite the lists
+python3 tools/review/make_sample.py --check    # exit 1 if a committed list is out of date
+python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/m3-sample.txt --out target/review/m3-sample.html
+open "file://$PWD/target/review/m3-sample.html"
+```
+
 ## Tests
 
 ```
@@ -82,4 +98,5 @@ cd tools/review && python3 -m unittest
 ```
 
 Covers the exception parser, the filter modes (also run against the viewer's JavaScript when `node` is installed),
-and the list matching. It reads no corpus data and never runs PlantUML.
+the list matching, and the sample selection of `make_sample.py` (synthetic data). It reads no corpus data and never
+runs PlantUML.
