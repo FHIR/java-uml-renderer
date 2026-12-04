@@ -370,3 +370,7 @@ COM-09 as `st-cross-*`).
 - **Statement errors (section 11).** `CommonCommandParser.scaleProblem` / `isScaleLink`; class, object, description, state, activity and sequence parsers; `scale -3` as the first statement
   is the link `scale - 3` (a sequence block then renders as a class diagram; a state, activity or mindmap block fails one statement later). `COM-14-scale-statement-errors` matches
   the oracle in 47 of 49 blocks; `mind-zero-width` / `mind-one-width` draw an **activity** diagram of the bullet lines `* a` / `** b` that no spec describes.
+
+- **Family dispatch (decision [1367](../decisions/1367-review-fixes-core.md)).** Only a first line whose minus sign is followed by a name (`scale -3`, `scale - 3`, the probed forms)
+  turns a block into a class or description diagram before the family parsers run. `scale -> Bob`, `scale --> Bob`, `scale -[#red]> Bob` are left to the family parsers: a
+  message in a sequence block, an arrow from `scale` in a class block, as before. Not probed: spec request 2 of 1367.

@@ -301,6 +301,10 @@ Existing cases that this spec relies on: `PRE-11-material-corpus-form`, `-scale-
 `-stereotype-shown`, `-include-forms`, `PRE-11-archimate-with-material`, `PRE-11-error-material-unknown-icon` (Google spelling `vpn_key`),
 `-no-common`, `-macro-case`.
 
+**Work limit (decision [1367](../decisions/1367-review-fixes-core.md)).** One use of an icon costs the sprite work limit what its `<image>` writes: the base64 href (exact, the colour
+is always seven characters) plus 96 for the element, over 128 characters per unit. A diagram of more icon uses than the output limit can hold fails with the sprite limit error before
+the image is built.
+
 ## 9. For the owner
 
 1. **Which names are valid?** The spec reads decision 1348 as "a name is valid when the community set has it; Google supplies the

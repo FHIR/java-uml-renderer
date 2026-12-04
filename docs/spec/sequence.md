@@ -1416,3 +1416,8 @@ Implementation session, stored official output only. Section 21 stands except fo
      derived (a bound note is part of the enclosing frame, and the frame pushes the lane to its right, as the frame/lane term already does for other contents) but the +16 and the
      lane push are one file's evidence. Not implemented: the lane push needs a second solve after the frames are measured.
    - The imaging frame left edge (21.7): the probes did not show 32 against 23.6.
+
+**Review fixes (decision [1367](../decisions/1367-review-fixes-core.md)).** (a) A short `note left:` / `note right:` binds to a frame only when it comes right after the frame's `end`:
+any other item in between (a message, frame, divider, delay, ref, lifecycle, spacing) ends that; the autonumber and autoactivate switches do not. (b) An empty frame's left edge
+(`13 + 19 x level`, 21.5) moves with the shift that makes room for a bound `note left:`, so the note starts at 18 as after a frame with contents. (c) A bound note lower than the
+lifelines would otherwise end keeps them running 15 past its bottom (no probe; spec request 1 of 1367).

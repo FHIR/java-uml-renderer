@@ -1265,3 +1265,12 @@ A large object diagram with a fan-in and edges that skip a rank: in the probe th
 ### 20.7 Not derivable here
 
 The crossing tie-break within a rank (O), notes in clusters (`ansforge/prescription`, request 4's domain), the vertical slot of a note (scale.md 10.3). 
+
+## 21. Review fixes (decision [1367](../decisions/1367-review-fixes-core.md))
+
+- **Vertex budget.** The 400,000 vertices a layout may add beyond its items now count the column vertices of clusters over several ranks as well as edge dummies. A long edge the
+  budget cannot hold is drawn DIRECT (degraded, as before); a cluster column it cannot hold ends the layout with the grid fallback, issue "layout simplified: size cap reached".
+  A level laid out a second time (`placeCluster`, the parent's bands) gets the budget its first run started with, so both runs build the same chains.
+- **Reversed constraints and member offsets.** A constraint `tail -> head` of length `base + offset` (the offset being the member rank of the tail minus that of the head, 20.2)
+  that the cycle-breaking search reverses keeps the members' distance: `head -> tail` of `base - offset`.
+- **Legacy activity (20.2).** A self arrow is no rank constraint; the rank model and the grid placement run inside the render's layout budget.
