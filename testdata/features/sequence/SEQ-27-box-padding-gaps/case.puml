@@ -1,0 +1,240 @@
+@startuml n-a
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : s
+C -> D : go
+@enduml
+@startuml n-b
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : a note with a longer text in it
+C -> D : go
+@enduml
+@startuml n-c
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : a note with a longer text in it and still even longer than before to see
+C -> D : go
+@enduml
+@startuml n-d
+skinparam BoxPadding 20
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : a note with a longer text in it
+C -> D : go
+@enduml
+@startuml n-e
+skinparam BoxPadding 20
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : a note with a longer text in it and still even longer than before to see
+C -> D : go
+@enduml
+@startuml n-f
+skinparam BoxPadding 20
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : s
+C -> D : go
+@enduml
+@startuml n-g
+skinparam BoxPadding 0
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : go
+note right of B : a note with a longer text in it
+C -> D : go
+@enduml
+@startuml g-sn
+participant P
+box X
+participant A
+participant B
+end box
+participant Q
+box Y
+participant C
+participant D
+end box
+P -> A : m1
+B -> Q : m2
+Q -> C : m3
+@enduml
+@startuml g-s10
+skinparam BoxPadding 10
+participant P
+box X
+participant A
+participant B
+end box
+participant Q
+box Y
+participant C
+participant D
+end box
+P -> A : m1
+B -> Q : m2
+Q -> C : m3
+@enduml
+@startuml g-s20
+skinparam BoxPadding 20
+participant P
+box X
+participant A
+participant B
+end box
+participant Q
+box Y
+participant C
+participant D
+end box
+P -> A : m1
+B -> Q : m2
+Q -> C : m3
+@enduml
+@startuml g-s30
+skinparam BoxPadding 30
+participant P
+box X
+participant A
+participant B
+end box
+participant Q
+box Y
+participant C
+participant D
+end box
+P -> A : m1
+B -> Q : m2
+Q -> C : m3
+@enduml
+@startuml g-tn
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : m1
+C -> D : m3
+@enduml
+@startuml g-t5
+skinparam BoxPadding 5
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : m1
+C -> D : m3
+@enduml
+@startuml g-t10
+skinparam BoxPadding 10
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : m1
+C -> D : m3
+@enduml
+@startuml g-t30
+skinparam BoxPadding 30
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+A -> B : m1
+C -> D : m3
+@enduml
+@startuml g-un
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+box Z
+participant E
+end box
+B -> C : a label that is rather long for a message
+D -> E : m3
+@enduml
+@startuml g-u20
+skinparam BoxPadding 20
+box X
+participant A
+participant B
+end box
+box Y
+participant C
+participant D
+end box
+box Z
+participant E
+end box
+B -> C : a label that is rather long for a message
+D -> E : m3
+@enduml

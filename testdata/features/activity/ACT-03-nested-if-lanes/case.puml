@@ -1,0 +1,247 @@
+@startuml if-then-n03
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n06
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n08
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n10
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n12
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n14
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n16
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n20
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnnnnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-then-n28
+start
+if (Outer?) then (yes)
+  if (Inner?) then (y)
+    :A;
+  else (nnnnnnnnnnnnnnnnnnnnnnnnnnnn)
+    :B;
+  endif
+else (no)
+  :C;
+endif
+stop
+@enduml
+@startuml if-else-a
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-b
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (y)
+    :AAAAAAAA;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-c
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (yyyy)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-d
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (yyyyyyyy)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-e
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (yyyyyyyyyyyy)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-f
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (yyyyyyyyyyyyyyyy)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-g
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (yyyyyyyyyyyyyyyyyyyyyyyy)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-h
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner cond that is wide?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-i
+start
+if (Outer?) then (yes)
+  :CCCCCCCCCC;
+else (no)
+  if (Inner?) then (y)
+    :A;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml
+@startuml if-else-j
+start
+if (Outer?) then (yes)
+  :C;
+else (no)
+  if (Inner?) then (y)
+    :AAAAAAAAAAAAAAAAAAAA;
+  else (n)
+    :B;
+  endif
+endif
+stop
+@enduml

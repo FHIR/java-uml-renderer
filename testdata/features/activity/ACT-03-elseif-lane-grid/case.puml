@@ -1,0 +1,594 @@
+@startuml grid-ssss
+start
+if (C?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-sssm
+start
+if (C?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-sssl
+start
+if (C?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-ssms
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-ssmm
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-ssml
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-ssls
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-sslm
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-ssll
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smss
+start
+if (C?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smsm
+start
+if (C?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smsl
+start
+if (C?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smms
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smmm
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smml
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smls
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smlm
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-smll
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slss
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slsm
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slsl
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slms
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slmm
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slml
+start
+if (C?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slls
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-sllm
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-slll
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsss
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lssm
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lssl
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsms
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsmm
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsml
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsls
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lslm
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lsll
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (C?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmss
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmsm
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmsl
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmms
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmmm
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmml
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmls
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmlm
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lmll
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A medium condition?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llss
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llsm
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llsl
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llms
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llmm
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llml
+start
+if (A really quite long condition text here?) then (a)
+  :A medium action text;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llls
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-lllm
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+else (c)
+  :E;
+endif
+stop
+@enduml
+@startuml grid-llll
+start
+if (A really quite long condition text here?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+else (c)
+  :E;
+endif
+stop
+@enduml

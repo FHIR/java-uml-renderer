@@ -478,3 +478,80 @@ Measured on the probes cited; every number is exact to 0.001 on them.
   (spacing `max(max(hexW,30) + 20, b1.r + b2.l + 20)`), labels included; a lane with no own-axis element packs columns 10 apart.
 - **Trailing labelled arrow** before `repeat while` (no exit label) draws its label 6 right of the axis, 26 below the last element. A `split` in a frame adds 14 each side.
 - Open: nested-if lane spacing, `!theme plain`, trailing spaces in notes, banner stretch, empty fork branch, `elseif ()` (see decision 0340).
+
+## 16d. Rule-based T2 round (decision 1343)
+
+Probe cases: `THM-03-activity-plain-margins` (`pl-a` to `pl-e`), `ACT-03-elseif-lane-grid` (`grid-xxxx`, 54 of the 81 combinations
+measured), `ACT-03-elseif-lane-distance` (`chain-a` to `chain-h`, `three-y1` to `three-y13`), `ACT-03-nested-if-lanes`
+(`if-then-nNN`, `if-else-a` to `if-else-j`). All numbers exact to 0.05 unless a tolerance is stated.
+
+### Plain theme: smaller page margin
+
+`!theme plain` moves every element 5 up and 5 left, and the canvas is 10 smaller each way (`pl-a`, one action: canvas 65 x 141; the same
+diagram without the theme is 75 x 151): start circle centre at y 20 (default 25), action left edge at 11 (default 16). The text
+height is the Verdana 34.584 for an action (not 34.133) in both. The file pair
+`flowchart-debugging` and `MII-PRO-Terminologie-Entscheidungsbaum` (both `!theme plain`) differ from us by exactly this at their first element
+(start circle at 20 against 25, and 94.475 against 99.475). Everything else in them needs the nested-if rules below.
+`pl-d` (`if` without `else`): the action under the hexagon is 24.68 below it (ours 24.48) and the `yes` label is 11.06 below the hexagon bottom
+(ours 10.64); `pl-e` (an `if` inside an `else`): the inner hexagon centre is 119.10 against 107.3 for ours after the margin is corrected, not understood.
+
+### Lane distances in an `if` with `elseif` (ACT-03)
+
+Branch lanes are numbered from the left; `h` is a decision hexagon's drawn width, `b` an action box's drawn width; each lane's centre is the
+centre of both its hexagon and its action box. For adjacent branch lanes i and i + 1 the distance is
+
+```
+d(i, i+1) = max( h_i/2 + h_(i+1)/2 + 20,
+                 b_i/2 + h_(i+1)/2 + 20,
+                 h_i/2 + b_(i+1)/2 + 10,
+                 b_i/2 + b_(i+1)/2 + 10 )
+```
+
+that is, the gap is 20 when the **second** element is a hexagon and 10 when it is a box. This reproduces 50 of the 54 `grid-*` cases and 6 of the 12 three-branch
+chains (`three-y*`) exactly. The distance from the last branch lane to the `else` lane (else action `:E;`, label `(c)` or `(x)`; 14.1 half width) is
+
+```
+d(last, else) = max( h_last/2 + 28.89,  b_last/2 + 23.27 )
+```
+
+(all 54 grid cases and 11 of the 12 chains within 0.02). The constants 28.89 and 23.27 were measured with a one-letter else action only.
+
+**Exceptions, measured and not explained.**
+
+- Four grid cases `grid-lmmm`, `-lmsm`, `-lsmm`, `-lssm` (cond 1 wide, an action of the second branch of medium width): 3.1 more than the formula.
+- In a three-branch chain the distance between lanes 2 and 3 is 10 more than the formula (the gap before the box is 20, not 10) in
+  `three-y1`, `-y3`, `-y4`, `-y6`, `-y7`, `-y12`, and exactly the formula in `-y5`, `-y8`, `-y9`, `-y10`, `-y11`, `-y13`. The two groups differ in the widths of lane 1's
+  elements and of lane 3's hexagon, not in any one of them (`-y12` +10 with h2 medium, b3 medium; `-y8` +0 with h2 wide, b3 medium; `-y13` +0 with h2 medium, b3 wide). Real file:
+  `3-way-focusing` (two `elseif`) belongs here: our canvas is 892 wide against 923, and the +10 above would explain 10 of the 31.
+- The `else` lane's left edge relative to the last hexagon tip is exact in 81 of 81 grid cases (tip + else label width + 10).
+
+The start circle and the outer decision hexagon sit at the midpoint of the first branch lane's axis and a **pass-one** else-lane axis
+(`last hexagon tip + 26`, whatever the boxes are), not of the drawn else lane (grid: for `lllm` the drawn else box is 3.8 further right than the
+midpoint, for the wide-else-action case 4.4).
+
+### Nested `if`: the else lane of an inner decision
+
+Case `if-then-nNN`: an outer `if` whose then branch holds an inner `if (Inner?) then (y) :A; else (n...n) :B; endif`, the outer else holds `:C;`.
+`NN` is the number of `n` characters in the inner else label (6.83 px per `n` at 13 px).
+
+- Lane axes for NN <= 10: A 30.14, inner hexagon 68.19, B 106.23 (A to B 76.09), outer else box C at `B + max(60.0, label width + 25)` (label width = 6.83 NN):
+  NN 3 to 5: 166.23; NN 6: 172.19; NN 8: 185.85; NN 10: 199.50. The outer hexagon and the start circle are at `(68.19 + Cnominal) / 2` where `Cnominal` is that
+  value (NN 3: 117.21; NN 10: 133.84).
+- For NN > 10 the drawn else box moves **left** and the inner hexagon moves **right** by the same amount
+  `delta = clamp((6.83 NN - 71.2) / 2, 0, 10.84)`: NN 11 delta 1.96 (hexagon 70.15, C 204.37 against nominal 206.33); NN 12 5.37; NN 14 and above 10.84
+  (hexagon 79.03; NN 16 C 229.61, NN 24 C 284.22, NN 28 C 311.53). The start circle stays at the midpoint of the nominal values (NN 24: 181.63; NN 28: 195.28).
+  The A and B boxes do not move. We place the else box and hexagon as for NN <= 10 plus the label width, so the lane is up to 10.84 too far right and the circle too far left
+  (candidates, not checked file by file: `cgm flow`, `routing-mdm-t02`, `routing-oru-r01`, the `davinci` pair, `Condition-flow-Patient`; the clamp constants
+  71.2 and 10.84 are measured, their origin is not known).
+
+Case `if-else-*` (an inner `if` in the outer **else**; outer then `:C;` is the leftmost lane): A, B inner action boxes at 90.15 and 166.24 (76.09 apart); then box C at 30.15
+(60.0 left of A); inner hexagon centre 128.20 and outer hexagon / start 79.17 for short labels. The inner then label grows the lanes only past 4 characters:
+`yyyy` as `y`; 8 `y`: inner hexagon 139.17, A 101.13, B 177.22; 12: 162.16, 124.12, 200.21; 16: 178.66, 140.62, 216.71; 24: 220.28, 182.23, 258.32 (growth 4.1 to 5.75 px per
+character, not a straight line; the then box C stays at 30.15 and the start circle moves from 79.17 to 119.79). A wide inner then action (`AAAAAAAA`, `if-else-b`) gives
+A 118.27 (86.2 wide), B 196.39, hexagon 157.33, start 93.74. Not fitted; a straight-line fit was tried and missed by up to 10 px (D15).
+
+### Not probed or not fitted in this round
+
+- `tewhatuora fhir-sdhr` (three files): fork and repeat rank gaps 9.5 larger than ours and 15 more before an action with a `#Color` prefix; no probe case, so no rule.
+- `pacio-adi structure` (JSON, first object 45.25 lower than ours), `cgm flow` (`scale`), `sf-activity` (swimlane banner), `subscription-backport workflow-overview` (an unknown block starting
+  with `Padding`): data-family and banner rules, not activity; see `data.md` and decision 1343.

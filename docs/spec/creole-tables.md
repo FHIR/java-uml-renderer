@@ -165,6 +165,30 @@ FFA07A, Red → F00 as short form).
 | corpus `idea4rc/AdverseEvent-map` (scale 1) | legend 116.825 × 46.977; colour cells 4.43 wide, rows 16.488; texts `" "`, `Logical Model`, `" "`, `Profile` |
 | corpus `HL7/fhir-cow-ig` (Arial 14) | 5 rows of 16.099; column 1 = 86.4; blank = 3.889; cells with colour tags emit the blank texts |
 
+## 10b. Nested list levels (decision 1343)
+
+Measured in `TXT-09-list-levels` (`l-a` to `l-g`). Notes and participant names use the same shapes. Let `base` be the x of the left edge of the
+level 1 bullet circle (note: 9 right of the note's left edge; participant head: 10 right of the head's left edge).
+
+| Item | Shape and position |
+|-|-|
+| `* text` (level 1) | circle r 2.5, left edge at `base`; text at `base + 9` (note: left 15, circle centre 26.5, text 33) |
+| `** text` and deeper, level n >= 2 | **filled square 3.5 x 3.5** (a `rect`, fill `#000`) at x = `base + 6 + 8 (n - 2)`; text at square x + 7. In a note (base 24): squares at 30, 38, 46, text at 37, 45, 53 (`l-a`) |
+| square y | top = text baseline - 7.26 for 13 px text (7.05 for 14 px); a level 1 circle has centre y = baseline - 4.76 (13 px) or - 4.55 (14 px) |
+| `# text` | label `1.` then the text one label width right (16.447 at 13 px); each deeper level starts one label width further right (`l-b`: labels at 21, 37.447, 53.894; texts at 37.447, 53.894, 70.34). Already built |
+| mixed `*` and `#` | the level counts the characters of the prefix, whatever they are; a `#` under a `*` is numbered from 1 (`l-f`) |
+| `**` alone with no level-1 item | level 2 anyway (`l-e`: square at 30, text at 37) |
+| `* item` with a leading space (` ** lead`) | not a list: literal text, drawn at the left (`l-c`) |
+| a trailing `**` in a list item | stays literal text (`Beta **`, `l-d`); no bold toggle |
+
+Inside a participant head box the lines of a list are **centred as a unit**: the unit spans the marker's left edge to the end of the text. The box is
+`16 + 7 + widest text` (level 2 item) or `10 + 9 + text + 7` wide (level 1): `l-d` head 104.074 = 16 + 7 + 74.074 + 7 (Gamma, level 2) and the narrower
+Beta line sits with its own unit centred on the same axis (marker 39.665, text 46.665, centre 66.54 for both lines). A head box holding both kinds has the
+widest of the two requirements.
+
+Current renderer: level 1 correct; level 2 and deeper are drawn as circles with a 12 per level indent (`l-a`, `l-c`, `l-e`, `l-d`, `l-g`), which
+makes head boxes 8 wider and the following lanes drift (hl7-be `usecase-dispense-1`, `-2`).
+
 ## 11. What the implementation did differently before decision 1318 (kept for the record)
 
 Items 1-9 and 10 (partly) were done in decision 1318; open: the `<back:colour>` highlight (`filter` and `feFlood`

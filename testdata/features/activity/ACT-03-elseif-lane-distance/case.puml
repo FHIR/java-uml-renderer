@@ -1,0 +1,250 @@
+@startuml chain-a
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (b)
+  :B;
+else (c)
+  :C;
+endif
+stop
+@enduml
+@startuml chain-b
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (b)
+  :B;
+elseif (C3?) then (c)
+  :C;
+else (d)
+  :D;
+endif
+stop
+@enduml
+@startuml chain-c
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (b)
+  :B;
+elseif (C3?) then (c)
+  :C;
+elseif (C4?) then (d)
+  :D;
+else (e)
+  :E;
+endif
+stop
+@enduml
+@startuml chain-d
+start
+if (C1?) then (a)
+  :Action number one;
+elseif (C2?) then (b)
+  :Action number two is longer;
+else (c)
+  :Action number three;
+endif
+stop
+@enduml
+@startuml chain-e
+start
+if (C1?) then (a)
+  :A;
+elseif (C2 is a rather wide condition?) then (b)
+  :B;
+else (c)
+  :C;
+endif
+stop
+@enduml
+@startuml chain-f
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (b)
+  :B;
+endif
+stop
+@enduml
+@startuml chain-g
+start
+if (C1?) then (a)
+  :A;
+elseif () then (b)
+  :B;
+else (c)
+  :C;
+endif
+stop
+@enduml
+@startuml chain-h
+start
+if (C1?) then (a)
+  :A;
+elseif (C2?) then (long label text here)
+  :B;
+else (a long else label)
+  :C;
+endif
+stop
+@enduml
+@startuml three-y1
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y3
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A medium action text;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y4
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (A medium condition?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y5
+start
+if (A really quite long condition text here?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y6
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A really quite long action text goes here ok;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y7
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (A really quite long condition text here?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y8
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A medium action text;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y9
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y10
+start
+if (C?) then (a)
+  :A;
+elseif (C?) then (b)
+  :A;
+elseif (A really quite long condition text here?) then (c)
+  :A;
+elseif (C?) then (d)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y11
+start
+if (C?) then (a)
+  :A really quite long action text goes here ok;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y12
+start
+if (C?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A medium action text;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml three-y13
+start
+if (C?) then (a)
+  :A;
+elseif (A medium condition?) then (b)
+  :A;
+elseif (A medium condition?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml

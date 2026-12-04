@@ -1,0 +1,50 @@
+@startuml pl-a
+!theme plain
+start
+:Act;
+stop
+@enduml
+@startuml pl-b
+!theme plain
+start
+:Act;
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+end
+@enduml
+@startuml pl-c
+start
+:Act;
+if (Cond?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+end
+@enduml
+@startuml pl-d
+!theme plain
+start
+:Act;
+if (Cond?) then (yes)
+  :A;
+endif
+end
+@enduml
+@startuml pl-e
+!theme plain
+start
+if (Cond?) then (yes)
+  :A;
+else (no)
+  if (C2?) then (yes)
+    :B;
+  else (no)
+    :C;
+  endif
+endif
+end
+@enduml

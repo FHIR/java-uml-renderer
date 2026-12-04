@@ -1,0 +1,181 @@
+@startuml f-a
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml f-b
+participant A
+participant B
+loop L
+A -> B : hello
+end
+@enduml
+@startuml f-c
+participant A
+participant B
+loop L
+A -> B : hello
+== div ==
+A -> B : again
+end
+@enduml
+@startuml f-d
+participant A
+participant B
+participant C
+loop L
+B -> C : hello
+== div ==
+B -> C : again
+end
+@enduml
+@startuml f-e
+participant "A long participant name" as A
+participant B
+participant C
+loop L
+B -> C : hello
+== div ==
+B -> C : again
+end
+@enduml
+@startuml f-f
+participant A
+participant B
+loop L
+A -> B : hello
+== a very very very long divider text goes in here ==
+A -> B : again
+end
+@enduml
+@startuml f-g
+participant A
+participant B
+participant C
+A -> B : hello
+loop L
+B -> C : hello
+end
+== div ==
+B -> C : again
+@enduml
+@startuml f-h
+participant A
+participant B
+participant C
+loop L
+ loop M
+  B -> C : hello
+  == div ==
+  B -> C : again
+ end
+end
+@enduml
+@startuml f-i
+participant A
+participant B
+participant C
+loop L
+A -> B : hello
+ loop M
+  B -> C : hello
+  == div ==
+  B -> C : again
+ end
+end
+@enduml
+@startuml f-j
+participant A
+participant B
+participant C
+loop L
+A -> B : hello
+ loop M
+  B -> C : hello
+ end
+ == div ==
+ B -> C : again
+end
+@enduml
+@startuml fb-a
+box T
+participant A
+participant B
+end box
+participant C
+loop L
+A -> B : hello
+== div ==
+A -> B : again
+end
+@enduml
+@startuml fb-b
+skinparam BoxPadding 20
+box T
+participant A
+participant B
+end box
+participant C
+loop L
+A -> B : hello
+== div ==
+A -> B : again
+end
+@enduml
+@startuml fb-c
+box "A rather long box title here"
+participant A
+participant B
+end box
+participant C
+loop L
+B -> C : hello
+== div ==
+B -> C : again
+end
+@enduml
+@startuml fb-d
+actor "Healthcare professional" as A
+participant B
+loop L
+A -> B : hello
+== div ==
+A -> B : again
+end
+@enduml
+@startuml fb-e
+box T
+participant A
+participant B
+end box
+participant C
+loop L
+A -> B : hello
+end
+@enduml
+@startuml fb-f
+box T
+participant A
+participant B
+end box
+participant C
+loop L
+ loop M
+  A -> B : hello
+  == div ==
+  A -> B : again
+ end
+end
+@enduml
+@startuml fb-g
+participant A
+box T
+participant B
+participant C
+end box
+loop L
+B -> C : hello
+== div ==
+B -> C : again
+end
+@enduml

@@ -1,0 +1,45 @@
+@startuml l-a
+note over A
+* one
+** two
+*** three
+**** four
+end note
+@enduml
+@startuml l-b
+note over A
+# one
+## two
+### three
+end note
+@enduml
+@startuml l-c
+note over A
+* one
+ ** lead
+** after
+*  wide gap
+** x **
+end note
+@enduml
+@startuml l-d
+participant "** Beta **\n**  Gamma  **" as B
+participant "* Alpha" as A
+@enduml
+@startuml l-e
+note over A
+** only two
+end note
+@enduml
+@startuml l-f
+note over A
+* one
+# num
+** nested under
+## nested num
+* back
+end note
+@enduml
+@startuml l-g
+participant "A long enough name\n** two\n*** three" as B
+@enduml

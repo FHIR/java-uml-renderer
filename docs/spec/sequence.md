@@ -1157,3 +1157,69 @@ x3 and `NutsXzorgviewer` (box title and lane x 10 to 19 off), `Security-Design-s
 hl7-be `usecase-dispense-1` and `-2`, `pharm-supply usecase-5-diagram1`, `vadi2 workflow-with-moh`, `patient-correction
 actor-sequence`, nuts `indexed-pull`. These need a second probe round (D15: no cause that did not move the scorecard after
 two attempts was kept in the code).
+
+## 20. Round 10: divider frames shift the diagram; BoxPadding gaps (decision 1343)
+
+Measured on the oracle (PlantUML 1.2026.10), one factor at a time. Cases:
+`SEQ-24-divider-frame-left` (`f-a` to `f-j`, `fb-a` to `fb-g`) and `SEQ-27-box-padding-gaps` (`n-a` to `n-g`, `g-sn` to `g-u20`).
+Every number is exact to 0.1 on those cases. Section 19.13 lists the corpus files these rules are expected to move.
+
+### 20.1 A frame that holds a divider anchors the whole diagram (R-DIV)
+
+Section 18.2 says a frame with a divider starts 16 left of the leftmost head. What was missing is that this frame, not the lane,
+is what sits at the canvas edge:
+
+- The **outermost** frame that (directly or through nested frames) holds a `==` divider has its left edge at **x = 13**, whatever
+  the lanes are. The lanes are shifted right to make that true: with one frame level, the first head's left edge is at 29
+  (frame 13 + 16), so a plain `participant A` has lane x 40.8 (head width 23.6), not 29.0 (`f-c`, `f-d`; the same diagram without
+  the divider, `f-b`, has the frame left at lane - 16 = 13 and lane x 29.0).
+- Each **additional nesting level** of frames between the outermost frame and the frame that holds the divider moves the heads 19
+  right: inner frame left = 13 + 19 (`f-h`: outer 13, inner 32, first head left 48, lane x 59.8; `f-i` the same with a message
+  before the inner loop). A divider in the outer frame after a closed inner loop (`f-j`) does not count the inner level: lane x 40.8.
+- The frame starts at the **first lane of the diagram**, also when the framed messages only involve later lanes (`f-d`: loop over
+  B and C, A is outside; the frame still starts at 13 and A is at 40.8).
+- A divider that is **outside** every frame moves nothing (`f-g`: lanes as without the divider).
+- When the first lane is inside a `box`, the **box** left edge is 22 right of the frame left (13 + 22 = 35 with one level; 13 + 19 + 22 = 54
+  with two, `fb-f`), and the first head is 4 right of the box edge (lane x 50.8 for a one-letter participant, `fb-a`).
+  `skinparam BoxPadding p` adds p more (`fb-b`, p = 20: box left 55, lane 70.8, frame still 13).
+- A divider label wider than the frame needs widens it: the frame is at least **divider rectangle width + 56** wide, with the rectangle
+  31 right of the frame left and 25 left of its right edge (`f-f`: text rectangle 44 to 371.6, frame 13 to 396.6, canvas 416).
+  The divider rectangle is centred on the frame centre **+ 3** (`f-c`: frame centre 73.0, rectangle centre 76.0). Our output keeps the
+  frame at 120 wide and draws the rectangle at 22.
+
+Failure of the current renderer on these cases: `f-d`, `f-e`, `fb-g` (lanes 19 too far left because the frame's own members do not
+include the first lane), `f-h`, `f-i`, `fb-f` (no 19 per nesting level), `fb-a` to `fb-c` (box not moved 22 inside the frame), `f-f`
+(frame not widened).
+
+### 20.2 BoxPadding p (R-BOX)
+
+`skinparam BoxPadding p` (default 0), boxes of two participants. Distances are between lane x values unless an edge is named; "natural"
+is the same diagram with p = 0.
+
+| Where | Rule | Cases |
+|-|-|-|
+| Left of the first box (first thing in the diagram) | box left = 16 + p | `g-tn`, `g-t5`, `g-t10`, `g-t30`: 16, 21, 26, 46 |
+| Last lane of a box to the first lane of the **next box** | natural + 2p | `g-tn` to `g-t30`: 42.9, 52.9, 62.9, 102.9 |
+| Last lane of a box to the next **outside lane** | natural + 2p (box right to the next head left: 16 + 2p) | `g-s10`: Q at 161.5 against 142.4; `g-s20`, `g-s30` slope 2 |
+| Outside lane to the first lane of the **next box** | max(natural, half head of the outside lane + p + 6 + 4 + half head of the box's first lane); that is, the box left edge is at least p + 6 right of the outside head's right edge | `g-s10` 0 added, `g-s20` +8.4, `g-s30` +18.4 on lane A |
+| Right of the last box | unchanged (no padding) | canvas of `g-t30` is 286 = last box right edge 269.7 + 16.3, as for p = 0 |
+| Lane distance driven by a **message label** | not increased by the padding | `g-un`, `g-u20`: B to C 275.9 in both; D to E +2p = 40 |
+| Lane distance driven by a **note at the right of the last lane of a box** | the padding is added on top: natural note-driven distance + 2p | `n-b`/`n-d` (+40), `n-c`/`n-e` (+40), `n-g` (p = 0, same as `n-b`) |
+
+The canvas of `n-d` is 451 against 391 for `n-b`: left +p, between +2p, right +0 = +3p = +60.
+Failures of the current renderer: the "outside lane to next box" rule (ours adds 2p - 11.6 past the natural distance, the oracle p - 11.6 and nothing
+below p = 11.6: lane A of `g-s10` is 73.6 against 65.2, of `g-s30` 113.6 against 83.6, and the following lanes carry it), and the note-driven +2p (`n-d`, `n-e`, `n-f`: canvas 40 narrow).
+
+### 20.3 Lists in notes and participant names (R-LIST)
+
+Nested `*` levels beyond the first are drawn with square markers and a different indent. The rule is in `creole-tables.md`
+section 11. Cases `TXT-09-list-levels`. Failing corpus files: hl7-be `usecase-dispense-1` and `-2` (participant names written as
+`** Pharmacy **\n**  System  **`).
+
+### 20.4 What is still failing (23 files) and what this round did not find
+
+Rules in 20.1 to 20.3 are expected to repair: nuts `sequence-diagram-pull`, `sequence-diagram-indexed-pull`, `NutsXzorgviewer`
+(BoxPadding 20 with a divider inside a loop; the bisect of `sequence-diagram-pull` is the one in `f`/`fb`/`g` cases) and hl7-be
+`usecase-dispense-1`, `-2`. The remaining 23 stay as listed in 19.13 (teoz `?->` rows, cqf-measures x3 (G4), aphl-chronic x2 (G1s),
+`image7`, `image8`, `Security-Design-seq`, and the rest). Probes ran only for the groups above; none of the others was re-probed
+in this round (D15: one-factor probes need a cause first, and the 19.13 causes for them are not simple).
