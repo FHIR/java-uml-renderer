@@ -1187,7 +1187,14 @@ is what sits at the canvas edge:
   The divider rectangle is centred on the frame centre **+ 3** (`f-c`: frame centre 73.0, rectangle centre 76.0). Our output keeps the
   frame at 120 wide and draws the rectangle at 22.
 
-Failure of the current renderer on these cases: `f-d`, `f-e`, `fb-g` (lanes 19 too far left because the frame's own members do not
+Corrections found in the implementation (decision 1344; all 34 probes of `SEQ-24-divider-frame-left` and `SEQ-27-box-padding-gaps` are now exact):
+
+- Not only the frame that holds the divider: **every frame that holds a divider or holds a frame that does** starts at the first lane. With `reach` the number of
+  frame levels between a frame and the deepest divider frame inside it, its left edge is `first lane frame - 19 reach`; the lanes sit at
+  `13 + 16 + 19 D` (head left) for the deepest divider frame `D` of the diagram (corpus nuts `sequence-diagram-pull`: frames at 13, 32, 51, then an ordinary frame at its own lane - 16).
+- In a box the frame is `box left - 22 - BoxPadding`.
+
+Failure of the current renderer on these cases (before decision 1344): `f-d`, `f-e`, `fb-g` (lanes 19 too far left because the frame's own members do not
 include the first lane), `f-h`, `f-i`, `fb-f` (no 19 per nesting level), `fb-a` to `fb-c` (box not moved 22 inside the frame), `f-f`
 (frame not widened).
 
@@ -1207,7 +1214,12 @@ is the same diagram with p = 0.
 | Lane distance driven by a **note at the right of the last lane of a box** | the padding is added on top: natural note-driven distance + 2p | `n-b`/`n-d` (+40), `n-c`/`n-e` (+40), `n-g` (p = 0, same as `n-b`) |
 
 The canvas of `n-d` is 451 against 391 for `n-b`: left +p, between +2p, right +0 = +3p = +60.
-Failures of the current renderer: the "outside lane to next box" rule (ours adds 2p - 11.6 past the natural distance, the oracle p - 11.6 and nothing
+Corrections found in the implementation (decision 1344): the clearance **before a box after an outside lane** is p, not 2p (`g-s10` to `g-s30`); a **note right of
+the last lane of a box** adds `2p` to its distance and, when the next lane starts a box with a wide title, the title surplus of that box halved (corpus nuts
+`sequence-diagram-pull`, box B: +17.935); a **note left of the first lane of a box whose previous lane is in a sibling box** starts 10 further right than after a plain lane
+(box starts 12 after the other box, corpus `NutsXzorgviewer`).
+
+Failures of the current renderer (before decision 1344): the "outside lane to next box" rule (ours adds 2p - 11.6 past the natural distance, the oracle p - 11.6 and nothing
 below p = 11.6: lane A of `g-s10` is 73.6 against 65.2, of `g-s30` 113.6 against 83.6, and the following lanes carry it), and the note-driven +2p (`n-d`, `n-e`, `n-f`: canvas 40 narrow).
 
 ### 20.3 Lists in notes and participant names (R-LIST)
@@ -1218,7 +1230,11 @@ section 11. Cases `TXT-09-list-levels`. Failing corpus files: hl7-be `usecase-di
 
 ### 20.4 What is still failing (23 files) and what this round did not find
 
-Rules in 20.1 to 20.3 are expected to repair: nuts `sequence-diagram-pull`, `sequence-diagram-indexed-pull`, `NutsXzorgviewer`
+Result of decision 1344: 20.1 and 20.2 repaired nuts `sequence-diagram-pull` and `-indexed-pull` and `nl-zorginzage-ig` `sequence-diagram-pull`; 20.3 repaired hl7-be `usecase-dispense-1` and
+`-2`. `NutsXzorgviewer` is not repaired: its lanes now match the official up to the 8th, and then differ because a `note right` beside the last lane (`MitzLocalisatie`) of an outer box
+that holds inner boxes neither widens the box nor moves the next lane in the official output (gap 186.5 against ours 281.4); not probed.
+
+Expected before the implementation: nuts `sequence-diagram-pull`, `sequence-diagram-indexed-pull`, `NutsXzorgviewer`
 (BoxPadding 20 with a divider inside a loop; the bisect of `sequence-diagram-pull` is the one in `f`/`fb`/`g` cases) and hl7-be
 `usecase-dispense-1`, `-2`. The remaining 23 stay as listed in 19.13 (teoz `?->` rows, cqf-measures x3 (G4), aphl-chronic x2 (G1s),
 `image7`, `image8`, `Security-Design-seq`, and the rest). Probes ran only for the groups above; none of the others was re-probed

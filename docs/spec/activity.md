@@ -529,6 +529,12 @@ The start circle and the outer decision hexagon sit at the midpoint of the first
 (`last hexagon tip + 26`, whatever the boxes are), not of the drawn else lane (grid: for `lllm` the drawn else box is 3.8 further right than the
 midpoint, for the wide-else-action case 4.4).
 
+**Implementation (decision 1344).** The plain margin is implemented as a shift of 5 on the axis, the first element and the right and bottom margin (`pl-a` to `pl-c` exact; `pl-d`, `pl-e` and
+a title under `!theme plain` are not: the title is also 5 higher in the oracle and the content below it 15.8 lower). The chain distance rule is implemented as written (`chain-a` to `chain-h`
+lanes exact). Two corrections: the else action also clears **the label of the last branch** (drawn 4 right of that lane's axis) by 10 (`ACT-03-if/c`: `maybe` 35.14 wide, else lane 180.29), and the
+else action clears the last branch action by 10. The start circle and the outer hexagon are still at the midpoint of the **drawn** lanes, which is wrong by 0.8 to 8 px in the chain probes (the
+pass-one else axis is `tip + 26` for small actions and about `last action right + e.l + 12.2 + 0.03 e.l` for wide ones; not fitted).
+
 ### Nested `if`: the else lane of an inner decision
 
 Case `if-then-nNN`: an outer `if` whose then branch holds an inner `if (Inner?) then (y) :A; else (n...n) :B; endif`, the outer else holds `:C;`.
@@ -543,6 +549,10 @@ Case `if-then-nNN`: an outer `if` whose then branch holds an inner `if (Inner?) 
   The A and B boxes do not move. We place the else box and hexagon as for NN <= 10 plus the label width, so the lane is up to 10.84 too far right and the circle too far left
   (candidates, not checked file by file: `cgm flow`, `routing-mdm-t02`, `routing-oru-r01`, the `davinci` pair, `Condition-flow-Patient`; the clamp constants
   71.2 and 10.84 are measured, their origin is not known).
+  Implemented in decision 1344 for a then branch that is one inner decision (all nine `if-then-n*` probes and `ACT-03-if/d` exact): the else lane is `max(spread + 0.85, inner spread / 2 + 60)` from the
+  inner axis, less the pull. The first of the two terms is the old label-driven distance plus 0.85, the second is the 60 of `NN` 3 to 5 (we had 49.6). The corpus files of the list above
+  are **not** repaired by it: `routing-mdm-t02` has an action before the inner `if` (the else lane is 8 further right in the oracle than ours: 30.0 between the inner else box and the outer else
+  box against our 22.0), `cgm flow`, `Condition-flow-Patient` and the `davinci` pair differ in other ways.
 
 Case `if-else-*` (an inner `if` in the outer **else**; outer then `:C;` is the leftmost lane): A, B inner action boxes at 90.15 and 166.24 (76.09 apart); then box C at 30.15
 (60.0 left of A); inner hexagon centre 128.20 and outer hexagon / start 79.17 for short labels. The inner then label grows the lanes only past 4 characters:

@@ -186,8 +186,9 @@ Inside a participant head box the lines of a list are **centred as a unit**: the
 Beta line sits with its own unit centred on the same axis (marker 39.665, text 46.665, centre 66.54 for both lines). A head box holding both kinds has the
 widest of the two requirements.
 
-Current renderer: level 1 correct; level 2 and deeper are drawn as circles with a 12 per level indent (`l-a`, `l-c`, `l-e`, `l-d`, `l-g`), which
-makes head boxes 8 wider and the following lanes drift (hl7-be `usecase-dispense-1`, `-2`).
+Implemented in decision 1344 (all seven `l-*` probes exact; hl7-be `usecase-dispense-1`, `-2` pass T2): the text of an unordered level n >= 2 starts `8 n` after the left edge of its
+unit, the square 7 before it; in a centred block every unordered item is centred as the unit `[left edge, end of text]` (a level 1 item with its unchanged 12). The bullet circle of a level 1
+item is `4.758 - 0.212 (size - 13)` above the baseline (4.55 at 14 px), the square top `7.26 - 0.21 (size - 13)` above it.
 
 ## 11. What the implementation did differently before decision 1318 (kept for the record)
 
