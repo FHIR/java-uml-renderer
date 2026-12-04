@@ -227,7 +227,7 @@ Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1
    Not done for class and object blocks (the class parser reads the line and drops it; no oracle probe for them). For `scale -3` the
    oracle reports the line after the statement (a class-mixing message at the `state` line, COM-10 err-negative), ours reports the statement
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
-   **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
+   **Implemented in decision [1364](../decisions/1364-non-graph-rules-implementation.md) (rules 6 and 7).** **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
 
 ## 8. Not measured, not derived
 
@@ -353,3 +353,20 @@ new probes (all state, `S { a }`, `x` outside): top to bottom `x --> a`: canvas 
 right mode the hint `-r->` turns the link vertical, `-d->` horizontal). Rule: the extra 5 appears when the link crossing the composite border is **vertical in the
 drawing**. Inner links (`a --> b` inside) and a link to the composite itself never have it. Pinned on ten blocks (probe `lr-*` and `tb-*` of the session, kept in
 COM-09 as `st-cross-*`).
+
+## 12. Implementation notes (decision [1364](../decisions/1364-non-graph-rules-implementation.md))
+
+- **Rule X2 (section 10) in ours.** `LayeredLayoutEngine` reports a natural size (`LayoutResult.exactWidth/exactHeight`, used only by the scale fit and the written
+  canvas of a graph body) built from the terms of 10.2: node `x + round(w) + 15` (so also a note box in a class or description diagram), cluster `right + 7`, link label
+  `right + 7`, path every control point `+ 5` (ours took the anchors only, `+ 16`); `Y` keeps `+ 16` below a label or a path. The ours canvas (`lr.width`, `lr.height`) keeps its
+  own margins. The natural height adds the **unrounded** header / title offset to the body before the canvas is rounded (`FurnitureComposer`): `2023genderharmony` is
+  header 24.555 + 477 = 501.555, not 502. Gain: `2023genderharmony` passes T1 (the only expected gain); the other seven are unchanged (layout and routing causes of 10.4).
+  Half of rule X1 only: node **positions** are not on the whole-number grid of 10.1 (`d = ceil((W1 + W2) / 2 + nodesep)`), so a two-node natural width is within one
+  unit of the oracle's, and component nodes (`[Hello]`, slot `79` where ours measures `78.2`) round one below; on COM-09 and COM-10 the summed relative size error
+  against the oracle fell from 1.62 to 1.49 over 127 images, 29 improved, 30 worse by under 1.5 %.
+- **State canvas by drawn direction (section 11).** `StateScene.crossesBorderVertically`: the extra 5 appears when a transition across a composite's border is drawn vertically
+  (no side hint when top to bottom, a side hint when `left to right`). No stored probe has a left-to-right state (the `lr-*` blocks of the spec session are not in
+  `COM-09`), so the left-to-right half is derived from the table above, not tested; no corpus file changes.
+- **Statement errors (section 11).** `CommonCommandParser.scaleProblem` / `isScaleLink`; class, object, description, state, activity and sequence parsers; `scale -3` as the first statement
+  is the link `scale - 3` (a sequence block then renders as a class diagram; a state, activity or mindmap block fails one statement later). `COM-14-scale-statement-errors` matches
+  the oracle in 47 of 49 blocks; `mind-zero-width` / `mind-one-width` draw an **activity** diagram of the bullet lines `* a` / `** b` that no spec describes.

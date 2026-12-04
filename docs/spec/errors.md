@@ -308,3 +308,9 @@ Details and the table by diagram family are in scale.md 11. Summary for the erro
 - `scale -3` is **not an error at its own line**: it is the link `scale - 3`. In class, component and sequence blocks it draws (two elements, a link); in state, activity and mindmap blocks the block becomes a class diagram and the **next** line fails (`Use 'allowmixing'...` for a `state` line, `Syntax Error?` otherwise, `Assumed diagram type: class`).
 - This replaces the "line after" description of scale.md 7 item 5 and COM-10.
 Our parsers: the class and object blocks drop `scale abc` and `scale 0` silently today and must raise at the statement line.
+
+## 11. Implementation notes (decision [1364](../decisions/1364-non-graph-rules-implementation.md))
+
+`scale abc`, bare `scale`, `scale 2 x` and `scale 0` are errors at the statement line in every family (class and object included), `scale -3` is a link (section 10). The feature
+cases `ERR-*` and `PRE-*` with an oracle report the oracle's first error line in all but ten: `ERR-12-kind-board`, `-chart`, `-def`, `-ebnf`, `-git`, `-hcl`, `-project`, `-wire` (unsupported diagram kinds draw
+nothing in ours), `ERR-12-kind-dot-body-error` (oracle line 2, ours the start line, accepted since decision 1353) and `ERR-07-c4-include-only` (the C4 library is out of scope, decision 1300).

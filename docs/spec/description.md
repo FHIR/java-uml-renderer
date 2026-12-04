@@ -649,7 +649,8 @@ A line that is a single name with decorations and no keyword is read as an **act
 
 | Line | Result |
 |---|---|
-| `Foo #fff`, `Foo #red;line:blue`, `Foo $undefined`, `Foo $a $b`, `Foo $t #fff`, `Foo <<s>>`, `Foo <<s>> #fff`, `Foo-Bar #fff`, `foo.bar #fff`, `"A B" #fff`, `foo #fff`, `1x #fff` | an actor; `<<s>>` shows `«s»` above, a tag adds nothing visible, `#colour` fills the head (`bare-two-tags` fill `#F1F1F1`: tags only) |
+| `Foo #fff`, `Foo #red;line:blue`, `Foo $undefined`, `Foo $a $b`, `Foo $t #fff`, `Foo <<s>>`, `Foo <<s>> #fff`, `"A B" #fff`, `foo #fff`, `1x #fff` | an actor; `<<s>>` shows `«s»` above, a tag adds nothing visible, `#colour` fills the head (`bare-two-tags` fill `#F1F1F1`: tags only) |
+| `Foo-Bar #fff`, `foo.bar #fff` | **not actors** (correction of the first reading, implementation session, decision 1364): a class diagram with a **one-dash / one-dot link** between `Foo` and `Bar` (`foo` and `bar`), stroke `#FFF` from the colour, `stroke-dasharray:7,7` for the dot; a name that glues two words with `-` or `.` is the link `Foo - Bar` |
 | `Foo` (name alone), `Foo Bar`, `Foo #fff $t` (a colour then a tag), `Foo #fff text`, `Foo # fff`, `Foo #ff` | error. `Foo` and `Foo Bar` and the three trailing forms: `Syntax Error? (Assumed diagram type: sequence)`; `Foo #ff`: `No such color (Assumed diagram type: component)` |
 | `Foo #fff` after `class X` | `Syntax Error? (Assumed diagram type: class)` (the block is already a class diagram) |
 | `Foo` after an element in a description block (`bare-repeated`, `bare-after-usecase-plain`) | `Syntax error: Foo (Assumed diagram type: component)`, at the bare line |
@@ -657,7 +658,7 @@ A line that is a single name with decorations and no keyword is read as an **act
 
 So: a bare name needs at least a colour, a `$tag` or a `<<stereotype>>` to be an element; the order **stereotype, then tag, then colour** is the one accepted (`$t #fff` yes, `#fff $t` no). The same line with the keyword (`actor Foo #fff`) draws the identical image (`actor-equivalent`).
 Corpus: the files that use `!$var` colours with bare names (`variables-as-in-case`) resolve the variable first, then read the line this way.
-**Our need:** the description parser reads a keyword-less single-name line with decorations as `actor`; otherwise the usual unknown-line error. 0 files gained directly (feature case).
+**Our need:** the description parser reads a keyword-less single-name line with decorations as `actor`; otherwise the usual unknown-line error. 0 files gained directly (feature case). **Implemented (decision [1364](../decisions/1364-non-graph-rules-implementation.md)):** `DescriptionParser.tryBareElement`; `Foo-Bar #fff` / `foo.bar #fff` and a coloured link after a class-diagram name are read by `ClassParser` (a glued link with a trailing colour); not done: after a bare actor, an undeclared link target is an actor (`bare-then-link`: ours draws a circle), and the `«stereotype»` above a bare actor moves the head down 17 (a description renderer gap).
 
 ### 16.2 Rule B2 (pinned for the 37 words probed): ArchiMate relation arrow words
 
@@ -674,7 +675,7 @@ The library's `Rel_` macros write the link as `$source $direction $target : "$la
 | head `|>` (`--|>`, `~~|>`, `~DOWN~|>`, `-RIGHT-|>`) | a **hollow triangle**: 4 points, `fill="none"` (`~~|>` base 12, height 18) |
 | tail `<` or `<<` (`<-~`, `<<--`, `<~~>`) | the same shapes at the source end (`<<--`: small filled triangle at the tail; `<~~>`: an arrow at each end) |
 | `@` at a tail or head (`@--`, `@-->`, `@-->>`, `@->>`) | a **filled circle**, `rx = ry = 6`, fill `#181818`, at that end; combines with any other end |
-| `\\` (two backslashes: `--\\`, `-UP-\\`, `..\\`) | **no end decoration** (the word is accepted and draws a plain line of the body's style); `<--\\` draws only the tail arrow |
+| `\\` (two backslashes: `--\\`, `-UP-\\`, `..\\`) | a **one-sided half arrow** at that end (two lines from the tip: to `tip - 9u - 4n` and to `tip - 8u`, the line stops 8 short; correction of the first reading "no end decoration", decision 1364: the stored SVG has the two lines); `<--\\` draws the half arrow at the tail |
 | `\` (one backslash, `--\`) | `Syntax Error? (Assumed diagram type: component)` at the link line |
 | direction word (`-UP->`, `~DOWN~|>`, `-RIGHT-\\`, `.UP.>>`) | between the two halves of the body: the direction hint as in 7.1; the rest of the word is read as above |
 
