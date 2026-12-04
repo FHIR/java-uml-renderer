@@ -97,7 +97,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         break;
       }
     }
-    issues.add("layout failed (" + cause.getClass().getSimpleName() + where + "), nodes placed in a grid");
+    if (cause instanceof LevelLayout.CapReached) {
+      issues.add("layout simplified: size cap reached (" + cause.getMessage() + "), nodes placed in a grid");
+    } else {
+      issues.add("layout failed (" + cause.getClass().getSimpleName() + where + "), nodes placed in a grid");
+    }
     return new LayoutResult(Math.ceil(maxX + opts.nodeMargin(2)), Math.ceil(maxY + opts.nodeMargin(3)), nodes,
         new LinkedHashMap<>(), edges, new LinkedHashMap<>(), issues, true);
   }
@@ -615,7 +619,15 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       LevelLayout lv = makeLevel(c);
       lv.imposed = im;
-      lv.run();
+      // the second run gets the vertex budget of the first, and gives back what it takes: it builds the same chains
+      // (decision 1367), instead of degrading edges the natural run laid out
+      int saved = params.dummyBudget[0];
+      params.dummyBudget[0] = nat.budgetAtStart;
+      try {
+        lv.run();
+      } finally {
+        params.dummyBudget[0] = saved;
+      }
       issues.addAll(lv.issues.stream().filter(x -> !issues.contains(x)).toList());
       return lv;
     }

@@ -128,7 +128,21 @@ final class LevelLayout {
     /** Parallel links of a pair collapse to the longest (description, state), else any flat one wins (graph-layout.md 20.1). */
     boolean longestPair;
     int maxDummies = 400_000;
+    /**
+     * The vertices the layout of one diagram may still add beyond its items: edge dummies and the column vertices of
+     * clusters over several ranks (decision 1367). Shared by the levels of one layout; a level laid out again takes the
+     * budget it had the first time ({@link LevelLayout#budgetAtStart}), so both runs decide the same.
+     */
     int[] dummyBudget = {400_000};
+  }
+
+  /** Thrown when the cluster columns of a level alone need more vertices than the budget holds: the layout gives up. */
+  static final class CapReached extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    CapReached(String message) {
+      super(message, null, false, false);
+    }
   }
 
   // input
@@ -208,6 +222,8 @@ final class LevelLayout {
   double width;
   double height;
   boolean degraded;
+  /** The vertex budget when {@link #run} began, so a second run of the level can be given the same. */
+  int budgetAtStart;
 
   LevelLayout(double[] w, double[] h, boolean[] isCluster, boolean[] linkedElsewhere, String[] names,
       List<LevelEdge> edges, Params p, Deadline deadline) {
@@ -251,6 +267,7 @@ final class LevelLayout {
   }
 
   void run() {
+    budgetAtStart = p.dummyBudget[0];
     if (n == 0) {
       return;
     }
@@ -632,7 +649,14 @@ final class LevelLayout {
         int i = c.get(k);
         vertexOfItem[i] = g.add(2 * rank[i], i, leftExt(i), rightExt(i));
         if (span[i] > 1) {
-          // the cluster is a column of vertices, one in every layer it spans, kept straight like a long edge
+          // the cluster is a column of vertices, one in every layer it spans, kept straight like a long edge; the
+          // column is part of the structure (it cannot be dropped like a long edge's dummies), so a column the
+          // budget cannot hold ends the layout (decision 1367)
+          int need = 2 * span[i] - 2;
+          if (p.dummyBudget[0] < need) {
+            throw new CapReached("cluster " + names[i] + " spans " + span[i] + " ranks");
+          }
+          p.dummyBudget[0] -= need;
           chainV[i] = new int[2 * span[i] - 1];
           chainV[i][0] = vertexOfItem[i];
           int prevV = vertexOfItem[i];
@@ -680,7 +704,7 @@ final class LevelLayout {
         int rU = Math.min(ru, rv);
         int edgeSpan = Math.abs(rv - ru);
         int dummies = 2 * edgeSpan - 1;
-        if (p.dummyBudget[0] < dummies) {
+        if (p.dummyBudget[0] < dummies || deadline.expired()) {
           geom[e].kind = DIRECT;
           degraded = true;
           continue;

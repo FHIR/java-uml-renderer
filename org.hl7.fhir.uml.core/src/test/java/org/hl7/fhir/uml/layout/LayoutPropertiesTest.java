@@ -489,4 +489,53 @@ class LayoutPropertiesTest {
     assertNotNull(r);
     assertTrue((System.nanoTime() - t) / 1_000_000 < 20_000, "bounded time");
   }
+
+  /**
+   * Nested clusters around one link of a very long rank span: every level builds a column of vertices over the span
+   * for the cluster it holds. The columns are charged to the vertex budget (decision 1367), so the layout gives up
+   * in bounded time and memory instead of building a column per level.
+   */
+  @Test
+  void nestedClustersOverASparseRankSpanAreChargedToTheBudget() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    int depth = 40;
+    for (int i = 0; i < depth; i++) {
+      b.cluster(ClusterSpec.of("N" + i, i == 0 ? null : "N" + (i - 1)));
+    }
+    b.node(NodeSpec.of("A", 20, 20).inCluster("N" + (depth - 1)));
+    b.node(NodeSpec.of("C", 20, 20).inCluster("N" + (depth - 1)));
+    b.edge(EdgeSpec.of("long", "A", "C").withMinLength(150_000));
+    long t0 = System.nanoTime();
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(), LayoutOptions.defaults());
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(ms < 10_000, "took " + ms + " ms");
+    assertTrue(r.degraded());
+    assertTrue(r.issues().stream().anyMatch(s -> s.contains("size cap reached")), r.issues().toString());
+    assertEquals(2, r.nodes().size());
+  }
+
+  /**
+   * A cluster laid out twice (natural, then in its parent's bands) builds the same chains both times: the three long
+   * links of the cluster take 240,000 of the 400,000 vertices, so a second run drawing on what is left would lay out
+   * only two of them in layers (decision 1367).
+   */
+  @Test
+  void aClusterLaidOutAgainKeepsTheChainsOfItsFirstRun() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    b.cluster(ClusterSpec.of("P", null));
+    for (String id : List.of("A", "B", "C", "D")) {
+      b.node(NodeSpec.of(id, 20, 20).inCluster("P"));
+    }
+    b.node("R", 20, 20);
+    for (String id : List.of("B", "C", "D")) {
+      b.edge(EdgeSpec.of("a" + id, "A", id).withMinLength(40_000));
+    }
+    b.edge(EdgeSpec.of("out", "R", "A"));
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(), LayoutOptions.defaults());
+    assertFalse(r.degraded(), r.issues().toString());
+    int first = r.edges().get("aB").path().size();
+    for (String id : List.of("C", "D")) {
+      assertEquals(first, r.edges().get("a" + id).path().size(), "a" + id);
+    }
+  }
 }
