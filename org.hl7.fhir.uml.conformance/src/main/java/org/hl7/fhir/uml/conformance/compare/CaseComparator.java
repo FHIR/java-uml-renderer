@@ -104,7 +104,7 @@ public final class CaseComparator {
       return cr;
     }
     for (String name : off.images()) {
-      cr.images.add(compareImage(cr, name, officialDir.resolve(name), oursDir.resolve(name), diffDir, allPictures));
+      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures));
     }
     if (!cr.images.isEmpty()) {
       cr.family = cr.images.get(0).family.name();
@@ -113,8 +113,9 @@ public final class CaseComparator {
     return cr;
   }
 
-  private CaseResult.Image compareImage(CaseResult cr, String name, Path offSvg, Path oursSvg, Path diffDir, boolean all)
-      throws IOException {
+  private CaseResult.Image compareImage(CaseResult cr, String name, Path officialDir, Path oursSvg, Path diffDir,
+      boolean all) throws IOException {
+    Path offSvg = officialDir.resolve(name);
     CaseResult.Image im = new CaseResult.Image();
     im.name = name;
     SvgModel off;
@@ -145,7 +146,8 @@ public final class CaseComparator {
       return im;
     }
     im.t1 = models.content(off, ours);
-    im.t2 = models.geometry(im.family, off, ours);
+    im.t2 = models.geometry(im.family, off, ours,
+        im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null);
     im.t3 = new TierResult("T3");
     if (raster) {
       try {

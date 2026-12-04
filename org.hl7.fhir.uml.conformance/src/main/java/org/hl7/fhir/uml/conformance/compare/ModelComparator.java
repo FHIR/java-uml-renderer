@@ -200,7 +200,15 @@ public final class ModelComparator {
   // ------------------------------------------------------------------ T2
 
   public TierResult geometry(Family family, SvgModel off, SvgModel ours) {
-    return family == Family.RULE ? ruleGeometry(off, ours) : graphGeometry(off, ours);
+    return geometry(family, off, ours, null);
+  }
+
+  /**
+   * T2. {@code declaredLtr} is the layout direction the source declares ({@link DeclaredDirection}: true left to right,
+   * false top to bottom) or null when it declares none; the graph check then infers the rank axis from the links.
+   */
+  public TierResult geometry(Family family, SvgModel off, SvgModel ours, Boolean declaredLtr) {
+    return family == Family.RULE ? ruleGeometry(off, ours) : graphGeometry(off, ours, declaredLtr);
   }
 
   private record Item(String key, Box box) {}
@@ -316,6 +324,10 @@ public final class ModelComparator {
   }
 
   TierResult graphGeometry(SvgModel off, SvgModel ours) {
+    return graphGeometry(off, ours, null);
+  }
+
+  TierResult graphGeometry(SvgModel off, SvgModel ours, Boolean declaredLtr) {
     TierResult r = new TierResult("T2");
     double ratio = off.width * off.height == 0 ? 1 : (ours.width * ours.height) / (off.width * off.height);
     r.metric("areaRatio", Math.round(ratio * 1000) / 1000.0);
@@ -324,8 +336,8 @@ public final class ModelComparator {
     }
     boolean offLR = leftToRight(off);
     boolean oursLR = leftToRight(ours);
-    // The direction is inferred from the drawing (the source is not available here), so it is only
-    // enforced when the official layout is clearly one way and ours is clearly the other way.
+    // Main direction (I1): inferred from the two drawings, so it is only enforced when the official layout is clearly
+    // one way and ours is clearly the other way. The rank axis of the invariants below is the declared direction.
     double offBias = bias(off);
     double oursBias = bias(ours);
     r.metric("directionBiasOfficial", Math.round(offBias * 100) / 100.0).metric("directionBiasOurs", Math.round(oursBias * 100) / 100.0);
@@ -349,11 +361,13 @@ public final class ModelComparator {
       }
     }
     // invariants (graph-layout.md section 13) judged per decision 0003: a violation of ours counts only when the
-    // official drawing does not have the same one. The source is not available here, so the rank constraints
-    // (I3 same rank, I4 forward, I2 up) are read from the official drawing's own ranks.
+    // official drawing does not have the same one. The rank constraints (I3 same rank, I4 forward, I2 up) are read from
+    // the official drawing's own ranks. The rank axis is the direction the source declares (decision 1353, owner
+    // answer 1348 section 5); only a diagram that declares none gets it from the geometry of the official links.
     GraphDrawing gOff = GraphDrawing.fromSvg(off);
     GraphDrawing gOurs = GraphDrawing.fromSvg(ours);
-    boolean ltr = GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
+    boolean ltr = declaredLtr != null ? declaredLtr : GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
+    r.metric("rankAxis", (ltr ? "left to right" : "top to bottom") + (declaredLtr != null ? " (declared)" : " (inferred)"));
     List<Constraint> constraints = rankConstraints(gOff, ltr);
     Set<String> offV = GraphInvariants.violations(gOff, constraints, ltr);
     int newViolations = 0;

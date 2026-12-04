@@ -5383,11 +5383,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7Austria/ELGA-Core-R4/plantuml/interaction_listhistoryread.plantuml": {
@@ -17439,11 +17439,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "sfaassn2025-source/VFS-IG/input/images-source/usecase-settle.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1696,
     "t1": 1685,
-    "t2": 1566,
+    "t2": 1568,
     "t3": 1696
   }
 }
