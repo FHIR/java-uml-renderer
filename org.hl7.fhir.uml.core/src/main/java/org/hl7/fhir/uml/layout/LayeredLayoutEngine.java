@@ -203,6 +203,22 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return p.toArray();
     }
 
+    /** True when {@code element} is inside cluster {@code c} (at any depth). */
+    boolean within(int element, int c) {
+      int l = container[element];
+      int guard = 0;
+      while (guard++ <= nc + 1) {
+        if (l == c) {
+          return true;
+        }
+        if (l == root) {
+          return false;
+        }
+        l = container[nn + l];
+      }
+      return false;
+    }
+
     /** The member of {@code level} that contains (or is) {@code element}. */
     int itemAt(int element, int level) {
       int e = element;
@@ -309,6 +325,26 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         edgeSlot[i] = le.size();
         le.add(new Pending(a, b, ia, ib, e.minLength(), e.hint(), e.hidden(), lab == null ? 0 : lab.width(),
             lab == null ? 0 : lab.height(), false));
+      }
+      {
+        // a link that ends at a cluster from outside goes through an anchor node: 16 wide plus the node separation to
+        // the first member (graph-layout.md 20.2, C2)
+        boolean[] anchored = new boolean[nc];
+        for (EdgeSpec e : es) {
+          int a = index.get(e.from());
+          int b = index.get(e.to());
+          if (a >= nn && a != b && !within(b, a - nn)) {
+            anchored[a - nn] = true;
+          }
+          if (b >= nn && a != b && !within(a, b - nn)) {
+            anchored[b - nn] = true;
+          }
+        }
+        for (int c = 0; c < nc; c++) {
+          if (anchored[c]) {
+            pads[c][1] += 16 + opts.nodeSep();
+          }
+        }
       }
       for (NoteSpec ns : graph.notes()) {
         int a = index.get(ns.note());

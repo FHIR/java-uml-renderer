@@ -435,4 +435,19 @@ class SpecConstantsTest {
     assertEquals(q.nodes().get("A").y(), q.nodes().get("B").y(), 1e-9);
     assertEquals(q.nodes().get("A").y(), q.nodes().get("C").y(), 1e-9);
   }
+
+  @Test
+  void aLinkThatEndsAtAClusterAddsTheAnchorLeftOfItsMembers() { // graph-layout.md 20.2 (C2): 16 wide, then nodesep
+    LayoutGraph.Builder plain = LayoutGraph.builder().node("R", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P"));
+    LayoutResult none = run(plain.build());
+    LayoutResult head = run(plain.edge(EdgeSpec.of("e", "R", "P")).build());
+    double before = none.nodes().get("A").x() - none.clusters().get("P").x();
+    double after = head.nodes().get("A").x() - head.clusters().get("P").x();
+    assertEquals(16 + 18, after - before, 1e-9);
+    LayoutGraph member = LayoutGraph.builder().node("R", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P")).edge(EdgeSpec.of("e", "R", "A")).build();
+    LayoutResult m = run(member);
+    assertEquals(before, m.nodes().get("A").x() - m.clusters().get("P").x(), 1e-9);
+  }
 }
