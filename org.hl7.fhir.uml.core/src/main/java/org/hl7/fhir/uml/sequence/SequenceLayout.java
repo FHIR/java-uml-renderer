@@ -1871,6 +1871,20 @@ final class SequenceLayout {
       }
     }
     List<Constraint> cs = new ArrayList<>(constraints);
+    // a note right of a lane inside a box widens the box to 9.75 past the note, and the lane after the box clears the
+    // box by 16 (SEQ-27-box-lane-extent e, k; decision 1335)
+    for (NoteSpec ns : noteSpecs) {
+      int bi = parts.get(ns.i1).boxIndex();
+      if (ns.item.position() == Item.NotePosition.RIGHT && bi >= 0) {
+        int last = lastOfBox(bi);
+        // only a note beside the last member counts (a note right of the first of two members leaves the box alone,
+        // corpus davinci-epdx burdenReduction)
+        if (last == ns.i1 && last + 1 < n) {
+          double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
+          cs.add(new Constraint(ns.i1, last + 1, start + ns.w + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2));
+        }
+      }
+    }
     // a self message that ends a frame's right side: the next lifeline clears the frame (label end + 16) by 9
     for (Placed.Message m : allMessages) {
       if (m.self && !m.reversed && !m.hidden && m.frame != null && m.label != null && m.fromIndex + 1 < n
@@ -2014,13 +2028,20 @@ final class SequenceLayout {
    */
   private double[] boxExtra = new double[0];
 
-  private boolean hasChildBox(int bi) {
-    for (Box c : d.boxes()) {
-      if (c.parent() == bi) {
-        return true;
+  /** How far a box extends right of a note beside its last lanes. */
+  private static final double BOX_NOTE_RIGHT = 9.75;
+
+  /** The last participant index inside box {@code bi} or one of its inner boxes. */
+  private int lastOfBox(int bi) {
+    int last = -1;
+    for (int i = 0; i < n; i++) {
+      for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = d.boxes().get(cur).parent()) {
+        if (cur == bi) {
+          last = i;
+        }
       }
     }
-    return false;
+    return last;
   }
 
   private void boxPadding(double[] gap) {
@@ -2266,10 +2287,10 @@ final class SequenceLayout {
       double w = span;
       if (tl != null) {
         w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
-        if (hasChildBox(bi)) {
-          // an outer box keeps its title's surplus around its own heads (decision 1323)
-          w = Math.max(w, span + boxExtra[bi]);
-        }
+        // the title's surplus is measured once on the heads at their natural spacing and kept around the heads as the
+        // messages spread them (decisions 1323, 1335; SEQ-27-box-lane-extent g to j); an outer box likewise keeps it
+        // around the inner boxes
+        w = Math.max(w, span + boxExtra[bi]);
       }
       bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
@@ -2280,17 +2301,28 @@ final class SequenceLayout {
           bf.x2 = Math.max(bf.x2, end);
         }
       }
-      // a note left of a member pulls the box's left edge to 9 before the note (corpus medcomdk k3)
+      // a note left of a member pulls the box's left edge to 9 before the note (corpus medcomdk k3), one right of a
+      // member pushes the right edge to 9.75 after it (SEQ-27-box-lane-extent e, k)
       double leftEdge = bf.x1;
       for (int k = 0; k < noteSpecs.size() && k < out.notes.size(); k++) {
         NoteSpec ns = noteSpecs.get(k);
         if (ns.i1 >= first && ns.i1 <= last && ns.item.position() == Item.NotePosition.LEFT) {
           leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
+        } else if (ns.i1 == last && ns.item.position() == Item.NotePosition.RIGHT) {
+          double noteEdge = out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT;
+          bf.x2 = Math.max(bf.x2, noteEdge);
+          bf.x2Heads = Math.max(bf.x2Heads, noteEdge);
         }
       }
       bf.x1 = leftEdge;
       bf.y1 = top0 + 1 + boxChainHeight(bi, false);
-      bf.y2 = out.lifeEnd + (out.footbox ? out.heads.get(0).height + 7 : 6) + 2 * pad; // 6 without a foot row (corpus)
+      // the tallest tail of the diagram sets the bottom (an actor tail is taller than a plain one, also one outside the
+      // box; SEQ-27-box-title-span e, corpus ehealthsuisse ch-epr-fhir 3_01_idp)
+      double tallest = 0;
+      for (Placed.Head hd : out.heads) {
+        tallest = Math.max(tallest, hd.height);
+      }
+      bf.y2 = out.lifeEnd + (out.footbox ? tallest + 7 : 6) + 2 * pad; // 6 without a foot row (corpus)
       bf.title = tl == null ? null : new Placed.Block(tl, 0, 0);
       out.boxes.add(bf);
     }

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:175px;height:251px;background:#FFF;" width="175px" height="251px" viewBox="0 0 175 251" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="11" width="142.125" height="225.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="71.907" y="23.568" fill="#000" font-size="13" textLength="30.31" font-weight="700">Title</text>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>Modtager EUA</title>
+<rect x="67.536" y="106.799" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="71.036" y1="106.799" x2="71.036" y2="154.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>B</title>
+<rect x="139.599" y="106.799" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="143.099" y1="106.799" x2="143.099" y2="154.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<text x="20" y="103.846" fill="#000" font-size="14" textLength="96.072">Modtager EUA</text>
+<ellipse cx="71.036" cy="38.811" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M71.036,46.811 L71.036,73.811 M58.036,54.811 L84.036,54.811 M71.036,73.811 L58.036,88.811 M71.036,73.811 L84.036,88.811" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="132.072" y="75.311" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="139.072" y="95.846" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<text x="20" y="167.645" fill="#000" font-size="14" textLength="96.072">Modtager EUA</text>
+<ellipse cx="71.036" cy="179.098" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M71.036,187.098 L71.036,214.098 M58.036,195.098 L84.036,195.098 M71.036,214.098 L58.036,229.098 M71.036,214.098 L84.036,229.098" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="132.072" y="154.109" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="139.072" y="174.645" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="5">
+<polygon points="131.099,132.109,141.099,136.109,131.099,140.109,135.099,136.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="71.036" y1="136.109" x2="137.099" y2="136.109" style="stroke:#181818;stroke-width:1;"/>
+<text x="78.036" y="131.367" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:283px;height:161px;background:#FFF;" width="283px" height="161px" viewBox="0 0 283 161" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:322px;height:161px;background:#FFF;" width="322px" height="161px" viewBox="0 0 322 161" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="54.909" y="11" width="211.891" height="135.598" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="16" y="11" width="289.708" height="135.598" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="107.089" y="23.568" fill="#000" font-size="13" textLength="107.529" font-weight="700">xxxxxxxxxxxxxx</text>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>
