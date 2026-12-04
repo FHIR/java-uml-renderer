@@ -58,8 +58,8 @@
 </g>
 <g>
 <title></title>
-<path d="M14.493,113.109 L14.493,138.109 L93.892,138.109 L93.892,123.109 L83.892,113.109 L14.493,113.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M83.892,113.109 L83.892,123.109 L93.892,123.109 L83.892,113.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M14.993,113.109 L14.993,138.109 L93.993,138.109 L93.993,123.109 L83.993,113.109 L14.993,113.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M83.993,113.109 L83.993,123.109 L93.993,123.109 L83.993,113.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="22.447" y="130.678" fill="#000" font-size="13" textLength="55.491">spans all</text>
 </g>
 </g>

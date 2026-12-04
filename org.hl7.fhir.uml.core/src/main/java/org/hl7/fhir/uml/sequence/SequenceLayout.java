@@ -186,6 +186,10 @@ final class SequenceLayout {
     /** The note opened its row of '&' members (decision 1323). */
     boolean rowFirst;
     boolean rowClear;
+    /** The least x of the note's lifeline so that the note starts at its margin, or 0 (see leftNoteMin). */
+    double leftNeed;
+    /** A note over several lanes whose first named lane lies right of its last: only the text sets its width. */
+    boolean reversed;
   }
 
   private static final class DividerSpec {
@@ -1388,6 +1392,7 @@ final class SequenceLayout {
     } else {
       ns.i1 = Collections2.min(ids);
       ns.i2 = Collections2.max(ids);
+      ns.reversed = ids.size() > 1 && ids.get(0) > ids.get(ids.size() - 1);
     }
     if (n == 0) {
       return;
@@ -1497,11 +1502,11 @@ final class SequenceLayout {
     // horizontal constraints
     double wExact = ns.tw + 20 + ((it.kind() == Item.NoteKind.NOTE || ns.asNote) ? 2 * pad : 0);
     switch (it.position()) {
-      case LEFT -> leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + wExact + 6);
+      case LEFT -> ns.leftNeed = ns.leftMin + wExact + 6;
       case OVER -> {
         if (ns.i1 == ns.i2) {
           // a note over one participant that does not fit moves every lifeline right (decision 1323)
-          leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftMin + ns.tw / 2 + 10.5);
+          ns.leftNeed = ns.leftMin + ns.tw / 2 + 10.5;
         } else {
           // centre between the two: left edge at midpoint - wExact/2 - 0.5
           constraints.add(new Constraint(ns.i1, ns.i2, 0));
@@ -1686,6 +1691,10 @@ final class SequenceLayout {
         }
       } else if (o instanceof NoteSpec ns) {
         direct = Math.min(direct, ns.i1);
+        if (multiLane(ns) && !ns.reversed) {
+          // the heads item of a note over several lanes keeps the frame 16 left of the first head (spec 19.3)
+          minX[ns.i1] = Math.max(minX[ns.i1], 13 + 16 + extra + out.heads.get(ns.i1).width / 2);
+        }
       } else if (o instanceof Placed.Ref r) {
         direct = Math.min(direct, r.index1);
       } else if (o instanceof LifeRef lr) {
@@ -1855,9 +1864,11 @@ final class SequenceLayout {
       if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
         double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
-        double tail = 30.5;
+        // each enclosing frame ends 25 further right and keeps the next lifeline outside it (spec 19.3 rule 4)
+        int outerEnds = outerEnds(ns.frame, ns.i1);
+        double tail = 30.5 + 25 * outerEnds;
         if (ns.afterSelfLoop == 1) {
-          tail = 23.5; // a note after a self message clears the next lifeline by 7 less (corpus authorization-consent)
+          tail = 23.5 + 25 * outerEnds; // a note after a self message clears the next lifeline by 7 less (corpus authorization-consent)
           start = 55;
           if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
             start = Math.max(start, 7 + 5 * ns.selfMsg.srcLevel + ns.selfMsg.labelWidth + 12);
@@ -1954,7 +1965,7 @@ final class SequenceLayout {
       }
     }
     double[] x = new double[n];
-    for (int round = 0; round < 3; round++) {
+    for (int round = 0; round < 6; round++) {
       for (int i = 0; i < n; i++) {
         double base = i == 0 ? MARGIN + out.heads.get(0).width / 2 : x[i - 1] + gap[i - 1];
         double fl = 0;
@@ -1975,19 +1986,51 @@ final class SequenceLayout {
         }
       }
       boolean changed = false;
-      // over-two notes and wide delays/dividers may need more room on the left
+      // a note beside or over one lane in a frame, not at the first lane: the frame, 21 left of the note, keeps 9 + 25
+      // per level clear of the lane before (spec 19.3 rule 4)
       for (NoteSpec ns : noteSpecs) {
-        if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1) {
-          double mid = (x[ns.i1] + x[ns.i2]) / 2;
-          double left = mid - (ns.tw + 20) / 2 - 0.5;
-          // a note in a frame widened by its end heads (decision 0120) must fit as wide as it is drawn
-          double span = x[ns.i2] + out.heads.get(ns.i2).width / 2 - (x[ns.i1] - out.heads.get(ns.i1).width / 2) - 10;
-          if (ns.frame != null && span > ns.w + 0.5) {
-            left = mid - span / 2 - 0.5;
-          }
-          if (left < ns.leftMin) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + (ns.leftMin - left));
+        if (ns.frame != null && ns.i1 > 0 && ns.i1 == ns.i2 && ns.frame.minIndex == ns.i1
+            && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
+          double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+          double left = ns.item.position() == Item.NotePosition.LEFT ? x[ns.i1] - 6 - wExact : x[ns.i1] - wExact / 2 - 0.5;
+          double deficit = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1) - (left - 21);
+          if (deficit > 0.0005) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
             changed = true;
+          }
+        }
+      }
+      // a note over one lane that is the rightmost thing of its frame: the lane after clears the frame, 21 right of the
+      // note's text width plus 21, by 9 and 25 per enclosing frame that ends there (spec 19.3 rule 4)
+      for (NoteSpec ns : noteSpecs) {
+        if (ns.frame != null && ns.i1 == ns.i2 && ns.i1 + 1 < n && ns.frame.maxIndex == ns.i1
+            && ns.item.position() == Item.NotePosition.OVER) {
+          double right = x[ns.i1] + textNeed(ns) / 2 + 21;
+          double deficit = right + 25 * outerEnds(ns.frame, ns.i1) + 9 - x[ns.i1 + 1];
+          if (deficit > 0.0005) {
+            minX[ns.i1 + 1] = Math.max(minX[ns.i1 + 1], x[ns.i1 + 1] + deficit);
+            changed = true;
+          }
+        }
+      }
+      // a note over several lanes in a frame, not at the first lane: the frame keeps clear of the lanes beside it (spec
+      // 19.3 rule 4); the lanes from the first involved one move, and those after the last one
+      for (NoteSpec ns : noteSpecs) {
+        if (multiLane(ns) && ns.frame != null) {
+          double[] iv = multiInterval(ns, x[ns.i1], x[ns.i2]);
+          if (ns.i1 > 0 && ns.frame.minIndex == ns.i1) {
+            double deficit = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1) - iv[0];
+            if (deficit > 0.0005) {
+              minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+              changed = true;
+            }
+          }
+          if (ns.i2 + 1 < n && ns.frame.maxIndex == ns.i2) {
+            double deficit = iv[1] + 25 * outerEnds(ns.frame, ns.i2) + 9 - x[ns.i2 + 1];
+            if (deficit > 0.0005) {
+              minX[ns.i2 + 1] = Math.max(minX[ns.i2 + 1], x[ns.i2 + 1] + deficit);
+              changed = true;
+            }
           }
         }
       }
@@ -1998,8 +2041,22 @@ final class SequenceLayout {
     // a note left of a lifeline that does not fit moves every lifeline right, not only the one it belongs to
     // (corpus gravitate-health e2e-pipeline; decision 0120)
     double shift = 0;
+    for (NoteSpec ns : noteSpecs) {
+      // a note that is the leftmost thing of its frame, at a lane after the first, moves only the lanes from its own
+      // (the frame rule above); any other note moves every lane
+      if (ns.leftNeed > 0 && !(ns.frame != null && ns.i1 > 0 && ns.frame.minIndex == ns.i1)) {
+        leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftNeed);
+      }
+    }
     for (int i = 0; i < n; i++) {
       shift = Math.max(shift, leftNoteMin[i] - x[i]);
+    }
+    // a note over several lanes (outside a frame, or in one from the first lane on) moves every lane right until the
+    // note at its natural width reaches the centre bound (spec 19.3 rule 2, 19.4)
+    for (NoteSpec ns : noteSpecs) {
+      if (multiLane(ns) && (ns.frame == null || ns.i1 == 0)) {
+        shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
+      }
     }
     for (int i = 0; i < n; i++) {
       x[i] += shift;
@@ -2431,6 +2488,12 @@ final class SequenceLayout {
           // (corpus fhircast ContentExchangeBasic, fhir-patient-correction use-case-4)
           rightTerm = Math.max(rightTerm, m.labelX + m.labelWidth + 21 + pad);
         }
+      } else if (o instanceof NoteSpec ns && multiLane(ns)) {
+        // a note over several lanes gives the note's interval and the heads' (spec 19.3 rule 1)
+        double[] iv = multiInterval(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x);
+        leftTerm = Math.min(leftTerm, iv[0]);
+        rightTerm = Math.max(rightTerm, iv[1]);
+        any = true;
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
         if (noteX(ns) - 21 < 14.5) {
@@ -2493,6 +2556,13 @@ final class SequenceLayout {
       leftTerm = (out.heads.get(0).x + out.heads.get(n - 1).x) / 2 - 16;
     } else if (leftTerm == Double.MAX_VALUE) {
       leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
+    }
+    for (Object o : f.contents) {
+      if (o instanceof NoteSpec ns && multiLane(ns)) {
+        // a note over several lanes may stand left of the margin without moving the lanes; its frame does not (13, and 19
+        // more per enclosing frame; spec 19.3 rule 3)
+        leftTerm = Math.max(leftTerm, 13 + 19 * f.level);
+      }
     }
     f.x1 = leftTerm;
     f.x2 = Math.max(rightTerm, f.x1 + f.tabWidth + 16);
@@ -2828,46 +2898,126 @@ final class SequenceLayout {
         return base;
       }
       case ACROSS: {
-        double wide = widen ? wideNoteWidth(ns) : -1;
-        if (wide > 0) {
-          return (h1.x + h2.x) / 2 - wide / 2 - 0.5;
+        if (multiLane(ns)) {
+          return (h1.x + h2.x) / 2 - multiWidth(ns) / 2;
         }
         return h1.x - 6.84;
       }
       default: {
         double mid = (h1.x + h2.x) / 2;
-        double wide = widen ? wideNoteWidth(ns) : -1;
-        return mid - (wide > 0 ? wide : wExact) / 2 - 0.5;
+        if (multiLane(ns)) {
+          return mid - multiWidth(ns) / 2;
+        }
+        return mid - wExact / 2 - 0.5;
       }
     }
   }
 
-  /**
-   * The width of a note over two participants or across all of them when the heads make it wider than its text: the
-   * outer extent of the two end heads less 10 (decision 0120); negative when the text sets the width.
-   */
-  private double wideNoteWidth(NoteSpec ns) {
-    Item.NotePosition p = ns.item.position();
-    if (!(p == Item.NotePosition.ACROSS || p == Item.NotePosition.OVER && ns.i2 > ns.i1) || ns.i2 <= ns.i1) {
-      return -1;
+  /** How many frames around {@code f} start at lane {@code i}, as {@code f} does (each adds 25 to the clearance; spec 19.3). */
+  private static int outerStarts(Placed.Frame f, int i) {
+    int k = 0;
+    for (Placed.Frame a = f.parent; a != null && a.minIndex >= i; a = a.parent) {
+      k++;
     }
-    Placed.Head h1 = out.heads.get(ns.i1);
-    Placed.Head h2 = out.heads.get(ns.i2);
-    double span = h2.x + h2.width / 2 - (h1.x - h1.width / 2) - 10;
-    return span > ns.w + 0.5 ? span : -1;
+    return k;
+  }
+
+  /** How many frames around {@code f} end at lane {@code i}, as {@code f} does. */
+  private static int outerEnds(Placed.Frame f, int i) {
+    int k = 0;
+    for (Placed.Frame a = f.parent; a != null && a.maxIndex <= i; a = a.parent) {
+      k++;
+    }
+    return k;
+  }
+
+  /** Whether a note spans several lanes (over the first and the last, or across all of them). */
+  private static boolean multiLane(NoteSpec ns) {
+    Item.NotePosition p = ns.item.position();
+    return ns.i2 > ns.i1 && (p == Item.NotePosition.OVER || p == Item.NotePosition.ACROSS);
+  }
+
+  /** The width a note over several lanes needs for its text alone (spec 19.2: the text plus 21). */
+  private double textNeed(NoteSpec ns) {
+    return ns.tw + 21 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+  }
+
+  /** The heads-driven width of a note over lanes {@code i1} to {@code i2} when those lanes sit at {@code xa}, {@code xb}. */
+  private double headsWidth(NoteSpec ns, double xa, double xb) {
+    return xb + out.heads.get(ns.i2).width / 2 - (xa - out.heads.get(ns.i1).width / 2) - 10;
+  }
+
+  /** The heads-driven width with the lanes at their message-free spacing, heads 10 apart (spec 19.2). */
+  private double naturalHeadsWidth(NoteSpec ns) {
+    double span = 0;
+    for (int j = ns.i1; j < ns.i2; j++) {
+      span += out.heads.get(j).width / 2 + out.heads.get(j + 1).width / 2 + 10;
+    }
+    return span + (out.heads.get(ns.i1).width + out.heads.get(ns.i2).width) / 2 - 10;
+  }
+
+  /**
+   * The interval a note over several lanes gives the frame around it (spec 19.3 rule 1): the note widened by 16 less
+   * 5 per lane in between when the heads set its width, else by 21, and the heads item, which a note whose lanes are
+   * named right to left does not have (corpus tewhatuora fhir-sdhr participate-sequence-pmsoptoff).
+   */
+  private double[] multiInterval(NoteSpec ns, double xa, double xb) {
+    Placed.Head ha = out.heads.get(ns.i1);
+    Placed.Head hb = out.heads.get(ns.i2);
+    double wh = headsWidth(ns, xa, xb);
+    double wt = textNeed(ns);
+    boolean heads = !ns.reversed && wh > wt + 0.5;
+    double nw = ns.reversed ? wt : Math.max(wh, wt);
+    double np = heads ? 16 - 5 * (ns.i2 - ns.i1 - 1) : 21;
+    double mid = (xa + xb) / 2;
+    double l = mid - nw / 2 - np;
+    double r = mid + nw / 2 + np;
+    if (!ns.reversed) {
+      l = Math.min(l, xa - ha.width / 2 - 16);
+      r = Math.max(r, xb + hb.width / 2 + 16);
+    }
+    return new double[] {l, r};
+  }
+
+  /**
+   * The least middle of the two end lanes for which a note over several lanes, at its natural width, sits where the
+   * frame (or the margin) lets it (spec 19.3 rule 2, 19.4).
+   */
+  private double naturalCentreBound(NoteSpec ns) {
+    double w0 = Math.max(naturalHeadsWidth(ns), textNeed(ns));
+    boolean heads = naturalHeadsDriven(ns);
+    int m = ns.i2 - ns.i1 - 1;
+    if (ns.frame == null) {
+      return (heads ? 10 - 5 * m : 15) + w0 / 2;
+    }
+    return 13 + 19 * ns.frame.level + (heads ? 16 - 5 * m : 21) + w0 / 2;
+  }
+
+  /** The (unrounded) width of a note over several lanes: the larger of the heads span less 10 and the text plus 21. */
+  private double multiWidth(NoteSpec ns) {
+    return ns.reversed ? textNeed(ns) : Math.max(headsWidth(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x), textNeed(ns));
+  }
+
+  /** Whether the heads at their message-free spacing are wider than the text (spec 19.2: the note's {@code W0}). */
+  private boolean naturalHeadsDriven(NoteSpec ns) {
+    return !ns.reversed && naturalHeadsWidth(ns) > textNeed(ns) + 0.5;
+  }
+
+  /** Whether the heads, not the text, give a note over several lanes its width. */
+  private boolean headsDriven(NoteSpec ns) {
+    return !ns.reversed && headsWidth(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x) > textNeed(ns) + 0.5;
   }
 
   private Placed.Note placeNote(NoteSpec ns) {
     double x = noteX(ns);
     double w = ns.w;
-    if (ns.item.position() == Item.NotePosition.ACROSS) {
-      Placed.Head h1 = out.heads.get(ns.i1);
-      Placed.Head h2 = out.heads.get(ns.i2);
-      w = Math.max(w, h2.x + 6.44 - x);
-    }
-    double wide = wideNoteWidth(ns);
-    if (wide > 0) {
+    double wide = -1;
+    if (multiLane(ns) && headsDriven(ns)) {
+      // the width is the heads span less 10, rounded down (spec 19.3)
+      wide = Math.floor(headsWidth(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x));
       w = wide;
+    } else if (ns.item.position() == Item.NotePosition.ACROSS && !multiLane(ns)) {
+      w = Math.max(w, out.heads.get(ns.i2).x + 6.44 - x);
     }
     String shape = ns.asNote ? "note"
         : ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";

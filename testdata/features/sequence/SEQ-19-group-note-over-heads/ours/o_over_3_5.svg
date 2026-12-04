@@ -91,9 +91,9 @@
 <rect x="421.737" y="169.42" width="48.098" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
 <text x="428.737" y="189.955" fill="#000" font-size="14" textLength="34.098">Sixth</text>
 </g>
-<path d="M152.014,53.488 L214.166,53.488 L214.166,60.799 L204.166,70.799 L152.014,70.799 L152.014,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="152.014" y="53.488" width="165.027" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<text x="167.014" y="67.058" fill="#000" font-size="13" textLength="17.151" font-weight="700">g0</text>
+<path d="M136.719,53.488 L198.87,53.488 L198.87,60.799 L188.87,70.799 L136.719,70.799 L136.719,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="136.719" y="53.488" width="291.019" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="151.719" y="67.058" fill="#000" font-size="13" textLength="17.151" font-weight="700">g0</text>
 <g class="message" data-entity-1="part3" data-entity-2="part4" id="msg1" data-source-line="8">
 <polygon points="270.228,98.109,280.228,102.109,270.228,106.109,274.228,102.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="168.014" y1="102.109" x2="276.228" y2="102.109" style="stroke:#181818;stroke-width:1;"/>
@@ -101,8 +101,8 @@
 </g>
 <g>
 <title></title>
-<path d="M157.219,115.109 L157.219,140.109 L406.237,140.109 L406.237,125.109 L396.237,115.109 L157.219,115.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M396.237,115.109 L396.237,125.109 L406.237,125.109 L396.237,115.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M157.719,115.109 L157.719,140.109 L406.719,140.109 L406.719,125.109 L396.719,115.109 L157.719,115.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M396.719,115.109 L396.719,125.109 L406.719,125.109 L396.719,115.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="274.415" y="132.678" fill="#000" font-size="13">s</text>
 </g>
 </g>
