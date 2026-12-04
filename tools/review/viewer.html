@@ -217,15 +217,18 @@ function show() {
   const add = (txt, cls) => { const s = document.createElement('span'); s.className = 'badge ' + cls; s.textContent = txt; b.appendChild(s); };
   add(it.suite, 'na');
   if (it.type) add(it.type, 'na');
-  const excT = i => (it.exc || []).some(e => !e.t.length || e.t.includes(i));
-  if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? (excT(i) ? ' FAIL (exception)' : ' FAIL') : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
+  const excOf = i => (it.exc || []).filter(e => !e.t.length || e.t.includes(i));
+  // a partial exception (decision 1368) leaves another cause: the tier still fails
+  const excLabel = i => { const es = excOf(i); return !es.length ? ' FAIL' : es.every(e => e.p) ? ' FAIL (partial exception)' : ' FAIL (exception)'; };
+  if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? excLabel(i) : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
   else add('no score', 'na');
   if (it.fail && it.fail.length) add('failing: ' + it.fail.map(i => 'T' + i).join(' '), 'bad');
-  if (it.exc && it.exc.length) add('exception', 'na');
+  if (it.exc && it.exc.length) add(it.exc.every(e => e.p) ? 'exception (partial)' : 'exception', 'na');
+  if (!it.image) add('no image on either side', 'bad');
   const ex = $('exc'); ex.replaceChildren();
   (it.exc || []).forEach(e => {
     const d = document.createElement('p'); d.className = 'exc';
-    const b = document.createElement('b'); b.textContent = 'Exception ' + (e.t.length ? e.t.map(i => 'T' + i).join(', ') : '(file)') + ': ';
+    const b = document.createElement('b'); b.textContent = (e.p ? 'Partial exception ' : 'Exception ') + (e.t.length ? e.t.map(i => 'T' + i).join(', ') : '(file)') + ': ';
     d.append(b, e.r); ex.appendChild(d);
   });
   $('notes').textContent = (it.notes || []).join('\n');

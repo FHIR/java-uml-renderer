@@ -32,12 +32,15 @@ selection combines (AND) with the suite, type, show and find boxes.
 | Button | Key | Shows |
 |-|-|-|
 | all | `a` | every pair |
-| failing | `x` | pairs where any tier T0..T3 fails in the scorecard (an absent tier is not failing) |
+| failing | `x` | pairs where any tier T0..T3 fails in the scorecard (an absent tier is not failing); a case with no SVG on either side (a scored error case) is one pair with no image, so it is here too |
 | exceptions | `e` | pairs whose file is named in `testdata/corpus/baseline/exceptions.md` |
 | both | `b` | failing or exceptions |
 
-For each pair the badges show every tier (`T2 FAIL`, `T1 FAIL (exception)` when an exception covers that tier) and a
-`failing: T1 T2` summary. Below them, each exception of the file is listed with its tier and reason.
+For each pair the badges show every tier (`T2 FAIL`, `T1 FAIL (exception)` when an exception covers that tier,
+`T1 FAIL (partial exception)` when the entry carries the partial marker of decision 1368 and the tier still fails for another
+cause) and a `failing: T1 T2` summary. In a file with several images, T1 to T3 are those of the image (the scorecard's
+`perImage`), so a passing description image of a file whose sequence image fails is not marked failing. Below the badges, each
+exception of the file is listed with its tier and reason.
 
 The selection is part of the URL hash (`#ref=<encoded reference>&filter=<all|failing|exceptions|either>`; an older
 `#<encoded reference>` still works) and is remembered in the browser, so a reload, bookmark or shared link returns to
@@ -59,8 +62,8 @@ Exceptions come from `exceptions.md` by one small function, `parse_exceptions()`
 starting `- ` plus its indented continuation lines. It reads `- \`repo/path\` — reason` (the whole file, every tier)
 and `- \`repo/path\` — T1: cause — decision 13xx` (`T1, T2:` or `T1/T2:` for several tiers). A file with several entries
 shows all of them; an entry that starts with prose and names files in backticks applies to each of those files.
-Only corpus files can carry exceptions, and only entries naming the full `repo/path` match (an entry that abbreviates
-a path, such as `IHE/pharm-mm/.../*` files, matches nothing).
+Only corpus files can carry exceptions, and only entries naming the full `repo/path` match (`merge_scorecards.py` rejects
+a file-level path that is not in the manifest, so abbreviated paths no longer occur; decision 1368).
 
 ## Sample view
 
@@ -78,11 +81,12 @@ open "file://$PWD/target/review/sample.html#filter=failing"
 ## Gate review samples (`make_sample.py`)
 
 `testdata/corpus/baseline/review/` holds the committed review lists of the gates (decision 1366): the M3 sample
-(30 class, 15 object), the M4 sample (30 description-family, all state), every per-tier exception, and the failing
+(30 class, 15 object), the M4 sample (30 survey-type component, all state), every exception once, and the failing
 files of M1 (sequence) and M2 (mindmap, activity, JSON, YAML, WBS) per tier, plus a Markdown summary of the M1/M2
 causes. `make_sample.py` regenerates the `.txt` lists from `scorecard.json`, `manifest.csv` and `exceptions.md`,
 deterministically (seed `1366`, stratified by failing and passing, spread over repositories; the rule is in its
-docstring and in that folder's `README.md`, which also lists the commands that open each list).
+docstring and in that folder's `README.md`, which also lists the commands that open each list). Families are read per
+image. With `--out` it removes only `.txt` files whose first line is its own header (files it wrote), never another file.
 
 ```
 python3 tools/review/make_sample.py            # rewrite the lists

@@ -9,14 +9,20 @@ is a function of those inputs: running it twice gives the same lists (decision 1
 
 Lists (one viewer reference per line, `testdata/corpus/src/<repo>/<path>`; open each with build.py --list):
   m3-sample.txt             gate M3 visual review: 30 class and 15 object files
-  m4-sample.txt             gate M4 visual review: 30 description-family (component) files and every state file
-  exceptions.txt            every file with a per-tier exception (plan section 5: each exception is reviewed)
+  m4-sample.txt             gate M4 visual review: 30 component files (survey type `component`) and every state file
+  exceptions.txt            every file with an exception (plan section 5: each exception is reviewed), once each: the
+                            per-tier entries and the file-level entries for files the oracle renders and we do not
   m1-failing-tN.txt         sequence files failing tier N (gate M1), one list per tier that has failures
   m2-failing-tN.txt         mindmap, activity, JSON, YAML and WBS files failing tier N (gate M2)
 
+Families are read per image (decision 1368): a file with a description image and a sequence image is in the component
+pool for the first and in the M1 list when the second fails. --out removes only `.txt` files that carry this tool's own
+header line (files it wrote), never another file in the folder.
+
 Selection rule of the M3/M4 samples, per pool:
   pools     class = scorecard type CLASS with survey type `class`; object = CLASS with survey type `object`;
-            component = scorecard type DESCRIPTION (every survey type of the description family); state = STATE (all).
+            component = scorecard type DESCRIPTION with survey type `component` (plan section 8, gate M4: 30
+            component diagrams; decision 1368); state = STATE (all). The type is that of a graph image of the file.
   strata    failing (any tier T0..T3 fails, accepted exceptions included) and passing.
   quotas    failing gets min(failing files, ceil(N / 3)); passing gets the rest (and failing tops up if passing runs out).
   order     the failing stratum alternates between files with an exception (first) and failing files without one, so
@@ -50,6 +56,25 @@ def key(seed, text):
 
 def failing(case):
     return [t for t in TIERS if case.get(t) is False]
+
+
+def units(case):
+    """(family, diagram type, tiers) once per family and type the case has an image of; tiers maps t0..t3 to the
+    result over those images only (the case's own tiers when it records no `perImage`, decision 1368)."""
+    per = case.get("perImage")
+    if not per:
+        return [(case.get("family"), case.get("diagramType"), {t: case.get(t) for t in TIERS})]
+    out = {}
+    for im in per:
+        u = out.setdefault((im.get("family"), im.get("diagramType")), {"t0": case.get("t0"), "t1": True, "t2": True,
+                                                                         "t3": True})
+        for t in ("t1", "t2", "t3"):
+            u[t] = u[t] and bool(im.get(t))
+    return [(f, d, tiers) for (f, d), tiers in out.items()]
+
+
+def has_unit(case, family, dtype):
+    return any(f == family and d == dtype for f, d, _ in units(case))
 
 
 def spread(ids, seed=SEED):
@@ -98,22 +123,30 @@ def ref(cid):
 
 
 def pools(cases, survey):
-    graph = {c: v for c, v in cases.items() if v.get("family") == "GRAPH"}
+    def of(dtype, kind=None):
+        return sorted(c for c, v in cases.items()
+                      if has_unit(v, "GRAPH", dtype) and (kind is None or survey.get(c) == kind))
     return {
-        "class": sorted(c for c, v in graph.items() if v["diagramType"] == "CLASS" and survey.get(c) == "class"),
-        "object": sorted(c for c, v in graph.items() if v["diagramType"] == "CLASS" and survey.get(c) == "object"),
-        "component": sorted(c for c, v in graph.items() if v["diagramType"] == "DESCRIPTION"),
-        "state": sorted(c for c, v in graph.items() if v["diagramType"] == "STATE"),
+        "class": of("CLASS", "class"),
+        "object": of("CLASS", "object"),
+        "component": of("DESCRIPTION", "component"),
+        "state": of("STATE"),
     }
 
 
 def describe(cid, cases, exceptions):
-    c = cases[cid]
-    f = failing(c)
-    tag = "fails " + " ".join(t.upper() for t in f) if f else "passes"
+    c = cases.get(cid)
+    if c is None:
+        tag = "not scored"
+    else:
+        f = failing(c)
+        tag = "fails " + " ".join(t.upper() for t in f) if f else "passes"
     if cid in exceptions:
         tiers = sorted({t for e in exceptions[cid] for t in e["t"]})
         tag += ", exception " + (" ".join("T%d" % t for t in tiers) if tiers else "(file-level)")
+        part = sorted({t for e in exceptions[cid] if e.get("p") for t in e["t"]})
+        if part:
+            tag += " (partial: " + " ".join("T%d" % t for t in part) + ")"
     return tag
 
 
@@ -135,7 +168,7 @@ def build_lists(cases, survey, exceptions, seed=SEED):
     out = {}
     m3 = [("class, pool of %d" % len(p["class"]), pick(p["class"], cases, exceptions, 30, seed)),
           ("object, pool of %d" % len(p["object"]), pick(p["object"], cases, exceptions, 15, seed))]
-    m4 = [("component (description family), pool of %d" % len(p["component"]),
+    m4 = [("component (survey type component), pool of %d" % len(p["component"]),
            pick(p["component"], cases, exceptions, 30, seed)),
           ("state, all of %d" % len(p["state"]), pick(p["state"], cases, exceptions, len(p["state"]), seed))]
     for name, parts, gate in (("m3-sample.txt", m3, "M3"), ("m4-sample.txt", m4, "M4")):
@@ -143,12 +176,15 @@ def build_lists(cases, survey, exceptions, seed=SEED):
         for title, ids in parts:
             lines += section(title, ids, cases, exceptions)
         out[name] = "\n".join(lines) + "\n"
-    exc = sorted(c for c, es in exceptions.items() if c in cases and any(e["t"] for e in es))
-    lines = HEADER + ["# Every scored file with a per-tier exception in testdata/corpus/baseline/exceptions.md."]
-    for t in TIERS:
-        ids = [c for c in exc if any(int(t[1]) in e["t"] for e in exceptions[c])]
-        if ids:
-            lines += section("exception %s" % t.upper(), ids, cases, exceptions)
+    tiered = sorted(c for c, es in exceptions.items() if c in cases and any(e["t"] for e in es))
+    # file-level entries for files not in the scorecard: the oracle renders them and we do not (a manifest file)
+    unscored = sorted(c for c, es in exceptions.items() if c not in cases and c in survey and not any(e["t"] for e in es))
+    lines = HEADER + ["# Every file with an exception in testdata/corpus/baseline/exceptions.md, once each."]
+    if tiered:
+        lines += section("per-tier exception (scored)", tiered, cases, exceptions)
+    if unscored:
+        lines += section("file-level exception (the oracle renders it, we do not; not scored)", unscored, cases,
+                         exceptions)
     out["exceptions.txt"] = "\n".join(lines) + "\n"
     for gate, types in (("m1", ("SEQUENCE",)), ("m2", M2_TYPES)):
         for t in TIERS:
@@ -156,7 +192,7 @@ def build_lists(cases, survey, exceptions, seed=SEED):
             total = 0
             for ty in types:
                 ids = sorted(c for c, v in cases.items()
-                             if v.get("family") == "RULE" and v["diagramType"] == ty and v.get(t) is False)
+                             if any(f == "RULE" and d == ty and tiers.get(t) is False for f, d, tiers in units(v)))
                 if ids:
                     total += len(ids)
                     lines += section("%s failing %s" % (ty.lower(), t.upper()), ids, cases, exceptions)
@@ -173,6 +209,22 @@ def load():
     return cases, survey, exceptions
 
 
+def generated(path):
+    """Whether a file was written by this tool: its first line is the tool's own header line."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.readline().rstrip("\n") == HEADER[0]
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def stale_lists(out, lists):
+    """The `.txt` files of `out` this tool wrote earlier and would not write now; never a file it did not write."""
+    if not out.is_dir():
+        return []
+    return sorted(p.name for p in out.glob("*.txt") if p.name not in lists and generated(p))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="compare with the committed lists, write nothing")
@@ -180,7 +232,7 @@ def main():
     a = ap.parse_args()
     lists = build_lists(*load())
     out = Path(a.out)
-    stale = sorted(p.name for p in out.glob("*.txt") if p.name not in lists) if out.is_dir() else []
+    stale = stale_lists(out, lists)
     if a.check:
         bad = [n for n, text in lists.items()
                if not (out / n).is_file() or (out / n).read_text(encoding="utf-8") != text] + stale

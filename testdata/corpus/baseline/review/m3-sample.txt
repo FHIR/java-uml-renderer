@@ -21,7 +21,7 @@ testdata/corpus/src/nuts-foundation/nl-generic-functions-ig/input/images-source/
 testdata/corpus/src/hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml
 # CancerModel.plantuml: fails T2, exception T2
 testdata/corpus/src/hl7-eu/cancer-common/input/images-source/CancerModel.plantuml
-# fhir-sdhr-resource-model.plantuml: fails T1 T2, exception T1 T2
+# fhir-sdhr-resource-model.plantuml: fails T1 T2, exception T1 T2 (partial: T1)
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml
 # post-enforcement-searchset.plantuml: passes
 testdata/corpus/src/IHE/ITI.PCF/input/images-source/post-enforcement-searchset.plantuml

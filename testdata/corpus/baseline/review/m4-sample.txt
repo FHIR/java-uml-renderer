@@ -2,7 +2,7 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Gate M4 visual review sample (plan section 8). Seed 1366.
 
-# component (description family), pool of 248: 30 files
+# component (survey type component), pool of 206: 30 files
 # test123.plantuml: fails T2, exception T2
 testdata/corpus/src/TEHIK-EE/ig-ee-medication-scheme/input/images-source/test123.plantuml
 # gfe_coordination.plantuml: fails T1
@@ -11,8 +11,6 @@ testdata/corpus/src/HL7/davinci-pct/input/images-source/gfe_coordination.plantum
 testdata/corpus/src/hl7-eu/gravitate-health/input/images-source/overview.plantuml
 # concept-mappings.plantuml: fails T1
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml
-# fhir-henvisning-use-cases-claude.puml: fails T2, exception T2
-testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml
 # relationships.plantuml: fails T2, exception T2
 testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # how_plantuml_is_used.plantuml: fails T2, exception T2
@@ -23,6 +21,8 @@ testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationP
 testdata/corpus/src/HL7/uv-lab-rep-ig/input/images-source/document-overview.plantuml
 # aeob.plantuml: fails T2, exception T2
 testdata/corpus/src/HL7/davinci-pct/input/images-source/aeob.plantuml
+# mapping-mos.plantuml: fails T2, exception T2
+testdata/corpus/src/ansforge/IG-fhir-annuaire/input/images-source/mapping-mos.plantuml
 # ActorsAndTransactions.plantuml: passes
 testdata/corpus/src/IHE/ITI.PCF/input/images-source/ActorsAndTransactions.plantuml
 # ActorsAndTransactions.plantuml: passes
@@ -51,18 +51,18 @@ testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/observation-prof
 testdata/corpus/src/niccoreyes/ph-core/input/images-source/layers.plantuml
 # acc-diagramme-paquetage.plantuml: passes
 testdata/corpus/src/ansforge/interop-ig-portabilite/input/images-source/acc-diagramme-paquetage.plantuml
-# ehds-actors-usecases.plantuml: passes
-testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml
-# processus_transfert_dui.plantuml: passes
-testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/processus_transfert_dui.plantuml
+# orga_contexte_metier_etude.plantuml: passes
+testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/orga_contexte_metier_etude.plantuml
 # sharing-info-with-intermediaries.plantuml: passes
 testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/sharing-info-with-intermediaries.plantuml
 # verification.plantuml: passes
 testdata/corpus/src/litlfred/smart-trust/input/images-source/verification.plantuml
-# hdr-Actors-cs.plantuml: passes
-testdata/corpus/src/HL7-cz/hdr/input/images-source/hdr-Actors-cs.plantuml
 # ActorsAndTransactions.plantuml: passes
 testdata/corpus/src/IHE/ITI.PMIR/input/images-source/ActorsAndTransactions.plantuml
+# k0.puml: passes
+testdata/corpus/src/medcomdk/ehmiTransitionsModel/input/plantuml/k0.puml
+# forms-volumes-map.plantuml: passes
+testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/forms-volumes-map.plantuml
 
 # state, all of 15: 15 files
 # referral-states.plantuml: fails T2, exception T2

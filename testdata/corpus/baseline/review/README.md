@@ -8,9 +8,9 @@ comment line above it giving the file's tier result and exception.
 | List | Gate | Contents |
 |-|-|-|
 | `m3-sample.txt` | M3 | 30 class and 15 object files (stratified, see below) |
-| `m4-sample.txt` | M4 | 30 description-family files (component, use case, deployment; any survey type) and all 15 state files |
-| `exceptions.txt` | all | every scored file with a per-tier exception in `../exceptions.md` (43 graph T2, 1 T1 `%date`; 44 files) |
-| `m1-failing-t2.txt` | M1 | the 18 sequence files failing T2 (no sequence file fails T0, T1 or T3) |
+| `m4-sample.txt` | M4 | 30 component files (survey type `component`, pool 206) and all 15 state files |
+| `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 42 scored files with per-tier entries (42 graph T2, one of them also T1 `%date`, a partial exception) and the Salt file the oracle renders and we do not (43 files) |
+| `m1-failing-t2.txt` | M1 | the 19 files with a sequence image failing T2: 18 sequence files and the sequence image of `fhir-henvisning-use-cases-claude` (decision 1368; no sequence image fails T0, T1 or T3) |
 | `m2-failing-t1.txt` | M2 | the 1 activity file failing T1 |
 | `m2-failing-t2.txt` | M2 | the 17 activity files and 1 JSON file failing T2 (mindmap, WBS and YAML pass every tier) |
 | `m1-m2-summary.md` | M1, M2 | the failing files of M1 and M2 with their known causes, for the owner |
@@ -29,8 +29,10 @@ Deterministic, from `scorecard.json`, `manifest.csv` and `exceptions.md`, seed `
 reference):
 
 - **Pools.** class: scorecard type `CLASS` with survey type `class` (354 files); object: `CLASS` with survey type `object` (79);
-  component: scorecard type `DESCRIPTION`, every survey type of that family (248); state: `STATE` (15, all taken). The 51 files the
-  oracle draws as class diagrams but the survey types as component, sequence or use case are in no pool.
+  component: scorecard type `DESCRIPTION` with survey type `component` (206, decision 1368; plan section 8 asks for 30 component
+  diagrams); state: `STATE` (15, all taken). The type is that of a graph image of the file (families are read per image). The 51
+  files the oracle draws as class diagrams but the survey types as component, sequence or use case, and the description files of
+  other survey types (use case, deployment), are in no pool.
 - **Strata.** Failing (any tier fails, accepted exceptions included) gets `min(failing, ceil(N / 3))` places, passing the rest.
 - **Order.** The failing stratum alternates between files with an exception and failing files without one. Inside each part, files
   are dealt round-robin over repositories in an order fixed by `sha256(seed + name)`, so the sample spreads over repositories.

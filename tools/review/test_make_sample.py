@@ -102,5 +102,48 @@ class ListsTest(unittest.TestCase):
         self.assertEqual(self.lists, ms.build_lists(*corpus()))
 
 
+class Decision1368(unittest.TestCase):
+    def test_a_sequence_image_of_a_description_file_is_in_m1(self):
+        cases, survey, exc = corpus()
+        c = case("DESCRIPTION", fail=("t2",))
+        c["perImage"] = [{"name": "a.svg", "family": "GRAPH", "diagramType": "DESCRIPTION", "t1": True, "t2": True, "t3": True},
+                         {"name": "b.svg", "family": "RULE", "diagramType": "SEQUENCE", "t1": True, "t2": False, "t3": True}]
+        cases["mix/repo/two.puml"], survey["mix/repo/two.puml"] = c, "component"
+        lists = ms.build_lists(cases, survey, exc)
+        self.assertIn("testdata/corpus/src/mix/repo/two.puml", refs(lists["m1-failing-t2.txt"]))
+        self.assertIn("mix/repo/two.puml", ms.pools(cases, survey)["component"])
+
+    def test_the_component_pool_is_the_survey_component_files(self):
+        cases, survey, exc = corpus()
+        cases["d/r/comp.puml"], survey["d/r/comp.puml"] = case("DESCRIPTION"), "component"
+        cases["d/r/uc.puml"], survey["d/r/uc.puml"] = case("DESCRIPTION"), "usecase"
+        self.assertEqual(["d/r/comp.puml"], ms.pools(cases, survey)["component"])
+
+    def test_exceptions_list_each_file_once_and_unscored_file_level_entries(self):
+        cases, survey, exc = corpus()
+        first = sorted(exc)[0]
+        exc[first] = exc[first] + [{"t": [1], "r": "date (partial: also fails for fonts) — decision 1346", "p": True}]
+        survey["salt/repo/s.puml"] = "salt"
+        exc["salt/repo/s.puml"] = [{"t": [], "r": "a Salt diagram"}]
+        exc["@startsalt"] = [{"t": [], "r": "not a file"}]
+        text = ms.build_lists(cases, survey, exc)["exceptions.txt"]
+        r = refs(text)
+        self.assertEqual(len(r), len(set(r)))
+        self.assertEqual(4, len(r))
+        self.assertIn("testdata/corpus/src/salt/repo/s.puml", r)
+        self.assertIn("(partial: T1)", text)
+
+    def test_out_removes_only_files_it_wrote(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "notes.txt").write_text("my own notes\n", encoding="utf-8")
+            (out / "old-list.txt").write_text(ms.HEADER[0] + "\nx\n", encoding="utf-8")
+            (out / "m3-sample.txt").write_text(ms.HEADER[0] + "\n", encoding="utf-8")
+            self.assertEqual(["old-list.txt"], ms.stale_lists(out, {"m3-sample.txt": ""}))
+            self.assertEqual([], ms.stale_lists(out / "missing", {}))
+
+
 if __name__ == "__main__":
     unittest.main()

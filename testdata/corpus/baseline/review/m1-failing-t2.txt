@@ -2,7 +2,7 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Gate M1: files failing T2 (accepted exceptions marked).
 
-# sequence failing T2: 18 files
+# sequence failing T2: 19 files
 # data-element-submission.puml: fails T2
 testdata/corpus/src/HL7/cqf-measures/archived/diagrams/data-element-submission.puml
 # data-element-submission.puml: fails T2
@@ -37,5 +37,7 @@ testdata/corpus/src/cqframework/aphl-chronic-ig/docs/surveillance-workflow-measu
 testdata/corpus/src/cqframework/aphl-chronic-ig/docs/surveillance-workflow.puml
 # 3_02_write_tcu.plantuml: fails T2
 testdata/corpus/src/ehealthsuisse/ch-epr-fhir/input/images-source/3_02_write_tcu.plantuml
+# fhir-henvisning-use-cases-claude.puml: fails T2
+testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml
 # workflow-with-moh.plantuml: fails T2
 testdata/corpus/src/vadi2/MRI-Scheduling/input/images-source/workflow-with-moh.plantuml

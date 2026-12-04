@@ -82,11 +82,14 @@ def load_tiers():
 
 _LEADING_PATHS = re.compile(r"^((?:`[^`]+`(?:\s*(?:,|and|&)\s*)?)+)\s*(?:[—–]|--|-)?\s*(.*)$", re.S)
 _TIER_PREFIX = re.compile(r"^(T[0-3](?:\s*(?:,|/|&|and)\s*T[0-3])*)\s*:\s*(.*)$", re.S | re.I)
+# A partial exception (decision 1368): the file also fails the tier for a cause that is not accepted.
+_PARTIAL = re.compile(r"\(partial:\s*also fails for\s+[^)]+\)", re.I)
 MAX_REASON = 400
 
 
 def parse_exceptions(text):
-    """exceptions.md text -> {path: [{"t": [tier numbers, empty = file-level], "r": reason}]}"""
+    """exceptions.md text -> {path: [{"t": [tier numbers, empty = file-level], "r": reason}]}; an entry with the
+    partial marker `(partial: also fails for <cause>)` also has "p": True (decision 1368)."""
     entries, cur = [], None
     for line in text.splitlines():
         if line.startswith("- "):
@@ -112,10 +115,14 @@ def parse_exceptions(text):
             tiers = sorted({int(x) for x in re.findall(r"[0-3]", t.group(1))})
             reason = t.group(2).strip()
         reason = re.sub(r"\s+", " ", reason)
+        partial = bool(tiers) and bool(_PARTIAL.search(reason))
         if len(reason) > MAX_REASON:
             reason = reason[:MAX_REASON - 3] + "..."
         for path in paths:
-            out.setdefault(path, []).append({"t": tiers, "r": reason})
+            e = {"t": tiers, "r": reason}
+            if partial:
+                e["p"] = True
+            out.setdefault(path, []).append(e)
     return out
 
 
@@ -129,6 +136,21 @@ def load_exceptions(path=EXCEPTIONS):
 def failing_tiers(tier):
     """Tier numbers (0..3) the scorecard record fails; a tier that is absent or null is not failing."""
     return [i for i, k in enumerate(TIER_NAMES) if tier and tier.get(k) is False]
+
+
+def image_tiers(tier, image):
+    """The tier record of one image: the case record, with T1 to T3 taken from its `perImage` entry when the case has
+    several images (decision 1368), so each image is marked failing only for its own tiers."""
+    if not tier or not image:
+        return tier
+    for im in tier.get("perImage") or []:
+        if im.get("name") == image:
+            rec = dict(tier)
+            for k in ("t1", "t2", "t3", "family", "diagramType"):
+                if k in im:
+                    rec[k] = im[k]
+            return rec
+    return tier
 
 
 # The viewer's filter modes. viewer.html carries the same rule in filterMode(); the unit test runs both.
@@ -189,7 +211,10 @@ class Builder:
         return self.source_index[key]
 
     def add(self, suite, cid, src_path, image, official, ours, tier, notes):
-        ref = Path(os.path.relpath(src_path, ROOT)).as_posix() + "#" + image
+        """One pair. `image` is empty for a case with no SVG on either side (an error case): it still gets an item, so
+        a scored failure without images is in the failing selection."""
+        tier = image_tiers(tier, image)
+        ref = Path(os.path.relpath(src_path, ROOT)).as_posix() + ("#" + image if image else "")
         if self.wanted is not None:
             keys = list_keys(ref) | {cid, cid + "#" + image}
             hits = [w for w in self.wanted if w in keys]
@@ -228,9 +253,9 @@ def case_suite(b, suite, base, tiers):
             cid = d.name  # scorecard ids for features are the bare case folder name
         names = sorted({p.name for sub in ("official", "ours") for p in (d / sub).glob("*.svg")})
         notes = ours_notes(d / "ours")
-        for n in names:
-            off, ours = d / "official" / n, d / "ours" / n
-            b.add(suite, cid, case, n, off if off.exists() else None, ours if ours.exists() else None,
+        for n in names or [""]:
+            off, ours = (d / "official" / n, d / "ours" / n) if n else (None, None)
+            b.add(suite, cid, case, n, off if off and off.exists() else None, ours if ours and ours.exists() else None,
                   tiers.get((suite, cid)), notes)
 
 
@@ -256,10 +281,10 @@ def corpus_suite(b, tiers):
         if meta.get("status") not in (None, "ok"):
             notes = ["oracle: " + str(meta.get("status"))] + [
                 "oracle line %s: %s" % (e.get("line"), e.get("message")) for e in meta.get("errors") or []] + notes
-        for n in sorted(names):
-            off = d / n
-            ours = ours_dir / n if ours_dir else None
-            b.add("corpus", cid, src / cid, n, off if off.exists() else None,
+        for n in sorted(names) or [""]:
+            off = d / n if n else None
+            ours = ours_dir / n if ours_dir and n else None
+            b.add("corpus", cid, src / cid, n, off if off and off.exists() else None,
                   ours if ours and ours.exists() else None, tiers.get(("corpus", cid)), notes)
 
 

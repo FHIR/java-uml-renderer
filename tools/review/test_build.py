@@ -148,5 +148,32 @@ class SampleList(unittest.TestCase):
         self.assertEqual(b.items[1]["exc"], [])
 
 
+class Decision1368(unittest.TestCase):
+    def test_partial_marker(self):
+        ex = build.parse_exceptions("- `r/p/d.plantuml` — T1: date (partial: also fails for font sizes) — decision 1346\n"
+                                    "- `r/p/e.plantuml` — T1: date — decision 1346\n")
+        self.assertTrue(ex["r/p/d.plantuml"][0].get("p"))
+        self.assertNotIn("p", ex["r/p/e.plantuml"][0])
+
+    def test_a_case_without_images_is_an_item_and_is_failing(self):
+        b = build.Builder(build.ROOT)
+        b.add("corpus", "r/p/err.plantuml", build.TESTDATA / "corpus" / "src" / "r/p/err.plantuml", "", None, None,
+              {"t0": False, "t1": False, "t2": False, "t3": False}, [])
+        self.assertEqual(1, len(b.items))
+        self.assertEqual("testdata/corpus/src/r/p/err.plantuml", b.items[0]["ref"])
+        self.assertEqual([b.items[0]], build.select(b.items, "failing"))
+
+    def test_each_image_takes_its_own_tiers(self):
+        rec = {"t0": True, "t1": True, "t2": False, "t3": True, "family": "GRAPH", "perImage": [
+            {"name": "a.svg", "family": "GRAPH", "diagramType": "DESCRIPTION", "t1": True, "t2": True, "t3": True},
+            {"name": "b.svg", "family": "RULE", "diagramType": "SEQUENCE", "t1": True, "t2": False, "t3": True}]}
+        b = build.Builder(build.ROOT)
+        src = build.TESTDATA / "corpus" / "src" / "r/p/two.plantuml"
+        b.add("corpus", "r/p/two.plantuml", src, "a.svg", None, None, rec, [])
+        b.add("corpus", "r/p/two.plantuml", src, "b.svg", None, None, rec, [])
+        self.assertEqual([[], [2]], [i["fail"] for i in b.items])
+        self.assertEqual(["DESCRIPTION", "SEQUENCE"], [i["type"] for i in b.items])
+
+
 if __name__ == "__main__":
     unittest.main()
