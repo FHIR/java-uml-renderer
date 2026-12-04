@@ -32,6 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.RenderedImage;
@@ -70,7 +71,8 @@ public final class ActivitySuite {
       json.append(i == 0 ? "" : ", ").append('"')
           .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
     }
-    json.append("]\n}\n");
+    json.append("],\n  \"errors\": ").append(SequenceSuite.errorsJson(rr.issues().stream().filter(Issue::isError).toList()))
+        .append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
     return k;
   }

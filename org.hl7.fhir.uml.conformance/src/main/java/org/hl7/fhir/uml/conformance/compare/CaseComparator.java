@@ -99,6 +99,7 @@ public final class CaseComparator {
       t0.fail("image names: official " + off.images() + ", ours " + ours.images());
     }
     t0.metric("officialStatus", off.status()).metric("oursStatus", ours.status());
+    firstErrorLine(t0, off, ours);
     cr.t0 = t0;
     if (!off.status().equals("ok")) {
       return cr;
@@ -111,6 +112,61 @@ public final class CaseComparator {
       cr.diagramType = cr.images.get(0).diagramType;
     }
     return cr;
+  }
+
+  /** One reported error: its line (0 when it names none) and message. */
+  record Error(int line, String message) {}
+
+  /** The errors of a side in the order reported, or null when the side records none under {@code errors}. */
+  @SuppressWarnings("unchecked")
+  static List<Error> errors(Side side) {
+    Object o = side.meta().get("errors");
+    if (!(o instanceof List<?> list)) {
+      return null;
+    }
+    List<Error> out = new ArrayList<>();
+    for (Object e : list) {
+      if (e instanceof Map<?, ?> m) {
+        Object line = ((Map<String, Object>) m).get("line");
+        Object msg = ((Map<String, Object>) m).get("message");
+        out.add(new Error(line instanceof Number n ? n.intValue() : 0, msg == null ? "" : String.valueOf(msg)));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * T0 includes the first error line (decision 1353, owner answer 1348 section 6): where the oracle rejects a source
+   * at a line (a line above 0; 0 means it names none) and we reject it too, our first error must be at the same line.
+   * Not checked when either side records no errors list (an oracle.json or result.json written by other tools), or the
+   * statuses differ (that already fails T0).
+   */
+  private static void firstErrorLine(TierResult t0, Side off, Side ours) {
+    if (!off.status().equals("error") || !ours.status().equals("error")) {
+      return;
+    }
+    List<Error> eo = errors(off);
+    List<Error> eu = errors(ours);
+    if (eo == null || eo.isEmpty() || eu == null || eo.get(0).line() <= 0) {
+      return;
+    }
+    Error want = eo.get(0);
+    t0.metric("officialFirstErrorLine", want.line());
+    if (eu.isEmpty()) {
+      t0.fail("first error line: official " + want.line() + " (" + shorten(want.message()) + "), ours reports no error line");
+      return;
+    }
+    Error got = eu.get(0);
+    t0.metric("oursFirstErrorLine", got.line());
+    if (got.line() != want.line()) {
+      t0.fail("first error line: official " + want.line() + " (" + shorten(want.message()) + "), ours " + got.line()
+          + " (" + shorten(got.message()) + ")");
+    }
+  }
+
+  private static String shorten(String s) {
+    String one = s.replace('\n', ' ').strip();
+    return one.length() > 100 ? one.substring(0, 100) + "..." : one;
   }
 
   private CaseResult.Image compareImage(CaseResult cr, String name, Path officialDir, Path oursSvg, Path diffDir,

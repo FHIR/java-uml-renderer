@@ -79,13 +79,16 @@ public final class SequenceSuite {
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
     List<String> images = new ArrayList<>();
     List<String> notes = new ArrayList<>();
-    boolean error = split.issues().stream().anyMatch(Issue::isError);
+    List<Issue> errors = new ArrayList<>();
+    split.issues().stream().filter(Issue::isError).forEach(errors::add);
+    boolean error = !errors.isEmpty();
     for (int b = 0; b < split.blocks().size(); b++) {
       SourceBlock block = split.blocks().get(b);
       PreprocessResult pr = pre.preprocess(block);
       if (pr.hasErrors()) {
         error = true;
         notes.add(pr.issues().get(0).toString());
+        errors.add(firstError(pr.issues()));
         continue;
       }
       SequenceRenderer.Result r;
@@ -94,11 +97,13 @@ public final class SequenceSuite {
       } catch (RuntimeException e) {
         error = true;
         notes.add("exception " + e);
+        errors.add(Issue.error(name, 0, "exception " + e));
         continue;
       }
       if (r.outcome() == ParseResult.Outcome.ERROR) {
         error = true;
         notes.add(r.issues().isEmpty() ? "error" : r.issues().get(0).toString());
+        errors.add(firstError(r.issues()));
       } else if (r.outcome() == ParseResult.Outcome.SEQUENCE) {
         for (SequenceRenderer.Page pg : r.pages()) {
           String image = names.get(b).fileName(pg.index());
@@ -118,9 +123,26 @@ public final class SequenceSuite {
       json.append(i == 0 ? "" : ", ").append('"')
           .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
     }
-    json.append("]\n}\n");
+    json.append("],\n  \"errors\": ").append(errorsJson(errors)).append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
     return images.size();
+  }
+
+  /** The first error of a list of issues (the first issue when none is an error), or a generic error without a line. */
+  static Issue firstError(List<Issue> issues) {
+    return issues.stream().filter(Issue::isError).findFirst()
+        .orElse(issues.isEmpty() ? Issue.error("", 0, "error") : issues.get(0));
+  }
+
+  /** The {@code errors} array of a {@code result.json}: line and message of each error in the order reported. */
+  static String errorsJson(java.util.List<Issue> errors) {
+    StringBuilder b = new StringBuilder("[");
+    for (int i = 0; i < errors.size(); i++) {
+      Issue e = errors.get(i);
+      b.append(i == 0 ? "\n    " : ",\n    ").append("{\"line\": ").append(e.line()).append(", \"message\": \"")
+          .append(e.message().replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append("\"}");
+    }
+    return b.append(errors.isEmpty() ? "]" : "\n  ]").toString();
   }
 
   static IncludeResolver resolver(Path root) {

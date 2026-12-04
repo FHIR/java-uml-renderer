@@ -77,7 +77,8 @@ public final class TreeSuite {
       json.append(i == 0 ? "" : ", ").append('"')
           .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
     }
-    json.append("]\n}\n");
+    json.append("],\n  \"errors\": ").append(SequenceSuite.errorsJson(r.issues().stream().filter(Issue::isError).toList()))
+        .append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
     return n;
   }

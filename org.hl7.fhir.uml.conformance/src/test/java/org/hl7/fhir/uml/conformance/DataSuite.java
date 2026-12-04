@@ -64,13 +64,16 @@ public final class DataSuite {
     List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
     List<String> images = new ArrayList<>();
     List<String> notes = new ArrayList<>();
-    boolean error = split.issues().stream().anyMatch(Issue::isError);
+    List<Issue> errors = new ArrayList<>();
+    split.issues().stream().filter(Issue::isError).forEach(errors::add);
+    boolean error = !errors.isEmpty();
     for (int b = 0; b < split.blocks().size(); b++) {
       SourceBlock block = split.blocks().get(b);
       PreprocessResult pr = pre.preprocess(block);
       if (pr.hasErrors()) {
         error = true;
         notes.add(pr.issues().get(0).toString());
+        errors.add(SequenceSuite.firstError(pr.issues()));
         continue;
       }
       if (!block.kind().equals("json") && !block.kind().equals("yaml")) {
@@ -81,6 +84,7 @@ public final class DataSuite {
       if (!r.ok()) {
         error = true;
         notes.add(r.issues().isEmpty() ? "error" : r.issues().get(0).toString());
+        errors.add(SequenceSuite.firstError(r.issues()));
         continue;
       }
       String image = names.get(b).fileName(0);
@@ -96,7 +100,7 @@ public final class DataSuite {
       json.append(i == 0 ? "" : ", ").append('"')
           .append(notes.get(i).replace("\\", "\\\\").replace("\"", "'").replace("\n", " ")).append('"');
     }
-    json.append("]\n}\n");
+    json.append("],\n  \"errors\": ").append(SequenceSuite.errorsJson(errors)).append("\n}\n");
     Files.writeString(oursDir.resolve("result.json"), json.toString(), StandardCharsets.UTF_8);
     return images.size();
   }

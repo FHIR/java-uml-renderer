@@ -49,8 +49,8 @@ import org.junit.jupiter.api.Test;
  * The error-parity suite (WP-5.7, decisions 1328 and 1332): the {@code ERR-*} feature cases may not fall below their
  * floor, the corpus error and no-diagram files no other suite selects may not fall below theirs nor drop a tier against
  * the committed baseline, and our first error line equals the oracle's on every file and case the oracle rejects at a
- * line. The line check is a test, not a tier: the comparator's T0 stays status and image names (decision 1328 step B
- * is the owners' to take).
+ * line. Since decision 1353 the comparator's T0 includes that line too (owner answer 1348 section 6); the two line tests
+ * below stay as the direct check, and name the cases that differ on purpose.
  */
 class ErrorSuiteTest {
 
@@ -61,12 +61,13 @@ class ErrorSuiteTest {
   private static final int CORPUS_T0 = 18;
 
   /**
-   * Accepted feature-case results: of the 101 cases, those whose status agrees with the oracle's. The ones that do
-   * not, by design: ERR-07-c4-include-only (decision 1332) and the eight ERR-12 cases of a kind the oracle renders
-   * and we do not draw yet (docs/spec/errors.md section 3, decision 1336): 101 - 9 = 92.
+   * Accepted feature-case results: of the 103 cases, those that pass T0, which includes the oracle's first error line
+   * since decision 1353. The ones that do not, by design: ERR-07-c4-include-only (decision 1332), the eight ERR-12
+   * cases of a kind the oracle renders and we do not draw yet (docs/spec/errors.md section 3, decision 1336), and
+   * ERR-12-kind-dot-body-error (the oracle fails at line 2 of a dot body, we at the start line): 103 - 10 = 93.
    */
-  private static final int CASES_T0 = 92;
-  private static final int CASES = 101;
+  private static final int CASES_T0 = 93;
+  private static final int CASES = 103;
 
   /** Cases whose status or first line differs from the oracle's on purpose (listed in docs/spec/errors.md and decision 1332). */
   private static final Set<String> KNOWN_DIFFERENT = Set.of("ERR-07-c4-include-only",

@@ -15781,6 +15781,7 @@
       "level": -1,
       "rendered": true,
       "t0": false,
+      "t0Reason": "outcome: official ok, ours error",
       "t1": false,
       "t2": false,
       "t3": false
@@ -15792,6 +15793,7 @@
       "level": -1,
       "rendered": true,
       "t0": false,
+      "t0Reason": "outcome: official ok, ours error",
       "t1": false,
       "t2": false,
       "t3": false
@@ -15847,6 +15849,7 @@
       "level": -1,
       "rendered": true,
       "t0": false,
+      "t0Reason": "outcome: official ok, ours error",
       "t1": false,
       "t2": false,
       "t3": false

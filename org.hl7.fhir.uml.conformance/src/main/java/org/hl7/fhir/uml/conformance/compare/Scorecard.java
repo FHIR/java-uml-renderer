@@ -54,6 +54,9 @@ public final class Scorecard {
     m.put("diagramType", r.diagramType);
     m.put("images", r.images.size());
     m.put("t0", r.t0());
+    if (!r.t0() && r.t0 != null && !r.t0.issues.isEmpty()) {
+      m.put("t0Reason", r.t0.issues.get(0));
+    }
     m.put("t1", r.t1());
     m.put("t2", r.t2());
     m.put("t3", r.t3());
