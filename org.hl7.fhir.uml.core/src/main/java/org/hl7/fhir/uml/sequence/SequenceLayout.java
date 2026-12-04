@@ -186,6 +186,8 @@ final class SequenceLayout {
     /** The note opened its row of '&' members (decision 1323). */
     boolean rowFirst;
     boolean rowClear;
+    /** The note over lanes sits relative to the lane before it, which a box separates from the margin (spec 19.5). */
+    boolean boxRel;
     /** The least x of the note's lifeline so that the note starts at its margin, or 0 (see leftNoteMin). */
     double leftNeed;
     /** A note over several lanes whose first named lane lies right of its last: only the text sets its width. */
@@ -1486,6 +1488,15 @@ final class SequenceLayout {
     }
     ns.frame = frame;
     ns.leftMin = frame == null ? 15 : 34 + 19 * frame.level;
+    if (frame == null && it.position() == Item.NotePosition.OVER) {
+      int cb = parts.get(ns.i1).boxIndex();
+      if (ns.i1 == 0 && cb >= 0 && ns.i1 == ns.i2) {
+        ns.leftMin = 25; // a box at the left edge: the note starts at 25 (spec 19.5)
+      } else if (ns.i1 > 0) {
+        int pb = parts.get(ns.i1 - 1).boxIndex();
+        ns.boxRel = cb >= 0 && cb != pb || cb < 0 && pb >= 0 && ns.i1 == ns.i2;
+      }
+    }
     ns.h = h;
     // level of activation to the right edge of bar
     if (it.position() == Item.NotePosition.RIGHT || it.position() == Item.NotePosition.LEFT) {
@@ -2000,6 +2011,36 @@ final class SequenceLayout {
           }
         }
       }
+      // a note over lanes beside a box (spec 19.5): relative to the head before it, and the lane after the box clears it
+      for (NoteSpec ns : noteSpecs) {
+        if (ns.frame != null || ns.item.position() != Item.NotePosition.OVER) {
+          continue;
+        }
+        boolean multi = multiLane(ns);
+        double left = multi ? x[ns.i1] / 2 + x[ns.i2] / 2 - multiWidth(ns, x[ns.i1], x[ns.i2]) / 2
+            : x[ns.i1] - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)) / 2 - 0.5;
+        double right = left + (multi ? Math.max(multiWidth(ns, x[ns.i1], x[ns.i2]), 0) : ns.w);
+        if (ns.boxRel) {
+          int cb = parts.get(ns.i1).boxIndex();
+          int pb = parts.get(ns.i1 - 1).boxIndex();
+          double gapLeft = cb < 0 ? 24.0 : pb < 0 ? (multi ? 20.0 : 15.0) : 26.1;
+          double deficit = x[ns.i1 - 1] + out.heads.get(ns.i1 - 1).width / 2 + gapLeft - left;
+          if (deficit > 0.0005) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            changed = true;
+          }
+        }
+        int bl = parts.get(ns.i2).boxIndex();
+        if (bl >= 0 && ns.i2 + 1 < n && parts.get(ns.i2 + 1).boxIndex() != bl) {
+          // the note over the last member of a box: the next lane's head clears it by 9.75 plus the note's padding
+          double pad2 = multi ? (headsDriven(ns, x[ns.i1], x[ns.i2]) ? 16 - 5 * (ns.i2 - ns.i1 - 1) : 21) : 16;
+          double deficit = right + BOX_NOTE_RIGHT + pad2 + out.heads.get(ns.i2 + 1).width / 2 - x[ns.i2 + 1];
+          if (deficit > 0.0005) {
+            minX[ns.i2 + 1] = Math.max(minX[ns.i2 + 1], x[ns.i2 + 1] + deficit);
+            changed = true;
+          }
+        }
+      }
       // a note over one lane that is the rightmost thing of its frame: the lane after clears the frame, 21 right of the
       // note's text width plus 21, by 9 and 25 per enclosing frame that ends there (spec 19.3 rule 4)
       for (NoteSpec ns : noteSpecs) {
@@ -2044,7 +2085,7 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       // a note that is the leftmost thing of its frame, at a lane after the first, moves only the lanes from its own
       // (the frame rule above); any other note moves every lane
-      if (ns.leftNeed > 0 && !(ns.frame != null && ns.i1 > 0 && ns.frame.minIndex == ns.i1)) {
+      if (ns.leftNeed > 0 && !ns.boxRel && !(ns.frame != null && ns.i1 > 0 && ns.frame.minIndex == ns.i1)) {
         leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftNeed);
       }
     }
@@ -2054,7 +2095,7 @@ final class SequenceLayout {
     // a note over several lanes (outside a frame, or in one from the first lane on) moves every lane right until the
     // note at its natural width reaches the centre bound (spec 19.3 rule 2, 19.4)
     for (NoteSpec ns : noteSpecs) {
-      if (multiLane(ns) && (ns.frame == null || ns.i1 == 0)) {
+      if (multiLane(ns) && !ns.boxRel && (ns.frame == null || ns.i1 == 0)) {
         shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
       }
     }
@@ -2368,8 +2409,18 @@ final class SequenceLayout {
       double leftEdge = bf.x1;
       for (int k = 0; k < noteSpecs.size() && k < out.notes.size(); k++) {
         NoteSpec ns = noteSpecs.get(k);
-        if (ns.i1 >= first && ns.i1 <= last && ns.item.position() == Item.NotePosition.LEFT) {
+        if (ns.i1 == first && ns.item.position() == Item.NotePosition.LEFT) {
           leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
+        } else if (ns.item.position() == Item.NotePosition.OVER && ns.i1 >= first && ns.i2 <= last) {
+          // a note over members of the box lies inside it: the box starts 9 before the note, and ends 9.75 after one over
+          // the last member (spec 19.5)
+          if (ns.i1 == first) {
+            leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
+          }
+          if (ns.i2 == last) {
+            // the box does not widen the canvas: the note's own right edge does
+            bf.x2 = Math.max(bf.x2, out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT);
+          }
         } else if (ns.i1 == last && ns.item.position() == Item.NotePosition.RIGHT) {
           double noteEdge = out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT;
           bf.x2 = Math.max(bf.x2, noteEdge);
@@ -2995,7 +3046,15 @@ final class SequenceLayout {
 
   /** The (unrounded) width of a note over several lanes: the larger of the heads span less 10 and the text plus 21. */
   private double multiWidth(NoteSpec ns) {
-    return ns.reversed ? textNeed(ns) : Math.max(headsWidth(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x), textNeed(ns));
+    return multiWidth(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x);
+  }
+
+  private double multiWidth(NoteSpec ns, double xa, double xb) {
+    return ns.reversed ? textNeed(ns) : Math.max(headsWidth(ns, xa, xb), textNeed(ns));
+  }
+
+  private boolean headsDriven(NoteSpec ns, double xa, double xb) {
+    return !ns.reversed && headsWidth(ns, xa, xb) > textNeed(ns) + 0.5;
   }
 
   /** Whether the heads at their message-free spacing are wider than the text (spec 19.2: the note's {@code W0}). */
