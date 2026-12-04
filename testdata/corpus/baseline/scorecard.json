@@ -5999,11 +5999,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7Chile/MHD-CL/input/images-source/transacciones.plantuml": {
@@ -11477,11 +11477,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/3_01_idp.plantuml": {
@@ -16856,11 +16856,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-360-ig/input/images-source/sequence-diagram-disco.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1699,
     "t1": 1691,
-    "t2": 1611,
+    "t2": 1614,
     "t3": 1699
   }
 }

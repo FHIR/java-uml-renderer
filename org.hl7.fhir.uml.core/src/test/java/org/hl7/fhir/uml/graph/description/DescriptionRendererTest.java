@@ -58,4 +58,13 @@ class DescriptionRendererTest {
     String s = svg("node N {", "  agent X", "}");
     assertTrue(s.indexOf("class=\"cluster\"") < s.indexOf("class=\"entity\""), s);
   }
+
+  @Test
+  void aNoteIsInsideAContainerOnlyWhenWrittenInsideItsBlock() { // graph-layout.md 20.4, R-N1 (LAY-53)
+    String outside = svg("package P {", "  component A", "}", "note left of A", "  text", "end note");
+    assertTrue(outside.contains("data-qualified-name=\"GMN"), outside);
+    assertTrue(!outside.contains("data-qualified-name=\"P.GMN"), outside);
+    String inside = svg("package P {", "  component A", "  note left of A", "    text", "  end note", "}");
+    assertTrue(inside.contains("data-qualified-name=\"P.GMN"), inside);
+  }
 }

@@ -673,15 +673,19 @@ final class DescriptionScene {
     return g == null || g.isEmpty() || !clusters.contains(g) ? null : "g:" + g;
   }
 
-  /** The container a note is laid out in: its target's, else the one it is written in (class scene). */
+  /**
+   * The container a note is laid out in: the one whose block it was written in. A note written outside the block, even
+   * one that names a member, is a root-level node (graph-layout.md 20.4, R-N1); a note on a container sits beside it.
+   */
   private String noteGroup(Note n) {
-    if (!n.target().isEmpty()) {
-      Element t = byId.get(n.target());
-      if (t != null) {
-        return t.parent().isEmpty() ? null : t.parent();
-      }
+    if (!n.group().isEmpty()) {
+      return n.group();
     }
-    return n.group().isEmpty() ? null : n.group();
+    Element t = n.target().isEmpty() ? null : byId.get(n.target());
+    if (t != null && clusters.contains(t.id())) {
+      return t.parent().isEmpty() ? null : t.parent();
+    }
+    return null;
   }
 
   private String noteNode(int idx) {
