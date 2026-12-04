@@ -36,7 +36,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Renders the text feature probes that have an implementation (the {@code TXT-14-icon-*} OpenIconic cases, which
- * span every diagram family) with the real renderer and compares them with the stored oracle output. The probes may
+ * span every diagram family, the wrap and furniture-quote probes TXT-18 and TXT-19 and the two style probes of the
+ * ArchiMate colour names and the class furniture selectors) with the real renderer and compares them with the stored oracle output. The probes may
  * not fall below their floors and their {@code ours/} snapshots must match. A probe holds several blocks and the
  * oracle rejected some of them, which would compare nothing in a whole-case run, so every block the oracle drew is
  * also compared on its own.
@@ -45,7 +46,11 @@ class TextSuiteTest {
 
   private static final Path OUT = Path.of("target", "conformance");
   /** Text probe folders (name prefixes) this suite owns; add the prefix of each new text probe family. */
-  private static final List<String> PREFIXES = List.of("TXT-08-legend-table-", "TXT-09-list-levels", "TXT-13-", "TXT-14-icon-", "TXT-15-");
+  private static final List<String> PREFIXES = List.of("TXT-08-legend-table-", "TXT-09-list-levels", "TXT-13-", "TXT-14-icon-", "TXT-15-",
+      "TXT-18-wrap-width-graph", "TXT-19-furniture-quotes");
+  /** Style probe folders (under testdata/features/style) that the class renderer draws and this suite snapshots too. */
+  private static final List<String> STYLE_CASES = List.of("STY-01-colours-archimate-names",
+      "STY-07-style-blocks-class-furniture");
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -77,6 +82,11 @@ class TextSuiteTest {
         }
       }
     }
+    for (String n : STYLE_CASES) {
+      Path d = repoRoot().resolve("testdata/features/style").resolve(n);
+      assertTrue(Files.isRegularFile(d.resolve("case.puml")), "missing style case " + n);
+      copyTree(d, root.resolve(n));
+    }
     return root;
   }
 
@@ -96,9 +106,11 @@ class TextSuiteTest {
   /** After an approved run, the work copy's ours/ folders replace the committed ones. */
   private static void saveSnapshots(Path cases) throws IOException {
     Path text = repoRoot().resolve("testdata/features/text");
+    Path style = repoRoot().resolve("testdata/features/style");
     try (Stream<Path> s = Files.list(cases)) {
       for (Path d : s.filter(Files::isDirectory).sorted().toList()) {
-        Path real = text.resolve(d.getFileName().toString()).resolve("ours");
+        String n = d.getFileName().toString();
+        Path real = (STYLE_CASES.contains(n) ? style : text).resolve(n).resolve("ours");
         SequenceSuite.deleteTree(real);
         if (Files.isDirectory(d.resolve("ours"))) {
           copyTree(d.resolve("ours"), real);
@@ -108,7 +120,7 @@ class TextSuiteTest {
   }
 
   @ParameterizedTest
-  @CsvSource({ "156, 151, 150" })
+  @CsvSource({ "196, 193, 189" })
   void everyDrawnBlockStaysAboveItsFloor(int t0, int t1, int t2) throws IOException {
     Path cases = ownedCases();
     Path blocks = OUT.resolve("blocks-text");
@@ -124,7 +136,7 @@ class TextSuiteTest {
   }
 
   @ParameterizedTest
-  @CsvSource({ "55, 48, 48" })
+  @CsvSource({ "59, 52, 50" })
   void featureProbeSnapshotsMatch(int t0, int t1, int t2) throws IOException {
     Path cases = ownedCases();
     Path ours = OUT.resolve("ours-features-text");

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:70px;height:133px;" width="70.833px" height="133.333px" viewBox="0 0 70 133" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs><linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="g1"><stop stop-color="#7C9AB9" offset="0%"/><stop stop-color="#304D6D" offset="100%"/></linearGradient><linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="g2"><stop stop-color="#7C9AB9" offset="0%"/><stop stop-color="#446E9B" offset="100%"/></linearGradient></defs>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="29">
+<rect x="9.636" y="12.5" width="41.166" height="50" fill="url(#g1)" style="stroke:#304D6D;stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<rect x="9.636" y="12.5" width="41.166" height="33.333" fill="url(#g2)" style="stroke:url(#g2);stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<rect x="9.636" y="41.667" width="41.166" height="4.167" fill="url(#g2)" style="stroke:url(#g2);stroke-width:1.042;"/>
+<rect x="9.636" y="12.5" width="41.166" height="50" fill="none" style="stroke:#304D6D;stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<ellipse cx="25.261" cy="29.167" rx="11.458" ry="11.458" fill="#B8B8B8" style="stroke:#6B6B6B;stroke-width:1.042;"/>
+<path d="M30.808,35.055 Q28.948,35.885,26.372,35.885 Q23.224,35.885,21.469,34.113 Q19.714,32.34,19.714,29.167 Q19.714,25.933,21.483,24.191 Q23.251,22.448,26.528,22.448 Q28.62,22.448,30.687,22.941 L30.687,25.025 Q28.343,24.203,26.761,24.203 Q24.738,24.203,23.64,25.488 Q22.541,26.772,22.541,29.132 Q22.541,31.449,23.721,32.747 Q24.903,34.044,27.004,34.044 Q28.888,34.044,30.808,33.093 Z" fill="#FFF"/>
+<text x="39.844" y="33.724" fill="#EEE" font-size="11.458" font-family="Verdana">A</text>
+<line x1="10.678" y1="45.833" x2="49.76" y2="45.833" style="stroke:#304D6D;stroke-width:0.521;"/>
+<line x1="10.678" y1="54.167" x2="49.76" y2="54.167" style="stroke:#304D6D;stroke-width:0.521;"/>
+</g>
+<g class="legend" data-source-line="31">
+<rect x="12.5" y="85.417" width="39.064" height="28.14" fill="#999" style="stroke:#6B6B6B;stroke-width:1.042;" rx="4.167" ry="4.167"/>
+<text x="17.708" y="105.287" fill="#EEE" font-size="14.583" textLength="28.647" font-family="Verdana">LEG</text>
+</g>
+</g>
+</svg>

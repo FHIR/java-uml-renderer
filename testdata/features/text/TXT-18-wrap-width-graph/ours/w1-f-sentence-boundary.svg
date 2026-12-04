@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:138px;height:114px;background:#FFF;" width="138px" height="114px" viewBox="0 0 138 114" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="45">
+<rect x="6" y="12" width="115.566" height="85.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="30.926">aaaa</text>
+<text x="46.926" y="35.535" fill="#000" font-size="14"> </text>
+<text x="51.355" y="35.535" fill="#000" font-size="14" textLength="35.246">bbbb</text>
+<text x="16" y="52.023" fill="#000" font-size="14" textLength="28.684">cccc</text>
+<text x="44.684" y="52.023" fill="#000" font-size="14"> </text>
+<text x="49.113" y="52.023" fill="#000" font-size="14" textLength="35.246">dddd</text>
+<text x="16" y="68.512" fill="#000" font-size="14" textLength="31.199">eeee</text>
+<text x="47.199" y="68.512" fill="#000" font-size="14"> </text>
+<text x="51.629" y="68.512" fill="#000" font-size="14" textLength="20.59">ffff</text>
+<text x="72.219" y="68.512" fill="#000" font-size="14"> </text>
+<text x="76.648" y="68.512" fill="#000" font-size="14" textLength="34.918">gggg</text>
+<text x="16" y="85" fill="#000" font-size="14" textLength="34.754">hhhh</text>
+<text x="50.754" y="85" fill="#000" font-size="14"> </text>
+<text x="55.184" y="85" fill="#000" font-size="14" textLength="16.188">iiii</text>
+</g>
+</g>
+</svg>

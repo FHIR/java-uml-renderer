@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:68px;height:128px;background:#FFF;" width="68px" height="128px" viewBox="0 0 68 128" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="15">
+<rect x="8.25" y="12" width="41.57" height="48" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
+<ellipse cx="23.25" cy="28" rx="9" ry="9" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<path d="M28.575,33.653 Q26.79,34.45,24.317,34.45 Q21.295,34.45,19.61,32.748 Q17.925,31.046,17.925,28 Q17.925,24.896,19.623,23.223 Q21.32,21.55,24.466,21.55 Q26.475,21.55,28.459,22.023 L28.459,24.024 Q26.209,23.235,24.69,23.235 Q22.748,23.235,21.694,24.468 Q20.639,25.701,20.639,27.967 Q20.639,30.191,21.772,31.437 Q22.906,32.682,24.923,32.682 Q26.732,32.682,28.575,31.769 Z" fill="#000"/>
+<text x="37.25" y="33.568" fill="#000" font-size="14" font-family="Verdana">A</text>
+<line x1="9.25" y1="44" x2="48.821" y2="44" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="9.25" y1="52" x2="48.821" y2="52" style="stroke:#000;stroke-width:0.5;"/>
+</g>
+<g class="legend" data-source-line="17">
+<rect x="12" y="82" width="37.501" height="27.015" fill="none" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="17" y="101.075" fill="#000" font-size="14" textLength="27.501" font-family="Verdana">LEG</text>
+</g>
+</g>
+</svg>

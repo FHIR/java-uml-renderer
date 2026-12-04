@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:577px;height:155px;background:#FFF;" width="577px" height="155px" viewBox="0 0 577 155" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Kappa lambda mu" id="ent0004" data-source-line="15">
+<path d="M402.5,12 L533.595,12 A3.75,3.75,0,0,1,536.095,14.5 L543.095,34.488 L566.5,34.488 A2.5,2.5,0,0,1,569,36.988 L569,115.5 A2.5,2.5,0,0,1,566.5,118 L402.5,118 A2.5,2.5,0,0,1,400,115.5 L400,14.5 A2.5,2.5,0,0,1,402.5,12" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="400" y1="34.488" x2="543.095" y2="34.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="404" y="27.535" fill="#000" font-size="14" textLength="130.095" font-weight="700">Kappa lambda mu</text>
+</g>
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="12">
+<rect x="9" y="12" width="147.709" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="19" y="35.535" fill="#000" font-size="14" textLength="127.709">Alpha beta gamma</text>
+</g>
+<g class="entity" data-qualified-name="U" id="ent0002" data-source-line="13">
+<ellipse cx="83.482" cy="120.896" rx="77.482" ry="17.896" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="22.441" y="125.64" fill="#000" font-size="14" textLength="122.083">Delta epsilon zeta</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0003" data-source-line="14">
+<ellipse cx="336.861" cy="35" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M336.861,43 L336.861,70 M323.861,51 L349.861,51 M336.861,70 L323.861,85 M336.861,70 L349.861,85" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="292" y="100.035" fill="#000" font-size="14" textLength="89.722">Eta theta iota</text>
+</g>
+<g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="18">
+<path d="M175,18 L175,26.244 L156.509,30.244 L175,34.244 L175,43.311 L274.349,43.311 L274.349,28 L264.349,18 L175,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M264.349,18 L264.349,28 L274.349,28 L264.349,18" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="181" y="35.568" fill="#000" font-size="13" textLength="78.349">Pi rho sigma</text>
+</g>
+<g class="entity" data-qualified-name="Kappa lambda mu.C" id="ent0005" data-source-line="16">
+<rect x="416" y="54.988" width="136.428" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="532.428" y="59.988" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="530.428" y="61.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="530.428" y="65.988" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="431" y="88.523" fill="#000" font-size="14" textLength="96.428">Nu xi omicron</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk9">
+<polygon points="83.291,103,79.195,94.043,83.238,98,87.195,93.958,83.291,103" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M82.913,48.488 C82.927,53.031,82.946,67.492,83,75.744 C83.054,83.996,83.198,94.291,83.238,98" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="85" y="80.657" fill="#000" font-size="13" textLength="70.668">tau upsilon</text>
+</g>
+</g>
+</svg>

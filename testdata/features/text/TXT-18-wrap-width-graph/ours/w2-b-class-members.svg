@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:212px;height:118px;background:#FFF;" width="212px" height="118px" viewBox="0 0 212 118" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="K" id="ent0001" data-source-line="69">
+<rect x="6" y="12" width="112.994" height="89.598" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="25.422" cy="32.311" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M30.746,37.963 Q28.962,38.76,26.488,38.76 Q23.467,38.76,21.782,37.059 Q20.097,35.357,20.097,32.311 Q20.097,29.206,21.794,27.533 Q23.492,25.861,26.638,25.861 Q28.646,25.861,30.63,26.334 L30.63,28.334 Q28.381,27.546,26.862,27.546 Q24.919,27.546,23.865,28.779 Q22.811,30.011,22.811,32.277 Q22.811,34.502,23.944,35.747 Q25.077,36.992,27.094,36.992 Q28.904,36.992,30.746,36.079 Z" fill="#000"/>
+<text x="39.63" y="28.602" fill="#000" font-size="12" textLength="70.939" font-style="italic">«ster otype»</text>
+<text x="38.626" y="44.668" fill="#000" font-size="14" textLength="38.938">Alpha</text>
+<text x="77.564" y="44.668" fill="#000" font-size="14"> </text>
+<text x="81.994" y="44.668" fill="#000" font-size="14" textLength="29.579">beta</text>
+<line x1="7" y1="52.621" x2="117.994" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="70.156" fill="#000" font-size="14" textLength="29.853">field</text>
+<text x="41.853" y="70.156" fill="#000" font-size="14"> </text>
+<text x="46.282" y="70.156" fill="#000" font-size="14" textLength="25.088">one</text>
+<text x="71.37" y="70.156" fill="#000" font-size="14"> </text>
+<text x="75.8" y="70.156" fill="#000" font-size="14" textLength="24.623">two</text>
+<line x1="7" y1="77.109" x2="117.994" y2="77.109" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="94.645" fill="#000" font-size="14" textLength="52.206">method</text>
+<text x="64.206" y="94.645" fill="#000" font-size="14"> </text>
+<text x="68.636" y="94.645" fill="#000" font-size="14" textLength="44.358">three()</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0001" data-link-type="dependency" id="lnk2">
+<polygon points="118.994,65.799,127.994,61.799,123.994,65.799,127.994,69.799,118.994,65.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M118.994,47.799 C143.394,47.799,143.394,65.799,123.994,65.799" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="139.294" y="61.712" fill="#000" font-size="13" textLength="22.407">self</text>
+<text x="161.701" y="61.712" fill="#000" font-size="13"> </text>
+<text x="165.815" y="61.712" fill="#000" font-size="13" textLength="30.12">label</text>
+</g>
+</g>
+</svg>

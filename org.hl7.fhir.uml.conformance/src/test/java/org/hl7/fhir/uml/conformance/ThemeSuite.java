@@ -42,7 +42,7 @@ public final class ThemeSuite {
    * compared too but are not snapshotted until their renderers take the theme layer (decision 1100).
    */
   public static final List<String> IMPLEMENTED = List.of("THM-01-sequence", "THM-02-class", "THM-03-activity",
-      "THM-03-activity-plain-margins", "THM-06-mindmap", "THM-07-file-and-errors");
+      "THM-03-activity-plain-margins", "THM-06-mindmap", "THM-07-file-and-errors", "THM-11-legend-frame");
 
   private ThemeSuite() {
   }

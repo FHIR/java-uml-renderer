@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.conformance;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -71,7 +72,7 @@ class DescriptionSuiteTest {
    * (spec 16.9).
    */
   @ParameterizedTest
-  @CsvSource({ "description, 16, 15, 14", "preproc, 35, 27, 34" })
+  @CsvSource({ "description, 18, 16, 17", "preproc, 35, 31, 34" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);
@@ -106,5 +107,34 @@ class DescriptionSuiteTest {
     List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
         .filter(r -> !r.endsWith("dropped T3")).filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
+  }
+
+  /**
+   * The probes that stay open on purpose (decision 1342, features.md CMP-09 and CMP-16): they are recorded as gaps, so
+   * a change that closes one fails here and asks for the floors above and the features row to be tightened, and a change
+   * that makes the supported part worse fails too.
+   */
+  @Test
+  void deferredDescriptionBlocksStayRecordedGaps() throws IOException {
+    Path root = repoRoot().resolve("testdata/features/description");
+    Path ours = OUT.resolve("ours-features-description-gaps");
+    SequenceSuite.deleteTree(ours);
+    DescriptionSuite.renderCases(root, ours);
+    SuiteRunner.Run run = SequenceSuite.compare("features-description-gaps", root, ours, OUT, false);
+    boolean seen = false;
+    for (var r : run.results()) {
+      if (r.id.equals("CMP-09-port-class-mixing")) {
+        // ports of a class-mixed component are not drawn: no tier passes
+        seen = true;
+        assertFalse(r.t0() || r.t1() || r.t2(), "CMP-09 class-mixing now passes a tier: update the floors and features.md");
+      }
+      if (r.id.equals("CMP-16-archimate-library")) {
+        // the library probe: T0 and T2 pass, T1 fails on CMP-16/i, a grouping nested in a library group (decision 1342)
+        assertTrue(r.t0(), "CMP-16 library T0");
+        assertTrue(r.t2(), "CMP-16 library T2");
+        assertFalse(r.t1(), "CMP-16 library now passes T1: update the floors and features.md");
+      }
+    }
+    assertTrue(seen, "CMP-09-port-class-mixing not found");
   }
 }

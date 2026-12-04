@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:105px;height:120px;background:#FFF;" width="105px" height="120px" viewBox="0 0 105 120" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="K" id="ent0001" data-source-line="95">
+<rect x="6" y="12" width="82.333" height="91.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="49.977" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,55.629 Q24.54,56.426,22.067,56.426 Q19.045,56.426,17.36,54.725 Q15.675,53.023,15.675,49.977 Q15.675,46.872,17.373,45.199 Q19.07,43.527,22.216,43.527 Q24.225,43.527,26.209,44 L26.209,46 Q23.959,45.212,22.44,45.212 Q20.498,45.212,19.444,46.445 Q18.389,47.677,18.389,49.943 Q18.389,52.168,19.522,53.413 Q20.656,54.658,22.673,54.658 Q24.482,54.658,26.325,53.745 Z" fill="#000"/>
+<text x="40.698" y="30.535" fill="#000" font-size="14" textLength="38.938">Alpha</text>
+<text x="45.377" y="47.023" fill="#000" font-size="14" textLength="29.579">beta</text>
+<text x="35" y="63.512" fill="#000" font-size="14" textLength="50.333">gamma</text>
+<text x="43.354" y="80" fill="#000" font-size="14" textLength="33.626">delta</text>
+<line x1="7" y1="87.953" x2="87.333" y2="87.953" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="95.953" x2="87.333" y2="95.953" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

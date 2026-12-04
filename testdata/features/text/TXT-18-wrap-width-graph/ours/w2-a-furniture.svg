@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:194px;height:203px;background:#FFF;" width="194px" height="203px" viewBox="0 0 194 203" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="header" data-source-line="55">
+<text x="123.528" y="9.668" fill="#888" font-size="10" textLength="63.472">Delta epsilon</text>
+</g>
+<g class="title" data-source-line="54">
+<text x="25.988" y="36.313" fill="#000" font-size="14" textLength="135.023" font-weight="700">Alpha beta gamma</text>
+</g>
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="60">
+<rect x="6" y="64.266" width="42.9" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="87.801" fill="#000" font-size="14">A</text>
+<text x="25.659" y="87.801" fill="#000" font-size="14"> </text>
+<text x="30.089" y="87.801" fill="#000" font-size="14">b</text>
+</g>
+<g class="entity" data-qualified-name="N" id="ent0002" data-source-line="61">
+<path d="M67,62.266 L67,102.887 L177.54,102.887 L177.54,72.266 L167.54,62.266 L67,62.266" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M167.54,62.266 L167.54,72.266 L177.54,72.266 L167.54,62.266" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="73" y="79.834" fill="#000" font-size="13" textLength="17.672">Nu</text>
+<text x="90.672" y="79.834" fill="#000" font-size="13"> </text>
+<text x="94.785" y="79.834" fill="#000" font-size="13" textLength="11.73">xi</text>
+<text x="106.516" y="79.834" fill="#000" font-size="13"> </text>
+<text x="110.629" y="79.834" fill="#000" font-size="13" textLength="51.911">omicron</text>
+<text x="73" y="95.145" fill="#000" font-size="13" textLength="10.943">Pi</text>
+<text x="83.943" y="95.145" fill="#000" font-size="13"> </text>
+<text x="88.057" y="95.145" fill="#000" font-size="13" textLength="21.373">rho</text>
+</g>
+<g class="legend" data-source-line="58">
+<rect x="26.977" y="125.266" width="133.047" height="26.488" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="31.977" y="143.801" fill="#000" font-size="14" textLength="123.047">Kappa lambda mu</text>
+</g>
+<g class="caption" data-source-line="57">
+<text x="59.324" y="179.289" fill="#000" font-size="14" textLength="68.353">Theta iota</text>
+</g>
+<g class="footer" data-source-line="56">
+<text x="74.062" y="193.91" fill="#888" font-size="10" textLength="38.877">Zeta eta</text>
+</g>
+</g>
+</svg>

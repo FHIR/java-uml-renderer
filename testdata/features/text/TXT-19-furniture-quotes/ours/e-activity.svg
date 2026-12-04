@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:90px;height:258px;background:#FFF;" width="90px" height="258px" viewBox="0 0 90 258" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="header" data-source-line="30">
+<text x="43.119" y="19.668" fill="#888" font-size="10" textLength="35.669">Head Q</text>
+</g>
+<g class="title" data-source-line="32">
+<text x="20" y="46.313" fill="#000" font-size="14" textLength="48.788" font-weight="700">Title Q</text>
+</g>
+<ellipse cx="43.208" cy="75.266" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="29.894" y="105.266" width="26.627" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="39.894" y="126.867" fill="#000" font-size="12">a</text>
+<ellipse cx="43.208" cy="170.398" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="43.208" cy="170.398" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="43.208" y1="85.266" x2="43.208" y2="105.266" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="39.208,95.266,43.208,105.266,47.208,95.266,43.208,99.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="43.208" y1="139.398" x2="43.208" y2="159.398" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="39.208,149.398,43.208,159.398,47.208,149.398,43.208,153.398" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<g class="caption" data-source-line="33">
+<text x="23.626" y="234.801" fill="#000" font-size="14" textLength="41.535">Cap Q</text>
+</g>
+<g class="footer" data-source-line="31">
+<text x="28.234" y="249.422" fill="#888" font-size="10" textLength="32.319">Foot Q</text>
+</g>
+</g>
+</svg>

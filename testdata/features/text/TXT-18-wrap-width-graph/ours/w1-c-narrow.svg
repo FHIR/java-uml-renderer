@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:411px;height:316px;background:#FFF;" width="411px" height="316px" viewBox="0 0 411 316" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Kappa lambda mu nu xi omicron" id="ent0004" data-source-line="26">
+<path d="M277.5,12 L337.521,12 A3.75,3.75,0,0,1,340.021,14.5 L347.021,34.488 L400.5,34.488 A2.5,2.5,0,0,1,403,36.988 L403,214.5 A2.5,2.5,0,0,1,400.5,217 L277.5,217 A2.5,2.5,0,0,1,275,214.5 L275,14.5 A2.5,2.5,0,0,1,277.5,12" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="275" y1="34.488" x2="347.021" y2="34.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="286.034" y="27.535" fill="#000" font-size="14" textLength="44.953" font-weight="700">Kappa</text>
+<text x="281.939" y="44.023" fill="#000" font-size="14" textLength="53.143" font-weight="700">lambda</text>
+<text x="285.624" y="60.512" fill="#000" font-size="14" textLength="22.771" font-weight="700">mu</text>
+<text x="308.395" y="60.512" fill="#000" font-size="14" font-weight="700"> </text>
+<text x="313.009" y="60.512" fill="#000" font-size="14" textLength="18.389" font-weight="700">nu</text>
+<text x="302.099" y="77" fill="#000" font-size="14" textLength="12.824" font-weight="700">xi</text>
+<text x="279" y="93.488" fill="#000" font-size="14" textLength="59.021" font-weight="700">omicron</text>
+</g>
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="23">
+<rect x="23" y="12" width="70.333" height="102.441" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="33" y="35.535" fill="#000" font-size="14" textLength="38.938">Alpha</text>
+<text x="33" y="52.023" fill="#000" font-size="14" textLength="29.579">beta</text>
+<text x="33" y="68.512" fill="#000" font-size="14" textLength="50.333">gamma</text>
+<text x="33" y="85" fill="#000" font-size="14" textLength="33.626">delta</text>
+<text x="33" y="101.488" fill="#000" font-size="14" textLength="49.13">epsilon</text>
+</g>
+<g class="entity" data-qualified-name="U" id="ent0002" data-source-line="24">
+<ellipse cx="57.926" cy="257.389" rx="51.926" ry="42.389" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="30.931" y="237.4" fill="#000" font-size="14" textLength="35.301">Delta</text>
+<text x="30.931" y="253.889" fill="#000" font-size="14" textLength="49.13">epsilon</text>
+<text x="30.931" y="270.377" fill="#000" font-size="14" textLength="28.793">zeta</text>
+<text x="59.724" y="270.377" fill="#000" font-size="14"> </text>
+<text x="64.154" y="270.377" fill="#000" font-size="14" textLength="20.768">eta</text>
+<text x="30.931" y="286.865" fill="#000" font-size="14" textLength="34.692">theta</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0003" data-source-line="25">
+<ellipse cx="226.839" cy="60" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M226.839,68 L226.839,95 M213.839,76 L239.839,76 M226.839,95 L213.839,110 M226.839,95 L239.839,110" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="197" y="125.035" fill="#000" font-size="14" textLength="20.556">Eta</text>
+<text x="217.556" y="125.035" fill="#000" font-size="14"> </text>
+<text x="221.985" y="125.035" fill="#000" font-size="14" textLength="34.692">theta</text>
+<text x="197" y="141.523" fill="#000" font-size="14" textLength="25.614">iota</text>
+<text x="197" y="158.012" fill="#000" font-size="14" textLength="41.269">kappa</text>
+<text x="197" y="174.5" fill="#000" font-size="14" textLength="50.203">lambda</text>
+</g>
+<g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="29">
+<path d="M112,20 L112,59.221 L93.133,63.221 L112,67.221 L112,106.553 L179.446,106.553 L179.446,30 L169.446,20 L112,20" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M169.446,20 L169.446,30 L179.446,30 L169.446,20" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="118" y="37.568" fill="#000" font-size="13" textLength="10.943">Pi</text>
+<text x="128.943" y="37.568" fill="#000" font-size="13"> </text>
+<text x="133.057" y="37.568" fill="#000" font-size="13" textLength="21.373">rho</text>
+<text x="118" y="52.879" fill="#000" font-size="13" textLength="37.807">sigma</text>
+<text x="118" y="68.189" fill="#000" font-size="13" textLength="20.109">tau</text>
+<text x="118" y="83.5" fill="#000" font-size="13" textLength="46.446">upsilon</text>
+<text x="118" y="98.811" fill="#000" font-size="13" textLength="20.008">phi</text>
+</g>
+<g class="entity" data-qualified-name="Kappa lambda mu nu xi omicron.C" id="ent0005" data-source-line="27">
+<rect x="291" y="120.941" width="95.904" height="79.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="366.904" y="125.941" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="364.904" y="127.941" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="364.904" y="131.941" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="306" y="154.477" fill="#000" font-size="14" textLength="19.031">Nu</text>
+<text x="325.031" y="154.477" fill="#000" font-size="14"> </text>
+<text x="329.461" y="154.477" fill="#000" font-size="14" textLength="12.633">xi</text>
+<text x="306" y="170.965" fill="#000" font-size="14" textLength="55.904">omicron</text>
+<text x="306" y="187.453" fill="#000" font-size="14" textLength="12.858">pi</text>
+<text x="318.858" y="187.453" fill="#000" font-size="14"> </text>
+<text x="323.288" y="187.453" fill="#000" font-size="14" textLength="23.017">rho</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk9">
+<polygon points="57.96,215,53.967,205.997,57.964,210,61.967,206.003,57.96,215" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M58.082,114.441 C58.069,122.821,58.02,148.794,58,164.721 C57.98,180.647,57.97,202.453,57.964,210" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="60" y="146.668" fill="#000" font-size="13" textLength="20.109">tau</text>
+<text x="60" y="161.979" fill="#000" font-size="13" textLength="46.446">upsilon</text>
+<text x="60" y="177.289" fill="#000" font-size="13" textLength="18.484">chi</text>
+<text x="78.484" y="177.289" fill="#000" font-size="13"> </text>
+<text x="82.598" y="177.289" fill="#000" font-size="13" textLength="18.567">psi</text>
+<text x="60" y="192.6" fill="#000" font-size="13" textLength="42.65">omega</text>
+</g>
+</g>
+</svg>

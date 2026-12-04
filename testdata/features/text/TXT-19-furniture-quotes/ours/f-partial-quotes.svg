@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:64px;height:102px;background:#FFF;" width="64px" height="102px" viewBox="0 0 64 102" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="header" data-source-line="39">
+<text x="17.596" y="9.668" fill="#888" font-size="10" textLength="39.404">"Head Q</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="40">
+<rect x="6" y="24.777" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="40.777" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,46.43 Q24.54,47.227,22.067,47.227 Q19.045,47.227,17.36,45.525 Q15.675,43.823,15.675,40.777 Q15.675,37.673,17.373,36 Q19.07,34.327,22.216,34.327 Q24.225,34.327,26.209,34.8 L26.209,36.801 Q23.959,36.012,22.44,36.012 Q20.498,36.012,19.444,37.245 Q18.389,38.478,18.389,40.744 Q18.389,42.968,19.522,44.214 Q20.656,45.459,22.673,45.459 Q24.482,45.459,26.325,44.546 Z" fill="#000"/>
+<text x="35" y="46.068" fill="#000" font-size="14">A</text>
+<line x1="7" y1="56.777" x2="46.659" y2="56.777" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="64.777" x2="46.659" y2="64.777" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="footer" data-source-line="40">
+<text x="10.473" y="93.445" fill="#888" font-size="10" textLength="36.055">Foot Q"</text>
+</g>
+</g>
+</svg>

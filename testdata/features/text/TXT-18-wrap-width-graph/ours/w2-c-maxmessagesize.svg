@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:173px;height:150px;background:#FFF;" width="173px" height="150px" viewBox="0 0 173 150" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="R" id="ent0001" data-source-line="77">
+<rect x="24" y="12" width="92.946" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="34" y="35.535" fill="#000" font-size="14" textLength="72.946">Alpha beta</text>
+</g>
+<g class="entity" data-qualified-name="U" id="ent0002" data-source-line="78">
+<ellipse cx="70.157" cy="118.231" rx="64.157" ry="15.231" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="25.269" y="122.975" fill="#000" font-size="14" textLength="89.776">Gamma delta</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="70.101,103,66.068,94.015,70.082,98,74.068,93.985,70.101,103" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M70.283,48.488 C70.236,53.031,70.033,67.492,70,75.744 C69.967,83.996,70.069,94.291,70.082,98" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="72" y="80.657" fill="#000" font-size="13" textLength="30.12">label</text>
+<text x="102.12" y="80.657" fill="#000" font-size="13"> </text>
+<text x="106.233" y="80.657" fill="#000" font-size="13" textLength="23.296">one</text>
+<text x="129.529" y="80.657" fill="#000" font-size="13"> </text>
+<text x="133.642" y="80.657" fill="#000" font-size="13" textLength="22.864">two</text>
+</g>
+</g>
+</svg>
