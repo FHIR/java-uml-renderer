@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:368px;height:202px;background:#FFF;" width="368px" height="202px" viewBox="0 0 368 202" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="674">
+<text x="15" y="23.535" fill="#000" font-size="14" textLength="331.57" font-weight="700">A title that is considerably wider than the box</text>
+</g>
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="674">
+<rect x="129.785" y="49.488" width="98.374" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="129.785" y1="75.977" x2="228.159" y2="75.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="139.785" y="68.023" fill="#000" font-size="14" textLength="78.374">Hello World</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="675">
+<rect x="153.785" y="135.488" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="153.785" y1="161.977" x2="203.785" y2="161.977" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="174.759" y="154.023" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="178.785,135.488,174.785,126.488,178.785,130.488,182.785,126.488,178.785,135.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M178.863,99.488 C178.85,102.488,178.798,112.322,178.785,117.488 C178.772,122.655,178.785,128.322,178.785,130.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

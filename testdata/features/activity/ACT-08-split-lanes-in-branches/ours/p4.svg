@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:266px;height:120px;background:#FFF;" width="266px" height="120px" viewBox="0 0 266 120" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<line x1="20" y1="17.297" x2="20" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="104.06" y="64.996" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="114.06" y="86.598" fill="#000" font-size="12">A</text>
+<line x1="113.182" y1="17.297" x2="113.182" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="222.634" y="64.996" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="232.634" y="86.598" fill="#000" font-size="12">B</text>
+<line x1="176.979" y1="17.297" x2="176.979" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="237.771" y1="17.297" x2="237.771" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
+<text x="118.182" y="34.699" fill="#000" font-size="18" textLength="53.798">Server</text>
+<text x="181.979" y="34.699" fill="#000" font-size="18" textLength="50.792">Client</text>
+<line x1="40.14" y1="43.496" x2="95.73" y2="43.496" style="stroke:#181818;stroke-width:1.5;"/>
+<line x1="40.14" y1="44.996" x2="40.14" y2="64.996" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="36.14,54.996,40.14,64.996,44.14,54.996,40.14,58.996" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="95.73" y1="44.996" x2="95.73" y2="64.996" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="91.73,54.996,95.73,64.996,99.73,54.996,95.73,58.996" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

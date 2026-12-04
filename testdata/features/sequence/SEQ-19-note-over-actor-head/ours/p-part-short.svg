@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:681px;height:280px;background:#FFF;" width="681px" height="280px" viewBox="0 0 681 280" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="ehr" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>ehr</title>
+<rect x="368.479" y="57.977" width="8" height="163.242" fill="#000" fill-opacity="0"/>
+<line x1="371.979" y1="57.977" x2="371.979" y2="221.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="ris" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>RIS
+(DSS / Order Filler / COW Fulfiller)</title>
+<rect x="519.413" y="57.977" width="8" height="163.242" fill="#000" fill-opacity="0"/>
+<line x1="522.913" y1="57.977" x2="522.913" y2="221.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="ehr" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="353.871" y="26.488" width="36.217" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="360.871" y="47.023" fill="#000" font-size="14" textLength="22.217">ehr</text>
+</g>
+<g class="participant participant-head" data-qualified-name="ris" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="400.088" y="10" width="245.649" height="46.977" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="512.7" y="30.535" fill="#000" font-size="14" textLength="20.426">RIS</text>
+<text x="407.088" y="47.023" fill="#000" font-size="14" textLength="231.649">(DSS / Order Filler / COW Fulfiller)</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="ehr" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="353.871" y="221.219" width="36.217" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="360.871" y="241.754" fill="#000" font-size="14" textLength="22.217">ehr</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="ris" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="400.088" y="221.219" width="245.649" height="46.977" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="512.7" y="241.754" fill="#000" font-size="14" textLength="20.426">RIS</text>
+<text x="407.088" y="258.242" fill="#000" font-size="14" textLength="231.649">(DSS / Order Filler / COW Fulfiller)</text>
+</g>
+<path d="M290.513,69.977 L344.089,69.977 L344.089,77.287 L334.089,87.287 L290.513,87.287 L290.513,69.977" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="290.513" y="69.977" width="371.224" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="305.513" y="83.547" fill="#000" font-size="13" font-weight="700">g</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="510.913,114.598,520.913,118.598,510.913,122.598,514.913,118.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="371.979" y1="118.598" x2="516.913" y2="118.598" style="stroke:#181818;stroke-width:1;"/>
+<text x="378.979" y="113.856" fill="#000" font-size="13">m</text>
+</g>
+<g>
+<title></title>
+<path d="M306.513,131.598 L306.513,156.598 L587.513,156.598 L587.513,141.598 L577.513,131.598 L306.513,131.598" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M577.513,131.598 L577.513,141.598 L587.513,141.598 L577.513,131.598" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="426.515" y="149.166" fill="#000" font-size="13" textLength="32.862">short</text>
+</g>
+<g>
+<title></title>
+<path d="M15,180.908 L15,205.908 L366,205.908 L366,190.908 L356,180.908 L15,180.908" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M356,180.908 L356,190.908 L366,190.908 L356,180.908" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="198.477" fill="#000" font-size="13" textLength="330.979">a note left of the first lane that is rather wide indeed</text>
+</g>
+</g>
+</svg>

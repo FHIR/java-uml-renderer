@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:64px;height:100px;background:#FFF;" width="64.968px" height="100px" viewBox="0 0 64 100" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Hello" id="ent0001" data-source-line="303">
+<rect x="5.732" y="7.643" width="47.631" height="29.61" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;" rx="1.592" ry="1.592"/>
+<rect x="40.625" y="10.828" width="9.554" height="6.369" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<rect x="39.351" y="12.102" width="2.548" height="1.274" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<rect x="39.351" y="14.65" width="2.548" height="1.274" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<text x="15.287" y="29.003" fill="#000" font-size="8.917" textLength="22.154">Hello</text>
+</g>
+<g class="entity" data-qualified-name="World" id="ent0002" data-source-line="303">
+<rect x="3.822" y="59.873" width="50.422" height="29.61" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;" rx="1.592" ry="1.592"/>
+<rect x="41.505" y="63.057" width="9.554" height="6.369" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<rect x="40.231" y="64.331" width="2.548" height="1.274" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<rect x="40.231" y="66.879" width="2.548" height="1.274" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.318;"/>
+<text x="13.376" y="81.233" fill="#000" font-size="8.917" textLength="24.945">World</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="29.184,59.873,26.695,54.115,29.217,56.688,31.79,54.166,29.184,59.873" fill="#181818" style="stroke:#181818;stroke-width:0.637;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M29.407,37.254 C29.389,39.139,29.331,45.324,29.299,48.563 C29.268,51.802,29.23,55.334,29.216,56.688" fill="none" style="stroke:#181818;stroke-width:0.637;"/>
+</g>
+</g>
+</svg>

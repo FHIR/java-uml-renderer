@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:300px;height:96px;background:#FFF;" width="300.662px" height="96.102px" viewBox="0 0 300 96" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="21.966" y="21.966" width="251.949" height="46.861" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.686;" rx="17.161" ry="17.161"/>
+<text x="35.695" y="51.623" fill="#000" font-size="16.475" textLength="224.491">A very long text that is wide</text>
+</g>
+</svg>

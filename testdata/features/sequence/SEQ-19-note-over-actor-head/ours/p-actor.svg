@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:759px;height:370px;background:#FFF;" width="759px" height="370px" viewBox="0 0 759 370" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="ehr" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>EHR / EMR
+(Order Placer / COW Placer)</title>
+<rect x="368.479" y="102.977" width="8" height="163.242" fill="#000" fill-opacity="0"/>
+<line x1="371.979" y1="102.977" x2="371.979" y2="266.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="ris" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>RIS
+(DSS / Order Filler / COW Fulfiller)</title>
+<rect x="597.345" y="102.977" width="8" height="163.242" fill="#000" fill-opacity="0"/>
+<line x1="600.845" y1="102.977" x2="600.845" y2="266.219" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="ehr" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="333.265" y="83.535" fill="#000" font-size="14" textLength="71.429">EHR / EMR</text>
+<text x="275.939" y="100.023" fill="#000" font-size="14" textLength="186.081">(Order Placer / COW Placer)</text>
+<ellipse cx="371.979" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M371.979,26.5 L371.979,53.5 M358.979,34.5 L384.979,34.5 M371.979,53.5 L358.979,68.5 M371.979,53.5 L384.979,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="ris" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="478.02" y="55" width="245.649" height="46.977" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="590.632" y="75.535" fill="#000" font-size="14" textLength="20.426">RIS</text>
+<text x="485.02" y="92.023" fill="#000" font-size="14" textLength="231.649">(DSS / Order Filler / COW Fulfiller)</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="ehr" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="333.265" y="279.754" fill="#000" font-size="14" textLength="71.429">EHR / EMR</text>
+<text x="275.939" y="296.242" fill="#000" font-size="14" textLength="186.081">(Order Placer / COW Placer)</text>
+<ellipse cx="371.979" cy="307.695" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M371.979,315.695 L371.979,342.695 M358.979,323.695 L384.979,323.695 M371.979,342.695 L358.979,357.695 M371.979,342.695 L384.979,357.695" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="ris" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="478.02" y="266.219" width="245.649" height="46.977" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="590.632" y="286.754" fill="#000" font-size="14" textLength="20.426">RIS</text>
+<text x="485.02" y="303.242" fill="#000" font-size="14" textLength="231.649">(DSS / Order Filler / COW Fulfiller)</text>
+</g>
+<path d="M251.547,114.977 L305.123,114.977 L305.123,122.287 L295.123,132.287 L251.547,132.287 L251.547,114.977" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="251.547" y="114.977" width="488.123" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="266.547" y="128.547" fill="#000" font-size="13" font-weight="700">g</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="588.845,159.598,598.845,163.598,588.845,167.598,592.845,163.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="371.979" y1="163.598" x2="594.845" y2="163.598" style="stroke:#181818;stroke-width:1;"/>
+<text x="378.979" y="158.856" fill="#000" font-size="13">m</text>
+</g>
+<g>
+<title></title>
+<path d="M267.547,176.598 L267.547,201.598 L704.547,201.598 L704.547,186.598 L694.547,176.598 L267.547,176.598" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M694.547,176.598 L694.547,186.598 L704.547,186.598 L694.547,176.598" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="465.481" y="194.166" fill="#000" font-size="13" textLength="32.862">short</text>
+</g>
+<g>
+<title></title>
+<path d="M15,225.908 L15,250.908 L366,250.908 L366,235.908 L356,225.908 L15,225.908" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M356,225.908 L356,235.908 L366,235.908 L356,225.908" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="243.477" fill="#000" font-size="13" textLength="330.979">a note left of the first lane that is rather wide indeed</text>
+</g>
+</g>
+</svg>

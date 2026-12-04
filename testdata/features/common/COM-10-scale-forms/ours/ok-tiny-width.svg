@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:1px;height:1px;background:#FFF;" width="1px" height="1.355px" viewBox="0 0 1 1" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="47">
+<rect x="0.05" y="0.099" width="0.813" height="0.413" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.004;" rx="0.103" ry="0.103"/>
+<line x1="0.05" y1="0.318" x2="0.863" y2="0.318" style="stroke:#181818;stroke-width:0.004;"/>
+<text x="0.132" y="0.252" fill="#000" font-size="0.116" textLength="0.648">Hello World</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="48">
+<rect x="0.248" y="0.81" width="0.413" height="0.413" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.004;" rx="0.103" ry="0.103"/>
+<line x1="0.248" y1="1.029" x2="0.661" y2="1.029" style="stroke:#181818;stroke-width:0.004;"/>
+<text x="0.421" y="0.963" fill="#000" font-size="0.116">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="0.455,0.81,0.421,0.736,0.455,0.769,0.488,0.736,0.455,0.81" fill="#181818" style="stroke:#181818;stroke-width:0.008;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M0.455,0.512 C0.455,0.537,0.455,0.618,0.455,0.661 C0.454,0.704,0.455,0.751,0.455,0.769" fill="none" style="stroke:#181818;stroke-width:0.008;"/>
+</g>
+</g>
+</svg>

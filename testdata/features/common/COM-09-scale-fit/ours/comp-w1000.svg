@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:408px;height:628px;background:#FFF;" width="408px" height="628px" viewBox="0 0 408 628" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Hello" id="ent0001" data-source-line="315">
+<rect x="36" y="48" width="299.125" height="185.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;" rx="10" ry="10"/>
+<rect x="255.125" y="68" width="60" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<rect x="247.125" y="76" width="16" height="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<rect x="247.125" y="92" width="16" height="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<text x="96" y="182.141" fill="#000" font-size="56" textLength="139.125">Hello</text>
+</g>
+<g class="entity" data-qualified-name="World" id="ent0002" data-source-line="315">
+<rect x="24" y="376" width="316.652" height="185.953" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;" rx="10" ry="10"/>
+<rect x="260.652" y="396" width="60" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<rect x="252.652" y="404" width="16" height="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<rect x="252.652" y="420" width="16" height="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:2;"/>
+<text x="84" y="510.141" fill="#000" font-size="56" textLength="156.652">World</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="183.276,376,167.644,339.84,183.48,356,199.64,340.164,183.276,376" fill="#181818" style="stroke:#181818;stroke-width:4;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M184.677,233.953 C184.564,245.79,184.2,284.635,184,304.977 C183.8,325.318,183.566,347.497,183.479,356.001" fill="none" style="stroke:#181818;stroke-width:4;"/>
+</g>
+</g>
+</svg>

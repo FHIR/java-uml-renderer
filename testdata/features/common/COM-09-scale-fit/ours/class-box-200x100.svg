@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:49px;height:100px;background:#FFF;" width="49.375px" height="100px" viewBox="0 0 49 100" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Foo" id="ent0001" data-source-line="185">
+<rect x="3.75" y="7.5" width="35.441" height="30" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.313;" rx="1.563" ry="1.563"/>
+<ellipse cx="13.125" cy="17.5" rx="6.875" ry="6.875" fill="#ADD1B2" style="stroke:#181818;stroke-width:0.625;"/>
+<path d="M16.453,21.033 Q15.337,21.531,13.792,21.531 Q11.903,21.531,10.85,20.467 Q9.797,19.404,9.797,17.5 Q9.797,15.56,10.858,14.514 Q11.919,13.469,13.885,13.469 Q15.141,13.469,16.381,13.764 L16.381,15.015 Q14.974,14.522,14.025,14.522 Q12.811,14.522,12.153,15.293 Q11.493,16.063,11.493,17.479 Q11.493,18.869,12.201,19.648 Q12.91,20.426,14.171,20.426 Q15.301,20.426,16.453,19.856 Z" fill="#000"/>
+<text x="21.875" y="20.807" fill="#000" font-size="8.75" textLength="15.441">Foo</text>
+<line x1="4.375" y1="27.5" x2="38.566" y2="27.5" style="stroke:#181818;stroke-width:0.313;"/>
+<line x1="4.375" y1="32.5" x2="38.566" y2="32.5" style="stroke:#181818;stroke-width:0.313;"/>
+</g>
+<g class="entity" data-qualified-name="Bar" id="ent0002" data-source-line="186">
+<rect x="4.375" y="60" width="33.445" height="30" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.313;" rx="1.563" ry="1.563"/>
+<ellipse cx="13.75" cy="70" rx="6.875" ry="6.875" fill="#ADD1B2" style="stroke:#181818;stroke-width:0.625;"/>
+<path d="M17.078,73.533 Q15.962,74.031,14.417,74.031 Q12.528,74.031,11.475,72.968 Q10.422,71.904,10.422,70 Q10.422,68.06,11.483,67.014 Q12.544,65.969,14.51,65.969 Q15.766,65.969,17.006,66.264 L17.006,67.515 Q15.599,67.022,14.65,67.022 Q13.436,67.022,12.778,67.793 Q12.118,68.563,12.118,69.979 Q12.118,71.369,12.826,72.148 Q13.535,72.926,14.796,72.926 Q15.926,72.926,17.078,72.356 Z" fill="#000"/>
+<text x="22.5" y="73.307" fill="#000" font-size="8.75" textLength="13.445">Bar</text>
+<line x1="5" y1="80" x2="37.195" y2="80" style="stroke:#181818;stroke-width:0.313;"/>
+<line x1="5" y1="85" x2="37.195" y2="85" style="stroke:#181818;stroke-width:0.313;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="21.185,60,18.718,54.361,21.203,56.875,23.718,54.389,21.185,60" fill="#181818" style="stroke:#181818;stroke-width:0.625;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M21.344,37.5 C21.329,39.375,21.274,45.521,21.25,48.75 C21.226,51.979,21.211,55.521,21.203,56.875" fill="none" style="stroke:#181818;stroke-width:0.625;"/>
+</g>
+</g>
+</svg>

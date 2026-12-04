@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:89px;height:200px;background:#FFF;" width="89.401px" height="200px" viewBox="0 0 89 200" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="S" id="ent0001" data-source-line="494">
+<path d="M17.051,90.323 L63.134,90.323 A11.521,11.521,0,0,1,74.654,101.843 L74.654,114.736 L5.53,114.736 L5.53,101.843 A11.521,11.521,0,0,1,17.051,90.323" fill="#F1F1F1"/>
+<rect x="5.53" y="90.323" width="69.124" height="94.459" fill="none" style="stroke:#181818;stroke-width:0.461;" rx="11.521" ry="11.521"/>
+<line x1="5.53" y1="114.736" x2="74.654" y2="114.736" style="stroke:#181818;stroke-width:0.461;"/>
+<text x="36.617" y="107.406" fill="#000" font-size="12.903">S</text>
+<g class="entity" data-qualified-name="S.a" id="ent0002" data-source-line="495">
+<rect x="11.06" y="124.874" width="46.083" height="46.083" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.461;" rx="11.521" ry="11.521"/>
+<line x1="11.06" y1="149.287" x2="57.143" y2="149.287" style="stroke:#181818;stroke-width:0.461;"/>
+<text x="30.539" y="141.957" fill="#000" font-size="12.903">a</text>
+</g>
+</g>
+<g class="entity" data-qualified-name="x" id="ent0003" data-source-line="497">
+<rect x="16.59" y="11.06" width="46.083" height="46.083" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.461;" rx="11.521" ry="11.521"/>
+<line x1="16.59" y1="35.473" x2="62.673" y2="35.473" style="stroke:#181818;stroke-width:0.461;"/>
+<text x="35.675" y="28.143" fill="#000" font-size="12.903">x</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0001" data-link-type="dependency" id="lnk4">
+<polygon points="39.751,90.323,36.005,82.054,39.718,85.714,43.378,82.001,39.751,90.323" fill="#181818" style="stroke:#181818;stroke-width:0.922;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M39.631,57.143 C39.631,59.908,39.617,68.971,39.631,73.733 C39.646,78.495,39.703,83.717,39.718,85.714" fill="none" style="stroke:#181818;stroke-width:0.922;"/>
+</g>
+</g>
+</svg>

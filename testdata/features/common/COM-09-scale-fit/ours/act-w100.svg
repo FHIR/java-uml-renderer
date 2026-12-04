@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:100px;height:91px;background:#FFF;" width="100.246px" height="91.401px" viewBox="0 0 100 91" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="30.536" y="11.794" width="36.717" height="25.159" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.369;" rx="9.214" ry="9.214"/>
+<text x="37.907" y="27.716" fill="#000" font-size="8.845" textLength="21.975">Hello</text>
+<rect x="11.794" y="51.695" width="74.201" height="25.159" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.369;" rx="9.214" ry="9.214"/>
+<text x="19.165" y="67.618" fill="#000" font-size="8.845" textLength="59.459">There is more</text>
+<line x1="48.894" y1="36.953" x2="48.894" y2="51.695" style="stroke:#181818;stroke-width:0.737;"/>
+<polygon points="45.946,44.324,48.894,51.695,51.843,44.324,48.894,47.273" fill="#181818" style="stroke:#181818;stroke-width:0.737;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

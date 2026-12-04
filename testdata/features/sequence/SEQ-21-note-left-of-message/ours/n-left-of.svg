@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:418px;height:166px;background:#FFF;" width="418px" height="166px" viewBox="0 0 418 166" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="MA" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>MA</title>
+<rect x="245.767" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="249.267" y1="41.488" x2="249.267" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Provider" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>Provider</title>
+<rect x="308.475" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="311.975" y1="41.488" x2="311.975" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Payer" data-entity-uid="part3" id="part3-lifeline" data-source-line="2">
+<g>
+<title>Payer</title>
+<rect x="378.481" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="381.981" y1="41.488" x2="381.981" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="MA" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="231.408" y="10" width="35.718" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="238.408" y="30.535" fill="#000" font-size="14" textLength="21.718">MA</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Provider" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="277.125" y="10" width="69.699" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="284.125" y="30.535" fill="#000" font-size="14" textLength="55.699">Provider</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Payer" data-entity-uid="part3" id="part3-head" data-source-line="2">
+<rect x="356.825" y="10" width="50.313" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="363.825" y="30.535" fill="#000" font-size="14" textLength="36.313">Payer</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="MA" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="231.408" y="124.109" width="35.718" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="238.408" y="144.645" fill="#000" font-size="14" textLength="21.718">MA</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Provider" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="277.125" y="124.109" width="69.699" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="284.125" y="144.645" fill="#000" font-size="14" textLength="55.699">Provider</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Payer" data-entity-uid="part3" id="part3-tail" data-source-line="2">
+<rect x="356.825" y="124.109" width="50.313" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="363.825" y="144.645" fill="#000" font-size="14" textLength="36.313">Payer</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part3" id="msg1" data-source-line="2">
+<polygon points="369.981,66.799,379.981,70.799,369.981,74.799,373.981,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="311.975" y1="70.799" x2="375.981" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="318.975" y="66.057" fill="#000" font-size="13">m</text>
+</g>
+<g>
+<title></title>
+<path d="M15,83.799 L15,108.799 L306,108.799 L306,93.799 L296,83.799 L15,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M296,83.799 L296,93.799 L306,93.799 L296,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="101.367" fill="#000" font-size="13" textLength="270.975">a note text that is rather wide for the lanes</text>
+</g>
+</g>
+</svg>

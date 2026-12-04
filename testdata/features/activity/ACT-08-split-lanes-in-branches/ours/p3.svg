@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:741px;height:174px;background:#FFF;" width="741px" height="174px" viewBox="0 0 741 174" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<line x1="20" y1="17.297" x2="20" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="310.484" y="64.996" width="124.232" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="320.484" y="86.598" fill="#000" font-size="12" textLength="104.232">Implement Topics</text>
+<rect x="290.604" y="119.129" width="163.994" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="300.604" y="140.731" fill="#000" font-size="12" textLength="143.994">Subscription Negotiation</text>
+<line x1="375.213" y1="17.297" x2="375.213" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="671.768" y="64.996" width="112.092" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="681.768" y="86.598" fill="#000" font-size="12" textLength="92.092">Topic Discovery</text>
+<rect x="651.204" y="119.129" width="153.219" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="661.204" y="140.731" fill="#000" font-size="12" textLength="133.219">Request a Subscription</text>
+<line x1="549.207" y1="17.297" x2="549.207" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="712.426" y1="17.297" x2="712.426" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
+<text x="435.311" y="34.699" fill="#000" font-size="18" textLength="53.798">Server</text>
+<text x="605.42" y="34.699" fill="#000" font-size="18" textLength="50.792">Client</text>
+<line x1="107.997" y1="43.496" x2="294.604" y2="43.496" style="stroke:#181818;stroke-width:1.5;"/>
+<line x1="372.601" y1="99.129" x2="372.601" y2="119.129" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="368.601,109.129,372.601,119.129,376.601,109.129,372.601,113.129" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="727.813" y1="99.129" x2="727.813" y2="119.129" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="723.813,109.129,727.813,119.129,731.813,109.129,727.813,113.129" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

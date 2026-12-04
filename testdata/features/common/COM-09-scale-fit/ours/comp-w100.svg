@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:100px;height:153px;background:#FFF;" width="100px" height="153.922px" viewBox="0 0 100 153" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Hello" id="ent0001" data-source-line="287">
+<rect x="8.824" y="11.765" width="73.315" height="45.577" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;" rx="2.451" ry="2.451"/>
+<rect x="62.531" y="16.667" width="14.706" height="9.804" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<rect x="60.57" y="18.627" width="3.922" height="1.961" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<rect x="60.57" y="22.549" width="3.922" height="1.961" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<text x="23.529" y="44.642" fill="#000" font-size="13.725" textLength="34.099">Hello</text>
+</g>
+<g class="entity" data-qualified-name="World" id="ent0002" data-source-line="287">
+<rect x="5.882" y="92.157" width="77.611" height="45.577" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;" rx="2.451" ry="2.451"/>
+<rect x="63.885" y="97.059" width="14.706" height="9.804" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<rect x="61.925" y="99.02" width="3.922" height="1.961" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<rect x="61.925" y="102.941" width="3.922" height="1.961" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.49;"/>
+<text x="20.588" y="125.034" fill="#000" font-size="13.725" textLength="38.395">World</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="44.921,92.157,41.089,83.294,44.971,87.255,48.931,83.374,44.921,92.157" fill="#181818" style="stroke:#181818;stroke-width:0.98;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M45.264,57.341 C45.236,60.243,45.147,69.764,45.098,74.749 C45.049,79.735,44.992,85.171,44.97,87.255" fill="none" style="stroke:#181818;stroke-width:0.98;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:200px;height:160px;background:#FFF;" width="200px" height="160.976px" viewBox="0 0 200 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="S" id="ent0001" data-source-line="434">
+<path d="M105.488,4.878 L175,4.878 A15.244,15.244,0,0,1,190.244,20.122 L190.244,31.083 L90.244,31.083 L90.244,20.122 A15.244,15.244,0,0,1,105.488,4.878" fill="#F1F1F1"/>
+<rect x="90.244" y="4.878" width="100" height="126.829" fill="none" style="stroke:#181818;stroke-width:0.61;" rx="15.244" ry="15.244"/>
+<line x1="90.244" y1="31.083" x2="190.244" y2="31.083" style="stroke:#181818;stroke-width:0.61;"/>
+<text x="135.646" y="21.384" fill="#000" font-size="17.073">S</text>
+</g>
+<g class="entity" data-qualified-name="x" id="ent0003" data-source-line="437">
+<rect x="7.317" y="51.22" width="60.976" height="60.976" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.61;" rx="15.244" ry="15.244"/>
+<line x1="7.317" y1="83.522" x2="68.293" y2="83.522" style="stroke:#181818;stroke-width:0.61;"/>
+<text x="32.57" y="73.823" fill="#000" font-size="17.073">x</text>
+</g>
+<g class="entity" data-qualified-name="S.a" id="ent0002" data-source-line="435">
+<rect x="109.756" y="51.205" width="60.976" height="60.976" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.61;" rx="15.244" ry="15.244"/>
+<line x1="109.756" y1="83.508" x2="170.732" y2="83.508" style="stroke:#181818;stroke-width:0.61;"/>
+<text x="135.53" y="73.809" fill="#000" font-size="17.073">a</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="109.756,81.698,98.782,86.577,103.659,81.698,98.779,76.821,109.756,81.698" fill="#181818" style="stroke:#181818;stroke-width:1.22;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M68.293,81.703 C80.081,81.701,91.87,81.7,103.659,81.698" fill="none" style="stroke:#181818;stroke-width:1.22;"/>
+</g>
+</g>
+</svg>

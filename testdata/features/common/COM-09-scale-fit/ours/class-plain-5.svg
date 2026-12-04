@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:395px;height:800px;background:#FFF;" width="395px" height="800px" viewBox="0 0 395 800" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Foo" id="ent0001" data-source-line="195">
+<rect x="30" y="60" width="283.525" height="240" fill="#F1F1F1" style="stroke:#181818;stroke-width:2.5;" rx="12.5" ry="12.5"/>
+<ellipse cx="105" cy="140" rx="55" ry="55" fill="#ADD1B2" style="stroke:#181818;stroke-width:5;"/>
+<path d="M131.625,168.265 Q122.7,172.25,110.335,172.25 Q95.225,172.25,86.8,163.74 Q78.375,155.23,78.375,140 Q78.375,124.48,86.865,116.115 Q95.35,107.75,111.08,107.75 Q121.125,107.75,131.045,110.115 L131.045,120.12 Q119.795,116.175,112.2,116.175 Q102.49,116.175,97.22,122.34 Q91.945,128.505,91.945,139.835 Q91.945,150.955,97.61,157.185 Q103.28,163.41,113.365,163.41 Q122.41,163.41,131.625,158.845 Z" fill="#000"/>
+<text x="175" y="166.455" fill="#000" font-size="70" textLength="123.525">Foo</text>
+<line x1="35" y1="220" x2="308.525" y2="220" style="stroke:#181818;stroke-width:2.5;"/>
+<line x1="35" y1="260" x2="308.525" y2="260" style="stroke:#181818;stroke-width:2.5;"/>
+</g>
+<g class="entity" data-qualified-name="Bar" id="ent0002" data-source-line="196">
+<rect x="35" y="480" width="267.563" height="240" fill="#F1F1F1" style="stroke:#181818;stroke-width:2.5;" rx="12.5" ry="12.5"/>
+<ellipse cx="110" cy="560" rx="55" ry="55" fill="#ADD1B2" style="stroke:#181818;stroke-width:5;"/>
+<path d="M136.625,588.265 Q127.7,592.25,115.335,592.25 Q100.225,592.25,91.8,583.74 Q83.375,575.23,83.375,560 Q83.375,544.48,91.865,536.115 Q100.35,527.75,116.08,527.75 Q126.125,527.75,136.045,530.115 L136.045,540.12 Q124.795,536.175,117.2,536.175 Q107.49,536.175,102.22,542.34 Q96.945,548.505,96.945,559.835 Q96.945,570.955,102.61,577.185 Q108.28,583.41,118.365,583.41 Q127.41,583.41,136.625,578.845 Z" fill="#000"/>
+<text x="180" y="586.455" fill="#000" font-size="70" textLength="107.563">Bar</text>
+<line x1="40" y1="640" x2="297.563" y2="640" style="stroke:#181818;stroke-width:2.5;"/>
+<line x1="40" y1="680" x2="297.563" y2="680" style="stroke:#181818;stroke-width:2.5;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="169.48,480,149.74,434.885,169.625,455,189.74,435.115,169.48,480" fill="#181818" style="stroke:#181818;stroke-width:5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M170.755,300 C170.63,315,170.189,364.167,170,390 C169.811,415.833,169.686,444.167,169.623,455" fill="none" style="stroke:#181818;stroke-width:5;"/>
+</g>
+</g>
+</svg>

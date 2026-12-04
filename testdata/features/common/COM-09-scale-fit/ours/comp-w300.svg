@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:300px;height:461px;background:#FFF;" width="300px" height="461.765px" viewBox="0 0 300 461" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Hello" id="ent0001" data-source-line="295">
+<rect x="26.471" y="35.294" width="219.945" height="136.73" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;" rx="7.353" ry="7.353"/>
+<rect x="187.592" y="50" width="44.118" height="29.412" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<rect x="181.71" y="55.882" width="11.765" height="5.882" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<rect x="181.71" y="67.647" width="11.765" height="5.882" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<text x="70.588" y="133.927" fill="#000" font-size="41.176" textLength="102.298">Hello</text>
+</g>
+<g class="entity" data-qualified-name="World" id="ent0002" data-source-line="295">
+<rect x="17.647" y="276.471" width="232.833" height="136.73" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;" rx="7.353" ry="7.353"/>
+<rect x="191.656" y="291.176" width="44.118" height="29.412" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<rect x="185.774" y="297.059" width="11.765" height="5.882" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<rect x="185.774" y="308.824" width="11.765" height="5.882" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.471;"/>
+<text x="61.765" y="375.103" fill="#000" font-size="41.176" textLength="115.186">World</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="134.762,276.471,123.268,249.882,134.912,261.765,146.794,250.121,134.762,276.471" fill="#181818" style="stroke:#181818;stroke-width:2.941;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M135.792,172.024 C135.709,180.728,135.441,209.291,135.294,224.247 C135.147,239.204,134.975,255.512,134.911,261.765" fill="none" style="stroke:#181818;stroke-width:2.941;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:263px;height:242px;background:#FFF;" width="263px" height="242px" viewBox="0 0 263 242" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="11" width="71.595" height="216.84" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="28" y="23.568" fill="#000" font-size="13" textLength="47.595" font-weight="700">Level 1</text>
+<rect x="16" y="31.311" width="71.595" height="196.529" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="28" y="43.879" fill="#000" font-size="13" textLength="47.595" font-weight="700">Level 2</text>
+<rect x="16" y="51.621" width="71.595" height="176.219" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="28" y="64.189" fill="#000" font-size="13" textLength="47.595" font-weight="700">Level 3</text>
+<rect x="16" y="71.932" width="71.595" height="155.908" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="28" y="84.5" fill="#000" font-size="13" textLength="47.595" font-weight="700">Level 4</text>
+<rect x="16" y="92.242" width="71.595" height="135.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="28" y="104.811" fill="#000" font-size="13" textLength="47.595" font-weight="700">Level 5</text>
+<g class="participant-lifeline" data-qualified-name="P" data-entity-uid="part1" id="part1-lifeline" data-source-line="6">
+<g>
+<title>P</title>
+<rect x="48.297" y="143.041" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="51.797" y1="143.041" x2="51.797" y2="190.352" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Q" data-entity-uid="part2" id="part2-lifeline" data-source-line="12">
+<g>
+<title>Q</title>
+<rect x="236.246" y="143.041" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="239.746" y1="143.041" x2="239.746" y2="190.352" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="P" data-entity-uid="part1" id="part1-head" data-source-line="6">
+<rect x="40.928" y="111.553" width="21.738" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="47.928" y="132.088" fill="#000" font-size="14">P</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Q" data-entity-uid="part2" id="part2-head" data-source-line="12">
+<rect x="227.308" y="111.553" width="24.876" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="234.308" y="132.088" fill="#000" font-size="14">Q</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="P" data-entity-uid="part1" id="part1-tail" data-source-line="6">
+<rect x="40.928" y="190.352" width="21.738" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="47.928" y="210.887" fill="#000" font-size="14">P</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Q" data-entity-uid="part2" id="part2-tail" data-source-line="12">
+<rect x="227.308" y="190.352" width="24.876" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="234.308" y="210.887" fill="#000" font-size="14">Q</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="13">
+<polygon points="227.746,168.352,237.746,172.352,227.746,176.352,231.746,172.352" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="51.797" y1="172.352" x2="233.746" y2="172.352" style="stroke:#181818;stroke-width:1;"/>
+<text x="58.797" y="167.61" fill="#000" font-size="13" textLength="11.826">hi</text>
+</g>
+</g>
+</svg>

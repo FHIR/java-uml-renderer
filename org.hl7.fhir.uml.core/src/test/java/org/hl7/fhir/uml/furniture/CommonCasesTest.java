@@ -93,7 +93,10 @@ class CommonCasesTest {
     Assumptions.assumeTrue(Files.isDirectory(ROOT), "testdata/features/common not present");
     List<Path> dirs;
     try (Stream<Path> s = Files.list(ROOT)) {
-      dirs = s.filter(d -> Files.isRegularFile(d.resolve("case.puml"))).sorted().toList();
+      // a directory without expected.properties is an oracle probe (COM-09, COM-10, LAY-32 ..): it is scored by
+      // CommonProbesSuiteTest in the conformance module against stored official output, not by this paper test
+      dirs = s.filter(d -> Files.isRegularFile(d.resolve("case.puml"))
+          && Files.isRegularFile(d.resolve("expected.properties"))).sorted().toList();
     }
     assertFalse(dirs.isEmpty());
     List<DynamicTest> tests = new ArrayList<>();
