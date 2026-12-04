@@ -81,7 +81,7 @@ final class DescriptionLook {
       fill = r.userFill(p + "backgroundcolor", s).map(ClassLook::paint).orElse(null);
     }
     if (fill == null) {
-      fill = DEFAULT_FILL;
+      fill = r.userFill("rootbackgroundcolor", Selector.NONE).map(ClassLook::paint).orElse(DEFAULT_FILL);
     }
     Paint line = inline.line();
     if (line == null && r.userSets(p + "bordercolor", s)) {
@@ -233,11 +233,12 @@ final class DescriptionLook {
     }
     String p = prefix(group(e));
     Selector s = selector(e.stereotypes());
+    Paint rootFill = r.userFill("rootbackgroundcolor", Selector.NONE).map(ClassLook::paint).orElse(Paint.NONE);
     if (group(e) == e.kind()) {
-      return r.userFill(p + "backgroundcolor", s).map(ClassLook::paint).orElse(Paint.NONE);
+      return r.userFill(p + "backgroundcolor", s).map(ClassLook::paint).orElse(rootFill);
     }
     Paint own = userColour(e, "backgroundcolor", s);
-    return own != null ? own : Paint.NONE;
+    return own != null ? own : rootFill;
   }
 
   FontSpec containerFont(Element e) {

@@ -103,6 +103,8 @@ final class DescriptionScene {
   private final java.util.Set<String> spriteStereotype = new HashSet<>();
   /** Elements whose stereotype row is laid out but not drawn: an ArchiMate icon stands for it. */
   private final java.util.Set<String> hiddenStereotype = new HashSet<>();
+  /** Elements whose stereotype row is an ArchiMate icon. */
+  private final java.util.Set<String> archimateIcon = new HashSet<>();
   /** {@code url of X is [[...]]} lines: the link text by element name. */
   private final Map<String, String> urls = new HashMap<>();
 
@@ -355,14 +357,31 @@ final class DescriptionScene {
     }
     StringBuilder sb = new StringBuilder();
     StringBuilder all = new StringBuilder();
+    String icon = null;
     for (String st : e.stereotypes()) {
       all.append(all.length() > 0 ? "\n" : "").append('«').append(st).append('»');
       // an ArchiMate element shows the icon of a stereotype the library knows, not its name (corpus RIVO-Noord
       // Functionaliteiten); one it does not know is written (CMP-16/b: implementation-work-package)
       if (e.kind() == ElementKind.ARCHIMATE && org.hl7.fhir.uml.text.SpriteSet.hasArchimate(st)) {
+        if (icon == null) {
+          icon = st;
+        }
         continue;
       }
       sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+    }
+    if (sb.length() == 0 && icon != null) {
+      // the icon is a 20 x 20 row of its own (description.md 15.1)
+      org.hl7.fhir.uml.text.Sprite sp = org.hl7.fhir.uml.text.SpriteSet.archimate(icon);
+      if (sp != null) {
+        org.hl7.fhir.uml.text.TextStyle style = org.hl7.fhir.uml.text.TextStyle.PLAIN
+            .withColor(org.hl7.fhir.uml.style.Color.rgb(0, 0, 0))
+            .withIcon(new org.hl7.fhir.uml.text.TextStyle.Icon("archimate/" + icon, 13 / f.size(), sp, null));
+        org.hl7.fhir.uml.text.RichText rt = new org.hl7.fhir.uml.text.RichText(List.of(
+            new org.hl7.fhir.uml.text.RichText.Line(List.of(new org.hl7.fhir.uml.text.Run("", style)), Align.CENTER)));
+        archimateIcon.add(e.id());
+        return TextBlockLayout.layout(rt, m, org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
+      }
     }
     if (sb.length() == 0) {
       // the icon replaces the name but the row keeps its size (PRE-11-archimate-corpus-form: official box 112 x 43.7)
@@ -407,10 +426,18 @@ final class DescriptionScene {
           m, opts);
     }
     TextLayout stereo = stereotypeLayout(e);
-    double w = Math.max(name.width(), stereo == null ? 0 : stereo.width());
+    // an ArchiMate icon is a 20 wide row
+    double stereoW = stereo == null ? 0 : archimateIcon.contains(e.id()) ? 20 : stereo.width();
+    double w = Math.max(name.width(), stereoW);
     double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
     if (minW > 0 && (e.kind() == ElementKind.AGENT || e.kind() == ElementKind.RECTANGLE)) {
       w = Math.max(w, minW);
+    }
+    // a style rule's MinimumWidth (the ArchiMate library's element rule, 120) is the least width of a label block
+    double styleMin = look.resolver().number("defaultminimumwidth", Selector.NONE).orElse(0);
+    if (styleMin > 0 && (e.kind() == ElementKind.AGENT || e.kind() == ElementKind.RECTANGLE
+        || e.kind() == ElementKind.ARCHIMATE)) {
+      w = Math.max(w, styleMin);
     }
     double h = name.height() + (stereo == null ? 0 : stereo.height());
     return new Label(stereo, name, w, h);
@@ -488,7 +515,7 @@ final class DescriptionScene {
 
   private Leaf leaf(Element e) {
     Label lb = label(e);
-    ShapeStyle st = look.shape(e, lb.stereo() != null && !spriteStereotype.contains(e.id()));
+    ShapeStyle st = look.shape(e, lb.stereo() != null && !spriteStereotype.contains(e.id()) && !archimateIcon.contains(e.id()));
     Shape s = Shapes.entity(shapeKind(e.kind()), lb.width(), lb.height(), st);
     if (e.kind() == ElementKind.PACKAGE) {
       // an empty package without braces: the tab holds the (bold) alias, the quoted label is the body text
@@ -674,7 +701,14 @@ final class DescriptionScene {
     return node(id);
   }
 
-  private TextLayout labelOf(String text) {
+  private TextLayout labelOf(String text0) {
+    // a label of two quotes (the ArchiMate library's default) is a blank label: one no-break space that takes room
+    String text = text0.strip().equals("\"\"") ? "\u00A0" : text0;
+    // skinparam maxMessageSize writes the link labels, and only them, word by word without breaking them (defaults.md 10)
+    double mm = cl.resolver().number("maxmessagesize", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+    if (mm > 0 && org.hl7.fhir.uml.text.WrapContext.current() <= 0) {
+      return org.hl7.fhir.uml.text.WrapContext.with(org.hl7.fhir.uml.text.WrapContext.NEVER_BREAK, () -> LinkDrawing.labelLayout(norm(text), cl, m, Align.LEFT));
+    }
     return LinkDrawing.labelLayout(norm(text), cl, m, Align.LEFT);
   }
 
@@ -891,7 +925,13 @@ final class DescriptionScene {
       }
     } else {
       if (lb.stereo() != null) {
-        if (!hiddenStereotype.contains(e.id())) {
+        if (archimateIcon.contains(e.id())) {
+          // the icon sits 10 from the right edge under the library's right stereotype alignment, else it is centred
+          boolean right = look.resolver().string("stereotypealignment", Selector.NONE).map(v -> v.strip()
+              .equalsIgnoreCase("right")).orElse(false);
+          double left = right ? b.right() - 30 : b.x() + (b.width() - 20) / 2;
+          els.addAll(drawText(lb.stereo(), left - (lb.stereo().width() - 20) / 2, y, fill));
+        } else if (!hiddenStereotype.contains(e.id())) {
           els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, y, fill));
         }
         y += lb.stereo().height();

@@ -139,6 +139,11 @@ public final class SpriteSet {
     return s == null ? EMPTY : s;
   }
 
+  /** The standard library's {@code archimate/<name>} sprite, or null. */
+  public static Sprite archimate(String name) {
+    return SpriteLibrary.hasArchimate(name) ? SpriteLibrary.archimate(name) : null;
+  }
+
   /** Whether the standard library has {@code archimate/<name>}. */
   public static boolean hasArchimate(String name) {
     return SpriteLibrary.hasArchimate(name);

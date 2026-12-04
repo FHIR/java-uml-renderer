@@ -48,6 +48,15 @@ public final class ClassStyleBlocks {
    */
   public static void apply(List<String> lines, SkinparamStore into,
       java.util.function.Function<String, String> prefixOf) {
+    apply(lines, into, prefixOf, true);
+  }
+
+  /**
+   * As above; with {@code arrowFontSize} false an {@code arrow} rule's {@code FontSize} is not read (a description
+   * diagram: the oracle keeps the link labels at the diagram's font size, description.md 15.2).
+   */
+  public static void apply(List<String> lines, SkinparamStore into,
+      java.util.function.Function<String, String> prefixOf, boolean arrowFontSize) {
     List<String> path = new ArrayList<>();
     for (String raw : split(lines)) {
       String l = raw.strip();
@@ -99,13 +108,22 @@ public final class ClassStyleBlocks {
         case "linethickness" -> prefix.equals("arrow") ? "thickness" : "borderthickness";
         case "fontcolor", "fontsize", "fontname", "fontstyle" -> key;
         case "roundcorner" -> "roundcorner";
+        case "minimumwidth" -> "minimumwidth";
         default -> null;
       };
-      if (name == null) {
+      if (name == null || !arrowFontSize && prefix.equals("arrow") && name.equals("fontsize")) {
         continue;
       }
       String full = name.equals("roundcorner") ? "roundcorner" : prefix + name;
       if (prefix.equals("default") && !name.startsWith("font")) {
+        // a root rule's background is the fill of every element and container of a description diagram that has
+        // none of its own (the ArchiMate library; description.md 15.2)
+        if ("root".equals(element) && name.equals("backgroundcolor")) {
+          into.set("rootbackgroundcolor", stereo, value);
+        }
+        if (name.equals("minimumwidth")) {
+          into.set("defaultminimumwidth", stereo, value);
+        }
         continue;
       }
       into.set(full, stereo, value);

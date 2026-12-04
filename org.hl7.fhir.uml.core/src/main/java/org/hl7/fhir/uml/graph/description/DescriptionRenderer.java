@@ -92,13 +92,16 @@ public final class DescriptionRenderer {
       DirectiveReplay.Result replay = DirectiveReplay.replay(items, Theme.Family.DESCRIPTION, sp, reader, common);
       reader.finish();
       common.finish();
-      ClassStyleBlocks.apply(replay.styleLines(), sp, DescriptionRenderer::stylePrefix);
+      ClassStyleBlocks.apply(replay.styleLines(), sp, DescriptionRenderer::stylePrefix, false);
       StyleResolver style = StyleResolver.withDefaults(null, sp);
       DescriptionLook look = new DescriptionLook(new ClassLook(style));
       CommonCommands commands = common.build().withThemeScale(replay.theme());
       CommonSettings settings = CommonSettings.from(style);
-      DescriptionScene scene = new DescriptionScene(d, look, measurer, limits);
-      Body body = scene.build();
+      double wrap = style.number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+      // text is wrapped and written word by word under skinparam wrapWidth (defaults.md 10)
+      DescriptionScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
+          () -> new DescriptionScene(d, look, measurer, limits));
+      Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       if (sp.get("handwritten").isPresent()) {
         body = ClassRenderer.withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
             + sp.get("handwritten").get().strip() + "' instead", measurer);
