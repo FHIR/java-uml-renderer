@@ -66,15 +66,48 @@ python3 tools/stdlib/gen_archimate_puml.py --check    # read-only: checkout at p
 - `ArchimateVersion()` therefore says `3.2.1` (the constant inside the v3.2.3 file); the oracle's own copy says `3.2.2`
   ([decision 1313](../../docs/decisions/1313-stdlib-spec.md) item 5).
 
+## Material icons (WP-5.6 step 3)
+
+```sh
+python3 tools/stdlib/gen_material.py            # generate
+python3 tools/stdlib/gen_material.py --check    # read-only: both checkouts at their pins, outputs match, nothing written
+python3 tools/stdlib/gen_material.py --checkout /path/to/MaterialDesign-SVG --google-checkout /path/to/material-design-icons
+```
+
+- **Upstreams** ([decisions 1348, 1349](../../docs/decisions/1349-material-spec.md), [spec](../../docs/spec/material.md)):
+  - community `Templarian/MaterialDesign-SVG`, tag `v2.1.19` (commit `78b94a6f95896c0f618b888f95d5cfd6b3e94b5e`, MIT):
+    `svg/*.svg`. Its 2,119 names (hyphen written as underscore) are the valid `<material/name>` names, the reference
+    tool's list.
+  - Google `google/material-design-icons` at commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7` (Apache-2.0):
+    `src/*/*/materialicons/24px.svg`, read only for the 355 names the community set also has. Names only Google has are
+    not valid (the reference tool rejects them) and are not read.
+- **Checkout locations:** community `--checkout`, else `$MATERIAL_COMMUNITY_DIR`, else the sibling `../MaterialDesign-SVG`
+  (generate mode clones it when missing; the checkout must be at the tag's commit: `git -C ../MaterialDesign-SVG checkout v2.1.19`);
+  Google `--google-checkout`, else `$MATERIAL_GOOGLE_DIR`, else `../material-design-icons` (never cloned by the tool; the
+  error message prints a sparse-clone recipe, about 2,170 small files). It **refuses** either checkout that is not at its
+  pin or has local changes under the files read, and reads the pinned commit's blobs, not the working tree.
+- **Output:** `org/hl7/fhir/uml/text/material/icons.tsv`, `#` header, then one line per icon sorted by name:
+  `name<TAB>source<TAB>path data`, `source` being `google` (355) or `community` (1,764): the record of where each icon
+  came from. All icons are on the 24-unit grid.
+- **Conversion:** community: the one `<path>`. Google: `path`, `rect`, `circle`, `polygon` to path data; shapes with
+  `fill="none"` (the invisible frame, the 0.1-opacity helper shapes) dropped; a `matrix()` transform on a `rect` (`gavel`,
+  `percent`) applied to its corners. Anything else stops the run: a shared name must convert exactly and never falls back to the community
+  drawing.
+- **Lock files:** one per upstream, `lock/material-community.lock.json` and `lock/material-google.lock.json`: URL, tag, commit,
+  licence (SPDX, file, SHA-256), SHA-256 of each consumed SVG, the names drawn from that upstream, the SHA-256 of the resource.
+  The community lock also carries the SHA-256 of the full name list; the Google lock counts the files not read.
+- **Brand logos:** the community set contains third-party brand logos (`twitter`, `facebook`, `github_circle`, ...). They are
+  bundled for parity with the reference tool ([decision 1355](../../docs/decisions/1355-material-implementation.md)).
+
 ## Tests
 
 ```sh
 cd tools/stdlib && python3 -m unittest
 ```
 
-Unit tests need no checkout; the all-icons and all-sprites checks run when the Open Iconic and Archimate-PlantUML checkouts are present.
+Unit tests need no checkout; the all-icons, all-sprites and material checks run when the Open Iconic, Archimate-PlantUML and material checkouts are present.
 
-## Adding a generator (for example google/material-design-icons, Apache-2.0)
+## Adding a generator
 
 Add `gen_<name>.py` next to `gen_openiconic.py`. Reuse `stdlib_common.py`: `make_parser`/`run_main` (the
 `--check` and `--checkout` conventions), `ensure_checkout`/`verify_checkout` (pin enforcement),

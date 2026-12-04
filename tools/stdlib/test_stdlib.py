@@ -189,6 +189,71 @@ class ArchimatePumlTest(unittest.TestCase):
             self.assertEqual(files[rel], C.blob_bytes(checkout, G.PINNED_COMMIT, G.SOURCE_DIR + "/" + rel))
 
 
+class MaterialTest(unittest.TestCase):
+    GOOGLE = (b'<svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" height="24" '
+              b'viewBox="0 0 24 24" width="24"><g><rect fill="none" height="24" width="24"/></g>'
+              b'<g><path d="M0 0h24v24H0z" fill="none" opacity=".1"/><rect height="2" width="12" x="1" y="21"/>'
+              b'<circle cx="12" cy="12" r="2"/><circle cx="3" cy="3" r="1" fill="none"/>'
+              b'<polygon points="1,1 3,1 3,3"/></g></svg>')
+
+    def test_google_keeps_only_drawn_shapes(self):
+        import gen_material as G
+        self.assertEqual(G.google_svg_to_path(self.GOOGLE),
+                         "M1 21H13V23H1z M14 12A2 2 0 1 0 10 12A2 2 0 1 0 14 12z M1 1L3 1L3 3z")
+
+    def test_google_matrix_on_a_rect(self):
+        import gen_material as G
+        svg = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect height="2" width="4" x="1" y="2" '
+               b'transform="matrix(0 1 -1 0 10 0)"/></svg>')
+        # a quarter turn: (x, y) -> (-y + 10, x)
+        self.assertEqual(G.google_svg_to_path(svg), "M8 1L8 5L6 5L6 1z")
+
+    def test_google_unhandled_things_stop_the_run(self):
+        import gen_material as G
+        base = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>'
+        for bad in (b'<path d="M0 0h1v1z" opacity=".5"/>', b'<path d="M0 0h1v1z" style="x:y"/>',
+                    b'<ellipse cx="1" cy="1" rx="1" ry="2"/>', b'<path d="M0 0h1v1z" transform="rotate(5)"/>',
+                    b'<g transform="translate(1 1)"><path d="M0 0h1v1z"/></g>', b'<path d="M0 0h1v1z" fill="red"/>',
+                    b'<rect fill="none" width="1" height="1"/>'):
+            with self.assertRaises(C.StdlibError, msg=bad):
+                G.google_svg_to_path(base % bad)
+        with self.assertRaises(C.StdlibError):
+            G.google_svg_to_path(b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M0 0z"/></svg>')
+
+    def test_community_path_and_names(self):
+        import gen_material as G
+        svg = (b'<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" '
+               b'"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" '
+               b'version="1.1" width="24" height="24" viewBox="0 0 24 24"><path d="M22,18V22H18z" /></svg>')
+        self.assertEqual(G.community_svg_to_path(svg), "M22,18V22H18z")
+        self.assertEqual(G.community_name("key-variant.svg"), "key_variant")
+        self.assertEqual(G.community_name("brightness-1.svg"), "brightness_1")
+        with self.assertRaises(C.StdlibError):
+            G.community_name("3d-rotation.svg")
+
+    def test_checkouts_match_committed_resources(self):
+        import gen_material as G
+        com = os.environ.get(G.COMMUNITY_ENV) or G.COMMUNITY_DEFAULT
+        goo = os.environ.get(G.GOOGLE_ENV) or G.GOOGLE_DEFAULT
+        if not os.path.isdir(com) or not os.path.isdir(goo):
+            self.skipTest("no material checkouts")
+        C.verify_checkout(com, G.COMMUNITY_COMMIT, ["svg", G.LICENSE_FILE])
+        C.verify_checkout(goo, G.GOOGLE_COMMIT, ["src", G.LICENSE_FILE])
+        resource, com_lock, google_lock = G.build(com, goo)
+        self.assertEqual(resource, C.read_bytes(G.RESOURCE_PATH))
+        self.assertEqual(com_lock, C.read_bytes(G.LOCK_COMMUNITY))
+        self.assertEqual(google_lock, C.read_bytes(G.LOCK_GOOGLE))
+        rows = [l.split("\t") for l in resource.decode().splitlines() if not l.startswith("#")]
+        self.assertEqual(len(rows), 2119)
+        self.assertEqual(len([r for r in rows if r[1] == "google"]), 355)
+        self.assertEqual(len([r for r in rows if r[1] == "community"]), 1764)
+        names = {r[0] for r in rows}
+        self.assertTrue({"key", "key_variant", "qrcode", "ruler"} <= names)
+        self.assertFalse({"vpn_key", "qr_code", "straighten", "cog", "key-variant"} & names)
+        self.assertEqual(dict((r[0], r[1]) for r in rows)["key"], "google")
+        self.assertEqual(dict((r[0], r[1]) for r in rows)["key_variant"], "community")
+
+
 class BlobTest(unittest.TestCase):
     """Generators read the pinned commit's blobs, so a working tree that git status does not show cannot leak in."""
 
