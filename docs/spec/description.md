@@ -506,6 +506,9 @@ Without `allowmixing`: `Use 'allowmixing' if you want to mix classes and other U
   `rx=12.5`, with an icon `path` at the top right; `Rel_Triggering` is a filled-triangle arrow with a 12 px label (CMP-16/c: 140 x 54.584 boxes, label `defines` 12 px, head `fill=#000`). We do not reproduce the library's source; the
   library decision (plan D6) is open. Corpus: 3 files.
 
+- A stereotype the library knows (`<<business-event>>` and the rest) is drawn as the icon and no text, but its row keeps its size: the box is taller by one text line than the same element without a stereotype (corpus: 112 x 43.7 at scale 0.8, the stereotype row laid out and not drawn). One it does not know is written (decision 1339).
+- Bracket bodies (`[ ... ]`): the first non-blank line's indent is removed from every line; a blank line draws a no-break space line.
+
 ## 13. Gaps (not measured; rules unfinished)
 
 - Positions of nodes and the routes of edges in general (layered layout, crossing reduction, label placement) belong to graph-layout.md; the constants of 7.4 are single observations.
