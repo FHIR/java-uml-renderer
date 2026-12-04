@@ -44,8 +44,66 @@ fails on generated note ids, list it here.
 
 ### T2 (graph)
 
-Not yet listed: the graph T2 exceptions are chosen after the burn-down (decision 1348 section 2, owner session to follow). Each one
-is a bullet as in the grammar above, for example `- `repo/path` — T2: cause — docs/spec/graph-layout.md section n`.
+Every graph file that fails T2 after the burn-down of decisions 1352 to 1365 (43 of 758; decision 1366 lists them, the owners
+authorised graph T2 exceptions in decision 1348 sections 2 and 7). Each was given one bounded attempt per cause (D15); the causes are
+the ones the decisions and specs record, grouped by the cause codes of decisions 1360 and 1365. The comparator's issue text names the
+pair, edge or note. An entry goes stale, and must be deleted, the day the file passes.
+
+#### O: order inside a rank (30 files)
+
+The only failure is one to four pairs that the oracle draws on one rank and ours does not ("same rank in official, not in ours"). No
+other invariant is broken. The order within a rank is the crossing tie-break, which is not derivable from the outputs
+(graph-layout.md 19.3, 20.7); inside a cluster the order also follows the cluster grid (19.2).
+
+- `HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml` — T2: one same-rank pair (ig2, OrgAff5): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationPharm.plantuml` — T2: two same-rank pairs: order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/donnees_admin.plantuml` — T2: two same-rank pairs inside clusters: order inside a rank and the cluster grid — decision 1365, docs/spec/graph-layout.md sections 19.2 and 19.3
+- `HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml` — T2: one same-rank pair across two composite states (denied, disagreement_logged): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7-cz/elp/input/images-source/elpBody-map-cs.plantuml` — T2: one same-rank pair: order inside a rank (listed in decision 1352) — decision 1365, docs/spec/graph-layout.md section 19.3
+- `frankoemig/bloodpressure/input/images-source/bloodpressure_profile.plantuml` — T2: one same-rank pair (bp, cType): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `frankoemig/bloodpressure/input/images-source/base_model.plantuml` — T2: one same-rank pair with a cluster member (bp, calc2.ambbp): order inside a rank and the cluster grid; the note crossings of decision 1360 are gone — decision 1365, docs/spec/graph-layout.md sections 19.2 and 19.3
+- `uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-en.plantuml` — T2: one same-rank pair (Comp, Unit): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml` — T2: one same-rank pair (Comp, Unit): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-uz.plantuml` — T2: one same-rank pair (Comp, Unit): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure.plantuml` — T2: one same-rank pair (F096, F003a): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure-ru.plantuml` — T2: one same-rank pair (F096, F003a): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/CardX-CIED/input/images-source/data-modelIDCO.plantuml` — T2: one same-rank pair (IDCO, Patient): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml` — T2: two same-rank pairs inside clusters: order inside a cluster and inside a rank — decision 1365, docs/spec/graph-layout.md sections 19.2 and 19.3
+- `hl7-eu/cancer-common/input/images-source/CancerModel.plantuml` — T2: two same-rank pairs: order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer2.plantuml` — T2: one same-rank pair: order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `hl7dk/kl-gateway/puml/GatewayModel.puml` — T2: one same-rank pair (condition, careFollowUpObservation): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `hl7ch/ch-vacd/input/images-source/ig-dependencies.plantuml` — T2: one same-rank pair (chcore, chips): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `jembi/botswana-hie-fhir-ig/input/images-source/retrievalOfLabOrders.plantuml` — T2: one same-rank pair in two clusters: order inside a rank and the cluster grid — decision 1365, docs/spec/graph-layout.md sections 19.2 and 19.3
+- `IHE/pharm-mm/input/images-source/actors-transactions-prescription.plantuml` — T2: one same-rank pair (OrderConsumer, orderresponder): order inside a rank; decision 1363 item 7 also names the reading of its hints under linetype ortho as not reproduced — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/davinci-pct/input/images-source/aeob.plantuml` — T2: one same-rank pair: order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/phrsfm-ig/input/images-source/relationships.plantuml` — T2: four same-rank pairs in a 243-node graph with nodesep 10: horizontal compaction of a wide tree and order inside a rank (the nodesep floor is met) — decision 1363 item 5, docs/spec/graph-layout.md sections 19.3 and 20.4 (round 3B)
+- `HL7/uv-lab-rep-ig/input/images-source/links-overview.plantuml` — T2: three same-rank pairs: order inside a rank (listed in decision 1352) — decision 1365, docs/spec/graph-layout.md section 19.3
+- `hl7-eu/laboratory/input/images-source/links-overview.plantuml` — T2: three same-rank pairs: order inside a rank (listed in decision 1352) — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/uv-lab-rep-ig/input/images-source/document-overview.plantuml` — T2: one same-rank pair (PractitionerRole, Practitioner): order inside a rank (listed in decision 1352) — decision 1365, docs/spec/graph-layout.md section 19.3
+- `hl7-eu/laboratory/input/images-source/document-overview.plantuml` — T2: one same-rank pair (PractitionerRole, Practitioner): order inside a rank (listed in decision 1352) — decision 1365, docs/spec/graph-layout.md section 19.3
+- `HL7/fhir-registry-protocols-ig/input/images-source/datasources.plantuml` — T2: one same-rank pair inside a cluster: order inside a rank and the cluster grid — decision 1365, docs/spec/graph-layout.md sections 19.2 and 19.3
+- `TEHIK-EE/ig-ee-medication-scheme/input/images-source/test123.plantuml` — T2: one same-rank pair (svg, page): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml` — T2: one same-rank pair (svg, page): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+- `ansforge/IG-fhir-annuaire/input/images-source/mapping-mos.plantuml` — T2: one same-rank pair (eg, dsa): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
+
+#### N: notes placed by the order inside a rank (7 files)
+
+- `uzinfocom-org/digital-health-integration/input/images-source/screening-model-en.plantuml` — T2: the floating note N1 sits between Condition and VitalSigns in ours (I6 twice, I8, I9); its rank is pinned (R-N4) but its place within the column is crossing order — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+- `uzinfocom-org/digital-health-integration/input/images-source/screening-model-ru.plantuml` — T2: as screening-model-en: N1 between Condition and VitalSigns (I6, I8, I9), place within the column not derivable — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+- `uzinfocom-org/digital-health-integration/input/images-source/screening-model-uz.plantuml` — T2: as screening-model-en: N1 between Condition and VitalSigns (I6, I8, I9), place within the column not derivable — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+- `medizininformatik-initiative/kerndatensatzmodul-proms/input/Images/MII-PRO-Terminologie-Vergleichsmatrix.plantuml` — T2: the pointer of the note top of calculatable_pattern crosses loinc_pattern (I6, I8, I9) because ours puts calculatable left of variant where the oracle has it in the middle: order inside a rank — decision 1365 item (b), docs/spec/graph-layout.md section 20.4 (round 3A)
+- `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml` — T2: undeclared main direction read left to right where the oracle draws top to bottom, and the wide note GMN45 over nodes and a foreign cluster (I6, I7, I8, I9): direction and order, partial — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+- `hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml` — T2: state notes overlap each other (I6 twice) and an edge crosses one (I8): the notes' slots within their ranks; T1 fails apart from this on the scale N width font sizes (not an exception) — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+- `uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml` — T2: the note bottom of active lies between completed and revoked on the rank below, and an edge crosses it (I8): order inside a rank — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
+
+#### R, A, C, I9, T: the other six files
+
+- `hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml` — T2: four edges through nodes and a label over a node (I8, I9); ours is 286 px wider: the order inside the rank (crossing tie-break), plus an edge control-point margin of 5 in the oracle against 8 in ours — decision 1365, docs/spec/graph-layout.md section 20.6 (round 3B)
+- `hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml` — T2: two same-rank pairs and three edges through nodes (I8): order inside a rank and the rank-axis edge margin, as IDEA4RC_DATAMODEL — decision 1365, docs/spec/graph-layout.md section 20.6 (round 3B)
+- `ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml` — T2: canvas area 1.91 against the 0.60 to 1.60 window (width 1495 against 1046): the oracle puts the notes of two cluster members right of the clusters and the first note in the top row; the side of such a note is not derived (R-N3) — decision 1365 item (a), docs/spec/graph-layout.md section 20.4 (round 3A)
+- `hl7-eu/gravitate-health/input/images-source/overview.plantuml` — T2: containment added (Data sources > Data sources.documents): a node ours places inside a cluster that the oracle draws outside; cluster layout and member order (C1 not applied, decision 1363 item 1) — decision 1365, docs/spec/graph-layout.md section 20.1 (round 3B)
+- `tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml` — T2: four edge labels over allergyintolerance (I9): the whole arrangement differs from the oracle's (every node elsewhere, 3.2 % wider) — decision 1365, decision 1356
+- `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml` — T2: its second image draws three section titles 5 px off: a plain-theme text offset, not a layout cause — decision 1365, decision 1360 spec request 9
 
 ## Oracle renders it, we do not (not in the scorecard)
 

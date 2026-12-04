@@ -1,0 +1,73 @@
+# 1366 Graph T2 exceptions and the gate review samples
+
+Date: 2026-12-04. Implementation and documentation session (stored official output, the decisions and the specs only; the oracle
+was not run). Implements decision [1348](1348-owner-answers-after-m5.md) sections 2 and 7 (the exceptions and the review viewer data)
+on the state left by [1365](1365-graph-member-offset.md); grammar and checks of [1353](1353-comparator-t0-exceptions.md). Library code,
+the comparator and the tiers are unchanged.
+
+## Result
+
+The corpus run of this session (`UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify`, then `merge_scorecards.py`) reproduced the
+committed baseline exactly: 1699 cases, T0 1699, T1 1692, T2 1620, T3 1699; no tier moved, so the baseline is not rewritten.
+
+| Tier | pass | accepted (exception) | failing | raw rate | rate without accepted |
+|---|---:|---:|---:|---:|---:|
+| T0 | 1699 | 0 | 0 | 100.00 % | 100.00 % |
+| T1 | 1692 | 1 | 6 | 99.59 % | 99.65 % (1692 of 1698) |
+| T2 | 1620 | 43 | 36 | 95.35 % | 97.83 % (1620 of 1656) |
+| T3 | 1699 | 0 | 0 | 100.00 % | 100.00 % |
+
+Over the 1658 files that produced an image: T1 1651 (99.58 %, 99.64 % without the accepted file), T2 1579 (95.24 %, 97.77 % without
+the 43 accepted files).
+
+T2 by type (files that produced an image):
+
+| Family / type | pass | accepted | failing |
+|---|---:|---:|---:|
+| graph, all | 715 of 758 | 43 | 0 |
+| graph: class and object (CLASS) | 460 of 484 | 24 | 0 |
+| graph: description | 232 of 248 | 16 | 0 |
+| graph: state | 12 of 15 | 3 | 0 |
+| graph: legacy activity | 11 of 11 | 0 | 0 |
+| rule-based, all | 864 of 900 | 0 | 36 |
+| sequence | 743 of 761 | 0 | 18 |
+| activity | 25 of 42 | 0 | 17 |
+| JSON | 3 of 4 | 0 | 1 |
+| mindmap, WBS, YAML | 91, 1, 1 (all) | 0 | 0 |
+
+**Graph T2 with the exceptions: 715 pass + 43 accepted = 758 of 758; no graph file fails without a listed reason.** The rule-based
+failures are not exceptions (the owners authorised exceptions for graph T2, generated note ids and `%date` only).
+
+## 1. Graph T2 exceptions (1348 sections 2, 5 and 7)
+
+`testdata/corpus/baseline/exceptions.md`, section "T2 (graph)": one per-tier entry per file, 43 files, in the grammar of 1353
+(file, `T2`, cause, decision and spec reference). The causes are copied in brief from the records that found them; none is new:
+
+| Code | Cause | Files | Source |
+|---|---|---:|---|
+| O | only "same rank in official, not in ours" (1 to 4 pairs): order inside a rank, the crossing tie-break, not derivable; inside clusters also the cluster grid | 30 | 1365, graph-layout.md 19.2, 19.3 (`phrsfm relationships`: 1363 item 5, wide-tree compaction, 20.4 of round 3B) |
+| N | notes whose slot within a rank is crossing order (I6, I8, I9): `screening-model-en/ru/uz`, `MII-PRO`, `fhir-henvisning-logisk-model` (also the main direction), the state files `microbiology-workflow`, `referral-states` | 7 | 1365, graph-layout.md 20.4 (round 3A) |
+| R | `IDEA4RC_DATAMODEL`, `IDEA4RC_ModelOverview`: order inside the rank and the edge control-point margin (5 against 8) | 2 | 1365, graph-layout.md 20.6 (round 3B) |
+| A | `ansforge/prescription`: canvas area 1.91, note side of R-N3 not derived | 1 | 1365 item (a), 20.4 |
+| C | `gravitate-health/overview`: containment added (cluster layout, C1 not applied) | 1 | 1365, 1363 item 1, 20.1 (round 3B) |
+| I9 | `fhir-sdhr-resource-model`: edge labels over a node, the arrangement differs | 1 | 1365, 1356 |
+| T | `fhir-henvisning-use-cases-claude`: three section titles 5 px off (plain-theme text offset, not layout) | 1 | 1365, 1360 request 9 |
+| | **total** | **43** | |
+
+By type and cause: class and object 24 (O 15, N 5, R 2, A 1, I9 1), description 16 (O 14, C 1, T 1), state 3 (O 1, N 2). Each entry names the pair, note or edge the
+comparator reports so that a reviewer can find it in the viewer. `fhir-sdhr-resource-model` now has two entries (T1 `%date`, T2);
+`microbiology-workflow` has a T2 entry and still fails T1 (below).
+
+**Generated note ids (1348 section 7): no entry.** As in 1353, none of the seven files that fail T1 in this run has a generated
+note name (`GMN`, `GN`) in its T1 issues (checked in the stored reports); an entry would be a stale exception and
+`merge_scorecards.py` rejects it. **`%date`:** the entry for `tewhatuora/fhir-sdhr/.../fhir-sdhr-resource-model.plantuml` stands
+(its T1 issues still contain the oracle's date `02/12/2026`).
+
+**Not exceptions, still failing T1 (`scale N width` font sizes, 1348 section 7 "fix"):** `HL7/cgm/.../flow.plantuml` (activity),
+`TEHIK-EE/ig-ee-allergy/.../sample.plantuml`, `IHE/pharm-mm/.../order-statuses.plantuml`,
+`hl7-eu/laboratory/.../microbiology-workflow.plantuml` (state), `hl7ch/ch-vacd/.../concept-mappings.plantuml`,
+`HL7/davinci-pct/.../gfe_coordination.plantuml` (description), and `fhir-sdhr-resource-model` (class; accepted for `%date`, and
+fails on the same font sizes). Causes in 1356 and 1364 (stalled item 4): the natural width of the layout is outside the scale window.
+
+**Not exceptions, rule-based T2 (36):** sequence 18 (1357 section D), activity 17 (1351, 1357), JSON 1. They are listed for the
+owner in the M1/M2 summary (section 2).
