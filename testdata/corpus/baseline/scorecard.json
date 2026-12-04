@@ -2384,7 +2384,7 @@
       "rendered": true,
       "t0": true,
       "t1": false,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/dicom-sr/input/images-source/4_1_dicom_sr_measurement_report_mapping_overview.plantuml": {
@@ -2567,11 +2567,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-consent-management/input/images-source/consent-network-activity.plantuml": {
@@ -10146,11 +10146,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/NutsXzorgviewer.plantuml": {
@@ -10190,11 +10190,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-1-fhir.plantuml": {
@@ -10817,11 +10817,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_environnement_ressources.plantuml": {
@@ -11422,22 +11422,22 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "bvdh/jwg-api/input/images-source/simplified-resource-actors.plantuml": {
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "cqframework/aphl-chronic-ig/docs/surveillance-workflow-measure.puml": {
@@ -12159,11 +12159,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "fhir-nidrs/nidrs/input/images-source/index.plantuml": {
@@ -12588,11 +12588,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "frankoemig/vital-signs-demo/input/images-source/bmi_im.plantuml": {
@@ -14403,11 +14403,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/medtechlabel-wp2-im/input/images-source/leg2dle.plantuml": {
@@ -15580,11 +15580,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "jgsuess/au-core-tests/input/images-source/test-execution-sequence.plantuml": {
@@ -16603,11 +16603,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/henvisningsmodel-henviser-visitator.puml": {
@@ -16625,11 +16625,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/overview.puml": {
@@ -16900,11 +16900,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-datasetconcept.plantuml": {
@@ -16955,11 +16955,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-role-resolution.plantuml": {
@@ -17835,33 +17835,33 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "uzinfocom-org/digital-health-integration/input/images-source/cancer-model-ru.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "uzinfocom-org/digital-health-integration/input/images-source/cancer-model-uz.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-journey-inpatient-ru.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1699,
     "t1": 1691,
-    "t2": 1589,
+    "t2": 1607,
     "t3": 1699
   }
 }
