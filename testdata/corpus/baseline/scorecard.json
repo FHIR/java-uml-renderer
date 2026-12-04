@@ -2721,11 +2721,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/ex3-lab-order-flow-reflex-initiated-lab.plantuml": {
@@ -2853,22 +2853,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/messaging-rest-general-task-at-placer.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/messaging-with-acceptance.plantuml": {
@@ -2930,11 +2930,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/request-fulfiller-subscriptions-task-at-fulfiller.plantuml": {
@@ -6626,11 +6626,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.Finance/input/images-source/usecase1-processflow.plantuml": {
@@ -7110,11 +7110,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.PDQm/input/images-source/ITI-119-seq.plantuml": {
@@ -8045,11 +8045,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.mXDE/input/images-source/usecase-processflowS.plantuml": {
@@ -8430,11 +8430,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/QRPH.CCG/input/images-source/image7.plantuml": {
@@ -8683,33 +8683,33 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/RAD.IMR/input/images-source/uc4-presenting-interactive-report-EMR.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/RAD.IMR/input/images-source/uc5-presenting-interactive-report-PACS.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/RAD.IRA/input/images-source/ReportingFlow.plantuml": {
@@ -10201,33 +10201,33 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-1-viplive.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-1-zp.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-2.plantuml": {
@@ -10388,22 +10388,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "WorldHealthOrganization/smart-anc/input/diagrams/registration.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "WorldHealthOrganization/smart-anc/input/diagrams/styling.puml": {
@@ -11598,11 +11598,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/IUA_actor_diagram.plantuml": {
@@ -17109,11 +17109,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/overview-task-negotiation-1-2-3.plantuml": {
@@ -17131,22 +17131,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/workflow-base-f.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-zorginzage-ig/input/images-source/sequence-diagram-disco.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1696,
     "t1": 1666,
-    "t2": 1538,
+    "t2": 1558,
     "t3": 1696
   }
 }
