@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:380px;height:203px;background:#FFF;" width="380px" height="203px" viewBox="0 0 380 203" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="a" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>Guideline Performer</title>
+<rect x="100.811" y="46.199" width="8" height="110.287" fill="#000" fill-opacity="0"/>
+<line x1="104.311" y1="46.199" x2="104.311" y2="156.486" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="b" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>Guideline Engine</title>
+<rect x="285.417" y="46.199" width="8" height="110.287" fill="#000" fill-opacity="0"/>
+<line x1="288.917" y1="46.199" x2="288.917" y2="156.486" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="a" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="10" y="10" width="188.621" height="35.199" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="34.402" fill="#000" font-size="18" textLength="174.621">Guideline Performer</text>
+</g>
+<g class="participant participant-head" data-qualified-name="b" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="208.621" y="10" width="160.593" height="35.199" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="215.621" y="34.402" fill="#000" font-size="18" textLength="146.593">Guideline Engine</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="a" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="10" y="156.486" width="188.621" height="35.199" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="180.888" fill="#000" font-size="18" textLength="174.621">Guideline Performer</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="b" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="208.621" y="156.486" width="160.593" height="35.199" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="215.621" y="180.888" fill="#000" font-size="18" textLength="146.593">Guideline Engine</text>
+</g>
+<path d="M88.311,58.199 L174.083,58.199 L174.083,71.398 L164.083,81.398 L88.311,81.398 L88.311,58.199" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="88.311" y="58.199" width="216.607" height="74.287" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="103.311" y="76.603" fill="#000" font-size="18" textLength="40.772" font-weight="700">loop</text>
+<text x="189.083" y="77.597" fill="#000" font-size="18" textLength="85.236" font-weight="700">[until no]</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="5">
+<polygon points="276.917,120.486,286.917,124.486,276.917,128.486,280.917,124.486" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="104.311" y1="124.486" x2="282.917" y2="124.486" style="stroke:#181818;stroke-width:1;"/>
+<text x="111.311" y="118.704" fill="#000" font-size="18" textLength="66.006">Prepare</text>
+</g>
+</g>
+</svg>

@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="16" y="11" width="81.015" height="150.908" fill="#FFC0CB" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="28.165" y="23.568" fill="#000" font-size="13" textLength="56.685" font-weight="700">Line one</text>
+<text x="28" y="23.568" fill="#000" font-size="13" textLength="56.685" font-weight="700">Line one</text>
 <text x="28" y="38.879" fill="#000" font-size="13" textLength="57.015" font-weight="700">Line two</text>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>

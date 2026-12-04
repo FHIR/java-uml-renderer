@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:107px;height:166px;background:#FFF;" width="107px" height="166px" viewBox="0 0 107 166" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="C" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>C</title>
+<rect x="18.343" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="21.843" y1="41.488" x2="21.843" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="E" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>E</title>
+<rect x="50.98" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="54.48" y1="41.488" x2="54.48" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="F" data-entity-uid="part3" id="part3-lifeline" data-source-line="3">
+<g>
+<title>F</title>
+<rect x="82.527" y="41.488" width="8" height="82.621" fill="#000" fill-opacity="0"/>
+<line x1="86.027" y1="41.488" x2="86.027" y2="124.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="C" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="10" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="30.535" fill="#000" font-size="14">C</text>
+</g>
+<g class="participant participant-head" data-qualified-name="E" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="43.687" y="10" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="50.687" y="30.535" fill="#000" font-size="14">E</text>
+</g>
+<g class="participant participant-head" data-qualified-name="F" data-entity-uid="part3" id="part3-head" data-source-line="3">
+<rect x="75.274" y="10" width="21.506" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="82.274" y="30.535" fill="#000" font-size="14">F</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="C" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="124.109" width="23.687" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="144.645" fill="#000" font-size="14">C</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="E" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="43.687" y="124.109" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="50.687" y="144.645" fill="#000" font-size="14">E</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="F" data-entity-uid="part3" id="part3-tail" data-source-line="3">
+<rect x="75.274" y="124.109" width="21.506" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="82.274" y="144.645" fill="#000" font-size="14">F</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="42.48,66.799,52.48,70.799,42.48,74.799,46.48,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="21.843" y1="70.799" x2="48.48" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="28.843" y="66.057" fill="#000" font-size="13">x</text>
+</g>
+<g>
+<title></title>
+<path d="M28.229,83.799 L28.229,108.799 L80.229,108.799 L80.229,93.799 L70.229,83.799 L28.229,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M70.229,83.799 L70.229,93.799 L80.229,93.799 L70.229,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="34.229" y="101.367" fill="#000" font-size="13" textLength="31.503">word</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:193px;height:373px;background:#FFF;" width="193px" height="373px" viewBox="0 0 193 373" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="PW" data-entity-uid="part1" id="part1-lifeline" data-source-line="5">
+<g>
+<title>PW</title>
+<rect x="20.12" y="86.488" width="8" height="199.508" fill="#000" fill-opacity="0"/>
+<line x1="23.62" y1="86.488" x2="23.62" y2="285.996" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="C" data-entity-uid="part2" id="part2-lifeline" data-source-line="6">
+<g>
+<title>Clerk</title>
+<rect x="70.272" y="86.488" width="8" height="199.508" fill="#000" fill-opacity="0"/>
+<line x1="73.772" y1="86.488" x2="73.772" y2="285.996" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="App" data-entity-uid="part3" id="part3-lifeline" data-source-line="7">
+<g>
+<title>App</title>
+<rect x="127.007" y="86.488" width="8" height="199.508" fill="#000" fill-opacity="0"/>
+<line x1="130.507" y1="86.488" x2="130.507" y2="285.996" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="PW" data-entity-uid="part1" id="part1-head" data-source-line="5">
+<text x="10" y="83.535" fill="#000" font-size="14" textLength="21.239" font-weight="700">PW</text>
+<ellipse cx="23.62" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M23.62,26.5 L23.62,53.5 M10.62,34.5 L36.62,34.5 M23.62,53.5 L10.62,68.5 M23.62,53.5 L36.62,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="C" data-entity-uid="part2" id="part2-head" data-source-line="6">
+<text x="51.795" y="83.535" fill="#000" font-size="14" textLength="37.953" font-weight="700">Clerk</text>
+<ellipse cx="73.772" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M73.772,26.5 L73.772,53.5 M60.772,34.5 L86.772,34.5 M73.772,53.5 L60.772,68.5 M73.772,53.5 L86.772,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="App" data-entity-uid="part3" id="part3-head" data-source-line="7">
+<rect x="109.076" y="55" width="42.861" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="116.076" y="75.535" fill="#000" font-size="14" textLength="28.861" font-weight="700">App</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="PW" data-entity-uid="part1" id="part1-tail" data-source-line="5">
+<text x="10" y="299.531" fill="#000" font-size="14" textLength="21.239" font-weight="700">PW</text>
+<ellipse cx="23.62" cy="310.984" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M23.62,318.984 L23.62,345.984 M10.62,326.984 L36.62,326.984 M23.62,345.984 L10.62,360.984 M23.62,345.984 L36.62,360.984" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="C" data-entity-uid="part2" id="part2-tail" data-source-line="6">
+<text x="51.795" y="299.531" fill="#000" font-size="14" textLength="37.953" font-weight="700">Clerk</text>
+<ellipse cx="73.772" cy="310.984" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M73.772,318.984 L73.772,345.984 M60.772,326.984 L86.772,326.984 M73.772,345.984 L60.772,360.984 M73.772,345.984 L86.772,360.984" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="App" data-entity-uid="part3" id="part3-tail" data-source-line="7">
+<rect x="109.076" y="285.996" width="42.861" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="116.076" y="306.531" fill="#000" font-size="14" textLength="28.861" font-weight="700">App</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="8">
+<polygon points="61.772,111.799,71.772,115.799,61.772,119.799,65.772,115.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="23.62" y1="115.799" x2="67.772" y2="115.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="30.62" y="111.057" fill="#000" font-size="13" textLength="23.296">one</text>
+</g>
+<path d="M57.772,127.799 L119.911,127.799 L119.911,135.109 L109.911,145.109 L57.772,145.109 L57.772,127.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="57.772" y="127.799" width="115.542" height="104.887" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="72.772" y="141.369" fill="#000" font-size="13" textLength="17.139" font-weight="700">alt</text>
+<text x="134.911" y="140.429" fill="#000" font-size="11" textLength="22.403" font-weight="700">[no]</text>
+<g class="message" data-entity-1="part2" data-entity-2="part3" id="msg2" data-source-line="10">
+<polygon points="118.507,172.42,128.507,176.42,118.507,180.42,122.507,176.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="73.772" y1="176.42" x2="124.507" y2="176.42" style="stroke:#181818;stroke-width:1;"/>
+<text x="80.772" y="171.678" fill="#000" font-size="13" textLength="22.864">two</text>
+</g>
+<line x1="57.772" y1="185.42" x2="173.313" y2="185.42" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="62.772" y="198.06" fill="#000" font-size="11" textLength="27.231" font-weight="700">[yes]</text>
+<g class="message" data-entity-1="part3" data-entity-2="part2" id="msg3" data-source-line="12">
+<polygon points="84.772,220.686,74.772,224.686,84.772,228.686,80.772,224.686" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="78.772" y1="224.686" x2="129.507" y2="224.686" style="stroke:#181818;stroke-width:1;"/>
+<text x="90.772" y="219.944" fill="#000" font-size="13" textLength="32.735">three</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg4" data-source-line="14">
+<polygon points="34.62,263.996,24.62,267.996,34.62,271.996,30.62,267.996" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="28.62" y1="267.996" x2="72.772" y2="267.996" style="stroke:#181818;stroke-width:1;"/>
+<text x="40.62" y="263.254" fill="#000" font-size="13" textLength="26.152">four</text>
+</g>
+</g>
+</svg>

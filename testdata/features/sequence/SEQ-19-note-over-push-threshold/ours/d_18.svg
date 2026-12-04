@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:636px;height:301px;background:#FFF;" width="636px" height="301px" viewBox="0 0 636 301" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="P1" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>User</title>
+<rect x="43.683" y="86.488" width="8" height="127.932" fill="#000" fill-opacity="0"/>
+<line x1="47.183" y1="86.488" x2="47.183" y2="214.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="P2" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>User Agent</title>
+<rect x="116.319" y="86.488" width="8" height="127.932" fill="#000" fill-opacity="0"/>
+<line x1="119.819" y1="86.488" x2="119.819" y2="214.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="P3" data-entity-uid="part3" id="part3-lifeline" data-source-line="3">
+<g>
+<title>Authorization Client</title>
+<rect x="358.78" y="86.488" width="8" height="127.932" fill="#000" fill-opacity="0"/>
+<line x1="362.28" y1="86.488" x2="362.28" y2="214.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="P4" data-entity-uid="part4" id="part4-lifeline" data-source-line="4">
+<g>
+<title>Authorization Server</title>
+<rect x="520.859" y="86.488" width="8" height="127.932" fill="#000" fill-opacity="0"/>
+<line x1="524.359" y1="86.488" x2="524.359" y2="214.42" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="P1" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="29" y="83.535" fill="#000" font-size="14" textLength="30.365">User</text>
+<ellipse cx="47.183" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M47.183,26.5 L47.183,53.5 M34.183,34.5 L60.183,34.5 M47.183,53.5 L34.183,68.5 M47.183,53.5 L60.183,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-head" data-qualified-name="P2" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="75.365" y="55" width="88.908" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="82.365" y="75.535" fill="#000" font-size="14" textLength="74.908">User Agent</text>
+</g>
+<g class="participant participant-head" data-qualified-name="P3" data-entity-uid="part3" id="part3-head" data-source-line="3">
+<rect x="286.825" y="55" width="150.91" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="293.825" y="75.535" fill="#000" font-size="14" textLength="136.91">Authorization Client</text>
+</g>
+<g class="participant participant-head" data-qualified-name="P4" data-entity-uid="part4" id="part4-head" data-source-line="4">
+<rect x="447.735" y="55" width="153.248" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="454.735" y="75.535" fill="#000" font-size="14" textLength="139.248">Authorization Server</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="P1" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="29" y="227.955" fill="#000" font-size="14" textLength="30.365">User</text>
+<ellipse cx="47.183" cy="239.408" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M47.183,247.408 L47.183,274.408 M34.183,255.408 L60.183,255.408 M47.183,274.408 L34.183,289.408 M47.183,274.408 L60.183,289.408" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="P2" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="75.365" y="214.42" width="88.908" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="82.365" y="234.955" fill="#000" font-size="14" textLength="74.908">User Agent</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="P3" data-entity-uid="part3" id="part3-tail" data-source-line="3">
+<rect x="286.825" y="214.42" width="150.91" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="293.825" y="234.955" fill="#000" font-size="14" textLength="136.91">Authorization Client</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="P4" data-entity-uid="part4" id="part4-tail" data-source-line="4">
+<rect x="447.735" y="214.42" width="153.248" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="454.735" y="234.955" fill="#000" font-size="14" textLength="139.248">Authorization Server</text>
+</g>
+<path d="M13,98.488 L66.576,98.488 L66.576,105.799 L56.576,115.799 L13,115.799 L13,98.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="13" y="98.488" width="603.983" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="28" y="112.058" fill="#000" font-size="13" font-weight="700">g</text>
+<g class="message" data-entity-1="part2" data-entity-2="part3" id="msg1" data-source-line="6">
+<polygon points="350.28,143.109,360.28,147.109,350.28,151.109,354.28,147.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="119.819" y1="147.109" x2="356.28" y2="147.109" style="stroke:#181818;stroke-width:1;"/>
+<text x="126.819" y="142.367" fill="#000" font-size="13" textLength="218.461">mmmmmmmmmmmmmmmmmm</text>
+</g>
+<g>
+<title></title>
+<path d="M4.779,160.109 L4.779,185.109 L565.779,185.109 L565.779,170.109 L555.779,160.109 L4.779,160.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M555.779,160.109 L555.779,170.109 L565.779,170.109 L555.779,160.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="277.958" y="177.678" fill="#000" font-size="13">s</text>
+</g>
+</g>
+</svg>

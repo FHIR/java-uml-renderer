@@ -58,8 +58,8 @@
 </g>
 <g>
 <title></title>
-<path d="M14.5,201.041 L14.5,226.041 L291.5,226.041 L291.5,211.041 L281.5,201.041 L14.5,201.041" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M281.5,201.041 L281.5,211.041 L291.5,211.041 L281.5,201.041" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M15,201.041 L15,226.041 L292,226.041 L292,211.041 L282,201.041 L15,201.041" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M282,201.041 L282,211.041 L292,211.041 L282,201.041" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="38.218" y="218.609" fill="#000" font-size="13" textLength="221.565">漢字 mixed with Latin 123 and 漢字</text>
 </g>
 </g>

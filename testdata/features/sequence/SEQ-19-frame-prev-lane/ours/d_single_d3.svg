@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:478px;height:315px;background:#FFF;" width="478px" height="315px" viewBox="0 0 478 315" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="Z" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>z</title>
+<rect x="17.513" y="41.488" width="8" height="231.553" fill="#000" fill-opacity="0"/>
+<line x1="21.013" y1="41.488" x2="21.013" y2="273.041" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>A</title>
+<rect x="235.429" y="41.488" width="8" height="231.553" fill="#000" fill-opacity="0"/>
+<line x1="238.929" y1="41.488" x2="238.929" y2="273.041" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Y" data-entity-uid="part3" id="part3-lifeline" data-source-line="3">
+<g>
+<title>y</title>
+<rect x="453.346" y="41.488" width="8" height="231.553" fill="#000" fill-opacity="0"/>
+<line x1="456.846" y1="41.488" x2="456.846" y2="273.041" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="Z" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="10" width="22.025" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="30.535" fill="#000" font-size="14">z</text>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="227.1" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="234.1" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Y" data-entity-uid="part3" id="part3-head" data-source-line="3">
+<rect x="446.188" y="10" width="21.314" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="453.188" y="30.535" fill="#000" font-size="14">y</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Z" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="273.041" width="22.025" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="293.576" fill="#000" font-size="14">z</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="227.1" y="273.041" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="234.1" y="293.576" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Y" data-entity-uid="part3" id="part3-tail" data-source-line="3">
+<rect x="446.188" y="273.041" width="21.314" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="453.188" y="293.576" fill="#000" font-size="14">y</text>
+</g>
+<path d="M42.013,53.488 L104.164,53.488 L104.164,60.799 L94.164,70.799 L42.013,70.799 L42.013,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="42.013" y="53.488" width="405.833" height="195.553" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="57.013" y="67.058" fill="#000" font-size="13" textLength="17.151" font-weight="700">g2</text>
+<path d="M61.013,84.799 L123.164,84.799 L123.164,92.109 L113.164,102.109 L61.013,102.109 L61.013,84.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="61.013" y="84.799" width="361.833" height="150.242" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="76.013" y="98.369" fill="#000" font-size="13" textLength="17.151" font-weight="700">g1</text>
+<path d="M80.013,116.109 L142.164,116.109 L142.164,123.42 L132.164,133.42 L80.013,133.42 L80.013,116.109" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="80.013" y="116.109" width="317.833" height="104.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="95.013" y="129.679" fill="#000" font-size="13" textLength="17.151" font-weight="700">g0</text>
+<g class="message" data-entity-1="part2" data-entity-2="part2" id="msg1" data-source-line="7">
+<line x1="238.929" y1="164.73" x2="280.929" y2="164.73" style="stroke:#181818;stroke-width:1;"/>
+<line x1="280.929" y1="164.73" x2="280.929" y2="177.73" style="stroke:#181818;stroke-width:1;"/>
+<line x1="239.929" y1="177.73" x2="280.929" y2="177.73" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="249.929,173.73,239.929,177.73,249.929,181.73,245.929,177.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="245.929" y="159.988" fill="#000" font-size="13">m</text>
+</g>
+<g>
+<title></title>
+<path d="M101.013,190.73 L101.013,215.73 L376.013,215.73 L376.013,200.73 L366.013,190.73 L101.013,190.73" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M366.013,190.73 L366.013,200.73 L376.013,200.73 L366.013,190.73" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="107.013" y="208.299" fill="#000" font-size="13" textLength="254.833">0123456789 0123456789 0123456789</text>
+</g>
+</g>
+</svg>
