@@ -120,6 +120,13 @@ class SequenceContentTest {
   }
 
   @Test
+  void aNoBreakSpaceSeparatesTokensAndIsTrimmedFromALabel() {
+    String s = svg("A -> B : x\nA\u00A0->\u00A0B : \u00A0\u00A0lead\u00A0");
+    assertEquals(2, count(s, ">lead</text>") + count(s, ">x</text>"), s);
+    assertFalse(s.contains("\u00A0lead"), "the label is trimmed of no-break spaces");
+  }
+
+  @Test
   void aBlankRunBetweenStyledRunsIsATextOfItsOwn() {
     String s = svg("A -> B : \"\"mono\"\" **bold**");
     assertTrue(s.contains(">\u00A0</text>"), "the space between the runs is written");

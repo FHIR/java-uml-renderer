@@ -205,7 +205,7 @@ public final class SequenceParser {
       while (i < lines.size()) {
         SourceLine sl = lines.get(i);
         currentLine = sl;
-        String t = sl.text().strip();
+        String t = syntaxBlanks(sl.text()).strip();
         if (t.isEmpty()) {
           i++;
           continue;
@@ -446,6 +446,31 @@ public final class SequenceParser {
 
     private static boolean afterWord(String t, String word) {
       return t.length() == word.length() || Character.isWhitespace(t.charAt(word.length()));
+    }
+
+    /**
+     * A no-break space between the tokens of a statement separates them like a space; the text after the first colon
+     * (a label) keeps it (spec/text-nonlatin.md 5.2). A line without a colon is left as written.
+     */
+    private static String syntaxBlanks(String line) {
+      int colon = line.indexOf(':');
+      if (colon < 0 || line.lastIndexOf('\u00A0', colon) < 0) {
+        return line;
+      }
+      return line.substring(0, colon).replace('\u00A0', ' ') + line.substring(colon);
+    }
+
+    /** The text without spaces and no-break spaces at either end (a one-line label, spec 5.2). */
+    private static String trimBlanks(String s) {
+      int a = 0;
+      int b = s.length();
+      while (a < b && (Character.isWhitespace(s.charAt(a)) || s.charAt(a) == '\u00A0')) {
+        a++;
+      }
+      while (b > a && (Character.isWhitespace(s.charAt(b - 1)) || s.charAt(b - 1) == '\u00A0')) {
+        b--;
+      }
+      return s.substring(a, b);
     }
 
     private static String blankToNull(String s) {
@@ -818,7 +843,7 @@ public final class SequenceParser {
       String rest = a.rest();
       int colon = rest.indexOf(':');
       String pre = (colon < 0 ? rest : rest.substring(0, colon)).strip();
-      String label = colon < 0 ? null : blankToNull(rest.substring(colon + 1).strip());
+      String label = colon < 0 ? null : blankToNull(trimBlanks(rest.substring(colon + 1)));
       List<Shortcut> shortcuts = new ArrayList<>();
       int p = 0;
       while (p < pre.length()) {
@@ -929,7 +954,7 @@ public final class SequenceParser {
         if (s.charAt(p) != ':') {
           throw Fail.syntax();
         }
-        text = List.of(s.substring(p + 1).strip());
+        text = List.of(trimBlanks(s.substring(p + 1)));
       } else {
         // in a block note a written \n stays text (SEQ-21/p only breaks the one-line form and table rows)
         text = readBlock(sl, "note", "hnote", "rnote").stream()
@@ -966,7 +991,7 @@ public final class SequenceParser {
         if (s.charAt(p) != ':') {
           throw Fail.syntax();
         }
-        text = List.of(s.substring(p + 1).strip());
+        text = List.of(trimBlanks(s.substring(p + 1)));
       } else {
         text = readUntil(sl, x -> x.strip().toLowerCase(Locale.ROOT).matches("end\\s*(ref)?"));
       }
