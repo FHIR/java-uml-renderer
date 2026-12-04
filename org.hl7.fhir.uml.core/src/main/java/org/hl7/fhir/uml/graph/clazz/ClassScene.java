@@ -800,6 +800,33 @@ final class ClassScene {
         slots.computeIfAbsent(entities.get(k.substring(2)).group(), x -> new ArrayList<>()).add(i);
       }
     }
+    if (slots.values().stream().noneMatch(at -> at.size() > 1)) {
+      return;
+    }
+    // the neighbours' numbers of every port, in one pass over the links (decision 1367: not one pass per port)
+    Set<String> portIds = new HashSet<>();
+    for (List<Integer> at : slots.values()) {
+      for (int i : at) {
+        portIds.add(order.get(i).substring(2));
+      }
+    }
+    Map<String, double[]> sums = new HashMap<>();
+    for (Relation r : d.relations()) {
+      checkTime();
+      for (int side = 0; side < 2; side++) {
+        String id = side == 0 ? r.left() : r.right();
+        String other = side == 0 ? r.right() : r.left();
+        if (!portIds.contains(id) || side == 1 && r.left().equals(r.right())) {
+          continue;
+        }
+        Integer num = numbers.get(numberKey(other));
+        if (num != null) {
+          double[] sc = sums.computeIfAbsent(id, x -> new double[2]);
+          sc[0] += num;
+          sc[1]++;
+        }
+      }
+    }
     for (List<Integer> at : slots.values()) {
       if (at.size() < 2) {
         continue;
@@ -810,18 +837,8 @@ final class ClassScene {
       }
       Map<String, Double> key = new HashMap<>();
       for (String pk : ports) {
-        String id = pk.substring(2);
-        double sum = 0;
-        int cnt = 0;
-        for (Relation r : d.relations()) {
-          String other = r.left().equals(id) ? r.right() : r.right().equals(id) ? r.left() : null;
-          Integer num = other == null ? null : numbers.get(numberKey(other));
-          if (num != null) {
-            sum += num;
-            cnt++;
-          }
-        }
-        key.put(pk, cnt == 0 ? numbers.get(pk) : sum / cnt);
+        double[] sc = sums.get(pk.substring(2));
+        key.put(pk, sc == null || sc[1] == 0 ? numbers.get(pk) : sc[0] / sc[1]);
       }
       List<String> sorted = new ArrayList<>(ports);
       sorted.sort((a, b) -> Double.compare(key.get(a), key.get(b)));
@@ -886,16 +903,38 @@ final class ClassScene {
         org.hl7.fhir.uml.text.LayoutOptions.of(look.nameFont(e), Align.CENTER));
   }
 
+  /** Each port's {index along the border, sibling count}, sorted once per component (decision 1367). */
+  private Map<String, int[]> portPlaces;
+
+  /** Where port {@code e} sits among the ports of its component, top to bottom (ties keep declaration order). */
+  private int[] portPlace(Entity e) {
+    if (portPlaces == null) {
+      portPlaces = new HashMap<>();
+      for (Entity p : d.entities()) {
+        if (p.kind() != EntityKind.PORT || portPlaces.containsKey(p.id())) {
+          continue;
+        }
+        List<Entity> siblings = new ArrayList<>(portsOf(p.group()));
+        siblings.sort((a, c) -> Double.compare(portBoxes.containsKey(a.id()) ? portBoxes.get(a.id()).y() : 0,
+            portBoxes.containsKey(c.id()) ? portBoxes.get(c.id()).y() : 0));
+        for (int i = 0; i < siblings.size(); i++) {
+          checkTime();
+          portPlaces.putIfAbsent(siblings.get(i).id(), new int[] {i, siblings.size()});
+        }
+        portPlaces.putIfAbsent(p.id(), new int[] {-1, siblings.size()});
+      }
+    }
+    return portPlaces.getOrDefault(e.id(), new int[] {-1, 0});
+  }
+
   private org.hl7.fhir.uml.draw.Group drawPort(Entity e, Box b, Markers markers) {
     double sx = b.x() + (b.width() - 12) / 2;
     double sy = d.leftToRight() ? b.y() + 6 : b.y();
     // above or below is decided by the place along the border (top to bottom), not the declaration order (ELGA
     // e-Medikation declares p4, p3, p2, p1 and the oracle puts the labels of the top two above)
-    List<Entity> siblings = new ArrayList<>(portsOf(e.group()));
-    siblings.sort((a, c) -> Double.compare(portBoxes.containsKey(a.id()) ? portBoxes.get(a.id()).y() : 0,
-        portBoxes.containsKey(c.id()) ? portBoxes.get(c.id()).y() : 0));
-    int index = siblings.indexOf(e);
-    int n = siblings.size();
+    int[] place = portPlace(e);
+    int index = place[0];
+    int n = place[1];
     boolean above = d.leftToRight() && n > 1 && index < (n + 1) / 2;
     TextLayout t = portLabel(e);
     double ty = above ? sy - 12 - t.height() : sy + 12;
@@ -1022,6 +1061,7 @@ final class ClassScene {
       if (eb == null || b == null || hiddenEntities.contains(e.id())) {
         continue;
       }
+      checkTime();
       Integer num = numbers.get("e:" + e.id());
       Markers em = Markers.of("entity").qualifiedName(qname(e.id())).id(ent(num)).sourceLine(sourceLine(e.source()));
       nodes.add(new Drawn(groupOrder(e.group()), num == null ? 0 : num,

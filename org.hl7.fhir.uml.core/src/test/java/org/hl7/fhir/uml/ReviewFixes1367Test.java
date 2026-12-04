@@ -143,4 +143,25 @@ class ReviewFixes1367Test {
     assertTrue(h.find());
     assertTrue(Integer.parseInt(h.group(1)) > bottom);
   }
+
+  // ------------------------------------------------------------------------------------------- 7: ports
+
+  @Test
+  void twentyThousandPortsAreOrderedAndDrawnInNearLinearTime() {
+    StringBuilder b = new StringBuilder("@startuml\nallowmixing\ninterface I\ncomponent \"Srv\" as S {\n");
+    for (int i = 0; i < 20_000; i++) {
+      b.append("  port p").append(i).append('\n');
+    }
+    b.append("}\n");
+    for (int i = 0; i < 20_000; i += 10) {
+      b.append('p').append(i).append(" -- I\n");
+    }
+    b.append("@enduml\n");
+    Limits lim = Limits.defaults().withMaxElements(50_000);
+    // a port sorted all its siblings and every port scanned every link: 20 s here before, 2 s after
+    RenderResult r = within(10, () -> R.render(RenderRequest.of(b.toString()).limits(lim)));
+    assertFalse(r.hasErrors(), firstError(r));
+    // every port square (the interface circle shares the fill)
+    assertTrue(r.images().get(0).svg().split("fill=\"#F1F1F1\"", -1).length - 1 >= 20_000);
+  }
 }

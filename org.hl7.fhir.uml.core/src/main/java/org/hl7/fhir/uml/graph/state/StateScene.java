@@ -404,13 +404,32 @@ final class StateScene {
       if (t.arrow().hidden() || sideHint != ltr) {
         continue;
       }
-      for (String c : clusters) {
-        if (!t.from().equals(c) && !t.to().equals(c) && inside(t.from(), c) != inside(t.to(), c)) {
+      // a cluster that holds one end and not the other, neither end being the cluster: one walk up each end's
+      // parents instead of a test per cluster (decision 1367)
+      Set<String> af = ancestors(t.from());
+      Set<String> at = ancestors(t.to());
+      for (String c : af) {
+        if (!c.equals(t.to()) && clusters.contains(c) && !at.contains(c)) {
+          return true;
+        }
+      }
+      for (String c : at) {
+        if (!c.equals(t.from()) && clusters.contains(c) && !af.contains(c)) {
           return true;
         }
       }
     }
     return false;
+  }
+
+  /** The states that hold {@code id}, nearest first, as {@link #inside} walks them. */
+  private Set<String> ancestors(String id) {
+    Set<String> out = new java.util.LinkedHashSet<>();
+    State s = byId.get(id);
+    while (s != null && !s.parent().isEmpty() && out.add(s.parent())) {
+      s = byId.get(s.parent());
+    }
+    return out;
   }
 
   /** A state inside a state with a link is linked to the same target (probe STA-04/o). */
