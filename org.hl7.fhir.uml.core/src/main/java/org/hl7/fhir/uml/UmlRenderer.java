@@ -150,6 +150,12 @@ public final class UmlRenderer {
 
   private void renderBlock(SourceBlock block, ImageNames.BlockName name, Preprocessor pre, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
+    if (!block.kind().equals("uml") && !block.kind().equals("json") && !block.kind().equals("yaml")
+        && !TreeRenderer.handles(block.kind())) {
+      // the kind decides the diagnostic, not the body: the same line whatever the block holds (docs/spec/errors.md 3)
+      unsupportedKind(block, issues);
+      return;
+    }
     PreprocessResult pr = pre.preprocess(block);
     issues.addAll(pr.issues());
     if (pr.hasErrors() || themeError(pr, block, issues)) {
@@ -183,10 +189,26 @@ public final class UmlRenderer {
     }
   }
 
-  /** The block kinds the reference tool's public documentation lists (plantuml.com); anything else is unknown. */
-  private static final java.util.Set<String> KNOWN_KINDS = java.util.Set.of("uml", "salt", "gantt", "mindmap", "wbs",
-      "json", "yaml", "ditaa", "dot", "latex", "math", "ebnf", "regex", "files", "chronology", "board", "git", "flow",
-      "wire", "chen", "eer", "creole", "hcl", "nwdiag", "jcckit", "def", "project", "network");
+  /**
+   * The block kinds (besides {@code uml}) the oracle recognises; a block of another kind is unknown and fails without a
+   * line. Every entry and its source (a plantuml.com page or a committed oracle case) is in docs/spec/errors.md
+   * section 3, "Provenance of the kind list", and decision 1336.
+   */
+  private static final java.util.Set<String> KNOWN_KINDS = java.util.Set.of("salt", "gantt", "mindmap", "wbs", "json",
+      "yaml", "ditaa", "dot", "latex", "math", "ebnf", "regex", "files", "chart", "chen", "creole", "nwdiag", "board",
+      "flow", "git", "hcl", "def", "project", "wire");
+
+  /** The error for a block whose kind is not drawn: line 0 for a kind no diagram has, the start line for one we lack. */
+  private static void unsupportedKind(SourceBlock block, List<Issue> issues) {
+    if (!KNOWN_KINDS.contains(block.kind())) {
+      // a kind that no PlantUML diagram has fails the whole run without a line (docs/spec/errors.md section 3);
+      // here the block alone fails, the others of the source are drawn
+      issues.add(Issue.error(block.file(), 0, "Unknown diagram type '@start" + block.kind() + "'"));
+      return;
+    }
+    issues.add(Issue.error(block.file(), block.startLine(),
+        "The diagram type '@start" + block.kind() + "' is not yet supported"));
+  }
 
   private void renderParsed(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
@@ -199,13 +221,7 @@ public final class UmlRenderer {
       return;
     }
     if (!block.kind().equals("uml")) {
-      if (!KNOWN_KINDS.contains(block.kind())) {
-        // a kind that no PlantUML diagram has fails the whole run without a line (docs/spec/errors.md section 3)
-        issues.add(Issue.error(block.file(), 0, "Unknown diagram type '@start" + block.kind() + "'"));
-        return;
-      }
-      issues.add(Issue.error(block.file(), block.startLine(),
-          "The diagram type '@start" + block.kind() + "' is not yet supported"));
+      unsupportedKind(block, issues);
       return;
     }
     // the layout budget is for the whole source: later blocks get what the earlier ones left

@@ -60,13 +60,20 @@ class ErrorSuiteTest {
   private static final int CORPUS_CASES = 18;
   private static final int CORPUS_T0 = 18;
 
-  /** Accepted feature-case results: of the 83 cases, those whose status agrees with the oracle's. */
-  private static final int CASES_T0 = 82;
+  /**
+   * Accepted feature-case results: of the 101 cases, those whose status agrees with the oracle's. The ones that do
+   * not, by design: ERR-07-c4-include-only (decision 1332) and the eight ERR-12 cases of a kind the oracle renders
+   * and we do not draw yet (docs/spec/errors.md section 3, decision 1336): 101 - 9 = 92.
+   */
+  private static final int CASES_T0 = 92;
+  private static final int CASES = 101;
 
   /** Cases whose status or first line differs from the oracle's on purpose (listed in docs/spec/errors.md and decision 1332). */
-  private static final Set<String> KNOWN_DIFFERENT = Set.of("ERR-07-c4-include-only");
+  private static final Set<String> KNOWN_DIFFERENT = Set.of("ERR-07-c4-include-only",
+      // the oracle reads the body of a dot block and fails at its line 2; we do not draw the kind, so we report the
+      // start line (docs/spec/errors.md section 3, decision 1336)
+      "ERR-12-kind-dot-body-error");
 
-  private static final Pattern STATUS = Pattern.compile("\"status\"\\s*:\\s*\"([a-z-]+)\"");
   private static final Pattern LINE = Pattern.compile("\"errors\"\\s*:\\s*\\[\\s*\\{\\s*\"line\"\\s*:\\s*(\\d+)");
 
   private static Path repoRoot() {
@@ -104,7 +111,7 @@ class ErrorSuiteTest {
   void errorCasesStayAboveTheirFloor() throws IOException {
     SuiteRunner.Run run = ErrorSuite.compareCases(repoRoot().resolve("testdata/features/errors"), OUT);
     System.out.println("ERRORS features: " + run.scorecard().totals());
-    assertTrue(total(run, "cases") >= 83, "cases " + run.scorecard().totals());
+    assertTrue(total(run, "cases") >= CASES, "cases " + run.scorecard().totals());
     assertTrue(total(run, "t0") >= CASES_T0, "T0 " + run.scorecard().totals());
   }
 
@@ -133,8 +140,9 @@ class ErrorSuiteTest {
   }
 
   /**
-   * Every corpus file the oracle rejects at a line (the 23 error files in a class, object or activity suite and the 8
-   * in none) is rejected by us at that line. Plan section 8 WP-5.7: "a line number that matches".
+   * Every corpus file the oracle rejects at a line is rejected by us at that line: 23 files have a comparable first
+   * line in the stored results (decision 1332 gives the count; a file whose error has no line, or whose source is not
+   * fetched, is not compared). Plan section 8 WP-5.7: "a line number that matches".
    */
   @Test
   void corpusErrorFilesReportTheOraclesFirstLine() throws IOException {

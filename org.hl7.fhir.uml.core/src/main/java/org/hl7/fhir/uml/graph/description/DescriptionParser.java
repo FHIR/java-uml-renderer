@@ -322,7 +322,7 @@ public final class DescriptionParser {
         frames.poll(); // a closing brace with nothing open is ignored
         return;
       }
-      if (t.startsWith("(") && !t.startsWith("()") && !parenBalanced(t, 0)) {
+      if (t.startsWith("(") && !t.startsWith("()") && parenClose(t, 0) < 0) {
         // an unclosed use-case form can start no statement of any family: an error here, before a family is decided
         throw new Fail("Syntax Error?", sl, false);
       }
@@ -616,10 +616,7 @@ public final class DescriptionParser {
         return q <= p + 1 ? null : new Tok(t.substring(p + 1, q), Form.BRACKET, q + 1);
       }
       if (c == '(' && !t.startsWith("()", p)) {
-        if (!parenBalanced(t, p)) {
-          return null;
-        }
-        int q = t.indexOf(')', p + 1);
+        int q = parenClose(t, p);
         return q <= p + 1 ? null : new Tok(t.substring(p + 1, q), Form.PAREN, q + 1);
       }
       if (c == ':') {
@@ -631,18 +628,18 @@ public final class DescriptionParser {
       return m.lookingAt() ? new Tok(m.group(), Form.NAME, m.end()) : null;
     }
 
-    /** True when the {@code (} at {@code p} is closed by a {@code )} counting nested pairs (decision 1332). */
-    private static boolean parenBalanced(String t, int p) {
+    /** The index of the {@code )} that closes the {@code (} at {@code p}, counting nested pairs (decision 1332); -1 if none. */
+    private static int parenClose(String t, int p) {
       int depth = 0;
       for (int k = p; k < t.length(); k++) {
         char c = t.charAt(k);
         if (c == '(') {
           depth++;
         } else if (c == ')' && --depth == 0) {
-          return true;
+          return k;
         }
       }
-      return false;
+      return -1;
     }
 
     private static int skipBlank(String t, int p) {
