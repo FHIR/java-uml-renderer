@@ -269,6 +269,12 @@ Since decision 1332: `ErrorSuite` scores the 18 formerly unscored files and the 
 asserted equal to the oracle's by `ErrorSuiteTest` for the 23 corpus error files and for every case the oracle rejects at a line (a test, not a
 tier; decision 1328 step B stays the owners' to accept).
 
+Since decision 1353 (owner answer 1348 section 6) the first error line **is** part of T0: where the oracle rejects a source at a line (a line
+above 0; line 0 means it names none) and we reject it too, our first error line must equal the oracle's, and the T0 issue names both lines. The
+corpus stays at T0 1696 of 1699. Among the feature cases it newly fails `ERR-12-kind-dot-body-error` (by design, above), `PRE-06-define` (the oracle
+fails at the line of a `!definelong` call, we one line later: open) and the two `PRE-11-error-material-*` cases (the unsupported material library
+is reported at the include; they end with the material resources, decision 1348 section 1).
+
 
 ## 9. Blocks with no statement that draws (ERR-05-styling-only-blocks, ERR-05-autonumber-only; 2026-12-03)
 

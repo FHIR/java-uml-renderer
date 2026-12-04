@@ -619,6 +619,7 @@ only on that artifact and 22 on a real same-rank edge** (20 forced by a `-`, a h
 Using the real direction (from the source) the same measurement (a re-implementation of the check that agrees with the
 stored verdict on 747 of 750 files) gives 76 failing files, but a different set: 31 stay, 47 now pass and 45 fail that pass today (mostly the HL7-cz hub files and the cross-container ones of 16.6,
 which are real). Definition change is the owners' decision (D16); the numbers above are the evidence.
+The owners decided (1348 section 5): the declared direction sets the axis, the links only when the source declares none; implemented in decision 1353, which also measures what treating an undeclared diagram as top to bottom would do.
 
 ### 16.8 The T2 failures of the stored corpus run (2026-12-03)
 
