@@ -2390,12 +2390,17 @@ final class SequenceLayout {
     return false;
   }
 
+  /** How far a frame extends beyond a delay text that is wider than the frame would be. */
+  private static final double DELAY_FRAME_PAD = 19.48;
+
   private void frameExtent(Placed.Frame f) {
     if (n == 0) {
       return;
     }
     double leftTerm = Double.MAX_VALUE;
     double rightTerm = 0;
+    double delayLeft = Double.MAX_VALUE;
+    double delayRight = 0;
     boolean any = false;
     for (Object o : f.contents) {
       if (o instanceof Placed.Message m) {
@@ -2427,10 +2432,10 @@ final class SequenceLayout {
           // a widened note that reaches the left margin pulls its frame there (corpus euridice patient-summary-auth)
           leftTerm = Math.min(leftTerm, noteX(ns) - 21);
         }
-        // a note beside a bar widens its frame by 7 more per bar level (evidence: corpus frames around notes)
+        // the frame ends 36 past the note's text end, i.e. 42 past the note's left edge, whatever lies beside the note
+        // (SEQ-19-group-note-right-extent a to l; decision 1335)
         rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
-            + (ns.item.position() == Item.NotePosition.OVER ? 21 : 15)
-            + (ns.item.position() == Item.NotePosition.RIGHT ? 7 * ns.level : 0));
+            + (ns.afterSelfLoop == 1 ? 15 + 7 * ns.level : 22));
         any = true;
       } else if (o instanceof Placed.Ref r) {
         leftTerm = Math.min(leftTerm, r.x1 - 18);
@@ -2440,7 +2445,14 @@ final class SequenceLayout {
         leftTerm = Math.min(leftTerm, out.heads.get(lr.index()).x - 16);
         rightTerm = Math.max(rightTerm, out.heads.get(lr.index()).x + 16);
         any = true;
-      } else if (o instanceof Placed.Delay) {
+      } else if (o instanceof Placed.Delay dl) {
+        // a delay counts as a stretch centred on the middle of the diagram's outer lifelines: 16 either side with no
+        // text, the text width plus 19.48 either side with one (SEQ-25-delay-in-frame c, g; corpus pharm-supply
+        // usecase1; decision 1335)
+        double mid = (out.heads.get(0).x + out.heads.get(n - 1).x) / 2;
+        double half = dl.text != null ? dl.textWidth / 2 + DELAY_FRAME_PAD : 16;
+        delayLeft = Math.min(delayLeft, mid - half);
+        delayRight = Math.max(delayRight, mid + half);
         any = true;
       }
     }
@@ -2469,8 +2481,10 @@ final class SequenceLayout {
       leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
       rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
     }
-    if (leftTerm == Double.MAX_VALUE && any) {
-      // only a delay inside: the frame is a stub centred between the outer lifelines (corpus pharm-supply usecase-8)
+    if (delayLeft != Double.MAX_VALUE) {
+      leftTerm = Math.min(leftTerm, delayLeft);
+      rightTerm = Math.max(rightTerm, delayRight);
+    } else if (leftTerm == Double.MAX_VALUE && any) {
       leftTerm = (out.heads.get(0).x + out.heads.get(n - 1).x) / 2 - 16;
     } else if (leftTerm == Double.MAX_VALUE) {
       leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;

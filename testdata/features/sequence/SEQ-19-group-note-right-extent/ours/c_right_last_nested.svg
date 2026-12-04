@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:453px;height:257px;background:#FFF;" width="453px" height="257px" viewBox="0 0 453 257" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:460px;height:257px;background:#FFF;" width="460px" height="257px" viewBox="0 0 460 257" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
@@ -32,10 +32,10 @@
 <text x="79.799" y="235.266" fill="#000" font-size="14">B</text>
 </g>
 <path d="M13,53.488 L93.636,53.488 L93.636,60.799 L83.636,70.799 L13,70.799 L13,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="13" y="53.488" width="420.042" height="137.242" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="13" y="53.488" width="427.042" height="137.242" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="28" y="67.058" fill="#000" font-size="13" textLength="35.636" font-weight="700">outer</text>
 <path d="M32,84.799 L85.576,84.799 L85.576,92.109 L75.576,102.109 L32,102.109 L32,84.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="32" y="84.799" width="376.042" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="32" y="84.799" width="383.042" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="47" y="98.369" fill="#000" font-size="13" font-weight="700">g</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="5">
 <polygon points="71.826,129.42,81.826,133.42,71.826,137.42,75.826,133.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
