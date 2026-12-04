@@ -25,7 +25,11 @@ package org.hl7.fhir.uml.graph.description;
 
 /** What is drawn at one end of a link (spec section 7.1). */
 public enum LinkEnd {
-  NONE, ARROW, OPEN_ARROW, EXTENDS, COMPOSITION, AGGREGATION, SQUARE, NESTED, CROSS, CIRCLE,
+  NONE, ARROW, OPEN_ARROW,
+  /** The filled circle of {@code @} (spec description.md 16.2). */
+  DISC,
+  /** The one-sided arrow of {@code \\\\} (two backslashes). */
+  HALF_ARROW, EXTENDS, COMPOSITION, AGGREGATION, SQUARE, NESTED, CROSS, CIRCLE,
   /** The interface lollipop: {@code ()}, {@code (}, {@code (0}, {@code 0)}. */
   LOLLIPOP
 }

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:54px;height:156px;background:#FFF;" width="54px" height="156px" viewBox="0 0 54 156" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="161">
+<rect x="6" y="12" width="27.731" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14">a</text>
+</g>
+<g class="entity" data-qualified-name="b" id="ent0002" data-source-line="162">
+<rect x="6" y="103" width="28.812" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="126.535" fill="#000" font-size="14">b</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" id="lnk3">
+<line x1="20.243" y1="103" x2="24.163" y2="93.965" style="stroke:#181818;stroke-width:1;"/>
+<line x1="20.243" y1="103" x2="20.172" y2="95" style="stroke:#181818;stroke-width:1;"/>
+<path d="M19.92,48.488 C19.933,53.031,19.958,67.992,20,75.744 C20.042,83.496,20.143,91.791,20.172,95" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+<text x="22" y="80.657" fill="#000" font-size="13" textLength="15.698">lbl</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:54px;height:156px;background:#FFF;" width="54px" height="156px" viewBox="0 0 54 156" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="86">
+<rect x="6" y="103" width="27.731" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="126.535" fill="#000" font-size="14">a</text>
+</g>
+<g class="entity" data-qualified-name="b" id="ent0002" data-source-line="87">
+<rect x="6" y="12" width="28.812" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14">b</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk4">
+<ellipse cx="19.937" cy="97" rx="6" ry="6" fill="#181818" style="stroke:#181818;stroke-width:1.5;"/>
+<polygon points="20.243,48.488,23.172,56.515,17.172,56.461,20.243,48.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M19.955,91 C19.962,88.457,19.964,81.496,20,75.744 C20.036,69.992,20.143,59.697,20.172,56.488" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="22" y="80.657" fill="#000" font-size="13" textLength="15.698">lbl</text>
+</g>
+</g>
+</svg>

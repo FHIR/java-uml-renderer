@@ -156,9 +156,9 @@ public final class LinkDrawing {
     return switch (end) {
       case NONE, LOLLIPOP -> 0;
       case ARROW, SQUARE -> 5;
-      case OPEN_ARROW, CROSS, CROW_MANY, CROW_ONE, CROW_ONE_MANY -> 8;
+      case OPEN_ARROW, HALF_ARROW, CROSS, CROW_MANY, CROW_ONE, CROW_ONE_MANY -> 8;
       case EXTENDS -> 18;
-      case COMPOSITION, AGGREGATION, CIRCLE -> 12;
+      case COMPOSITION, AGGREGATION, CIRCLE, DISC -> 12;
       case NESTED -> 16;
       case CROW_ZERO_ONE -> 15;
       case CROW_ZERO_MANY -> 18;
@@ -201,7 +201,8 @@ public final class LinkDrawing {
   }
 
   private static boolean plainless(Relation.End e) {
-    return e == Relation.End.SQUARE || e == Relation.End.CIRCLE || e == Relation.End.LOLLIPOP;
+    return e == Relation.End.SQUARE || e == Relation.End.CIRCLE || e == Relation.End.LOLLIPOP || e == Relation.End.DISC
+        || e == Relation.End.HALF_ARROW;
   }
 
   /**
@@ -242,6 +243,11 @@ public final class LinkDrawing {
       }
       case SQUARE -> out.add(Rect.of(tx - 5, ty - 5, 10, 10, Paint.WHITE, Stroke.of(colour, 1.5)));
       case CIRCLE -> out.add(new Ellipse(tx - 6 * ux, ty - 6 * uy, 6, 6, Paint.WHITE, Stroke.of(colour, 1.5)));
+      case DISC -> out.add(new Ellipse(tx - 6 * ux, ty - 6 * uy, 6, 6, colour, Stroke.of(colour, 1.5)));
+      case HALF_ARROW -> {
+        out.add(new Line(tx, ty, tx - 9 * ux - 4 * nx, ty - 9 * uy - 4 * ny, s));
+        out.add(new Line(tx, ty, tx - 8 * ux, ty - 8 * uy, s));
+      }
       case LOLLIPOP -> {
         double cx = tx + 4 * ux;
         double cy = ty + 4 * uy;

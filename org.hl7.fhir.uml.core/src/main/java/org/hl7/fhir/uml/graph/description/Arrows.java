@@ -36,14 +36,14 @@ import org.hl7.fhir.uml.style.Color;
  */
 final class Arrows {
 
-  private static final String LEFT = "(?:<\\||<<|<|\\*|o|\\+|#|x|\\^|0|\\(\\)|\\()";
-  private static final String RIGHT = "(?:\\|>|>>|>|\\*|o|\\+|#|x|\\^|0|\\(\\)|\\()";
-  private static final String SEG = "(?:-++|\\.++|=++)";
+  private static final String LEFT = "(?:<\\||<<|<|@|\\*|o|\\+|#|x|\\^|0|\\(\\)|\\()";
+  private static final String RIGHT = "(?:\\|>|>>|>|@|\\\\\\\\|\\*|o|\\+|#|x|\\^|0|\\(\\)|\\()";
+  private static final String SEG = "(?:-++|\\.++|~++|=++)";
   private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0)";
   private static final Pattern ARROW = Pattern
       .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + SEG + "|" + MOD + ")*+)(?<r>" + RIGHT + ")?");
   private static final Pattern PARTS = Pattern
-      .compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+|=+");
+      .compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+|~+|=+");
 
   private Arrows() {
   }
@@ -83,6 +83,7 @@ final class Arrows {
     String colour = "";
     boolean dashed = false;
     boolean dottedStyle = false;
+    boolean tilde = false;
     boolean bold = false;
     double thickness = 0;
     String error = null;
@@ -93,9 +94,10 @@ final class Arrows {
       pos = p.end();
       char c = part.charAt(0);
       String lp = part.toLowerCase(Locale.ROOT);
-      if (c == '-' || c == '.' || c == '=') {
+      if (c == '-' || c == '.' || c == '=' || c == '~') {
         length += part.length();
         dotted |= c == '.';
+        tilde |= c == '~';
       } else if (c == '[') {
         for (String tok : part.substring(1, part.length() - 1).split(",")) {
           String s = tok.strip();
@@ -147,7 +149,7 @@ final class Arrows {
       }
     }
     return Optional.of(new Scan(end, le, re, dotted, length, dir, hidden, norank,
-        new LinkStyle(colour, dashed, dottedStyle, bold || doubleBody, thickness), error));
+        new LinkStyle(colour, dashed, dottedStyle || tilde, bold || doubleBody, thickness), error));
   }
 
   private static Direction direction(String w) {
@@ -164,6 +166,8 @@ final class Arrows {
     return switch (g) {
       case "<|", "|>", "^" -> LinkEnd.EXTENDS;
       case "<<", ">>" -> LinkEnd.OPEN_ARROW;
+      case "@" -> LinkEnd.DISC;
+      case "\\\\" -> LinkEnd.HALF_ARROW;
       case "<", ">" -> LinkEnd.ARROW;
       case "*" -> LinkEnd.COMPOSITION;
       case "o" -> LinkEnd.AGGREGATION;
