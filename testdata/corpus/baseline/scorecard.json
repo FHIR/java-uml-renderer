@@ -9915,11 +9915,11 @@
       "diagramType": "MINDMAP",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "JohnMoehrke/testMermaid/input/images-source/observation-profiles.plantuml": {
@@ -12808,22 +12808,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-be/medication/input/images-source/usecase-dispense-2.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-be/medication/input/images-source/usecase-medicationschema-1.plantuml": {
@@ -16878,22 +16878,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-360-ig/input/images-source/sequence-diagram-pull.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-bridge.plantuml": {
@@ -17164,11 +17164,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nw-gmsa/nw-gmsa.github.com/input/images-source/Diagnostic-Workflow-mindmap.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1696,
     "t1": 1685,
-    "t2": 1560,
+    "t2": 1566,
     "t3": 1696
   }
 }
