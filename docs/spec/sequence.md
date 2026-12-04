@@ -815,6 +815,9 @@ cow-ig and davinci-epdx files were wrong: those are the frame causes.
 - A group (or any frame) whose widest content on the right is a note ends **36 right of the note's text end**; the
   text end is the note left edge plus 6 plus the text width. Equivalently, left edge + text width + 42.
   Each outer frame adds 25 (b: 396.042, nested c: 440.042, the notes having moved 19 right).
+  **Correction (decision 1335):** the 36 does not hold for a note written right after a self message of its lane
+  (a `note right of` placed beside the self message's label): there the frame ends 29 past the text end (the
+  older rule, kept: cow `ex1` to `ex8`, davinci `bulk-p2p-exchange`; 7 corpus files fail without it).
 - This holds for `note right of` the last lane (a, b, g, l), `note over` the last lane (d), and `note over` all lanes
   (clamp b, c, d: 762.41 with a 686.41 text). It does not depend on an activation bar (g), a self message (l), or the
   lines of the note (f).
@@ -840,7 +843,11 @@ to P4, and so on), centred on the lane span (to 0.3 px).
 - Frame right. The right head edge of the rightmost spanned lane plus 16 (1_2: 172.103 + 16 = 188.103; 3_4; 4_5).
   Cases where the note reaches farther right than that (2_6: 5.7 past; 4_6: 27.0 past) give 485.835 and 508.27: in
   4_6 the frame is 11.5 right of the note, in the 686-wide note of 18.2 it is 21.4 right. **Open:** the rule that
-  separates these (the data are in the folder).
+  separates these (the data are in the folder). Decision 1335 tried to fit one clamp to the stored numbers (the note at 21, 6 or
+  16 right of the frame's left, a clamp relative to the previous lane, a clamp tied to the first head) and none
+  explains 1_2 (29.0), 1_4 (19.0), 2_4 (45.3) and 3_4 (121.66) together. What the data do show: the note width is the
+  heads span less 10, rounded down to a whole pixel, and the note is centred on the lifelines' middle (0.1 to 0.4 left
+  of it); a note over P1 .. is not clamped at 34 when the lanes are already past it (corpus cow `messaging-rest`: 31.29).
 - Lanes move right when a note over the first lanes would cross the clamp: the note left edge is 19 in 1_4 and 34
   in 1_3, against 29.6 in 1_6, where the head of P1 is at 29. **Open:** what decides 19 and 34.
 - A lane to the right of the note moves with the note's extent (4_5: P6 at 468.549, against 445.786 in the others).
@@ -851,20 +858,29 @@ to P4, and so on), centred on the lane span (to 0.3 px).
 - A delay text wider than the frame's natural width makes the frame cover `text width + 2 x 19.48`, centred on the
   midpoint of the leftmost and rightmost lifelines of the diagram, not on the frame's own lanes (c: text 235.952,
   frame 78.76 to 353.67, lifeline midpoint 216.214; the text starts 98.238).
-- Nesting keeps the usual +19 / -25 (g: 159.62 to 299.45 around 178.62 to 274.45). The `alt`/`else` (h) and
-  self-message (j) probes are stored; their frames (178.62 to 307.31; 189.84 to 285.49) are **not** explained yet.
+- Nesting keeps the usual +19 / -25 (g: 159.62 to 299.45 around 178.62 to 274.45). The `alt`/`else` (h) probe is
+  stored and is reproduced by the same rule.
+- **General form (decision 1335):** a delay counts, for the frame around it, as a stretch centred on the middle of the
+  outermost lifelines: 16 either side when it has no text, `text width / 2 + 19.48` either side when it has. The frame
+  takes the union with the rest of its content (j: frame 189.84 to 285.49 = middle 205.84 minus 16, and the self
+  message's end; corpus pharm-supply `usecase1`: the frame left is 22.6 left of its first lane for the same reason).
 - The group label (`g`) moves with the frame's left edge (c: 93.757, against 193.624 when it is not widened).
 
 ### 18.5 Boxes (SEQ-27-box-lane-extent a to k, SEQ-27-box-title-span a to l, SEQ-27-box-actor-ends a to k)
 
 - Default box: heads span plus 4.3 each side (88.316 = 80.32 + 8), centred on the heads. A longer message label into
   or out of the box moves the lanes but not the box width (a, c).
-- Long title: the extra width is computed once, from the **natural** lane span, and added to the actual span:
-  width = actual head span + (title width - natural span). Examples: h (no label) 444.07 for a span of 79.72; g (label
+- Long title: the extra width is computed once, from the **natural** lane span (the heads 10 apart, no message labels),
+  and added to the actual span plus 8: width = actual head span + 8 + extra, extra = title width + 14 + 10 n - (natural
+  span + 8). (The values below are the stored ones; decision 1335 implements exactly this.) Examples: h (no label) 444.07 for a span of 79.72; g (label
   into the first lane, span unchanged) 444.07; i (inner label widening the span from 79.72 to 320.34) 684.697 =
   320.34 + 364.36, where 364.36 = 444.07 - 79.72. The box stays centred on the heads' span (g, h, i).
 - A note inside the box widens it: right edge = the note's right edge + 9.75 (e: 473.99 / 483.738; k: 651.87 /
   661.615), left edge = the note's left edge - 9.0 (f: 47.76 / 38.764). The box is not clamped right of 16.
+  The right rule applies to a `note right of` the **last** member of the box only; a note right of the first of two
+  members leaves the box alone (corpus davinci-epdx `burdenReduction`). The lane after the box clears the box by 16.
+- The box bottom is the lifeline end + the tallest head of the diagram + 7 (an actor tail is taller than a plain one,
+  also when the actor is outside the box).
 - An actor at either end of a box is measured from its name text, not its head: the box edge lies 4 beyond the name's
   half width (actor-ends a: lifeline 104.695 + 51.036 + 4 = 159.731; b: lifeline 71.036 - 51.036 - 4 = 16). One or two
   lines of name give the same edges (a = c, b = d); the left edge is never left of 16.
@@ -892,9 +908,13 @@ smart-anc `ref over`). They were not probed in this session and none of the prob
   with `1`, 251.069 with `10`; reversed and self messages the same).
 - `sequenceMessageAlign center`: the label of an unnumbered message moves 5 right of its left-aligned place when the
   lane gap was set by the label (d: 33.83 against 28.83); numbered, the number moves with it (c: 33.83 and 46.405).
-  `x.plantuml` still differs by 2.5 in the label and 5 in the arrow end on the actor lane (**open**).
+  `x.plantuml` differed by 2.5 in the label and 5 in the arrow end on the actor lane: resolved in decision 1335: an
+  `activate` of the target that comes after a `==` divider or a delay is not the bar of the message above it, so
+  that message ends 6 short of the lifeline like any other.
 - `skinparam ParticipantPadding N` is the banner of section 1 in every combination, with or without `!theme`
   (SEQ-33-participant-padding-lane b, c, d, h, i, k: canvas 404).
+- The warning banner of section 1 stays at x 8, y 8 under `!theme plain`; only the diagram below it is indented (10, 5)
+  and widened; the canvas is the banner's right edge + 12 when that is wider (k: 404).
 - `skinparam ParticipantFontSize 20`: head width = text + 14, head height 37.555 (14 px: 30.488); the lane gaps are
   unchanged when a label sets them (e: 54.81 both).
 - Two-line names: head width = the wider line + 14, height 46.977, the second line centred (g).
@@ -933,3 +953,9 @@ Reaching the bar. The bar needs 855 of 900 rule-based files and the count now is
 when nearly every candidate falls (about 840 to 845 is the likely result), and the last 10 to 15 files must come from
 the vertical group (18.7), which this session did not specify, and from the SEQ-19 f and g font-size offset, which was
 not probed either. On the evidence here, 95 percent from the sequence family alone is **not** assured; plan for 835 to 845.
+
+### 18.11 Result of the implementation (decision 1335)
+
+Fixes 1, 3, 4, 5 and 6 are built; fix 2 (`note over` several lanes in a frame) is not. The corpus sequence T2 count went
+from 692 to 713 of 761 (T1 760 to 761), the rule-based family from 812 to 833 of 900 (bar 855). Two causes beyond the
+list were found on the way: the delay rule generalises (18.4) and the plain theme moved the banner (18.8).

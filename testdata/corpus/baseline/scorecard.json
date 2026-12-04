@@ -2237,11 +2237,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/davinci-epdx/input/images-source/bulk-p2p-exchange.plantuml": {
@@ -2281,11 +2281,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/davinci-epdx/input/images-source/pdex/bulk-p2p-exchange.plantuml": {
@@ -2776,11 +2776,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/ex8-nutrition-order.plantuml": {
@@ -2941,11 +2941,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-cow-ig/input/images-source/request-fulfiller-subscriptions-task-at-placer.plantuml": {
@@ -9200,11 +9200,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/arch1-central-rx-system.plantuml": {
@@ -9783,11 +9783,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-supply/input/images-source/usecase-5-diagram1.plantuml": {
@@ -9860,11 +9860,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "JohnMoehrke/RelatedPersonConsent/input/images-source/example.plantuml": {
@@ -10113,11 +10113,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Consent-seq.plantuml": {
@@ -11972,11 +11972,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/ClientRegistration-PS.plantuml": {
@@ -12852,11 +12852,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-be/patient-monitoring/input/images-source/monitoring-model.plantuml": {
@@ -14359,22 +14359,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/medtechlabel-wp2-im/input/images-source/cooperation2.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/medtechlabel-wp2-im/input/images-source/framework.plantuml": {
@@ -15756,11 +15756,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "litlfred/smart-pcmt/input/images-source/product-model.plantuml": {
@@ -16658,11 +16658,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k2.puml": {
@@ -16680,22 +16680,22 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k4.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k5.puml": {
@@ -16713,44 +16713,44 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k7.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k8.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k9.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/kanonisk-model.plantuml": {
@@ -16779,11 +16779,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "medizininformatik-initiative/kerndatensatz-dokument/input/images-source/Anwendungsszenarien/ExterneDokumentennutzung.puml": {
@@ -17516,10 +17516,10 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 0,
+      "level": 3,
       "rendered": true,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": true
     },
@@ -18709,8 +18709,8 @@
     "cases": 1699,
     "rendered": 1658,
     "t0": 1696,
-    "t1": 1645,
-    "t2": 1516,
+    "t1": 1646,
+    "t2": 1537,
     "t3": 1696
   }
 }
