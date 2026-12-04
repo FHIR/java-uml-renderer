@@ -1,0 +1,191 @@
+@startuml a-dotted-to-root
+class A
+class B
+A --> B
+note as N
+text
+end note
+N .. A
+@enduml
+@startuml b-dotted-to-child
+class A
+class B
+class C
+A --> B
+A --> C
+note as N
+text
+end note
+N .. B
+@enduml
+@startuml c-dotted-to-leaf
+class A
+class B
+A --> B
+note as N
+text
+end note
+N .. B
+@enduml
+@startuml d-dotted-from-class
+class A
+class B
+A --> B
+note as N
+text
+end note
+B .. N
+@enduml
+@startuml e-single-dash
+class A
+class B
+A --> B
+note as N
+text
+end note
+N - A
+@enduml
+@startuml f-single-dash-class-first
+class A
+class B
+A --> B
+note as N
+text
+end note
+A - N
+@enduml
+@startuml g-three-dash
+class A
+class B
+class C
+A --> B
+note as N
+text
+end note
+N ... A
+@enduml
+@startuml h-two-targets
+class A
+class B
+class C
+A --> B
+A --> C
+note as N
+text
+end note
+N .. B
+N .. C
+@enduml
+@startuml i-two-targets-different-ranks
+class A
+class B
+class C
+A --> B
+B --> C
+note as N
+text
+end note
+N .. A
+N .. C
+@enduml
+@startuml j-down-hint
+class A
+class B
+A --> B
+note as N
+text
+end note
+N -down- B
+@enduml
+@startuml k-left-hint
+class A
+class B
+A --> B
+note as N
+text
+end note
+N -left- B
+@enduml
+@startuml l-right-hint
+class A
+class B
+class C
+A --> B
+A --> C
+note as N
+text
+end note
+B -right- N
+@enduml
+@startuml m-up-hint-from-class
+class A
+class B
+A --> B
+note as N
+text
+end note
+B -up- N
+@enduml
+@startuml n-inline-quoted
+class A
+class B
+A --> B
+note "text" as N
+N .. B
+@enduml
+@startuml o-two-floating-same-target
+class A
+class B
+A --> B
+note "one" as N1
+note "two" as N2
+N1 .. B
+N2 .. B
+@enduml
+@startuml p-floating-unlinked
+class A
+class B
+A --> B
+note "alone" as N
+@enduml
+@startuml q-floating-arrow
+class A
+class B
+A --> B
+note "text" as N
+N --> B
+@enduml
+@startuml r-floating-declared-first
+note "text" as N
+class A
+class B
+A --> B
+N .. B
+@enduml
+@startuml s-floating-among-wide-siblings
+class A
+class B
+class C
+class D
+A --> B
+A --> C
+A --> D
+note "a long floating note text here" as N
+N .. C
+@enduml
+@startuml t-floating-ltr
+left to right direction
+class A
+class B
+A --> B
+note "text" as N
+N .. B
+@enduml
+@startuml u-floating-ltr-root
+left to right direction
+class A
+class B
+A --> B
+note "text" as N
+N .. A
+@enduml

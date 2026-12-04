@@ -1,0 +1,99 @@
+@startuml a-description-right
+component A
+component B
+A --> B
+note right of A : n
+@enduml
+@startuml b-description-left-top-bottom
+component A
+component B
+A --> B
+note left of A : l
+note top of A : t
+note bottom of B : b
+@enduml
+@startuml c-description-floating
+component A
+component B
+A --> B
+note as N
+text
+end note
+N .. B
+@enduml
+@startuml d-description-on-link
+component A
+component B
+A --> B
+note on link : on the link
+@enduml
+@startuml e-usecase-actor-ltr
+left to right direction
+actor U
+usecase UC1
+usecase UC2
+U --> UC1
+U --> UC2
+note right of UC1 : n
+@enduml
+@startuml f-description-implicit-last
+node N1
+node N2
+N1 --> N2
+note right : n
+@enduml
+@startuml g-state-right
+state A
+state B
+A --> B
+note right of A : n
+@enduml
+@startuml h-state-left-bottom
+state A
+state B
+A --> B
+note left of B : l
+note bottom of B : b
+@enduml
+@startuml i-state-on-link
+state A
+state B
+A --> B : go
+note on link : on the link
+@enduml
+@startuml k-state-composite
+state C {
+state X
+state Y
+X --> Y
+}
+note right of C : n
+@enduml
+@startuml l-state-top-of-root
+state A
+state B
+A --> B
+note top of A : t
+@enduml
+@startuml m-object-right
+object O1
+object O2
+O1 --> O2
+note right of O1 : n
+@enduml
+@startuml n-object-bottom
+object O1
+object O2
+O1 --> O2
+note bottom of O2 : n
+@enduml
+@startuml o-oldactivity-right
+(*) --> "First"
+note right: n
+"First" --> (*)
+@enduml
+@startuml p-oldactivity-left
+(*) --> "First"
+note left: n
+"First" --> "Second"
+@enduml

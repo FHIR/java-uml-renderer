@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "ae56f9719b1348a5a5147946e6a84cd361c2ca365cb1797c9a71ef733111ab21",
+  "expanded_sha256": "d979e708190bf84d8d1fa91d97b9d8e3f2b241f907b1142ce4075c7b6e4d03a8",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-plain-node-two-fans.svg",
+      "bytes": 5713,
+      "sha256": "b1c93c59211ed59c5de450817ae81a1675cd8744c566934088b36d2bbbe44537"
+    },
+    {
+      "name": "b-note-two-fans.svg",
+      "bytes": 4939,
+      "sha256": "e734586458eac26de205bad23a67dae6efdc9b1f8b87534ff5cff5250fd4d0bd"
+    },
+    {
+      "name": "c-plain-node-first.svg",
+      "bytes": 5703,
+      "sha256": "33640562a9e413eab2ad514f190d638ccd2ae0c606e8677e1693f25961633df4"
+    },
+    {
+      "name": "d-note-first.svg",
+      "bytes": 4936,
+      "sha256": "abcdec075c27299f11d0273b4fd943d8c1aa5f3880e5dc08dd52991bb4828b51"
+    },
+    {
+      "name": "e-x-cross.svg",
+      "bytes": 5593,
+      "sha256": "b489e5a68ddfcc69918b42dc9fe3ad1fa8860f0e96948a1e263e02ee76fac64b"
+    },
+    {
+      "name": "f-x-cross-three-ranks.svg",
+      "bytes": 8642,
+      "sha256": "a3b2cb607bbed1ecb58d91fe67d3ddf4f7c2b37b6b182462e39dbd18f0b48780"
+    },
+    {
+      "name": "g-fan-cross-plain-arrow.svg",
+      "bytes": 5881,
+      "sha256": "05ac87b47737112d511985f1a084ae4ea0c0e042baf9bde3375b726a6321d759"
+    },
+    {
+      "name": "h-fan-cross-plain-arrow-n-first.svg",
+      "bytes": 5847,
+      "sha256": "c9336a83e77f2cda251c7ad03b553f16a6c8a60f34698e6943392f46e3c94302"
+    },
+    {
+      "name": "i-no-cross-n-to-last-child.svg",
+      "bytes": 5881,
+      "sha256": "a697edeba1eb5510414f672e4dab6a2fd16a841607956cae6c075e5a6ff2936f"
+    },
+    {
+      "name": "j-two-parents-one-child-each.svg",
+      "bytes": 5847,
+      "sha256": "552c2c8b3d7528609c4c134959c4c03e6471028e183eb3ed8c73dc7b3f216319"
+    },
+    {
+      "name": "k-top-note-of-second-chain-child.svg",
+      "bytes": 6052,
+      "sha256": "77609911713161035796d2ff15f22e1be60e4044000d0cd5d4a348582b3231b4"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

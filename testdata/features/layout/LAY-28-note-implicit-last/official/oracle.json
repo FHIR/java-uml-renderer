@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "d74d7382ddf3c7dcdc845e5d71080463d4dc99d7e424fc115708ac5068ea60f6",
+  "expanded_sha256": "dc61fd4030d70829ced2672fd1c982622915b94dda58ade37f1fe4a6c1f84811",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-right-of-last-declared.svg",
+      "bytes": 3014,
+      "sha256": "2e04d7077509a909b6678acafe143b2024f4a54c3e7b06094482a56bc73bb7dd"
+    },
+    {
+      "name": "b-left-after-edge.svg",
+      "bytes": 3463,
+      "sha256": "e619e29d107b4be3357b53ceba68f6356e6b7952e7a94ba88b9f92c41a6887ea"
+    },
+    {
+      "name": "c-top-after-edge.svg",
+      "bytes": 3468,
+      "sha256": "2092591cfb313ebee9833f4c6099de954230fbc4ef21ca4719d688f69b9d4f73"
+    },
+    {
+      "name": "d-bottom-after-edge.svg",
+      "bytes": 3406,
+      "sha256": "ead00c0e7cc3915ca26b8d00f355acae669e80561451ffa8894d4f283e896b85"
+    },
+    {
+      "name": "e-in-package-after-member.svg",
+      "bytes": 3590,
+      "sha256": "5c68cb984541f9cfe31f4667111c0093b089892869c1c29f231c5be219167821"
+    },
+    {
+      "name": "f-each-attaches-to-latest.svg",
+      "bytes": 3598,
+      "sha256": "9b11ccb97f04ad20b6dd307376d30e352f103ef9e33591d0c921ee7274c98d75"
+    },
+    {
+      "name": "g-implicit-classes-by-edge.svg",
+      "bytes": 3111,
+      "sha256": "c8ad2a76ffe4434cf02652ae93fdbff0543aa79c8c3158100ac87d7edbeeaf96"
+    },
+    {
+      "name": "h-block-form.svg",
+      "bytes": 3106,
+      "sha256": "181c7412b76f58fc133240ab13d403f1c266a685941c8aae3b2113fad006d0b6"
+    },
+    {
+      "name": "i-after-note-of-other.svg",
+      "bytes": 4082,
+      "sha256": "0b367da58c8c2b4cb4c62495b9232e2943a7727005f6dbf42bc849f11379358d"
+    },
+    {
+      "name": "j-after-link-label.svg",
+      "bytes": 3519,
+      "sha256": "65ffda4ff600c92da2124c1c2843ebd29e613216f2875b97475e9baf72ca1335"
+    },
+    {
+      "name": "k-after-hidden-edge.svg",
+      "bytes": 4522,
+      "sha256": "9be037201d376748782f123d2e1e1f6eb765a134b6778d01fdbb00ec883cc7f5"
+    },
+    {
+      "name": "l-ltr-bare.svg",
+      "bytes": 3384,
+      "sha256": "ec49659190df9ec3517739cbb5f7bef84295196507af3b2b10917704b9cc7a9b"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

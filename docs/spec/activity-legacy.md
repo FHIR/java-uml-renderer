@@ -161,6 +161,10 @@ Corpus weight (features.md): ACO-01 about 8 files, ACO-02 1, ACO-03 5, ACO-04 `p
   separately verified.
 - `skinparam ArrowColor red` colours link stroke and head (ACO-01/r).
 
+**Update (M5, 2026-12-03).** The note is an entity `GN<n>` here (LAY-29/o, p: 46.8 by 25.3, right of "First" at x 51.3 and
+left at x 6.0); the rank, order and pointer rules of graph-layout.md section 17 apply, and `note left`/`note right` with
+a colon and no target attach to the last activity (LAY-28).
+
 ## 8a. Findings from the renderer work (WP-4.7)
 
 - Numbering is one counter in source order. A partition takes one number at its line; each link takes its new

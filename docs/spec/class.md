@@ -181,6 +181,11 @@ A`, `note bottom of A` (one line or `end note` block), `note "text" as N` plus `
 `..` draws like a top note with a pointer; there is no separate `link` group for the pointer, but a note linked to a
 **package** has a dashed `link` group (CLS-21/u). Member notes (`A::f`) are errors. `hide` has no effect on notes.
 
+**Update (M5, 2026-12-03).** Placement, order among siblings, the hint-block rule, pointer tips, floating notes with one or
+two links, notes on links and notes in packages are specified in graph-layout.md section 17 (probes LAY-23 to LAY-31).
+A floating note joined by `-`, `...` or `-->` is drawn like the `..` one (pointer, no link element, LAY-25/e to g, q); with
+two or more links it stays a free note with one dashed `association` link per target (LAY-25/h).
+
 ## 7. Links and hyperlinks (CLS-23)
 
 `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` and `[[{_blank}url label]]` produce an `a` element with `target="_top"`

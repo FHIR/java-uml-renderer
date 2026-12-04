@@ -1,0 +1,126 @@
+@startuml a-bottom-of-root-with-children
+class A
+class B
+class C
+A --> B
+A --> C
+note bottom of A : n
+@enduml
+@startuml b-top-of-child
+class A
+class B
+class C
+A --> B
+A --> C
+note top of B : n
+@enduml
+@startuml c-bottom-of-child
+class A
+class B
+class C
+A --> B
+A --> C
+note bottom of B : n
+@enduml
+@startuml d-top-of-root
+class A
+class B
+A --> B
+note top of A : n
+@enduml
+@startuml e-bottom-of-leaf
+class A
+class B
+A --> B
+note bottom of B : n
+@enduml
+@startuml f-two-top-notes
+class A
+class B
+A --> B
+note top of B : one
+note top of B : two
+@enduml
+@startuml g-top-and-bottom-same-class
+class A
+class B
+class C
+A --> B
+B --> C
+note top of B : t
+note bottom of B : b
+@enduml
+@startuml h-bottom-with-labelled-edge
+class A
+class B
+A --> B : lbl
+note bottom of A : n
+@enduml
+@startuml i-top-note-wide-over-narrow
+class A
+class B
+class C
+A --> B
+A --> C
+note top of B : a really quite long single line note text for width
+@enduml
+@startuml j-tall-bottom-note
+class A
+class B
+A --> B
+note bottom of A
+1
+2
+3
+4
+5
+end note
+@enduml
+@startuml k-bottom-note-of-both-siblings
+class A
+class B
+class C
+A --> B
+A --> C
+note bottom of B : bn
+note bottom of C : cn
+@enduml
+@startuml l-bottom-note-over-long-edge
+class A
+class B
+class C
+A --> B
+B --> C
+A --> C
+note bottom of A : n
+@enduml
+@startuml m-top-note-three-chain
+class A
+class B
+class C
+A --> B
+B --> C
+note top of C : n
+@enduml
+@startuml n-bottom-note-two-ranks-edge
+class A
+class B
+A ---> B
+note bottom of A : n
+@enduml
+@startuml o-top-note-same-rank-siblings-flat
+class A
+class B
+A - B
+note top of B : n
+@enduml
+@startuml p-bottom-note-hub-siblings-rank
+class A
+class B
+class C
+class D
+A --> B
+A --> C
+B --> D
+note bottom of C : n
+@enduml

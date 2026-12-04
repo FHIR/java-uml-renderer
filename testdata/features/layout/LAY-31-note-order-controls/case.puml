@@ -1,0 +1,105 @@
+@startuml a-plain-node-two-fans
+class A
+class B
+class C
+class N
+A --> B
+A --> C
+N .. B
+@enduml
+@startuml b-note-two-fans
+class A
+class B
+class C
+A --> B
+A --> C
+note as N
+text
+end note
+N .. B
+@enduml
+@startuml c-plain-node-first
+class N
+class A
+class B
+class C
+A --> B
+A --> C
+N .. B
+@enduml
+@startuml d-note-first
+note as N
+text
+end note
+class A
+class B
+class C
+A --> B
+A --> C
+N .. B
+@enduml
+@startuml e-x-cross
+class U1
+class U2
+class L1
+class L2
+U1 --> L2
+U2 --> L1
+@enduml
+@startuml f-x-cross-three-ranks
+class U1
+class U2
+class M1
+class M2
+class L1
+class L2
+U1 --> M1
+U2 --> M2
+M1 --> L2
+M2 --> L1
+@enduml
+@startuml g-fan-cross-plain-arrow
+class A
+class B
+class C
+class N
+A --> B
+A --> C
+N --> B
+@enduml
+@startuml h-fan-cross-plain-arrow-n-first
+class N
+class A
+class B
+class C
+A --> B
+A --> C
+N --> B
+@enduml
+@startuml i-no-cross-n-to-last-child
+class A
+class B
+class C
+class N
+A --> B
+A --> C
+N --> C
+@enduml
+@startuml j-two-parents-one-child-each
+class A
+class B
+class N
+class M
+A --> B
+N --> M
+A --> M
+@enduml
+@startuml k-top-note-of-second-chain-child
+class A
+class B
+class C
+class D
+A --> B
+C --> D
+note top of D : n
+@enduml

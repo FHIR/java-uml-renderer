@@ -1,7 +1,7 @@
 # Graph layout: observable behaviour
 
 Status: sections 0 to 15 measured 2026-12-02, section 16 (same-rank constraint semantics, rank order, alignment, and the
-T2 failure analysis) measured 2026-12-03, both on the pinned oracle (PlantUML 1.2026.10, `!pragma layout smetana`, SANDBOX profile,
+T2 failure analysis) and section 17 (note placement, order, pointer, unlinked nodes) measured 2026-12-03, all on the pinned oracle (PlantUML 1.2026.10, `!pragma layout smetana`, SANDBOX profile,
 SVG without metadata, macOS, Java 21; see each `oracle.json`). Written for WP-3.1. This describes what the output
 looks like and which constraints it honours, not how the reference tool computes it. Clean-room: every statement comes
 from probes we wrote (`testdata/features/layout/`, `class/`, `object/`), from the stored corpus output, and from the
@@ -662,3 +662,246 @@ as one box (decision 0500 deviation); they belong with 16.6.
   short chain node pushed aside) and /m (each parent over one child) is the classic "sum of weighted horizontal edge
   lengths, long edges counting more" from the node-placement step of Gansner, Koutsofios, North and Vo (1993); that is a
   hypothesis from the probes, not a measured rule.
+
+## 17. Notes in graph diagrams: placement, order, pointer (M5, measured 2026-12-03)
+
+Scope: class, object, description (component, deployment, use case), state and old-style activity diagrams. Probes:
+`LAY-23` (side notes beside siblings), `LAY-24` (top and bottom), `LAY-25` (floating notes), `LAY-26` (note on link),
+`LAY-27` (notes and containers), `LAY-28` (note attached to the last element), `LAY-29` (the other families), `LAY-30`
+(unlinked nodes, found on the way), `LAY-31` (controls for the crossing rule). Same oracle and conventions as section 0.
+This section completes section 12; where they differ, this one is the newer measurement. `docs/decisions/1331-note-placement-spec.md`
+holds the design choices.
+
+### 17.1 What a note is
+
+- A note is a node of the layered layout, drawn as an outline path (rectangle with a folded top-right corner and, for an
+  attached note, a **pointer** notch) plus a fold path. Its size is section 12's (width = widest line + 21, height = 15.311
+  per line + 10).
+- Its entity id is `GMN<n>` with n equal to the entity's own id minus one, and that id is one counter shared with links
+  (each side note in the probes took three ids: LAY-23/a `GMN8`, /j `GMN6`, `GMN9`, `GMN12`). Do not compare names (T1-J).
+- A **side or top/bottom note** has a pointer and **no `link` element** (LAY-23/a). A **floating note with one link**
+  has a pointer and no link element either, whatever the link: `N .. X` (LAY-25/a to c), `N - X`, `N ... X` (e to g) and
+  `N --> X` (q); the `link` elements of those diagrams are only the ordinary edges. A floating note with **two or more
+  links** stays a free note: no pointer, plain fold outline, and one dashed `association` link element per target
+  (LAY-25/h: `N .. B`, `N .. C` give two links from the note's bottom to the tops of B and C). A note on a **package**
+  has a dashed `link` and no pointer (LAY-27/c, l). A **note on link** is part of the link group, has a fold and no
+  pointer (17.7).
+- The note is created at its statement, after everything declared before it. For ordering this matters (17.3).
+
+### 17.2 Rank and offset
+
+TB diagrams (LTR in 17.6):
+
+| Statement | Rank | Position |
+|---|---|---|
+| `note left of X` | X's rank | a node of the rank, in X's rank slot to the left of X: body right edge to X's left edge gap 18.4 (17.5 to 19.2, 33 measured pairs) |
+| `note right of X` | X's rank | body left edge to X's right edge gap 18.4 (same) |
+| `note top of X` | rank above X | centred over X when nothing forces it away (LAY-24/b: X centre 26.0, note body 11.5 to 40.6); rank gap from the note's bottom to X's top 35.9 (36) |
+| `note bottom of X` | rank below X | same, gap 36 (LAY-24/k: X bottom 144.0, note top 180.0) |
+
+- Top and bottom notes take the adjacent rank. When that rank holds other nodes the note is one more node of it, placed
+  by the order rule of 17.3, and it is **not** forced above its target: LAY-24/a (`note bottom of A`, A with children B
+  and C) puts the note on the children's rank to the right of C (body x 124.5, y centred on the rank at 107.5), the
+  pointer slanting back to A's bottom at (100.3, 60.3); LAY-24/b (`note top of B`) puts it on A's rank, left of A
+  (body x 11.5 to 40.6, centred over B at 26.0 only because A was pushed to the right, A at x 61). Only in an otherwise
+  empty rank (LAY-24/d, e, j, n) is the note centred on its target.
+- A note does **not** move any node to another rank (LAY-23/a to e: A, B, C, D at the same y with and without the
+  note; only x moves). Ranks are decided first. A left/right note is an edge of length 0 between the note and its target
+  (a flat edge, section 16.1); a top/bottom note is an up/down hint edge of length 1, exactly like `-left-`, `-right-`,
+  `-up-`, `-down-` between ordinary nodes (sections 4 and 16.1). Every observation of LAY-23 and LAY-24 (36 blocks) is
+  consistent with that equivalence for the rank.
+- Heights do not matter for the rank: a note 132.5 high beside a node (LAY-23/h) is centred on the rank line like any node
+  and widens the band (the canvas reaches 244).
+- The gap is measured from the note's body, not from the text; a 325.7 wide note (LAY-23/m) is placed at the same
+  18.4 gap.
+
+### 17.3 Order: a note is a hint edge with a newly created node
+
+The order inside a rank is the creation order with hint edges applied (16.5), the note being a node created at its
+statement, so **after** every node declared before it. In statement order:
+
+- `note right of X` acts as `X -right-> N`: N is inserted **directly after X**, X keeps its place.
+- `note left of X` acts as `N -right-> X`: X, **with the hint block it already heads**, moves to directly after N; N
+  stays at its creation position, which is the end of the rank's nodes created so far.
+- Top/bottom notes: the same in the adjacent rank (`X -down-> N`, `N -down-> X`).
+
+Measured (LAY-23, TB, A the parent, siblings created in the order shown, note last; `[ ]` marks a block):
+
+| Block | Statement | Rank order, left to right |
+|---|---|---|
+| a | siblings B C D, `right of C` | B [C N] D |
+| b | siblings B C D, `left of C` | B D [N C] (C jumps behind D) |
+| c | siblings B C, `right of C` | B C N |
+| d | siblings B C, `left of B` | C [N B] (B jumps behind C) |
+| e | siblings B C, `right of B` | [B N] C |
+| k | `right of B`, `left of C` | B N1 N2 C |
+| l | `left of B`, `right of C` | C N2 N1 B |
+| j | siblings B C, `right of B` (one), `right of B` (two), `left of B` (three) | C N3 [B N2 N1] |
+
+Block j shows two more points: several notes on the **same side** of one target stack outward with the **first declared
+the farthest** (each new `right` note is inserted directly after the target, pushing the earlier one away), and a hint
+block moves as a unit. The pointer is decoration; no position depends on it. The statement of 16.5 already covers
+ordinary hint edges; the implementation can treat a note exactly as the edge it is equivalent to (fix 2).
+
+### 17.4 The pointer
+
+- Tip position: the point where the line from the target's centre to the note's centre crosses the target's border. For
+  a note on the same rank (centres at the same y) that is the middle of the target's side with a horizontal pointer
+  (LAY-23/a: C spans x 64.0 to 105.7 at centre y 120.0, tip at (106.1, 120.0)).
+- The tip is **not exactly on the drawn edge** of the target and the offset is not constant: for the 33 straight
+  pointers of the stored corpus the tip is -0.41 to +0.78 from the edge (median +0.25), and the probes give +0.4 to +0.6
+  (LAY-23/a: C's right edge 105.66, tip 106.1; LAY-29/a: 55.66 and 56.36; LAY-29/g state: 56.0 and 56.4; LAY-29/m object:
+  39.7 and 40.2). It looks like the pointer is computed from the target's unsnapped position while the box is drawn
+  at a whole-pixel x; I could not fit the offset exactly, so the exact rule is **unexplained**. Our renderer puts the tip
+  exactly on the edge (offset 0.0), which makes the node-gap invariant I10 report a gap of exactly 0.0 where the oracle's
+  pair has -0.14 to -0.35 or +0.2 (a negative gap does not fire I10): 10 corpus files fail only because of that
+  (17.11). Moving our tip 0.2 **into** the target (the pointer base `at +- 4` unchanged) fixed all 10 when applied to
+  the stored snapshots of our output (753 graph-family files: +10 at T2, none lost at T0 to T3). That is an engineering
+  choice that makes the pair's gap negative, not the oracle's rule (decision 1331, alternative 2).
+- The pointer base is on the note side that faces the target, 8 wide, at the note's vertical centre for same-rank notes.
+  For a note on another rank (top, bottom, floating) the pointer slants from the facing side of the note body to the tip
+  on the target border (LAY-24/a, f, g: tips (100.3, 60.3), (105.6, 95.8), (61.4, 95.8)). The base geometry of slanted
+  pointers is measured only through its tips and is **not specified**.
+
+### 17.5 Floating notes (`note "text" as N`, `N .. X`)
+
+The edge decides the rank like any edge between ordinary nodes (16.1), the note being an ordinary node of an edge
+that has no link element:
+
+| Statement | Result | Probe |
+|---|---|---|
+| `N .. X` (note first) | N one rank above X, tip at X's top | LAY-25/a, b, c, j (`N -down- X`), m |
+| `X .. N` | N one rank below X | LAY-25/d |
+| `N - X`, `X - N` | N on X's rank, N left of X for `N - X` | LAY-25/e, f |
+| `N -left- X` and `X -left- N` | same rank, hint order | LAY-25/k, l |
+| two floating notes, each with one link, to one target | the same rank above, left to right in creation order | LAY-25/o (N1 x 66, N2 x 128) |
+| note not linked | an unlinked node: part of the unlinked-grid rule, 17.10 | LAY-25/p |
+| two targets of one note (`N .. B`, `N .. C`) | N one rank above the upper target, free note with two dashed links, no pointer (17.1) | LAY-25/h, i |
+| LTR | rotated like any edge | LAY-25/t, u |
+
+### 17.6 LTR (`left to right direction`)
+
+The sides of `left/right/top/bottom of X` are **the sides on the page**, not in the rank direction (LAY-23/n to q).
+Because the rank axis is horizontal there, a `left` or `right` note goes to the rank before or after X's (it is a hint
+edge between ranks) and a `top` or `bottom` note is a neighbour of X inside X's rank, above or below it. LAY-23/n: A, B,
+C with `right of B`, `left of C`, `top of B`, `bottom of C`: the right note at x 162 (tip on B's right edge, at B's
+centre y 79.5), the left note of C at x 14.5 to 39.3 in A's column (tip on C's left edge 83.8), the top note at y 12 to 37.3
+and the bottom note at y 188 to 213.3 in the columns of B and C (gap to the target 18.2 along the cross axis). The gaps
+along the rank axis are the ordinary rank gap. Our engine rotates the hints for LTR, which gets the sides wrong (fix 2).
+
+### 17.7 Note on a link
+
+`note on link` / `note left|right|top|bottom on link` (LAY-26):
+
+- TB: the note body is **edge x + 5**, 88 wide for the one-word text of the probes, at mid-height of the edge.
+  The rank gap **grows to 71** (36 plus 3.7 plus 25.3 plus 6, LAY-26/a: A bottom 60, B top 131). Because the note
+  sits right of the edge, the canvas right margin is **+6** (ours +16).
+- A labelled edge plus a note: gap 88 (LAY-26/e: A bottom 60, B top 148): the label (text x 68.5, baseline 91.6) and the
+  note below it (y 100.3 to 125.3) are stacked to the right of the edge; the label is not displaced sideways.
+- A two-rank edge (`--->`): the note sits at the mid-height of the long edge, gap 109 from 60 to 169 (LAY-26/g).
+- Flat edge (`->`, LAY-26/d): the note sits **above the line**, the two nodes' gap becomes note width + 28.3 (116.3 for
+  the probe: A right 47.7, B left 164.0) and the canvas height does not grow.
+- `note on link` binds to the **last link written before it** (LAY-26/b: the second of two edges; /c: the second edge of
+  a chain; /l: each note on its own link; a note on link after a note on link of another statement is independent). With
+  no link at all the oracle reports an error (the probe was dropped, no SVG). A node note written after a link note
+  is drawn as usual (LAY-26/k: `GMN4` right of A on A's rank); ours loses it.
+- `note bottom on link` and `note right on link` (LAY-26/i, j) put the note at the same place as the plain form (body
+  x 32, y 83 to 108); only the text differs, which is why those canvases are narrower (70 and 68). The side words of
+  section 12 are therefore not a position in TB diagrams; `left on link` in LTR is LAY-26/f only.
+- Multi-line, coloured (`#pink`) and bidirectional-edge variants (LAY-26/h, m, n) differ only in the note's size, fill
+  and the edge's two arrowheads.
+
+### 17.8 Crossing removal: where the oracle and our engine differ
+
+The orders of section 16.5 (creation order, then crossing removal) hold for notes as for plain nodes. The probes of
+LAY-31 isolate the one case where the two results differ; the note is not the cause, a plain node behaves the same:
+
+| Block | Source | Oracle (rank 0 / rank 1) | Ours |
+|---|---|---|---|
+| a | `A B C N`, `A-->B`, `A-->C`, `N .. B` (N a class) | N A / B C | A N / C B |
+| b | the same with a floating note N | N A / B C | A N / C B |
+| g | `A B C N`, `A-->B`, `A-->C`, `N --> B` | N A / B C | A N / C B |
+| c, d, h | the same with N **declared first** | N A / B C | N A / B C (same) |
+| i | `N --> C` (the last child) | A N / B C | A N / B C (same) |
+| e, f | an X of two chains, `U1-->L2`, `U2-->L1` | U1 U2 / L2 L1 | the same |
+
+So, when a node N declared last (the creation order starts A N, B C and the edge N-B crosses A-C) has to be uncrossed,
+the oracle moves **N in front of A** and keeps the lower rank in creation order (B C); we reorder the lower rank (C B) and
+leave N behind A. Both orders have no crossing; the difference is which of the two layers gives way. A sweep that starts
+with the *upper* layer would explain a, b and g but not e (there the oracle's result is the lower layer reordered); no
+single sweep direction explains all, so the rule is **not understood** (the same 16.9 family). It is the main unknown
+behind the six N1 corpus files (17.11).
+
+### 17.9 Notes and containers
+
+- A note declared **inside** a package block, or next to a member by qualified name, is a member of the cluster
+  (LAY-27/a, b, e, h; `P.GMN5`).
+- A note declared **outside** the package whose member it names is drawn **left of the cluster, whatever side was
+  written**: `right of A` with A in P (LAY-27/f, /j) and `left of A` (/d) all give the note on the rank of A, at the far
+  left or just right of earlier nodes (/d: X at x 6, note 65 to 94, `P.A` at 126.5), the pointer tip (pointing right)
+  on A's left border (/f: 67.2, A at 67.5; /d: 126.2). In /d the order is X [N A] as in 17.3 (N created last and
+  `left of`, A moves behind it). The rank grid is global (16.6), so the note's presence moves the whole cluster right.
+- A note on a package (`note right of P`, LAY-27/c; `top of Q`, /g) is drawn at the far left of the rank, no pointer,
+  with a dashed link to the cluster. `note left of P` (LAY-27/l, P with an edge to X below) put the note on the **right**
+  of the package instead, centred on the member A's rank (y 97.4). That is **unexplained**: both probes are one
+  observation each for packages.
+- Padding of a cluster that contains a note: 16 on the sides and bottom, 43 on top (title), equal to a cluster of nodes.
+- A bottom note inside a package adds a rank **to the cluster** (LAY-27/b: P from 4 to 172 for one member and one note),
+  and an outside node linked from the member shares that rank beside the cluster (LAY-27/k: X at the note's rank,
+  y 131). Our engine stacks a cluster as one box (decision 0500) and cannot reproduce that; fix 6.
+
+### 17.10 Unlinked nodes (found in LAY-30, not note-specific)
+
+Section 6 says unlinked nodes sit in a grid. The grid is not at the right of the diagram: **a run of consecutive
+unlinked nodes in creation order is one component, its position follows its first node's creation index among the
+components**, a component being any connected group (or a note with its target). Measured:
+
+| Block | Source order | Result |
+|---|---|---|
+| a | A, B, C unlinked then `B --> C` | A, then the linked component (B above C) to the right |
+| b | B, C linked, A last | linked component first, A right of it |
+| c | A, D (two unlinked), then B-C | A D one row, then component B-C |
+| k, l | three and four unlinked, then B-C | grid of 2 columns (3: A D / E; 4: A D / E F), then B-C |
+| e | B, note right of B, then A | the pair (B + note), then A at the right |
+| m | the same with LTR | same, along the cross axis |
+
+The grid is two columns wide for n = 2 (one row), 3 and 4 (two rows), filled in creation order, rows on the ordinary
+rank pitch (y 12 and 96 in LAY-30/k, l); I measured n up to 4 only, `ceil(sqrt(n))` is a guess for larger n. Ours puts
+the unlinked grid at the right regardless of creation order; fix 3.
+
+### 17.11 The 19 corpus files and what explains each
+
+Measured against the stored corpus run (`testdata/corpus/official` against the conformance snapshot, 2026-12-03).
+
+| Group | Files | Cause | Rule |
+|---|---|---|---|
+| Tip only (10) | `HL7-cz/ps` `PS_Header-map`; `HL7/fhir-gender-harmony` `2023genderharmony`; `IHE-Germany/ITI.XDS.VS` `metadata`; `cqframework/cms-qmd` `logic-layers`; `hl7-eu/cancer-common` `CancerLogicalModel_LM` and `_LM_refs`; `hl7-eu/idea4rc` `EpisodeEvent-map`, `HospitalPatientRecords-map`, `Radiotherapy-map`; `servicewell...frenda-wof-connect-flc` `hsCharacteristics-bestpractice` | The one failing pair is a note and its target whose gap is exactly 0.0 in ours (tip on the edge, I10 with gap 0) and −0.14 to −0.35 or +0.2 in the oracle (a negative gap does not fire I10) | 17.4: tip 0.2 inside the target's edge. Simulated: all 10 gain T2, nothing else moves |
+| N1 floating notes (6) | `uzinfocom-org/digital-health-integration` `screening-model-{en,ru,uz}`, `cancer-model-{en,ru,uz}` | The note-over-edge violations differ because the whole rank order differs: floating notes `N .. X` plus the crossing tie-break | 17.5, 17.8; needs the crossing rule (unexplained) |
+| State (1) | `uzinfocom-org/digital-health-ig` `referral-states` | A note in the rank below and to the right of its state; I8 (edge through node) from an edge | State diagrams: rank rules of 17.2 apply; needs routing with the note as an obstacle |
+| Other (2) | `nuts-foundation` `authorization-model-nictiz` (note 1.5 px off, plus a label overlap I9, G-4); `medcomdk/dk-medcom-ref-lm` `henvisningsmodel` (cluster layout differs, G-8) | Not note rules | Out of scope here |
+
+### 17.12 Ranked fix list for the implementation session
+
+1. **Pointer tip inset** (`graph/NoteShape.outline`): tip 0.2 inside the target edge (sign: toward the target's
+   interior); base `at ± 4` unchanged. Expected **+10 T2** (the ten tip-only files), 0 losses in the 753-file simulation.
+   Smallest change; do it first.
+2. **Notes as hint edges, visual sides in LTR** (`layout/LayeredLayoutEngine` around lines 301 to 314,
+   `layout/LevelLayout` around 189 to 224, `layout/Ranking`): a note is a node created at its statement;
+   left/right of X is a flat hint `N -right-> X` / `X -right-> N`, top/bottom an up/down hint; the strict same-rank merge of
+   notes in `Ranking` goes (the soft model of 16.1 already handles it); in LTR the visual side is not rotated.
+   Probes LAY-23, 24, 28, 31 (partly). Expected: the order and rank of every side note; no single corpus file is isolated
+   by it, but it is a precondition for 4 and 6 and for N1.
+3. **Unlinked-run components** (`layout/LevelLayout`, `graph` builders): order components by first creation and form the
+   grid from runs. Probes LAY-30. Expected: a general layout gain (not note-specific), unknown count, measure on the corpus.
+4. **Note on link** (`graph` builder + `LayeredLayoutEngine`): the canvas right margin +6 instead of +16, the flat-edge
+   case (note above the line, node gap = note width + 28.3), the edge label that is lost when a note is on the link, and the
+   node note missing after a link note. LAY-26. Expected: a handful of files, none isolated yet.
+5. **Crossing tie-break** (`layout/Ordering`): when a last-declared node must be uncrossed the oracle moves that node,
+   we reorder the lower rank (LAY-31/a, b, g, LAY-25/b); follow-up of LAY-19. Unexplained; research first. Expected: the 6 N1 files plus an unknown number of ordinary diagrams.
+6. **Cross-container notes and cluster rank sharing** (17.9; `LayeredLayoutEngine`): the note outside the package goes to
+   the far left, a bottom note adds a rank to the cluster. Overlaps the old 0500 deviation; expect a stall (D15).
+7. **GMN numbering** (T1-J): n = entity id − 1 with ids shared with links (17.1); only affects T1 name comparison.
+
+**Reachable from the 19 files:** 10 solid (fix 1); 0 to 2 more if fix 5 happens to settle the N1 group (6 files, which
+also need the crossing rule); 7 to 9 not reachable by note rules (referral-states needs routing, `authorization-model-nictiz`
+and `henvisningsmodel` are other causes).

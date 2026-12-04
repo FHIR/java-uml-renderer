@@ -1,0 +1,98 @@
+@startuml a-right-of-member
+package P {
+class A
+class B
+A --> B
+note right of A : n
+}
+@enduml
+@startuml b-bottom-of-member
+package P {
+class A
+note bottom of A : n
+}
+@enduml
+@startuml c-right-of-package
+package P {
+class A
+}
+package Q {
+class B
+}
+note right of P : n
+@enduml
+@startuml d-outside-note-of-member
+package P {
+class A
+}
+class X
+note left of A : n
+@enduml
+@startuml e-floating-in-package
+package P {
+class A
+note as N
+text
+end note
+N .. A
+}
+@enduml
+@startuml f-edge-across-note-right
+package P {
+class A
+}
+package Q {
+class B
+}
+A --> B
+note right of A : n
+@enduml
+@startuml g-top-of-package-edge
+package P {
+class A
+}
+package Q {
+class B
+}
+P --> Q
+note top of Q : n
+@enduml
+@startuml h-two-members-two-notes
+package P {
+class A
+class B
+A --> B
+note right of A : first
+note right of B : second
+}
+@enduml
+@startuml i-rectangle-description
+rectangle R {
+component A
+component B
+A --> B
+note right of A : n
+}
+@enduml
+@startuml j-note-inside-after-close
+package P {
+class A
+}
+note right of A : after
+@enduml
+@startuml k-bottom-note-in-package-with-sibling-outside
+package P {
+class A
+note bottom of A : n
+}
+class X
+A --> X
+@enduml
+@startuml l-package-note-left-of-package
+package P {
+class A
+}
+class X
+P --> X
+note left of P : n
+@enduml

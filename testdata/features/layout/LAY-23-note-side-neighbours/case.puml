@@ -1,0 +1,177 @@
+@startuml a-right-of-middle-sibling
+class A
+class B
+class C
+class D
+A --> B
+A --> C
+A --> D
+note right of C : n
+@enduml
+@startuml b-left-of-middle-sibling
+class A
+class B
+class C
+class D
+A --> B
+A --> C
+A --> D
+note left of C : n
+@enduml
+@startuml c-right-of-last-sibling
+class A
+class B
+class C
+A --> B
+A --> C
+note right of C : n
+@enduml
+@startuml d-left-of-first-sibling
+class A
+class B
+class C
+A --> B
+A --> C
+note left of B : n
+@enduml
+@startuml e-right-of-first-sibling
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : n
+@enduml
+@startuml f-left-of-root
+class A
+class B
+class C
+A --> B
+A --> C
+note left of A : n
+@enduml
+@startuml g-right-of-root
+class A
+class B
+class C
+A --> B
+A --> C
+note right of A : n
+@enduml
+@startuml h-tall-note
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B
+1
+2
+3
+4
+5
+6
+7
+8
+end note
+@enduml
+@startuml i-wide-note
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : a really quite long single line note text for width
+@enduml
+@startuml j-three-notes-one-class
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : one
+note right of B : two
+note left of B : three
+@enduml
+@startuml k-two-notes-adjacent-siblings
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : bn
+note left of C : cn
+@enduml
+@startuml l-note-both-siblings-outer
+class A
+class B
+class C
+A --> B
+A --> C
+note left of B : bn
+note right of C : cn
+@enduml
+@startuml m-chain-note-wide
+class A
+class B
+class C
+A --> B
+B --> C
+note right of B : a really quite long single line note text for width
+@enduml
+@startuml n-ltr-note-sides
+left to right direction
+class A
+class B
+class C
+A --> B
+A --> C
+note right of B : r
+note left of C : l
+note top of B : t
+note bottom of C : b
+@enduml
+@startuml o-ltr-note-right-of-root
+left to right direction
+class A
+class B
+A --> B
+note right of A : n
+@enduml
+@startuml p-ltr-note-left-of-root
+left to right direction
+class A
+class B
+A --> B
+note left of A : n
+@enduml
+@startuml q-ltr-note-top-bottom-root
+left to right direction
+class A
+class B
+A --> B
+note top of A : t
+note bottom of A : b
+@enduml
+@startuml r-note-with-edge-label
+class A
+class B
+A --> B : lbl
+note right of A : n
+@enduml
+@startuml s-two-roots-note-between
+class A
+class B
+class C
+class D
+A --> C
+B --> D
+note right of A : n
+@enduml
+@startuml t-note-right-of-self-loop
+class A
+class B
+A --> B
+A --> A
+note right of A : n
+@enduml

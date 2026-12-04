@@ -1,0 +1,98 @@
+@startuml a-plain
+class A
+class B
+A --> B
+note on link : on the link
+@enduml
+@startuml b-second-of-two-edges
+class A
+class B
+class C
+A --> B
+A --> C
+note on link : on the link
+@enduml
+@startuml c-explicit-edge-last
+class A
+class B
+class C
+A --> B
+B --> C
+note on link : on the link
+@enduml
+@startuml d-flat-edge
+class A
+class B
+A -> B
+note on link : on the link
+@enduml
+@startuml e-labelled
+class A
+class B
+A --> B : lbl
+note on link : on the link
+@enduml
+@startuml f-left-ltr
+left to right direction
+class A
+class B
+A --> B
+note on link : on the link
+@enduml
+@startuml g-two-rank-edge
+class A
+class B
+A ---> B
+note on link : on the link
+@enduml
+@startuml h-multiline
+class A
+class B
+A --> B
+note on link
+one
+two
+three
+end note
+@enduml
+@startuml i-bottom-on-link
+class A
+class B
+A --> B
+note bottom on link : bl
+@enduml
+@startuml j-right-on-link
+class A
+class B
+A --> B
+note right on link : rl
+@enduml
+@startuml k-link-note-then-node-note
+class A
+class B
+A --> B
+note on link : on the link
+note right of A : n
+@enduml
+@startuml l-two-links-two-notes
+class A
+class B
+class C
+A --> B
+note on link : first
+A --> C
+note on link : second
+@enduml
+@startuml m-colour-note-on-link
+class A
+class B
+A --> B
+note on link #pink : on the link
+@enduml
+@startuml n-bidirectional-edges
+class A
+class B
+A --> B
+B --> A
+note on link : on the link
+@enduml

@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "4ada636af9b4b6e77451733d5e00992b7f556a413a22919df0605be6474f68fe",
+  "expanded_sha256": "2758d50f60de798ee27484020fe8b400f59367358c01ec0667c43ef55814fbc8",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-right-of-member.svg",
+      "bytes": 3965,
+      "sha256": "b9fe14da4302ec3c5bca439d2ff0280a312bc5a6a225018b0cc43a5fa8ff0cd4"
+    },
+    {
+      "name": "b-bottom-of-member.svg",
+      "bytes": 2467,
+      "sha256": "c7466f916eba86d93f4512f42e58a20e5b3f34cf9a60def09b18c90ad59ebe57"
+    },
+    {
+      "name": "c-right-of-package.svg",
+      "bytes": 4328,
+      "sha256": "2f580fcfd5833134888f5dd8fa91db39961c00dec00085c5e6a05ba9251138a2"
+    },
+    {
+      "name": "d-outside-note-of-member.svg",
+      "bytes": 3590,
+      "sha256": "c58f7fd433d809f6e6ac6553d5d5a53d062bb2dbb52488f2eab516cf65809432"
+    },
+    {
+      "name": "e-floating-in-package.svg",
+      "bytes": 2504,
+      "sha256": "8f5840ed1df2512c4ae8b1887119528742d799094a49693bb549cb8d7fdb7ca4"
+    },
+    {
+      "name": "f-edge-across-note-right.svg",
+      "bytes": 4534,
+      "sha256": "8c32aa8cf1f780de9e1a409b9e97060dc3f98ca32f8e272668e1aaf2db249124"
+    },
+    {
+      "name": "g-top-of-package-edge.svg",
+      "bytes": 5064,
+      "sha256": "d40677f5a69b5fdecdf547823822b9dba3250a6fd8710813c867dea65325c8f9"
+    },
+    {
+      "name": "h-two-members-two-notes.svg",
+      "bytes": 4553,
+      "sha256": "94e4bdfb59939468857f5d2a327bf4a1d6e1d7a1dd9a0550355dbc7f98b04343"
+    },
+    {
+      "name": "i-rectangle-description.svg",
+      "bytes": 2777,
+      "sha256": "2430a8128a0677606b2b1840ef430887494a57738ac3ad2199fca5919434bd02"
+    },
+    {
+      "name": "j-note-inside-after-close.svg",
+      "bytes": 2527,
+      "sha256": "de02993b3b35015b0ad476a29e3a974012d92dea6f4babd3a82f4452f7f0fbbf"
+    },
+    {
+      "name": "k-bottom-note-in-package-with-sibling-outside.svg",
+      "bytes": 4061,
+      "sha256": "668e78d0c4970acff3198ec1b1bc4d8b8443bbdc692e9bcc19a9d474fbb32a3e"
+    },
+    {
+      "name": "l-package-note-left-of-package.svg",
+      "bytes": 4442,
+      "sha256": "2eb1e1c94ec4ba915bdf5747c5c8ff07abda50123964eb15700d2c0afe44d23a"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

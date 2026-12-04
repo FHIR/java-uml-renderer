@@ -1,0 +1,75 @@
+@startuml a-right-of-last-declared
+class A
+class B
+note right : n
+@enduml
+@startuml b-left-after-edge
+class A
+class B
+A --> B
+note left : n
+@enduml
+@startuml c-top-after-edge
+class A
+class B
+A --> B
+note top : n
+@enduml
+@startuml d-bottom-after-edge
+class A
+class B
+A --> B
+note bottom : n
+@enduml
+@startuml e-in-package-after-member
+package P {
+class A
+class B
+}
+note right : n
+@enduml
+@startuml f-each-attaches-to-latest
+class A
+note right : first
+class B
+note left : second
+@enduml
+@startuml g-implicit-classes-by-edge
+A --> B
+note right : n
+@enduml
+@startuml h-block-form
+class A
+class B
+note right
+two
+lines
+end note
+@enduml
+@startuml i-after-note-of-other
+class A
+class B
+note left of A : explicit
+note right : implicit
+@enduml
+@startuml j-after-link-label
+class A
+class B
+A --> B : lbl
+note right : n
+@enduml
+@startuml k-after-hidden-edge
+class A
+class B
+class C
+A --> B
+B -[hidden]-> C
+note right : n
+@enduml
+@startuml l-ltr-bare
+left to right direction
+class A
+class B
+A --> B
+note right : n
+@enduml

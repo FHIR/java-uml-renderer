@@ -435,6 +435,11 @@ Same note shape as defaults.md section 4.5 and sequence.md section 8, 13 px, `#F
 - Colour and Creole as in sequence.md; `<b>`, `* bullet` accepted (CMP-13/j).
 - Note placement beside the target: adjacent at 0.6 (`A` right edge 35.659, note pointer tip x 36.258).
 
+**Update (M5, 2026-12-03).** The body of a side note is 18.4 (17.5 to 19.2) from the target, not adjacent: the 0.6 above
+is the pointer **tip** (LAY-29/a: A right edge 55.66, tip 56.36, body 74.5). Rank, order and pointer rules are those of
+graph-layout.md section 17; `note right : text` with no target attaches to the last declared element (LAY-29/f, LAY-28);
+use-case and actor targets in LTR follow the visual-side rule of 17.6 (LAY-29/e).
+
 ## 9. Styling (CMP-17)
 
 ### 9.1 `skinparam` names measured

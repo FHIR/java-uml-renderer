@@ -244,6 +244,12 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
   composite is placed outside it (STA-07/h).
 - A note on `[*]` or on a state linked from the start is placed as for any state (STA-07/k).
 
+**Update (M5, 2026-12-03).** Same rank, order and pointer rules as the class family, graph-layout.md section 17 (LAY-29/g,
+h, i, k, l: note body 18.5 right of the state, top and bottom notes at the rank gap, a note on a composite placed outside
+it at x 99 for a cluster ending at 81). State diagrams' states are not nodes for the comparator's node-gap check, so the
+tip offset of 17.4 does not matter there. A floating note with `..` in a state diagram is a syntax error in the oracle
+(LAY-29 block j was dropped).
+
 ## 9. Styling (STA-08)
 
 - `skinparam state { BackgroundColor, BorderColor, FontColor, FontSize, ... }` applies to boxes

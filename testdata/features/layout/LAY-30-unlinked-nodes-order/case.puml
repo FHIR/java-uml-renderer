@@ -1,0 +1,91 @@
+@startuml a-unlinked-first
+class A
+class B
+class C
+B --> C
+@enduml
+@startuml b-unlinked-last
+class B
+class C
+class A
+B --> C
+@enduml
+@startuml c-two-unlinked-first
+class A
+class D
+class B
+class C
+B --> C
+@enduml
+@startuml d-unlinked-then-note-pair
+class A
+class B
+note right of B : n
+@enduml
+@startuml e-note-pair-then-unlinked
+class B
+note right of B : n
+class A
+@enduml
+@startuml f-unlinked-then-hint-pair
+class A
+class B
+class C
+B -right-> C
+@enduml
+@startuml g-three-unlinked
+class A
+class B
+class C
+@enduml
+@startuml h-two-components-sharing-order
+class A
+class B
+class C
+class D
+B --> C
+D --> A
+@enduml
+@startuml i-unlinked-both-sides
+class A
+class B
+class C
+class D
+B --> C
+@enduml
+@startuml j-unlinked-between-components
+class B
+class C
+class A
+class D
+class E
+B --> C
+D --> E
+@enduml
+@startuml k-three-unlinked-before-component
+class A
+class D
+class E
+class B
+class C
+B --> C
+@enduml
+@startuml l-four-unlinked-before-component
+class A
+class D
+class E
+class F
+class B
+class C
+B --> C
+@enduml
+@startuml m-unlinked-between-components-ltr
+left to right direction
+class B
+class C
+class A
+class D
+class E
+B --> C
+D --> E
+@enduml
