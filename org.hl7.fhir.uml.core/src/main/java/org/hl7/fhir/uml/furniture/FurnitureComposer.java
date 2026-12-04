@@ -236,7 +236,9 @@ public final class FurnitureComposer {
         // furniture wider than the body: the frame (not the body) sets the canvas
         w = Math.max(Math.floor(frame + metrics.widthTrail() + EPS), w);
       }
-      double h = Math.ceil(shiftY + canvasH - EPS);
+      // a sequence diagram's height is the ceiling of everything above its bottom, not the body already rounded up plus
+      // the furniture above it (spec sequence 19.6, decision 1340)
+      double h = Math.ceil(shiftY + ("SEQUENCE".equals(diagramType) ? body.naturalHeight() : canvasH) - EPS);
       if (metrics.floorCanvas()) {
         h = Math.floor(shiftY + canvasH - slackH + EPS) + 1;
       }

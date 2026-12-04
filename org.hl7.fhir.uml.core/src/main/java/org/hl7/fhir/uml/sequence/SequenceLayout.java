@@ -2013,14 +2013,14 @@ final class SequenceLayout {
       }
       // a note over lanes beside a box (spec 19.5): relative to the head before it, and the lane after the box clears it
       for (NoteSpec ns : noteSpecs) {
-        if (ns.frame != null || ns.item.position() != Item.NotePosition.OVER) {
+        if (ns.item.position() != Item.NotePosition.OVER) {
           continue;
         }
         boolean multi = multiLane(ns);
         double left = multi ? x[ns.i1] / 2 + x[ns.i2] / 2 - multiWidth(ns, x[ns.i1], x[ns.i2]) / 2
             : x[ns.i1] - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)) / 2 - 0.5;
         double right = left + (multi ? Math.max(multiWidth(ns, x[ns.i1], x[ns.i2]), 0) : ns.w);
-        if (ns.boxRel) {
+        if (ns.boxRel) { // only set outside frames
           int cb = parts.get(ns.i1).boxIndex();
           int pb = parts.get(ns.i1 - 1).boxIndex();
           double gapLeft = cb < 0 ? 24.0 : pb < 0 ? (multi ? 20.0 : 15.0) : 26.1;
