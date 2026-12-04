@@ -178,7 +178,9 @@ public final class TextDrawing {
         deco = Decoration.UNDERLINE;
       }
       String family = FontSpec.DEFAULT_FAMILY.equals(font.family()) ? null : font.family();
-      TextRun run = new TextRun(x, oy + t.baseline(), core, family, font.size(), fill, font.bold(),
+      // the spaces inside a monospace run are no-break spaces (spec/text-nonlatin.md section 10.1)
+      String shown = st.mono() ? core.replace(' ', '\u00A0') : core;
+      TextRun run = new TextRun(x, oy + t.baseline(), shown, family, font.size(), fill, font.bold(),
           font.italic(), deco, width);
       if (edgeSpaces && lead > 0 && s.charAt(0) == ' ') {
         out.add(blank(ox + t.x(), oy + t.baseline(), family, font, defaultFill));

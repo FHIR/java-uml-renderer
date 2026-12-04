@@ -4,7 +4,7 @@
 <g class="x&quot;y" data-qualified-name="A&quot;B&lt;C&gt;&amp;&apos;D" id="p-i&lt;d">
 <title>T&lt;1&gt;&amp;"</title>
 <a target="_top" href="https://example.org/?a=1&amp;b=&lt;2&gt;" xlink:href="https://example.org/?a=1&amp;b=&lt;2&gt;" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="line1&#10;line2&#9;&quot;q&quot;" xlink:title="line1&#10;line2&#9;&quot;q&quot;">
-<text x="10" y="20" fill="#000" font-size="12" font-family="evil onloadx">&lt;script&gt;alert("x")&lt;/script&gt; &amp; 'q' ]]&gt; ��</text>
+<text x="10" y="20" fill="#000" font-size="12" font-family="'evil onloadx'">&lt;script&gt;alert("x")&lt;/script&gt; &amp; 'q' ]]&gt; ��</text>
 </a>
 </g>
 </g>

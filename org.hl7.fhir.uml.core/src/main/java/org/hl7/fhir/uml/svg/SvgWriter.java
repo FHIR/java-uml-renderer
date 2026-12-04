@@ -289,9 +289,22 @@ public final class SvgWriter {
     }
     String family = family(t.fontFamily());
     if (!family.isEmpty()) {
-      attr("font-family", family);
+      rawAttr("font-family", family); // sanitised to letters, digits and a few marks; the quotes are written raw
     }
-    out.append('>').append(Xml.text(t.text())).append("</text>\n");
+    out.append('>').append(Xml.text(blankAsNbsp(t.text()))).append("</text>\n");
+  }
+
+  /**
+   * The oracle never writes a text of ASCII spaces only: a blank run that is drawn is a run of no-break spaces
+   * (spec/text-nonlatin.md section 10; none of the stored output holds a text of plain spaces).
+   */
+  private static String blankAsNbsp(String s) {
+    for (int i = 0; i < s.length(); i++) {
+      if (s.charAt(i) != ' ') {
+        return s;
+      }
+    }
+    return s.isEmpty() ? s : "\u00A0".repeat(s.length());
   }
 
   private void group(Group g, int depth) {
@@ -468,7 +481,9 @@ public final class SvgWriter {
         sb.append(c);
       }
     }
-    return sb.toString().strip();
+    String name = sb.toString().strip();
+    // a family name with a space is written in single quotes (spec/text-nonlatin.md section 7)
+    return name.indexOf(' ') >= 0 && name.indexOf(',') < 0 ? "'" + name + "'" : name;
   }
 
   private static String target(String s) {

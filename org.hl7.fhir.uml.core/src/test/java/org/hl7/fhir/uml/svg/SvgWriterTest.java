@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.draw.Anchor;
 import org.hl7.fhir.uml.draw.ArrowHeads;
+import org.hl7.fhir.uml.draw.Decoration;
 import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Group;
@@ -112,5 +113,13 @@ class SvgWriterTest {
     String svg = SvgWriter.write(new DisplayList(null, 10, 10, null, List.of(a))).text();
     assertTrue(svg.contains("target=\"_toponclickx\""), svg);
     assertTrue(svg.contains("font-family=\"abcdef\""), svg);
+  }
+
+  @Test
+  void aTextOfSpacesOnlyIsWrittenAsNoBreakSpacesAndAFamilyWithASpaceIsQuoted() {
+    TextRun blank = new TextRun(1, 2, "   ", "Noto Sans", 12, Paint.BLACK, false, false, Decoration.NONE, 13.3);
+    String s = SvgWriter.write(new DisplayList(null, 100, 100, null, List.of(blank))).text();
+    assertTrue(s.contains(">\u00A0\u00A0\u00A0</text>"), s);
+    assertTrue(s.contains("font-family=\"'Noto Sans'\""), s);
   }
 }

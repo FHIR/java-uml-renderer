@@ -220,8 +220,9 @@ final class DescriptionScene {
   private static final String NBSP = "\u00A0";
 
   /**
-   * The text of a name: {@code \n}, {@code \l} and {@code \r} break lines, and an empty line draws a space of its own
-   * (a no-break space until drawing) while a line of only spaces draws nothing (corpus fhir-cow-ig, ch-emr).
+   * The text of a name: {@code \n}, {@code \l} and {@code \r} break lines. In a text of several lines an empty line
+   * draws a no-break space of its own and a line of spaces draws as many no-break spaces (spec/text-nonlatin.md
+   * section 10); a label of spaces only draws nothing (see {@link #label}).
    */
   private static String text(String s) {
     if (s == null) {
@@ -230,14 +231,18 @@ final class DescriptionScene {
     String[] lines = s.split("\\\\[nlr]|\n", -1);
     StringBuilder sb = new StringBuilder();
     for (int i = 0; i < lines.length; i++) {
-      sb.append(i > 0 ? "\n" : "").append(lines.length > 1 && lines[i].isEmpty() ? NBSP : lines[i]);
+      String l = lines[i];
+      if (lines.length > 1 && l.chars().allMatch(c -> c == ' ')) {
+        l = l.isEmpty() ? NBSP : NBSP.repeat(l.length());
+      }
+      sb.append(i > 0 ? "\n" : "").append(l);
     }
     return sb.toString();
   }
 
   /**
-   * Text drawn with the blank-line rule of {@link #text(String)}: a line that is only spaces draws nothing, an empty
-   * line draws one space.
+   * Text drawn: a blank run on a line without ink (a line of spaces only) draws nothing, one beside ink is drawn
+   * (as no-break spaces by the writer). A link's text counts as ink.
    */
   private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill) {
     List<org.hl7.fhir.uml.draw.Element> els = TextDrawing.draw(t, x, y, fill, m);
@@ -245,26 +250,18 @@ final class DescriptionScene {
     for (org.hl7.fhir.uml.draw.Element e : els) {
       if (e instanceof org.hl7.fhir.uml.draw.TextRun r && !r.text().isBlank()) {
         inked.add(r.y());
-      }
-    }
-    java.util.Set<Double> spriteLines = new HashSet<>();
-    for (TextLayout.Text tx : t.texts()) {
-      if (tx.isIcon() && tx.style().icon().isSprite()) {
-        spriteLines.add(y + tx.baseline());
+      } else if (e instanceof org.hl7.fhir.uml.draw.Anchor a) {
+        for (org.hl7.fhir.uml.draw.Element k : a.children()) {
+          if (k instanceof org.hl7.fhir.uml.draw.TextRun r && !r.text().isBlank()) {
+            inked.add(r.y());
+          }
+        }
       }
     }
     List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
     for (org.hl7.fhir.uml.draw.Element e : els) {
-      if (e instanceof org.hl7.fhir.uml.draw.TextRun r) {
-        // a blank beside a sprite stays the no-break space the text drawing wrote (spec/sprites.md 4.4)
-        if (r.text().equals(NBSP) && !spriteLines.contains(r.y())) {
-          out.add(new org.hl7.fhir.uml.draw.TextRun(r.x(), r.y(), " ", r.fontFamily(), r.fontSize(), r.fill(),
-              r.bold(), r.italic(), r.decoration(), Double.NaN));
-          continue;
-        }
-        if (r.text().isBlank() && !inked.contains(r.y())) {
-          continue;
-        }
+      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().isBlank() && !inked.contains(r.y())) {
+        continue;
       }
       out.add(e);
     }

@@ -663,13 +663,15 @@ final class EntityBox {
     double cy = y + headerH;
     Stroke divider = Stroke.of(border.paint(), 0.5);
     Paint mc = look.memberColour(e, inline);
+    // the title of a separator is written after the rows that follow it (corpus CancerModel, CLS-04/e)
+    List<Element> separatorTitles = new ArrayList<>();
     for (int ci = 0; ci < compartments.size(); ci++) {
       Compartment c = compartments.get(ci);
       boolean last = ci == compartments.size() - 1;
       if (c.separator == null) {
         out.add(new Line(x + 1, cy, x + width - 1, cy, divider));
       } else {
-        separator(c.separator, x, cy, border.paint(), out);
+        separator(c.separator, x, cy, border.paint(), out, separatorTitles);
       }
       double ry = cy + ROW_PAD;
       if (c.separator != null && !c.separator.text().isEmpty()) {
@@ -718,6 +720,11 @@ final class EntityBox {
             out.add(icon(mb, x + 11, ry + rowH / 2 + (mandatory(mb) ? 1.5 : 0.5)));
           }
           out.addAll(drawText(t, x + memberX(mb), ry, mc));
+        } else if (!plain && followedByContent(ci, i)) {
+          // a blank row of a class or enum body that more rows follow draws one no-break space (spec/text-nonlatin.md
+          // section 10); trailing blank rows draw nothing (corpus EEHRxF dispense, fhir-cow-ig)
+          out.addAll(drawText(lay(NBSP, look.memberFont(e), Align.LEFT, minRow(look.memberFont(e))), x + memberX(mb),
+              ry, mc));
         }
         ry += rowH;
       }
@@ -726,9 +733,27 @@ final class EntityBox {
         break;
       }
     }
+    out.addAll(separatorTitles);
   }
 
-  private void separator(Member sep, double x, double y, Paint colour, List<Element> out) {
+  /** Whether anything but blank rows follows row {@code i} of compartment {@code ci}: a row, or a separator. */
+  private boolean followedByContent(int ci, int i) {
+    Compartment c = compartments.get(ci);
+    for (int k = i + 1; k < c.rows.size(); k++) {
+      if (c.rows.get(k).kind() != Member.Kind.BLANK) {
+        return true;
+      }
+    }
+    for (int k = ci + 1; k < compartments.size(); k++) {
+      Compartment n = compartments.get(k);
+      if (n.separator != null || n.rows.stream().anyMatch(r -> r.kind() != Member.Kind.BLANK)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void separator(Member sep, double x, double y, Paint colour, List<Element> out, List<Element> titles) {
     Stroke s = Stroke.of(colour, 1);
     if (sep.separator() == '.') {
       s = Stroke.dashed(colour, 1, 1, 2);
@@ -738,7 +763,7 @@ final class EntityBox {
       double ly = y + 8.244;
       double tx = x + (width - t.width()) / 2;
       out.add(new Line(x + 1, ly, tx, ly, s));
-      out.addAll(TextDrawing.draw(t, tx, y + 1, look.memberColour(e, inline), m));
+      titles.addAll(TextDrawing.draw(t, tx, y + 1, look.memberColour(e, inline), m));
       out.add(new Line(tx + t.width(), ly, x + width - 1, ly, s));
       return;
     }

@@ -122,7 +122,7 @@ class SequenceContentTest {
   @Test
   void aBlankRunBetweenStyledRunsIsATextOfItsOwn() {
     String s = svg("A -> B : \"\"mono\"\" **bold**");
-    assertTrue(s.contains("> </text>"), "the space between the runs is written");
+    assertTrue(s.contains(">\u00A0</text>"), "the space between the runs is written");
   }
 
   @Test
@@ -130,13 +130,13 @@ class SequenceContentTest {
     String ended = svg("A -> B : one\\n");
     String plain = svg("A -> B : one");
     assertTrue(height(ended) > height(plain), "the empty last line takes a line");
-    assertTrue(ended.contains("> </text>"));
+    assertTrue(ended.contains(">\u00A0</text>"));
   }
 
   @Test
   void anEmptyLineInsideALabelIsWrittenAsASpace() {
     String s = svg("A -> B : one\\n\\ntwo");
-    assertEquals(1, count(s, "> </text>"));
+    assertEquals(1, count(s, ">\u00A0</text>"));
   }
 
   @Test

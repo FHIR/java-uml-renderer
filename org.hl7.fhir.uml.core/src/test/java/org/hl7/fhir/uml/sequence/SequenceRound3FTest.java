@@ -139,7 +139,7 @@ class SequenceRound3FTest {
     String s = svg("skinparam maxMessageSize 300\nA -> B : GET **ANY** Resource");
     assertEquals(1, count(s, ">GET<"));
     assertEquals(1, count(s, ">ANY<"));
-    assertEquals(2, count(s, "> </text>"));
+    assertEquals(2, count(s, ">\u00A0</text>"));
   }
 
   @Test
