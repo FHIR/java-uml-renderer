@@ -164,4 +164,39 @@ class ReviewFixes1367Test {
     // every port square (the interface circle shares the fill)
     assertTrue(r.images().get(0).svg().split("fill=\"#F1F1F1\"", -1).length - 1 >= 20_000);
   }
+
+  // ------------------------------------------------------------------------------------------- 8: legacy activity
+
+  private static double textY(String svg, String text) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<text x=\"[-0-9.]+\" y=\"([-0-9.]+)\"[^>]*>"
+        + java.util.regex.Pattern.quote(text) + "<").matcher(svg);
+    assertTrue(m.find(), text + " in " + svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aLegacySelfArrowDoesNotCollapseTheRowsAfterIt() {
+    String s = svg("\"A\" --> \"B\"\n\"B\" --> \"B\"\n\"B\" --> \"C\"\n\"C\" --> \"D\"");
+    // one row per down arrow: the self arrow put C and D back on the first row
+    assertTrue(textY(s, "A") < textY(s, "B") && textY(s, "B") < textY(s, "C") && textY(s, "C") < textY(s, "D"), s);
+  }
+
+  @Test
+  void theLegacyLayoutKeepsToTheRenderBudget() {
+    StringBuilder b = new StringBuilder("@startuml\n");
+    for (int i = 0; i < 40_000; i++) {
+      b.append("\"A\" -right-> \"B").append(i).append("\"\n");
+    }
+    b.append("@enduml\n");
+    Limits lim = Limits.defaults().withMaxElements(100_000).withMaxSourceChars(4 << 20)
+        .withLayoutBudget(java.time.Duration.ofMillis(500));
+    org.hl7.fhir.uml.source.BlockSplitter.Result split = org.hl7.fhir.uml.source.BlockSplitter.split("l.puml",
+        b.toString(), lim);
+    org.hl7.fhir.uml.preproc.PreprocessResult pre = new org.hl7.fhir.uml.preproc.Preprocessor("l.puml",
+        IncludeResolver.none(), lim).preprocess(split.blocks().get(0));
+    // the activity renderer alone: the grid placement of 40,000 boxes in one row polls the render's clock
+    org.hl7.fhir.uml.activity.ActivityRenderer.Result r = within(8,
+        () -> org.hl7.fhir.uml.activity.ActivityRenderer.render(pre, lim));
+    assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("budget")), r.issues().toString());
+  }
 }

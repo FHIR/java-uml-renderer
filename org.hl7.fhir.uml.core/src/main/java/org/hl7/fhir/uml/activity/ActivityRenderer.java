@@ -149,7 +149,7 @@ public final class ActivityRenderer {
       }
       ActivityLayout layout = new ActivityLayout(as, measurer, limits == null ? null : limits.layoutBudget());
       ActivityLayout.Result lr = d.legacy().isEmpty() ? layout.layout(d, offset)
-          : LegacyActivity.layout(d.legacy(), as, measurer);
+          : LegacyActivity.layout(d.legacy(), as, measurer, limits == null ? null : limits.layoutBudget());
       List<Element> els = new ArrayList<>(banner);
       els.addAll(lr.elements());
       // the plain theme's margin is 5 smaller on the right and below as well (spec activity 16d)

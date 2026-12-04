@@ -124,6 +124,22 @@ final class LegacyActivity {
 
   /** Lays the links out; coordinates start at the diagram margin. */
   static ActivityLayout.Result layout(List<Link> links, ActStyle style, TextMeasurer m) {
+    return layout(links, style, m, null);
+  }
+
+  /**
+   * The legacy layout within {@code budget} (the render's remaining layout time, null for no limit): the rank model
+   * gets what is left and the grid placement polls the clock, throwing {@link ActivityLayout.Timeout} (decision 1367).
+   */
+  static ActivityLayout.Result layout(List<Link> links, ActStyle style, TextMeasurer m, java.time.Duration budget) {
+    long start = System.nanoTime();
+    long nanos;
+    try {
+      nanos = budget == null ? Long.MAX_VALUE / 4 : Math.min(budget.toNanos(), Long.MAX_VALUE / 4);
+    } catch (ArithmeticException e) {
+      nanos = Long.MAX_VALUE / 4;
+    }
+    Clock clock = new Clock(start + nanos);
     ActStyle.Look look = style.look("activity", 12);
     FontSpec labelFont = look.font().withSize(11);
     Map<String, Box> boxes = new LinkedHashMap<>();
@@ -133,7 +149,7 @@ final class LegacyActivity {
             LayoutOptions.of(look.font(), Align.LEFT))));
       }
     }
-    place(links, boxes);
+    place(links, boxes, clock);
     int minCol = Integer.MAX_VALUE;
     int minRow = Integer.MAX_VALUE;
     int maxCol = Integer.MIN_VALUE;
@@ -205,14 +221,36 @@ final class LegacyActivity {
     return TextBlockLayout.layout(CreoleParser.parseLabel(l.label()), m, LayoutOptions.of(font, Align.LEFT));
   }
 
-  private static void place(List<Link> links, Map<String, Box> boxes) {
+  /** The end of the layout budget, read every few polls. */
+  private static final class Clock {
+    final long end;
+    int polls;
+
+    Clock(long end) {
+      this.end = end;
+    }
+
+    void poll() {
+      if ((++polls & 255) == 0 && System.nanoTime() - end > 0) {
+        throw new ActivityLayout.Timeout();
+      }
+    }
+
+    java.time.Duration left() {
+      return java.time.Duration.ofNanos(Math.max(0, end - System.nanoTime()));
+    }
+  }
+
+  private static void place(List<Link> links, Map<String, Box> boxes, Clock clock) {
     Map<Long, Box> grid = new LinkedHashMap<>();
     for (Link l : links) {
+      clock.poll();
       Box a = boxes.get(l.from());
       Box b = boxes.get(l.to());
       if (!a.placed) {
         a.placed = true;
         while (grid.containsKey(key(a.col, a.row))) {
+          clock.poll();
           a.row++;
         }
         grid.put(key(a.col, a.row), a);
@@ -223,6 +261,7 @@ final class LegacyActivity {
         b.col = a.col + dc;
         b.row = a.row + dr;
         while (grid.containsKey(key(b.col, b.row))) {
+          clock.poll();
           b.col += dc != 0 ? dc : 1;
         }
         b.placed = true;
@@ -242,24 +281,31 @@ final class LegacyActivity {
         }
       }
     }
+    // a self arrow ("B" --> "B") is no constraint: the layered engine skips it too (decision 1367)
     int[] tail = new int[links.size()];
     int[] head = new int[links.size()];
     int[] len = new int[links.size()];
-    for (int i = 0; i < links.size(); i++) {
-      Link l = links.get(i);
+    int k = 0;
+    for (Link l : links) {
       int f = index.get(boxes.get(l.from()));
       int t = index.get(boxes.get(l.to()));
+      if (f == t) {
+        continue;
+      }
       boolean swap = l.dir() == 'u' || l.dir() == 'l';
-      tail[i] = swap ? t : f;
-      head[i] = swap ? f : t;
-      len[i] = l.dir() == 'u' || l.dir() == 'd' ? 1 : 0;
+      tail[k] = swap ? t : f;
+      head[k] = swap ? f : t;
+      len[k] = l.dir() == 'u' || l.dir() == 'd' ? 1 : 0;
+      k++;
     }
-    int[] rank = org.hl7.fhir.uml.layout.LinkRanks.rank(order.size(), tail, head, len);
+    int[] rank = org.hl7.fhir.uml.layout.LinkRanks.rank(order.size(), java.util.Arrays.copyOf(tail, k),
+        java.util.Arrays.copyOf(head, k), java.util.Arrays.copyOf(len, k), clock.left());
     Map<Long, Box> placed = new LinkedHashMap<>();
     for (int i = 0; i < order.size(); i++) {
       Box bx = order.get(i);
       bx.row = rank[i];
       while (placed.containsKey(key(bx.col, bx.row))) {
+        clock.poll();
         bx.col++;
       }
       placed.put(key(bx.col, bx.row), bx);

@@ -40,6 +40,14 @@ public final class LinkRanks {
    * collapse to the longest. Returns a rank per item (not normalised).
    */
   public static int[] rank(int n, int[] tail, int[] head, int[] length) {
-    return Ranking.compute(n, tail, head, length, new Deadline(Duration.ofSeconds(5))).rank;
+    return rank(n, tail, head, length, Duration.ofSeconds(5));
+  }
+
+  /**
+   * As {@link #rank(int, int[], int[], int[])}, within {@code budget} (the caller's remaining layout time; decision
+   * 1367). When the budget runs out the ranks are feasible but may not be the least total length.
+   */
+  public static int[] rank(int n, int[] tail, int[] head, int[] length, Duration budget) {
+    return Ranking.compute(n, tail, head, length, new Deadline(budget == null ? Duration.ofSeconds(5) : budget)).rank;
   }
 }
