@@ -54,7 +54,23 @@ class CorpusTimingTest {
 
   private static final Pattern SECONDS = Pattern.compile("\"seconds\":\\s*([0-9.]+)");
 
-  private record Sample(String rel, double millis, boolean supported, double oracleSeconds, List<String> violations) {
+  private record Sample(String rel, double millis, boolean supported, double oracleSeconds, List<String> violations,
+      String family) {
+  }
+
+  private static final Pattern DIAGRAM_TYPE = Pattern.compile("data-diagram-type=\"([A-Za-z]+)\"");
+
+  /** The diagram type of the first image, with legacy (old syntax) activity diagrams told apart by their start. */
+  private static String family(RenderResult r, String text) {
+    if (r.images().isEmpty()) {
+      return "(none)";
+    }
+    Matcher m = DIAGRAM_TYPE.matcher(r.images().get(0).svg());
+    String t = m.find() ? m.group(1) : "(other)";
+    if (t.equals("ACTIVITY") && text.contains("(*)")) {
+      return "ACTIVITY-LEGACY";
+    }
+    return t;
   }
 
   private static double oracleSeconds(Path source, String rel) throws IOException {
@@ -87,7 +103,7 @@ class CorpusTimingTest {
       double ms = (System.nanoTime() - t0) / 1e6;
       boolean supported = !r.images().isEmpty() && !r.hasErrors();
       List<String> v = checkSafety ? FuzzInvariants.check(r) : List.of();
-      out.add(new Sample(e.relative(), ms, supported, oracleSeconds(e.source(), e.relative()), v));
+      out.add(new Sample(e.relative(), ms, supported, oracleSeconds(e.source(), e.relative()), v, family(r, text)));
     }
     return out;
   }
@@ -113,10 +129,22 @@ class CorpusTimingTest {
         percentile(ms, 0.5), percentile(ms, 0.95), ms.isEmpty() ? 0 : ms.get(ms.size() - 1)));
     b.append(String.format("  oracle (same %d files, per-file process wall time): total %.1f s, mean %.0f ms%n",
         withOracle, oracle, withOracle == 0 ? 0 : oracle * 1000 / withOracle));
+    if (!samples.isEmpty()) {
+      b.append(String.format("  first render in the JVM (class loading, fonts): %.1f ms  %s%n", samples.get(0).millis(),
+          samples.get(0).rel()));
+    }
     b.append(String.format("  all files incl. errors: total %.1f s%n",
         samples.stream().mapToDouble(Sample::millis).sum() / 1000));
-    sup.stream().sorted(Comparator.comparingDouble(Sample::millis).reversed()).limit(5)
-        .forEach(s -> b.append(String.format("  slowest: %8.1f ms  %s%n", s.millis(), s.rel())));
+    sup.stream().sorted(Comparator.comparingDouble(Sample::millis).reversed()).limit(10)
+        .forEach(s -> b.append(String.format("  slowest: %8.1f ms  %s  [%s]%n", s.millis(), s.rel(), s.family())));
+    b.append("  per family (drawn files): count, total ms, max ms, oracle total s over the same files\n");
+    sup.stream().map(Sample::family).distinct().sorted().forEach(f -> {
+      List<Sample> in = sup.stream().filter(s -> s.family().equals(f)).toList();
+      double sum = in.stream().mapToDouble(Sample::millis).sum();
+      double max = in.stream().mapToDouble(Sample::millis).max().orElse(0);
+      double orc = in.stream().filter(s -> !Double.isNaN(s.oracleSeconds())).mapToDouble(Sample::oracleSeconds).sum();
+      b.append(String.format("    %-16s %5d  %9.1f  %8.1f  %9.1f%n", f, in.size(), sum, max, orc));
+    });
     return b.toString();
   }
 

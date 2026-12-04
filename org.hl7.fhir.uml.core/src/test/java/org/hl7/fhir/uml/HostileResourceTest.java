@@ -40,16 +40,16 @@ class HostileResourceTest {
 
   private static final FuzzRunner RUNNER = new FuzzRunner();
 
-  private static String uml(String body) {
+  static String uml(String body) {
     return "@startuml\n" + body + "\n@enduml\n";
   }
 
-  private static String repeat(String pattern, int n) {
+  static String repeat(String pattern, int n) {
     return IntStream.range(0, n).mapToObj(i -> pattern.replace("%d", Integer.toString(i)))
         .collect(Collectors.joining("\n"));
   }
 
-  private static RenderResult render(String source, IncludeResolver resolver) {
+  static RenderResult render(String source, IncludeResolver resolver) {
     RenderRequest req = RenderRequest.of(source).sourceName("hostile.puml").limits(FuzzRunner.limits());
     if (resolver != null) {
       req = req.includeResolver(resolver);
@@ -58,13 +58,19 @@ class HostileResourceTest {
   }
 
   /** Contained and safe; returns the result so a case can check what the issues say. */
-  private static RenderResult contained(String what, String source, IncludeResolver resolver) {
+  static RenderResult contained(String what, String source, IncludeResolver resolver) {
+    long t0 = System.nanoTime();
     List<String> v = RUNNER.check(source, "hostile.puml", resolver);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    if (ms > 700) {
+      // a check renders twice; the figure feeds the timing table of decision 1347
+      System.out.println("slow hostile case (" + ms + " ms, two renders): " + what);
+    }
     assertTrue(v.isEmpty(), what + ": " + v);
     return render(source, resolver);
   }
 
-  private static void mustTrip(String what, RenderResult r, String... words) {
+  static void mustTrip(String what, RenderResult r, String... words) {
     assertTrue(r.hasErrors(), what + ": no error issue; images " + r.images().size());
     String all = r.issues().toString().toLowerCase();
     for (String w : words) {

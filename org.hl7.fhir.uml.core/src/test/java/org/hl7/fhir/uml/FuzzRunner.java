@@ -65,7 +65,7 @@ final class FuzzRunner {
       List<Failure> distinct) {
     String summary() {
       return name + ": " + iterations + " inputs, " + failures + " failing (" + distinct.size() + " distinct), max "
-          + maxMillis + " ms, total " + totalMillis + " ms";
+          + maxMillis + " ms" + (slowest.isEmpty() ? "" : " (" + slowest + ")") + ", total " + totalMillis + " ms";
     }
   }
 
@@ -107,7 +107,9 @@ final class FuzzRunner {
   FuzzRunner(Limits limits) {
     this.limits = limits;
     this.bound = 3 * limits.layoutBudget().toMillis() + 3000;
-    this.renderer = UmlRenderer.builder().limits(limits).build();
+    // a fixed clock: %date() reads it, and the repeat-render check compares bytes (decision 1346)
+    this.renderer = UmlRenderer.builder().limits(limits)
+        .clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-03T12:34:56.789Z"), java.time.ZoneOffset.UTC)).build();
   }
 
   /** Checks one input once; empty if it is fine. {@code resolver} may be null. */
@@ -216,6 +218,9 @@ final class FuzzRunner {
         }
         if (ms >= maxMs.get()) {
           slowest.set(n);
+        }
+        if (ms * 4 > budget().toMillis() * 3) {
+          saveSlow(name + "-" + n, ms, text);
         }
         if (v.isEmpty()) {
           return null;
@@ -327,6 +332,17 @@ final class FuzzRunner {
       }
     }
     return b.toString();
+  }
+
+  /** An input that took three quarters of the layout budget or more (two renders): kept below target/fuzz/slow. */
+  private static void saveSlow(String id, long ms, String text) {
+    try {
+      Path dir = Path.of("target", "fuzz", "slow");
+      Files.createDirectories(dir);
+      Files.writeString(dir.resolve(id + ".txt"), "# " + ms + " ms\n" + escape(text), StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      // a convenience only
+    }
   }
 
   private static void save(Failure f) {

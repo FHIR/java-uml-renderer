@@ -74,7 +74,7 @@ class RenderFuzzTest {
     }
   }
 
-  private static FuzzRunner.Source mutated(Seeds seeds, IncludeResolver resolver) {
+  static FuzzRunner.Source mutated(Seeds seeds, IncludeResolver resolver) {
     return new FuzzRunner.Source() {
       private final ConcurrentHashMap<Integer, Path> chosen = new ConcurrentHashMap<>();
 
