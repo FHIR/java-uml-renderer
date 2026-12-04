@@ -61,6 +61,7 @@ import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -613,7 +614,7 @@ final class ClassScene {
   private TextLayout title(Group g) {
     String text = g.display() == null ? g.id() : g.display().strip();
     FontSpec f = look.packageFont(g.stereotypes());
-    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
+    return TextBlockLayout.layout(CreoleParser.parseLabel(Guillemets.apply(text)), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
   }
 

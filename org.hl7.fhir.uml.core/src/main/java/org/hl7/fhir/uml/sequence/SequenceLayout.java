@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.TextLayout;
 
 /**
@@ -395,7 +396,7 @@ final class SequenceLayout {
         text.append(p.display());
       }
       // a name written between double angle brackets is shown with guillemets (corpus)
-      String shown = text.toString().replaceAll("<<([^<>]+)>>", "\u00AB$1\u00BB");
+      String shown = Guillemets.apply(text.toString());
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
       shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
       // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)

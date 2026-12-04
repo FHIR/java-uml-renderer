@@ -69,6 +69,7 @@ import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -213,7 +214,7 @@ final class DescriptionScene {
   // ------------------------------------------------------------------ labels and shapes
 
   private static String norm0(String s) {
-    return s == null ? "" : s.replace("<<", "«").replace(">>", "»");
+    return s == null ? "" : Guillemets.apply(s);
   }
 
   private static final String NBSP = "\u00A0";
@@ -457,9 +458,10 @@ final class DescriptionScene {
     if (e.kind() == ElementKind.PACKAGE) {
       // an empty package without braces: the tab holds the (bold) alias, the quoted label is the body text
       // (spec 4.6, CMP-04/p: tab 25.5 wider than the alias, body 17 below the tab)
-      TextLayout tt = TextBlockLayout.layout(CreoleParser.parseLabel(text(e.id().substring(e.id().lastIndexOf('.') + 1))),
+      String tabText = text(norm0(e.id().substring(e.id().lastIndexOf('.') + 1)));
+      TextLayout tt = TextBlockLayout.layout(CreoleParser.parseLabel(tabText),
           m, org.hl7.fhir.uml.text.LayoutOptions.of(look.containerFont(e), Align.LEFT));
-      boolean named = !text(norm0(e.display())).equals(e.id().substring(e.id().lastIndexOf('.') + 1));
+      boolean named = !text(norm0(e.display())).equals(tabText);
       double bodyW = named ? lb.width() : 0;
       double bodyH = named ? lb.height() : 0;
       double w = Math.max(bodyW, tt.width() + 12.5) + 30;
@@ -641,13 +643,13 @@ final class DescriptionScene {
     return LinkDrawing.labelLayout(norm(text), cl, m, Align.LEFT);
   }
 
-  /** A quoted label loses its quotes; written guillemets show as typographic ones. */
+  /** A quoted label loses its quotes. */
   private static String norm(String s) {
     String t = s.strip();
     if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"")) {
       t = t.substring(1, t.length() - 1);
     }
-    return t.replace("<<", "«").replace(">>", "»");
+    return t; // written guillemets are converted by the label layout, after its whole-label strip
   }
 
   private static Size size(TextLayout t) {

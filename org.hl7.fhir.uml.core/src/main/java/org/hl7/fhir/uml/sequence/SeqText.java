@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.sequence;
 import java.util.List;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.LayoutOptions;
 import org.hl7.fhir.uml.text.RichText;
@@ -62,7 +63,7 @@ final class SeqText {
 
   /** Inline-only layout (labels). */
   TextLayout label(String raw, FontSpec font, Align align, double wrap) {
-    String src = raw == null ? "" : raw;
+    String src = raw == null ? "" : Guillemets.apply(raw);
     if (src.endsWith("\\n") && !src.endsWith("\\\\n")) {
       src += BLANK_LINE; // a label ending in a line break keeps its empty last line (written as one space)
     }
@@ -72,7 +73,7 @@ final class SeqText {
 
   /** Block layout (notes, refs, bodies: lists, tables and rules are interpreted). */
   TextLayout block(String raw, FontSpec font, Align align, double wrap) {
-    RichText rt = CreoleParser.parse(raw == null ? "" : raw);
+    RichText rt = CreoleParser.parse(raw == null ? "" : Guillemets.apply(raw));
     return TextBlockLayout.layout(rt, m, LayoutOptions.of(font, align).withWrapWidth(wrap));
   }
 

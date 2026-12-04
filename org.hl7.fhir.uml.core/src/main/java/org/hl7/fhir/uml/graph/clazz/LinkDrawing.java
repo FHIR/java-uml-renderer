@@ -42,6 +42,7 @@ import org.hl7.fhir.uml.layout.Coord;
 import org.hl7.fhir.uml.layout.EdgeRoute;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -70,9 +71,14 @@ public final class LinkDrawing {
 
   /** As {@link #labelLayout(String, ClassLook, TextMeasurer)} with the given alignment of the lines. */
   public static TextLayout labelLayout(String text, ClassLook look, TextMeasurer m, Align align) {
-    text = text.replaceAll("«\\s+([^«»]*?)\\s+»", "$1");
+    // a label that is one pair of written guillemets shows its text without them (corpus uzinfocom: : « request »
+    // shows request; the ASCII form is converted, not stripped); a pair inside a label stays (spec 11)
+    String whole = text.strip();
+    if (whole.length() >= 2 && whole.charAt(0) == '\u00AB' && whole.charAt(whole.length() - 1) == '\u00BB') {
+      text = whole.substring(1, whole.length() - 1).strip();
+    }
     // written guillemets show as typographic ones (corpus RelatedPersonConsent: "<<extension>> x" shows «extension»)
-    text = text.replaceAll("<<([^<>]*)>>", "«$1»");
+    text = Guillemets.apply(text);
     String[] lines = text.replace("\\n", "\n").split("\n", -1);
     if (lines.length > 1) {
       StringBuilder sb = new StringBuilder();

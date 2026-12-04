@@ -43,6 +43,7 @@ import org.hl7.fhir.uml.layout.NodeShape;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.LayoutOptions;
 import org.hl7.fhir.uml.text.RichText;
 import org.hl7.fhir.uml.text.TextBlockLayout;
@@ -526,7 +527,7 @@ final class EntityBox {
 
   private TextLayout lay(String raw, FontSpec f, Align a, double minLine) {
     // written guillemets show as typographic ones (corpus nuts-foundation: a name holding "<<zib>>" shows «zib»)
-    raw = raw.replace("<<", "«").replace(">>", "»");
+    raw = Guillemets.apply(raw);
     if (plain && raw.contains("\\n")) {
       // a blank line of an object row or map cell keeps its height and draws a no-break space (corpus ndh usecase
       // actors: a row ending in "\n" shows one more line)

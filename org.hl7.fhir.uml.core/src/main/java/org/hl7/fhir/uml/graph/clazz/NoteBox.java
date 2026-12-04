@@ -38,6 +38,7 @@ import org.hl7.fhir.uml.graph.NoteShape;
 import org.hl7.fhir.uml.layout.Box;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.Guillemets;
 import org.hl7.fhir.uml.text.LayoutOptions;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
@@ -71,7 +72,7 @@ public final class NoteBox {
     this.m = m;
     // the reference drops the indentation of every line of a note block (spec/openiconic.md, TXT-14-icon-furniture/c)
     String raw = lines.stream().map(String::stripLeading).collect(java.util.stream.Collectors.joining("\n"));
-    this.text = TextBlockLayout.layout(CreoleParser.parse(raw), m, LayoutOptions.of(look.noteFont(), Align.LEFT));
+    this.text = TextBlockLayout.layout(CreoleParser.parse(Guillemets.apply(raw)), m, LayoutOptions.of(look.noteFont(), Align.LEFT));
     this.width = text.width() + 21;
     this.height = text.height() + 10;
   }
