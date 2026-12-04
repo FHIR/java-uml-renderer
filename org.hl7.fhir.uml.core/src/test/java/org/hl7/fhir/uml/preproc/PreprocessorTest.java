@@ -210,7 +210,7 @@ class PreprocessorTest {
   @Test
   void unsupportedStatementsAreErrorsWithTheirLine() {
     for (String d : List.of("!function $f()", "!procedure $p()", "!assert 1 == 2", "!while true", "!import x",
-        "!define M(a) a", "!unknown", "!")) {
+        "!unknown", "!")) {
       PreprocessResult r = run("a\n" + d);
       assertTrue(r.hasErrors(), d);
       assertEquals(3, r.issues().get(0).line(), d);

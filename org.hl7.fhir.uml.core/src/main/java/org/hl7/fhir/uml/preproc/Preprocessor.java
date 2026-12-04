@@ -218,6 +218,10 @@ public final class Preprocessor {
     }
   }
 
+  /** A function-like {@code !define NAME(params)} or {@code !definelong}: called only as {@code NAME(args)}. */
+  private record FnDefine(List<String> params, String body) {
+  }
+
   /** The local variables of one procedure or function call. */
   private static final class Frame {
     final boolean function;
@@ -239,6 +243,8 @@ public final class Preprocessor {
     final List<Issue> issues = new ArrayList<>();
     final Map<String, String> pragmas = new LinkedHashMap<>();
     final Map<String, String> defines = new HashMap<>();
+    /** Function-like definitions: expanded only by {@code NAME(args)} with exactly their arity (spec stdlib.md 12). */
+    final Map<String, FnDefine> fnDefines = new HashMap<>();
     final Map<String, String> vars = new HashMap<>();
     final Map<String, List<Macro>> procedures = new HashMap<>();
     final Map<String, List<Macro>> functions = new HashMap<>();
@@ -458,7 +464,7 @@ public final class Preprocessor {
         switch (keyword) {
         case "ifdef", "ifndef" -> {
           String name = rest;
-          boolean known = name.startsWith("$") ? variable(name.substring(1)) != null : defines.containsKey(name);
+          boolean known = name.startsWith("$") ? variable(name.substring(1)) != null : defines.containsKey(name) || fnDefines.containsKey(name);
           conds.push(new Cond(active, true, active && keyword.equals("ifdef") == known));
           continue;
         }
@@ -524,9 +530,11 @@ public final class Preprocessor {
         case "define" -> define(sl, rest);
         case "definelong" -> {
           String name = firstWord(rest);
-          if (name.isEmpty() || name.length() < rest.length() && rest.charAt(name.length()) == '(') {
-            throw fail(sl, "!definelong takes a plain name; macros with arguments are not supported");
+          if (name.isEmpty()) {
+            throw fail(sl, "!definelong needs a name");
           }
+          List<String> params = name.length() < rest.length() && rest.charAt(name.length()) == '('
+              ? defineParams(sl, rest, name.length()) : List.of();
           List<String> body = new ArrayList<>();
           boolean closed = false;
           while (i < lines.size()) {
@@ -542,9 +550,14 @@ public final class Preprocessor {
           if (!closed) {
             throw fail(sl, "!definelong " + name + " is never closed with !enddefinelong");
           }
-          defines.put(name, String.join("\n", body));
+          // without parameters the macro is function-like all the same: called as NAME(), never as the bare name
+          defines.remove(name);
+          fnDefines.put(name, new FnDefine(params, String.join("\n", body)));
         }
-        case "undef" -> defines.remove(firstWord(rest));
+        case "undef" -> {
+          defines.remove(firstWord(rest));
+          fnDefines.remove(firstWord(rest));
+        }
         case "global" -> assign(sl, rest, true);
         case "return" -> {
           if (frame == null || !frame.function) {
@@ -692,9 +705,58 @@ public final class Preprocessor {
         throw fail(sl, "!define needs a name");
       }
       if (name.length() < rest.length() && rest.charAt(name.length()) == '(') {
-        throw fail(sl, "!define " + name + "(...): macros with arguments are not supported");
+        int close = Expr.matchParen(rest, name.length());
+        List<String> params = defineParams(sl, rest, name.length());
+        defines.remove(name);
+        fnDefines.put(name, new FnDefine(params, rest.substring(close + 1).strip()));
+        return;
       }
+      fnDefines.remove(name);
       defines.put(name, rest.substring(name.length()).strip());
+    }
+
+    /** The parameter names of {@code NAME(a, b)}: the parenthesis opens at {@code open} in {@code rest}. */
+    List<String> defineParams(SourceLine sl, String rest, int open) {
+      int close = Expr.matchParen(rest, open);
+      if (close < 0) {
+        throw fail(sl, "The parameter list of " + rest.substring(0, open) + " is not closed");
+      }
+      List<String> params = new ArrayList<>();
+      for (String a : Expr.splitArgs(rest.substring(open + 1, close))) {
+        String p = a.strip();
+        if (p.isEmpty() || !p.chars().allMatch(c -> isNameChar((char) c))) {
+          throw fail(sl, "Cannot read the parameter '" + p + "' of " + rest.substring(0, open));
+        }
+        params.add(p);
+      }
+      return params;
+    }
+
+    /** The body of a function-like definition with the arguments put in for the parameters (whole words only). */
+    private String applyDefine(FnDefine fn, List<String> args) {
+      if (fn.params().isEmpty()) {
+        return fn.body();
+      }
+      String body = fn.body();
+      StringBuilder sb = new StringBuilder(body.length() + 16);
+      int n = body.length();
+      int i = 0;
+      while (i < n) {
+        char c = body.charAt(i);
+        if (isNameChar(c)) {
+          int j = i;
+          while (j < n && isNameChar(body.charAt(j))) {
+            j++;
+          }
+          int k = fn.params().indexOf(body.substring(i, j));
+          sb.append(k >= 0 ? args.get(k).strip() : body.substring(i, j));
+          i = j;
+        } else {
+          sb.append(c);
+          i++;
+        }
+      }
+      return sb.toString();
     }
 
     /** {@code $name = value}, {@code $name ?= value}; {@code global} for {@code !global}. */
@@ -1047,7 +1109,7 @@ public final class Preprocessor {
     }
 
     String expandDefines(SourceLine at, String s) {
-      if (defines.isEmpty()) {
+      if (defines.isEmpty() && fnDefines.isEmpty()) {
         return s;
       }
       for (int pass = 0; pass < MAX_SUBSTITUTION_PASSES; pass++) {
@@ -1064,7 +1126,22 @@ public final class Preprocessor {
             while (j < n && isNameChar(s.charAt(j))) {
               j++;
             }
-            String value = isVar || i > 0 && s.charAt(i - 1) == '%' ? null : defines.get(s.substring(i, j));
+            String word = isVar || i > 0 && s.charAt(i - 1) == '%' ? null : s.substring(i, j);
+            String value = word == null ? null : defines.get(word);
+            int callEnd = j;
+            FnDefine fn = word == null || value != null ? null : fnDefines.get(word);
+            if (fn != null) {
+              // a function-like macro is called as NAME(args), the parenthesis right after the name
+              int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
+              if (close >= 0) {
+                List<String> args = Expr.splitArgs(s.substring(j + 1, close));
+                if (args.size() != fn.params().size()) {
+                  throw fail(at, "Function not found " + word);
+                }
+                value = applyDefine(fn, args);
+                callEnd = close + 1;
+              }
+            }
             if (value != null) {
               if (sb == null) {
                 sb = new StringBuilder(Math.min(n + 16, 2 * MAX_LINE_CHARS));
@@ -1074,7 +1151,8 @@ public final class Preprocessor {
                 throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
               }
               sb.append(s, copied, i).append(value);
-              copied = j;
+              copied = callEnd;
+              j = callEnd;
             }
             i = j;
           } else {

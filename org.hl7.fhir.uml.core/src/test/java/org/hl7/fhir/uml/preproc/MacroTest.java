@@ -68,6 +68,31 @@ class MacroTest {
   }
 
   @Test
+  void aFunctionLikeDefineIsCalledOnlyWithItsParenthesis() {
+    // spec stdlib.md 12: !define N() and !definelong N are called as N(), never as the bare name
+    assertEquals(List.of("A -> B"), texts(run("!define B2() A -> B\nB2()")));
+    assertEquals(List.of("B2"), texts(run("!define B2() A -> B\nB2")));
+    assertEquals(List.of("A -> B"), texts(run("!definelong BANNER\nA -> B\n!enddefinelong\nBANNER()")));
+    assertEquals(List.of("BANNER"), texts(run("!definelong BANNER\nA -> B\n!enddefinelong\nBANNER")));
+    assertEquals(List.of("X : BANNER and A -> B ok"),
+        texts(run("!definelong BANNER\nA -> B\n!enddefinelong\nX : BANNER and BANNER() ok")));
+    // parameters are whole words; a space before the parenthesis is no call
+    assertEquals(List.of("A -> C"), texts(run("!define B2(x) A -> x\nB2(C)")));
+    assertEquals(List.of("B2 (D)"), texts(run("!define B2(x) A -> x\nB2 (D)")));
+    assertEquals(List.of("a-1-b-2"), texts(run("!define J(p, q) a-p-b-q\nJ(1, 2)")));
+    // an object-like define has no call form: the name expands and the parentheses stay
+    assertEquals(List.of("value() value"), texts(run("!define V value\nV() V")));
+  }
+
+  @Test
+  void aFunctionLikeDefineChecksItsArity() {
+    PreprocessResult r = run("!definelong BANNER\nA -> B\n!enddefinelong\nBANNER(1)");
+    assertEquals("Function not found BANNER", error(r));
+    assertEquals(5, r.issues().get(0).line());
+    assertEquals(List.of("F()"), texts(run("!define F(a) a\n!undef F\nF()")));
+  }
+
+  @Test
   void anUnclosedIfIsAcceptedButAnUnclosedIfdefIsNot() {
     assertEquals(List.of("a"), texts(run("!if 1\na")));
     assertEquals(List.of(), texts(run("!if 0\na")));

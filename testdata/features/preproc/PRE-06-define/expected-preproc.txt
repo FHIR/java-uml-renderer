@@ -1,8 +1,7 @@
-# !define replaces whole words only (ACCENT2 is not ACCENT); a !definelong body can span lines, which all take
-# the origin of the line that used the name; !undef removes a definition
+# !define replaces whole words only (ACCENT2 is not ACCENT); a !definelong macro is called as BANNER(), so the bare
+# word on line 12 stays (the oracle's first error is that line, spec stdlib.md 12); !undef removes a definition
 block uml 1-14 case.svg
 out case.puml:10 | skinparam BackgroundColor #3366CC
 out case.puml:11 | skinparam Border ACCENT2 other
-out case.puml:12 | title Banner
-out case.puml:12 | title second
+out case.puml:12 | BANNER
 out case.puml:13 | GONE stays
