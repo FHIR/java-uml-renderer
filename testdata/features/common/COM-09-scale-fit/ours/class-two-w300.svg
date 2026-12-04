@@ -1,25 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:300px;height:150px;background:#FFF;" width="300px" height="150.993px" viewBox="0 0 300 150" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:300px;height:151px;background:#FFF;" width="300.971px" height="151.482px" viewBox="0 0 300 151" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="Foo" id="ent0001" data-source-line="330">
-<rect x="11.921" y="23.841" width="112.659" height="95.364" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.993;" rx="4.967" ry="4.967"/>
-<ellipse cx="41.722" cy="55.629" rx="21.854" ry="21.854" fill="#ADD1B2" style="stroke:#181818;stroke-width:1.987;"/>
-<path d="M52.301,66.86 Q48.755,68.444,43.842,68.444 Q37.838,68.444,34.49,65.062 Q31.142,61.681,31.142,55.629 Q31.142,49.462,34.516,46.138 Q37.887,42.815,44.138,42.815 Q48.129,42.815,52.071,43.754 L52.071,47.73 Q47.601,46.162,44.583,46.162 Q40.725,46.162,38.63,48.612 Q36.534,51.062,36.534,55.564 Q36.534,59.982,38.785,62.458 Q41.038,64.931,45.046,64.931 Q48.64,64.931,52.301,63.117 Z" fill="#000"/>
-<text x="69.536" y="66.141" fill="#000" font-size="27.815" textLength="49.083">Foo</text>
-<line x1="13.907" y1="87.417" x2="122.593" y2="87.417" style="stroke:#181818;stroke-width:0.993;"/>
-<line x1="13.907" y1="103.311" x2="122.593" y2="103.311" style="stroke:#181818;stroke-width:0.993;"/>
+<rect x="11.959" y="23.918" width="113.024" height="95.673" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.997;" rx="4.983" ry="4.983"/>
+<ellipse cx="41.857" cy="55.809" rx="21.925" ry="21.925" fill="#ADD1B2" style="stroke:#181818;stroke-width:1.993;"/>
+<path d="M52.471,67.077 Q48.913,68.665,43.984,68.665 Q37.96,68.665,34.602,65.273 Q31.243,61.88,31.243,55.809 Q31.243,49.622,34.628,46.288 Q38.01,42.953,44.281,42.953 Q48.285,42.953,52.239,43.896 L52.239,47.884 Q47.755,46.312,44.727,46.312 Q40.856,46.312,38.756,48.769 Q36.653,51.227,36.653,55.743 Q36.653,60.176,38.911,62.66 Q41.171,65.141,45.192,65.141 Q48.797,65.141,52.471,63.322 Z" fill="#000"/>
+<text x="69.762" y="66.355" fill="#000" font-size="27.905" textLength="49.242">Foo</text>
+<line x1="13.952" y1="87.7" x2="122.99" y2="87.7" style="stroke:#181818;stroke-width:0.997;"/>
+<line x1="13.952" y1="103.646" x2="122.99" y2="103.646" style="stroke:#181818;stroke-width:0.997;"/>
 </g>
 <g class="entity" data-qualified-name="Bar" id="ent0002" data-source-line="331">
-<rect x="160.927" y="23.841" width="106.317" height="95.364" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.993;" rx="4.967" ry="4.967"/>
-<ellipse cx="190.728" cy="55.629" rx="21.854" ry="21.854" fill="#ADD1B2" style="stroke:#181818;stroke-width:1.987;"/>
-<path d="M201.308,66.86 Q197.762,68.444,192.848,68.444 Q186.844,68.444,183.497,65.062 Q180.149,61.681,180.149,55.629 Q180.149,49.462,183.523,46.138 Q186.894,42.815,193.144,42.815 Q197.136,42.815,201.077,43.754 L201.077,47.73 Q196.607,46.162,193.589,46.162 Q189.731,46.162,187.637,48.612 Q185.541,51.062,185.541,55.564 Q185.541,59.982,187.792,62.458 Q190.045,64.931,194.052,64.931 Q197.646,64.931,201.308,63.117 Z" fill="#000"/>
-<text x="218.543" y="66.141" fill="#000" font-size="27.815" textLength="42.74">Bar</text>
-<line x1="162.914" y1="87.417" x2="265.257" y2="87.417" style="stroke:#181818;stroke-width:0.993;"/>
-<line x1="162.914" y1="103.311" x2="265.257" y2="103.311" style="stroke:#181818;stroke-width:0.993;"/>
+<rect x="161.448" y="23.918" width="106.661" height="95.673" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.997;" rx="4.983" ry="4.983"/>
+<ellipse cx="191.346" cy="55.809" rx="21.925" ry="21.925" fill="#ADD1B2" style="stroke:#181818;stroke-width:1.993;"/>
+<path d="M201.96,67.077 Q198.402,68.665,193.473,68.665 Q187.449,68.665,184.091,65.273 Q180.732,61.88,180.732,55.809 Q180.732,49.622,184.117,46.288 Q187.499,42.953,193.77,42.953 Q197.774,42.953,201.728,43.896 L201.728,47.884 Q197.244,46.312,194.216,46.312 Q190.345,46.312,188.245,48.769 Q186.142,51.227,186.142,55.743 Q186.142,60.176,188.4,62.66 Q190.66,65.141,194.681,65.141 Q198.286,65.141,201.96,63.322 Z" fill="#000"/>
+<text x="219.251" y="66.355" fill="#000" font-size="27.905" textLength="42.879">Bar</text>
+<line x1="163.441" y1="87.7" x2="266.116" y2="87.7" style="stroke:#181818;stroke-width:0.997;"/>
+<line x1="163.441" y1="103.646" x2="266.116" y2="103.646" style="stroke:#181818;stroke-width:0.997;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="160.927,71.523,143.046,79.47,150.993,71.523,143.046,63.576,160.927,71.523" fill="#181818" style="stroke:#181818;stroke-width:1.987;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M124.58,71.523 C133.384,71.523,142.189,71.523,150.993,71.523" fill="none" style="stroke:#181818;stroke-width:1.987;"/>
+<polygon points="161.448,71.755,143.509,79.727,151.482,71.755,143.509,63.782,161.448,71.755" fill="#181818" style="stroke:#181818;stroke-width:1.993;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M124.983,71.755 C133.816,71.755,142.649,71.755,151.482,71.755" fill="none" style="stroke:#181818;stroke-width:1.993;"/>
 </g>
 </g>
 </svg>

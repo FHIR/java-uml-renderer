@@ -799,7 +799,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           ranks.put(ids[items[k]], levels[l].rank[k]);
         }
       }
-      return new LayoutResult(Math.ceil(maxX - 1e-9), Math.ceil(maxY - 1e-9), fn, fc, fe, ranks, issues, degraded);
+      return new LayoutResult(Math.ceil(maxX - 1e-9), Math.ceil(maxY - 1e-9), maxX, maxY, fn, fc, fe, ranks, issues,
+          degraded);
     }
 
     static List<Box> labels(EdgeRoute r) {

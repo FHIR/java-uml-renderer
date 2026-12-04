@@ -136,6 +136,28 @@ class CommonCommandParserTest {
   }
 
   @Test
+  void everyScaleFormIsCappedAtFour() {
+    // spec scale.md 2: scale 5, scale 8/2, scale 1000 width and scale 600*600 all stop at 4 (COM-09 *-plain-5 ..)
+    assertEquals(4, new ScaleSpec(ScaleSpec.Kind.FACTOR, false, 5, 0).factor(100, 100));
+    assertEquals(4, feed("scale 8/2").build().scale().factor(100, 100));
+    assertEquals(3.99, new ScaleSpec(ScaleSpec.Kind.FACTOR, false, 3.99, 0).factor(100, 100));
+    assertEquals(4, new ScaleSpec(ScaleSpec.Kind.WIDTH, false, 1000, 0).factor(119, 163));
+    assertEquals(1, new ScaleSpec(ScaleSpec.Kind.FACTOR, true, 5, 0).factor(100, 100));
+  }
+
+  @Test
+  void aScaleStatementIsOneOfTheFormsOrNone() {
+    for (String ok : List.of("scale 2", "scale .5", "scale 3/2", "scale 100 width", "SCALE MAX 100  Width",
+        "scale 300*500", "scale 300 x 500", "scale 0 width")) {
+      assertTrue(CommonCommandParser.isScaleStatement(ok), ok);
+    }
+    // COM-10 err-*: the oracle rejects the whole block for these
+    for (String bad : List.of("scale 100 width x", "scale 100width", "scale 1e2", "scale -3", "scale abc", "scale")) {
+      assertTrue(!CommonCommandParser.isScaleStatement(bad), bad);
+    }
+  }
+
+  @Test
   void transformScalesEverythingTheOracleScales() {
     PathData path = new PathData().moveTo(1, 2).arcTo(3, 4, 0, false, true, 5, 6);
     List<Element> in = List.of(

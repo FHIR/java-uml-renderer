@@ -36,6 +36,8 @@ public final class LayoutResult {
 
   private final double width;
   private final double height;
+  private final double exactWidth;
+  private final double exactHeight;
   private final Map<String, Box> nodes;
   private final Map<String, Box> clusters;
   private final Map<String, EdgeRoute> edges;
@@ -45,8 +47,16 @@ public final class LayoutResult {
 
   LayoutResult(double width, double height, Map<String, Box> nodes, Map<String, Box> clusters,
       Map<String, EdgeRoute> edges, Map<String, Integer> ranks, List<String> issues, boolean degraded) {
+    this(width, height, width, height, nodes, clusters, edges, ranks, issues, degraded);
+  }
+
+  LayoutResult(double width, double height, double exactWidth, double exactHeight, Map<String, Box> nodes,
+      Map<String, Box> clusters, Map<String, EdgeRoute> edges, Map<String, Integer> ranks, List<String> issues,
+      boolean degraded) {
     this.width = width;
     this.height = height;
+    this.exactWidth = exactWidth;
+    this.exactHeight = exactHeight;
     this.nodes = Collections.unmodifiableMap(nodes);
     this.clusters = Collections.unmodifiableMap(clusters);
     this.edges = Collections.unmodifiableMap(edges);
@@ -61,6 +71,16 @@ public final class LayoutResult {
 
   public double height() {
     return height;
+  }
+
+  /** The width before it was rounded up to the canvas: what {@code scale N width} divides by (spec scale.md 3.1). */
+  public double exactWidth() {
+    return exactWidth;
+  }
+
+  /** The height before it was rounded up to the canvas. */
+  public double exactHeight() {
+    return exactHeight;
   }
 
   /** Node boxes by node id (notes included). */

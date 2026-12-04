@@ -381,7 +381,37 @@ final class StateScene {
     List<Element> out = new ArrayList<>(drawLevel(top, 0, 0));
     double w = Math.max(1, r.lr.width());
     double h = Math.max(1, r.lr.height());
-    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+    // a vertical link through a composite's border widens the written canvas by 5 that the scale statement does not
+    // see (spec scale 3.3: the canvas is floor(X) + 6, X is unchanged)
+    return new Body(out, w + (crossesBorderVertically() ? BORDER_LINK_CANVAS : 0), h,
+        Math.max(1, r.lr.exactWidth()), Math.max(1, r.lr.exactHeight()));
+  }
+
+  /** The extra canvas width of a link through a composite's top or bottom border (spec scale 3.3, decision 1356). */
+  private static final double BORDER_LINK_CANVAS = 5;
+
+  /**
+   * Whether a link joins a state inside a composite to one outside it, leaving or entering through the top or bottom
+   * of the composite: a transition across a composite's border that is not written with a side hint, in a diagram
+   * that runs top to bottom. The composite itself as an end does not count (COM-09 st-to-cluster), nor does a link
+   * between two inner states (st-inner-link). Which geometries the oracle takes is only known from the probes.
+   */
+  private boolean crossesBorderVertically() {
+    if (ltr) {
+      return false;
+    }
+    for (Transition t : transitions) {
+      if (t.arrow().hidden()
+          || t.arrow().hint().filter(h -> h == ArrowSpec.Hint.LEFT || h == ArrowSpec.Hint.RIGHT).isPresent()) {
+        continue;
+      }
+      for (String c : clusters) {
+        if (!t.from().equals(c) && !t.to().equals(c) && inside(t.from(), c) != inside(t.to(), c)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   /** A state inside a state with a link is linked to the same target (probe STA-04/o). */

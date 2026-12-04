@@ -54,7 +54,7 @@ public final class CommonCommandParser {
   private static final Pattern HIDE_SHOW = Pattern.compile("^\\s*(hide|show)\\s+(.+?)\\s*$", FLAGS);
   private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
   private static final Pattern SCALE_FORM = Pattern.compile(
-      "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s*(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
+      "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s+(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
           + ")|\\s*/\\s*(" + NUMBER.pattern() + "))?$", FLAGS);
 
   /** A warning about a command that could not be used. */
@@ -110,8 +110,7 @@ public final class CommonCommandParser {
       return true;
     }
     m = SCALE.matcher(line);
-    if (m.matches()) {
-      parseScale(lineNo, m.group(1));
+    if (m.matches() && parseScale(lineNo, m.group(1))) {
       return true;
     }
     m = HIDE_SHOW.matcher(line);
@@ -236,11 +235,26 @@ public final class CommonCommandParser {
     return t;
   }
 
-  private void parseScale(int lineNo, String body) {
+  /**
+   * Whether a line that starts with the word {@code scale} is one of the statement's forms. A bare {@code scale} is
+   * not (nothing follows the word), and neither is a stray word, {@code 100width}, {@code 1e2} or a minus sign: the
+   * oracle rejects the whole block for those (COM-10 err-*), so the family parsers report the line as a syntax
+   * error instead of keeping it as a directive.
+   */
+  public static boolean isScaleStatement(String line) {
+    Matcher m = SCALE.matcher(line);
+    return m.matches() && SCALE_FORM.matcher(m.group(1)).matches();
+  }
+
+  /**
+   * Reads the body of a scale statement. False when it is not one of the forms (a stray word, {@code 100width},
+   * {@code 1e2}, a minus sign): the oracle rejects the whole block there (COM-10 err-*), so the line is left to the
+   * family parser, which reports it as it does any unknown line.
+   */
+  private boolean parseScale(int lineNo, String body) {
     Matcher m = SCALE_FORM.matcher(body);
     if (!m.matches()) {
-      warnings.add(new CommandWarning(lineNo, "scale not understood; ignored: " + body));
-      return;
+      return false;
     }
     boolean max = m.group(1) != null;
     double a = Double.parseDouble(m.group(2));
@@ -261,9 +275,10 @@ public final class CommonCommandParser {
     }
     if (!(a > 0) || kind == ScaleSpec.Kind.BOX && !(b > 0)) {
       warnings.add(new CommandWarning(lineNo, "scale must be positive; ignored: " + body));
-      return;
+      return true;
     }
     scale = new ScaleSpec(kind, max, a, b);
+    return true;
   }
 
   private static HAlign align(String s) {

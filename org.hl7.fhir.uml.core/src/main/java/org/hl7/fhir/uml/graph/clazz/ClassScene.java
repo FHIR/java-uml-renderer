@@ -890,7 +890,9 @@ final class ClassScene {
     // a diagram with nothing in it is a 10 x 10 canvas (errors.md 9)
     double w = emptyDiagram ? 10 : Math.max(1, lr.width());
     double h = emptyDiagram ? 10 : Math.max(1, lr.height());
-    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+    // scale N width divides by the unrounded size (spec scale 3.1)
+    return new Body(out, w, h, emptyDiagram ? 10 : Math.max(1, lr.exactWidth()),
+        emptyDiagram ? 10 : Math.max(1, lr.exactHeight()));
   }
 
   private record Drawn(int group, int num, Element element) {}

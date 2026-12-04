@@ -1310,6 +1310,15 @@ public final class SequenceParser {
         }
         directives.add(new Directive(lw, "", r, List.of(), sl));
       }
+      case "scale" -> {
+        if (!org.hl7.fhir.uml.model.CommonCommandParser.isScaleStatement(t)) {
+          if (r.isEmpty() || r.charAt(0) == '-' && r.length() > 1 && !Character.isDigit(r.charAt(1)) || r.charAt(0) == '<') {
+            return false; // "scale -> Bob": a message from a participant called scale
+          }
+          throw Fail.syntax(); // COM-05 g-invalid: the oracle rejects a scale statement that is none of its forms
+        }
+        directives.add(new Directive(lw, "", r, List.of(), sl));
+      }
       default -> directives.add(new Directive(lw, "", r, List.of(), sl));
       }
       return true;

@@ -139,6 +139,10 @@ public final class SharedStatements {
       }
       case "scale", "mainframe", "skin", "allowmixing", "allow_mixing" -> {
         if (lw.length() == word.length() || Character.isWhitespace(lw.charAt(word.length()))) {
+          if (word.equals("scale") && lw.length() > word.length()
+              && !org.hl7.fhir.uml.model.CommonCommandParser.isScaleStatement(t)) {
+            return false;
+          }
           if (!word.startsWith("allow")) {
             directives.add(new Directive(word, List.of(t), sl));
           }

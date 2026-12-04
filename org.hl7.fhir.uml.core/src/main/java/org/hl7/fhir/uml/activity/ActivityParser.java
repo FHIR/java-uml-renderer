@@ -396,6 +396,9 @@ public final class ActivityParser {
           return true;
         }
         case "hide", "show", "scale", "mainframe", "skin" -> {
+          if (l.startsWith("scale ") && !org.hl7.fhir.uml.model.CommonCommandParser.isScaleStatement(t)) {
+            return false;
+          }
           directives.add(sl);
           return true;
         }

@@ -531,6 +531,10 @@ public final class DescriptionParser {
           return false;
         }
         case "scale", "mainframe", "skin" -> {
+          if (bare.equals("scale") && !org.hl7.fhir.uml.model.CommonCommandParser.isScaleStatement(t)
+              && t.strip().length() > 5) {
+            return false;
+          }
           directives.add(new Directive(bare, List.of(t), sl));
           return true;
         }

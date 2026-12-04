@@ -398,7 +398,7 @@ final class OldActivityScene {
     }
     double w = Math.max(1, lr.width());
     double h = Math.max(1, lr.height());
-    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+    return new Body(out, w, h, Math.max(1, lr.exactWidth()), Math.max(1, lr.exactHeight()));
   }
 
   private Element frame(OldActivityDiagram.Partition p, Box b) {

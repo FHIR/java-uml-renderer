@@ -901,7 +901,7 @@ final class DescriptionScene {
     }
     double w = Math.max(1, lr.width());
     double h = Math.max(1, lr.height());
-    return new Body(out, Math.ceil(w), Math.ceil(h), w, h);
+    return new Body(out, w, h, Math.max(1, lr.exactWidth()), Math.max(1, lr.exactHeight()));
   }
 
   private org.hl7.fhir.uml.draw.Group drawLeaf(Leaf lf, Box b, Markers markers) {
