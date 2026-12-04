@@ -1,6 +1,6 @@
 # 1364 Non-graph rules of spec round 3B: implementation
 
-Date: 2026-12-04. Implementation session (specs, feature cases and stored official output only; the oracle was not run). Inputs: [1362](1362-spec-round-3b.md) rules 5 to 10, [1353](1353-error-families.md) (`PRE-06` note), [1356](1356-scale-fit-implementation.md), [1363](1363-graph-rules-implementation.md); specs `scale.md` 10 and 11, `errors.md` 10, `stdlib.md` 12, `themes.md` 15, `description.md` 16.
+Date: 2026-12-04. Implementation session (specs, feature cases and stored official output only; the oracle was not run). Inputs: [1362](1362-spec-round-3b.md) rules 5 to 10, [1353](1353-comparator-t0-exceptions.md) (`PRE-06` note), [1356](1356-scale-fit-implementation.md), [1363](1363-graph-rules-implementation.md); specs `scale.md` 10 and 11, `errors.md` 10, `stdlib.md` 12, `themes.md` 15, `description.md` 16.
 
 ## Result
 

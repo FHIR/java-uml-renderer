@@ -123,7 +123,7 @@ Answered on 2026-12-03 ([decision 1300](decisions/1300-standard-library-icons-an
 
 **Delivers:** themes (`plain` first), `monochrome`, OpenIconic and sprites in every family, teoz-only sequence syntax, `newpage`, non-Latin text, standard-library support for `archimate` and `material` (D6, with the macro subset they need and the `tools/stdlib/` generator), error parity on every file the oracle rejects, and the final whole-corpus burn-down. Known shared causes to take first: OpenIconic (largest class/object T1 cause), Creole legend-table spacing (class, description, object T1), and the same-rank layout constraint (most graph T2 misses).
 
-**Gate:** the release bar in [plan.md §5](plan.md#5-what-match-means): outcome 100%, content ≥ 99% with every exception listed, geometry ≥ 95% (rule-based) and 100% of invariants (graph), human review of a stratified sample.
+**Gate:** the release bar in [plan.md §5](plan.md#5-what-match-means): outcome 100%, content ≥ 99% with every exception listed, geometry ≥ 95% (rule-based) and every graph file passing the invariants or listed as a graph-T2 exception (decisions 1348, 1368), human review of a stratified sample.
 
 ### M6 — Integration
 
@@ -159,4 +159,4 @@ Answered on 2026-12-03 ([decision 1300](decisions/1300-standard-library-icons-an
 | M6b | Deferred (D14) | — | Waits for owners' socialisation |
 | M7 | Started | — | Fuzzing and timing (WP-7.1/7.2) rerun on the state and legacy renderers and everything added since ([decision 1347](decisions/1347-fuzzing-and-timing-round-2.md)): 5 defects fixed, corpus 2.1 s cold and 0.8 s warm in one JVM, no file over 14 ms warm; cross-platform (WP-7.3) and the independent scan still open |
 
-Material for the deferred gate reviews (D16; [decision 1366](decisions/1366-exceptions-and-review-samples.md)): the graph T2 exceptions in `testdata/corpus/baseline/exceptions.md`, and in `testdata/corpus/baseline/review/` the M3 sample (30 class, 15 object), the M4 sample (30 description-family, all 15 state), every exception, and the M1/M2 failing files per tier with their causes (`m1-m2-summary.md`; M2 T2 is 121 of 139, under its 90 %). Corpus 2026-12-04: T0 1699, T1 1692, T2 1620, T3 1699 of 1699.
+Material for the deferred gate reviews (D16; [decision 1366](decisions/1366-exceptions-and-review-samples.md)): the graph T2 exceptions in `testdata/corpus/baseline/exceptions.md`, and in `testdata/corpus/baseline/review/` the M3 sample (30 class, 15 object), the M4 sample (30 survey-type component, all 15 state), every exception, and the M1/M2 failing files per tier with their causes (`m1-m2-summary.md`; M2 T2 is 121 of 139, under its 90 %). Corpus 2026-12-04: T0 1699, T1 1692, T2 1620 (graph 716 pass + 42 accepted of 758, rule-based 864 of 901), T3 1699 passed but not rasterised, of 1699 ([decision 1368](decisions/1368-review-fixes-tooling.md)).

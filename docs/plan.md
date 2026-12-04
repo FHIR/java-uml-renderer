@@ -220,8 +220,13 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
 
 - T0: 100%.
 - T1: at least 99%, every exception listed with a reason in `testdata/corpus/baseline/exceptions.md`. An exception names the file, the tier and the cause, linked to its decision or spec section (grammar at the top of that file; `merge_scorecards.py` checks it and reports accepted and failing files apart, decision 1353).
-- T2: at least 95% of rule-based files within tolerance; 100% of graph files satisfy all invariants.
-- T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery.
+- T2: at least 95% of rule-based files within tolerance (whether across all rule-based files or per family is still open,
+  decision 1348 section 3; both are reported); every graph file satisfies all invariants **or** has a listed graph-T2
+  exception in `testdata/corpus/baseline/exceptions.md` (decision 1348 section 2), reported as "N pass + M accepted", never as
+  a pass. Exceptions are per file and tier; rule-based failures are not exceptions; a file that fails a tier for an accepted
+  cause and another one is a *partial* exception and counts as failing (decision 1368). The family is read per image.
+- T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery. The corpus
+  suites run without rasterising, so their T3 is "passed (not rasterised)", not a measured similarity (decision 1368).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 

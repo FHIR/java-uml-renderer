@@ -5,6 +5,12 @@ was not run). Implements decision [1348](1348-owner-answers-after-m5.md) section
 on the state left by [1365](1365-graph-member-offset.md); grammar and checks of [1353](1353-comparator-t0-exceptions.md). Library code,
 the comparator and the tiers are unchanged.
 
+> **Corrected by decision [1368](1368-review-fixes-tooling.md).** `fhir-henvisning-use-cases-claude` fails T2 only in its
+> sequence image, so it is not a graph T2 exception: 42 graph T2 exceptions, graph T2 716 pass + 42 accepted of 758, rule-based
+> 864 of 901 (sequence 743 of 762). The `%date` entry is a partial exception (the file also fails T1 on `scale N width` font
+> sizes), so T1 has 0 accepted and 7 failing (99.59 %). T3 was not rasterised. The M4 component pool is survey type `component`
+> (206). The figures below are kept as recorded on the day.
+
 ## Result
 
 The corpus run of this session (`UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify`, then `merge_scorecards.py`) reproduced the

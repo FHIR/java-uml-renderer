@@ -64,6 +64,8 @@ Items marked **owner** need the owners' attention; none blocks the work.
 - **T3 / comparator (owner, unchanged from 1349 item 6):** the comparator's Batik has no `batik-codec` and cannot decode the oracle's PNG `<image>`s, so a file with icons is scored against a picture
   without them while ours draws them. The three corpus files pass T3 anyway (the pass line is 0.90; 1349 measured at least 0.917 for a perfect layout). Adding `batik-codec` to the conformance module
   would make the comparison fair; not done (no build changes here).
+  **Correction (decision [1368](1368-review-fixes-tooling.md) item 10):** the corpus suites run without rasterising, so the three files' T3 was never measured: their stored diffs mark T3
+  `skipped`, and "pass T3" above means only that T3 was not run. The 0.917 of 1349 is a spec-session estimate, not a score of this implementation.
 - The Google `key` (used 6 times) is a different drawing from the oracle's (overlap 0.75, spec 7.1) and `qrcode` is not the oracle's with either source: accepted visible differences, no tier changes.
 - The `activity`, `sequence` and `common` suites were not changed by this work. At the time of the final run two of their feature probes (new, from concurrent spec sessions) had no `ours/` snapshot or
   `expected.properties` yet, so `ActivitySuiteTest` and `SequenceSuiteTest` `featureProbesStayAboveTheirFloors` and `CommonCasesTest` fail on those files; the other 938 core tests and the corpus tests of every suite pass.

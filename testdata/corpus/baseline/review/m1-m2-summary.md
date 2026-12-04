@@ -1,7 +1,8 @@
 # Gates M1 and M2: failing files and exceptions (2026-12-04)
 
-For the owners' review of gates M1 and M2 (plan section 8), decision 1366. Numbers from the corpus run of decision 1366 (equal to
-the committed `scorecard.json`). The file lists are in this folder (`m1-failing-t2.txt`, `m2-failing-t1.txt`,
+For the owners' review of gates M1 and M2 (plan section 8), decision 1366, corrected by decision 1368 (families are read per image:
+the sequence image of `fhir-henvisning-use-cases-claude`, a description file, counts under M1 and is no exception). Numbers equal
+the committed `scorecard.json`. The file lists are in this folder (`m1-failing-t2.txt`, `m2-failing-t1.txt`,
 `m2-failing-t2.txt`); the README says how to open them in the viewer. Causes are the ones recorded in the decisions named; "not
 reduced" means the spec session could not isolate a rule (D15 stall).
 
@@ -10,7 +11,7 @@ authorised exceptions for graph T2, generated note ids and `%date` only (decisio
 
 | Gate | Type | Files | T0 | T1 | T2 | T3 | Plan gate (T0 / T1 / T2) |
 |-|-|-:|-:|-:|-:|-:|-|
-| M1 | sequence | 761 | 761 | 761 | 743 (97.6 %) | 761 | 100 % / 99 % / 90 %: met |
+| M1 | sequence (761 files + 1 sequence image of a description file) | 762 | 762 | 762 | 743 (97.5 %) | 762 (not rasterised) | 100 % / 99 % / 90 %: met |
 | M2 | activity (new) | 42 | 42 | 41 | 25 (59.5 %) | 42 | |
 | M2 | mindmap | 91 | 91 | 91 | 91 | 91 | |
 | M2 | JSON | 4 | 4 | 4 | 3 | 4 | |
@@ -18,10 +19,10 @@ authorised exceptions for graph T2, generated note ids and `%date` only (decisio
 | M2 | **all M2 types** | 139 | 139 (100 %) | 138 (99.3 %) | 121 (87.1 %) | 139 | 100 % / 99 % / 90 %: **T2 not met** |
 
 The plan text counts 785 sequence and 147 M2 files (survey counts); the scored figures above are the files the suites select.
-Release bar (plan section 5, rule-based T2 95 %): over all 900 rule-based files 864 (96.0 %); per family activity and JSON are
-under it. Whether the bar applies across all rule-based files or per family is still open (decision 1348 section 3).
+Release bar (plan section 5, rule-based T2 95 %): over all 901 rule-based units 864 (95.9 %); per family activity and JSON are
+under it. T3 is not measured: the corpus suites do not rasterise (decision 1368). Whether the bar applies across all rule-based files or per family is still open (decision 1348 section 3).
 
-## M1: sequence, T2 (18 files; no sequence file fails another tier)
+## M1: sequence, T2 (19 files; no sequence image fails another tier)
 
 Causes from decision 1357 section D (and 1351, `sequence.md` 21.5 to 21.8).
 
@@ -45,6 +46,7 @@ Causes from decision 1357 section D (and 1351, `sequence.md` 21.5 to 21.8).
 | `IHE/ITI.RESTfulATNA/input/images-source/usecase2-processflow.plantuml` | not reduced (1351) |
 | `ehealthsuisse/ch-epr-fhir/input/images-source/3_02_write_tcu.plantuml` | not reduced (1351) |
 | `HL7/fhir-cow-ig/input/images-source/ex6-lab-order-flow-with-reference-lab.plantuml` | the comparator reports an element order difference; not reduced (1357 D) |
+| `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml` (image `FHIR_Henvisning_Use_Cases`) | three section titles 5 px off: the plain-theme text offset (1365 T, 1360 spec request 9); its description image passes; listed as a graph T2 exception until decision 1368 |
 
 ## M2: activity, JSON (T1 1 file, T2 18 files)
 
@@ -74,7 +76,7 @@ model or accepted losses, 1357 owner point 3).
 
 ## For the owner
 
-- M1 meets its gate numbers; the 18 T2 files are reviewable with `m1-failing-t2.txt`.
+- M1 meets its gate numbers; the 19 T2 files are reviewable with `m1-failing-t2.txt`.
 - M2 misses T2 (87.1 % against 90 %) because of activity (25 of 42). The options recorded in 1357 (owner point 3) are a
   global-placement model for activity or accepted losses; neither is decided. No M2 file is an exception today.
 - `flow` is the only M2 T1 failure and is one of the seven `scale N width` files the owners asked to be fixed, not excepted.
