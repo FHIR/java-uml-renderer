@@ -208,13 +208,13 @@ public final class CommonCommandParser {
         title = new FurnitureText(titleText(t.text()), t.align(), t.sourceLine());
         break;
       case "header":
-        header = t;
+        header = new FurnitureText(unquoteText(t.text()), t.align(), t.sourceLine());
         break;
       case "footer":
-        footer = t;
+        footer = new FurnitureText(unquoteText(t.text()), t.align(), t.sourceLine());
         break;
       default:
-        caption = t;
+        caption = new FurnitureText(unquoteText(t.text()), t.align(), t.sourceLine());
         break;
     }
   }
@@ -224,11 +224,16 @@ public final class CommonCommandParser {
    * dash is written as a hyphen.
    */
   static String titleText(String text) {
+    return unquoteText(text).replace('\u2013', '-');
+  }
+
+  /** One pair of double quotes round the whole text is dropped; an unclosed or inner quote stays (class.md 15.6). */
+  static String unquoteText(String text) {
     String t = text;
     if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"") && t.indexOf('"', 1) == t.length() - 1) {
       t = t.substring(1, t.length() - 1);
     }
-    return t.replace('\u2013', '-');
+    return t;
   }
 
   private void parseScale(int lineNo, String body) {

@@ -172,7 +172,13 @@ final class ClassScene {
         boolean[] f = flags.get(e.id());
         switch (feature) {
           case "circle" -> f[0] = on;
-          case "stereotype", "stereotypes" -> f[1] = on;
+          case "stereotype", "stereotypes" -> {
+            // a name-scoped hide of the stereotype has no effect; the global and the <<x>> forms do (class.md 15.3)
+            boolean named = !scope.isEmpty() && !scope.startsWith("<<") && !KIND_WORDS.contains(lowScope);
+            if (!named) {
+              f[1] = on;
+            }
+          }
           case "members" -> {
             if (h.empty()) {
               f[4] = on;

@@ -127,6 +127,11 @@ public final class ClassStyleBlocks {
         continue;
       }
       into.set(full, stereo, value);
+      if (prefix.equals("header") && name.equals("fontsize")) {
+        // the header rule also sets the name line of every class and object (class.md 15.7, STY-07/b)
+        into.set("classfontsize", stereo, value);
+        into.set("objectheaderfontsize", stereo, value);
+      }
       if (prefix.equals("class") && name.startsWith("font")) {
         // a style rule for class reaches the name, the stereotype and the members (spec/class.md 11.1)
         into.set("classattribute" + name, stereo, value);
@@ -149,6 +154,8 @@ public final class ClassStyleBlocks {
       case "package", "folder", "namespace", "rectangle", "frame" -> "package";
       case "stereotype" -> "classstereotype";
       case "root", "element", "document" -> "default";
+      // the page furniture takes its own rules in a class diagram (class.md 15.7)
+      case "title", "header", "footer", "caption", "legend" -> element;
       default -> null;
     };
   }

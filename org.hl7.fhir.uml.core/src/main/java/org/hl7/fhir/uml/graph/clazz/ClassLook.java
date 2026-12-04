@@ -139,6 +139,8 @@ public final class ClassLook {
 
   /** Objects and maps ignore the class font roles (spec/class.md 11.1). */
   private static final List<String> OBJECT_ROLE = List.of("object");
+  /** The name line of an object also follows a {@code header} style rule (class.md 15.7). */
+  private static final List<String> OBJECT_NAME_ROLE = List.of("object", "objectheader");
 
   private static boolean isObject(Entity e) {
     return e.kind() == EntityKind.OBJECT || e.kind() == EntityKind.MAP;
@@ -146,7 +148,7 @@ public final class ClassLook {
 
   FontSpec nameFont(Entity e) {
     if (isObject(e)) {
-      return fontOf(r.font(OBJECT_ROLE, sel(e.stereotypes())), 14);
+      return fontOf(r.font(OBJECT_NAME_ROLE, sel(e.stereotypes())), 14);
     }
     return fontOf(r.font(NAME_ROLE, sel(e.stereotypes())), 14);
   }

@@ -226,6 +226,7 @@ public final class ClassParser {
     private String lastEntity = "";
     private int elements;
     private SourceLine newpageLine;
+    private boolean hideBeforeDeclaration;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -246,6 +247,10 @@ public final class ClassParser {
         }
         if (t.isEmpty()) {
           continue;
+        }
+        if (hideBeforeDeclaration) {
+          classEvidence = true;
+          throw new Fail("Syntax Error?", sl, false);
         }
         statement(t, sl);
       }
@@ -538,8 +543,48 @@ public final class ClassParser {
       String scope = String.join(" ", toks);
       HideShow.Action action = word.equals("hide") ? HideShow.Action.HIDE
           : word.equals("show") ? HideShow.Action.SHOW : HideShow.Action.REMOVE;
+      scope = unquote(scope);
+      checkHideTarget(scope, feature, sl);
       visibility.add(new HideShow(action, scope, feature, empty, rest, sl));
       return true;
+    }
+
+    private static final Set<String> HIDE_SCOPE_WORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
+        "entity", "exception", "metaclass", "stereotype", "struct", "protocol", "object", "map", "circle", "diamond",
+        "abstract class", "attribute", "attributes", "field", "fields", "method", "methods", "member", "members");
+
+    /**
+     * A hide or show that names one element needs that element declared by the name it has (the alias when it has
+     * one), before the statement: otherwise the oracle reports an unknown element, or, when nothing is declared yet,
+     * reads the diagram as another kind (class.md 15.3).
+     */
+    private void checkHideTarget(String scope, String feature, SourceLine sl) {
+      String low = scope.toLowerCase(Locale.ROOT);
+      if (scope.isEmpty() || scope.startsWith("<<") || HIDE_SCOPE_WORDS.contains(low)
+          || feature.equals("unlinked") || feature.equals("description") || feature.equals("footbox")) {
+        return;
+      }
+      for (EB e : entities.values()) {
+        String last = e.id.contains(".") ? e.id.substring(e.id.lastIndexOf('.') + 1) : e.id;
+        if (e.id.equals(scope) || last.equals(scope)) {
+          return;
+        }
+      }
+      if (groups.containsKey(scope)) {
+        return;
+      }
+      for (Group g : groups.values()) {
+        if (g.id().equals(scope) || g.display().equals(scope)) {
+          return;
+        }
+      }
+      if (entities.isEmpty() && groups.isEmpty()) {
+        // nothing declared yet: the oracle has taken the block for a sequence diagram and fails at the next statement
+        hideBeforeDeclaration = true;
+        return;
+      }
+      classEvidence = true;
+      throw new Fail("No such element " + scope, sl, false);
     }
 
     private boolean setStatement(String t, SourceLine sl) {

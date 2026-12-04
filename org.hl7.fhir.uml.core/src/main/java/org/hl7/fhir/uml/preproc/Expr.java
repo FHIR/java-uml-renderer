@@ -173,6 +173,20 @@ final class Expr {
       long d = leadingInt(a.get(1));
       return d == 0 ? "0" : Long.toString(leadingInt(a.get(0)) % d);
     }
+    case "date": {
+      if (a.size() > 1) {
+        return null;
+      }
+      String f = a.isEmpty() ? "yyyy-MM-dd'T'HH:mm:ss" : a.get(0).strip();
+      if (f.length() >= 2 && f.charAt(0) == '\'' && f.charAt(f.length() - 1) == '\'') {
+        f = f.substring(1, f.length() - 1);
+      }
+      try {
+        return new java.text.SimpleDateFormat(f, Locale.ROOT).format(new java.util.Date());
+      } catch (IllegalArgumentException e) {
+        return null;
+      }
+    }
     case "substr": {
       if (a.size() < 2 || a.size() > 3) {
         return null;
