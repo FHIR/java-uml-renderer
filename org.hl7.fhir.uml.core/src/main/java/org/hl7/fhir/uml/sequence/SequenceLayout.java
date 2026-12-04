@@ -1924,7 +1924,11 @@ final class SequenceLayout {
       if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 >= 1 && parts.get(ns.i1).boxIndex() >= 0
           && parts.get(ns.i1 - 1).boxIndex() != parts.get(ns.i1).boxIndex()) {
         double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
-        gap[ns.i1 - 1] = Math.max(gap[ns.i1 - 1], out.heads.get(ns.i1 - 1).width / 2 + 15 + 6 + wExact);
+        // when the lane before is inside a box of its own, this box starts 12 after that one (16 after its head) instead
+        // of 6 after a plain head: the note starts 10 further right (corpus RIVO-Noord NutsXzorgviewer, decision 1344)
+        double prevBox = parts.get(ns.i1 - 1).boxIndex() >= 0
+            && !boxHolds(parts.get(ns.i1 - 1).boxIndex(), parts.get(ns.i1).boxIndex()) ? 10 : 0;
+        gap[ns.i1 - 1] = Math.max(gap[ns.i1 - 1], out.heads.get(ns.i1 - 1).width / 2 + 15 + 6 + prevBox + wExact);
       }
     }
     List<Constraint> cs = new ArrayList<>(constraints);
@@ -2180,6 +2184,16 @@ final class SequenceLayout {
 
   /** How far a box extends right of a note beside its last lanes. */
   private static final double BOX_NOTE_RIGHT = 9.75;
+
+  /** Whether box {@code outer} is box {@code inner} or one of the boxes around it. */
+  private boolean boxHolds(int outer, int inner) {
+    for (int cur = inner; cur >= 0; cur = d.boxes().get(cur).parent()) {
+      if (cur == outer) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /** The first participant index inside box {@code bi} or one of its inner boxes, or -1. */
   private int firstOfBox(int bi) {
