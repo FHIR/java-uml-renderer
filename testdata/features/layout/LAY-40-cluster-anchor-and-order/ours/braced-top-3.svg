@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:97px;height:137px;background:#FFF;" width="97px" height="137px" viewBox="0 0 97 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:143px;height:65px;background:#FFF;" width="143px" height="65px" viewBox="0 0 143 65" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="a" id="ent0001" data-source-line="172">
@@ -10,8 +10,8 @@
 <text x="62" y="35.535" fill="#000" font-size="14">b</text>
 </g>
 <g class="entity" data-qualified-name="c" id="ent0003" data-source-line="176">
-<rect x="6" y="84" width="27.171" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="16" y="107.535" fill="#000" font-size="14">c</text>
+<rect x="99" y="12" width="27.171" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="109" y="35.535" fill="#000" font-size="14">c</text>
 </g>
 </g>
 </svg>
