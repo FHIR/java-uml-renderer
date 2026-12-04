@@ -118,7 +118,7 @@ public final class SpriteSet {
   /** The least work a sprite budget allows, whatever the output limit. */
   private static final long MIN_WORK = 1000;
   /** Output characters one shape or segment may cost: the work limit is the output limit over this. */
-  private static final long CHARS_PER_WORK = 128;
+  static final long CHARS_PER_WORK = 128;
 
   private static final Pattern NAME = Pattern.compile("\\$?+([A-Za-z0-9_-]++)");
   private static final Pattern JAR = Pattern.compile("jar:([^/\\s]++)/(\\S++)");

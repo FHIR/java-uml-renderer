@@ -208,4 +208,33 @@ class MaterialTest {
     // the sprite name is case-sensitive: no icon for $MA_RULER
     assertFalse(svgOf("!include <material/ruler>\nrectangle \"<$MA_RULER> x\" as r").contains("<image"));
   }
+
+  @Test
+  void eachIconUseIsChargedTheOutputItWritesSoTheWorkLimitBoundsTheImage() {
+    // one icon writes its whole base64 href: the use costs that, not a flat two units (decision 1367)
+    StringBuilder b = new StringBuilder("!include <material/key>\n");
+    String uses = "<$ma_key>".repeat(1_000);
+    for (int i = 0; i < 120; i++) {
+      b.append("rectangle \"").append(uses).append("\" as r").append(i).append('\n');
+    }
+    org.hl7.fhir.uml.Limits lim = org.hl7.fhir.uml.Limits.defaults().withMaxSourceChars(4 << 20);
+    long start = System.nanoTime();
+    var r = org.hl7.fhir.uml.UmlRenderer.builder().limits(lim).build()
+        .render(org.hl7.fhir.uml.RenderRequest.of("@startuml\n" + b + "@enduml"));
+    long ms = (System.nanoTime() - start) / 1_000_000;
+    assertTrue(r.hasErrors(), "120,000 icon uses must pass the work limit");
+    assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("sprites used by the diagram")), r.issues().toString());
+    assertTrue(r.images().isEmpty());
+    assertTrue(ms < 20_000, ms + " ms");
+  }
+
+  @Test
+  void aFewIconsStillDrawWithinTheLimit() {
+    StringBuilder b = new StringBuilder("!include <material/key>\n");
+    for (int i = 0; i < 20; i++) {
+      b.append("rectangle \"").append("<$ma_key>".repeat(50)).append("\" as r").append(i).append('\n');
+    }
+    String svg = svgOf(b.toString());
+    assertEquals(1000, svg.split("<image ", -1).length - 1);
+  }
 }

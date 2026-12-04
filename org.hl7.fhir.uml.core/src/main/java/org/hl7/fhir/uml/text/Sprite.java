@@ -75,12 +75,38 @@ public final class Sprite {
     this.height = height;
     this.shapes = List.copyOf(shapes);
     this.imagePath = imagePath;
-    int w = 1 + this.shapes.size() + (imagePath == null ? 0 : 1);
+    int w = 1 + this.shapes.size() + (imagePath == null ? 0 : imageWeight(imagePath));
     for (Shape s : this.shapes) {
       w += s.segs().size();
     }
     this.weight = w;
   }
+
+  /** Characters of an {@code <image>} element besides its href: position, size and the attribute names. */
+  private static final int IMAGE_ELEMENT_CHARS = 96;
+
+  /**
+   * What one {@code <image>} of a material icon costs (decision 1367): the characters it writes, its base64 href
+   * ({@link #imageHrefLength}) and the element around it, over the output characters one unit of work stands for, so
+   * the work limit bounds the output the uses can write and not only their number.
+   */
+  static int imageWeight(String pathData24) {
+    long chars = imageHrefLength(pathData24) + IMAGE_ELEMENT_CHARS;
+    return (int) Math.min(Integer.MAX_VALUE / 2, (chars + SpriteSet.CHARS_PER_WORK - 1) / SpriteSet.CHARS_PER_WORK);
+  }
+
+  /** The length of {@link #imageHref} for any colour: the colour is always written as seven characters. */
+  static long imageHrefLength(String pathData24) {
+    long svg = SVG_HEAD.length() + 7 + SVG_MID.length()
+        + pathData24.getBytes(java.nio.charset.StandardCharsets.UTF_8).length + SVG_TAIL.length();
+    return DATA_URI.length() + 4 * ((svg + 2) / 3);
+  }
+
+  private static final String DATA_URI = "data:image/svg+xml;base64,";
+  private static final String SVG_HEAD =
+      "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"";
+  private static final String SVG_MID = "\"><path d=\"";
+  private static final String SVG_TAIL = "\"/></svg>";
 
   /**
    * A material icon (docs/spec/material.md section 5): 48 x 48 sprite units, which at the default font is
@@ -93,7 +119,8 @@ public final class Sprite {
 
   /**
    * What one use of the sprite costs the diagram's drawing budget: one, plus each shape and each path segment it
-   * draws ({@link SpriteSet#find}).
+   * draws, plus for a material icon the output its {@code <image>} writes ({@link #imageWeight}; {@link
+   * SpriteSet#find}).
    */
   int weight() {
     return weight;
@@ -209,9 +236,7 @@ public final class Sprite {
     } else if (c.length() != 7) {
       c = "#000000";
     }
-    String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\""
-        + c.toLowerCase(java.util.Locale.ROOT) + "\"><path d=\"" + imagePath + "\"/></svg>";
-    return "data:image/svg+xml;base64,"
-        + java.util.Base64.getEncoder().encodeToString(svg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    String svg = SVG_HEAD + c.toLowerCase(java.util.Locale.ROOT) + SVG_MID + imagePath + SVG_TAIL;
+    return DATA_URI + java.util.Base64.getEncoder().encodeToString(svg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 }
