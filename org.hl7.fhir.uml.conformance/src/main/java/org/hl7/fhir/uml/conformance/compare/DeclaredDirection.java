@@ -282,13 +282,16 @@ public final class DeclaredDirection {
 
   /**
    * The folder includes of a located source may come from, as the suites' include resolver has it: the case folder of
-   * a feature or publisher case, the corpus {@code src/} folder of a corpus file. Null when {@code src} is null.
+   * a feature or publisher case, the corpus {@code src/} folder of a corpus file. Null when {@code src} is null. The
+   * layout is told by where the source lives (next to an {@code official/} folder, as {@link #locate} finds a feature
+   * case), not by its name: a corpus file may be called {@code case.puml} too (decision 1369 S8).
    */
   static Path rootOf(Path officialDir, Path src) {
     if (src == null) {
       return null;
     }
-    if (src.getFileName().toString().equals("case.puml")) {
+    Path name = officialDir.getFileName();
+    if (name != null && name.toString().equals("official") && src.equals(officialDir.resolveSibling("case.puml"))) {
       return src.getParent();
     }
     // corpus: <corpus>/src/<repo>/<source>; the oracle.json names repo and source

@@ -109,6 +109,23 @@ class DeclaredDirectionTest {
     assertNull(DeclaredDirection.ofText("!include big.iuml\n", dir, root));
   }
 
+  /** Decision 1369 S8: a corpus source named case.puml keeps the corpus include root. */
+  @Test
+  void aCorpusSourceNamedCasePumlIncludesFromTheCorpusRoot() throws Exception {
+    Path corpus = Files.createDirectories(tmp.resolve("corpus8"));
+    Path realOff = Files.createDirectories(corpus.resolve("official/owner/repo/diagrams/case.puml"));
+    Files.writeString(realOff.resolve("oracle.json"),
+        "{\"repo\": \"owner/repo\", \"source\": \"diagrams/case.puml\", \"status\": \"ok\", \"images\": []}");
+    Path src = Files.createDirectories(corpus.resolve("src/owner/repo/diagrams"));
+    Files.writeString(src.resolve("case.puml"), "@startuml\n!include ../common.puml\nA -> B\n@enduml\n");
+    Files.writeString(corpus.resolve("src/owner/repo/common.puml"), "left to right direction\n");
+    Path work = Files.createDirectories(tmp.resolve("work8/owner/repo/diagrams/case.puml"));
+    Files.createSymbolicLink(work.resolve("oracle.json"), realOff.resolve("oracle.json"));
+    assertEquals(corpus.resolve("src").toRealPath(),
+        DeclaredDirection.rootOf(work, DeclaredDirection.locate(work)).toRealPath());
+    assertEquals(Boolean.TRUE, DeclaredDirection.forCase(work, "case.svg"));
+  }
+
   @Test
   void anImageTakesTheDirectionOfItsBlock() {
     String src = "@startuml first\nA -> B\n@enduml\n"
