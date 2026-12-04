@@ -618,6 +618,11 @@ final class SequenceLayout {
     for (int ix = 0; ix < items.size(); ix++) {
       Item it = items.get(ix);
       checkBudget();
+      if (!(it instanceof Item.Note || it instanceof Item.AutoNumber || it instanceof Item.AutoActivate)) {
+        // a 'note left:' / 'note right:' binds to a frame only right after its 'end' (spec 21.6: the previous item);
+        // a frame, divider, delay, ref, lifecycle or message in between ends that (decision 1367)
+        lastEndedFrame = null;
+      }
       if (it instanceof Item.Message m) {
         message(m, frame);
       } else if (it instanceof Item.Return r) {
@@ -1592,9 +1597,20 @@ final class SequenceLayout {
       }
     }
     lastBottom = Math.max(lastBottom, yTop + spacing);
+    if (ns.bound != null) {
+      boundNoteBottom = Math.max(boundNoteBottom, yTop + spacing);
+    }
   }
 
   private double lastNoteTop = Double.NaN;
+  /**
+   * The lowest bottom of a note bound to a frame (it moves nothing below it). One taller than what follows its frame
+   * keeps the lifelines running 15 past it, as after a plain note, so it is never cut off; no probe shows the oracle
+   * for that case (decision 1367, a spec request).
+   */
+  private double boundNoteBottom = Double.NEGATIVE_INFINITY;
+  /** How far the whole diagram moved right so that a bound {@code note left:} fits ({@link #boundNoteShift}). */
+  private double boundShift;
 
   /**
    * A `note left:` after a closing `end` ends 6 left of its frame and may not start left of 18: the whole diagram moves
@@ -2244,7 +2260,9 @@ final class SequenceLayout {
         shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
       }
     }
-    shift += boundNoteShift(x, shift);
+    boundShift = 0;
+    boundShift = boundNoteShift(x, shift);
+    shift += boundShift;
     for (int i = 0; i < n; i++) {
       x[i] += shift;
       Placed.Head h = out.heads.get(i);
@@ -2420,6 +2438,7 @@ final class SequenceLayout {
     for (Placed.Frame f : out.frames) {
       lifeEnd = Math.max(lifeEnd, cur + 18);
     }
+    lifeEnd = Math.max(lifeEnd, boundNoteBottom - 3 + 18);
     for (Placed.Head h : out.heads) {
       if (h.participant.created() && !Double.isNaN(h.top) && !h.destroyed) {
         // the lifelines run 11 below the bottom of a created head, which can be lower than the last message
@@ -2893,7 +2912,8 @@ final class SequenceLayout {
       any = true;
     }
     if (!any) {
-      leftTerm = 13 + 19 * f.level; // an empty frame (spec 21.5)
+      // an empty frame (spec 21.5), moved with the whole diagram when a bound 'note left:' needs room (decision 1367)
+      leftTerm = 13 + 19 * f.level + boundShift;
       rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
     }
     if (delayLeft != Double.MAX_VALUE) {

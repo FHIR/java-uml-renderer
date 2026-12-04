@@ -82,4 +82,65 @@ class ReviewFixes1367Test {
     String s = svg("scale -3\nA -> B : hello");
     assertFalse(s.contains("stroke-dasharray"), s);
   }
+
+  // ------------------------------------------------------------------------------------------- 6: bound notes
+
+  private static final java.util.regex.Pattern NOTE = java.util.regex.Pattern.compile(
+      "<path d=\"M([-0-9.]+),([-0-9.]+) L[-0-9.]+,([-0-9.]+) L([-0-9.]+),[-0-9.]+ L[^\"]*\" fill=\"#FEFFDD\"");
+
+  /** The first note's {left, top, bottom, right} in the svg. */
+  private static double[] note(String svg) {
+    java.util.regex.Matcher m = NOTE.matcher(svg);
+    assertTrue(m.find(), svg);
+    return new double[] {Double.parseDouble(m.group(1)), Double.parseDouble(m.group(2)),
+        Double.parseDouble(m.group(3)), Double.parseDouble(m.group(4))};
+  }
+
+  private static double frameTop(String svg, int index) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<rect x=\"[-0-9.]+\" y=\"([-0-9.]+)\" width=\"[-0-9.]+\" "
+        + "height=\"[-0-9.]+\" fill=\"none\"").matcher(svg);
+    for (int i = 0; i <= index; i++) {
+      assertTrue(m.find(), svg);
+    }
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aNoteInALaterGroupIsNotBoundToAnEarlierFrame() {
+    // spec 21.6: the note binds to a frame only right after its 'end'; here a group opened in between
+    String s = svg("A -> B\nalt x\nA -> B\nend\ngroup g\nnote left: N\nA -> B\nend");
+    double altTop = frameTop(s, 0);
+    assertTrue(Math.abs(note(s)[1] - (altTop + 5)) > 1, "not beside the alt: " + note(s)[1] + " vs " + altTop);
+    // right after the end it still binds: 5 below the frame top
+    String b = svg("A -> B\nalt x\nA -> B\nend\nnote left: N");
+    assertEquals(frameTop(b, 0) + 5, note(b)[1], 0.01);
+  }
+
+  @Test
+  void aBoundLeftNoteAfterAnEmptyFrameIsNotCutOff() {
+    String s = svg("A -> B\nloop x\nend\nnote left: Text");
+    double[] n = note(s);
+    assertEquals(18, n[0], 0.01); // spec 21.6: the note's left edge is 18
+    assertTrue(n[3] < frameLeft(s) - 5, s);
+  }
+
+  private static double frameLeft(String svg) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("<rect x=\"([-0-9.]+)\" y=\"[-0-9.]+\" width=\"[-0-9.]+\" "
+        + "height=\"[-0-9.]+\" fill=\"none\"").matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
+  void aTallBoundNoteKeepsTheLifelinesAndCanvasBelowIt() {
+    String s = svg("A -> B\nloop x\nA -> B\nend\nnote right\nl1\nl2\nl3\nl4\nl5\nl6\nend note");
+    double bottom = note(s)[2];
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("y2=\"([-0-9.]+)\" style=\"stroke:#181818;stroke-width:0.5;"
+        + "stroke-dasharray:5,5;").matcher(s);
+    assertTrue(m.find(), s);
+    assertTrue(Double.parseDouble(m.group(1)) > bottom, "lifeline below the note: " + m.group(1) + " vs " + bottom);
+    java.util.regex.Matcher h = java.util.regex.Pattern.compile("height=\"([0-9]+)px\"").matcher(s);
+    assertTrue(h.find());
+    assertTrue(Integer.parseInt(h.group(1)) > bottom);
+  }
 }
