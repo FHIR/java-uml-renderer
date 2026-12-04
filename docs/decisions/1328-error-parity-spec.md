@@ -1,6 +1,6 @@
 # 1328 Error parity: score the unscored error files, compare error lines, order the C4 error
 
-Date: 2026-12-03. Status: proposed (WP-5.7 spec step; no code changed). Evidence: [spec/errors.md](../spec/errors.md), the 41
+Date: 2026-12-03. Status: step A and decision 3 implemented by decision 1332; step B open (owners). Evidence: [spec/errors.md](../spec/errors.md), the 41
 stored oracle `error`/`no-diagram` corpus runs, 116 oracle probes, 83 kept as `testdata/features/errors/ERR-*`.
 Builds on [decision 1316](1316-scorecard-coverage.md) ("Not covered"). Plan section 5: T0 is "100%" of the files the oracle
 renders and "an error where the oracle reports one"; WP-5.7 adds "with a line number that matches".

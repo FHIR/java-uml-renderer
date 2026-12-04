@@ -28,12 +28,14 @@ for all of them (sandboxed oracle, network blocked; PRE-05, SEC-01).
   files `dm-dispense`, `dm-prescription`, `dm-prescription-ml`, `dm-prescription-sl`, `multiline`,
   `multiline-singleline`, `multiline-singleline_all`, `single-line` (`.plantuml`).
 
-## Files with no oracle image that no suite scores
+## Files with no oracle image
 
-Not exceptions (the oracle renders nothing), recorded so the gap is visible. Eight oracle `error` and ten `no-diagram`
-files whose survey type is `component`, `seq`, `usecase` or `unknown` are selected by no suite: the suites select by the
-oracle's image family or by manifest type, and these have neither. The T0 check "we report an error where the oracle
-does" is therefore not run on them (decision 1316). Oracle `error` files: `HL7/fhir-shc-vaccination-ig/input/images-source/workflow.plantuml`
+Not exceptions (the oracle renders nothing). The 41 files whose stored `oracle.json` status is `error` (23) or `no-diagram`
+(18) are all in the scorecard as T0 cases (a case with no image passes T1 to T3 vacuously). 23 are scored by the class,
+object and activity suites, which select by survey type; the other 18 (eight `error` files: `HL7/fhir-shc-vaccination-ig/input/images-source/workflow.plantuml`
 (`Cannot open URL`), `HL7/fhir-saner/input/images-source/technology-environment.plantuml` and
 `HL7/us-safr/archive/images-source/usfr-2.plantuml` (syntax error), five `IHE/RO.SMRT/input/images-source/*` files
-(`Cannot load theme ihe-ro`, a theme file the sandbox cannot see).
+(`Cannot load theme ihe-ro`); ten `no-diagram` files: five `HL7/cqf-measures`, three `HL7/imaging-service-request-ig` including
+the empty file, `IHE/RO.SMRT/themes/puml-theme-ihe-ro.puml`, `medcomdk/chatgpt_allInOne`) are scored by `ErrorSuite`
+(decision 1328 step A, decision 1332). The first error line of every oracle `error` file equals the oracle's
+(`ErrorSuiteTest`, not a tier).

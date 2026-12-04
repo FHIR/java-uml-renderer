@@ -1,6 +1,6 @@
 # Error parity: what the oracle rejects, where, and what "no diagram" means (ERR-01, ERR-02, ERR-05 to ERR-11, WP-5.7)
 
-Behaviour spec for WP-5.7 ([decision 1328](../decisions/1328-error-parity-spec.md)). It describes what the oracle (PlantUML
+Behaviour spec for WP-5.7 ([decision 1328](../decisions/1328-error-parity-spec.md); implemented by [decision 1332](../decisions/1332-error-parity-implementation.md): sections 2, 3, 6 and 8 say what was true when written and what changed). It describes what the oracle (PlantUML
 1.2026.10, the oracle runner's configuration: sandbox security profile, layout engine `smetana`, `--no-error-image`) does with the
 corpus files it rejects and with small probes of the same input classes. It never says how the reference decides anything.
 Cases: `testdata/features/errors/ERR-*` (83 cases, each with `official/oracle.json`; the sources are ours). Related specs: block
@@ -42,15 +42,15 @@ the status and the set of image names, so we must produce the good blocks' image
 | `no-diagram` | no `@startuml` at all (class, component, sequence bodies pasted without the block lines; one empty file; one theme file) | 6: `HL7/imaging-service-request-ig` (3), `HL7/terminology-fundamentals-ig/vsdclassdiagram` (0 bytes), `IHE/RAD.MADO/ImagingStudy`, `IHE/RO.SMRT/themes/puml-theme-ihe-ro.puml` | none |
 | `no-diagram` | `@startuml` but the file ends without `@enduml` | 12: `HL7/cqf-measures` (5), `hl7-eu/laboratory` (5), `EEHRxF/observation_microbiology`, `medcomdk/chatgpt_allInOne` | none |
 
-Scoring today (decision 1316): 15 of the 23 error files and 8 of the 18 no-diagram files are in a suite (their survey type is
-`class`, `object` or `newact`) and pass T0. The other 8 errors (5 `RO.SMRT`, `fhir-saner`, `us-safr`, `fhir-shc-vaccination-ig`)
+Scoring before decision 1332 (decision 1316): 15 of the 23 error files and 8 of the 18 no-diagram files were in a suite (their survey type is
+`class`, `object` or `newact`) and passed T0; since decision 1332 `ErrorSuite` scores the other 18 too (all 41 pass T0). The other 8 errors (5 `RO.SMRT`, `fhir-saner`, `us-safr`, `fhir-shc-vaccination-ig`)
 and 10 no-diagram files (5 `cqf-measures`, 3 `imaging-service-request-ig` incl. the empty file, `puml-theme-ihe-ro`,
 `chatgpt_allInOne`) have survey type `component`, `seq`, `usecase` or `unknown` and are in no suite.
 
 Our renderer on the 41 files: status equal on 41 of 41; first error line equal on 22 of 23 error files. The exception is
 `tewhatuora/fhir-sdhr/.../api-logical-overview.plantuml`: the oracle reports line 26 (the first URL include), we report line 25
 (`!include <C4/C4_Container>`, section 5). T0 does not compare lines (the comparator checks status and image names), so no
-scorecard entry shows this.
+scorecard entry shows this. Since decision 1332 the line is 26 (the C4 error is reported after the URL error) and `ErrorSuiteTest` asserts equal first lines on all 23 error files.
 
 ## 3. What makes a block (and what "no-diagram" is)
 
@@ -66,8 +66,8 @@ A diagram block is `@start<kind>` … `@end<kind>`. The rules below were probed 
 | Text before the `@startuml` line | ignored; the block renders and its line numbers are the file's (ERR-05-text-before-start) |
 | Indented `@startuml`/`@enduml` | recognised (ERR-05-indented-start) |
 | `@startuml` closed by a different kind (`@endmindmap`) | `ok` (the end line only needs to start with `@end`; ERR-05-mismatched-end) |
-| A second `@startuml` inside an open block | `ok`: the inner line is ignored (ERR-05-start-inside-block) |
-| An unknown kind (`@startfoo`) | `error` with line 0 and no label of use (the run exits with a generic failure); not kept as a case because the message carries the host's Java diagnostics |
+| A second `@startuml` inside an open block | `ok`: the inner line is ignored (ERR-05-start-inside-block; ours ignores it since decision 1332) |
+| An unknown kind (`@startfoo`) | `error` with line 0 and no label of use (the run exits with a generic failure); not kept as a case because the message carries the host's Java diagnostics. Ours: line 0 for a kind no PlantUML diagram has, the start line ("not yet supported") for a kind it has |
 | `@startsalt`, `@startgantt` | rendered by the oracle (out of scope here: decision 1300, `testdata/corpus/baseline/exceptions.md`) |
 
 Image names for the blocks that do render follow decision 0007 and are unaffected by errors elsewhere in the file.
@@ -126,7 +126,7 @@ once decision 1328 step B is accepted).
 The last two rows matter for parity. We do not support C4 (accepted loss, decision 1300), so a C4 file is an error for us
 where the oracle may render it. When the oracle fails for another reason after the C4 line, the line it reports is the later one.
 
-## 6. Input classes where we differ from the oracle today
+## 6. Input classes where we differed from the oracle (rows 1 to 6 closed by decision 1332)
 
 Found by the probes; none is in the corpus (every oracle-rejected corpus file already agrees on status). "Class" = the oracle
 errors and we render (T0 outcome mismatch); "line" = both error, lines differ.
@@ -141,8 +141,14 @@ errors and we render (T0 outcome mismatch); "line" = both error, lines differ.
 | 6 | `@startfoo` (unknown kind) | error, line 0 | error, line 1 | (no case, see section 3) |
 | 7 | `@startsalt`, `@startgantt` | rendered | error "not yet supported" | (no case: out of scope, exceptions.md) |
 
-Everything else probed agrees on both status and line: 67 of the 83 cases. The 16 that differ are rows 1 to 5 above (ERR-07-c4-include-only
-is the accepted C4 loss: the oracle renders, we report an error; the others are rows 2 to 5).
+Before decision 1332 everything else probed agreed on both status and line: 67 of the 83 cases; the 16 that differed were rows 1 to 5 above
+(ERR-07-c4-include-only is the accepted C4 loss: the oracle renders, we report an error; the others are rows 2 to 5). Now 82 of the 83 agree on
+status and 82 on the first line (the exception is ERR-07-c4-include-only). Corrections found while implementing: (a) a body written on the
+opening line is an error only for the class family (class, enum, interface, abstract class; `class A { }` stays accepted), the object
+parser was left as it was because no case or corpus file shows the oracle's reaction; (b) the unbalanced `(` is judged by pairing nested
+parentheses, so `(A (b) c)` is still one form; (c) a statement starting with an unbalanced `(` is an error at its line even when no family has
+been established (ERR-11-usecase-unbalanced-paren-first); (d) a `skinparam <name>` with no value is an error in every family that reads skinparams
+(sequence, class, object, description, state, legacy activity, new activity), not in mindmap/WBS/data blocks, which have no case.
 
 ### Order of repair
 
@@ -183,3 +189,7 @@ does not look at the 18 no-diagram and error files that no suite selects (decisi
 `ErrorSuite` for those 18 files and for these cases, and an opt-in check of the first error line; both change what is
 measured, not a tier's definition or a tolerance. Until they land, the only checks on this area are the 23 scored error
 and no-diagram corpus cases and `FeatureCaseTest`/`CorpusSourceTest` for the block rules.
+
+Since decision 1332: `ErrorSuite` scores the 18 formerly unscored files and the 83 cases (T0 only; floor 82 of 83); the first error line is
+asserted equal to the oracle's by `ErrorSuiteTest` for the 23 corpus error files and for every case the oracle rejects at a line (a test, not a
+tier; decision 1328 step B stays the owners' to accept).

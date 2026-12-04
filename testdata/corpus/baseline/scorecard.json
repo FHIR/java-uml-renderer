@@ -2167,6 +2167,61 @@
       "t2": false,
       "t3": true
     },
+    "HL7/cqf-measures/diagrams/measure-evaluation-extraction.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/cqf-measures/diagrams/measure-evaluation-pull.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/cqf-measures/diagrams/measure-evaluation-requirements.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/cqf-measures/diagrams/measure-evaluation-selective.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/cqf-measures/diagrams/measure-evaluation-terminology.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
     "HL7/data-access-policies/input/images-source/using-rules.plantuml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
@@ -3872,6 +3927,17 @@
       "t2": true,
       "t3": true
     },
+    "HL7/fhir-saner/input/images-source/technology-environment.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
     "HL7/fhir-saner/input/images-source/transaction-1-seq.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
@@ -4252,6 +4318,17 @@
       "images": 1,
       "level": 3,
       "rendered": true,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/fhir-shc-vaccination-ig/input/images-source/workflow.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
       "t0": true,
       "t1": true,
       "t2": true,
@@ -5038,7 +5115,29 @@
       "t2": true,
       "t3": true
     },
+    "HL7/imaging-service-request-ig/input/images-source/ContextDiagram.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
     "HL7/imaging-service-request-ig/input/images-source/CreateMWL.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/imaging-service-request-ig/input/images-source/CreateReq.plantuml": {
       "diagramType": "",
       "family": "",
       "images": 0,
@@ -5203,12 +5302,34 @@
       "t2": true,
       "t3": true
     },
+    "HL7/terminology-fundamentals-ig/input/images-source/vsdclassdiagram.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
     "HL7/us-safr/archive/images-source/usfr-1.plantuml": {
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
       "level": 3,
       "rendered": true,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "HL7/us-safr/archive/images-source/usfr-2.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
       "t0": true,
       "t1": true,
       "t2": true,
@@ -8867,6 +8988,72 @@
       "t3": true
     },
     "IHE/RAD.MADO/doc/ImagingStudy.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/ActorsAndTransactions.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/RO-SMRT-01-seq.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/RO-SMRT-02-seq.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/process_message_wf.plantuml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/themes/puml-theme-ihe-ro.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
+    "IHE/RO.SMRT/input/images-source/usecase1-processflow.plantuml": {
       "diagramType": "",
       "family": "",
       "images": 0,
@@ -16313,6 +16500,17 @@
       "t2": true,
       "t3": true
     },
+    "medcomdk/dk-medcom-ref-lm/input/plantuml/chatgpt_allInOne.puml": {
+      "diagramType": "",
+      "family": "",
+      "images": 0,
+      "level": 3,
+      "rendered": false,
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
+    },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/ehmi-henvisning-lm.puml": {
       "diagramType": "CLASS",
       "family": "GRAPH",
@@ -18508,11 +18706,11 @@
     "t3Pass": 0.9
   },
   "totals": {
-    "cases": 1681,
+    "cases": 1699,
     "rendered": 1658,
-    "t0": 1678,
-    "t1": 1615,
-    "t2": 1486,
-    "t3": 1678
+    "t0": 1696,
+    "t1": 1633,
+    "t2": 1504,
+    "t3": 1696
   }
 }
