@@ -630,7 +630,8 @@ final class EntityBox {
           inline.header(), Stroke.of(border.paint(), border.width())));
     }
     Paint header = look.headerFill(e);
-    if (header != null) {
+    // a header colour equal to the body fill draws nothing extra (class.md 15.4, CLS-28-class-header-colour)
+    if (header != null && !header.equals(fill)) {
       // header band: rounded rect, a strip squaring its lower corners, then the outline again unfilled
       Stroke hs = Stroke.of(header, border.width());
       out.add(new Rect(x, y, width, headerH, rc, rc, header, hs, 1));

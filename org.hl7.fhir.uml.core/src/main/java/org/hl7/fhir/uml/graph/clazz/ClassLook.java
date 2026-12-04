@@ -357,6 +357,11 @@ public final class ClassLook {
     return f.map(ClassLook::paint).orElse(Paint.NONE);
   }
 
+  /** The fill of an empty braced package drawn as a leaf: the entity default (class.md 15.2). */
+  Paint leafPackageFill(Group g) {
+    return Paint.of("#F1F1F1");
+  }
+
   Paint packageBorder(Group g, boolean styled) {
     Paint c = r.userSets("packagebordercolor", sel(g.stereotypes())) ? colour("packagebordercolor",
         sel(g.stereotypes())) : null;

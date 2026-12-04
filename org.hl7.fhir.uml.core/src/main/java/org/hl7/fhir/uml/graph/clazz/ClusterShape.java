@@ -76,6 +76,15 @@ final class ClusterShape {
   }
 
   static org.hl7.fhir.uml.draw.Group draw(Group g, Box b, TextLayout title, ClassLook look, TextMeasurer m, Markers markers) {
+    return draw(g, b, title, look, m, markers, false);
+  }
+
+  /**
+   * As above; {@code leaf} draws an empty braced package with the look of an entity: the default entity fill, stroke
+   * 0.5 and a tab one wider (class.md 15.2).
+   */
+  static org.hl7.fhir.uml.draw.Group draw(Group g, Box b, TextLayout title, ClassLook look, TextMeasurer m, Markers markers,
+      boolean leaf) {
     List<Element> out = new ArrayList<>();
     String style = style(g, look);
     boolean styled = !style.isEmpty();
@@ -84,8 +93,11 @@ final class ClusterShape {
       style = skin;
     }
     Paint fill = look.packageFill(g);
-    Paint border = look.packageBorder(g, styled);
-    Stroke st = Stroke.of(border, styled ? 1 : 1.5);
+    Paint border = look.packageBorder(g, styled || leaf);
+    if (leaf && fill.isNone()) {
+      fill = look.leafPackageFill(g);
+    }
+    Stroke st = Stroke.of(border, leaf ? 0.5 : styled ? 1 : 1.5);
     double x = b.x();
     double y = b.y();
     double w = b.width();
@@ -111,7 +123,7 @@ final class ClusterShape {
         }
       }
       default -> {
-        double tab = tw + 12;
+        double tab = tw + (leaf ? 13 : 12);
         double tabH = th + 6;
         PathData p = new PathData();
         p.moveTo(x + 2.5, y).lineTo(x + tab - 9.5, y).arcTo(3.75, 3.75, 0, false, true, x + tab - 7, y + 2.5)

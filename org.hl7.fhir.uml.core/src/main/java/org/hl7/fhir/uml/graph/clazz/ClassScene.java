@@ -303,7 +303,8 @@ final class ClassScene {
     }
     for (int i = 0; i < d.notes().size(); i++) {
       // a note on a member is drawn loose and takes no number (corpus cancer-common CancerLogicalModel_LM)
-      if (!d.notes().get(i).member().isEmpty()) {
+      // a note on a link is drawn inside its link and takes no number (class.md 15.5)
+      if (!d.notes().get(i).member().isEmpty() || d.notes().get(i).onLink()) {
         continue;
       }
       ev.add(new Event(line(d.notes().get(i).source()), 3, s++, "n:" + i));
@@ -326,12 +327,14 @@ final class ClassScene {
         // an association class: one number unused, then the point, then its three links (corpus frankoemig
         // bloodpressure_cda, medtechlabel notation)
         int j = Integer.parseInt(e.key().substring(2));
+        // (one more number when the pair had no link before: class.md 15.1)
+        int extra = associationTargets().containsValue(j) ? 0 : 1;
         numbers.put(e.key(), n);
         numbers.put("g:" + POINT + j, n + 1);
-        numbers.put("r:a1:" + j, n + 2);
-        numbers.put("r:a2:" + j, n + 3);
-        numbers.put("r:a3:" + j, n + 4);
-        n += 5;
+        numbers.put("r:a1:" + j, n + 2 + extra);
+        numbers.put("r:a2:" + j, n + 3 + extra);
+        numbers.put("r:a3:" + j, n + 4 + extra);
+        n += 5 + extra;
       } else {
         if (e.key().startsWith("r:") && inverted(d.relations().get(Integer.parseInt(e.key().substring(2))))) {
           n++;
@@ -426,14 +429,12 @@ final class ClassScene {
         } else if (!g.hasBody()) {
           // a package without braces is a node of its own
           gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
-        } else if (linkedGroups.contains(g.id())) {
-          // a package with empty braces that a link ends at is a node of its own: its title in a tab, 20 wider than
-          // the title (corpus frankoemig vital-signs-demo)
+        } else if (g.hasBody()) {
+          // a package with empty braces, linked or not, is a leaf node of its own: its title in a tab, 20 wider than
+          // the title (class.md 15.2; corpus frankoemig vital-signs-demo)
           TextLayout t = title(g);
           clusterTitles.put(g.id(), t);
           gb.node(new NodeSpec("g:" + g.id(), t.width() + 20, 52.977, null, clusterOf(g.parent())));
-        } else {
-          gb.node(new NodeSpec("g:" + g.id(), 67, 48, null, clusterOf(g.parent())));
         }
       } else if (k.startsWith("e:")) {
         String id = k.substring(2);
@@ -482,29 +483,29 @@ final class ClassScene {
       }
     }
     Map<Integer, Integer> replaced = associationTargets();
+    // association classes whose pair was not linked before: the point and its three links stand where the statement
+    // was written (class.md 15.1)
+    List<Integer> standalone = new ArrayList<>();
+    for (int j = 0; j < d.associations().size(); j++) {
+      if (!replaced.containsValue(j)) {
+        standalone.add(j);
+      }
+    }
     for (int i = 0; i < d.relations().size(); i++) {
+      while (!standalone.isEmpty()
+          && line(d.associations().get(standalone.get(0)).source()) < line(d.relations().get(i).source())) {
+        addAssociation(gb, standalone.remove(0), null, drawn);
+      }
       Integer j = replaced.get(i);
       if (j == null) {
         addEdge(gb, String.valueOf(i), d.relations().get(i), linkNote.get(i), drawn);
         continue;
       }
       // the link of an association class is drawn through a point that the class hangs from
-      Relation r = d.relations().get(i);
-      Association as = d.associations().get(j);
-      String pt = POINT + j;
-      gb.node(new NodeSpec("p:" + j, 4, 4, null, null));
-      Relation a1 = new Relation(r.left(), pt, r.leftEnd(), Relation.End.NONE, r.dotted(), r.length(),
-          r.direction(), false, r.norank(), r.style(), r.leftLabel(), null, r.leftQualifier(), null, r.label(),
-          r.labelArrow(), false, r.source());
-      Relation a2 = new Relation(pt, r.right(), Relation.End.NONE, r.rightEnd(), r.dotted(), r.length(),
-          r.direction(), false, r.norank(), r.style(), null, r.rightLabel(), null, r.rightQualifier(), null,
-          Relation.LabelArrow.NONE, false, r.source());
-      Relation a3 = new Relation(pt, as.via(), Relation.End.NONE, Relation.End.NONE, as.dotted(), 2, null, false,
-          false, Relation.Style.NONE, null, null, null, null, as.label(), Relation.LabelArrow.NONE, false,
-          as.source());
-      addEdge(gb, "a1:" + j, a1, null, drawn);
-      addEdge(gb, "a2:" + j, a2, null, drawn);
-      addEdge(gb, "a3:" + j, a3, null, drawn);
+      addAssociation(gb, j, d.relations().get(i), drawn);
+    }
+    while (!standalone.isEmpty()) {
+      addAssociation(gb, standalone.remove(0), null, drawn);
     }
     // attached notes
     for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
@@ -544,6 +545,31 @@ final class ClassScene {
       problems.add("the layout time budget ran out; a simpler layout was used");
     }
     return draw(lr, drawn, linkNote);
+  }
+
+  /**
+   * The point of association class {@code j} and its three links: the first two halves are the link the pair had before
+   * ({@code before}), or plain associations when it had none; the third joins the class and is dotted as written.
+   */
+  private void addAssociation(LayoutGraph.Builder gb, int j, Relation before, List<String> drawn) {
+    Association as = d.associations().get(j);
+    String pt = POINT + j;
+    gb.node(new NodeSpec("p:" + j, 4, 4, null, null));
+    Relation r = before != null ? before
+        : new Relation(as.left(), as.right(), Relation.End.NONE, Relation.End.NONE, false, 2, null, false, false,
+            Relation.Style.NONE, null, null, null, null, null, Relation.LabelArrow.NONE, false, as.source());
+    Relation a1 = new Relation(r.left(), pt, r.leftEnd(), Relation.End.NONE, r.dotted(), r.length(),
+        r.direction(), false, r.norank(), r.style(), r.leftLabel(), null, r.leftQualifier(), null, r.label(),
+        r.labelArrow(), false, r.source());
+    Relation a2 = new Relation(pt, r.right(), Relation.End.NONE, r.rightEnd(), r.dotted(), r.length(),
+        r.direction(), false, r.norank(), r.style(), null, r.rightLabel(), null, r.rightQualifier(), null,
+        Relation.LabelArrow.NONE, false, r.source());
+    Relation a3 = new Relation(pt, as.via(), Relation.End.NONE, Relation.End.NONE, as.dotted(), 1, null, false,
+        false, Relation.Style.NONE, null, null, null, null, as.label(), Relation.LabelArrow.NONE, false,
+        as.source());
+    addEdge(gb, "a1:" + j, a1, null, drawn);
+    addEdge(gb, "a2:" + j, a2, null, drawn);
+    addEdge(gb, "a3:" + j, a3, null, drawn);
   }
 
   private void markClusters(String g) {
@@ -675,14 +701,16 @@ final class ClassScene {
     // package nodes (no braces)
     for (Group g : d.groups()) {
       Box b = lr.nodes().get("g:" + g.id());
-      if (b == null || g.hasBody() && !linkedGroups.contains(g.id())) {
+      if (b == null || clusters.contains(g.id())) {
         continue;
       }
       // a braced package that a link ends at is drawn bare, with no entity group (corpus vital-signs-demo)
-      Markers mk = g.hasBody() ? Markers.none() : Markers.of("entity").qualifiedName(qn(g.id()))
+      Markers mk = g.hasBody() && g.stereotypes().stream().noneMatch(t -> ClusterShape.isStyle(t.text().toLowerCase(java.util.Locale.ROOT)))
+          ? Markers.none()
+          : Markers.of("entity").qualifiedName(qn(g.id()))
           .id(ent(numbers.get("g:" + g.id()))).sourceLine(sourceLine(g.source()));
       nodes.add(new Drawn(groupOrder(g.parent()), numbers.get("g:" + g.id()), ClusterShape.draw(g, b, title(g), look,
-          m, mk)));
+          m, mk, g.hasBody())));
     }
     // notes
     List<Element> loose = new ArrayList<>();
@@ -736,6 +764,16 @@ final class ClassScene {
       Integer num = numbers.get("e:" + e.id());
       nodes.add(new Drawn(groupOrder(e.group()), num == null ? 0 : num, eb.draw(b.x(), b.y(),
           Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num)).sourceLine(sourceLine(e.source())))));
+    }
+    // the dot of an association class: a small filled circle in the arrow colour, listed among the entities by its number
+    for (int j = 0; j < d.associations().size(); j++) {
+      Box b = lr.nodes().get("p:" + j);
+      Integer num = numbers.get("g:" + POINT + j);
+      if (b != null && num != null) {
+        Paint ac = look.arrowColour(List.of());
+        nodes.add(new Drawn(-1, num, new org.hl7.fhir.uml.draw.Ellipse(b.centerX(), b.centerY(), 2, 2, ac,
+            Stroke.of(ac, 1))));
+      }
     }
     nodes.sort((p, q) -> p.group() != q.group() ? Integer.compare(p.group(), q.group())
         : Integer.compare(p.num(), q.num()));
