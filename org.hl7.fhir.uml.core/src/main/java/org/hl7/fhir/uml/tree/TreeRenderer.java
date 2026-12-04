@@ -100,7 +100,7 @@ public final class TreeRenderer {
         body = WbsLayout.draw(d, ts, measurer);
       } else {
         TreeLayout.Result lr = new TreeLayout(ts, measurer, vertical).layout(d);
-        body = new TreeDrawing(ts, measurer, vertical).draw(lr);
+        body = new TreeDrawing(ts, measurer, vertical, "plain".equalsIgnoreCase(d.theme())).draw(lr);
       }
       Paint link = ts.hyperlinkColour();
       if (link != null) {

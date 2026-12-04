@@ -43,11 +43,14 @@ final class TreeDrawing {
   private final TreeStyle style;
   private final TextMeasurer measurer;
   private final boolean vertical;
+  private final boolean wordByWord;
 
-  TreeDrawing(TreeStyle style, TextMeasurer measurer, boolean vertical) {
+  /** {@code wordByWord}: the plain theme writes its unquoted Verdana text one text per word (themes.md 9). */
+  TreeDrawing(TreeStyle style, TextMeasurer measurer, boolean vertical, boolean wordByWord) {
     this.style = style;
     this.measurer = measurer;
     this.vertical = vertical;
+    this.wordByWord = wordByWord;
   }
 
   Body draw(TreeLayout.Result r) {
@@ -67,7 +70,9 @@ final class TreeDrawing {
         out.add(Rect.of(p.x, p.y, p.w, p.h, look.fill(), look.stroke()));
       }
     }
-    out.addAll(TextDrawing.draw(p.text, p.x + look.padding()[3], p.y + look.padding()[0], look.fontColor(), measurer));
+    List<Element> text =
+        TextDrawing.draw(p.text, p.x + look.padding()[3], p.y + look.padding()[0], look.fontColor(), measurer);
+    out.addAll(wordByWord ? TextDrawing.verdanaWords(text, measurer) : text);
     for (TreeNode.Side side : TreeNode.Side.values()) {
       for (TreeLayout.Placed k : p.kids) {
         if (k.node.side() == side) {
