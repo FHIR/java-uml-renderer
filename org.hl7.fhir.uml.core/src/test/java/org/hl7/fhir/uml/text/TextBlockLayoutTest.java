@@ -209,7 +209,8 @@ class TextBlockLayoutTest {
     TextLayout t = layout("* a", Align.LEFT);
     TextLayout.Bullet d = t.bullets().get(0);
     assertEquals(5.5, d.cx(), 1e-9);
-    assertEquals(t.texts().get(0).baseline() - 4.758, d.cy(), 1e-9);
+    // 4.76 above the baseline at 13 px, 0.21 less per px of size (spec creole-tables 10b; 14 px: 4.546)
+    assertEquals(t.texts().get(0).baseline() - (4.758 - 0.212), d.cy(), 1e-9);
     assertEquals(12, t.texts().get(0).x(), 1e-9);
   }
 

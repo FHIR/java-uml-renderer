@@ -106,8 +106,15 @@ public record TextLayout(
    */
   public record TreeMark(double x, double cy, double fromY) {}
 
-  /** The round bullet of an unordered list item, centred at ({@code cx}, {@code cy}) with radius 2.5. */
-  public record Bullet(double cx, double cy) {}
+  /**
+   * The bullet of an unordered list item, centred at ({@code cx}, {@code cy}): a round dot of radius 2.5, or for a nested
+   * level (two stars or more) a square 3.5 wide (spec creole-tables 10b).
+   */
+  public record Bullet(double cx, double cy, boolean square) {
+    public Bullet(double cx, double cy) {
+      this(cx, cy, false);
+    }
+  }
 
   /**
    * A table cell or row rectangle; {@code fill} is null when it has no background. {@code before} is the number of

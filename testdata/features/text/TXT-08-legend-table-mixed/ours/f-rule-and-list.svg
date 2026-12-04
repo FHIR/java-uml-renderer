@@ -21,7 +21,7 @@
 <line x1="51.262" y1="110.199" x2="51.262" y2="126.688" style="stroke:#000;stroke-width:1;"/>
 <line x1="12" y1="133.688" x2="98.649" y2="133.688" style="stroke:#000;stroke-width:1;"/>
 <text x="29" y="152.223" fill="#000" font-size="14" textLength="30.153">item</text>
-<ellipse cx="22.5" cy="147.465" rx="2.5" ry="2.5" fill="#000"/>
+<ellipse cx="22.5" cy="147.677" rx="2.5" ry="2.5" fill="#000"/>
 </g>
 </g>
 </svg>

@@ -6,8 +6,8 @@
 <text x="26" y="76.602" fill="#000" font-size="12" textLength="49.301">Line one</text>
 <text x="38" y="90.734" fill="#000" font-size="12" textLength="33.111">bullet</text>
 <text x="38" y="104.867" fill="#000" font-size="12" textLength="58.014">bullet two</text>
-<ellipse cx="31.5" cy="85.976" rx="2.5" ry="2.5" fill="#000"/>
-<ellipse cx="31.5" cy="100.109" rx="2.5" ry="2.5" fill="#000"/>
+<ellipse cx="31.5" cy="85.764" rx="2.5" ry="2.5" fill="#000"/>
+<ellipse cx="31.5" cy="99.897" rx="2.5" ry="2.5" fill="#000"/>
 <ellipse cx="61.007" cy="148.398" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="61.007" cy="148.398" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="61.007" y1="35" x2="61.007" y2="55" style="stroke:#181818;stroke-width:1;"/>

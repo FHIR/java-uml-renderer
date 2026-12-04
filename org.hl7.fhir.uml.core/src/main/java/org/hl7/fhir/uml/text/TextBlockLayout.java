@@ -113,6 +113,8 @@ public final class TextBlockLayout {
     double indent;
     Piece marker;
     boolean bullet;
+    /** The bullet is the square of a nested level. */
+    boolean squareBullet;
     double markerX;
     double refSize;
     /** The font of the tallest text run of the line (null when there is none). */
@@ -171,6 +173,12 @@ public final class TextBlockLayout {
         Piece mp = piece(marker, TextStyle.PLAIN);
         boolean bullet = !li.ordered();
         double textX = markerX + Math.max(opt.listIndent(), mp.width() + MARKER_GAP);
+        if (bullet && level >= 2) {
+          // a nested bullet is a square 7 left of its text, and the text of level n starts 8 n after the left edge of the
+          // item's unit: 16, 24, 32 ... (spec creole-tables 10b)
+          markerX = 0;
+          textX = 8 * level;
+        }
         if (li.ordered()) {
           // a numbered item's text starts 4/3 of its number's width after the number; a nested level starts one
           // such unit of a plain "1." per level in (corpus Zorgviewer-seq, presc-use-case)
@@ -179,11 +187,14 @@ public final class TextBlockLayout {
           textX = markerX + mp.width() * 4 / 3;
         }
         for (VLine v : vs) {
-          v.align = Align.LEFT;
+          // a list in a centred block (a participant head) centres each item as a unit, marker to text end (spec
+          // creole-tables 10b); elsewhere the items start at the left
+          v.align = opt.align() == Align.CENTER && bullet ? Align.CENTER : Align.LEFT;
           v.indent = textX;
           if (first) {
             v.marker = mp;
             v.bullet = bullet;
+            v.squareBullet = bullet && level >= 2;
             v.markerX = markerX;
             v.ascent = Math.max(v.ascent, mp.ascent());
             v.descent = Math.max(v.descent, mp.height() - mp.ascent());
@@ -325,7 +336,15 @@ public final class TextBlockLayout {
         emit(v, x, y + v.ascent, texts);
         if (v.marker != null && v.bullet) {
           // evidence (corpus notes with `* item`): a round dot 5.5 into the item, centred 4.758 above the baseline
-          bullets.add(new TextLayout.Bullet(v.markerX + 5.5, y + v.ascent - 4.758));
+          if (v.squareBullet) {
+            // top = baseline - 7.26 for 13 px text, 0.21 less per px more (spec creole-tables 10b)
+            double top = y + v.ascent - (7.26 - 0.21 * (v.marker.font().size() - 13));
+            bullets.add(new TextLayout.Bullet(x - 7 + 1.75, top + 1.75, true));
+          } else {
+            // 0.21 less per px of text size above 13 (spec creole-tables 10b: 4.76 at 13 px, 4.55 at 14 px)
+            bullets.add(new TextLayout.Bullet(x - v.indent + v.markerX + 5.5,
+                y + v.ascent - (4.758 - 0.212 * (v.marker.font().size() - 13))));
+          }
         }
         y += h;
         if (v.gapAfter > 0 && i + 1 < rows.size()) {

@@ -13,7 +13,7 @@
 <text x="24.706" y="73.512" fill="#000" font-size="14" font-style="italic">i</text>
 <text x="23" y="90" fill="#000" font-size="14" textLength="38.63">bullet</text>
 <text x="11" y="106.488" fill="#000" font-size="14" textLength="33.325">plain</text>
-<ellipse cx="16.5" cy="85.242" rx="2.5" ry="2.5" fill="#000"/>
+<ellipse cx="16.5" cy="85.454" rx="2.5" ry="2.5" fill="#000"/>
 </g>
 </g>
 </svg>

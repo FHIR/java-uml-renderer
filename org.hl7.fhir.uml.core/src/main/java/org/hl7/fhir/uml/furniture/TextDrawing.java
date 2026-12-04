@@ -226,7 +226,11 @@ public final class TextDrawing {
       }
     }
     for (TextLayout.Bullet b : layout.bullets()) {
-      out.add(new Ellipse(ox + b.cx(), oy + b.cy(), 2.5, 2.5, defaultFill, Stroke.of(Paint.NONE, 0)));
+      if (b.square()) {
+        out.add(Rect.of(ox + b.cx() - 1.75, oy + b.cy() - 1.75, 3.5, 3.5, defaultFill, Stroke.of(Paint.NONE, 0)));
+      } else {
+        out.add(new Ellipse(ox + b.cx(), oy + b.cy(), 2.5, 2.5, defaultFill, Stroke.of(Paint.NONE, 0)));
+      }
     }
     Stroke thin = Stroke.of(Paint.BLACK, 0.5);
     for (TextLayout.TreeMark t : layout.trees()) {

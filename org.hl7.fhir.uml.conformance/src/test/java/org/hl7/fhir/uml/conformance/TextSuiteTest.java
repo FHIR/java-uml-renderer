@@ -45,7 +45,7 @@ class TextSuiteTest {
 
   private static final Path OUT = Path.of("target", "conformance");
   /** Text probe folders (name prefixes) this suite owns; add the prefix of each new text probe family. */
-  private static final List<String> PREFIXES = List.of("TXT-08-legend-table-", "TXT-13-", "TXT-14-icon-", "TXT-15-");
+  private static final List<String> PREFIXES = List.of("TXT-08-legend-table-", "TXT-09-list-levels", "TXT-13-", "TXT-14-icon-", "TXT-15-");
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -124,7 +124,7 @@ class TextSuiteTest {
   }
 
   @ParameterizedTest
-  @CsvSource({ "54, 45, 47" })
+  @CsvSource({ "55, 48, 48" })
   void featureProbeSnapshotsMatch(int t0, int t1, int t2) throws IOException {
     Path cases = ownedCases();
     Path ours = OUT.resolve("ours-features-text");
