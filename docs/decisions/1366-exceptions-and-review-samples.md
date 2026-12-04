@@ -107,3 +107,25 @@ with the samples.
 `m1-m2-summary.md` (same folder) lists the M1 and M2 failing files with their recorded causes (1343, 1344, 1351, 1356, 1357, 1364)
 and the gate arithmetic: M1 meets its numbers (T2 743 of 761, 97.6 %); M2 is T0 139, T1 138 (99.3 %), T2 121 of 139 (87.1 %),
 under the 90 % of plan section 8 because of activity (25 of 42). No M1 or M2 file is an exception.
+
+## 3. Documentation, baseline
+
+- `docs/features.md` (reading notes) and `docs/roadmap.md` (below the progress table) point to the exceptions and the review
+  lists; `tools/review/README.md` has a section on `make_sample.py`; `AGENTS.md` repository layout now names
+  `testdata/corpus/baseline/review/` and `tools/review/` (the latter had no row). `docs/plan.md` needs no change: section 5 already
+  describes the exceptions and the T3 sample.
+- No tier moved, so `merge_scorecards.py --approve` was not run and `scorecard.json` is unchanged. `merge_scorecards.py` passes
+  (no stale, unknown or unreferenced entry); `tools/corpus/test_merge_scorecards.py` and the `tools/review` unittests pass.
+
+## Open points for the owners
+
+1. **Review the 43 graph T2 exceptions** (`exceptions.txt` in the viewer). 30 are crossing-order files whose only failure is a
+   same-rank pair; the other 13 have a recorded partial cause each. An entry becomes stale the day its file passes, and the tool
+   then asks for its deletion.
+2. **M2 T2 is 87.1 %**, under the 90 % gate, because of activity (25 of 42); decision 1357 owner point 3 (a global-placement model
+   or accepted losses) is still open, as is the 95 % bar reading (1348 section 3).
+3. **The seven `scale N width` T1 files** stay failing as instructed (1348 section 7, "fix"); they wait on the layout (1356, 1364).
+4. **Generated note ids**: no file fails T1 for them; if the owners know of three such files, the run of 1366 does not show them.
+5. **Sample pools**: the M4 sample draws from the whole description family (component, use case, deployment and the few
+   survey-unknown files); if the owners want component diagrams only (survey type `component`, 206 files), change the pool in
+   `make_sample.py` and regenerate.

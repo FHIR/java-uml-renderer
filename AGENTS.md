@@ -42,10 +42,11 @@ here until the owners socialise a complete pass (D14). See
 | `docs/spec/` *(planned)* | Behaviour specs, one per area, written in the spec step |
 | `docs/decisions/` *(planned)* | One short record per design decision |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
-| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline) and `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) |
+| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate review lists for the viewer, references only; decision 1366) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor |
+| `tools/review/` | `build.py` (static side-by-side review viewer, `--list` samples, failing/exception filter) and `make_sample.py` (regenerates `testdata/corpus/baseline/review/`); tests: `cd tools/review && python3 -m unittest` |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
