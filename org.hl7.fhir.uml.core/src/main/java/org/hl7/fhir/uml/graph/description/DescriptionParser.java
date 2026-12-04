@@ -58,6 +58,9 @@ public final class DescriptionParser {
 
   private static final String NAME_CHAR = "[\\p{L}\\p{M}\\p{N}_$.]";
   private static final Pattern NAME_AT = Pattern.compile(NAME_CHAR + "+(?:::" + NAME_CHAR + "+)*");
+  private static final Pattern BARE_ELEMENT = Pattern.compile(
+      "^(\"[^\"]+\"|[\\p{L}\\p{M}\\p{N}_]+)((?:\\s+<<[^<>]*>>)*(?:\\s+\\$[\\p{L}\\p{N}_]+)*(?:\\s+#\\S+)?)$");
+  private static final Pattern NAME_CHAR_RE = Pattern.compile("[\\p{L}\\p{N}_]");
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final String NOTE_EXTRA = "((?:\\s+#\\S+)?)";
@@ -389,6 +392,9 @@ public final class DescriptionParser {
         return;
       }
       if (tryShorthandDeclaration(t, sl)) {
+        return;
+      }
+      if (tryBareElement(t, sl)) {
         return;
       }
       unknown(t, lw, word);
@@ -962,6 +968,20 @@ public final class DescriptionParser {
       return true;
     }
 
+    /**
+     * A name with decorations and no keyword is an actor (spec description.md 16.1): {@code Foo #fff},
+     * {@code Foo $tag #fff}, {@code Foo <<s>>}. The order is stereotype, tags, colour; a bare name alone is no element.
+     */
+    private boolean tryBareElement(String t, SourceLine sl) {
+      Matcher m = BARE_ELEMENT.matcher(t);
+      if (!m.matches() || m.group(2).isEmpty()) {
+        return false;
+      }
+      declare(ElementKind.ACTOR, "actor", false, t, sl);
+      evidence = true;
+      return true;
+    }
+
     private static ElementKind kindOf(Form f) {
       return f == Form.PAREN ? ElementKind.USECASE : f == Form.BRACKET ? ElementKind.COMPONENT : ElementKind.ACTOR;
     }
@@ -1120,6 +1140,13 @@ public final class DescriptionParser {
           }
           e.stereotypes.add(s.substring(p + 2, q).strip());
           p = q + 2;
+        } else if (c == '$' && p + 1 < s.length() && NAME_CHAR_RE.matcher(s.substring(p + 1, p + 2)).matches()) {
+          // a tag ($name): it adds nothing visible
+          int q = p + 1;
+          while (q < s.length() && !Character.isWhitespace(s.charAt(q))) {
+            q++;
+          }
+          p = q;
         } else if (c == '#') {
           int q = p;
           while (q < s.length() && !Character.isWhitespace(s.charAt(q)) && s.charAt(q) != '{') {

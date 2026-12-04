@@ -78,10 +78,12 @@ class DescriptionSuiteTest {
    * PRE-11-archimate-arrow-words as known gaps (rules 8 to 10 of decision 1362: the function-like call forms, bare
    * element lines and the ArchiMate arrow words are not implemented, so the image sets differ and they fail every tier).
    * Decision 1364 rule 10 implemented the arrow words (the {@code ~} body, the {@code @} end and the two-backslash half arrow): PRE-11-archimate-arrow-words and
-   * PRE-11-archimate-relations pass every tier (floors 51, 46, 51 of 55).
+   * PRE-11-archimate-relations pass every tier. Rule 9 (a bare element line is an actor) makes PRE-07-variables and
+   * PRE-07-bare-element-lines pass (floors 53, 48, 53 of 55). A case with several images is compared by image names and first error
+   * line only (the scorecard has no per-image rows for it), so these passes say the right blocks error and the right images exist.
    */
   @ParameterizedTest
-  @CsvSource({ "description, 19, 16, 17", "preproc, 51, 46, 51" })
+  @CsvSource({ "description, 19, 16, 17", "preproc, 53, 48, 53" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

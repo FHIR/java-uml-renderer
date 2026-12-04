@@ -60,6 +60,8 @@ public final class ClassParser {
 
   private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
+  private static final Pattern GLUED_LINK = Pattern.compile(
+      "^([\\p{L}\\p{M}\\p{N}_]+)([-.])([\\p{L}\\p{M}\\p{N}_]+)\\s+(#\\S+)$");
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
@@ -725,6 +727,11 @@ public final class ClassParser {
     // ------------------------------------------------------------------------------------------------ relations
 
     private boolean tryRelation(String t, SourceLine sl, boolean directiveWord) {
+      Matcher gl = GLUED_LINK.matcher(t);
+      if (gl.matches()) {
+        // "Foo-Bar #fff" and "foo.bar #fff" are the one-dash and one-dot links, not names (spec description.md 16.1)
+        t = gl.group(1) + " " + gl.group(2) + " " + gl.group(3) + " " + gl.group(4);
+      }
       char c0 = t.charAt(0);
       int p = 0;
       int le = refEnd(t, p);
@@ -800,6 +807,17 @@ public final class ClassParser {
         rightText = t.substring(p, re);
       }
       int q = skipWs(t, re);
+      boolean trailingColour = false;
+      if (q < t.length() && t.charAt(q) == '#') {
+        // a colour after the target ("Foo-Bar #fff", "A --> B #red;line.dashed") joins the arrow style
+        int c = q;
+        while (c < t.length() && !Character.isWhitespace(t.charAt(c))) {
+          c++;
+        }
+        s = withColour(s, t.substring(q + 1, c));
+        q = skipWs(t, c);
+        trailingColour = true;
+      }
       String label = null;
       if (q < t.length()) {
         if (t.charAt(q) != ':') {
@@ -815,6 +833,9 @@ public final class ClassParser {
       }
       // from here the line is a relation
       decided = true;
+      if (trailingColour) {
+        classEvidence = true; // a sequence message takes no colour after its target
+      }
       if (s.leftEnd() == End.EXTENDS || s.rightEnd() == End.EXTENDS || s.leftEnd() == End.COMPOSITION
           || s.rightEnd() == End.COMPOSITION || s.leftEnd() == End.AGGREGATION || s.rightEnd() == End.AGGREGATION) {
         classEvidence = true;
@@ -844,6 +865,33 @@ public final class ClassParser {
           s.hidden(), s.norank(), s.style(), leftLabel, rightLabel, leftQualifier, rightQualifier, label, arrow,
           false, sl));
       return true;
+    }
+
+    /** A colour spec after the target joins the arrow style: {@code #red}, {@code #line.dashed;line:blue}. */
+    private static ArrowSyntax.Scan withColour(ArrowSyntax.Scan a, String spec) {
+      String colour = a.style().colour();
+      boolean dashed = a.style().dashed();
+      boolean dotted = a.style().dotted();
+      boolean bold = a.style().bold();
+      for (String part : spec.split(";")) {
+        String lp = part.toLowerCase(Locale.ROOT);
+        if (lp.equals("line.dashed")) {
+          dashed = true;
+        } else if (lp.equals("line.dotted")) {
+          dotted = true;
+        } else if (lp.equals("line.bold")) {
+          bold = true;
+        } else {
+          String v = lp.startsWith("line:") ? part.substring(5) : part;
+          if (Color.parse(v).isEmpty()) {
+            throw new Fail("No such color", null, false);
+          }
+          colour = "#" + v;
+        }
+      }
+      Relation.Style st = new Relation.Style(colour, dashed, dotted, bold, a.style().thickness());
+      return new ArrowSyntax.Scan(a.end(), a.leftEnd(), a.rightEnd(), a.dotted(), a.length(), a.direction(), a.hidden(),
+          a.norank(), st, a.leftLollipop(), a.rightLollipop(), a.error());
     }
 
     /** The entity written with exactly {@code name} in the current group or one enclosing it, or null. */

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:224px;height:216px;background:#FFF;" width="224px" height="216px" viewBox="0 0 224 216" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="BackgroundColor" id="ent0001" data-source-line="5">
+<ellipse cx="64.522" cy="20" rx="8" ry="8" fill="#FFF" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M64.522,28 L64.522,55 M51.522,36 L77.522,36 M64.522,55 L51.522,70 M64.522,55 L77.522,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="6" y="85.035" fill="#000" font-size="14" textLength="117.045">BackgroundColor</text>
+</g>
+<g class="entity" data-qualified-name="FontColor" id="ent0002" data-source-line="6">
+<ellipse cx="174.346" cy="20" rx="8" ry="8" fill="#FFF" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M174.346,28 L174.346,55 M161.346,36 L187.346,36 M174.346,55 L161.346,70 M174.346,55 L187.346,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="141" y="85.035" fill="#000" font-size="14" textLength="66.691">FontColor</text>
+</g>
+<g class="entity" data-qualified-name="BorderColor" id="ent0003" data-source-line="7">
+<ellipse cx="64.691" cy="132" rx="8" ry="8" fill="#CCC" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M64.691,140 L64.691,167 M51.691,148 L77.691,148 M64.691,167 L51.691,182 M64.691,167 L77.691,182" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="24" y="197.035" fill="#000" font-size="14" textLength="81.382">BorderColor</text>
+</g>
+<g class="entity" data-qualified-name="BoxColor" id="ent0004" data-source-line="8">
+<ellipse cx="173.95" cy="132" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M173.95,140 L173.95,167 M160.95,148 L186.95,148 M173.95,167 L160.95,182 M173.95,167 L186.95,182" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="143" y="197.035" fill="#000" font-size="14" textLength="61.899">BoxColor</text>
+</g>
+</g>
+</svg>
