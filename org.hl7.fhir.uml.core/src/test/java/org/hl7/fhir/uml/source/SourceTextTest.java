@@ -54,6 +54,12 @@ class SourceTextTest {
   }
 
   @Test
+  void anEnDashIsAHyphenMinusBeforeAnythingReadsIt() {
+    assertEquals(List.of("A -> B : a-b", "A --> B"), SourceText.lines("A \u2013> B : a\u2013b\nA \u2013-> B"));
+    assertEquals(List.of("&#8211; <U+2013>"), SourceText.lines("&#8211; <U+2013>"));
+  }
+
+  @Test
   void issueReportingFollowsThePublishersRule() {
     SourceLine own = new SourceLine("x", "d.puml", 7);
     SourceLine inc = new SourceLine("y", "lib/style.iuml", 3);

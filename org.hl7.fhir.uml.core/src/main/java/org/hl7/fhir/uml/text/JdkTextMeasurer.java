@@ -60,6 +60,18 @@ public final class JdkTextMeasurer implements TextMeasurer {
     if (text.isEmpty()) {
       return 0;
     }
+    String measured = withoutZeroWidth(text);
+    if (measured.isEmpty()) {
+      return 0;
+    }
+    if (measured != text) {
+      text = measured;
+    } else {
+      double sole = soleEmFractions(text);
+      if (sole >= 0) {
+        return sole * font.size();
+      }
+    }
     if (text.indexOf(TAB) >= 0) {
       double w = 0;
       for (String part : text.split(String.valueOf(TAB), -1)) {
@@ -69,6 +81,60 @@ public final class JdkTextMeasurer implements TextMeasurer {
           * (text.length() - text.replace(String.valueOf(TAB), "").length());
     }
     return awt(font).getStringBounds(text, FRC).getWidth();
+  }
+
+  /**
+   * The text without the characters the oracle measures as zero (spec/text-nonlatin.md 3.2): the variation selectors,
+   * the soft hyphen, the Mongolian vowel separator, the invisible operators and isolates, and the combining keycap.
+   * The same string when there are none.
+   */
+  static String withoutZeroWidth(String text) {
+    int i = 0;
+    int n = text.length();
+    while (i < n && !zeroWidth(text.codePointAt(i))) {
+      i += Character.charCount(text.codePointAt(i));
+    }
+    if (i == n) {
+      return text;
+    }
+    StringBuilder sb = new StringBuilder(n);
+    sb.append(text, 0, i);
+    while (i < n) {
+      int cp = text.codePointAt(i);
+      if (!zeroWidth(cp)) {
+        sb.appendCodePoint(cp);
+      }
+      i += Character.charCount(cp);
+    }
+    return sb.toString();
+  }
+
+  private static boolean zeroWidth(int cp) {
+    return cp >= 0xFE00 && cp <= 0xFE0F
+        || cp == 0x00AD
+        || cp == 0x180E
+        || cp >= 0x2061 && cp <= 0x2069
+        || cp == 0x20E3
+        || cp >= 0xE0100 && cp <= 0xE01EF;
+  }
+
+  /**
+   * The width in em of a run made only of en, em or thin spaces (U+2002, U+2003, U+2009), which the oracle measures
+   * as 1/2, 1 and 1/5 em where the JDK gives 0; -1 for any other text.
+   */
+  private static double soleEmFractions(String text) {
+    double w = 0;
+    for (int i = 0; i < text.length(); i++) {
+      switch (text.charAt(i)) {
+        case '\u2002' -> w += 0.5;
+        case '\u2003' -> w += 1;
+        case '\u2009' -> w += 0.2;
+        default -> {
+          return -1;
+        }
+      }
+    }
+    return w;
   }
 
   @Override

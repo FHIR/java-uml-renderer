@@ -56,9 +56,12 @@ public final class SourceText {
 
   /**
    * Splits text at CRLF, LF or CR. A leading U+FEFF is dropped (text that was decoded elsewhere), and a final
-   * terminator does not produce an empty last line.
+   * terminator does not produce an empty last line. An en dash becomes a hyphen-minus.
    */
   public static List<String> lines(String text) {
+    // an en dash in the source is a hyphen-minus before anything reads it: `A –> B` is an arrow, names, URLs, notes and
+    // titles follow (spec/text-nonlatin.md 5.1); `&#8211;` and `<U+2013>` are decoded later and stay
+    text = text.indexOf('\u2013') >= 0 ? text.replace('\u2013', '-') : text;
     List<String> out = new ArrayList<>();
     int n = text.length();
     int start = n > 0 && text.charAt(0) == '﻿' ? 1 : 0;
