@@ -127,6 +127,8 @@ final class Placed {
     /** The innermost frame holding the message, or null. */
     Frame frame;
     int dstLevel;
+    /** The deepest bar level that was opened and closed on the sender's lane before this message. */
+    int endedLevel;
     boolean createdTarget;
     double labelWidth;
     double labelHeight;

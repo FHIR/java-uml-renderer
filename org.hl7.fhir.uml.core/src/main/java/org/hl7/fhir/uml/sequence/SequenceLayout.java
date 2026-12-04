@@ -835,6 +835,11 @@ final class SequenceLayout {
     // levels before the shortcuts
     int srcBefore = a >= 0 ? stacks.get(a).size() : 0;
     int dstBefore = b >= 0 ? stacks.get(b).size() : 0;
+    for (Bar done : doneBars) {
+      if (done.idx == a) {
+        pm.endedLevel = Math.max(pm.endedLevel, done.level);
+      }
+    }
     boolean wasReturn = pendingReturn >= 0;
     if (wasReturn) {
       Bar closed = deactivateAt(pendingReturn, y);
@@ -1075,6 +1080,8 @@ final class SequenceLayout {
       double need = Math.max(x0off + loop + 8,
           x0off + 5 * Math.max(0, pm.srcLevelAfter - pm.srcLevel) + 7 + w + 7
               + (w > 0 ? (pm.number != null ? 4 : 2) * pad : 0));
+      // bars that ended before the message still widen the gap, 5 for each level they reached (spec 21.2)
+      need += 5 * Math.max(0, pm.endedLevel - Math.max(pm.srcLevel, pm.srcLevelAfter));
       if (pm.reversed) {
         // reversed self message: the loop and label are left of the lifeline (evidence: SEQ-08/f, corpus cow-ig)
         need = Math.max(50, w + 14 + 5 * pm.srcLevel);
