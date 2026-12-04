@@ -50,7 +50,54 @@ public final class TextBlockLayout {
 
   /** Lays out {@code text}. An empty text yields width 0 and height 0. */
   public static TextLayout layout(RichText text, TextMeasurer measurer, LayoutOptions options) {
-    return new TextBlockLayout(measurer, options).run(text);
+    TextLayout l = new TextBlockLayout(measurer, options).run(text);
+    return options.wordByWord() ? wordByWord(l, measurer) : l;
+  }
+
+  /**
+   * Splits every text run of a layout into its words and the single blanks between them (defaults.md 10); a
+   * stereotype line stays one text.
+   */
+  private static TextLayout wordByWord(TextLayout l, TextMeasurer m) {
+    List<TextLayout.Text> out = new ArrayList<>();
+    int[] start = new int[l.texts().size() + 1];
+    java.util.regex.Pattern parts = java.util.regex.Pattern.compile(" |[^ ]+");
+    int i = 0;
+    for (TextLayout.Text t : l.texts()) {
+      start[i++] = out.size();
+      String s = t.text();
+      if (t.style().icon() != null || s.indexOf(' ') < 0 || s.isBlank() || t.cellBlank()
+          || s.startsWith("\u00AB") && s.endsWith("\u00BB")) {
+        out.add(t);
+        continue;
+      }
+      double x = t.x();
+      java.util.regex.Matcher mt = parts.matcher(s);
+      while (mt.find()) {
+        String w = mt.group();
+        double wd = m.width(w, t.font());
+        out.add(new TextLayout.Text(x, t.baseline(), w, t.style(), t.font(), wd));
+        x += wd;
+      }
+    }
+    start[i] = out.size();
+    if (out.size() == l.texts().size()) {
+      return l;
+    }
+    // rules, boxes and grid lines name the number of texts drawn before them: count the new texts in
+    List<TextLayout.RuleLine> rules = new ArrayList<>();
+    for (TextLayout.RuleLine r : l.rules()) {
+      rules.add(new TextLayout.RuleLine(r.x1(), r.x2(), r.y(), r.kind(), start[Math.min(r.before(), i)]));
+    }
+    List<TextLayout.Box> boxes = new ArrayList<>();
+    for (TextLayout.Box b : l.boxes()) {
+      boxes.add(new TextLayout.Box(b.x(), b.y(), b.width(), b.height(), b.fill(), start[Math.min(b.before(), i)]));
+    }
+    List<TextLayout.GridLine> grid = new ArrayList<>();
+    for (TextLayout.GridLine g : l.grid()) {
+      grid.add(new TextLayout.GridLine(g.x1(), g.y1(), g.x2(), g.y2(), start[Math.min(g.before(), i)]));
+    }
+    return new TextLayout(l.width(), l.height(), out, rules, boxes, l.trees(), l.bullets(), grid);
   }
 
   // ---- internal row model ----

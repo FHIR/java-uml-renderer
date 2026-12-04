@@ -67,8 +67,10 @@ public final class StateRenderer {
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
     try {
       GraphFrame frame = GraphFrame.of(d.directives(), Theme.Family.STATE);
-      StateScene scene = new StateScene(d, frame.look(), measurer, limits);
-      Body body = scene.build();
+      double wrap = frame.look().resolver().number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+      StateScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
+          () -> new StateScene(d, frame.look(), measurer, limits));
+      Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       issues.addAll(scene.issues(file));
       return new Result(frame.finish("STATE", body, measurer, issues, file, limits), issues);
     } catch (RuntimeException | StackOverflowError e) {

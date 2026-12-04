@@ -67,8 +67,10 @@ public final class OldActivityRenderer {
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
     try {
       GraphFrame frame = GraphFrame.of(d.directives(), Theme.Family.STATE);
-      OldActivityScene scene = new OldActivityScene(d, frame.look(), measurer, limits);
-      Body body = scene.build();
+      double wrap = frame.look().resolver().number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+      OldActivityScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
+          () -> new OldActivityScene(d, frame.look(), measurer, limits));
+      Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       issues.addAll(scene.issues(file));
       return new Result(frame.finish("ACTIVITY", body, measurer, issues, file, limits), issues);
     } catch (RuntimeException | StackOverflowError e) {

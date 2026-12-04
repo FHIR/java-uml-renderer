@@ -110,8 +110,11 @@ public final class ClassRenderer {
       ClassLook look = new ClassLook(style);
       CommonCommands commands = common.build().withThemeScale(replay.theme());
       CommonSettings settings = CommonSettings.from(style);
-      ClassScene scene = new ClassScene(d, look, measurer, limits, objects);
-      Body body = scene.build();
+      double wrap = style.number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+      // text is wrapped and written word by word under skinparam wrapWidth (defaults.md 10)
+      ClassScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
+          () -> new ClassScene(d, look, measurer, limits, objects));
+      Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       if (sp.get("handwritten").isPresent()) {
         body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
             + sp.get("handwritten").get().strip() + "' instead", measurer);

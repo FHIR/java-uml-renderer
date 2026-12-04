@@ -33,6 +33,8 @@ package org.hl7.fhir.uml.text;
  * @param cellPadX horizontal padding inside table cells (provisional)
  * @param cellPadY vertical padding inside table cells (provisional)
  * @param ruleHeight height of a plain horizontal rule (provisional)
+ * @param minLineHeight least height of a line that holds text
+ * @param wordByWord each word and each gap is a text of its own (the graph families under a wrap width)
  */
 public record LayoutOptions(
     FontSpec base,
@@ -42,7 +44,14 @@ public record LayoutOptions(
     double cellPadX,
     double cellPadY,
     double ruleHeight,
-    double minLineHeight) {
+    double minLineHeight,
+    boolean wordByWord) {
+
+  /** Options that do not write word by word. */
+  public LayoutOptions(FontSpec base, Align align, double wrapWidth, double listIndent, double cellPadX,
+      double cellPadY, double ruleHeight, double minLineHeight) {
+    this(base, align, wrapWidth, listIndent, cellPadX, cellPadY, ruleHeight, minLineHeight, false);
+  }
 
   /** Options with no minimum line height. */
   public LayoutOptions(FontSpec base, Align align, double wrapWidth, double listIndent, double cellPadX,
@@ -60,7 +69,8 @@ public record LayoutOptions(
   }
 
   public static LayoutOptions of(FontSpec base, Align align) {
-    return new LayoutOptions(base, align, 0, 12, 2, 2, 10);
+    double wrap = WrapContext.current();
+    return new LayoutOptions(base, align, wrap, 12, 2, 2, 10, 0, wrap > 0);
   }
 
   /**
@@ -68,10 +78,10 @@ public record LayoutOptions(
    * least, TXT-14-icon-font-size); icons are placed against the line's bottom edge.
    */
   public LayoutOptions withMinLineHeight(double h) {
-    return new LayoutOptions(base, align, wrapWidth, listIndent, cellPadX, cellPadY, ruleHeight, h);
+    return new LayoutOptions(base, align, wrapWidth, listIndent, cellPadX, cellPadY, ruleHeight, h, wordByWord);
   }
 
   public LayoutOptions withWrapWidth(double w) {
-    return new LayoutOptions(base, align, w, listIndent, cellPadX, cellPadY, ruleHeight, minLineHeight);
+    return new LayoutOptions(base, align, w, listIndent, cellPadX, cellPadY, ruleHeight, minLineHeight, wordByWord);
   }
 }
