@@ -51,7 +51,17 @@ final class Ranking {
 
   /** Ranks {@code n} items under the constraints {@code tail -> head} of minimum length {@code len}, in statement order. */
   static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, Deadline deadline) {
+    return compute(n, dTail, dHead, dLen, new int[dTail.length], deadline);
+  }
+
+  /**
+   * Ranks under constraints whose length {@code dLen = base + dOff} includes a member offset {@code dOff} (the rank of
+   * the tail's member inside its cluster item minus the head's, graph-layout.md 20.2): a constraint reversed to break a
+   * cycle keeps the members' distance, so it is {@code base - dOff} from the old head to the old tail (decision 1367).
+   */
+  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, int[] dOff, Deadline deadline) {
     int nd = dTail.length;
+    dLen = dLen.clone();
     Ranking r = new Ranking(n, nd);
     int[] t0 = dTail.clone();
     int[] h0 = dHead.clone();
@@ -61,6 +71,7 @@ final class Ranking {
         int x = t0[e];
         t0[e] = h0[e];
         h0[e] = x;
+        dLen[e] -= 2 * dOff[e];
       }
     }
     // parallel constraints collapse to the longest (graph-layout.md 16.3)

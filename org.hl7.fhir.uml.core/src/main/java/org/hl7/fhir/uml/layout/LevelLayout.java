@@ -281,6 +281,7 @@ final class LevelLayout {
     IntList dT = new IntList();
     IntList dH = new IntList();
     IntList dL = new IntList();
+    IntList dO = new IntList(); // the member-offset part of each length: a reversed constraint takes it the other way
     List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0, offX, offY}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
@@ -372,7 +373,7 @@ final class LevelLayout {
       } else {
         cur[2] = Math.max(cur[2], len);
       }
-      cons.add(new int[] {tail, head, len + offT - offH, flat ? 1 : 0, weak ? 1 : 0});
+      cons.add(new int[] {tail, head, len + offT - offH, flat ? 1 : 0, weak ? 1 : 0, offT - offH});
       consKeys.add(key);
     }
     // a pair is flat when it has a flat link that is not weak (or has no directed link): in the class family any flat
@@ -407,6 +408,7 @@ final class LevelLayout {
         dT.add(c[4]);
         dH.add(c[5]);
         dL.add(c[7] - c[8]);
+        dO.add(c[7] - c[8]);
         continue;
       }
       if (flat && ce[4] == 1) {
@@ -415,9 +417,10 @@ final class LevelLayout {
       dT.add(ce[0]);
       dH.add(ce[1]);
       dL.add(ce[2]);
+      dO.add(ce[5]);
     }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), deadline);
+    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dO.toArray(), deadline);
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
     // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks

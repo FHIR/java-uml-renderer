@@ -482,4 +482,22 @@ class SpecConstantsTest {
     LayoutResult r = run(g);
     assertEquals(r.clusters().get("P").x() + 24, r.nodes().get("R").centerX(), 1.0);
   }
+
+  @Test
+  void aReversedCrossClusterLinkKeepsTheDistanceOfItsMembers() { // decision 1367: R first, P holds A --> B
+    // B --> R closes the cycle R --> A --> B --> R and is reversed: with B one rank into P it asks R at most the
+    // rank of B's row, not two below it, so R --> A keeps A one rank below R
+    LayoutGraph g = LayoutGraph.builder().node("R", 40, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P")).node(NodeSpec.of("B", WB, 48).inCluster("P"))
+        .edge(EdgeSpec.of("1", "A", "B")).edge(EdgeSpec.of("2", "R", "A")).edge(EdgeSpec.of("3", "B", "R")).build();
+    LayoutResult r = run(g);
+    Box rr = r.nodes().get("R");
+    Box a = r.nodes().get("A");
+    Box b = r.nodes().get("B");
+    assertTrue(a.y() > rr.y(), "A below R");
+    assertTrue(b.y() > a.y(), "B below A");
+    // one rank: the gap from R to A is less than the rank pitch of A to B (with the old sign A sat a rank lower:
+    // 88 against a pitch of 84)
+    assertTrue(a.y() - rr.bottom() < b.y() - a.y(), rr + " " + a + " " + b);
+  }
 }
