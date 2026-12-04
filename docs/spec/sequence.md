@@ -1239,3 +1239,153 @@ Expected before the implementation: nuts `sequence-diagram-pull`, `sequence-diag
 `usecase-dispense-1`, `-2`. The remaining 23 stay as listed in 19.13 (teoz `?->` rows, cqf-measures x3 (G4), aphl-chronic x2 (G1s),
 `image7`, `image8`, `Security-Design-seq`, and the rest). Probes ran only for the groups above; none of the others was re-probed
 in this round (D15: one-factor probes need a cause first, and the 19.13 causes for them are not simple).
+
+## 21. Round 11: activation and self-message lane gaps, arrow-form label offsets, nested boxes, empty frames, `note left:` (decision 1351)
+
+Spec session on the oracle (`plantuml` 1.2026.10, `!pragma layout smetana`), no build run. The rule-based family stands at 738 of 761 sequence files; 23 miss T2. Each section below
+is a cause found by reducing a failing corpus file (delta-debugging against the oracle on a copy of the current jar), then one-factor probes with stored official output. Every number is
+from the oracle's SVG. Probe folders are named at the end of each section; the case index is 21.9.
+
+### 21.1 A destination activation adds a flat 5 to the label-driven lane gap (S2; SEQ-12-nested-activation-lane)
+
+Where the gap between two lanes is set by a message label (the label does not fit between the lifelines), the gap is the label width plus the usual terms. If the **destination** lane of
+that message carries an activation bar at that point, the gap is **5 larger**, however deep the nesting:
+
+| probe | no activation | destination activated | note |
+|-|-|-|-|
+| label-driven distance, `autonumber` on | 227.06 | 232.06 | +5 |
+| same, no `autonumber` | 214.49 | 219.49 | +5 |
+| a later activation on the destination (`u-1`) | | +5 | the bar need not be open at the arrow's start, only on the lane |
+| an activation that ended earlier (`u-2`) | | 0 | closed before the message: nothing |
+| two nested levels on the destination (`u-8`) | | +5 | not +10: nesting does not add for a destination |
+
+Rule: `gap += 5` when the message's destination lane has an activation bar open at the message's row (the bar is 8 wide, centred on the lane). Corpus: `IHE_ITI.RESTfulATNA push-processflow` (every lane gap after the first activation is 5 short in ours). **Pinned.**
+
+### 21.2 A self message adds 5 for each nesting level of the sender's activation (S3; SEQ-08-self-message-lane-gap)
+
+A self message `A -> A: long label` widens the gap to the **next** lane (the label sits to the right of the loop). When the lane is activated the loop moves right by the bars:
+
+| probe | activation state | extra over the unactivated gap |
+|-|-|-|
+| `s-1`, `t-2`, `t-3` | an activation that ended earlier | +5 (observed; the reason is not known) |
+| `v-1` | one open level | +10 |
+| `v-2` | two nested levels | +15 |
+| `v-3` | one level, then a return | +10 |
+
+Rule: `gap += 5 + 5 x level` for an open bar (level = nesting depth at the message), `+5` for a bar that ended earlier on that lane. The base gap is the unchanged
+label-driven distance (480.9 for the long label in the probe's `Special` lane). Corpus: `HL7_fhir-clinical-guidelines multi_app` (the `Hub` to `Special` gap, which looked like a 4.41 diff
+and is a flat 5 once the self message is found). **Pinned** for levels 0 to 2; deeper levels are expected to follow +5 each, not probed.
+
+### 21.3 Arrow forms and where the label starts (S1; SEQ-09-arrow-both-ends)
+
+The label of a message is placed at `lifeline x + k`. `k` depends only on the **tail** form of the arrow (the end drawn at the sender):
+
+| arrow forms | `k` for a rightward message | note |
+|-|-|-|
+| `->`, `->x`, `->o`, `o->`, `o->o`, `o->x` | 7 | `o` at the tail, or anything at the head, changes nothing |
+| `x->`, `x-x`, `x->o` | 17 | a cross at the **tail** adds 10 |
+| every leftward-pointing form (`<-`, `<-x`, `x<-` ...) | 17 | the label starts after the head instead of the tail |
+
+`skinparam Padding p`: shaft end `+p`, label start `+2p` (spec 18.8 stands). The lane gap is the label width plus `k` plus the usual terms, so a cross at the tail makes a label-driven
+gap 10 larger. Corpus: `channel-websocket` (`->x` and `x->` in one diagram). **Pinned** on 12 forms in the probe.
+
+### 21.4 Nested boxes add nothing (S5; SEQ-27-box-nested-outside-gap)
+
+A `box` that holds inner boxes has the same effect on the lane gap **outside** the box as a single box: nesting depth adds no gap (`d1` to `d5`: the gap after the outer box is the same
+116.03 at every depth; `t2`, `t3`: 84.57; `m2`, `n2`: 114.77, equal to the single box `s1`; `o3`: 58.26, equal to `o0`). The nesting does not push the first member right or the next
+lane left. `s2` (member lanes inside one box): gaps 32.09, 79.48, 127.22, equal to the single-box case. Corpus: `HL7_dicom-sr` (needs the
+`activate patient` rule of 21.1 as well; that one is the file's last 5 px). **Pinned**; the corpus file is expected to need 21.1 too.
+
+### 21.5 Empty nested frames push the lanes (S6; SEQ-19-frame-nested-empty)
+
+A frame (`loop`, `group`, `alt`) with **no rows inside** still takes room at the left, and each level of nesting takes 19 more:
+
+| nesting depth of empty frames above the first message | centre of the first lane `A` | frame left edges |
+|-|-|-|
+| 1 | 24.83 | 13 |
+| 2 | 43.83 | 13, 32 |
+| 3 | 62.83 | 13, 32, 51 |
+| 4 | 81.83 | 13, 32, 51, 70 |
+
+Frame left edges begin at 13 (10 + 3) and step 19; the innermost frame is 151.1 wide in the probe; the canvas is `ceil(right edge of the outermost frame + 19)`. The lanes move right by the
+same 19 per level (the first lane is at `frame left + 11.83`). With rows inside, spec 19.3 already gives the frame/lane relation; the new fact is that the frames are laid out even
+when empty and that **nested** ones step by 19. Corpus: the two cqf-measures `data-element-submission` files (a `group` holding a `group` with a note). **Pinned.**
+
+### 21.6 `note left:` and `note right:` without `of` (S7; SEQ-21-note-left-of-message)
+
+A note written as `note left: text` or `note right: text` (no `of X`) after a message is attached to that message. It does **not** follow the `note left of X` rules of 19.5:
+
+1. **Right.** `note right:` is placed at `x = right edge of the message's rightmost lifeline + activation (95.822 where the lifeline is at 91.32)`, at the message's row, and
+   the canvas is `ceil(note right + 16.18)` as for the usual `note right of`. For a self message the lane is the sender's; the next lane is pushed (`r-self-first`: B moves from 54.69
+   to 71.83), as for `note right of`. Matches ours already (`n-right`, `r-rl`, `r-lr`, `r-self`, `r-self-last`, `r-self-first`).
+2. **Left.** `note left:` is anchored to the message's leftmost lifeline `L`: its right edge is `L - 6` (`l-rl`: lifeline B 312.475, note right edge 306; note 291 wide, left edge 15).
+   **The note never pushes a lane to the right of an earlier lane.** If it does not fit the left margin, **the whole diagram is shifted right** so that the note's left edge is 15; the
+   lanes to the left of `L` stay where they are relative to `L`, under the note:
+
+   | probe | oracle heads | ours | oracle W / ours |
+   |-|-|-|-|
+   | `l-rl` (`C -> B: m`, then `note left:`) | A 279.12, B 311.98, C 348.11 | A 21.83, B 348.8, C 384.94 | 370 / 407 |
+   | `l-self` (`B -> B`) | A 279.12, B 311.98, C 361.98 | 21.83, 348.8, 398.8 | 384 / 421 |
+   | `n-left` (declared lane `MA` before the involved lanes) | MA 249.3, Provider 312.0, Payer 382.0, note 15 to 306 | 27.9, 354.8, 424.8 | 418 / 460 |
+   | `n-left-of` (`note left of Provider`) | equal to ours | | exact |
+
+   Rule: `shift = max(0, 15 + noteWidth + 6 - L_x)`; add `shift` to every lane and the canvas; do **not** apply the `note left of` lane push (which would put `A` at 21.83 and push `B`
+   by the whole note width). Ours takes the `of` path for both forms, which pushes `B`.
+3. **After a closing `end` (frame-bound note).** `note right:` / `note left:` written after the `end` of a `loop` / `alt` is attached to the **frame**, not to the last row:
+
+   | probe | oracle note | note y | canvas |
+   |-|-|-|-|
+   | `r-after-end`, `f-short`, `f-long-label`, `f-nested` | `x = frame right + 5` (163.785 for frame right 158.785; 306.492 for 301.493; 176.391 for 171.391) | frame top + 5 (58.488, frame top 53.488), **not** the last row (ours 85.8 / 117.1) | `ceil(note right + 25.2)` (480 = 454.785 + 25.2; 221 = 195.785 + 25.2) against 16.18 for a note beside a lane |
+   | `l-after-end`, `f-lshort` | note left edge **18** (not 15); `note right edge = frame left - 5.9` (309 against 314.975; 50 against 55.826) | frame top + 5 | whole diagram shifted so the note fits |
+
+   Inside the frame (`f-inside`, `f-inside-wide`) ours already matches. The canvas margin 25.2 is from four right-hand probes (it lies in (25.0, 25.2]); the left edge 18 and the 5.9
+   gap come from two, and the 0.15 spread between them (5.826 and 5.975) is not explained (inside the 2 px T2 tolerance).
+   `r-ret` (`C --> B` as the last message): oracle 409, ours 408 (a 0.31 px difference in the canvas rounding: oracle note right 392.11, margin lies in (15.89, 16.18]; ours rounds
+   the same value down). Not repaired by this round; ours `ceil` takes the margin as 15.8 and should take 16.18.
+
+Corpus: `HL7_fhir-cqm payer-provider-scenario` (G4 of 19.12: heads 27.9 against 249.3 in the reduction), and the `note right` after a frame in the cqf-measures pair.
+**Pinned** for the forms probed (`<-`, `<->`, self, multi-line, a short note; `n-left-short` differs by 1.2 px of text width, not a layout rule).
+
+### 21.7 `note over` before the lane head, and the imaging frame (S4; SEQ-19-note-over-actor-head)
+
+The candidate rule for `imaging-r4/r5` (a frame's left edge 32 against ours 23.6) is that the frame's left edge follows the first lane's **head** half-width (a lane drawn as an actor is
+wider than its lifeline) when `note over` spans the first two lanes. The probes in `SEQ-19-note-over-actor-head` did not reproduce the 8.4 px difference, so the cause is **partial**:
+the head-width term is right in direction and wrong in size, and no probe shows the corpus value. D15: not repaired without a case that shows 32.
+
+### 21.8 Causes that were reduced and that stay open
+
+Delta-debugging reduced these files, but the reductions do not yet separate a rule (several keep a degenerate empty note or an empty `box`, which are not what the file contains):
+
+- `NutsXzorgviewer`, `Security-Design-seq`: a note beside the last lane of an outer box that holds inner boxes, and `->x` self messages; 21.4 and 21.6 may explain part (not shown).
+- `image7`, `image8`, `aphl-chronic` x2, `usecase-5-diagram1`, `actor-sequence`, `write_summary_list_error`, `uc_3`, `3_02_write_tcu`, `usecase2-processflow`, `workflow-with-moh`: reductions are
+  either fragments of the same group, empty-body frames or notes (the oracle lays them out as in 21.5), or did not reproduce. `payload-comparison` (teoz): see 19.12.
+- A reduction that shifts every lane by 3 (`oracle 13.00 against ours 10.00`) shows up with a `note left of F` that has an **empty text**: the oracle's empty note is 0 wide and still
+  moves the left margin by 3. Probably the same margin rule as 21.5 (frame left 13 = 10 + 3); not probed with text.
+
+### 21.9 Case index
+
+| case | probes | section |
+|-|-|-|
+| `SEQ-12-nested-activation-lane` | activation on source or destination, nesting, earlier-ended | 21.1 |
+| `SEQ-08-self-message-lane-gap` | self message with and without open or closed bars (`s-`, `t-`, `v-`) | 21.2 |
+| `SEQ-09-arrow-both-ends` | 12 arrow forms, `Padding` | 21.3 |
+| `SEQ-27-box-nested-outside-gap` | nested boxes, depth 1 to 5 (`d`, `m`, `n`, `o`, `s`, `t`) | 21.4 |
+| `SEQ-19-frame-nested-empty` | empty frames, depth 1 to 4 | 21.5 |
+| `SEQ-21-note-left-of-message` | `note left:` / `note right:` after a message, a self message, an `end`, a frame (`n-`, `l-`, `r-`, `f-`) | 21.6 |
+| `SEQ-19-note-over-actor-head` | `note over` over actor heads | 21.7 |
+
+Stored official output only; no `ours/` snapshots (this round did not build).
+
+### 21.10 Ranked fix list for the implementation session
+
+| # | cause | corpus files | status | files gained if repaired (unverified until a full run) |
+|-|-|-|-|-|
+| 1 | `note left:` / `note right:` after a message or an `end` (21.6) with empty-frame stepping (21.5) | cqf-measures `data-element-submission` x2, fhir-cqm `payer-provider-scenario` | pinned | up to 3 |
+| 2 | Activation of the destination, flat +5 (21.1) | `push-processflow` | pinned | 1 |
+| 3 | Self message +5 per level (21.2) | `multi_app` | pinned | 1 |
+| 4 | Arrow-form label offset 7 or 17 (21.3) | `channel-websocket` | pinned | 1 |
+| 5 | Nested boxes add nothing, plus 21.1 (21.4) | `dicom_sr` | pinned | 1 |
+| 6 | Imaging frame left edge (21.7) | `imaging-r4`, `imaging-r5` | partial | 0 to 2 |
+| 7 | NutsXzorgviewer, Security-Design-seq, image7, image8, aphl-chronic x2, and the rest of 21.8 | 12 | not derived | 0 |
+
+Rules 1 to 5 are small and independent; implement each with its probe case as the test.

@@ -1,0 +1,330 @@
+@startuml v-a
+start
+if (C?) then (Y)
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :Fix;
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-b
+start
+if (C?) then (Y)
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-c
+start
+if (C?) then (Y)
+  :A;
+else (N)
+  :Fix;
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-d
+start
+if (C?) then (Y)
+  :A;
+else (N)
+  :Fix;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-e
+start
+if (C?) then (Y)
+  :A;
+  :B;
+  :Z;
+else (N)
+  :Fix;
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-f
+start
+if (C?) then (Y)
+  :A;
+  :B;
+  if (E?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :Fix;
+  :Check;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-g
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  :C;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-h
+start
+if (C?) then (Y)
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-i
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-j
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  endif
+else (N)
+  :B;
+  :C;
+  if (D?) then (Y)
+    :G;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-k
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+endif
+stop
+@enduml
+
+@startuml v-l
+start
+if (C?) then (Y)
+  :A;
+  :A2;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  :C;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+endif
+stop
+@enduml
+
+@startuml v-m
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+  :A3;
+else (N)
+  :B;
+  :C;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+  :C3;
+endif
+stop
+@enduml
+
+@startuml s-a
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+    :G2;
+  else (N)
+    :U;
+    :U2;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+endif
+stop
+@enduml
+
+@startuml s-b
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+    :G2;
+  else (N)
+    :U;
+    :U2;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+  :E;
+endif
+stop
+@enduml
+
+@startuml s-c
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+    :G2;
+  else (N)
+    :U;
+    :U2;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+  :E;
+  :F;
+endif
+stop
+@enduml
+
+@startuml s-d
+start
+if (C?) then (Y)
+  :A;
+  if (D?) then (Y)
+    :G;
+  else (N)
+    :U;
+  endif
+else (N)
+  :B;
+  :C;
+  :D;
+  :E;
+endif
+stop
+@enduml

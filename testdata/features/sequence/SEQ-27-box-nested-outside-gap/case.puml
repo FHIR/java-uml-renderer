@@ -1,0 +1,176 @@
+@startuml d1
+box "Level 1"
+participant P
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml d2
+box "Level 1"
+box "Level 2"
+participant P
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml d3
+box "Level 1"
+box "Level 2"
+box "Level 3"
+participant P
+end box
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml d4
+box "Level 1"
+box "Level 2"
+box "Level 3"
+box "Level 4"
+participant P
+end box
+end box
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml d5
+box "Level 1"
+box "Level 2"
+box "Level 3"
+box "Level 4"
+box "Level 5"
+participant P
+end box
+end box
+end box
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml t2
+box "L1"
+box "L2"
+participant P
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml t3
+box "L1"
+box "L2"
+box "L3"
+participant P
+end box
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml m2
+box "A"
+box "B"
+participant P
+participant P2
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml o1
+participant Q
+box "A"
+box "B"
+participant P
+end box
+end box
+Q -> P: hi
+@enduml
+
+@startuml i1
+box "A"
+box "B"
+box "C"
+box "D"
+participant P
+end box
+end box
+end box
+end box
+activate patient
+@enduml
+
+@startuml m1
+box "A"
+participant P
+participant P2
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml o0
+participant Q
+box "A"
+participant P
+end box
+Q -> P: hi
+@enduml
+
+@startuml o3
+participant Q
+box "A"
+box "B"
+box "C"
+participant P
+end box
+end box
+end box
+Q -> P: hi
+@enduml
+
+@startuml s2
+box "A"
+box "B"
+participant P
+end box
+participant P3
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml s1
+box "A"
+participant P
+participant P3
+end box
+participant Q
+P -> Q: hi
+@enduml
+
+@startuml n2
+box "A"
+participant P
+box "B"
+participant P3
+end box
+end box
+participant Q
+P -> Q: hi
+@enduml
+

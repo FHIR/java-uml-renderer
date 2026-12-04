@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "6e163a8632313bc9877e54398391d1178571829e6c1c2355ad7cc79425c7140d",
+  "expanded_sha256": "ef59b452e86cbb27f2547be14dd333a42b23fd82bdebac79441bfcfe4a0ad2c1",
+  "status": "ok",
+  "images": [
+    {
+      "name": "e1.svg",
+      "bytes": 2940,
+      "sha256": "be9e746e6eaaca13ac5c2ae88c0b23ec42d07261c5edc3c98e38eedd573464ff"
+    },
+    {
+      "name": "e2.svg",
+      "bytes": 3509,
+      "sha256": "9e0b37513b6a12473dcb5558434639c1721d6cfed54c599be063063d09007d04"
+    },
+    {
+      "name": "e3.svg",
+      "bytes": 4086,
+      "sha256": "df414b6b5a1b6f98157517af77cbebf754c14feaeb210d266be440118bd7e824"
+    },
+    {
+      "name": "e4.svg",
+      "bytes": 4663,
+      "sha256": "cb9a7138a782c9edc87668f83946506330ec1d1c77055a94055ef461c5782d4c"
+    },
+    {
+      "name": "m1.svg",
+      "bytes": 3372,
+      "sha256": "6c96568ba0980009ee847e9391d60812a6f279a1cc553d8a5b44006f3c7f87d7"
+    },
+    {
+      "name": "m2.svg",
+      "bytes": 3935,
+      "sha256": "78052fe44e751eaa1d295a53f3a6e03ecc352886abd774db9d725882c3c95947"
+    },
+    {
+      "name": "m3.svg",
+      "bytes": 4513,
+      "sha256": "f3bdc6272976d8230795ad26a70e8195491da45aab01410e80dbcd4ea0efd188"
+    },
+    {
+      "name": "x3.svg",
+      "bytes": 4520,
+      "sha256": "e7f04e61cbef46a4b30becf82adb8f6fb8b52ef3318c2dcbbd194fac32fc1c9a"
+    },
+    {
+      "name": "x4.svg",
+      "bytes": 4065,
+      "sha256": "a76272f16ae7f631dc3f32dd08f2423d963b566a82903ff74f76028d332ac221"
+    },
+    {
+      "name": "x5.svg",
+      "bytes": 4066,
+      "sha256": "0bc695f85884291ac15d3b7b279f61218e99abfe7b23749d657e7605358d7e40"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.98
+}

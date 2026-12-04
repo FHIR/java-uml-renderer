@@ -1,0 +1,244 @@
+@startuml e-base
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml e-wide
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action text goes here;
+endif
+stop
+@enduml
+@startuml e-none
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+endif
+stop
+@enduml
+@startuml e-small3
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A;
+else (x)
+  :E;
+endif
+stop
+@enduml
+@startuml e-lab
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (a rather long label)
+  :E;
+endif
+stop
+@enduml
+@startuml e-lab1
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-0
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EEEE;
+endif
+stop
+@enduml
+
+@startuml w-1
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EEEEEEEE;
+endif
+stop
+@enduml
+
+@startuml w-2
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else;
+endif
+stop
+@enduml
+
+@startuml w-3
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action;
+endif
+stop
+@enduml
+
+@startuml w-4
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action text;
+endif
+stop
+@enduml
+
+@startuml w-5
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action text goes;
+endif
+stop
+@enduml
+
+@startuml w-6
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action text goes here;
+endif
+stop
+@enduml
+
+@startuml w-7
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :E long else action text goes here ok please;
+endif
+stop
+@enduml
+
+@startuml v-0
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EE;
+endif
+stop
+@enduml
+
+@startuml v-1
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EEE;
+endif
+stop
+@enduml
+
+@startuml v-2
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EEEEE;
+endif
+stop
+@enduml
+
+@startuml v-3
+start
+if (C?) then (a)
+  :A;
+elseif (A really quite long condition text here?) then (b)
+  :A;
+elseif (C?) then (c)
+  :A really quite long action text goes here ok;
+else (x)
+  :EEEEEE;
+endif
+stop
+@enduml

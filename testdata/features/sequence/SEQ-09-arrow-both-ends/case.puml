@@ -1,0 +1,278 @@
+@startuml a-xx
+autonumber
+participant C
+participant E
+C -> E: plain
+C x-x E: both crossed
+C -> E: plain 2
+@enduml
+
+@startuml a-oo
+participant C
+participant E
+C -> E: plain
+C o->o E: both circles
+C -> E: plain 2
+@enduml
+
+@startuml a-xx-nonum
+participant C
+participant E
+C x-x E: both crossed
+E x-x C: both crossed back
+@enduml
+
+@startuml a-xo
+participant C
+participant E
+C x->o E: cross to circle
+E x->o C: back
+C <->x E: double
+C x<->x E: double crossed
+@enduml
+
+@startuml a-lr
+participant C
+participant E
+C ->x E: to cross
+C x-> E: from cross
+E ->x C: back to cross
+E x-> C: back from cross
+@enduml
+
+@startuml g-none
+participant C
+participant E
+C -> E: m ->
+C x-> E: m x->
+C ->x E: m ->x
+C x-x E: m x-x
+C o-> E: m o->
+C ->o E: m ->o
+C o->o E: m o->o
+C x->o E: m x->o
+C o->x E: m o->x
+C <-x E: m <-x
+C x<- E: m x<-
+C x<-x E: m x<-x
+C <-o E: m <-o
+C o<- E: m o<-
+C o<-o E: m o<-o
+E -> C: r ->
+E x-> C: r x->
+E ->x C: r ->x
+E x-x C: r x-x
+E o-> C: r o->
+E ->o C: r ->o
+E o->o C: r o->o
+E x->o C: r x->o
+E o->x C: r o->x
+E <-x C: r <-x
+E x<- C: r x<-
+E x<-x C: r x<-x
+E <-o C: r <-o
+E o<- C: r o<-
+E o<-o C: r o<-o
+@enduml
+
+@startuml g-src
+participant C
+participant E
+activate C
+C -> E: m ->
+C x-> E: m x->
+C ->x E: m ->x
+C x-x E: m x-x
+C o-> E: m o->
+C ->o E: m ->o
+C o->o E: m o->o
+C x->o E: m x->o
+C o->x E: m o->x
+C <-x E: m <-x
+C x<- E: m x<-
+C x<-x E: m x<-x
+C <-o E: m <-o
+C o<- E: m o<-
+C o<-o E: m o<-o
+E -> C: r ->
+E x-> C: r x->
+E ->x C: r ->x
+E x-x C: r x-x
+E o-> C: r o->
+E ->o C: r ->o
+E o->o C: r o->o
+E x->o C: r x->o
+E o->x C: r o->x
+E <-x C: r <-x
+E x<- C: r x<-
+E x<-x C: r x<-x
+E <-o C: r <-o
+E o<- C: r o<-
+E o<-o C: r o<-o
+@enduml
+
+@startuml g-dst
+participant C
+participant E
+activate E
+C -> E: m ->
+C x-> E: m x->
+C ->x E: m ->x
+C x-x E: m x-x
+C o-> E: m o->
+C ->o E: m ->o
+C o->o E: m o->o
+C x->o E: m x->o
+C o->x E: m o->x
+C <-x E: m <-x
+C x<- E: m x<-
+C x<-x E: m x<-x
+C <-o E: m <-o
+C o<- E: m o<-
+C o<-o E: m o<-o
+E -> C: r ->
+E x-> C: r x->
+E ->x C: r ->x
+E x-x C: r x-x
+E o-> C: r o->
+E ->o C: r ->o
+E o->o C: r o->o
+E x->o C: r x->o
+E o->x C: r o->x
+E <-x C: r <-x
+E x<- C: r x<-
+E x<-x C: r x<-x
+E <-o C: r <-o
+E o<- C: r o<-
+E o<-o C: r o<-o
+@enduml
+
+@startuml g-both
+participant C
+participant E
+activate C
+activate E
+C -> E: m ->
+C x-> E: m x->
+C ->x E: m ->x
+C x-x E: m x-x
+C o-> E: m o->
+C ->o E: m ->o
+C o->o E: m o->o
+C x->o E: m x->o
+C o->x E: m o->x
+C <-x E: m <-x
+C x<- E: m x<-
+C x<-x E: m x<-x
+C <-o E: m <-o
+C o<- E: m o<-
+C o<-o E: m o<-o
+E -> C: r ->
+E x-> C: r x->
+E ->x C: r ->x
+E x-x C: r x-x
+E o-> C: r o->
+E ->o C: r ->o
+E o->o C: r o->o
+E x->o C: r x->o
+E o->x C: r o->x
+E <-x C: r <-x
+E x<- C: r x<-
+E x<-x C: r x<-x
+E <-o C: r <-o
+E o<- C: r o<-
+E o<-o C: r o<-o
+@enduml
+
+@startuml r-a
+autonumber
+participant S
+participant C
+participant E
+C->S: a
+return b
+C x-x E: Disconnect
+@enduml
+
+@startuml r-b
+autonumber
+participant S
+participant C
+participant E
+group g
+C->S: a
+return b
+end
+C x-x E: Disconnect
+@enduml
+
+@startuml r-c
+participant S
+participant C
+participant E
+C->E: a
+return b
+C x-x E: Disconnect
+E x-x C: Back
+@enduml
+
+@startuml r-d
+participant S
+participant C
+participant E
+C->E: a
+return b
+activate E
+C x-x E: Disconnect
+E x-x C: Back
+deactivate E
+@enduml
+
+@startuml r-e
+participant S
+participant C
+participant E
+activate E
+E->C: a
+return b
+C x-x E: Disconnect
+E x-x C: Back
+@enduml
+
+@startuml p-0
+autonumber
+participant C
+participant E
+C -> E: plain
+C x-x E: Disconnect
+E x-> C: back
+@enduml
+
+@startuml p-2
+skinparam Padding 2
+autonumber
+participant C
+participant E
+C -> E: plain
+C x-x E: Disconnect
+E x-> C: back
+@enduml
+
+@startuml p-5
+skinparam Padding 5
+autonumber
+participant C
+participant E
+C -> E: plain
+C x-x E: Disconnect
+E x-> C: back
+@enduml
+
+@startuml p-2-nonum
+skinparam Padding 2
+participant C
+participant E
+C -> E: plain
+C x-x E: Disconnect
+E x-> C: back
+@enduml

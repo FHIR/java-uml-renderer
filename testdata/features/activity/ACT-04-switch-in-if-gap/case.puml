@@ -1,0 +1,135 @@
+@startuml w-00
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (c2)
+      :B;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-01
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (a long case label text here)
+      :B;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-02
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (c2)
+      :a long action text for the case;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-03
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (a long case label text here)
+      :a long action text for the case;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-04
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (a long case label text here)
+      :A;
+    case (c2)
+      :B;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-05
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :a long action text for the case;
+    case (c2)
+      :B;
+  endswitch
+else (no)
+  :E;
+endif
+stop
+@enduml
+
+@startuml w-06
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (c2)
+      :B;
+  endswitch
+else (no)
+  :a long action text for the case;
+endif
+stop
+@enduml
+
+@startuml w-07
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (a long case label text here)
+      :B;
+  endswitch
+else (no)
+  :a long action text for the case;
+endif
+stop
+@enduml
+
+@startuml w-08
+start
+if (Outer?) then (yes)
+  switch (Sw)
+    case (c1)
+      :A;
+    case (c2)
+      :a long action text for the case;
+  endswitch
+else (no)
+  :a long action text for the case;
+endif
+stop
+@enduml
+

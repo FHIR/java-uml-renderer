@@ -1,0 +1,187 @@
+@startuml s-0
+participant Hub
+participant Special
+Hub->Special: m
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-1
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+deactivate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-2
+participant Hub
+participant Special
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-3
+participant Hub
+participant Special
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-4
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-5
+participant Hub
+participant Special
+Hub->Special: m
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-6
+participant Hub
+participant Special
+Hub->Special: m
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+deactivate Hub
+@enduml
+@startuml s-7
+participant Hub
+participant Special
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+deactivate Hub
+Hub->Special: m
+@enduml
+@startuml s-8
+participant Hub
+participant Special
+activate Special
+Hub->Special: m
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+@startuml s-9
+participant Hub
+participant Special
+Hub->Special: m
+activate Special
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+
+@startuml t-1
+participant Hub
+participant Special
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+activate Hub
+Hub->Special: m
+@enduml
+
+@startuml t-2
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+deactivate Hub
+Hub->Special: m2
+Hub->Special: m3
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml
+
+@startuml t-3
+participant A
+participant Special
+participant Z
+activate Special
+A->Special: m
+deactivate Special
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+Special->Z: z
+@enduml
+
+@startuml t-4
+participant A
+participant Special
+participant Z
+A->Special: m
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+Special->Z: z
+@enduml
+
+@startuml t-5
+participant A
+participant Special
+participant Z
+activate A
+A->Special: m
+deactivate A
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+Special->Z: z
+@enduml
+
+@startuml t-6
+participant A
+participant Special
+participant Z
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+activate Special
+Special->Z: z
+deactivate Special
+@enduml
+
+@startuml t-7
+participant A
+participant Special
+participant Z
+activate Special
+Special->Z: z
+deactivate Special
+Special->Special: Close channel to Image Display, Report Creator and Evidence Creator
+activate Special
+Special->Z: z
+@enduml
+
+@startuml t-8
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+deactivate Hub
+Hub->Hub: short
+@enduml
+
+@startuml v-1
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+deactivate Hub
+deactivate Hub
+@enduml
+
+@startuml v-2
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+activate Hub
+Hub->Special: m
+activate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+deactivate Hub
+deactivate Hub
+deactivate Hub
+@enduml
+
+@startuml v-3
+participant Hub
+participant Special
+activate Hub
+Hub->Special: m
+activate Hub
+Hub->Special: m
+deactivate Hub
+deactivate Hub
+Hub->Hub: Close channel to Image Display, Report Creator and Evidence Creator
+@enduml

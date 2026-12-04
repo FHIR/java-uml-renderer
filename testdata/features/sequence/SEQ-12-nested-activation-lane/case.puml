@@ -1,0 +1,426 @@
+@startuml n-0
+participant B
+participant C
+B -> C: Push document to Destination
+@enduml
+@startuml n-1
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml n-2
+participant B
+participant C
+activate C
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml n-3
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml n-4
+participant B
+participant C
+activate B
+activate B
+activate C
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml n-5
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+activate C
+B <-- C: Success
+C -> C: Utilize
+deactivate C
+@enduml
+@startuml n-6
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+B <-- C: Success
+C -> C: Utilize
+@enduml
+@startuml n-7
+participant B
+participant C
+activate C
+activate C
+B -> C: Push document to Destination
+C -> C: Utilize
+@enduml
+@startuml n-8
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+B <-- C: Success
+@enduml
+
+@startuml c-all
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+activate Source
+activate HIE
+activate Destination
+
+group Patient Discovery (PD)
+note over HIE: XCPD, PDQ*, PIX*, PMIR
+    Source -> HIE: Patient Lookup by Demographics
+    Note right of Source: Provide whatever details are known
+    Source <- HIE: Here are closest matches
+    Source -> Source: Review results for best match
+end group
+group Alternative 1.1: Point-to-Point 
+note over HIE: MHD, XDR, XDM/e-mail (aka Direct Project), and 360X
+    Source -> Destination: Push document to Destination
+    activate Destination
+    Source <-- Destination: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+group Alternative 1.2: HIE mediated Push
+note over HIE:  MHD, XDR, and XCDR
+    Source -> HIE: Push document to Destination
+    HIE -> Destination: Push document to Destination
+    activate Destination
+    HIE <-- Destination: Success
+    Source <-- HIE: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-noact
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+
+group Patient Discovery (PD)
+note over HIE: XCPD, PDQ*, PIX*, PMIR
+    Source -> HIE: Patient Lookup by Demographics
+    Note right of Source: Provide whatever details are known
+    Source <- HIE: Here are closest matches
+    Source -> Source: Review results for best match
+end group
+group Alternative 1.1: Point-to-Point 
+note over HIE: MHD, XDR, XDM/e-mail (aka Direct Project), and 360X
+    Source -> Destination: Push document to Destination
+    activate Destination
+    Source <-- Destination: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+group Alternative 1.2: HIE mediated Push
+note over HIE:  MHD, XDR, and XCDR
+    Source -> HIE: Push document to Destination
+    HIE -> Destination: Push document to Destination
+    activate Destination
+    HIE <-- Destination: Success
+    Source <-- HIE: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-g3
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+
+group Alternative 1.2: HIE mediated Push
+note over HIE:  MHD, XDR, and XCDR
+    Source -> HIE: Push document to Destination
+    HIE -> Destination: Push document to Destination
+    activate Destination
+    HIE <-- Destination: Success
+    Source <-- HIE: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-g3act
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+activate Source
+activate HIE
+activate Destination
+
+group Alternative 1.2: HIE mediated Push
+note over HIE:  MHD, XDR, and XCDR
+    Source -> HIE: Push document to Destination
+    HIE -> Destination: Push document to Destination
+    activate Destination
+    HIE <-- Destination: Success
+    Source <-- HIE: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-g3dest
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+activate Destination
+
+group Alternative 1.2: HIE mediated Push
+note over HIE:  MHD, XDR, and XCDR
+    Source -> HIE: Push document to Destination
+    HIE -> Destination: Push document to Destination
+    activate Destination
+    HIE <-- Destination: Success
+    Source <-- HIE: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-g2
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+
+group Alternative 1.1: Point-to-Point 
+note over HIE: MHD, XDR, XDM/e-mail (aka Direct Project), and 360X
+    Source -> Destination: Push document to Destination
+    activate Destination
+    Source <-- Destination: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+@startuml c-g2act
+participant "Source" as Source
+participant "Health Information Exchange" as HIE
+participant "Destination" as Destination
+autonumber
+activate Source
+activate HIE
+activate Destination
+
+group Alternative 1.1: Point-to-Point 
+note over HIE: MHD, XDR, XDM/e-mail (aka Direct Project), and 360X
+    Source -> Destination: Push document to Destination
+    activate Destination
+    Source <-- Destination: Success
+    Destination -> Destination: Utilize document to treat patient
+    deactivate Destination
+end group
+@enduml
+
+@startuml a-0--0
+participant B
+participant C
+B -> C: Push document to Destination
+@enduml
+@startuml a-0--1
+participant B
+participant C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-0-c-0
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml a-0-c-1
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-0-b-0
+participant B
+participant C
+activate B
+B -> C: Push document to Destination
+@enduml
+@startuml a-0-b-1
+participant B
+participant C
+activate B
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-0-cb-0
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml a-0-cb-1
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-1--0
+autonumber
+participant B
+participant C
+B -> C: Push document to Destination
+@enduml
+@startuml a-1--1
+autonumber
+participant B
+participant C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-1-c-0
+autonumber
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml a-1-c-1
+autonumber
+participant B
+participant C
+activate C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-1-b-0
+autonumber
+participant B
+participant C
+activate B
+B -> C: Push document to Destination
+@enduml
+@startuml a-1-b-1
+autonumber
+participant B
+participant C
+activate B
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+@startuml a-1-cb-0
+autonumber
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+@enduml
+@startuml a-1-cb-1
+autonumber
+participant B
+participant C
+activate B
+activate C
+B -> C: Push document to Destination
+B -> C: Push document to Destination
+C -> B: back to you
+@enduml
+
+@startuml u-0
+participant B
+participant C
+B->C: Push document to Destination
+@enduml
+
+@startuml u-1
+participant B
+participant C
+B->C: Push document to Destination
+activate C
+B->C: x
+deactivate C
+@enduml
+
+@startuml u-2
+participant B
+participant C
+activate C
+B->C: x
+deactivate C
+B->C: Push document to Destination
+@enduml
+
+@startuml u-3
+participant B
+participant C
+B->C: x
+activate C
+B->C: Push document to Destination
+deactivate C
+@enduml
+
+@startuml u-4
+participant B
+participant C
+B->C: Push document to Destination
+activate B
+B->C: x
+deactivate B
+@enduml
+
+@startuml u-5
+participant B
+participant C
+C->B: Push document to Destination
+activate C
+C->B: x
+deactivate C
+@enduml
+
+@startuml u-6
+participant B
+participant C
+activate C
+C->B: x
+deactivate C
+C->B: Push document to Destination
+@enduml
+
+@startuml u-7
+participant B
+participant C
+activate B
+C->B: x
+deactivate B
+C->B: Push document to Destination
+@enduml
+
+@startuml u-8
+participant B
+participant C
+B->C: x
+activate C
+B->C: x
+activate C
+B->C: Push document to Destination
+deactivate C
+deactivate C
+@enduml

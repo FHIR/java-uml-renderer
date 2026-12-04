@@ -1,0 +1,67 @@
+@startuml p1
+split
+  |Server|
+  :Implement Topics;
+  :Subscription Negotiation;
+  kill
+split again
+  |Client|
+  :Topic Discovery;
+  :Request a Subscription;
+  kill
+end split
+@enduml
+
+@startuml p2
+|Server|
+split
+  :Implement Topics;
+  :Subscription Negotiation;
+  kill
+split again
+  |Client|
+  :Topic Discovery;
+  :Request a Subscription;
+  kill
+end split
+@enduml
+
+@startuml p3
+split
+  |Server|
+  -[hidden]->
+  :Implement Topics;
+  :Subscription Negotiation;
+  kill
+split again
+  |Client|
+  -[hidden]->
+  :Topic Discovery;
+  :Request a Subscription;
+  kill
+end split
+@enduml
+
+@startuml p4
+split
+  |Server|
+  :A;
+  kill
+split again
+  |Client|
+  :B;
+  kill
+end split
+@enduml
+
+@startuml p5
+split
+  |Server|
+  :Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;
+  kill
+split again
+  |Client|
+  :Bbbbbbbbbbbbbbbbbbb;
+  kill
+end split
+@enduml

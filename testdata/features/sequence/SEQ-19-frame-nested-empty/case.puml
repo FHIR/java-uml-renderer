@@ -1,0 +1,104 @@
+@startuml e1
+participant A
+participant B
+loop level 1
+end
+@enduml
+
+@startuml e2
+participant A
+participant B
+loop level 1
+loop level 2
+end
+end
+@enduml
+
+@startuml e3
+participant A
+participant B
+loop level 1
+loop level 2
+loop level 3
+end
+end
+end
+@enduml
+
+@startuml e4
+participant A
+participant B
+loop level 1
+loop level 2
+loop level 3
+loop level 4
+end
+end
+end
+end
+@enduml
+
+@startuml m1
+participant A
+participant B
+loop level 1
+A -> B: m
+end
+@enduml
+
+@startuml m2
+participant A
+participant B
+loop level 1
+loop level 2
+A -> B: m
+end
+end
+@enduml
+
+@startuml m3
+participant A
+participant B
+loop level 1
+loop level 2
+loop level 3
+A -> B: m
+end
+end
+end
+@enduml
+
+@startuml x3
+participant A
+participant B
+loop 1
+loop 2
+loop 3
+end
+end
+end
+B -> A: after
+@enduml
+
+@startuml x4
+loop 1
+loop 2
+loop 3
+end
+end
+end
+participant A
+participant B
+@enduml
+
+@startuml x5
+participant A
+participant B
+loop 1
+loop 2
+end
+loop 2b
+end
+end
+@enduml
+

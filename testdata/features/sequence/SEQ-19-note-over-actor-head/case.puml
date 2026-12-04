@@ -1,0 +1,171 @@
+@startuml a-actor
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+@enduml
+
+@startuml a-part
+participant "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+@enduml
+
+@startuml a-actor-nomsg
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+note over ehr,ris
+  short
+end note
+end
+@enduml
+
+@startuml a-actor-3
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+participant "Modality Worklist\nManager" as mwl
+group g
+ehr -> ris: m
+note over ehr,mwl
+  short
+end note
+end
+@enduml
+
+@startuml a-actor-short
+actor ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+@enduml
+
+@startuml a-part-short
+participant ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+@enduml
+
+@startuml a-actor-wide
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  a very wide note text line that is longer than the heads are apart from each other ok a very wide note text line that is longer than the heads are apart from each other ok a very wide note text line that is longer than the heads are apart from each other ok a very wide note text line that is longer than the heads are apart from each other ok a very wide note text line that is longer than the heads are apart from each other ok 
+end note
+end
+@enduml
+
+@startuml a-actor-out
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ris -> ris: m
+note over ris
+  short
+end note
+end
+@enduml
+
+@startuml p-actor
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+
+@startuml p-part
+participant "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+
+@startuml p-actor-short
+actor ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+
+@startuml p-part-short
+participant ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  short
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+
+@startuml p-actor-nomsg
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+note over ehr,ris
+  short
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+
+@startuml p-actor-text
+actor "EHR / EMR\n(Order Placer / COW Placer)" as ehr
+participant "RIS\n(DSS / Order Filler / COW Fulfiller)" as ris
+group g
+ehr -> ris: m
+note over ehr,ris
+  wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes wide text over the first two lanes 
+end note
+end
+note left of ehr
+  a note left of the first lane that is rather wide indeed
+end note
+@enduml
+

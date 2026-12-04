@@ -1,0 +1,90 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "dc0e338d8934bc35c061baf22e32a99cf23f178761c57242d146d4e8244cd472",
+  "expanded_sha256": "1c8ce941831fec35091ea9a75046a22691e8b43fb9d9390cd9af06cfd29d1e59",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-actor-3.svg",
+      "bytes": 5876,
+      "sha256": "45fe268c36c7437d164f450518cba793542ca4865c7c2f1d532b4cc54ad4a51d"
+    },
+    {
+      "name": "a-actor-nomsg.svg",
+      "bytes": 4112,
+      "sha256": "168e7f47b5b22a570c64042497fb185231f48f8d8cf8fff839527db4fb11aee9"
+    },
+    {
+      "name": "a-actor-out.svg",
+      "bytes": 4818,
+      "sha256": "90dd36f1a32c531a9728bc0f4b17252e00a1f39dace4dcd275381a1cb0e38d83"
+    },
+    {
+      "name": "a-actor-short.svg",
+      "bytes": 4273,
+      "sha256": "c632ec0bb0cfb1c165fba000b46d0ccc3f2fbdc54a8b99c8c8710f555cfebe5b"
+    },
+    {
+      "name": "a-actor-wide.svg",
+      "bytes": 5030,
+      "sha256": "b26a1aaecbd40cb5b440850e65dfa892eeed21ab49d153d0939664212a61f81d"
+    },
+    {
+      "name": "a-actor.svg",
+      "bytes": 4549,
+      "sha256": "35edac1796d186d94d3edbce3854d270f6c089a54cf85ac04795dbdff0c84ba5"
+    },
+    {
+      "name": "a-part-short.svg",
+      "bytes": 3967,
+      "sha256": "bc314c5b7c190bc584ccc4c4afc5c7215d8cf901815a107cdcdff392e9a6e7fa"
+    },
+    {
+      "name": "a-part.svg",
+      "bytes": 4224,
+      "sha256": "f42677395d2009502519fc5ab401de28c3c5f38a82b3fe5f1516a3fb071cabc3"
+    },
+    {
+      "name": "p-actor-nomsg.svg",
+      "bytes": 4593,
+      "sha256": "c1e00c238ae3e5cafcaf03a2ac1aa890754c0a52ff357da977da2ca3aaa41cbe"
+    },
+    {
+      "name": "p-actor-short.svg",
+      "bytes": 4776,
+      "sha256": "b213fd1a7d450b812f30c81989f89be418d07a2b0dbad2146d9b567bbf171106"
+    },
+    {
+      "name": "p-actor-text.svg",
+      "bytes": 5297,
+      "sha256": "bed902430262c01baf5447f8dd526c77e8bc722a91cf55b20f5ef48b4ea632c3"
+    },
+    {
+      "name": "p-actor.svg",
+      "bytes": 5029,
+      "sha256": "b1e1fcd8c02eeb87779a0850add7e353da82981c99f96c393f72c7fc34395a71"
+    },
+    {
+      "name": "p-part-short.svg",
+      "bytes": 4467,
+      "sha256": "a0b14bac04c3a33a4b27f8f521a13069e0216df40d6f35a9f99c5d2c84bf6ef7"
+    },
+    {
+      "name": "p-part.svg",
+      "bytes": 4706,
+      "sha256": "8260d0efdef9280da63f5f020e3514a8fa33548d9481208a7171301e53843a0e"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.0
+}

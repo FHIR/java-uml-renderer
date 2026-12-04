@@ -1,0 +1,230 @@
+@startuml n-left
+participant MA
+Provider -> Payer: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-right
+participant MA
+Provider -> Payer: m
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left2
+participant MA
+Provider <-> Payer: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left3
+participant MA
+Provider <- Payer: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left-nopart
+Provider -> Payer: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-right-nopart
+Provider -> Payer: m
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left-short
+participant MA
+Provider -> Payer: m
+note left: x
+@enduml
+
+@startuml n-left-of
+participant MA
+Provider -> Payer: m
+note left of Provider: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left-self
+participant MA
+Provider -> Provider: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml n-left-ml
+participant MA
+Provider -> Payer: m
+note left
+a note text that is rather wide for the lanes
+second line
+end note
+@enduml
+
+@startuml r-self
+participant A
+participant B
+participant C
+B -> B: self
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-rl
+participant A
+participant B
+participant C
+C -> B: m
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-lr
+participant A
+participant B
+participant C
+B -> C: m
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-after-end
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+end
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-after-end2
+participant A
+participant B
+participant C
+loop x
+C -> B: m
+end
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-self-first
+participant A
+participant B
+participant C
+A -> A: self
+note right: a note text that is rather wide for the lanes
+B -> C: m
+@enduml
+
+@startuml r-ret
+participant A
+participant B
+participant C
+B -> C: m
+C --> B: ret
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml l-after-end
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+end
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml l-rl
+participant A
+participant B
+participant C
+C -> B: m
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml l-self
+participant A
+participant B
+participant C
+B -> B: self
+note left: a note text that is rather wide for the lanes
+@enduml
+
+@startuml r-self-last
+participant A
+participant B
+participant C
+A -> B: x
+C -> C: self
+note right: a note text that is rather wide for the lanes
+@enduml
+
+@startuml f-short
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+end
+note right: hi
+@enduml
+
+@startuml f-long-label
+participant A
+participant B
+participant C
+loop x
+B -> C: a rather long message label here
+end
+note right: hi
+@enduml
+
+@startuml f-nested
+participant A
+participant B
+participant C
+loop x
+alt y
+B -> C: m
+end
+end
+note right: hi
+@enduml
+
+@startuml f-lshort
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+end
+note left: hi
+@enduml
+
+@startuml f-nonote-wide
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+end
+note over A: this note is rather wide for the lane to hold ok
+@enduml
+
+@startuml f-inside
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+note right: hi
+end
+@enduml
+
+@startuml f-inside-wide
+participant A
+participant B
+participant C
+loop x
+B -> C: m
+note right: a note text that is rather wide for the lanes
+end
+@enduml
+

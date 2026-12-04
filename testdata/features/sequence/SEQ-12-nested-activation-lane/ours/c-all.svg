@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:806px;height:740px;background:#FFF;" width="806px" height="740px" viewBox="0 0 806 740" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="Source" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>Source</title>
+<rect x="36.264" y="41.488" width="8" height="656.59" fill="#000" fill-opacity="0"/>
+<line x1="39.764" y1="41.488" x2="39.764" y2="698.078" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="HIE" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>Health Information Exchange</title>
+<rect x="286.062" y="41.488" width="8" height="656.59" fill="#000" fill-opacity="0"/>
+<line x1="289.562" y1="41.488" x2="289.562" y2="698.078" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Destination" data-entity-uid="part3" id="part3-lifeline" data-source-line="3">
+<g>
+<title>Destination</title>
+<rect x="523.124" y="41.488" width="8" height="656.59" fill="#000" fill-opacity="0"/>
+<line x1="526.624" y1="41.488" x2="526.624" y2="698.078" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="Source" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="10" y="10" width="59.527" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="30.535" fill="#000" font-size="14" textLength="45.527">Source</text>
+</g>
+<g class="participant participant-head" data-qualified-name="HIE" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="183.96" y="10" width="211.203" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="190.96" y="30.535" fill="#000" font-size="14" textLength="197.203">Health Information Exchange</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Destination" data-entity-uid="part3" id="part3-head" data-source-line="3">
+<rect x="480.775" y="10" width="91.697" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="487.775" y="30.535" fill="#000" font-size="14" textLength="77.697">Destination</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Source" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="10" y="698.078" width="59.527" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="718.613" fill="#000" font-size="14" textLength="45.527">Source</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="HIE" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="183.96" y="698.078" width="211.203" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="190.96" y="718.613" fill="#000" font-size="14" textLength="197.203">Health Information Exchange</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Destination" data-entity-uid="part3" id="part3-tail" data-source-line="3">
+<rect x="480.775" y="698.078" width="91.697" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="487.775" y="718.613" fill="#000" font-size="14" textLength="77.697">Destination</text>
+</g>
+<g>
+<title></title>
+<rect x="526.624" y="354.283" width="10" height="58.621" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g>
+<title></title>
+<rect x="526.624" y="565.146" width="10" height="87.932" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g>
+<title></title>
+<rect x="34.764" y="49.488" width="10" height="648.59" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g>
+<title></title>
+<rect x="284.562" y="49.488" width="10" height="648.59" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g>
+<title></title>
+<rect x="521.624" y="49.488" width="10" height="648.59" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<path d="M23.764,53.488 L217.711,53.488 L217.711,60.799 L207.711,70.799 L23.764,70.799 L23.764,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="23.764" y="53.488" width="371.15" height="198.863" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="38.764" y="67.058" fill="#000" font-size="13" textLength="148.948" font-weight="700">Patient Discovery (PD)</text>
+<g>
+<title></title>
+<path d="M205.21,85.799 L205.21,110.799 L373.21,110.799 L373.21,95.799 L363.21,85.799 L205.21,85.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M363.21,85.799 L363.21,95.799 L373.21,95.799 L363.21,85.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="211.21" y="103.367" fill="#000" font-size="13" textLength="147.704">XCPD, PDQ*, PIX*, PMIR</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="11">
+<polygon points="272.562,133.42,282.562,137.42,272.562,141.42,276.562,137.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.764" y1="137.42" x2="278.562" y2="137.42" style="stroke:#181818;stroke-width:1;"/>
+<text x="51.764" y="132.678" fill="#000" font-size="13" font-weight="700">1</text>
+<text x="64.339" y="132.678" fill="#000" font-size="13" textLength="208.222">Patient Lookup by Demographics</text>
+</g>
+<g>
+<title></title>
+<path d="M49.764,150.42 L49.764,175.42 L292.764,175.42 L292.764,160.42 L282.764,150.42 L49.764,150.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M282.764,150.42 L282.764,160.42 L292.764,160.42 L282.764,150.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="55.764" y="167.988" fill="#000" font-size="13" textLength="222.6">Provide whatever details are known</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="13">
+<polygon points="55.764,198.041,45.764,202.041,55.764,206.041,51.764,202.041" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="49.764" y1="202.041" x2="283.562" y2="202.041" style="stroke:#181818;stroke-width:1;"/>
+<text x="61.764" y="197.299" fill="#000" font-size="13" font-weight="700">2</text>
+<text x="74.339" y="197.299" fill="#000" font-size="13" textLength="157.974">Here are closest matches</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg3" data-source-line="14">
+<line x1="44.764" y1="231.352" x2="86.764" y2="231.352" style="stroke:#181818;stroke-width:1;"/>
+<line x1="86.764" y1="231.352" x2="86.764" y2="244.352" style="stroke:#181818;stroke-width:1;"/>
+<line x1="45.764" y1="244.352" x2="86.764" y2="244.352" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="55.764,240.352,45.764,244.352,55.764,248.352,51.764,244.352" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="51.764" y="226.61" fill="#000" font-size="13" font-weight="700">3</text>
+<text x="64.339" y="226.61" fill="#000" font-size="13" textLength="186.069">Review results for best match</text>
+</g>
+<path d="M23.764,270.352 L273.304,270.352 L273.304,277.662 L263.304,287.662 L23.764,287.662 L23.764,270.352" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="23.764" y="270.352" width="754.398" height="163.553" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="38.764" y="283.922" fill="#000" font-size="13" textLength="204.541" font-weight="700">Alternative 1.1: Point-to-Point</text>
+<g>
+<title></title>
+<path d="M107.748,302.662 L107.748,327.662 L470.748,327.662 L470.748,312.662 L460.748,302.662 L107.748,302.662" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M460.748,302.662 L460.748,312.662 L470.748,312.662 L460.748,302.662" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="113.748" y="320.23" fill="#000" font-size="13" textLength="342.627">MHD, XDR, XDM/e-mail (aka Direct Project), and 360X</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part3" id="msg4" data-source-line="18">
+<polygon points="514.624,350.283,524.624,354.283,514.624,358.283,518.624,354.283" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.764" y1="354.283" x2="520.624" y2="354.283" style="stroke:#181818;stroke-width:1;"/>
+<text x="51.764" y="349.541" fill="#000" font-size="13" font-weight="700">4</text>
+<text x="64.339" y="349.541" fill="#000" font-size="13" textLength="190.487">Push document to Destination</text>
+</g>
+<g class="message" data-entity-1="part3" data-entity-2="part1" id="msg5" data-source-line="20">
+<polygon points="55.764,379.594,45.764,383.594,55.764,387.594,51.764,383.594" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="49.764" y1="383.594" x2="525.624" y2="383.594" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="61.764" y="378.852" fill="#000" font-size="13" font-weight="700">5</text>
+<text x="74.339" y="378.852" fill="#000" font-size="13" textLength="48.883">Success</text>
+</g>
+<g class="message" data-entity-1="part3" data-entity-2="part3" id="msg6" data-source-line="21">
+<line x1="536.624" y1="412.904" x2="578.624" y2="412.904" style="stroke:#181818;stroke-width:1;"/>
+<line x1="578.624" y1="412.904" x2="578.624" y2="425.904" style="stroke:#181818;stroke-width:1;"/>
+<line x1="531.624" y1="425.904" x2="578.624" y2="425.904" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="541.624,421.904,531.624,425.904,541.624,429.904,537.624,425.904" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="543.624" y="408.162" fill="#000" font-size="13" font-weight="700">6</text>
+<text x="556.2" y="408.162" fill="#000" font-size="13" textLength="205.962">Utilize document to treat patient</text>
+</g>
+<path d="M23.764,451.904 L299.945,451.904 L299.945,459.215 L289.945,469.215 L23.764,469.215 L23.764,451.904" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="23.764" y="451.904" width="762.974" height="222.174" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="38.764" y="465.474" fill="#000" font-size="13" textLength="231.182" font-weight="700">Alternative 1.2: HIE mediated Push</text>
+<g>
+<title></title>
+<path d="M211.227,484.215 L211.227,509.215 L367.227,509.215 L367.227,494.215 L357.227,484.215 L211.227,484.215" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M357.227,484.215 L357.227,494.215 L367.227,494.215 L357.227,484.215" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="217.227" y="501.783" fill="#000" font-size="13" textLength="135.668">MHD, XDR, and XCDR</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg7" data-source-line="26">
+<polygon points="272.562,531.836,282.562,535.836,272.562,539.836,276.562,535.836" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.764" y1="535.836" x2="278.562" y2="535.836" style="stroke:#181818;stroke-width:1;"/>
+<text x="51.764" y="531.094" fill="#000" font-size="13" font-weight="700">7</text>
+<text x="64.339" y="531.094" fill="#000" font-size="13" textLength="190.487">Push document to Destination</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part3" id="msg8" data-source-line="27">
+<polygon points="514.624,561.146,524.624,565.146,514.624,569.146,518.624,565.146" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="294.562" y1="565.146" x2="520.624" y2="565.146" style="stroke:#181818;stroke-width:1;"/>
+<text x="301.562" y="560.404" fill="#000" font-size="13" font-weight="700">8</text>
+<text x="314.137" y="560.404" fill="#000" font-size="13" textLength="190.487">Push document to Destination</text>
+</g>
+<g class="message" data-entity-1="part3" data-entity-2="part2" id="msg9" data-source-line="29">
+<polygon points="305.562,590.457,295.562,594.457,305.562,598.457,301.562,594.457" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="299.562" y1="594.457" x2="525.624" y2="594.457" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="311.562" y="589.715" fill="#000" font-size="13" font-weight="700">9</text>
+<text x="324.137" y="589.715" fill="#000" font-size="13" textLength="48.883">Success</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg10" data-source-line="30">
+<polygon points="55.764,619.768,45.764,623.768,55.764,627.768,51.764,623.768" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="49.764" y1="623.768" x2="283.562" y2="623.768" style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+<text x="61.764" y="619.026" fill="#000" font-size="13" textLength="17.151" font-weight="700">10</text>
+<text x="82.915" y="619.026" fill="#000" font-size="13" textLength="48.883">Success</text>
+</g>
+<g class="message" data-entity-1="part3" data-entity-2="part3" id="msg11" data-source-line="31">
+<line x1="536.624" y1="653.078" x2="578.624" y2="653.078" style="stroke:#181818;stroke-width:1;"/>
+<line x1="578.624" y1="653.078" x2="578.624" y2="666.078" style="stroke:#181818;stroke-width:1;"/>
+<line x1="531.624" y1="666.078" x2="578.624" y2="666.078" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="541.624,662.078,531.624,666.078,541.624,670.078,537.624,666.078" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="543.624" y="648.336" fill="#000" font-size="13" textLength="17.151" font-weight="700">11</text>
+<text x="564.775" y="648.336" fill="#000" font-size="13" textLength="205.962">Utilize document to treat patient</text>
+</g>
+</g>
+</svg>

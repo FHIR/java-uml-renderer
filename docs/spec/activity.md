@@ -565,3 +565,75 @@ A 118.27 (86.2 wide), B 196.39, hexagon 157.33, start 93.74. Not fitted; a strai
 - `tewhatuora fhir-sdhr` (three files): fork and repeat rank gaps 9.5 larger than ours and 15 more before an action with a `#Color` prefix; no probe case, so no rule.
 - `pacio-adi structure` (JSON, first object 45.25 lower than ours), `cgm flow` (`scale`), `sf-activity` (swimlane banner), `subscription-backport workflow-overview` (an unknown block starting
   with `Padding`): data-family and banner rules, not activity; see `data.md` and decision 1343.
+
+## 19. Round 11: what the activity probes showed and what stays open (decision 1351)
+
+Spec session on the oracle. Activity stands at 25 of 42 (T2, rule-based family). The aim was to turn the open causes of 16d and decision 1344 into rules. **No new rule is pinned in this
+round**; four causes now have probe data that bounds them, and none of the 17 failing files is expected to move on the data below. The numbers are stored (`official/`) so the next
+attempt can start from them. Honest reading (D15): the four causes behave like a global placement (a lane position depends on widths that are not neighbours), not like a local gap rule.
+
+### 19.1 `if` with two `elseif` and an `else`: the last lane depends on the else width (`ACT-03-elseif-three-else`)
+
+`e-base`: `if (C?)` / `elseif (A really quite long condition text here?)` / `elseif (C?)` with a long action / `else (x)` with `:E;`. Lanes of the chain: hexagons at 49.0 and 208.8 and a
+chain axis at 231.6, last lane (the third branch) at **480.4**. Changing only the **else action width** `E` moves only the last lane:
+
+| else action width (`w-0` to `w-7`, `e-*`) | 26.5 | 33.01 | 39.51 | 46.02 | 52.52 |
+|-|-|-|-|-|-|
+| last lane x | 480.4 | 478.9 | 475.65 | 472.4 | 470.52 |
+
+Steps of -1.5, -3.25, -3.25, -1.88 for +6.5 of width each: **not a straight line**, so it is not one `max(...)` of two terms; the first two lanes do not move. A missing else label
+(`e-none`) gives the same 480.4 as `e-base`; `w-3` and `w-7` (wider else actions) and `e-wide` give 470.52, the smallest value seen. Corpus
+`3-way-focusing` needs +10 on one lane; no probe value reproduces +10 from the else width alone, so the cause is **not derivable** with these probes (the lane looks pulled left by the else width and saturating at 470.52, which suggests a global fit; not shown).
+
+### 19.2 A nested `if` in **both** branches (`ACT-03-nested-if-else-rows`, `v-a` to `v-m`, `s-a` to `s-d`)
+
+`v-a` / `v-b`: the then branch and the else branch each hold the same inner `if (D?)`: inner diamonds at 64.34 and 202.34 (138 apart; each inner `if` has its action boxes 68 apart, at 30.34 and 98.34, 168.34 and 236.34) and the outer
+diamond at 133.34, i.e. **at the midpoint of the two inner diamonds**. An extra action before the inner `if` in the else branch (`v-a` against `v-b`) changes **no lane**, only the
+rows below. `s-a` to `s-d` vary the inner `if` in one branch only: the outer diamond then sits at the midpoint of the two inner lanes as well (`s-a`: 116.6 for lanes 68.13 and 165.08).
+This agrees with the rule in 16d (outer axis = midpoint of the first and else lanes). The probes were not reduced further: how the else lane of a nested `if` inside an `else` is derived
+(the case `flowchart-debugging` and `MII-PRO` need) is **not** established by `v-*`. The corpus files with an action before the nested `if` and one lane 8 further right
+(`routing-mdm-t02` of decision 1344) are not explained: no probe in `v-*` reproduces an 8 offset. **Partial.**
+
+### 19.3 `switch` inside a `then` branch, and the else lane (`ACT-04-switch-in-if-gap`, `w-00` to `w-08`)
+
+Outer diamond centre `O`, switch diamond centre `Sw` (from the stored output; the else action is `E` or a long text):
+
+| probe | what is long | canvas W | `Sw` | `O` | `O - Sw` |
+|-|-|-|-|-|-|
+| `w-00` | nothing | 191 | 69.14 | 112.86 | 43.72 |
+| `w-01` | 2nd case label | 307 | 69.14 | 176.5 | 107.36 |
+| `w-02` | 2nd case action | 307 | 127.46 | 205.69 | 78.23 |
+| `w-03` | 2nd label and 2nd action | 362 | 149.16 | 238.24 | 89.08 |
+| `w-04` | 1st case label | 286 | 116.88 | 184.82 | 67.94 |
+| `w-05` | 1st case action | 315 | 136.77 | 214.66 | 77.89 |
+| `w-06` | else action | 356 | 69.14 | 154.02 | 84.88 |
+| `w-07` | else action and 2nd label | 483 | 69.14 | 217.66 | 148.52 |
+| `w-08` | else action and 2nd action | 483 | 127.46 | 246.85 | 119.39 |
+
+Observed only: a long second-case label or action grows `O` (`w-01`: `O` +63.64 for a label 58 wider than `c2`), a long first-case label or action grows `Sw` (`w-04`, `w-05`),
+a long else action grows `O` without moving `Sw` (`w-06`, `w-07`). No closed form was fitted; routing-oru-r01 and routing-mdm-t02 are two of the 17 files that have this shape. **Partial** (data only).
+
+### 19.4 `if` with an empty branch body (`UC_eMed`) and the +15 row gap
+
+- An `if` whose then or else body is empty (`UC_eMed`): in the oracle the branch label sits left of the arrow tip and the merge diamond is 16 below the decision (measured in the
+  reduction of the corpus file; no stored probe case). Not fitted into a rule.
+- Rank gaps of +15 over ours (and +9.5 for a fork in tewhatuora, decision 1344) appear in the failing files when a block follows a branch (tewhatuora x3, `Condition-flow-Patient`,
+  `davinci` x2). The cases of this round did not isolate the offset, and it is not a constant over the reductions. **Not derivable.**
+
+### 19.5 Swimlane switch inside a `split` branch (`ACT-08-split-lanes-in-branches`, `p1` to `p5`)
+
+`p1`: `split` with `|Server|` before the first branch and `|Client|` in the second (`kill` ends); `p2` to `p5` move the lane statement across the `split`/`split again` boundary and add
+actions. The probes are stored with official output (lane widths of `p4`, `p5`, the shapes of `sf-activity` and `workflow-overview`, are in the SVGs); no rule was isolated. **Not derivable**; no corpus file is expected to move.
+
+### 19.6 What stays out of reach
+
+| cause | files | status |
+|-|-|-|
+| the plain-theme title offset (title 5 higher in the oracle, content 15.8 lower under `!theme plain`) | the plain-theme files of 16d | **not derivable** (one probe family, two differences with unknown shared cause) |
+| `dsa_breach` (`elseif ()` with an empty condition label, `if` / `elseif` / `else` with the chain and a trailing `stop`): start circle and rows below the chain | `dsa_breach` | **not derivable** (the pass-one else axis rule of 16d; the lanes are exact) |
+| the three-branch `elseif` +10 (19.1) | `3-way-focusing` | **not derivable** |
+| the nested-if sevens (`cgm`, `routing-mdm-t02`, `routing-oru-r01`, `davinci` x2, `Condition-flow-Patient`, `UC_eMed`) | 7 | **partial** (19.2, 19.3, 19.4) |
+| `tewhatuora` x3, `pacio-adi structure`, `workflow-overview`, `sf-activity`, `cgm` (`scale`), `workflow-basic` | 7 | not probed beyond 19.4 and 19.5; the data-family and banner causes belong to `data.md` |
+
+Expected activity files gained by the next implementation session from this round: **0 with confidence**; 19.2 and 19.3 may each move a file once the nested placement is
+implemented, but neither has a fitted number.
