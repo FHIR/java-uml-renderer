@@ -53,7 +53,7 @@ Date: 2026-12-03. Work package: WP-5.6, implementation session (the `archimate` 
 
 ## Not done, and why
 
-- **Material** (`<material/...>`): an error issue, "not supported yet"; the three `litlfred/smart-trust` files and their three WHO
+- **Material** (`<material/...>`): an error issue, "not supported yet" (done later: [decision 1355](1355-material-implementation.md)); the three `litlfred/smart-trust` files and their three WHO
   duplicates stay T0 failures until the owner decides on the icon source (1313 item 7).
 - **C4**: the error named in the spec; `tewhatuora/fhir-sdhr` stays a T0 pass.
 - **Arrow words** of the relationship macros that the description parser does not know: `@-->>` (assignment), `--\\` (association

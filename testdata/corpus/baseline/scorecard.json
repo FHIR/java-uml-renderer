@@ -15778,25 +15778,23 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": -1,
+      "level": 3,
       "rendered": true,
-      "t0": false,
-      "t0Reason": "outcome: official ok, ours error",
-      "t1": false,
-      "t2": false,
-      "t3": false
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
     },
     "litlfred/smart-trust/input/images-source/business_rule_validation.plantuml": {
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": -1,
+      "level": 3,
       "rendered": true,
-      "t0": false,
-      "t0Reason": "outcome: official ok, ours error",
-      "t1": false,
-      "t2": false,
-      "t3": false
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
     },
     "litlfred/smart-trust/input/images-source/dsa_breach.plantuml": {
       "diagramType": "ACTIVITY",
@@ -15846,13 +15844,12 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": -1,
+      "level": 3,
       "rendered": true,
-      "t0": false,
-      "t0Reason": "outcome: official ok, ours error",
-      "t1": false,
-      "t2": false,
-      "t3": false
+      "t0": true,
+      "t1": true,
+      "t2": true,
+      "t3": true
     },
     "litlfred/smart-trust/input/images-source/verify_vdhc.plantuml": {
       "diagramType": "SEQUENCE",
@@ -18711,9 +18708,9 @@
   "totals": {
     "cases": 1699,
     "rendered": 1658,
-    "t0": 1696,
-    "t1": 1685,
-    "t2": 1568,
-    "t3": 1696
+    "t0": 1699,
+    "t1": 1688,
+    "t2": 1571,
+    "t3": 1699
   }
 }

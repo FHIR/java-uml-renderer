@@ -285,7 +285,7 @@ picture equals the oracle's. Two rasterisers:
 ## 8. Cases added by this spec
 
 All under `testdata/features/preproc/`, each with `official/` (the PNG icons in the stored SVG are the oracle's drawings). They fail T0
-today with the "not supported yet" error, like the existing material cases; none has an expected expansion file or `ours/`.
+at the time of the spec with the "not supported yet" error, like the existing material cases; none has an expected expansion file. Since [decision 1355](../decisions/1355-material-implementation.md) they pass, and the cases that render have `ours/` snapshots.
 
 | Case | Shows |
 |---|---|
