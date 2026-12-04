@@ -92,6 +92,8 @@ final class SequenceLayout {
   private boolean autoActivate;
   /** Bottom of the frame closed since the last message, or NaN (a close after it no longer follows the message). */
   private double lastFrameEndY = Double.NaN;
+  /** The frame whose closing `end` is the previous item, or null (a following `note left:` binds to it). */
+  private Placed.Frame lastEndedFrame;
   /** Where a deactivation lands when a ref or frame ended after the last message, or NaN. */
   private double afterFrameBarY = Double.NaN;
   /** A frame opened after the last message, so an activation is no longer on that message's row. */
@@ -192,6 +194,10 @@ final class SequenceLayout {
     double leftNeed;
     /** A note over several lanes whose first named lane lies right of its last: only the text sets its width. */
     boolean reversed;
+    /** The frame this `note left:` / `note right:` follows: written after its closing `end`, it sits beside the frame. */
+    Placed.Frame bound;
+    /** The x the note is given once its frame is measured, or NaN. */
+    double fixedX = Double.NaN;
   }
 
   private static final class DividerSpec {
@@ -934,6 +940,7 @@ final class SequenceLayout {
     }
     lastMsgY = y;
     lastFrameEndY = Double.NaN;
+    lastEndedFrame = null;
     afterFrameBarY = Double.NaN;
     frameOpenedSinceMessage = false;
     rowBreak = false;
@@ -1427,6 +1434,11 @@ final class SequenceLayout {
     if (n == 0) {
       return;
     }
+    if (it.shortForm() && lastEndedFrame != null
+        && (it.position() == Item.NotePosition.LEFT || it.position() == Item.NotePosition.RIGHT)) {
+      ns.bound = lastEndedFrame;
+    }
+    lastEndedFrame = null;
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
     String raw = dedent(it.text());
     // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q); inside a table (rows on both
@@ -1476,9 +1488,15 @@ final class SequenceLayout {
       ns.selfMsg = lastMessage;
     }
     double yTop;
+    if (ns.bound != null) {
+      sameRow = false;
+    }
     boolean rowNote = it.sameRow() && !it.shortForm() && !it.legacySlash() && rowOpen && lastMessage != null
         && !Double.isNaN(lastMsgY) && Double.isNaN(lastNoteTop);
-    if (rowNote) {
+    if (ns.bound != null) {
+      // beside the frame, 5 below its top, and nothing below it moves (spec 21.6)
+      yTop = ns.bound.y1 + 5;
+    } else if (rowNote) {
       // an '&' note joins the row of the message before it and is centred on its shaft (decision 1323)
       rowNotes.add(ns);
       ns.sameRow = true;
@@ -1500,9 +1518,11 @@ final class SequenceLayout {
       yTop = cur + 13;
       cur = yTop + spacing - 3;
     }
-    lastNoteTop = yTop;
+    if (ns.bound == null) {
+      lastNoteTop = yTop;
+    }
     ns.y = yTop;
-    if (!rowNote) {
+    if (!rowNote && ns.bound == null) {
       boolean opens = !sameRow && !it.sameRow() && !it.shortForm() && lastMessage != null;
       rowOpen = opens;
       if (opens) {
@@ -1545,7 +1565,7 @@ final class SequenceLayout {
     // horizontal constraints
     double wExact = ns.tw + 20 + ((it.kind() == Item.NoteKind.NOTE || ns.asNote) ? 2 * pad : 0);
     switch (it.position()) {
-      case LEFT -> ns.leftNeed = ns.leftMin + wExact + 6;
+      case LEFT -> ns.leftNeed = ns.bound != null ? 0 : ns.leftMin + wExact + 6;
       case OVER -> {
         if (ns.i1 == ns.i2) {
           // a note over one participant that does not fit moves every lifeline right (decision 1323)
@@ -1563,6 +1583,38 @@ final class SequenceLayout {
   }
 
   private double lastNoteTop = Double.NaN;
+
+  /**
+   * A `note left:` after a closing `end` ends 6 left of its frame and may not start left of 18: the whole diagram moves
+   * right until it does not (spec 21.6). The frames are measured on the lanes as they stand with {@code shift} applied.
+   */
+  private double boundNoteShift(double[] x, double shift) {
+    boolean any = false;
+    for (NoteSpec ns : noteSpecs) {
+      any |= ns.bound != null && ns.item.position() == Item.NotePosition.LEFT;
+    }
+    if (!any) {
+      return 0;
+    }
+    for (int i = 0; i < n; i++) {
+      Placed.Head h = out.heads.get(i);
+      h.x = x[i] + shift;
+      h.left = h.x - h.width / 2;
+    }
+    List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
+    byDepth.sort((p, q) -> Integer.compare(q.level, p.level));
+    for (Placed.Frame f : byDepth) {
+      frameExtent(f);
+    }
+    double extra = 0;
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.bound != null && ns.item.position() == Item.NotePosition.LEFT) {
+        double w = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        extra = Math.max(extra, 18 + w + 6 - ns.bound.x1);
+      }
+    }
+    return extra;
+  }
 
   /**
    * How far right of the margin a note must start inside frames: the frame itself starts at x >= 13 and the note
@@ -1672,6 +1724,7 @@ final class SequenceLayout {
     }
     f.y2 = cur + 8;
     lastFrameEndY = f.y2;
+    lastEndedFrame = f;
     rowBreak = true;
     rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     cur = f.y2 + 6;
@@ -2049,17 +2102,8 @@ final class SequenceLayout {
           fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
         }
         x[i] = Math.max(Math.max(base, minX[i]), fl);
-        if (i > 0) {
-          // a short-form note left of the second participant starts 30 after the previous lifeline (evidence: corpus
-          // smp-ig, fhir-cow-ig); one written 'left of X' takes no room from it, nor does one beside a wide first head
-          // (150 or more; corpus davinci-epdx bulk-p2p-exchange, gravitate-health wf-list-full)
-          for (NoteSpec ns : noteSpecs) {
-            if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 == i && i == 1 && ns.item.shortForm()
-                && out.heads.get(0).width < 150) {
-              x[i] = Math.max(x[i], x[i - 1] + 36 + ns.tw + 20);
-            }
-          }
-        }
+        // a 'note left:' written without 'of' never pushes a lane right of an earlier one: it moves the whole diagram
+        // (the leftNeed shift below; spec 21.6)
       }
       boolean changed = false;
       // a note beside or over one lane in a frame, not at the first lane: the frame, 21 left of the note, keeps 9 + 25
@@ -2173,6 +2217,7 @@ final class SequenceLayout {
         shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
       }
     }
+    shift += boundNoteShift(x, shift);
     for (int i = 0; i < n; i++) {
       x[i] += shift;
       Placed.Head h = out.heads.get(i);
@@ -2398,9 +2443,15 @@ final class SequenceLayout {
       Placed.Note pn = placeNote(ns);
       out.notes.add(pn);
       double right = pn.x() + pn.width();
+      if (ns.bound != null) {
+        continue; // placed beside its frame below
+      }
       maxX = Math.max(maxX, right + 6 - 0.5);
       if (ns.item.position() == Item.NotePosition.RIGHT) {
-        maxX = Math.max(maxX, right + 5.5);
+        // the canvas ends 16 past the note's exact width (not the width the shape is drawn with, which is rounded up),
+        // 25.2 past one that follows a frame (the oracle's margin lies in (15.915, 16.17]; spec 21.6)
+        double exact = pn.x() + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        maxX = Math.max(maxX, Math.min(right, exact) + 6);
       }
     }
     // refs
@@ -2428,6 +2479,18 @@ final class SequenceLayout {
     for (Placed.Frame f : byDepth) {
       frameExtent(f);
       maxX = Math.max(maxX, f.x2 + 9);
+    }
+    for (int k = 0; k < noteSpecs.size(); k++) {
+      NoteSpec ns = noteSpecs.get(k);
+      if (ns.bound == null) {
+        continue;
+      }
+      // a note after a closing end sits 5 right of the frame, or ends 6 left of it; the canvas is 25.2 past it
+      boolean right = ns.item.position() == Item.NotePosition.RIGHT;
+      ns.fixedX = right ? ns.bound.x2 + 5 : ns.bound.x1 - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+      Placed.Note pn = placeNote(ns);
+      out.notes.set(k, pn);
+      maxX = Math.max(maxX, pn.x() + pn.width() + (right ? 15.2 : 0));
     }
     // dividers and delays
     for (Placed.AnchorSpan sp : out.anchorSpans) {
@@ -3144,6 +3207,9 @@ final class SequenceLayout {
   }
 
   private double noteX(NoteSpec ns, boolean widen) {
+    if (!Double.isNaN(ns.fixedX)) {
+      return ns.fixedX;
+    }
     Placed.Head h1 = out.heads.get(ns.i1);
     Placed.Head h2 = out.heads.get(ns.i2);
     double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);

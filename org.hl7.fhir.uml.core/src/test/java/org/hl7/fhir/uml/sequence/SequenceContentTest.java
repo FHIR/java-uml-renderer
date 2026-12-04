@@ -97,12 +97,15 @@ class SequenceContentTest {
   }
 
   @Test
-  void aShortLeftNoteKeepsThirtyPixelsFromTheLifelineBefore() {
+  void aShortLeftNoteMovesTheWholeDiagramInsteadOfPushingALane() {
+    // `note left:` without `of` starts at 15 and never pushes a lane right of an earlier one (spec sequence 21.6)
     String s = svg("A -> B : x\nB -> C : y\nnote left : a long note text here");
-    double lifelineA = attr(s, "line", "x1").get(0);
     Matcher m = Pattern.compile("<path d=\"M([-0-9.]+),").matcher(s);
     assertTrue(m.find());
-    assertEquals(30, Double.parseDouble(m.group(1)) - lifelineA, 0.01);
+    assertEquals(15, Double.parseDouble(m.group(1)), 0.01);
+    List<Double> lines = attr(s, "line", "x1");
+    List<Double> plain = attr(svg("A -> B : x\nB -> C : y"), "line", "x1");
+    assertEquals(plain.get(1) - plain.get(0), lines.get(1) - lines.get(0), 0.01);
   }
 
   @Test

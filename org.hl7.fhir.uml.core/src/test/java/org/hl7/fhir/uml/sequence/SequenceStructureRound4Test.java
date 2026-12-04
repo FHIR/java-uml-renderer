@@ -192,10 +192,14 @@ class SequenceStructureRound4Test {
   }
 
   @Test
-  void noteLeftWrittenWithAParticipantTakesNoRoomFromTheFirstLifeline() {
+  void noteLeftWithOrWithoutAParticipantTakesNoRoomFromTheFirstLifeline() {
     String body = "participant A\nparticipant B\nparticipant C\nA -> B : x\nB -> C : y\nnote left of B : a rather long note text that is wider than the gap";
-    List<Double> xs = lifelineXs(svg(body));
-    List<Double> xsShort = lifelineXs(svg(body.replace("note left of B", "note left")));
-    assertTrue(xs.get(1) - xs.get(0) < xsShort.get(1) - xsShort.get(0));
+    List<Double> plain = lifelineXs(svg("participant A\nparticipant B\nparticipant C\nA -> B : x\nB -> C : y"));
+    for (String text : new String[] {body, body.replace("note left of B", "note left")}) {
+      List<Double> xs = lifelineXs(svg(text));
+      // the note moves every lane right (spec sequence 19.4, 21.6); the gap between two lanes stays as it is
+      assertEquals(plain.get(1) - plain.get(0), xs.get(1) - xs.get(0), 0.01);
+      assertTrue(xs.get(0) > plain.get(0));
+    }
   }
 }
