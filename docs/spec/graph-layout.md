@@ -919,3 +919,26 @@ Measured against the stored corpus run (`testdata/corpus/official` against the c
 **Reachable from the 19 files:** 10 solid (fix 1); 0 to 2 more if fix 5 happens to settle the N1 group (6 files, which
 also need the crossing rule); 7 to 9 not reachable by note rules (referral-states needs routing, `authorization-model-nictiz`
 and `henvisningsmodel` are other causes).
+
+## 18. `scale N width` couples the font size to the natural width (T1 consequence, 2026-12-03)
+
+`scale N width` multiplies the whole drawing by N / natural width, text included, so a T1 text word is `size x N / natural`. Two
+layouts whose natural widths differ by 1 % give font sizes that differ by 1 % and fail T1 (the font size is part of the word
+identity, decision 0002); the canvas is not in T1. Every corpus file below is therefore "correct except for the layout
+width": the cause is not scaling, and not the link label font size of decision 1339 (which, apart from `overall-process`
+= library `arrow` style, description.md 15.2, is the same coupling).
+
+| File | Our natural width against the official | Remark |
+|---|---|---|
+| `davinci-pct/gfe_coordination` | 37 % wider | also the quote bug of description.md 15.4 |
+| `order-statuses` | 34 % wider | |
+| `sample` | 5 % narrower | |
+| `flow` | 3.3 % narrower | |
+| `fhir-sdhr` (the 2026-12-02 diagram) | 3.2 % | plus `%date('dd/MM/yyyy')`, which cannot match across days |
+| `microbiology-workflow` | 1.5 % | |
+| `2023genderharmony` | 1.3 % | plus blank-note-line NBSP and `hide "quoted"` (class.md 15.3, 15.6) |
+| `concept-mappings` | natural 730 under the `scale 800 width` target, official 1047 | scale up in ours, down in the official |
+
+These are layout matches of the graph engine (sections 16 and 17); none is fixed by a rule in this file. The files
+whose natural width is within 0.3 % of the official pass. Decision for the owners: whether to pursue them or list them in
+`exceptions.md`; see decision 1341.

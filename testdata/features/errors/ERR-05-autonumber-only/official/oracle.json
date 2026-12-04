@@ -1,0 +1,24 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "4e7785dcbc7f19f4c7de16c82f52efb9322498a3b610c5e02e0c293ea63d92c6",
+  "expanded_sha256": "f183eb218af5fb555f168fd88b1ecf7658ee0108e860b6cf1e50fffb93c2b71e",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 0.97
+}

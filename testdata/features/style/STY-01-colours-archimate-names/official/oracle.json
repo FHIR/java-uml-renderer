@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e1b36f6375bc9cca98e7f67855f3a70805bca5d7075010c7379daecfd9ff6397",
+  "expanded_sha256": "7d7f42b5cd6a4ca1345f7ef0d85a62231375eae74a1c8f634d21b07cf1dd7799",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-class-skinparam-names.svg",
+      "bytes": 8965,
+      "sha256": "80adcc4846635479711a32ac0fae720f659d68a341d37ad5ff3f191b972b5757"
+    },
+    {
+      "name": "b-class-hash-names-mixed-case.svg",
+      "bytes": 3585,
+      "sha256": "42aad1abe79233f32eea6954b54a8504aa0216500c5fd8b2fab575d73837d357"
+    },
+    {
+      "name": "c-description-names-all.svg",
+      "bytes": 1237,
+      "sha256": "f7f02d4e6a25a3998cdb3c8318179a66920f721914c227005ad7e52a83b9bbdb"
+    },
+    {
+      "name": "d-border-and-font-names.svg",
+      "bytes": 1785,
+      "sha256": "32ff8cd3f888b58fa9ef65f100c23ca884af0efb1f84b78f65ea088abb438417"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

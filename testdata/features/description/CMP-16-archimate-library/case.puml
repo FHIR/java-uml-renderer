@@ -1,0 +1,56 @@
+@startuml a-lib-then-keyword
+!include <archimate/Archimate>
+archimate #Business "A" <<business-actor>> as a
+@enduml
+@startuml b-lib-rectangle-stereotype
+!include <archimate/Archimate>
+rectangle "R" <<business-actor>> as r
+@enduml
+@startuml c-lib-plain-rectangle-and-package
+!include <archimate/Archimate>
+rectangle "Plain" as p
+package "Pkg" {
+  rectangle "Inner" as i
+}
+node "Nd" as n
+@enduml
+@startuml d-lib-cloud-folder-frame
+!include <archimate/Archimate>
+cloud {
+  rectangle "C1" as c1
+}
+folder "Fld" {
+  rectangle "F1" as f1
+}
+frame "Frm" {
+  rectangle "G1" as g1
+}
+@enduml
+@startuml e-keyword-two-line-label
+archimate #Application "Two\nLines" <<application-function>> as af
+@enduml
+@startuml f-lib-two-line-label
+!include <archimate/Archimate>
+Application_Function(af, "Two\nLines")
+@enduml
+@startuml g-keyword-wide-label
+archimate #Business "A rather long label here" <<business-process>> as bp
+@enduml
+@startuml h-lib-link-label
+!include <archimate/Archimate>
+Business_Event(e1, "E1")
+Business_Process(p1, "P1")
+Rel_Triggering(e1, p1, "one two three")
+@enduml
+@startuml i-lib-nested-in-grouping
+!include <archimate/Archimate>
+Grouping(g, "Grp") {
+  Business_Event(e2, "E2")
+}
+@enduml
+@startuml j-keyword-no-stereotype
+archimate #Business "Plain archimate" as pa
+@enduml
+@startuml k-keyword-unknown-stereotype
+archimate #Business "Unknown st" <<nonsense-thing>> as un
+@enduml

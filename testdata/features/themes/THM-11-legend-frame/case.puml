@@ -1,0 +1,77 @@
+@startuml a-default
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml b-vibrant
+!theme vibrant
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml c-plain
+!theme plain
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml d-toy
+!theme toy
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml e-spacelab
+!theme spacelab
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml f-backgroundcolor-white
+skinparam backgroundColor #FFFFFF
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml g-backgroundcolor-other
+skinparam backgroundColor #EEEEFF
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml h-roundcorner
+skinparam roundCorner 4
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml i-legendbackground
+skinparam legendBackgroundColor #FFFFCC
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml j-default-font
+skinparam defaultFontName Arial
+class A
+legend
+  LEG
+end legend
+@enduml
+@startuml k-allowmixing-component-uml2
+allowmixing
+skinparam componentStyle uml2
+class A
+legend
+  LEG
+end legend
+@enduml

@@ -1,0 +1,36 @@
+@startuml a-class-skinparam-names
+skinparam class {
+  BackgroundColor<<p>> PHYSICAL
+  BackgroundColor<<s>> STRATEGY
+  BackgroundColor<<i>> IMPLEMENTATION
+  BackgroundColor<<m>> MOTIVATION
+  BackgroundColor<<b>> BUSINESS
+  BackgroundColor<<a>> APPLICATION
+  BackgroundColor<<t>> TECHNOLOGY
+}
+class P <<p>>
+class S <<s>>
+class I <<i>>
+class M <<m>>
+class B <<b>>
+class A <<a>>
+class T <<t>>
+@enduml
+@startuml b-class-hash-names-mixed-case
+class P #Physical
+class S #strategy
+class I #IMPLEMENTATION
+@enduml
+@startuml c-description-names-all
+rectangle P #Physical
+rectangle S #Strategy
+rectangle I #Implementation
+@enduml
+@startuml d-border-and-font-names
+skinparam class {
+  BorderColor PHYSICAL
+  FontColor STRATEGY
+  HeaderBackgroundColor IMPLEMENTATION
+}
+class X
+@enduml

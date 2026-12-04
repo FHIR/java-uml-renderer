@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c3aafe0d861fa2950cb9c98251dccb2fa873bfe839b0304e8b5862ef370659af",
+  "expanded_sha256": "93e11eae0921cfeab8e2084f6271f39cd15d8898af77c9c9931dfb5d8b000fb7",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-dot-colours.svg",
+      "bytes": 4339,
+      "sha256": "4eb81b328fbaf9ad8d34167e2e14a8f6028a774bc8e7678557184c1e2870e895"
+    },
+    {
+      "name": "b-dot-in-package-and-order.svg",
+      "bytes": 5438,
+      "sha256": "97702a2ed90db9474e1a4098deda93836703418f1a0019b1d5308d8f04070dbe"
+    },
+    {
+      "name": "c-two-dots.svg",
+      "bytes": 6381,
+      "sha256": "9acd4c55650dc871ad92f70e99cb977880d9de904818be10927f267acd74130f"
+    },
+    {
+      "name": "d-dot-with-link-before.svg",
+      "bytes": 4554,
+      "sha256": "d478cdb6d029e3fe40270a81926eff96ef26a5e5b5f9f1dbac61bcaf04617e35"
+    },
+    {
+      "name": "e-dot-skinparam-arrow-thickness.svg",
+      "bytes": 4384,
+      "sha256": "80bd3ffb66be41ef8044fdc0812a48ad36ce53db86ee26042ff26d563d346425"
+    },
+    {
+      "name": "f-dot-ltr.svg",
+      "bytes": 4360,
+      "sha256": "41d34dd80789c821821985aa8001d81c05771e9a1eaae83fa394fa005d6affab"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.98
+}

@@ -1,0 +1,32 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c55d035cccb808181e6bab0c43989a952f98a0e1d651928a33e89e1b7f3f39a8",
+  "expanded_sha256": "be8e786abc965caff95f2410fd62d37d7daf86c8fea6336ae9d84509eae79af2",
+  "status": "error",
+  "images": [],
+  "errors": [
+    {
+      "line": 4,
+      "message": "PlantUML: No such element Bee Cee (Assumed diagram type: class)"
+    },
+    {
+      "line": 8,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 13,
+      "message": "PlantUML: No such element Zed (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 0.86
+}

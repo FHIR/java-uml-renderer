@@ -1,0 +1,73 @@
+@startuml a-empty-braced-linked
+package "P1" as p1 {
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml b-empty-braced-unlinked
+package "P1" as p1 {
+}
+class X
+@enduml
+@startuml c-empty-braced-linked-rectangle-style
+skinparam packageStyle rectangle
+package "P1" as p1 {
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml d-empty-braced-linked-colour
+package "P1" as p1 #lightblue {
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml e-empty-braced-linked-stereotype
+package "P1" as p1 <<Frame>> {
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml f-empty-braced-link-to-class
+package "P1" as p1 {
+}
+class X
+p1 --> X
+@enduml
+@startuml g-empty-braced-package-skinparam
+skinparam package {
+  BackgroundColor #FFEEEE
+  BorderColor red
+}
+package "P1" as p1 {
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml h-nonempty-linked-for-contrast
+package "P1" as p1 {
+  class K
+}
+package "P2" as p2 {
+}
+p1 --> p2
+@enduml
+@startuml i-empty-description-linked
+node "N1" as n1 {
+}
+node "N2" as n2 {
+}
+n1 --> n2
+@enduml
+@startuml j-empty-namespace-linked
+namespace "N1" as n1 {
+}
+namespace "N2" as n2 {
+}
+n1 --> n2
+@enduml

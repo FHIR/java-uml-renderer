@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "5bf79d81d060dfdc19111cd274b5add0e11d6b4a004372fd21d0732ca72e5142",
+  "expanded_sha256": "d501eb3c4fa3a4f92df3606f266b4a08472167c8f45a5115481796bd927912a7",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default-class.svg",
+      "bytes": 1436,
+      "sha256": "d5f4c2eb00d560e965fea9013813d82922c5e9e70712a8a0f0abf6443845992c"
+    },
+    {
+      "name": "b-header-bg-equals-body.svg",
+      "bytes": 1436,
+      "sha256": "2354b53f8bf480ec787cefc73657ca9af023275b8864ea456725dbdf57cf3712"
+    },
+    {
+      "name": "c-header-bg-differs.svg",
+      "bytes": 1769,
+      "sha256": "c2da606db9c55ccaf4113d248acc0666af578b295c9ea19e7a6b23ab25f79fad"
+    },
+    {
+      "name": "d-body-and-header-same-custom.svg",
+      "bytes": 1434,
+      "sha256": "8ede5ac7bb51b76ed92f72a3882d3d9eebf1a9db633b2556aa07384266ef4176"
+    },
+    {
+      "name": "e-body-custom-header-default.svg",
+      "bytes": 1434,
+      "sha256": "cf58218a70b2b3910fcb2a949b7f1c0b6cbf7f49372757cd2eb5dc0c75325cc0"
+    },
+    {
+      "name": "f-header-same-custom-stereotype.svg",
+      "bytes": 1566,
+      "sha256": "fc9d6b8231e75096c7829761f6061e66680538725cfa849758937ccd34589046"
+    },
+    {
+      "name": "g-header-same-custom-with-members.svg",
+      "bytes": 1505,
+      "sha256": "0de894cd892d8cc43828a5398d03da5451be12f5b13274f7d934f56673c5a96d"
+    },
+    {
+      "name": "h-header-same-scoped-stereotype.svg",
+      "bytes": 1566,
+      "sha256": "69fbdadd753b8d38dcc39ea642926916c763946d93ca93d4027c1822ff98c8aa"
+    },
+    {
+      "name": "i-header-same-as-body-via-bgcolor-spec.svg",
+      "bytes": 1434,
+      "sha256": "9e199788b57975c1a6d1e89f9918db2151bdea04567c7258cef1647709fa9fa1"
+    },
+    {
+      "name": "j-header-bg-differs-stereo.svg",
+      "bytes": 1912,
+      "sha256": "0cca67d33b11bf7f177a1756b5581620c6f7c397c56fea6028d9436d24776322"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.95
+}

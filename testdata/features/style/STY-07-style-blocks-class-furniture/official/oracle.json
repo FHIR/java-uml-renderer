@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "cb8b3df262bbebdcd37146374d484ce1eca02d913fe3e62bd39701584c27a796",
+  "expanded_sha256": "0a2cddad1991d1c81ba7de8abe5cd13ef10cb76147de44d4fddc7460b75baefa",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-none.svg",
+      "bytes": 4713,
+      "sha256": "5ee09d3cb2542766351d0e0e3fb4792e1703408da050265088317c4fab9ad8bd"
+    },
+    {
+      "name": "b-header.svg",
+      "bytes": 4669,
+      "sha256": "d78e13e4f04a67730bb6f3266f795c7899d359bd3f18991ba6ac153a945f8826"
+    },
+    {
+      "name": "c-title.svg",
+      "bytes": 4725,
+      "sha256": "ee044cb6d5b3cd383154f3f1fbb7c6c5f56536cc5701ef152d4b39743f1ac1b9"
+    },
+    {
+      "name": "d-arrow.svg",
+      "bytes": 4762,
+      "sha256": "ef0203740555a1bea9a9dc7730998b4d829bbe2716aba2d958f601fc5cf5c8ed"
+    },
+    {
+      "name": "e-legend.svg",
+      "bytes": 4729,
+      "sha256": "70f42341d63188b825a1f2b0723deb97e63bdf1d7394953d7af8bb680b46691d"
+    },
+    {
+      "name": "f-footer-caption.svg",
+      "bytes": 4727,
+      "sha256": "1125344405eee76a5b1818e122474b1b1bed3536fe223f2856a6f6c21bf9596f"
+    },
+    {
+      "name": "g-arrow-fontsize-only.svg",
+      "bytes": 4770,
+      "sha256": "3be03a3bfc8027aa122eb47fcd3a1f25774795c9735f4a19ac0e9502c44e427f"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.12
+}

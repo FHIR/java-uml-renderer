@@ -1,0 +1,14 @@
+@startuml b-hide-quoted-name-circle
+class "Bee Cee" as B
+class C
+hide "Bee Cee" circle
+@enduml
+@startuml d-hide-name-before-declaration
+hide A circle
+class A
+class B
+@enduml
+@startuml k-hide-unknown-name
+class A
+hide Zed circle
+@enduml

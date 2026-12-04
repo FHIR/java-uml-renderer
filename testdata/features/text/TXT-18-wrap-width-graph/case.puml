@@ -1,0 +1,105 @@
+@startuml w1-a-wide
+skinparam wrapWidth 300
+rectangle "Alpha beta gamma" as R
+usecase "Delta epsilon zeta" as U
+actor "Eta theta iota" as A
+package "Kappa lambda mu" {
+  component "Nu xi omicron" as C
+}
+note right of R : Pi rho sigma
+R --> U : tau upsilon
+@enduml
+@startuml w1-b-none
+rectangle "Alpha beta gamma" as R
+usecase "Delta epsilon zeta" as U
+actor "Eta theta iota" as A
+package "Kappa lambda mu" {
+  component "Nu xi omicron" as C
+}
+note right of R : Pi rho sigma
+R --> U : tau upsilon
+@enduml
+@startuml w1-c-narrow
+skinparam wrapWidth 60
+rectangle "Alpha beta gamma delta epsilon" as R
+usecase "Delta epsilon zeta eta theta" as U
+actor "Eta theta iota kappa lambda" as A
+package "Kappa lambda mu nu xi omicron" {
+  component "Nu xi omicron pi rho" as C
+}
+note right of R : Pi rho sigma tau upsilon phi
+R --> U : tau upsilon chi psi omega
+@enduml
+@startuml w1-d-explicit-newline-and-bold
+skinparam wrapWidth 300
+rectangle "Alpha beta\nGamma **delta** eps" as R
+@enduml
+@startuml w1-e-class-allowmixing
+allowmixing
+skinparam wrapWidth 300
+class "Alpha beta gamma" as K
+rectangle "Delta epsilon" as R
+K --> R
+@enduml
+@startuml w1-f-sentence-boundary
+skinparam wrapWidth 100
+rectangle "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii" as R
+@enduml
+@startuml w1-g-long-word
+skinparam wrapWidth 40
+rectangle "Supercalifragilistic is long" as R
+@enduml
+@startuml w2-a-furniture
+skinparam wrapWidth 300
+title Alpha beta gamma
+header Delta epsilon
+footer Zeta eta
+caption Theta iota
+legend
+  Kappa lambda mu
+end legend
+rectangle "A b" as R
+note as N
+  Nu xi omicron
+  Pi rho
+end note
+@enduml
+@startuml w2-b-class-members
+allowmixing
+skinparam wrapWidth 300
+class "Alpha beta" as K <<ster otype>> {
+  field one two
+  method three()
+}
+K --> K : self label
+@enduml
+@startuml w2-c-maxmessagesize
+skinparam maxMessageSize 300
+rectangle "Alpha beta" as R
+usecase "Gamma delta" as U
+R --> U : label one two
+@enduml
+@startuml w2-d-state
+skinparam wrapWidth 300
+state "Alpha beta" as S
+[*] --> S : go now
+@enduml
+@startuml w2-e-activity
+skinparam wrapWidth 300
+start
+:Alpha beta gamma;
+stop
+@enduml
+@startuml w2-f-wrap-in-class-name-narrow
+allowmixing
+skinparam wrapWidth 50
+class "Alpha beta gamma delta" as K
+@enduml
+@startuml w2-g-wrap-style-bold-narrow
+skinparam wrapWidth 60
+rectangle "**Alpha beta gamma** delta epsilon" as R
+@enduml
+@startuml w2-h-wrapwidth-zero
+skinparam wrapWidth 0
+rectangle "Alpha beta" as R
+@enduml

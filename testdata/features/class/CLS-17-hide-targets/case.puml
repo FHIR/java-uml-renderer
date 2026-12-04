@@ -1,0 +1,43 @@
+@startuml a-hide-bare-name-circle
+class A
+class B
+hide A circle
+@enduml
+@startuml c-hide-alias-circle
+class "Bee Cee" as B
+class C
+hide B circle
+@enduml
+@startuml e-hide-name-members
+class A {
+  x
+  foo()
+}
+class B {
+  y
+}
+hide A members
+@enduml
+@startuml f-hide-quoted-members-fields
+class "Bee Cee" {
+  x
+  foo()
+}
+class B {
+  y
+  bar()
+}
+hide "Bee Cee" fields
+hide B methods
+@enduml
+@startuml g-hide-name-stereotype
+class A <<s1>>
+class B <<s2>>
+hide A stereotype
+@enduml
+@startuml h-show-name-circle-after-hide-all
+hide circle
+class A
+class B
+show A circle
+@enduml

@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "7cd96fdc7abb7a93435747dac94f3e9b228e7567078296faaf1f5163053c2f8d",
+  "expanded_sha256": "bc19e3f6493da1206417eef87c93803821226ed50d0d20bbc21f454f9d01f80f",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-lr-component-ports-allowmixing.svg",
+      "bytes": 3752,
+      "sha256": "58f670e1105d3fd5ae8d1fe9cab8171576923bac58651a314303ec21682b40cc"
+    },
+    {
+      "name": "b-tb-component-ports-allowmixing.svg",
+      "bytes": 3754,
+      "sha256": "33dc6f9fd26af2203976dd1b4cbfae66e37324f8d48a55d0049d4e879a7bc13e"
+    },
+    {
+      "name": "c-lr-component-ports-description.svg",
+      "bytes": 2515,
+      "sha256": "7274a9568e51fcc2f1c228528eda4a22a22b8c742f976be02abb9f7b9c5b42b0"
+    },
+    {
+      "name": "d-lr-component-ports-uml2.svg",
+      "bytes": 2515,
+      "sha256": "9c24466779ab295d730f0f7baf6cfd0a5aaab4e7b0487685dabeef1aa13ccfdd"
+    },
+    {
+      "name": "e-lr-component-ports-no-links.svg",
+      "bytes": 1523,
+      "sha256": "f7347084f2403e3376fe184b21deb90d3f0777c67f6281b3ed5fc46cc17d61d7"
+    },
+    {
+      "name": "f-lr-component-ports-allowmixing-uml2-color-alpha.svg",
+      "bytes": 1349,
+      "sha256": "0504075dc7bffdebe9d8c2c5f323b44f0c2c31310a27a1f0bdc65fd08a2129b4"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.96
+}

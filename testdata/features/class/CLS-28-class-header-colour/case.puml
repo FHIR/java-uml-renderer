@@ -1,0 +1,45 @@
+@startuml a-default-class
+class A
+@enduml
+@startuml b-header-bg-equals-body
+skinparam ClassHeaderBackgroundColor #F1F1F1
+class A
+@enduml
+@startuml c-header-bg-differs
+skinparam ClassHeaderBackgroundColor #FFCCCC
+class A
+@enduml
+@startuml d-body-and-header-same-custom
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #FFFFFF
+class A
+@enduml
+@startuml e-body-custom-header-default
+skinparam ClassBackgroundColor #FFFFFF
+class A
+@enduml
+@startuml f-header-same-custom-stereotype
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #FFFFFF
+class A <<x>>
+@enduml
+@startuml g-header-same-custom-with-members
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #FFFFFF
+class A {
+  m
+}
+@enduml
+@startuml h-header-same-scoped-stereotype
+skinparam ClassBackgroundColor<<x>> #FFFFFF
+skinparam ClassHeaderBackgroundColor<<x>> #FFFFFF
+class A <<x>>
+@enduml
+@startuml i-header-same-as-body-via-bgcolor-spec
+skinparam ClassHeaderBackgroundColor #FFCCCC
+class A #FFCCCC
+@enduml
+@startuml j-header-bg-differs-stereo
+skinparam ClassHeaderBackgroundColor #FFCCCC
+class A <<x>>
+@enduml

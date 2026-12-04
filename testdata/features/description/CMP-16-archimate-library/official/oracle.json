@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "3951d17745bbf29be308f967a1b9962836dedc232047d91f3574cbd5100a0477",
+  "expanded_sha256": "40c355cd6aab320704629c3cccaceaf0779c70a670f4c953f5f2629db93ad58e",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-lib-then-keyword.svg",
+      "bytes": 1631,
+      "sha256": "04d7c9025ce101ed9458ca87135607f4bd9ee23bb37c1d675407ad5f990c55cc"
+    },
+    {
+      "name": "b-lib-rectangle-stereotype.svg",
+      "bytes": 838,
+      "sha256": "9b97c3051e676b28549cb12fe356dfa91e29461aed21f6d8e6c9459e4868f460"
+    },
+    {
+      "name": "c-lib-plain-rectangle-and-package.svg",
+      "bytes": 2264,
+      "sha256": "164cb9e0e067b43706fb6f8feee20faeb551a818b6ec5ea4d1f3dac6a97594d9"
+    },
+    {
+      "name": "d-lib-cloud-folder-frame.svg",
+      "bytes": 4169,
+      "sha256": "a4ae8298c9c841f929ad2586132059b16cc8e4ab6543263b84b97e5a14ec8175"
+    },
+    {
+      "name": "e-keyword-two-line-label.svg",
+      "bytes": 1165,
+      "sha256": "e2cca609b11c47ea501003809b2d7cc4e11bf66c4ab0360a7f0dc4f8bd88c655"
+    },
+    {
+      "name": "f-lib-two-line-label.svg",
+      "bytes": 1239,
+      "sha256": "bb274eb8a4ce3d1ddf1accd11bfa2f42ceb672193fc22d515cb6826ba017ef97"
+    },
+    {
+      "name": "g-keyword-wide-label.svg",
+      "bytes": 1204,
+      "sha256": "ec7d25deaf452d7e286a4a03e055efb450a8fc0a6a3efa4882f7ccc5ce6e50f8"
+    },
+    {
+      "name": "h-lib-link-label.svg",
+      "bytes": 4067,
+      "sha256": "20eb95e0c75a5f9bd502c032a94dce66ccab0331d95587fba8b1505682ad90a0"
+    },
+    {
+      "name": "i-lib-nested-in-grouping.svg",
+      "bytes": 3369,
+      "sha256": "a7cfd1767089cc1302ff8a23618d650fa16101d5a78e454e68241b7a1645ff46"
+    },
+    {
+      "name": "j-keyword-no-stereotype.svg",
+      "bytes": 711,
+      "sha256": "2dc39271e391383b0ec9811c3e97625366984cda8a7c20218a1b71584776dd12"
+    },
+    {
+      "name": "k-keyword-unknown-stereotype.svg",
+      "bytes": 825,
+      "sha256": "2e9060af8a8bddc977f822b19e904eb3760d45289f282e99cd54946276a984ae"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.99
+}

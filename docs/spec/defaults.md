@@ -171,3 +171,27 @@ Positions measured on sequence (DEF-08/a, b, DEF-19/h) and class (DEF-08/c).
 ## 9. Gaps
 
 Not measured: sequence `autoactivate`, `newpage`, teoz mode, `skinparam style strictuml`, `actorStyle`, `maxMessageSize` wrapping, `sequenceMessageAlign`, `responseMessageBelowArrow`, `lifelineStrategy`, boxPadding/participantPadding values, stereotype spots, `hide unlinked`, object diagrams, JSON/YAML/SALT, handwritten, monochrome, themes, image sprites and openiconic, Creole tables and lists, the class diagram sizing rules in detail (compartment padding, arrow label offsets), dependence of layout (positions) on the Smetana engine (see the graph-layout spec). Font widths are for the probe machine's sans-serif; a different JVM font mapping gives other `textLength` values, so implementations should treat the table above as one calibration point, not as a constant.
+
+## 10. `wrapWidth` and `maxMessageSize` in the graph families (TXT-18-wrap-width-graph; 2026-12-03)
+
+Probed on rectangle, usecase, actor, package, component, note, link label, class and state; blocks `w1-a` to `w2-h`.
+
+- **`skinparam wrapWidth N` with N > 0 changes how text is written, even when nothing wraps**: each line of a label is written
+  **word by word**: one `text` per word at 14 px (13 for notes and link labels), and between two words a one-character text
+  item holding a no-break space (U+00A0) placed at the end of the previous word plus the gap (w1-a: `Alpha` at x 18.5, the gap
+  at 57.438, `beta` at 61.867, the gap at 91.446, `gamma` at 95.876). Without the skinparam the same label is one `text`
+  (`Alpha beta gamma`, w1-b). `wrapWidth 0` is as no skinparam (w2-h).
+- Applies to: the labels of `rectangle`, `usecase`, `actor`, `component`, class names and members (also under `allowmixing`),
+  package/cluster titles, note bodies and link labels, state names and the labels of an activity action. **Not** to a
+  stereotype line (`«ster otype»` stays one 12 px text, w2-b), nor to `title`, `header`, `footer`, `caption` and `legend`
+  (w2-a: `Delta epsilon`, `Alpha beta gamma`, `Zeta eta` each one text, 10 px for header/footer).
+- Wrapping is greedy by measured width: a word moves to the next line when the line, a space and the word exceed N
+  (w1-f with N 100: `aaaa bbbb` / `cccc dddd` / `eeee ffff gggg` / `hhhh iiii`; w1-c with N 60: a five-word label becomes five
+  lines of one or two words). A word longer than N stays whole on its own line (w1-g, `Supercalifragilistic`). The lines are
+  centred in the box with the 16.488 line step (14 px; 15.31 for 13 px text); the box width follows the widest line.
+- An explicit `\n` still breaks, and creole inside a label survives (w1-d, w2-g).
+- **`skinparam maxMessageSize N` does the same for link labels only** in the description family (w2-c: `label one two`
+  word by word at 13 px; the node names stay one text). The bundled ArchiMate library sets `maxMessageSize 150`, so every
+  link label of an ArchiMate diagram is word by word (description.md 15.2; corpus `overall-process`).
+- Corpus files: `layers` (two files), `ehds-actors-usecases` and the four duplicates of it use `wrapWidth` (T1 text differs);
+  `overall-process` uses the library (all 40 texts at 9.6 = 12 x 0.8 under `scale 0.8`, 14 of them NBSP runs).

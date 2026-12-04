@@ -268,3 +268,29 @@ and no-diagram corpus cases and `FeatureCaseTest`/`CorpusSourceTest` for the blo
 Since decision 1332: `ErrorSuite` scores the 18 formerly unscored files and the 83 cases (T0 only; floor 82 of 83); the first error line is
 asserted equal to the oracle's by `ErrorSuiteTest` for the 23 corpus error files and for every case the oracle rejects at a line (a test, not a
 tier; decision 1328 step B stays the owners' to accept).
+
+
+## 9. Blocks with no statement that draws (ERR-05-styling-only-blocks, ERR-05-autonumber-only; 2026-12-03)
+
+A block whose every line is configuration (nothing that creates an element, a participant, a message or a note) is **not** a
+sequence diagram and **not** an error: it is a **class diagram with no entity**, drawn as an empty canvas. Corpus:
+`smart-anc` `styling.puml` (`skinparam dpi 300` and `hide footbox`), official `CLASS` 31 x 31; ours made a `SEQUENCE` 11 x 70.
+Measured with one block per line kind (`ERR-05-styling-only-blocks`; status ok, every block a `CLASS` svg):
+
+- The canvas is 10 x 10 (the empty-diagram size of section 3), times `scale`, times `dpi / 96`, rounded: `hide footbox` 10 x 10;
+  `skinparam dpi 300` 31 x 31 (31.25); `scale 2` 20 x 20; `dpi 300` with `scale 2` 62 x 62; a `newpage` alone 10 x 10.
+- The same result for every one of: `skinparam` (any name: dpi, `Sequence { ... }`, a class, note, actor, participant or arrow
+  name), `hide`/`show` (`footbox`, `empty members`, `circle`, `members`), a preprocessor assignment (`!$x = "a"`), `scale`, `left to
+  right direction`, `!pragma teoz true`, `newpage`, and the combinations of these.
+- The furniture alone is drawn around the empty canvas and the diagram is still `CLASS`: `title T` 36 x 43 (with
+  `skinparam sequenceLifeLineBorderColor red` and `hide footbox` as well, still 36 x 43), `title T` with dpi 300 112 x 134,
+  `header H` 14 x 18, `footer F` 12 x 18, `caption C` 18 x 25, a `legend` block 49 x 57, `mainframe M` 48 x 70.
+- What makes it a sequence diagram is a statement that names a lifeline: `activate A` alone is a `SEQUENCE` 44 x 101
+  (`t-g-activate`). The rule is the first statement that the sequence classifier owns, not the presence of a sequence
+  skinparam: `skinparam sequenceLifeLineBorderColor red` and `hide footbox` do not decide.
+- **`autonumber` alone is an error**: status error, line 2 ("Syntax Error? (Assumed diagram type: class)") and no svg
+  (ERR-05-autonumber-only). It is the one configuration-looking statement that the class classifier does not accept.
+
+For the corpus this changes `smart-anc` `styling.puml` (and `dpi 300` has no other effect than the size). It leaves the
+existing section 3 rule (an empty block is the 10 x 10 canvas) as it was; what is new is that the classifier does not default a
+configuration-only block to the sequence family.

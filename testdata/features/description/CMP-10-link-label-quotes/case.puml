@@ -1,0 +1,101 @@
+@startuml c-a-colon-no-space-quoted
+class A
+class B
+A --> B: "lab one 1..1"
+@enduml
+@startuml c-b-colon-space-quoted
+class A
+class B
+A --> B : "lab one 1..1"
+@enduml
+@startuml c-c-unmatched-opening-quote
+class A
+class B
+A --> B : "lab two 0..*
+@enduml
+@startuml c-d-unmatched-no-space-colon
+class A
+class B
+A --> B: "lab three 0..*
+@enduml
+@startuml c-e-inline-note-blank-line
+class A
+note right of A : first\n\nthird
+@enduml
+@startuml c-f-block-note-blank-line
+class A
+note right of A
+  first
+
+  third
+end note
+@enduml
+@startuml c-g-note-trailing-blank
+class A
+note right of A : first\n
+@enduml
+@startuml c-h-colon-no-space-plain
+class A
+class B
+A --> B:plain label
+@enduml
+@startuml d-a-unmatched-then-quoted
+class A
+class B
+class C
+A --> B : "x 0..*
+A --> C: "y 1..1"
+@enduml
+@startuml d-b-unmatched-then-plain
+class A
+class B
+class C
+A --> B : "x 0..*
+A --> C : z
+@enduml
+@startuml d-c-unmatched-then-note
+class A
+class B
+A --> B : "x 0..*
+note right of A : n
+@enduml
+@startuml d-d-two-unmatched
+class A
+class B
+class C
+A --> B : "x 0..*
+A --> C : "y 1..1
+@enduml
+@startuml e-a-agent-unmatched-then-quoted
+agent A
+agent B
+agent C
+A --> B : "x 0..*
+A --> C: "y 1..1"
+@enduml
+@startuml e-b-agent-unmatched-then-plain
+agent A
+agent B
+agent C
+A --> B : "x 0..*
+A --> C : z
+@enduml
+@startuml e-c-agent-unmatched-alone
+agent A
+agent B
+A --> B : "x 0..*
+@enduml
+@startuml e-d-agent-two-quoted
+agent A
+agent B
+agent C
+A --> B : "x 0..*"
+A --> C: "y 1..1"
+@enduml
+@startuml e-e-agent-unmatched-last
+agent A
+agent B
+agent C
+A --> C: "y 1..1"
+A --> B : "x 0..*
+@enduml

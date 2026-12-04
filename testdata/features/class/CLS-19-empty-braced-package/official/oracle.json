@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e1ff891a8efa780d0f3eb10668b23f0c485f25bfeceffca3de97dc4778349f94",
+  "expanded_sha256": "36dfec7a6648e2f501da89a883a3ca3bc69cac72af4408e75002e7be279dfa47",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-empty-braced-linked.svg",
+      "bytes": 1722,
+      "sha256": "91e85cf13449d9e9ac674628eb3c52ef815bd6b05f4228a2e7739c9a20b1b0f3"
+    },
+    {
+      "name": "b-empty-braced-unlinked.svg",
+      "bytes": 1940,
+      "sha256": "75491e2f6c077035c4dcee52e3417ea7e23333b64116399747f5235900acab1e"
+    },
+    {
+      "name": "c-empty-braced-linked-rectangle-style.svg",
+      "bytes": 1209,
+      "sha256": "bca39aada89382d23c01c0fe96ed8634e4c4eee9cd3249dbbd8a686b81bfb6d4"
+    },
+    {
+      "name": "d-empty-braced-linked-colour.svg",
+      "bytes": 1722,
+      "sha256": "b71307328d8d0d87f2903049cf8b6ff5585c864a9dbfadde61ba7410410a0227"
+    },
+    {
+      "name": "e-empty-braced-linked-stereotype.svg",
+      "bytes": 1675,
+      "sha256": "ea9d5f699915f753a0ab1f6440da7d25d48cb8e22cc8e6288cbe38a75fd7124e"
+    },
+    {
+      "name": "f-empty-braced-link-to-class.svg",
+      "bytes": 2355,
+      "sha256": "5b6d4b95820a6c0e3b1422acf647ebfda4d59a295dfda8d783a86fbe243e6063"
+    },
+    {
+      "name": "g-empty-braced-package-skinparam.svg",
+      "bytes": 1704,
+      "sha256": "cb2bab5aa622233d61cf114514bb77b57ab40458e3e210911aac5e2882d87edf"
+    },
+    {
+      "name": "h-nonempty-linked-for-contrast.svg",
+      "bytes": 2959,
+      "sha256": "a1eb6b50123519628eac301f7a8c3139838dc71d220db9d5ec753882c1b8189b"
+    },
+    {
+      "name": "i-empty-description-linked.svg",
+      "bytes": 2046,
+      "sha256": "945574e7cc55bc879507bf4bb90d82b4c8505e7d6d293c7b745b24734c69e01f"
+    },
+    {
+      "name": "j-empty-namespace-linked.svg",
+      "bytes": 1722,
+      "sha256": "cc6553998f2448fe18d5022331eb2d541e8995186731438f8e04fb1e77ed21e4"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.98
+}

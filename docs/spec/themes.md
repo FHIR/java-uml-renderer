@@ -287,3 +287,29 @@ Ours reads `package*` for every style, so a description diagram with `packageSty
 where the oracle draws `#181818` w 1 (25 corpus files set `packageStyle`, all `rectangle`; the ones that hold shapes
 rather than only classes are affected).
 
+
+
+## 14. Legend frame by theme (THM-11-legend-frame; 2026-12-03)
+
+The frame of a `legend` block is a `rect` whose fill, stroke and radius come from the theme and skinparams, **not** from the
+note rules of the entity palette. Measured for one class `A` and `legend LEG` (a class diagram, default font 14):
+
+| Block | Legend `rect` fill | Stroke / width | `rx` | Canvas background |
+|---|---|---|---|---|
+| a default | `#DDD` | `#000` 1 | 7.5 | `#FFFFFF` |
+| b `!theme vibrant` | **none** | `#000` 1 | 3.5 | `#FFFFFF` |
+| c `!theme plain` | **none** | `#000` 1 | 7.5 | `#FFFFFF` (the class box is `#FFF`, rx 2.5) |
+| d `!theme toy` | **none** | `#000` 1 | 3.5 | `#DDDDDD` |
+| e `!theme spacelab` | `#999` | `#6B6B6B` 1.042 (scale 1.042) | 4.167 | none written |
+| f `skinparam backgroundColor #FFFFFF` | `#DDD` | `#000` 1 | 7.5 | `#FFFFFF` |
+| g `skinparam backgroundColor #EEEEFF` | `#DDD` | `#000` 1 | 7.5 | `#EEEEFF` (the legend keeps `#DDD`) |
+| h `skinparam roundCorner 4` | `#DDD` | `#000` 1 | 2 | |
+| i `skinparam legendBackgroundColor #FFFFCC` | `#FFC` | `#000` 1 | 7.5 | |
+| j `skinparam defaultFontName Arial` | `#DDD`, 38.014 x 26.099 | `#000` 1 | 7.5 | |
+| k `allowmixing` + `componentStyle uml2` | `#DDD` | `#000` 1 | 7.5 | |
+
+So `vibrant`, `plain` and `toy` take the legend fill **away** (`fill="none"`; the radius is 3.5 under vibrant and toy, 7.5 under plain), `spacelab` colours it `#999`; the legend text is not affected. The legend is 35.17 wide and 26.488 high around one
+14 px line `LEG` (the same as the default); `roundCorner N` sets `rx = N / 2` here as for the other shapes.
+Corpus: `hl7-eu/cancer-common` `CancerModel` (`!theme vibrant`): the legend fill is the only T1 difference (official `none`, ours
+`#DDD`). The earlier row of section 10 that blamed `scale N width` and the blank-row NBSP for it is wrong for this file; for
+`2023genderharmony` (`toy`) the causes are in class.md section 15.6 and the scale coupling of graph-layout.md section 18.

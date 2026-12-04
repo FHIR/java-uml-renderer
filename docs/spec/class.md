@@ -171,6 +171,8 @@ the end glyphs never change the rank.
   changes how dotted names become clusters (CLS-20/b, c).
 - Nested packages repeat the padding per level; an empty `package P {}` is not drawn but reserves room; `package P` without a
   body is an ordinary node (a folder-shaped entity 50.5 x 39.5, CLS-19/v).
+  **Correction (section 15.2):** a braced package with no member at all is drawn, as an entity-styled folder, whether or not a link
+  ends at it.
 
 ## 6. Notes (CLS-21)
 
@@ -235,6 +237,7 @@ A comparator "link" is one `a`, so a single-`a` box fails every one of them.
   for the `Ilol` form) on the edge end; `-(0)-` both ends (CLS-24/c to g).
 - `(A, B) .. C` creates the association class: a hidden node between A and B (the generated node), links A-node,
   node-B and a dashed link node-C (CLS-24/h, i).
+  The node is drawn as a small filled dot, and takes entity numbers; see section 15.1 (CLS-24-association-dot).
 - `diamond D` and `circle C` declare n-ary association nodes: a diamond about 24 tall that occupies a rank, a circle
   about 16 across; `<> D` is **not** recognised (CLS-29/a to d).
 
@@ -349,3 +352,94 @@ Rectangle/Frame/Folder/Node/Cloud/Database each differ by a few pixels in the ti
 - Whether a later `defaultFont*` also replaces earlier specific font skinparams of other families is true for sequence
   participants and description components (one probe each, 2026-12-03) but no corpus file relies on it; see 11.1.
 
+
+## 15. T1 burn-down findings (spec session, 2026-12-03)
+
+Probes: `CLS-24-association-dot`, `CLS-19-empty-braced-package`, `CLS-17-hide-targets`, `CLS-17-hide-target-errors`,
+`CLS-28-class-header-colour`, `CLS-21-note-on-link-ids`, `TXT-19-furniture-quotes`, `STY-07-style-blocks-class-furniture`.
+Each rule below is what the stored `official/` output shows; the case letters name the probe block. Corpus files that
+stand on a rule are named in decision [1341](../decisions/1341-t1-remaining-spec.md).
+
+### 15.1 The association dot (CLS-24-association-dot, CLS-24/e, f)
+
+`(A, B) .. C` draws the generated node as one `ellipse`, `rx = ry = 2`, `fill` and `stroke` both the **arrow colour**
+(`#181818` by default; `skinparam ArrowColor red` gives `#F00`, a `ClassBorderColor` does not change it; a/b), stroke
+width 1 whatever `ArrowThickness` says (e). The ellipse is a direct child of the root `g`: no `g class="entity"` wrapper,
+no text, and it comes after the entity groups of every entity declared before the statement and before the entities
+declared after it (b: D follows the dot) and before all link groups. It sits on the line between the two classes
+(a: x 27, y 120 between A at y 12 and B at y 180; `left to right direction` turns it into x 105, y 36, f).
+Two statements give two dots (c: x 44 and 66).
+
+Numbering (b, c, CLS-24/e, f): the statement reserves entity numbers. With three classes before it and no earlier link the
+dot is `ent0005` (CLS-24/e); with one earlier link between A and B, which takes `lnk4`, it is `ent0006` (CLS-24/f). The three
+links of the statement are always `lnk7`, `lnk8`, `lnk9` after three classes, and an entity declared after the statement
+continues at 10 (b: D is `ent0010`; two statements: `lnk8..10` then `lnk14..16`, c). The links are A to dot, dot to B and
+dot to C. When A and B were linked before (d), that link **becomes** the first two halves (types `association`,
+`dependency`: the type of the replaced link is kept for the dot to B half), no direct A to B link remains; when
+they were not (CLS-24/e) all three are `association` and still drawn.
+
+### 15.2 Empty braced package (CLS-19-empty-braced-package)
+
+`package "P" as p { }` with no member of any kind is a **leaf node**, not a cluster, whether or not a link ends at
+it (a, b, f):
+
+- drawn as the folder outline of section 5 (same width and height as an empty cluster would have: P1 x 6..36.8 wide, tab
+  line at +22.488) with the **entity** look: fill `#F1F1F1`, stroke `#181818` width **0.5**, divider `line` of the same
+  stroke; no `g class="cluster"` and no `g class="entity"` wrapper (a, b, f). A colour spec fills it (`#lightblue` gives
+  `#ADD8E6`, d). `skinparam package { BackgroundColor #FFEEEE BorderColor red }` fills and strokes it (`#FEE`, `#F00`, width
+  0.5, g).
+- `skinparam packageStyle rectangle` turns it into a plain `rect` 37.821 x 52.977, `rx` 2.5, entity look (c).
+- `package P <<Frame>> { }` is an entity group (`g class="entity"`) with the `rect` and the small tab path
+  `M24.864,12 L24.864,17 L17.864,24 L6,24` (e).
+- `namespace N { }` and `node N { }` empty: namespace as the package above (j); an empty `node` is the 3D polygon (i).
+- A non-empty package of the same diagram stays the cluster look (`#000` stroke 1.5, fill `none`, h).
+
+### 15.3 Targets of `hide` and `show` (CLS-17-hide-targets, CLS-17-hide-target-errors)
+
+`hide X circle`, `hide X members|fields|methods` and `show X circle` take one declared element, by the **name it was
+declared with**: the bare word or the quoted name for a class declared without an alias (`class "Bee Cee"` is hit by
+`hide "Bee Cee" fields`, f), the alias for one declared with an alias (`class "Bee Cee" as B` is hit by `hide B circle`,
+c). They override a global `hide circle` (`show A circle`, h). Quoted names are the case ours missed (the corpus
+`2023genderharmony` hides the circle of six classes with `hide "Gender Identity" circle`).
+
+- `hide A stereotype` has **no effect** (both stereotypes stay, g). Only the global and the `<<x>>` forms of CLS-17 act.
+- Errors (the whole block is an error, no image): a target that does not exist (`hide Zed circle`: `No such element Zed`), the
+  quoted display name of a class that has an alias (`No such element Bee Cee`), and a per-element `hide` before the
+  element is declared (`Syntax Error?`, read as a sequence diagram).
+
+### 15.4 Header colour rectangles (CLS-28-class-header-colour; extends section 11)
+
+`ClassHeaderBackgroundColor` is drawn as the three extra `rect`s (header, 2.5 strip, final `fill="none"` frame; section 11)
+**only when it differs from the body fill**. When the header colour equals the body fill, whether both are set
+(d, g), only the header is set to the default (b), the body comes from a colour spec on the class (i) or both are
+stereotype-scoped (h, f), the class is just the body `rect` (fill, `#181818` 0.5) and nothing else: no header rects,
+no frame rect. Different colours (c, j) draw the three rects as before. A body colour with the default header colour is the
+body rect only (e).
+
+### 15.5 `note on link` takes no entity number (CLS-21-note-on-link-ids)
+
+A `note on link` is drawn inside its link's group (`path`s and the text after the link's own `path`), is no entity and
+**consumes no entity number**: `class A`, `class B`, `A --> B`, `note on link`, `class C` gives `ent0004` for C (a; the link is
+`lnk3`); two notes on two links leave the next class at 6 (e); the note position (`top`, `right`) and a link label change
+nothing (d, f, g); the same inside a package (b). A `note bottom of A` still takes a number and is named
+`GMN<n>` (c). Our build used three numbers per note on a link, which moved every later `GMN` name (`GMN32` for the official
+`GMN26`) and failed T1 for the three corpus files with it (the comparator compares entity names).
+
+### 15.6 Quotes round the text of `header` (TXT-19-furniture-quotes)
+
+`header "Head Q"`, `footer`, `title` and `caption` strip one pair of double quotes in every diagram type (a to e). A pair of
+single quotes stays in the text (`'Head S'`, TXT-19/j) and a quote that is not closed on the line stays too (f: `"Head Q`
+and `Foot Q"`). Ours strips them for `title` only (header, footer and caption keep the quotes). A `%date('yyyy')` inside
+the quotes is expanded by the preprocessor to the run date (g: `Built 2026`); ours leaves the call as text.
+
+### 15.7 Page-furniture styles in class diagrams (STY-07-style-blocks-class-furniture)
+
+In a class or object diagram a `<style>` block acts on the page furniture (b to f) and one more place:
+
+| Selector with `FontSize` | Effect measured |
+|-|-|
+| `header` | the header text **and the name line of every class and object** (18 for a `FontSize 18`; members, link labels, title untouched; b) |
+| `title`, `footer`, `caption`, `legend` | the page element only (`FontSize`, `FontColor`; legend text 15, c, e, f) |
+| `arrow` | link labels and the cardinality labels at link ends (18; d, g) |
+
+The canvas follows the new sizes (b 159 x 331 against 153 x 317). Ours acts only on `arrow`.

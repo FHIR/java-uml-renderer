@@ -1,0 +1,95 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9635f2f110b853c420c45eed3fd33a7c1188bda6132411f296ed54aa056fb6c9",
+  "expanded_sha256": "ba36592f62938734dd87a7738531f98550938eb5fea89145612ab58a35bc82c4",
+  "status": "ok",
+  "images": [
+    {
+      "name": "w1-a-wide.svg",
+      "bytes": 5764,
+      "sha256": "e3dff09e264171561981eca5bc73e3a18c25734d284e054f71352294609a46b7"
+    },
+    {
+      "name": "w1-b-none.svg",
+      "bytes": 3788,
+      "sha256": "a1e1f418c5e4d23f5ad342e331dcdef44c8631de2e9baeb68dd6edd7df60abd5"
+    },
+    {
+      "name": "w1-c-narrow.svg",
+      "bytes": 6889,
+      "sha256": "36e4cb3e6c1cc3bbbcd4ca3088ab7aef05f6698830baaec0b8d50bcb24a38df7"
+    },
+    {
+      "name": "w1-d-explicit-newline-and-bold.svg",
+      "bytes": 1253,
+      "sha256": "8e1a9c4c156530a1f692f58b110d4bf01be77a909859cf53b56161418e92aa62"
+    },
+    {
+      "name": "w1-e-class-allowmixing.svg",
+      "bytes": 2611,
+      "sha256": "bbaefe7a115cd2612c002627919a16226e27afd5f96383dc17de487b1c130590"
+    },
+    {
+      "name": "w1-f-sentence-boundary.svg",
+      "bytes": 1686,
+      "sha256": "b4816ce1fe9750d9421a83c46fb5661c2f15f7187a6f5042347ceb163fddb232"
+    },
+    {
+      "name": "w1-g-long-word.svg",
+      "bytes": 879,
+      "sha256": "7e06fe5f3cbc947ecd2aab5acaeddbd30adab89c01e97e2172fe30c04b33716e"
+    },
+    {
+      "name": "w2-a-furniture.svg",
+      "bytes": 2614,
+      "sha256": "1211709b93bda8f2fe52060fdfb1eb6d9feeaa33ab2532341ccd431e1502c40f"
+    },
+    {
+      "name": "w2-b-class-members.svg",
+      "bytes": 3065,
+      "sha256": "8463e9da77c52f89cc43b243fcfc7aae85b452ea8ba301138339e7d54d571699"
+    },
+    {
+      "name": "w2-c-maxmessagesize.svg",
+      "bytes": 1779,
+      "sha256": "4857518b6ae242dfe8899db72c2bf3c2cd8c30a6aa3768f3ca22b1eeeb15ec7a"
+    },
+    {
+      "name": "w2-d-state.svg",
+      "bytes": 1735,
+      "sha256": "28fef3f97d76c5752255e076df79c3ceadd511b0cddd4f87548be10b016ff481"
+    },
+    {
+      "name": "w2-e-activity.svg",
+      "bytes": 1710,
+      "sha256": "1abdf1608a08af30bb10eb29b91ac3f18dcc4c99d2d6fade0b2f30bbfa30afbf"
+    },
+    {
+      "name": "w2-f-wrap-in-class-name-narrow.svg",
+      "bytes": 1747,
+      "sha256": "9b45077946175759f55a498a55303f6401ad7c8883b854760f3b41fec942a055"
+    },
+    {
+      "name": "w2-g-wrap-style-bold-narrow.svg",
+      "bytes": 1084,
+      "sha256": "7ff641ce3e13788b20fd35c67fcc3874fb469b67911cb79910c6488310c972a8"
+    },
+    {
+      "name": "w2-h-wrapwidth-zero.svg",
+      "bytes": 706,
+      "sha256": "7ef65cc46dda4b1ac36d9ca04e87c5cbe5a6ae8f7de3d3fc60435a2931632056"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.09
+}

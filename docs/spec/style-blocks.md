@@ -83,3 +83,12 @@ Measured selector names that changed the output (everything else is unmeasured; 
 
 - Gradients and `transparent` as a style value; `LineStyle` other than 5; `Shadowing`; `Diagonal`; `HyperLinkColor`; `RoundCorner` with the sequence participant; the cascade between `element` and a diagram wrapper beyond STY-07/r; `<style>` inside included files; `!theme`
   (themes carry `<style>` blocks, the IHE RO theme in the corpus); style rules for `legend` colours; dark mode / `skinparam style strictuml`.
+
+## 6. Class and object diagrams: furniture selectors (2026-12-03)
+
+Measured in `STY-07-style-blocks-class-furniture` (blocks a to g; details and numbers in [class.md](class.md) section 15.7):
+`header { FontSize }` also sets the name line of every class and object; `title`, `footer`, `caption` and `legend` act on the page
+element only (`FontSize`, `FontColor`, and for `legend` `BackGroundColor`, whose legend fill replaces `#DDD`); `arrow { FontSize }` acts
+on link labels and cardinalities. This section only records that the sets of section 3 are not the same per family: in a class diagram the
+furniture selectors are honoured and `header` has a second target. The corpus files that need it: `idea4rc` (two files).
+The legend fill rules of the themes are in [themes.md](themes.md) section 14.

@@ -1,0 +1,61 @@
+@startuml a-note-on-link
+class A
+class B
+A --> B
+note on link
+  x
+end note
+class C
+@enduml
+@startuml b-note-on-link-in-package
+package P {
+class A
+class B
+A --> B
+note on link
+  x
+end note
+}
+class C
+@enduml
+@startuml c-note-of-class
+class A
+note bottom of A
+  x
+end note
+class C
+@enduml
+@startuml d-note-on-link-labelled
+class A
+class B
+A --> B : lab
+note on link
+  x
+end note
+class C
+@enduml
+@startuml e-two-notes-on-links
+class A
+class B
+class C
+A --> B
+note on link : n1
+B --> C
+note on link : n2
+class D
+@enduml
+@startuml f-note-link-after-classes-only
+class A
+class B
+A --> B
+note right on link : r
+@enduml
+@startuml g-note-on-link-top
+class A
+class B
+A --> B
+note top on link
+ t
+end note
+class C
+@enduml

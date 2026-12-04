@@ -1,0 +1,167 @@
+@startuml a-none
+<style>
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml b-header
+<style>
+header {
+  FontSize 18
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml c-title
+<style>
+title {
+  FontSize 24
+  FontColor blue
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml d-arrow
+<style>
+arrow {
+  FontSize 18
+  Padding 50
+  Margin 50
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml e-legend
+<style>
+legend {
+  FontSize 15
+  BackGroundColor yellow
+  Margin 10
+  Padding 5
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml f-footer-caption
+<style>
+footer {
+  FontSize 28
+}
+caption {
+  FontSize 32
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml
+@startuml g-arrow-fontsize-only
+<style>
+arrow {
+  FontSize 18
+}
+</style>
+header HDR
+title TTL
+footer FTR
+caption CAP
+legend
+  LEG
+end legend
+object "Obj" as o {
+  + mem
+}
+object "Obj2" as o2
+class "Cls" as c {
+  + cm
+}
+o "1" --> "2" o2 : lab
+c --> o2 : lab2
+@enduml

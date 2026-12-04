@@ -1,0 +1,73 @@
+@startuml a-lr-component-ports-allowmixing
+allowmixing
+left to right direction
+interface "I1" as I1 {
+  m1
+}
+interface "I2" as I2 {
+  m2
+}
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+p1 -up- I1
+p2 -up- I2
+@enduml
+@startuml b-tb-component-ports-allowmixing
+allowmixing
+interface "I1" as I1 {
+  m1
+}
+interface "I2" as I2 {
+  m2
+}
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+p1 -up- I1
+p2 -up- I2
+@enduml
+@startuml c-lr-component-ports-description
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+p1 -up- I1
+p2 -up- I2
+@enduml
+@startuml d-lr-component-ports-uml2
+skinparam componentStyle uml2
+left to right direction
+interface "I1" as I1
+interface "I2" as I2
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+p1 -up- I1
+p2 -up- I2
+@enduml
+@startuml e-lr-component-ports-no-links
+allowmixing
+left to right direction
+component "Srv" as S {
+  port "p1" as p1
+  port "p2" as p2
+}
+@enduml
+@startuml f-lr-component-ports-allowmixing-uml2-color-alpha
+allowmixing
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #e97232bd
+}
+left to right direction
+component "Srv" as S {
+  port "p1" as p1
+}
+@enduml

@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "6703fd202dc6a45308f747b2e96ee161e04687f3c8510d9e612cf246575e277f",
+  "expanded_sha256": "36e064fe6291663d2153145b19eda4fb036cf220e05cc17f891d32b630cc9158",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-default.svg",
+      "bytes": 1701,
+      "sha256": "54667c0156962a274f5ed1a2b0819cd49f3da0cf2aaf28c1a14bfabb15de7115"
+    },
+    {
+      "name": "b-vibrant.svg",
+      "bytes": 1701,
+      "sha256": "5aea78ecc8bad8ebac0f683559d1d333c9097d18d6e7d02b755bfab27b2be04c"
+    },
+    {
+      "name": "c-plain.svg",
+      "bytes": 1707,
+      "sha256": "e9d8568ed107070e0b230055e68285e5737f0839a8ca34e36d05c2e1fccd0edb"
+    },
+    {
+      "name": "d-toy.svg",
+      "bytes": 1779,
+      "sha256": "bf3a3005bf493935346145074630bd0fe56b0f0919a1504feb8b15f8c06bac21"
+    },
+    {
+      "name": "e-spacelab.svg",
+      "bytes": 2628,
+      "sha256": "96d6dc5740d446d95385dfa0b69521853df79c4412fe318d8fc097add05281c1"
+    },
+    {
+      "name": "f-backgroundcolor-white.svg",
+      "bytes": 1703,
+      "sha256": "3a0008b79803f086400487798ac6051643dfc4a1e989a267c9636bf7f7877f9a"
+    },
+    {
+      "name": "g-backgroundcolor-other.svg",
+      "bytes": 1779,
+      "sha256": "7da976165e55ccdfeaf47be93e6f7cfff58d5f2f5a375b6542cfa84c932fea01"
+    },
+    {
+      "name": "h-roundcorner.svg",
+      "bytes": 1695,
+      "sha256": "a67db8bd430319aba5cabd441c2e8f097ceb3e73fdbd6c26dc8c9eef72929c67"
+    },
+    {
+      "name": "i-legendbackground.svg",
+      "bytes": 1703,
+      "sha256": "a0e27d21b8b66759bb1870c1c87b81f967bfdde27746a235cd186c3ff0098f05"
+    },
+    {
+      "name": "j-default-font.svg",
+      "bytes": 1746,
+      "sha256": "9510fc9cf3caf46401e3afd90bf1215e46963445b7bca272b93abe08eebd95e8"
+    },
+    {
+      "name": "k-allowmixing-component-uml2.svg",
+      "bytes": 1703,
+      "sha256": "d6734a53ebdf2e895daa686229d18c578dbfd55f974e05656bee90be5e99215a"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.07
+}

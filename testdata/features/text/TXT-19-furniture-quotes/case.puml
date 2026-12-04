@@ -1,0 +1,46 @@
+@startuml a-class
+header "Head Q"
+footer "Foot Q"
+title "Title Q"
+caption "Cap Q"
+class A
+@enduml
+@startuml b-description
+header "Head Q"
+footer "Foot Q"
+title "Title Q"
+caption "Cap Q"
+rectangle A
+@enduml
+@startuml c-sequence
+header "Head Q"
+footer "Foot Q"
+title "Title Q"
+caption "Cap Q"
+A -> B
+@enduml
+@startuml d-state
+header "Head Q"
+footer "Foot Q"
+title "Title Q"
+caption "Cap Q"
+state A
+@enduml
+@startuml e-activity
+header "Head Q"
+footer "Foot Q"
+title "Title Q"
+caption "Cap Q"
+start
+:a;
+stop
+@enduml
+@startuml f-partial-quotes
+header "Head Q
+footer Foot Q"
+class A
+@enduml
+@startuml g-class-footer-date-function
+footer "Built %date('yyyy')"
+class A
+@enduml

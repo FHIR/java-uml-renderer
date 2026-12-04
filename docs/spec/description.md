@@ -506,6 +506,7 @@ Without `allowmixing`: `Use 'allowmixing' if you want to mix classes and other U
   `rx=12.5`, with an icon `path` at the top right; `Rel_Triggering` is a filled-triangle arrow with a 12 px label (CMP-16/c: 140 x 54.584 boxes, label `defines` 12 px, head `fill=#000`). We do not reproduce the library's source; the
   library decision (plan D6) is open. Corpus: 3 files.
 
+- **The icon itself, its place and the library's effects on other elements are in section 15.1 and 15.2** (the build of 2026-12-03 draws no icon at all; the corpus `Functionaliteiten` fails T1 on it).
 - A stereotype the library knows (`<<business-event>>` and the rest) is drawn as the icon and no text, but its row keeps its size: the box is taller by one text line than the same element without a stereotype (corpus: 112 x 43.7 at scale 0.8, the stereotype row laid out and not drawn). One it does not know is written (decision 1339).
 - Bracket bodies (`[ ... ]`): the first non-blank line's indent is removed from every line; a blank line draws a no-break space line.
 
@@ -551,3 +552,87 @@ All folders are `testdata/features/description/<id>-<slug>/`. Error blocks are n
 | `CMP-17-skinparams` | 29 | - |
 | `CMP-18-allowmixing` | 6 | b-without-allowmixing-error |
 | `CMP-19-kind-inference` | 48 | l-rectangle-first, s-actor-then-class, t-dollar-keyword-mixed, u-class-then-agent |
+
+## 15. T1 burn-down findings (spec session, 2026-12-03)
+
+Probes: `CMP-16-archimate-library`, `STY-01-colours-archimate-names`, `CMP-10-link-label-quotes`, `CMP-09-port-class-mixing`,
+`TXT-18-wrap-width-graph` (wrapping is in [defaults.md](defaults.md) section 10). Block letters name the probe.
+
+### 15.1 The ArchiMate icon (CMP-16-archimate-library, CMP-16-archimate)
+
+`archimate #colour "label" <<name>> as id` with a `name` the library knows (the `jar:archimate/<name>` set of
+[sprites.md](sprites.md) section 7) draws the sprite as one `path` (`fill="#000"`, the sprite's own path data with its
+transform applied, sprites.md 7) and **no stereotype text**. The sprite is 20 x 20 and gets its own row above the label:
+
+| | Raw keyword (no library include) | After `!include <archimate/Archimate>` |
+|-|-|-|
+| Icon left | box x + (box width - 20) / 2 (centred; e: box 6, 55.137 wide, sprite origin 23.569) | box right - 30 (10 from the right edge; a: box 6..146, origin 116) |
+| Icon top | box y + 10 | box y + 10 |
+| Row added to the height | 20 (g: one 14 px line 36.488 becomes 56.488; e: two lines 52.977 becomes 72.977) | 20 (a: one 12 px line 34.584 becomes 54.584; f: two lines 69.168) |
+| Label | 14 px, left padding 10 | 12 px Verdana, centred, box at least 140 wide |
+| `rx` | 2.5 | 0.5 for the keyword; 12.5 for the library's round-cornered kinds (event, process, function, interaction, service) |
+
+(Source of the right alignment: the library's `skinparam StereotypeAlignment right` and its `element { stereotype {
+HorizontalAlignment right } }`, stdlib.md 4.3. The same figures hold for the macro form: CMP-16/c, `Functionaliteiten`.)
+Not an icon case: a name the library does not know (`<<nonsense-thing>>`, k) is written as the stereotype line
+`«nonsense-thing»` above the label, 14 px, and the box grows by that line (52.977 against 36.488 without it, j); and an
+ordinary `rectangle "R" <<business-actor>>` shows `«business-actor»` as text, no icon (b, 140 x 49.168).
+The corpus files that need the icon: `RIVO-Noord/zorgviewer-ig/Functionaliteiten` (17 icons, T1 fill `#000`).
+
+### 15.2 What the library include changes for plain elements (CMP-16-archimate-library c, d)
+
+After `!include <archimate/Archimate>` every element and container of the diagram, not only the ArchiMate ones, follows the
+library's `root` and `element` styles:
+
+- a plain `rectangle` is `#FFF` (not `#F1F1F1`) with the `#181818` 0.5 stroke, `rx` 0.5, 12 px text, 140 x 34.584 for a
+  one-line label (c: `Plain`, `Inner`; d: `C1`, `F1`, `G1`);
+- a **container is filled `#FFF`** instead of unfilled: a `package` (stroke `#000` 1.5), `folder` (the same), `cloud`
+  (`#181818` width 1, c, d), a `frame` (a `rect` `#181818` width 1 rx 2.5 with the tab path), and a nested package inside a
+  `cloud`. The same five fills are the missing `#FFF` of `Functionaliteiten` (T1 "fill colour missing: #ffffff");
+- the arrow labels stay **12 px** (CMP-16/c: `defines` 12; our build wrote 10 from the library's `arrow { FontSize 10 }`,
+  which the oracle does not apply) and, because the library sets `skinparam maxMessageSize 150`, every label is written
+  word by word (defaults.md 10) even when it does not wrap. This is what the corpus `overall-process` shows with its
+  `scale 0.8`: all 40 texts at 9.6 (12 x 0.8), 14 of them the no-break-space runs between words; ours wrote 8 (10 x 0.8)
+  and whole labels. It is the whole of the "link label font sizes under `scale`" item of decision 1339 for the
+  corpus: one failing file; `scale` is not involved.
+
+### 15.3 Colour names `PHYSICAL`, `STRATEGY`, `IMPLEMENTATION` (STY-01-colours-archimate-names)
+
+The oracle accepts these names, case-insensitively, wherever a colour is accepted: `#Physical` on a `class` or
+`rectangle`, `skinparam class { BackgroundColor<<p>> PHYSICAL }`, `BorderColor`, `FontColor`, `HeaderBackgroundColor`.
+Values: `PHYSICAL` `#97FF97`, `STRATEGY` `#F8E7C0`, `IMPLEMENTATION` `#FFE0E0` (with `MOTIVATION` `#CCF`, `BUSINESS` `#FFC`,
+`APPLICATION` `#C2F0FF`, `TECHNOLOGY` `#C9FFC9`, already known). Our colour table lacks the first three, so a
+`skinparam class<<MP>> { BackgroundColor PHYSICAL }` falls back to the default fill (the two `IHE/pharm-mm` files: 9
+classes `#F1F1F1` for `#97FF97`; every other class fill of those files already agrees, including `BUSINESS` and
+`APPLICATION`). The stereotype-scoped skinparam machinery is not at fault.
+
+### 15.4 Link labels: quotes belong to the line (CMP-10-link-label-quotes)
+
+For `A --> B : "text"` and `A --> B: "text"` one pair of double quotes round the whole label is removed (a, b, d); a
+label with an opening quote only keeps it (`"lab two 0..*`, c, d). Each line is judged **alone**: a label with an
+unclosed quote on one line followed by a line `A --> C: "y 1..1"` leaves `"x 0..*` and `y 1..1` (CMP-10/d-a, e-a and the class
+variants c-a to c-d). Our description parser pairs the unclosed quote with the next line's quote, producing the label
+`x 0..*` and a second label made of the whole next statement (corpus `davinci-pct/gfe_coordination`, lines 42 and 43). The class parser is right.
+
+### 15.5 Ports in a component of a class (`allowmixing`) diagram (CMP-09-port-class-mixing)
+
+`allowmixing` with `interface "I" as I { members }`, `component "Srv" as S { port "p" as p ... }` and links `p -up- I`
+is a CLASS diagram whose component is the **cluster** of section 6 (not a class box, not a member text): our build reads the
+`port ...` lines as members, which is the corpus failure of the two `HL7Austria/.../interaction_overview` files
+(T1: `port "List" as p1` words). Measured (a left to right, b top to bottom, e no links, f colour):
+
+- Cluster `rect` `rx` 2.5, stroke `#181818` width **1**, fill `none` (the same with and without `skinparam componentStyle uml2`); the three tab `rect`s sit top right: 15 x 10 at (right - 20, top + 5) and two 4 x 2 at (right - 22, top + 7)
+  and (right - 22, top + 11). A fill `#e97232bd` is `fill="#E97232"` plus `fill-opacity="0.741"` (189 / 255) on all four rects
+  (f; also the corpus). `skinparam roundCorner 4` makes the radius 2.
+- Each port is a `g class="entity"` named `S.p1`: its `text`s then a 12 x 12 `rect` (`#F1F1F1`, stroke `#181818` width 1.5).
+  Left to right: the squares sit on the **left** border (centre x = cluster left + 3; the interfaces are on that side for `-up-`
+  links), one per 42 px (a: y 62 and 104), the cluster is `36 + 42 (n - 1)` high (n = 2: 78; n = 4: 162, ELGA) with
+  the first square 12 below the top; top to bottom they sit on the **bottom** border (b: x 41.5 and 75.5, y 119, cluster
+  70 x 49). The cluster is about 9.5 wider than its bold title (32 for `Srv`).
+- Labels: 14 px (12 under `defaultFontSize 12`), centred on the square: left to right the first label is above the
+  square (baseline 15 above its top), the second below (13.5 under its bottom); with four ports (corpus ELGA) the first two
+  are above and the last two below. Top to bottom the labels sit below the squares (baseline 144.5 for squares ending at 131).
+  The rule that chooses above or below is not derived.
+- A link ends on the square's border (a: `M51.337,60.771 ... 86.998,71.829`, the right end at x 87).
+The same cluster and ports in a plain description diagram (c, d) are the CMP-09 shapes. A cluster of only ports with no link
+is 32 x 78 (e). Rank placement of the interfaces against the ports is layout (LAY-15); it is not specified here.

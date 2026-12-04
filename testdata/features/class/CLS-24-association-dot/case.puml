@@ -1,0 +1,44 @@
+@startuml a-dot-colours
+skinparam ArrowColor red
+skinparam ClassBorderColor blue
+class A
+class B
+class C
+(A, B) .. C
+@enduml
+@startuml b-dot-in-package-and-order
+class A
+class B
+class C
+(A, B) .. C
+class D
+@enduml
+@startuml c-two-dots
+class A
+class B
+class C
+class D
+(A, B) .. C
+(A, D) .. C
+@enduml
+@startuml d-dot-with-link-before
+class A
+class B
+class C
+A --> B
+(A, B) .. C
+@enduml
+@startuml e-dot-skinparam-arrow-thickness
+skinparam ArrowThickness 3
+class A
+class B
+class C
+(A, B) .. C
+@enduml
+@startuml f-dot-ltr
+left to right direction
+class A
+class B
+class C
+(A, B) .. C
+@enduml

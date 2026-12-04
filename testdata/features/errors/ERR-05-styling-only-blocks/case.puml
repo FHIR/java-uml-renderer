@@ -1,0 +1,96 @@
+@startuml s-a-hide-footbox
+hide footbox
+@enduml
+@startuml s-b-dpi-only
+skinparam dpi 300
+@enduml
+@startuml s-c-sequence-skinparam-block
+skinparam Sequence {
+  MessageAlign center
+  LifeLineBorderColor red
+}
+@enduml
+@startuml s-d-sequence-message-align
+skinparam sequenceMessageAlign center
+@enduml
+@startuml s-f-dpi-footbox
+skinparam dpi 300
+hide footbox
+@enduml
+@startuml s-g-class-skinparam
+skinparam ClassBackgroundColor red
+@enduml
+@startuml s-h-title-only
+title T
+@enduml
+@startuml s-i-scale-only
+scale 2
+@enduml
+@startuml s-j-preproc-only
+!$x = "a"
+@enduml
+@startuml s-k-participant-skinparam
+skinparam ParticipantBackgroundColor red
+@enduml
+@startuml s-l-hide-empty-members
+hide empty members
+@enduml
+@startuml s-m-skinparam-note
+skinparam Note {
+  BackgroundColor red
+}
+@enduml
+@startuml s-n-skinparam-actor
+skinparam ActorBackgroundColor red
+@enduml
+@startuml s-o-skinparam-arrow
+skinparam ArrowColor red
+@enduml
+@startuml s-p-dpi-title
+skinparam dpi 300
+title T
+@enduml
+@startuml t-a-header
+header H
+@enduml
+@startuml t-b-footer
+footer F
+@enduml
+@startuml t-c-legend
+legend
+  X
+end legend
+@enduml
+@startuml t-d-caption
+caption C
+@enduml
+@startuml t-e-direction
+left to right direction
+@enduml
+@startuml t-f-pragma-teoz
+!pragma teoz true
+@enduml
+@startuml t-g-activate
+activate A
+@enduml
+@startuml t-h-newpage
+newpage
+@enduml
+@startuml t-i-skinparam-and-title-scale
+skinparam dpi 300
+scale 2
+@enduml
+@startuml t-j-skinparam-sequence-lifeline
+skinparam sequenceLifeLineBorderColor red
+hide footbox
+title T
+@enduml
+@startuml t-k-hide-circle
+hide circle
+@enduml
+@startuml t-l-show-members
+show members
+@enduml
+@startuml t-m-mainframe
+mainframe M
+@enduml
