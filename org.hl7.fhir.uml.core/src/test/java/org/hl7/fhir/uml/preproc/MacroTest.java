@@ -542,4 +542,49 @@ class MacroTest {
     // a name the library does not define is plain text for the later stages to reject
     assertEquals(List.of("Business_Evnt(a, \"x\")"), texts(run("Business_Evnt(a, \"x\")")));
   }
+
+  // ------------------------------------------------------------------ expansion bounds (decision 1367)
+
+  /** Bytes the current thread allocated so far, or -1 where the JVM does not tell. */
+  private static long allocated() {
+    java.lang.management.ThreadMXBean b = java.lang.management.ManagementFactory.getThreadMXBean();
+    if (b instanceof com.sun.management.ThreadMXBean sb && sb.isThreadAllocatedMemorySupported()) {
+      return sb.getThreadAllocatedBytes(Thread.currentThread().getId());
+    }
+    return -1;
+  }
+
+  @Test
+  void aShortBodyRepeatingALongArgumentStopsAtTheLineLimitWhileItIsBuilt() {
+    String body = "a ".repeat(32_000).strip();
+    String arg = "x".repeat(30_000);
+    long before = allocated();
+    long start = System.nanoTime();
+    PreprocessResult r = run("!define F(a) " + body + "\nF(" + arg + ")");
+    long used = allocated() - before;
+    assertTrue(error(r).contains("expands to more than 65536"), error(r));
+    assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 5);
+    // the unbounded expansion built ~1 GB; bounded, it is the input and a couple of line-sized buffers
+    assertTrue(before < 0 || used < 64L << 20, "allocated " + used);
+  }
+
+  @Test
+  void aDefinelongBodyIsBoundedAsItIsReadAndAsItIsExpanded() {
+    String line = "y".repeat(1_000);
+    String longBody = (line + "\n").repeat(70);
+    assertTrue(error(run("!definelong L()\n" + longBody + "!enddefinelong")).contains("statement is longer"));
+    String body = ("a " + "a ".repeat(400) + "\n").repeat(40);
+    long before = allocated();
+    PreprocessResult r = run("!definelong G(a)\n" + body + "!enddefinelong\nG(" + "z".repeat(20_000) + ")");
+    long used = allocated() - before;
+    assertTrue(error(r).contains("expands to more than 65536"), error(r));
+    assertTrue(before < 0 || used < 64L << 20, "allocated " + used);
+  }
+
+  @Test
+  void aFunctionLikeDefineInsideTheLimitStillExpands() {
+    assertEquals(List.of("rectangle \"ab\" as ab"), texts(run("!define R(n) rectangle \"n\" as n\nR(ab)")));
+    String arg = "q".repeat(20_000);
+    assertEquals(List.of(arg + " " + arg + " " + arg), texts(run("!define T(a) a a a\nT(" + arg + ")")));
+  }
 }

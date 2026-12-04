@@ -537,6 +537,7 @@ public final class Preprocessor {
               ? defineParams(sl, rest, name.length()) : List.of();
           List<String> body = new ArrayList<>();
           boolean closed = false;
+          long bodyChars = 0;
           while (i < lines.size()) {
             String raw = lines.get(i++).text();
             tick();
@@ -546,6 +547,11 @@ public final class Preprocessor {
               break;
             }
             body.add(raw);
+            // the body is one statement: it is held to the statement limit as it is read
+            bodyChars += raw.length() + 1L;
+            if (bodyChars > MAX_LINE_CHARS) {
+              throw fail(sl, "The statement is longer than " + MAX_LINE_CHARS + " characters");
+            }
           }
           if (!closed) {
             throw fail(sl, "!definelong " + name + " is never closed with !enddefinelong");
@@ -732,13 +738,26 @@ public final class Preprocessor {
       return params;
     }
 
-    /** The body of a function-like definition with the arguments put in for the parameters (whole words only). */
-    private String applyDefine(FnDefine fn, List<String> args) {
-      if (fn.params().isEmpty()) {
-        return fn.body();
-      }
+    /**
+     * The body of a function-like definition with the arguments put in for the parameters (whole words only). The
+     * result is bounded while it is built: as soon as it would pass {@code limit} characters the expansion stops with
+     * the same error the finished line would give, so a short body repeating a long argument never builds more than
+     * {@code limit} plus one argument.
+     */
+    private String applyDefine(SourceLine at, FnDefine fn, List<String> args, long limit) {
       String body = fn.body();
-      StringBuilder sb = new StringBuilder(body.length() + 16);
+      if (body.length() > limit) {
+        throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
+      }
+      if (fn.params().isEmpty()) {
+        return body;
+      }
+      charge(body.length());
+      List<String> values = new ArrayList<>(args.size());
+      for (String a : args) {
+        values.add(a.strip());
+      }
+      StringBuilder sb = new StringBuilder((int) Math.min(body.length() + 16L, limit + 16L));
       int n = body.length();
       int i = 0;
       while (i < n) {
@@ -749,11 +768,22 @@ public final class Preprocessor {
             j++;
           }
           int k = fn.params().indexOf(body.substring(i, j));
-          sb.append(k >= 0 ? args.get(k).strip() : body.substring(i, j));
+          if (k >= 0) {
+            String v = values.get(k);
+            if ((long) sb.length() + v.length() > limit) {
+              throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
+            }
+            sb.append(v);
+          } else {
+            sb.append(body, i, j);
+          }
           i = j;
         } else {
           sb.append(c);
           i++;
+        }
+        if (sb.length() > limit) {
+          throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
         }
       }
       return sb.toString();
@@ -1138,7 +1168,9 @@ public final class Preprocessor {
                 if (args.size() != fn.params().size()) {
                   throw fail(at, "Function not found " + word);
                 }
-                value = applyDefine(fn, args);
+                // what is already built plus the text before the call: the macro may use only the rest
+                long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);
+                value = applyDefine(at, fn, args, Math.max(0, room));
                 callEnd = close + 1;
               }
             }
