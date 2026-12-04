@@ -63,7 +63,7 @@ final class Layers {
     this.layerCount = layerCount;
   }
 
-  /** Adds a vertex in a new unit of its own. {@code item} is -1 for a dummy. */
+  /** Adds a vertex in a new unit of its own. {@code item} is -1 for an edge dummy, {@code -(i + 2)} for a cluster column. */
   int add(int layer, int item, double left, double right) {
     int v = layerOf.size();
     layerOf.add(layer);
@@ -123,6 +123,15 @@ final class Layers {
 
   boolean dummy(int v) {
     return item[v] < 0;
+  }
+
+  /**
+   * The item whose box this vertex belongs to: the item of a real vertex, or the cluster item whose column the vertex
+   * is part of (item {@code -(i + 2)}); -1 for the dummy of an edge.
+   */
+  int owner(int v) {
+    int it = item[v];
+    return it >= 0 ? it : it <= -2 ? -(it + 2) : -1;
   }
 
   void setOrder(int[][] o) {

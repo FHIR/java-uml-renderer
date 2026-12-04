@@ -53,12 +53,22 @@ final class LevelLayout {
     final double labelH;
     /** A note's ordering hint: it has no geometry, so no arc is reserved for it when its ends are not adjacent. */
     final boolean note;
+    /** Rank offset of each end inside its item: the member a cluster item's end is on (0 for a plain item). */
+    final int offU;
+    final int offV;
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH) {
-      this(u, v, minLength, hint, hidden, labelW, labelH, false);
+      this(u, v, minLength, hint, hidden, labelW, labelH, false, 0, 0);
     }
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note) {
+      this(u, v, minLength, hint, hidden, labelW, labelH, note, 0, 0);
+    }
+
+    LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
+        int offU, int offV) {
+      this.offU = offU;
+      this.offV = offV;
       this.u = u;
       this.v = v;
       this.minLength = minLength;
@@ -80,6 +90,13 @@ final class LevelLayout {
     double[] points = new double[0];
     Box label;
     int loopIndex;
+  }
+
+  /** The key of a constraint between two nodes: an item pair with the rank offsets of the nodes inside them. */
+  private record PairKey(int a, int offA, int b, int offB) {
+    static PairKey of(int u, int offU, int v, int offV) {
+      return u <= v ? new PairKey(u, offU, v, offV) : new PairKey(v, offV, u, offU);
+    }
   }
 
   /** Tunables taken from the options and the spec. */
@@ -120,6 +137,42 @@ final class LevelLayout {
    */
   double[] inkTop;
   double[] inkBottom;
+
+  /** For a cluster item: the level that laid it out (its bands span several of this level's ranks), else null. */
+  LevelLayout[] child;
+
+  /** Vertical geometry imposed by the parent level on a cluster's level; null for a level that places itself. */
+  static final class Imposed {
+    double[] top;
+    double[] h;
+    double[] above;
+    double[] below;
+    double[] topExtra;
+    /** Top of the level's content (where an unlinked grid starts). */
+    double base;
+  }
+
+  Imposed imposed;
+
+  /** Number of rank bands this level occupies (0 when it holds only unlinked items). */
+  int bandCount;
+  /** The final band geometry (after normalisation); a cluster's parent reads it to impose it on the cluster. */
+  double[] fTop = new double[0];
+  double[] fH = new double[0];
+  double[] fAbove = new double[0];
+  double[] fBelow = new double[0];
+  double[] fTopExtra = new double[0];
+  /** Label gap contributed to the gap after each band (0 when none). */
+  double[] fGapLabel = new double[0];
+  /** The gap actually left after each band. */
+  double[] fGap = new double[0];
+  /** The vertical extent of everything this level drew (items, edge geometry, arc rows), in its final frame. */
+  double contentTop;
+  double contentBottom;
+  /** For a cluster item laid out over several ranks: the extent of its members, with its padding. */
+  double[] boxTop;
+  double[] boxBottom;
+
 
   // output
   final double[] x;
@@ -177,22 +230,32 @@ final class LevelLayout {
     if (n == 0) {
       return;
     }
+    // 0. the rank span of each item: a cluster laid out over several ranks occupies all of them (graph-layout.md 19.2,
+    // R-C1); a plain item, or a cluster with nothing ranked inside it, is one band
+    int[] span = new int[n];
+    for (int i = 0; i < n; i++) {
+      span[i] = child != null && child[i] != null && child[i].bandCount > 0 ? child[i].bandCount : 1;
+    }
     // 1. classify constraints
     IntList dT = new IntList();
     IntList dH = new IntList();
     IntList dL = new IntList();
-    List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0}
+    IntList dFlat = new IntList();
+    List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0, offX, offY}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
       linked[i] = linkedElsewhere[i] || p.unlinkedRanked;
     }
-    // Edges between one pair of items collapse into one rank constraint (graph-layout.md 16.3): any flat edge makes
+    // Edges between one pair of nodes collapse into one rank constraint (graph-layout.md 16.3): any flat edge makes
     // the pair flat (minimum length 0), otherwise the longest wins. Flat edges are preferences, not equalities
     // (16.1): a directed constraint of length 0 in the network simplex. A flat edge that reaches a cluster is weak
-    // (4.3) and loses against a directed edge of the pair. Notes enter as hidden hint edges (17.3).
-    Map<Long, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0}
-    Map<Long, int[]> pairInsert = new TreeMap<>();
-    List<long[]> reals = new ArrayList<>(); // {key, tail, head, len} in statement order
+    // (4.3) and loses against a directed edge of the pair. Notes enter as hidden hint edges (17.3). An end that sits
+    // inside a cluster item is at the rank offset of its member: rank(head) + offHead >= rank(tail) + offTail + len,
+    // so a cluster is one rigid block on the global rank grid (19.2, R-C1).
+    Map<PairKey, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0, offT, offH}
+    Map<PairKey, int[]> pairInsert = new java.util.HashMap<>();
+    List<int[]> reals = new ArrayList<>(); // {tail, head, len, offT, offH}, keys in realKeys, in statement order
+    List<PairKey> realKeys = new ArrayList<>();
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
       linked[le.u] = true;
@@ -210,33 +273,43 @@ final class LevelLayout {
       int tail;
       int head;
       int len;
+      int offT;
+      int offH;
       switch (hint) {
         case LEFT -> {
           tail = le.v;
           head = le.u;
+          offT = le.offV;
+          offH = le.offU;
           len = 0;
         }
         case UP -> {
           tail = le.v;
           head = le.u;
+          offT = le.offV;
+          offH = le.offU;
           len = Math.max(1, le.minLength);
         }
         case DOWN -> {
           tail = le.u;
           head = le.v;
+          offT = le.offU;
+          offH = le.offV;
           len = Math.max(1, le.minLength);
         }
         default -> {
           tail = le.u;
           head = le.v;
+          offT = le.offU;
+          offH = le.offV;
           len = flat ? 0 : le.minLength;
         }
       }
-      long key = pairKey(le.u, le.v);
+      PairKey key = PairKey.of(le.u, le.offU, le.v, le.offV);
       boolean weak = flat && (isCluster[le.u] || isCluster[le.v]);
       int[] cur = pairs.get(key);
       if (cur == null) {
-        cur = new int[] {0, 0, -1, 0, 0, 0, 0};
+        cur = new int[] {0, 0, -1, 0, 0, 0, 0, 0, 0};
         pairs.put(key, cur);
       }
       if (flat) {
@@ -245,29 +318,35 @@ final class LevelLayout {
           cur[4] = tail;
           cur[5] = head;
           cur[6] = weak ? 1 : 0;
+          cur[7] = offT;
+          cur[8] = offH;
         }
         // order insertion: the first flat edge of the pair says which side the items sit on. A plain flat edge between
         // two clusters does not order them: clusters stay in creation order (graph-layout.md 19.2, R-C3)
         if (!(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
-          pairInsert.putIfAbsent(key, new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0});
+          pairInsert.putIfAbsent(key,
+              new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0, le.offU, le.offV});
         }
       } else {
         cur[2] = Math.max(cur[2], len);
-        reals.add(new long[] {key, tail, head, len});
+        reals.add(new int[] {tail, head, len, offT, offH});
+        realKeys.add(key);
       }
     }
     // directed edges go in individually, in statement order: cycle removal decides which of two opposite edges between
     // a pair points the other way, and parallel ones are merged to the longest there
-    for (long[] re : reals) {
-      int[] c = pairs.get(re[0]);
+    for (int k = 0; k < reals.size(); k++) {
+      int[] re = reals.get(k);
+      int[] c = pairs.get(realKeys.get(k));
       if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
         continue; // the pair is flat
       }
-      dT.add((int) re[1]);
-      dH.add((int) re[2]);
-      dL.add((int) re[3]);
+      dT.add(re[0]);
+      dH.add(re[1]);
+      dL.add(re[2] + re[3] - re[4]);
+      dFlat.add(0);
     }
-    for (Map.Entry<Long, int[]> en : pairs.entrySet()) {
+    for (Map.Entry<PairKey, int[]> en : pairs.entrySet()) {
       int[] c = en.getValue();
       if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
         c[0] = c[4];
@@ -280,25 +359,28 @@ final class LevelLayout {
         c[3] = 0;
       }
     }
-    for (Map.Entry<Long, int[]> en : pairs.entrySet()) {
+    for (Map.Entry<PairKey, int[]> en : pairs.entrySet()) {
       int[] c = en.getValue();
       if (c[3] == 1) {
         dT.add(c[0]);
         dH.add(c[1]);
-        dL.add(0);
+        dL.add(c[7] - c[8]);
+        dFlat.add(1);
       }
     }
     boolean[] dW = new boolean[dT.size()];
+    boolean[] dF = new boolean[dT.size()];
     for (int e = 0; e < dW.length; e++) {
       dW[e] = isCluster[dT.get(e)] || isCluster[dH.get(e)];
+      dF[e] = dFlat.get(e) == 1;
     }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, deadline);
+    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, dF, deadline);
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
     // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks
     for (int[] c : pairs.values()) {
-      if (c[3] == 1 && rank[c[0]] != rank[c[1]]) {
+      if (c[3] == 1 && rank[c[0]] + c[7] != rank[c[1]] + c[8]) {
         issues.add("same-rank constraint not honoured: " + names[c[0]] + " / " + names[c[1]]);
       }
     }
@@ -347,12 +429,21 @@ final class LevelLayout {
     }
     // in statement order, the target goes right beside the source (a source with several targets gets the last one
     // nearest); a plain flat edge whose tail is alone and whose head already has company goes right before the head
+    int[] blockOff = new int[n]; // the offset at which an item joins the block that holds it (a cluster joins at one member)
+    Arrays.fill(blockOff, Integer.MIN_VALUE);
     for (int[] ins : inserts) {
       int xi = ins[0];
       int yi = ins[1];
-      if (rank[xi] != rank[yi]) {
+      if (rank[xi] + ins[4] != rank[yi] + ins[5]) {
         continue;
       }
+      if ((blockOff[xi] != Integer.MIN_VALUE && blockOff[xi] != ins[4])
+          || (blockOff[yi] != Integer.MIN_VALUE && blockOff[yi] != ins[5])) {
+        issues.add("order constraint not honoured: " + names[xi] + " / " + names[yi]);
+        continue;
+      }
+      blockOff[xi] = ins[4];
+      blockOff[yi] = ins[5];
       int bx = blockOf[xi];
       int by = blockOf[yi];
       if (bx == by) {
@@ -382,7 +473,7 @@ final class LevelLayout {
     // flat label extras between items
     Map<Long, Double> flatExtra = new TreeMap<>();
     for (LevelEdge le : edges) {
-      if (le.u != le.v && rank[le.u] == rank[le.v] && le.hasLabel()) {
+      if (le.u != le.v && rank[le.u] + le.offU == rank[le.v] + le.offV && le.hasLabel()) {
         long k = pairKey(le.u, le.v);
         flatExtra.merge(k, le.labelW + p.flatLabelExtra, Math::max);
       }
@@ -442,7 +533,7 @@ final class LevelLayout {
     int maxRank = 0;
     for (IntList c : comps) {
       for (int k = 0; k < c.size(); k++) {
-        maxRank = Math.max(maxRank, rank[c.get(k)]);
+        maxRank = Math.max(maxRank, rank[c.get(k)] + span[c.get(k)] - 1);
       }
     }
     int ranks = comps.isEmpty() ? 0 : maxRank + 1;
@@ -453,9 +544,29 @@ final class LevelLayout {
     boolean[] bandHasPlain = new boolean[ranks];
     boolean[] bandHasAny = new boolean[ranks];
     boolean[] bandHasDummy = new boolean[ranks];
+    double[] childTopExtra = new double[ranks];
+    double[] childGap = new double[Math.max(0, ranks - 1)];
     for (IntList c : comps) {
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
+        if (child != null && child[i] != null && child[i].bandCount > 0) {
+          // a cluster laid out over several ranks adds the bands of its members to the grid
+          LevelLayout ch = child[i];
+          for (int b = 0; b < ch.bandCount; b++) {
+            int r = rank[i] + b;
+            bandH[r] = Math.max(bandH[r], ch.fH[b]);
+            bandAbove[r] = Math.max(bandAbove[r], ch.fAbove[b]);
+            bandBelow[r] = Math.max(bandBelow[r], ch.fBelow[b]);
+            bandHasAny[r] = true;
+            bandHasPlain[r] = true;
+            childTopExtra[r] = Math.max(childTopExtra[r], ch.fTopExtra[b]);
+            if (b + 1 < ch.bandCount) {
+              gapLabel[r] = Math.max(gapLabel[r], ch.fGapLabel[b]);
+              childGap[r] = Math.max(childGap[r], ch.fGap[b]);
+            }
+          }
+          continue;
+        }
         bandH[rank[i]] = Math.max(bandH[rank[i]], h[i]);
         bandAbove[rank[i]] = Math.max(bandAbove[rank[i]], above(i));
         bandBelow[rank[i]] = Math.max(bandBelow[rank[i]], h[i] - above(i));
@@ -476,6 +587,7 @@ final class LevelLayout {
     double[] compOffset = new double[comps.size()];
     int[] vertexOfItem = new int[n];
     Arrays.fill(vertexOfItem, -1);
+    int[][] chainV = new int[n][]; // a cluster item over several ranks: its vertex in each layer it spans
     for (int[] entry : entries) {
       if (entry[1] == 1) {
         runX0[entry[2]] = offset;
@@ -486,21 +598,40 @@ final class LevelLayout {
       IntList c = comps.get(ci);
       int cmax = 0;
       for (int k = 0; k < c.size(); k++) {
-        cmax = Math.max(cmax, rank[c.get(k)]);
+        cmax = Math.max(cmax, rank[c.get(k)] + span[c.get(k)] - 1);
       }
       Layers g = new Layers(2 * cmax + 1);
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         vertexOfItem[i] = g.add(2 * rank[i], i, leftExt(i), rightExt(i));
+        if (span[i] > 1) {
+          // the cluster is a column of vertices, one in every layer it spans, kept straight like a long edge
+          chainV[i] = new int[2 * span[i] - 1];
+          chainV[i][0] = vertexOfItem[i];
+          int prevV = vertexOfItem[i];
+          for (int d = 1; d < chainV[i].length; d++) {
+            int v = g.add(2 * rank[i] + d, -(i + 2), leftExt(i), rightExt(i));
+            g.edge(prevV, v);
+            prevV = v;
+            chainV[i][d] = v;
+          }
+        }
       }
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         if (blockOf[i] == i && block[i].size() > 1) {
           int[] ch = new int[block[i].size()];
+          boolean sameLayer = true;
           for (int j = 0; j < ch.length; j++) {
-            ch[j] = vertexOfItem[block[i].get(j)];
+            int it = block[i].get(j);
+            int off = blockOff[it] == Integer.MIN_VALUE ? 0 : blockOff[it];
+            int off0 = blockOff[block[i].get(0)] == Integer.MIN_VALUE ? 0 : blockOff[block[i].get(0)];
+            ch[j] = vtx(chainV, vertexOfItem, it, off);
+            sameLayer &= rank[it] + off == rank[block[i].get(0)] + off0;
           }
-          g.joinUnit(ch);
+          if (sameLayer) {
+            g.joinUnit(ch);
+          }
         }
       }
       for (int e = 0; e < edges.size(); e++) {
@@ -508,16 +639,18 @@ final class LevelLayout {
         if (le.u == le.v || compIndexOf(comp, compIndex, le.u) != ci) {
           continue;
         }
-        int ru = rank[le.u];
-        int rv = rank[le.v];
+        int ru = rank[le.u] + le.offU;
+        int rv = rank[le.v] + le.offV;
         if (ru == rv) {
           continue; // flat, handled after ordering
         }
         int upper = ru < rv ? le.u : le.v;
         int lower = ru < rv ? le.v : le.u;
+        int upperOff = ru < rv ? le.offU : le.offV;
+        int lowerOff = ru < rv ? le.offV : le.offU;
         int rU = Math.min(ru, rv);
-        int span = Math.abs(rv - ru);
-        int dummies = 2 * span - 1;
+        int edgeSpan = Math.abs(rv - ru);
+        int dummies = 2 * edgeSpan - 1;
         if (p.dummyBudget[0] < dummies) {
           geom[e].kind = DIRECT;
           degraded = true;
@@ -525,9 +658,9 @@ final class LevelLayout {
         }
         p.dummyBudget[0] -= dummies;
         geom[e].kind = LAYERED;
-        int labelLayer = le.hasLabel() ? 2 * rU + 1 + 2 * ((span - 1) / 2) : -1;
+        int labelLayer = le.hasLabel() ? 2 * rU + 1 + 2 * ((edgeSpan - 1) / 2) : -1;
         int[] ch = new int[dummies + 2];
-        ch[0] = vertexOfItem[upper];
+        ch[0] = vtx(chainV, vertexOfItem, upper, upperOff);
         int prev = ch[0];
         for (int d = 1; d <= dummies; d++) {
           int layer = 2 * rU + d;
@@ -556,8 +689,9 @@ final class LevelLayout {
           prev = v;
           ch[d] = v;
         }
-        g.edge(prev, vertexOfItem[lower]);
-        ch[dummies + 1] = vertexOfItem[lower];
+        int lowerV = vtx(chainV, vertexOfItem, lower, lowerOff);
+        g.edge(prev, lowerV);
+        ch[dummies + 1] = lowerV;
         if (upper != le.u) {
           reverse(ch);
         }
@@ -568,19 +702,22 @@ final class LevelLayout {
       if (!Ordering.run(g, deadline, 24)) {
         degraded = true;
       }
+      orderColumns(g, chainV, c);
       final Layers gg = g;
-      double[] xs = Positioning.run(g, (a, b) -> {
-        boolean ra = !gg.dummy(a);
-        boolean rb = !gg.dummy(b);
+      Positioning.Separation gap = (a, b) -> {
+        boolean ra = gg.owner(a) >= 0;
+        boolean rb = gg.owner(b) >= 0;
         if (ra && rb) {
-          Double extra = flatExtra.get(pairKey(gg.item[a], gg.item[b]));
+          Double extra = flatExtra.get(pairKey(gg.owner(a), gg.owner(b)));
           return p.nodeSep + (extra == null ? 0 : extra);
         }
         if (!ra && !rb) {
           return p.dummySep;
         }
         return p.nodeSep / 2;
-      }, deadline);
+      };
+      double[] xs = Positioning.run(g, gap, deadline);
+      straightenColumns(g, xs, chainV, c, gap);
       double cw = 0;
       for (int v = 0; v < g.size(); v++) {
         cw = Math.max(cw, xs[v] + g.rightExt[v]);
@@ -597,26 +734,26 @@ final class LevelLayout {
     List<int[]> arcs = new ArrayList<>(); // {edge, rank, lo, hi, comp}
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
-      if (le.u == le.v || rank[le.u] != rank[le.v] || !linked[le.u]) {
+      if (le.u == le.v || rank[le.u] + le.offU != rank[le.v] + le.offV || !linked[le.u]) {
         continue;
       }
       int ci = compIndexOf(comp, compIndex, le.u);
       Layers g = compLayers[ci];
-      int a = vertexOfItem[le.u];
-      int b = vertexOfItem[le.v];
+      int a = vtx(chainV, vertexOfItem, le.u, le.offU);
+      int b = vtx(chainV, vertexOfItem, le.v, le.offV);
       int lo = Math.min(g.pos[a], g.pos[b]);
       int hi = Math.max(g.pos[a], g.pos[b]);
       int[] o = g.order[g.layer[a]];
       boolean adjacent = true;
       for (int k = lo + 1; k < hi; k++) {
-        if (!g.dummy(o[k])) {
+        if (!g.dummy(o[k]) || g.owner(o[k]) >= 0) {
           adjacent = false;
           break;
         }
       }
       geom[e].kind = adjacent ? FLAT_ADJACENT : FLAT_ARC;
       if (!adjacent && !le.note) {
-        arcs.add(new int[] {e, rank[le.u], lo, hi, ci, 0});
+        arcs.add(new int[] {e, rank[le.u] + le.offU, lo, hi, ci, 0});
       }
     }
     arcs.sort((s, t) -> s[3] - s[2] != t[3] - t[2] ? Integer.compare(s[3] - s[2], t[3] - t[2])
@@ -639,86 +776,107 @@ final class LevelLayout {
       bandBelow[r] = Math.max(bandBelow[r], bandH[r] / 2);
       bandH[r] = Math.max(bandH[r], bandAbove[r] + bandBelow[r]);
     }
-    // The rank gap is the gap between the member rows (graph-layout.md 19.2): 36 between the boxes of plain items, and
-    // for a cluster item the padding it adds beyond its members counts against it, with its own box 8 away from any
-    // neighbour at least. Per band: the least distance from the band's bottom (top) edge to the ink of a plain item.
-    double[] minPadBelow = new double[ranks];
-    double[] minPadAbove = new double[ranks];
-    double[] minSlackBelowC = new double[ranks];
-    double[] minSlackAboveC = new double[ranks];
-    double[] minSlackBelowAny = new double[ranks];
-    double[] minSlackAboveAny = new double[ranks];
-    Arrays.fill(minSlackBelowAny, Double.POSITIVE_INFINITY);
-    Arrays.fill(minSlackAboveAny, Double.POSITIVE_INFINITY);
-    Arrays.fill(minPadBelow, Double.POSITIVE_INFINITY);
-    Arrays.fill(minPadAbove, Double.POSITIVE_INFINITY);
-    Arrays.fill(minSlackBelowC, Double.POSITIVE_INFINITY);
-    Arrays.fill(minSlackAboveC, Double.POSITIVE_INFINITY);
+    for (int r = 0; r < ranks; r++) {
+      topExtra[r] = Math.max(topExtra[r], childTopExtra[r]);
+    }
+    // The rank gap is the gap between the member rows (graph-layout.md 19.2): 36 between the boxes of plain items; a
+    // cluster adds its padding beyond its first and last member rows (43 and 16 here, more when nested) and keeps its
+    // box 8 away from any neighbour at least. Per band: the least slack from its edge to a member, and the greatest
+    // padding that sticks out beyond a member row.
+    double[] minSb = new double[ranks];
+    double[] minSa = new double[ranks];
+    double[] maxPadB = new double[ranks];
+    double[] maxPadA = new double[ranks];
+    Arrays.fill(minSb, Double.POSITIVE_INFINITY);
+    Arrays.fill(minSa, Double.POSITIVE_INFINITY);
+    Arrays.fill(maxPadB, Double.NEGATIVE_INFINITY);
+    Arrays.fill(maxPadA, Double.NEGATIVE_INFINITY);
     for (int r = 0; r < ranks; r++) {
       if (bandHasDummy[r]) {
-        minPadBelow[r] = Math.min(minPadBelow[r], bandBelow[r] - 0.5);
-        minPadAbove[r] = Math.min(minPadAbove[r], bandAbove[r] - 0.5);
-        minSlackBelowAny[r] = Math.min(minSlackBelowAny[r], bandBelow[r] - 0.5);
-        minSlackAboveAny[r] = Math.min(minSlackAboveAny[r], bandAbove[r] - 0.5);
+        slack(minSb, maxPadB, r, bandBelow[r] - 0.5, 0);
+        slack(minSa, maxPadA, r, bandAbove[r] - 0.5, 0);
       }
     }
     for (IntList c : comps) {
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
-        int r = rank[i];
-        double sb = bandBelow[r] - (h[i] - above(i));
-        double sa = bandAbove[r] - above(i);
-        double padB = isCluster[i] && inkBottom != null ? inkBottom[i] : 0;
-        double padA = isCluster[i] && inkTop != null ? inkTop[i] : 0;
-        minPadBelow[r] = Math.min(minPadBelow[r], sb + padB);
-        minPadAbove[r] = Math.min(minPadAbove[r], sa + padA);
-        minSlackBelowAny[r] = Math.min(minSlackBelowAny[r], sb);
-        minSlackAboveAny[r] = Math.min(minSlackAboveAny[r], sa);
-        if (isCluster[i]) {
-          minSlackBelowC[r] = Math.min(minSlackBelowC[r], sb);
-          minSlackAboveC[r] = Math.min(minSlackAboveC[r], sa);
-        }
-      }
-    }
-    for (int r = 0; r < ranks; r++) {
-      if (Double.isInfinite(minPadBelow[r])) {
-        minPadBelow[r] = 0;
-        minPadAbove[r] = 0;
-      }
-    }
-    // 7. vertical positions
-    double[] bandTop = new double[ranks];
-    double cursor = 0;
-    for (int r = 0; r < ranks; r++) {
-      cursor += topExtra[r];
-      bandTop[r] = Math.round(cursor); // the oracle rounds the top of a rank band (fractional heights come from text)
-      cursor = bandTop[r] + bandH[r];
-      if (r + 1 < ranks) {
-        double gap;
-        if (gapLabel[r] > 0) {
-          gap = Math.max(p.rankSep, p.labelGapFloor) + p.labelGapExtra + gapLabel[r];
-        } else {
-          gap = p.rankSep - minPadBelow[r] - minPadAbove[r + 1];
-          double viaCluster = Math.min(minSlackBelowC[r] + minSlackAboveAny[r + 1],
-              minSlackBelowAny[r] + minSlackAboveC[r + 1]);
-          if (!Double.isInfinite(viaCluster)) {
-            gap = Math.max(gap, Math.min(p.clusterRankGap, p.rankSep) - viaCluster);
+        if (child != null && child[i] != null && child[i].bandCount > 0) {
+          LevelLayout ch = child[i];
+          for (int b = 0; b < ch.bandCount; b++) {
+            int r = rank[i] + b;
+            slack(minSb, maxPadB, r, bandBelow[r] - ch.fBelow[b], b == ch.bandCount - 1 && inkBottom != null ? inkBottom[i] : 0);
+            slack(minSa, maxPadA, r, bandAbove[r] - ch.fAbove[b], b == 0 && inkTop != null ? inkTop[i] : 0);
           }
+        } else {
+          slack(minSb, maxPadB, rank[i], bandBelow[rank[i]] - (h[i] - above(i)), 0);
+          slack(minSa, maxPadA, rank[i], bandAbove[rank[i]] - above(i), 0);
         }
-        cursor += gap;
       }
     }
+    double[] gapAfter = new double[Math.max(0, ranks - 1)];
+    for (int r = 0; r + 1 < ranks; r++) {
+      double gap;
+      if (gapLabel[r] > 0) {
+        // the label's room is between the boxes of two clusters, so their padding adds to it
+        gap = Math.max(p.rankSep, p.labelGapFloor) + p.labelGapExtra + gapLabel[r]
+            + Math.max(0, Double.isInfinite(maxPadB[r]) ? 0 : maxPadB[r])
+            + Math.max(0, Double.isInfinite(maxPadA[r + 1]) ? 0 : maxPadA[r + 1]);
+      } else {
+        gap = Double.isInfinite(minSb[r]) || Double.isInfinite(minSa[r + 1]) ? p.rankSep
+            : p.rankSep - minSb[r] - minSa[r + 1];
+        if (!Double.isInfinite(maxPadB[r]) && !Double.isInfinite(maxPadA[r + 1])) {
+          gap = Math.max(gap, Math.min(p.clusterRankGap, p.rankSep) + maxPadB[r] + maxPadA[r + 1]);
+        }
+      }
+      gapAfter[r] = Math.max(gap, childGap[r]);
+    }
+    // 7. vertical positions: the level's own bands, or those its parent imposes on a cluster
+    double[] bandTop = new double[ranks];
+    if (imposed != null && imposed.top.length == ranks) {
+      for (int r = 0; r < ranks; r++) {
+        bandTop[r] = imposed.top[r];
+        bandH[r] = imposed.h[r];
+        bandAbove[r] = imposed.above[r];
+        bandBelow[r] = imposed.below[r];
+        topExtra[r] = imposed.topExtra[r];
+      }
+    } else {
+      double cursor = 0;
+      for (int r = 0; r < ranks; r++) {
+        cursor += topExtra[r];
+        bandTop[r] = Math.round(cursor); // the oracle rounds the top of a rank band (fractional heights come from text)
+        cursor = bandTop[r] + bandH[r];
+        if (r + 1 < ranks) {
+          cursor += gapAfter[r];
+        }
+      }
+    }
+    boxTop = new double[n];
+    boxBottom = new double[n];
     for (int ci = 0; ci < comps.size(); ci++) {
       IntList c = comps.get(ci);
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         int r = rank[i];
         x[i] = vx[ci][vertexOfItem[i]];
+        if (child != null && child[i] != null && child[i].bandCount > 0) {
+          LevelLayout ch = child[i];
+          int last = r + ch.bandCount - 1;
+          double lineTop = bandTop[r] + (bandH[r] - bandAbove[r] - bandBelow[r]) / 2 + bandAbove[r];
+          double lineBottom = bandTop[last] + (bandH[last] - bandAbove[last] - bandBelow[last]) / 2 + bandAbove[last];
+          boxTop[i] = lineTop - ch.fAbove[0] - (inkTop != null ? inkTop[i] : 0);
+          boxBottom[i] = lineBottom + ch.fBelow[ch.bandCount - 1] + (inkBottom != null ? inkBottom[i] : 0);
+          y[i] = (boxTop[i] + boxBottom[i]) / 2;
+          continue;
+        }
         double top = Math.round(bandTop[r] + (bandH[r] - bandAbove[r] - bandBelow[r]) / 2 + bandAbove[r] - above(i));
         y[i] = top + h[i] / 2;
+        boxTop[i] = top;
+        boxBottom[i] = top + h[i];
       }
     }
-    // 8. grids of unlinked items, one per run
+    // 8. grids of unlinked items, one per run (an imposed level starts them where its content starts)
+    double gridBase = imposed == null ? 0 : imposed.base;
     for (int ri = 0; ri < runs.size(); ri++) {
       IntList run = runs.get(ri);
       int count = run.size();
@@ -746,7 +904,9 @@ final class LevelLayout {
           cy += rowH[j];
         }
         x[i] = Math.round(cx - w[i] / 2) + w[i] / 2;
-        y[i] = Math.round(cy - h[i] / 2) + h[i] / 2;
+        y[i] = gridBase + Math.round(cy - h[i] / 2) + h[i] / 2;
+        boxTop[i] = y[i] - h[i] / 2;
+        boxBottom[i] = y[i] + h[i] / 2;
       }
     }
     // 9. edge geometry
@@ -772,7 +932,7 @@ final class LevelLayout {
           gm.label = new Box(lx, dy - le.labelH / 2, le.labelW, le.labelH);
         }
       } else if (gm.kind == FLAT_ADJACENT || gm.kind == FLAT_ARC) {
-        int r = rank[le.u];
+        int r = rank[le.u] + le.offU;
         if (gm.kind == FLAT_ARC) {
           int level = 1;
           for (int[] a : arcs) {
@@ -804,8 +964,8 @@ final class LevelLayout {
     for (int i = 0; i < n; i++) {
       minX = Math.min(minX, x[i] - leftExt(i));
       maxX = Math.max(maxX, x[i] + rightExt(i));
-      minY = Math.min(minY, y[i] - h[i] / 2);
-      maxY = Math.max(maxY, y[i] + h[i] / 2);
+      minY = Math.min(minY, boxTop[i]);
+      maxY = Math.max(maxY, boxBottom[i]);
     }
     for (int r = 0; r < ranks; r++) {
       if (topExtra[r] > 0) {
@@ -827,7 +987,7 @@ final class LevelLayout {
       }
     }
     double sx = Math.floor(minX);
-    double sy = Math.floor(minY);
+    double sy = imposed != null ? 0 : Math.floor(minY);
     for (int i = 0; i < n; i++) {
       x[i] -= sx;
       y[i] -= sy;
@@ -843,6 +1003,153 @@ final class LevelLayout {
     }
     width = maxX - sx;
     height = maxY - sy;
+    contentTop = minY - sy;
+    contentBottom = maxY - sy;
+    bandCount = ranks;
+    fTop = new double[ranks];
+    fH = bandH;
+    fAbove = bandAbove;
+    fBelow = bandBelow;
+    fTopExtra = topExtra;
+    fGapLabel = new double[ranks];
+    fGap = new double[ranks];
+    for (int r = 0; r < ranks; r++) {
+      fTop[r] = bandTop[r] - sy;
+      if (r + 1 < ranks) {
+        fGapLabel[r] = gapLabel[r];
+        fGap[r] = gapAfter[r];
+      }
+    }
+    for (int i = 0; i < n; i++) {
+      boxTop[i] -= sy;
+      boxBottom[i] -= sy;
+    }
+  }
+
+  /**
+   * A cluster's column of vertices must be straight (the box is one rectangle): every vertex takes its head's x, then
+   * the separations are re-established by pushing whole columns right, until nothing moves (the order keeps the
+   * columns apart, so this ends; the pass count is bounded and the deadline respected).
+   */
+  private void straightenColumns(Layers g, double[] xs, int[][] chainV, IntList items, Positioning.Separation gap) {
+    boolean any = false;
+    for (int k = 0; k < items.size(); k++) {
+      int[] col = chainV[items.get(k)];
+      if (col != null) {
+        any = true;
+        for (int j = 1; j < col.length; j++) {
+          xs[col[j]] = xs[col[0]];
+        }
+      }
+    }
+    if (!any) {
+      return;
+    }
+    int[][] group = new int[g.size()][];
+    for (int k = 0; k < items.size(); k++) {
+      int[] col = chainV[items.get(k)];
+      if (col != null) {
+        for (int v : col) {
+          group[v] = col;
+        }
+      }
+    }
+    double[] start = xs.clone();
+    for (int pass = 0; pass < 200 && !deadline.expired(); pass++) {
+      boolean changed = false;
+      for (int l = 0; l < g.layerCount; l++) {
+        int[] o = g.order[l];
+        for (int i = 1; i < o.length; i++) {
+          int a = o[i - 1];
+          int b = o[i];
+          double need = xs[a] + g.rightExt[a] + g.leftExt[b] + gap.gap(a, b);
+          if (xs[b] < need - 1e-9) {
+            double dx = Math.ceil(need - xs[b] - 1e-9);
+            if (group[b] == null) {
+              xs[b] += dx;
+            } else {
+              for (int v : group[b]) {
+                xs[v] += dx;
+              }
+            }
+            changed = true;
+          }
+        }
+      }
+      if (!changed) {
+        return;
+      }
+    }
+    System.arraycopy(start, 0, xs, 0, xs.length); // the order left a cycle: keep the straight columns, accept overlaps
+    degraded = true;
+  }
+
+  /**
+   * Keeps the columns of two clusters from crossing: the columns get one left-to-right order (by their mean relative
+   * position over the layers they span) and, in each layer, the column vertices take the slots they already hold in
+   * that order. Layers where one of them is part of a joined unit are left alone.
+   */
+  private void orderColumns(Layers g, int[][] chainV, IntList items) {
+    List<int[]> cols = new ArrayList<>();
+    for (int k = 0; k < items.size(); k++) {
+      int[] col = chainV[items.get(k)];
+      if (col != null) {
+        cols.add(col);
+      }
+    }
+    if (cols.size() < 2) {
+      return;
+    }
+    double[] key = new double[g.size()];
+    java.util.Map<Integer, Double> colKey = new java.util.HashMap<>();
+    int[] colOf = new int[g.size()];
+    Arrays.fill(colOf, -1);
+    for (int ci = 0; ci < cols.size(); ci++) {
+      double sum = 0;
+      for (int v : cols.get(ci)) {
+        colOf[v] = ci;
+        int w = g.order[g.layer[v]].length;
+        sum += w <= 1 ? 0.5 : g.pos[v] / (double) (w - 1);
+      }
+      colKey.put(ci, sum / cols.get(ci).length);
+    }
+    for (int l = 0; l < g.layerCount; l++) {
+      int[] o = g.order[l];
+      IntList slots = new IntList();
+      IntList vs = new IntList();
+      boolean joined = false;
+      for (int i = 0; i < o.length; i++) {
+        if (colOf[o[i]] >= 0) {
+          slots.add(i);
+          vs.add(o[i]);
+          joined |= g.units.get(g.unit[o[i]]).size() > 1;
+        }
+      }
+      if (vs.size() < 2 || joined) {
+        continue;
+      }
+      Integer[] idx = new Integer[vs.size()];
+      for (int i = 0; i < idx.length; i++) {
+        idx[i] = vs.get(i);
+      }
+      Arrays.sort(idx, (a, b) -> Double.compare(colKey.get(colOf[a]), colKey.get(colOf[b])));
+      for (int i = 0; i < idx.length; i++) {
+        o[slots.get(i)] = idx[i];
+        g.pos[idx[i]] = slots.get(i);
+      }
+    }
+  }
+
+  /** The vertex of item {@code i} in the layer of its member at rank offset {@code off}. */
+  private static int vtx(int[][] chainV, int[] vertexOfItem, int i, int off) {
+    int[] c = chainV[i];
+    return c == null ? vertexOfItem[i] : c[Math.min(2 * off, c.length - 1)];
+  }
+
+  /** Keeps the least slack and the greatest padding beyond a member row of a band. */
+  private static void slack(double[] minSlack, double[] maxPad, int r, double slack, double pad) {
+    minSlack[r] = Math.min(minSlack[r], slack);
+    maxPad[r] = Math.max(maxPad[r], pad - slack);
   }
 
   private static int gridCols(int count) {

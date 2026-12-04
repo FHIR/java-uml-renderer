@@ -1006,7 +1006,9 @@ Probe `LAY-35-cluster-rank-grid` (8 blocks, `pr/cl1`); numbers are official unle
   `B2` left of `B1`: the declaration order is reversed in both clusters (ours keeps it). `e` and `h` keep the order. The difference is two parallel
   vertical edges; compare section 19.3 (the same reversal of a pair of siblings).
 
-**Status.** R-C1 to R-C4 pinned on the probes; they are the shared signature of the 36 clustered files with rank differences (42 clustered
+**Implementation status (2026-12-04, decision 1359).** R-C1 (one rank grid; the parent level constrains members by row offset), R-C2 and R-C3 are built: every box of the probes has the official y, and T2 gained 12 files in all. The rank half of R-C4 follows from R-C1 (`c`: `Y` on `A3`'s rank); the side of the outside anchor and the order inside a cluster (`d`, `f`, `g`) are ordering questions that remain (19.3).
+
+**Status (spec).** R-C1 to R-C4 pinned on the probes; they are the shared signature of the 36 clustered files with rank differences (42 clustered
 files of the 81 fail). They are a change of the engine from box to rank grid (decision 0500's deviation), which is the largest item and the one most likely to stall;
 R-C2 and R-C3 are independent of it and can be done first. The expected gain is not estimable from the probes: the corpus files combine
 several effects (the 42 clustered failures split 8 on "same rank", 17 on I8, 10 on I9, 6 on I6, 4 on I7, 8 on containment and 6 on area).

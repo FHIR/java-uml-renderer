@@ -27,7 +27,7 @@
 </g>
 <g class="link" data-entity-1="ent0005" data-entity-2="ent0007" data-link-type="dependency" id="lnk8">
 <polygon points="44,247,40,238,44,242,48,238,44,247" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M44.274,211.133 C44.228,215.527,44.046,232.355,44,237.5 C43.954,242.645,44,241.25,44,242" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M44.231,211.133 C44.193,214.122,44.039,223.922,44,229.066 C43.961,234.211,44,239.844,44,242" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

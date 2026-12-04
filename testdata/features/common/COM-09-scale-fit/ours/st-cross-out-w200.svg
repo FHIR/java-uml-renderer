@@ -2,10 +2,10 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="S" id="ent0001" data-source-line="391">
-<path d="M50.962,7.692 L160.577,7.692 A24.038,24.038,0,0,1,184.615,31.731 L184.615,49.016 L26.923,49.016 L26.923,31.731 A24.038,24.038,0,0,1,50.962,7.692" fill="#F1F1F1"/>
-<rect x="26.923" y="7.692" width="157.692" height="200" fill="none" style="stroke:#181818;stroke-width:0.962;" rx="24.038" ry="24.038"/>
-<line x1="26.923" y1="49.016" x2="184.615" y2="49.016" style="stroke:#181818;stroke-width:0.962;"/>
-<text x="98.519" y="33.721" fill="#000" font-size="26.923">S</text>
+<path d="M50.962,7.715 L160.577,7.715 A24.038,24.038,0,0,1,184.615,31.753 L184.615,49.038 L26.923,49.038 L26.923,31.753 A24.038,24.038,0,0,1,50.962,7.715" fill="#F1F1F1"/>
+<rect x="26.923" y="7.715" width="157.692" height="200" fill="none" style="stroke:#181818;stroke-width:0.962;" rx="24.038" ry="24.038"/>
+<line x1="26.923" y1="49.038" x2="184.615" y2="49.038" style="stroke:#181818;stroke-width:0.962;"/>
+<text x="98.519" y="33.744" fill="#000" font-size="26.923">S</text>
 </g>
 <g class="entity" data-qualified-name="x" id="ent0003" data-source-line="394">
 <rect x="57.692" y="246.154" width="96.154" height="96.154" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.962;" rx="24.038" ry="24.038"/>
@@ -13,13 +13,13 @@
 <text x="97.514" y="281.798" fill="#000" font-size="26.923">x</text>
 </g>
 <g class="entity" data-qualified-name="S.a" id="ent0002" data-source-line="392">
-<rect x="57.692" y="80.747" width="96.154" height="96.154" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.962;" rx="24.038" ry="24.038"/>
-<line x1="57.692" y1="131.686" x2="153.846" y2="131.686" style="stroke:#181818;stroke-width:0.962;"/>
-<text x="98.335" y="116.391" fill="#000" font-size="26.923">a</text>
+<rect x="57.692" y="80.769" width="96.154" height="96.154" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.962;" rx="24.038" ry="24.038"/>
+<line x1="57.692" y1="131.708" x2="153.846" y2="131.708" style="stroke:#181818;stroke-width:0.962;"/>
+<text x="98.335" y="116.414" fill="#000" font-size="26.923">a</text>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk4">
 <polygon points="105.769,246.154,98.077,228.846,105.769,236.538,113.462,228.846,105.769,246.154" fill="#181818" style="stroke:#181818;stroke-width:1.923;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M105.769,176.901 C105.769,185.238,105.769,216.983,105.769,226.923 C105.769,236.863,105.769,234.936,105.769,236.538" fill="none" style="stroke:#181818;stroke-width:1.923;"/>
+<path d="M105.769,176.923 C105.769,182.692,105.769,201.603,105.769,211.538 C105.769,221.474,105.769,232.372,105.769,236.538" fill="none" style="stroke:#181818;stroke-width:1.923;"/>
 </g>
 </g>
 </svg>

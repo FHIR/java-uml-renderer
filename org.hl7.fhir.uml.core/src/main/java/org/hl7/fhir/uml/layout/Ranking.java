@@ -49,14 +49,15 @@ final class Ranking {
     reversed = new boolean[nd];
   }
 
-  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, boolean[] dWeak, Deadline deadline) {
+  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, boolean[] dWeak, boolean[] dFlat,
+      Deadline deadline) {
     int nd = dTail.length;
     Ranking r = new Ranking(n, nd);
     // 1. cycle removal on the edges of positive length
     IntList realIdx = new IntList();
     IntList flatIdx = new IntList();
     for (int e = 0; e < nd; e++) {
-      (dLen[e] > 0 && !dWeak[e] ? realIdx : flatIdx).add(e);
+      (!dFlat[e] && !dWeak[e] ? realIdx : flatIdx).add(e);
     }
     int nr = realIdx.size();
     int[] rt = new int[nr];

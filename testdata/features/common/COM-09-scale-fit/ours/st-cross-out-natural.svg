@@ -2,10 +2,10 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="S" id="ent0001" data-source-line="383">
-<path d="M26.5,4 L83.5,4 A12.5,12.5,0,0,1,96,16.5 L96,25.488 L14,25.488 L14,16.5 A12.5,12.5,0,0,1,26.5,4" fill="#F1F1F1"/>
-<rect x="14" y="4" width="82" height="104" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="14" y1="25.488" x2="96" y2="25.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="51.23" y="17.535" fill="#000" font-size="14">S</text>
+<path d="M26.5,4.012 L83.5,4.012 A12.5,12.5,0,0,1,96,16.512 L96,25.5 L14,25.5 L14,16.512 A12.5,12.5,0,0,1,26.5,4.012" fill="#F1F1F1"/>
+<rect x="14" y="4.012" width="82" height="104" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="14" y1="25.5" x2="96" y2="25.5" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="51.23" y="17.547" fill="#000" font-size="14">S</text>
 </g>
 <g class="entity" data-qualified-name="x" id="ent0003" data-source-line="386">
 <rect x="30" y="128" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
@@ -13,13 +13,13 @@
 <text x="50.707" y="146.535" fill="#000" font-size="14">x</text>
 </g>
 <g class="entity" data-qualified-name="S.a" id="ent0002" data-source-line="384">
-<rect x="30" y="41.988" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="30" y1="68.477" x2="80" y2="68.477" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="51.134" y="60.523" fill="#000" font-size="14">a</text>
+<rect x="30" y="42" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="30" y1="68.488" x2="80" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="51.134" y="60.535" fill="#000" font-size="14">a</text>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk4">
 <polygon points="55,128,51,119,55,123,59,119,55,128" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M55,91.988 C55,96.324,55,112.831,55,118 C55,123.169,55,122.167,55,123" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M55,92 C55,95,55,104.833,55,110 C55,115.167,55,120.833,55,123" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

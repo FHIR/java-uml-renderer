@@ -349,6 +349,9 @@ final class Positioning {
 
   /** Weight of the segment between two adjacent-layer vertices: 1 real to real, 2 real to dummy, 8 dummy to dummy. */
   private double weight(int a, int b) {
+    if (g.owner(a) >= 0 && g.owner(a) == g.owner(b)) {
+      return 1000; // two vertices of one cluster's column: the box is straight
+    }
     boolean da = g.dummy(a);
     boolean db = g.dummy(b);
     if (da && db) {
@@ -517,13 +520,13 @@ final class Positioning {
       int[] o = g.order[l];
       for (int i = 0; i < o.length; i++) {
         int v = o[i];
-        if (!g.dummy(v)) {
+        if (!g.dummy(v) || g.owner(v) >= 0) {
           x[v] = Math.round(x[v] - g.leftExt[v]) + g.leftExt[v];
         }
         if (i > 0) {
           double lo = x[o[i - 1]] + delta(o[i - 1], v);
           if (x[v] < lo - 1e-9) {
-            x[v] = g.dummy(v) ? lo : Math.ceil(lo - g.leftExt[v] - 1e-9) + g.leftExt[v];
+            x[v] = g.dummy(v) && g.owner(v) < 0 ? lo : Math.ceil(lo - g.leftExt[v] - 1e-9) + g.leftExt[v];
           }
         }
       }

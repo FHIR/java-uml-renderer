@@ -253,6 +253,31 @@ class SpecConstantsTest {
   }
 
   @Test
+  void anOutsideEdgeConstrainsTheMemberNotTheBox() { // LAY-35: X -> A2 puts X on the rank of A1 (R-C1)
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P1", null))
+        .node(NodeSpec.of("A1", 50.5, 48).inCluster("P1")).node(NodeSpec.of("A2", 50.5, 48).inCluster("P1"))
+        .node("X", 40.8, 48).edge(EdgeSpec.of("1", "A1", "A2")).edge(EdgeSpec.of("2", "X", "A2")).build();
+    LayoutResult r = run(g);
+    assertEquals(r.nodes().get("A1").y(), r.nodes().get("X").y(), 1e-9);
+    assertTrue(r.nodes().get("A2").y() > r.nodes().get("X").bottom());
+  }
+
+  @Test
+  void clustersDoNotCrossWhenSeveralRanksSpan() { // columns of two clusters keep one left-to-right order
+    LayoutGraph.Builder b = LayoutGraph.builder().cluster(ClusterSpec.of("P1", null)).cluster(ClusterSpec.of("P2", null));
+    for (int i = 0; i < 3; i++) {
+      b.node(NodeSpec.of("A" + i, 50, 48).inCluster("P1")).node(NodeSpec.of("B" + i, 50, 48).inCluster("P2"));
+    }
+    b.node("T", 40, 48).edge(EdgeSpec.of("t1", "T", "B2")).edge(EdgeSpec.of("t2", "T", "A2"))
+        .edge(EdgeSpec.of("a", "A0", "A1")).edge(EdgeSpec.of("a2", "A1", "A2")).edge(EdgeSpec.of("b", "B0", "B1"))
+        .edge(EdgeSpec.of("b2", "B1", "B2"));
+    LayoutResult r = run(b.build());
+    Box p1 = r.clusters().get("P1");
+    Box p2 = r.clusters().get("P2");
+    assertTrue(p1.right() <= p2.x() || p2.right() <= p1.x());
+  }
+
+  @Test
   void selfLoopOnTheRight() { // LAY-12/a
     LayoutResult r = run(LayoutGraph.builder().node("A", 47.7, 48).edge(EdgeSpec.of("e", "A", "A")).build());
     EdgeRoute e = r.edges().get("e");

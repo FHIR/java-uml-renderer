@@ -232,6 +232,18 @@ public final class LayeredLayoutEngine implements LayoutEngine {
 
     int[] slotOf;
 
+    /** An edge or note of one level, turned into a {@link LevelLayout.LevelEdge} once its clusters are laid out. */
+    record Pending(int eu, int ev, int iu, int iv, int minLength, Hint hint, boolean hidden, double labelW,
+        double labelH, boolean note) {}
+
+    List<List<Pending>> pending;
+    LevelLayout.Params params;
+    boolean[] touched;
+    /** Per cluster: a node inside it (at any depth) is the end of an edge or a note. */
+    boolean[] touchedInside;
+    /** Each level laid out on its own (bottom-up); {@link #levels} holds the final ones. */
+    LevelLayout[] natural;
+
     LayoutResult execute() {
       int ne = nn + nc;
       // levels, deepest clusters first
@@ -272,12 +284,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       edgeLevel = new int[m];
       edgeSlot = new int[m];
       edgeKindOverride = new int[m];
-      boolean[] touched = new boolean[ne];
-      List<List<LevelLayout.LevelEdge>> levelEdges = new ArrayList<>();
-      List<List<int[]>> anchorReqs = new ArrayList<>();
+      touched = new boolean[ne];
+      pending = new ArrayList<>();
       for (int l = 0; l <= nc; l++) {
-        levelEdges.add(new ArrayList<>());
-        anchorReqs.add(new ArrayList<>());
+        pending.add(new ArrayList<>());
       }
       for (int i = 0; i < m; i++) {
         EdgeSpec e = es.get(i);
@@ -295,14 +305,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           continue;
         }
         Size lab = e.label() == null ? null : (ltr ? e.label().transpose() : e.label());
-        List<LevelLayout.LevelEdge> le = levelEdges.get(l);
+        List<Pending> le = pending.get(l);
         edgeSlot[i] = le.size();
-        if ((ia >= nn || ib >= nn) && (e.hint() == Hint.LEFT || e.hint() == Hint.RIGHT
-            || (e.hint() == Hint.NONE && e.minLength() == 0))) {
-          anchorReqs.get(l).add(new int[] {a, b, ia, ib});
-        }
-        le.add(new LevelLayout.LevelEdge(slotOf[ia], slotOf[ib], e.minLength(), e.hint(), e.hidden(),
-            lab == null ? 0 : lab.width(), lab == null ? 0 : lab.height()));
+        le.add(new Pending(a, b, ia, ib, e.minLength(), e.hint(), e.hidden(), lab == null ? 0 : lab.width(),
+            lab == null ? 0 : lab.height(), false));
       }
       for (NoteSpec ns : graph.notes()) {
         int a = index.get(ns.note());
@@ -326,18 +332,26 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         }
         boolean before = side == Side.LEFT || side == Side.TOP;
         boolean rankAxis = ltr ? (side == Side.LEFT || side == Side.RIGHT) : (side == Side.TOP || side == Side.BOTTOM);
-        int tu = slotOf[before ? ia : ib];
-        int tv = slotOf[before ? ib : ia];
-        levelEdges.get(l).add(new LevelLayout.LevelEdge(tu, tv, rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT,
-            true, 0, 0, true));
-        if ((ia >= nn || ib >= nn) && !rankAxis) {
-          // the note and the member inside the cluster share a row: the cluster aligns on that member
-          anchorReqs.get(l).add(before ? new int[] {a, b, ia, ib} : new int[] {b, a, ib, ia});
+        // the note and the member inside a cluster share a row (rank axis: next rank) through the member's offset
+        pending.get(l).add(new Pending(before ? a : b, before ? b : a, before ? ia : ib, before ? ib : ia,
+            rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT, true, 0, 0, true));
+      }
+      touchedInside = new boolean[nc];
+      for (int e = 0; e < nn; e++) {
+        if (!touched[e]) {
+          continue;
+        }
+        int l = container[e];
+        int guard = 0;
+        while (l != root && guard++ <= nc) {
+          touchedInside[l] = true;
+          l = container[nn + l];
         }
       }
       // lay out levels bottom-up
       levels = new LevelLayout[nc + 1];
-      LevelLayout.Params params = new LevelLayout.Params();
+      natural = new LevelLayout[nc + 1];
+      params = new LevelLayout.Params();
       params.nodeSep = opts.nodeSep();
       params.rankSep = Math.max(opts.rankSep(), 8);
       params.labelSide = ltr ? -1 : 1;
@@ -347,50 +361,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       processing.add(root);
       for (int l : processing) {
         int[] items = levelItems[l];
-        double[] w = new double[items.length];
-        double[] h = new double[items.length];
-        boolean[] isCl = new boolean[items.length];
-        boolean[] linked = new boolean[items.length];
-        String[] names = new String[items.length];
-        for (int k = 0; k < items.length; k++) {
-          w[k] = ew[items[k]];
-          h[k] = eh[items[k]];
-          isCl[k] = items[k] >= nn;
-          linked[k] = items[k] < nn && touched[items[k]];
-          names[k] = ids[items[k]];
-        }
-        LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, levelEdges.get(l), params, deadline);
-        // a flat edge or left/right hint that reaches into a cluster puts the two members on one row: the cluster
-        // aligns on its member instead of on its centre (graph-layout.md 16.6)
-        double[] anchor = null;
-        for (int[] rq : anchorReqs.get(l)) {
-          for (int side = 0; side < 2; side++) {
-            int el = rq[side];
-            int item = rq[2 + side];
-            int sl = slotOf[item];
-            if (item < nn || el == item) {
-              continue;
-            }
-            if (anchor == null) {
-              anchor = new double[items.length];
-              Arrays.fill(anchor, Double.NaN);
-            }
-            if (Double.isNaN(anchor[sl])) {
-              anchor[sl] = offsetIn(el, item);
-            }
-          }
-        }
-        lv.anchor = anchor;
-        lv.inkTop = new double[items.length];
-        lv.inkBottom = new double[items.length];
-        for (int k = 0; k < items.length; k++) {
-          if (items[k] >= nn) {
-            lv.inkTop[k] = inkT[items[k] - nn];
-            lv.inkBottom[k] = inkB[items[k] - nn];
-          }
-        }
+        LevelLayout lv = makeLevel(l);
         lv.run();
-        levels[l] = lv;
+        natural[l] = lv;
         degraded |= lv.degraded;
         issues.addAll(lv.issues);
         if (l != root) {
@@ -404,8 +377,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           double top = Double.POSITIVE_INFINITY;
           double bottom = Double.POSITIVE_INFINITY;
           for (int k = 0; k < items.length; k++) {
-            double it = lv.y[k] - eh[items[k]] / 2 + (items[k] >= nn ? inkT[items[k] - nn] : 0);
-            double ib = lv.height - (lv.y[k] + eh[items[k]] / 2) + (items[k] >= nn ? inkB[items[k] - nn] : 0);
+            double it = lv.boxTop[k] + (items[k] >= nn ? inkT[items[k] - nn] : 0);
+            double ib = lv.height - lv.boxBottom[k] + (items[k] >= nn ? inkB[items[k] - nn] : 0);
             top = Math.min(top, it);
             bottom = Math.min(bottom, ib);
           }
@@ -413,21 +386,48 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           inkB[l] = (eh[nn + l] - lv.height - pd[0]) + (Double.isInfinite(bottom) ? 0 : bottom);
         }
       }
-      // absolute positions, top-down
+      // the final levels, top-down: the root places itself, a cluster takes the band geometry of its parent's ranks
+      // (graph-layout.md 19.2, R-C1), or, when it hangs in a grid, its own bands shifted to where its box is
       for (int idx = processing.size() - 1; idx >= 0; idx--) {
         int l = processing.get(idx);
+        if (l == root) {
+          levels[l] = natural[l];
+        } else {
+          levels[l] = placeCluster(l);
+        }
         LevelLayout lv = levels[l];
         int[] items = levelItems[l];
         for (int k = 0; k < items.length; k++) {
           int e = items[k];
           cx[e] = ox[l] + lv.x[k];
-          cy[e] = oy[l] + lv.y[k];
+          cy[e] = lv.y[k];
           if (e >= nn) {
             int c = e - nn;
             ox[c] = cx[e] - ew[e] / 2 + pads[c][1];
-            oy[c] = cy[e] - eh[e] / 2 + pads[c][0];
           }
         }
+        // a cluster's box, once its content is placed: nested ones come first in the bottom-up order below
+      }
+      for (int l : processing) {
+        if (l == root) {
+          continue;
+        }
+        LevelLayout lv = levels[l];
+        double[] pd = pads[l];
+        ClusterSpec s = graph.clusters().get(l);
+        double minH = ltr ? s.minWidth() : s.minHeight();
+        double top = lv.contentTop;
+        double bottom = lv.contentBottom;
+        int[] items = levelItems[l];
+        for (int k = 0; k < items.length; k++) {
+          if (items[k] >= nn) {
+            top = Math.min(top, cy[items[k]] - eh[items[k]] / 2);
+            bottom = Math.max(bottom, cy[items[k]] + eh[items[k]] / 2);
+          }
+        }
+        double height = Math.ceil(Math.max(bottom - top + pd[0] + pd[3], minH) - 1e-9);
+        eh[nn + l] = height;
+        cy[nn + l] = top - pd[0] + height / 2;
       }
       // routes
       Obstacles obstacles = new Obstacles(nn);
@@ -448,15 +448,93 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return finish(routes);
     }
 
-    /** Distance from the top of cluster element {@code item} to the centre of element {@code e} inside it. */
-    double offsetIn(int e, int item) {
+    /** The level {@code l} ready to run: its items, its edges with the rank offsets of their members, its clusters. */
+    LevelLayout makeLevel(int l) {
+      int[] items = levelItems[l];
+      double[] w = new double[items.length];
+      double[] h = new double[items.length];
+      boolean[] isCl = new boolean[items.length];
+      boolean[] linked = new boolean[items.length];
+      String[] names = new String[items.length];
+      for (int k = 0; k < items.length; k++) {
+        w[k] = ew[items[k]];
+        h[k] = eh[items[k]];
+        isCl[k] = items[k] >= nn;
+        // a cluster with a linked node inside it is on the rank grid of its level (the edge reaches it by the rank of
+        // that node), not a box left in the grid of unlinked items
+        linked[k] = items[k] < nn ? touched[items[k]] : touchedInside[items[k] - nn];
+        names[k] = ids[items[k]];
+      }
+      List<LevelLayout.LevelEdge> le = new ArrayList<>();
+      for (Pending pe : pending.get(l)) {
+        le.add(new LevelLayout.LevelEdge(slotOf[pe.iu()], slotOf[pe.iv()], pe.minLength(), pe.hint(), pe.hidden(),
+            pe.labelW(), pe.labelH(), pe.note(), memberRank(pe.eu(), pe.iu()), memberRank(pe.ev(), pe.iv())));
+      }
+      LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
+      lv.child = new LevelLayout[items.length];
+      lv.inkTop = new double[items.length];
+      lv.inkBottom = new double[items.length];
+      for (int k = 0; k < items.length; k++) {
+        if (items[k] >= nn) {
+          lv.child[k] = natural[items[k] - nn];
+          lv.inkTop[k] = inkT[items[k] - nn];
+          lv.inkBottom[k] = inkB[items[k] - nn];
+        }
+      }
+      return lv;
+    }
+
+    /** {@link #offsetRank}, kept inside the span of the item (a cluster that has no ranks of its own is one band). */
+    int memberRank(int e, int item) {
+      if (e == item || item < nn) {
+        return 0;
+      }
+      return Math.max(0, Math.min(offsetRank(e, item), natural[item - nn].bandCount - 1));
+    }
+
+    /** The rank offset of element {@code e} inside its item {@code item} of the level above it (0 when it is the item). */
+    int offsetRank(int e, int item) {
       if (e == item) {
-        return eh[e] / 2;
+        return 0;
       }
       int c = container[e];
-      double inside = pads[c][0] + levels[c].y[slotOf[e]];
-      int ce = nn + c;
-      return ce == item ? inside : offsetIn(ce, item) - eh[ce] / 2 + inside;
+      int r = Math.max(0, natural[c].rank[slotOf[e]]);
+      return nn + c == item ? r : r + offsetRank(nn + c, item);
+    }
+
+    /** Lays out cluster {@code c} again with the vertical geometry of the parent level's ranks (or its place in a grid). */
+    LevelLayout placeCluster(int c) {
+      LevelLayout nat = natural[c];
+      LevelLayout parent = levels[container[nn + c]];
+      int sl = slotOf[nn + c];
+      LevelLayout.Imposed im = new LevelLayout.Imposed();
+      int r0 = parent.rank[sl];
+      int bands = nat.bandCount;
+      if (r0 >= 0 && bands > 0 && r0 + bands <= parent.bandCount) {
+        im.top = Arrays.copyOfRange(parent.fTop, r0, r0 + bands);
+        im.h = Arrays.copyOfRange(parent.fH, r0, r0 + bands);
+        im.above = Arrays.copyOfRange(parent.fAbove, r0, r0 + bands);
+        im.below = Arrays.copyOfRange(parent.fBelow, r0, r0 + bands);
+        im.topExtra = Arrays.copyOfRange(parent.fTopExtra, r0, r0 + bands);
+        im.base = im.top[0] - im.topExtra[0];
+      } else {
+        // a box in a grid: the cluster's own bands, shifted to where its box is
+        double dy = parent.boxTop[sl] + pads[c][0];
+        im.top = new double[bands];
+        im.h = nat.fH;
+        im.above = nat.fAbove;
+        im.below = nat.fBelow;
+        im.topExtra = nat.fTopExtra;
+        for (int k = 0; k < bands; k++) {
+          im.top[k] = nat.fTop[k] + dy;
+        }
+        im.base = dy;
+      }
+      LevelLayout lv = makeLevel(c);
+      lv.imposed = im;
+      lv.run();
+      issues.addAll(lv.issues.stream().filter(x -> !issues.contains(x)).toList());
+      return lv;
     }
 
     Box box(int e) {
