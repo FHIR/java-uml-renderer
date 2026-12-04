@@ -239,6 +239,7 @@ public final class TextBlockLayout {
     // the lines of a block that is one link sit at its left edge; a linked line among plain ones is centred
     // (corpus smart-trust-phw heads "[[url Holder]]\n(as VHL Holder)"; decision 0120)
     boolean blockAllLinked = true;
+    double linkRunX = Double.NaN; // where the previous line started when it was a linked one
     for (Row r0 : rows) {
       if (r0 instanceof TextRow t0 && !allLinked(t0.line()) && !isBlankLine(t0.line())) {
         blockAllLinked = false;
@@ -256,6 +257,10 @@ public final class TextBlockLayout {
         if (a == Align.CENTER && blockAllLinked && allLinked(v)) {
           // evidence: the oracle draws the lines of a link at the block's left edge, not centred
           x = v.indent;
+        } else if (a == Align.CENTER && allLinked(v) && !Double.isNaN(linkRunX)) {
+          // the lines of a link after its first start where the first started, a leading blank counting as part of
+          // the line (SEQ-38-link-multiline-blanks d; decision 1335)
+          x = linkRunX;
         } else if (a == Align.CENTER) {
           x = v.indent + (avail - v.width) / 2;
         } else if (a == Align.RIGHT) {
@@ -269,6 +274,7 @@ public final class TextBlockLayout {
               new TextLayout.Text(
                   v.markerX, y + v.ascent, v.marker.text(), v.marker.style(), v.marker.font(), v.marker.width()));
         }
+        linkRunX = allLinked(v) ? x : Double.NaN;
         emit(v, x, y + v.ascent, texts);
         if (v.marker != null && v.bullet) {
           // evidence (corpus notes with `* item`): a round dot 5.5 into the item, centred 4.758 above the baseline

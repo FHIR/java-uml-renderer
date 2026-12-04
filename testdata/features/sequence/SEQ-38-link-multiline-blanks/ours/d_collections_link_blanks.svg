@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:151px;height:238px;background:#FFF;" width="151px" height="238px" viewBox="0 0 151 238" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>WP2
+Deliverable:
+Information
+    Model</title>
+<rect x="55.487" y="94.953" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="58.987" y1="94.953" x2="58.987" y2="142.264" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>B</title>
+<rect x="125.5" y="94.953" width="8" height="47.311" fill="#000" fill-opacity="0"/>
+<line x1="129" y1="94.953" x2="129" y2="142.264" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="14" y="10" width="93.974" height="79.953" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="10" y="14" width="93.974" height="79.953" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="42.703" y="34.535" fill="#000" font-size="14" textLength="28.567">WP2</text>
+<text x="17" y="51.023" fill="#000" font-size="14" textLength="79.974">Deliverable:</text>
+<a target="_top" href="informationmodel.html" xlink:href="informationmodel.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="informationmodel.html" xlink:title="informationmodel.html">
+<text x="17.202" y="67.512" fill="#00F" font-size="14" textLength="79.57" text-decoration="underline">Information</text>
+</a>
+<a target="_top" href="informationmodel.html" xlink:href="informationmodel.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="informationmodel.html" xlink:title="informationmodel.html">
+<text x="34.92" y="84" fill="#00F" font-size="14" textLength="41.316" text-decoration="underline">Model</text>
+</a>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="117.974" y="63.465" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="124.974" y="84" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="14" y="142.264" width="93.974" height="79.953" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="10" y="146.264" width="93.974" height="79.953" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="42.703" y="166.799" fill="#000" font-size="14" textLength="28.567">WP2</text>
+<text x="17" y="183.287" fill="#000" font-size="14" textLength="79.974">Deliverable:</text>
+<a target="_top" href="informationmodel.html" xlink:href="informationmodel.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="informationmodel.html" xlink:title="informationmodel.html">
+<text x="17.202" y="199.775" fill="#00F" font-size="14" textLength="79.57" text-decoration="underline">Information</text>
+</a>
+<a target="_top" href="informationmodel.html" xlink:href="informationmodel.html" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="informationmodel.html" xlink:title="informationmodel.html">
+<text x="34.92" y="216.264" fill="#00F" font-size="14" textLength="41.316" text-decoration="underline">Model</text>
+</a>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="117.974" y="142.264" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="124.974" y="162.799" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="117,120.264,127,124.264,117,128.264,121,124.264" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="58.987" y1="124.264" x2="123" y2="124.264" style="stroke:#181818;stroke-width:1;"/>
+<text x="65.987" y="119.522" fill="#000" font-size="13">x</text>
+</g>
+</g>
+</svg>
