@@ -575,7 +575,8 @@ final class DescriptionScene {
           Leaf lf = leaf(e);
           leaves.put(e.id(), lf);
           NodeShape ns = e.kind() == ElementKind.USECASE ? NodeShape.ELLIPSE : NodeShape.RECTANGLE;
-          gb.node(new NodeSpec("e:" + e.id(), lf.width(), lf.height(), ns, clusterOf(e.parent())));
+          NodeSpec spec = new NodeSpec("e:" + e.id(), lf.width(), lf.height(), ns, clusterOf(e.parent()));
+          gb.node(e.container() ? spec.asSolo() : spec);
         }
       } else {
         int idx = Integer.parseInt(k.substring(2));

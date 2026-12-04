@@ -779,7 +779,9 @@ final class ClassScene {
       return new ClusterSpec(key, parent, 26.5 + th, 16, 16, 16, Math.floor(t.width()) + 16, 0);
     }
     double w = Math.ceil(t.width() + 9);
-    return d.leftToRight() ? new ClusterSpec(key, parent, 6, 0, 0, 6, w + 3, 0)
+    // a single port: the component is 67 high, the port 12 above its bottom edge and the title above it (graph-layout.md
+    // 20.3: 67 for one port, 42 (n - 1) + 36 for n >= 2, which the 24 high ports 18 apart plus the padding give)
+    return d.leftToRight() ? new ClusterSpec(key, parent, portsOf(g.id()).size() == 1 ? 37 : 6, 0, 0, 6, w + 3, 0)
         : new ClusterSpec(key, parent, 26.5 + th, 10, 10, 0, w, 0);
   }
 

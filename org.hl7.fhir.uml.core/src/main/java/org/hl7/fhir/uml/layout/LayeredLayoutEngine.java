@@ -483,6 +483,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             pe.labelW(), pe.labelH(), pe.note(), memberRank(pe.eu(), pe.iu()), memberRank(pe.ev(), pe.iv())));
       }
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
+      lv.solo = new boolean[items.length];
+      for (int k = 0; k < items.length; k++) {
+        lv.solo[k] = items[k] < nn && graph.nodes().get(items[k]).solo();
+      }
       lv.child = new LevelLayout[items.length];
       lv.inkTop = new double[items.length];
       lv.inkBottom = new double[items.length];

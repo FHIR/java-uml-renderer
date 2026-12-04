@@ -27,9 +27,15 @@ import java.util.Objects;
 
 /**
  * A node to lay out: an id, the size of its box (in the drawing's frame, whatever the direction), the outline used to
- * clip edge ends, and the cluster it belongs to ({@code null} for the top level).
+ * clip edge ends, and the cluster it belongs to ({@code null} for the top level). {@code solo} marks a braced
+ * container without members: unlinked, it is a sibling on the row of its level, never a cell of the grid of unlinked
+ * nodes (graph-layout.md, round 3B 20.1).
  */
-public record NodeSpec(String id, double width, double height, NodeShape shape, String cluster) {
+public record NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo) {
+
+  public NodeSpec(String id, double width, double height, NodeShape shape, String cluster) {
+    this(id, width, height, shape, cluster, false);
+  }
 
   public NodeSpec {
     Objects.requireNonNull(id, "id");
@@ -44,10 +50,14 @@ public record NodeSpec(String id, double width, double height, NodeShape shape, 
   }
 
   public NodeSpec withShape(NodeShape s) {
-    return new NodeSpec(id, width, height, s, cluster);
+    return new NodeSpec(id, width, height, s, cluster, solo);
+  }
+
+  public NodeSpec asSolo() {
+    return new NodeSpec(id, width, height, shape, cluster, true);
   }
 
   public NodeSpec inCluster(String c) {
-    return new NodeSpec(id, width, height, shape, c);
+    return new NodeSpec(id, width, height, shape, c, solo);
   }
 }

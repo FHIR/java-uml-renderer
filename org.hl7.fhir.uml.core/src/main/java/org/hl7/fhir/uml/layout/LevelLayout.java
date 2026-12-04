@@ -130,6 +130,9 @@ final class LevelLayout {
   final List<String> issues = new ArrayList<>();
   final String[] names;
 
+  /** Items that are not cells of a grid of unlinked items although they are plain nodes (braced empty containers). */
+  boolean[] solo;
+
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
 
@@ -489,7 +492,9 @@ final class LevelLayout {
       if (linked[i]) {
         continue;
       }
-      if (i > 0 && !linked[i - 1]) {
+      // an unlinked container is a box of its own on the row of the level, never a cell of the grid (graph-layout.md
+      // 20.1 of round 3B: braced empty rectangles are siblings on one rank)
+      if (i > 0 && !linked[i - 1] && !alone(i) && !alone(i - 1)) {
         runs.get(runs.size() - 1).add(i);
       } else {
         IntList run = new IntList();
@@ -1153,6 +1158,10 @@ final class LevelLayout {
   private static void slack(double[] minSlack, double[] maxPad, int r, double slack, double pad) {
     minSlack[r] = Math.min(minSlack[r], slack);
     maxPad[r] = Math.max(maxPad[r], pad - slack);
+  }
+
+  private boolean alone(int i) {
+    return solo != null && solo[i];
   }
 
   private static int gridCols(int count) {

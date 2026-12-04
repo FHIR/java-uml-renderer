@@ -419,4 +419,20 @@ class SpecConstantsTest {
     LayoutResult clazz = run(g, LayoutOptions.defaults());
     assertEquals(clazz.rank("A"), clazz.rank("B"));
   }
+
+  @Test
+  void bracedEmptyContainersAreSiblingsOnOneRankNotGridCells() { // graph-layout.md 20.1 (C1)
+    LayoutGraph.Builder plain = LayoutGraph.builder();
+    LayoutGraph.Builder solo = LayoutGraph.builder();
+    for (String id : new String[] {"A", "B", "C"}) {
+      plain.node(NodeSpec.of(id, WA, 48));
+      solo.node(NodeSpec.of(id, WA, 48).asSolo());
+    }
+    LayoutResult p = run(plain.build());
+    LayoutResult q = run(solo.build());
+    assertTrue(p.nodes().get("A").y() != p.nodes().get("C").y() || p.nodes().get("A").y() != p.nodes().get("B").y(),
+        "three plain unlinked nodes wrap into a grid");
+    assertEquals(q.nodes().get("A").y(), q.nodes().get("B").y(), 1e-9);
+    assertEquals(q.nodes().get("A").y(), q.nodes().get("C").y(), 1e-9);
+  }
 }
