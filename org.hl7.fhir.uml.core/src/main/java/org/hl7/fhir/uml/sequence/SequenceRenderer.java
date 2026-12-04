@@ -156,8 +156,20 @@ public final class SequenceRenderer {
           // THM-01/plain, THM-10/plain; spec/themes.md 12)
           double nw = body.naturalWidth() + extraW;
           double nh = body.naturalHeight() + extraH;
-          body = new Body(org.hl7.fhir.uml.draw.DisplayTransform.translate(body.elements(), shift, shiftY),
-              Math.floor(nw) + 1, Math.floor(nh) + 1, nw, nh, body.bottomSlack());
+          List<org.hl7.fhir.uml.draw.Element> moved = body.elements();
+          List<org.hl7.fhir.uml.draw.Element> fixed = List.of();
+          if (b != null) {
+            // the warning banner keeps its place and its own width: only the diagram under it is indented and widened
+            // (SEQ-33-participant-padding-lane k)
+            int nb = 1 + banner.size();
+            fixed = body.elements().subList(0, nb);
+            moved = body.elements().subList(nb, body.elements().size());
+            nw = Math.max(Math.max(placed.maxX + 10, placed.headsRight + 10 + placed.headRightMargin) + extraW,
+                8 + b.width() + 12);
+          }
+          List<org.hl7.fhir.uml.draw.Element> all = new ArrayList<>(fixed);
+          all.addAll(org.hl7.fhir.uml.draw.DisplayTransform.translate(moved, shift, shiftY));
+          body = new Body(all, Math.floor(nw) + 1, Math.floor(nh) + 1, nw, nh, body.bottomSlack());
         }
         CommonCommands cc = page == 0 ? commands : pageCommands(commands, d, page);
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
