@@ -238,6 +238,8 @@ path, text starts inside, centred):
 Rule of thumb for layout: `w ~ tw + 36 (+-4)`, `h ~ nL + 36 (+-4)`, the label centred. A cloud is therefore matched at tier 1 (content,
 geometry class), not at tier 2 coordinates (plan section 5). Cloud container (CMP-05/c) uses the same irregular outline around its children
 (box 94.241 x 102.416 around a 54.938 x 36.488 child).
+The curve of a cloud covers less than the hull of its control points, so a **container** drawn as a node of the box size lets its members stick out. The container outline is the same path scaled so that
+the **curve extent** equals the box (`Shapes.cloudContainer`, decision 1360); the members then lie inside it (RIVO-Noord `Functionaliteiten`, `Zorgviewer-comp-1`, `jgsuess/architecture`).
 
 ### 4.4 Use case ellipse (CMP-07, CMP-04/x, scratch sweep x5)
 

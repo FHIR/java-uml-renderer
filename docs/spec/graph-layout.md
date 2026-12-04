@@ -1027,10 +1027,15 @@ Probes `LAY-32-order-exhaustive-2x2` (all 96 distinct 2 x 2 graphs with a fixed 
   separates them. Candidate exceptions (per file, decision 1348): a file whose only failure is "same rank in official, not in ours" with the
   rank axis measured as correct and a tie in the order; the flat files in that state (8 after the axis artifacts of 19.1) are listed in decision 1352.
 
-### 19.4 Edge and label invariants (I8, I9): not investigated to a rule
+### 19.4 Edge and label invariants (I8, I9) and the I10 floor
 
-I8 (edge through a node) fails in 23 files (17 clustered), I9 (label over a node) in 20 (10 clustered). Both are effects of the rank and order differences above
-and of the route through a cluster; No independent rule was derived and no probe was run for them. **Status: follows from 19.2 and 19.3; nothing to implement separately.**
+Updated 2026-12-04 ([decision 1360](../decisions/1360-graph-invariant-triage.md)). Not an oracle rule but what the comparator measures and what our drawing must therefore keep:
+
+- **A note is the box that reaches its pointer tip.** The drawn note outline includes the pointer, so an edge or label that avoids only the body can still cross the pointer. The router keeps clear of the body plus the pointer for notes placed by a
+  note attachment and for a floating note joined to one partner. Where the usual detours still cross a drawn box, the shortest path round the nearby boxes (corners of the boxes grown by 5) is used.
+- **A label keeps 4 px from every node and note box.** It slides along the edge and to either side to the first place that fits; an end label also tries the other side and a place further along. Where no such place exists the first place is kept.
+- **I10 floor from a declared `nodesep`.** The oracle keeps the declared `nodesep` between same-rank nodes (spec 7), so the floor is `min(17, nodesep - 1)` for a declared `nodesep` of 1 or more, otherwise 17, scaled by the layout unit. A stricter floor for `nodesep` above 18 is not used.
+- **Remaining I8 and I9 failures** (13 and 10 files, per-file table in decision 1360) are note placement in clusters and floating-note size (spec request 4), cluster layout (request 5) or ordering (19.3).
 
 ### 19.5 T1 files of the graph family (13)
 
