@@ -6,7 +6,8 @@ the conformance scorecards); it never runs PlantUML.
 
     python3 tools/review/build.py                 # all suites -> target/review/index.html
     python3 tools/review/build.py --suite corpus  # one suite (corpus, features, publisher)
-    python3 tools/review/build.py --out DIR
+    python3 tools/review/build.py --out DIR       # output folder, or a file name ending in .html
+    python3 tools/review/build.py --list FILE     # only the files named in FILE (a sample), one reference per line
 
 Sources of each pair:
   corpus     official: testdata/corpus/official/<id>/<image>.svg
@@ -22,6 +23,7 @@ The page refers to the SVGs by relative path, so open it from where it was writt
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -30,6 +32,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TESTDATA = ROOT / "testdata"
 CONF = ROOT / "org.hl7.fhir.uml.conformance" / "target" / "conformance"
 MAX_SOURCE = 400_000  # characters of source embedded per file
+EXCEPTIONS = TESTDATA / "corpus" / "baseline" / "exceptions.md"
+TIER_NAMES = ("t0", "t1", "t2", "t3")
 
 
 def read_json(p):
@@ -67,9 +71,109 @@ def load_tiers():
     return tiers
 
 
+# --- exceptions ------------------------------------------------------------------------------------------
+# One small function reads exceptions.md, so switching to the parser of tools/corpus/merge_scorecards.py (which
+# only collects the file names today) is a one-place change. An entry is a line starting `- ` plus its indented
+# continuation lines. Accepted shapes:
+#   - `repo/path` — reason                              file-level (every tier)
+#   - `repo/path` — T1: cause — decision 13xx           per tier; `T1, T2:` / `T1/T2:` for several
+# An entry that starts with prose and merely names files (`- URL includes ...: `a`, `b``) applies to each file
+# named in backticks, as a file-level exception with the whole text as its reason.
+
+_LEADING_PATHS = re.compile(r"^((?:`[^`]+`(?:\s*(?:,|and|&)\s*)?)+)\s*(?:[—–]|--|-)?\s*(.*)$", re.S)
+_TIER_PREFIX = re.compile(r"^(T[0-3](?:\s*(?:,|/|&|and)\s*T[0-3])*)\s*:\s*(.*)$", re.S | re.I)
+MAX_REASON = 400
+
+
+def parse_exceptions(text):
+    """exceptions.md text -> {path: [{"t": [tier numbers, empty = file-level], "r": reason}]}"""
+    entries, cur = [], None
+    for line in text.splitlines():
+        if line.startswith("- "):
+            cur = [line[2:]]
+            entries.append(cur)
+        elif cur is not None and line.strip() and line[:1] in " \t":
+            cur.append(line.strip())
+        else:
+            cur = None
+    out = {}
+    for parts in entries:
+        body = " ".join(p.strip() for p in parts).strip()
+        m = _LEADING_PATHS.match(body)
+        if m:
+            paths = re.findall(r"`([^`]+)`", m.group(1))
+            reason = m.group(2).strip()
+        else:
+            paths = re.findall(r"`([^`]+)`", body)
+            reason = body.replace("`", "")
+        tiers = []
+        t = _TIER_PREFIX.match(reason)
+        if t:
+            tiers = sorted({int(x) for x in re.findall(r"[0-3]", t.group(1))})
+            reason = t.group(2).strip()
+        reason = re.sub(r"\s+", " ", reason)
+        if len(reason) > MAX_REASON:
+            reason = reason[:MAX_REASON - 3] + "..."
+        for path in paths:
+            out.setdefault(path, []).append({"t": tiers, "r": reason})
+    return out
+
+
+def load_exceptions(path=EXCEPTIONS):
+    try:
+        return parse_exceptions(path.read_text(encoding="utf-8"))
+    except OSError:
+        return {}
+
+
+def failing_tiers(tier):
+    """Tier numbers (0..3) the scorecard record fails; a tier that is absent or null is not failing."""
+    return [i for i, k in enumerate(TIER_NAMES) if tier and tier.get(k) is False]
+
+
+# The viewer's filter modes. viewer.html carries the same rule in filterMode(); the unit test runs both.
+FILTER_MODES = ("all", "failing", "exceptions", "either")
+
+
+def select(items, mode):
+    keep = {
+        "all": lambda it: True,
+        "failing": lambda it: bool(it["fail"]),
+        "exceptions": lambda it: bool(it["exc"]),
+        "either": lambda it: bool(it["fail"] or it["exc"]),
+    }[mode]
+    return [it for it in items if keep(it)]
+
+
+# --- --list ---------------------------------------------------------------------------------------------
+
+def parse_list(text):
+    """A sample list: one file reference per line, blank lines and `#` comment lines ignored. A reference is a
+    repo-relative source path (testdata/features/.../case.puml, testdata/corpus/src/<repo>/<path>), a corpus id
+    (<repo>/<path>), or either followed by `#<image name>` to pick one image."""
+    refs = []
+    for line in text.splitlines():
+        line = line.strip().replace("\\", "/")
+        if not line or line.startswith("# ") or line == "#":
+            continue
+        while line.startswith("./"):
+            line = line[2:]
+        if line not in refs:
+            refs.append(line)
+    return refs
+
+
+def list_keys(ref):
+    """The strings a list entry can be matched against for one viewer item."""
+    return {ref, ref.split("#", 1)[0]}
+
+
 class Builder:
-    def __init__(self, out_dir):
+    def __init__(self, out_dir, wanted=None, exceptions=None):
         self.out_dir = out_dir
+        self.wanted = wanted  # None, or the list of references (see parse_list)
+        self.hit = set()
+        self.exceptions = exceptions or {}
         self.items = []
         self.sources = []
         self.source_index = {}
@@ -85,11 +189,20 @@ class Builder:
         return self.source_index[key]
 
     def add(self, suite, cid, src_path, image, official, ours, tier, notes):
+        ref = Path(os.path.relpath(src_path, ROOT)).as_posix() + "#" + image
+        if self.wanted is not None:
+            keys = list_keys(ref) | {cid, cid + "#" + image}
+            hits = [w for w in self.wanted if w in keys]
+            if not hits:
+                return
+            self.hit.update(hits)
         self.items.append({
             "suite": suite,
             "id": cid,
             "image": image,
-            "ref": Path(os.path.relpath(src_path, ROOT)).as_posix() + "#" + image,
+            "ref": ref,
+            "fail": failing_tiers(tier),
+            "exc": self.exceptions.get(cid, []) if suite == "corpus" else [],
             "off": self.rel(official) if official else None,
             "ours": self.rel(ours) if ours else None,
             "src": self.source(src_path),
@@ -154,13 +267,27 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--suite", action="append", choices=["corpus", "features", "publisher"],
                     help="suite to include (repeatable; default: all)")
-    ap.add_argument("--out", default=str(ROOT / "target" / "review"), help="output folder")
+    ap.add_argument("--out", default=str(ROOT / "target" / "review"),
+                    help="output folder (writes index.html in it) or a file name ending in .html")
+    ap.add_argument("--list", metavar="FILE", help="text file of file references, one per line: build only those")
     a = ap.parse_args()
     suites = a.suite or ["features", "publisher", "corpus"]
     out = Path(a.out).resolve()
+    if out.suffix.lower() in (".html", ".htm"):
+        page, out = out, out.parent
+    else:
+        page = out / "index.html"
     out.mkdir(parents=True, exist_ok=True)
+    wanted = None
+    if a.list:
+        try:
+            wanted = parse_list(Path(a.list).read_text(encoding="utf-8"))
+        except OSError as e:
+            sys.exit("cannot read list: %s" % e)
+        if not wanted:
+            sys.exit("list %s holds no references" % a.list)
     tiers = load_tiers()
-    b = Builder(out)
+    b = Builder(out, wanted, load_exceptions())
     for s in suites:
         if s == "corpus":
             if (TESTDATA / "corpus" / "official").is_dir():
@@ -169,15 +296,26 @@ def main():
                 print("warning: testdata/corpus/official not present; corpus skipped", file=sys.stderr)
         else:
             case_suite(b, s, TESTDATA / s, tiers)
-    data = {"built": time.strftime("%Y-%m-%d %H:%M"), "items": b.items, "sources": b.sources}
+    if wanted is not None:
+        for w in wanted:
+            if w not in b.hit:
+                print("warning: list entry matches no pair: " + w, file=sys.stderr)
+        order = {w: i for i, w in enumerate(wanted)}
+        # keep the list's order (a sample may be ordered on purpose); stable within one entry
+        b.items.sort(key=lambda it: min([order[k] for k in list_keys(it["ref"]) | {it["id"], it["id"] + "#" + it["image"]}
+                                         if k in order] or [len(order)]))
+        if not b.items:
+            sys.exit("no pair matches any entry of " + a.list)
+    data = {"built": time.strftime("%Y-%m-%d %H:%M"), "items": b.items, "sources": b.sources,
+            "list": Path(a.list).name if a.list else None}
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     template = (Path(__file__).parent / "viewer.html").read_text(encoding="utf-8")
-    page = out / "index.html"
     page.write_text(template.replace("/*DATA*/null", blob), encoding="utf-8")
     counts = {}
     for it in b.items:
         counts[it["suite"]] = counts.get(it["suite"], 0) + 1
     print("pairs: " + ", ".join("%s %d" % kv for kv in counts.items()))
+    print("filters: " + ", ".join("%s %d" % (m, len(select(b.items, m))) for m in FILTER_MODES))
     print("open:  " + page.as_uri())
 
 

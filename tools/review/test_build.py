@@ -1,0 +1,152 @@
+"""Unit tests for the review viewer's exception parser, filter modes and sample-list parsing.
+
+    cd tools/review && python3 -m unittest
+
+Python 3, standard library only. The JavaScript filter rule in viewer.html is also run under `node` when it is
+on the path (the test is skipped otherwise).
+"""
+
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+import build
+
+HERE = Path(__file__).parent
+
+SAMPLE = """# Corpus exceptions
+
+## Oracle renders it, we do not
+
+- `a/b/salt.plantuml` — a Salt diagram
+  (`@startsalt`), out of scope.
+
+## T1
+
+- `r/p/notes.plantuml` — T1: generated note ids — decision 1348
+- `r/p/date.plantuml` — T1, T2: `%date()` output differs — decision 1346
+- `r/p/slash.plantuml` — T0/T3: both tiers
+- `r/p/plain.plantuml` - reason with hyphen separator
+- `r/p/one.plantuml`, `r/p/two.plantuml` — T2: shared cause
+- URL includes (`!include https://x`), scored as errors: `u/one.plantuml`,
+  `u/two.plantuml` (the second line continues the entry)
+- `r/p/notes.plantuml` — T3: a second entry for the same file
+
+Prose paragraph with `r/p/not-an-entry.plantuml` is ignored.
+"""
+
+
+class ParseExceptions(unittest.TestCase):
+    def setUp(self):
+        self.ex = build.parse_exceptions(SAMPLE)
+
+    def test_file_level_entry_has_no_tiers_and_joins_continuation_lines(self):
+        e = self.ex["a/b/salt.plantuml"]
+        self.assertEqual(len(e), 1)
+        self.assertEqual(e[0]["t"], [])
+        self.assertIn("a Salt diagram", e[0]["r"])
+        self.assertIn("out of scope", e[0]["r"])
+
+    def test_tier_prefix(self):
+        self.assertEqual(self.ex["r/p/notes.plantuml"][0], {"t": [1], "r": "generated note ids — decision 1348"})
+        self.assertEqual(self.ex["r/p/date.plantuml"][0]["t"], [1, 2])
+        self.assertEqual(self.ex["r/p/slash.plantuml"][0]["t"], [0, 3])
+        self.assertEqual(self.ex["r/p/date.plantuml"][0]["r"], "`%date()` output differs — decision 1346")
+
+    def test_hyphen_separator(self):
+        self.assertEqual(self.ex["r/p/plain.plantuml"][0], {"t": [], "r": "reason with hyphen separator"})
+
+    def test_several_paths_share_one_entry(self):
+        self.assertEqual(self.ex["r/p/one.plantuml"][0], {"t": [2], "r": "shared cause"})
+        self.assertEqual(self.ex["r/p/two.plantuml"][0], {"t": [2], "r": "shared cause"})
+
+    def test_prose_entry_applies_to_every_named_file(self):
+        for f in ("u/one.plantuml", "u/two.plantuml"):
+            self.assertEqual(self.ex[f][0]["t"], [])
+            self.assertIn("URL includes", self.ex[f][0]["r"])
+            self.assertIn("continues the entry", self.ex[f][0]["r"])
+
+    def test_same_file_twice_keeps_both(self):
+        self.assertEqual([e["t"] for e in self.ex["r/p/notes.plantuml"]], [[1], [3]])
+
+    def test_non_entry_paragraphs_are_ignored(self):
+        self.assertNotIn("r/p/not-an-entry.plantuml", self.ex)
+
+    def test_long_reason_is_cut(self):
+        e = build.parse_exceptions("- `x/y` — " + "w " * 500)["x/y"][0]
+        self.assertLessEqual(len(e["r"]), build.MAX_REASON)
+
+    def test_real_exceptions_file_parses(self):
+        ex = build.load_exceptions()
+        self.assertIsInstance(ex, dict)
+        for entries in ex.values():
+            for e in entries:
+                self.assertTrue(all(t in (0, 1, 2, 3) for t in e["t"]))
+
+
+def item(fail=(), exc=()):
+    return {"fail": list(fail), "exc": [{"t": [], "r": "x"} for _ in exc]}
+
+
+ITEMS = [item(), item(fail=[1]), item(exc=[1]), item(fail=[2], exc=[1])]
+
+
+class Select(unittest.TestCase):
+    def pick(self, mode):
+        return [ITEMS.index(i) for i in build.select(ITEMS, mode)]
+
+    def test_modes(self):
+        self.assertEqual(self.pick("all"), [0, 1, 2, 3])
+        self.assertEqual(self.pick("failing"), [1, 3])
+        self.assertEqual(self.pick("exceptions"), [2, 3])
+        self.assertEqual(self.pick("either"), [1, 2, 3])
+
+    def test_failing_tiers(self):
+        self.assertEqual(build.failing_tiers({"t0": True, "t1": False, "t2": None, "t3": False}), [1, 3])
+        self.assertEqual(build.failing_tiers(None), [])
+        self.assertEqual(build.failing_tiers({"t0": True}), [])
+
+    @unittest.skipUnless(shutil.which("node"), "node not on the path")
+    def test_viewer_rule_matches_python(self):
+        html = (HERE / "viewer.html").read_text(encoding="utf-8")
+        block = re.search(r"// <filter-logic>.*?\n(.*?)// </filter-logic>", html, re.S).group(1)
+        script = block + "\nconst items = %s;\nconsole.log(JSON.stringify(MODES.map(m => items.map(i => filterMode(i, m)))));" % json.dumps(ITEMS)
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+        got = json.loads(out)
+        self.assertEqual(len(got), len(build.FILTER_MODES))
+        for m, row in zip(build.FILTER_MODES, got):
+            self.assertEqual([i for i, v in enumerate(row) if v], [ITEMS.index(i) for i in build.select(ITEMS, m)], m)
+
+
+class SampleList(unittest.TestCase):
+    def test_parse_list(self):
+        refs = build.parse_list("# comment\n\n./testdata/a/case.puml\r\n  r/p/f.plantuml#x.svg \n# \ntestdata/a/case.puml\nr\\p\\g.plantuml\n")
+        self.assertEqual(refs, ["testdata/a/case.puml", "r/p/f.plantuml#x.svg", "r/p/g.plantuml"])
+
+    def test_list_keys(self):
+        self.assertEqual(build.list_keys("testdata/a/case.puml#x.svg"), {"testdata/a/case.puml#x.svg", "testdata/a/case.puml"})
+
+    def test_builder_keeps_only_listed_pairs(self):
+        b = build.Builder(build.ROOT, wanted=["testdata/corpus/src/r/p/one.plantuml", "r/p/two.plantuml#b.svg"])
+        for cid, img in (("r/p/one.plantuml", "a.svg"), ("r/p/one.plantuml", "b.svg"), ("r/p/two.plantuml", "a.svg"),
+                         ("r/p/two.plantuml", "b.svg"), ("r/p/three.plantuml", "a.svg")):
+            b.add("corpus", cid, build.TESTDATA / "corpus" / "src" / cid, img, None, None, {"t1": False}, [])
+        self.assertEqual([(i["id"], i["image"]) for i in b.items],
+                         [("r/p/one.plantuml", "a.svg"), ("r/p/one.plantuml", "b.svg"), ("r/p/two.plantuml", "b.svg")])
+        self.assertEqual(b.items[0]["fail"], [1])
+
+    def test_builder_attaches_exceptions_to_corpus_only(self):
+        ex = {"r/p/one.plantuml": [{"t": [1], "r": "why"}]}
+        b = build.Builder(build.ROOT, exceptions=ex)
+        src = build.TESTDATA / "corpus" / "src" / "r/p/one.plantuml"
+        b.add("corpus", "r/p/one.plantuml", src, "a.svg", None, None, None, [])
+        b.add("features", "r/p/one.plantuml", src, "a.svg", None, None, None, [])
+        self.assertEqual(b.items[0]["exc"], ex["r/p/one.plantuml"])
+        self.assertEqual(b.items[1]["exc"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

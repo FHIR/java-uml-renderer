@@ -7,6 +7,8 @@ library only; it reads stored output and never runs PlantUML.
 ```
 python3 tools/review/build.py                     # features, publisher, corpus -> target/review/index.html
 python3 tools/review/build.py --suite corpus      # one suite (repeatable)
+python3 tools/review/build.py --list FILE         # only the files named in FILE (a sample)
+python3 tools/review/build.py --out DIR           # output folder (index.html in it) or a file name ending in .html
 ```
 
 Open the printed `file://` URL. Corpus "ours" output comes from the newest
@@ -20,3 +22,64 @@ kept in the URL hash, so reloading or bookmarking returns to it.
 
 The reference has the form `<repo-relative source>#<image name>`, for example
 `testdata/features/class/CLS-06-modifiers/case.puml#a-static.svg`.
+
+## Filter: failing files and exceptions
+
+The four selection buttons at the left of the toolbar (each shows its pair count) choose what the viewer steps
+through; `◀`/`▶`, `←`/`→` and `Home`/`End` stay inside the selection, and the position (`3 / 140`) counts it. The
+selection combines (AND) with the suite, type, show and find boxes.
+
+| Button | Key | Shows |
+|-|-|-|
+| all | `a` | every pair |
+| failing | `x` | pairs where any tier T0..T3 fails in the scorecard (an absent tier is not failing) |
+| exceptions | `e` | pairs whose file is named in `testdata/corpus/baseline/exceptions.md` |
+| both | `b` | failing or exceptions |
+
+For each pair the badges show every tier (`T2 FAIL`, `T1 FAIL (exception)` when an exception covers that tier) and a
+`failing: T1 T2` summary. Below them, each exception of the file is listed with its tier and reason.
+
+The selection is part of the URL hash (`#ref=<encoded reference>&filter=<all|failing|exceptions|either>`; an older
+`#<encoded reference>` still works) and is remembered in the browser, so a reload, bookmark or shared link returns to
+the same pair in the same selection. A hash wins over the remembered value. To open the viewer with a filter, build it
+and open the printed URL with the filter appended (macOS `open`; use `xdg-open` on Linux):
+
+```
+python3 tools/review/build.py
+open "file://$PWD/target/review/index.html#filter=failing"
+open "file://$PWD/target/review/index.html#filter=exceptions"
+open "file://$PWD/target/review/index.html#filter=either"
+open "file://$PWD/target/review/index.html#filter=all"
+```
+
+`open` may drop the `#...` part for a `file://` URL in some browsers; then open the page and press `x`, `e` or `b`
+(or click the button) instead.
+
+Exceptions come from `exceptions.md` by one small function, `parse_exceptions()` in `build.py`. An entry is a line
+starting `- ` plus its indented continuation lines. It reads `- \`repo/path\` — reason` (the whole file, every tier)
+and `- \`repo/path\` — T1: cause — decision 13xx` (`T1, T2:` or `T1/T2:` for several tiers). A file with several entries
+shows all of them; an entry that starts with prose and names files in backticks applies to each of those files.
+Only corpus files can carry exceptions, and only entries naming the full `repo/path` match (an entry that abbreviates
+a path, such as `IHE/pharm-mm/.../*` files, matches nothing).
+
+## Sample view
+
+`--list FILE` builds a viewer holding only the files in `FILE`: one reference per line, `#` comment lines and blank
+lines ignored. A reference is a repo-relative source path (`testdata/features/class/CLS-06-modifiers/case.puml`,
+`testdata/corpus/src/<repo>/<path>`), a corpus id (`<repo>/<path>`), or either followed by `#<image name>` to pick one
+image. The pairs appear in the list's order; an entry that matches nothing is reported on stderr. The filter and all
+keys work inside the sample, and the header shows the list's name.
+
+```
+python3 tools/review/build.py --list scratch/0412-01/sample.txt --out target/review/sample.html
+open "file://$PWD/target/review/sample.html#filter=failing"
+```
+
+## Tests
+
+```
+cd tools/review && python3 -m unittest
+```
+
+Covers the exception parser, the filter modes (also run against the viewer's JavaScript when `node` is installed),
+and the list matching. It reads no corpus data and never runs PlantUML.

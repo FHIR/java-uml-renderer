@@ -45,6 +45,15 @@ body.fit .view { align-items: center; overflow: hidden; }
 .src table { border-collapse: collapse; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; width: 100%; }
 .src td { padding: 0 10px; vertical-align: top; white-space: pre; }
 .src td.ln { color: var(--muted); text-align: right; user-select: none; border-right: 1px solid var(--line); width: 1%; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 4px 4px 0; }
+.seg button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.seg .n { opacity: .75; font-variant-numeric: tabular-nums; }
+.exc { margin: 0; font: 12px ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; }
+.exc b { color: var(--fg); }
+.listname { color: var(--muted); }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg);
   padding: 6px 12px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -57,6 +66,13 @@ body.fit .view { align-items: center; overflow: hidden; }
   <button id="prev" title="Previous (←)">◀</button>
   <span class="pos" id="pos">–</span>
   <button id="next" title="Next (→)">▶</button>
+  <span class="seg" id="f-mode" role="group" aria-label="Selection">
+    <button data-mode="all" title="All pairs (a)"><u>a</u>ll <span class="n"></span></button>
+    <button data-mode="failing" title="Failing only: any tier fails (x)">failing <span class="n"></span></button>
+    <button data-mode="exceptions" title="Exceptions only: listed in exceptions.md (e)"><u>e</u>xceptions <span class="n"></span></button>
+    <button data-mode="either" title="Failing or exceptions (b)"><u>b</u>oth <span class="n"></span></button>
+  </span>
+  <span class="listname" id="listname"></span>
   <label>Suite <select id="f-suite"><option value="">all</option></select></label>
   <label>Type <select id="f-type"><option value="">all</option></select></label>
   <label>Show <select id="f-res">
@@ -71,7 +87,7 @@ body.fit .view { align-items: center; overflow: hidden; }
   </select></label>
   <label>Find <input id="f-q" type="search" placeholder="path or image" size="22"></label>
   <label><input id="fit" type="checkbox" checked> Fit</label>
-  <span class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>c</kbd> copy ref · <kbd>f</kbd> fit · <kbd>/</kbd> find</span>
+  <span class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>a</kbd><kbd>x</kbd><kbd>e</kbd><kbd>b</kbd> all / failing / exceptions / both · <kbd>c</kbd> copy ref · <kbd>f</kbd> fit · <kbd>/</kbd> find</span>
 </header>
 <main id="main">
   <div class="pair">
@@ -81,6 +97,7 @@ body.fit .view { align-items: center; overflow: hidden; }
   <div class="meta">
     <div class="refrow"><input id="ref" readonly aria-label="File reference"><button id="copy">Copy</button></div>
     <div class="badges" id="badges"></div>
+    <div id="exc"></div>
     <pre class="notes" id="notes"></pre>
   </div>
   <div class="src" id="src"></div>
@@ -90,7 +107,38 @@ body.fit .view { align-items: center; overflow: hidden; }
 const DATA = /*DATA*/null;
 const $ = id => document.getElementById(id);
 const items = DATA.items;
-let view = [], idx = 0;
+let view = [], idx = 0, mode = 'all';
+
+// <filter-logic> pure; tools/review/test_build.py runs this block under node as well as the Python select()
+const MODES = ['all', 'failing', 'exceptions', 'either'];
+function filterMode(it, m) {
+  const failing = !!(it.fail && it.fail.length), exc = !!(it.exc && it.exc.length);
+  switch (m) {
+    case 'failing': return failing;
+    case 'exceptions': return exc;
+    case 'either': return failing || exc;
+  }
+  return true;
+}
+// </filter-logic>
+
+// hash: #ref=<encoded reference>&filter=<mode>; a bare #<encoded reference> (older links) is still read
+function readHash() {
+  const r = { ref: undefined, filter: undefined }, h = location.hash.slice(1);
+  if (!h) return r;
+  if (!/(^|&)(ref|filter)=/.test(h)) { try { r.ref = decodeURIComponent(h); } catch (e) {} return r; }
+  h.split('&').forEach(kv => {
+    const i = kv.indexOf('='); if (i < 0) return;
+    try { const k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1)); if (k === 'ref') r.ref = v; else if (k === 'filter') r.filter = v; } catch (e) {}
+  });
+  return r;
+}
+function writeHash(ref) {
+  const parts = [];
+  if (ref) parts.push('ref=' + encodeURIComponent(ref));
+  parts.push('filter=' + mode);
+  history.replaceState(null, '', '#' + parts.join('&'));
+}
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem('review.' + k); localStorage.setItem('review.' + k, v); } catch (e) { return null; } }
 
@@ -105,6 +153,7 @@ function matches(it) {
   if (s && it.suite !== s) return false;
   if (ty && it.type !== ty) return false;
   if (q && !it.ref.toLowerCase().includes(q)) return false;
+  if (!filterMode(it, mode)) return false;
   const t = it.tiers;
   switch (r) {
     case 'fail': return !!t && t.some(x => x === false);
@@ -127,6 +176,17 @@ function applyFilters(keepRef) {
   show();
 }
 
+function setMode(m) {
+  if (!MODES.includes(m)) m = 'all';
+  mode = m; store('mode', m);
+  document.querySelectorAll('#f-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'));
+  applyFilters();
+}
+document.querySelectorAll('#f-mode button').forEach(b => {
+  b.querySelector('.n').textContent = '(' + items.filter(it => filterMode(it, b.dataset.mode)).length + ')';
+  b.onclick = () => setMode(b.dataset.mode);
+});
+
 function side(el, link, path) {
   el.replaceChildren();
   link.textContent = ''; link.removeAttribute('href');
@@ -141,9 +201,11 @@ function side(el, link, path) {
 function show() {
   const it = view[idx];
   $('pos').textContent = view.length ? (idx + 1) + ' / ' + view.length : '0 / 0';
+  $('pos').title = view.length + ' pairs in the current selection, of ' + items.length;
   if (!it) {
     side($('off'), $('off-link'), null); side($('ours'), $('ours-link'), null);
-    $('ref').value = ''; $('badges').replaceChildren(); $('notes').textContent = '';
+    $('ref').value = ''; $('badges').replaceChildren(); $('notes').textContent = ''; $('exc').replaceChildren();
+    writeHash(null);
     $('src').innerHTML = '<div class="empty">No pairs match the filters.</div>';
     return;
   }
@@ -155,11 +217,20 @@ function show() {
   const add = (txt, cls) => { const s = document.createElement('span'); s.className = 'badge ' + cls; s.textContent = txt; b.appendChild(s); };
   add(it.suite, 'na');
   if (it.type) add(it.type, 'na');
-  if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? ' FAIL' : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
+  const excT = i => (it.exc || []).some(e => !e.t.length || e.t.includes(i));
+  if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? (excT(i) ? ' FAIL (exception)' : ' FAIL') : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
   else add('no score', 'na');
+  if (it.fail && it.fail.length) add('failing: ' + it.fail.map(i => 'T' + i).join(' '), 'bad');
+  if (it.exc && it.exc.length) add('exception', 'na');
+  const ex = $('exc'); ex.replaceChildren();
+  (it.exc || []).forEach(e => {
+    const d = document.createElement('p'); d.className = 'exc';
+    const b = document.createElement('b'); b.textContent = 'Exception ' + (e.t.length ? e.t.map(i => 'T' + i).join(', ') : '(file)') + ': ';
+    d.append(b, e.r); ex.appendChild(d);
+  });
   $('notes').textContent = (it.notes || []).join('\n');
   renderSource(DATA.sources[it.src]);
-  history.replaceState(null, '', '#' + encodeURIComponent(it.ref));
+  writeHash(it.ref);
   [1, -1].forEach(d => { const n = view[idx + d]; if (n) [n.off, n.ours].forEach(p => { if (p) new Image().src = p; }); });
 }
 
@@ -214,6 +285,10 @@ document.addEventListener('keydown', e => {
     case 'Home': go(-1e9); break;
     case 'End': go(1e9); break;
     case 'c': copyRef(); break;
+    case 'a': setMode('all'); break;
+    case 'x': setMode('failing'); break;
+    case 'e': setMode('exceptions'); break;
+    case 'b': setMode('either'); break;
     case 'f': setFit(!document.body.classList.contains('fit')); break;
     case '/': $('f-q').focus(); break;
     default: return;
@@ -223,7 +298,13 @@ document.addEventListener('keydown', e => {
 
 ['f-suite', 'f-type', 'f-res'].forEach(k => { const v = store(k); if (v != null && [...$(k).options].some(o => o.value === v)) $(k).value = v; });
 setFit(store('fit') !== '0');
-applyFilters(decodeURIComponent(location.hash.slice(1)) || undefined);
+if (DATA.list) $('listname').textContent = 'list: ' + DATA.list;
+{
+  const h = readHash();
+  mode = MODES.includes(h.filter) ? h.filter : (MODES.includes(store('mode')) ? store('mode') : 'all');
+  document.querySelectorAll('#f-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+  applyFilters(h.ref);
+}
 document.title = 'Render Review (' + items.length + ')';
 </script>
 </body>
