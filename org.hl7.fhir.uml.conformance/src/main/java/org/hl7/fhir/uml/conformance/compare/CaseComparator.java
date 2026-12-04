@@ -118,8 +118,10 @@ public final class CaseComparator {
   record Error(int line, String message) {}
 
   /**
-   * The errors of a side in the order reported, or null when the side records no {@code errors} list or a malformed
-   * one (an entry that is not an object, or whose {@code line} is present but not a number).
+   * The well-formed leading errors of a side in the order reported, or null when the side records no {@code errors}
+   * list or its first entry is malformed (not an object, or a {@code line} present but not a number). Reading stops at
+   * the first malformed entry: only the first error is compared, so a malformed later entry must not hide it (decision
+   * 1369 S6).
    */
   @SuppressWarnings("unchecked")
   static List<Error> errors(Side side) {
@@ -129,14 +131,11 @@ public final class CaseComparator {
     }
     List<Error> out = new ArrayList<>();
     for (Object e : list) {
-      if (!(e instanceof Map<?, ?> m)) {
-        return null;
+      Object line = e instanceof Map<?, ?> m ? ((Map<String, Object>) m).get("line") : null;
+      if (!(e instanceof Map<?, ?>) || line != null && !(line instanceof Number)) {
+        return out.isEmpty() ? null : out;
       }
-      Object line = ((Map<String, Object>) m).get("line");
-      Object msg = ((Map<String, Object>) m).get("message");
-      if (line != null && !(line instanceof Number)) {
-        return null;
-      }
+      Object msg = ((Map<String, Object>) e).get("message");
       out.add(new Error(line instanceof Number n ? n.intValue() : 0, msg == null ? "" : String.valueOf(msg)));
     }
     return out;

@@ -83,6 +83,19 @@ class FirstErrorLineTest {
     assertTrue(r.t0(), r.t0.issues.toString());
   }
 
+  /** Decision 1369 S6: a malformed later entry does not hide a well-formed first error line. */
+  @Test
+  void aMalformedLaterEntryDoesNotHideTheFirstLine() throws Exception {
+    CaseResult r = compare(oracle("[{\"line\": 7}, null]"), ours("[{\"line\": 8}]"));
+    assertFalse(r.t0());
+    assertTrue(r.t0.issues.get(0).startsWith("first error line: official 7"), r.t0.issues.toString());
+    assertTrue(compare(oracle("[{\"line\": 7}, null]"), ours("[{\"line\": 7}, \"junk\"]")).t0());
+    // the first entry unusable on the oracle side: no line to check
+    assertTrue(compare(oracle("[null, {\"line\": 7}]"), ours("[{\"line\": 8}]")).t0());
+    // the first entry unusable on our side: fails
+    assertFalse(compare(oracle("[{\"line\": 7}]"), ours("[null, {\"line\": 7}]")).t0());
+  }
+
   @Test
   void anErrorWithNoLineIsReported() throws Exception {
     CaseResult r = compare(oracle("[{\"line\": 3, \"message\": \"m\"}]"), ours("[]"));
