@@ -978,8 +978,7 @@ final class DescriptionScene {
     double tx;
     double ty;
     if (effective(e) == ElementKind.CLOUD) {
-      Shape s = Shapes.entity(ShapeKind.CLOUD, b.width() - 36, b.height() - 36, look.shape(e, false).withFill(fill)
-          .withLine(st));
+      Shape s = Shapes.cloudContainer(b.width(), b.height(), look.shape(e, false).withFill(fill).withLine(st));
       els.addAll(DisplayTransform.translate(s.elements(), b.x(), b.y()));
       tx = b.x() + (b.width() - title.width()) / 2;
       ty = b.y() + 29.769 - 13.535;

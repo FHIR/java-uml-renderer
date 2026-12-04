@@ -61,6 +61,11 @@ public final class Shapes {
   private static final double CLOUD_MIN_Y = 11.266;
   private static final double CLOUD_W = 49.982;
   private static final double CLOUD_H = 52.45;
+  /** The extent of the drawn curve of the cloud outline (the curve stays inside its control points). */
+  private static final double CLOUD_CURVE_MIN_X = 149.897;
+  private static final double CLOUD_CURVE_MIN_Y = 13.759;
+  private static final double CLOUD_CURVE_W = 43.794;
+  private static final double CLOUD_CURVE_H = 48.195;
 
   private Shapes() {
   }
@@ -268,6 +273,33 @@ public final class Shapes {
     }
     return new Shape(w, h, List.of(new PathShape(p, style.fill(), style.line())), w / 2, (h - th) / 2 - 3, true,
         false);
+  }
+
+  /**
+   * The cloud outline of a container: the same bump layout, stretched so that the drawn curve (not its control points)
+   * spans exactly {@code w x h}, as the oracle's container cloud encloses its members (decision 1360: with the control
+   * points on the box the curve is 12 % narrower and the members stick out of it).
+   */
+  public static Shape cloudContainer(double w, double h, ShapeStyle style) {
+    PathData p = new PathData();
+    double sx = w / CLOUD_CURVE_W;
+    double sy = h / CLOUD_CURVE_H;
+    for (int i = 0; i < CLOUD.length; ) {
+      double[] a = CLOUD[i];
+      double x = (a[0] - CLOUD_CURVE_MIN_X) * sx;
+      double y = (a[1] - CLOUD_CURVE_MIN_Y) * sy;
+      if (i == 0) {
+        p.moveTo(x, y);
+        i++;
+        continue;
+      }
+      double[] b = CLOUD[i + 1];
+      double[] c = CLOUD[i + 2];
+      p.cubicTo(x, y, (b[0] - CLOUD_CURVE_MIN_X) * sx, (b[1] - CLOUD_CURVE_MIN_Y) * sy,
+          (c[0] - CLOUD_CURVE_MIN_X) * sx, (c[1] - CLOUD_CURVE_MIN_Y) * sy);
+      i += 3;
+    }
+    return new Shape(w, h, List.of(new PathShape(p, style.fill(), style.line())), w / 2, 0, true, false);
   }
 
   // ------------------------------------------------------------------------------------------------ use case
