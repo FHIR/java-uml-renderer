@@ -76,6 +76,13 @@ integer canvas (section 4):
 (a box's width and the margins are laid out in whole units by the layout engine), so `canvas - X` is 1; with a link label or a
 wide text it is fractional.
 
+**Why ours is not the oracle's `X` (section 7 item 2).** In the node-only probes the oracle's `X` is a whole number or a half
+(`state-natural` 119, `class-natural` 78, `comp-natural` 100, `class-two-natural` 150.5) where our layout extent is 120.374, 78.705,
+101.163 and 150.513: our node boxes keep their text widths (98.374 for the state), and the oracle's layout seems to place them on
+integers. `round(extent)` matches the canvas in all four, but over the 182 corpus and probe images whose canvas is within 2 px of the
+oracle's it matches 88 of 182 (`ceil`, which ours writes, 53; `floor + 1`, 64), because edges, labels and clusters also set the extent. No rule
+was derived (decision 1356, stalled cause 1).
+
 Furniture (title, header, footer, legend, caption) is part of `X` and `Y`: `state-title-wide-w100` is fitted to the title's
 width. A title narrower than the body changes only `Y` (`state-title-w200`: `f` 1.68068 = 200 / 119, the same as without a
 title, while the canvas is 201 tall).
@@ -192,22 +199,33 @@ Reading the table:
 
 ## 7. For the implementer (what to change, what cannot be changed)
 
-1. **Cap the plain factor at 4.** Ours (`ScaleSpec`, `FACTOR` case) applies the cap only to width, height and box: `scale 5` gives 5
-   (605 x 820 for a 121 x 164 state) where the oracle gives 4 (480 x 656; `state-plain-5`, `class-plain-5`, `seq-plain-5`,
-   `act-plain-5`, `comp-plain-5`). `scale 8/2` and the dpi combinations in section 3.2 follow. No corpus file is affected (the
-   largest plain factor is 0.9 and 2/3 in the corpus).
-2. **Use the unrounded natural size.** The oracle's `X` is the value that gives `canvas = floor(X) + 1`; `f` uses `X`, never the
-   written canvas. Ours fits against a value 1 larger than the oracle's wherever the natural canvas is an integer plus nothing: of
-   the 31 COM-09 blocks whose natural canvas our output equals (class, activity, sequence, component, a state with a legend), 20 give
-   the same `f` and 11 do not: 3 are the cap of item 1 (the three `*-plain-5`), 7 are the class family (`class-w100`: oracle 1.28205
-   from `X` 78, ours 1.26582, i.e. `X` 79 = the canvas), 1 is `state-legend-w200` (oracle `X` 127.32, ours 128). The effect is
-   1 / `X`: 0.1 to 1.3 % on these small probes. It matters for `2023genderharmony` (one of the seven, window 1.4 px wide); it is below the
-   window of the others.
-3. **`order-statuses`-like state diagrams** (section 3.3): `X` is the canvas minus 6, not minus 1; use it when taking `X` from a written
-   canvas; with the unrounded natural width this needs no special case but the canvas itself must be 5 wider.
+Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1 to 3 are implemented; item 4 stands.
+
+1. **Cap the plain factor at 4.** Done: `ScaleSpec.factor` caps every form (`scale 5`, `scale 8/2`, `*-plain-5`, `-ratio-8-2` and the dpi
+   combinations of section 3.2 now equal the oracle). No corpus file is affected (the largest plain factor is 0.9 and 2/3 in the corpus).
+2. **Use the unrounded natural size.** Done for the graph families: `LayoutResult.exactWidth/exactHeight` (the layout's extent before the
+   canvas rounding) is the body's natural size; activity, sequence and the tree families already passed an unrounded size. The
+   fix does not reproduce the oracle's `X` itself: our layout extent is a fraction larger than the oracle's whole-unit one (section 3.1 note
+   below), so `class-w100` is 100 / 78.705 = 1.2705 (oracle 1.28205), no longer 100 / 79.
+3. **`order-statuses`-like state diagrams** (section 3.3): done. A top-to-bottom state diagram with a transition between a state inside a
+   composite and one outside it (neither end the composite itself, no `-l-` / `-r-` hint, not hidden) has a canvas 5 wider than
+   `floor(X) + 1`, and `X` (so the scale) is unchanged. Three older state probes confirm the 5 independently of COM-09
+   (`STA-01` q-dotted-leaf-names, `STA-04` f-edge-crossing, `STA-05` d-history: the official canvas is 5 wider than our old one in each),
+   the COM-09 `st-cross-in`, `-out`, `-start`, `-two` natural canvases now equal the oracle's width. Not done: `left to right direction`
+   (no probe), and the `st-nested-start` 6 (ours 270, official 271: a 1 px layout difference).
 4. **No rule change fixes the seven files.** They need the layout's natural width to land in the window of section 6. The
    quantities in the table are the targets. Nothing else, no quantisation, no minimum size, no second pass, makes the size follow
-   anything other than `N / X`.
+   anything other than `N / X`. After items 1 to 3 the natural widths of ours are (from the corpus run of decision 1356, `X` of ours
+   implied by the written font sizes): `sample` 517.5 (window 543.7 to 547.2), `order-statuses` 489 (362.9 to 364.4), `microbiology-workflow`
+   1347.1 (1328.3 to 1333.3), `concept-mappings` 730, unscaled (1045.2 to 1051.6), `2023genderharmony` `Y` 502.5 (up to 501.96),
+   `gfe_coordination` 1138.6 (1124.4 to 1132.9), `flow` 699.4 (719.0 to 725.4); `fhir-sdhr-resource-model` (`scale max 340 width` and
+   `skinparam dpi 300`, a class diagram: official natural width 1239, ours 1279, 3.2 % too wide).
+5. **An invalid statement is an error.** `scale 100 width x`, `scale 100width`, `scale 1e2`, `scale -3` and `scale abc` are syntax errors
+   for the whole block (COM-10 err-*, COM-05 g-invalid). Done in the state, description (and so component, use case), activity and sequence
+   parsers (`CommonCommandParser.isScaleStatement`; a bare `scale` word and `scale -> Bob` in a sequence diagram keep their old meaning).
+   Not done for class and object blocks (the class parser reads the line and drops it; no oracle probe for them). For `scale -3` the
+   oracle reports the line after the statement (a class-mixing message at the `state` line, COM-10 err-negative), ours reports the statement
+   line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
 
 ## 8. Not measured, not derived
 
