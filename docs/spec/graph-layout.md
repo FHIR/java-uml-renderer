@@ -1209,6 +1209,8 @@ Members of a cluster are laid out in the **reverse** of their declaration order,
 **Our need:** reverse the member order inside every cluster (class package, `node`/`rectangle` container, description cluster) before the rank's tie-break; do not reverse across the top level. Gains: `medcomdk/TestSimpleDiagram` (request 6: three nested
 clusters with no links, the members of one rank in reverse), `ansforge/prescription` and `hl7-eu/overview` partly (their member order inside clusters). It does not fix the crossing tie-break (19.3, 20.7).
 
+**Implementation findings (2026-12-04, [decision 1363](../decisions/1363-graph-rules-implementation.md)).** (1) The claim above is too broad for **unlinked classes in a package**: the stored official output of `order-cluster-unlinked-3` is `n1 n2` over `n3` (the grid of unlinked nodes keeps declaration order inside a cluster); only braced empty rectangles (`braced-in-cluster-*`) and linked members reverse. (2) Reversing whole components inside a cluster (entries of the run list) fixes `ext-resolution-conflict-elements` but, with the note side of R-N3 unknown, costs `eab`/`niccoreyes` `layers` or `IHE/pharm-mm/dependencies`: not applied (D15). (3) Left to right, the grid of unlinked nodes is rotated (the first declared is at the bottom left).
+
 ### 20.2 Rule C2 (pinned top to bottom, partial left to right): a link whose head or tail is a cluster goes through an anchor node
 
 `R --> P` with `P` a package (`anchor-head`, canvas 188 x 191), `P --> R` (`anchor-tail`, 188 x 203). The edge ends on an **invisible anchor node, 16 wide, the first node of the cluster's first rank**, to the left of the members, with the usual `nodesep` 18 between it and the first member.
@@ -1231,12 +1233,16 @@ and a link to a member as well (`anchor-and-member`) keep the single anchor. **T
 Where it matters: description and class files with `R --> cluster` (`hl7-eu/overview`, the cluster rows of `ansforge/prescription`): ours attaches the edge to the cluster's box, so the outside node is not centred over the anchor and the members sit 34 px further left than in the oracle.
 **Our need:** insert an invisible node of width 16 and the cluster's rank height as the first node of the first rank of a cluster for each distinct endpoint cluster, route the edge to it, drop it before drawing. Not probed: nested clusters as endpoints.
 
+**Implemented (1363):** the cluster is `16 + nodesep` wider on the left of its members when a link ends at it from outside (width matches the probes: `anchor-single` 130, `anchor-head` 189 against 188). **Not implemented:** the outside node centred on the anchor (positioning has no per-member x offset) and the 8 px gap between the outside node and the cluster top (`anchor-head` is 36 px taller in ours: the rank gap is added to the cluster title padding instead of replacing it).
+
 ### 20.3 Rule C3 (pinned): rank height includes a tall note
 
 `rank-note-tall` (`A --> B`, a 3-line note right of `A`): `A` is at y 16 (the default chain `default-chain` has it at 12), `B` at y 104 (default 96), canvas 138 x 168: the first rank is as tall as the note (rank 56 against 48), so the second rank starts 8 lower and `A` is centred 4 lower in it.
 Inside a cluster (`rank-note-in-cluster`, note right of `B`): `A` y 4 and `B` y 103, `R` y 191, canvas 168 x 283. Our ranks use the node height only, so ours is shorter around a note by the difference between the note and the node. Not run for two notes on one node.
 
 ### 20.4 Rule C4 (pinned for the floor): nodesep and a wide graph (`phrsfm relationships`, request 8)
+
+**Status (1363):** already met by the engine (ours gaps in the three `LAY-41` trees are `nodesep` to `nodesep + 1`, never below the floor; `phrsfm relationships` has a minimum gap of 9.636). That file fails on four I3 pairs (a child centred under its parent is 100 px away: horizontal compaction of a wide tree), not on the floor. C3 holds for `rank-note-tall` (canvas 139 x 168); `rank-note-in-cluster` differs by the C2 gap above.
 
 `LAY-41-nodesep5-tree` (31 nodes, `ROOT` plus 30 children of mixed width, canvas 3228 x 160), `nodesep10-tree` (3373 x 160), `nodesep10-mixed` (2189 x 244): the gap between neighbouring boxes on one rank is, over 29, 29 and 28 pairs,
 minimum **nodesep - 0.469** (4.531, 9.531, 9.531) and maximum nodesep + 0.94 (5.937, 10.937) or +4.4 in the mixed case (14.437: a wider pair spread by a long edge span). With the lattice of scale.md 10.1 the centre distance is `ceil((W1 + W2)/2 + nodesep)`
