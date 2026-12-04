@@ -83,6 +83,10 @@ class ThemeSuiteTest {
     // T2 holds for default, toy and vibrant (plain: Verdana line heights of messages are not fitted)
     assertTrue(passing(run, "THM-01-sequence", 1) >= 4, "sequence T1");
     assertTrue(passing(run, "THM-01-sequence", 2) >= 3, "sequence T2");
+    // decision 1364 rule 5: in plain a stick figure takes no margin and a padding of 0.5, a participant box 10 on
+    // each side; all fifteen THM-12 images (default and plain, actors and participants) pass T1 and T2
+    assertTrue(passing(run, "THM-12-plain-actor-heads", 1) >= 15, "plain actor heads T1");
+    assertTrue(passing(run, "THM-12-plain-actor-heads", 2) >= 15, "plain actor heads T2");
     // class (and object) diagrams take the theme through DirectiveReplay: all five looks pass T2 and T1 but spacelab,
     // whose title frame gradient (furniture, as in the sequence probe) is not drawn
     assertTrue(passing(run, "THM-02-class", 1) >= 4, "class T1");

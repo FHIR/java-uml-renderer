@@ -432,7 +432,8 @@ final class SequenceDrawing {
       case ACTOR -> {
         double gt = tail ? top + th : top;
         String as = SeqStyle.lower(st.string("actorstyle", sel));
-        double tyy = tail ? top + p.headPad : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60 - p.headPad);
+        double hp = p.actorSkinPad;
+        double tyy = tail ? top + hp : top + (as.equals("awesome") ? 61 : as.equals("hollow") ? 33 : 60 - hp + 2 * p.actorThemePad);
         kids.addAll(nameText(h, left + (w - tw) / 2 - 3 + 0, tyy, look.fill()));
         if (as.equals("awesome")) {
           kids.add(new Ellipse(cx, gt + 16.5, 16, 16, fill, stroke));
@@ -453,7 +454,7 @@ final class SequenceDrawing {
           kids.add(new PathShape(pd, fill, stroke));
         } else {
           // Padding N moves the stick figure 2N away from the name (corpus ehealthsuisse)
-          gt += tail ? 2 * p.headPad : -2 * p.headPad;
+          gt += (tail ? 2 * hp : -2 * hp) + p.actorThemePad;
           kids.add(new Ellipse(cx, gt + 8.5, 8, 8, fill, stroke));
           PathData pd = new PathData().moveTo(cx, gt + 16.5).lineTo(cx, gt + 43.5).moveTo(cx - 13, gt + 24.5)
               .lineTo(cx + 13, gt + 24.5).moveTo(cx, gt + 43.5).lineTo(cx - 13, gt + 58.5).moveTo(cx, gt + 43.5)

@@ -41,6 +41,8 @@ final class Placed {
   /** One participant: head, lifeline and tail. */
   static final class Head {
     int index;
+    /** A stick figure in a theme that leaves actors no margin (plain): the head does not take the shift. */
+    boolean flat;
     Participant participant;
     ParticipantKind kind;
     /** Width of the head, left edge, top of the head, height of the head. */
@@ -307,6 +309,9 @@ final class Placed {
   double pad;
   /** The padding of participant heads (the theme\'s unless {@code Padding} is set). */
   double headPad;
+  /** The padding a theme gives a stick figure (plain: 0.5) and the {@code Padding} skinparam alone. */
+  double actorThemePad;
+  double actorSkinPad;
   /** The right edge of the right-most head and the extra margin a theme leaves after it. */
   double headsRight;
   double headRightMargin;

@@ -82,6 +82,10 @@ final class SequenceLayout {
   private double headPad;
   /** A theme's extra space between a head and its lifeline, and between the lifeline's end and the tail (plain: 5). */
   private double lifeGap;
+  /** A theme that leaves stick figures no margin: its padding, and the left and top margins participants get. */
+  private double actorThemePad;
+  private double shiftX;
+  private double shiftY;
   private double wrapWidth;
   private boolean responseBelow;
   private String align;
@@ -313,9 +317,14 @@ final class SequenceLayout {
     pad = st.number("padding", sel, 0);
     headPad = st.number("padding", sel, st.number("themeparticipantpadding", sel, 0));
     lifeGap = st.number("themelifelinegap", sel, 0);
+    actorThemePad = st.number("themeactorpadding", sel, 0);
+    shiftX = actorThemePad != 0 ? st.number("themeleftshift", sel, 0) : 0;
+    shiftY = actorThemePad != 0 ? st.number("themetopshift", sel, 0) : 0;
     boxPad = st.number("boxpadding", sel, 0);
     out.pad = pad;
     out.headPad = headPad;
+    out.actorThemePad = actorThemePad;
+    out.actorSkinPad = actorThemePad != 0 ? st.number("padding", sel, 0) : headPad;
     out.headRightMargin = st.number("themeheadrightmargin", sel, 0);
     double mm = st.number("maxmessagesize", sel, 0);
     wrapWidth = mm > 0 ? mm : 0;
@@ -447,9 +456,12 @@ final class SequenceLayout {
             h.width = Math.max(tw + 6, 26);
             h.height = 33 + th;
           } else {
-            // Padding N widens an actor head by 2N and (corpus ehealthsuisse, decision 0130)
-            h.width = Math.max(tw + 6 + 2 * headPad, 27);
-            h.height = 59 + th;
+            // Padding N widens an actor head by 2N and (corpus ehealthsuisse, decision 0130); a theme that pads stick
+            // figures (plain, 0.5) pads the 27 minimum by 2 x that and takes neither the participant padding nor the margins
+            // participants get (THM-12-plain-actor-heads)
+            h.flat = actorThemePad != 0;
+            h.width = Math.max(tw + 6 + 2 * (h.flat ? st.number("padding", sel, 0) : headPad), 27 + 2 * actorThemePad);
+            h.height = 59 + th + 2 * actorThemePad;
           }
         }
         case BOUNDARY -> {
@@ -480,7 +492,7 @@ final class SequenceLayout {
       h.hasTail = out.footbox;
       out.heads.add(h);
       // a created head taller than the rest (an actor) lowers the heads of all the others too (decision 1323)
-      maxH = Math.max(maxH, h.height);
+      maxH = Math.max(maxH, h.flat ? h.height - 2 * shiftY : h.height);
     }
     // boxes shift the heads down
     double boxShift = 0;
@@ -490,7 +502,7 @@ final class SequenceLayout {
     }
     headBottom = top0 + boxShift + maxH;
     for (Placed.Head h : out.heads) {
-      h.top = h.participant.created() ? Double.NaN : headBottom - h.height;
+      h.top = h.participant.created() ? Double.NaN : headBottom - h.height + (h.flat ? shiftY : 0);
     }
     cur = n == 0 ? top0 + 31.488 : headBottom + 1 + lifeGap;
     lastBottom = headBottom;
@@ -1964,6 +1976,13 @@ final class SequenceLayout {
     double[] gap = new double[Math.max(0, n - 1)];
     for (int i = 0; i + 1 < n; i++) {
       gap[i] = out.heads.get(i).width / 2 + out.heads.get(i + 1).width / 2 + 10;
+      if (shiftX > 0) {
+        // a theme that indents the diagram gives each plain participant head a margin of that size on both sides, a
+        // stick figure none (plain: the lifelines of two participants are 20 farther apart, THM-12-plain-actor-heads);
+        // the other shapes were not probed and keep the spacing they had
+        gap[i] += (out.heads.get(i).kind == ParticipantKind.PARTICIPANT ? shiftX : 0)
+            + (out.heads.get(i + 1).kind == ParticipantKind.PARTICIPANT ? shiftX : 0);
+      }
     }
     dividerDepth = -1;
     for (Placed.Frame f : out.frames) {
@@ -2093,10 +2112,18 @@ final class SequenceLayout {
         minX[ns.i1] = Math.max(minX[ns.i1], 0);
       }
     }
+    // the bounds above count from the left edge of the indented diagram; a stick figure has no margin there, so a
+    // note or frame at its lane may come 10 nearer the edge (plain, THM-12-plain-actor-heads note-over-actor)
+    for (int i = 0; i < n; i++) {
+      if (out.heads.get(i).flat) {
+        minX[i] -= shiftX;
+      }
+    }
     double[] x = new double[n];
     for (int round = 0; round < 6; round++) {
       for (int i = 0; i < n; i++) {
-        double base = i == 0 ? MARGIN + out.heads.get(0).width / 2 : x[i - 1] + gap[i - 1];
+        double base = i == 0 ? MARGIN + out.heads.get(0).width / 2 - (out.heads.get(0).flat ? shiftX : 0)
+            : x[i - 1] + gap[i - 1];
         double fl = 0;
         if (floorX != null && i < floorX.length) {
           fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
@@ -2208,7 +2235,7 @@ final class SequenceLayout {
       }
     }
     for (int i = 0; i < n; i++) {
-      shift = Math.max(shift, leftNoteMin[i] - x[i]);
+      shift = Math.max(shift, leftNoteMin[i] - (out.heads.get(i).flat ? shiftX : 0) - x[i]);
     }
     // a note over several lanes (outside a frame, or in one from the first lane on) moves every lane right until the
     // note at its natural width reaches the centre bound (spec 19.3 rule 2, 19.4)
@@ -2407,15 +2434,15 @@ final class SequenceLayout {
     for (Placed.Head h : out.heads) {
       boolean created = h.participant.created() && !Double.isNaN(h.top);
       if (Double.isNaN(h.top)) {
-        h.top = headBottom - h.height;
+        h.top = headBottom - h.height + (h.flat ? shiftY : 0);
       }
       h.lifeStart = created ? h.top : headBottom + 1 + lifeGap;
       h.lifeEnd = h.destroyed ? h.destroyEnd : lifeEnd;
-      h.tailTop = lifeEnd + lifeGap;
+      h.tailTop = lifeEnd + (h.flat ? 0 : lifeGap);
       maxX = Math.max(maxX, h.left + h.width);
-      out.headsRight = Math.max(out.headsRight, h.left + h.width);
+      out.headsRight = Math.max(out.headsRight, h.left + h.width - (h.flat ? shiftX : 0));
       if (h.hasTail) {
-        tailBottom = Math.max(tailBottom, lifeEnd + lifeGap + h.height);
+        tailBottom = Math.max(tailBottom, h.flat ? lifeEnd + h.height - shiftY : lifeEnd + lifeGap + h.height);
       }
     }
     // bars

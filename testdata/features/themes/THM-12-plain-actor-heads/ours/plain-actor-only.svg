@@ -1,29 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:94px;height:255px;background:#FFF;" width="94px" height="255px" viewBox="0 0 94 255" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:85px;height:237px;background:#FFF;" width="85px" height="237px" viewBox="0 0 85 237" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="H" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>
 <title>H</title>
-<rect x="30" y="97.015" width="8" height="60.799" fill="#000" fill-opacity="0"/>
-<line x1="33.5" y1="97.015" x2="33.5" y2="157.814" style="stroke:#000;stroke-width:1;stroke-dasharray:5,5;"/>
+<rect x="20.5" y="88.015" width="8" height="60.799" fill="#000" fill-opacity="0"/>
+<line x1="24" y1="88.015" x2="24" y2="148.814" style="stroke:#000;stroke-width:1;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant participant-head" data-qualified-name="H" data-entity-uid="part1" id="part1-head" data-source-line="2">
-<text x="25.24" y="91.075" fill="#000" font-size="14" font-family="Verdana">H</text>
-<ellipse cx="33.5" cy="27.5" rx="8" ry="8" fill="#FFF" style="stroke:#000;stroke-width:0.5;"/>
-<path d="M33.5,35.5 L33.5,62.5 M20.5,43.5 L46.5,43.5 M33.5,62.5 L20.5,77.5 M33.5,62.5 L46.5,77.5" fill="none" style="stroke:#000;stroke-width:0.5;"/>
+<text x="15.74" y="85.075" fill="#000" font-size="14" font-family="Verdana">H</text>
+<ellipse cx="24" cy="19" rx="8" ry="8" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<path d="M24,27 L24,54 M11,35 L37,35 M24,54 L11,69 M24,54 L37,69" fill="none" style="stroke:#000;stroke-width:1;"/>
 </g>
 <g class="participant participant-tail" data-qualified-name="H" data-entity-uid="part1" id="part1-tail" data-source-line="2">
-<text x="25.24" y="174.889" fill="#000" font-size="14" font-family="Verdana">H</text>
-<ellipse cx="33.5" cy="184.329" rx="8" ry="8" fill="#FFF" style="stroke:#000;stroke-width:0.5;"/>
-<path d="M33.5,192.329 L33.5,219.329 M20.5,200.329 L46.5,200.329 M33.5,219.329 L20.5,234.329 M33.5,219.329 L46.5,234.329" fill="none" style="stroke:#000;stroke-width:0.5;"/>
+<text x="15.74" y="162.889" fill="#000" font-size="14" font-family="Verdana">H</text>
+<ellipse cx="24" cy="174.829" rx="8" ry="8" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<path d="M24,182.829 L24,209.829 M11,190.829 L37,190.829 M24,209.829 L11,224.829 M24,209.829 L37,224.829" fill="none" style="stroke:#000;stroke-width:1;"/>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="3">
-<line x1="33.5" y1="126.814" x2="75.5" y2="126.814" style="stroke:#000;stroke-width:1;"/>
-<line x1="75.5" y1="126.814" x2="75.5" y2="139.814" style="stroke:#000;stroke-width:1;"/>
-<line x1="34.5" y1="139.814" x2="75.5" y2="139.814" style="stroke:#000;stroke-width:1;"/>
-<polygon points="44.5,135.814,34.5,139.814,44.5,143.814,40.5,139.814" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<text x="40.5" y="122.072" fill="#000" font-size="13" font-family="Verdana">a</text>
+<line x1="24" y1="117.814" x2="66" y2="117.814" style="stroke:#000;stroke-width:1;"/>
+<line x1="66" y1="117.814" x2="66" y2="130.814" style="stroke:#000;stroke-width:1;"/>
+<line x1="25" y1="130.814" x2="66" y2="130.814" style="stroke:#000;stroke-width:1;"/>
+<polygon points="35,126.814,25,130.814,35,134.814,31,130.814" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="31" y="113.072" fill="#000" font-size="13" font-family="Verdana">a</text>
 </g>
 </g>
 </svg>
