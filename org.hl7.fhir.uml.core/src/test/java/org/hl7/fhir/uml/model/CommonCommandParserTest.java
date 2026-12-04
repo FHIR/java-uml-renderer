@@ -163,4 +163,34 @@ class CommonCommandParserTest {
     assertEquals(6, ((PathShape) moved.get(2)).data().commands().get(1).args()[5]);
     assertEquals(Anchor.class, new Anchor("a", "t", "_top", List.of()).getClass());
   }
+
+  // ---- quoted page furniture (class.md 15.6, TXT-19)
+
+  @Test
+  void unquoteTextDropsOneWholePairOfQuotes() {
+    assertEquals("Head Q", CommonCommandParser.unquoteText("\"Head Q\""));
+    assertEquals("plain", CommonCommandParser.unquoteText("plain"));
+    // an unclosed quote, an inner quote and a lone quote stay
+    assertEquals("\"Head Q", CommonCommandParser.unquoteText("\"Head Q"));
+    assertEquals("Head Q\"", CommonCommandParser.unquoteText("Head Q\""));
+    assertEquals("\"a\" and \"b\"", CommonCommandParser.unquoteText("\"a\" and \"b\""));
+    assertEquals("\"", CommonCommandParser.unquoteText("\""));
+    assertEquals("", CommonCommandParser.unquoteText("\"\""));
+    // a doubled pair is not "one pair round the whole text": it stays
+    assertEquals("\"\"x\"\"", CommonCommandParser.unquoteText("\"\"x\"\""));
+  }
+
+  @Test
+  void headerFooterCaptionAndTitleDropTheirQuotes() {
+    CommonCommands c = feed("header \"Head Q\"", "footer \"Foot Q\"", "caption \"Cap Q\"", "title \"Title Q\"")
+        .build();
+    assertEquals("Head Q", c.header().text());
+    assertEquals("Foot Q", c.footer().text());
+    assertEquals("Cap Q", c.caption().text());
+    assertEquals("Title Q", c.title().text());
+    // two statements whose quotes pair across the lines stay as they are
+    CommonCommands partial = feed("header \"Head Q", "footer Foot Q\"").build();
+    assertEquals("\"Head Q", partial.header().text());
+    assertEquals("Foot Q\"", partial.footer().text());
+  }
 }

@@ -146,6 +146,8 @@ public final class Themes {
 
       @Override
       public synchronized Object put(Object key, Object value) {
+        // a repeated key moves to the position of its last write (the later declaration wins by position)
+        ordered.remove((String) key);
         ordered.put((String) key, (String) value);
         return super.put(key, value);
       }

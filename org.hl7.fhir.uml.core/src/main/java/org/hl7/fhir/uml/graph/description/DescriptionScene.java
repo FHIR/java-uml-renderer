@@ -372,7 +372,7 @@ final class DescriptionScene {
     }
     if (sb.length() == 0 && icon != null) {
       // the icon is a 20 x 20 row of its own (description.md 15.1)
-      org.hl7.fhir.uml.text.Sprite sp = org.hl7.fhir.uml.text.SpriteSet.archimate(icon);
+      org.hl7.fhir.uml.text.Sprite sp = org.hl7.fhir.uml.text.SpriteSet.useArchimate(icon);
       if (sp != null) {
         org.hl7.fhir.uml.text.TextStyle style = org.hl7.fhir.uml.text.TextStyle.PLAIN
             .withColor(org.hl7.fhir.uml.style.Color.rgb(0, 0, 0))

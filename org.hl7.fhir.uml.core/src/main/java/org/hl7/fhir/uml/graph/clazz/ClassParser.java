@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph.clazz;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -203,6 +204,11 @@ public final class ClassParser {
 
     private final Map<String, EB> entities = new LinkedHashMap<>();
     private final Map<String, Group> groups = new LinkedHashMap<>();
+    /**
+     * Every name a hide/show target may use: the id and last dotted segment of each entity, the id and display of each
+     * group. Only added to, so a lookup is constant time however many statements name an element (decision 1345).
+     */
+    private final Set<String> declaredNames = new HashSet<>();
     private final List<Relation> relations = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<Association> associations = new ArrayList<>();
@@ -515,12 +521,19 @@ public final class ClassParser {
       throw new Fail("Syntax Error?", sl, false);
     }
 
+    /** A quoted name (kept whole, with its inner blanks) or a run of non-blank characters. */
+    private static final Pattern HIDE_TOKEN = Pattern.compile("\"[^\"]*\"|\\S+");
+
     private boolean hideShow(String t, String word, SourceLine sl) {
       String rest = t.substring(word.length()).strip();
       if (rest.isEmpty()) {
         throw syntax();
       }
-      List<String> toks = new ArrayList<>(List.of(rest.split("\\s+")));
+      List<String> toks = new ArrayList<>();
+      Matcher tm = HIDE_TOKEN.matcher(rest);
+      while (tm.find()) {
+        toks.add(tm.group());
+      }
       boolean empty = false;
       for (int k = 0; k < toks.size(); k++) {
         if (toks.get(k).equalsIgnoreCase("empty")) {
@@ -561,23 +574,11 @@ public final class ClassParser {
     private void checkHideTarget(String scope, String feature, SourceLine sl) {
       String low = scope.toLowerCase(Locale.ROOT);
       // only the circle form is evidenced (CLS-17-hide-show/y hides the methods of a class declared later and draws)
-      if (scope.isEmpty() || scope.startsWith("<<") || HIDE_SCOPE_WORDS.contains(low) || !feature.equals("circle")
-          || feature.equals("unlinked") || feature.equals("description") || feature.equals("footbox")) {
+      if (scope.isEmpty() || scope.startsWith("<<") || HIDE_SCOPE_WORDS.contains(low) || !feature.equals("circle")) {
         return;
       }
-      for (EB e : entities.values()) {
-        String last = e.id.contains(".") ? e.id.substring(e.id.lastIndexOf('.') + 1) : e.id;
-        if (e.id.equals(scope) || last.equals(scope)) {
-          return;
-        }
-      }
-      if (groups.containsKey(scope)) {
+      if (declaredNames.contains(scope)) {
         return;
-      }
-      for (Group g : groups.values()) {
-        if (g.id().equals(scope) || g.display().equals(scope)) {
-          return;
-        }
       }
       if (entities.isEmpty() && groups.isEmpty()) {
         // nothing declared yet: the oracle has taken the block for a sequence diagram and fails at the next statement
@@ -696,6 +697,8 @@ public final class ClassParser {
       e.group = g;
       e.source = current;
       entities.put(e.id, e);
+      declaredNames.add(e.id);
+      declaredNames.add(e.id.substring(e.id.lastIndexOf('.') + 1));
       for (Frame f : frames) {
         if (f.kind == 'T') {
           f.together.add(e.id);
@@ -709,6 +712,8 @@ public final class ClassParser {
       String id = prefix(parent) + name;
       if (!groups.containsKey(id)) {
         groups.put(id, new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
+        declaredNames.add(id);
+        declaredNames.add(name);
       }
       return id;
     }
@@ -1362,6 +1367,8 @@ public final class ClassParser {
       Group old = groups.get(id);
       if (old == null || old.implicit()) {
         groups.put(id, g);
+        declaredNames.add(id);
+        declaredNames.add(display);
         // a class written before a package of its name is the package (corpus medcomdk ehmi-henvisning-meddelelse-lm)
         EB same = entities.get(id);
         if (same != null && same.members.isEmpty() && same.group.equals(parent) && !hasRelation(id)) {

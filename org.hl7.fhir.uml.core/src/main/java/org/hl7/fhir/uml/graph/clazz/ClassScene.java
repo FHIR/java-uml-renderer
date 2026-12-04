@@ -81,6 +81,25 @@ final class ClassScene {
   private final Limits limits;
   private final boolean objects;
   private final List<String> problems = new ArrayList<>();
+  /** When the layout budget runs out ({@link System#nanoTime()} scale); the steps before the engine check it too. */
+  private final long deadline;
+  private int tick;
+
+  /** The scene's own work ran past the layout budget (decision 1345): the renderer reports an error and draws nothing. */
+  static final class BudgetExceeded extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    BudgetExceeded() {
+      super("The layout time budget was exceeded", null, false, false);
+    }
+  }
+
+  /** Throws {@link BudgetExceeded} when the budget is spent; the clock is read every few calls. */
+  private void checkTime() {
+    if ((++tick & 15) == 0 && System.nanoTime() - deadline > 0) {
+      throw new BudgetExceeded();
+    }
+  }
 
   private final Map<String, Entity> entities = new LinkedHashMap<>();
   private final Map<String, Group> groups = new LinkedHashMap<>();
@@ -104,6 +123,8 @@ final class ClassScene {
     this.look = look;
     this.m = m;
     this.limits = limits;
+    long budget = limits == null ? Long.MAX_VALUE / 4 : Math.min(limits.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+    this.deadline = System.nanoTime() + budget;
     for (Entity e : d.entities()) {
       entities.put(e.id(), e);
     }
@@ -165,8 +186,11 @@ final class ClassScene {
         }
         continue;
       }
-      for (Entity e : d.entities()) {
-        if (!matches(e, scope)) {
+      checkTime();
+      boolean nameScope = isNamedScope(scope);
+      for (Entity e : nameScope ? withName(scope) : d.entities()) {
+        checkTime();
+        if (!nameScope && !matches(e, scope)) {
           continue;
         }
         boolean[] f = flags.get(e.id());
@@ -227,13 +251,56 @@ final class ClassScene {
     }
   }
 
-  private boolean linked(String id) {
-    for (Relation r : d.relations()) {
-      if (r.left().equals(id) || r.right().equals(id)) {
-        return true;
+  /** A scope that names an element or a package, not a kind, a stereotype or everything. */
+  private static boolean isNamedScope(String scope) {
+    if (scope.isEmpty() || scope.startsWith("<<") && scope.endsWith(">>")) {
+      return false;
+    }
+    return !KIND_WORDS.contains(scope.toLowerCase(Locale.ROOT));
+  }
+
+  /** The entities by every name a hide or show may call them by; built on first use. */
+  private Map<String, List<Entity>> byName;
+
+  /**
+   * The entities a named scope selects, in declaration order: those whose id, display name or last dotted id segment
+   * it is, and those inside a package of that name ({@link #matches} says the same, one entity at a time). One lookup
+   * per statement instead of a scan of all entities, so many statements stay cheap (decision 1345).
+   */
+  private List<Entity> withName(String scope) {
+    if (byName == null) {
+      byName = new HashMap<>();
+      for (Entity e : d.entities()) {
+        Set<String> names = new HashSet<>();
+        names.add(e.id());
+        names.add(e.display());
+        names.add(e.id().substring(e.id().lastIndexOf('.') + 1));
+        String g = e.group();
+        int depth = 0;
+        while (g != null && !g.isEmpty() && depth++ <= groups.size()) {
+          names.add(g);
+          Group gr = groups.get(g);
+          g = gr == null ? null : gr.parent();
+        }
+        for (String n : names) {
+          byName.computeIfAbsent(n, k -> new ArrayList<>()).add(e);
+        }
       }
     }
-    return false;
+    return byName.getOrDefault(scope, List.of());
+  }
+
+  private Set<String> linkedIds;
+
+  private boolean linked(String id) {
+    if (linkedIds == null) {
+      linkedIds = new HashSet<>();
+      for (Relation r : d.relations()) {
+        linkedIds.add(r.left());
+        linkedIds.add(r.right());
+      }
+    }
+    return linkedIds.contains(id);
   }
 
   private boolean matches(Entity e, String scope) {
@@ -319,6 +386,7 @@ final class ClassScene {
         : a.kind() != b.kind() ? Integer.compare(a.kind(), b.kind()) : Integer.compare(a.seq(), b.seq()));
     int n = 1;
     for (Event e : ev) {
+      checkTime();
       if (e.key().startsWith("n:")) {
         int idx = Integer.parseInt(e.key().substring(2));
         Note note = d.notes().get(idx);
@@ -334,7 +402,7 @@ final class ClassScene {
         // bloodpressure_cda, medtechlabel notation)
         int j = Integer.parseInt(e.key().substring(2));
         // (one more number when the pair had no link before: class.md 15.1)
-        int extra = associationTargets().containsValue(j) ? 0 : 1;
+        int extra = hangs(j) ? 0 : 1;
         numbers.put(e.key(), n);
         numbers.put("g:" + POINT + j, n + 1);
         numbers.put("r:a1:" + j, n + 2 + extra);
@@ -372,25 +440,17 @@ final class ClassScene {
   private final Map<Integer, NoteBox> noteBoxes = new LinkedHashMap<>();
   private final Map<String, Integer> noteByAlias = new HashMap<>();
   private final Set<String> clusters = new HashSet<>();
-  /** The groups that a link ends at. */
-  private final Set<String> linkedGroups = new HashSet<>();
   private final Map<String, TextLayout> clusterTitles = new HashMap<>();
 
   Body build() {
     evaluateVisibility();
     number();
-    for (Relation r : d.relations()) {
-      for (String end : new String[] { r.left(), r.right() }) {
-        if (groups.containsKey(end) && !entities.containsKey(end)) {
-          linkedGroups.add(end);
-        }
-      }
-    }
     double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
     for (Entity e : d.entities()) {
       if (removed.contains(e.id())) {
         continue;
       }
+      checkTime();
       boxes.put(e.id(), new EntityBox(e, look, m, hidden.get(e.id()), minW, objects));
     }
     for (int i = 0; i < d.notes().size(); i++) {
@@ -493,14 +553,16 @@ final class ClassScene {
     // was written (class.md 15.1)
     List<Integer> standalone = new ArrayList<>();
     for (int j = 0; j < d.associations().size(); j++) {
-      if (!replaced.containsValue(j)) {
+      if (!hangs(j)) {
         standalone.add(j);
       }
     }
+    int nextStandalone = 0;
     for (int i = 0; i < d.relations().size(); i++) {
-      while (!standalone.isEmpty()
-          && line(d.associations().get(standalone.get(0)).source()) < line(d.relations().get(i).source())) {
-        addAssociation(gb, standalone.remove(0), null, drawn);
+      checkTime();
+      while (nextStandalone < standalone.size()
+          && line(d.associations().get(standalone.get(nextStandalone)).source()) < line(d.relations().get(i).source())) {
+        addAssociation(gb, standalone.get(nextStandalone++), null, drawn);
       }
       Integer j = replaced.get(i);
       if (j == null) {
@@ -510,8 +572,8 @@ final class ClassScene {
       // the link of an association class is drawn through a point that the class hangs from
       addAssociation(gb, j, d.relations().get(i), drawn);
     }
-    while (!standalone.isEmpty()) {
-      addAssociation(gb, standalone.remove(0), null, drawn);
+    while (nextStandalone < standalone.size()) {
+      addAssociation(gb, standalone.get(nextStandalone++), null, drawn);
     }
     // attached notes
     for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
@@ -544,7 +606,11 @@ final class ClassScene {
       opt = opt.withRankSep(ranksep);
     }
     if (limits != null) {
-      opt = opt.withBudget(limits.layoutBudget());
+      long left = deadline - System.nanoTime();
+      if (left <= 0) {
+        throw new BudgetExceeded();
+      }
+      opt = opt.withBudget(java.time.Duration.ofNanos(left));
     }
     LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt);
     if (lr.degraded()) {
@@ -853,24 +919,56 @@ final class ClassScene {
    * same two classes, in either direction. Relation index to association index.
    */
   private Map<Integer, Integer> associationTargets() {
+    if (assocTargets != null) {
+      return assocTargets;
+    }
+    // the relations of each pair of classes (either direction), in written order: each association class looks only at
+    // the relations of its own pair, and the answer is kept, not recomputed per association (decision 1345)
+    Map<String, List<Integer>> byPair = new HashMap<>();
+    for (int i = 0; i < d.relations().size(); i++) {
+      Relation r = d.relations().get(i);
+      byPair.computeIfAbsent(pairKey(r.left(), r.right()), k -> new ArrayList<>()).add(i);
+    }
     Map<Integer, Integer> out = new HashMap<>();
+    Set<Integer> hanging = new HashSet<>();
     for (int j = 0; j < d.associations().size(); j++) {
+      checkTime();
       Association as = d.associations().get(j);
+      List<Integer> candidates = byPair.get(pairKey(as.left(), as.right()));
+      if (candidates == null) {
+        continue;
+      }
       int at = line(as.source());
       int best = -1;
-      for (int i = 0; i < d.relations().size(); i++) {
-        Relation r = d.relations().get(i);
-        boolean same = r.left().equals(as.left()) && r.right().equals(as.right())
-            || r.left().equals(as.right()) && r.right().equals(as.left());
-        if (same && line(r.source()) <= at && !out.containsKey(i)) {
+      for (int c = candidates.size() - 1; c >= 0; c--) {
+        int i = candidates.get(c);
+        if (!out.containsKey(i) && line(d.relations().get(i).source()) <= at) {
           best = i;
+          break;
         }
       }
       if (best >= 0) {
         out.put(best, j);
+        hanging.add(j);
       }
     }
+    assocHanging = hanging;
+    assocTargets = out;
     return out;
+  }
+
+  private Map<Integer, Integer> assocTargets;
+  private Set<Integer> assocHanging;
+
+  /** True when association class {@code j} hangs from a link the pair had before. */
+  private boolean hangs(int j) {
+    associationTargets();
+    return assocHanging.contains(j);
+  }
+
+  /** One key for a pair of classes, whichever end is written first. */
+  private static String pairKey(String a, String b) {
+    return a.compareTo(b) <= 0 ? a + "\u0000" + b : b + "\u0000" + a;
   }
 
   /** A one-dash link (or a left/right hint) keeps its ends on one rank. */
@@ -880,6 +978,7 @@ final class ClassScene {
   }
 
   private void addEdge(LayoutGraph.Builder gb, String key, Relation r, Integer noteIdx, List<String> drawn) {
+    checkTime();
     relByKey.put(key, r);
     String a = node(r.left());
     String b = node(r.right());

@@ -226,7 +226,8 @@ final class EntityBox {
     if (!hidden.stereotype() && !spriteToken) {
       for (Stereotype s : e.stereotypes()) {
         if (!s.text().isEmpty()) {
-          stereoLines.add(lay("«" + s.text() + "»", sf, Align.CENTER));
+          // a stereotype is one line, whatever the wrap width (defaults.md 10)
+          stereoLines.add(lay("«" + s.text() + "»", sf, Align.CENTER, 0, false));
         }
       }
     }
@@ -526,6 +527,10 @@ final class EntityBox {
   }
 
   private TextLayout lay(String raw, FontSpec f, Align a, double minLine) {
+    return lay(raw, f, a, minLine, true);
+  }
+
+  private TextLayout lay(String raw, FontSpec f, Align a, double minLine, boolean wrap) {
     // written guillemets show as typographic ones (corpus nuts-foundation: a name holding "<<zib>>" shows «zib»)
     raw = Guillemets.apply(raw);
     if (plain && raw.contains("\\n")) {
@@ -553,7 +558,8 @@ final class EntityBox {
       // a line of nothing but unknown icons draws the no-break space of a blank line (spec/openiconic.md 6)
       rt = CreoleParser.parseLabel(NBSP);
     }
-    return TextBlockLayout.layout(rt, m, LayoutOptions.of(f, a).withMinLineHeight(minLine));
+    LayoutOptions options = LayoutOptions.of(f, a).withMinLineHeight(minLine);
+    return TextBlockLayout.layout(rt, m, wrap ? options : options.withWrapWidth(0));
   }
 
   // ------------------------------------------------------------------ drawing

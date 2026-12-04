@@ -43,11 +43,11 @@ T1 is above the 99 % bar (1682); 14 files still fail T1 (bar allows 17). The bas
 
 ## Deviations from the spec
 
-- **Hide target errors** (class.md 15.3) are raised for the circle form only (and the bare `hide Name`): CLS-17-hide-show/y
+- **Hide target errors** (class.md 15.3) are raised for the circle form only (not the bare `hide Name`, which returns before the check: corrected in [1345](1345-round-4-review-fixes.md)): CLS-17-hide-show/y
   hides the methods of a class declared later and the oracle draws it, so the member forms are not checked. `spot` is a
   scope word (`hide spot`, `IDEA4RC_ModelOverview`).
 - **`%date('yyyy')`**: implemented with the JDK date formatter; the stored output of TXT-19/g says 2026, so that block
-  will differ on 2027-01-01 (it is not in a snapshot suite).
+  will differ on 2027-01-01 (it is not in a snapshot suite). Superseded by [1346](1346-date-builtin-clock.md): an injectable clock in UTC; the suites pin it.
 - **Class parser test**: `hideShowRemove` declares `B` before `remove B`; `ClassCasesTest` expects 14 rejected probes
   (three new blocks of CLS-17-hide-target-errors).
 

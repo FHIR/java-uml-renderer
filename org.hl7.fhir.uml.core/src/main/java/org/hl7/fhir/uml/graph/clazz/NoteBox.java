@@ -50,6 +50,9 @@ import org.hl7.fhir.uml.text.TextMeasurer;
  */
 public final class NoteBox {
 
+  /** The two characters backslash and n that stand for a line break in a note line. */
+  private static final java.util.regex.Pattern LITERAL_NEWLINE = java.util.regex.Pattern.compile("\\\\n");
+
   private final String colour;
   private final String linkRaw;
   private final ClassLook look;
@@ -72,7 +75,7 @@ public final class NoteBox {
     this.m = m;
     // the reference drops the indentation of every line of a note block (spec/openiconic.md, TXT-14-icon-furniture/c)
     // a blank line of the note is a line of its own holding one no-break space (class.md 15.6)
-    String raw = lines.stream().map(String::stripLeading).flatMap(l -> java.util.Arrays.stream(l.split("\\\\n", -1)))
+    String raw = lines.stream().map(String::stripLeading).flatMap(l -> java.util.Arrays.stream(LITERAL_NEWLINE.split(l, -1)))
         .map(l -> l.isBlank() ? "\u00A0" : l)
         .collect(java.util.stream.Collectors.joining("\n"));
     this.text = TextBlockLayout.layout(CreoleParser.parse(Guillemets.apply(raw)), m, LayoutOptions.of(look.noteFont(), Align.LEFT));

@@ -130,6 +130,9 @@ public final class ClassRenderer {
         return new Result("", issues);
       }
       return new Result(doc.text(), issues);
+    } catch (ClassScene.BudgetExceeded e) {
+      issues.add(Issue.error(file, 0, "The layout time budget was exceeded"));
+      return new Result("", issues);
     } catch (RuntimeException | StackOverflowError e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
       return new Result("", issues);

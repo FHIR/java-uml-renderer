@@ -287,4 +287,95 @@ class TextBlockLayoutTest {
     assertEquals(a.baseline() + (m.lineHeight(f14) - m.ascent(f14)) - (m.lineHeight(mono) - m.ascent(mono)),
         b.baseline(), 1e-9);
   }
+
+  // ---- word by word under a wrap width (decision 1342; review round 4)
+
+  private TextLayout wordByWord(String src) {
+    return WrapContext.with(1000, () -> TextBlockLayout.layout(CreoleParser.parse(src), m,
+        LayoutOptions.of(f14, Align.LEFT)));
+  }
+
+  private static List<String> texts(TextLayout t) {
+    return t.texts().stream().map(TextLayout.Text::text).toList();
+  }
+
+  @Test
+  void wordByWordSplitsWordsAndSingleBlanksAndKeepsTheirWidthsAndPositions() {
+    TextLayout plain = layout("alpha beta", Align.LEFT);
+    TextLayout words = wordByWord("alpha beta");
+    assertEquals(List.of("alpha", " ", "beta"), texts(words));
+    assertEquals(plain.width(), words.width(), 1e-9);
+    double x = 0;
+    for (TextLayout.Text t : words.texts()) {
+      assertEquals(x, t.x(), 1e-6);
+      assertEquals(plain.texts().get(0).baseline(), t.baseline(), 1e-9);
+      x += t.width();
+    }
+    assertEquals(plain.texts().get(0).width(), x, 1e-6);
+  }
+
+  @Test
+  void wordByWordRenumbersRulesAndGridLinesByTheTextsDrawnBeforeThem() {
+    TextLayout t = wordByWord("alpha beta\n----\ngamma delta\n|= h1 | h2 x |\n| c1 | c2 y |\nlast");
+    List<String> ts = texts(t);
+    // the rule comes after the first line: "alpha", " ", "beta"
+    assertEquals(1, t.rules().size());
+    assertEquals(3, t.rules().get(0).before());
+    assertEquals("gamma", ts.get(t.rules().get(0).before()));
+    // the table's grid lines come after its cells and before the last line
+    int last = ts.indexOf("last");
+    assertTrue(last > 0);
+    assertFalse(t.grid().isEmpty());
+    for (TextLayout.GridLine g : t.grid()) {
+      assertEquals(last, g.before());
+    }
+    // a table cell's words are split too, and the same text without a wrap width stays as it was
+    assertTrue(ts.contains("h1") && ts.contains("c2") && ts.contains("y"));
+    TextLayout plain = layout("alpha beta\n----\ngamma delta\n|= h1 | h2 x |\n| c1 | c2 y |\nlast", Align.LEFT);
+    assertEquals(1, plain.rules().get(0).before());
+    assertEquals(plain.texts().size(), plain.grid().get(0).before() + 1);
+  }
+
+  @Test
+  void wordByWordKeepsAStereotypeLineWholeAndLeavesTextWithoutBlanksAlone() {
+    TextLayout t = wordByWord("\u00ABlong label stereotype\u00BB\nsingle");
+    assertEquals(List.of("\u00ABlong label stereotype\u00BB", "single"), texts(t));
+  }
+
+  @Test
+  void aLongLineOfManyWordsIsMeasuredInLinearTime() {
+    String line = "ab cd ".repeat(20_000);
+    long t0 = System.nanoTime();
+    TextLayout t = WrapContext.with(1e9, () -> TextBlockLayout.layout(CreoleParser.parse(line), m,
+        LayoutOptions.of(f14, Align.LEFT)));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(ms < 10_000, "took " + ms + " ms");
+    assertEquals(40_000 - 0, t.texts().stream().filter(x -> !x.text().equals(" ")).count());
+  }
+
+  // ---- linked lines
+
+  @Test
+  void aLinkedContinuationWiderThanItsFirstLineStaysInsideTheBlock() {
+    String wide = "M".repeat(28);
+    TextLayout t = layout("[[http://a X]]\n[[http://a " + wide + "]]\nplain", Align.CENTER);
+    for (TextLayout.Text x : t.texts()) {
+      assertTrue(x.x() >= -1e-6 && x.x() + x.width() <= t.width() + 1e-6,
+          x.text() + " at " + x.x() + " + " + x.width() + " in " + t.width());
+    }
+  }
+
+  // ---- CreoleParser.closeTags
+
+  @Test
+  void closeTagsEndsTheStylesALineLeavesOpen() {
+    assertEquals("a <b>b</b>", CreoleParser.closeTags("a <b>b</b>"));
+    assertEquals("a <b>b</b>", CreoleParser.closeTags("a <b>b"));
+    assertEquals("<b><i>x</i></b>", CreoleParser.closeTags("<b><i>x"));
+    assertEquals("<color:red>x</color>", CreoleParser.closeTags("<color:red>x"));
+    // a closing tag that does not match the innermost open one closes nothing
+    assertEquals("<b><i>x</b></i></b>", CreoleParser.closeTags("<b><i>x</b>"));
+    assertEquals("no tags", CreoleParser.closeTags("no tags"));
+    assertEquals("</b>stray", CreoleParser.closeTags("</b>stray"));
+  }
 }

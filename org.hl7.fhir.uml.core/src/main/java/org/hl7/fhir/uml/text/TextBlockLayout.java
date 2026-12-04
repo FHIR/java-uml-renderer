@@ -39,6 +39,8 @@ public final class TextBlockLayout {
   private static final double RULE_GAP = 3;
   private static final double MARKER_GAP = 3;
   private static final int MAX_LEVEL = 32;
+  /** A single blank, or a run of non-blanks: the pieces word-by-word text is written in. */
+  private static final java.util.regex.Pattern WORD_PARTS = java.util.regex.Pattern.compile(" |[^ ]+");
 
   private final TextMeasurer measurer;
   private final LayoutOptions opt;
@@ -61,7 +63,6 @@ public final class TextBlockLayout {
   private static TextLayout wordByWord(TextLayout l, TextMeasurer m) {
     List<TextLayout.Text> out = new ArrayList<>();
     int[] start = new int[l.texts().size() + 1];
-    java.util.regex.Pattern parts = java.util.regex.Pattern.compile(" |[^ ]+");
     int i = 0;
     for (TextLayout.Text t : l.texts()) {
       start[i++] = out.size();
@@ -72,7 +73,7 @@ public final class TextBlockLayout {
         continue;
       }
       double x = t.x();
-      java.util.regex.Matcher mt = parts.matcher(s);
+      java.util.regex.Matcher mt = WORD_PARTS.matcher(s);
       while (mt.find()) {
         String w = mt.group();
         double wd = m.width(w, t.font());
@@ -298,6 +299,7 @@ public final class TextBlockLayout {
     // (corpus smart-trust-phw heads "[[url Holder]]\n(as VHL Holder)"; decision 0120)
     boolean blockAllLinked = true;
     double linkRunX = Double.NaN; // where the previous line started when it was a linked one
+    TextStyle.Link linkRunLink = null; // and the link it belonged to
     for (Row r0 : rows) {
       if (r0 instanceof TextRow t0 && !allLinked(t0.line()) && !isBlankLine(t0.line())) {
         blockAllLinked = false;
@@ -315,7 +317,8 @@ public final class TextBlockLayout {
         if (a == Align.CENTER && blockAllLinked && allLinked(v)) {
           // evidence: the oracle draws the lines of a link at the block's left edge, not centred
           x = v.indent;
-        } else if (a == Align.CENTER && allLinked(v) && !Double.isNaN(linkRunX)) {
+        } else if (a == Align.CENTER && allLinked(v) && !Double.isNaN(linkRunX) && linkOf(v) != null
+            && linkOf(v).equals(linkRunLink) && linkRunX + v.width <= width + 1e-6) {
           // the lines of a link after its first start where the first started, a leading blank counting as part of
           // the line (SEQ-38-link-multiline-blanks d; decision 1335)
           x = linkRunX;
@@ -333,6 +336,7 @@ public final class TextBlockLayout {
                   v.markerX, y + v.ascent, v.marker.text(), v.marker.style(), v.marker.font(), v.marker.width()));
         }
         linkRunX = allLinked(v) ? x : Double.NaN;
+        linkRunLink = allLinked(v) ? linkOf(v) : null;
         emit(v, x, y + v.ascent, texts);
         if (v.marker != null && v.bullet) {
           // evidence (corpus notes with `* item`): a round dot 5.5 into the item, centred 4.758 above the baseline
@@ -449,6 +453,16 @@ public final class TextBlockLayout {
       }
     }
     return true;
+  }
+
+  /** The link of the line's first linked piece, or null. */
+  private static TextStyle.Link linkOf(VLine v) {
+    for (Piece p : v.pieces) {
+      if (p.style().link() != null) {
+        return p.style().link();
+      }
+    }
+    return null;
   }
 
   private static boolean allLinked(VLine v) {
@@ -735,14 +749,29 @@ public final class TextBlockLayout {
 
   /** Merges adjacent same-style pieces, drops trailing spaces of the line and measures it. */
   private VLine close(List<Piece> pieces) {
+    // adjacent same-style pieces become one; the text of a run is gathered once and measured once, so a long line of
+    // many words costs linear time (decision 1345)
     List<Piece> merged = new ArrayList<>();
-    for (Piece p : pieces) {
-      if (!merged.isEmpty() && p.style().icon() == null && merged.get(merged.size() - 1).style().equals(p.style())) {
-        Piece prev = merged.remove(merged.size() - 1);
-        merged.add(piece(prev.text() + p.text(), p.style()));
-      } else {
-        merged.add(p);
+    int n = pieces.size();
+    int a = 0;
+    while (a < n) {
+      Piece first = pieces.get(a);
+      int b = a + 1;
+      if (first.style().icon() == null) {
+        while (b < n && pieces.get(b).style().icon() == null && pieces.get(b).style().equals(first.style())) {
+          b++;
+        }
       }
+      if (b - a == 1) {
+        merged.add(first);
+      } else {
+        StringBuilder text = new StringBuilder();
+        for (int k = a; k < b; k++) {
+          text.append(pieces.get(k).text());
+        }
+        merged.add(piece(text.toString(), first.style()));
+      }
+      a = b;
     }
     if (!merged.isEmpty() && merged.get(merged.size() - 1).style().icon() == null) {
       Piece last = merged.remove(merged.size() - 1);

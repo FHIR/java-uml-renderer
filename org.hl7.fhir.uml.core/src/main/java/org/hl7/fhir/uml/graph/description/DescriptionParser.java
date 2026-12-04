@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph.description;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -210,6 +211,10 @@ public final class DescriptionParser {
     SourceLine current;
 
     private final Map<String, EB> elements = new LinkedHashMap<>();
+    /** The elements by the last dotted segment of their id, so a suffix lookup does not scan them all (decision 1345). */
+    private final Map<String, List<EB>> byLastSegment = new HashMap<>();
+    /** The id of the element added last (what a bare {@code note} refers to). */
+    private String lastElementId = "";
     private final List<Link> links = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<Directive> directives = new ArrayList<>();
@@ -287,19 +292,29 @@ public final class DescriptionParser {
           && !lw.startsWith("legend") && !lw.startsWith("header") && !lw.startsWith("footer");
     }
 
-    /** True when the first colon outside a quoted pair is followed by a double quote: the quote is in a label. */
+    /**
+     * True when the statement is a link and its first colon outside a quoted pair is followed by a double quote: the
+     * quote is in the label. A declaration whose name holds colons ({@code actor :HR: as "long}) is not a link: only
+     * the text before the colon, quoted pairs left out, with an arrow in it makes one (decision 1345).
+     */
     private static boolean quoteInLabel(String t) {
       boolean in = false;
+      StringBuilder before = new StringBuilder();
       for (int k = 0; k < t.length(); k++) {
         char c = t.charAt(k);
         if (c == '"') {
           in = !in;
         } else if (c == ':' && !in) {
-          return t.indexOf('"', k) >= 0;
+          return t.indexOf('"', k) >= 0 && LINK_ARROW.matcher(before).find();
+        } else if (!in) {
+          before.append(c);
         }
       }
       return false;
     }
+
+    /** The shapes of a link's arrow: a run of dashes, two dots or two equal signs. */
+    private static final Pattern LINK_ARROW = Pattern.compile("-|\\.\\.|==");
 
     /** A quoted name that spans lines: the line breaks become the two characters backslash and n, as the oracle shows them. */
     private String joinQuoted(String first) {
@@ -597,6 +612,26 @@ public final class DescriptionParser {
       return parent.isEmpty() ? "" : parent + ".";
     }
 
+    private void putElement(EB e) {
+      EB prev = elements.put(e.id, e);
+      lastElementId = e.id;
+      List<EB> same = byLastSegment.computeIfAbsent(lastSegment(e.id), k -> new ArrayList<>(1));
+      if (prev != null) {
+        same.remove(prev);
+      }
+      same.add(e);
+    }
+
+    private static String lastSegment(String id) {
+      return id.substring(id.lastIndexOf('.') + 1);
+    }
+
+    /** The elements that share the last segment of {@code name}; the caller checks the full {@code "." + name} suffix. */
+    private List<EB> sameLastSegment(String name) {
+      List<EB> cand = byLastSegment.get(lastSegment(name));
+      return cand == null ? List.of() : cand;
+    }
+
     /** Finds the element a reference names, or null. */
     private EB find(String name) {
       String g = currentContainer();
@@ -613,12 +648,12 @@ public final class DescriptionParser {
       }
       EB found = null;
       String suffix = "." + name;
-      for (Map.Entry<String, EB> en : elements.entrySet()) {
-        if (en.getKey().endsWith(suffix)) {
+      for (EB c : sameLastSegment(name)) {
+        if (c.id.endsWith(suffix)) {
           if (found != null) {
             return null; // not unique
           }
-          found = en.getValue();
+          found = c;
         }
       }
       return found;
@@ -825,7 +860,7 @@ public final class DescriptionParser {
       n.shorthand = sh;
       n.implicit = true;
       n.source = sl;
-      elements.put(n.id, n);
+      putElement(n);
       addToTogether(n.id);
       return n.id;
     }
@@ -1159,13 +1194,14 @@ public final class DescriptionParser {
         // (corpus fhir-saner ActorsAndTransactions: Actors.MeasureComputer)
         String local = e.id.substring(prefix(currentContainer()).length());
         EB found = null;
-        for (Map.Entry<String, EB> en : elements.entrySet()) {
-          if (en.getKey().endsWith("." + local) && en.getValue().implicit && !en.getValue().container) {
+        String suffix = "." + local;
+        for (EB c : sameLastSegment(local)) {
+          if (c.id.endsWith(suffix) && c.implicit && !c.container) {
             if (found != null) {
               found = null;
               break;
             }
-            found = en.getValue();
+            found = c;
           }
         }
         if (found != null) {
@@ -1202,7 +1238,7 @@ public final class DescriptionParser {
         e = old;
       } else {
         count();
-        elements.put(e.id, e);
+        putElement(e);
         addToTogether(e.id);
       }
       if (opensBody) {
@@ -1245,7 +1281,7 @@ public final class DescriptionParser {
       }
       m = NOTE_LAST.matcher(t);
       if (m.matches()) {
-        String last = elements.isEmpty() ? "" : elements.keySet().toArray(new String[0])[elements.size() - 1];
+        String last = lastElementId;
         addNote(m.group(1).toLowerCase(Locale.ROOT), last, false, "", m.group(2), m.group(3), sl, -1);
         return true;
       }

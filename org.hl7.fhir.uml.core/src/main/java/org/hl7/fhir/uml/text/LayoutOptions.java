@@ -68,6 +68,11 @@ public record LayoutOptions(
     }
   }
 
+  /**
+   * The default options for a text laid out now. They read the {@link WrapContext} of the calling thread at the time of
+   * the call: inside a {@code WrapContext.with} step the text wraps and is written word by word. The options are fixed
+   * when created, so a layout built lazily after the step has ended does not wrap (round 4 review, N5).
+   */
   public static LayoutOptions of(FontSpec base, Align align) {
     double wrap = WrapContext.current();
     return new LayoutOptions(base, align, wrap, 12, 2, 2, 10, 0, wrap > 0);

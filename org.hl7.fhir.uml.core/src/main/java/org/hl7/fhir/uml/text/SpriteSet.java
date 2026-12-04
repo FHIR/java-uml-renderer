@@ -144,6 +144,32 @@ public final class SpriteSet {
     return SpriteLibrary.hasArchimate(name) ? SpriteLibrary.archimate(name) : null;
   }
 
+  /**
+   * The standard library's {@code archimate/<name>} sprite for one use, or null when there is none or the diagram's
+   * work limit is spent. Like {@link #find}, each use costs the sprite's weight against the diagram's limit and going
+   * over sets {@link #exceeded}; outside a {@link #within} scope nothing is metered (decision 1345).
+   */
+  public static Sprite useArchimate(String name) {
+    Sprite sp = archimate(name);
+    if (sp == null) {
+      return null;
+    }
+    SpriteSet cur = CURRENT.get();
+    return cur == null ? sp : cur.charge(sp);
+  }
+
+  private Sprite charge(Sprite s) {
+    if (exceeded) {
+      return null;
+    }
+    used += s.weight();
+    if (used > useLimit) {
+      exceeded = true;
+      return null;
+    }
+    return s;
+  }
+
   /** Whether the standard library has {@code archimate/<name>}. */
   public static boolean hasArchimate(String name) {
     return SpriteLibrary.hasArchimate(name);
@@ -176,15 +202,7 @@ public final class SpriteSet {
    */
   public Sprite find(String name) {
     Sprite s = byName.get(name);
-    if (s == null || exceeded) {
-      return null;
-    }
-    used += s.weight();
-    if (used > useLimit) {
-      exceeded = true;
-      return null;
-    }
-    return s;
+    return s == null ? null : charge(s);
   }
 
   /** Whether the uses of the sprites asked for more than the diagram's work limit allows. */
@@ -241,7 +259,8 @@ public final class SpriteSet {
       }
     }
     if (!any) {
-      return new Collected(EMPTY, List.of(), lines);
+      // no definitions, but the library icons a family may draw by itself are still metered (decision 1345)
+      return new Collected(new SpriteSet(Map.of(), workLimit(limits)), List.of(), lines);
     }
     Budget budget = new Budget(deadlineNanos, limits.maxNestingDepth(), workLimit(limits));
     List<Issue> issues = new ArrayList<>();
@@ -344,7 +363,7 @@ public final class SpriteSet {
 
   private static Collected finish(Map<String, Sprite> sprites, List<Issue> issues, List<SourceLine> rest,
       Limits limits) {
-    return new Collected(sprites.isEmpty() ? EMPTY : new SpriteSet(sprites, workLimit(limits)), issues, rest);
+    return new Collected(new SpriteSet(sprites, workLimit(limits)), issues, rest);
   }
 
   private static int skipBlank(String t, int from) {

@@ -1902,6 +1902,7 @@ final class SequenceLayout {
     // a note right of the right-most participant a frame touches keeps the next lifeline outside the frame, which
     // ends 21 beyond the note (corpus davinci-epdx; decision 0070)
     for (NoteSpec ns : noteSpecs) {
+      checkBudget();
       if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
         double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
@@ -1935,6 +1936,7 @@ final class SequenceLayout {
     // a note right of a lane inside a box widens the box to 9.75 past the note, and the lane after the box clears the
     // box by 16 (SEQ-27-box-lane-extent e, k; decision 1335)
     for (NoteSpec ns : noteSpecs) {
+      checkBudget();
       int bi = parts.get(ns.i1).boxIndex();
       if (ns.item.position() == Item.NotePosition.RIGHT && bi >= 0) {
         int last = lastOfBox(bi);
@@ -1943,12 +1945,7 @@ final class SequenceLayout {
         if (last == ns.i1 && last + 1 < n) {
           double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
           // a box that starts at the next lane keeps its title surplus on that side of the head (decision 1344)
-          double nextExtra = 0;
-          for (int bj = 0; bj < boxExtra.length; bj++) {
-            if (firstOfBox(bj) == last + 1) {
-              nextExtra = Math.max(nextExtra, boxExtra[bj]);
-            }
-          }
+          double nextExtra = extraAtFirst()[last + 1];
           cs.add(new Constraint(ns.i1, last + 1,
               start + ns.w + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2 + 2 * boxPad + nextExtra / 2));
         }
@@ -2182,6 +2179,23 @@ final class SequenceLayout {
    */
   private double[] boxExtra = new double[0];
 
+  /** Per participant index, the largest title surplus of the boxes that start there; built once after boxPadding. */
+  private double[] extraAtFirstCache;
+
+  private double[] extraAtFirst() {
+    if (extraAtFirstCache == null) {
+      double[] a = new double[n + 1];
+      for (int bj = 0; bj < boxExtra.length; bj++) {
+        int f = firstOfBox(bj);
+        if (f >= 0) {
+          a[f] = Math.max(a[f], boxExtra[bj]);
+        }
+      }
+      extraAtFirstCache = a;
+    }
+    return extraAtFirstCache;
+  }
+
   /** How far a box extends right of a note beside its last lanes. */
   private static final double BOX_NOTE_RIGHT = 9.75;
 
@@ -2195,45 +2209,58 @@ final class SequenceLayout {
     return false;
   }
 
-  /** The first participant index inside box {@code bi} or one of its inner boxes, or -1. */
-  private int firstOfBox(int bi) {
+  /** Per box, the first and last participant index inside it or one of its inner boxes (-1 when none); built once. */
+  private int[] boxFirst;
+  private int[] boxLast;
+
+  private void indexBoxes() {
+    if (boxFirst != null) {
+      return;
+    }
+    int nb = d.boxes().size();
+    boxFirst = new int[nb];
+    boxLast = new int[nb];
+    java.util.Arrays.fill(boxFirst, -1);
+    java.util.Arrays.fill(boxLast, -1);
     for (int i = 0; i < n; i++) {
-      for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = d.boxes().get(cur).parent()) {
-        if (cur == bi) {
-          return i;
+      checkBudget();
+      int guard = 0;
+      for (int cur = parts.get(i).boxIndex(); cur >= 0 && guard++ <= nb; cur = d.boxes().get(cur).parent()) {
+        if (boxFirst[cur] < 0) {
+          boxFirst[cur] = i;
         }
+        boxLast[cur] = i;
       }
     }
-    return -1;
+  }
+
+  /** The first participant index inside box {@code bi} or one of its inner boxes, or -1. */
+  private int firstOfBox(int bi) {
+    indexBoxes();
+    return boxFirst[bi];
   }
 
   /** The last participant index inside box {@code bi} or one of its inner boxes. */
   private int lastOfBox(int bi) {
-    int last = -1;
-    for (int i = 0; i < n; i++) {
-      for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = d.boxes().get(cur).parent()) {
-        if (cur == bi) {
-          last = i;
-        }
-      }
-    }
-    return last;
+    indexBoxes();
+    return boxLast[bi];
   }
 
   private void boxPadding(double[] gap) {
     List<Box> boxes = d.boxes();
     boxExtra = new double[boxes.size()];
-    for (int bi = 0; bi < boxes.size(); bi++) {
-      int first = Integer.MAX_VALUE;
-      int last = -1;
-      for (int i = 0; i < n; i++) {
-        for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = boxes.get(cur).parent()) {
-          if (cur == bi) {
-            first = Math.min(first, i);
-            last = Math.max(last, i);
-          }
-        }
+    extraAtFirstCache = null;
+    // the self messages that widen the last participant of a box, by participant (not scanned again for every box)
+    Map<Integer, List<Placed.Message>> selfFrom = new java.util.HashMap<>();
+    for (Placed.Message m : allMessages) {
+      if (m.self && !m.reversed && !m.hidden) {
+        selfFrom.computeIfAbsent(m.fromIndex, k -> new ArrayList<>()).add(m);
       }
+    }
+    for (int bi = 0; bi < boxes.size(); bi++) {
+      checkBudget();
+      int first = firstOfBox(bi);
+      int last = lastOfBox(bi);
       if (last < 0) {
         continue;
       }
@@ -2257,13 +2284,11 @@ final class SequenceLayout {
       if (last + 1 < n) {
         gap[last] += 10 + extra / 2 + 2 * boxPad;
         // a self message of the last participant widens the box beyond its head: the next head clears it by 16
-        for (Placed.Message m : allMessages) {
-          if (m.self && !m.reversed && m.fromIndex == last && !m.hidden) {
-            double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
-            double loop = 42 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
-            double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11 + 4 * pad);
-            gap[last] = Math.max(gap[last], off + 16 + out.heads.get(last + 1).width / 2);
-          }
+        for (Placed.Message m : selfFrom.getOrDefault(last, List.of())) {
+          double x0off = m.srcLevel > 0 ? 5 * m.srcLevel : 0;
+          double loop = 42 + 5 * Math.max(0, m.srcLevelAfter - m.srcLevel);
+          double off = Math.max(x0off + loop + 20, m.label == null ? 0 : x0off + 7 + m.labelWidth + 11 + 4 * pad);
+          gap[last] = Math.max(gap[last], off + 16 + out.heads.get(last + 1).width / 2);
         }
       }
       // a first box inside a divider frame starts 22 right of the frame (spec sequence 20.1): 19 more than alone

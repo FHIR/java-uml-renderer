@@ -259,6 +259,11 @@ public final class FurnitureComposer {
     OptionalDouble dpi = style.number("dpi", Selector.NONE);
     if (dpi.isPresent() && dpi.getAsDouble() > 0 && dpi.getAsDouble() <= MAX_DPI) {
       f *= dpi.getAsDouble() / DEFAULT_DPI;
+      // the side cap of the scale command holds for the factor with the dpi in it (decision 1345)
+      double side = Math.max(naturalW, naturalH);
+      if (side > 0 && f * side > org.hl7.fhir.uml.model.ScaleSpec.MAX_SIDE) {
+        f = org.hl7.fhir.uml.model.ScaleSpec.MAX_SIDE / side;
+      }
     }
     {
       if (f != 1) {
