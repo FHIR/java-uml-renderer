@@ -377,13 +377,34 @@ final class LevelLayout {
         flatExtra.merge(k, le.labelW + p.flatLabelExtra, Math::max);
       }
     }
-    // 5. per component: layers, ordering, positions
-    if (p.reverseComponents) {
-      java.util.Collections.reverse(comps);
-      for (int ci = 0; ci < comps.size(); ci++) {
-        compIndex[NetworkSimplex.find(comp, comps.get(ci).get(0))] = ci;
+    // 5. per component: layers, ordering, positions. A run of consecutive unlinked items (in creation order) is one
+    // component of its own, a grid; components and runs follow each other in the order of their first item
+    // (graph-layout.md 17.10), reversed in a left-to-right layout.
+    List<IntList> runs = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+      if (linked[i]) {
+        continue;
+      }
+      if (i > 0 && !linked[i - 1]) {
+        runs.get(runs.size() - 1).add(i);
+      } else {
+        IntList run = new IntList();
+        run.add(i);
+        runs.add(run);
       }
     }
+    List<int[]> entries = new ArrayList<>(); // {first item, 0 component / 1 run, index}
+    for (int ci = 0; ci < comps.size(); ci++) {
+      entries.add(new int[] {comps.get(ci).get(0), 0, ci});
+    }
+    for (int ri = 0; ri < runs.size(); ri++) {
+      entries.add(new int[] {runs.get(ri).get(0), 1, ri});
+    }
+    entries.sort((a, b) -> Integer.compare(a[0], b[0]));
+    if (p.reverseComponents) {
+      java.util.Collections.reverse(entries);
+    }
+    double[] runX0 = new double[runs.size()];
     int maxRank = 0;
     for (IntList c : comps) {
       for (int k = 0; k < c.size(); k++) {
@@ -420,7 +441,13 @@ final class LevelLayout {
     double[] compOffset = new double[comps.size()];
     int[] vertexOfItem = new int[n];
     Arrays.fill(vertexOfItem, -1);
-    for (int ci = 0; ci < comps.size(); ci++) {
+    for (int[] entry : entries) {
+      if (entry[1] == 1) {
+        runX0[entry[2]] = offset;
+        offset += gridWidth(runs.get(entry[2])) + p.nodeSep;
+        continue;
+      }
+      int ci = entry[2];
       IntList c = comps.get(ci);
       int cmax = 0;
       for (int k = 0; k < c.size(); k++) {
@@ -530,7 +557,6 @@ final class LevelLayout {
       vx[ci] = xs;
       compLayers[ci] = g;
     }
-    double compsWidth = comps.isEmpty() ? 0 : offset - p.nodeSep;
     // 6. flat edges: adjacency and arc levels per rank
     List<int[]> arcs = new ArrayList<>(); // {edge, rank, lo, hi, comp}
     for (int e = 0; e < edges.size(); e++) {
@@ -605,28 +631,23 @@ final class LevelLayout {
         y[i] = top + h[i] / 2;
       }
     }
-    // 8. grid of unlinked items
-    IntList free = new IntList();
-    for (int i = 0; i < n; i++) {
-      if (!linked[i]) {
-        free.add(i);
-        rank[i] = -1;
-      }
-    }
-    if (!free.isEmpty()) {
-      int count = free.size();
-      int cols = (int) Math.ceil(Math.sqrt(count));
+    // 8. grids of unlinked items, one per run
+    for (int ri = 0; ri < runs.size(); ri++) {
+      IntList run = runs.get(ri);
+      int count = run.size();
+      int cols = gridCols(count);
       int rows = (count + cols - 1) / cols;
       double[] colW = new double[cols];
       double[] rowH = new double[rows];
       for (int k = 0; k < count; k++) {
-        int i = free.get(k);
+        int i = run.get(k);
         colW[k % cols] = Math.max(colW[k % cols], w[i]);
         rowH[k / cols] = Math.max(rowH[k / cols], h[i]);
       }
-      double x0 = comps.isEmpty() ? 0 : compsWidth + p.nodeSep;
+      double x0 = runX0[ri];
       for (int k = 0; k < count; k++) {
-        int i = free.get(k);
+        int i = run.get(k);
+        rank[i] = -1;
         int c = k % cols;
         int r = k / cols;
         double cx = x0 + c * p.nodeSep + colW[c] / 2;
@@ -735,6 +756,25 @@ final class LevelLayout {
     }
     width = maxX - sx;
     height = maxY - sy;
+  }
+
+  private static int gridCols(int count) {
+    return (int) Math.ceil(Math.sqrt(count));
+  }
+
+  /** Width of the grid that a run of unlinked items forms. */
+  private double gridWidth(IntList run) {
+    int count = run.size();
+    int cols = gridCols(count);
+    double[] colW = new double[cols];
+    for (int k = 0; k < count; k++) {
+      colW[k % cols] = Math.max(colW[k % cols], w[run.get(k)]);
+    }
+    double total = (cols - 1) * p.nodeSep;
+    for (double cw : colW) {
+      total += cw;
+    }
+    return total;
   }
 
   private static double layerY(int layer, double[] bandTop, double[] bandH, double[] topExtra) {

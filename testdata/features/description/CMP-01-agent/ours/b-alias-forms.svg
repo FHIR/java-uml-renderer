@@ -2,28 +2,28 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="qa" id="ent0001" data-source-line="8">
-<rect x="117" y="12" width="107.063" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="127" y="35.535" fill="#000" font-size="14" textLength="87.063">Quoted Alias</text>
+<rect x="6" y="12" width="107.063" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="87.063">Quoted Alias</text>
 </g>
 <g class="entity" data-qualified-name="ua" id="ent0002" data-source-line="9">
-<rect x="242" y="12" width="86.705" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="252" y="35.535" fill="#000" font-size="14" textLength="66.705">Alias First</text>
+<rect x="131" y="12" width="86.705" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="141" y="35.535" fill="#000" font-size="14" textLength="66.705">Alias First</text>
 </g>
 <g class="entity" data-qualified-name="Plain Quoted" id="ent0003" data-source-line="10">
-<rect x="117" y="84" width="106.693" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="127" y="107.535" fill="#000" font-size="14" textLength="86.693">Plain Quoted</text>
+<rect x="6" y="84" width="106.693" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14" textLength="86.693">Plain Quoted</text>
 </g>
 <g class="entity" data-qualified-name="Unquoted" id="ent0004" data-source-line="11">
-<rect x="10" y="84" width="86.336" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="20" y="107.535" fill="#000" font-size="14" textLength="66.336">Unquoted</text>
+<rect x="239.768" y="84" width="86.336" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="249.768" y="107.535" fill="#000" font-size="14" textLength="66.336">Unquoted</text>
 </g>
 <g class="entity" data-qualified-name="Same" id="ent0005" data-source-line="12">
-<rect x="6" y="12" width="93.192" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="16" y="35.535" fill="#000" font-size="14" textLength="73.192">Alias Same</text>
+<rect x="235.768" y="12" width="93.192" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="245.768" y="35.535" fill="#000" font-size="14" textLength="73.192">Alias Same</text>
 </g>
 <g class="link" data-entity-1="ent0005" data-entity-2="ent0004" data-link-type="dependency" id="lnk6">
-<polygon points="53.083,84,49.041,75.019,53.06,79,57.041,74.981,53.083,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M52.801,48.488 C52.834,51.448,52.957,61.159,53,66.244 C53.043,71.329,53.05,76.874,53.06,79" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="282.85,84,278.808,75.019,282.827,79,286.808,74.981,282.85,84" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M282.568,48.488 C282.602,51.448,282.724,61.159,282.768,66.244 C282.811,71.329,282.817,76.874,282.827,79" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
