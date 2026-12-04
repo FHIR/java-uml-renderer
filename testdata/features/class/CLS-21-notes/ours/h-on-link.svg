@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:124px;height:195px;background:#FFF;" width="124px" height="195px" viewBox="0 0 124 195" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:114px;height:195px;background:#FFF;" width="114px" height="195px" viewBox="0 0 114 195" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="37">
@@ -20,9 +20,9 @@
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
 <polygon points="27.016,131,23.012,122.002,27.014,126,31.012,121.998,27.016,131" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M26.898,60 C26.915,65.917,26.981,84.5,27,95.5 C27.019,106.5,27.011,120.917,27.014,126" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<path d="M31,82.845 L31,108.155 L107.453,108.155 L107.453,92.845 L97.453,82.845 L31,82.845" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M97.453,82.845 L97.453,92.845 L107.453,92.845 L97.453,82.845" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="37" y="100.413" fill="#000" font-size="13" textLength="55.453">link note</text>
+<path d="M32,83 L32,108 L108,108 L108,93 L98,83 L32,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M98,83 L98,93 L108,93 L98,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38" y="100.568" fill="#000" font-size="13" textLength="55.453">link note</text>
 </g>
 </g>
 </svg>

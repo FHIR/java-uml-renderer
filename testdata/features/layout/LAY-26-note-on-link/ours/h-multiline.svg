@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:101px;height:226px;background:#FFF;" width="101px" height="226px" viewBox="0 0 101 226" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:91px;height:226px;background:#FFF;" width="91px" height="226px" viewBox="0 0 91 226" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="48">
@@ -20,11 +20,11 @@
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
 <polygon points="27.018,162,23.015,153.001,27.016,157,31.015,152.999,27.018,162" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M26.884,60 C26.903,68.5,26.978,94.833,27,111 C27.022,127.167,27.013,149.333,27.016,157" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<path d="M31,83.034 L31,138.966 L84.735,138.966 L84.735,93.034 L74.735,83.034 L31,83.034" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M74.735,83.034 L74.735,93.034 L84.735,93.034 L74.735,83.034" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="37" y="100.603" fill="#000" font-size="13" textLength="23.296">one</text>
-<text x="37" y="115.913" fill="#000" font-size="13" textLength="22.864">two</text>
-<text x="37" y="131.224" fill="#000" font-size="13" textLength="32.735">three</text>
+<path d="M32,83 L32,138 L85,138 L85,93 L75,83 L32,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M75,83 L75,93 L85,93 L75,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38" y="100.568" fill="#000" font-size="13" textLength="23.296">one</text>
+<text x="38" y="115.879" fill="#000" font-size="13" textLength="22.864">two</text>
+<text x="38" y="131.189" fill="#000" font-size="13" textLength="32.735">three</text>
 </g>
 </g>
 </svg>

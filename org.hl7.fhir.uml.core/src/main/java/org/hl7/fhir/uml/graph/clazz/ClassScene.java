@@ -798,6 +798,12 @@ final class ClassScene {
     return out;
   }
 
+  /** A one-dash link (or a left/right hint) keeps its ends on one rank. */
+  private static boolean isFlat(Relation r) {
+    return r.direction() == Relation.Direction.LEFT || r.direction() == Relation.Direction.RIGHT
+        || r.direction() == null && r.length() <= 1;
+  }
+
   private void addEdge(LayoutGraph.Builder gb, String key, Relation r, Integer noteIdx, List<String> drawn) {
     relByKey.put(key, r);
     String a = node(r.left());
@@ -811,8 +817,12 @@ final class ClassScene {
       label = new Size(t.width(), t.height());
     }
     if (noteIdx != null) {
+      // a note on the link sits in the rank gap with the edge's own label above it (graph-layout.md 17.7); its drawn
+      // box is whole pixels wide and high
       NoteBox nb = noteBoxes.get(noteIdx);
-      label = new Size(nb.width + 2, nb.height + 6);
+      double nw = Math.floor(nb.width) + (isFlat(r) || d.leftToRight() ? 6.1 : 2);
+      label = new Size(Math.max(label == null ? 0 : label.width(), nw),
+          (label == null ? 0 : label.height() + 1.7) + nb.height + 6);
     }
     Size tail = r.leftLabel() == null || r.leftLabel().isEmpty() ? null : size(label(r.leftLabel()));
     Size head = r.rightLabel() == null || r.rightLabel().isEmpty() ? null : size(label(r.rightLabel()));
@@ -827,7 +837,7 @@ final class ClassScene {
     boolean noteEnd = pointerNote(a) || pointerNote(b);
     gb.edge(new EdgeSpec("r" + key, a, b, Math.max(0, r.length() - 1), hint, r.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(r.leftEnd()),
-        LinkDrawing.inset(r.rightEnd())));
+        LinkDrawing.inset(r.rightEnd())).withNoteLabel(noteIdx != null));
     if (!r.hidden() && !noteEnd && !hiddenEntities.contains(r.left()) && !hiddenEntities.contains(r.right())) {
       drawn.add(key);
     }
@@ -929,7 +939,17 @@ final class ClassScene {
     Paint fc = look.arrowFontColour();
     if (note != null && route.label() != null) {
       Box lb = route.label();
-      els.addAll(note.drawPlain(new Box(lb.x() + 2, lb.y() + 3, note.width, note.height)));
+      boolean above = isFlat(r) || d.leftToRight();
+      double nw = Math.floor(note.width);
+      double nh = Math.floor(note.height);
+      double nx = above ? Math.round(lb.centerX() - nw / 2) : Math.round(lb.x() + 3);
+      double ny = above ? Math.round(lb.y() + 2.3) : Math.round(lb.bottom() - 3 - note.height);
+      if (r.label() != null && !r.label().isEmpty()) {
+        // the edge's own label is centred above the note
+        TextLayout t = label(r.label());
+        els.addAll(drawLabel(t, nx + (note.width - t.width()) / 2, lb.y(), fc));
+      }
+      els.addAll(note.drawPlain(new Box(nx, ny, nw, nh)));
     } else if (r.label() != null && !r.label().isEmpty() && route.label() != null) {
       els.addAll(drawLabel(label(r.label()), route.label().x(), route.label().y(), fc));
     }

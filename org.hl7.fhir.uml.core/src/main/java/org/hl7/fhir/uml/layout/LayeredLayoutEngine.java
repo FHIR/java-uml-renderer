@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Our layered layout engine (decision D2; design in decision 0500).
@@ -714,8 +715,17 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         offX = Math.max(offX, opts.clusterMargin(0) - b.x());
         offY = Math.max(offY, opts.clusterMargin(1) - b.y());
       }
+      Set<String> noteLabels = new java.util.HashSet<>();
+      for (EdgeSpec e : graph.edges()) {
+        if (e.noteLabel()) {
+          noteLabels.add(e.id());
+        }
+      }
       for (EdgeRoute r : edges.values()) {
         for (Box b : labels(r)) {
+          if (noteLabels.contains(r.id())) {
+            continue; // a note on a link may reach beyond the margin (17.7)
+          }
           offX = Math.max(offX, opts.nodeMargin(0) - b.x());
           offY = Math.max(offY, opts.nodeMargin(1) - b.y());
         }
@@ -756,7 +766,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         EdgeRoute r = translate(en.getValue(), dx, dy);
         fe.put(en.getKey(), r);
         for (Box b : labels(r)) {
-          maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
+          maxX = Math.max(maxX, b.right() + (noteLabels.contains(r.id()) ? 7 : opts.nodeMargin(2)));
           maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
         }
         for (int k = 0; k < r.path().size(); k += 3) {

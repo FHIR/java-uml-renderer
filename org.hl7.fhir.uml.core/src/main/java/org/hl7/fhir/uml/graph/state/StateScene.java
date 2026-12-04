@@ -444,17 +444,20 @@ final class StateScene {
   }
 
   private EdgeSpec edge(int i, Transition t, String from, String to, NoteBox linkNote) {
+    ArrowSpec a0 = t.arrow();
     Size label = null;
     if (!t.label().isEmpty()) {
       TextLayout tl = labelText(t.label());
       label = new Size(tl.width(), tl.height());
     }
     if (linkNote != null) {
-      label = new Size(Math.max(label == null ? 0 : label.width(), linkNote.width + 2),
-          (label == null ? 0 : label.height()) + linkNote.height + 6);
+      double nw = Math.floor(linkNote.width) + (a0.length() <= 1 || d.leftToRight() ? 6.1 : 2);
+      label = new Size(Math.max(label == null ? 0 : label.width(), nw),
+          (label == null ? 0 : label.height() + 1.7) + linkNote.height + 6);
     }
     ArrowSpec a = t.arrow();
-    return new EdgeSpec("t" + i, from, to, Math.max(0, a.length() - 1), hint(t), a.hidden(), label, null, null, 0, 5);
+    return new EdgeSpec("t" + i, from, to, Math.max(0, a.length() - 1), hint(t), a.hidden(), label, null, null, 0, 5)
+        .withNoteLabel(linkNote != null);
   }
 
   private NoteBox linkNote(int transition) {
@@ -585,15 +588,21 @@ final class StateScene {
       els.add(GraphDraw.arrowHead(route.headPoint(), dx / len, dy / len, colour, 1));
     }
     els.add(new PathShape(GraphDraw.path(path), Paint.NONE, new Stroke(colour, width, dash, false)));
-    double noteTop = route.label() == null ? 0 : route.label().y();
-    if (!t.label().isEmpty() && route.label() != null) {
+    if (note != null && route.label() != null) {
+      // the note on the link sits in the rank gap with the transition's own label centred above it (17.7)
+      Box lb = route.label();
+      boolean above = t.arrow().length() <= 1 || d.leftToRight();
+      double nw = Math.floor(note.width);
+      double nx = above ? Math.round(lb.centerX() - nw / 2) : Math.round(lb.x() + 3);
+      double ny = above ? Math.round(lb.y() + 2.3) : Math.round(lb.bottom() - 3 - note.height);
+      if (!t.label().isEmpty()) {
+        TextLayout tl = labelText(t.label());
+        els.addAll(TextDrawing.draw(tl, nx + (note.width - tl.width()) / 2, lb.y(), look.arrowFontColour(), m));
+      }
+      els.addAll(note.draw(new Box(nx, ny, nw, Math.floor(note.height)), null, false));
+    } else if (!t.label().isEmpty() && route.label() != null) {
       TextLayout tl = labelText(t.label());
       els.addAll(TextDrawing.draw(tl, route.label().x(), route.label().y(), look.arrowFontColour(), m));
-      noteTop += tl.height();
-    }
-    if (note != null && route.label() != null) {
-      Box lb = route.label();
-      els.addAll(note.draw(new Box(lb.x() + 2, noteTop + 3, note.width, note.height), null, false));
     }
     return new org.hl7.fhir.uml.draw.Group(mk, null, els);
   }

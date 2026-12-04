@@ -676,8 +676,11 @@ final class DescriptionScene {
       label = size(labelOf(l.label()));
     }
     if (noteIdx != null) {
+      // a note on the link sits in the rank gap, the link's own label above it (graph-layout.md 17.7)
       NoteBox nb = noteBoxes.get(noteIdx);
-      label = new Size(nb.width + 2, nb.height + 6);
+      double nw = Math.floor(nb.width) + (isFlat(l) || d.leftToRight() ? 6.1 : 2);
+      label = new Size(Math.max(label == null ? 0 : label.width(), nw),
+          (label == null ? 0 : label.height() + 1.7) + nb.height + 6);
     }
     Size tail = l.fromLabel() == null || l.fromLabel().isEmpty() ? null : size(labelOf(l.fromLabel()));
     Size head = l.toLabel() == null || l.toLabel().isEmpty() ? null : size(labelOf(l.toLabel()));
@@ -690,10 +693,16 @@ final class DescriptionScene {
     boolean noteEnd = pointerNote(a) || pointerNote(b);
     gb.edge(new EdgeSpec("r" + i, a, b, Math.max(0, l.length() - 1), hint, l.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(end(l.leftEnd())),
-        LinkDrawing.inset(end(l.rightEnd()))));
+        LinkDrawing.inset(end(l.rightEnd()))).withNoteLabel(noteIdx != null));
     if (!l.hidden() && !noteEnd) {
       drawn.add(i);
     }
+  }
+
+  /** A one-dash link (or a left/right hint) keeps its ends on one rank. */
+  private static boolean isFlat(Link l) {
+    return l.direction() == Direction.LEFT || l.direction() == Direction.RIGHT
+        || l.direction() == null && l.length() <= 1;
   }
 
   private static Relation.End end(LinkEnd e) {
@@ -987,7 +996,16 @@ final class DescriptionScene {
     Paint fc = cl.arrowFontColour();
     if (note != null && route.label() != null) {
       Box lb = route.label();
-      els.addAll(note.drawPlain(new Box(lb.x() + 2, lb.y() + 3, note.width, note.height)));
+      boolean above = isFlat(l) || d.leftToRight();
+      double nw = Math.floor(note.width);
+      double nh = Math.floor(note.height);
+      double nx = above ? Math.round(lb.centerX() - nw / 2) : Math.round(lb.x() + 3);
+      double ny = above ? Math.round(lb.y() + 2.3) : Math.round(lb.bottom() - 3 - note.height);
+      if (l.label() != null && !l.label().isEmpty()) {
+        TextLayout t = labelOf(l.label());
+        els.addAll(LinkDrawing.drawLabel(t, nx + (note.width - t.width()) / 2, lb.y(), fc, m));
+      }
+      els.addAll(note.drawPlain(new Box(nx, ny, nw, nh)));
     } else if (l.label() != null && !l.label().isEmpty() && route.label() != null) {
       els.addAll(LinkDrawing.drawLabel(labelOf(l.label()), route.label().x(), route.label().y(), fc, m));
     }
