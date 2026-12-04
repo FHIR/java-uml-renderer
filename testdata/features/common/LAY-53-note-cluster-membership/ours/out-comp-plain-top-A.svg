@@ -7,9 +7,9 @@
 <text x="18" y="60.547" fill="#000" font-size="14" font-weight="700">P</text>
 </g>
 <g class="entity" data-qualified-name="GMN7" id="ent0008" data-source-line="392">
-<path d="M65,12 L65,37.311 L82.83,37.311 L86.83,88.2 L90.83,37.311 L110.94,37.311 L110.94,22 L100.94,12 L65,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M100.94,12 L100.94,22 L110.94,22 L100.94,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="71" y="29.568" fill="#000" font-size="13" textLength="24.94">text</text>
+<path d="M64,12 L64,37.311 L82.83,37.311 L86.83,88.2 L90.83,37.311 L109.94,37.311 L109.94,22 L99.94,12 L64,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M99.94,12 L99.94,22 L109.94,22 L99.94,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="70" y="29.568" fill="#000" font-size="13" textLength="24.94">text</text>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="386">
 <rect x="62" y="88" width="49.659" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>

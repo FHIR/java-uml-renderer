@@ -257,6 +257,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     boolean[] touched;
     /** Per cluster: a node inside it (at any depth) is the end of an edge or a note. */
     boolean[] touchedInside;
+    /** Per cluster: a link from outside ends at the cluster itself (it goes through an anchor node, 20.2). */
+    boolean[] anchored;
     /** Each level laid out on its own (bottom-up); {@link #levels} holds the final ones. */
     LevelLayout[] natural;
 
@@ -329,7 +331,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       {
         // a link that ends at a cluster from outside goes through an anchor node: 16 wide plus the node separation to
         // the first member (graph-layout.md 20.2, C2)
-        boolean[] anchored = new boolean[nc];
+        anchored = new boolean[nc];
         for (EdgeSpec e : es) {
           int a = index.get(e.from());
           int b = index.get(e.to());
@@ -516,7 +518,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       List<LevelLayout.LevelEdge> le = new ArrayList<>();
       for (Pending pe : pending.get(l)) {
         le.add(new LevelLayout.LevelEdge(slotOf[pe.iu()], slotOf[pe.iv()], pe.minLength(), pe.hint(), pe.hidden(),
-            pe.labelW(), pe.labelH(), pe.note(), memberRank(pe.eu(), pe.iu()), memberRank(pe.ev(), pe.iv())));
+            pe.labelW(), pe.labelH(), pe.note(), memberRank(pe.eu(), pe.iu()), memberRank(pe.ev(), pe.iv()),
+            attachX(pe.eu(), pe.iu()), attachX(pe.ev(), pe.iv())));
       }
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
       lv.solo = new boolean[items.length];
@@ -526,14 +529,42 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       lv.child = new LevelLayout[items.length];
       lv.inkTop = new double[items.length];
       lv.inkBottom = new double[items.length];
+      lv.anchored = new boolean[items.length];
       for (int k = 0; k < items.length; k++) {
         if (items[k] >= nn) {
+          lv.anchored[k] = anchored[items[k] - nn];
           lv.child[k] = natural[items[k] - nn];
           lv.inkTop[k] = inkT[items[k] - nn];
           lv.inkBottom[k] = inkB[items[k] - nn];
         }
       }
       return lv;
+    }
+
+    /**
+     * Where an edge that ends at element {@code e} meets its item {@code item} on the cross axis, measured from the
+     * item's centre: 0 for a plain node, the member's centre for a member of a cluster item, and the anchor node's
+     * centre for the cluster element itself (graph-layout.md 20.2: the anchor sits 16 from the box edge, 16 wide).
+     */
+    double attachX(int e, int item) {
+      if (item < nn) {
+        return 0;
+      }
+      if (e == item) {
+        int c = e - nn;
+        return pads[c][1] - params.nodeSep - 8 - ew[e] / 2;
+      }
+      return centreRel(e, item);
+    }
+
+    /** The centre of element {@code e} relative to the centre of the cluster item {@code item} that holds it. */
+    double centreRel(int e, int item) {
+      if (e == item) {
+        return 0;
+      }
+      int c = container[e];
+      double local = pads[c][1] + natural[c].x[slotOf[e]] - ew[nn + c] / 2;
+      return nn + c == item ? local : centreRel(nn + c, item) + local;
     }
 
     /** {@link #offsetRank}, kept inside the span of the item (a cluster that has no ranks of its own is one band). */

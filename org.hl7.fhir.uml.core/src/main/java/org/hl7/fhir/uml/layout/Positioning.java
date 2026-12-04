@@ -325,10 +325,10 @@ final class Positioning {
           }
           double[] p = new double[k];
           for (int j = 0; j < a.length; j++) {
-            p[j] = x[a[j]];
+            p[j] = x[a[j]] + g.shift(a[j], v);
           }
           for (int j = 0; j < b.length; j++) {
-            p[a.length + j] = x[b[j]];
+            p[a.length + j] = x[b[j]] - g.shift(v, b[j]);
           }
           Arrays.sort(p);
           double want = k % 2 == 1 ? p[k / 2] : (p[k / 2 - 1] + p[k / 2]) / 2;
@@ -369,7 +369,7 @@ final class Positioning {
   private double cost(double[] x, int[] su, int[] sv, double[] sw) {
     double c = 0;
     for (int k = 0; k < su.length; k++) {
-      c += sw[k] * Math.abs(x[su[k]] - x[sv[k]]);
+      c += sw[k] * Math.abs(x[sv[k]] - x[su[k]] - g.shift(su[k], sv[k]));
     }
     return c;
   }
@@ -413,13 +413,18 @@ final class Positioning {
     int[] wt = new int[m];
     int e = 0;
     for (int s = 0; s < segs; s++) {
+      // a segment whose ends attach at offsets is straight when x[sv] - x[su] == shift: the two arcs of the segment
+      // node carry the offset as minimum lengths, so the cost is the distance from the shifted position
+      double shift = g.shift(su[s], sv[s]);
       tail[e] = n + s;
       head[e] = su[s];
       wt[e] = (int) sw[s];
+      len[e] = shift < 0 ? (int) Math.ceil(-shift * SCALE - 1e-7) : 0;
       e++;
       tail[e] = n + s;
       head[e] = sv[s];
       wt[e] = (int) sw[s];
+      len[e] = shift > 0 ? (int) Math.ceil(shift * SCALE - 1e-7) : 0;
       e++;
     }
     for (int l = 0; l < g.layerCount; l++) {
@@ -472,11 +477,11 @@ final class Positioning {
           double[] p = new double[k];
           double[] w = new double[k];
           for (int j = 0; j < a.length; j++) {
-            p[j] = x[a[j]];
+            p[j] = x[a[j]] + g.shift(a[j], v);
             w[j] = weight(a[j], v);
           }
           for (int j = 0; j < b.length; j++) {
-            p[a.length + j] = x[b[j]];
+            p[a.length + j] = x[b[j]] - g.shift(v, b[j]);
             w[a.length + j] = weight(v, b[j]);
           }
           double want = weightedMedianMid(p, w);

@@ -35,10 +35,10 @@
 <rect x="89.832" y="101" width="12" height="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0004" data-link-type="association" id="lnk7">
-<path d="M89.832,65.054 C86.351,65.086,75.434,66.773,68.943,65.244 C62.452,63.715,53.895,57.442,50.886,55.881" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M89.832,62.712 C86.351,61.384,75.434,56.852,68.943,54.744 C62.452,52.636,53.895,50.843,50.886,50.063" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0005" data-link-type="association" id="lnk9">
-<path d="M89.832,106.886 C86.351,106.82,75.434,105.012,68.943,106.488 C62.452,107.964,53.895,114.2,50.886,115.742" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M89.832,109.229 C86.351,110.522,75.434,114.933,68.943,116.988 C62.452,119.044,53.895,120.799,50.886,121.561" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

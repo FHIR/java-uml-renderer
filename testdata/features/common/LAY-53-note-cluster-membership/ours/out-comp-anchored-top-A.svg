@@ -48,8 +48,8 @@
 <path d="M96.385,155.488 C97.602,158.448,101.494,168.087,103.684,173.244 C105.874,178.401,108.55,184.231,109.524,186.428" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0007" data-entity-2="ent0002" data-link-type="dependency" id="lnk8">
-<polygon points="79.997,109,73.621,101.493,78.587,104.203,81.296,99.237,79.997,109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M64.142,58.488 C65.547,62.698,70.165,76.125,72.573,83.744 C74.98,91.363,77.585,100.793,78.587,104.203" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="79.597,109,73.103,101.595,78.111,104.226,80.742,99.218,79.597,109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M63.741,58.488 C65.074,62.698,69.343,76.121,71.738,83.744 C74.133,91.367,77.049,100.812,78.111,104.226" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

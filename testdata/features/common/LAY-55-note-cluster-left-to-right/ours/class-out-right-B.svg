@@ -7,9 +7,9 @@
 <text x="18" y="19.535" fill="#000" font-size="14" font-weight="700">P</text>
 </g>
 <g class="entity" data-qualified-name="GMN7" id="ent0008" data-source-line="152">
-<path d="M186,77 L186,77 L148.853,81 L186,85 L186,102.311 L231.94,102.311 L231.94,87 L221.94,77 L186,77" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M221.94,77 L221.94,87 L231.94,87 L221.94,77" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="192" y="94.568" fill="#000" font-size="13" textLength="24.94">text</text>
+<path d="M186,58 L186,66.988 L148.853,70.988 L186,74.988 L186,83.311 L231.94,83.311 L231.94,68 L221.94,58 L186,58" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M221.94,58 L221.94,68 L231.94,68 L221.94,58" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="192" y="75.568" fill="#000" font-size="13" textLength="24.94">text</text>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="146">
 <rect x="30" y="72.988" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>

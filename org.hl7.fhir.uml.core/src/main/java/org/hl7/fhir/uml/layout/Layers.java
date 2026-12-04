@@ -98,6 +98,39 @@ final class Layers {
     up.get(lower).add(upper);
   }
 
+  /**
+   * Adds the segment {@code upper -> lower} whose ends attach at an offset from their vertex's reference x: the
+   * segment is straight when {@code x[upper] + upperAt == x[lower] + lowerAt}. A cluster's column vertex is the
+   * centre of its box, while an edge ends at a member that sits left or right of that centre (graph-layout.md 20.2).
+   */
+  void edge(int upper, int lower, double upperAt, double lowerAt) {
+    edge(upper, lower);
+    double s = upperAt - lowerAt;
+    if (s != 0) {
+      shifts.put(shiftKey(upper, lower), s);
+    }
+  }
+
+  private final java.util.Map<Long, Double> shifts = new java.util.HashMap<>();
+
+  private static long shiftKey(int upper, int lower) {
+    return ((long) upper << 32) | lower;
+  }
+
+  /** True when some segment has attach offsets. */
+  boolean hasShifts() {
+    return !shifts.isEmpty();
+  }
+
+  /** Where {@code x[lower] - x[upper]} should be for the segment to be straight (0 without attach offsets). */
+  double shift(int upper, int lower) {
+    if (shifts.isEmpty()) {
+      return 0;
+    }
+    Double s = shifts.get(shiftKey(upper, lower));
+    return s == null ? 0 : s;
+  }
+
   int size() {
     return layerOf.size();
   }

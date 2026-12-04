@@ -7,12 +7,12 @@
 <text x="18" y="83.547" fill="#000" font-size="14" font-weight="700">P</text>
 </g>
 <g class="entity" data-qualified-name="X" id="ent0001" data-source-line="1">
-<rect x="63" y="12" width="40.764" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<ellipse cx="78" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
-<path d="M83.325,33.653 Q81.54,34.45,79.067,34.45 Q76.045,34.45,74.36,32.748 Q72.675,31.046,72.675,28 Q72.675,24.896,74.373,23.223 Q76.07,21.55,79.216,21.55 Q81.225,21.55,83.209,22.023 L83.209,24.024 Q80.959,23.235,79.44,23.235 Q77.498,23.235,76.444,24.468 Q75.389,25.701,75.389,27.967 Q75.389,30.191,76.522,31.437 Q77.656,32.682,79.673,32.682 Q81.482,32.682,83.325,31.769 Z" fill="#000"/>
-<text x="92" y="33.291" fill="#000" font-size="14">X</text>
-<line x1="64" y1="44" x2="102.764" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
-<line x1="64" y1="52" x2="102.764" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="31" y="12" width="40.764" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="46" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M51.325,33.653 Q49.54,34.45,47.067,34.45 Q44.045,34.45,42.36,32.748 Q40.675,31.046,40.675,28 Q40.675,24.896,42.373,23.223 Q44.07,21.55,47.216,21.55 Q49.225,21.55,51.209,22.023 L51.209,24.024 Q48.959,23.235,47.44,23.235 Q45.498,23.235,44.444,24.468 Q43.389,25.701,43.389,27.967 Q43.389,30.191,44.522,31.437 Q45.656,32.682,47.673,32.682 Q49.482,32.682,51.325,31.769 Z" fill="#000"/>
+<text x="60" y="33.291" fill="#000" font-size="14">X</text>
+<line x1="32" y1="44" x2="70.764" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="32" y1="52" x2="70.764" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0003" data-source-line="3">
 <rect x="30" y="111" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -52,8 +52,8 @@
 <path d="M50.927,159 C50.939,162,50.996,171.833,51,177 C51.004,182.167,50.96,187.833,50.952,190" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk9">
-<polygon points="66.427,111,67.978,101.274,69.152,106.808,74.686,105.633,66.427,111" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M83.197,60 C83.164,64.25,85.341,77.699,83,85.5 C80.659,93.301,71.46,103.256,69.152,106.808" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="50.916,111,46.948,101.986,50.934,106,54.948,102.014,50.916,111" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M51.2,60 C51.168,64.25,51.052,77.833,51.007,85.5 C50.963,93.167,50.946,102.583,50.934,106" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

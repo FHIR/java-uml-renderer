@@ -14,8 +14,8 @@
 <text x="40" y="122.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
-<polygon points="44.901,99,40.936,89.984,44.921,94,48.936,90.016,44.901,99" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M45.222,48.488 C45.185,52.698,45.05,66.159,45,73.744 C44.95,81.329,44.934,90.624,44.921,94" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="44.902,99,40.938,89.984,44.922,94,48.938,90.016,44.902,99" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M45.223,48.488 C45.186,52.698,45.053,66.159,45.003,73.744 C44.953,81.329,44.936,90.624,44.922,94" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

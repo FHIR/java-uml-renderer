@@ -57,9 +57,9 @@
 <line x1="47" y1="297" x2="111.938" y2="297" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
-<polygon points="79.331,257,75.279,248.023,79.302,252,83.279,247.977,79.331,257" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M79.086,142.441 C79.072,151.988,78.964,181.461,79,199.721 C79.036,217.98,79.252,243.287,79.302,252" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="81" y="204.634" fill="#000" font-size="13" textLength="105.942">plain «sp2» label</text>
+<polygon points="79.328,257,75.275,248.024,79.298,252,83.275,247.977,79.328,257" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M79.081,142.441 C79.066,151.988,78.954,181.461,78.99,199.721 C79.027,217.98,79.247,243.287,79.298,252" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="80.99" y="204.634" fill="#000" font-size="13" textLength="105.942">plain «sp2» label</text>
 </g>
 </g>
 </svg>

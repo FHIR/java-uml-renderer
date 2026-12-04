@@ -7,8 +7,8 @@
 <text x="18" y="71.547" fill="#000" font-size="14" textLength="59.951" font-weight="700">Pkg title</text>
 </g>
 <g class="entity" data-qualified-name="Out" id="ent0004" data-source-line="209">
-<rect x="40" y="12" width="44.801" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="50" y="35.535" fill="#000" font-size="14" textLength="24.801">Out</text>
+<rect x="16" y="12" width="44.801" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="26" y="35.535" fill="#000" font-size="14" textLength="24.801">Out</text>
 </g>
 <g class="entity" data-qualified-name="P.A" id="ent0002" data-source-line="206">
 <rect x="64" y="99" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -19,8 +19,8 @@
 <text x="75" y="194.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="link" data-entity-1="ent0004" data-entity-2="ent0001" data-link-type="dependency" id="lnk5">
-<polygon points="62,56.012,66,65.012,62,61.012,58,65.012,62,56.012" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M62.232,48.488 C62.194,52.698,62.039,71.657,62,73.744 C61.961,75.831,62,63.134,62,61.012" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="31.578,56.012,38.404,63.112,33.281,60.713,30.882,65.836,31.578,56.012" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M38.232,48.488 C38.194,52.698,38.825,71.707,38,73.744 C37.175,75.782,34.067,62.885,33.281,60.713" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk6">
 <polygon points="79.013,171,75.006,162.003,79.009,166,83.006,161.997,79.013,171" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

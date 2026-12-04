@@ -14,9 +14,9 @@
 <text x="40" y="169.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
-<polygon points="44.876,146,40.899,136.99,44.889,141,48.899,137.01,44.876,146" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M45.278,48.488 C45.232,56.614,45.065,81.826,45,97.244 C44.935,112.663,44.907,133.707,44.889,141" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="47" y="102.157" fill="#000" font-size="13" textLength="15.698">lbl</text>
+<polygon points="44.877,146,40.9,136.99,44.89,141,48.9,137.01,44.877,146" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M45.279,48.488 C45.233,56.614,45.068,81.826,45.003,97.244 C44.938,112.663,44.909,133.707,44.89,141" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="47.003" y="102.157" fill="#000" font-size="13" textLength="15.698">lbl</text>
 </g>
 </g>
 </svg>

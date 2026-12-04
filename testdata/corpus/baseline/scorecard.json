@@ -3898,11 +3898,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7/fhir-saner/input/images-source/Slicer.plantuml": {
@@ -5735,11 +5735,11 @@
       "diagramType": "CLASS",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/interaction_planwrite_error.plantuml": {
@@ -14128,11 +14128,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "hl7-eu/imaging-r4/input/images-source/example-semi-structured.plantuml": {
@@ -17252,11 +17252,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "nw-gmsa/nw-gmsa.github.com/input/images-source/architecture-laboratory-order.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1699,
     "t1": 1692,
-    "t2": 1616,
+    "t2": 1620,
     "t3": 1699
   }
 }

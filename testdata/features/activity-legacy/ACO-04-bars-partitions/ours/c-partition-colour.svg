@@ -7,8 +7,8 @@
 <text x="18" y="19.535" fill="#000" font-size="14" textLength="68.981" font-weight="700">Long Part</text>
 </g>
 <g class="end_entity" data-qualified-name="end" id="ent0005" data-source-line="19">
-<ellipse cx="56" cy="188" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
-<ellipse cx="56" cy="188" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="44" cy="188" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1.5;"/>
+<ellipse cx="44" cy="188" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 </g>
 <g class="start_entity" data-qualified-name="Long Part.start" id="ent0002" data-source-line="17">
 <ellipse cx="44" cy="57" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
@@ -20,8 +20,8 @@
 <path d="M44,71 C44,74,43.991,83.833,44,89 C44.009,94.167,44.043,99.833,44.052,102" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0005" data-link-type="dependency" id="lnk6">
-<polygon points="56,177,52,168,56,172,60,168,56,177" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M49.923,141.133 C50.936,144.122,54.987,153.922,56,159.066 C57.013,164.211,56,169.844,56,172" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="44.004,177,40.007,167.999,44.005,172,48.007,168.001,44.004,177" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M44.076,141.133 C44.065,144.122,44.021,153.922,44.01,159.066 C43.998,164.211,44.006,169.844,44.005,172" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

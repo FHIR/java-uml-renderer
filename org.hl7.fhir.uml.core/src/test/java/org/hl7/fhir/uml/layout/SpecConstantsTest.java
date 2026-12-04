@@ -450,4 +450,36 @@ class SpecConstantsTest {
     LayoutResult m = run(member);
     assertEquals(before, m.nodes().get("A").x() - m.clusters().get("P").x(), 1e-9);
   }
+
+  @Test
+  void aSegmentWithAttachOffsetsIsStraightAtTheOffsets() { // the member offset of graph-layout.md 20.2, in Positioning
+    // two layers: u above, w below; w is a column vertex whose attach point is 30 right of its reference x
+    Layers g = new Layers(2);
+    int u = g.add(0, 0, 20, 20);
+    int w = g.add(1, 1, 50, 50);
+    g.edge(u, w, 0, 30);
+    g.freeze();
+    g.setOrder(new int[][] {{u}, {w}});
+    double[] x = Positioning.run(g, (a, b) -> 10, new Deadline(java.time.Duration.ofSeconds(5)));
+    assertEquals(x[w] + 30, x[u], 0.011);
+  }
+
+  @Test
+  void anOutsideNodeIsCentredOverTheMemberItReaches() { // LAY-40/anchor-member-out: R --> A, A beside B in a package
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P")).node(NodeSpec.of("B", WB, 48).inCluster("P"))
+        .node("R", 40.853, 48).edge(EdgeSpec.of("1", "R", "A")).edge(EdgeSpec.of("2", "A", "B").withMinLength(0))
+        .build();
+    LayoutResult r = run(g);
+    assertEquals(r.nodes().get("A").centerX(), r.nodes().get("R").centerX(), 1.0);
+  }
+
+  @Test
+  void anOutsideNodeIsCentredOverTheClusterAnchor() { // LAY-40/anchor-head: R --> P, the anchor is 24 from the box edge
+    LayoutGraph g = LayoutGraph.builder().cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("A", WA, 48).inCluster("P")).node(NodeSpec.of("B", WB, 48).inCluster("P"))
+        .node("R", 40.853, 48).edge(EdgeSpec.of("1", "R", "P")).build();
+    LayoutResult r = run(g);
+    assertEquals(r.clusters().get("P").x() + 24, r.nodes().get("R").centerX(), 1.0);
+  }
 }

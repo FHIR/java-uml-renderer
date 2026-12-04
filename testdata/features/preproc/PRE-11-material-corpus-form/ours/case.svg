@@ -15,14 +15,14 @@
 <text x="34" y="206.192" fill="#000" font-size="14" textLength="26.284" font-weight="700">List</text>
 </g>
 <g class="entity" data-qualified-name="V" id="ent0006" data-source-line="20">
-<rect x="274" y="235.488" width="69.451" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="284" y="259.023" fill="#000" font-size="14" textLength="49.451">Verifier</text>
+<rect x="274" y="246.488" width="69.451" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="284" y="270.023" fill="#000" font-size="14" textLength="49.451">Verifier</text>
 </g>
 <g class="entity" data-qualified-name="qr" id="ent0007" data-source-line="21">
-<rect x="420" y="201.488" width="89.576" height="104.669" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<image width="52" height="52" x="430" y="211.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMywxMUg1VjEzSDNWMTFNMTEsNUgxM1Y5SDExVjVNOSwxMUgxM1YxNUgxMVYxM0g5VjExTTE1LDExSDE3VjEzSDE5VjExSDIxVjEzSDE5VjE1SDIxVjE5SDE5VjIxSDE3VjE5SDEzVjIxSDExVjE3SDE1VjE1SDE3VjEzSDE1VjExTTE5LDE5VjE1SDE3VjE5SDE5TTE1LDNIMjFWOUgxNVYzTTE3LDVWN0gxOVY1SDE3TTMsM0g5VjlIM1YzTTUsNVY3SDdWNUg1TTMsMTVIOVYyMUgzVjE1TTUsMTdWMTlIN1YxN0g1WiIvPjwvc3ZnPg=="/>
-<text x="434.43" y="276.716" fill="#000" font-size="14" textLength="51.762">Vaccine</text>
-<text x="430" y="293.204" fill="#000" font-size="14" textLength="69.576">Credential</text>
+<rect x="420" y="212.488" width="89.576" height="104.669" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="430" y="222.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMywxMUg1VjEzSDNWMTFNMTEsNUgxM1Y5SDExVjVNOSwxMUgxM1YxNUgxMVYxM0g5VjExTTE1LDExSDE3VjEzSDE5VjExSDIxVjEzSDE5VjE1SDIxVjE5SDE5VjIxSDE3VjE5SDEzVjIxSDExVjE3SDE1VjE1SDE3VjEzSDE1VjExTTE5LDE5VjE1SDE3VjE5SDE5TTE1LDNIMjFWOUgxNVYzTTE3LDVWN0gxOVY1SDE3TTMsM0g5VjlIM1YzTTUsNVY3SDdWNUg1TTMsMTVIOVYyMUgzVjE1TTUsMTdWMTlIN1YxN0g1WiIvPjwvc3ZnPg=="/>
+<text x="434.43" y="287.716" fill="#000" font-size="14" textLength="51.762">Vaccine</text>
+<text x="430" y="304.204" fill="#000" font-size="14" textLength="69.576">Credential</text>
 </g>
 <g class="entity" data-qualified-name="A.rule" id="ent0005" data-source-line="18">
 <rect x="46" y="84.477" width="116.934" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -47,18 +47,18 @@
 <text x="70.089" y="325.361" fill="#000" font-size="14" textLength="56.109">Trustlist</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0006" data-link-type="dependency" id="lnk8">
-<polygon points="138.918,356.314,141.261,346.748,141.977,352.359,147.588,351.643,138.918,356.314" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M141.977,352.36 C154.725,335.881,196.463,269.942,218.467,253.488 C240.471,237.035,264.744,253.613,274,253.638" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="193.159" y="248.746" fill="#000" font-size="13" textLength="50.616">Retrieve</text>
+<polygon points="140.082,356.314,142.581,346.787,143.206,352.41,148.828,351.785,140.082,356.314" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M143.206,352.41 C155.749,336.731,196.668,273.361,218.467,258.338 C240.266,243.315,264.744,261.617,274,262.272" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="193.159" y="253.596" fill="#000" font-size="13" textLength="50.616">Retrieve</text>
 </g>
 <g class="link" data-entity-1="ent0006" data-entity-2="ent0007" data-link-type="dependency" id="lnk9">
-<polygon points="420,253.642,410.984,257.606,415,253.622,411.016,249.606,420,253.642" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M343.451,253.616 C349.83,253.595,369.801,253.487,381.726,253.488 C393.65,253.489,409.454,253.6,415,253.622" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="363.53" y="248.746" fill="#000" font-size="13" textLength="36.391">Verify</text>
+<polygon points="420,264.642,410.984,268.606,415,264.622,411.016,260.606,420,264.642" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M343.451,264.616 C349.83,264.595,369.801,264.487,381.726,264.488 C393.65,264.489,409.454,264.6,415,264.622" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="363.53" y="259.746" fill="#000" font-size="13" textLength="36.391">Verify</text>
 </g>
 <g class="link" data-entity-1="ent0005" data-entity-2="ent0006" data-link-type="dependency" id="lnk10">
-<polygon points="141.096,172.657,149.924,177.023,144.291,176.503,143.77,182.136,141.096,172.657" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M144.291,176.503 C156.654,191.384,196.849,252.144,218.467,265.788 C240.085,279.433,264.744,259.607,274,258.371" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="139.845,172.657,148.598,177.173,142.975,176.557,142.358,182.18,139.845,172.657" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M142.975,176.557 C155.557,192.237,196.629,255.564,218.467,270.638 C240.304,285.713,264.744,267.61,274,267.005" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

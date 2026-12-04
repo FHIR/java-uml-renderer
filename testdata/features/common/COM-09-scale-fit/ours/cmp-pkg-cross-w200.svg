@@ -21,8 +21,8 @@
 <text x="89.109" y="282.248" fill="#000" font-size="27.723">a</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
-<polygon points="106.792,215.842,98.921,197.998,106.82,205.941,114.762,198.042,106.792,215.842" fill="#181818" style="stroke:#181818;stroke-width:1.98;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M107.233,115.818 C107.182,124.154,107,150.81,106.931,165.83 C106.862,180.85,106.838,199.256,106.82,205.941" fill="none" style="stroke:#181818;stroke-width:1.98;"/>
+<polygon points="106.794,215.842,98.923,197.998,106.822,205.941,114.764,198.042,106.794,215.842" fill="#181818" style="stroke:#181818;stroke-width:1.98;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M107.234,115.818 C107.184,124.154,107.003,150.81,106.934,165.83 C106.865,180.85,106.84,199.256,106.822,205.941" fill="none" style="stroke:#181818;stroke-width:1.98;"/>
 </g>
 </g>
 </svg>

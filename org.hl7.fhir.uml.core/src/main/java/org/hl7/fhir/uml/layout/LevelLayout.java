@@ -56,6 +56,12 @@ final class LevelLayout {
     /** Rank offset of each end inside its item: the member a cluster item's end is on (0 for a plain item). */
     final int offU;
     final int offV;
+    /**
+     * Cross-axis offset of each end from the centre of its item: where the edge ends on a cluster item (the member it
+     * reaches, or the anchor node of the cluster). 0 for a plain item (graph-layout.md 20.2).
+     */
+    final double atU;
+    final double atV;
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH) {
       this(u, v, minLength, hint, hidden, labelW, labelH, false, 0, 0);
@@ -67,8 +73,15 @@ final class LevelLayout {
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
         int offU, int offV) {
+      this(u, v, minLength, hint, hidden, labelW, labelH, note, offU, offV, 0, 0);
+    }
+
+    LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
+        int offU, int offV, double atU, double atV) {
       this.offU = offU;
       this.offV = offV;
+      this.atU = atU;
+      this.atV = atV;
       this.u = u;
       this.v = v;
       this.minLength = minLength;
@@ -142,6 +155,12 @@ final class LevelLayout {
    */
   double[] inkTop;
   double[] inkBottom;
+
+  /**
+   * For a cluster item: a link from outside ends at the cluster itself, so its first rank holds the anchor node and the
+   * cluster takes part in the rank gap rule like a ranked one (graph-layout.md 20.2).
+   */
+  boolean[] anchored;
 
   /** For a cluster item: the level that laid it out (its bands span several of this level's ranks), else null. */
   LevelLayout[] child;
@@ -656,6 +675,8 @@ final class LevelLayout {
         int lower = ru < rv ? le.v : le.u;
         int upperOff = ru < rv ? le.offU : le.offV;
         int lowerOff = ru < rv ? le.offV : le.offU;
+        double upperAt = ru < rv ? le.atU : le.atV;
+        double lowerAt = ru < rv ? le.atV : le.atU;
         int rU = Math.min(ru, rv);
         int edgeSpan = Math.abs(rv - ru);
         int dummies = 2 * edgeSpan - 1;
@@ -693,12 +714,12 @@ final class LevelLayout {
           } else if (layer == labelLayer) {
             gapLabel[layer / 2] = Math.max(gapLabel[layer / 2], le.labelH);
           }
-          g.edge(prev, v);
+          g.edge(prev, v, d == 1 ? upperAt : 0, 0);
           prev = v;
           ch[d] = v;
         }
         int lowerV = vtx(chainV, vertexOfItem, lower, lowerOff);
-        g.edge(prev, lowerV);
+        g.edge(prev, lowerV, 0, lowerAt);
         ch[dummies + 1] = lowerV;
         if (upper != le.u) {
           reverse(ch);
@@ -815,6 +836,13 @@ final class LevelLayout {
             slack(minSb, maxPadB, r, bandBelow[r] - ch.fBelow[b], b == ch.bandCount - 1 && inkBottom != null ? inkBottom[i] : 0);
             slack(minSa, maxPadA, r, bandAbove[r] - ch.fAbove[b], b == 0 && inkTop != null ? inkTop[i] : 0);
           }
+        } else if (anchored != null && anchored[i] && inkTop != null && isCluster[i]) {
+          // a cluster whose members are an unranked grid, reached by a link from outside: the link ends at its anchor,
+          // in the first row, so the box sits 8 from its neighbour and the members 36 (graph-layout.md 20.2)
+          double sb = bandBelow[rank[i]] - (h[i] - above(i));
+          double sa = bandAbove[rank[i]] - above(i);
+          slack(minSb, maxPadB, rank[i], sb + inkBottom[i], inkBottom[i]);
+          slack(minSa, maxPadA, rank[i], sa + inkTop[i], inkTop[i]);
         } else {
           slack(minSb, maxPadB, rank[i], bandBelow[rank[i]] - (h[i] - above(i)), 0);
           slack(minSa, maxPadA, rank[i], bandAbove[rank[i]] - above(i), 0);

@@ -18,8 +18,8 @@
 <text x="41" y="174.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk5">
-<polygon points="45.017,151,41.013,142.002,45.015,146,49.013,141.998,45.017,151" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M44.889,83.488 C44.908,89.114,44.979,106.826,45,117.244 C45.021,127.663,45.012,141.207,45.015,146" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="45.018,151,41.014,142.002,45.015,146,49.014,141.998,45.018,151" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M44.89,83.488 C44.909,89.114,44.981,106.826,45.002,117.244 C45.023,127.663,45.013,141.207,45.015,146" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
