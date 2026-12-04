@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e7541ae048f5ef6b9251534e12dcc7299ca2608e7f20c2f1356a90ab5d0c4bcf",
+  "expanded_sha256": "9ebef02327a354d2e8fce55e345922c6ddb6c886a33313461fe58ee3b01b6ec1",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_AB.svg",
+      "bytes": 3126,
+      "sha256": "1796c37ac15727a86d310dc4bcd91bb3892a0585402538e6d44d8c014b9df84c"
+    },
+    {
+      "name": "b_longlong.svg",
+      "bytes": 3314,
+      "sha256": "3974ed4324b4b10388268b9c2b27d098f34cab28d69ad4a415d86aa279f1d3cd"
+    },
+    {
+      "name": "c_long_short.svg",
+      "bytes": 3232,
+      "sha256": "69a4874bdc7d075c3b9b879fc3e2f85db8e7b51adcad0a67b9863781559a85dc"
+    },
+    {
+      "name": "d_short_long.svg",
+      "bytes": 3240,
+      "sha256": "7b930dcfb03900a394422aa0a0bf2ae24caf72d3dc5ca1cf808dbc3898bdeb64"
+    },
+    {
+      "name": "e_short_actor1.svg",
+      "bytes": 3477,
+      "sha256": "35e302644a1290f4ae861ea296f8ee47f746d8e955ed8b1d0f56aff39dceb6c0"
+    },
+    {
+      "name": "f_short_actor_long1.svg",
+      "bytes": 3550,
+      "sha256": "621144d36a7c1b14a8e6e00b87f6b4f3fd204cb7b4cf32f5356a433de2b97bc4"
+    },
+    {
+      "name": "g_short_actor_long2.svg",
+      "bytes": 3735,
+      "sha256": "f3c48eacccbe2ae32e9889ca10d7282f1386718d92effdcb0ac7724a49fe1be4"
+    },
+    {
+      "name": "h_long_actor_long2.svg",
+      "bytes": 3816,
+      "sha256": "9b4676a69829262b43c94f2e1b84e5a1e7fa71e956c198cbf48722b08c053f5a"
+    },
+    {
+      "name": "i_actor_actor.svg",
+      "bytes": 3952,
+      "sha256": "86c724b68e886be0b9195c79f31eb46694734c47e3026bfebc21a5912b42ce47"
+    },
+    {
+      "name": "j_two_line_plain.svg",
+      "bytes": 3394,
+      "sha256": "1bc00e78ca7b252acf4b59064d6865fe8265b820f3c542d3c2e55ea17ea5b008"
+    },
+    {
+      "name": "k_long_one.svg",
+      "bytes": 2425,
+      "sha256": "57c201f8beb5d28482cd10e37cee2d8e8a6c3084e2a5f06c8505d8b783bac1d5"
+    },
+    {
+      "name": "l_three_long.svg",
+      "bytes": 4452,
+      "sha256": "1bfe7abae52b05cc4dcb0e30b47b064a063d43f7ef28e7a65f4898538af1030f"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.95
+}

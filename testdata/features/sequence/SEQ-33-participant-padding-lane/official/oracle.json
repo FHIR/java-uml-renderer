@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "234eec9ee42c28ee36a3c7866bcf2fb42a6db975cd0e63dfb262c1987d46ec96",
+  "expanded_sha256": "b41fc416f1fe03a07fd2ce0f28f20b2745bb08c45310b7a8f6b707c25edbc5f8",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_base.svg",
+      "bytes": 2819,
+      "sha256": "0c800e1a4c78c1d83287cd1cf3b04b9a177c3d1517b0d32b1def11e569838c19"
+    },
+    {
+      "name": "b_pad20.svg",
+      "bytes": 3675,
+      "sha256": "d9e91900508caada91aa02d3ff33397f77e9d3115463c6619df61203a81be6cb"
+    },
+    {
+      "name": "c_pad40.svg",
+      "bytes": 3682,
+      "sha256": "5545ff4846511c7ffa58af280bcfb3aff8b3725dcd8b4de854f54a3c111e5fbb"
+    },
+    {
+      "name": "d_pad40_longlabel.svg",
+      "bytes": 3733,
+      "sha256": "2f410be23a388c44caf4aed13215522d694a87c541a01817b1c25144e9d692c9"
+    },
+    {
+      "name": "e_fs20.svg",
+      "bytes": 2834,
+      "sha256": "3b2ab929f6f12a57e9ff2a1756c991c832280e4b4020596303a64e71c018ea9a"
+    },
+    {
+      "name": "f_fs20_long.svg",
+      "bytes": 2982,
+      "sha256": "b1a15b5a163e02e92b8d94601bcdac9eb1db706aab03bf18fe4a9a7911059dc1"
+    },
+    {
+      "name": "g_two_line_names.svg",
+      "bytes": 3316,
+      "sha256": "af4beeba9342e4c6c3130a3896676f4186117834b7fbf2e1b7d56533d73bdb98"
+    },
+    {
+      "name": "h_pad40_three.svg",
+      "bytes": 5135,
+      "sha256": "3c689a0ef5fb0e9a3e3e7e59f6eb999f37fbd46da07308250aa7286bf7aa00a8"
+    },
+    {
+      "name": "i_pad_neg_self.svg",
+      "bytes": 3861,
+      "sha256": "e7b39cfb52fb878ca7503b4f0181014b6e55f3d1639992e312b5494838f36d25"
+    },
+    {
+      "name": "j_theme.svg",
+      "bytes": 2893,
+      "sha256": "ec6f9492f533a97a22b06281098c4c06b880660ceb0bd55186af1c6b79e296b5"
+    },
+    {
+      "name": "k_theme_pad.svg",
+      "bytes": 3746,
+      "sha256": "7765f9cbb08462deda27ef03e53601ff75677240fa194e86022fd8a4be6714e0"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}

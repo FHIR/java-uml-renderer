@@ -1,0 +1,105 @@
+@startuml a_right_last_w1
+participant A
+participant B
+group g
+A -> B : hi
+note right of B : short text here
+end
+@enduml
+@startuml b_right_last_w2
+participant A
+participant B
+group g
+A -> B : hi
+note right of B : a considerably longer note text for the frame
+end
+@enduml
+@startuml c_right_last_nested
+participant A
+participant B
+group outer
+group g
+A -> B : hi
+note right of B : a considerably longer note text for the frame
+end
+end
+@enduml
+@startuml d_over_last
+participant A
+participant B
+group g
+A -> B : hi
+note over B : a considerably longer note text for the frame
+end
+@enduml
+@startuml e_right_first
+participant A
+participant B
+group g
+A -> B : hi
+note right of A : a considerably longer note text for the frame
+end
+@enduml
+@startuml f_right_last_twoline
+participant A
+participant B
+group g
+A -> B : hi
+note right of B
+a considerably longer note text for the frame
+and a second line that is a little shorter
+end note
+end
+@enduml
+@startuml g_right_last_bar
+participant A
+participant B
+group g
+A -> B ++ : hi
+note right of B : a considerably longer note text for the frame
+B --> A -- : ok
+end
+@enduml
+@startuml h_right_last_noframe
+participant A
+participant B
+A -> B : hi
+note right of B : a considerably longer note text for the frame
+@enduml
+@startuml i_left_first
+participant A
+participant B
+group g
+A -> B : hi
+note left of A : a considerably longer note text for the frame
+end
+@enduml
+@startuml j_left_middle
+participant A
+participant B
+participant C
+group g
+A -> B : hi
+B -> C : x
+note left of B : a considerably longer note text for the frame
+end
+@enduml
+@startuml k_right_middle_wide
+participant A
+participant B
+participant C
+group g
+A -> B : hi
+B -> C : x
+note right of B : a considerably longer note text for the frame
+end
+@enduml
+@startuml l_self_right_last
+participant A
+participant B
+group g
+A -> B : hi
+B -> B : a self message label
+note right of B : a considerably longer note text for the frame
+end
+@enduml

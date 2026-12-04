@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0330c6d10b8bc265fa463c1f68ec1db1e0bf340d3e6acdcac13cbb0fff057f36",
+  "expanded_sha256": "2ff3c9a529db03060efa9ecd29ea30541a02e8e44f2d115883d252253ed8dc16",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_delay_mid_notext.svg",
+      "bytes": 7403,
+      "sha256": "e80be3f1b3e9eadfc5da30e175acfbf2d8172e9bf3c36d03d9df6d5ae68ea596"
+    },
+    {
+      "name": "b_delay_text_short.svg",
+      "bytes": 7966,
+      "sha256": "814d79a30b95e94b8c2bf3b0a973b3cd8fb68200d9bf06552bc9cb2c57825817"
+    },
+    {
+      "name": "c_delay_text_long.svg",
+      "bytes": 8008,
+      "sha256": "8fdc103f9b4fea132bdfc43b9986e8b451fdb2ba42662df4e8fb82e388ed220f"
+    },
+    {
+      "name": "d_delay_first.svg",
+      "bytes": 7397,
+      "sha256": "1da06952d45f8612793a30c27c534f3315ede9d470526527971acb2dc5f5671b"
+    },
+    {
+      "name": "e_delay_only.svg",
+      "bytes": 7848,
+      "sha256": "113b7f18018691fd8592e9360ae662dd6a63d61e951fb130a9a4ea6d8e53c27e"
+    },
+    {
+      "name": "f_delay_long_title.svg",
+      "bytes": 7913,
+      "sha256": "d606c649d87e1fdd2e58973f96745419da51c87d8f2154e790717319abb23420"
+    },
+    {
+      "name": "g_delay_nested.svg",
+      "bytes": 8386,
+      "sha256": "2383b7ffbf578a77ed8aaf52d316b10ae269cb8bd1d55822f15f8b38aafe870e"
+    },
+    {
+      "name": "h_delay_in_alt_else.svg",
+      "bytes": 8249,
+      "sha256": "9300c18f52bbf0d98997e15ed40774a7f5894f90a4a2c373b9f94d7812514658"
+    },
+    {
+      "name": "i_no_delay.svg",
+      "bytes": 6449,
+      "sha256": "7fead6e3455c7dc1fa47ba19ca2b60cb51cbb7d6a808eeff62151f2e6270d2c6"
+    },
+    {
+      "name": "j_delay_self_only.svg",
+      "bytes": 8240,
+      "sha256": "749c49ef3c180a32d288c9c489126b9079fb3915849ce908da3f77d4717af7d9"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}

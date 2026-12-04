@@ -1,0 +1,121 @@
+@startuml a_delay_mid_notext
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+group g
+B -> C : hi
+...
+C -> B : back
+end
+@enduml
+@startuml b_delay_text_short
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+B -> C : hi
+... short ...
+C -> B : back
+end
+@enduml
+@startuml c_delay_text_long
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+B -> C : hi
+... a considerably longer delay text that is wide ...
+C -> B : back
+end
+@enduml
+@startuml d_delay_first
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+...
+B -> C : hi
+end
+@enduml
+@startuml e_delay_only
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+B -> C : hi
+end
+group g2
+...
+end
+@enduml
+@startuml f_delay_long_title
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group a title that is rather long indeed
+B -> C : hi
+...
+C -> B : back
+end
+@enduml
+@startuml g_delay_nested
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group outer
+group inner
+B -> C : hi
+...
+C -> B : back
+end
+end
+@enduml
+@startuml h_delay_in_alt_else
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+alt cond
+B -> C : hi
+else other
+...
+C -> B : back
+end
+@enduml
+@startuml i_no_delay
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+B -> C : hi
+C -> B : back
+end
+@enduml
+@startuml j_delay_self_only
+participant "Alpha long name here" as A
+participant B
+participant C
+participant "Delta is a long one" as D
+A -> D : start
+group g
+C -> C : self
+...
+C -> C : self2
+end
+@enduml

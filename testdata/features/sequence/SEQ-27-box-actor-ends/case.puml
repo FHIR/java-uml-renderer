@@ -1,0 +1,75 @@
+@startuml a_actor_last_2line
+box "Title"
+participant A
+actor "Modtager EUA\n(OIOXML)" as B
+end box
+A -> B : x
+@enduml
+@startuml b_actor_first_2line
+box "Title"
+actor "Modtager EUA\n(OIOXML)" as A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml c_actor_last_1line
+box "Title"
+participant A
+actor "Modtager EUA" as B
+end box
+A -> B : x
+@enduml
+@startuml d_actor_first_1line
+box "Title"
+actor "Modtager EUA" as A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml e_actor_only
+box "Title"
+actor "Modtager EUA\n(OIOXML)" as A
+end box
+A -> A : x
+@enduml
+@startuml f_actor_both_ends
+box "Title"
+actor "Modtager EUA\n(OIOXML)" as A
+participant M
+actor "Other long name\n(more)" as B
+end box
+A -> B : x
+@enduml
+@startuml g_actor_last_short
+box "Title"
+participant A
+actor B
+end box
+A -> B : x
+@enduml
+@startuml h_actor_nobox_first
+actor "Modtager EUA\n(OIOXML)" as A
+participant B
+A -> B : x
+@enduml
+@startuml i_actor_nobox_last
+participant A
+actor "Modtager EUA\n(OIOXML)" as B
+A -> B : x
+@enduml
+@startuml j_actor_in_box_mid
+box "Title"
+participant A
+actor "Modtager EUA\n(OIOXML)" as M
+participant B
+end box
+A -> B : x
+@enduml
+@startuml k_actor_strictuml
+skinparam style strictuml
+box "Title"
+participant A
+actor "Modtager EUA\n(OIOXML)" as B
+end box
+A -> B : x
+@enduml

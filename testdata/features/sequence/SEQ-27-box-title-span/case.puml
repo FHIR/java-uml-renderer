@@ -1,0 +1,84 @@
+@startuml a_AB
+box "A rather long box title that is wider than the heads inside it, really"
+participant A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml b_longlong
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager MSH + AP/VANS" as A
+participant "Afsender AP/VANS" as B
+end box
+A -> B : x
+@enduml
+@startuml c_long_short
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager MSH + AP/VANS" as A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml d_short_long
+box "A rather long box title that is wider than the heads inside it, really"
+participant A
+participant "Modtager MSH + AP/VANS" as B
+end box
+A -> B : x
+@enduml
+@startuml e_short_actor1
+box "A rather long box title that is wider than the heads inside it, really"
+participant A
+actor B
+end box
+A -> B : x
+@enduml
+@startuml f_short_actor_long1
+box "A rather long box title that is wider than the heads inside it, really"
+participant A
+actor "Modtager EUA" as B
+end box
+A -> B : x
+@enduml
+@startuml g_short_actor_long2
+box "A rather long box title that is wider than the heads inside it, really"
+participant A
+actor "Modtager EUA\n(OIOXML)" as B
+end box
+A -> B : x
+@enduml
+@startuml h_long_actor_long2
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager MSH + AP/VANS" as A
+actor "Modtager EUA\n(OIOXML)" as B
+end box
+A -> B : x
+@enduml
+@startuml i_actor_actor
+box "A rather long box title that is wider than the heads inside it, really"
+actor "Modtager EUA" as A
+actor "Modtager EUA" as B
+end box
+A -> B : x
+@enduml
+@startuml j_two_line_plain
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager EUA\n(OIOXML)" as A
+participant B
+end box
+A -> B : x
+@enduml
+@startuml k_long_one
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager MSH + AP/VANS" as A
+end box
+A -> A : x
+@enduml
+@startuml l_three_long
+box "A rather long box title that is wider than the heads inside it, really"
+participant "Modtager MSH + AP/VANS" as A
+participant "Modtager MSH + AP/VANS" as B
+participant "Modtager MSH + AP/VANS" as C
+end box
+A -> C : x
+@enduml

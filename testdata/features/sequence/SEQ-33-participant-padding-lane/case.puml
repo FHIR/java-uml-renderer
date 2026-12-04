@@ -1,0 +1,67 @@
+@startuml a_base
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml b_pad20
+skinparam ParticipantPadding 20
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml c_pad40
+skinparam ParticipantPadding 40
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml d_pad40_longlabel
+skinparam ParticipantPadding 40
+participant A
+participant B
+A -> B : a considerably longer label for the message
+@enduml
+@startuml e_fs20
+skinparam ParticipantFontSize 20
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml f_fs20_long
+skinparam ParticipantFontSize 20
+participant "Alpha long name" as A
+participant "Beta"  as B
+A -> B : hello
+@enduml
+@startuml g_two_line_names
+participant "Alpha long\nname here" as A
+participant "Beta\ntwo" as B
+A -> B : hello
+@enduml
+@startuml h_pad40_three
+skinparam ParticipantPadding 40
+participant A
+participant B
+participant C
+A -> B : hello
+B -> C : x
+@enduml
+@startuml i_pad_neg_self
+skinparam ParticipantPadding 30
+participant A
+participant B
+A -> A : self
+@enduml
+@startuml j_theme
+!theme plain
+participant A
+participant B
+A -> B : hello
+@enduml
+@startuml k_theme_pad
+!theme plain
+skinparam ParticipantPadding 30
+participant A
+participant B
+A -> B : hello
+@enduml

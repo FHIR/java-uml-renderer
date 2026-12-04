@@ -1,0 +1,32 @@
+@startuml a_actor_last_2line
+participant A
+actor "Modtager EUA\n(OIOXML)" as R
+A -> R : hello there
+@enduml
+@startuml b_actor_last_1line
+participant A
+actor "Modtager EUA" as R
+A -> R : hello there
+@enduml
+@startuml c_part_last_2line
+participant A
+participant "Modtager EUA\n(OIOXML)" as R
+A -> R : hello there
+@enduml
+@startuml d_actor_first_2line
+actor "Modtager EUA\n(OIOXML)" as R
+participant A
+R -> A : hello there
+@enduml
+@startuml e_actor_mid_2line
+participant A
+actor "Modtager EUA\n(OIOXML)" as R
+participant B
+A -> R : hello there
+R -> B : hi
+@enduml
+@startuml f_actor_last_2line_wide
+participant A
+actor "Modtager EUA\n(OIOXML)" as R
+A -> R : a very long message label here to widen the lane
+@enduml

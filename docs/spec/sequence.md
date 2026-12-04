@@ -782,3 +782,154 @@ These replace or sharpen the matching statements above; the numbers are checked 
   moves to the next stop (this replaces the round 3 "trailing tab does not widen" rule; the corpus is unaffected). A
   multi-line `title`, `header`, `footer`, `caption` or `legend` block drops the leading whitespace its lines share, counted
   in characters, and then draws the remaining tabs (SEQ-07 k; a tab only on the first line does not move it).
+
+## 18. Round 8: why the sequence T2 files miss, and what the extents are (decision 1330)
+
+Evidence: oracle 1.2026.10, probes of this session in the folders listed in 18.9. All numbers are px at the default
+fonts. This section replaces nothing; it adds the missing frame, box and lane-extent rules and ranks the work.
+
+### 18.1 Grouping of the failing sequence files
+
+Of the 71 sequence files whose stored output differs from the oracle in canvas width, a lane, a frame, a note or a box
+(the vertical-only files are counted in 18.7), 17 have the same canvas width, 23 differ by 12 px or less and 31 by more.
+The big differences are almost always several of the causes below added up along one row of lanes. Causes, with the
+files each explains outright ("sure": the rule below reproduces every number of a probe that has the same shape) and
+the files that probably contain it ("candidates", not checked line by line):
+
+| Cause | Rule | Sure | Candidates |
+|---|---|---|---|
+| Frame right edge when a right note or note over is the widest thing in it | 18.2 | 4 (davinci-epdx and pdex `authorization-consent`, ex7, request-fulfiller-subscriptions) | 0 |
+| Frame edges and lanes for a `note over` across several lanes | 18.3 | 3 (the three cow `messaging-rest` files) | 5 to 8 (IUA ITI-71, imaging workflow, actor-sequence, ex2, overview, usecase2-processflow, payload-comparison) |
+| A delay that is wider than its frame | 18.4 | 3 (pharm-supply `usecase1`, `usecase-4-diagram`, `usecase-medicationschema-3`) | 0 |
+| Box width: title padding kept when lanes widen, notes widen boxes, actors at box ends | 18.5 | 7 (medcomdk k1, k3, k4, k6_, k7, k8, k9) | 5 to 7 (dicom-sr inheritance, uc_3, uc3b, uc5, Checklist-Epic, ITI.PCF usecase3, RIVO-Noord) |
+| Link text across lines in a head | 18.6 | 2 (hl7-eu `cooperation`, `cooperation2`) | 0 |
+| Numbered label under `sequenceMessageAlign center` | 18.8 | 1 (medcomdk `x`) | 0 |
+| Vertical only (same canvas width, rows differ) | 18.7 | 0 | 10 |
+| Several of the above on one diagram | | 0 | about 20 of the 31 big ones |
+
+Sure total: 20 files (the cow row is the shape of probes 3_4 and 2_4; the others match their probes to the pixel). Plus candidates: up to 20 more. The earlier triage tables that blamed autonumber for the
+cow-ig and davinci-epdx files were wrong: those are the frame causes.
+
+### 18.2 Frame right edge (checked in SEQ-19-group-note-right-extent a to l, SEQ-19-group-note-over-clamp)
+
+- A group (or any frame) whose widest content on the right is a note ends **36 right of the note's text end**; the
+  text end is the note left edge plus 6 plus the text width. Equivalently, left edge + text width + 42.
+  Each outer frame adds 25 (b: 396.042, nested c: 440.042, the notes having moved 19 right).
+- This holds for `note right of` the last lane (a, b, g, l), `note over` the last lane (d), and `note over` all lanes
+  (clamp b, c, d: 762.41 with a 686.41 text). It does not depend on an activation bar (g), a self message (l), or the
+  lines of the note (f).
+- A `note right of` the first lane puts the note 5 right of the lifeline; the frame then ends where the 36 rule says
+  (e). A `note left of` a lane puts the note's right edge 5 left of the lifeline and moves the lanes right so the
+  note starts at 34 (i: right edge 339 against the lifeline 344.216; j the same for the middle lane).
+- The canvas ends **41.17 right of the note's right edge** when a frame encloses the note (a, b, c, d); 15.3 without a
+  frame (h). The canvas is not derived from the frame edge: 19.96 past it in b, 19.27 in a.
+- A `note over` wider than the lane span is centred on the span; the lanes move right until the note's left edge is
+  15 (no frame) or 34 (frame at 13, nested: 53 with the outer at 13 and the inner at 32), see clamp a to e. In a frame
+  the note left edge is therefore 21 right of the frame left edge, and 21.4 short of its right edge.
+
+### 18.3 `note over` across several lanes inside a frame (SEQ-19-group-note-over-heads, 15 probes)
+
+Six lanes P1 to P6 (names of different widths), one message `Pi -> Pj`, then `note over Pi, Pj : s` inside a group.
+The note is a short text, so its width comes from the lanes it spans (122 for P1 and P2, 163 for P1 to P3, 351 for P1
+to P4, and so on), centred on the lane span (to 0.3 px).
+
+- Frame left. Let `hl` be the left head edge of the leftmost spanned lane. If the note's left edge is at or right of
+  `hl`, the frame starts at `hl - 16` (never left of 13). If the note starts left of `hl`, the frame starts 9 right of
+  the lifeline before that lane (3_4: 96.655 + 9 = 105.655; 2_4: 25.295 + 9 = 34.295), or at 13 when it is the first
+  lane (1_2, 1_4).
+- Frame right. The right head edge of the rightmost spanned lane plus 16 (1_2: 172.103 + 16 = 188.103; 3_4; 4_5).
+  Cases where the note reaches farther right than that (2_6: 5.7 past; 4_6: 27.0 past) give 485.835 and 508.27: in
+  4_6 the frame is 11.5 right of the note, in the 686-wide note of 18.2 it is 21.4 right. **Open:** the rule that
+  separates these (the data are in the folder).
+- Lanes move right when a note over the first lanes would cross the clamp: the note left edge is 19 in 1_4 and 34
+  in 1_3, against 29.6 in 1_6, where the head of P1 is at 29. **Open:** what decides 19 and 34.
+- A lane to the right of the note moves with the note's extent (4_5: P6 at 468.549, against 445.786 in the others).
+
+### 18.4 A delay inside a frame (SEQ-25-delay-in-frame a to j)
+
+- A delay without text changes nothing (a, i identical frames). A short text (b) changes nothing.
+- A delay text wider than the frame's natural width makes the frame cover `text width + 2 x 19.48`, centred on the
+  midpoint of the leftmost and rightmost lifelines of the diagram, not on the frame's own lanes (c: text 235.952,
+  frame 78.76 to 353.67, lifeline midpoint 216.214; the text starts 98.238).
+- Nesting keeps the usual +19 / -25 (g: 159.62 to 299.45 around 178.62 to 274.45). The `alt`/`else` (h) and
+  self-message (j) probes are stored; their frames (178.62 to 307.31; 189.84 to 285.49) are **not** explained yet.
+- The group label (`g`) moves with the frame's left edge (c: 93.757, against 193.624 when it is not widened).
+
+### 18.5 Boxes (SEQ-27-box-lane-extent a to k, SEQ-27-box-title-span a to l, SEQ-27-box-actor-ends a to k)
+
+- Default box: heads span plus 4.3 each side (88.316 = 80.32 + 8), centred on the heads. A longer message label into
+  or out of the box moves the lanes but not the box width (a, c).
+- Long title: the extra width is computed once, from the **natural** lane span, and added to the actual span:
+  width = actual head span + (title width - natural span). Examples: h (no label) 444.07 for a span of 79.72; g (label
+  into the first lane, span unchanged) 444.07; i (inner label widening the span from 79.72 to 320.34) 684.697 =
+  320.34 + 364.36, where 364.36 = 444.07 - 79.72. The box stays centred on the heads' span (g, h, i).
+- A note inside the box widens it: right edge = the note's right edge + 9.75 (e: 473.99 / 483.738; k: 651.87 /
+  661.615), left edge = the note's left edge - 9.0 (f: 47.76 / 38.764). The box is not clamped right of 16.
+- An actor at either end of a box is measured from its name text, not its head: the box edge lies 4 beyond the name's
+  half width (actor-ends a: lifeline 104.695 + 51.036 + 4 = 159.731; b: lifeline 71.036 - 51.036 - 4 = 16). One or two
+  lines of name give the same edges (a = c, b = d); the left edge is never left of 16.
+- Actor-last lanes outside a box (SEQ-02-actor-last-names): the actor lifeline is 113.489 right of 21.83 with `hello
+  there` and the canvas ends the name's half width plus 10 right of it (175); two-line names do not change the lane
+  (a = b); a plain participant with the same two-line name is 3 wider (c: 179).
+
+### 18.6 Links across lines in a head (SEQ-38-link-multiline-blanks a to g)
+
+A `[[url text]]` whose text has several lines is **left aligned** in the head, and the blanks at the start of a
+continuation line count 4.43 each (text x 34.719 = 17 + 4 x 4.43 in b). The same text without the link is centred with
+its blanks measured (a: 44.986; centring width = text + 4 x 4.43). Without leading blanks a link continuation line also
+starts at the head's text left (c).
+
+### 18.7 Vertical only differences and the rest
+
+Ten files have the same canvas width and lanes and differ only in rows (channel-websocket, image17, first-contact,
+registration, 3_02_write_tcu second image, workflows, overview-getting-data, overview-task-negotiation, ex6 order flips,
+smart-anc `ref over`). They were not probed in this session and none of the probes above moves a row, so no file of this group is counted in
+18.1 as repaired by any fix of 18.10.
+
+### 18.8 Numbers, `sequenceMessageAlign` and the participant skinparams (SEQ-17-autonumber-lane-width, SEQ-33-participant-padding-lane)
+
+- `autonumber` widens the label by the bold number plus 4: 12.575 for `1`, 21.151 for `10` (lane gap 229.918 plain, 242.493
+  with `1`, 251.069 with `10`; reversed and self messages the same).
+- `sequenceMessageAlign center`: the label of an unnumbered message moves 5 right of its left-aligned place when the
+  lane gap was set by the label (d: 33.83 against 28.83); numbered, the number moves with it (c: 33.83 and 46.405).
+  `x.plantuml` still differs by 2.5 in the label and 5 in the arrow end on the actor lane (**open**).
+- `skinparam ParticipantPadding N` is the banner of section 1 in every combination, with or without `!theme`
+  (SEQ-33-participant-padding-lane b, c, d, h, i, k: canvas 404).
+- `skinparam ParticipantFontSize 20`: head width = text + 14, head height 37.555 (14 px: 30.488); the lane gaps are
+  unchanged when a label sets them (e: 54.81 both).
+- Two-line names: head width = the wider line + 14, height 46.977, the second line centred (g).
+- `!theme plain`: head x 20 (not 10), y 15, head width = text + 10, height 27.015, Verdana, the lane gap rule unchanged
+  (label + 24, j: 54.996), canvas ends 20 right of the last head and 15 below the footer (+1 rounded up).
+
+### 18.9 Case folders of this round
+
+| Feature | Folder | Images |
+|---|---|---|
+| SEQ-19 | `SEQ-19-group-note-over-clamp` | a-e |
+| SEQ-19 | `SEQ-19-group-note-right-extent` | a-l |
+| SEQ-19 | `SEQ-19-group-note-over-heads` | o_over_1_2 to o_over_5_6 (15) |
+| SEQ-25 | `SEQ-25-delay-in-frame` | a-j |
+| SEQ-27 | `SEQ-27-box-lane-extent` | a-k |
+| SEQ-27 | `SEQ-27-box-title-span` | a-l |
+| SEQ-27 | `SEQ-27-box-actor-ends` | a-k |
+| SEQ-02 | `SEQ-02-actor-last-names` | a-f |
+| SEQ-17 | `SEQ-17-autonumber-lane-width` | a-h |
+| SEQ-33 | `SEQ-33-participant-padding-lane` | a-k |
+| SEQ-38 | `SEQ-38-link-multiline-blanks` | a-g |
+
+### 18.10 Ranked fix list for an implementation session
+
+| # | Fix | Files repaired (sure / with candidates) | Where |
+|---|---|---|---|
+| 1 | Box width: padding from the natural span, note widening (+9.75 / -9.0), actor name edges (18.5) | 7 / 12 to 14 | `SequenceLayout` box pass |
+| 2 | Frame left and right for `note over` several lanes (18.3, finish the two open cases first) | 3 / 8 to 11 | frame pass, lane pass |
+| 3 | Frame right = note text end + 36 (+25 per level), canvas 41.17 after a framed note (18.2) | 4 / 4 | frame pass, canvas |
+| 4 | Delay wider than the frame (18.4) | 3 / 3 | frame pass |
+| 5 | Left aligned multi-line links with 4.43 blanks (18.6) | 2 / 2 | text layer for heads |
+| 6 | `x.plantuml` (18.8) | 1 / 1 | label x |
+
+Reaching the bar. The bar needs 855 of 900 rule-based files and the count now is about 810: 45 more. The six fixes repair
+20 files for certain and about 30 to 35 if the candidates are the same causes. That leaves the bar within reach only
+when nearly every candidate falls (about 840 to 845 is the likely result), and the last 10 to 15 files must come from
+the vertical group (18.7), which this session did not specify, and from the SEQ-19 f and g font-size offset, which was
+not probed either. On the evidence here, 95 percent from the sequence family alone is **not** assured; plan for 835 to 845.

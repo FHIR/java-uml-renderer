@@ -1,0 +1,35 @@
+@startuml a_plain_blanks
+participant "Information\n    Model" as A
+participant B
+A -> B : x
+@enduml
+@startuml b_link_blanks
+participant "[[x.html Information\n    Model]]" as A
+participant B
+A -> B : x
+@enduml
+@startuml c_link_noblanks
+participant "[[x.html Information\nModel]]" as A
+participant B
+A -> B : x
+@enduml
+@startuml d_collections_link_blanks
+collections "WP2\nDeliverable:\n[[informationmodel.html Information\n    Model]]" as A
+participant B
+A -> B : x
+@enduml
+@startuml e_collections_plain_blanks
+collections "WP2\nDeliverable:\nInformation\n    Model" as A
+participant B
+A -> B : x
+@enduml
+@startuml f_link_three_lines
+participant "[[g.html Glossary\n     of\n  Terms]]" as A
+participant B
+A -> B : x
+@enduml
+@startuml g_plain_three_lines
+participant "Glossary\n     of\n  Terms" as A
+participant B
+A -> B : x
+@enduml

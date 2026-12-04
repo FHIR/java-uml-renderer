@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "8d34b82568746a6cc8b6bb725aba726cba9496b2dee6c95a1793c9cc13049e00",
+  "expanded_sha256": "06eb68f65c7d7ebd821f3db94f3adf9ae7c8c172465a171bcdeea1b81a0f0806",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_in_label_long.svg",
+      "bytes": 4555,
+      "sha256": "46c9f7374af69473a1dabd40181f45f6bbe46b34cbdfcc8f5540f63f5cb5f062"
+    },
+    {
+      "name": "b_in_label_into_second.svg",
+      "bytes": 4558,
+      "sha256": "dc0f0b6a1026f09cd6385cdb02cec02cbd0f882c39d13fcace0f65474353c6c3"
+    },
+    {
+      "name": "c_out_label_long.svg",
+      "bytes": 4566,
+      "sha256": "4f21c78fe315dbb336076b419a48d4ace3c119f78bf2bad7a33f6acd6f4595dd"
+    },
+    {
+      "name": "d_inner_label_long.svg",
+      "bytes": 3125,
+      "sha256": "6c2a2cfd093ca9291b93098017842932b9278cdfa5b85f56e4db7b4422dd4095"
+    },
+    {
+      "name": "e_note_right_wide.svg",
+      "bytes": 4942,
+      "sha256": "23232986dbabd9af87e6a92a28d9bb6ffbe02e9e068ed91ae340a587c6648004"
+    },
+    {
+      "name": "f_note_left_wide.svg",
+      "bytes": 4949,
+      "sha256": "dc5512bf3bd709b80ca4931e4c8a4b8dc30e5b210558ef40ad8f01f348a10c86"
+    },
+    {
+      "name": "g_long_title_in_label.svg",
+      "bytes": 4622,
+      "sha256": "4b9106cfe3c92436db4d3fd72803f5a74a0edf2a8b162079a7101adfdb3f4b9a"
+    },
+    {
+      "name": "h_long_title_no_label.svg",
+      "bytes": 4558,
+      "sha256": "bb80377d620b32d3625615dd91e45076ea76ebe5336c2d787ad042d9336fe377"
+    },
+    {
+      "name": "i_long_title_inner_label.svg",
+      "bytes": 4598,
+      "sha256": "d638448ab6fe2e7f3f22aca949e67f5f552480b690eb70aa02e5aae67dca9f47"
+    },
+    {
+      "name": "j_long_title_out_label.svg",
+      "bytes": 4655,
+      "sha256": "1aad9d440fa3afd5aa77b385a386aa4f99eef6cdeaae4d564ce381d2556eb248"
+    },
+    {
+      "name": "k_long_title_note_right.svg",
+      "bytes": 5046,
+      "sha256": "8a8bf7d73a2b9111f00d37adb84e2a6a3120278ea6e3b27e20798f4aaec3c2ed"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f3bbccd1b65fa4db15428060996d6ffa5bec3b177a0ba7fbbbd42a288c164220",
+  "expanded_sha256": "1f70dda25035693090a704f1a76b56c6e2daa17977d7703fe503195f0a8e2aa9",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a_actor_last_2line.svg",
+      "bytes": 3623,
+      "sha256": "0ebb8f674665e22cad5d8dfabad089e16900adbc276bdf9541fdfa890a8bd6d9"
+    },
+    {
+      "name": "b_actor_first_2line.svg",
+      "bytes": 3634,
+      "sha256": "10a0f976d1f273b598b53cf69534f20c1c9cbeed3c247bad7c0e7d9e2ab0182d"
+    },
+    {
+      "name": "c_actor_last_1line.svg",
+      "bytes": 3447,
+      "sha256": "0abd6b90bb0567859d65702473b811031082eaeba48528c073c684eec45e9858"
+    },
+    {
+      "name": "d_actor_first_1line.svg",
+      "bytes": 3454,
+      "sha256": "a9061a8bd11d3ecbd99d2ef42bdd35f1dccc5b7b2c4ac3313212b9c51fcbdaa0"
+    },
+    {
+      "name": "e_actor_only.svg",
+      "bytes": 2811,
+      "sha256": "ba95fb08cd06a302a1e92ed1d2ddc2a1635e5b877ff77ff015e5659424a8f0e8"
+    },
+    {
+      "name": "f_actor_both_ends.svg",
+      "bytes": 5249,
+      "sha256": "fa66b2edbedcc3be752ff467689a956fa03979c045ca174f7987c13d792a8422"
+    },
+    {
+      "name": "g_actor_last_short.svg",
+      "bytes": 3355,
+      "sha256": "b478632d4bdb1529ef88490de419d089e74d98fd20845aebd0ffaa3bd10f266e"
+    },
+    {
+      "name": "h_actor_nobox_first.svg",
+      "bytes": 3406,
+      "sha256": "e2ea5506212efe0b1100a1c9d9cb179d2c29c412c5c66e37c4c82a60b69d376c"
+    },
+    {
+      "name": "i_actor_nobox_last.svg",
+      "bytes": 3385,
+      "sha256": "600bed60139d106a880d9efc8a96025edf894c1338c29a0e94d191cd4ca8cc72"
+    },
+    {
+      "name": "j_actor_in_box_mid.svg",
+      "bytes": 4651,
+      "sha256": "96f92b842d3a6f176fea028ec88f815eb772014c3926b23aac25ea3da5d68bb7"
+    },
+    {
+      "name": "k_actor_strictuml.svg",
+      "bytes": 2674,
+      "sha256": "4cfff61eeabe7856977d8624395e4162b8102ab357d330f6295ecad0536eb3c8"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.94
+}

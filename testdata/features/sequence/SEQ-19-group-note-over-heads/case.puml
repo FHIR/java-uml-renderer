@@ -1,0 +1,180 @@
+@startuml o_over_1_2
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P1 -> P2 : m
+note over P1, P2 : s
+end
+@enduml
+@startuml o_over_1_3
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P1 -> P2 : m
+note over P1, P3 : s
+end
+@enduml
+@startuml o_over_1_4
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P1 -> P2 : m
+note over P1, P4 : s
+end
+@enduml
+@startuml o_over_1_5
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P1 -> P2 : m
+note over P1, P5 : s
+end
+@enduml
+@startuml o_over_1_6
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P1 -> P2 : m
+note over P1, P6 : s
+end
+@enduml
+@startuml o_over_2_3
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P2 -> P3 : m
+note over P2, P3 : s
+end
+@enduml
+@startuml o_over_2_4
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P2 -> P3 : m
+note over P2, P4 : s
+end
+@enduml
+@startuml o_over_2_5
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P2 -> P3 : m
+note over P2, P5 : s
+end
+@enduml
+@startuml o_over_2_6
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P2 -> P3 : m
+note over P2, P6 : s
+end
+@enduml
+@startuml o_over_3_4
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P3 -> P4 : m
+note over P3, P4 : s
+end
+@enduml
+@startuml o_over_3_5
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P3 -> P4 : m
+note over P3, P5 : s
+end
+@enduml
+@startuml o_over_3_6
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P3 -> P4 : m
+note over P3, P6 : s
+end
+@enduml
+@startuml o_over_4_5
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P4 -> P5 : m
+note over P4, P5 : s
+end
+@enduml
+@startuml o_over_4_6
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P4 -> P5 : m
+note over P4, P6 : s
+end
+@enduml
+@startuml o_over_5_6
+participant "P1" as P1
+participant "Second one" as P2
+participant "P3" as P3
+participant "Fourth participant name" as P4
+participant "P5" as P5
+participant "Sixth" as P6
+group g0
+P5 -> P6 : m
+note over P5, P6 : s
+end
+@enduml

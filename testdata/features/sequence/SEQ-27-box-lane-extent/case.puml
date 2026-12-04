@@ -1,0 +1,100 @@
+@startuml a_in_label_long
+participant X
+box "Title"
+participant A
+participant B
+end box
+X -> A : a long label for the incoming message here
+A -> B : short
+@enduml
+@startuml b_in_label_into_second
+participant X
+box "Title"
+participant A
+participant B
+end box
+X -> B : a long label for the incoming message here
+A -> B : short
+@enduml
+@startuml c_out_label_long
+box "Title"
+participant A
+participant B
+end box
+participant Y
+A -> B : short
+B -> Y : a long label for the outgoing message here
+@enduml
+@startuml d_inner_label_long
+box "Title"
+participant A
+participant B
+end box
+A -> B : a long label for the message inside the box
+@enduml
+@startuml e_note_right_wide
+box "Title"
+participant A
+participant B
+end box
+participant Y
+A -> B : short
+note right of B : a wide note on the right of the last participant in the box
+B -> Y : y
+@enduml
+@startuml f_note_left_wide
+participant X
+box "Title"
+participant A
+participant B
+end box
+X -> A : x
+note left of A : a wide note on the left of the first participant in the box
+A -> B : short
+@enduml
+@startuml g_long_title_in_label
+participant X
+box "A rather long box title that is wider than the heads inside"
+participant A
+participant B
+end box
+X -> A : a long label for the incoming message here
+A -> B : short
+@enduml
+@startuml h_long_title_no_label
+participant X
+box "A rather long box title that is wider than the heads inside"
+participant A
+participant B
+end box
+X -> A : x
+A -> B : short
+@enduml
+@startuml i_long_title_inner_label
+participant X
+box "A rather long box title that is wider than the heads inside"
+participant A
+participant B
+end box
+X -> A : x
+A -> B : a long label for the message inside the box
+@enduml
+@startuml j_long_title_out_label
+box "A rather long box title that is wider than the heads inside"
+participant A
+participant B
+end box
+participant Y
+A -> B : short
+B -> Y : a long label for the outgoing message here
+@enduml
+@startuml k_long_title_note_right
+box "A rather long box title that is wider than the heads inside"
+participant A
+participant B
+end box
+participant Y
+A -> B : short
+note right of B : a wide note on the right of the last participant in the box
+B -> Y : y
+@enduml

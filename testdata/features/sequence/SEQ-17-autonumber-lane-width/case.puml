@@ -1,0 +1,49 @@
+@startuml a_plain
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml b_auto
+autonumber
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml c_auto_center
+autonumber
+skinparam sequenceMessageAlign center
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml d_center
+skinparam sequenceMessageAlign center
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml e_auto10
+autonumber 10
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml f_auto_right
+autonumber
+skinparam sequenceMessageAlign right
+participant A
+participant B
+A -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml g_auto_self
+autonumber
+participant A
+participant B
+B -> B : Henter OIOXML i lokal postkasse
+@enduml
+@startuml h_auto_rev
+autonumber
+participant A
+participant B
+B -> A : Henter OIOXML i lokal postkasse
+@enduml
