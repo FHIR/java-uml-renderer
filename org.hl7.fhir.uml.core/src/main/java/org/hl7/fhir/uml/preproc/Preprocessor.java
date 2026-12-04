@@ -148,6 +148,11 @@ public final class Preprocessor {
     } catch (RuntimeException e) {
       run.issues.add(Issue.error(diagramFile, 0, "Internal error while preprocessing: " + e));
     }
+    if (run.unsupportedLibrary != null) {
+      // reported after the errors found past it (decision 1332): the reference tool has the library, so its first
+      // error is the later one
+      run.issues.add(run.unsupportedLibrary);
+    }
     return new PreprocessResult(block, run.out, run.pragmas, run.issues);
   }
 
@@ -224,6 +229,8 @@ public final class Preprocessor {
     final Map<String, List<Macro>> procedures = new HashMap<>();
     final Map<String, List<Macro>> functions = new HashMap<>();
     final Set<String> libraryFiles = new HashSet<>();
+    /** The first include of a library we do not bundle but the reference tool has: it expands to nothing. */
+    Issue unsupportedLibrary;
     Frame frame;
     int callDepth;
     int expressionDepth;
@@ -850,6 +857,13 @@ public final class Preprocessor {
       }
       if (res == null || (!res.isFound() && !res.isRefused())) {
         throw fail(at, "Cannot include " + target + ": no such file");
+      }
+      if (res.isRefused() && library && StandardLibrary.isUnsupportedLibrary(target)) {
+        if (unsupportedLibrary == null) {
+          unsupportedLibrary = at.report(Issue.Severity.ERROR, diagramFile,
+              "Cannot include " + target + ": " + res.refusal());
+        }
+        return;
       }
       if (res.isRefused()) {
         throw fail(at, "Cannot include " + target + ": " + res.refusal());

@@ -50,6 +50,19 @@ public final class SkinparamReader {
   private static final Pattern STATEMENT = Pattern.compile("^\\s*skinparam\\s+(.*?)\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern SCOPED = Pattern.compile("^(.*?)<<\\s*(.*?)\\s*>>$");
 
+  private static final Pattern NAME_ONLY = Pattern.compile("^skinparam\\s+[^\\s{}]+$", Pattern.CASE_INSENSITIVE);
+
+  /**
+   * True for a flat {@code skinparam} statement that names a parameter or a group and nothing else
+   * ({@code skinparam handwritten}). The reference tool rejects such a line in every diagram family, at its own
+   * line (decision 1332); a block opener (a trailing {@code {}) and a name with a value are not this.
+   *
+   * @param statement the statement, one line
+   */
+  public static boolean isNameOnly(String statement) {
+    return NAME_ONLY.matcher(statement.strip()).matches();
+  }
+
   private final SkinparamStore target;
   private final List<StyleWarning> warnings = new ArrayList<>();
   private final Set<String> unknown = new LinkedHashSet<>();

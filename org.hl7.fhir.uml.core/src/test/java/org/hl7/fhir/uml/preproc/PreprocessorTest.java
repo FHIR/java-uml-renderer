@@ -120,6 +120,23 @@ class PreprocessorTest {
         firstError(run("!include <C4/C4_Container>")));
   }
 
+  /** The oracle has the C4 library, so what it reports after a C4 include is the later error (decision 1332). */
+  @Test
+  void unsupportedLibraryErrorComesAfterLaterPreprocessorErrors() {
+    PreprocessResult r = run("!include <C4/C4_Container>\n!include https://example.org/a.puml");
+    assertEquals(2, r.issues().size());
+    assertEquals(3, r.issues().get(0).line());
+    assertEquals(2, r.issues().get(1).line());
+    PreprocessResult only = run("!include <C4/C4_Container>\n!include <C4/C4_Context>\na");
+    assertEquals(1, only.issues().size());
+    assertEquals(2, only.issues().get(0).line());
+    assertEquals("Cannot include <C4/C4_Container>: standard library \"C4\" is not supported",
+        firstError(only));
+    // an unknown library is an error where it is written
+    PreprocessResult unknown = run("!include <nope/x>\n!include https://example.org/a.puml");
+    assertEquals(2, unknown.issues().get(0).line());
+  }
+
   @Test
   void missingAndRefusedFiles() {
     IncludeResolver res = files(Map.of());

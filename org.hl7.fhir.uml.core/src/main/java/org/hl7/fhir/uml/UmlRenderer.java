@@ -183,6 +183,11 @@ public final class UmlRenderer {
     }
   }
 
+  /** The block kinds the reference tool's public documentation lists (plantuml.com); anything else is unknown. */
+  private static final java.util.Set<String> KNOWN_KINDS = java.util.Set.of("uml", "salt", "gantt", "mindmap", "wbs",
+      "json", "yaml", "ditaa", "dot", "latex", "math", "ebnf", "regex", "files", "chronology", "board", "git", "flow",
+      "wire", "chen", "eer", "creole", "hcl", "nwdiag", "jcckit", "def", "project", "network");
+
   private void renderParsed(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
     if (block.kind().equals("json") || block.kind().equals("yaml")) {
@@ -194,6 +199,11 @@ public final class UmlRenderer {
       return;
     }
     if (!block.kind().equals("uml")) {
+      if (!KNOWN_KINDS.contains(block.kind())) {
+        // a kind that no PlantUML diagram has fails the whole run without a line (docs/spec/errors.md section 3)
+        issues.add(Issue.error(block.file(), 0, "Unknown diagram type '@start" + block.kind() + "'"));
+        return;
+      }
       issues.add(Issue.error(block.file(), block.startLine(),
           "The diagram type '@start" + block.kind() + "' is not yet supported"));
       return;

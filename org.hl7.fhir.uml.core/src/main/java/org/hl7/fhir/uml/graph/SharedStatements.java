@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.source.SourceLine;
+import org.hl7.fhir.uml.style.SkinparamReader;
 
 /**
  * Reads the statements every graph-family diagram shares: furniture (title, header, footer, caption, legend),
@@ -100,6 +101,9 @@ public final class SharedStatements {
         return true;
       }
       case "skinparam" -> {
+        if (SkinparamReader.isNameOnly(t)) {
+          throw GraphFail.syntax(sl);
+        }
         if (t.endsWith("{")) {
           block("skinparam", t, sl, cur, "^}$");
         } else {

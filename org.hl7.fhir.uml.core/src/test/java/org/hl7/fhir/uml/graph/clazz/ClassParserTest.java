@@ -180,10 +180,18 @@ class ClassParserTest {
 
   @Test
   void bodyOnNextLineAndOneLine() {
-    ClassDiagram d = ok("class A", "{", "+x : int", "}", "class B {}", "class C { +y }");
+    ClassDiagram d = ok("class A", "{", "+x : int", "}", "class B {}");
     assertEquals(1, entity(d, "A").members().size());
     assertTrue(entity(d, "B").hasBody());
-    assertEquals("+y", entity(d, "C").members().get(0).text());
+  }
+
+  /** The oracle rejects a body written on the opening line, and one never closed, at the opening line (decision 1332). */
+  @Test
+  void bodyOnTheOpeningLineOrNeverClosedIsAnErrorAtTheOpeningLine() {
+    errorAt(2, "class A", "class C { +y }");
+    errorAt(1, "class A {", "+x");
+    errorAt(4, "class A {", "}", "class B", "enum E {", "A");
+    ok("package p {", "class A", "}", "package q {", "class B");
   }
 
   @Test

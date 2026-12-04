@@ -40,6 +40,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
@@ -321,6 +322,10 @@ public final class DescriptionParser {
         frames.poll(); // a closing brace with nothing open is ignored
         return;
       }
+      if (t.startsWith("(") && !t.startsWith("()") && !parenBalanced(t, 0)) {
+        // an unclosed use-case form can start no statement of any family: an error here, before a family is decided
+        throw new Fail("Syntax Error?", sl, false);
+      }
       String lw = t.toLowerCase(Locale.ROOT);
       Matcher wm = WORD.matcher(lw);
       String word = wm.find() ? wm.group(1) : "";
@@ -443,6 +448,9 @@ public final class DescriptionParser {
         case "skinparam" -> {
           if (lw.length() > 9 && !Character.isWhitespace(lw.charAt(9))) {
             return false;
+          }
+          if (SkinparamReader.isNameOnly(t)) {
+            throw new Fail("Syntax Error?", sl, false);
           }
           if (t.endsWith("{")) {
             block("skinparam", t, sl, "^}$");
@@ -608,6 +616,9 @@ public final class DescriptionParser {
         return q <= p + 1 ? null : new Tok(t.substring(p + 1, q), Form.BRACKET, q + 1);
       }
       if (c == '(' && !t.startsWith("()", p)) {
+        if (!parenBalanced(t, p)) {
+          return null;
+        }
         int q = t.indexOf(')', p + 1);
         return q <= p + 1 ? null : new Tok(t.substring(p + 1, q), Form.PAREN, q + 1);
       }
@@ -618,6 +629,20 @@ public final class DescriptionParser {
       Matcher m = NAME_AT.matcher(t);
       m.region(p, t.length());
       return m.lookingAt() ? new Tok(m.group(), Form.NAME, m.end()) : null;
+    }
+
+    /** True when the {@code (} at {@code p} is closed by a {@code )} counting nested pairs (decision 1332). */
+    private static boolean parenBalanced(String t, int p) {
+      int depth = 0;
+      for (int k = p; k < t.length(); k++) {
+        char c = t.charAt(k);
+        if (c == '(') {
+          depth++;
+        } else if (c == ')' && --depth == 0) {
+          return true;
+        }
+      }
+      return false;
     }
 
     private static int skipBlank(String t, int p) {

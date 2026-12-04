@@ -43,6 +43,16 @@ class SkinparamReaderTest {
   }
 
   @Test
+  void aStatementWithOnlyANameIsNameOnly() {
+    assertTrue(SkinparamReader.isNameOnly("skinparam handwritten"));
+    assertTrue(SkinparamReader.isNameOnly("  SKINPARAM sequence "));
+    assertFalse(SkinparamReader.isNameOnly("skinparam"));
+    assertFalse(SkinparamReader.isNameOnly("skinparam sequence {"));
+    assertFalse(SkinparamReader.isNameOnly("skinparam sequence{"));
+    assertFalse(SkinparamReader.isNameOnly("skinparam handwritten true"));
+  }
+
+  @Test
   void flatForm() {
     SkinparamStore s = new SkinparamStore();
     SkinparamReader r = read(s, "skinparam classBackgroundColor #ABCDEF", "SKINPARAM defaultFontName \"Arial\"");

@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.Themes;
 
 /**
@@ -378,6 +379,9 @@ public final class ActivityParser {
           return blockDirective(t, sl, word);
         }
         case "skinparam" -> {
+          if (SkinparamReader.isNameOnly(t)) {
+            throw syntax();
+          }
           directives.add(sl);
           if (t.endsWith("{") || l.equals("skinparam")) {
             while (i < lines.size()) {

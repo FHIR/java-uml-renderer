@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
@@ -1332,7 +1333,7 @@ public final class SequenceParser {
     }
 
     private void skinparam(String r, SourceLine sl) {
-      if (r.isEmpty()) {
+      if (r.isEmpty() || SkinparamReader.isNameOnly("skinparam " + r)) {
         throw Fail.syntax();
       }
       int open = r.indexOf('{');

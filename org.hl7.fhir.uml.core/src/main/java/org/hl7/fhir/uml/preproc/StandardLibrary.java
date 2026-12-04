@@ -67,6 +67,20 @@ final class StandardLibrary {
   }
 
   /**
+   * True if the target names a library the reference tool ships and we do not bundle (so a diagram written for it
+   * may be fine there): the include is reported, but after the errors the rest of the block would give.
+   */
+  static boolean isUnsupportedLibrary(String target) {
+    String t = target.strip();
+    int slash = t.indexOf('/');
+    if (!isLibraryTarget(t) || slash < 2) {
+      return false;
+    }
+    String lib = t.substring(1, slash).toLowerCase(Locale.ROOT);
+    return RECOGNISED.contains(lib) && !BUNDLED.contains(lib);
+  }
+
+  /**
    * Finds the file a library include names. {@code includingFile} is the name of a standard library file the caller
    * knows to be one (an earlier result of this method), or null for any other file; it matters only for a relative
    * target, which is looked up in the same library.

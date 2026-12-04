@@ -82,6 +82,27 @@ class UmlRendererTest {
     assertEquals("diagram.svg", r.images().get(0).name());
   }
 
+  /** The line of the first error, as the oracle reports it (docs/spec/errors.md, decision 1332). */
+  private static int errorLine(String source) {
+    return render(source).issues().stream().filter(Issue::isError).findFirst().orElseThrow().line();
+  }
+
+  @Test
+  void errorsAreReportedAtTheOraclesLine() {
+    assertEquals(2, errorLine("@startuml\nclass A {\n+x\n@enduml\n"));
+    assertEquals(2, errorLine("@startuml\nclass A { +x }\nclass B\n@enduml\n"));
+    assertEquals(2, errorLine("@startuml\nskinparam handwritten\na -> b\n@enduml\n"));
+    assertEquals(2, errorLine("@startuml\nskinparam shadowing\nclass A\n@enduml\n"));
+    assertEquals(3, errorLine("@startuml\nusecase U\n(A -> (B)\n@enduml\n"));
+    assertEquals(2, errorLine("@startuml\n(A -> (B)\nclass C\n@enduml\n"));
+    assertEquals(3, errorLine("@startuml\n!include <C4/C4_Container>\n!include https://example.com/x.puml\n@enduml\n"));
+    assertEquals(0, errorLine("@startfoo\na\n@endfoo\n"));
+    // a start line inside an open block is ignored
+    assertFalse(render("@startuml\n@startuml\na -> b\n@enduml\n").hasErrors());
+    // an unclosed package is accepted
+    assertFalse(render("@startuml\npackage p {\nclass A\n@enduml\n").hasErrors());
+  }
+
   @Test
   void resultsAreImmutable() {
     RenderResult r = render(uml("A -> B"));

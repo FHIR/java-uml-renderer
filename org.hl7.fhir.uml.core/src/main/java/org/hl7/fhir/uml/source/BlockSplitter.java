@@ -40,7 +40,8 @@ import org.hl7.fhir.uml.Limits;
  * <li>A start line is {@code @start} plus a keyword, after optional white space. A block comment opener
  * {@code /'} before it is tolerated (two corpus files comment out the opening line yet still render).</li>
  * <li>A block ends at the first later line that starts with {@code @end}, whatever follows (a corpus file ends its
- * block with {@code @endum} and still renders). Further start lines inside an open block are ordinary content.</li>
+ * block with {@code @endum} and still renders). A further start line inside an open block is ignored (it is not
+ * content and does not open another block).</li>
  * <li>A block that is never closed produces nothing, and no issue: the publisher shows neither an image nor an
  * error for it.</li>
  * <li>Blocks are found before comments are interpreted, so a file whose blocks sit inside a block comment still
@@ -96,6 +97,9 @@ public final class BlockSplitter {
       } else if (isEnd(t)) {
         blocks.add(new SourceBlock(kind, name, file, startLine, i + 1, body));
         kind = null;
+      } else if (parseStart(t) != null) {
+        // a start line inside an open block is ignored (decision 1332)
+        continue;
       } else {
         body.add(new SourceLine(line, file, i + 1));
       }

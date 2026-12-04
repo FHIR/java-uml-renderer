@@ -188,7 +188,7 @@ public final class ObjectParser {
   }
 
   /** An open brace: {@code G} package, {@code B} node body, {@code T} together. */
-  private record Frame(char kind, String groupId, NB node, List<String> together) {
+  private record Frame(char kind, String groupId, NB node, List<String> together, SourceLine opened) {
   }
 
   /** What a declaration line carries after its keyword. */
@@ -258,9 +258,14 @@ public final class ObjectParser {
           throw new GraphFail(f.node().pendingMessage, f.node().pendingAt);
         }
       }
-      // an unclosed brace is tolerated, as by the oracle
+      // a package or other group left open is accepted; a body left open is an error at its opening line
       if (!objectDeclared) {
         return null;
+      }
+      for (Frame f : frames) {
+        if (f.kind() == 'B') {
+          throw GraphFail.syntax(f.opened());
+        }
       }
       List<ObjectNode> out = new ArrayList<>();
       for (NB n : nodes.values()) {
@@ -286,7 +291,7 @@ public final class ObjectParser {
       openable = null;
       if (t.equals("{") && wasOpenable != null) {
         wasOpenable.hasBody = true;
-        frames.push(new Frame('B', "", wasOpenable, null));
+        frames.push(new Frame('B', "", wasOpenable, null, sl));
         return;
       }
       String lw = t.toLowerCase(Locale.ROOT);
@@ -725,7 +730,7 @@ public final class ObjectParser {
         List<String> ids = new ArrayList<>();
         count();
         together.add(ids);
-        frames.push(new Frame('T', "", null, ids));
+        frames.push(new Frame('T', "", null, ids, sl));
         return true;
       }
       if (GROUP_WORDS.contains(w) && wordOnly) {
@@ -800,7 +805,7 @@ public final class ObjectParser {
         if (!in.isEmpty()) {
           addRow(e, in, sl);
         }
-        frames.push(new Frame('B', "", e, null));
+        frames.push(new Frame('B', "", e, null, sl));
       } else {
         openable = e;
       }
@@ -961,7 +966,7 @@ public final class ObjectParser {
         groups.put(id, g);
       }
       if (d.open) {
-        frames.push(new Frame('G', id, null, null));
+        frames.push(new Frame('G', id, null, null, sl));
         if (!d.inline.isEmpty()) {
           throw GraphFail.syntax(sl);
         }

@@ -59,11 +59,12 @@ class BlockSplitterTest {
   }
 
   @Test
-  void startInsideAnOpenBlockIsContent() {
+  void startInsideAnOpenBlockIsIgnored() {
     BlockSplitter.Result r = split("@startuml a\n@startuml b\nx\n@enduml\n@enduml");
     assertEquals(1, r.blocks().size());
     assertEquals("a", r.blocks().get(0).declaredName());
     assertEquals(4, r.blocks().get(0).endLine());
+    assertEquals(List.of(new SourceLine("x", "t.puml", 3)), r.blocks().get(0).lines());
   }
 
   @Test

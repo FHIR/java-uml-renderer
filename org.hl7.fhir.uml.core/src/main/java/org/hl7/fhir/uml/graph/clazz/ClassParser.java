@@ -43,6 +43,7 @@ import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
@@ -247,10 +248,15 @@ public final class ClassParser {
         }
         statement(t, sl);
       }
-      // an unclosed brace is tolerated, as by the oracle
       // a diagram of nothing but floating notes is a class diagram too (decision 1314)
       if (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty()) {
         return null;
+      }
+      // a package or other group left open is accepted; a body left open is an error at its opening line
+      for (Frame f : frames) {
+        if (f.kind == 'B') {
+          throw new Fail("Syntax Error?", f.opened, false);
+        }
       }
       List<Entity> es = new ArrayList<>();
       for (EB e : entities.values()) {
@@ -370,6 +376,9 @@ public final class ClassParser {
         case "skinparam" -> {
           if (!lw.startsWith("skinparam") || lw.length() > 9 && !Character.isWhitespace(lw.charAt(9))) {
             return false;
+          }
+          if (SkinparamReader.isNameOnly(t)) {
+            throw new Fail("Syntax Error?", sl, false);
           }
           if (t.endsWith("{")) {
             blockDirective("skinparam", t, sl, "^}$");
@@ -1130,15 +1139,9 @@ public final class ClassParser {
         if (in.equals("}")) {
           return true;
         }
-        if (in.endsWith("}") && !in.isEmpty()) {
-          String inner = in.substring(0, in.length() - 1).strip();
-          if (!inner.isEmpty()) {
-            addMember(e, inner, sl);
-          }
-          return true;
-        }
         if (!in.isEmpty()) {
-          addMember(e, in, sl);
+          // a body written on the opening line is not accepted (decision 1332)
+          throw new Fail("Syntax Error?", sl, false);
         }
         frames.push(new Frame('B', "", e, null, sl));
       } else {
