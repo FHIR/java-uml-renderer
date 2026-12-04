@@ -25,9 +25,9 @@ package org.hl7.fhir.uml.style;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 
 /**
  * A built-in theme: a named set of style values per diagram family and a scale factor. The values are data (the
@@ -59,14 +59,14 @@ public record Theme(String name, double scale, Map<Family, Map<String, String>> 
     Objects.requireNonNull(name, "name");
     EnumMap<Family, Map<String, String>> copy = new EnumMap<>(Family.class);
     for (Map.Entry<Family, Map<String, String>> e : layers.entrySet()) {
-      copy.put(e.getKey(), Collections.unmodifiableMap(new TreeMap<>(e.getValue())));
+      copy.put(e.getKey(), Collections.unmodifiableMap(new LinkedHashMap<>(e.getValue())));
     }
     layers = Collections.unmodifiableMap(copy);
   }
 
   /** The values a family takes: the {@link Family#ALL} ones, then the family's own on top. */
   public Map<String, String> values(Family family) {
-    Map<String, String> out = new TreeMap<>(layers.getOrDefault(Family.ALL, Map.of()));
+    Map<String, String> out = new LinkedHashMap<>(layers.getOrDefault(Family.ALL, Map.of()));
     if (family != Family.ALL) {
       out.putAll(layers.getOrDefault(family, Map.of()));
     }

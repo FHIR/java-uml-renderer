@@ -29,12 +29,12 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
-import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -138,7 +138,18 @@ public final class Themes {
 
   private static Theme load(String name) {
     String resource = "themes/" + name + ".properties";
-    Properties p = new Properties();
+    // the settings are applied in the order the file writes them: a later one can win over an earlier one that competes
+    // by position (spec/class.md 11.1), so the order a Properties table keeps (none) would not do
+    Map<String, String> ordered = new LinkedHashMap<>();
+    Properties p = new Properties() {
+      private static final long serialVersionUID = 1L;
+
+      @Override
+      public synchronized Object put(Object key, Object value) {
+        ordered.put((String) key, (String) value);
+        return super.put(key, value);
+      }
+    };
     try (InputStream in = Themes.class.getResourceAsStream(resource)) {
       if (in == null) {
         throw new IllegalStateException("missing resource " + resource);
@@ -151,8 +162,9 @@ public final class Themes {
     }
     double scale = 1;
     Map<Theme.Family, Map<String, String>> layers = new EnumMap<>(Theme.Family.class);
-    for (String key : p.stringPropertyNames()) {
-      String value = p.getProperty(key).strip();
+    for (Map.Entry<String, String> entry : ordered.entrySet()) {
+      String key = entry.getKey();
+      String value = entry.getValue().strip();
       if (key.equals("scale")) {
         scale = number(value);
         continue;
@@ -162,7 +174,7 @@ public final class Themes {
         throw new IllegalStateException(resource + ": key without a family: " + key);
       }
       Theme.Family family = Theme.Family.valueOf(key.substring(0, dot).toUpperCase(Locale.ROOT));
-      layers.computeIfAbsent(family, f -> new TreeMap<>()).put(key.substring(dot + 1), value);
+      layers.computeIfAbsent(family, f -> new LinkedHashMap<>()).put(key.substring(dot + 1), value);
     }
     return new Theme(name, scale, layers);
   }

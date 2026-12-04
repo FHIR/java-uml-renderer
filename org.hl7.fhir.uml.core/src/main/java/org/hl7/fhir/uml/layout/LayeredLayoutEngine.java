@@ -733,7 +733,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       for (EdgeRoute r : edges.values()) {
         for (Box b : labels(r)) {
           if (noteLabels.contains(r.id())) {
-            continue; // a note on a link may reach beyond the margin (17.7)
+            // a note on a link may reach beyond the margin (17.7), but its ink (a label stacked above it among it)
+            // stays on the canvas
+            offX = Math.max(offX, -b.x());
+            offY = Math.max(offY, -b.y());
+            continue;
           }
           offX = Math.max(offX, opts.nodeMargin(0) - b.x());
           offY = Math.max(offY, opts.nodeMargin(1) - b.y());

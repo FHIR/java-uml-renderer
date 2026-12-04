@@ -112,6 +112,14 @@ class SequenceParallelRowTest {
   }
 
   @Test
+  void aHeadCreatedByTheLastMemberOfTheRowStartsFromTheFinalShaft() {
+    String alone = svg("A -> B : first\nA -> C ** : second\\nline");
+    String row = svg("A -> B : first\n& A -> C ** : second\\nline");
+    // the head sits the same distance above the shaft of its creating message whether or not the message is a member
+    assertEquals(shafts(alone).get(1) - createdHeadY(alone), shafts(row).get(1) - createdHeadY(row), 0.01);
+  }
+
+  @Test
   void aDividerEndsTheRowAnAmpersandCouldJoin() {
     String with = svg("A -> B : first\n== sep ==\n& A -> C : second\\nline");
     String without = svg("A -> B : first\n== sep ==\nA -> C : second\\nline");

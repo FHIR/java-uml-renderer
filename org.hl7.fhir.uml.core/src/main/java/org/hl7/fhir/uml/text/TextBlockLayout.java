@@ -450,7 +450,13 @@ public final class TextBlockLayout {
    * the same rule by derivation; they were not measured.
    */
   private double tabStop(FontSpec f) {
-    return Math.round(8000 * measurer.width(" ", f)) / 1000.0; // the measurements have three decimals
+    double w = measurer.width(" ", f);
+    double stop = Math.round(8000 * w) / 1000.0; // the measurements have three decimals
+    if (stop > 0 && Double.isFinite(stop)) {
+      return stop;
+    }
+    // a tiny font (or a measurer with no advance for a space) must not make the stop zero: the pen would divide by it
+    return w > 0 && Double.isFinite(w) ? 8 * w : 8;
   }
 
   /** The pen position after a piece that starts at {@code x}: tabs move it to a stop, not by their width. */

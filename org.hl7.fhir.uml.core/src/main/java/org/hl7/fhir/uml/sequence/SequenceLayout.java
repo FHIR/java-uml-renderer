@@ -806,6 +806,9 @@ final class SequenceLayout {
       rowMsgs.add(pm);
       relayoutRow();
       y = pm.y;
+      // this member's own head effect (the only one so far) is not in rowEffects yet, so relayoutRow() did not run it:
+      // a participant it creates starts from the final shaft, like one an earlier member created
+      effects.forEach(Runnable::run);
     } else if (!pm.below && !below) {
       rowMsgs.clear();
       rowNotes.clear();
