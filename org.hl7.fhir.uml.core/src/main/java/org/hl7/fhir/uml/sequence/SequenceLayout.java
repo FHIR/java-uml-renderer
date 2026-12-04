@@ -2479,15 +2479,21 @@ final class SequenceLayout {
     for (Placed.Frame f : byDepth) {
       frameExtent(f);
       maxX = Math.max(maxX, f.x2 + 9);
+      for (NoteSpec ns : noteSpecs) {
+        if (ns.bound == f) {
+          // a note after a closing end sits 5 right of the frame, or ends 6 left of it; an enclosing frame measures it
+          boolean right = ns.item.position() == Item.NotePosition.RIGHT;
+          ns.fixedX = right ? f.x2 + 5
+              : f.x1 - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+        }
+      }
     }
     for (int k = 0; k < noteSpecs.size(); k++) {
       NoteSpec ns = noteSpecs.get(k);
       if (ns.bound == null) {
         continue;
       }
-      // a note after a closing end sits 5 right of the frame, or ends 6 left of it; the canvas is 25.2 past it
       boolean right = ns.item.position() == Item.NotePosition.RIGHT;
-      ns.fixedX = right ? ns.bound.x2 + 5 : ns.bound.x1 - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
       Placed.Note pn = placeNote(ns);
       out.notes.set(k, pn);
       maxX = Math.max(maxX, pn.x() + pn.width() + (right ? 15.2 : 0));
