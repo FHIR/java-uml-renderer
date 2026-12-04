@@ -704,6 +704,11 @@ final class SequenceLayout {
     int to;
     Tip callHead = null;
     int[] top = callStack.peek();
+    if (top != null && top[0] == top[1] && lastMessage != null && !lastMessage.self && lastMessage.fromIndex >= 0
+        && lastMessage.toIndex >= 0 && lastMessage.toIndex != top[0]) {
+      // a bar opened by hand before the last message answers nothing: the return answers that message (SEQ-09 r-e)
+      top = null;
+    }
     if (top != null) {
       callStack.pop();
       emptiedCall = null;
@@ -1032,6 +1037,15 @@ final class SequenceLayout {
     }
   }
 
+  /**
+   * The label-driven lane gap grows when the destination carries bars. A message that runs to the right arrives at
+   * the outer bar's left edge, so the growth is a flat 5 however deep the bars nest (spec 21.1); one that runs to the
+   * left arrives at the right edge of the innermost bar, 5 for each level.
+   */
+  private static double dstGap(Placed.Message pm) {
+    return pm.fromIndex < pm.toIndex ? (pm.dstLevel > 0 ? 5 : 0) : 5 * pm.dstLevel;
+  }
+
   private void addMessageConstraints(Placed.Message pm, double w, boolean reversed) {
     int a = pm.fromIndex;
     int b = pm.toIndex;
@@ -1046,7 +1060,7 @@ final class SequenceLayout {
         need = 0;
       }
       // target activated: label-driven distance grows by 5
-      need += 5 * pm.dstLevel + (a < b ? 0 : pm.srcLevel > 0 ? 5 : 0);
+      need += dstGap(pm) + (a < b ? 0 : pm.srcLevel > 0 ? 5 : 0);
       if (parts.get(hi).created() && b == hi) {
         // the label clears the created head's half width, however many participants the message skips (decision 1323)
         need += out.heads.get(hi).width / 2;
@@ -1231,7 +1245,7 @@ final class SequenceLayout {
           int lo = Math.min(i, lastMessage.fromIndex);
           int hi = Math.max(i, lastMessage.fromIndex);
           lastMessage.dstLevel = stacks.get(i).size();
-          constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + 5 * lastMessage.dstLevel
+          constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + dstGap(lastMessage)
               + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)
               + (lastMessage.labelWidth > 0 ? (lastMessage.number != null ? 4 : 2) * pad * (hi - lo > 1 ? 2 : 1) : 0)));
         }
@@ -1242,7 +1256,7 @@ final class SequenceLayout {
           if (lastMessage.toIndex < i) {
             // right to left: the label and the next gap move 5 for the sender's bar
             Placed.Message lm = lastMessage;
-            double need = lm.labelWidth + 24 + (lm.labelWidth > 0 ? 2 * pad : 0) + 5 * lm.dstLevel + 5;
+            double need = lm.labelWidth + 24 + (lm.labelWidth > 0 ? 2 * pad : 0) + dstGap(lm) + 5;
             if (lm.labelWidth > 0 || lm.number != null) {
               constraints.add(new Constraint(lm.toIndex, i, need));
             }
@@ -2872,8 +2886,12 @@ final class SequenceLayout {
     boolean hasR = !tipR.isNone();
     boolean hasL = !tipL.isNone();
     double rEdge;
+    // a cross or circle at the tail on the right sits at the bar's left edge, not 1 inside it (SEQ-09 g-dst)
+    boolean tailMarkerRight = !leftIsSource && tipR.head() == Head.NONE && tipR.marker() != Tip.Marker.NONE;
     if (rightIdx >= 0) {
-      if (levR > 0) {
+      if (levR > 0 && tailMarkerRight) {
+        rEdge = rx - 5 + 5 * (levR - 1);
+      } else if (levR > 0) {
         rEdge = rx - 5 + 5 * (levR - 1);
         if (!leftIsSource) {
           rEdge = rx - 5 - 1; // leaving a bar on the right going left: bar left edge minus 1
@@ -2923,6 +2941,10 @@ final class SequenceLayout {
       } else if (tipR.marker() == Tip.Marker.CIRCLE) {
         rTip = rTip - 5.5;
         endX = shaftEndAtTip(tipR, rTip, true);
+        if (tipR.head() == Head.NONE) {
+          // a circle at the tail on the right: the shaft stops 5 short of the lane, as on the left (SEQ-09 g-none)
+          endX = rEdge - 5;
+        }
       }
     } else if (rightIdx >= 0) {
       endX = rEdge - 1;
@@ -2949,7 +2971,7 @@ final class SequenceLayout {
     if (leftIdx >= 0 && leftIsSource && levL > 0) {
       startX = Math.max(startX, lEdge);
     }
-    if (rightIdx >= 0 && !leftIsSource && levR > 0) {
+    if (rightIdx >= 0 && !leftIsSource && levR > 0 && !tailMarkerRight) {
       endX = rx - 6 + 5 * (levR - 1);
     }
     m.x1 = startX;
@@ -2990,8 +3012,10 @@ final class SequenceLayout {
       x = rx - 17 - w;
     } else if (m.outgoing) {
       x = lx + 7;
-    } else if (ltr && m.leftTip != null && m.leftTip.head() != Head.NONE && !m.self) {
-      // a head at both ends: the label clears the left head like a right-to-left message
+    } else if (ltr && m.leftTip != null && (m.leftTip.head() != Head.NONE || m.leftTip.marker() == Tip.Marker.CROSS)
+        && !m.self) {
+      // a head at both ends, or a cross at the tail (spec 21.3): the label clears the left end like a right-to-left
+      // message
       x = lx + 17 + 5 * levL;
     } else if (ltr) {
       x = lx + 7 + (levL > 0 && m.item != null && m.srcLevel > 0 ? 5 * levL : 0);

@@ -62,7 +62,7 @@
 <line x1="129.049" y1="124.42" x2="139.049" y2="134.42" style="stroke:#181818;stroke-width:2;"/>
 <line x1="129.049" y1="134.42" x2="139.049" y2="124.42" style="stroke:#181818;stroke-width:2;"/>
 <line x1="65.383" y1="129.42" x2="134.049" y2="129.42" style="stroke:#181818;stroke-width:1;"/>
-<text x="60.383" y="124.678" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
+<text x="70.383" y="124.678" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
 </g>
 <g class="message" data-entity-1="part3" data-entity-2="part2" id="msg4" data-source-line="7">
 <line x1="60.383" y1="153.73" x2="70.383" y2="163.73" style="stroke:#181818;stroke-width:2;"/>

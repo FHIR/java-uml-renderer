@@ -37,7 +37,7 @@
 <ellipse cx="141.517" cy="70.049" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>
 <polygon points="124.517,66.799,134.517,70.799,124.517,74.799,128.517,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="33.843" y1="70.799" x2="130.517" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.843" y="66.057" fill="#000" font-size="13" textLength="87.687">cross to circle</text>
+<text x="38.843" y="66.057" fill="#000" font-size="13" textLength="87.687">cross to circle</text>
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="4">
 <ellipse cx="21.343" cy="99.359" rx="4" ry="4" fill="#000" style="stroke:#181818;stroke-width:1.5;"/>

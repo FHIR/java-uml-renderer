@@ -37,7 +37,7 @@
 <line x1="84.273" y1="65.799" x2="94.273" y2="75.799" style="stroke:#181818;stroke-width:2;"/>
 <line x1="84.273" y1="75.799" x2="94.273" y2="65.799" style="stroke:#181818;stroke-width:2;"/>
 <line x1="33.83" y1="70.799" x2="89.273" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.83" y="66.057" fill="#000" font-size="13" textLength="56.443">both lost</text>
+<text x="38.83" y="66.057" fill="#000" font-size="13" textLength="56.443">both lost</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="2">
 <polygon points="32.83,96.109,22.83,100.109,32.83,104.109,28.83,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

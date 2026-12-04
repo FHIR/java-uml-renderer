@@ -64,8 +64,8 @@
 <line x1="153.769" y1="124.42" x2="163.769" y2="134.42" style="stroke:#181818;stroke-width:2;"/>
 <line x1="153.769" y1="134.42" x2="163.769" y2="124.42" style="stroke:#181818;stroke-width:2;"/>
 <line x1="77.528" y1="129.42" x2="158.769" y2="129.42" style="stroke:#181818;stroke-width:1;"/>
-<text x="72.528" y="124.678" fill="#000" font-size="13" font-weight="700">3</text>
-<text x="85.104" y="124.678" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
+<text x="82.528" y="124.678" fill="#000" font-size="13" font-weight="700">3</text>
+<text x="95.104" y="124.678" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
 </g>
 </g>
 </svg>

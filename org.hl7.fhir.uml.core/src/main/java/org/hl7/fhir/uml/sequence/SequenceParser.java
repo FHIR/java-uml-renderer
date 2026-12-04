@@ -838,7 +838,9 @@ public final class SequenceParser {
       }
       decide();
 
-      boolean forward = !a.rightTip().isNone();
+      // the head decides the direction: `E <-o C` is a message from C (a marker at the right end does not make it
+      // one from E; SEQ-09 g-none)
+      boolean forward = !a.rightTip().isNone() && !(a.rightTip().head() == Head.NONE && a.leftTip().head() != Head.NONE);
       MessageSyntax.Endpoint left = a.left();
       MessageSyntax.Endpoint right = a.right();
       PB lp = left.end() == End.PARTICIPANT ? resolve(left.name(), left.quoted(), sl) : null;

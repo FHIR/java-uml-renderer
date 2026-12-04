@@ -42,7 +42,7 @@
 <line x1="103.509" y1="107.109" x2="113.509" y2="117.109" style="stroke:#181818;stroke-width:2;"/>
 <line x1="103.509" y1="117.109" x2="113.509" y2="107.109" style="stroke:#181818;stroke-width:2;"/>
 <line x1="35.843" y1="112.109" x2="108.509" y2="112.109" style="stroke:#181818;stroke-width:1;"/>
-<text x="32.843" y="105.367" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
+<text x="42.843" y="105.367" fill="#000" font-size="13" textLength="69.666">Disconnect</text>
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg3" data-source-line="6">
 <polygon points="34.843,141.42,24.843,145.42,34.843,149.42,30.843,145.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
