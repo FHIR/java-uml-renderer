@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:578px;height:254px;background:#FFF;" width="578px" height="254px" viewBox="0 0 578 254" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="Hlavi.ka zpr.vy" id="ent0001" data-source-line="1">
+<rect x="200" y="12" width="168.44" height="106.086" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="229.619" cy="32.311" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M234.944,37.963 Q233.159,38.76,230.686,38.76 Q227.664,38.76,225.979,37.059 Q224.294,35.357,224.294,32.311 Q224.294,29.206,225.992,27.533 Q227.689,25.861,230.835,25.861 Q232.844,25.861,234.828,26.334 L234.828,28.334 Q232.578,27.546,231.059,27.546 Q229.117,27.546,228.063,28.779 Q227.008,30.011,227.008,32.277 Q227.008,34.502,228.142,35.747 Q229.275,36.992,231.292,36.992 Q233.101,36.992,234.944,36.079 Z" fill="#000"/>
+<text x="253.48" y="28.602" fill="#000" font-size="12" textLength="88.951" font-style="italic">«LogicalModel»</text>
+<text x="245.09" y="44.668" fill="#000" font-size="14" textLength="105.731">Hlavička zprávy</text>
+<line x1="201" y1="52.621" x2="367.44" y2="52.621" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="211" cy="65.365" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="220" y="70.156" fill="#000" font-size="14" textLength="142.44">název : řetězec [0..1]</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="211" cy="81.854" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="220" y="86.645" fill="#000" font-size="14" textLength="132.152">typ : kód «Povinné»</text>
+<g data-visibility-modifier="PRIVATE_FIELD">
+<rect x="208" y="95.342" width="6" height="6" fill="none" style="stroke:#C82930;stroke-width:1;"/>
+</g>
+<text x="220" y="103.133" fill="#000" font-size="14" textLength="115.131">příjemce : Osoba</text>
+<line x1="201" y1="110.086" x2="367.44" y2="110.086" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="P..jemce p..e" id="ent0002" data-source-line="6">
+<rect x="6" y="173" width="158.152" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="35.637" cy="189" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M40.962,194.653 Q39.178,195.45,36.704,195.45 Q33.682,195.45,31.997,193.748 Q30.312,192.046,30.312,189 Q30.312,185.896,32.01,184.223 Q33.707,182.55,36.853,182.55 Q38.862,182.55,40.846,183.023 L40.846,185.024 Q38.597,184.235,37.077,184.235 Q35.135,184.235,34.081,185.468 Q33.027,186.701,33.027,188.967 Q33.027,191.191,34.16,192.437 Q35.293,193.682,37.31,193.682 Q39.119,193.682,40.962,192.769 Z" fill="#000"/>
+<text x="52.89" y="194.291" fill="#000" font-size="14" textLength="93.625">Příjemce péče</text>
+<line x1="7" y1="205" x2="163.152" y2="205" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="12" y="222.535" fill="#000" font-size="14" textLength="146.152">identifikátor : řetězec</text>
+<line x1="7" y1="229.488" x2="163.152" y2="229.488" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="..dost" id="ent0003" data-source-line="9">
+<rect x="404" y="173" width="157.947" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="455.734" cy="189" rx="11" ry="11" fill="#B4A7E5" style="stroke:#181818;stroke-width:1;"/>
+<path d="M454.456,195.143 L454.456,182.857 L457.013,182.857 L457.013,195.143 Z" fill="#000"/>
+<text x="476.234" y="194.291" fill="#000" font-size="14" textLength="45.979" font-style="italic">Žádost</text>
+<line x1="405" y1="205" x2="560.947" y2="205" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="405" y1="213" x2="560.947" y2="213" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="410" y="230.535" fill="#000" font-size="14" textLength="145.947">odeslat(částka : číslo)</text>
+</g>
+<g class="entity" data-qualified-name="GMN6" id="ent0007" data-source-line="14">
+<path d="M183,193 L183,201.244 L164.152,205.244 L183,209.244 L183,218.311 L385.949,218.311 L385.949,203 L375.949,193 L183,193" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M375.949,193 L375.949,203 L385.949,203 L375.949,193" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="189" y="210.568" fill="#000" font-size="13" textLength="181.949">Poznámka - česky: ěščřžýáíé</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
+<polygon points="138.843,173,144.504,164.941,143.131,170.428,148.618,171.802,138.843,173" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M218.596,118.086 C212.934,122.662,197.204,136.819,184.626,145.543 C172.049,154.267,150.047,166.281,143.131,170.428" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="186.626" y="150.456" fill="#000" font-size="13" textLength="77.924">má příjemce</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="429.047,173,419.269,171.814,424.755,170.434,423.375,164.948,429.047,173" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M349.391,118.086 C355.014,122.662,370.565,136.818,383.126,145.543 C395.687,154.268,417.817,166.286,424.755,170.434" fill="none" style="stroke:#181818;stroke-width:1;stroke-dasharray:7,7;"/>
+<text x="385.126" y="150.456" fill="#000" font-size="13" textLength="46.643">použije</text>
+</g>
+</g>
+</svg>

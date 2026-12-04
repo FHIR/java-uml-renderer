@@ -35,23 +35,23 @@
 <polygon points="32.026,143.352,22.026,147.352,32.026,151.352,28.026,147.352" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="26.026" y1="147.352" x2="140.555" y2="147.352" style="stroke:#181818;stroke-width:1;"/>
 <text x="38.026" y="66.057" fill="#000" font-size="13">a</text>
-<text x="45.206" y="66.057" fill="#000" font-size="13"> </text>
+<text x="45.206" y="66.057" fill="#000" font-size="13"> </text>
 <text x="49.319" y="66.057" fill="#000" font-size="13" textLength="55.161">message</text>
 <text x="38.026" y="81.367" fill="#000" font-size="13" textLength="30.12">label</text>
-<text x="68.146" y="81.367" fill="#000" font-size="13"> </text>
+<text x="68.146" y="81.367" fill="#000" font-size="13"> </text>
 <text x="72.259" y="81.367" fill="#000" font-size="13" textLength="26.705">with</text>
 <text x="38.026" y="96.678" fill="#000" font-size="13" textLength="44.097">several</text>
-<text x="82.124" y="96.678" fill="#000" font-size="13"> </text>
+<text x="82.124" y="96.678" fill="#000" font-size="13"> </text>
 <text x="86.237" y="96.678" fill="#000" font-size="13" textLength="38.13">words</text>
 <text x="38.026" y="111.988" fill="#000" font-size="13" textLength="24.972">that</text>
-<text x="62.998" y="111.988" fill="#000" font-size="13"> </text>
+<text x="62.998" y="111.988" fill="#000" font-size="13"> </text>
 <text x="67.111" y="111.988" fill="#000" font-size="13" textLength="38.01">would</text>
-<text x="105.121" y="111.988" fill="#000" font-size="13"> </text>
+<text x="105.121" y="111.988" fill="#000" font-size="13"> </text>
 <text x="109.234" y="111.988" fill="#000" font-size="13" textLength="15.425">be</text>
 <text x="38.026" y="127.299" fill="#000" font-size="13" textLength="27.917">long</text>
-<text x="65.943" y="127.299" fill="#000" font-size="13"> </text>
+<text x="65.943" y="127.299" fill="#000" font-size="13"> </text>
 <text x="70.057" y="127.299" fill="#000" font-size="13" textLength="47.538">enough</text>
-<text x="117.594" y="127.299" fill="#000" font-size="13"> </text>
+<text x="117.594" y="127.299" fill="#000" font-size="13"> </text>
 <text x="121.708" y="127.299" fill="#000" font-size="13" textLength="12.848">to</text>
 <text x="38.026" y="142.61" fill="#000" font-size="13" textLength="30.697">wrap</text>
 </g>

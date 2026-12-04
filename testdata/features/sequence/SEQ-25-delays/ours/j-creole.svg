@@ -43,7 +43,7 @@
 <text x="28.83" y="66.057" fill="#000" font-size="13">x</text>
 </g>
 <text x="20.281" y="103.434" fill="#000" font-size="11" textLength="25.18" font-weight="700">bold</text>
-<text x="45.46" y="103.434" fill="#000" font-size="11"> </text>
+<text x="45.46" y="103.434" fill="#000" font-size="11"> </text>
 <text x="48.941" y="103.434" fill="#000" font-size="11" textLength="7.294" font-style="italic">it</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="3">
 <polygon points="32.83,137.054,22.83,141.054,32.83,145.054,28.83,141.054" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

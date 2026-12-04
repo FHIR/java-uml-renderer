@@ -35,19 +35,19 @@
 <polygon points="105.533,128.041,115.533,132.041,105.533,136.041,109.533,132.041" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="21.83" y1="132.041" x2="111.533" y2="132.041" style="stroke:#181818;stroke-width:1;"/>
 <text x="28.83" y="66.057" fill="#000" font-size="13" textLength="25.346">first</text>
-<text x="54.176" y="66.057" fill="#000" font-size="13"> </text>
+<text x="54.176" y="66.057" fill="#000" font-size="13"> </text>
 <text x="58.289" y="66.057" fill="#000" font-size="13" textLength="22.826">line</text>
 <text x="28.83" y="81.367" fill="#000" font-size="13" textLength="44.764">second</text>
-<text x="73.593" y="81.367" fill="#000" font-size="13"> </text>
+<text x="73.593" y="81.367" fill="#000" font-size="13"> </text>
 <text x="77.707" y="81.367" fill="#000" font-size="13" textLength="22.826">line</text>
 <text x="28.83" y="96.678" fill="#000" font-size="13" textLength="10.385">is</text>
-<text x="39.214" y="96.678" fill="#000" font-size="13"> </text>
+<text x="39.214" y="96.678" fill="#000" font-size="13"> </text>
 <text x="43.328" y="96.678" fill="#000" font-size="13" textLength="40.479">longer</text>
 <text x="28.83" y="111.988" fill="#000" font-size="13" textLength="28.177">than</text>
-<text x="57.007" y="111.988" fill="#000" font-size="13"> </text>
+<text x="57.007" y="111.988" fill="#000" font-size="13"> </text>
 <text x="61.12" y="111.988" fill="#000" font-size="13" textLength="20.173">the</text>
 <text x="28.83" y="127.299" fill="#000" font-size="13" textLength="28.272">limit</text>
-<text x="57.102" y="127.299" fill="#000" font-size="13"> </text>
+<text x="57.102" y="127.299" fill="#000" font-size="13"> </text>
 <text x="61.215" y="127.299" fill="#000" font-size="13" textLength="27.873">here</text>
 </g>
 </g>

@@ -41,7 +41,7 @@
 <line x1="10" y1="102.454" x2="95.824" y2="102.454" style="stroke:#000;stroke-width:1;"/>
 <rect x="22" y="88.799" width="61.824" height="23.311" fill="#EEE" style="stroke:#000;stroke-width:2;"/>
 <text x="28" y="105.367" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
-<text x="57.758" y="105.367" fill="#000" font-size="13" font-weight="700"> </text>
+<text x="57.758" y="105.367" fill="#000" font-size="13" font-weight="700"> </text>
 <text x="62.042" y="105.367" fill="#000" font-size="13" textLength="9.496" font-weight="700" font-style="italic">it</text>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="3">
 <polygon points="32.83,139.42,22.83,143.42,32.83,147.42,28.83,143.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

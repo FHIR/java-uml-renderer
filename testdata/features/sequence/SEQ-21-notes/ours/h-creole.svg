@@ -41,9 +41,9 @@
 <path d="M59.686,83.799 L59.686,123.799 L207.686,123.799 L207.686,93.799 L197.686,83.799 L59.686,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M197.686,83.799 L197.686,93.799 L207.686,93.799 L197.686,83.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="65.686" y="101.367" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
-<text x="95.443" y="101.367" fill="#000" font-size="13"> </text>
+<text x="95.443" y="101.367" fill="#000" font-size="13"> </text>
 <text x="99.557" y="101.367" fill="#000" font-size="13" textLength="29.974" font-style="italic">italic</text>
-<text x="129.53" y="101.367" fill="#000" font-size="13"> </text>
+<text x="129.53" y="101.367" fill="#000" font-size="13"> </text>
 <text x="133.644" y="101.367" fill="#000" font-size="13" textLength="59.706" text-decoration="underline">underline</text>
 <text x="77.686" y="116.678" fill="#000" font-size="13" textLength="35.871">bullet</text>
 <ellipse cx="71.186" cy="111.92" rx="2.5" ry="2.5" fill="#000"/>

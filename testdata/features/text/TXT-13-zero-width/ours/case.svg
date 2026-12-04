@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:430px;height:342px;background:#FFF;" width="430px" height="342px" viewBox="0 0 430 342" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>A</title>
+<rect x="122.233" y="41.488" width="8" height="258.484" fill="#000" fill-opacity="0"/>
+<line x1="125.733" y1="41.488" x2="125.733" y2="299.973" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
+<g>
+<title>B</title>
+<rect x="404.754" y="41.488" width="8" height="258.484" fill="#000" fill-opacity="0"/>
+<line x1="408.254" y1="41.488" x2="408.254" y2="299.973" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<rect x="113.903" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="120.903" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="2">
+<rect x="397.227" y="10" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="404.227" y="30.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<rect x="113.903" y="299.973" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="120.903" y="320.508" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="2">
+<rect x="397.227" y="299.973" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="404.227" y="320.508" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="3">
+<polygon points="396.254,66.799,406.254,70.799,396.254,74.799,400.254,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="125.733" y1="70.799" x2="402.254" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="132.733" y="66.057" fill="#000" font-size="13" textLength="136.544">a​b​c zero-width space</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="4">
+<polygon points="136.733,96.109,126.733,100.109,136.733,104.109,132.733,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="130.733" y1="100.109" x2="407.254" y2="100.109" style="stroke:#181818;stroke-width:1;"/>
+<text x="142.733" y="95.367" fill="#000" font-size="13" textLength="64.327">zero‍joiner</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg3" data-source-line="5">
+<polygon points="396.254,125.42,406.254,129.42,396.254,133.42,400.254,129.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="125.733" y1="129.42" x2="402.254" y2="129.42" style="stroke:#181818;stroke-width:1;"/>
+<text x="132.733" y="124.678" fill="#000" font-size="13" textLength="70.675">soft­hyphen</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg4" data-source-line="6">
+<polygon points="136.733,154.73,126.733,158.73,136.733,162.73,132.733,158.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="130.733" y1="158.73" x2="407.254" y2="158.73" style="stroke:#181818;stroke-width:1;"/>
+<text x="142.733" y="153.988" fill="#000" font-size="13" textLength="258.521">combíined decomposed and composed é</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg5" data-source-line="7">
+<polygon points="396.254,184.041,406.254,188.041,396.254,192.041,400.254,188.041" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="125.733" y1="188.041" x2="402.254" y2="188.041" style="stroke:#181818;stroke-width:1;"/>
+<text x="132.733" y="183.299" fill="#000" font-size="13" textLength="144.13">keycap 1️⃣ and ⚠️ and ❤️</text>
+</g>
+<g class="message" data-entity-1="part2" data-entity-2="part1" id="msg6" data-source-line="8">
+<polygon points="136.733,213.352,126.733,217.352,136.733,221.352,132.733,217.352" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="130.733" y1="217.352" x2="407.254" y2="217.352" style="stroke:#181818;stroke-width:1;"/>
+<text x="142.733" y="212.61" fill="#000" font-size="13" textLength="63.54">marks ‎ ‏ ‪ ⁦ ⁩ ⁠</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg7" data-source-line="9">
+<polygon points="396.254,242.662,406.254,246.662,396.254,250.662,400.254,246.662" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="125.733" y1="246.662" x2="402.254" y2="246.662" style="stroke:#181818;stroke-width:1;"/>
+<text x="132.733" y="241.92" fill="#000" font-size="13" textLength="102.984">narrow no-break</text>
+</g>
+<g>
+<title></title>
+<path d="M15,259.662 L15,284.662 L236,284.662 L236,269.662 L226,259.662 L15,259.662" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M226,259.662 L226,269.662 L236,269.662 L226,259.662" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="277.23" fill="#000" font-size="13" textLength="200.465">em en thin ideographic　done</text>
+</g>
+</g>
+</svg>

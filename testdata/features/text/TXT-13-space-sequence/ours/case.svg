@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:324px;height:585px;background:#FFF;" width="324px" height="585px" viewBox="0 0 324 585" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="title" data-source-line="2">
+<text x="86.694" y="28.535" fill="#000" font-size="14" textLength="149.611" font-weight="700">T  two   spaces  here</text>
+</g>
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>P  one  two</title>
+<rect x="72.108" y="78.977" width="8" height="396.859" fill="#000" fill-opacity="0"/>
+<line x1="75.608" y1="78.977" x2="75.608" y2="475.836" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>B</title>
+<rect x="247.456" y="78.977" width="8" height="396.859" fill="#000" fill-opacity="0"/>
+<line x1="250.956" y1="78.977" x2="250.956" y2="475.836" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="31.024" y="47.488" width="89.168" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="38.024" y="68.023" fill="#000" font-size="14" textLength="75.168">P  one  two</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="239.929" y="47.488" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="246.929" y="68.023" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="31.024" y="475.836" width="89.168" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="38.024" y="496.371" fill="#000" font-size="14" textLength="75.168">P  one  two</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="239.929" y="475.836" width="22.053" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="246.929" y="496.371" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="238.956,104.287,248.956,108.287,238.956,112.287,242.956,108.287" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="108.287" x2="244.956" y2="108.287" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="103.545" fill="#000" font-size="13" textLength="26.362">lead</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="5">
+<polygon points="238.956,133.598,248.956,137.598,238.956,141.598,242.956,137.598" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="137.598" x2="244.956" y2="137.598" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="132.856" fill="#000" font-size="13" textLength="24.876">trail</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg3" data-source-line="6">
+<polygon points="238.956,162.908,248.956,166.908,238.956,170.908,242.956,166.908" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="166.908" x2="244.956" y2="166.908" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="162.166" fill="#000" font-size="13" textLength="151.347">in  side   many    spaces</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg4" data-source-line="7">
+<polygon points="238.956,192.041,248.956,196.041,238.956,200.041,242.956,196.041" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="196.041" x2="244.956" y2="196.041" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="191.299" fill="#000" font-size="13" textLength="133.053" font-family="monospace">mono  two   three</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg5" data-source-line="8">
+<polygon points="238.956,221.352,248.956,225.352,238.956,229.352,242.956,225.352" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="225.352" x2="244.956" y2="225.352" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="220.61" fill="#000" font-size="13">x</text>
+<text x="110.348" y="220.286" fill="#000" font-size="13" font-family="monospace">m</text>
+<text x="137.941" y="220.61" fill="#000" font-size="13">y</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg6" data-source-line="9">
+<polygon points="238.956,250.662,248.956,254.662,238.956,258.662,242.956,254.662" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="254.662" x2="244.956" y2="254.662" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="249.92" fill="#000" font-size="13">a</text>
+<text x="93.901" y="249.92" fill="#000" font-size="13" textLength="63.115" font-weight="700">bold  two</text>
+<text x="161.129" y="249.92" fill="#000" font-size="13">b</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg7" data-source-line="10">
+<polygon points="238.956,279.973,248.956,283.973,238.956,287.973,242.956,283.973" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="283.973" x2="244.956" y2="283.973" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="http://e.org/a" xlink:href="http://e.org/a" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/a" xlink:title="http://e.org/a">
+<text x="82.608" y="279.231" fill="#00F" font-size="13" textLength="69.221" text-decoration="underline">two  words</text>
+</a>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg8" data-source-line="11">
+<polygon points="238.956,309.283,248.956,313.283,238.956,317.283,242.956,313.283" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="313.283" x2="244.956" y2="313.283" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="http://e.org/a" xlink:href="http://e.org/a" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/a" xlink:title="http://e.org/a">
+<text x="82.608" y="308.541" fill="#00F" font-size="13" textLength="104.743" text-decoration="underline">link  two   words</text>
+</a>
+<text x="191.464" y="308.541" fill="#000" font-size="13" textLength="29.383">after</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg9" data-source-line="12">
+<polygon points="238.956,338.594,248.956,342.594,238.956,346.594,242.956,342.594" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="342.594" x2="244.956" y2="342.594" style="stroke:#181818;stroke-width:1;"/>
+<a target="_top" href="http://e.org/a" xlink:href="http://e.org/a" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/a" xlink:title="http://e.org/a">
+<text x="82.608" y="337.852" fill="#00F" font-size="13" textLength="57.065" text-decoration="underline">lead-link</text>
+</a>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg10" data-source-line="13">
+<polygon points="238.956,367.904,248.956,371.904,238.956,375.904,242.956,371.904" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="75.608" y1="371.904" x2="244.956" y2="371.904" style="stroke:#181818;stroke-width:1;"/>
+<text x="82.608" y="367.162" fill="#000" font-size="13" textLength="40.752">before</text>
+<a target="_top" href="http://e.org/a" xlink:href="http://e.org/a" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/a" xlink:title="http://e.org/a">
+<text x="131.587" y="367.162" fill="#00F" font-size="13" textLength="23.182" text-decoration="underline">link</text>
+</a>
+<text x="162.995" y="367.162" fill="#000" font-size="13" textLength="29.383">after</text>
+</g>
+<g>
+<title></title>
+<path d="M15,384.904 L15,424.904 L136,424.904 L136,394.904 L126,384.904 L15,384.904" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M126,384.904 L126,394.904 L136,394.904 L126,384.904" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="29.227" y="402.473" fill="#000" font-size="13" textLength="91.99">indented  note</text>
+<text x="21" y="417.783" fill="#000" font-size="13" textLength="49.804">line two</text>
+</g>
+<g>
+<title></title>
+<path d="M193.385,435.525 L193.385,460.525 L308.385,460.525 L308.385,445.525 L298.385,435.525 L193.385,435.525" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M298.385,435.525 L298.385,445.525 L308.385,445.525 L298.385,435.525" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="199.385" y="453.094" fill="#000" font-size="13" textLength="94.142">one-line   note</text>
+</g>
+<g class="legend" data-source-line="20">
+<rect x="89.498" y="523.775" width="144.005" height="42.977" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<text x="94.498" y="542.31" fill="#000" font-size="14" textLength="134.005">legend  two  spaces</text>
+<text x="98.927" y="558.799" fill="#000" font-size="14" textLength="59.883">indented</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:458px;height:328px;background:#FFF;" width="458px" height="328px" viewBox="0 0 458 328" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="P1" id="ent0002" data-source-line="8">
+<path d="M32.5,197 L105.515,197 A3.75,3.75,0,0,1,108.015,199.5 L115.015,219.488 L126.5,219.488 A2.5,2.5,0,0,1,129,221.988 L129,301.5 A2.5,2.5,0,0,1,126.5,304 L32.5,304 A2.5,2.5,0,0,1,30,301.5 L30,199.5 A2.5,2.5,0,0,1,32.5,197" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="30" y1="219.488" x2="115.015" y2="219.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="34" y="212.535" fill="#000" font-size="14" textLength="73.015" font-weight="700">Pkg «Res»</text>
+</g>
+<g class="entity" data-qualified-name="Foo" id="ent0001" data-source-line="1">
+<rect x="6" y="12" width="146.367" height="130.441" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="62.581" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M67.906,33.653 Q66.121,34.45,63.648,34.45 Q60.626,34.45,58.941,32.748 Q57.256,31.046,57.256,28 Q57.256,24.896,58.954,23.223 Q60.651,21.55,63.797,21.55 Q65.806,21.55,67.79,22.023 L67.79,24.024 Q65.54,23.235,64.021,23.235 Q62.079,23.235,61.025,24.468 Q59.97,25.701,59.97,27.967 Q59.97,30.191,61.104,31.437 Q62.237,32.682,64.254,32.682 Q66.063,32.682,67.906,31.769 Z" fill="#000"/>
+<text x="83.081" y="33.291" fill="#000" font-size="14" textLength="24.705">Foo</text>
+<line x1="7" y1="44" x2="151.367" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="56.744" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="61.535" fill="#000" font-size="14" textLength="120.367">a : code «Spaced»</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="73.232" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="78.023" fill="#000" font-size="14" textLength="110.681">b : code « Two »</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="89.721" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="94.512" fill="#000" font-size="14" textLength="82.031">c : x «A B» y</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="106.209" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="111" fill="#000" font-size="14" textLength="65.96">d : x « » y</text>
+<g data-visibility-modifier="PUBLIC_FIELD">
+<ellipse cx="17" cy="122.697" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
+</g>
+<text x="26" y="127.488" fill="#000" font-size="14" textLength="104.385">e : « real » kept</text>
+<line x1="7" y1="134.441" x2="151.367" y2="134.441" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="N1" id="ent0004" data-source-line="11">
+<path d="M205,23 L205,48.311 L309.015,48.311 L309.015,33 L299.015,23 L205,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M299.015,23 L299.015,33 L309.015,33 L299.015,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="211" y="40.568" fill="#000" font-size="13" textLength="83.015">note «n» text</text>
+</g>
+<g class="entity" data-qualified-name="K" id="ent0006" data-source-line="13">
+<rect x="327" y="12" width="114.845" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="342" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M347.325,33.653 Q345.54,34.45,343.067,34.45 Q340.045,34.45,338.36,32.748 Q336.675,31.046,336.675,28 Q336.675,24.896,338.373,23.223 Q340.07,21.55,343.216,21.55 Q345.225,21.55,347.209,22.023 L347.209,24.024 Q344.959,23.235,343.44,23.235 Q341.498,23.235,340.444,24.468 Q339.389,25.701,339.389,27.967 Q339.389,30.191,340.522,31.437 Q341.656,32.682,343.673,32.682 Q345.482,32.682,347.325,31.769 Z" fill="#000"/>
+<text x="356" y="33.291" fill="#000" font-size="14" textLength="82.845">Name «sp3»</text>
+<line x1="328" y1="44" x2="440.845" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="328" y1="52" x2="440.845" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="P1.Inner" id="ent0003" data-source-line="9">
+<rect x="46" y="239.988" width="66.938" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="61" cy="255.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M66.325,261.641 Q64.54,262.438,62.067,262.438 Q59.045,262.438,57.36,260.736 Q55.675,259.035,55.675,255.988 Q55.675,252.884,57.373,251.211 Q59.07,249.539,62.216,249.539 Q64.225,249.539,66.209,250.012 L66.209,252.012 Q63.959,251.224,62.44,251.224 Q60.498,251.224,59.444,252.456 Q58.389,253.689,58.389,255.955 Q58.389,258.18,59.522,259.425 Q60.656,260.67,62.673,260.67 Q64.482,260.67,66.325,259.757 Z" fill="#000"/>
+<text x="75" y="261.279" fill="#000" font-size="14" textLength="34.938">Inner</text>
+<line x1="47" y1="271.988" x2="111.938" y2="271.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="47" y1="279.988" x2="111.938" y2="279.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
+<polygon points="79.35,239.988,75.305,231.008,79.325,234.988,83.305,230.968,79.35,239.988" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M79.054,142.441 C79.045,146.988,78.955,154.296,79,169.721 C79.045,185.145,79.271,224.11,79.325,234.988" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="81" y="174.634" fill="#000" font-size="13" textLength="105.942">plain «sp2» label</text>
+</g>
+</g>
+</svg>

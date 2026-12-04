@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:581px;height:407px;background:#FFF;" width="581px" height="407px" viewBox="0 0 581 407" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="pkg  two  spaces" id="ent0007" data-source-line="7">
+<path d="M425.5,277 L548.016,277 A3.75,3.75,0,0,1,550.516,279.5 L557.516,299.488 L557.5,299.488 A2.5,2.5,0,0,1,560,301.988 L560,380.5 A2.5,2.5,0,0,1,557.5,383 L425.5,383 A2.5,2.5,0,0,1,423,380.5 L423,279.5 A2.5,2.5,0,0,1,425.5,277" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="423" y1="299.488" x2="557.516" y2="299.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="427" y="292.535" fill="#000" font-size="14" textLength="121.516" font-weight="700">pkg  two  spaces</text>
+</g>
+<g class="entity" data-qualified-name="a1" id="ent0001" data-source-line="1">
+<rect x="6" y="14" width="112.265" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="37.535" fill="#000" font-size="14" textLength="8.859">  </text>
+<a target="_top" href="http://e.org/x" xlink:href="http://e.org/x" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/x" xlink:title="http://e.org/x">
+<text x="24.859" y="37.535" fill="#00F" font-size="14" textLength="74.546" text-decoration="underline">two  words</text>
+</a>
+</g>
+<g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="2">
+<rect x="194" y="14" width="104.15" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="204" y="37.535" fill="#000" font-size="14"> </text>
+<a target="_top" href="http://e.org/y" xlink:href="http://e.org/y" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/y" xlink:title="http://e.org/y">
+<text x="208.43" y="37.535" fill="#00F" font-size="14" textLength="75.291" text-decoration="underline">Lead Space</text>
+</a>
+</g>
+<g class="entity" data-qualified-name="a3" id="ent0003" data-source-line="3">
+<rect x="423" y="14" width="141.454" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="433" y="37.535" fill="#000" font-size="14" textLength="121.454">plain  two  spaces</text>
+</g>
+<g class="entity" data-qualified-name="r1" id="ent0004" data-source-line="4">
+<rect x="425" y="86" width="134.064" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="435" y="109.535" fill="#000" font-size="14" textLength="114.064">rect  two  spaces</text>
+</g>
+<g class="entity" data-qualified-name="u1" id="ent0005" data-source-line="5">
+<ellipse cx="491.89" cy="172.659" rx="37.89" ry="14.659" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="467.219" y="177.403" fill="#000" font-size="14" textLength="49.342">uc  two</text>
+</g>
+<g class="entity" data-qualified-name="c1" id="ent0006" data-source-line="6">
+<rect x="436" y="223" width="111.135" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="527.135" y="228" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="525.135" y="230" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="525.135" y="234" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="451" y="256.535" fill="#000" font-size="14" textLength="71.135">comp  two</text>
+</g>
+<g class="entity" data-qualified-name="pkg  two  spaces.n1" id="ent0008" data-source-line="8">
+<polygon points="439,329.988,449,319.988,521.171,319.988,521.171,356.477,511.171,366.477,439,366.477,439,329.988" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="511.171" y1="329.988" x2="521.171" y2="319.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="439" y1="329.988" x2="511.171" y2="329.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="511.171" y1="329.988" x2="511.171" y2="366.477" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="454" y="353.523" fill="#000" font-size="14" textLength="42.171">n  two</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="association" id="lnk9">
+<path d="M118.265,32.244 C143.51,32.244,168.755,32.244,194,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="129.79" y="25.502" fill="#000" font-size="13"> </text>
+<a target="_top" href="http://e.org/z" xlink:href="http://e.org/z" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.org/z" xlink:title="http://e.org/z">
+<text x="133.903" y="25.502" fill="#00F" font-size="13" textLength="19.119" text-decoration="underline">lab</text>
+</a>
+<text x="161.249" y="25.502" fill="#000" font-size="13">→</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="association" id="lnk10">
+<path d="M298.15,32.244 C339.767,32.244,381.383,32.244,423,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="313.828" y="25.502" fill="#000" font-size="13" textLength="85.268">plain lab  two</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0004" data-link-type="dependency" id="lnk11">
+<polygon points="491.93,86,487.879,77.023,491.902,81,495.879,76.978,491.93,86" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M492.766,50.488 C492.61,53.448,491.974,63.159,491.83,68.244 C491.686,73.329,491.89,78.874,491.902,81" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0005" data-link-type="dependency" id="lnk12">
+<polygon points="491.863,158,487.846,149.007,491.854,153,495.846,148.993,491.863,158" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M491.93,122.488 C491.913,125.448,491.843,135.159,491.83,140.244 C491.817,145.329,491.85,150.874,491.854,153" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0005" data-entity-2="ent0006" data-link-type="dependency" id="lnk13">
+<polygon points="491.716,223,487.774,213.975,491.748,218,495.773,214.026,491.716,223" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M491.863,187.318 C491.857,190.291,491.849,200.045,491.83,205.159 C491.811,210.273,491.762,215.86,491.748,218" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0006" data-entity-2="ent0008" data-link-type="dependency" id="lnk14">
+<polygon points="483.986,319.988,481.531,310.45,484.813,315.057,489.42,311.774,483.986,319.988" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M491.793,269.488 C491.8,270.114,492.993,265.649,491.83,273.244 C490.667,280.839,485.983,308.088,484.813,315.057" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

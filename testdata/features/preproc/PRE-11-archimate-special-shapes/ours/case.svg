@@ -14,9 +14,9 @@
 <g class="entity" data-qualified-name="r" id="ent0003" data-source-line="7">
 <path d="M267,22 L303.068,22 C308.068,22,308.068,48.876,308.068,48.876 C308.068,48.876,308.068,75.752,303.068,75.752 L267,75.752 C262,75.752,262,48.876,262,48.876 C262,48.876,262,22,267,22" fill="#FFC" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M303.068,22 C298.068,22,298.068,48.876,298.068,48.876 C298.068,75.752,303.068,75.752,303.068,75.752" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="267" y="39.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="267" y="39.064" fill="#000" font-size="12" font-family="Verdana"> </text>
 <text x="267" y="53.648" fill="#000" font-size="12" textLength="26.068" font-family="Verdana">Role</text>
-<text x="267" y="68.232" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="267" y="68.232" fill="#000" font-size="12" font-family="Verdana"> </text>
 </g>
 <g class="entity" data-qualified-name="s" id="ent0004" data-source-line="8">
 <rect x="335" y="24" width="126.145" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="40" ry="40"/>
@@ -26,9 +26,9 @@
 <g class="entity" data-qualified-name="p" id="ent0005" data-source-line="9">
 <rect x="6" y="122" width="85.691" height="73.752" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
 <path d="M34.564,122 L34.564,127 L27.564,134 L6,134" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="21" y="154.064" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="21" y="154.064" fill="#000" font-size="12" font-family="Verdana"> </text>
 <text x="21" y="168.648" fill="#000" font-size="12" textLength="45.691" font-family="Verdana">Product</text>
-<text x="21" y="183.232" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="21" y="183.232" fill="#000" font-size="12" font-family="Verdana"> </text>
 </g>
 <g class="entity" data-qualified-name="n" id="ent0006" data-source-line="10">
 <polygon points="137,147,147,137,207.885,137,207.885,171.584,197.885,181.584,137,181.584,137,147" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
@@ -48,9 +48,9 @@
 </g>
 <g class="entity" data-qualified-name="v" id="ent0009" data-source-line="13">
 <ellipse cx="48.918" cy="260.504" rx="34.918" ry="28.504" fill="#CCF" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="32.195" y="250.146" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="32.195" y="250.146" fill="#000" font-size="12" font-family="Verdana"> </text>
 <text x="32.195" y="264.73" fill="#000" font-size="12" textLength="33.445" font-family="Verdana">Value</text>
-<text x="32.195" y="279.314" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="32.195" y="279.314" fill="#000" font-size="12" font-family="Verdana"> </text>
 </g>
 <g class="entity" data-qualified-name="vs" id="ent0010" data-source-line="14">
 <polygon points="112,243,221.793,243,231.793,260.292,221.793,277.584,112,277.584,122,260.292" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>

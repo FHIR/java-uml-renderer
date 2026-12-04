@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:239px;height:332px;background:#FFF;" width="239px" height="332px" viewBox="0 0 239 332" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a1" id="ent0001" data-source-line="1">
+<rect x="6" y="12" width="103.405" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="8.859">  </text>
+<a target="_top" href="http://e.example/x" xlink:href="http://e.example/x" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.example/x" xlink:title="http://e.example/x">
+<text x="24.859" y="35.535" fill="#00F" font-size="14" textLength="74.546" text-decoration="underline">two  words</text>
+</a>
+</g>
+<g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="2">
+<rect x="26" y="103" width="63.695" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<a target="_top" href="http://e.example/y" xlink:href="http://e.example/y" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.example/y" xlink:title="http://e.example/y">
+<text x="36" y="126.535" fill="#00F" font-size="14" textLength="30.406" text-decoration="underline">Trail</text>
+</a>
+<text x="66.406" y="126.535" fill="#000" font-size="14" textLength="13.289">   </text>
+</g>
+<g class="entity" data-qualified-name="a3" id="ent0003" data-source-line="3">
+<rect x="127.405" y="12" width="95.004" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="146.265" y="35.535" fill="#000" font-size="14" textLength="66.145">plain lead</text>
+</g>
+<g class="entity" data-qualified-name="a4" id="ent0004" data-source-line="4">
+<rect x="135.405" y="103" width="80.19" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="145.405" y="126.535" fill="#000" font-size="14">a</text>
+<a target="_top" href="http://e.example/z" xlink:href="http://e.example/z" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.example/z" xlink:title="http://e.example/z">
+<text x="161.996" y="126.535" fill="#00F" font-size="14" textLength="25.929" text-decoration="underline">mid</text>
+</a>
+<text x="196.784" y="126.535" fill="#000" font-size="14">b</text>
+</g>
+<g class="entity" data-qualified-name="r1" id="ent0005" data-source-line="5">
+<rect x="158.405" y="175" width="33.289" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="168.405" y="198.535" fill="#000" font-size="14" textLength="13.289">   </text>
+<text x="168.405" y="215.023" fill="#000" font-size="14"> </text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="association" id="lnk6">
+<path d="M57.822,48.488 C57.852,53.031,57.986,66.659,58,75.744 C58.014,84.829,57.924,98.457,57.909,103" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="60" y="80.657" fill="#000" font-size="13"> </text>
+<a target="_top" href="http://e.example/q" xlink:href="http://e.example/q" xlink:type="simple" xlink:actuate="onRequest" xlink:show="new" title="http://e.example/q" xlink:title="http://e.example/q">
+<text x="64.113" y="80.657" fill="#00F" font-size="13" textLength="19.119" text-decoration="underline">lab</text>
+</a>
+<text x="87.346" y="80.657" fill="#000" font-size="13">→</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0004" data-link-type="association" id="lnk7">
+<path d="M175.107,48.488 C175.157,53.031,175.346,66.659,175.405,75.744 C175.465,84.829,175.453,98.457,175.462,103" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0005" data-link-type="association" id="lnk8">
+<path d="M175.452,139.488 C175.444,142.448,175.437,151.326,175.405,157.244 C175.374,163.163,175.286,172.041,175.263,175" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="legend" data-source-line="10">
+<rect x="53.599" y="250" width="124.803" height="63.465" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
+<rect x="58.599" y="257" width="53.361" height="16.488" fill="#D3D3D3" style="stroke:none;"/>
+<text x="58.599" y="270.535" fill="#000" font-size="14" textLength="22.148">     </text>
+<text x="116.39" y="270.535" fill="#000" font-size="14" textLength="52.582">cell one</text>
+<text x="67.827" y="287.023" fill="#000" font-size="14" textLength="34.904" font-weight="700">head</text>
+<text x="120.819" y="287.023" fill="#000" font-size="14" textLength="24.623">two</text>
+<text x="58.599" y="303.512" fill="#000" font-size="14" textLength="22.148">     </text>
+<text x="111.96" y="303.512" fill="#000" font-size="14" textLength="22.148">     </text>
+<line x1="58.599" y1="257" x2="173.401" y2="257" style="stroke:#000;stroke-width:1;"/>
+<line x1="58.599" y1="273.488" x2="173.401" y2="273.488" style="stroke:#000;stroke-width:1;"/>
+<line x1="58.599" y1="289.977" x2="173.401" y2="289.977" style="stroke:#000;stroke-width:1;"/>
+<line x1="58.599" y1="306.465" x2="173.401" y2="306.465" style="stroke:#000;stroke-width:1;"/>
+<line x1="58.599" y1="257" x2="58.599" y2="306.465" style="stroke:#000;stroke-width:1;"/>
+<line x1="111.96" y1="257" x2="111.96" y2="306.465" style="stroke:#000;stroke-width:1;"/>
+<line x1="173.401" y1="257" x2="173.401" y2="306.465" style="stroke:#000;stroke-width:1;"/>
+</g>
+</g>
+</svg>

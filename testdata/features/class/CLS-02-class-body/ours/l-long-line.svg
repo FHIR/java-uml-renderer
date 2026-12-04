@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:575px;height:93px;background:#FFF;" width="575px" height="93px" viewBox="0 0 575 93" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:590px;height:93px;background:#FFF;" width="590px" height="93px" viewBox="0 0 590 93" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="72">
-<rect x="6" y="12" width="552.374" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<ellipse cx="273.107" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
-<path d="M278.432,33.653 Q276.648,34.45,274.174,34.45 Q271.153,34.45,269.468,32.748 Q267.782,31.046,267.782,28 Q267.782,24.896,269.48,23.223 Q271.177,21.55,274.323,21.55 Q276.332,21.55,278.316,22.023 L278.316,24.024 Q276.067,23.235,274.548,23.235 Q272.605,23.235,271.551,24.468 Q270.497,25.701,270.497,27.967 Q270.497,30.191,271.63,31.437 Q272.763,32.682,274.78,32.682 Q276.59,32.682,278.432,31.769 Z" fill="#000"/>
-<text x="293.607" y="33.291" fill="#000" font-size="14">A</text>
-<line x1="7" y1="44" x2="557.374" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="6" y="12" width="567.297" height="64.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="280.569" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M285.894,33.653 Q284.109,34.45,281.635,34.45 Q278.614,34.45,276.929,32.748 Q275.244,31.046,275.244,28 Q275.244,24.896,276.941,23.223 Q278.639,21.55,281.785,21.55 Q283.794,21.55,285.778,22.023 L285.778,24.024 Q283.528,23.235,282.009,23.235 Q280.067,23.235,279.012,24.468 Q277.958,25.701,277.958,27.967 Q277.958,30.191,279.091,31.437 Q280.224,32.682,282.241,32.682 Q284.051,32.682,285.894,31.769 Z" fill="#000"/>
+<text x="301.069" y="33.291" fill="#000" font-size="14">A</text>
+<line x1="7" y1="44" x2="572.297" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
 <g data-visibility-modifier="PUBLIC_FIELD">
 <ellipse cx="17" cy="56.744" rx="3" ry="3" fill="none" style="stroke:#038048;stroke-width:1;"/>
 </g>
-<text x="26" y="61.535" fill="#000" font-size="14" textLength="526.374">aVeryLongFieldNameWithManyCharacters : java.util.Map&lt;String,List&lt;Integer»</text>
-<line x1="7" y1="68.488" x2="557.374" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="26" y="61.535" fill="#000" font-size="14" textLength="541.297">aVeryLongFieldNameWithManyCharacters : java.util.Map&lt;String,List&lt;Integer&gt;&gt;</text>
+<line x1="7" y1="68.488" x2="572.297" y2="68.488" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 </g>
 </svg>

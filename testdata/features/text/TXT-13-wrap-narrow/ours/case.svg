@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:442px;height:278px;background:#FFF;" width="442px" height="278px" viewBox="0 0 442 278" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>A</title>
+<rect x="217.422" y="41.488" width="8" height="194.553" fill="#000" fill-opacity="0"/>
+<line x1="220.922" y1="41.488" x2="220.922" y2="236.041" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="209.093" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="216.093" y="30.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="209.093" y="236.041" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="216.093" y="256.576" fill="#000" font-size="14">A</text>
+</g>
+<g>
+<title></title>
+<path d="M63.142,54.488 L63.142,79.488 L378.142,79.488 L378.142,64.488 L368.142,54.488 L63.142,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M368.142,54.488 L368.142,64.488 L378.142,64.488 L368.142,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="69.142" y="72.057" fill="#000" font-size="13" textLength="294.56">한국어 텍스트는 공백으로 나누어 줄바꿈이 됩니다 정말로</text>
+</g>
+<g>
+<title></title>
+<path d="M55.151,89.799 L55.151,114.799 L386.151,114.799 L386.151,99.799 L376.151,89.799 L55.151,89.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M376.151,89.799 L376.151,99.799 L386.151,99.799 L376.151,89.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="61.151" y="107.367" fill="#000" font-size="13" textLength="310.542">สวัสดีครับยินดีต้อนรับสู่การทดสอบการตัดบรรทัดภาษาไทย</text>
+</g>
+<g>
+<title></title>
+<path d="M54.422,125.109 L54.422,150.109 L386.422,150.109 L386.422,135.109 L376.422,125.109 L54.422,125.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M376.422,125.109 L376.422,135.109 L386.422,135.109 L376.422,125.109" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="60.422" y="142.678" fill="#000" font-size="13" textLength="312">你好，世界。这是测试，请看结果。再来一次！好的。</text>
+</g>
+<g>
+<title></title>
+<path d="M77.785,160.42 L77.785,185.42 L363.785,185.42 L363.785,170.42 L353.785,160.42 L77.785,160.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M353.785,160.42 L353.785,170.42 L363.785,170.42 L353.785,160.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="83.785" y="177.988" fill="#000" font-size="13" textLength="265.275">中文verylongwordwithoutspacesinside中文</text>
+</g>
+<g>
+<title></title>
+<path d="M15,195.73 L15,220.73 L426,220.73 L426,205.73 L416,195.73 L15,195.73" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M416,195.73 L416,205.73 L426,205.73 L416,195.73" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="213.299" fill="#000" font-size="13" textLength="390.844">eine sehr lange Zeile über Umlaute äöüß zum Umbrechen hier</text>
+</g>
+</g>
+</svg>

@@ -9,7 +9,7 @@
 <path d="M54,12 L54,28.244 L35.659,32.244 L54,36.244 L54,52.621 L138.845,52.621 L138.845,22 L128.845,12 L54,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M128.845,12 L128.845,22 L138.845,22 L128.845,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="60" y="29.568" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
-<text x="89.758" y="29.568" fill="#000" font-size="13"> </text>
+<text x="89.758" y="29.568" fill="#000" font-size="13"> </text>
 <text x="93.871" y="29.568" fill="#000" font-size="13" textLength="29.974" font-style="italic">italic</text>
 <text x="72" y="44.879" fill="#000" font-size="13" textLength="35.871">bullet</text>
 <ellipse cx="65.5" cy="40.121" rx="2.5" ry="2.5" fill="#000"/>

@@ -22,18 +22,18 @@
 <line x1="22.83" y1="145.041" x2="63.83" y2="145.041" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="32.83,141.041,22.83,145.041,32.83,149.041,28.83,145.041" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="28.83" y="66.057" fill="#000" font-size="13">a</text>
-<text x="36.009" y="66.057" fill="#000" font-size="13"> </text>
+<text x="36.009" y="66.057" fill="#000" font-size="13"> </text>
 <text x="40.122" y="66.057" fill="#000" font-size="13" textLength="22.407">self</text>
-<text x="62.529" y="66.057" fill="#000" font-size="13"> </text>
+<text x="62.529" y="66.057" fill="#000" font-size="13"> </text>
 <text x="66.643" y="66.057" fill="#000" font-size="13" textLength="55.161">message</text>
 <text x="28.83" y="81.367" fill="#000" font-size="13" textLength="30.12">label</text>
-<text x="58.949" y="81.367" fill="#000" font-size="13"> </text>
+<text x="58.949" y="81.367" fill="#000" font-size="13"> </text>
 <text x="63.063" y="81.367" fill="#000" font-size="13" textLength="26.705">with</text>
 <text x="28.83" y="96.678" fill="#000" font-size="13" textLength="44.097">several</text>
-<text x="72.927" y="96.678" fill="#000" font-size="13"> </text>
+<text x="72.927" y="96.678" fill="#000" font-size="13"> </text>
 <text x="77.04" y="96.678" fill="#000" font-size="13" textLength="38.13">words</text>
 <text x="28.83" y="111.988" fill="#000" font-size="13" textLength="24.972">that</text>
-<text x="53.801" y="111.988" fill="#000" font-size="13"> </text>
+<text x="53.801" y="111.988" fill="#000" font-size="13"> </text>
 <text x="57.915" y="111.988" fill="#000" font-size="13" textLength="38.01">would</text>
 <text x="28.83" y="127.299" fill="#000" font-size="13" textLength="30.697">wrap</text>
 </g>

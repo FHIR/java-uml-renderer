@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:287px;height:398px;background:#FFF;" width="287px" height="398px" viewBox="0 0 287 398" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="U" id="ent0001" data-source-line="1">
+<ellipse cx="141.233" cy="20" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M141.233,28 L141.233,55 M128.233,36 L154.233,36 M141.233,55 L128.233,70 M141.233,55 L154.233,70" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="94" y="85.035" fill="#000" font-size="14" textLength="94.466">Пользователь</text>
+</g>
+<g class="entity" data-qualified-name="S" id="ent0002" data-source-line="2">
+<rect x="67" y="143" width="147.406" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="194.406" y="148" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="192.406" y="150" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="192.406" y="154" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="82" y="176.535" fill="#000" font-size="14" textLength="107.406">Сервис данных</text>
+</g>
+<g class="entity" data-qualified-name="D" id="ent0003" data-source-line="3">
+<path d="M6,255 C6,245,76.249,245,76.249,245 C76.249,245,146.497,245,146.497,255 L146.497,280.488 C146.497,290.488,76.249,290.488,76.249,290.488 C76.249,290.488,6,290.488,6,280.488 L6,255" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M6,255 C6,265,76.249,265,76.249,265 C76.249,265,146.497,265,146.497,255" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="282.535" fill="#000" font-size="14" textLength="120.497">База данных (БД)</text>
+</g>
+<g class="entity" data-qualified-name="N" id="ent0004" data-source-line="4">
+<polygon points="165,254,175,244,247,244,247,280.488,237,290.488,165,290.488,165,254" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="237" y1="254" x2="247" y2="244" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="165" y1="254" x2="237" y2="254" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="237" y1="254" x2="237" y2="290.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="180" y="277.535" fill="#000" font-size="14" textLength="42">服务器</text>
+</g>
+<g class="entity" data-qualified-name="R" id="ent0005" data-source-line="5">
+<rect x="150" y="345" width="110.221" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="160" y="368.535" fill="#000" font-size="14" textLength="90.221">Zürich - Köln</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk6">
+<polygon points="140.765,143,136.789,133.989,140.778,138,144.789,134.011,140.765,143" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M141.004,87.988 C140.976,92.573,140.876,107.159,140.838,115.494 C140.801,123.829,140.788,134.249,140.778,138" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="142.838" y="120.407" fill="#000" font-size="13" textLength="100.521">запрос → ответ</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk7">
+<polygon points="90.643,245,92.076,235.256,93.317,240.775,98.836,239.534,90.643,245" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M125.893,189.488 C122.998,194.031,113.956,208.196,108.526,216.744 C103.097,225.292,95.852,236.77,93.317,240.775" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="110.526" y="221.657" fill="#000" font-size="13" textLength="44.008">чтение</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk8">
+<polygon points="190.88,244,182.62,238.637,188.154,239.809,189.326,234.275,190.88,244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M155.638,189.488 C158.557,194.031,167.731,208.357,173.151,216.744 C178.57,225.131,185.653,235.965,188.154,239.809" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="175.151" y="221.657" fill="#000" font-size="13" textLength="52">呼び出し</text>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0005" data-link-type="dependency" id="lnk9">
+<polygon points="205.252,345,201.321,335.969,205.29,340,209.321,336.031,205.252,345" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M205.753,290.488 C205.704,295.031,205.54,309.492,205.463,317.744 C205.386,325.996,205.319,336.291,205.29,340" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="207.463" y="322.657" fill="#000" font-size="13" textLength="62.95">naïve café</text>
+</g>
+</g>
+</svg>

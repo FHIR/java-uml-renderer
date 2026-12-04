@@ -13,7 +13,7 @@
 <path d="M66,23 L66,32 L47.659,36 L66,40 L66,48.311 L129.491,48.311 L129.491,33 L119.491,23 L66,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M119.491,23 L119.491,33 L129.491,33 L119.491,23" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="72" y="40.568" fill="#000" font-size="13" textLength="29.758" font-weight="700">bold</text>
-<text x="101.758" y="40.568" fill="#000" font-size="13"> </text>
+<text x="101.758" y="40.568" fill="#000" font-size="13"> </text>
 <text x="105.871" y="40.568" fill="#000" font-size="13" textLength="8.62" font-style="italic">it</text>
 </g>
 </g>
