@@ -618,6 +618,9 @@ final class SequenceDrawing {
     }
     // label
     double labelY = y - p.pad;
+    // the label's last baseline rises 4.742 above the arrow, and 0.208 more for each point of the font above 13 beyond 14
+    // (spec sequence 19.9: 5.8 at 18, 7.0 at 24)
+    double lift = 4.742 + (look.font().size() > 14 ? 0.208 * (look.font().size() - 13) : 0);
     TextLayout lab = m.label == null ? null : m.label.layout();
     if (m.number != null) {
       FontSpec nf = look.font().withSize(look.font().size());
@@ -628,12 +631,12 @@ final class SequenceDrawing {
       double oy;
       double numBase;
       if (lab == null) {
-        oy = labelY - 4.742 - SeqText.firstBaseline(oneLine(look.font()));
-        numBase = labelY - 4.742;
+        oy = labelY - lift - SeqText.firstBaseline(oneLine(look.font()));
+        numBase = labelY - lift;
       } else {
-        double top = labelY - 4.742 - lastB;
+        double top = labelY - lift - lastB;
         double firstBase = top + firstB;
-        numBase = (firstBase + (labelY - 4.742)) / 2 - SeqText.spriteRise(lab, lh);
+        numBase = (firstBase + (labelY - lift)) / 2 - SeqText.spriteRise(lab, lh);
       }
       FontSpec fnum = look.font().withBold(m.numberBold);
       Paint numFill = look.fill();
@@ -649,7 +652,7 @@ final class SequenceDrawing {
       }
     }
     if (lab != null) {
-      double top = labelY - 4.742 - SeqText.lastBaseline(lab);
+      double top = labelY - lift - SeqText.lastBaseline(lab);
       if (responseBelowLabel(m)) {
         top = labelY + 13.57 - SeqText.firstBaseline(lab);
       }

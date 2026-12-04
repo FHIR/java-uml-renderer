@@ -34,7 +34,7 @@
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="8">
 <polygon points="44.667,72.441,54.667,76.441,44.667,80.441,48.667,76.441" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="21.83" y1="76.441" x2="50.667" y2="76.441" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.83" y="71.699" fill="#F00" font-size="18" font-weight="700" font-family="Courier">x</text>
+<text x="28.83" y="70.659" fill="#F00" font-size="18" font-weight="700" font-family="Courier">x</text>
 </g>
 </g>
 </svg>

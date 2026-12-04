@@ -1606,9 +1606,17 @@ final class SequenceLayout {
       // 14 px label by 1.098 (ELGA, decision 0100), a second 11 px line by 10.91 (decision 1323)
       double labelH = f.label.layout().height();
       if (labelH > 1.5 * tx.lineHeight(groupSmallFont)) {
-        headBottom = Math.max(headBottom, GROUP_LABEL_TOP + labelH);
+        if (groupSmallFont.size() > 14) {
+          // at 18 and 24 px each further label line adds the line height to a one-line header (spec sequence 19.9)
+          double lhs = tx.lineHeight(groupSmallFont);
+          headBottom += lhs - 15.311 + (Math.round(labelH / lhs) - 1) * lhs;
+        } else {
+          headBottom = Math.max(headBottom, GROUP_LABEL_TOP + labelH);
+        }
       } else if (groupSmallFont.size() >= 14) {
-        headBottom += 1.098;
+        // a one-line label taller than the default's 15.311 lengthens the header by the difference (14 px: 1.098, the
+        // line height 16.409; 18 and 24 px by the same rule; spec sequence 19.9)
+        headBottom += tx.lineHeight(groupSmallFont) - 15.311;
       }
     }
     cur = top + headBottom + 2;
