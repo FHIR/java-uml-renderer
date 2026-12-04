@@ -1761,6 +1761,11 @@ final class SequenceLayout {
         minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
       }
     }
+    if (f.contents.isEmpty() && n > 0) {
+      // a frame with nothing in it still takes room: its left edge is 13, and 19 more for each frame around it, and the
+      // first lane's head starts there (spec 21.5)
+      minX[0] = Math.max(minX[0], 13 + extra + out.heads.get(0).width / 2);
+    }
     for (Placed.Frame c : f.children) {
       collectTerms(c, extra + 19);
     }
@@ -2792,7 +2797,7 @@ final class SequenceLayout {
       any = true;
     }
     if (!any) {
-      leftTerm = out.heads.get(Math.min(f.minIndex, n - 1)).x - 16;
+      leftTerm = 13 + 19 * f.level; // an empty frame (spec 21.5)
       rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
     }
     if (delayLeft != Double.MAX_VALUE) {
