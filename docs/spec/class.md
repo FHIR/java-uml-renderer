@@ -205,7 +205,7 @@ The class-level `[[url]]` is not one `a` around the whole box. Every `a` of one 
   `line`s, member texts, the closing `line`). The run is cut only by a **visibility glyph**: each member that draws a
   glyph (the `+ - # ~` icons and the `*` bullet) is drawn as `g data-visibility-modifier="..."` holding its **own** `a`
   with the glyph shape only (`ellipse`, `rect` or `polygon`). The `a` of the surrounding run closes just before that `g`
-  and a new one opens just after it.
+  and a new one opens just after it. (Implemented 2026-12-03, decision 1333; the member-link split of g is not.)
 - So a box with glyph members reads: `a`(header run up to and including the first divider) `g`(`a`(glyph)) `a`(text of
   member 1) `g`(`a`(glyph)) `a`(text of member 2 and the following divider lines) and so on. The last `a` ends with the
   closing divider `line`. Rows that draw no glyph (plain members, `-- text` rows, single-character `+x`, every member
@@ -220,8 +220,9 @@ The class-level `[[url]]` is not one `a` around the whole box. Every `a` of one 
   (f). Without a tooltip the title is the url.
 - `enum`, `interface`, `abstract class` follow the same rule (h). `hide circle` (i), `hide members` (m) and a class
   without members (k) do not change it.
-- **Objects and maps with a body draw no `a` at all** for a class-level `[[url]]` (l: `object O [[u]] { k = 1 }`,
-  `map M [[u]] { a => b }`); a bodiless `object P [[u]]` is one `a` around the box.
+- **Objects and maps with a braced body that has rows draw no `a` at all** for a class-level `[[url]]` (l: `object O [[u]] { k = 1 }`,
+  `map M [[u]] { a => b }`); a bodiless `object P [[u]]`, one with an empty `{ }` body, and one whose rows come from later
+  `name : value` lines keep one `a` around the box (corpus: idea4rc, RelatedPersonConsent). Implemented in `EntityBox`, decision 1333.
 - A package link wraps the tab only (`path`, `line`, title), not the contents (p).
 
 Corpus: only the `hl7-eu/imaging-r4` family draws glyph members under a class-level link (five official files: example-
@@ -300,7 +301,9 @@ Which setting writes which role:
 - `<style>` and skinparam compete by position as well: the later wins (y, z). A style `class` rule reaches all three roles, unlike
   `classFont*`.
 - Roles that are **not** reached by any of these: relation labels (`ArrowFont*`, 13), notes, package titles, objects and
-  maps (their text stays 14 even with `classAttributeFontSize` set, CLS-28-class-font-routing/o).
+  maps (their text stays 14 even with `classAttributeFontSize` set, CLS-28-class-font-routing/o; they read the `object` font
+  group only).
+- The letter in the spot circle takes the colour of `defaultFontColor`, not of any class font role.
 - The box measures what it draws: `classAttributeFontSize 9` shrinks name, stereotype and members together, which is how a
   corpus diagram with `defaultFontSize 10` and `classAttributeFontSize 9` shows every class text at 9.
 - Corpus (13 files set `classAttributeFont*`; 4 are in the scorecard and fail T1, the other 9 are not scored: `hl7-eu/imaging-r5` and `oijauregui` copies):
@@ -316,9 +319,8 @@ as `skinparam classArrowColor ...`, and likewise `ArrowThickness`, `ArrowFontCol
 `ArrowFontStyle`. They colour the line **and the arrow head** (head fill and stroke) and set the label font; thickness
 applies to the line only (the head stays 1). They compete with the plain `ArrowColor` by position, last wins (e, f).
 The stereotype-scoped `classArrowColor<<S>>` has no effect on links (g), and a `component { ArrowColor }` block also
-colours links of a class diagram (i). Our renderer ignores the `class` group form, so heads stay `#181818` where the
-oracle draws `#000` (`hl7-eu/imaging-r4` data-format-section-structured and example-unstructured fail T1 on that fill;
-`medcomdk` henvisningsmodel-henviser-visitator on the stroke).
+colours links of a class diagram (i). Implemented 2026-12-03 (decision 1333): `ClassLook` reads the `arrow`, `classarrow` and `componentarrow` groups and the last
+written wins.
 
 ## 12. Layout-related rows covered elsewhere
 

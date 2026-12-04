@@ -85,6 +85,12 @@ a second container with the same title as an element in another scope (alias sco
 Keywords are case-insensitive; names are case-sensitive. One statement per line. All the keywords below declare an *element*
 with the same grammar: `keyword [name | "label" as alias | alias as "label"] [<<stereotype>>]* [#colour] [{ body }]`.
 
+### 2.0 Word-by-word labels under `plain`
+
+Under the `plain` theme an unquoted `Verdana` description label is written word by word: one `text` per word, an NBSP `text` per
+space, and no `textLength` on a space or a single character (use-case labels are not split). The banner of
+`skinparam handwritten` uses NBSP for its blanks too (decision 1333).
+
 ### 2.1 Element keywords in use
 
 | Keyword | Shape (section 4) | Can contain `{ }` | Corpus files |

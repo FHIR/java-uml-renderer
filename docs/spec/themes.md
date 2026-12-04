@@ -150,6 +150,9 @@ rendering them is out of scope unless the sandbox is ever lifted (see style-bloc
 
 ## 8. Gaps (not measured)
 
+(Theme application order, decision 1333: the values of the `ALL` family are written first, then the family's own, so a setting
+that competes by position, such as a class font role, lets the family's value win over the all-family default.)
+
 - Per-kind detail is from small probes: no object, json/yaml, wbs, gantt, timing, salt; no usecase actor-stick
   (`:a:`) shapes beyond THM-05; no `legend`, `header`, `footer`, `caption`, swimlane, fork, partition, `repeat`,
   `while`, composite/concurrent state, history, choice, stereotypes, `package`/`namespace`, aggregation/composition
@@ -239,7 +242,7 @@ are SVG units; "default" is the same source without a theme:
 | Bottom margin (canvas minus the tail's bottom) | 11.7 | **16.2** |
 | Head height | 30.488 | 27.015 |
 | First message line below the head's bottom | 30.3 | **35.8** |
-| Pitch of consecutive one-line messages | 29.3 | **29.8** (ours draws 25.8) |
+| Pitch of consecutive one-line messages | 29.3 | **29.8** |
 | Pitch without labels | 14 | 14 |
 | Self message: second line 13 below the first | 13 | 13 |
 | Title: head y with a one-line title | 47.5 | **62.7** (title 22 bold) |
@@ -249,6 +252,11 @@ The whole diagram is the default one shifted by (+10, +5) and with taller rows, 
 `JohnMoehrke` sequence-diagram (canvas 264x174 against our 250x146) and user-journey-login are these three effects: right
 margin 20 (ours 10), top margin 15 (ours 10), message rows 35.8 / 29.8 (ours 26.8 / 25.8). Decision 1102's "shapes sit 10 px
 further right" holds; the right margin and the vertical numbers were missing.
+
+How it is built (decision 1333): the lifeline gap below a head is 5 and the head padding (-2) applies to the head boxes only,
+not to message rows (the pitch is label height + 14); the body is translated by (+10, +5), the right margin is the last head's
+right edge + 10 + 10, extra height 10, and the canvas is `floor(natural) + 1`. The `== divider ==` keeps its x at 10 in the official
+output, while a global translate moves ours (open, one probe).
 
 ## 13. `skinparam packageStyle X` selects the shape's skinparam group (THM-09-package-style-group, 2026-12-03)
 
