@@ -626,7 +626,7 @@ final class DescriptionScene {
     }
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
-    LayoutOptions opt = LayoutOptions.defaults()
+    LayoutOptions opt = LayoutOptions.defaults().withLongestPair(true)
         .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
             : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);

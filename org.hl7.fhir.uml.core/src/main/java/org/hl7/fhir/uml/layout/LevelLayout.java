@@ -112,6 +112,8 @@ final class LevelLayout {
     double arcStep = 13;
     boolean reverseComponents;
     boolean unlinkedRanked;
+    /** Parallel links of a pair collapse to the longest (description, state), else any flat one wins (graph-layout.md 20.1). */
+    boolean longestPair;
     int maxDummies = 400_000;
     int[] dummyBudget = {400_000};
   }
@@ -240,22 +242,23 @@ final class LevelLayout {
     IntList dT = new IntList();
     IntList dH = new IntList();
     IntList dL = new IntList();
-    IntList dFlat = new IntList();
     List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0, offX, offY}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
       linked[i] = linkedElsewhere[i] || p.unlinkedRanked;
     }
-    // Edges between one pair of nodes collapse into one rank constraint (graph-layout.md 16.3): any flat edge makes
-    // the pair flat (minimum length 0), otherwise the longest wins. Flat edges are preferences, not equalities
-    // (16.1): a directed constraint of length 0 in the network simplex. A flat edge that reaches a cluster is weak
-    // (4.3) and loses against a directed edge of the pair. Notes enter as hidden hint edges (17.3). An end that sits
-    // inside a cluster item is at the rank offset of its member: rank(head) + offHead >= rank(tail) + offTail + len,
-    // so a cluster is one rigid block on the global rank grid (19.2, R-C1).
+    // Every link is a constraint tail -> head of a minimum length (graph-layout.md 16.1). One depth-first search over
+    // all of them, flat ones included, breaks the cycles (20.1, R-D1: `Ranking`), and parallel links of a pair collapse
+    // to one: to the longest in description and state diagrams, a pair being flat only when every link is (R-D2); in
+    // the class family any flat link makes the whole pair flat (16.3). A flat link that reaches a cluster is weak
+    // (4.3) and loses to a directed link of the pair. Flat edges stay preferences (16.1): a directed constraint of
+    // length 0 in the network simplex. Notes enter as hidden hint edges (17.3). An end that sits inside a cluster item
+    // is at the rank offset of its member: rank(head) + offHead >= rank(tail) + offTail + len, so a cluster is one rigid
+    // block on the global rank grid (19.2, R-C1).
     Map<PairKey, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0, offT, offH}
     Map<PairKey, int[]> pairInsert = new java.util.HashMap<>();
-    List<int[]> reals = new ArrayList<>(); // {tail, head, len, offT, offH}, keys in realKeys, in statement order
-    List<PairKey> realKeys = new ArrayList<>();
+    List<int[]> cons = new ArrayList<>(); // {tail, head, len incl. offsets, flat?1:0, weak?1:0}, in statement order
+    List<PairKey> consKeys = new ArrayList<>();
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
       linked[le.u] = true;
@@ -329,26 +332,18 @@ final class LevelLayout {
         }
       } else {
         cur[2] = Math.max(cur[2], len);
-        reals.add(new int[] {tail, head, len, offT, offH});
-        realKeys.add(key);
       }
+      cons.add(new int[] {tail, head, len + offT - offH, flat ? 1 : 0, weak ? 1 : 0});
+      consKeys.add(key);
     }
-    // directed edges go in individually, in statement order: cycle removal decides which of two opposite edges between
-    // a pair points the other way, and parallel ones are merged to the longest there
-    for (int k = 0; k < reals.size(); k++) {
-      int[] re = reals.get(k);
-      int[] c = pairs.get(realKeys.get(k));
-      if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
-        continue; // the pair is flat
-      }
-      dT.add(re[0]);
-      dH.add(re[1]);
-      dL.add(re[2] + re[3] - re[4]);
-      dFlat.add(0);
-    }
+    // a pair is flat when it has a flat link that is not weak (or has no directed link): in the class family any flat
+    // link decides, in description and state only a pair without a directed link is (R-D2)
+    java.util.Set<PairKey> flatPairs = new java.util.HashSet<>();
     for (Map.Entry<PairKey, int[]> en : pairs.entrySet()) {
       int[] c = en.getValue();
-      if (c[3] == 1 && (c[6] == 0 || c[2] < 0)) {
+      boolean pairFlat = p.longestPair ? c[3] == 1 && c[2] < 0 : c[3] == 1 && (c[6] == 0 || c[2] < 0);
+      if (pairFlat) {
+        flatPairs.add(en.getKey());
         c[0] = c[4];
         c[1] = c[5];
         c[2] = 0;
@@ -359,23 +354,31 @@ final class LevelLayout {
         c[3] = 0;
       }
     }
-    for (Map.Entry<PairKey, int[]> en : pairs.entrySet()) {
-      int[] c = en.getValue();
-      if (c[3] == 1) {
-        dT.add(c[0]);
-        dH.add(c[1]);
+    java.util.Set<PairKey> emittedFlat = new java.util.HashSet<>();
+    for (int k = 0; k < cons.size(); k++) {
+      int[] ce = cons.get(k);
+      PairKey key = consKeys.get(k);
+      boolean flat = ce[3] == 1;
+      if (flatPairs.contains(key)) {
+        if (!flat || !emittedFlat.add(key)) {
+          continue; // one flat constraint stands for the pair
+        }
+        int[] c = pairs.get(key);
+        // the first flat link's direction and offsets
+        dT.add(c[4]);
+        dH.add(c[5]);
         dL.add(c[7] - c[8]);
-        dFlat.add(1);
+        continue;
       }
-    }
-    boolean[] dW = new boolean[dT.size()];
-    boolean[] dF = new boolean[dT.size()];
-    for (int e = 0; e < dW.length; e++) {
-      dW[e] = isCluster[dT.get(e)] || isCluster[dH.get(e)];
-      dF[e] = dFlat.get(e) == 1;
+      if (flat && ce[4] == 1) {
+        continue; // a weak flat link loses against a directed one of the pair
+      }
+      dT.add(ce[0]);
+      dH.add(ce[1]);
+      dL.add(ce[2]);
     }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dW, dF, deadline);
+    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), deadline);
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
     // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks

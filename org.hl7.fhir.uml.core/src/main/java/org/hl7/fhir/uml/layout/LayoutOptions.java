@@ -33,7 +33,7 @@ import java.util.Objects;
 public final class LayoutOptions {
 
   private static final LayoutOptions DEFAULTS = new LayoutOptions(Direction.TOP_TO_BOTTOM, 18, 36,
-      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24}, false);
+      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24}, false, false);
 
   private final Direction direction;
   private final double nodeSep;
@@ -42,9 +42,10 @@ public final class LayoutOptions {
   private final double[] nodeMargins;
   private final double[] clusterMargins;
   private final boolean unlinkedRanked;
+  private final boolean longestPair;
 
   private LayoutOptions(Direction direction, double nodeSep, double rankSep, Duration budget, double[] nodeMargins,
-      double[] clusterMargins, boolean unlinkedRanked) {
+      double[] clusterMargins, boolean unlinkedRanked, boolean longestPair) {
     this.direction = direction;
     this.nodeSep = nodeSep;
     this.rankSep = rankSep;
@@ -52,6 +53,7 @@ public final class LayoutOptions {
     this.nodeMargins = nodeMargins;
     this.clusterMargins = clusterMargins;
     this.unlinkedRanked = unlinkedRanked;
+    this.longestPair = longestPair;
   }
 
   public static LayoutOptions defaults() {
@@ -92,27 +94,27 @@ public final class LayoutOptions {
 
   public LayoutOptions withDirection(Direction d) {
     return new LayoutOptions(Objects.requireNonNull(d, "direction"), nodeSep, rankSep, budget, nodeMargins,
-        clusterMargins, unlinkedRanked);
+        clusterMargins, unlinkedRanked, longestPair);
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withNodeSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked)
+        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair)
         : this;
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withRankSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins, unlinkedRanked)
+        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair)
         : this;
   }
 
   /** Zero or negative durations are ignored. */
   public LayoutOptions withBudget(Duration d) {
     return d != null && !d.isNegative() && !d.isZero()
-        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins, unlinkedRanked)
+        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins, unlinkedRanked, longestPair)
         : this;
   }
 
@@ -127,15 +129,28 @@ public final class LayoutOptions {
 
   /** Selects ranking of unlinked nodes (see {@link #unlinkedRanked()}). */
   public LayoutOptions withUnlinkedRanked(boolean v) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, v);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, v, longestPair);
+  }
+
+  /**
+   * True when parallel links of one pair collapse to the longest one (description and state diagrams, graph-layout.md
+   * 20.1 R-D2); false when any flat link makes the whole pair flat (the class family, 16.3). Default false.
+   */
+  public boolean longestPair() {
+    return longestPair;
+  }
+
+  /** Selects the parallel-link rule (see {@link #longestPair()}). */
+  public LayoutOptions withLongestPair(boolean v) {
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, v);
   }
 
   public LayoutOptions withNodeMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins, unlinkedRanked);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins, unlinkedRanked, longestPair);
   }
 
   public LayoutOptions withClusterMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom), unlinkedRanked);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom), unlinkedRanked, longestPair);
   }
 
   private static double[] margins(double l, double t, double r, double b) {

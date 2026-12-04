@@ -376,4 +376,47 @@ class SpecConstantsTest {
       }
     }
   }
+
+  private static LayoutGraph.Builder three() {
+    return LayoutGraph.builder().node("X", WA, 48).node("Y", WA, 48).node("Z", WA, 48);
+  }
+
+  @Test
+  void oneSearchOverAllLinksBreaksTheCycle() { // LAY-50/tr-c-XYZ: X -r-> Y, Y -r-> Z, Z -d-> X: the length-1 link is reversed
+    LayoutGraph g = three().edge(new EdgeSpec("e1", "X", "Y", 0, Hint.RIGHT, false, null, null, null, 0, 0))
+        .edge(new EdgeSpec("e2", "Y", "Z", 0, Hint.RIGHT, false, null, null, null, 0, 0))
+        .edge(new EdgeSpec("e3", "Z", "X", 1, Hint.DOWN, false, null, null, null, 0, 0)).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withLongestPair(true));
+    assertEquals(0, r.rank("X"));
+    assertEquals(1, r.rank("Y"));
+    assertEquals(1, r.rank("Z"));
+  }
+
+  @Test
+  void rootsAreVisitedInCreationOrder() { // LAY-50/cy-c-created-C-first: the root changes which edge of a cycle is reversed
+    // A - B (flat), B --> C, C --> A: from A the closing edge C --> A is the back edge, so C is below B
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).node("B", WA, 48).node("C", WA, 48)
+        .edge(EdgeSpec.of("e1", "A", "B").withMinLength(0)).edge(EdgeSpec.of("e2", "B", "C"))
+        .edge(EdgeSpec.of("e3", "C", "A")).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withLongestPair(true));
+    assertEquals(r.rank("A"), r.rank("B"));
+    assertEquals(r.rank("A") + 1, r.rank("C"));
+    LayoutGraph first = LayoutGraph.builder().node("C", WA, 48).node("A", WA, 48).node("B", WA, 48)
+        .edge(EdgeSpec.of("e1", "A", "B").withMinLength(0)).edge(EdgeSpec.of("e2", "B", "C"))
+        .edge(EdgeSpec.of("e3", "C", "A")).build();
+    LayoutResult r2 = run(first, LayoutOptions.defaults().withLongestPair(true));
+    assertEquals(r2.rank("A"), r2.rank("B"));
+    assertEquals(r2.rank("C") + 1, r2.rank("A"));
+  }
+
+  @Test
+  void parallelLinksOfAPairCollapseToTheLongestInDescriptionAndFlatInClass() { // LAY-50/h1-b-right-up, pt-class, pt-agent
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).node("B", WA, 48)
+        .edge(new EdgeSpec("e1", "A", "B", 0, Hint.RIGHT, false, null, null, null, 0, 0))
+        .edge(new EdgeSpec("e2", "A", "B", 1, Hint.UP, false, null, null, null, 0, 0)).build();
+    LayoutResult description = run(g, LayoutOptions.defaults().withLongestPair(true));
+    assertEquals(description.rank("A") + 1, description.rank("B"));
+    LayoutResult clazz = run(g, LayoutOptions.defaults());
+    assertEquals(clazz.rank("A"), clazz.rank("B"));
+  }
 }

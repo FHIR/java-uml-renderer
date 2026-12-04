@@ -70,16 +70,16 @@ class DescriptionSuiteTest {
    * of 52 cases. Three cases fail every tier and are not about the standard library: PRE-06-define (the oracle fails at
    * the line of a {@code !definelong} call, we one line later: T0 includes the first error line, decision 1353),
    * PRE-07-variables (a {@code BackgroundColor} line the description parser rejects) and PRE-11-archimate-relations (arrow
-   * words, decision 1324). T1 also fails for the ArchiMate icon cases (decision 1324) and PRE-12-body-blocks; T2 fails for
-   * PRE-12-local-library: it draws {@code a -[hidden]R- b} beside two directed edges between the same pair, and the oracle
-   * keeps the nodes on two ranks where the same-rank model puts them on one (decision 1325, spec 16.9). The two {@code PRE-11-error-material-*} cases decision 1353 had lowered the floors for
+   * words, decision 1324). T1 also fails for the ArchiMate icon cases (decision 1324) and PRE-12-body-blocks. PRE-12-local-library
+   * ({@code a -[hidden]R- b} beside two directed edges between the same pair) passes T2 since decision 1363: a pair
+   * collapses to its longest link in description diagrams (spec 20.1 R-D2). The two {@code PRE-11-error-material-*} cases decision 1353 had lowered the floors for
    * (macro-case, no-common) pass now that the material library exists (decisions 1349, 1355), and so do all the material
    * probes, three tiers each. Decision 1363 registered PRE-06-definelong-call-forms, PRE-07-bare-element-lines and
    * PRE-11-archimate-arrow-words as known gaps (rules 8 to 10 of decision 1362: the function-like call forms, bare
    * element lines and the ArchiMate arrow words are not implemented, so the image sets differ and they fail every tier).
    */
   @ParameterizedTest
-  @CsvSource({ "description, 19, 16, 17", "preproc, 49, 44, 48" })
+  @CsvSource({ "description, 19, 16, 17", "preproc, 49, 44, 49" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

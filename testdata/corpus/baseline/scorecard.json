@@ -6923,11 +6923,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/ITI.NPFS/input/images-source/useCase1.plantuml": {
@@ -8529,11 +8529,11 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/RAD.IDR/input/images-source/Y1-interactiondiagram.plantuml": {
@@ -9365,11 +9365,11 @@
       "diagramType": "ACTIVITY",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-mm/input/images-source/med-concept-drug-cycle.plantuml": {
@@ -9563,11 +9563,11 @@
       "diagramType": "ACTIVITY",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true
     },
     "IHE/pharm-supply/input/images-source/actors-transactions.plantuml": {
@@ -18710,7 +18710,7 @@
     "rendered": 1658,
     "t0": 1699,
     "t1": 1691,
-    "t2": 1607,
+    "t2": 1611,
     "t3": 1699
   }
 }

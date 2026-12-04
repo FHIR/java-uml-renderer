@@ -229,6 +229,41 @@ final class LegacyActivity {
         grid.put(key(b.col, b.row), b);
       }
     }
+    // the rows follow the rank model (graph-layout.md 20.2): every arrow is a constraint from its tail (the target of
+    // an up or left arrow) of length 0 for r and l, 1 for d and u, one depth-first search breaks the cycles
+    List<Box> order = new ArrayList<>();
+    Map<Box, Integer> index = new java.util.IdentityHashMap<>();
+    for (Link l : links) {
+      for (String n : new String[] {l.from(), l.to()}) {
+        Box bx = boxes.get(n);
+        if (!index.containsKey(bx)) {
+          index.put(bx, order.size());
+          order.add(bx);
+        }
+      }
+    }
+    int[] tail = new int[links.size()];
+    int[] head = new int[links.size()];
+    int[] len = new int[links.size()];
+    for (int i = 0; i < links.size(); i++) {
+      Link l = links.get(i);
+      int f = index.get(boxes.get(l.from()));
+      int t = index.get(boxes.get(l.to()));
+      boolean swap = l.dir() == 'u' || l.dir() == 'l';
+      tail[i] = swap ? t : f;
+      head[i] = swap ? f : t;
+      len[i] = l.dir() == 'u' || l.dir() == 'd' ? 1 : 0;
+    }
+    int[] rank = org.hl7.fhir.uml.layout.LinkRanks.rank(order.size(), tail, head, len);
+    Map<Long, Box> placed = new LinkedHashMap<>();
+    for (int i = 0; i < order.size(); i++) {
+      Box bx = order.get(i);
+      bx.row = rank[i];
+      while (placed.containsKey(key(bx.col, bx.row))) {
+        bx.col++;
+      }
+      placed.put(key(bx.col, bx.row), bx);
+    }
   }
 
   private static long key(int c, int r) {

@@ -165,12 +165,16 @@ class LayoutPropertiesTest {
         flatPairs.add(pairOf(e));
       }
     }
+    java.util.Set<String> backEdges = backEdges(g);
     for (EdgeSpec e : g.edges()) {
       if (e.from().equals(e.to()) || !sameLevel(g, e.from(), e.to())) {
         continue;
       }
       if (!isFlat(e) && flatPairs.contains(pairOf(e))) {
         continue;
+      }
+      if (!isFlat(e) && backEdges.contains(e.id())) {
+        continue; // the one depth-first search over all links reverses it (graph-layout.md 20.1, R-D1)
       }
       Box a = r.nodes().get(e.from());
       Box b = r.nodes().get(e.to());
@@ -195,6 +199,47 @@ class LayoutPropertiesTest {
       }
     }
     return bad;
+  }
+
+  /**
+   * The edges that close a cycle in one depth-first search over every link, flat ones included, roots in node order and
+   * out-edges in statement order (graph-layout.md 20.1, R-D1): the ranking may turn them round, so a directed one is
+   * not checked against its direction.
+   */
+  static java.util.Set<String> backEdges(LayoutGraph g) {
+    Map<String, List<EdgeSpec>> out = new java.util.HashMap<>();
+    for (EdgeSpec e : g.edges()) {
+      if (e.from().equals(e.to())) {
+        continue;
+      }
+      boolean swap = e.hint() == Hint.LEFT || e.hint() == Hint.UP;
+      out.computeIfAbsent(swap ? e.to() : e.from(), k -> new ArrayList<>()).add(e);
+    }
+    java.util.Set<String> back = new java.util.HashSet<>();
+    Map<String, Integer> state = new java.util.HashMap<>();
+    for (NodeSpec n : g.nodes()) {
+      dfs(n.id(), out, state, back);
+    }
+    return back;
+  }
+
+  private static void dfs(String v, Map<String, List<EdgeSpec>> out, Map<String, Integer> state,
+      java.util.Set<String> back) {
+    if (state.getOrDefault(v, 0) != 0) {
+      return;
+    }
+    state.put(v, 1);
+    for (EdgeSpec e : out.getOrDefault(v, List.of())) {
+      boolean swap = e.hint() == Hint.LEFT || e.hint() == Hint.UP;
+      String w = swap ? e.from() : e.to();
+      int st = state.getOrDefault(w, 0);
+      if (st == 1) {
+        back.add(e.id());
+      } else if (st == 0) {
+        dfs(w, out, state, back);
+      }
+    }
+    state.put(v, 2);
   }
 
   static boolean isFlat(EdgeSpec e) {
