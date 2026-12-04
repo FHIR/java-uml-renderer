@@ -354,4 +354,26 @@ class SpecConstantsTest {
     assertEquals(c.nodes().get("A").centerX(), c.nodes().get("B").centerX(), 0.6);
     assertEquals(c.nodes().get("B").centerX(), c.nodes().get("C").centerX(), 0.6);
   }
+
+  @Test
+  void anEdgeKeepsClearOfTheNoteAndItsPointer() { // decision 1360: the drawn note is the box up to the pointer tip
+    LayoutGraph g = LayoutGraph.builder().node("T", 120, 40).node("N", 150, 30).node("U", 80, 40).node("V", 80, 40)
+        .note(new NoteSpec("N", "T", Side.TOP))
+        .edge(EdgeSpec.of("1", "T", "U").withHint(Hint.UP)).edge(EdgeSpec.of("2", "T", "V")).build();
+    LayoutResult r = run(g);
+    Box n = r.nodes().get("N");
+    Box t = r.nodes().get("T");
+    // the pointer runs from the note to the target; with the note above, the drawn box ends at the target's top
+    Box drawn = new Box(n.x(), n.y(), n.width(), Math.max(n.height(), t.y() - n.y() + 0.2));
+    for (EdgeRoute e : r.edges().values()) {
+      java.util.List<Coord> p = e.path();
+      for (int i = 0; i + 1 < p.size(); i++) {
+        for (int k = 0; k <= 10; k++) {
+          double x = p.get(i).x() + (p.get(i + 1).x() - p.get(i).x()) * k / 10;
+          double y = p.get(i).y() + (p.get(i + 1).y() - p.get(i).y()) * k / 10;
+          assertTrue(!drawn.inflate(-2).containsPoint(x, y), "edge " + e.id() + " crosses the note at " + x + "," + y);
+        }
+      }
+    }
+  }
 }

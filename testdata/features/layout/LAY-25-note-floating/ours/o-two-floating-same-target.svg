@@ -28,8 +28,8 @@
 <text x="135" y="40.568" fill="#000" font-size="13" textLength="22.864">two</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="70.576,96,62.048,91.073,67.636,91.956,68.519,86.368,70.576,96" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M44.349,60 C46.539,63,53.608,72.674,57.489,78 C61.37,83.326,65.945,89.63,67.636,91.956" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="68,106.069,58.328,104.214,63.895,103.214,62.896,97.646,68,106.069" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M39.408,60 C43.006,66.867,56.919,93.998,61,101.2 C65.081,108.402,63.413,102.878,63.895,103.214" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

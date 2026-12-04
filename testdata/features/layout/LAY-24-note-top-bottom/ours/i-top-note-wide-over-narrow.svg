@@ -31,8 +31,8 @@
 <text x="72" y="40.568" fill="#000" font-size="13" textLength="304.732">a really quite long single line note text for width</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk4">
-<polygon points="97,101.244,87.697,98.012,93.351,97.827,93.165,92.173,97,101.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M47.659,55.29 C51.746,59.075,64.565,70.911,72.181,78 C79.796,85.089,89.822,94.522,93.351,97.827" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="97,110.973,87.151,110.922,92.442,108.919,90.439,103.629,97,110.973" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M38.113,60 C40.542,65.167,43.632,82.847,52.687,91 C61.741,99.153,85.816,105.932,92.442,108.919" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
 <polygon points="26.935,96,22.969,86.985,26.954,91,30.969,87.015,26.935,96" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

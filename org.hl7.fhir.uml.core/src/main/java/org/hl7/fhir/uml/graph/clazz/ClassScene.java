@@ -1199,6 +1199,9 @@ final class ClassScene {
     // a floating note linked once points at its partner; linked more often, its links are drawn as such
     // (features CLS-21 f/g against LAY-14 q, corpus dicom-sr dicom_sr_device)
     boolean noteEnd = pointerNote(a) || pointerNote(b);
+    if (noteEnd) {
+      gb.pointer(new NoteSpec(pointerNote(a) ? a : b, pointerNote(a) ? b : a, Side.RIGHT));
+    }
     gb.edge(new EdgeSpec("r" + key, a, b, Math.max(0, r.length() - 1), hint, r.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(r.leftEnd()),
         LinkDrawing.inset(r.rightEnd())).withNoteLabel(noteIdx != null));

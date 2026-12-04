@@ -39,8 +39,8 @@
 <polygon points="65.925,190.688,58.94,183.745,64.116,186.027,66.398,180.85,65.925,190.688" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M46.271,135.375 C47.784,140.051,52.372,154.99,55.347,163.432 C58.321,171.874,62.655,182.261,64.116,186.026" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <text x="57.347" y="168.345" fill="#000" font-size="13" textLength="19.119">lab</text>
-<text x="55.705" y="185.945" fill="#000" font-size="13">2</text>
-<text x="36.051" y="149.943" fill="#000" font-size="13">1</text>
+<text x="65.031" y="178.487" fill="#000" font-size="13">2</text>
+<text x="50.733" y="157.555" fill="#000" font-size="13">1</text>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk5">
 <polygon points="83.881,190.688,83.276,180.858,85.627,186.003,90.773,183.652,83.881,190.688" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

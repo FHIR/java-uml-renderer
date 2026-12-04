@@ -44,14 +44,14 @@
 <g class="link" data-entity-1="ent0004" data-entity-2="ent0005" data-link-type="association" id="lnk6">
 <path d="M26.909,60 C26.924,64.583,26.982,78.333,27,87.5 C27.018,96.667,27.012,110.417,27.014,115" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <text x="29" y="92.413" fill="#000" font-size="13" textLength="30.12">label</text>
-<text x="18.749" y="110.258" fill="#000" font-size="13">*</text>
-<text x="16.689" y="74.568" fill="#000" font-size="13">1</text>
+<text x="29.01" y="102.258" fill="#000" font-size="13">*</text>
+<text x="28.935" y="82.568" fill="#000" font-size="13">1</text>
 </g>
 <g class="link" data-entity-1="ent0005" data-entity-2="ent0001" data-link-type="composition" id="lnk7">
 <polygon points="27.011,163,31.008,169.003,27.004,175,23.008,168.997,27.011,163" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M27.004,175 C27.003,176,27.012,177,27,181 C26.988,185,26.944,196,26.933,199" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="18.668" y="194.258" fill="#000" font-size="13">*</text>
-<text x="16.791" y="177.568" fill="#000" font-size="13">1</text>
+<text x="28.963" y="186.258" fill="#000" font-size="13">*</text>
+<text x="29.006" y="185.568" fill="#000" font-size="13">1</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="aggregation" id="lnk8">
 <polygon points="26.933,247,30.955,252.985,26.978,259,22.955,253.015,26.933,247" fill="none" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

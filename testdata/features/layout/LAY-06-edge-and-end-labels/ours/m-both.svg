@@ -21,8 +21,8 @@
 <polygon points="27.014,115,23.009,106.002,27.012,110,31.009,105.998,27.014,115" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M26.909,60 C26.924,64.583,26.983,79.167,27,87.5 C27.017,95.833,27.01,106.25,27.012,110" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <text x="29" y="92.413" fill="#000" font-size="13" textLength="30.12">label</text>
-<text x="18.749" y="110.258" fill="#000" font-size="13">*</text>
-<text x="16.689" y="74.568" fill="#000" font-size="13">1</text>
+<text x="29.01" y="102.258" fill="#000" font-size="13">*</text>
+<text x="28.935" y="82.568" fill="#000" font-size="13">1</text>
 </g>
 </g>
 </svg>

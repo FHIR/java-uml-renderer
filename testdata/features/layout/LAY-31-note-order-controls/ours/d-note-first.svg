@@ -31,8 +31,8 @@
 <line x1="72" y1="136" x2="111.687" y2="136" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk5">
-<polygon points="48.791,96,50.666,86.331,51.655,91.901,57.225,90.913,48.791,96" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M73.993,60 C71.888,63,65.088,72.683,61.365,78 C57.642,83.317,53.273,89.584,51.655,91.901" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="52.053,104.888,56.827,96.274,56.044,101.876,61.646,102.66,52.053,104.888" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M78.355,60 C74.786,66.867,60.672,94.21,56.94,101.2 C53.208,108.19,56.125,101.815,55.963,101.938" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk6">
 <polygon points="91.247,96,87.025,87.102,91.123,91.002,95.022,86.903,91.247,96" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

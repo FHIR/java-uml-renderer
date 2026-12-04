@@ -45,17 +45,19 @@ public final class LayoutGraph {
   private final List<ClusterSpec> clusters;
   private final List<EdgeSpec> edges;
   private final List<NoteSpec> notes;
+  private final List<NoteSpec> pointers;
   /** Declaration sequence number of each node, then of each cluster. */
   private final int[] nodeSeq;
   private final int[] clusterSeq;
   private final List<String> issues;
 
   private LayoutGraph(List<NodeSpec> nodes, List<ClusterSpec> clusters, List<EdgeSpec> edges, List<NoteSpec> notes,
-      int[] nodeSeq, int[] clusterSeq, List<String> issues) {
+      List<NoteSpec> pointers, int[] nodeSeq, int[] clusterSeq, List<String> issues) {
     this.nodes = Collections.unmodifiableList(nodes);
     this.clusters = Collections.unmodifiableList(clusters);
     this.edges = Collections.unmodifiableList(edges);
     this.notes = Collections.unmodifiableList(notes);
+    this.pointers = Collections.unmodifiableList(pointers);
     this.nodeSeq = nodeSeq;
     this.clusterSeq = clusterSeq;
     this.issues = Collections.unmodifiableList(issues);
@@ -81,6 +83,14 @@ public final class LayoutGraph {
     return notes;
   }
 
+  /**
+   * Notes drawn with a pointer to a node they are not placed by (a floating note joined to one partner): they do not
+   * move anything in the layout; the router treats the note with its pointer as the box to keep clear of.
+   */
+  public List<NoteSpec> pointers() {
+    return pointers;
+  }
+
   /** Problems found while building, in the order found. */
   public List<String> issues() {
     return issues;
@@ -99,8 +109,17 @@ public final class LayoutGraph {
     private final List<Object> declared = new ArrayList<>();
     private final List<EdgeSpec> edges = new ArrayList<>();
     private final List<NoteSpec> notes = new ArrayList<>();
+    private final List<NoteSpec> pointers = new ArrayList<>();
 
     private Builder() {}
+
+    /** A note with a pointer that does not place it (see {@link LayoutGraph#pointers()}). */
+    public Builder pointer(NoteSpec n) {
+      if (n != null) {
+        pointers.add(n);
+      }
+      return this;
+    }
 
     public Builder node(NodeSpec n) {
       if (n != null) {
@@ -225,7 +244,13 @@ public final class LayoutGraph {
         }
         ns.add(n);
       }
-      return new LayoutGraph(nodes, clusters, es, ns, toArray(nseq), toArray(cseq), issues);
+      List<NoteSpec> ps = new ArrayList<>();
+      for (NoteSpec n : pointers) {
+        if (nodeIds.containsKey(n.note()) && ids.containsKey(n.target()) && !n.note().equals(n.target())) {
+          ps.add(n);
+        }
+      }
+      return new LayoutGraph(nodes, clusters, es, ns, ps, toArray(nseq), toArray(cseq), issues);
     }
 
     private static ClusterSpec reparent(ClusterSpec c, String parent) {

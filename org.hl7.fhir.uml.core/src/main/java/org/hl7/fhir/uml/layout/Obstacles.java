@@ -54,6 +54,11 @@ final class Obstacles {
     boxes[i] = b;
   }
 
+  /** The box registered for node {@code i}. */
+  Box box(int i) {
+    return boxes[i];
+  }
+
   void build() {
     for (int i = 0; i < boxes.length; i++) {
       Box b = boxes[i];

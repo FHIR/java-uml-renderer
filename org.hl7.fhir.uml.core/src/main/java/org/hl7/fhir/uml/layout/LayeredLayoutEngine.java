@@ -431,13 +431,24 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       // routes
       Obstacles obstacles = new Obstacles(nn);
+      Obstacles ink = new Obstacles(nn);
       for (int i = 0; i < nn; i++) {
         obstacles.add(i, box(i));
+        ink.add(i, box(i));
+      }
+      // a note is drawn with a pointer to its target, and what a reader sees (and the invariant checker measures) is the
+      // note with the pointer: the box of the note grown to the tip
+      for (List<NoteSpec> group : List.of(graph.notes(), graph.pointers())) {
+        for (NoteSpec ns : group) {
+          int a = index.get(ns.note());
+          ink.add(a, withPointer(box(a), box(index.get(ns.target()))));
+        }
       }
       obstacles.build();
+      ink.build();
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
       for (int i = 0; i < m; i++) {
-        routes.put(es.get(i).id(), route(i, obstacles));
+        routes.put(es.get(i).id(), route(i, obstacles, ink));
       }
       if (deadline.expiredNow()) {
         degraded = true;
@@ -545,7 +556,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return e < nn ? graph.nodes().get(e).shape() : NodeShape.RECTANGLE;
     }
 
-    EdgeRoute route(int i, Obstacles obstacles) {
+    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink) {
       EdgeSpec spec = graph.edges().get(i);
       if (spec.hidden()) {
         return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
@@ -587,6 +598,15 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
       repair(pts, obstacles, a, b);
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
+      if (startOnBox && endOnBox && crossesAny(pts, ink, a, b)) {
+        // the detours of repair did not clear the drawn boxes (a note with its pointer): shortest way around them
+        List<Coord> alt = visibilityRoute(ba, bb, ink, a, b);
+        if (alt != null) {
+          pts.clear();
+          pts.addAll(alt);
+          clipEnds(pts, ba, bb, shape(a), shape(b), true, true);
+        }
+      }
       Coord tailPt = pts.get(0);
       Coord headPt = pts.get(pts.size() - 1);
       List<Coord> drawn = new ArrayList<>(pts);
@@ -594,7 +614,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
           spec.headInset()));
       List<Coord> path = Geometry.smooth(drawn);
-      if (obstacles.hitsSampled(Geometry.sample(path, 8), a, b)) {
+      if (ink.hitsSampled(Geometry.sample(path, 8), a, b)) {
         path = Geometry.straight(drawn);
       }
       Box label = null;
@@ -604,12 +624,12 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         } else {
           label = midLabel(pts, lab, side);
         }
-        label = avoidNodes(label, obstacles, pts, side);
+        label = avoidNodes(label, ink, pts, side);
       }
       Box tl = endLabel(spec.tailLabel(), pts.get(0), pts.get(1), -side);
       Box hl = endLabel(spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), -side);
-      tl = avoidNodesEnd(tl, obstacles, spec.tailLabel(), pts.get(0), pts.get(1), side);
-      hl = avoidNodesEnd(hl, obstacles, spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), side);
+      tl = avoidNodesEnd(tl, ink, spec.tailLabel(), pts.get(0), pts.get(1), side);
+      hl = avoidNodesEnd(hl, ink, spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), side);
       return new EdgeRoute(spec.id(), false, path, tailPt, headPt, label, tl, hl);
     }
 
@@ -661,6 +681,130 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
     }
 
+    /**
+     * The box of a note grown to the tip of its pointer (graph/NoteShape: the tip is 0.2 inside the target's border, on
+     * the side the target lies on, the sides of the page tested right, left, below, above; the layout is transposed for
+     * a left-to-right diagram, so the axes swap).
+     */
+    Box withPointer(Box n, Box t) {
+      double x0 = n.x();
+      double y0 = n.y();
+      double x1 = n.right();
+      double y1 = n.bottom();
+      boolean xFirst = !ltr;
+      for (int k = 0; k < 2; k++) {
+        boolean horizontal = (k == 0) == xFirst;
+        if (horizontal) {
+          if (t.x() >= n.right() - 1) {
+            x1 = t.x() + 0.2;
+            return new Box(x0, y0, x1 - x0, y1 - y0);
+          } else if (t.right() <= n.x() + 1) {
+            x0 = t.right() - 0.2;
+            return new Box(x0, y0, x1 - x0, y1 - y0);
+          }
+        } else {
+          if (t.y() >= n.bottom() - 1) {
+            y1 = t.y() + 0.2;
+            return new Box(x0, y0, x1 - x0, y1 - y0);
+          } else if (t.bottom() <= n.y() + 1) {
+            y0 = t.bottom() - 0.2;
+            return new Box(x0, y0, x1 - x0, y1 - y0);
+          }
+        }
+      }
+      return n;
+    }
+
+    boolean crossesAny(List<Coord> pts, Obstacles ob, int a, int b) {
+      for (int s = 0; s + 1 < pts.size(); s++) {
+        if (ob.firstHit(pts.get(s).x(), pts.get(s).y(), pts.get(s + 1).x(), pts.get(s + 1).y(), a, b) >= 0) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /**
+     * The shortest polyline from the centre of {@code ba} to the centre of {@code bb} that keeps clear of the nodes near
+     * them (the corners of their boxes grown by 5 are the only turning points), or null when there are too many nodes
+     * near or no way.
+     */
+    List<Coord> visibilityRoute(Box ba, Box bb, Obstacles ob, int a, int b) {
+      double rx0 = Math.min(ba.x(), bb.x());
+      double ry0 = Math.min(ba.y(), bb.y());
+      Box region = new Box(rx0, ry0, Math.max(ba.right(), bb.right()) - rx0, Math.max(ba.bottom(), bb.bottom()) - ry0)
+          .inflate(60);
+      List<Integer> near = new ArrayList<>();
+      for (int i = 0; i < nn; i++) {
+        Box o = ob.box(i);
+        if (i != a && i != b && o != null && o.overlaps(region, 0)) {
+          near.add(i);
+        }
+      }
+      if (near.size() > 48) {
+        return null;
+      }
+      List<Coord> v = new ArrayList<>();
+      v.add(new Coord(ba.centerX(), ba.centerY()));
+      v.add(new Coord(bb.centerX(), bb.centerY()));
+      for (int i : near) {
+        Box o = ob.box(i).inflate(5);
+        double[][] c = {{o.x(), o.y()}, {o.right(), o.y()}, {o.right(), o.bottom()}, {o.x(), o.bottom()}};
+        for (double[] k : c) {
+          boolean inside = false;
+          for (int j : near) {
+            if (ob.box(j).inflate(1).containsPoint(k[0], k[1])) {
+              inside = true;
+              break;
+            }
+          }
+          if (!inside) {
+            v.add(new Coord(k[0], k[1]));
+          }
+        }
+      }
+      int n = v.size();
+      double[] dist = new double[n];
+      int[] prev = new int[n];
+      boolean[] done = new boolean[n];
+      java.util.Arrays.fill(dist, Double.POSITIVE_INFINITY);
+      java.util.Arrays.fill(prev, -1);
+      dist[0] = 0;
+      for (int it = 0; it < n; it++) {
+        int u = -1;
+        for (int k = 0; k < n; k++) {
+          if (!done[k] && (u < 0 || dist[k] < dist[u])) {
+            u = k;
+          }
+        }
+        if (u < 0 || dist[u] == Double.POSITIVE_INFINITY || u == 1) {
+          break;
+        }
+        done[u] = true;
+        for (int k = 0; k < n; k++) {
+          if (done[k]) {
+            continue;
+          }
+          double d = dist[u] + dist(v.get(u), v.get(k));
+          if (d < dist[k] && ob.firstHit(v.get(u).x(), v.get(u).y(), v.get(k).x(), v.get(k).y(), a, b) < 0) {
+            dist[k] = d;
+            prev[k] = u;
+          }
+        }
+      }
+      if (prev[1] < 0) {
+        return null;
+      }
+      java.util.LinkedList<Coord> out = new java.util.LinkedList<>();
+      for (int k = 1; k >= 0; k = prev[k]) {
+        out.addFirst(v.get(k));
+        if (k == 0) {
+          break;
+        }
+      }
+      return new ArrayList<>(out);
+    }
+
     /** Inserts detour points where a segment crosses a node that is not one of the edge's ends. */
     void repair(List<Coord> pts, Obstacles obstacles, int a, int b) {
       int budget = 48;
@@ -674,7 +818,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             continue;
           }
           Box o = box(hit).inflate(6);
-          if (o.containsPoint(p.x(), p.y()) || o.containsPoint(q.x(), q.y())) {
+          if (box(hit).containsPoint(p.x(), p.y()) || box(hit).containsPoint(q.x(), q.y())) {
             continue;
           }
           Coord[] detour;
@@ -723,11 +867,16 @@ public final class LayeredLayoutEngine implements LayoutEngine {
 
     /** A label at the middle of the polyline, on the given side. */
     Box midLabel(List<Coord> pts, Size lab, int side) {
+      return labelAt(pts, lab, side, 0.5);
+    }
+
+    /** A label at the fraction {@code frac} of the way along the polyline, on the given side. */
+    Box labelAt(List<Coord> pts, Size lab, int side, double frac) {
       double total = 0;
       for (int k = 0; k + 1 < pts.size(); k++) {
         total += dist(pts.get(k), pts.get(k + 1));
       }
-      double half = total / 2;
+      double half = total * frac;
       Coord mid = pts.get(0);
       for (int k = 0; k + 1 < pts.size(); k++) {
         double d = dist(pts.get(k), pts.get(k + 1));
@@ -771,8 +920,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return new Box(bx, by, z.width(), z.height());
     }
 
+    /** A label keeps this far from every node: the drawn text is a little wider and lower than the layout box. */
+    static final double LABEL_CLEAR = 4;
+
     Box avoidNodes(Box label, Obstacles obstacles, List<Coord> pts, int side) {
-      if (!obstacles.overlapsAny(label)) {
+      if (!obstacles.overlapsAny(label.inflate(LABEL_CLEAR))) {
         return label;
       }
       // mirror to the other side of the edge's reference point, then slide along the rank axis
@@ -783,20 +935,39 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         label.translate(0, label.height()),
       };
       for (Box t : tries) {
-        if (!obstacles.overlapsAny(t)) {
+        if (!obstacles.overlapsAny(t.inflate(LABEL_CLEAR))) {
           return t;
+        }
+      }
+      // slide along the edge, on either side of it: the first place that touches no node
+      Size lab = new Size(label.width(), label.height());
+      for (double f : new double[] {0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9}) {
+        for (int sd : new int[] {side, -side}) {
+          Box t = labelAt(pts, lab, sd, f);
+          if (!obstacles.overlapsAny(t.inflate(LABEL_CLEAR))) {
+            return t;
+          }
         }
       }
       return label;
     }
 
     Box avoidNodesEnd(Box label, Obstacles obstacles, Size s, Coord p, Coord q, int side) {
-      if (label == null || !obstacles.overlapsAny(label)) {
+      if (label == null || !obstacles.overlapsAny(label.inflate(LABEL_CLEAR))) {
         return label;
       }
-      Box other = endLabel(s, p, q, side);
-      if (other != null && !obstacles.overlapsAny(other)) {
-        return other;
+      // the other side of the edge, then further along it from the end, on either side
+      for (double shift : new double[] {0, 8, 16, 24, 32}) {
+        double len = dist(p, q);
+        Coord pp = len < 1e-9 || shift == 0 ? p
+            : new Coord(p.x() + (q.x() - p.x()) * Math.min(shift, len / 2) / len,
+                p.y() + (q.y() - p.y()) * Math.min(shift, len / 2) / len);
+        for (int sd : new int[] {side, -side}) {
+          Box other = endLabel(s, pp, q, sd);
+          if (other != null && !obstacles.overlapsAny(other.inflate(LABEL_CLEAR))) {
+            return other;
+          }
+        }
       }
       return label;
     }
