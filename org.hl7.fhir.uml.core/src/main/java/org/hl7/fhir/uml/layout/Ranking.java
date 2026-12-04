@@ -204,12 +204,15 @@ final class Ranking {
     boolean[] deg = new boolean[1];
     int[] gr = NetworkSimplex.rank(ng, t, h, l, w, deadline, deg);
     r.degraded |= deg[0];
-    medianTies(ng, t, h, l, gr);
+    medianTies(ng, t, h, l, gr, deadline);
     for (int i = 0; i < n; i++) {
       r.rank[i] = gr[rootOf[i]];
     }
     return r;
   }
+
+  /** Range steps the tie pass may scan in all: bounds the work a very long link can cause. */
+  private static final long TIE_WORK_CAP = 40_000_000L;
 
   /**
    * Ties: a node whose edge weights in and out balance can sit anywhere in its feasible range at the same total
@@ -217,7 +220,7 @@ final class Ranking {
    * 2.3), among equals the median, rounded up (graph-layout.md 16.1). Nodes are visited in index order, each seeing the
    * moves already made.
    */
-  private static void medianTies(int n, int[] tail, int[] head, int[] len, int[] rank) {
+  private static void medianTies(int n, int[] tail, int[] head, int[] len, int[] rank, Deadline deadline) {
     int m = tail.length;
     int[] bal = new int[n];
     boolean[] hasIn = new boolean[n];
@@ -238,9 +241,14 @@ final class Ranking {
     for (int v = 0; v < n; v++) {
       count[rank[v]]++;
     }
+    // the rank span comes from user-written link lengths: bound the scanned ranges by the deadline and a work cap
+    long work = 0;
     for (int v = 0; v < n; v++) {
       if (bal[v] != 0 || !hasIn[v] || !hasOut[v]) {
         continue;
+      }
+      if (work > TIE_WORK_CAP || deadline.expired()) {
+        return;
       }
       int lo = Integer.MIN_VALUE;
       int hi = Integer.MAX_VALUE;
@@ -252,6 +260,7 @@ final class Ranking {
       }
       if (lo < hi) {
         // the feasible rank with the fewest other nodes; among equals the median, rounded up
+        work += 2L * (hi - lo + 1L);
         count[rank[v]]--;
         int min = Integer.MAX_VALUE;
         for (int k = lo; k <= hi; k++) {

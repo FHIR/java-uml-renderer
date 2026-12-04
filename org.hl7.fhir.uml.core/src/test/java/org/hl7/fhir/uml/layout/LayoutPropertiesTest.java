@@ -361,6 +361,29 @@ class LayoutPropertiesTest {
     assertEquals(4000, r.nodes().size());
   }
 
+  /**
+   * One very long link and many nodes linked to both its ends: each of them can sit anywhere along the link's rank
+   * span at the same cost, so the tie pass must stop on the deadline (round 3 review) instead of scanning the span
+   * for every node.
+   */
+  @Test
+  void tiePassStopsOnTheDeadline() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    b.node("A", 20, 20).node("C", 20, 20);
+    b.edge(EdgeSpec.of("long", "A", "C").withMinLength(450_000));
+    for (int i = 0; i < 6_500; i++) {
+      b.node("B" + i, 20, 20);
+      b.edge(EdgeSpec.of("a" + i, "A", "B" + i));
+      b.edge(EdgeSpec.of("c" + i, "B" + i, "C"));
+    }
+    long t0 = System.nanoTime();
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(),
+        LayoutOptions.defaults().withBudget(Duration.ofSeconds(2)));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertEquals(6_502, r.nodes().size());
+    assertTrue(ms < 6_000, "took " + ms + " ms");
+  }
+
   @Test
   void hostileInputNeverThrows() {
     LayoutGraph.Builder b = LayoutGraph.builder();

@@ -70,6 +70,7 @@ final class Ordering {
       byLayer.get(g.layer[v]).add(v);
     }
     boolean[] placed = new boolean[g.units.size()];
+    double[] ukey = unitKeys();
     for (int l = 0; l < g.layerCount; l++) {
       List<Integer> vs = byLayer.get(l);
       for (int v : vs) {
@@ -81,7 +82,6 @@ final class Ordering {
         }
       }
       List<Integer> us = new ArrayList<>();
-      double[] ukey = new double[g.units.size()];
       for (int v : vs) {
         int u = g.unit[v];
         if (!placed[u]) {
@@ -104,6 +104,19 @@ final class Ordering {
     for (int l = 1; l < g.layerCount; l += 2) {
       deriveOdd(l);
     }
+  }
+
+  private double[] unitKeyBuffer;
+
+  /**
+   * One key slot per unit, allocated once: each use fills only the slots of the units it sorts before reading them, so
+   * a layer never pays for a graph-sized array of its own.
+   */
+  private double[] unitKeys() {
+    if (unitKeyBuffer == null) {
+      unitKeyBuffer = new double[g.units.size()];
+    }
+    return unitKeyBuffer;
   }
 
   /** Writes the unit order into the vertex order and positions. */
@@ -198,7 +211,7 @@ final class Ordering {
     if (k < 2) {
       return;
     }
-    double[] key = new double[g.units.size()];
+    double[] key = unitKeys();
     for (int i = 0; i < k; i++) {
       IntList m = g.units.get(us.get(i));
       double up = 0;

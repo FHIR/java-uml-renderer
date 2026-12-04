@@ -400,6 +400,12 @@ final class LevelLayout {
         inNote[le.v] = true;
       }
     }
+    boolean[] noteBlock = new boolean[block.length]; // a block that holds a member of a note hint, computed once
+    for (int bi = 0; bi < block.length; bi++) {
+      for (int m = 0; m < block[bi].size() && !noteBlock[bi]; m++) {
+        noteBlock[bi] = inNote[block[bi].get(m)];
+      }
+    }
     List<int[]> entries = new ArrayList<>(); // {first item, 0 component / 1 run, index}
     for (int ci = 0; ci < comps.size(); ci++) {
       // a note's hint block moves to the creation place of its first member (the note), so a component follows the
@@ -409,11 +415,7 @@ final class LevelLayout {
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         IntList b = block[blockOf[i]];
-        boolean noted = false;
-        for (int m = 0; m < b.size() && !noted; m++) {
-          noted = inNote[b.get(m)];
-        }
-        if (!noted || b.get(0) == i) {
+        if (!noteBlock[blockOf[i]] || b.get(0) == i) {
           key = Math.min(key, i);
         }
       }

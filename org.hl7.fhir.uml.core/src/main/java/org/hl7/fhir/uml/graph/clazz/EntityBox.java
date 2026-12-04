@@ -767,21 +767,31 @@ final class EntityBox {
     out.addAll(separatorTitles);
   }
 
+  /** Per compartment: the last row that is not blank, and whether a later compartment holds anything; lazily, once. */
+  private int[] lastContentRow;
+  private boolean[] contentAfter;
+
   /** Whether anything but blank rows follows row {@code i} of compartment {@code ci}: a row, or a separator. */
   private boolean followedByContent(int ci, int i) {
-    Compartment c = compartments.get(ci);
-    for (int k = i + 1; k < c.rows.size(); k++) {
-      if (c.rows.get(k).kind() != Member.Kind.BLANK) {
-        return true;
+    if (lastContentRow == null) {
+      int cn = compartments.size();
+      lastContentRow = new int[cn];
+      contentAfter = new boolean[cn];
+      boolean later = false;
+      for (int k = cn - 1; k >= 0; k--) {
+        Compartment c = compartments.get(k);
+        contentAfter[k] = later;
+        int last = -1;
+        for (int r = c.rows.size() - 1; r >= 0 && last < 0; r--) {
+          if (c.rows.get(r).kind() != Member.Kind.BLANK) {
+            last = r;
+          }
+        }
+        lastContentRow[k] = last;
+        later |= c.separator != null || last >= 0;
       }
     }
-    for (int k = ci + 1; k < compartments.size(); k++) {
-      Compartment n = compartments.get(k);
-      if (n.separator != null || n.rows.stream().anyMatch(r -> r.kind() != Member.Kind.BLANK)) {
-        return true;
-      }
-    }
-    return false;
+    return i < lastContentRow[ci] || contentAfter[ci];
   }
 
   private void separator(Member sep, double x, double y, Paint colour, List<Element> out, List<Element> titles) {
