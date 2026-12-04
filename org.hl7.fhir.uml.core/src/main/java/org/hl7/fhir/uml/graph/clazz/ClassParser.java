@@ -551,7 +551,7 @@ public final class ClassParser {
 
     private static final Set<String> HIDE_SCOPE_WORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
         "entity", "exception", "metaclass", "stereotype", "struct", "protocol", "object", "map", "circle", "diamond",
-        "abstract class", "attribute", "attributes", "field", "fields", "method", "methods", "member", "members");
+        "abstract class", "spot", "attribute", "attributes", "field", "fields", "method", "methods", "member", "members");
 
     /**
      * A hide or show that names one element needs that element declared by the name it has (the alias when it has
@@ -560,7 +560,8 @@ public final class ClassParser {
      */
     private void checkHideTarget(String scope, String feature, SourceLine sl) {
       String low = scope.toLowerCase(Locale.ROOT);
-      if (scope.isEmpty() || scope.startsWith("<<") || HIDE_SCOPE_WORDS.contains(low)
+      // only the circle form is evidenced (CLS-17-hide-show/y hides the methods of a class declared later and draws)
+      if (scope.isEmpty() || scope.startsWith("<<") || HIDE_SCOPE_WORDS.contains(low) || !feature.equals("circle")
           || feature.equals("unlinked") || feature.equals("description") || feature.equals("footbox")) {
         return;
       }

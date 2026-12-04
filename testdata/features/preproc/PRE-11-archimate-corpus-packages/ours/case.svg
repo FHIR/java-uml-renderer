@@ -1,44 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:561px;height:341px;background:#FFF;" width="561px" height="341px" viewBox="0 0 561 341" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:510px;height:353px;background:#FFF;" width="510px" height="353px" viewBox="0 0 510 353" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="cluster" data-qualified-name="Zorgviewer" id="ent0001" data-source-line="8">
-<path d="M16.5,4 L93.953,4 A3.75,3.75,0,0,1,96.453,6.5 L103.453,26.488 L359.5,26.488 A2.5,2.5,0,0,1,362,28.988 L362,124.5 A2.5,2.5,0,0,1,359.5,127 L16.5,127 A2.5,2.5,0,0,1,14,124.5 L14,6.5 A2.5,2.5,0,0,1,16.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M16.5,4 L93.953,4 A3.75,3.75,0,0,1,96.453,6.5 L103.453,26.488 L325.5,26.488 A2.5,2.5,0,0,1,328,28.988 L328,130.5 A2.5,2.5,0,0,1,325.5,133 L16.5,133 A2.5,2.5,0,0,1,14,130.5 L14,6.5 A2.5,2.5,0,0,1,16.5,4" fill="#FFF" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="14" y1="26.488" x2="103.453" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
 <text x="18" y="18.064" fill="#000" font-size="12" textLength="76.453" font-weight="700" font-family="Verdana">Zorgviewer</text>
 </g>
 <g class="cluster" data-qualified-name="Host" id="ent0004" data-source-line="13">
-<path d="M366.5,4 L398.373,4 A3.75,3.75,0,0,1,400.873,6.5 L407.873,26.488 L550.5,26.488 A2.5,2.5,0,0,1,553,28.988 L553,124.5 A2.5,2.5,0,0,1,550.5,127 L366.5,127 A2.5,2.5,0,0,1,364,124.5 L364,6.5 A2.5,2.5,0,0,1,366.5,4" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="364" y1="26.488" x2="407.873" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
-<text x="368" y="18.064" fill="#000" font-size="12" textLength="30.873" font-weight="700" font-family="Verdana">Host</text>
+<path d="M332.5,4 L364.373,4 A3.75,3.75,0,0,1,366.873,6.5 L373.873,26.488 L499.5,26.488 A2.5,2.5,0,0,1,502,28.988 L502,130.5 A2.5,2.5,0,0,1,499.5,133 L332.5,133 A2.5,2.5,0,0,1,330,130.5 L330,6.5 A2.5,2.5,0,0,1,332.5,4" fill="#FFF" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="330" y1="26.488" x2="373.873" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="334" y="18.064" fill="#000" font-size="12" textLength="30.873" font-weight="700" font-family="Verdana">Host</text>
 </g>
 <g class="cluster" data-qualified-name="..6" id="ent0007" data-source-line="17">
-<path d="M137.864,166.82 C147.79,142.977,167.816,135,192.997,155.011 C217.797,139.507,236.625,146.18,246.135,168.308 C288.623,169.724,295.604,197.747,276.043,220.892 C299,249.797,282.914,272.577,240.763,275.638 C246.135,303.096,224.563,316.087,191.794,307.961 C149.395,317,133.248,305.185,140.813,271.359 C108.226,268.816,90.911,248.26,111.843,225.08 C78,198.511,91.159,171.233,137.864,166.82" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M124.259,173.869 C133.422,149.24,151.907,141,175.151,161.671 C198.044,145.656,215.423,152.549,224.202,175.406 C263.421,176.869,269.865,205.816,251.809,229.724 C273,259.582,258.152,283.113,219.243,286.274 C224.202,314.637,204.288,328.057,174.041,319.663 C134.903,329,119.998,316.795,126.981,281.855 C96.901,279.227,80.918,257.994,100.24,234.05 C69,206.605,81.146,178.428,124.259,173.869" fill="#FFF" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="cluster" data-qualified-name="..6.Plan" id="ent0008" data-source-line="18">
-<path d="M96.5,177.988 L126.961,177.988 A3.75,3.75,0,0,1,129.461,180.488 L136.461,200.476 L280.5,200.476 A2.5,2.5,0,0,1,283,202.976 L283,298.488 A2.5,2.5,0,0,1,280.5,300.988 L96.5,300.988 A2.5,2.5,0,0,1,94,298.488 L94,180.488 A2.5,2.5,0,0,1,96.5,177.988" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="94" y1="200.476" x2="136.461" y2="200.476" style="stroke:#000;stroke-width:1.5;"/>
-<text x="98" y="192.052" fill="#000" font-size="12" textLength="29.461" font-weight="700" font-family="Verdana">Plan</text>
+<path d="M87.5,183.988 L117.961,183.988 A3.75,3.75,0,0,1,120.461,186.488 L127.461,206.476 L254.5,206.476 A2.5,2.5,0,0,1,257,208.976 L257,310.488 A2.5,2.5,0,0,1,254.5,312.988 L87.5,312.988 A2.5,2.5,0,0,1,85,310.488 L85,186.488 A2.5,2.5,0,0,1,87.5,183.988" fill="#FFF" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="85" y1="206.476" x2="127.461" y2="206.476" style="stroke:#000;stroke-width:1.5;"/>
+<text x="89" y="198.052" fill="#000" font-size="12" textLength="29.461" font-weight="700" font-family="Verdana">Plan</text>
 </g>
 <g class="entity" data-qualified-name="Zorgviewer.af1" id="ent0002" data-source-line="9">
-<rect x="30" y="46.988" width="156.578" height="63.752" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="87.219" y="83.636" fill="#000" font-size="12" textLength="41.936" font-family="Verdana">Patient</text>
-<text x="87.219" y="98.22" fill="#000" font-size="12" textLength="42.141" font-family="Verdana">banner</text>
+<rect x="30" y="46.988" width="140" height="69.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M149.759,61.308 L140.796,65.277 A0.5,0.5,0,0,0,140.499,65.734 L140.499,73.771 A0.5,0.5,0,0,0,141.2,74.228 L149.995,70.349 L158.788,74.228 A0.5,0.5,0,0,0,159.491,73.771 L159.491,65.767 A0.5,0.5,0,0,0,159.193,65.31 L150.165,61.308 A0.5,0.5,0,0,0,149.759,61.308 M149.962,62.312 L158.491,66.091 L158.491,73.005 L150.197,69.345 A0.5,0.5,0,0,0,149.792,69.345 L141.499,73.005 L141.499,66.06" fill="#000"/>
+<text x="78.93" y="89.052" fill="#000" font-size="12" textLength="41.936" font-family="Verdana">Patient</text>
+<text x="78.93" y="103.636" fill="#000" font-size="12" textLength="42.141" font-family="Verdana">banner</text>
 </g>
 <g class="entity" data-qualified-name="Zorgviewer.af2" id="ent0003" data-source-line="10">
-<rect x="189" y="53.988" width="156.578" height="49.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="241.115" y="90.636" fill="#000" font-size="12" textLength="52.348" font-family="Verdana">Sorteren</text>
+<rect x="172" y="53.988" width="140" height="54.584" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M291.759,68.308 L282.796,72.277 A0.5,0.5,0,0,0,282.499,72.734 L282.499,80.771 A0.5,0.5,0,0,0,283.2,81.228 L291.995,77.349 L300.788,81.228 A0.5,0.5,0,0,0,301.491,80.771 L301.491,72.767 A0.5,0.5,0,0,0,301.193,72.31 L292.165,68.308 A0.5,0.5,0,0,0,291.759,68.308 M291.962,69.312 L300.491,73.091 L300.491,80.005 L292.197,76.345 A0.5,0.5,0,0,0,291.792,76.345 L283.499,80.005 L283.499,73.06" fill="#000"/>
+<text x="215.826" y="96.052" fill="#000" font-size="12" textLength="52.348" font-family="Verdana">Sorteren</text>
 </g>
 <g class="entity" data-qualified-name="Host.af3" id="ent0005" data-source-line="14">
-<rect x="380" y="46.988" width="156.578" height="63.752" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="424.422" y="83.636" fill="#000" font-size="12" textLength="44.959" font-family="Verdana">Opstart</text>
-<text x="424.422" y="98.22" fill="#000" font-size="12" textLength="67.734" font-family="Verdana">Zorgviewer</text>
+<rect x="346" y="46.988" width="140" height="69.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M465.759,61.308 L456.796,65.277 A0.5,0.5,0,0,0,456.499,65.734 L456.499,73.771 A0.5,0.5,0,0,0,457.2,74.228 L465.995,70.349 L474.788,74.228 A0.5,0.5,0,0,0,475.491,73.771 L475.491,65.767 A0.5,0.5,0,0,0,475.193,65.31 L466.165,61.308 A0.5,0.5,0,0,0,465.759,61.308 M465.962,62.312 L474.491,66.091 L474.491,73.005 L466.197,69.345 A0.5,0.5,0,0,0,465.792,69.345 L457.499,73.005 L457.499,66.06" fill="#000"/>
+<text x="382.133" y="89.052" fill="#000" font-size="12" textLength="44.959" font-family="Verdana">Opstart</text>
+<text x="382.133" y="103.636" fill="#000" font-size="12" textLength="67.734" font-family="Verdana">Zorgviewer</text>
 </g>
 <g class="entity" data-qualified-name="..6.Plan.af4" id="ent0009" data-source-line="19">
-<rect x="110" y="220.976" width="156.578" height="63.752" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="144.625" y="257.624" fill="#000" font-size="12" textLength="47.666" font-family="Verdana">Plannen</text>
-<text x="144.625" y="272.208" fill="#000" font-size="12" textLength="29.379" font-family="Verdana">adhv</text>
-<text x="174.004" y="272.208" fill="#000" font-size="12" font-family="Verdana"> </text>
-<text x="178.223" y="272.208" fill="#000" font-size="12" textLength="53.73" font-family="Verdana">diagnose</text>
+<rect x="101" y="226.976" width="140" height="69.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M220.759,241.296 L211.796,245.265 A0.5,0.5,0,0,0,211.499,245.722 L211.499,253.759 A0.5,0.5,0,0,0,212.2,254.216 L220.995,250.337 L229.788,254.216 A0.5,0.5,0,0,0,230.491,253.759 L230.491,245.755 A0.5,0.5,0,0,0,230.193,245.298 L221.165,241.296 A0.5,0.5,0,0,0,220.759,241.296 M220.962,242.3 L229.491,246.079 L229.491,252.993 L221.197,249.333 A0.5,0.5,0,0,0,220.792,249.333 L212.499,252.993 L212.499,246.048" fill="#000"/>
+<text x="127.336" y="269.04" fill="#000" font-size="12" textLength="47.666" font-family="Verdana">Plannen</text>
+<text x="127.336" y="283.624" fill="#000" font-size="12" textLength="29.379" font-family="Verdana">adhv</text>
+<text x="156.715" y="283.624" fill="#000" font-size="12" font-family="Verdana"> </text>
+<text x="160.934" y="283.624" fill="#000" font-size="12" textLength="53.73" font-family="Verdana">diagnose</text>
 </g>
 </g>
 </svg>

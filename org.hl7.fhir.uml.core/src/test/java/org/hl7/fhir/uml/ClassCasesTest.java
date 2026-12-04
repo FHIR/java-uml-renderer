@@ -207,7 +207,7 @@ class ClassCasesTest {
     assertTrue(t.blocks > 250, t.toString());
     assertEquals(List.of(), t.disagreements);
     assertEquals(List.of(), t.lineDisagreements);
-    assertEquals(11, t.agreeError, "the probes the oracle rejects");
+    assertEquals(14, t.agreeError, "the probes the oracle rejects (three more: CLS-17-hide-target-errors)");
     assertEquals(1, t.otherKind, "CLS-19/v is a description diagram to the oracle");
   }
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:162px;height:98px;background:#FFF;" width="162px" height="98px" viewBox="0 0 162 98" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="af" id="ent0001" data-source-line="33">
+<rect x="6" y="12" width="140" height="69.168" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<path d="M125.759,26.32 L116.796,30.289 A0.5,0.5,0,0,0,116.499,30.746 L116.499,38.783 A0.5,0.5,0,0,0,117.2,39.24 L125.995,35.361 L134.788,39.24 A0.5,0.5,0,0,0,135.491,38.783 L135.491,30.779 A0.5,0.5,0,0,0,135.193,30.322 L126.165,26.32 A0.5,0.5,0,0,0,125.759,26.32 M125.962,27.324 L134.491,31.103 L134.491,38.017 L126.197,34.357 A0.5,0.5,0,0,0,125.792,34.357 L117.499,38.017 L117.499,31.072" fill="#000"/>
+<text x="60.517" y="54.064" fill="#000" font-size="12" textLength="24.498" font-family="Verdana">Two</text>
+<text x="60.517" y="68.648" fill="#000" font-size="12" textLength="30.967" font-family="Verdana">Lines</text>
+</g>
+</g>
+</svg>

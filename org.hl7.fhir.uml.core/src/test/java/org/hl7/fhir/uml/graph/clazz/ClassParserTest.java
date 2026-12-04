@@ -399,7 +399,7 @@ class ClassParserTest {
   @Test
   void hideShowRemove() {
     ClassDiagram d = ok("hide circle", "hide empty members", "hide <<svc>> stereotype", "hide interface methods", "class A",
-        "hide A", "remove B", "show A members", "hide @unlinked");
+        "class B", "hide A", "remove B", "show A members", "hide @unlinked");
     List<HideShow> v = d.visibility();
     assertEquals("circle", v.get(0).feature());
     assertEquals("", v.get(0).scope());

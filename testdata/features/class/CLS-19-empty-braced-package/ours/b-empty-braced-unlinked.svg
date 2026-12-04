@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:119px;height:81px;background:#FFF;" width="119px" height="81px" viewBox="0 0 119 81" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g>
+<path d="M8.5,12 L27.321,12 A3.75,3.75,0,0,1,29.821,14.5 L36.821,34.488 L41.321,34.488 A2.5,2.5,0,0,1,43.821,36.988 L43.821,62.477 A2.5,2.5,0,0,1,41.321,64.977 L8.5,64.977 A2.5,2.5,0,0,1,6,62.477 L6,14.5 A2.5,2.5,0,0,1,8.5,12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="34.488" x2="36.821" y2="34.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="10" y="27.535" fill="#000" font-size="14" textLength="17.821" font-weight="700">P1</text>
+</g>
+<g class="entity" data-qualified-name="X" id="ent0002" data-source-line="10">
+<rect x="62" y="14" width="40.764" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="77" cy="30" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M82.325,35.653 Q80.54,36.45,78.067,36.45 Q75.045,36.45,73.36,34.748 Q71.675,33.046,71.675,30 Q71.675,26.896,73.373,25.223 Q75.07,23.55,78.216,23.55 Q80.225,23.55,82.209,24.023 L82.209,26.024 Q79.959,25.235,78.44,25.235 Q76.498,25.235,75.444,26.468 Q74.389,27.701,74.389,29.967 Q74.389,32.191,75.522,33.437 Q76.656,34.682,78.673,34.682 Q80.482,34.682,82.325,33.769 Z" fill="#000"/>
+<text x="91" y="35.291" fill="#000" font-size="14">X</text>
+<line x1="63" y1="46" x2="101.764" y2="46" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="63" y1="54" x2="101.764" y2="54" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

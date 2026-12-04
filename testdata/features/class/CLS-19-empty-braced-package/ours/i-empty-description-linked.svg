@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:82px;height:157px;background:#FFF;" width="82px" height="157px" viewBox="0 0 82 157" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="n1" id="ent0001" data-source-line="60">
+<polygon points="6,22,16,12,65.195,12,65.195,48.488,55.195,58.488,6,58.488,6,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="55.195" y1="22" x2="65.195" y2="12" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="22" x2="55.195" y2="22" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="55.195" y1="22" x2="55.195" y2="58.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="45.535" fill="#000" font-size="14" textLength="19.195">N1</text>
+</g>
+<g class="entity" data-qualified-name="n2" id="ent0002" data-source-line="62">
+<polygon points="6,104,16,94,65.195,94,65.195,130.488,55.195,140.488,6,140.488,6,104" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="55.195" y1="104" x2="65.195" y2="94" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="104" x2="55.195" y2="104" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="55.195" y1="104" x2="55.195" y2="140.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="127.535" fill="#000" font-size="14" textLength="19.195">N2</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="35.826,94,31.914,84.961,35.875,89,39.914,85.04,35.826,94" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M35.826,58.488 C35.855,61.448,35.992,71.159,36,76.244 C36.008,81.329,35.896,86.874,35.875,89" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

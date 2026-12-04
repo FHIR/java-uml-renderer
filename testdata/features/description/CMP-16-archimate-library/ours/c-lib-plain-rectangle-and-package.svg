@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:344px;height:195px;background:#FFF;" width="344px" height="195px" viewBox="0 0 344 195" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Pkg" id="ent0002" data-source-line="11">
+<path d="M166.5,4 L192.736,4 A3.75,3.75,0,0,1,195.236,6.5 L202.236,26.488 L333.5,26.488 A2.5,2.5,0,0,1,336,28.988 L336,95.5 A2.5,2.5,0,0,1,333.5,98 L166.5,98 A2.5,2.5,0,0,1,164,95.5 L164,6.5 A2.5,2.5,0,0,1,166.5,4" fill="#FFF" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="164" y1="26.488" x2="202.236" y2="26.488" style="stroke:#000;stroke-width:1.5;"/>
+<text x="168" y="18.064" fill="#000" font-size="12" textLength="25.236" font-weight="700" font-family="Verdana">Pkg</text>
+</g>
+<g class="entity" data-qualified-name="p" id="ent0001" data-source-line="10">
+<rect x="6" y="34" width="140" height="34.584" fill="#FFF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="61.688" y="56.064" fill="#000" font-size="12" textLength="28.623" font-family="Verdana">Plain</text>
+</g>
+<g class="entity" data-qualified-name="n" id="ent0004" data-source-line="14">
+<polygon points="48,144,58,134,104.453,134,104.453,168.584,94.453,178.584,48,178.584,48,144" fill="#FFF" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="94.453" y1="144" x2="104.453" y2="134" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="48" y1="144" x2="94.453" y2="144" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="94.453" y1="144" x2="94.453" y2="178.584" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="63" y="166.064" fill="#000" font-size="12" textLength="16.453" font-family="Verdana">Nd</text>
+</g>
+<g class="entity" data-qualified-name="Pkg.i" id="ent0003" data-source-line="12">
+<rect x="180" y="46.988" width="140" height="34.584" fill="#FFF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="233.746" y="69.052" fill="#000" font-size="12" textLength="32.508" font-family="Verdana">Inner</text>
+</g>
+</g>
+</svg>

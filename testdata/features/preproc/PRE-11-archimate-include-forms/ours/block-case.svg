@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:148px;height:78px;background:#FFF;" width="148px" height="78px" viewBox="0 0 148 78" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:162px;height:83px;background:#FFF;" width="162px" height="83px" viewBox="0 0 162 83" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="a" id="ent0001" data-source-line="12">
-<rect x="6" y="12" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="55.256" y="48.648" fill="#000" font-size="12" textLength="26.859" font-family="Verdana">case</text>
+<rect x="6" y="12" width="140" height="54.584" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<path d="M125.896,22.95 C123.897,22.977,122.288,24.627,122.312,26.626 C122.334,28.447,123.706,29.947,125.462,30.183 L125.462,31.393 L119.978,31.377 A0.5,0.5,0,0,0,119.476,31.876 A0.5,0.5,0,0,0,119.974,32.377 L125.462,32.393 L125.462,35.596 L122.519,40.723 A0.5,0.5,0,0,0,122.704,41.405 A0.5,0.5,0,0,0,123.386,41.221 L125.904,36.835 L128.509,41.196 A0.501,0.501,0,0,0,129.368,40.682 L126.462,35.807 L126.462,32.395 L131.98,32.411 A0.5,0.5,0,0,0,132.482,31.911 A0.5,0.5,0,0,0,131.984,31.411 L126.462,31.395 L126.462,30.179 C128.233,29.926,129.595,28.387,129.579,26.551 C129.562,24.553,127.92,22.936,125.921,22.95 A0.5,0.5,0,0,0,125.91,22.956 A0.5,0.5,0,0,0,125.896,22.95 M125.919,23.946 A0.5,0.5,0,0,0,125.929,23.95 C127.388,23.94,128.567,25.1,128.579,26.559 C128.592,28.018,127.433,29.201,125.974,29.216 C124.515,29.231,123.329,28.072,123.312,26.614 C123.295,25.155,124.451,23.97,125.91,23.95 A0.5,0.5,0,0,0,125.919,23.946" fill="#000"/>
+<text x="62.57" y="54.064" fill="#000" font-size="12" textLength="26.859" font-family="Verdana">case</text>
 </g>
 </g>
 </svg>

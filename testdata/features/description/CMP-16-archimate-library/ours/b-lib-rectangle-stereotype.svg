@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:164px;height:78px;background:#FFF;" width="164px" height="78px" viewBox="0 0 164 78" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="r" id="ent0001" data-source-line="6">
+<rect x="6" y="12" width="142" height="49.168" fill="#FFF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="25.314" y="34.064" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
+<text x="72.828" y="48.648" fill="#000" font-size="12" font-family="Verdana">R</text>
+</g>
+</g>
+</svg>

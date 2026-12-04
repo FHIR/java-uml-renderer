@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:179px;height:170px;background:#FFF;" width="179px" height="170px" viewBox="0 0 179 170" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:157px;height:177px;background:#FFF;" width="157px" height="177px" viewBox="0 0 157 177" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="bp" id="ent0001" data-source-line="1">
-<rect x="6" y="12" width="156.6" height="52.977" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="27.086" y="52.023" fill="#000" font-size="14" textLength="114.427">Business Process</text>
+<rect x="6" y="12" width="134.427" height="56.488" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M76.942,25.5 A0.5,0.5,0,0,0,76.614,25.975 L76.64,28.611 L64.083,28.615 A0.5,0.5,0,0,0,63.583,29.115 L63.579,35.164 A0.5,0.5,0,0,0,64.081,35.664 L76.61,35.617 L76.61,37.943 A0.5,0.5,0,0,0,77.493,38.264 L82.487,32.311 A0.5,0.5,0,0,0,82.489,31.67 L77.498,25.65 A0.5,0.5,0,0,0,76.942,25.5 M77.628,27.373 L81.454,31.988 L77.61,36.568 L77.61,35.115 A0.5,0.5,0,0,0,77.108,34.615 L64.579,34.662 L64.583,29.615 L77.144,29.611 A0.5,0.5,0,0,0,77.644,29.107" fill="#000"/>
+<text x="16" y="55.535" fill="#000" font-size="14" textLength="114.427">Business Process</text>
 </g>
 <g class="entity" data-qualified-name="n" id="ent0002" data-source-line="2">
-<rect x="7" y="101" width="153.544" height="52.977" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="65.995" y="141.023" fill="#000" font-size="14" textLength="35.554">Node</text>
+<rect x="45" y="104" width="55.554" height="56.488" fill="#C9FFC9" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<path d="M68.8,116.9 A0.5,0.5,0,0,0,68.495,116.999 L64.394,120.074 L64.38,120.085 L64.381,120.086 A0.5,0.5,0,0,0,64.179,120.488 L64.226,129.236 A0.5,0.5,0,0,0,64.724,129.732 L76.651,129.779 A0.5,0.5,0,0,0,77.087,129.527 L81.03,126.447 A0.5,0.5,0,0,0,81.221,126.052 L81.221,117.492 A0.5,0.5,0,0,0,80.725,116.992 M68.96,117.9 L79.234,117.98 L76.49,120.032 L66.173,119.991 M80.222,118.491 L80.222,125.808 L77.154,128.207 L77.154,120.782 M65.181,120.988 L76.153,121.031 L76.153,128.777 L65.223,128.734" fill="#000"/>
+<text x="55" y="147.535" fill="#000" font-size="14" textLength="35.554">Node</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="83.908,101,79.954,91.98,83.933,96,87.954,92.021,83.908,101" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M84.121,64.977 C84.101,67.979,84.031,77.818,84,82.988 C83.969,88.159,83.944,93.831,83.933,96" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="72.914,104,68.958,94.981,72.938,99,76.957,95.02,72.914,104" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M73.082,68.488 C73.069,71.448,73.024,81.159,73,86.244 C72.976,91.329,72.948,96.874,72.938,99" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
