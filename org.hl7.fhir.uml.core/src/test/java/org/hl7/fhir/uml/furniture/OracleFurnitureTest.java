@@ -164,6 +164,11 @@ class OracleFurnitureTest {
 
   private static void check(String official, String source, double bodyW, double bodyH,
       FurnitureMetrics metrics, String type) throws IOException {
+    check(official, source, Body.of(List.of(), bodyW, bodyH), metrics, type);
+  }
+
+  private static void check(String official, String source, Body body,
+      FurnitureMetrics metrics, String type) throws IOException {
     Official o = read(official);
     CommonCommandParser parser = new CommonCommandParser();
     int n = 0;
@@ -171,7 +176,7 @@ class OracleFurnitureTest {
       parser.accept(++n, line);
     }
     parser.finish();
-    FurnitureResult res = FurnitureComposer.compose(type, Body.of(List.of(), bodyW, bodyH),
+    FurnitureResult res = FurnitureComposer.compose(type, body,
         parser.build(), CommonSettings.defaults(),
         StyleResolver.withDefaults(null, new SkinparamStore()), MEASURER, metrics);
     assertEquals(o.width(), res.list().width(), 0.0, official + " canvas width");
@@ -227,9 +232,10 @@ class OracleFurnitureTest {
 
   @Test
   void sequenceTitleOnly() throws IOException {
-    // Body: one participant A: canvas 44 x 101.
+    // Body: one participant A: canvas 44 x 101, unrounded height 100.977 (a sequence canvas is the ceiling of the
+    // unrounded bottom, not the rounded body plus the furniture; spec sequence 19.6).
     check("DEF-19-seq-layout-spacing/official/h-title-only.svg", "title Only a title\n",
-        44, 101, FurnitureMetrics.SEQUENCE, "SEQUENCE");
+        new Body(List.of(), 44, 101, 43.5, 100.977), FurnitureMetrics.SEQUENCE, "SEQUENCE");
   }
 
   /**
