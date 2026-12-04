@@ -1757,6 +1757,7 @@ final class SequenceLayout {
   private void divider(Item.Divider dv, Placed.Frame frame) {
     rowBreak = true;
     rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
+    frameOpenedSinceMessage = true; // an 'activate' after a divider does not open on the message above it (corpus x)
     Placed.Divider pd = new Placed.Divider();
     pd.item = dv;
     pd.sourceLine = dv.source() == null ? 0 : dv.source().line();
@@ -1812,6 +1813,7 @@ final class SequenceLayout {
   private void delay(Item.Delay dl, Placed.Frame frame) {
     rowBreak = true;
     rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
+    frameOpenedSinceMessage = true;
     Placed.Delay pd = new Placed.Delay();
     pd.item = dl;
     pd.sourceLine = dl.source() == null ? 0 : dl.source().line();
