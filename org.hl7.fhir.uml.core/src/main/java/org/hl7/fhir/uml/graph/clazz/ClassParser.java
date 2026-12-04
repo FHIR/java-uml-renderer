@@ -249,7 +249,8 @@ public final class ClassParser {
         statement(t, sl);
       }
       // a diagram of nothing but floating notes is a class diagram too (decision 1314)
-      if (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty()) {
+      // (so is one of packages joined by links: corpus frankoemig vital-signs-demo)
+      if (objectSeen && !classSeen || entities.isEmpty() && notes.isEmpty() && (groups.isEmpty() || relations.isEmpty())) {
         return null;
       }
       // a package or other group left open is accepted; a body left open is an error at its opening line
@@ -767,9 +768,49 @@ public final class ClassParser {
       return true;
     }
 
+    /** The entity written with exactly {@code name} in the current group or one enclosing it, or null. */
+    private EB findExact(String name) {
+      String g = currentGroup();
+      while (true) {
+        EB e = entities.get(prefix(g) + name);
+        if (e != null) {
+          return e;
+        }
+        if (g.isEmpty()) {
+          return null;
+        }
+        Group gr = groups.get(g);
+        g = gr == null ? "" : gr.parent();
+      }
+    }
+
+    private boolean hasRelation(String id) {
+      for (Relation r : relations) {
+        if (r.left().equals(id) || r.right().equals(id)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     private String refId(String text) {
       if (noteAliases.contains(text)) {
         return text;
+      }
+      // a group of exactly that name comes before an entity that only ends with it (corpus medcomdk
+      // ehmi-henvisning-lm: a class named like its package, written inside it)
+      if (findExact(text) == null) {
+        String g = currentGroup();
+        while (true) {
+          if (groups.containsKey(prefix(g) + text)) {
+            return prefix(g) + text;
+          }
+          if (g.isEmpty()) {
+            break;
+          }
+          Group gr = groups.get(g);
+          g = gr == null ? "" : gr.parent();
+        }
       }
       if (find(text) == null) {
         // a link may end at a package already declared (corpus frankoemig base_model: "s ... orc")
@@ -1207,13 +1248,18 @@ public final class ClassParser {
         return true;
       }
       String parent = currentGroup();
-      if (d.name == null) {
+      boolean anonymous = d.name == null;
+      if (anonymous) {
         d.name = "#" + groups.size();
         d.nameQuoted = true;
       }
       String local = d.alias != null ? d.alias : d.name;
       String id = prefix(parent) + local;
       String display = d.alias == null ? d.name : d.aliasQuoted && !d.nameQuoted ? d.alias : d.name;
+      if (anonymous && d.alias == null) {
+        // an unnamed container shows no title (corpus HL7 data-access-policies using-rules)
+        display = "";
+      }
       if (d.alias != null && d.aliasQuoted && !d.nameQuoted) {
         local = d.name;
         id = prefix(parent) + local;
@@ -1247,6 +1293,11 @@ public final class ClassParser {
       Group old = groups.get(id);
       if (old == null || old.implicit()) {
         groups.put(id, g);
+        // a class written before a package of its name is the package (corpus medcomdk ehmi-henvisning-meddelelse-lm)
+        EB same = entities.get(id);
+        if (same != null && same.members.isEmpty() && same.group.equals(parent) && !hasRelation(id)) {
+          entities.remove(id);
+        }
       }
       if (d.open) {
         frames.push(new Frame('G', id, null, null, sl));

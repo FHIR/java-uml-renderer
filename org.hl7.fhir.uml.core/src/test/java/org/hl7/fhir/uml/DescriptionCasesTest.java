@@ -244,7 +244,9 @@ class DescriptionCasesTest {
     }
     System.out.println("corpus: " + files + " files, " + t.blocks + " blocks, " + t.quirks + " quirks");
     t.both.forEach(w -> System.out.println("  BOTH " + w));
-    assertEquals(1, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
+    // the class parser takes containers joined by links alone too (decision 1339: frankoemig vital-signs-demo); the
+    // rectangle ones (smart-ig-starter-kit diagram-arrows, ch-vacd chips-document-relations) stay descriptions
+    assertEquals(2, t.both.size(), "blocks both parsers accept (the dispatch order decides)");
     t.matrix.forEach((k, v) -> System.out.println("  " + k + ": " + v));
     t.wrong.forEach(w -> System.out.println("  WRONG " + w));
     assertTrue(t.wrong.isEmpty(), t.wrong.size() + " disagreements");

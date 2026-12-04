@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:312px;height:169px;background:#FFF;" width="312px" height="169px" viewBox="0 0 312 169" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:307px;height:169px;background:#FFF;" width="307px" height="169px" viewBox="0 0 307 169" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="19">
-<rect x="6" y="19" width="149.671" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="20.43" y="42.535" fill="#000" font-size="14" textLength="56.308">first line</text>
-<text x="20.43" y="59.023" fill="#000" font-size="14" textLength="125.241">second longer line</text>
+<rect x="6" y="19" width="145.241" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="42.535" fill="#000" font-size="14" textLength="56.308">first line</text>
+<text x="16" y="59.023" fill="#000" font-size="14" textLength="125.241">second longer line</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="23">
-<rect x="174" y="12" width="121.698" height="67.688" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="184" y="39.402" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
-<text x="184" y="66.734" fill="#000" font-size="14" textLength="101.698">text under rule</text>
-<line x1="175" y1="48.199" x2="294.698" y2="48.199" style="stroke:#181818;stroke-width:1;"/>
+<rect x="169" y="12" width="121.698" height="67.688" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="179" y="39.402" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
+<text x="179" y="66.734" fill="#000" font-size="14" textLength="101.698">text under rule</text>
+<line x1="170" y1="48.199" x2="289.698" y2="48.199" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="entity" data-qualified-name="C" id="ent0003" data-source-line="28">
-<rect x="66" y="116" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="76" y="139.535" fill="#000" font-size="14">C</text>
+<rect x="64" y="116" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="74" y="139.535" fill="#000" font-size="14">C</text>
 </g>
 </g>
 </svg>

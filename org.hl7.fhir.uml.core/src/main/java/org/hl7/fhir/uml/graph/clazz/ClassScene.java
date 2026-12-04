@@ -363,11 +363,20 @@ final class ClassScene {
   private final Map<Integer, NoteBox> noteBoxes = new LinkedHashMap<>();
   private final Map<String, Integer> noteByAlias = new HashMap<>();
   private final Set<String> clusters = new HashSet<>();
+  /** The groups that a link ends at. */
+  private final Set<String> linkedGroups = new HashSet<>();
   private final Map<String, TextLayout> clusterTitles = new HashMap<>();
 
   Body build() {
     evaluateVisibility();
     number();
+    for (Relation r : d.relations()) {
+      for (String end : new String[] { r.left(), r.right() }) {
+        if (groups.containsKey(end) && !entities.containsKey(end)) {
+          linkedGroups.add(end);
+        }
+      }
+    }
     double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
     for (Entity e : d.entities()) {
       if (removed.contains(e.id())) {
@@ -417,6 +426,12 @@ final class ClassScene {
         } else if (!g.hasBody()) {
           // a package without braces is a node of its own
           gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
+        } else if (linkedGroups.contains(g.id())) {
+          // a package with empty braces that a link ends at is a node of its own: its title in a tab, 20 wider than
+          // the title (corpus frankoemig vital-signs-demo)
+          TextLayout t = title(g);
+          clusterTitles.put(g.id(), t);
+          gb.node(new NodeSpec("g:" + g.id(), t.width() + 20, 52.977, null, clusterOf(g.parent())));
         } else {
           gb.node(new NodeSpec("g:" + g.id(), 67, 48, null, clusterOf(g.parent())));
         }
@@ -613,6 +628,18 @@ final class ClassScene {
   private TextLayout title(Group g) {
     String text = g.display() == null ? g.id() : g.display().strip();
     FontSpec f = look.packageFont(g.stereotypes());
+    // a stereotype that selects no outline is written above the title in italics (corpus HL7-cz hdr composition)
+    StringBuilder st = new StringBuilder();
+    for (Stereotype s : g.stereotypes()) {
+      if (!ClusterShape.isStyle(s.text().toLowerCase(java.util.Locale.ROOT)) && !s.text().isBlank()) {
+        st.append("<i>\u00AB").append(s.text().strip()).append("\u00BB</i>\n");
+      }
+    }
+    if (st.length() > 0) {
+      String body = f.bold() ? "<b>" + Guillemets.apply(text) + "</b>" : Guillemets.apply(text);
+      return TextBlockLayout.layout(CreoleParser.parseLabel(st + body), m,
+          org.hl7.fhir.uml.text.LayoutOptions.of(f.withBold(false), Align.CENTER));
+    }
     return TextBlockLayout.layout(CreoleParser.parseLabel(Guillemets.apply(text)), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
   }
@@ -648,12 +675,14 @@ final class ClassScene {
     // package nodes (no braces)
     for (Group g : d.groups()) {
       Box b = lr.nodes().get("g:" + g.id());
-      if (b == null || g.hasBody()) {
+      if (b == null || g.hasBody() && !linkedGroups.contains(g.id())) {
         continue;
       }
+      // a braced package that a link ends at is drawn bare, with no entity group (corpus vital-signs-demo)
+      Markers mk = g.hasBody() ? Markers.none() : Markers.of("entity").qualifiedName(qn(g.id()))
+          .id(ent(numbers.get("g:" + g.id()))).sourceLine(sourceLine(g.source()));
       nodes.add(new Drawn(groupOrder(g.parent()), numbers.get("g:" + g.id()), ClusterShape.draw(g, b, title(g), look,
-          m, Markers.of("entity").qualifiedName(qn(g.id())).id(ent(numbers.get("g:" + g.id())))
-              .sourceLine(sourceLine(g.source())))));
+          m, mk)));
     }
     // notes
     List<Element> loose = new ArrayList<>();

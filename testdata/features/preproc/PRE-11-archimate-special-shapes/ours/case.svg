@@ -8,7 +8,6 @@
 </g>
 <g class="entity" data-qualified-name="a2" id="ent0002" data-source-line="6">
 <rect x="110" y="24" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="121" y="46.064" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
 <text x="141.921" y="60.648" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
 <text x="173.509" y="60.648" fill="#000" font-size="12" font-family="Verdana"> </text>
 <text x="177.728" y="60.648" fill="#000" font-size="12" textLength="25.723" font-family="Verdana">nest</text>

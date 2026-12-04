@@ -87,9 +87,13 @@ public final class LinkDrawing {
       }
       text = sb.toString();
     }
-    return TextBlockLayout.layout(CreoleParser.parseLabel(text), m,
-        org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(), align));
+    // a line that starts with a star and a blank is a bullet of a list (corpus nuts-foundation
+    // authorization-model-datasetconcept: "* children" shows a bullet and children)
+    return TextBlockLayout.layout(LIST_LINE.matcher(text).find() ? CreoleParser.parse(text) : CreoleParser.parseLabel(text),
+        m, org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(), align));
   }
+
+  private static final java.util.regex.Pattern LIST_LINE = java.util.regex.Pattern.compile("(?m)^\\s*[*#]+\\s+\\S");
 
   /** A link label drawn; a blank line's no-break space carries no text length, as in the oracle. */
   public static List<Element> drawLabel(TextLayout t, double x, double y, Paint colour, TextMeasurer m) {

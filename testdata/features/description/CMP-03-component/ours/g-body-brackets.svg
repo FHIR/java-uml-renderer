@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:352px;height:106px;background:#FFF;" width="352px" height="106px" viewBox="0 0 352 106" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:347px;height:106px;background:#FFF;" width="347px" height="106px" viewBox="0 0 347 106" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="41">
-<rect x="6" y="19" width="169.671" height="62.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<rect x="155.671" y="24" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="153.671" y="26" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="153.671" y="30" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="25.43" y="52.535" fill="#000" font-size="14" textLength="56.308">first line</text>
-<text x="25.43" y="69.023" fill="#000" font-size="14" textLength="125.241">second longer line</text>
+<rect x="6" y="19" width="165.241" height="62.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="151.241" y="24" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="149.241" y="26" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="149.241" y="30" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="52.535" fill="#000" font-size="14" textLength="56.308">first line</text>
+<text x="21" y="69.023" fill="#000" font-size="14" textLength="125.241">second longer line</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="45">
-<rect x="194" y="12" width="141.698" height="77.688" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<rect x="315.698" y="17" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="313.698" y="19" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="313.698" y="23" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="209" y="49.402" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
-<text x="209" y="76.734" fill="#000" font-size="14" textLength="101.698">text under rule</text>
-<line x1="195" y1="58.199" x2="334.698" y2="58.199" style="stroke:#181818;stroke-width:1;"/>
+<rect x="189" y="12" width="141.698" height="77.688" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<rect x="310.698" y="17" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="308.698" y="19" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="308.698" y="23" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="204" y="49.402" fill="#000" font-size="18" textLength="41.968" font-weight="700">Title</text>
+<text x="204" y="76.734" fill="#000" font-size="14" textLength="101.698">text under rule</text>
+<line x1="190" y1="58.199" x2="329.698" y2="58.199" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

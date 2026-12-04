@@ -101,6 +101,8 @@ final class DescriptionScene {
   private boolean hideStereotype;
   /** Elements whose stereotype block is a sprite: their shape is not widened as for stereotype lines. */
   private final java.util.Set<String> spriteStereotype = new HashSet<>();
+  /** Elements whose stereotype row is laid out but not drawn: an ArchiMate icon stands for it. */
+  private final java.util.Set<String> hiddenStereotype = new HashSet<>();
   /** {@code url of X is [[...]]} lines: the link text by element name. */
   private final Map<String, String> urls = new HashMap<>();
 
@@ -171,6 +173,8 @@ final class DescriptionScene {
   }
 
   /** The oracle numbers elements, containers, links and notes with one counter in creation order (class scene). */
+  private static final java.util.regex.Pattern ANONYMOUS_ID = java.util.regex.Pattern.compile("\\.\\.\\d+$");
+
   private void number() {
     List<Event> ev = new ArrayList<>();
     int s = 0;
@@ -199,6 +203,11 @@ final class DescriptionScene {
         }
       } else {
         if (e.key().startsWith("r:") && inverted(d.links().get(Integer.parseInt(e.key().substring(2))))) {
+          n++;
+        }
+        if (e.key().startsWith("e:") && ANONYMOUS_ID.matcher(e.key()).find()) {
+          // a container without a name is first made under its generated name: one number is left unused (corpus
+          // RIVO-Noord Functionaliteiten, using-rules; PRE-11)
           n++;
         }
         numbers.put(e.key(), n++);
@@ -250,6 +259,12 @@ final class DescriptionScene {
 
   /** As above; {@code words} writes Verdana text word by word ({@link TextDrawing#verdanaWords}). */
   private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill, boolean words) {
+    return drawText(t, x, y, fill, words, false);
+  }
+
+  /** As above; {@code keepBlank} keeps every blank run (a blank line draws a no-break space). */
+  private List<org.hl7.fhir.uml.draw.Element> drawText(TextLayout t, double x, double y, Paint fill, boolean words,
+      boolean keepBlank) {
     List<org.hl7.fhir.uml.draw.Element> els = TextDrawing.draw(t, x, y, fill, m);
     if (words) {
       els = TextDrawing.verdanaWords(els, m);
@@ -268,7 +283,8 @@ final class DescriptionScene {
     }
     List<org.hl7.fhir.uml.draw.Element> out = new ArrayList<>();
     for (org.hl7.fhir.uml.draw.Element e : els) {
-      if (e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().isBlank() && !inked.contains(r.y())) {
+      if (!keepBlank && e instanceof org.hl7.fhir.uml.draw.TextRun r && r.text().isBlank()
+          && !inked.contains(r.y())) {
         continue;
       }
       out.add(e);
@@ -278,21 +294,7 @@ final class DescriptionScene {
 
   /** Closes the styles a body line leaves open: the oracle ends them with the line. */
   private static String closeTags(String line) {
-    java.util.Deque<String> open = new java.util.ArrayDeque<>();
-    java.util.regex.Matcher mt = java.util.regex.Pattern.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>")
-        .matcher(line);
-    while (mt.find()) {
-      if (mt.group(1).isEmpty()) {
-        open.push(mt.group(2));
-      } else if (!open.isEmpty() && open.peek().equals(mt.group(2))) {
-        open.pop();
-      }
-    }
-    StringBuilder sb = new StringBuilder(line);
-    while (!open.isEmpty()) {
-      sb.append("</").append(open.pop()).append('>');
-    }
-    return sb.toString();
+    return CreoleParser.closeTags(line);
   }
 
   /** {@code $name} or {@code $name{scale=N}} as a stereotype: a sprite (spec/sprites.md 5). */
@@ -352,8 +354,20 @@ final class DescriptionScene {
       return null;
     }
     StringBuilder sb = new StringBuilder();
+    StringBuilder all = new StringBuilder();
     for (String st : e.stereotypes()) {
+      all.append(all.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+      // an ArchiMate element shows the icon of a stereotype the library knows, not its name (corpus RIVO-Noord
+      // Functionaliteiten); one it does not know is written (CMP-16/b: implementation-work-package)
+      if (e.kind() == ElementKind.ARCHIMATE && org.hl7.fhir.uml.text.SpriteSet.hasArchimate(st)) {
+        continue;
+      }
       sb.append(sb.length() > 0 ? "\n" : "").append('«').append(st).append('»');
+    }
+    if (sb.length() == 0) {
+      // the icon replaces the name but the row keeps its size (PRE-11-archimate-corpus-form: official box 112 x 43.7)
+      hiddenStereotype.add(e.id());
+      sb = all;
     }
     return TextBlockLayout.layout(CreoleParser.parseLabel(sb.toString()), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
@@ -366,15 +380,31 @@ final class DescriptionScene {
     TextLayout name;
     if (e.bracketBody()) {
       List<String> body = new ArrayList<>();
+      int indent = -1;
       for (String l : e.body()) {
-        body.add(closeTags(l));
+        if (!l.isBlank()) {
+          indent = l.length() - l.stripLeading().length();
+          break;
+        }
+      }
+      // the indentation of the first line is dropped from every line (as far as a line has it), the rest of it is
+      // kept (corpus ndh insranceplanPayByService, ITI.DSUBm model_MHD2 and model_DSUBonFHIR)
+      for (String l : e.body()) {
+        int cut = Math.min(indent, l.length() - l.stripLeading().length());
+        body.add(closeTags(l.isBlank() ? "\u00a0" : l.substring(cut)));
       }
       name = TextBlockLayout.layout(CreoleParser.parse(String.join("\n", body)), m, opts);
     } else if (e.display().isBlank()) {
       // a label of only spaces: no text at all, a bare 20 x 20 box (corpus bvdh jwg-api, C_Hidden)
       name = new TextLayout(0, 0, List.of(), List.of(), List.of());
     } else {
-      name = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m, opts);
+      // a label of several lines takes the block syntax too: a heading, a rule line (corpus cms-qmd logic-layers,
+      // fhir-registry-protocols-ig journeymap)
+      String shown = text(norm0(e.display()));
+      // a line of just == is a double rule, as the long form is (journeymap)
+      shown = shown.replaceAll("(?m)^==$", "====");
+      name = TextBlockLayout.layout(shown.indexOf('\n') >= 0 ? CreoleParser.parse(shown) : CreoleParser.parseLabel(shown),
+          m, opts);
     }
     TextLayout stereo = stereotypeLayout(e);
     double w = Math.max(name.width(), stereo == null ? 0 : stereo.width());
@@ -825,7 +855,12 @@ final class DescriptionScene {
       Coord b = border(nb, cb);
       p.moveTo(a.x(), a.y()).cubicTo((2 * a.x() + b.x()) / 3, (2 * a.y() + b.y()) / 3, (a.x() + 2 * b.x()) / 3,
           (a.y() + 2 * b.y()) / 3, b.x(), b.y());
-      Markers mk = Markers.of("link").ends(ent(numbers.get("e:" + n.target())), ent(numbers.get("n:" + en.getKey())))
+      // a note above or left of the container is the first end of its link, as an up or left link is
+      // (corpus fhir-registry-protocols-ig journeymap, RIVO-Noord Zorgviewer-comp-1)
+      String ct = ent(numbers.get("e:" + n.target()));
+      String nt = ent(numbers.get("n:" + en.getKey()));
+      boolean noteFirst = n.side().equals("left") || n.side().equals("top");
+      Markers mk = Markers.of("link").ends(noteFirst ? nt : ct, noteFirst ? ct : nt)
           .id("lnk" + num).linkType("association");
       out.add(new org.hl7.fhir.uml.draw.Group(mk, null, List.of(new PathShape(p, Paint.NONE,
           Stroke.dashed(look.arrowColour(), look.arrowThickness(), 7, 7)))));
@@ -851,10 +886,14 @@ final class DescriptionScene {
     if (lb.stereo() != null && s.textOutside()) {
       // the figure kinds draw their name first and the stereotype above the figure (CMP-06/f, CMP-08/f)
       els.addAll(label(lb.name(), e, bx + (lb.width() - lb.name().width()) / 2, y, fill, b, lf));
-      els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, b.y(), fill));
+      if (!hiddenStereotype.contains(e.id())) {
+        els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, b.y(), fill));
+      }
     } else {
       if (lb.stereo() != null) {
-        els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, y, fill));
+        if (!hiddenStereotype.contains(e.id())) {
+          els.addAll(drawText(lb.stereo(), bx + (lb.width() - lb.stereo().width()) / 2, y, fill));
+        }
         y += lb.stereo().height();
       }
       els.addAll(label(lb.name(), e, bx + (lb.width() - lb.name().width()) / 2, y, fill, b, lf));
@@ -869,7 +908,9 @@ final class DescriptionScene {
   private List<org.hl7.fhir.uml.draw.Element> label(TextLayout t, Element e, double x, double y, Paint fill, Box b,
       Leaf lf) {
     // a use case's label is written whole (THM-05/plain), the other labels word by word
-    List<org.hl7.fhir.uml.draw.Element> els = drawText(t, x, y, fill, e.kind() != ElementKind.USECASE);
+    // a blank line of a bracket body draws a no-break space (corpus ndh insranceplanPayByService)
+    List<org.hl7.fhir.uml.draw.Element> els = drawText(t, x, y, fill, e.kind() != ElementKind.USECASE,
+        e.bracketBody());
     if (!e.bracketBody()) {
       return els;
     }
@@ -921,7 +962,9 @@ final class DescriptionScene {
         tx = b.x() + (b.width() - title.width()) / 2;
       }
     }
-    els.addAll(drawText(title, tx, ty, look.containerTextColour(e)));
+    // a title of blanks only is drawn too, as a run of no-break spaces (corpus ITI.Finance `package " " {`)
+    List<org.hl7.fhir.uml.draw.Element> tl = drawText(title, tx, ty, look.containerTextColour(e));
+    els.addAll(tl.isEmpty() && title.width() > 0 ? drawText(title, tx, ty, look.containerTextColour(e), true, true) : tl);
     return new org.hl7.fhir.uml.draw.Group(markers, null, LinkDrawing.wrapLink(urlOf(e), els));
   }
 

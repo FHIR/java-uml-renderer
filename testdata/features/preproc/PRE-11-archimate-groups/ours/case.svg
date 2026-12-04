@@ -3,7 +3,6 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="g1" id="ent0001" data-source-line="4">
 <rect x="167" y="328.825" width="128.072" height="49.168" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="178" y="350.89" fill="#000" font-size="12" textLength="106.072" font-style="italic" font-family="Verdana">«other-grouping»</text>
 <text x="185.251" y="365.474" fill="#000" font-size="12" textLength="34.037" font-family="Verdana">Other</text>
 <text x="219.288" y="365.474" fill="#000" font-size="12" font-family="Verdana"> </text>
 <text x="223.507" y="365.474" fill="#000" font-size="12" textLength="53.314" font-family="Verdana">grouping</text>
@@ -26,12 +25,10 @@
 </g>
 <g class="entity" data-qualified-name="a" id="ent0005" data-source-line="8">
 <rect x="6" y="328.825" width="125.371" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="17" y="350.89" fill="#000" font-size="12" textLength="103.371" font-style="italic" font-family="Verdana">«business-actor»</text>
 <text x="52.892" y="365.474" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
 </g>
 <g class="entity" data-qualified-name="r" id="ent0006" data-source-line="9">
 <rect x="10" y="396.825" width="117.625" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
-<text x="21" y="418.89" fill="#000" font-size="12" textLength="95.625" font-style="italic" font-family="Verdana">«business-role»</text>
 <text x="55.778" y="433.474" fill="#000" font-size="12" textLength="26.068" font-family="Verdana">Role</text>
 </g>
 <g class="entity" data-qualified-name="bd1" id="ent0007" data-source-line="10">

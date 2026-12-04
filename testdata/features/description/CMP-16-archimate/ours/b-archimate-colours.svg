@@ -3,22 +3,18 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="a" id="ent0001" data-source-line="6">
 <rect x="16" y="12" width="138.683" height="52.977" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="27" y="35.535" fill="#000" font-size="14" textLength="116.683" font-style="italic">«business-actor»</text>
 <text x="80.512" y="52.023" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="b" id="ent0002" data-source-line="7">
 <rect x="209" y="12" width="196.357" height="52.977" fill="#C2F0FF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="220" y="35.535" fill="#000" font-size="14" textLength="174.357" font-style="italic">«application-component»</text>
 <text x="303.152" y="52.023" fill="#000" font-size="14">B</text>
 </g>
 <g class="entity" data-qualified-name="c" id="ent0003" data-source-line="8">
 <rect x="463" y="12" width="146.38" height="52.977" fill="#CCF" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="474" y="35.535" fill="#000" font-size="14" textLength="124.38" font-style="italic">«motivation-goal»</text>
 <text x="531.347" y="52.023" fill="#000" font-size="14">C</text>
 </g>
 <g class="entity" data-qualified-name="d" id="ent0004" data-source-line="9">
 <rect x="6" y="101" width="158.336" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="17" y="124.535" fill="#000" font-size="14" textLength="136.336" font-style="italic">«strategy-resource»</text>
 <text x="79.925" y="141.023" fill="#000" font-size="14">D</text>
 </g>
 <g class="entity" data-qualified-name="e" id="ent0005" data-source-line="10">
@@ -28,7 +24,6 @@
 </g>
 <g class="entity" data-qualified-name="f" id="ent0006" data-source-line="11">
 <rect x="450" y="101" width="172.671" height="52.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="461" y="124.535" fill="#000" font-size="14" textLength="150.671" font-style="italic">«physical-equipment»</text>
 <text x="532.583" y="141.023" fill="#000" font-size="14">F</text>
 </g>
 </g>

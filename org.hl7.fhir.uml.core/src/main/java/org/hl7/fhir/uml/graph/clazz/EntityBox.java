@@ -539,6 +539,14 @@ final class EntityBox {
       }
       raw = String.join("\\n", parts);
     }
+    if (raw.contains("\\n")) {
+      // a style left open by one line ends with it (corpus fhir-us-ndh OrganizationAffiliationIHE4)
+      String[] parts = raw.split("\\\\n", -1);
+      for (int i = 0; i < parts.length - 1; i++) {
+        parts[i] = CreoleParser.closeTags(parts[i]);
+      }
+      raw = String.join("\\n", parts);
+    }
     RichText rt = CreoleParser.parseLabel(raw);
     if (!raw.isBlank() && rt.plainText().isEmpty() && rt.blocks().stream().allMatch(b -> b instanceof RichText.Line l
         && l.runs().stream().allMatch(r -> r.style().icon() != null && !r.style().icon().known()))) {
@@ -751,9 +759,10 @@ final class EntityBox {
             out.add(icon(mb, x + 11, ry + rowH / 2 + (mandatory(mb) ? 1.5 : 0.5)));
           }
           out.addAll(drawText(t, x + memberX(mb), ry, mc));
-        } else if (!plain && followedByContent(ci, i)) {
+        } else if (!plain && (followedByContent(ci, i) || i > 0 && c.depth.get(i - 1) >= 0)) {
           // a blank row of a class or enum body that more rows follow draws one no-break space (spec/text-nonlatin.md
-          // section 10); trailing blank rows draw nothing (corpus EEHRxF dispense, fhir-cow-ig)
+          // section 10); trailing blank rows draw nothing (corpus EEHRxF dispense, fhir-cow-ig), unless the row before
+          // is a tree row (corpus hl7-be referral hier-requestgroup)
           out.addAll(drawText(lay(NBSP, look.memberFont(e), Align.LEFT, minRow(look.memberFont(e))), x + memberX(mb),
               ry, mc));
         }

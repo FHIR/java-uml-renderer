@@ -224,6 +224,10 @@ public final class DescriptionParser {
     private boolean notClasslike;
     /** A container or a bodyless {@code package} was seen (a diagram of only these is still a description). */
     private boolean containerSeen;
+    /** A link was seen. */
+    private boolean linkSeen;
+    /** A container other than a package was seen. */
+    private boolean otherContainer;
     private boolean leftToRight;
     private boolean archimate;
     /** A class-family declaration came before any description statement: the block is a class diagram. */
@@ -252,7 +256,9 @@ public final class DescriptionParser {
         }
         statement(t, sl);
       }
-      if (classSeen || !evidence && !containerSeen) {
+      // packages joined by links and nothing else are a class diagram (corpus frankoemig vital-signs-demo; rectangles
+      // joined so stay a description here: hl7ch ch-vacd chvacd-chips-document-relations)
+      if (classSeen || !evidence && (!containerSeen || linkSeen && !otherContainer)) {
         return null;
       }
       List<Element> es = new ArrayList<>();
@@ -812,6 +818,7 @@ public final class DescriptionParser {
       String from = resolveOperand(pl.left(), sl);
       String to = resolveOperand(pl.right(), sl);
       Arrows.Scan a = pl.arrow();
+      linkSeen = true;
       links.add(new Link(from, to, a.leftEnd(), a.rightEnd(), a.dotted(), a.length(), a.direction(), a.hidden(),
           a.norank(), a.style(), pl.label(), pl.fromLabel(), pl.toLabel(), sl));
     }
@@ -974,6 +981,7 @@ public final class DescriptionParser {
           e.colour = archColour;
         }
         containerSeen = true;
+        otherContainer = true;
         register(e, sl, true);
         return;
       }
@@ -1009,6 +1017,7 @@ public final class DescriptionParser {
       }
       if (kind == ElementKind.PACKAGE || opensBody) {
         containerSeen = true;
+        otherContainer |= kind != ElementKind.PACKAGE;
       }
       register(e, sl, opensBody);
     }
@@ -1127,6 +1136,26 @@ public final class DescriptionParser {
     /** Adds a built element, or merges it with the one of the same identity. */
     private void register(EB e, SourceLine sl, boolean opensBody) {
       EB old = elements.get(e.id);
+      boolean elsewhere = false;
+      if (old == null && opensBody && e.container && !e.anonymous) {
+        // a link named it first inside another container: the container takes that element over, keeping its title
+        // (corpus fhir-saner ActorsAndTransactions: Actors.MeasureComputer)
+        String local = e.id.substring(prefix(currentContainer()).length());
+        EB found = null;
+        for (Map.Entry<String, EB> en : elements.entrySet()) {
+          if (en.getKey().endsWith("." + local) && en.getValue().implicit && !en.getValue().container) {
+            if (found != null) {
+              found = null;
+              break;
+            }
+            found = en.getValue();
+          }
+        }
+        if (found != null) {
+          old = found;
+          elsewhere = true;
+        }
+      }
       if (old != null) {
         if (old.anonymous != e.anonymous) {
           throw new Fail("This element (" + e.display + ") is already defined", sl, false);
@@ -1136,7 +1165,9 @@ public final class DescriptionParser {
         }
         if (old.implicit) {
           // a link named it first; the declaration replaces it in place
-          old.display = e.display;
+          if (!elsewhere) {
+            old.display = e.display;
+          }
           old.kind = e.kind;
           old.kindWord = e.kindWord;
           old.shorthand = e.shorthand;

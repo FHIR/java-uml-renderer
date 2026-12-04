@@ -139,6 +139,11 @@ public final class SpriteSet {
     return s == null ? EMPTY : s;
   }
 
+  /** Whether the standard library has {@code archimate/<name>}. */
+  public static boolean hasArchimate(String name) {
+    return SpriteLibrary.hasArchimate(name);
+  }
+
   /** Whether a {@link #within} scope is active on this thread (the caller has collected the sprites already). */
   public static boolean inScope() {
     return CURRENT.get() != null;

@@ -3,12 +3,10 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="ev1" id="ent0001" data-source-line="15">
 <rect x="12" y="12" width="128.488" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="23" y="34.064" fill="#000" font-size="12" textLength="106.488" font-style="italic" font-family="Verdana">«business-event»</text>
 <text x="49.443" y="48.648" fill="#000" font-size="12" textLength="53.602" font-family="Verdana">Evidence</text>
 </g>
 <g class="entity" data-qualified-name="pr1" id="ent0002" data-source-line="16">
 <rect x="6" y="113" width="140.564" height="49.168" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="17" y="135.064" fill="#000" font-size="12" textLength="118.564" font-style="italic" font-family="Verdana">«business-process»</text>
 <text x="44.911" y="149.648" fill="#000" font-size="12" textLength="62.742" font-family="Verdana">Treatment</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">

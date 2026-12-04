@@ -98,6 +98,32 @@ public final class CreoleParser {
     return parse(source, true);
   }
 
+  private static final Pattern STYLE_TAG = Pattern.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>");
+
+  /**
+   * Closes the styles one line leaves open, so that they end with the line: the oracle does not carry an unclosed
+   * {@code <b>} into the next line of a body or of a {@code \n} broken member.
+   */
+  public static String closeTags(String line) {
+    java.util.Deque<String> open = new ArrayDeque<>();
+    Matcher mt = STYLE_TAG.matcher(line);
+    while (mt.find()) {
+      if (mt.group(1).isEmpty()) {
+        open.push(mt.group(2));
+      } else if (!open.isEmpty() && open.peek().equals(mt.group(2))) {
+        open.pop();
+      }
+    }
+    if (open.isEmpty()) {
+      return line;
+    }
+    StringBuilder sb = new StringBuilder(line);
+    while (!open.isEmpty()) {
+      sb.append("</").append(open.pop()).append('>');
+    }
+    return sb.toString();
+  }
+
   /** Parses a label: inline syntax and line breaks only. */
   public static RichText parseLabel(String source) {
     return parse(source, false);

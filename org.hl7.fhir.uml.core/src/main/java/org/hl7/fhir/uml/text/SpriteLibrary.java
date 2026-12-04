@@ -90,6 +90,11 @@ final class SpriteLibrary {
     return CACHE.computeIfAbsent(name, k -> SpriteSvg.parse(k, svg, SpriteSet.Budget.trusted()).sprite());
   }
 
+  /** Whether the library has {@code archimate/<name>} (an ArchiMate element shows its icon, not the stereotype). */
+  static boolean hasArchimate(String name) {
+    return Holder.SVG.containsKey(name);
+  }
+
   /** Every name (sprites and aliases) in the library, sorted. */
   static java.util.List<String> archimateNames() {
     return Holder.SVG.keySet().stream().sorted().toList();
