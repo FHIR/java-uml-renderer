@@ -121,4 +121,29 @@ class LayoutUnitTest {
     assertEquals(12, h.baseFont());
     assertEquals(LayoutUnit.Hints.NONE, LayoutUnit.forCase(Files.createDirectories(tmp.resolve("none")), "x.svg"));
   }
+
+  @Test
+  void aDeclaredNodesepLowersTheGapFloor() throws Exception {
+    assertEquals(5, LayoutUnit.scan("skinparam nodesep 5\nA -> B\n").nodesep());
+    // a value the oracle ignores, a comment, a member text and a later declaration
+    assertEquals(0, LayoutUnit.scan("skinparam nodesep 0\n").nodesep());
+    assertEquals(0, LayoutUnit.scan("skinparam nodesep 7.5\n").nodesep());
+    assertEquals(0, LayoutUnit.scan("' skinparam nodesep 5\n").nodesep());
+    assertEquals(9, LayoutUnit.scan("skinparam nodesep 5\nskinparam nodesep 9\n").nodesep());
+    assertEquals(4, new LayoutUnit.Hints(false, 14, 5).gapFloor(), 1e-9);
+    assertEquals(17, new LayoutUnit.Hints(false, 14, 18).gapFloor(), 1e-9);
+    assertEquals(17, new LayoutUnit.Hints(false, 14, 40).gapFloor(), 1e-9);
+    assertEquals(17, LayoutUnit.Hints.NONE.gapFloor(), 1e-9);
+    // official and ours 60 and 10 apart: with nodesep 5 declared a gap of 10 is a gap the source asked for
+    SvgModel off = pair(60, 14);
+    SvgModel ours = pair(10, 14);
+    ModelComparator mc = new ModelComparator(Tolerances.defaults());
+    assertTrue(mc.geometry(Family.GRAPH, off, ours, Boolean.FALSE, LayoutUnit.Hints.NONE).issues.stream()
+        .anyMatch(s -> s.contains("I10 gap")));
+    assertFalse(mc.geometry(Family.GRAPH, off, ours, Boolean.FALSE, new LayoutUnit.Hints(false, 14, 5)).issues.stream()
+        .anyMatch(s -> s.contains("I10 gap")));
+    // below the declared nodesep is still a violation
+    assertTrue(mc.geometry(Family.GRAPH, off, pair(3, 14), Boolean.FALSE, new LayoutUnit.Hints(false, 14, 5)).issues
+        .stream().anyMatch(s -> s.contains("I10 gap")));
+  }
 }

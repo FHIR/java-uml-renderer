@@ -377,6 +377,13 @@ public final class ModelComparator {
     GraphDrawing gOurs = GraphDrawing.fromSvg(ours);
     gOff.unit = LayoutUnit.of(off, units);
     gOurs.unit = LayoutUnit.of(ours, units);
+    if (units != null) {
+      gOff.gapFloor = units.gapFloor();
+      gOurs.gapFloor = units.gapFloor();
+      if (units.nodesep() >= 1) {
+        r.metric("nodesep", units.nodesep());
+      }
+    }
     if (units != null && units.scaled()) {
       r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit));
     }

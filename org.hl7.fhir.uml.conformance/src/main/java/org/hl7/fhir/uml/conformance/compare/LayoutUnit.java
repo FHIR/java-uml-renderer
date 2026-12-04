@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.conformance.graph.GraphInvariants;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
 
 /**
@@ -48,12 +49,32 @@ import org.hl7.fhir.uml.conformance.svg.SvgModel;
  */
 public final class LayoutUnit {
 
-  /** What the source says that bears on the unit. */
-  public record Hints(boolean scaled, double baseFont) {
-    public static final Hints NONE = new Hints(false, 14);
+  /**
+   * What the source says that bears on the unit and on the node gap: whether it scales, the base font, and the
+   * {@code skinparam nodesep} it declares (0 when it declares none, or a value the oracle ignores).
+   */
+  public record Hints(boolean scaled, double baseFont, double nodesep) {
+    public static final Hints NONE = new Hints(false, 14, 0);
+
+    public Hints(boolean scaled, double baseFont) {
+      this(scaled, baseFont, 0);
+    }
+
+    /**
+     * The node-gap floor of invariant I10 in layout units (decision 1360): the gap the oracle puts between same-rank
+     * neighbours is {@code nodesep} (graph-layout.md section 7), so a source that declares a smaller {@code nodesep}
+     * than the default 18 has a floor of that value less the 1 of tolerance; no declaration, or 18 and above, keep
+     * the constant {@link GraphInvariants#GAP_FLOOR}.
+     */
+    public double gapFloor() {
+      return nodesep >= 1 ? Math.min(GraphInvariants.GAP_FLOOR, nodesep - 1) : GraphInvariants.GAP_FLOOR;
+    }
   }
 
   private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+\\S.*$", Pattern.CASE_INSENSITIVE);
+  /** {@code skinparam nodesep N}: the oracle accepts a whole number of 1 or more (graph-layout.md section 7). */
+  private static final Pattern NODESEP =
+      Pattern.compile("^\\s*skinparam\\s+nodesep\\s+(\\d+)\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern FONT_SIZE =
       Pattern.compile("^\\s*(?:skinparam\\s+)?defaultFontSize\\s+(\\d+(?:\\.\\d+)?)\\s*$", Pattern.CASE_INSENSITIVE);
 
@@ -63,6 +84,7 @@ public final class LayoutUnit {
   static Hints scan(String text) {
     boolean scaled = false;
     double base = 14;
+    double nodesep = 0;
     boolean inBlock = false;
     for (String line : text.split("\r\n|\r|\n", -1)) {
       String t = line.strip();
@@ -80,12 +102,17 @@ public final class LayoutUnit {
       if (SCALE.matcher(line).matches()) {
         scaled = true;
       }
+      Matcher ns = NODESEP.matcher(line);
+      if (ns.matches()) {
+        double v = Double.parseDouble(ns.group(1));
+        nodesep = v >= 1 ? v : nodesep;
+      }
       Matcher f = FONT_SIZE.matcher(line);
       if (f.matches()) {
         base = Double.parseDouble(f.group(1));
       }
     }
-    return new Hints(scaled, base);
+    return new Hints(scaled, base, nodesep);
   }
 
   /** The hints of one image of the case in {@code officialDir}; {@link Hints#NONE} when the source is not found. */

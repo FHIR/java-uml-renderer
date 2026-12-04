@@ -50,6 +50,8 @@ public final class GraphDrawing {
    * every number of a scaled drawing, gaps included, and the node-gap floor (I10) is a layout quantity.
    */
   public double unit = 1;
+  /** The node-gap floor of I10 in layout units: 17 unless the source declares a smaller {@code nodesep}. */
+  public double gapFloor = GraphInvariants.GAP_FLOOR;
   public final Map<String, Box> nodes = new LinkedHashMap<>();
   public final Map<String, Box> clusters = new LinkedHashMap<>();
   public final List<Link> links = new ArrayList<>();
