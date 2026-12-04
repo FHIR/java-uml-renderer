@@ -1,7 +1,7 @@
 # Non-Latin and non-ASCII text (TXT-13)
 
 Status: measured 2026-12-03 on the pinned oracle (PlantUML 1.2026.10, Smetana layout, SANDBOX profile, SVG without
-metadata, macOS, Java 21, 1,447 fonts; see each `oracle.json`). Written for WP-5.5. This describes what the output looks
+metadata, macOS, Java 21, 1,447 fonts; see each `oracle.json`). Written for WP-5.5; implemented 2026-12-03 (section 14.1). This describes what the output looks
 like, not how it is produced. Probes are the feature cases `testdata/features/text/TXT-13-<slug>/`, cited as
 `13/<slug>` (source `case.puml`, output `official/case.svg`); a few facts come from scratch probes that are not
 committed and are marked `scratch`. Related: [defaults.md](defaults.md) section 2 (measurement), [creole-tables.md](creole-tables.md),
@@ -35,8 +35,8 @@ text causes; the rest are listed so nobody re-attributes them to TXT-13.
 
 | Group | Files | Tier | Cause | Spec |
 |---|---|---|---|---|
-| NBSP runs and blank rows | `IHE/pharm-mm`: actors-transactions-dispense, actors-transactions-prescription, arch1-central-rx-system, arch2-pull, arch3-push; `IHE/pharm-supply` actors-transactions; `hl7ch/ch-vacd` ig-dependencies; `medizininformatik-initiative/kerndatensatz-dokument` Informationsmodell, Paketabhaengigkeiten; `hl7-eu/cancer-common` CancerModel | T1 (object text differs by leading, trailing or whole-blank NBSP) | agent labels whose spaces touch a link, `rectangle "  \l"`, legend table cells of spaces, blank rows of a class body: the oracle draws NBSPs, we draw nothing or a space | section 10 |
-| Guillemets | `fhir-ru/RuCoreIG` Class_diagram_with_VMPexample; `ansforge/IG-fhir-medicosocial-transfert-donnees-dui` orga_contexte_metier_etude | T1 | `<< x >>` in a member row; `<<x>>` inside a package title in a description diagram | section 11 |
+| NBSP runs and blank rows | `IHE/pharm-mm`: actors-transactions-dispense, actors-transactions-prescription, arch1-central-rx-system, arch2-pull, arch3-push, actors-example-central-rx-system; `IHE/pharm-supply` actors-transactions; `hl7ch/ch-vacd` ig-dependencies; `hl7-eu/cancer-common` CancerModel (text now equal; T1 still fails on a `!theme vibrant` fill colour); `medizininformatik-initiative/kerndatensatz-dokument` Informationsmodell, Paketabhaengigkeiten (already passing T1 in the baseline: their text sets were equal, so this row listed them wrongly); `hl7-eu/imaging-r4`, `imaging-r5` example-structured-findings (found fixed by the same change) | T1 (object text differs by leading, trailing or whole-blank NBSP) | agent labels whose spaces touch a link, `rectangle "  \l"`, legend table cells of spaces, blank rows of a class body: the oracle draws NBSPs, we draw nothing or a space | section 10 |
+| Guillemets | `fhir-ru/RuCoreIG` Class_diagram_with_VMPexample (text now equal; T1 still fails on a missing stroke colour `#000080`, not text); `ansforge/IG-fhir-medicosocial-transfert-donnees-dui` orga_contexte_metier_etude | T1 | `<< x >>` in a member row; `<<x>>` inside a package title in a description diagram | section 11 |
 | Not text (other work packages) | `HL7/fhir-saner` (undefined agent `MeasureComputer`); `HL7/fhir-us-ndh` IHE4 (unclosed `<b>`); `HL7Austria` interaction_overview x2 (`port "x" as p1`); `HL7-cz/hdr` composition(-cs) (`allowmixing`, package stereotype); `medcomdk` ehmi-henvisning-lm, henvisningsmodel (a class named like its package: `A.A` object names), use-cases-claude (title size, colour); T2 only: Czech class maps (direction, same rank), uzinfocom (invariants), sfaassn (same rank), Danish sequences k1-k9 (in k1 the `box` frame is 43 px wider in the oracle and the canvas 21 px; textLengths are identical),
 `IHE/ITI.PIXm` uc_3 (a `box` title off by 92 px), `IHE/QRPH.CCG` image7 (`<size 16>` lines), Arial sequences (monospace-run baseline 0.3 px) | T1/T2 | layout, creole tags, parsing | their own specs |
 
@@ -211,13 +211,18 @@ ordinary spaces (5.2). Probes `13/space-runs`, `13/space-description`, `13/space
    normalises; no score is lost). Leading and trailing spaces of the run are trimmed first.
 2. **Whitespace-only run that is drawn.** A table cell of N spaces is N NBSPs (`|     |` is 5 NBSP, tl 22.148 at 14 px,
    i.e. 4.43 each); a header cell `|=  head  |` is the word only. A blank row in a class or enum body (an empty line, or
-   a line of spaces) is **one** NBSP (` `, no `textLength`) however many spaces it had; `rectangle "   \l"` is 3 NBSP
+   a line of spaces) is **one** NBSP (` `, no `textLength`) however many spaces it had, **when something follows it in the
+   body** (a member, or a separator `.. title ..`; a blank row at the end of the body draws nothing: corpus `EEHRxF`
+   dispense, `fhir-cow-ig` group-*, found by the implementation); `rectangle "   \l"` is 3 NBSP
    (tl 13.289). This is what makes `Informationsmodell`/`Paketabhaengigkeiten` (legend cells) and `CancerModel` (blank rows
    between members and `.. comment ..`) differ.
 3. **Spaces next to a link in a quoted description label.** `agent "  [[u t]]"` draws two NBSPs (tl 8.859) before the link
    text; `agent "[[u t]]   "` draws three NBSPs after it (tl 13.289); `a link label " [[u lab]] → "` draws one NBSP before
    `lab`, and the trailing space after `→` is dropped. The same agent label without a link, `"  plain lead"`, **trims** to
-   `plain lead`. Spaces between a text and a link (`"a  [[u t]]  b"`) are consumed (no NBSP). This is what the
+   `plain lead`. Spaces between a text and a link (`"a  [[u t]]  b"`) are consumed (no NBSP).
+   When the link text has two lines (`" [[u A\nB]] x"`, corpus `pharm-mm` dispense) the leading NBSPs are drawn on the
+   **last** line of the link, at the block's left edge, and both link lines start after their width; the implementation
+   draws them on the first line (the text set is equal, only a y differs; T2 is unaffected in the corpus). This is what the
    `IHE/pharm-mm` and `pharm-supply` agent labels (`agent " [[... Order Receiver ]]"`) show; T1 object text of those
    differs by exactly this leading NBSP run.
 4. Between styled runs a single NBSP text separates them (known, defaults.md section 2, SEQ).
@@ -292,7 +297,8 @@ Latin rules. What is specific here:
 | `13/line-height` | nine scripts, same heights | 9 |
 | `13/accents-class`, `13/accents-description` | accented and Cyrillic/CJK text in a class and a description diagram | families |
 
-`ours/` snapshots are not part of this change (written by the implementation session with `-Dconformance.approve`).
+`ours/` snapshots were written by the implementation session (decision 1327); `13/wrap-cjk` and `13/wrap-narrow` are
+snapshots of the current (non-wrapping) output.
 
 ## 14. What an implementation session must change, ranked
 
@@ -339,9 +345,38 @@ vs space) nor an empty NBSP-only run; it does see NBSP in object names, which is
 (the fidelity gap is cosmetic in a browser). Item 1's T2 effect is small (NBSP runs add width to link-adjacent text in
 `pharm-mm`: 8.859 px for two NBSPs at 14 px).
 
+### 14.1 Implementation status (2026-12-03, decision 1327)
+
+Items 1-6 are implemented; 7 is left to TXT-18. Of the 26 probes 21 equal the stored output at T0-T2 (`13/guillemets`
+lacks only the `<<Tag>>` stereotype line of a class-diagram package; `13/space-sequence` a link followed by two spaces;
+`13/width-table` the blank-run rows of U+2000-U+200A and the `--` creole of ten written en dashes; the two wrap probes
+are item 7). Corpus T1 1604 to 1615 (+11), T0 and T2 unchanged. Findings that correct this section:
+
+- **Item 1 count.** T1 +11, not +10 +2: pharm-mm x6, pharm-supply, ig-dependencies, ansforge, imaging-r4 and imaging-r5
+  example-structured-findings. MII Informationsmodell/Paketabhaengigkeiten, CancerModel and VMPexample were not (or no
+  longer only) text failures (section 2).
+- **The oracle writes no text of plain spaces.** The stored output holds 269 NBSP-only texts and none of plain spaces, so
+  the implementation writes any text of ASCII spaces only as NBSP in `SvgWriter` (section 10 holds as the rule, not per
+  context); only the drop of a blank line without ink (a line of spaces beside nothing) is a per-family choice.
+- **Titled separator order.** The title of a `.. t ..` separator is written *after* the rows that follow it (`CLS-04/e`,
+  `CancerModel`: `f1`, `m1()`, `Group`); this is what made `CancerModel` differ in the T1 object text.
+- **Guillemets live outside `CreoleParser`.** `TXT-19-escapes` pins that `parseLabel("<<svc>> stays")` keeps `<<svc>>`
+  (a stereotype is not text), so the callers convert (`Guillemets.apply`), and a link label is stripped of a whole
+  written pair *before* converting (the corpus `jembi` `<<use>>` labels keep their guillemets).
+- A stray `>>` is not converted (`Map<String,List<Integer>>` is written as is; ours converted it before).
+
 ## 15. Open
 
 - Em, en and thin space (U+2000-U+200A): only their whole-run width was measured; flanked by letters the JDK is right.
 - `13/entity-names`: the official packs the 12 classes in rows with an 18.2 gap and ours with 44; ASCII names of the same
   count were not probed at 12 nodes, so this is a node-packing question, not TXT-13.
 - Combining marks across a wrap boundary, RTL words in wrapped lines: not probed (not in the corpus).
+- A link `[[url  two  words]]` whose url is followed by **two** spaces is not a link in a sequence message (the text
+  stays `[[url  two  words  ]]`, `13/space-sequence`); in a description label (one space after the url) it is.
+- The oracle trims only ASCII spaces and NBSP from a drawn run; a run of U+2000-U+200A is kept and measured (3.2), ours
+  treats them as blanks (`13/width-table`, not in the corpus).
+- Ten written en dashes become `----------`, which the oracle draws as `-` struck through and `-`; ours draws `--`
+  struck (creole edge, not in the corpus).
+- Literal tabs in class titles and sequence legends (section 4, scratch `p09`): still not probed per context.
+- A package stereotype (`package "P" <<Tag>>`) in a class diagram is drawn by the oracle as an italic line in the tab and
+  not by ours (`13/guillemets`).
