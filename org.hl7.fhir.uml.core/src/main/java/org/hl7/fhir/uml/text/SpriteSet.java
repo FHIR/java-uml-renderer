@@ -244,7 +244,7 @@ public final class SpriteSet {
 
   /**
    * Reads every {@code sprite} definition of {@code lines}: an inline {@code <svg>} (on one line or several), a
-   * {@code jar:archimate/<name>} library sprite, or a pixel sprite (not supported: a warning, the sprite is not
+   * {@code jar:archimate/<name>} or {@code jar:material/<name>} library sprite, or a pixel sprite (not supported: a warning, the sprite is not
    * defined). A later definition of a name replaces an earlier one. A line inside a multi-line note, legend, header,
    * footer, title, caption or reference body is text, not a definition. Errors: a malformed definition ({@code Syntax
    * Error?}), an unknown library name, an svg without a size or without its closing tag, a sprite over the bounds of
@@ -340,7 +340,8 @@ public final class SpriteSet {
         }
       } else if (rest0.startsWith("jar:")) {
         Matcher jm = JAR.matcher(rest0);
-        Sprite lib = jm.matches() && jm.group(1).equals("archimate") ? SpriteLibrary.archimate(jm.group(2)) : null;
+        Sprite lib = !jm.matches() ? null : jm.group(1).equals("archimate") ? SpriteLibrary.archimate(jm.group(2))
+            : jm.group(1).equals("material") ? MaterialIcons.sprite(name, jm.group(2)) : null;
         if (lib == null) {
           String what = jm.matches() ? jm.group(1) + "/" + jm.group(2) : rest0.substring(4);
           issues.add(sl.report(Issue.Severity.ERROR, file, "No such internal sprite: " + what));

@@ -78,6 +78,9 @@ public final class Moves {
       }
       return new PathShape(d, ps.fill(), ps.stroke());
     }
+    if (e instanceof org.hl7.fhir.uml.draw.ImageShape im) {
+      return new org.hl7.fhir.uml.draw.ImageShape(im.x() + dx, im.y() + dy, im.width(), im.height(), im.href());
+    }
     if (e instanceof org.hl7.fhir.uml.draw.Shadowed sh) {
       return new org.hl7.fhir.uml.draw.Shadowed(by(sh.shape(), dx, dy));
     }

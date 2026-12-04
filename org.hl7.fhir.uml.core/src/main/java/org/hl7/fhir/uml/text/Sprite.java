@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
+import org.hl7.fhir.uml.draw.ImageShape;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.PathData;
 import org.hl7.fhir.uml.draw.PathShape;
@@ -58,17 +59,36 @@ public final class Sprite {
   private final int height;
   private final List<Shape> shapes;
   private final int weight;
+  /** The 24-unit path data of a material icon, drawn as an {@code <image>}; null for every other sprite. */
+  private final String imagePath;
+
+  /** The layout size of a material icon in sprite units: the text layer scales it by font size over 13. */
+  static final int IMAGE_UNITS = 48;
 
   Sprite(String name, int width, int height, List<Shape> shapes) {
+    this(name, width, height, shapes, null);
+  }
+
+  private Sprite(String name, int width, int height, List<Shape> shapes, String imagePath) {
     this.name = name;
     this.width = width;
     this.height = height;
     this.shapes = List.copyOf(shapes);
-    int w = 1 + this.shapes.size();
+    this.imagePath = imagePath;
+    int w = 1 + this.shapes.size() + (imagePath == null ? 0 : 1);
     for (Shape s : this.shapes) {
       w += s.segs().size();
     }
     this.weight = w;
+  }
+
+  /**
+   * A material icon (docs/spec/material.md section 5): 48 x 48 sprite units, which at the default font is
+   * {@code 51.692} pixels, drawn as one {@code <image>} of the same width and height, rounded to whole pixels,
+   * holding an svg of the glyph in the ink (or the colour option).
+   */
+  static Sprite image(String name, String pathData24) {
+    return new Sprite(name, IMAGE_UNITS, IMAGE_UNITS, List.of(), pathData24);
   }
 
   /**
@@ -95,7 +115,7 @@ public final class Sprite {
 
   /** The same picture under another name. */
   Sprite named(String newName) {
-    return new Sprite(newName, width, height, shapes);
+    return new Sprite(newName, width, height, shapes, imagePath);
   }
 
   /**
@@ -108,6 +128,14 @@ public final class Sprite {
    */
   public List<Element> elements(double left, double top, double s, Paint ink, String option) {
     List<Element> out = new ArrayList<>();
+    if (imagePath != null) {
+      double px = Math.rint(IMAGE_UNITS * s);
+      if (px >= 1) {
+        out.add(new ImageShape(left, top, px, px, imageHref(option == null ? ink : Paint.orElse(
+            option.equals(BLUE) ? "#00F" : option, ink))));
+      }
+      return out;
+    }
     Paint inkPaint = option == null ? ink : Paint.orElse(option.equals(BLUE) ? "#00F" : option, ink);
     // the colour that replaces a shape's own colour: the name blue is not the blue of the ink (spec/sprites.md 3.4);
     // a literal #0000ff is kept
@@ -166,6 +194,24 @@ public final class Sprite {
 
   /** Whether the sprite draws anything. */
   public boolean isEmpty() {
-    return shapes.isEmpty();
+    return shapes.isEmpty() && imagePath == null;
+  }
+
+  /**
+   * The data URI of a material icon in {@code paint}: an svg on the 24 grid whose size is the grid and whose fill is
+   * the colour (black when the paint is not a plain colour), base64 encoded so the attribute holds nothing but
+   * {@code [A-Za-z0-9+/=]}.
+   */
+  private String imageHref(Paint paint) {
+    String c = paint.isNone() || paint.isGradient() ? "#000000" : paint.text();
+    if (c.length() == 4) {
+      c = "#" + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2) + c.charAt(3) + c.charAt(3);
+    } else if (c.length() != 7) {
+      c = "#000000";
+    }
+    String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\""
+        + c.toLowerCase(java.util.Locale.ROOT) + "\"><path d=\"" + imagePath + "\"/></svg>";
+    return "data:image/svg+xml;base64,"
+        + java.util.Base64.getEncoder().encodeToString(svg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 }

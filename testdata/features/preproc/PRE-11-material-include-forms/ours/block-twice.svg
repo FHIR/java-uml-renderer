@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:111px;height:133px;background:#FFF;" width="111px" height="133px" viewBox="0 0 111 133" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="5">
+<rect x="6" y="12" width="88.268" height="104.669" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="35.535" fill="#000" font-size="14" textLength="66.268" font-style="italic">«MA KEY»</text>
+<image width="52" height="52" x="24.288" y="38.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="28.717" y="103.716" fill="#000" font-size="14" textLength="35.041">twice</text>
+</g>
+</g>
+</svg>

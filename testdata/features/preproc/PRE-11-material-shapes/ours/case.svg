@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:323px;height:290px;background:#FFF;" width="323px" height="290px" viewBox="0 0 323 290" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="e1" id="ent0001" data-source-line="5">
+<rect x="6" y="17" width="87.361" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="16" y="27" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="20.43" y="92.227" fill="#000" font-size="14" textLength="62.932">rectangle</text>
+</g>
+<g class="entity" data-qualified-name="e2" id="ent0002" data-source-line="6">
+<rect x="118" y="17" width="71.692" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="128" y="27" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="132.43" y="92.227" fill="#000" font-size="14" textLength="38.186">agent</text>
+</g>
+<g class="entity" data-qualified-name="e3" id="ent0003" data-source-line="7">
+<polygon points="215,22,225,12,306.692,12,306.692,100.181,296.692,110.181,215,110.181,215,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="296.692" y1="22" x2="306.692" y2="12" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="215" y1="22" x2="296.692" y2="22" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="296.692" y1="22" x2="296.692" y2="110.181" style="stroke:#181818;stroke-width:0.5;"/>
+<image width="52" height="52" x="230" y="32" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="234.43" y="97.227" fill="#000" font-size="14" textLength="33.899">node</text>
+</g>
+<g class="entity" data-qualified-name="e4" id="ent0004" data-source-line="8">
+<ellipse cx="49.846" cy="154" rx="8" ry="8" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M49.846,162 L49.846,189 M36.846,170 L62.846,170 M49.846,189 L36.846,204 M49.846,189 L62.846,204" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<image width="52" height="52" x="24" y="205.5" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="28.43" y="270.727" fill="#000" font-size="14" textLength="34.467">actor</text>
+</g>
+<g class="entity" data-qualified-name="e5" id="ent0005" data-source-line="9">
+<path d="M111,171 C111,161,153.71,161,153.71,161 C153.71,161,196.42,161,196.42,171 L196.42,248.181 C196.42,258.181,153.71,258.181,153.71,258.181 C153.71,258.181,111,258.181,111,248.181 L111,171" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M111,171 C111,181,153.71,181,153.71,181 C153.71,181,196.42,181,196.42,171" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+<image width="52" height="52" x="121" y="185" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="125.43" y="250.227" fill="#000" font-size="14" textLength="60.99">database</text>
+</g>
+<g class="entity" data-qualified-name="e6" id="ent0006" data-source-line="10">
+<path d="M217.5,156 L248.438,156 A3.75,3.75,0,0,1,250.938,158.5 L257.938,178.488 L303.087,178.488 A2.5,2.5,0,0,1,305.587,180.988 L305.587,261.169 A2.5,2.5,0,0,1,303.087,263.669 L217.5,263.669 A2.5,2.5,0,0,1,215,261.169 L215,158.5 A2.5,2.5,0,0,1,217.5,156" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="215" y1="178.488" x2="257.938" y2="178.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="225" y="182.488" fill="#000" font-size="14" textLength="17.438" font-weight="700">e6</text>
+<image width="52" height="52" x="225" y="185.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="229.43" y="250.715" fill="#000" font-size="14" textLength="56.157">package</text>
+</g>
+</g>
+</svg>

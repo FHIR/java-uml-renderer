@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:324px;height:259px;background:#FFF;" width="324px" height="259px" viewBox="0 0 324 259" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="r1" id="ent0001" data-source-line="5">
+<rect x="6" y="38" width="113.439" height="71.692" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="16" y="48" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="72.122" y="96.739" fill="#000" font-size="14" textLength="37.317">inline</text>
+</g>
+<g class="entity" data-qualified-name="r2" id="ent0002" data-source-line="6">
+<rect x="137" y="12" width="170.512" height="123.385" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="103" height="103" x="147" y="22" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMS4zOSwxOC4zNkwzLjE2LDE2LjZMNC41OCwxOEw1LjY0LDE2Ljk1TDQuMjIsMTUuNTRMNS42NCwxNC4xMkw4LjExLDE2LjZMOS4xNywxNS41NEw2LjcsMTMuMDZMOC4xMSwxMS42NUw5LjUzLDEzLjA2TDEwLjU5LDEyTDkuMTcsMTAuNTlMMTAuNTksOS4xN0wxMy4wNiwxMS42NUwxNC4xMiwxMC41OUwxMS42NSw4LjExTDEzLjA2LDYuN0wxNC40Nyw4LjExTDE1LjU0LDcuMDVMMTQuMTIsNS42NEwxNS41NCw0LjIyTDE4LDYuN0wxOS4wNyw1LjY0TDE2LjYsMy4xNkwxOC4zNiwxLjM5TDIyLjYxLDUuNjRMNS42NCwyMi42MUwxLjM5LDE4LjM2WiIvPjwvc3ZnPg=="/>
+<text x="254.814" y="122.431" fill="#000" font-size="14" textLength="42.697">scaled</text>
+</g>
+<g class="entity" data-qualified-name="r3" id="ent0003" data-source-line="7">
+<rect x="13" y="171" width="98.462" height="71.692" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="23" y="181" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjZmYwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="79.122" y="229.739" fill="#000" font-size="14" textLength="22.34">red</text>
+</g>
+<g class="entity" data-qualified-name="r4" id="ent0004" data-source-line="8">
+<rect x="191" y="189" width="64.27" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="205.43" y="212.535" fill="#000" font-size="14" textLength="39.84">upper</text>
+</g>
+</g>
+</svg>

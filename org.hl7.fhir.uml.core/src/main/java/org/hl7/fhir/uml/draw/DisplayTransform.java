@@ -70,6 +70,8 @@ public final class DisplayTransform {
       return new Ellipse(el.cx() + dx, el.cy() + dy, el.rx(), el.ry(), el.fill(), el.stroke());
     } else if (e instanceof PathShape s) {
       return new PathShape(mapPath(s.data(), dx, dy, 1), s.fill(), s.stroke());
+    } else if (e instanceof ImageShape im) {
+      return new ImageShape(im.x() + dx, im.y() + dy, im.width(), im.height(), im.href());
     } else if (e instanceof TextRun t) {
       return new TextRun(t.x() + dx, t.y() + dy, t.text(), t.fontFamily(), t.fontSize(), t.fill(),
           t.bold(), t.italic(), t.decoration(), t.textLength());
@@ -100,6 +102,8 @@ public final class DisplayTransform {
           stroke(el.stroke(), f));
     } else if (e instanceof PathShape s) {
       return new PathShape(mapPath(s.data(), 0, 0, f), s.fill(), stroke(s.stroke(), f));
+    } else if (e instanceof ImageShape im) {
+      return new ImageShape(im.x() * f, im.y() * f, im.width() * f, im.height() * f, im.href());
     } else if (e instanceof TextRun t) {
       return new TextRun(t.x() * f, t.y() * f, t.text(), t.fontFamily(), t.fontSize() * f, t.fill(),
           t.bold(), t.italic(), t.decoration(), t.textLength() * f);

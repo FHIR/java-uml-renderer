@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:606px;height:241px;background:#FFF;" width="606px" height="241px" viewBox="0 0 606 241" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="n1" id="ent0001" data-source-line="8">
+<rect x="36" y="12" width="112.285" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="46" y="22" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjIgMTJBMTAgMTAgMCAxIDAgMiAxMkExMCAxMCAwIDEgMCAyMiAxMnoiLz48L3N2Zz4="/>
+<text x="50.43" y="87.227" fill="#000" font-size="14" textLength="87.855">brightness_1</text>
+</g>
+<g class="entity" data-qualified-name="n2" id="ent0002" data-source-line="9">
+<rect x="6" y="136" width="172.359" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="16" y="146" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjMsMTFIMjBWNEwxNSwxNEgxOFYyMk0xMi42Nyw0SDExVjJINVY0SDMuMzNDMi42LDQgMiw0LjYgMiw1LjMzVjIwLjY3QzIsMjEuNCAyLjYsMjIgMy4zMywyMkgxMi42N0MxMy40LDIyIDE0LDIxLjQgMTQsMjAuNjdWNS4zM0MxNCw0LjYgMTMuNCw0IDEyLjY3LDRaIi8+PC9zdmc+"/>
+<text x="20.43" y="211.227" fill="#000" font-size="14" textLength="147.93">battery_charging_100</text>
+</g>
+<g class="entity" data-qualified-name="n3" id="ent0003" data-source-line="10">
+<rect x="196" y="30" width="230.253" height="88.181" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="206" y="40" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMTMuNSw1QzExLjU3LDUgMTAsNi41NyAxMCw4LjVDMTAsMTAuNDMgMTEuNTcsMTIgMTMuNSwxMkMxNC4yNSwxMiAxNC45NCwxMS43NiAxNS41LDExLjM2QzE2LjA3LDExLjc2IDE2Ljc2LDEyIDE3LjUsMTJDMTkuNDMsMTIgMjEsMTAuNDMgMjEsOC41QzIxLDYuNTcgMTkuNDMsNSAxNy41LDVDMTYuNzYsNSAxNi4wOCw1LjI1IDE1LjUsNS42NUMxNC45NSw1LjI0IDE0LjI1LDUgMTMuNSw1TTEzLjUsNi41QzE0LjYsNi41IDE1LjUsNy40IDE1LjUsOC41QzE1LjUsOS42IDE0LjYsMTAuNSAxMy41LDEwLjVDMTIuNCwxMC41IDExLjUsOS42IDExLjUsOC41QzExLjUsNy40IDEyLjQsNi41IDEzLjUsNi41TTE3LjUsNi41QzE4LjYsNi41IDE5LjUsNy40IDE5LjUsOC41QzE5LjUsOS42IDE4LjYsMTAuNSAxNy41LDEwLjVDMTcuMTQsMTAuNSAxNi44MSwxMC40IDE2LjUsMTAuMjNDMTYuODIsOS43MiAxNyw5LjEzIDE3LDguNUMxNyw3Ljg3IDE2LjgyLDcuMjggMTYuNSw2Ljc3QzE2LjgxLDYuNiAxNy4xNCw2LjUgMTcuNSw2LjVNMyw4VjExSDBWMTNIM1YxNkg1VjEzSDhWMTFINVY4SDNNMTMuNSwxM0MxMS4zMywxMyA3LDE0LjA4IDcsMTYuMjVWMTlIMjRWMTYuMjVDMjQsMTQuMDggMTkuNjcsMTMgMTcuNSwxM0MxNi45NSwxMyAxNi4yNSwxMy4wOCAxNS41LDEzLjIyQzE0Ljc4LDEzLjA4IDE0LjA3LDEzIDEzLjUsMTNNMTMuNSwxNC41QzE1Ljk0LDE0LjUgMTguNSwxNS43MSAxOC41LDE2LjI1VjE3LjVIOC41VjE2LjI1QzguNSwxNS43MSAxMS4wNiwxNC41IDEzLjUsMTQuNU0xOS4wOCwxNC42NkMyMC45MywxNSAyMi41LDE1LjgzIDIyLjUsMTYuMjVWMTcuNUgyMFYxNi4yNUMyMCwxNS42MyAxOS42NCwxNS4xIDE5LjA4LDE0LjY2WiIvPjwvc3ZnPg=="/>
+<text x="210.43" y="105.227" fill="#000" font-size="14" textLength="205.823">account_multiple_plus_outline</text>
+</g>
+<g class="entity" data-qualified-name="n4" id="ent0004" data-source-line="11">
+<rect x="445" y="12" width="144.399" height="123.385" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<image width="52" height="52" x="455" y="22" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjIgMTJBMTAgMTAgMCAxIDAgMiAxMkExMCAxMCAwIDEgMCAyMiAxMnoiLz48L3N2Zz4="/>
+<text x="511.122" y="70.739" fill="#000" font-size="14" textLength="68.277">sprite one</text>
+<image width="52" height="52" x="455" y="73.692" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjMsMTFIMjBWNEwxNSwxNEgxOFYyMk0xMi42Nyw0SDExVjJINVY0SDMuMzNDMi42LDQgMiw0LjYgMiw1LjMzVjIwLjY3QzIsMjEuNCAyLjYsMjIgMy4zMywyMkgxMi42N0MxMy40LDIyIDE0LDIxLjQgMTQsMjAuNjdWNS4zM0MxNCw0LjYgMTMuNCw0IDEyLjY3LDRaIi8+PC9zdmc+"/>
+<text x="511.122" y="122.431" fill="#000" font-size="14" textLength="67.813">sprite two</text>
+</g>
+</g>
+</svg>

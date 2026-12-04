@@ -30,6 +30,7 @@ import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
 import org.hl7.fhir.uml.draw.Group;
+import org.hl7.fhir.uml.draw.ImageShape;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Markers;
 import org.hl7.fhir.uml.draw.Paint;
@@ -152,6 +153,8 @@ public final class SvgWriter {
       ellipse(el);
     } else if (e instanceof PathShape p) {
       path(p);
+    } else if (e instanceof ImageShape im) {
+      image(im);
     } else if (e instanceof TextRun t) {
       text(t);
     } else if (e instanceof Group g) {
@@ -264,6 +267,17 @@ public final class SvgWriter {
     fill(p.fill());
     stroke(p.stroke());
     shadowAttr();
+    out.append("/>\n");
+  }
+
+  /** The attribute order of the reference output: width, height, x, y, href. */
+  private void image(ImageShape im) {
+    out.append("<image");
+    num("width", Math.max(0, im.width()));
+    num("height", Math.max(0, im.height()));
+    num("x", im.x());
+    num("y", im.y());
+    attr("xlink:href", im.href());
     out.append("/>\n");
   }
 

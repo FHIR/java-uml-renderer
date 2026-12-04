@@ -66,17 +66,18 @@ class DescriptionSuiteTest {
   }
 
   /**
-   * Accepted results per probe family (a file passes a tier when all its images do). The preproc T2 floor is 34, not 35:
-   * PRE-12 draws {@code a -[hidden]R- b} beside two directed edges between the same pair, and the oracle keeps the nodes on
-   * two ranks where the same-rank model (decision 1325, spec 16.3: any flat edge makes the pair flat) puts them on one
-   * (spec 16.9). The preproc floors are three lower on every tier (35, 31, 34 became 32, 28, 31) since T0 includes the
-   * first error line (decision 1353): PRE-06-define (the oracle fails at the line of a {@code !definelong} call, we one
-   * line later) and PRE-11-error-material-macro-case and PRE-11-error-material-no-common (the unsupported material
-   * library is reported at the include, the oracle fails two lines later); the last two end with the material
-   * resources (decision 1348 section 1).
+   * Accepted results per probe family (a file passes a tier when all its images do). The preproc floors are 49, 44 and 48
+   * of 52 cases. Three cases fail every tier and are not about the standard library: PRE-06-define (the oracle fails at
+   * the line of a {@code !definelong} call, we one line later: T0 includes the first error line, decision 1353),
+   * PRE-07-variables (a {@code BackgroundColor} line the description parser rejects) and PRE-11-archimate-relations (arrow
+   * words, decision 1324). T1 also fails for the ArchiMate icon cases (decision 1324) and PRE-12-body-blocks; T2 fails for
+   * PRE-12-local-library: it draws {@code a -[hidden]R- b} beside two directed edges between the same pair, and the oracle
+   * keeps the nodes on two ranks where the same-rank model puts them on one (decision 1325, spec 16.9). The two {@code PRE-11-error-material-*} cases decision 1353 had lowered the floors for
+   * (macro-case, no-common) pass now that the material library exists (decisions 1349, 1355), and so do all the material
+   * probes, three tiers each.
    */
   @ParameterizedTest
-  @CsvSource({ "description, 18, 16, 17", "preproc, 32, 28, 31" })
+  @CsvSource({ "description, 18, 16, 17", "preproc, 49, 44, 48" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

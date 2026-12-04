@@ -114,8 +114,6 @@ class PreprocessorTest {
 
   @Test
   void unsupportedStandardLibraryIncludeIsAnErrorNamingTheLibrary() {
-    assertEquals("Cannot include <material/key>: standard library \"material\" is not supported yet",
-        firstError(run("!include <material/key>")));
     assertEquals("Cannot include <C4/C4_Container>: standard library \"C4\" is not supported",
         firstError(run("!include <C4/C4_Container>")));
   }

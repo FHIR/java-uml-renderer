@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:292px;height:133px;background:#FFF;" width="292px" height="133px" viewBox="0 0 292 133" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="6">
+<rect x="6" y="12" width="95.616" height="104.669" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="20.674" y="35.535" fill="#000" font-size="14" textLength="66.268" font-style="italic">«MA KEY»</text>
+<image width="52" height="52" x="17" y="38.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="21.43" y="103.716" fill="#000" font-size="14" textLength="69.187">Public Key</text>
+</g>
+<g class="entity" data-qualified-name="b" id="ent0002" data-source-line="7">
+<rect x="120" y="12" width="155.82" height="104.669" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="131" y="35.535" fill="#000" font-size="14" textLength="133.82" font-style="italic">«MA KEY_VARIANT»</text>
+<image width="52" height="52" x="171.537" y="38.488" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjIsMThWMjJIMThWMTlIMTVWMTZIMTJMOS43NCwxMy43NEM5LjE5LDEzLjkxIDguNjEsMTQgOCwxNEM0LjY5LDE0IDIsMTEuMzEgMiw4QzIsNC42OSA0LjY5LDIgOCwyQzExLjMxLDIgMTQsNC42OSAxNCw4QzE0LDguNjEgMTMuOTEsOS4xOSAxMy43NCw5Ljc0TDIyLDE4TTcsNUM1LjksNSA1LDUuOSA1LDdDNSw4LjEgNS45LDkgNyw5QzguMSw5IDksOC4xIDksN0M5LDUuOSA4LjEsNSA3LDVaIi8+PC9zdmc+"/>
+<text x="175.967" y="103.716" fill="#000" font-size="14" textLength="48.316">Variant</text>
+</g>
+</g>
+</svg>

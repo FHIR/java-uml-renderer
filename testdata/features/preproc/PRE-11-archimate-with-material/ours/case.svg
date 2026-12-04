@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:164px;height:231px;background:#FFF;" width="164px" height="231px" viewBox="0 0 164 231" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="a" id="ent0001" data-source-line="5">
+<rect x="7" y="12" width="140" height="54.584" fill="#FFC" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<path d="M126.896,22.95 C124.897,22.977,123.288,24.627,123.312,26.626 C123.334,28.447,124.706,29.947,126.462,30.183 L126.462,31.393 L120.978,31.377 A0.5,0.5,0,0,0,120.476,31.876 A0.5,0.5,0,0,0,120.974,32.377 L126.462,32.393 L126.462,35.596 L123.519,40.723 A0.5,0.5,0,0,0,123.704,41.405 A0.5,0.5,0,0,0,124.386,41.221 L126.904,36.835 L129.509,41.196 A0.501,0.501,0,0,0,130.368,40.682 L127.462,35.807 L127.462,32.395 L132.98,32.411 A0.5,0.5,0,0,0,133.482,31.911 A0.5,0.5,0,0,0,132.984,31.411 L127.462,31.395 L127.462,30.179 C129.233,29.926,130.595,28.387,130.579,26.551 C130.562,24.553,128.92,22.936,126.921,22.95 A0.5,0.5,0,0,0,126.91,22.956 A0.5,0.5,0,0,0,126.896,22.95 M126.919,23.946 A0.5,0.5,0,0,0,126.929,23.95 C128.388,23.94,129.567,25.1,129.579,26.559 C129.592,28.018,128.433,29.201,126.974,29.216 C125.515,29.231,124.329,28.072,124.312,26.614 C124.295,25.155,125.451,23.97,126.91,23.95 A0.5,0.5,0,0,0,126.919,23.946" fill="#000"/>
+<text x="61.206" y="54.064" fill="#000" font-size="12" textLength="31.588" font-family="Verdana">Actor</text>
+</g>
+<g class="entity" data-qualified-name="k" id="ent0002" data-source-line="6">
+<rect x="6" y="121" width="142" height="93.476" fill="#FFF" style="stroke:#181818;stroke-width:0.5;" rx="0.5" ry="0.5"/>
+<text x="46.361" y="143.064" fill="#000" font-size="12" textLength="26.039" font-style="italic" font-family="Verdana">«MA</text>
+<text x="72.4" y="143.064" fill="#000" font-size="12" font-style="italic" font-family="Verdana"> </text>
+<text x="76.619" y="143.064" fill="#000" font-size="12" textLength="31.02" font-style="italic" font-family="Verdana">KEY»</text>
+<image width="44" height="44" x="54.846" y="145.584" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMjEsMTBoLTguMzVDMTEuODMsNy42Nyw5LjYxLDYsNyw2Yy0zLjMxLDAtNiwyLjY5LTYsNnMyLjY5LDYsNiw2YzIuNjEsMCw0LjgzLTEuNjcsNS42NS00SDEzbDIsMmwyLTJsMiwybDQtNC4wNEwyMSwxMHogTTcsMTVjLTEuNjUsMC0zLTEuMzUtMy0zYzAtMS42NSwxLjM1LTMsMy0zczMsMS4zNSwzLDNDMTAsMTMuNjUsOC42NSwxNSw3LDE1eiIvPjwvc3ZnPg=="/>
+<text x="59.065" y="201.956" fill="#000" font-size="12" textLength="22.564" font-family="Verdana">Key</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="77,121,73,112,77,116,81,112,77,121" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M77,66.584 C77,71.119,77,85.556,77,93.792 C77,102.028,77,112.299,77,116" fill="none" style="stroke:#000;stroke-width:1;"/>
+<text x="79" y="98.564" fill="#000" font-size="12" textLength="27.246" font-family="Verdana">uses</text>
+</g>
+</g>
+</svg>

@@ -92,6 +92,8 @@ public final class Preprocessor {
   private static final Pattern HEADER = Pattern
       .compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\((.*)\\)\\s*$", Pattern.DOTALL);
   private static final Pattern CALL = Pattern.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
+  /** The macro of a material icon: {@code MA_} and the upper-case name, the parenthesis right after it. */
+  private static final Pattern MATERIAL_CALL = Pattern.compile("^MA_([A-Z0-9_]+)\\(");
   private static final Pattern PARAM_NAME = Pattern.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final int MAX_SUBSTITUTION_PASSES = 10;
   private static final int MAX_LINE_CHARS = 65_536;
@@ -241,6 +243,10 @@ public final class Preprocessor {
     final Map<String, List<Macro>> procedures = new HashMap<>();
     final Map<String, List<Macro>> functions = new HashMap<>();
     final Set<String> libraryFiles = new HashSet<>();
+    /** {@code <material/common>} was included: the {@code MA_<ICON>} macros of the icons included are on. */
+    boolean materialCommon;
+    /** The icons ({@code key_variant}) whose {@code <material/...>} file was included in this block. */
+    final Set<String> materialIcons = new HashSet<>();
     /** The first include of a library we do not bundle but the reference tool has: it expands to nothing. */
     Issue unsupportedLibrary;
     Frame frame;
@@ -583,6 +589,9 @@ public final class Preprocessor {
 
     void textLine(SourceLine sl, int depth) {
       String lead = sl.text().stripLeading();
+      if (materialCommon && lead.startsWith("MA_") && materialCall(sl, lead)) {
+        return;
+      }
       Matcher m = CALL.matcher(lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
         int open = m.end() - 1;
@@ -604,6 +613,65 @@ public final class Preprocessor {
         }
       }
       emitText(sl);
+    }
+
+    /**
+     * {@code MA_<ICON>(color, scale, alias, shape, label)} for an icon included with {@code <material/common>}
+     * (docs/spec/material.md section 5). Three to five arguments make the element: the shape keyword, a label of the
+     * icon sprite, tinted and scaled, and then the label text left-aligned after one blank (the reference tool's
+     * left-aligned block, the first label line indented one space), the alias and the stereotype {@code MA <ICON>}. One
+     * or two arguments, a named argument or text after the closing parenthesis make no call: the line stays text.
+     * Nothing, or more than five arguments, is {@code Function not found}.
+     *
+     * @return true when the line was a call and has been expanded
+     */
+    boolean materialCall(SourceLine sl, String lead) {
+      Matcher m = MATERIAL_CALL.matcher(lead);
+      if (!m.find() || !materialIcons.contains(m.group(1).toLowerCase(Locale.ROOT))) {
+        return false;
+      }
+      int open = m.end() - 1;
+      int close = matchParen(lead, open);
+      if (close < 0 || !lead.substring(close + 1).isBlank()) {
+        return false;
+      }
+      current = sl;
+      String icon = m.group(1).toLowerCase(Locale.ROOT);
+      List<String> args = Expr.splitArgs(expand(sl, lead.substring(open + 1, close)));
+      if (args.isEmpty() || args.size() > 5) {
+        throw fail(sl, "Function not found MA_" + m.group(1));
+      }
+      if (args.size() < 3) {
+        return false;
+      }
+      for (String a : args) {
+        if (NAMED_ARG.matcher(a).matches()) {
+          return false;
+        }
+      }
+      String colour = materialColour(unquoteArgument(args.get(0)));
+      String scale = unquoteArgument(args.get(1));
+      String alias = unquoteArgument(args.get(2));
+      String shape = args.size() > 3 ? unquoteArgument(args.get(3)) : "rectangle";
+      String label = args.size() > 4 ? "\\l " + unquoteArgument(args.get(4)) : "";
+      emit(sl.withText(shape + " \"<color:" + colour + "><$ma_" + icon + "{scale=" + scale + "}></color>" + label
+          + "\" as " + alias + " <<MA " + m.group(1) + ">>"));
+      return true;
+    }
+
+    /** An argument without its blanks and one pair of enclosing quotes. */
+    private String unquoteArgument(String raw) {
+      String r = raw.strip();
+      return r.length() >= 2 && r.startsWith("\"") && r.endsWith("\"") ? r.substring(1, r.length() - 1) : r;
+    }
+
+    /**
+     * The colour of an icon as {@code #rgb} / {@code #rrggbb}: a name, {@code #rgb}, {@code #rrggbb} or
+     * {@code rrggbb}; anything else, including a colour with an alpha, is black (spec/material.md section 5).
+     */
+    private String materialColour(String text) {
+      return org.hl7.fhir.uml.style.Color.parse(text).filter(c -> c.a() == 255)
+          .map(org.hl7.fhir.uml.style.Color::toSvg).orElse("#000");
     }
 
     void emitText(SourceLine sl) {
@@ -907,6 +975,14 @@ public final class Preprocessor {
       Set<String> once = library ? libraryFiles : includedOnce;
       if (sub == null && !once.add(res.name()) && !keyword.equals("include_many")) {
         return;
+      }
+      if (library && res.name().startsWith("<material/")) {
+        String icon = res.name().substring(10, res.name().length() - 1);
+        if (icon.equals(StandardLibrary.MATERIAL_COMMON)) {
+          materialCommon = true;
+        } else {
+          materialIcons.add(icon);
+        }
       }
       if (!library) {
         // the file is split and searched whole: that work is spent from the source's budget before it is done

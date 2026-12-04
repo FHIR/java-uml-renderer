@@ -56,6 +56,13 @@ final class FuzzInvariants {
   private static final Set<String> FORBIDDEN_ELEMENTS = Set.of("script", "foreignobject", "iframe", "object", "embed",
       "audio", "video", "canvas", "link", "meta", "handler", "listener", "animate", "set", "animatetransform",
       "animatemotion", "image", "feimage", "a:script");
+  /**
+   * The one {@code <image>} the library writes: a material icon (docs/spec/material.md section 5, decision 1355). Its
+   * href is a base64 data URI whose decoded text is exactly an svg of one path in one colour, nothing else.
+   */
+  private static final Pattern ICON_HREF = Pattern.compile("^data:image/svg\\+xml;base64,([A-Za-z0-9+/]+={0,2})$");
+  private static final Pattern ICON_SVG = Pattern.compile("^<svg xmlns=\"http://www\\.w3\\.org/2000/svg\" "
+      + "viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"#[0-9a-f]{6}\"><path d=\"[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE+-]*\"/></svg>$");
   private static final Set<String> NUMERIC_ATTRS = Set.of("x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
       "width", "height", "d", "points", "transform", "viewbox", "font-size", "stroke-width", "textlength", "dx", "dy",
       "opacity", "fill-opacity", "stroke-opacity", "stroke-dasharray", "offset", "stddeviation", "stroke-miterlimit",
@@ -139,7 +146,7 @@ final class FuzzInvariants {
     if (n.getNodeType() == Node.ELEMENT_NODE) {
       Element e = (Element) n;
       String local = (e.getLocalName() == null ? e.getTagName() : e.getLocalName()).toLowerCase(Locale.ROOT);
-      if (FORBIDDEN_ELEMENTS.contains(local)) {
+      if (FORBIDDEN_ELEMENTS.contains(local) && !(local.equals("image") && isIconImage(e))) {
         v.add("forbidden element <" + e.getTagName() + ">");
       }
       if (local.equals("use") || local.equals("style")) {
@@ -152,6 +159,31 @@ final class FuzzInvariants {
     }
     for (Node c = n.getFirstChild(); c != null; c = c.getNextSibling()) {
       walk(c, v);
+    }
+  }
+
+  /** True for an {@code <image>} that is a material icon: the data URI of {@link #ICON_SVG}, and no other attribute but its box. */
+  private static boolean isIconImage(Element e) {
+    String href = hrefOf(e);
+    if (href == null || e.getChildNodes().getLength() != 0) {
+      return false;
+    }
+    NamedNodeMap attrs = e.getAttributes();
+    for (int i = 0; i < attrs.getLength(); i++) {
+      String a = attrs.item(i).getNodeName();
+      if (!Set.of("width", "height", "x", "y", "xlink:href").contains(a)) {
+        return false;
+      }
+    }
+    var m = ICON_HREF.matcher(href);
+    if (!m.matches()) {
+      return false;
+    }
+    try {
+      String svg = new String(java.util.Base64.getDecoder().decode(m.group(1)), java.nio.charset.StandardCharsets.UTF_8);
+      return ICON_SVG.matcher(svg).matches();
+    } catch (IllegalArgumentException ex) {
+      return false;
     }
   }
 
@@ -183,6 +215,9 @@ final class FuzzInvariants {
     }
     if (local.equals("href")) {
       // an empty target is how a refused link is written (the anchor and its text stay)
+      if ("image".equals(element) && isIconImage(a.getOwnerElement())) {
+        return; // the icon's own data URI: judged whole by isIconImage
+      }
       if (!value.isEmpty() && !LinkPolicy.isAllowed(value)) {
         v.add("link not allowed by LinkPolicy: " + clip(value));
       } else if (!"a".equals(element) && !"use".equals(element)) {

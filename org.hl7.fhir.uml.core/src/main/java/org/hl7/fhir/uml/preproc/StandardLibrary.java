@@ -34,21 +34,26 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.hl7.fhir.uml.IncludeResolver;
+import org.hl7.fhir.uml.text.MaterialIcons;
 
 /**
- * The libraries that {@code !include <library/file>} can name (docs/spec/stdlib.md section 2). Only {@code archimate}
- * is bundled; the other libraries the reference tool ships are recognised so that the error can name them, and
- * {@code material} says it is not supported yet (decision 1313). A library name and a file name are matched without
- * regard to case, the {@code .puml} extension is optional, and sub-directories are allowed.
+ * The libraries that {@code !include <library/file>} can name (docs/spec/stdlib.md section 2). {@code archimate} is
+ * bundled as library files, {@code material} as icons ({@link #resolveMaterial}, decisions 1349 and 1355); the other
+ * libraries the reference tool ships are recognised so that the error can name them. A library name and a file name
+ * are matched without regard to case, the {@code .puml} extension is optional, and sub-directories are allowed (for
+ * {@code archimate}).
  *
  * <p>
  * A bundled file is named {@code <library/Path.puml>} with the case of the resource. Nothing here reads the file
- * system: the files are class-path resources written by {@code tools/stdlib/gen_archimate_puml.py}.
+ * system: the files are class-path resources written by {@code tools/stdlib/gen_archimate_puml.py} and
+ * {@code tools/stdlib/gen_material.py}.
  */
 final class StandardLibrary {
 
   private static final String RESOURCE_ROOT = "/org/hl7/fhir/uml/preproc/stdlib/";
-  private static final Set<String> BUNDLED = Set.of("archimate");
+  private static final Set<String> BUNDLED = Set.of("archimate", "material");
+  /** The name of the material library file that switches the {@code MA_<ICON>} macros on (every other name is an icon). */
+  static final String MATERIAL_COMMON = "common";
   /**
    * The other libraries the reference tool's documentation page lists (plantuml.com/stdlib, read 2026-12-03), and the
    * three of them the oracle was seen to accept (spec stdlib.md section 2). Only the wording of the refusal depends
@@ -132,10 +137,10 @@ final class StandardLibrary {
   }
 
   private static IncludeResolver.Result lookup(String libKey, String libWritten, String path) {
+    if (libKey.equals("material")) {
+      return resolveMaterial(libWritten, path);
+    }
     if (!BUNDLED.contains(libKey)) {
-      if (libKey.equals("material")) {
-        return IncludeResolver.Result.refused("standard library \"" + libWritten + "\" is not supported yet");
-      }
       return IncludeResolver.Result.refused(RECOGNISED.contains(libKey)
           ? "standard library \"" + libWritten + "\" is not supported"
           : "unknown standard library \"" + libWritten + "\"");
@@ -149,6 +154,24 @@ final class StandardLibrary {
         }
         return IncludeResolver.Result.found("<" + libKey + "/" + entry + ">", text);
       }
+    }
+    return IncludeResolver.Result.refused("no file \"" + path + "\" in standard library \"" + libWritten + "\"");
+  }
+
+  /**
+   * {@code <material/common>} or {@code <material/<icon>>}: the file's name is {@code <material/common>} or
+   * {@code <material/name>} with the bundled spelling of the icon (an include is case-insensitive); its text is the
+   * sprite definition of the icon ({@code ma_<name>}), or nothing for {@code common}. The macros themselves are
+   * built into the preprocessor ({@link Preprocessor}). A name the library does not have, in particular one with a
+   * hyphen or one that only Google's set has, is refused (docs/spec/material.md section 4).
+   */
+  private static IncludeResolver.Result resolveMaterial(String libWritten, String path) {
+    String name = stripExtension(path).toLowerCase(Locale.ROOT);
+    if (name.equals(MATERIAL_COMMON)) {
+      return IncludeResolver.Result.found("<material/" + MATERIAL_COMMON + ">", "");
+    }
+    if (MaterialIcons.has(name)) {
+      return IncludeResolver.Result.found("<material/" + name + ">", "sprite $ma_" + name + " jar:material/" + name);
     }
     return IncludeResolver.Result.refused("no file \"" + path + "\" in standard library \"" + libWritten + "\"");
   }

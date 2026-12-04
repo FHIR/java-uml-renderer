@@ -497,8 +497,8 @@ class MacroTest {
     assertEquals("Cannot include <nolib/x>: unknown standard library \"nolib\"", error(run("!include <nolib/x>")));
     assertEquals("Cannot include <C4/C4_Container>: standard library \"C4\" is not supported",
         error(run("!include <C4/C4_Container>")));
-    assertEquals("Cannot include <material/key>: standard library \"material\" is not supported yet",
-        error(run("!include <material/key>")));
+    assertEquals("Cannot include <material/key-variant>: no file \"key-variant\" in standard library \"material\"",
+        error(run("!include <material/key-variant>")));
     for (String bad : List.of("<archimate>", "<>", "< archimate/Archimate >", "<archimate\\Archimate>",
         "<archimate/Archimate>!X", "\"<archimate/Archimate>\"")) {
       PreprocessResult r = run("!include " + bad);
