@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:338px;height:135px;background:#FFF;" width="338px" height="135px" viewBox="0 0 338 135" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="N1" id="ent0001" data-source-line="155">
+<rect x="14" y="4" width="148" height="107" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="78.002" y="19.535" fill="#000" font-size="14" textLength="19.995" font-weight="700">N1</text>
+</g>
+<g class="cluster" data-qualified-name="N2" id="ent0004" data-source-line="159">
+<rect x="180" y="4" width="150" height="107" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="245.002" y="19.535" fill="#000" font-size="14" textLength="19.995" font-weight="700">N2</text>
+</g>
+<g class="entity" data-qualified-name="N1.a1" id="ent0002" data-source-line="156">
+<rect x="30" y="46.988" width="48.584" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="45" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M50.325,68.641 Q48.54,69.438,46.067,69.438 Q43.045,69.438,41.36,67.736 Q39.675,66.035,39.675,62.988 Q39.675,59.884,41.373,58.211 Q43.07,56.539,46.216,56.539 Q48.225,56.539,50.209,57.012 L50.209,59.012 Q47.959,58.224,46.44,58.224 Q44.498,58.224,43.444,59.456 Q42.389,60.689,42.389,62.955 Q42.389,65.18,43.522,66.425 Q44.656,67.67,46.673,67.67 Q48.482,67.67,50.325,66.757 Z" fill="#000"/>
+<text x="59" y="68.279" fill="#000" font-size="14" textLength="16.584">a1</text>
+<line x1="31" y1="78.988" x2="77.584" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="31" y1="86.988" x2="77.584" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="N1.a2" id="ent0003" data-source-line="157">
+<rect x="97" y="46.988" width="48.584" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="112" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M117.325,68.641 Q115.54,69.438,113.067,69.438 Q110.045,69.438,108.36,67.736 Q106.675,66.035,106.675,62.988 Q106.675,59.884,108.373,58.211 Q110.07,56.539,113.216,56.539 Q115.225,56.539,117.209,57.012 L117.209,59.012 Q114.959,58.224,113.44,58.224 Q111.498,58.224,110.444,59.456 Q109.389,60.689,109.389,62.955 Q109.389,65.18,110.522,66.425 Q111.656,67.67,113.673,67.67 Q115.482,67.67,117.325,66.757 Z" fill="#000"/>
+<text x="126" y="68.279" fill="#000" font-size="14" textLength="16.584">a2</text>
+<line x1="98" y1="78.988" x2="144.584" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="98" y1="86.988" x2="144.584" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="N2.b1" id="ent0005" data-source-line="160">
+<rect x="196" y="46.988" width="49.664" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="211" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M216.325,68.641 Q214.54,69.438,212.067,69.438 Q209.045,69.438,207.36,67.736 Q205.675,66.035,205.675,62.988 Q205.675,59.884,207.373,58.211 Q209.07,56.539,212.216,56.539 Q214.225,56.539,216.209,57.012 L216.209,59.012 Q213.959,58.224,212.44,58.224 Q210.498,58.224,209.444,59.456 Q208.389,60.689,208.389,62.955 Q208.389,65.18,209.522,66.425 Q210.656,67.67,212.673,67.67 Q214.482,67.67,216.325,66.757 Z" fill="#000"/>
+<text x="225" y="68.279" fill="#000" font-size="14" textLength="17.664">b1</text>
+<line x1="197" y1="78.988" x2="244.664" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="197" y1="86.988" x2="244.664" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="N2.b2" id="ent0006" data-source-line="161">
+<rect x="264" y="46.988" width="49.664" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="279" cy="62.988" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M284.325,68.641 Q282.54,69.438,280.067,69.438 Q277.045,69.438,275.36,67.736 Q273.675,66.035,273.675,62.988 Q273.675,59.884,275.373,58.211 Q277.07,56.539,280.216,56.539 Q282.225,56.539,284.209,57.012 L284.209,59.012 Q281.959,58.224,280.44,58.224 Q278.498,58.224,277.444,59.456 Q276.389,60.689,276.389,62.955 Q276.389,65.18,277.522,66.425 Q278.656,67.67,280.673,67.67 Q282.482,67.67,284.325,66.757 Z" fill="#000"/>
+<text x="293" y="68.279" fill="#000" font-size="14" textLength="17.664">b2</text>
+<line x1="265" y1="78.988" x2="312.664" y2="78.988" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="265" y1="86.988" x2="312.664" y2="86.988" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+</g>
+</svg>

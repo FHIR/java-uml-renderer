@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:166px;height:233px;background:#FFF;" width="166px" height="233px" viewBox="0 0 166 233" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="C" id="ent0001" data-source-line="235">
+<rect x="14" y="4" width="144" height="205" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="81.013" y="19.535" fill="#000" font-size="14" font-weight="700">C</text>
+</g>
+<g class="entity" data-qualified-name="C.p1" id="ent0002" data-source-line="236">
+<rect x="30" y="46.988" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="70.523" fill="#000" font-size="14" textLength="17.664">p1</text>
+</g>
+<g class="entity" data-qualified-name="C.p2" id="ent0003" data-source-line="237">
+<rect x="30" y="100.988" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="124.523" fill="#000" font-size="14" textLength="17.664">p2</text>
+</g>
+<g class="entity" data-qualified-name="C.p3" id="ent0004" data-source-line="238">
+<rect x="30" y="155.988" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="40" y="179.523" fill="#000" font-size="14" textLength="17.664">p3</text>
+</g>
+<g class="entity" data-qualified-name="C.p4" id="ent0005" data-source-line="239">
+<rect x="104" y="46.988" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="114" y="70.523" fill="#000" font-size="14" textLength="17.664">p4</text>
+</g>
+<g class="entity" data-qualified-name="C.p5" id="ent0006" data-source-line="240">
+<rect x="104" y="100.988" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="114" y="124.523" fill="#000" font-size="14" textLength="17.664">p5</text>
+</g>
+</g>
+</svg>

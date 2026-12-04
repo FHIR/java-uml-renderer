@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:139px;height:75px;background:#FFF;" width="139px" height="75px" viewBox="0 0 139 75" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="301">
+<polygon points="6,22,16,12,55.659,12,55.659,48.488,45.659,58.488,6,58.488,6,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.659" y1="22" x2="55.659" y2="12" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="22" x2="45.659" y2="22" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="45.659" y1="22" x2="45.659" y2="58.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="45.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="302">
+<polygon points="74,22,84,12,122.053,12,122.053,48.488,112.053,58.488,74,58.488,74,22" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="112.053" y1="22" x2="122.053" y2="12" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="74" y1="22" x2="112.053" y2="22" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="112.053" y1="22" x2="112.053" y2="58.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="89" y="45.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="74,35.244,65,39.244,69,35.244,65,31.244,74,35.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M55.659,35.244 C60.106,35.244,64.553,35.244,69,35.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk5">
+<polygon points="74,35.244,65,39.244,69,35.244,65,31.244,74,35.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M55.659,35.244 C60.106,35.244,64.553,35.244,69,35.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:754px;height:67px;background:#FFF;" width="754px" height="67px" viewBox="0 0 754 67" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="S" id="ent0001" data-source-line="232">
+<rect x="6" y="14" width="93.356" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="37.535" fill="#000" font-size="14" textLength="73.356">File Source</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0002" data-source-line="233">
+<rect x="620" y="14" width="117.228" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="630" y="37.535" fill="#000" font-size="14" textLength="97.228">File Consumer</text>
+</g>
+<g class="entity" data-qualified-name="M" id="ent0003" data-source-line="234">
+<rect x="354" y="14" width="106.297" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="364" y="37.535" fill="#000" font-size="14" textLength="86.297">File Manager</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk4">
+<polygon points="354,32.244,345,36.244,349,32.244,345,28.244,354,32.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M99.356,32.244 C182.571,32.244,265.785,32.244,349,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="110.729" y="25.502" fill="#000" font-size="13" textLength="231.899">Update Document Reference [ITI-89]</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0001" data-link-type="dependency" id="lnk6">
+<polygon points="354,32.244,345,36.244,349,32.244,345,28.244,354,32.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M99.356,32.244 C182.571,32.244,265.785,32.244,349,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="165.633" y="25.502" fill="#000" font-size="13" textLength="122.091">Submit File [ITI-87]</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk8">
+<polygon points="460.297,32.244,469.297,28.244,465.297,32.244,469.297,36.244,460.297,32.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M620,32.244 C568.432,32.244,516.865,32.244,465.297,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="480.373" y="25.502" fill="#000" font-size="13" textLength="119.552">Search File [ITI-88]</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk10">
+<polygon points="460.297,32.244,469.297,28.244,465.297,32.244,469.297,36.244,460.297,32.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M620,32.244 C568.432,32.244,516.865,32.244,465.297,32.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="471.689" y="25.502" fill="#000" font-size="13" textLength="136.919">Retrieve File [ITI-109]</text>
+</g>
+</g>
+</svg>

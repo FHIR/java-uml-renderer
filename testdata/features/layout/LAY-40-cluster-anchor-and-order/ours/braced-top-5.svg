@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:162px;height:137px;background:#FFF;" width="162px" height="137px" viewBox="0 0 162 137" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="r1" id="ent0001" data-source-line="180">
+<rect x="6" y="12" width="34.581" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14" textLength="14.581">r1</text>
+</g>
+<g class="entity" data-qualified-name="r2" id="ent0002" data-source-line="182">
+<rect x="59" y="12" width="34.581" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="69" y="35.535" fill="#000" font-size="14" textLength="14.581">r2</text>
+</g>
+<g class="entity" data-qualified-name="r3" id="ent0003" data-source-line="184">
+<rect x="111" y="12" width="34.581" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="121" y="35.535" fill="#000" font-size="14" textLength="14.581">r3</text>
+</g>
+<g class="entity" data-qualified-name="r4" id="ent0004" data-source-line="186">
+<rect x="6" y="84" width="34.581" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="107.535" fill="#000" font-size="14" textLength="14.581">r4</text>
+</g>
+<g class="entity" data-qualified-name="r5" id="ent0005" data-source-line="188">
+<rect x="59" y="84" width="34.581" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="69" y="107.535" fill="#000" font-size="14" textLength="14.581">r5</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:292px;height:406px;background:#FFF;" width="292px" height="406px" viewBox="0 0 292 406" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="cluster" data-qualified-name="Bundle" id="ent0001" data-source-line="280">
+<rect x="14" y="4" width="270" height="378" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="124.38" y="19.535" fill="#000" font-size="14" textLength="49.239" font-weight="700">Bundle</text>
+</g>
+<g class="cluster" data-qualified-name="Bundle.H" id="ent0002" data-source-line="281">
+<rect x="30" y="46.988" width="238" height="264" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="143.538" y="62.523" fill="#000" font-size="14" font-weight="700">H</text>
+</g>
+<g class="cluster" data-qualified-name="Bundle.H.C" id="ent0003" data-source-line="282">
+<rect x="46" y="89.977" width="144" height="150" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="113.013" y="105.512" fill="#000" font-size="14" font-weight="700">C</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.pv" id="ent0009" data-source-line="295">
+<rect x="131" y="328.988" width="36.058" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="141" y="352.523" fill="#000" font-size="14" textLength="16.058">pv</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.H.s" id="ent0007" data-source-line="290">
+<rect x="104" y="257.977" width="27.137" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="114" y="281.512" fill="#000" font-size="14">s</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.H.r" id="ent0008" data-source-line="292">
+<rect x="226" y="146.977" width="25.729" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="236" y="170.512" fill="#000" font-size="14">r</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.H.C.p1" id="ent0004" data-source-line="283">
+<rect x="62" y="132.965" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="72" y="156.5" fill="#000" font-size="14" textLength="17.664">p1</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.H.C.p2" id="ent0005" data-source-line="285">
+<rect x="62" y="186.965" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="72" y="210.5" fill="#000" font-size="14" textLength="17.664">p2</text>
+</g>
+<g class="entity" data-qualified-name="Bundle.H.C.p3" id="ent0006" data-source-line="287">
+<rect x="136" y="132.965" width="37.664" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="146" y="156.5" fill="#000" font-size="14" textLength="17.664">p3</text>
+</g>
+</g>
+</svg>

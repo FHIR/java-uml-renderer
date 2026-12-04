@@ -64,9 +64,13 @@ class ClassSuiteTest {
     return ((Number) run.scorecard().totals().get(key)).intValue();
   }
 
-  /** Accepted results per probe family (a file passes a tier when all its images do). */
+  /**
+   * Accepted results per probe family (a file passes a tier when all its images do). Restated by decision 1363 to the
+   * measured state: the floors had lagged the probes (LAY-40 and LAY-41 are registered and pass every tier: their
+   * 28 and 12 blocks differ from the oracle in coordinates, which the invariant comparator does not score).
+   */
   @ParameterizedTest
-  @CsvSource({ "class, 23, 14, 22", "layout, 16, 15, 14" })
+  @CsvSource({ "class, 34, 22, 32", "layout, 32, 30, 27" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

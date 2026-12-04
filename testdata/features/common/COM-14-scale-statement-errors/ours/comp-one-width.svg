@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:1px;height:2px;background:#FFF;" width="1.005px" height="2.191px" viewBox="0 0 1 2" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="164">
+<rect x="0.084" y="0.167" width="0.693" height="0.649" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;" rx="0.035" ry="0.035"/>
+<rect x="0.498" y="0.237" width="0.209" height="0.14" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<rect x="0.47" y="0.265" width="0.056" height="0.028" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<rect x="0.47" y="0.321" width="0.056" height="0.028" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<text x="0.293" y="0.635" fill="#000" font-size="0.195">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="165">
+<rect x="0.098" y="1.312" width="0.671" height="0.649" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;" rx="0.035" ry="0.035"/>
+<rect x="0.489" y="1.382" width="0.209" height="0.14" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<rect x="0.461" y="1.409" width="0.056" height="0.028" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<rect x="0.461" y="1.465" width="0.056" height="0.028" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.007;"/>
+<text x="0.307" y="1.78" fill="#000" font-size="0.195">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="0.433,1.312,0.377,1.186,0.433,1.242,0.489,1.186,0.433,1.312" fill="#181818" style="stroke:#181818;stroke-width:0.014;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M0.432,0.816 C0.432,0.857,0.432,0.993,0.433,1.064 C0.433,1.135,0.433,1.212,0.433,1.242" fill="none" style="stroke:#181818;stroke-width:0.014;"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:84px;height:234px;background:#FFF;" width="84px" height="234px" viewBox="0 0 84 234" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="H" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
+<g>
+<title>H</title>
+<rect x="20" y="86.488" width="8" height="60.311" fill="#000" fill-opacity="0"/>
+<line x1="23.5" y1="86.488" x2="23.5" y2="146.799" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="H" data-entity-uid="part1" id="part1-head" data-source-line="1">
+<text x="15.356" y="83.535" fill="#000" font-size="14">H</text>
+<ellipse cx="23.5" cy="18.5" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M23.5,26.5 L23.5,53.5 M10.5,34.5 L36.5,34.5 M23.5,53.5 L10.5,68.5 M23.5,53.5 L36.5,68.5" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="participant participant-tail" data-qualified-name="H" data-entity-uid="part1" id="part1-tail" data-source-line="1">
+<text x="15.356" y="160.334" fill="#000" font-size="14">H</text>
+<ellipse cx="23.5" cy="171.787" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M23.5,179.787 L23.5,206.787 M10.5,187.787 L36.5,187.787 M23.5,206.787 L10.5,221.787 M23.5,206.787 L36.5,221.787" fill="none" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="2">
+<line x1="23.5" y1="115.799" x2="65.5" y2="115.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="65.5" y1="115.799" x2="65.5" y2="128.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="24.5" y1="128.799" x2="65.5" y2="128.799" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="34.5,124.799,24.5,128.799,34.5,132.799,30.5,128.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="30.5" y="111.057" fill="#000" font-size="13">a</text>
+</g>
+</g>
+</svg>

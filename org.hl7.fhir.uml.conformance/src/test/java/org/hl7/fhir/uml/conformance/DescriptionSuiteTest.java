@@ -74,10 +74,12 @@ class DescriptionSuiteTest {
    * PRE-12-local-library: it draws {@code a -[hidden]R- b} beside two directed edges between the same pair, and the oracle
    * keeps the nodes on two ranks where the same-rank model puts them on one (decision 1325, spec 16.9). The two {@code PRE-11-error-material-*} cases decision 1353 had lowered the floors for
    * (macro-case, no-common) pass now that the material library exists (decisions 1349, 1355), and so do all the material
-   * probes, three tiers each.
+   * probes, three tiers each. Decision 1363 registered PRE-06-definelong-call-forms, PRE-07-bare-element-lines and
+   * PRE-11-archimate-arrow-words as known gaps (rules 8 to 10 of decision 1362: the function-like call forms, bare
+   * element lines and the ArchiMate arrow words are not implemented, so the image sets differ and they fail every tier).
    */
   @ParameterizedTest
-  @CsvSource({ "description, 18, 16, 17", "preproc, 49, 44, 48" })
+  @CsvSource({ "description, 19, 16, 17", "preproc, 49, 44, 48" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);

@@ -69,12 +69,14 @@ class CommonProbesSuiteTest {
     System.out.println("COMMON features: " + run.scorecard().totals());
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
-    // 16 case files, a file passes a tier when all its images do. Known gaps (not passes), decisions 1350, 1352, 1356,
+    // 24 case files (decision 1363 registered the eight round 3A/3B probes: COM-13 passes every tier; COM-14 and LAY-50
+    // fail T0 because ours renders other blocks or errors in one, LAY-51 to LAY-55 pass T0 and T1 and fail T2 on the
+    // graph invariants of the oracle's layout), a file passes a tier when all its images do. Known gaps (not passes), decisions 1350, 1352, 1356,
     // 1358: T1 fails for COM-06, COM-08 (not scale related) and COM-09 (the 49 graph blocks whose layout is 1 to 2 px
     // off the oracle's natural width, so the fitted font differs); T2 also for COM-03 and LAY-35 (cluster rank grid) and
     // CMP-09-port-label-side-lr (the label sides match, the rank gaps to the ports and the cluster heights do not)
-    assertTrue(total(run, "t0") >= 16, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 13, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 13, "T2 " + run.scorecard().totals());
+    assertTrue(total(run, "t0") >= 22, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 18, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 15, "T2 " + run.scorecard().totals());
   }
 }

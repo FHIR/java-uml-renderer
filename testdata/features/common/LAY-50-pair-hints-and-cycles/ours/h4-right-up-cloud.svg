@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:131px;height:81px;background:#FFF;" width="131px" height="81px" viewBox="0 0 131 81" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="331">
+<path d="M18.368,21.177 C20.419,14.301,24.556,12,29.759,17.771 C34.883,13.3,38.772,15.224,40.737,21.606 C49.515,22.014,50.958,30.096,46.916,36.771 C51.659,45.107,48.336,51.677,39.627,52.56 C40.737,60.478,36.28,64.225,29.51,61.881 C20.75,64.488,17.414,61.081,18.977,51.326 C12.245,50.592,8.667,44.664,12.992,37.979 C6,30.316,8.719,22.45,18.368,21.177" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="24" y="40.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="332">
+<path d="M81.933,21.177 C83.912,14.301,87.903,12,92.923,17.771 C97.866,13.3,101.619,15.224,103.515,21.606 C111.984,22.014,113.376,30.096,109.477,36.771 C114.053,45.107,110.846,51.677,102.444,52.56 C103.515,60.478,99.215,64.225,92.683,61.881 C84.232,64.488,81.013,61.081,82.521,51.326 C76.025,50.592,72.574,44.664,76.746,37.979 C70,30.316,72.623,22.45,81.933,21.177" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="88" y="40.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="70,38.244,61,42.244,65,38.244,61,34.244,70,38.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M51.659,38.244 C56.106,38.244,60.553,38.244,65,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk5">
+<polygon points="70,38.244,61,42.244,65,38.244,61,34.244,70,38.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M51.659,38.244 C56.106,38.244,60.553,38.244,65,38.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

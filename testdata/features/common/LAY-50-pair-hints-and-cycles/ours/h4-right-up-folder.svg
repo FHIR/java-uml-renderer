@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:180px;height:83px;background:#FFF;" width="180px" height="83px" viewBox="0 0 180 83" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="325">
+<path d="M8.5,12 L49.5,12 A3.75,3.75,0,0,1,52,14.5 L59,33 L73.5,33 A2.5,2.5,0,0,1,76,35.5 L76,63.988 A2.5,2.5,0,0,1,73.5,66.488 L8.5,66.488 A2.5,2.5,0,0,1,6,63.988 L6,14.5 A2.5,2.5,0,0,1,8.5,12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="6" y1="33" x2="59" y2="33" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="16" y="53.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="326">
+<path d="M96.5,12 L137.5,12 A3.75,3.75,0,0,1,140,14.5 L147,33 L161.5,33 A2.5,2.5,0,0,1,164,35.5 L164,63.988 A2.5,2.5,0,0,1,161.5,66.488 L96.5,66.488 A2.5,2.5,0,0,1,94,63.988 L94,14.5 A2.5,2.5,0,0,1,96.5,12" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="94" y1="33" x2="147" y2="33" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="104" y="53.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="94,39.244,85,43.244,89,39.244,85,35.244,94,39.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M76,39.244 C80.333,39.244,84.667,39.244,89,39.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk5">
+<polygon points="94,39.244,85,43.244,89,39.244,85,35.244,94,39.244" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M76,39.244 C80.333,39.244,84.667,39.244,89,39.244" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>

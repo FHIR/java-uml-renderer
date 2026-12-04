@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:191px;height:76px;background:#FFF;" width="191px" height="76px" viewBox="0 0 191 76" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="abcde" id="ent0001" data-source-line="62">
+<rect x="6" y="12" width="72.325" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="21" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M26.325,33.653 Q24.54,34.45,22.067,34.45 Q19.045,34.45,17.36,32.748 Q15.675,31.046,15.675,28 Q15.675,24.896,17.373,23.223 Q19.07,21.55,22.216,21.55 Q24.225,21.55,26.209,22.023 L26.209,24.024 Q23.959,23.235,22.44,23.235 Q20.498,23.235,19.444,24.468 Q18.389,25.701,18.389,27.967 Q18.389,30.191,19.522,31.437 Q20.656,32.682,22.673,32.682 Q24.482,32.682,26.325,31.769 Z" fill="#000"/>
+<text x="35" y="33.291" fill="#000" font-size="14" textLength="40.325">abcde</text>
+<line x1="7" y1="44" x2="77.325" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="7" y1="52" x2="77.325" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="entity" data-qualified-name="abcdef" id="ent0002" data-source-line="63">
+<rect x="97" y="12" width="77.473" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="112" cy="28" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M117.325,33.653 Q115.54,34.45,113.067,34.45 Q110.045,34.45,108.36,32.748 Q106.675,31.046,106.675,28 Q106.675,24.896,108.373,23.223 Q110.07,21.55,113.216,21.55 Q115.225,21.55,117.209,22.023 L117.209,24.024 Q114.959,23.235,113.44,23.235 Q111.498,23.235,110.444,24.468 Q109.389,25.701,109.389,27.967 Q109.389,30.191,110.522,31.437 Q111.656,32.682,113.673,32.682 Q115.482,32.682,117.325,31.769 Z" fill="#000"/>
+<text x="126" y="33.291" fill="#000" font-size="14" textLength="45.473">abcdef</text>
+<line x1="98" y1="44" x2="173.473" y2="44" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="98" y1="52" x2="173.473" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="97,36,88,40,92,36,88,32,97,36" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M78.325,36 C82.883,36,87.442,36,92,36" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
