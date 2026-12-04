@@ -1,0 +1,273 @@
+@startuml class-abc
+scale abc
+class A
+class B
+A --> B
+@enduml
+@startuml class-bare
+scale 
+class A
+class B
+A --> B
+@enduml
+@startuml class-two-x
+scale 2 x
+class A
+class B
+A --> B
+@enduml
+@startuml class-zero
+scale 0
+class A
+class B
+A --> B
+@enduml
+@startuml class-neg
+scale -3
+class A
+class B
+A --> B
+@enduml
+@startuml class-zero-width
+scale 0 width
+class A
+class B
+A --> B
+@enduml
+@startuml class-one-width
+scale 1 width
+class A
+class B
+A --> B
+@enduml
+@startuml object-abc
+scale abc
+object A
+object B
+A --> B
+@enduml
+@startuml object-bare
+scale 
+object A
+object B
+A --> B
+@enduml
+@startuml object-two-x
+scale 2 x
+object A
+object B
+A --> B
+@enduml
+@startuml object-zero
+scale 0
+object A
+object B
+A --> B
+@enduml
+@startuml object-neg
+scale -3
+object A
+object B
+A --> B
+@enduml
+@startuml object-zero-width
+scale 0 width
+object A
+object B
+A --> B
+@enduml
+@startuml object-one-width
+scale 1 width
+object A
+object B
+A --> B
+@enduml
+@startuml state-abc
+scale abc
+state A
+state B
+A --> B
+@enduml
+@startuml state-bare
+scale 
+state A
+state B
+A --> B
+@enduml
+@startuml state-two-x
+scale 2 x
+state A
+state B
+A --> B
+@enduml
+@startuml state-zero
+scale 0
+state A
+state B
+A --> B
+@enduml
+@startuml state-neg
+scale -3
+state A
+state B
+A --> B
+@enduml
+@startuml state-zero-width
+scale 0 width
+state A
+state B
+A --> B
+@enduml
+@startuml state-one-width
+scale 1 width
+state A
+state B
+A --> B
+@enduml
+@startuml comp-abc
+scale abc
+component A
+component B
+A --> B
+@enduml
+@startuml comp-bare
+scale 
+component A
+component B
+A --> B
+@enduml
+@startuml comp-two-x
+scale 2 x
+component A
+component B
+A --> B
+@enduml
+@startuml comp-zero
+scale 0
+component A
+component B
+A --> B
+@enduml
+@startuml comp-neg
+scale -3
+component A
+component B
+A --> B
+@enduml
+@startuml comp-zero-width
+scale 0 width
+component A
+component B
+A --> B
+@enduml
+@startuml comp-one-width
+scale 1 width
+component A
+component B
+A --> B
+@enduml
+@startuml seq-abc
+scale abc
+A -> B
+@enduml
+@startuml seq-bare
+scale 
+A -> B
+@enduml
+@startuml seq-two-x
+scale 2 x
+A -> B
+@enduml
+@startuml seq-zero
+scale 0
+A -> B
+@enduml
+@startuml seq-neg
+scale -3
+A -> B
+@enduml
+@startuml seq-zero-width
+scale 0 width
+A -> B
+@enduml
+@startuml seq-one-width
+scale 1 width
+A -> B
+@enduml
+@startuml act-abc
+scale abc
+start
+:a;
+stop
+@enduml
+@startuml act-bare
+scale 
+start
+:a;
+stop
+@enduml
+@startuml act-two-x
+scale 2 x
+start
+:a;
+stop
+@enduml
+@startuml act-zero
+scale 0
+start
+:a;
+stop
+@enduml
+@startuml act-neg
+scale -3
+start
+:a;
+stop
+@enduml
+@startuml act-zero-width
+scale 0 width
+start
+:a;
+stop
+@enduml
+@startuml act-one-width
+scale 1 width
+start
+:a;
+stop
+@enduml
+@startuml mind-abc
+scale abc
+* a
+** b
+@enduml
+@startuml mind-bare
+scale 
+* a
+** b
+@enduml
+@startuml mind-two-x
+scale 2 x
+* a
+** b
+@enduml
+@startuml mind-zero
+scale 0
+* a
+** b
+@enduml
+@startuml mind-neg
+scale -3
+* a
+** b
+@enduml
+@startuml mind-zero-width
+scale 0 width
+* a
+** b
+@enduml
+@startuml mind-one-width
+scale 1 width
+* a
+** b
+@enduml

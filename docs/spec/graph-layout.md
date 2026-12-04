@@ -1188,3 +1188,71 @@ Status: **partial**: the rows above are measured on two shapes and agree with th
 | 4 | R-N3 outside-declared note placement and R-N4 | partial | `MII-PRO`, `screening-model-*` (3), `fhir-henvisning-logisk-model`: need the order of 19.3 |
 | 5 | ports (20.3) | LTR pinned, TB partial | `interaction_overview` (1) |
 | 6 | `interoperabilitymodel` | stalled | 0 |
+
+## 20. Clusters, order, braced siblings, rank height, nodesep (spec session 3B, 2026-12-04, decision [1362](../decisions/1362-spec-round-3b.md))
+
+Probes `testdata/features/layout/LAY-40-cluster-anchor-and-order` (28 blocks) and `LAY-41-nodesep-note-rank-arrow-style` (12 blocks), stored official output; numbers are canvas
+sizes and text positions in the SVG. Status per rule: **pinned** / **partial** / **not derived** (D15). Answers requests 5, 6, 7 and 8 of decision 1360 section 3.
+
+### 20.1 Rule C1 (pinned): order inside a cluster is reversed, both flat and linked
+
+Members of a cluster are laid out in the **reverse** of their declaration order, within one rank, where the same members at the top level keep declaration order.
+- Unlinked members, `package P { class n1 n2 n3 }` (`order-cluster-unlinked-3`): left to right `n3 n2 n1`; the same three classes at the top level: `n1 n2 n3`.
+- Pairs joined by a flat link, `a1 - a2`, `b1 - b2` (`order-cluster-pairs`, canvas 307 x 135): `b1 b2 a1 a2` (x 59, 127, 195.5, 262.5): the pairs reverse, **the order inside each pair does not**.
+  Top level (`order-top-pairs`, 274 x 76): `a1 a2 b1 b2`.
+- Children of one parent, `G --> c`, `G --> a`, `G --> b` with `a b c` in the cluster (`order-cluster-children`): `c b a` (x 59.5, 116.5, 176) under `G`; at the top level
+  (`order-top-children`): `a b c` (x 35, 93.5, 152.5), the declaration order, not the link order, decides in both cases.
+- Braced empty rectangles in a cluster (`braced-in-cluster-top`, `p1`..`p5`): x 264, 208, 152, 96, 40, that is `p5 p4 p3 p2 p1` left to right; at the top level (`braced-top-5`, 269 x 64, `r1`..`r5`)
+  `r1 .. r5` left to right with a step of 53. So **empty braced rectangles are siblings on one rank, never a grid** (the top-level five are 269 wide, one row), and a cluster reverses them.
+- Two unlinked clusters `N1 {a1 a2}`, `N2 {b1 b2}` (`order-two-clusters-unlinked`): the clusters themselves keep declaration order; only the contents reverse.
+
+**Our need:** reverse the member order inside every cluster (class package, `node`/`rectangle` container, description cluster) before the rank's tie-break; do not reverse across the top level. Gains: `medcomdk/TestSimpleDiagram` (request 6: three nested
+clusters with no links, the members of one rank in reverse), `ansforge/prescription` and `hl7-eu/overview` partly (their member order inside clusters). It does not fix the crossing tie-break (19.3, 20.7).
+
+### 20.2 Rule C2 (pinned top to bottom, partial left to right): a link whose head or tail is a cluster goes through an anchor node
+
+`R --> P` with `P` a package (`anchor-head`, canvas 188 x 191), `P --> R` (`anchor-tail`, 188 x 203). The edge ends on an **invisible anchor node, 16 wide, the first node of the cluster's first rank**, to the left of the members, with the usual `nodesep` 18 between it and the first member.
+The package is therefore drawn 16 + 18 = **34 further right of its first member's left edge** than a package without such a link, and the outside node is centred on the anchor. Measured (class boxes, x of the left edge):
+
+| Block | outside node | members | canvas |
+|---|---|---|---|
+| `anchor-none` (no link) | `R` x 6 | `B` 79.5, `A` 137.5 (reversed order, C1), cluster right edge 195.5 | 211 x 135 |
+| `anchor-head`, `R --> P` | `R` **x 17.5** (centre 37.95), y 4 | `B` **64**, `A` 122, y 103; cluster right 180 | 188 x 191 |
+| `anchor-tail`, `P --> R` | `R` x 17.5, y 139 (below) | `B` 64, `A` 122, y 55 | 188 x 203 |
+| `anchor-single` (one member) | `R` x 17.5 | `A` 64 | 130 x 191 |
+| `anchor-three` (three members in two rows) | `R` x 17.5 | 64 / 124 and 64 (second row) | 188 x 275 |
+| `anchor-two-in` (two sources) | `R` x 6, `S` x 65.5 | 81.5, 139.5 | 213 x 191 |
+| `anchor-member-out` (`R --> A`, a member, no anchor) | `R` x 88.5 above `A` (x 88) | `A` 88, `B` 30 | 154 x 191 |
+
+The anchor's left edge is at x 30 and its centre at 38: `R` (width 40.9) sits at 38 - 20.45 = 17.55, and the first member at 30 + 16 + 18 = 64. A label on the link (`anchor-label`) only lengthens the edge (rank gap 37 larger, canvas 228); a link in both directions, a chain inside the cluster
+and a link to a member as well (`anchor-and-member`) keep the single anchor. **Two clusters, two links** (`anchor-two-clusters`) give one anchor per cluster. A link to a **member** (`anchor-member-out`) makes no anchor: `R` is centred over `A`.
+**Left to right** (`anchor-ltr`, 157 x 243): the anchor is first on the **rank axis**, here vertical, `R` at y 167 below the members (`A` y 47, `B` y 113): the same 16 + 18 offset applies on the vertical axis (plus an extra 8 measured, not explained: partial, one probe).
+
+Where it matters: description and class files with `R --> cluster` (`hl7-eu/overview`, the cluster rows of `ansforge/prescription`): ours attaches the edge to the cluster's box, so the outside node is not centred over the anchor and the members sit 34 px further left than in the oracle.
+**Our need:** insert an invisible node of width 16 and the cluster's rank height as the first node of the first rank of a cluster for each distinct endpoint cluster, route the edge to it, drop it before drawing. Not probed: nested clusters as endpoints.
+
+### 20.3 Rule C3 (pinned): rank height includes a tall note
+
+`rank-note-tall` (`A --> B`, a 3-line note right of `A`): `A` is at y 16 (the default chain `default-chain` has it at 12), `B` at y 104 (default 96), canvas 138 x 168: the first rank is as tall as the note (rank 56 against 48), so the second rank starts 8 lower and `A` is centred 4 lower in it.
+Inside a cluster (`rank-note-in-cluster`, note right of `B`): `A` y 4 and `B` y 103, `R` y 191, canvas 168 x 283. Our ranks use the node height only, so ours is shorter around a note by the difference between the note and the node. Not run for two notes on one node.
+
+### 20.4 Rule C4 (pinned for the floor): nodesep and a wide graph (`phrsfm relationships`, request 8)
+
+`LAY-41-nodesep5-tree` (31 nodes, `ROOT` plus 30 children of mixed width, canvas 3228 x 160), `nodesep10-tree` (3373 x 160), `nodesep10-mixed` (2189 x 244): the gap between neighbouring boxes on one rank is, over 29, 29 and 28 pairs,
+minimum **nodesep - 0.469** (4.531, 9.531, 9.531) and maximum nodesep + 0.94 (5.937, 10.937) or +4.4 in the mixed case (14.437: a wider pair spread by a long edge span). With the lattice of scale.md 10.1 the centre distance is `ceil((W1 + W2)/2 + nodesep)`
+and the box is left-aligned in its slot, so a gap can be `nodesep - 0.5` (the second box is up to 0.5 narrower than its rounded slot), never less. **The oracle never squeezes below `nodesep - 0.5`.**
+`phrsfm relationships` shows 7.5 to 12.5 against 10 in ours: the 7.5 gaps are ours (the floor is `nodesep - 0.5`, I10 checker floor `nodesep - 1`). Status: pinned (three diagrams).
+
+### 20.5 Rule C5 (pinned, negative): `<style> arrow { Padding / Margin }` has no layout effect
+
+`arrow-plain`, `-padding50`, `-margin50` (an object diagram with two labelled arrows): identical output, 84 x 228, boxes at the same coordinates. `FontSize 18` (`arrow-fontsize18`, `arrow-all`) widens the labels only (97 x 234, boxes +1.17 right, the label is larger).
+`linetype ortho` on a plain chain (`ortho-chain`) gives the same boxes as `default-chain` (64 x 244). Not a cause for `IDEA4RC_DATAMODEL`.
+
+### 20.6 Request 7 (`IDEA4RC_DATAMODEL`)
+
+A large object diagram with a fan-in and edges that skip a rank: in the probe the rank of every source is the longest path to it plus one (as in 16.1); the 286 px of extra width in ours is the **order inside the rank** (the crossing tie-break, 19.3). The edge control-point margin of X2
+(scale.md 10.2) is 5 in the oracle and 8 in ours, worth 3 px on that file. Status: partial; cause O, **candidate exception** with the other order files.
+
+### 20.7 Not derivable here
+
+The crossing tie-break within a rank (O), notes in clusters (`ansforge/prescription`, request 4's domain), the vertical slot of a note (scale.md 10.3). 

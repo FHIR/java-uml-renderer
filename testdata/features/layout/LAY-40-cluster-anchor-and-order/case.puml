@@ -1,0 +1,299 @@
+@startuml anchor-head
+class R
+package P {
+ class A
+ class B
+}
+R --> P
+@enduml
+@startuml anchor-tail
+class R
+package P {
+ class A
+ class B
+}
+P --> R
+@enduml
+@startuml anchor-member-out
+class R
+package P {
+ class A
+ class B
+}
+R --> A
+@enduml
+@startuml anchor-none
+class R
+package P {
+ class A
+ class B
+}
+
+@enduml
+@startuml anchor-two-in
+class R
+class S
+package P {
+ class A
+ class B
+}
+R --> P
+S --> P
+@enduml
+@startuml anchor-single
+class R
+package P {
+ class A
+}
+R --> P
+@enduml
+@startuml anchor-three
+class R
+package P {
+ class A
+ class B
+ class C
+}
+R --> P
+@enduml
+@startuml anchor-ltr
+left to right direction
+class R
+package P {
+ class A
+ class B
+}
+R --> P
+@enduml
+@startuml anchor-label
+class R
+package P {
+ class A
+ class B
+}
+R --> P : lbl
+@enduml
+@startuml anchor-both-ways
+class R
+package P {
+ class A
+ class B
+}
+R --> P
+P --> R
+@enduml
+@startuml anchor-chain-inside
+class R
+package P {
+ class A
+ class B
+ A --> B
+}
+R --> P
+@enduml
+@startuml anchor-and-member
+class R
+package P {
+ class A
+ class B
+}
+R --> P
+R --> A
+@enduml
+@startuml anchor-two-clusters
+class R
+package P1 {
+ class A
+ class B
+}
+package P2 {
+ class C
+ class D
+ C --> D
+}
+R --> P1
+R --> P2
+@enduml
+@startuml order-top-pairs
+class a1
+class a2
+class b1
+class b2
+a1 - a2
+b1 - b2
+@enduml
+@startuml order-cluster-pairs
+package P {
+class a1
+class a2
+class b1
+class b2
+a1 - a2
+b1 - b2
+}
+@enduml
+@startuml order-cluster-children
+package P {
+class a
+class b
+class c
+}
+class G
+G --> c
+G --> a
+G --> b
+@enduml
+@startuml order-top-children
+class a
+class b
+class c
+class G
+G --> c
+G --> a
+G --> b
+@enduml
+@startuml order-two-clusters-unlinked
+node N1 {
+ class a1
+ class a2
+}
+node N2 {
+ class b1
+ class b2
+}
+@enduml
+@startuml order-cluster-unlinked-3
+package P {
+class n1
+class n2
+class n3
+}
+@enduml
+@startuml braced-top-3
+rectangle a {
+}
+rectangle b {
+}
+rectangle c {
+}
+@enduml
+@startuml braced-top-5
+rectangle r1 {
+}
+rectangle r2 {
+}
+rectangle r3 {
+}
+rectangle r4 {
+}
+rectangle r5 {
+}
+@enduml
+@startuml braced-ltr-5
+left to right direction
+rectangle r1 {
+}
+rectangle r2 {
+}
+rectangle r3 {
+}
+rectangle r4 {
+}
+rectangle r5 {
+}
+@enduml
+@startuml braced-in-cluster-ltr
+left to right direction
+rectangle C {
+ rectangle p1 {
+ }
+ rectangle p2 {
+ }
+ rectangle p3 {
+ }
+ rectangle p4 {
+ }
+ rectangle p5 {
+ }
+}
+@enduml
+@startuml braced-in-cluster-top
+rectangle C {
+ rectangle p1 {
+ }
+ rectangle p2 {
+ }
+ rectangle p3 {
+ }
+ rectangle p4 {
+ }
+ rectangle p5 {
+ }
+}
+@enduml
+@startuml plain-in-cluster-ltr
+left to right direction
+rectangle C {
+ rectangle p1
+ rectangle p2
+ rectangle p3
+ rectangle p4
+ rectangle p5
+}
+@enduml
+@startuml content-clusters-top
+package r1 {
+ rectangle x1
+}
+package r2 {
+ rectangle x2
+}
+package r3 {
+ rectangle x3
+}
+package r4 {
+ rectangle x4
+}
+package r5 {
+ rectangle x5
+}
+@enduml
+@startuml content-clusters-ltr
+left to right direction
+package r1 {
+ rectangle x1
+}
+package r2 {
+ rectangle x2
+}
+package r3 {
+ rectangle x3
+}
+package r4 {
+ rectangle x4
+}
+package r5 {
+ rectangle x5
+}
+@enduml
+@startuml nested-braced-ltr
+left to right direction
+rectangle Bundle {
+ rectangle H {
+  rectangle C {
+   rectangle p1 {
+   }
+   rectangle p2 {
+   }
+   rectangle p3 {
+   }
+  }
+  rectangle s {
+  }
+  rectangle r {
+  }
+ }
+ rectangle pv {
+ }
+}
+@enduml

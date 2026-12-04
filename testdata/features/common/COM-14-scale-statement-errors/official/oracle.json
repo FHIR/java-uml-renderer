@@ -1,0 +1,235 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9734bdd8772a5c22eec002230f5fe29dfe933190b0b09603a550fe494b930cba",
+  "expanded_sha256": "41ae915d5c9d06c09d80785d3d2b0fcde423f0565daaed1134213bd6a697fc33",
+  "status": "error",
+  "images": [
+    {
+      "name": "act-one-width.svg",
+      "bytes": 1428,
+      "sha256": "29a76112a07b2ada4d06e1a905fa65e0a5a5852cc454929372d250b61e40820f"
+    },
+    {
+      "name": "act-zero-width.svg",
+      "bytes": 1381,
+      "sha256": "48c15eb64a48e56c30d722721d548764ab0ab7bfc25204631e61f872d1a1d10c"
+    },
+    {
+      "name": "class-neg.svg",
+      "bytes": 5400,
+      "sha256": "3252cceffe5bca1965aee134f4d263c752e3b6163f3de466f665ec7c32cafe08"
+    },
+    {
+      "name": "class-one-width.svg",
+      "bytes": 2856,
+      "sha256": "5177e4cbc1643bc5c1b35430b69f2dc686cdbf35c0023d62755f1ffa72657367"
+    },
+    {
+      "name": "class-zero-width.svg",
+      "bytes": 2906,
+      "sha256": "7a7589cea756bb1337662754cf59be1db8d7deceac198d12a1a07fb4a1953068"
+    },
+    {
+      "name": "comp-neg.svg",
+      "bytes": 2782,
+      "sha256": "dfe4a349408d91cdc2dfd70f0c97df94e03f006384f917fb2a73c6c454756f32"
+    },
+    {
+      "name": "comp-one-width.svg",
+      "bytes": 2073,
+      "sha256": "3e51747677fa5556a25ed807c658dbe8bcc4c1fe744b5d8db113ad598c94aff7"
+    },
+    {
+      "name": "comp-zero-width.svg",
+      "bytes": 1952,
+      "sha256": "74f55421d84abefa755fef000eb65aa1a3c39e34f4758293759c2131c76427c4"
+    },
+    {
+      "name": "mind-one-width.svg",
+      "bytes": 1113,
+      "sha256": "1dc74b1f8e32b19cd8add8feb0c6f3e18e3b90ac821faddf6e72dfc51855b7d8"
+    },
+    {
+      "name": "mind-zero-width.svg",
+      "bytes": 1107,
+      "sha256": "4edb8bf5ae3134a4d2c1f075c409b5daa565d611fb087102efe95d5bb4f5cbbd"
+    },
+    {
+      "name": "object-neg.svg",
+      "bytes": 3899,
+      "sha256": "0aed1e537b0b798192e5e9e36eefd8ca2b3680693635e242d3f726665ee7934c"
+    },
+    {
+      "name": "object-one-width.svg",
+      "bytes": 1526,
+      "sha256": "ae8f771d4679bac624095b17721722e266525f8aa682ec02caabc9ace6ddaa34"
+    },
+    {
+      "name": "object-zero-width.svg",
+      "bytes": 1480,
+      "sha256": "4ca61ce89b06fe8812d55df7894bf5d9dc2ca85c836119cd6ffee95d7221fc96"
+    },
+    {
+      "name": "seq-neg.svg",
+      "bytes": 5355,
+      "sha256": "71c1ceb82b15d956a7a2ecb4ae29e9103524bb7378959366886e9741ef1bd5a6"
+    },
+    {
+      "name": "seq-one-width.svg",
+      "bytes": 2793,
+      "sha256": "6cfff32d69b216d45359496885df48fefec68a3bb4a84aa49b25067ea3ba2bb5"
+    },
+    {
+      "name": "seq-zero-width.svg",
+      "bytes": 2737,
+      "sha256": "74fe1822c4503e1850cdfc70c97ba0e8bf8b0f77916f012df91c45e2c2301d74"
+    },
+    {
+      "name": "state-one-width.svg",
+      "bytes": 1535,
+      "sha256": "3650246b75f645c271d6a0cfa58206bb2ee40ac4b91cc5a3143719b256b1cebe"
+    },
+    {
+      "name": "state-zero-width.svg",
+      "bytes": 1470,
+      "sha256": "0717bc3e3bdbbf2153e944d2676dc2c736009b9ad36400d10d2e7bd5c62b272c"
+    }
+  ],
+  "errors": [
+    {
+      "line": 2,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 8,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 14,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 20,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 44,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 50,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 56,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 62,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 86,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 92,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 98,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 104,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 111,
+      "message": "PlantUML: Use 'allowmixing' if you want to mix classes and other UML elements. (Assumed diagram type: class)"
+    },
+    {
+      "line": 128,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 134,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 140,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 146,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 170,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 174,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 178,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 182,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 198,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 204,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 210,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 216,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 223,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    },
+    {
+      "line": 240,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 245,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 250,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 255,
+      "message": "PlantUML: Scale cannot be zero (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 261,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    }
+  ],
+  "seconds": 1.02
+}

@@ -1,0 +1,86 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bb4d984eab861de43109bf43697b4e1845fda67c3e552838a75fe25cf651b00e",
+  "expanded_sha256": "5680bdb1c7fff0faeff14b531ffc5f34bc72e13817f960ac39d5b9947dbd2142",
+  "status": "error",
+  "images": [
+    {
+      "name": "define-arg-call.svg",
+      "bytes": 2730,
+      "sha256": "ebf8361a900b948ea3a1736d0c3038b3fb5391d281d7697a7a9cb929333ff3ec"
+    },
+    {
+      "name": "define-const-paren.svg",
+      "bytes": 2854,
+      "sha256": "66b011c516d764fb2bd2a9cf2114444b190b846a94d7b0409559b675af843d83"
+    },
+    {
+      "name": "define-object-like.svg",
+      "bytes": 2909,
+      "sha256": "b16f0bc2baaa94f9c669a1c41b5e254b0a39485e7846b24846da5145ec51ca5d"
+    },
+    {
+      "name": "define-paren-call.svg",
+      "bytes": 2889,
+      "sha256": "8e866131b28c14b490b1836acaf1a3ae746fda4917819f8dee3bef484b0683bf"
+    },
+    {
+      "name": "definelong-arg.svg",
+      "bytes": 2730,
+      "sha256": "9eee340bcff7e70dfbc565cfa494fdec2f749ac52d715c065c924fd647aefaaf"
+    },
+    {
+      "name": "definelong-bare-word-in-message.svg",
+      "bytes": 2835,
+      "sha256": "7a7e8fb0eb7299b728ccaa8adcdab808d4b9e50b5fed8605e2b39ea5d06fac5f"
+    },
+    {
+      "name": "definelong-in-text.svg",
+      "bytes": 2862,
+      "sha256": "4384d9a6d0afca55e973cef2cf42ee4dd55235cced6d7820416f2fb62d66b63d"
+    },
+    {
+      "name": "definelong-noparen-defined-paren-called.svg",
+      "bytes": 2889,
+      "sha256": "162d049d9ea74cb78af13c86bc5b2c9eaa127937d8f9406ef9aa201efc327627"
+    },
+    {
+      "name": "definelong-paren-call.svg",
+      "bytes": 2909,
+      "sha256": "e6a7e189ad0c0a9853b05fd5457f26d76340087cfa4f76549c20515af40b01b8"
+    }
+  ],
+  "errors": [
+    {
+      "line": 5,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 25,
+      "message": "PlantUML: Function not found BANNER"
+    },
+    {
+      "line": 52,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 65,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 75,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    }
+  ],
+  "seconds": 0.9
+}

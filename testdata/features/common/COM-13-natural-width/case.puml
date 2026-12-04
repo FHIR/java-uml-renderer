@@ -1,0 +1,151 @@
+@startuml node-2
+class WW
+@enduml
+@startuml node-3
+class WWW
+@enduml
+@startuml node-5
+class WWWWW
+@enduml
+@startuml node-8
+class WWWWWWWW
+@enduml
+@startuml node-12
+class WWWWWWWWWWWW
+@enduml
+@startuml node-20
+class WWWWWWWWWWWWWWWWWWWW
+@enduml
+@startuml node-30
+class WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+@enduml
+@startuml pair-0
+class W
+class WW
+W -right-> WW
+@enduml
+@startuml pair-1
+class WW
+class WWW
+WW -right-> WWW
+@enduml
+@startuml pair-2
+class WWW
+class Wi
+WWW -right-> Wi
+@enduml
+@startuml pair-3
+class Wi
+class iiii
+Wi -right-> iiii
+@enduml
+@startuml pair-4
+class iiii
+class WWWWW
+iiii -right-> WWWWW
+@enduml
+@startuml pair-5
+class WWWWW
+class ab
+WWWWW -right-> ab
+@enduml
+@startuml pair-6
+class ab
+class abc
+ab -right-> abc
+@enduml
+@startuml pair-7
+class abc
+class abcde
+abc -right-> abcde
+@enduml
+@startuml pair-8
+class abcde
+class abcdef
+abcde -right-> abcdef
+@enduml
+@startuml pair-9
+class abcdef
+class abcdefg
+abcdef -right-> abcdefg
+@enduml
+@startuml pair-10
+class abcdefg
+class Mmmm
+abcdefg -right-> Mmmm
+@enduml
+@startuml pair-wide
+class A
+class BBBBBBBBB
+A -right-> BBBBBBBBB
+@enduml
+@startuml label-short
+class A
+class B
+A --> B : short
+@enduml
+@startuml label-a-medium-label
+class A
+class B
+A --> B : a medium label
+@enduml
+@startuml label-a-much-longer-label-text-here
+class A
+class B
+A --> B : a much longer label text here
+@enduml
+@startuml height-members-0
+class A
+@enduml
+@startuml height-members-1
+class A {
+  +x : int
+}
+@enduml
+@startuml height-members-2
+class A {
+  +x : int
+  +y : int
+}
+@enduml
+@startuml height-members-3
+class A {
+  +x : int
+  +y : int
+  +z()
+}
+@enduml
+@startuml title-above
+title Hello
+class A
+@enduml
+@startuml header-above
+header Hi
+class A
+@enduml
+@startuml state-two
+state "Hello World" as A
+A --> B
+@enduml
+@startuml pkg-single
+package P {
+ class A
+ class B
+}
+@enduml
+@startuml cluster-head
+class R
+package P {
+ class A
+ class B
+}
+R --> P
+@enduml
+@startuml note-right
+class A
+note right of A : a longer note text here
+@enduml
+@startuml note-bottom
+class A
+note bottom of A : a longer note text here
+@enduml

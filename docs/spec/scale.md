@@ -81,7 +81,8 @@ wide text it is fractional.
 101.163 and 150.513: our node boxes keep their text widths (98.374 for the state), and the oracle's layout seems to place them on
 integers. `round(extent)` matches the canvas in all four, but over the 182 corpus and probe images whose canvas is within 2 px of the
 oracle's it matches 88 of 182 (`ceil`, which ours writes, 53; `floor + 1`, 64), because edges, labels and clusters also set the extent. No rule
-was derived (decision 1356, stalled cause 1).
+was derived (decision 1356, stalled cause 1). **Superseded by section 10** (round 3B, decision 1362): the rule is derived there
+(`X` is a maximum of node, cluster, label and path terms, and a node counts with its width rounded to a whole number).
 
 Furniture (title, header, footer, legend, caption) is part of `X` and `Y`: `state-title-wide-w100` is fitted to the title's
 width. A title narrower than the body changes only `Y` (`state-title-w200`: `f` 1.68068 = 200 / 119, the same as without a
@@ -226,6 +227,7 @@ Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1
    Not done for class and object blocks (the class parser reads the line and drops it; no oracle probe for them). For `scale -3` the
    oracle reports the line after the statement (a class-mixing message at the `state` line, COM-10 err-negative), ours reports the statement
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
+   **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
 
 ## 8. Not measured, not derived
 
@@ -245,3 +247,109 @@ Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1
 `cls-pkg-cross`, `cmp-pkg-cross`; furniture and `dpi` (`state-title-*`, `-header-footer-*`, `-legend-*`, `-dpi-*`,
 `-dimension-style-w200`). `COM-10-scale-forms` (17 blocks): keyword case, spacing, box separators, zero and tiny values, and the
 five error forms (no SVG; the five errors are in its `oracle.json`). `COM-05-scale` (older): the empty diagram.
+
+## 10. The natural size `X`: the rule (round 3B, decision [1362](../decisions/1362-spec-round-3b.md))
+
+Measured 2026-12-04 on the pinned oracle. Probes `testdata/features/common/COM-13-natural-width` (33 blocks, stored output; `X` itself is
+measured as in section 3.1, `N x canvas / scaled width`, and checked here from the stored natural canvas, `floor(X) + 1`), plus the
+older COM-09 probes and the stored corpus output. Statuses: **pinned** (every probe and every checked corpus image agrees), **partial**
+(most do, the exceptions are named), **not derived**.
+
+### 10.1 Rule X1 (pinned): a node counts with its width rounded to a whole number
+
+The layout works with whole-number node boxes: a node `i` of drawn width `w_i` and height `h_i` occupies a slot of `W_i = round(w_i)` by
+`H_i = round(h_i)` (nearest integer; `.5` never occurred). Consequences, all measured:
+
+- **Single node.** The node is drawn at `x = 6`, `y = 12` (the first one; furniture and clusters move this). Then
+  `X = 6 + W + 15 = W + 21` and `Y = 12 + H + 15`. Sweep (`node-N`, class named `W` x N): `w` 55.953, 67.93, 91.883, 127.813, 175.719, 271.531,
+  391.297 give `X` 77, 89, 113, 149, 197, 293, **412** (`round(391.297) = 391`, not 392: this is what separates `round` from `ceil`);
+  `Y` with a member row, `h` 64.488, 80.977, 97.465 give 91, 108, 124 (`H` 64, 81, 97).
+- **Two nodes in one rank.** The distance between the centres of two neighbours is a whole number:
+  `d = ceil((W1 + W2) / 2 + nodesep)` (nodesep 18 by default). The node is drawn **left-aligned in its slot** (`x = slot left`, not centred on its
+  real width): second box at `x = 6 + W1 + 18` when `W1 + W2` is even and `6 + W1 + 18.5` when it is odd. Twelve pairs (`pair-N`): `W1, W2` =
+  44/56 gives the second box at 68; 56/68 at 80; 68/48 at 92; 48/48 at 72; 48/92 at 72; **92/49 at 116.5**; 49/56 at 73.5; 56/72 at 80; 72/77 at 96.5;
+  77/86 at 101.5; 86/83 at 110.5. `X = x2 + W2 + 15`: 139, 163, 155, 135, 179, 180.5, 144.5, 167, 188.5, 202.5, 208.5. The whole numbers and half numbers of
+  the natural widths in section 3.1 (119, 78, 100, 150.5) are this.
+- **Different ranks.** A chain `A -> B` aligns the slot **centres** (integer differences): `state-natural` A `w` 98.374 (`W` 98) at `x = 6`, B `w` 50 at
+  `x = 6 + 49 - 25 = 30` (the official 30; a centring on the real width would give 30.187). The drawn box of B is left-aligned in its slot, so a real
+  centre differs from the slot centre by up to 0.5 (`2023genderharmony`: ours is 0.5 higher on the nodes whose `h` has a fraction, `y 159.555` against the
+  official `160.055`: the oracle draws the box at the top of its slot).
+- Verified against the stored corpus: of 199 class images with rectangles only, no furniture, no `scale` or `dpi`, a bound built from the rounded
+  nodes alone gives the written canvas (`floor(bound) + 1`) in 171 where nodes decide; **no image fits an alternative** (`ceil` 74, `floor` 97, the real width 115
+  of the same 171). Description: 67 of 87 images with `rectangle`/`component` entities (the misses are in 10.3).
+
+### 10.2 Rule X2 (pinned for the terms below, partial for their interplay): `X` is a maximum of terms
+
+`X = max( nodes + 15, clusters, labels + 7, path control points + 5, notes + 15, furniture )` taken on the same coordinates the SVG is written in
+(`x` for the width, `y` for the height). The canvas is `floor(X) + 1`. Terms:
+
+| Term | Value | Evidence |
+|---|---|---|
+| node (and note) box | `left + round(w) + 15` | 33 of 33 probe blocks; 184 of 199 class images (92 %, the rest in 10.3) |
+| link label | **text left + `textLength` + 7** (not rounded) | `label-*`: 133.049, 222.088, 301.097 exactly; a label wider than the node sets `X`, a fraction survives |
+| path (the whole `C` control polygon, not the curve) | **largest control point `x` + 5** | corpus `sample` (state): `X` 546.719 = 541.719 + 5 exactly; `microbiology-workflow`: 1328.425 = 1323.425 + 5 (a polyline corner); IDEA4RC: a control point 1321.791 gives 1326.79, canvas 1327 |
+| package / folder cluster (class, description) | `cluster right + 7` | `pkg-single`: cluster 14..146, `X` 153, canvas 154; corpus `profile-layers` 339 + 7 = 346 |
+| state composite | `right + 15` (a node-like box, left at 6) **unless a link crosses its border vertically**, then `right + 7`, the box is drawn 8 further in (x 14) and the canvas is `X + 6` (3.3) | `st-inner-link` 174 + 15 = 189; `st-cross-in` 96 + 7 = 103; `order-statuses` 356 + 7 = 363 |
+| legacy activity partition | `right + 19` | `flow`: 704.422 + 19 = 723.422 (one file, not generalised) |
+| title, header, legend, caption | their width plus the margins of section 3.1 | unchanged (title wider than the body sets `X`) |
+
+`Y` follows the same shape with `bottom + 15` for nodes (`Y = 12 + round(h) + 15`; a title or header adds its height to the node `y` first,
+`title-above`: `y = 49.488`, `Y = 49.488 + 48 + 15 = 112.488`, so a furniture offset is not rounded). Notes (`note right`, `note bottom`) follow the node term
+with their own box: `note-right`: 247.445.
+
+Corpus check of the maximum: 179 of 190 class images without clusters or notes are explained by nodes and labels alone; with cluster and path terms 184 of 199. Where
+the term of **ours** differs from the oracle's, this is what an implementation has to change (section 10.4): ours takes **8** beyond an edge control point where
+the oracle takes 5, adds a margin of 16.4 below a note where the oracle's note slot ends 15.4 above `Y`, and uses real node widths.
+
+### 10.3 What is not derived
+
+- **Description nodes with a long link label or `[[url text]]`** (`concept-mappings`: the widest node, `x` 781.755, `w` 260.249, gives 1056.755 by X1 but the
+  oracle's `X` is 1046.004, 4 beyond its right edge): the node term is not universal for description rectangles that carry a creole link. 20 of 87
+  description images miss by 7 to 12 (`document-overview`, `link-overview`, `immunization-*-elements` with a note or a rank of ports).
+- **Where a note decides `Y`** (`2023genderharmony`): `Y = 501.555`, the note's drawn bottom is 486.107, the node bound is 378: 15.448 below the drawn bottom.
+  The note's slot is not its drawn box (drawn top 403.055, height 83.052, a slot of 83 would end at 486.055 and give 501.055). Half a pixel between two readings; the
+  window of 6 admits both (10.5).
+- `scale` with `dpi`: `X` is the undpi'd size (3.2); the node rounding is on the undpi'd coordinates (not probed with `dpi`).
+- Mindmap, WBS, JSON, YAML: not graph layout, no node rounding observed (section 8 unchanged).
+
+### 10.4 Per-file verdicts (the eight files of section 6 and decision 1356)
+
+"Rule on ours" is X2 applied to **our own natural output** (the build of 2026-12-04, scale statement removed); the window is the one of section 6.
+
+| File | Official `X` and its term | Rule on ours | Window | Verdict |
+|---|---|---|---|---|
+| `flow` | 723.421 = partition right 704.422 + 19 | ours canvas 700 (24 narrower: activity layout) | 719.0 to 725.4 | **no**: activity layout width, rule irrelevant |
+| `sample` | 546.719 = path control point 541.719 + 5 | 518 (node 424, label 508.5, path 497.5) | 543.7 to 547.2 | **no**: rank order (State1, State2 right of the composite), layout |
+| `order-statuses` | 363.000 = cluster 356 + 7 (vertical crossing, canvas 369) | cluster 481, 488 | 362.9 to 364.4 | **no**: arrangement, 126 px |
+| `microbiology-workflow` | 1328.425 = polyline 1323.425 + 5 | 1336.1 (rightmost corner 1331.055 + 5; written canvas 1348 because ours adds about 17) | 1328.3 to 1333.3 | **no**, 2.8 px over: the corner is 7.6 px further right in ours (layout); the 5 instead of ours 17 is worth 12 px and is necessary |
+| `concept-mappings` | 1046.004 | 730, unscaled | 1045.2 to 1051.6 | **no**: link-label nodes far narrower in ours (layout); the oracle's own node term is not derived for this file (10.3) |
+| `2023genderharmony` | `Y` 501.555 = note bottom 486.107 + 15.448 | ours `Y` 502.5 (note bottom 486.107 + 16.39) | 500.6 to 502.0 (501.96 from the title) | **plausible yes**: a 15 margin below the note's slot gives 501.1, inside the window; arithmetic on the official layout, not run |
+| `gfe_coordination` | 1131.000 = node 1115.637 -> 1116 + 15 | 1135.6 (a control point at 1130.641 + 5; nodes 1132) | 1124.4 to 1132.9 | **no**, 2.7 px over: ours routes a curve out to x 1130.6 where the oracle's edges stay below 976 (routing); with margin 5 instead of 8 it is 1135.6 |
+| `fhir-sdhr-resource-model` | about 1239 (`max 340`, `dpi 300`) | about 1279 | derived 1239 | **no**: the arrangement differs |
+
+**Ranked by files gained: X1 + X2 on their own gain 0 of the 8 and at most 1 (`2023genderharmony`).** They remove sub-pixel noise (ours is 0 to 1 px wide on every
+node-only diagram) and the 8-versus-5 path margin, which together are worth 1 to 12 px; none of the other seven are within a few pixels of the window by layout.
+Say it plainly (D15): the other seven need their layout fixed first (`sample`, `order-statuses`, `concept-mappings`, `fhir-sdhr`, `flow`), or a routing
+change (`gfe_coordination`, `microbiology-workflow`: 2.7 and 2.8 px, both a path point further out in ours).
+
+## 11. Statement forms: `scale abc`, `scale 0`, `scale -3`, and the `left to right` state canvas (round 3B)
+
+Probes `COM-14-scale-statement-errors` (49 blocks: seven families times seven statements) and `COM-13-natural-width` (`st-*` kept in COM-09).
+
+| Statement (own line, first statement of the block) | class, object, component, sequence | state, activity (new), mindmap |
+|---|---|---|
+| `scale abc`, bare `scale`, `scale 2 x` | **error at the statement line**, "Syntax Error?" | the same |
+| `scale 0` | **error at the statement line**, "Scale cannot be zero" | the same |
+| `scale 0 width`, `scale 1 width` | accepted (section 2) | the same |
+| `scale -3` | **accepted, and drawn as a link**: `scale -3` is the link `scale - 3`, an element `scale` and an element `3` joined by a flat link (a class diagram with classes `scale`, `3`, `A`, `B` in a class block; a description element each in a component block; a **sequence block becomes a class diagram**) | **error at the line after** the statement: the first line makes the block a class diagram, the next `state`, `start` or `* x` line is rejected ("Use 'allowmixing'..." for `state`, "Syntax Error?" for the others, class assumed) |
+
+So the line after the statement in decision 1356 is not a special rule: `scale -3` is simply not a scale statement. The same is true of any line `word -number`
+(`word - number`). Our parsers: class and object blocks must reject `scale abc` and `scale 0` at the statement line (today dropped); `scale -3` must create the two elements
+(or, as the first statement of a state, activity or mindmap block, fail on the next line).
+
+**`left to right direction` and the state canvas.** The 5 of 3.3 depends on the **drawn** direction of the crossing link, not on the keyword. `COM-09` and the
+new probes (all state, `S { a }`, `x` outside): top to bottom `x --> a`: canvas 109 = `X + 6` (103); `left to right direction` with `x --> a`, `a --> x`, `[*] --> a`,
+`x -d-> a`, a chain `x --> a --> y`: canvas = `X + 1` (the link is horizontal: no extra); `left to right direction` with `x -r-> a`: canvas 109 x 203, `X + 6` (in left to
+right mode the hint `-r->` turns the link vertical, `-d->` horizontal). Rule: the extra 5 appears when the link crossing the composite border is **vertical in the
+drawing**. Inner links (`a --> b` inside) and a link to the composite itself never have it. Pinned on ten blocks (probe `lr-*` and `tb-*` of the session, kept in
+COM-09 as `st-cross-*`).

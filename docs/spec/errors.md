@@ -300,3 +300,11 @@ Measured with one block per line kind (`ERR-05-styling-only-blocks`; status ok, 
 For the corpus this changes `smart-anc` `styling.puml` (and `dpi 300` has no other effect than the size). It leaves the
 existing section 3 rule (an empty block is the 10 x 10 canvas) as it was; what is new is that the classifier does not default a
 configuration-only block to the sequence family.
+
+## 10. `scale` statement errors and `scale -3` (COM-14-scale-statement-errors, 2026-12-04; decision [1362](../decisions/1362-spec-round-3b.md))
+
+Details and the table by diagram family are in scale.md 11. Summary for the error line:
+- `scale abc`, a bare `scale` and `scale 2 x`: `Syntax Error?` at the statement line in every block family (class, object, component, sequence, state, activity, mindmap); `scale 0`: **`Scale cannot be zero`** at the statement line; `scale 0 width` and `scale 1 width` are accepted.
+- `scale -3` is **not an error at its own line**: it is the link `scale - 3`. In class, component and sequence blocks it draws (two elements, a link); in state, activity and mindmap blocks the block becomes a class diagram and the **next** line fails (`Use 'allowmixing'...` for a `state` line, `Syntax Error?` otherwise, `Assumed diagram type: class`).
+- This replaces the "line after" description of scale.md 7 item 5 and COM-10.
+Our parsers: the class and object blocks drop `scale abc` and `scale 0` silently today and must raise at the statement line.

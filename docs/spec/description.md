@@ -640,3 +640,43 @@ is a CLASS diagram whose component is the **cluster** of section 6 (not a class 
 **Implemented (decision 1358):** ports are `PORT` entities of a `COMPONENT` cluster in the class scene; sides by vertical position, outline `ceil(title + 9)` wide at port centre - 3 (- 16 when a label is wider than the title), a port box as wide as its label when that exceeds 12.
 The same cluster and ports in a plain description diagram (c, d) are the CMP-09 shapes. A cluster of only ports with no link
 is 32 x 78 (e). Rank placement of the interfaces against the ports is layout (LAY-15); it is not specified here.
+
+## 16. Bare element lines and ArchiMate arrow words (spec session 3B, 2026-12-04; PRE-07-bare-element-lines, PRE-11-archimate-arrow-words, decision [1362](../decisions/1362-spec-round-3b.md))
+
+### 16.1 Rule B1 (pinned): a bare element line is `actor Name ...`
+
+A line that is a single name with decorations and no keyword is read as an **actor**: `Foo #fff` draws an actor (stick figure, `ellipse rx=8`, fill `#FFF`, name below) and the block is a description diagram. Probe `PRE-07-bare-element-lines` (26 blocks, 17 images):
+
+| Line | Result |
+|---|---|
+| `Foo #fff`, `Foo #red;line:blue`, `Foo $undefined`, `Foo $a $b`, `Foo $t #fff`, `Foo <<s>>`, `Foo <<s>> #fff`, `Foo-Bar #fff`, `foo.bar #fff`, `"A B" #fff`, `foo #fff`, `1x #fff` | an actor; `<<s>>` shows `«s»` above, a tag adds nothing visible, `#colour` fills the head (`bare-two-tags` fill `#F1F1F1`: tags only) |
+| `Foo` (name alone), `Foo Bar`, `Foo #fff $t` (a colour then a tag), `Foo #fff text`, `Foo # fff`, `Foo #ff` | error. `Foo` and `Foo Bar` and the three trailing forms: `Syntax Error? (Assumed diagram type: sequence)`; `Foo #ff`: `No such color (Assumed diagram type: component)` |
+| `Foo #fff` after `class X` | `Syntax Error? (Assumed diagram type: class)` (the block is already a class diagram) |
+| `Foo` after an element in a description block (`bare-repeated`, `bare-after-usecase-plain`) | `Syntax error: Foo (Assumed diagram type: component)`, at the bare line |
+| `Foo #fff` after `usecase U` | an actor next to the use case |
+
+So: a bare name needs at least a colour, a `$tag` or a `<<stereotype>>` to be an element; the order **stereotype, then tag, then colour** is the one accepted (`$t #fff` yes, `#fff $t` no). The same line with the keyword (`actor Foo #fff`) draws the identical image (`actor-equivalent`).
+Corpus: the files that use `!$var` colours with bare names (`variables-as-in-case`) resolve the variable first, then read the line this way.
+**Our need:** the description parser reads a keyword-less single-name line with decorations as `actor`; otherwise the usual unknown-line error. 0 files gained directly (feature case).
+
+### 16.2 Rule B2 (pinned for the 37 words probed): ArchiMate relation arrow words
+
+The library's `Rel_` macros write the link as `$source $direction $target : "$label"` with an arrow assembled from `-`, `.`, `~`, `@`, `>`, `>>`, `|>`, `\\` and a direction word between the body halves. The oracle reads them as ordinary description arrows (probe `PRE-11-archimate-arrow-words`, 37 blocks,
+`index.txt` maps block to word; every measurement below is from the stored SVG):
+
+| Part | Rendering |
+|---|---|
+| body `-` / `--` | solid line, no dash |
+| body `.` / `..` | dashed `stroke-dasharray:7,7` |
+| body containing `~` (`~`, `~~`, `~->`, `<-~`, `-~`, `~UP->`, `<~LEFT~>`) | dotted `stroke-dasharray:1,3`; a single `~` is enough |
+| head `>` (`-->`, `..>`, `~->`, `~~>`) | the usual filled arrow: a **5-point polygon**, fill `#181818` |
+| head `>>` (`-->>`, `..>>`, `~~>>`, `->>`, `-RIGHT->>`) | a **small filled triangle**: 4 points, base 6, height 8 (`20.5,102.9 23.5,94.9 17.5,94.9`) |
+| head `|>` (`--|>`, `~~|>`, `~DOWN~|>`, `-RIGHT-|>`) | a **hollow triangle**: 4 points, `fill="none"` (`~~|>` base 12, height 18) |
+| tail `<` or `<<` (`<-~`, `<<--`, `<~~>`) | the same shapes at the source end (`<<--`: small filled triangle at the tail; `<~~>`: an arrow at each end) |
+| `@` at a tail or head (`@--`, `@-->`, `@-->>`, `@->>`) | a **filled circle**, `rx = ry = 6`, fill `#181818`, at that end; combines with any other end |
+| `\\` (two backslashes: `--\\`, `-UP-\\`, `..\\`) | **no end decoration** (the word is accepted and draws a plain line of the body's style); `<--\\` draws only the tail arrow |
+| `\` (one backslash, `--\`) | `Syntax Error? (Assumed diagram type: component)` at the link line |
+| direction word (`-UP->`, `~DOWN~|>`, `-RIGHT-\\`, `.UP.>>`) | between the two halves of the body: the direction hint as in 7.1; the rest of the word is read as above |
+
+Status: **pinned** for the 37 words (and so for every arrow the bundled `Archimate.puml` writes: `-->>`, `@-->>`, `--\\`, `~~|>`); combinations beyond the index (`@~->>`, `|>` with `@`) not probed. 0 corpus files gained: the two corpus ArchiMate files already pass; needed for the feature case and for the
+arrow parser, which must accept `\\` as a decoration-less end and reject a single `\`.

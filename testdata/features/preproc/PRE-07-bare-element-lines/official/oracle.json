@@ -1,0 +1,142 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c5573ab1b37740e345dc5cc298b88dd51ad91f2f9502408cf17c8dce4871d43a",
+  "expanded_sha256": "290209448a8d9c0ec66453abd2baf7b7d9ab0f7cb958d6dcd0b6b37603319958",
+  "status": "error",
+  "images": [
+    {
+      "name": "actor-equivalent.svg",
+      "bytes": 1103,
+      "sha256": "62e014a03996831ded4c6723823033acfd2d2b7ba848d2d0558c7de7b9580357"
+    },
+    {
+      "name": "bare-after-usecase.svg",
+      "bytes": 1103,
+      "sha256": "3a8211856a505954526940f369ae7d27520f5ad9d4fdb030145eed8a6f947f51"
+    },
+    {
+      "name": "bare-colour-line.svg",
+      "bytes": 821,
+      "sha256": "eb3616e8d1df2b2afe2b8efe9480c157e5df464b724a687be4bdb2d20d1a8bbf"
+    },
+    {
+      "name": "bare-colour.svg",
+      "bytes": 826,
+      "sha256": "d5553623715a0ab78a017b6828eb9670890de7d99a982e68dce3ffd31da01f91"
+    },
+    {
+      "name": "bare-digit.svg",
+      "bytes": 825,
+      "sha256": "bd289dff0c89318d171968b98524e0723aa95c12019ceb75d8d489660ca0ceda"
+    },
+    {
+      "name": "bare-dot.svg",
+      "bytes": 2776,
+      "sha256": "e868892c80b3f2e7f913c34a5477568e7b77392760a52db4830f48cc8df3a333"
+    },
+    {
+      "name": "bare-hyphen.svg",
+      "bytes": 2766,
+      "sha256": "a71fd4ea9e8609650b0c123b79b45b7baacd61a567c5e89afa5f82dd5843a45a"
+    },
+    {
+      "name": "bare-lower.svg",
+      "bytes": 827,
+      "sha256": "3e464a26cd2b4801f05d63517e4746111c29017f08fd002b60d992e5159b6edf"
+    },
+    {
+      "name": "bare-quoted.svg",
+      "bytes": 827,
+      "sha256": "14bc37c0f3bdee96f75b5f1281c16b74faf9a2b792353034a0e57cd411c93893"
+    },
+    {
+      "name": "bare-stereotype-colour.svg",
+      "bytes": 952,
+      "sha256": "2c6e41eab32b281353a416c03486a3cf9687bda4a9248bafef7ef3d2d404c359"
+    },
+    {
+      "name": "bare-stereotype.svg",
+      "bytes": 955,
+      "sha256": "f5204d08f7cd799aa294af468150917d26553b01b8647ddc7b8b08a6e3360008"
+    },
+    {
+      "name": "bare-tag-then-colour.svg",
+      "bytes": 827,
+      "sha256": "62929b890004f54cd30f6aaeb27d7757d0175467136552df254da6fd6edcdf52"
+    },
+    {
+      "name": "bare-tag.svg",
+      "bytes": 830,
+      "sha256": "f0856a30f055768ead4aae071fb9b329fc0a3e0d6498e34498dee5e4128023ca"
+    },
+    {
+      "name": "bare-then-link.svg",
+      "bytes": 1640,
+      "sha256": "fc6916eb4cfc551862e3b7babbb82f166623a5fc9d5063285227c56f62ab5ef4"
+    },
+    {
+      "name": "bare-two-nodes.svg",
+      "bytes": 1261,
+      "sha256": "4466cb786f923ac3ff5b165badeb4973d30b50180e25320ba512215b9ed824f0"
+    },
+    {
+      "name": "bare-two-tags.svg",
+      "bytes": 830,
+      "sha256": "1163cbcabbc2fe948707fdc20db48cb559d1f176aea6b4d8c50ff1979c8d83ee"
+    },
+    {
+      "name": "variables-as-in-case.svg",
+      "bytes": 2320,
+      "sha256": "0153f16307042bda9ecd823313277d02d00c15c8edf243f149245c030209b21a"
+    }
+  ],
+  "errors": [
+    {
+      "line": 5,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 8,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 17,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 50,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: class)"
+    },
+    {
+      "line": 53,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 56,
+      "message": "PlantUML: Syntax Error? (Assumed diagram type: sequence)"
+    },
+    {
+      "line": 65,
+      "message": "PlantUML: No such color (Assumed diagram type: component)"
+    },
+    {
+      "line": 69,
+      "message": "PlantUML: Syntax error: Foo (Assumed diagram type: component)"
+    },
+    {
+      "line": 77,
+      "message": "PlantUML: Syntax error: Foo (Assumed diagram type: component)"
+    }
+  ],
+  "seconds": 0.99
+}

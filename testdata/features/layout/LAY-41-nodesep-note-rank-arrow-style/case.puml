@@ -1,0 +1,298 @@
+@startuml nodesep5-tree
+skinparam nodesep 5
+class ROOT
+class N0_xxxxxxxxx
+class N1_xxxx
+class N2_xxxxx
+class N3_xxxxxxxx
+class N4_
+class N5_xxxxxxx
+class N6_xxx
+class N7_
+class N8_xx
+class N9_x
+class N10_xxxxx
+class N11_xxxxxxx
+class N12_xxx
+class N13_xxxxxx
+class N14_xxxxxxxx
+class N15_x
+class N16_xxxxxxxxx
+class N17_xxx
+class N18_
+class N19_xxx
+class N20_xxxxxx
+class N21_xxxx
+class N22_xx
+class N23_xxxxxx
+class N24_xx
+class N25_x
+class N26_xx
+class N27_xxxxxxxxx
+class N28_xxxxxxxxx
+class N29_xxxxxxx
+ROOT --> N0_xxxxxxxxx
+ROOT --> N1_xxxx
+ROOT --> N2_xxxxx
+ROOT --> N3_xxxxxxxx
+ROOT --> N4_
+ROOT --> N5_xxxxxxx
+ROOT --> N6_xxx
+ROOT --> N7_
+ROOT --> N8_xx
+ROOT --> N9_x
+ROOT --> N10_xxxxx
+ROOT --> N11_xxxxxxx
+ROOT --> N12_xxx
+ROOT --> N13_xxxxxx
+ROOT --> N14_xxxxxxxx
+ROOT --> N15_x
+ROOT --> N16_xxxxxxxxx
+ROOT --> N17_xxx
+ROOT --> N18_
+ROOT --> N19_xxx
+ROOT --> N20_xxxxxx
+ROOT --> N21_xxxx
+ROOT --> N22_xx
+ROOT --> N23_xxxxxx
+ROOT --> N24_xx
+ROOT --> N25_x
+ROOT --> N26_xx
+ROOT --> N27_xxxxxxxxx
+ROOT --> N28_xxxxxxxxx
+ROOT --> N29_xxxxxxx
+@enduml
+@startuml nodesep10-tree
+skinparam nodesep 10
+class ROOT
+class N0_xxxxxxxxx
+class N1_xxxx
+class N2_xxxxx
+class N3_xxxxxxxx
+class N4_
+class N5_xxxxxxx
+class N6_xxx
+class N7_
+class N8_xx
+class N9_x
+class N10_xxxxx
+class N11_xxxxxxx
+class N12_xxx
+class N13_xxxxxx
+class N14_xxxxxxxx
+class N15_x
+class N16_xxxxxxxxx
+class N17_xxx
+class N18_
+class N19_xxx
+class N20_xxxxxx
+class N21_xxxx
+class N22_xx
+class N23_xxxxxx
+class N24_xx
+class N25_x
+class N26_xx
+class N27_xxxxxxxxx
+class N28_xxxxxxxxx
+class N29_xxxxxxx
+ROOT --> N0_xxxxxxxxx
+ROOT --> N1_xxxx
+ROOT --> N2_xxxxx
+ROOT --> N3_xxxxxxxx
+ROOT --> N4_
+ROOT --> N5_xxxxxxx
+ROOT --> N6_xxx
+ROOT --> N7_
+ROOT --> N8_xx
+ROOT --> N9_x
+ROOT --> N10_xxxxx
+ROOT --> N11_xxxxxxx
+ROOT --> N12_xxx
+ROOT --> N13_xxxxxx
+ROOT --> N14_xxxxxxxx
+ROOT --> N15_x
+ROOT --> N16_xxxxxxxxx
+ROOT --> N17_xxx
+ROOT --> N18_
+ROOT --> N19_xxx
+ROOT --> N20_xxxxxx
+ROOT --> N21_xxxx
+ROOT --> N22_xx
+ROOT --> N23_xxxxxx
+ROOT --> N24_xx
+ROOT --> N25_x
+ROOT --> N26_xx
+ROOT --> N27_xxxxxxxxx
+ROOT --> N28_xxxxxxxxx
+ROOT --> N29_xxxxxxx
+@enduml
+@startuml nodesep10-mixed
+skinparam nodesep 10
+class ROOT
+class N0_xxxxxxxxx
+class N1_xxxx
+class N2_xxxxx
+class N3_xxxxxxxx
+class N4_
+class N5_xxxxxxx
+class N6_xxx
+class N7_
+class N8_xx
+class N9_x
+class N10_xxxxx
+class N11_xxxxxxx
+class N12_xxx
+class N13_xxxxxx
+class N14_xxxxxxxx
+class N15_x
+class N16_xxxxxxxxx
+class N17_xxx
+class N18_
+class N19_xxx
+class N20_xxxxxx
+class N21_xxxx
+class N22_xx
+class N23_xxxxxx
+class N24_xx
+class N25_x
+class N26_xx
+class N27_xxxxxxxxx
+class N28_xxxxxxxxx
+class N29_xxxxxxx
+ROOT --> N0_xxxxxxxxx
+ROOT --> N1_xxxx
+ROOT --> N2_xxxxx
+ROOT --> N3_xxxxxxxx
+ROOT --> N4_
+ROOT --> N5_xxxxxxx
+ROOT --> N6_xxx
+ROOT --> N7_
+ROOT --> N8_xx
+ROOT --> N9_x
+ROOT --> N10_xxxxx
+ROOT --> N11_xxxxxxx
+ROOT --> N12_xxx
+ROOT --> N13_xxxxxx
+ROOT --> N14_xxxxxxxx
+ROOT --> N15_x
+ROOT --> N16_xxxxxxxxx
+ROOT --> N17_xxx
+ROOT --> N18_
+ROOT --> N19_xxx
+N0_xxxxxxxxx --> N20_xxxxxx
+N1_xxxx --> N21_xxxx
+N2_xxxxx --> N22_xx
+N3_xxxxxxxx --> N23_xxxxxx
+N4_ --> N24_xx
+N5_xxxxxxx --> N25_x
+N6_xxx --> N26_xx
+N7_ --> N27_xxxxxxxxx
+N8_xx --> N28_xxxxxxxxx
+N9_x --> N29_xxxxxxx
+@enduml
+@startuml arrow-plain
+object A
+object B
+object C
+A --> B : one
+A --> C : two
+B --> C
+
+@enduml
+@startuml arrow-fontsize18
+<style>
+arrow {
+FontSize 18
+}
+</style>
+object A
+object B
+object C
+A --> B : one
+A --> C : two
+B --> C
+
+@enduml
+@startuml arrow-padding50
+<style>
+arrow {
+Padding 50
+}
+</style>
+object A
+object B
+object C
+A --> B : one
+A --> C : two
+B --> C
+
+@enduml
+@startuml arrow-margin50
+<style>
+arrow {
+Margin 50
+}
+</style>
+object A
+object B
+object C
+A --> B : one
+A --> C : two
+B --> C
+
+@enduml
+@startuml arrow-all
+<style>
+arrow {
+FontSize 18
+Padding 50
+Margin 50
+}
+</style>
+object A
+object B
+object C
+A --> B : one
+A --> C : two
+B --> C
+
+@enduml
+@startuml ortho-chain
+skinparam linetype ortho
+class A
+class B
+class C
+A --> B
+B --> C
+@enduml
+@startuml default-chain
+class A
+class B
+class C
+A --> B
+B --> C
+@enduml
+@startuml rank-note-tall
+class A
+class B
+A --> B
+note right of A
+  line 1
+  line 2
+  line 3
+end note
+@enduml
+@startuml rank-note-in-cluster
+package P {
+ class A
+ class B
+ A --> B
+ note right of B
+  line 1
+  line 2
+  line 3
+ end note
+}
+class R
+R --> P
+@enduml

@@ -313,3 +313,24 @@ So `vibrant`, `plain` and `toy` take the legend fill **away** (`fill="none"`; th
 Corpus: `hl7-eu/cancer-common` `CancerModel` (`!theme vibrant`): the legend fill is the only T1 difference (official `none`, ours
 `#DDD`). The earlier row of section 10 that blamed `scale N width` and the blank-row NBSP for it is wrong for this file; for
 `2023genderharmony` (`toy`) the causes are in class.md section 15.6 and the scale coupling of graph-layout.md section 18.
+
+## 15. `!theme plain` and the heads of plain actors (THM-12-plain-actor-heads, 2026-12-04; decision [1362](../decisions/1362-spec-round-3b.md))
+
+Probe `THM-12-plain-actor-heads` (15 images, a default-theme control for each). Answers request 9 (`medcomdk/fhir-henvisning-use-cases-claude`, 18 differences of 3.5 to 8.8 px).
+
+**Rule T1 (pinned on the 8 paired images): the margins of section 12 (left/right 20, top 15, row pitch) belong to the participant rectangle; an `actor` head under `plain` is the default head with a small offset.**
+Measured, `plain` against default, same source:
+
+| Diagram | default canvas, head centres | `plain` canvas, head centres |
+|---|---|---|
+| two actors `H -> S` (`two-actors`) | 85 x 221, cx 23.5, 60.5 (step 37) | **87 x 224**, cx **24**, **62** (step 38) |
+| one actor, self message (`actor-only`) | 84 x 234, cx 23.5 | 85 x 237, cx 24 |
+| two participants (`part-only`) | 76 x 131, rect x 10, y 10 | **111 x 144**, rect x **20**, y **15** (margin 20/15, section 12) |
+| actor `H` then participant `S` (`actor-part`) | 79 x 221, S rect 47 | **98 x 224**, S rect 58 (+11) |
+
+So an actor does **not** move by (+10, +5): its first centre is +0.5, the step to the next head +1, the lifelines +0.5 (rect x 20.5 against 20), the head ellipse +1.53 lower (y 88.015 against 86.488) and the canvas +3 taller (237 against 234). The causes are two: the label of a plain diagram carries `font-family="Verdana"`
+(the label of an actor `H` is 0.2 wider, which makes the step +1 and the centre +0.5), and the line height of that font is 1.5 larger. A participant rectangle sitting beside an actor takes the +10 of its own left margin (S at 58 against 47, +11 with the actor's +1).
+A note over an actor keeps the default offset from the lifeline (`plain-note-over-actor`); title above an actor adds the title height in both themes (`*-title-actor`); labels of one and four letters (`*-label-a`, `*-label-abcd`) follow the same offsets.
+
+**Our need:** in a plain diagram, apply the participant margin (20/15, section 12) to participant-style rectangles only, not to the actor figure; measure the actor label in the plain font. Gains: `fhir-henvisning-use-cases-claude` (1 file; its 18 differences are the participant spacing next to plain actors), and possibly the two MII `Workflow_Capability` files (same shape, not run).
+Status: pinned for the offsets above (one font, eight images); partial for other label lengths (the Verdana width is a font measurement, not a rule).

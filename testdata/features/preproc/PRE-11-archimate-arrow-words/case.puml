@@ -1,0 +1,185 @@
+@startuml arrow-00
+rectangle a
+rectangle b
+a --> b : lbl
+@enduml
+@startuml arrow-01
+rectangle a
+rectangle b
+a -->> b : lbl
+@enduml
+@startuml arrow-02
+rectangle a
+rectangle b
+a @-->> b : lbl
+@enduml
+@startuml arrow-03
+rectangle a
+rectangle b
+a --\\ b : lbl
+@enduml
+@startuml arrow-04
+rectangle a
+rectangle b
+a --\ b : lbl
+@enduml
+@startuml arrow-05
+rectangle a
+rectangle b
+a ~~|> b : lbl
+@enduml
+@startuml arrow-06
+rectangle a
+rectangle b
+a ~~ b : lbl
+@enduml
+@startuml arrow-07
+rectangle a
+rectangle b
+a ~-> b : lbl
+@enduml
+@startuml arrow-08
+rectangle a
+rectangle b
+a <-~ b : lbl
+@enduml
+@startuml arrow-09
+rectangle a
+rectangle b
+a <~~> b : lbl
+@enduml
+@startuml arrow-10
+rectangle a
+rectangle b
+a --|> b : lbl
+@enduml
+@startuml arrow-11
+rectangle a
+rectangle b
+a ..> b : lbl
+@enduml
+@startuml arrow-12
+rectangle a
+rectangle b
+a ..>> b : lbl
+@enduml
+@startuml arrow-13
+rectangle a
+rectangle b
+a .UP.>> b : lbl
+@enduml
+@startuml arrow-14
+rectangle a
+rectangle b
+a ~UP-> b : lbl
+@enduml
+@startuml arrow-15
+rectangle a
+rectangle b
+a ~DOWN~|> b : lbl
+@enduml
+@startuml arrow-16
+rectangle a
+rectangle b
+a -UP-\\ b : lbl
+@enduml
+@startuml arrow-17
+rectangle a
+rectangle b
+a @-UP->> b : lbl
+@enduml
+@startuml arrow-18
+rectangle a
+rectangle b
+a <-UP~ b : lbl
+@enduml
+@startuml arrow-19
+rectangle a
+rectangle b
+a <~LEFT~> b : lbl
+@enduml
+@startuml arrow-20
+rectangle a
+rectangle b
+a ~LEFT~ b : lbl
+@enduml
+@startuml arrow-21
+rectangle a
+rectangle b
+a -RIGHT-\\ b : lbl
+@enduml
+@startuml arrow-22
+rectangle a
+rectangle b
+a @-RIGHT->> b : lbl
+@enduml
+@startuml arrow-23
+rectangle a
+rectangle b
+a -RIGHT->> b : lbl
+@enduml
+@startuml arrow-24
+rectangle a
+rectangle b
+a <-RIGHT~ b : lbl
+@enduml
+@startuml arrow-25
+rectangle a
+rectangle b
+a -RIGHT-|> b : lbl
+@enduml
+@startuml arrow-26
+rectangle a
+rectangle b
+a @->> b : lbl
+@enduml
+@startuml arrow-27
+rectangle a
+rectangle b
+a @-- b : lbl
+@enduml
+@startuml arrow-28
+rectangle a
+rectangle b
+a @--> b : lbl
+@enduml
+@startuml arrow-29
+rectangle a
+rectangle b
+a <<-- b : lbl
+@enduml
+@startuml arrow-30
+rectangle a
+rectangle b
+a ~~> b : lbl
+@enduml
+@startuml arrow-31
+rectangle a
+rectangle b
+a ~~>> b : lbl
+@enduml
+@startuml arrow-32
+rectangle a
+rectangle b
+a ..\\ b : lbl
+@enduml
+@startuml arrow-33
+rectangle a
+rectangle b
+a ->> b : lbl
+@enduml
+@startuml arrow-34
+rectangle a
+rectangle b
+a ~ b : lbl
+@enduml
+@startuml arrow-35
+rectangle a
+rectangle b
+a -~ b : lbl
+@enduml
+@startuml arrow-36
+rectangle a
+rectangle b
+a <--\\ b : lbl
+@enduml

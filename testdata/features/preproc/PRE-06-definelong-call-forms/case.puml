@@ -1,0 +1,76 @@
+@startuml definelong-bare-call
+!definelong BANNER
+A -> B
+!enddefinelong
+BANNER
+@enduml
+@startuml definelong-paren-call
+!definelong BANNER()
+title Banner
+!enddefinelong
+BANNER()
+A -> B
+@enduml
+@startuml definelong-noparen-defined-paren-called
+!definelong BANNER
+title T1
+!enddefinelong
+A -> B
+BANNER()
+@enduml
+@startuml definelong-arity
+!definelong BANNER
+A -> B
+!enddefinelong
+BANNER(1)
+@enduml
+@startuml definelong-arg
+!definelong CALL(x)
+A -> x
+!enddefinelong
+CALL(C)
+@enduml
+@startuml definelong-in-text
+!definelong BANNER
+A -> B
+!enddefinelong
+X -> Y : BANNER and BANNER() ok
+@enduml
+@startuml definelong-bare-word-in-message
+!definelong BANNER
+A -> B
+!enddefinelong
+X -> Y : BANNER
+@enduml
+@startuml define-object-like
+!define BANNER title Banner
+BANNER
+A -> B
+@enduml
+@startuml define-paren-bare-call
+!define B2() A -> B
+B2
+@enduml
+@startuml define-paren-call
+!define B2() title T2
+A -> B
+B2()
+@enduml
+@startuml define-arg-call
+!define B2(x) A -> x
+B2(C)
+@enduml
+@startuml define-arg-space-call
+!define B2(x) A -> x
+B2 (D)
+@enduml
+@startuml define-const-paren
+!define V value
+X -> Y : V() V
+@enduml
+@startuml define-bare-then-two
+!definelong BANNER
+A -> B
+!enddefinelong
+BANNER BANNER
+@enduml

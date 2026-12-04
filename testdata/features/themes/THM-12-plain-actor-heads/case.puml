@@ -1,0 +1,89 @@
+@startuml plain-actor-part
+!theme plain
+actor H
+participant S
+H -> S : a
+@enduml
+@startuml plain-actor-only
+!theme plain
+actor H
+H -> H : a
+@enduml
+@startuml plain-part-only
+!theme plain
+participant H
+participant S
+H -> S : a
+@enduml
+@startuml plain-two-actors
+!theme plain
+actor H
+actor S
+H -> S : a
+@enduml
+@startuml default-actor-part
+actor H
+participant S
+H -> S : a
+@enduml
+@startuml default-actor-only
+actor H
+H -> H : a
+@enduml
+@startuml default-part-only
+participant H
+participant S
+H -> S : a
+@enduml
+@startuml default-two-actors
+actor H
+actor S
+H -> S : a
+@enduml
+@startuml plain-title-actor
+!theme plain
+title Hello world
+actor H
+participant S
+H -> S : a
+@enduml
+@startuml default-title-actor
+title Hello world
+actor H
+participant S
+H -> S : a
+@enduml
+@startuml plain-note-over-actor
+!theme plain
+actor H
+participant S
+H -> S : a
+note over H
+  **1.2** Tilknytte dokumentation
+  DiagnosticReport / Media /
+  DocumentReference -> ServiceRequest
+end note
+S -> H : b
+@enduml
+@startuml plain-label-a
+!theme plain
+participant H
+participant S
+H -> S : a
+@enduml
+@startuml plain-label-abcd
+!theme plain
+participant H
+participant S
+H -> S : abcd
+@enduml
+@startuml default-label-a
+participant H
+participant S
+H -> S : a
+@enduml
+@startuml default-label-abcd
+participant H
+participant S
+H -> S : abcd
+@enduml

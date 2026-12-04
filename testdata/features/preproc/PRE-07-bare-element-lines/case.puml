@@ -1,0 +1,92 @@
+@startuml bare-colour
+Foo #fff
+@enduml
+@startuml bare-plain
+Foo
+@enduml
+@startuml bare-two-words
+Foo Bar
+@enduml
+@startuml bare-tag
+Foo $undefined
+@enduml
+@startuml bare-two-tags
+Foo $a $b
+@enduml
+@startuml bare-colour-then-tag
+Foo #fff $t
+@enduml
+@startuml bare-tag-then-colour
+Foo $t #fff
+@enduml
+@startuml bare-stereotype-colour
+Foo <<s>> #fff
+@enduml
+@startuml bare-stereotype
+Foo <<s>>
+@enduml
+@startuml bare-hyphen
+Foo-Bar #fff
+@enduml
+@startuml bare-dot
+foo.bar #fff
+@enduml
+@startuml bare-quoted
+"A B" #fff
+@enduml
+@startuml bare-colour-line
+Foo #red;line:blue
+@enduml
+@startuml bare-two-nodes
+Foo #fff
+Bar #ccc
+@enduml
+@startuml bare-then-link
+Foo #fff
+Foo -> Bar
+@enduml
+@startuml bare-after-class
+class X
+Foo #fff
+@enduml
+@startuml bare-trailing-text
+Foo #fff text
+@enduml
+@startuml bare-space-hash
+Foo # fff
+@enduml
+@startuml bare-lower
+foo #fff
+@enduml
+@startuml bare-digit
+1x #fff
+@enduml
+@startuml bare-bad-colour
+Foo #ff
+@enduml
+@startuml bare-repeated
+Foo #fff
+Foo
+@enduml
+@startuml bare-after-usecase
+usecase U
+Foo #fff
+@enduml
+@startuml bare-after-usecase-plain
+usecase U
+Foo
+@enduml
+@startuml actor-equivalent
+usecase U
+actor Foo #fff
+@enduml
+@startuml variables-as-in-case
+!$white = "#fff"
+!$alias = $white
+!$grey ?= "#ccc"
+!$grey ?= "#000"
+BackgroundColor $white
+FontColor $alias
+BorderColor $grey
+BoxColor $undefined
+@enduml

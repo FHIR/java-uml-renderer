@@ -407,3 +407,24 @@ PRE-11 material: `-material-corpus-form`, `-material-stereotype-shown`, `-materi
   the layout of 5.2 (left-aligned block, first label line one space in) and keeps the diagram a `DESCRIPTION`; a `[ ... ]` body gives the same
   box but the oracle then calls the diagram `CLASS` (description.md, decision 0800).
 - The icon is an `<image>` with an svg data URI, in the colour of the call; the fuzz invariants accept that one `<image>` form only.
+
+## 12. Call forms of `!define` and `!definelong` (spec session 3B, PRE-06-definelong-call-forms, 2026-12-04; decision [1362](../decisions/1362-spec-round-3b.md))
+
+Probe `PRE-06-definelong-call-forms` (16 blocks, 9 images, 5 errors). The first error of `PRE-06-define` in the older case is line 12 for the oracle and 13 for ours: the cause is the rule below, not a line-numbering difference.
+
+**Rule P1 (pinned): a macro defined without parameters, by `!definelong NAME` or `!define NAME()` is called as `NAME()` only**, not bare.
+| Block | Result |
+|---|---|
+| `!definelong BANNER ... !enddefinelong` then a line `BANNER` | `Syntax Error? (Assumed diagram type: sequence)` **at the call line** (5): the bare word is not expanded |
+| `!definelong BANNER()` then `BANNER()` | expands (title) |
+| `!definelong BANNER` (no parens) then `BANNER()` | expands: the definition with or without parens is called with parens (`definelong-noparen-defined-paren-called`: title `T1`) |
+| `BANNER(1)` on a zero-parameter definition | `Function not found BANNER` at the call line (25) |
+| `!define B2() A -> B` then `B2` | `Syntax Error?` at the call line (52); `B2()` expands |
+| `!define B2(x) A -> x` then `B2(C)` | expands; `B2 (D)` (space before the paren) is a `Syntax Error?` at that line (65) |
+| `!define BANNER title Banner` (object-like) then `BANNER` | expands: an object-like macro is called by its bare name |
+| inside a message text `X -> Y : BANNER and BANNER() ok` | the bare word stays, `BANNER()` expands (`BANNER and A -> B ok`) |
+| `BANNER BANNER` | `Syntax Error?` (neither expands) |
+| `!define V value` then `X -> Y : V() V` | `V()` stays literal (`value()`), `V` expands: an object-like macro has no call form |
+
+So the two kinds are disjoint: **object-like** (`!define NAME text`) is expanded by the bare name and never by `NAME()`; **function-like** (`!define NAME(...)` including empty, and `!definelong NAME` with or without parens) only by `NAME(args)` with the exact arity, no space before the paren.
+**Our need:** the preprocessor's call lookup distinguishes the two kinds; `!definelong NAME` without parens is function-like with zero parameters. The line-number difference in `PRE-06-define` follows (ours expanded a bare call).
