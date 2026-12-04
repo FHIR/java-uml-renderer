@@ -1735,10 +1735,10 @@ final class SequenceLayout {
       directBar = false; // a bar opened before the frame does not widen it (decision 0100)
     }
     if (direct != Integer.MAX_VALUE) {
-      // a divider inside the frame makes the frame start 16 left of the head, not of the lifeline (decision 0100)
-      minX[direct] = hasDivider(f)
-          ? Math.max(minX[direct], 13 + 16 + extra + out.heads.get(direct).width / 2)
-          : Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
+      // a frame that reaches a divider is anchored at the first lane instead (decision 1344, solveAndPlace)
+      if (dividerReach(f) < 0) {
+        minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
+      }
     }
     for (Placed.Frame c : f.children) {
       collectTerms(c, extra + 19);
@@ -1886,6 +1886,17 @@ final class SequenceLayout {
     for (int i = 0; i + 1 < n; i++) {
       gap[i] = out.heads.get(i).width / 2 + out.heads.get(i + 1).width / 2 + 10;
     }
+    dividerDepth = -1;
+    for (Placed.Frame f : out.frames) {
+      if (f.parent == null) {
+        dividerDepth = Math.max(dividerDepth, dividerReach(f));
+      }
+    }
+    if (n > 0 && dividerDepth >= 0 && parts.get(0).boxIndex() < 0) {
+      // the outermost divider frame is at x = 13 and 16 left of the first head, 19 more per nesting level between it and
+      // the frame that holds the divider (spec sequence 20.1)
+      minX[0] = Math.max(minX[0], 13 + 16 + 19 * dividerDepth + out.heads.get(0).width / 2);
+    }
     boxPadding(gap);
     // adjacent constraints first, then wider spans
     // a note right of the right-most participant a frame touches keeps the next lifeline outside the frame, which
@@ -1927,7 +1938,15 @@ final class SequenceLayout {
         // corpus davinci-epdx burdenReduction)
         if (last == ns.i1 && last + 1 < n) {
           double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
-          cs.add(new Constraint(ns.i1, last + 1, start + ns.w + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2));
+          // a box that starts at the next lane keeps its title surplus on that side of the head (decision 1344)
+          double nextExtra = 0;
+          for (int bj = 0; bj < boxExtra.length; bj++) {
+            if (firstOfBox(bj) == last + 1) {
+              nextExtra = Math.max(nextExtra, boxExtra[bj]);
+            }
+          }
+          cs.add(new Constraint(ns.i1, last + 1,
+              start + ns.w + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2 + 2 * boxPad + nextExtra / 2));
         }
       }
     }
@@ -2140,7 +2159,7 @@ final class SequenceLayout {
    * Boxes keep their heads at the natural spacing, centre them in a box wider than the heads (a long title), start
    * no further left than x = 16 and sit 16 before the next head or 12 before the next box (evidence: SEQ-27 probes).
    */
-  private static final double BOX_PAD_BEFORE = 2;
+  private static final double BOX_PAD_BEFORE = 1;
 
   /** Whether a note left of the lifeline directly follows the message inside its frame (corpus pharm-supply usecase1). */
   private static boolean noteFollows(Placed.Message m) {
@@ -2161,6 +2180,18 @@ final class SequenceLayout {
 
   /** How far a box extends right of a note beside its last lanes. */
   private static final double BOX_NOTE_RIGHT = 9.75;
+
+  /** The first participant index inside box {@code bi} or one of its inner boxes, or -1. */
+  private int firstOfBox(int bi) {
+    for (int i = 0; i < n; i++) {
+      for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = d.boxes().get(cur).parent()) {
+        if (cur == bi) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
 
   /** The last participant index inside box {@code bi} or one of its inner boxes. */
   private int lastOfBox(int bi) {
@@ -2221,7 +2252,9 @@ final class SequenceLayout {
           }
         }
       }
-      minX[first] = Math.max(minX[first], 20 + boxPad + extra / 2 + out.heads.get(first).width / 2);
+      // a first box inside a divider frame starts 22 right of the frame (spec sequence 20.1): 19 more than alone
+      double shift = first == 0 && dividerDepth >= 0 ? 19 + 19 * dividerDepth : 0;
+      minX[first] = Math.max(minX[first], 20 + shift + boxPad + extra / 2 + out.heads.get(first).width / 2);
     }
   }
 
@@ -2387,6 +2420,41 @@ final class SequenceLayout {
     }
   }
 
+  /** A box's width: its heads plus 8, or its title when that is wider (decisions 1323, 1335). */
+  private double boxWidth(int bi, int first, int last) {
+    Box b = d.boxes().get(bi);
+    Placed.Head h1 = out.heads.get(first);
+    Placed.Head h2 = out.heads.get(last);
+    double span = h2.left + h2.width - h1.left + 8;
+    double w = span;
+    if (b.title() != null && !b.title().isBlank()) {
+      TextLayout tl = tx.label(b.title(), boxFont, Align.LEFT, 0);
+      w = Math.max(span, tl.width() + 14 + 10 * (last - first + 1) + 2 * pad);
+      // the title's surplus is measured once on the heads at their natural spacing and kept around the heads as the
+      // messages spread them (decisions 1323, 1335; SEQ-27-box-lane-extent g to j); an outer box likewise keeps it
+      // around the inner boxes
+      w = Math.max(w, span + boxExtra[bi]);
+    }
+    return w;
+  }
+
+  /** The left edge a box has before a note pulls it further left. */
+  private double boxLeft(int bi) {
+    int first = Integer.MAX_VALUE;
+    int last = -1;
+    for (int i = 0; i < n; i++) {
+      for (int cur = parts.get(i).boxIndex(); cur >= 0; cur = d.boxes().get(cur).parent()) {
+        if (cur == bi) {
+          first = Math.min(first, i);
+          last = Math.max(last, i);
+        }
+      }
+    }
+    Placed.Head h1 = out.heads.get(first);
+    double span = out.heads.get(last).left + out.heads.get(last).width - h1.left + 8;
+    return h1.left - 4 - (boxWidth(bi, first, last) - span) / 2;
+  }
+
   private void placeBoxes() {
     List<Box> boxes = d.boxes();
     for (int bi = 0; bi < boxes.size(); bi++) {
@@ -2412,17 +2480,9 @@ final class SequenceLayout {
       Placed.Head h2 = out.heads.get(last);
       bf.first = first;
       bf.last = last;
-      int nIn = last - first + 1;
       TextLayout tl = b.title() == null || b.title().isBlank() ? null : tx.label(b.title(), boxFont, Align.LEFT, 0);
       double span = h2.left + h2.width - h1.left + 8;
-      double w = span;
-      if (tl != null) {
-        w = Math.max(span, tl.width() + 14 + 10 * nIn + 2 * pad);
-        // the title's surplus is measured once on the heads at their natural spacing and kept around the heads as the
-        // messages spread them (decisions 1323, 1335; SEQ-27-box-lane-extent g to j); an outer box likewise keeps it
-        // around the inner boxes
-        w = Math.max(w, span + boxExtra[bi]);
-      }
+      double w = boxWidth(bi, first, last);
       bf.x1 = h1.left - 4 - (w - span) / 2;
       bf.x2 = bf.x1 + w;
       bf.x2Heads = bf.x2;
@@ -2531,6 +2591,44 @@ final class SequenceLayout {
     return false;
   }
 
+  /**
+   * How many frame levels below {@code f} (0 for {@code f} itself) the deepest frame holding a divider lies, or -1 when
+   * neither {@code f} nor a frame inside it holds one (decision 1344, spec sequence 20.1).
+   */
+  private int dividerReach(Placed.Frame f) {
+    Integer known = reachCache.get(f);
+    if (known != null) {
+      return known;
+    }
+    int best = hasDivider(f) ? 0 : -1;
+    for (Placed.Frame c : f.children) {
+      int r = dividerReach(c);
+      if (r >= 0) {
+        best = Math.max(best, r + 1);
+      }
+    }
+    reachCache.put(f, best);
+    return best;
+  }
+
+  private final Map<Placed.Frame, Integer> reachCache = new java.util.IdentityHashMap<>();
+
+  /** The deepest nesting of a divider frame in the diagram (0 when only an outermost frame holds one), or -1. */
+  private int dividerDepth = -1;
+
+  /** The left edge a divider frame level 0 would have: the first lane's frame, or 22 (and the padding) left of its box. */
+  private double dividerAnchor() {
+    Placed.Head h0 = out.heads.get(0);
+    int bi = parts.get(0).boxIndex();
+    if (bi < 0) {
+      return h0.left - 16;
+    }
+    while (d.boxes().get(bi).parent() >= 0) {
+      bi = d.boxes().get(bi).parent();
+    }
+    return boxLeft(bi) - 22 - boxPad;
+  }
+
   /** How far a frame extends beyond a delay text that is wider than the frame would be. */
   private static final double DELAY_FRAME_PAD = 19.48;
 
@@ -2603,21 +2701,12 @@ final class SequenceLayout {
         any = true;
       }
     }
-    if (any && hasDivider(f)) {
-      int lo = Integer.MAX_VALUE;
-      for (Object o : f.contents) {
-        if (o instanceof Placed.Message m) {
-          for (int i : new int[] {m.fromIndex, m.toIndex}) {
-            if (i >= 0) {
-              lo = Math.min(lo, i);
-            }
-          }
-        }
-      }
-      if (lo != Integer.MAX_VALUE) {
-        Placed.Head h = out.heads.get(lo);
-        leftTerm = h.x - h.width / 2 - 16;
-      }
+    int reach = dividerReach(f);
+    if (reach >= 0) {
+      // a frame that holds a divider, or holds a frame that does, starts at the first lane of the diagram, not at its
+      // own lanes; each level between it and the divider frame sits 19 further left (spec sequence 20.1)
+      leftTerm = dividerAnchor() - 19 * reach;
+      any = true;
     }
     for (Placed.Frame c : f.children) {
       leftTerm = Math.min(leftTerm, c.x1 - 19);
@@ -2645,6 +2734,12 @@ final class SequenceLayout {
     }
     f.x1 = leftTerm;
     f.x2 = Math.max(rightTerm, f.x1 + f.tabWidth + 16);
+    for (Object o : f.contents) {
+      if (o instanceof Placed.Divider dv && dv.text != null) {
+        // a divider text wider than the frame widens it: 31 left of the text box and 25 right of it (spec sequence 20.1)
+        f.x2 = Math.max(f.x2, f.x1 + dv.boxWidth + 56);
+      }
+    }
     if (f.label != null) {
       f.x2 = Math.max(f.x2, f.x1 + f.tabWidth + 15 + f.label.layout().width() + 16);
     }
