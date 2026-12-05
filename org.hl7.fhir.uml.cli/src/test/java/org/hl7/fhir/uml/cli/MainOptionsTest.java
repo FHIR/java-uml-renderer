@@ -95,18 +95,36 @@ class MainOptionsTest {
     return Files.readAllBytes(out.resolve(file.replaceFirst("\\.[^.]*$", "") + ".svg"));
   }
 
+  /** The request the CLI builds for one file with these arguments after {@code render}. */
+  private static RenderRequest parsedRequest(String... args) {
+    String[] all = new String[args.length + 1];
+    all[0] = "render";
+    System.arraycopy(args, 0, all, 1, args.length);
+    Main.Parsed parsed = Main.parseRender(all);
+    assertNull(parsed.error());
+    return parsed.settings().request("text", "name.puml");
+  }
+
   @Test
   void withoutOptionsTheRequestIsTheLibraryDefault(@TempDir Path dir) throws IOException {
     byte[] cli = renderWith(dir, "heavy.puml", TEXT_HEAVY);
     assertArrayEquals(library(TEXT_HEAVY, RenderRequest.of(TEXT_HEAVY).sourceName("heavy.puml")), cli);
+    RenderRequest request = parsedRequest("x.puml", "-o", "out");
+    assertFalse(request.builtInFontMetrics());
+    assertNull(request.limits());
+    assertNull(request.clock());
+    assertNull(request.includeResolver());
   }
 
   @Test
   void builtInFontMetricsMeasuresWithTheBundledTables(@TempDir Path dir) throws IOException {
+    assertTrue(parsedRequest("--built-in-font-metrics", "x.puml").builtInFontMetrics());
+    assertTrue(parsedRequest("x.puml", "--built-in-font-metrics").builtInFontMetrics());
+    // the bytes are the library's built-in request; whether they differ from the JDK measurement depends on the
+    // host's fonts (a JDK whose SansSerif is DejaVu 2.37 measures like the tables), so that is not asserted
     byte[] cli = renderWith(dir, "heavy.puml", TEXT_HEAVY, "--built-in-font-metrics");
     RenderRequest request = RenderRequest.of(TEXT_HEAVY).sourceName("heavy.puml");
     assertArrayEquals(library(TEXT_HEAVY, request.builtInFontMetrics(true)), cli);
-    assertFalse(Arrays.equals(library(TEXT_HEAVY, request), cli), "the JDK measurement gives other bytes");
   }
 
   @Test
@@ -121,6 +139,53 @@ class MainOptionsTest {
     assertArrayEquals(first, renderWith(dir, "dated.puml", DATED, "--clock", "2026-01-02T04:04:05+01:00"));
     byte[] later = renderWith(dir, "dated.puml", DATED, "--clock", "2027-06-30T23:59:59Z");
     assertTrue(new String(later, StandardCharsets.UTF_8).contains("Generated 2027-06-30 23:59:59"));
+    assertEquals(fixed, parsedRequest("--clock", "2026-01-02T03:04:05Z", "x.puml").clock());
+  }
+
+  @Test
+  void theClockAcceptsTheYears1583To9999(@TempDir Path dir) throws IOException {
+    byte[] first = renderWith(dir, "dated.puml", DATED, "--clock", "1583-01-01T00:00:00Z");
+    assertTrue(new String(first, StandardCharsets.UTF_8).contains("Generated 1583-01-01 00:00:00"));
+    byte[] last = renderWith(dir, "dated.puml", DATED, "--clock", "9999-12-31T23:59:59.999999999Z");
+    assertTrue(new String(last, StandardCharsets.UTF_8).contains("Generated 9999-12-31 23:59:59"));
+    Path src = dir.resolve("dated.puml");
+    // before 1583 the formatter's calendar is Julian (0001-01-01 would print 0001-01-03); past 9999 the years
+    // grow a digit, and far past it the formatter leaves the call as text
+    for (String bad : List.of("1582-12-31T23:59:59.999999999Z", "0001-01-01T00:00:00Z", "+10000-01-01T00:00:00Z",
+        "+300000000-01-01T00:00:00Z", "-000001-01-01T00:00:00Z")) {
+      Path out = dir.resolve("refused");
+      Outcome r = run("render", src.toString(), "--clock", bad, "-o", out.toString());
+      assertEquals(2, r.status(), bad);
+      assertEquals("--clock needs an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z, not '"
+          + bad + "'" + System.lineSeparator(), r.err());
+      assertFalse(Files.exists(out), bad);
+    }
+  }
+
+  @Test
+  void jsonAndYamlBlocksDrawOverTheElementLimitAndTheLayoutBudget(@TempDir Path dir) throws IOException {
+    // pinned library behaviour that the user guide and the usage describe: these limits do not fail data blocks
+    String json = "@startjson\n{\"a\": 1, \"b\": [1, 2, 3]}\n@endjson\n";
+    String yaml = "@startyaml\na: 1\nb:\n  - 1\n  - 2\n@endyaml\n";
+    // the drawn text keeps its spaces as U+00A0
+    String overJson = new String(renderWith(dir, "j.puml", json, "--max-elements", "1"), StandardCharsets.UTF_8)
+        .replace('\u00A0', ' ');
+    assertTrue(overJson.contains("Your data does not sound like JSON data"), overJson);
+    String overYaml = new String(renderWith(dir, "y.puml", yaml, "--max-elements", "1"), StandardCharsets.UTF_8)
+        .replace('\u00A0', ' ');
+    assertTrue(overYaml.contains("Your data does not sound like YAML data"), overYaml);
+    String timed = new String(renderWith(dir, "j.puml", json, "--layout-budget", "PT0.000000001S"),
+        StandardCharsets.UTF_8).replace('\u00A0', ' ');
+    assertFalse(timed.contains("does not sound like"), timed);
+  }
+
+  @Test
+  void aLayoutBudgetPastTheLibraryCapStillRenders(@TempDir Path dir) throws IOException {
+    for (String source : List.of("@startuml\nA -> B\n@enduml\n", "@startuml\nclass A\nclass B\nA --> B\n@enduml\n",
+        "@startuml\nstart\n:a;\nstop\n@enduml\n", "@startmindmap\n* a\n** b\n@endmindmap\n",
+        "@startjson\n{\"a\": 1}\n@endjson\n")) {
+      assertTrue(renderWith(dir, "d.puml", source, "--layout-budget", "1000000000000000000ms").length > 0, source);
+    }
   }
 
   /** One case per limit option: the option, a low value, a source within the defaults, and the error it gives. */
@@ -192,13 +257,24 @@ class MainOptionsTest {
     assertEquals(Duration.ofMinutes(2), Main.parseDuration("2m"));
     assertEquals(Duration.ofSeconds(90), Main.parseDuration("PT1M30S"));
     assertEquals(Duration.ofSeconds(90), Main.parseDuration("pt1m30s"));
-    for (String bad : List.of("", "10", "0s", "0ms", "PT0S", "PT-1S", "-PT1S", "1h", "1.5s", "s", "P", "Px",
-        "999999999999999999m", "10 s", " 10s")) {
+    assertEquals(Duration.ofSeconds(10), Main.parseDuration("0010s"));
+    assertEquals(Duration.ofSeconds(1), Main.parseDuration("+PT1S"));
+    assertEquals(Duration.ofSeconds(1), Main.parseDuration("-PT-1S"), "the parsed value is what must be positive");
+    assertEquals(Duration.ofMillis(1_000_000_000_000_000_000L), Main.parseDuration("1000000000000000000ms"));
+    assertEquals(Duration.ofSeconds(Long.MAX_VALUE), Main.parseDuration("9223372036854775807s"));
+    assertEquals(Duration.ofSeconds(Long.MAX_VALUE), Main.parseDuration("0009223372036854775807s"));
+    assertEquals(Duration.ofMinutes(Long.MAX_VALUE / 60), Main.parseDuration("153722867280912930m"));
+    for (String bad : List.of("", "10", "0s", "0000ms", "PT0S", "PT-1S", "-PT1S", "1h", "1.5s", "s", "ms", "P", "Px",
+        "+10s", "10 s", " 10s", "9223372036854775808s", "153722867280912931m", "99999999999999999999ms")) {
       assertNull(Main.parseDuration(bad), bad);
     }
     assertEquals(Integer.valueOf(1), Main.parseCount("1"));
+    assertEquals(Integer.valueOf(1), Main.parseCount("0000000001"));
+    assertEquals(Integer.valueOf(1), Main.parseCount("00000000001"));
     assertEquals(Integer.valueOf(Integer.MAX_VALUE), Main.parseCount("2147483647"));
-    for (String bad : List.of("", "0", "-1", "+1", "2147483648", "99999999999", "1.0", "1e3", "ten", " 1", "1_000")) {
+    assertEquals(Integer.valueOf(Integer.MAX_VALUE), Main.parseCount("0002147483647"));
+    for (String bad : List.of("", "0", "0000", "-1", "+1", "2147483648", "00002147483648", "99999999999", "1.0",
+        "1e3", "ten", " 1", "1_000")) {
       assertNull(Main.parseCount(bad), bad);
     }
   }
@@ -212,11 +288,12 @@ class MainOptionsTest {
     for (String bad : List.of("0", "-5", "abc", "2147483648")) {
       Outcome r = run("render", src.toString(), "-o", dir.toString(), option, bad);
       assertEquals(2, r.status(), option + " " + bad);
-      assertEquals(option + " needs a positive whole number, not '" + bad + "'" + System.lineSeparator(), r.err());
+      assertEquals(option + " needs a positive whole number up to 2147483647, not '" + bad + "'"
+          + System.lineSeparator(), r.err());
     }
     Outcome missing = run("render", src.toString(), option);
     assertEquals(2, missing.status());
-    assertEquals(option + " needs a positive whole number" + System.lineSeparator(), missing.err());
+    assertEquals(option + " needs a positive whole number up to 2147483647" + System.lineSeparator(), missing.err());
     assertFalse(Files.exists(dir.resolve("d.svg")), "a usage error renders nothing");
   }
 
@@ -230,13 +307,13 @@ class MainOptionsTest {
     for (String bad : List.of("2026-01-01", "2026-01-01T00:00:00", "yesterday", "")) {
       Outcome r = run("render", src.toString(), "-o", dir.toString(), "--clock", bad);
       assertEquals(2, r.status(), bad);
-      assertEquals("--clock needs an ISO-8601 instant such as 2026-01-01T00:00:00Z, not '" + bad + "'"
-          + System.lineSeparator(), r.err());
+      assertEquals("--clock needs an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z, not '"
+          + bad + "'" + System.lineSeparator(), r.err());
     }
     Outcome missing = run("render", src.toString(), "--clock");
     assertEquals(2, missing.status());
-    assertEquals("--clock needs an ISO-8601 instant such as 2026-01-01T00:00:00Z" + System.lineSeparator(),
-        missing.err());
+    assertEquals("--clock needs an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z"
+        + System.lineSeparator(), missing.err());
     assertEquals(2, run("render", src.toString(), "--layout-budget").status());
     assertEquals(2, run("render", src.toString(), "--built-in-font-metrics=true").status());
     assertFalse(Files.exists(dir.resolve("d.svg")), "a usage error renders nothing");

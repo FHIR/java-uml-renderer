@@ -96,47 +96,72 @@ public final class Main {
       err.println(USAGE);
       return 2;
     }
+    Parsed parsed = parseRender(args);
+    if (parsed.error() != null) {
+      err.println(parsed.error());
+      return 2;
+    }
+    if (parsed.files().isEmpty()) {
+      err.println("render needs at least one file");
+      err.println(USAGE);
+      return 2;
+    }
+    return render(parsed.files(), parsed.outDir(), parsed.settings(), err);
+  }
+
+  /** The arguments of {@code render}, or the usage error (then the other components are not to be used). */
+  record Parsed(List<InputFile> files, Path outDir, Settings settings, String error) {
+  }
+
+  /** Reads the arguments after {@code render} ({@code args[0]}). */
+  static Parsed parseRender(String[] args) {
     List<InputFile> files = new ArrayList<>();
     Path outDir = Path.of(".");
     Settings settings = new Settings();
     for (int i = 1; i < args.length; i++) {
       String a = args[i];
+      String error = null;
       if (a.equals("-o") || a.equals("--output")) {
         if (i + 1 >= args.length) {
-          err.println(a + " needs a directory");
-          return 2;
+          error = a + " needs a directory";
+        } else {
+          outDir = Path.of(args[++i]);
         }
-        outDir = Path.of(args[++i]);
       } else if (a.equals("--built-in-font-metrics")) {
         settings.builtInFontMetrics = true;
       } else if (a.equals("--clock") || LIMIT_OPTIONS.containsKey(a)) {
         if (i + 1 >= args.length) {
-          err.println(a + " needs " + valueOf(a));
-          return 2;
-        }
-        String value = args[++i];
-        if (!settings.set(a, value)) {
-          err.println(a + " needs " + valueOf(a) + ", not '" + value + "'");
-          return 2;
+          error = a + " needs " + valueOf(a);
+        } else {
+          String value = args[++i];
+          if (!settings.set(a, value)) {
+            error = a + " needs " + valueOf(a) + ", not '" + value + "'";
+          }
         }
       } else if (a.startsWith("-") && a.length() > 1) {
-        err.println("Unknown option '" + a + "'");
-        return 2;
+        error = "Unknown option '" + a + "'";
       } else {
         files.add(new InputFile(a, Path.of(a)));
       }
+      if (error != null) {
+        return new Parsed(List.of(), outDir, settings, error);
+      }
     }
-    if (files.isEmpty()) {
-      err.println("render needs at least one file");
-      err.println(USAGE);
-      return 2;
-    }
-    return render(files, outDir, settings, err);
+    return new Parsed(files, outDir, settings, null);
   }
 
-  private static final String CLOCK_VALUE = "an ISO-8601 instant such as 2026-01-01T00:00:00Z";
-  private static final String COUNT_VALUE = "a positive whole number";
+  private static final String CLOCK_VALUE = "an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z";
+  private static final String COUNT_VALUE = "a positive whole number up to 2147483647";
   private static final String DURATION_VALUE = "a positive duration such as 500ms, 10s, 2m or PT1M30S";
+
+  /**
+   * The instants {@code --clock} accepts. {@code %date()} formats with {@code java.text.SimpleDateFormat}, whose
+   * calendar is Julian before 15 October 1582 (so an earlier instant prints another day than its ISO-8601 form) and
+   * whose {@code java.util.Date} cannot hold an instant past about the year 292,278,994 (the call is then left as
+   * text). Years 1583 to 9999 print as the ISO-8601 instant does, with four-digit years.
+   */
+  static final Instant EARLIEST_CLOCK = Instant.parse("1583-01-01T00:00:00Z");
+  static final Instant LATEST_CLOCK = Instant.parse("9999-12-31T23:59:59.999999999Z");
 
   /** What the value of a valued option is, for its messages. */
   private static String valueOf(String option) {
@@ -235,43 +260,61 @@ public final class Main {
     }
   }
 
-  private static Instant parseInstant(String value) {
+  /** The value when it is an ISO-8601 instant from {@link #EARLIEST_CLOCK} to {@link #LATEST_CLOCK}, else null. */
+  static Instant parseInstant(String value) {
     try {
-      return Instant.parse(value);
+      Instant instant = Instant.parse(value);
+      return instant.isBefore(EARLIEST_CLOCK) || instant.isAfter(LATEST_CLOCK) ? null : instant;
     } catch (DateTimeException e) {
       return null;
     }
   }
 
-  /** The value when it is a positive whole number that fits an {@code int}, else null. */
-  static Integer parseCount(String value) {
-    if (!value.matches("[0-9]{1,10}")) {
+  /** The value without its leading zeros when it is all decimal digits, else null ({@code "000"} gives "0"). */
+  private static String digits(String value) {
+    if (!value.matches("[0-9]+")) {
       return null;
     }
-    long n = Long.parseLong(value);
+    String d = value.replaceFirst("^0+", "");
+    return d.isEmpty() ? "0" : d;
+  }
+
+  /**
+   * The value when it is decimal digits only (leading zeros allowed) giving a number from 1 to
+   * {@link Integer#MAX_VALUE}, else null.
+   */
+  static Integer parseCount(String value) {
+    String d = digits(value);
+    if (d == null || d.length() > 10) {
+      return null;
+    }
+    long n = Long.parseLong(d);
     return n > 0 && n <= Integer.MAX_VALUE ? Integer.valueOf((int) n) : null;
   }
 
   /**
-   * The value when it is a positive duration, else null: a whole number followed by {@code ms}, {@code s} or
-   * {@code m}, or an ISO-8601 duration ({@code PT1M30S}, as {@link Duration#parse} reads it).
+   * The value when it is a positive duration, else null: decimal digits (leading zeros allowed) followed by
+   * {@code ms}, {@code s} or {@code m}, or any text {@link Duration#parse} reads ({@code PT1M30S}, {@code pt90s},
+   * {@code +PT1S}). Only a value a {@code Duration} cannot hold is refused for its size: the library caps a long
+   * budget itself (decision 1416).
    */
   static Duration parseDuration(String value) {
     try {
       Duration d;
-      if (value.matches("[0-9]{1,18}ms")) {
-        d = Duration.ofMillis(Long.parseLong(value.substring(0, value.length() - 2)));
-      } else if (value.matches("[0-9]{1,18}s")) {
-        d = Duration.ofSeconds(Long.parseLong(value.substring(0, value.length() - 1)));
-      } else if (value.matches("[0-9]{1,18}m")) {
-        d = Duration.ofMinutes(Long.parseLong(value.substring(0, value.length() - 1)));
-      } else if (value.matches("[Pp].+")) {
-        d = Duration.parse(value);
+      String unit = value.endsWith("ms") ? "ms" : value.endsWith("s") ? "s" : value.endsWith("m") ? "m" : "";
+      String number = unit.isEmpty() ? null : digits(value.substring(0, value.length() - unit.length()));
+      if (number != null) {
+        if (number.length() > 19) {
+          return null;
+        }
+        long n = Long.parseLong(number);
+        d = unit.equals("ms") ? Duration.ofMillis(n) : unit.equals("s") ? Duration.ofSeconds(n) : Duration.ofMinutes(n);
       } else {
-        return null;
+        d = Duration.parse(value);
       }
       return d.isNegative() || d.isZero() ? null : d;
-    } catch (DateTimeException | ArithmeticException e) {
+    } catch (DateTimeException | ArithmeticException | NumberFormatException e) {
+      // a 19-digit number past Long.MAX_VALUE, or minutes past Duration's range
       return null;
     }
   }
@@ -392,16 +435,18 @@ public final class Main {
     b.append("Options of render (anywhere after 'render'; a repeated option keeps its last value):\n");
     option(b, "-o, --output <dir>", "write the SVG files to dir (default: the current directory)");
     option(b, "--built-in-font-metrics", "measure text with the bundled font tables, not the host's fonts");
-    option(b, "--clock <instant>", "the instant %date() prints, ISO-8601, shown in UTC,");
-    option(b, "", "e.g. 2026-01-01T00:00:00Z (default: the system clock)");
+    option(b, "--clock <instant>", "the instant %date() prints, ISO-8601, years 1583 to 9999, shown in");
+    option(b, "", "UTC, e.g. 2026-01-01T00:00:00Z (default: the system clock)");
     b.append("\n");
-    b.append("Limits (exceeding one is an error and no image; default in brackets):\n");
+    b.append("Limits (default in brackets). Exceeding one is usually an error and no image, but not every\n");
+    b.append("limit applies to every diagram type, and a JSON or YAML block over --max-elements is drawn as\n");
+    b.append("\"Your data does not sound like ...\" with no error (see the user guide's error model):\n");
     for (LimitOption o : LIMIT_OPTIONS.values()) {
       option(b, o.name() + (o.withCount() != null ? " <n>" : " <duration>"),
           o.help() + " [" + o.current().apply(Limits.defaults()) + "]");
     }
-    b.append("  <n> is a positive whole number; <duration> is a whole number followed by ms, s or m,\n");
-    b.append("  or an ISO-8601 duration such as PT1M30S");
+    b.append("  <n> is decimal digits, 1 to 2147483647; <duration> is decimal digits followed by ms, s or m,\n");
+    b.append("  or an ISO-8601 duration such as PT1M30S; it must be positive");
     return b.toString();
   }
 

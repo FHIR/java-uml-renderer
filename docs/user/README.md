@@ -193,7 +193,7 @@ before these options existed.
 |-|-|
 | `-o <dir>`, `--output <dir>` | Writes the SVG files to `dir` (default the current directory, created if missing). |
 | `--built-in-font-metrics` | Measures text with the bundled font tables instead of the host's fonts: the request's `builtInFontMetrics(true)`. Off by default. See [Cross-platform output and fonts](cross-platform-and-fonts.md). |
-| `--clock <instant>` | Fixes the instant `%date()` prints: the request's `clock(Clock.fixed(instant, UTC))`. The value is an ISO-8601 instant, such as `2026-01-01T00:00:00Z`; an offset is allowed (`2026-01-01T01:00:00+01:00` is the same instant) and the date is still shown in UTC. Default: the system clock. |
+| `--clock <instant>` | Fixes the instant `%date()` prints: the request's `clock(Clock.fixed(instant, UTC))`. The value is an ISO-8601 instant in the years 1583 to 9999, such as `2026-01-01T00:00:00Z`; an offset is allowed (`2026-01-01T01:00:00+01:00` is the same instant) and the date is still shown in UTC. Default: the system clock. |
 | `--max-source-chars <n>` | `Limits.maxSourceChars` |
 | `--max-expanded-lines <n>` | `Limits.maxExpandedLines` |
 | `--max-expanded-chars <n>` | `Limits.maxExpandedChars` |
@@ -207,9 +207,22 @@ before these options existed.
 | `--layout-budget <duration>` | `Limits.layoutBudget` |
 
 Each limit option changes that one setting of `Limits.defaults()` and keeps the others; the
-[error model](error-model.md#limits) gives the defaults and the error each limit gives. `<n>` is a positive whole
-number no larger than 2,147,483,647. `<duration>` is a positive whole number followed by `ms`, `s` or `m`
-(`500ms`, `10s`, `2m`), or an ISO-8601 duration as `java.time.Duration.parse` reads it (`PT1M30S`, `PT0.25S`).
+[error model](error-model.md#limits) gives the defaults, the error each limit gives, and the diagram types that
+do not read a limit or draw an image over it (a JSON or YAML block over `--max-elements`, for example, is drawn as
+`Your data does not sound like JSON data`, with no error). The values:
+
+- `<n>`: decimal digits only, for a number from 1 to 2,147,483,647. Leading zeros are allowed (`0010` is 10); a
+  sign, a separator, a decimal point or an exponent is not.
+- `<duration>`: either decimal digits (leading zeros allowed) followed by `ms`, `s` or `m` (`500ms`, `10s`, `2m`),
+  or any text `java.time.Duration.parse` accepts, which is an ISO-8601 duration such as `PT1M30S`, `PT0.25S`,
+  `PT2H` or `P1D`, upper or lower case, optionally signed (`+PT1S`). The resulting duration must be positive. Only
+  size refuses a positive value: digits past 9,223,372,036,854,775,807, or a duration too large for a
+  `java.time.Duration` (about 292 billion years). Any other one is accepted, and the library treats a budget too
+  long to count in nanoseconds as about 73 years.
+- `<instant>`: an ISO-8601 instant that `java.time.Instant.parse` accepts, in the years 1583 to 9999 (from
+  `1583-01-01T00:00:00Z` to `9999-12-31T23:59:59.999999999Z`). `%date()` formats with a calendar that is Julian
+  before October 1582 and leaves the call as text for instants it cannot hold, so the CLI refuses instants outside
+  that range rather than print a date that differs from the instant given.
 
 ```sh
 java -cp "$CP" org.hl7.fhir.uml.cli.Main render flow.plantuml -o out \
@@ -218,11 +231,12 @@ java -cp "$CP" org.hl7.fhir.uml.cli.Main render flow.plantuml -o out \
 
 - Issues go to standard error, one per line, as `file:line: error: message` or `file:line: warning: message` (the
   `:line` part is left out when the line is not known).
-- Exit status: `0` when every file rendered without an error, `1` when any issue is an error (a limit that is
-  exceeded included) or a file could not be read or written, `2` for a usage error: no arguments, an unknown command
+- Exit status: `0` when every file rendered without an error, `1` when any issue is an error (an exceeded limit
+  usually is; the [error model](error-model.md#limits) lists the cases that draw an image instead) or a file could
+  not be read or written, `2` for a usage error: no arguments, an unknown command
   or option, an option without its value, or a value the option does not accept. A usage error renders nothing and
-  names the option and the value, for example `--max-id-chars needs a positive whole number, not '0'` or
-  `--clock needs an ISO-8601 instant such as 2026-01-01T00:00:00Z, not '2026-01-01'`.
+  names the option and the value, for example `--max-id-chars needs a positive whole number up to 2147483647, not '0'` or
+  `--clock needs an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z, not '2026-01-01'`.
 - `!include` is resolved relative to the including file and confined to the folder of the file named on the command
   line: a target outside it is refused with
   `Cannot include <target>: the file is outside the folder of the diagram`. Symbolic links are followed before that
