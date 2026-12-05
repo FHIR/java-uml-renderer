@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
-import org.hl7.fhir.uml.draw.GlyphOutline;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.PathData;
@@ -1228,10 +1227,7 @@ final class ActivityLayout {
     } else if (n instanceof Node.Connector c) {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, actionFill, Stroke.of(actionLine, 0.5)));
       // the oracle draws the name as a vector outline (plain 14, cap height 10.117), not as text (ACT-14/c, f)
-      PathData glyph = GlyphOutline.at(c.name(), false, 14f, ax, y + 10);
-      if (glyph != null) {
-        shapes.add(new PathShape(glyph, Paint.BLACK, Stroke.of(Paint.NONE, 0)));
-      }
+      shapes.addAll(TextDrawing.centredGlyph(c.name(), false, 14f, ax, y + 10, m, Paint.BLACK, Stroke.of(Paint.NONE, 0)));
       bound(ax - 10, y, ax + 10, y + 20);
     } else if (n instanceof Node.Action a) {
       emitAction(a, ax, y);

@@ -103,8 +103,12 @@ class SequenceSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    Path official = SequenceSuite.renderCorpus(corpus, OUT);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus", official, OUT.resolve("ours-corpus"), OUT, true);
+    Path out = FontMetricsMode.corpusOut(OUT);
+    Path official = SequenceSuite.renderCorpus(corpus, out);
+    SuiteRunner.Run run = SequenceSuite.compare("corpus", official, out.resolve("ours-corpus"), out, true);
+    if (FontMetricsMode.reportOnly("SEQUENCE", run)) {
+      return;
+    }
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false);

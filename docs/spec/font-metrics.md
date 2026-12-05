@@ -1,6 +1,6 @@
 # Built-in font metrics (WP-7.4)
 
-Contract revision 1, 2026-12-05. [D7](../plan.md#12-open-decisions) and
+Contract revision 1, 2026-12-05; section 7 records the implementation (decision 1396). [D7](../plan.md#12-open-decisions) and
 [decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
 generation across hosts. The existing JDK mode remains the default for oracle conformance. This specification covers
 SVG generation. Viewers still resolve the SVG's font names and shape and rasterise ordinary text on their own systems.
@@ -178,3 +178,30 @@ upstream notices as specified by [decision 1395](../decisions/1395-font-metrics-
   `target/conformance/built-in-font-metrics/` so the default scorecard merger never sees it. Use this
   run to measure differences and retain corpus T3 coverage checks. Evaluate default-mode floors, snapshots
   and the committed ratchet with JDK measurements. The WP-7.4 release gate is the byte comparison above.
+
+## 7. Implementation record (decision 1396)
+
+Implemented as specified in [decision 1396](../decisions/1396-font-metrics-implementation.md), with these
+clarifications of the text above.
+
+- **Measurer selection (section 1).** `UmlRenderer.render` selects the measurer inside its error boundary and runs the
+  request on a per-request renderer copy that holds it, so every dispatch path below receives the selected measurer
+  unchanged. The JDK default measurer is created on the first request that needs it. A resource that fails loading
+  fails each built-in request with `Internal error: java.lang.IllegalStateException: ...`.
+- **Family names (section 2).** After removing an enclosing quote pair, the value is trimmed of ASCII whitespace again,
+  so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`.
+- **Outline resource (section 5).** A contour whose last point is on curve ends with an explicit `L` back to its start
+  before `Z`; the drawn shape is the same. The generator measures the compressed limit with zlib's default level, the
+  level a jar entry uses; a core test measures the classpath resources the same way.
+- **Outlines (section 4).** `furniture.TextDrawing.centredGlyph` is the only caller of `draw.GlyphOutline`. Outline
+  coordinates are rounded to three decimals, as the JDK outline path does. The fallback text run uses the default
+  family (no `font-family` attribute), the requested size and weight, and the built-in width as its `textLength`.
+- **Platform drift (section 6).** The forked-JVM locale test reproduced one drift: legacy activity element IDs
+  (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
+  formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`
+  and `atan2` (6 call sites; `Math.hypot` delegates to `StrictMath`) is left to the cross-host gate.
+- **Corpus report mode (section 6).** Every conformance corpus run honours `-Dconformance.builtInFontMetrics=true`:
+  the suites that render through `UmlRenderer` set the request option, the sequence and data suites pass
+  `BuiltInTextMeasurer.instance()` to the family renderer. Work files and scorecards go to
+  `target/conformance/built-in-font-metrics/`; the corpus floors and the ratchet are not applied in that mode, and the
+  measurement-independent first-error-line check runs only in the JDK-mode run.

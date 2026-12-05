@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
@@ -152,6 +153,7 @@ class ErrorSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
+    assumeFalse(FontMetricsMode.builtIn(), "the first-line check runs in the JDK-mode corpus run only");
     UmlRenderer renderer = SequenceSuite.builder().build();
     Path official = corpus.resolve("official");
     List<String> differ = new ArrayList<>();
@@ -189,7 +191,11 @@ class ErrorSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    SuiteRunner.Run run = ErrorSuite.compareCorpus(corpus, OUT);
+    Path out = FontMetricsMode.corpusOut(OUT);
+    SuiteRunner.Run run = ErrorSuite.compareCorpus(corpus, out);
+    if (FontMetricsMode.reportOnly("ERRORS", run)) {
+      return;
+    }
     System.out.println("ERRORS corpus: " + run.scorecard().totals());
     assertTrue(total(run, "cases") >= CORPUS_CASES, "cases " + run.scorecard().totals());
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());

@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceText;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * Renders the JSON and YAML suites (feature probes and the data files of the corpus) with {@link DataRenderer},
@@ -53,7 +54,7 @@ public final class DataSuite {
   }
 
   /** Renders every {@code json} and {@code yaml} block of one source file; writes the SVGs and result.json. */
-  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, JdkTextMeasurer measurer)
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, TextMeasurer measurer)
       throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
@@ -145,7 +146,7 @@ public final class DataSuite {
     Path ours = work.resolve("ours-corpus-data");
     SequenceSuite.deleteTree(offData);
     SequenceSuite.deleteTree(ours);
-    JdkTextMeasurer m = new JdkTextMeasurer();
+    TextMeasurer m = FontMetricsMode.corpusMeasurer();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
       jsons = s.filter(p -> p.getFileName().toString().equals("oracle.json")).sorted().toList();

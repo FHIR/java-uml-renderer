@@ -28,7 +28,8 @@ import java.util.Objects;
 
 /**
  * What to render: source text and its name. Immutable; the methods that set a value return a changed copy. The
- * resolver and limits are optional and, when present, replace the renderer's own for this request.
+ * resolver and limits are optional and, when present, replace the renderer's own for this request. Every copy keeps
+ * the values it does not set, including {@link #builtInFontMetrics()}.
  */
 public final class RenderRequest {
 
@@ -40,18 +41,21 @@ public final class RenderRequest {
   private final IncludeResolver includeResolver;
   private final Limits limits;
   private final Clock clock;
+  private final boolean builtInFontMetrics;
 
-  private RenderRequest(String source, String sourceName, IncludeResolver includeResolver, Limits limits, Clock clock) {
+  private RenderRequest(String source, String sourceName, IncludeResolver includeResolver, Limits limits, Clock clock,
+      boolean builtInFontMetrics) {
     this.source = source;
     this.sourceName = sourceName;
     this.includeResolver = includeResolver;
     this.limits = limits;
     this.clock = clock;
+    this.builtInFontMetrics = builtInFontMetrics;
   }
 
   /** A request for this source text (already decoded; see {@code SourceText.decode} for bytes). */
   public static RenderRequest of(String source) {
-    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null, null);
+    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null, null, false);
   }
 
   /**
@@ -59,17 +63,20 @@ public final class RenderRequest {
    * ({@code flow.plantuml} gives {@code flow.svg}, {@code flow_001.svg}, ...).
    */
   public RenderRequest sourceName(String name) {
-    return new RenderRequest(source, Objects.requireNonNull(name, "name"), includeResolver, limits, clock);
+    return new RenderRequest(source, Objects.requireNonNull(name, "name"), includeResolver, limits, clock,
+        builtInFontMetrics);
   }
 
   /** Replaces the renderer's include resolver for this request. */
   public RenderRequest includeResolver(IncludeResolver resolver) {
-    return new RenderRequest(source, sourceName, Objects.requireNonNull(resolver, "resolver"), limits, clock);
+    return new RenderRequest(source, sourceName, Objects.requireNonNull(resolver, "resolver"), limits, clock,
+        builtInFontMetrics);
   }
 
   /** Replaces the renderer's limits for this request. */
   public RenderRequest limits(Limits newLimits) {
-    return new RenderRequest(source, sourceName, includeResolver, Objects.requireNonNull(newLimits, "limits"), clock);
+    return new RenderRequest(source, sourceName, includeResolver, Objects.requireNonNull(newLimits, "limits"), clock,
+        builtInFontMetrics);
   }
 
   /**
@@ -77,7 +84,19 @@ public final class RenderRequest {
    * render and formatted in UTC (decision 1346). Pass {@link Clock#fixed} for reproducible output.
    */
   public RenderRequest clock(Clock newClock) {
-    return new RenderRequest(source, sourceName, includeResolver, limits, Objects.requireNonNull(newClock, "clock"));
+    return new RenderRequest(source, sourceName, includeResolver, limits, Objects.requireNonNull(newClock, "clock"),
+        builtInFontMetrics);
+  }
+
+  /**
+   * Measures this request's text with the bundled font tables instead of the host's fonts (WP-7.4,
+   * docs/spec/font-metrics.md), so equal requests give byte-identical SVG on every host and JDK. With {@code true}
+   * every block of the request, including included text, is measured with the built-in tables, whatever text measurer
+   * the renderer was built with; with {@code false}, the default, the renderer's own measurer is used. The SVG keeps
+   * the font names the diagram asks for: a viewer still draws ordinary text with its own fonts.
+   */
+  public RenderRequest builtInFontMetrics(boolean enabled) {
+    return new RenderRequest(source, sourceName, includeResolver, limits, clock, enabled);
   }
 
   public String source() {
@@ -101,5 +120,10 @@ public final class RenderRequest {
   /** The request's own clock, or null to use the renderer's. */
   public Clock clock() {
     return clock;
+  }
+
+  /** True when the request is measured with the built-in font tables ({@link #builtInFontMetrics(boolean)}). */
+  public boolean builtInFontMetrics() {
+    return builtInFontMetrics;
   }
 }

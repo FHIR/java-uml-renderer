@@ -47,6 +47,7 @@ import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceText;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * Renders the sequence suites (feature probes, publisher cases, the sequence files of the corpus) with
@@ -70,7 +71,7 @@ public final class SequenceSuite {
   }
 
   /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
-  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, JdkTextMeasurer measurer)
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, TextMeasurer measurer)
       throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
@@ -263,7 +264,7 @@ public final class SequenceSuite {
     Path ours = work.resolve("ours-corpus");
     deleteTree(offSeq);
     deleteTree(ours);
-    JdkTextMeasurer m = new JdkTextMeasurer();
+    TextMeasurer m = FontMetricsMode.corpusMeasurer();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
       jsons = s.filter(p -> p.getFileName().toString().equals("oracle.json")).sorted().toList();

@@ -1,6 +1,6 @@
 # tools/stdlib
 
-Rerunnable generators for third-party icon and library data that ships inside the core jar
+Rerunnable generators for third-party icon, library and font metrics data that ships inside the core jar
 ([decision 1300](../../docs/decisions/1300-standard-library-icons-and-scope.md), items 2 to 4). Python 3,
 standard library only. Each generator reads a **pinned upstream checkout** (outside this repository, never
 committed), writes resources under `org.hl7.fhir.uml.core/src/main/resources/`, and writes a lock file under
@@ -99,6 +99,37 @@ python3 tools/stdlib/gen_material.py --checkout /path/to/MaterialDesign-SVG --go
 - **Brand logos:** the community set contains third-party brand logos (`twitter`, `facebook`, `github_circle`, ...). They are
   bundled for parity with the reference tool ([decision 1355](../../docs/decisions/1355-material-implementation.md)).
 
+## Built-in font metrics (WP-7.4)
+
+```sh
+python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive DIR/dejavu-fonts-ttf-2.37.tar.bz2 \
+    --liberation-archive DIR/liberation-fonts-ttf-2.1.5.tar.gz            # generate
+python3 tools/stdlib/gen_fontmetrics.py --check --dejavu-archive ... --liberation-archive ...   # read-only
+```
+
+- **Upstreams** ([decision 1395](../../docs/decisions/1395-font-metrics-design.md), [spec](../../docs/spec/font-metrics.md)
+  section 5): the DejaVu Fonts 2.37 and Liberation Fonts 2.1.5 TTF **release archives**, pinned in the generator by
+  tag, commit, archive URL and SHA-256, and licence file SHA-256. The generator **never downloads**: it reads explicit
+  local copies, which live outside this repository (never committed). Fetch exactly the two archive URLs printed by
+  `--help` into a new empty directory and pass their paths.
+- **Verification before parsing:** the archive SHA-256, then the archived `LICENSE` SHA-256. Only the named tar members
+  are read, in memory, nothing is extracted to disk. Allowlist: DejaVu Sans and Sans Mono, regular, bold, oblique and
+  bold oblique; Liberation Sans, Serif and Mono, regular, bold, italic and bold italic. The archive's Math face is not
+  read.
+- **Tables read:** `head`, `hhea`, `maxp`, `hmtx`, `cmap` (format 4 or 12 from the first of (3,10), (0,4), (3,1),
+  (0,3)), and `loca`/`glyf` simple glyphs for the outlines. Glyph 0 and surrogate code points are dropped. An
+  unsupported format, a composite outline glyph or a malformed table stops the run.
+- **Output:** `org/hl7/fhir/uml/text/fontmetrics/advances.bin` (20 faces, 62,210 rows: advance widths and `hhea`
+  vertical metrics, big-endian, format in the spec) and `spot-outlines.tsv` (printable ASCII outlines of the default
+  sans regular and bold, 188 rows, coordinates doubled so implied midpoints stay integers). Neutral numeric family IDs;
+  no font names, hinting programs or font files. Size limits are enforced: 512 KiB uncompressed and 192 KiB deflated
+  for the two resources (currently 428,267 and 126,964 bytes).
+- **Lock files:** `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json`: upstream URL, tag,
+  commit, archive URL and SHA-256, licence member and SHA-256, the SHA-256 of each font member read, the row count of
+  each face, the SHA-256 of both resources.
+- **Notices:** both archived licences are reproduced verbatim in `THIRD-PARTY-NOTICES.md`; the pinned-archive test
+  checks that.
+
 ## Tests
 
 ```sh
@@ -106,6 +137,8 @@ cd tools/stdlib && python3 -m unittest
 ```
 
 Unit tests need no checkout; the all-icons, all-sprites and material checks run when the Open Iconic, Archimate-PlantUML and material checkouts are present.
+The font metrics archive check runs when `FONTMETRICS_DEJAVU_ARCHIVE` and `FONTMETRICS_LIBERATION_ARCHIVE` name the two
+local release archives.
 
 ## Adding a generator
 

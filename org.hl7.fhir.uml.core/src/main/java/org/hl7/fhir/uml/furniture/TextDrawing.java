@@ -28,6 +28,7 @@ import java.util.List;
 import org.hl7.fhir.uml.draw.Anchor;
 import org.hl7.fhir.uml.draw.Decoration;
 import org.hl7.fhir.uml.draw.Element;
+import org.hl7.fhir.uml.draw.GlyphOutline;
 import org.hl7.fhir.uml.draw.Ellipse;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Paint;
@@ -36,6 +37,7 @@ import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.TextRun;
+import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.OpenIconic;
 import org.hl7.fhir.uml.text.TextLayout;
@@ -53,6 +55,28 @@ public final class TextDrawing {
   private static final Paint LINK_COLOUR = Paint.of("#00F");
 
   private TextDrawing() {}
+
+  /**
+   * Text drawn as a filled vector outline in sans-serif centred on (cx, cy): a class spot letter (bold 17) or an
+   * activity connector name (plain 14). The one place that chooses between the outline sources: with the built-in
+   * measurer the bundled outlines, or for a name they cannot draw an ordinary centred text run (spec/font-metrics.md
+   * section 4); with any other measurer the JDK outline, as before. Empty when there is nothing to draw.
+   */
+  public static List<Element> centredGlyph(String text, boolean bold, float size, double cx, double cy,
+      TextMeasurer measurer, Paint fill, Stroke stroke) {
+    if (!(measurer instanceof BuiltInTextMeasurer builtIn)) {
+      PathData glyph = GlyphOutline.at(text, bold, size, cx, cy);
+      return glyph == null ? List.of() : List.of(new PathShape(glyph, fill, stroke));
+    }
+    if (BuiltInTextMeasurer.outlinable(text)) {
+      PathData glyph = builtIn.outline(text, bold, size, cx, cy);
+      return glyph == null ? List.of() : List.of(new PathShape(glyph, fill, stroke));
+    }
+    FontSpec font = new FontSpec(FontSpec.DEFAULT_FAMILY, size, bold, false);
+    double width = builtIn.width(text, font);
+    double baseline = cy + (builtIn.ascent(font) - builtIn.descent(font)) / 2;
+    return List.of(new TextRun(cx - width / 2, baseline, text, null, size, fill, bold, false, Decoration.NONE, width));
+  }
 
   /** The elements with the text inside every link drawn in {@code colour} ({@code skinparam hyperlinkColor}). */
   public static List<Element> withLinkColour(List<Element> in, Paint colour) {

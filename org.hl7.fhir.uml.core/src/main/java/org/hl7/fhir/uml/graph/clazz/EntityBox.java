@@ -27,13 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Ellipse;
-import org.hl7.fhir.uml.draw.GlyphOutline;
 import org.hl7.fhir.uml.draw.Group;
 import org.hl7.fhir.uml.draw.Line;
 import org.hl7.fhir.uml.draw.Markers;
 import org.hl7.fhir.uml.draw.Paint;
-import org.hl7.fhir.uml.draw.PathData;
-import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Point;
 import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
@@ -674,15 +671,13 @@ final class EntityBox {
       } else {
         out.add(new Ellipse(cx, cy, spotR, spotR, spotFill,
             Stroke.of(spotBorder == null ? ClassLook.LINE : spotBorder, 1)));
-        PathData glyph = GlyphOutline.spot(letter, cx, cy);
-        if (glyph != null) {
-          Paint glyphColour = look.themed("themespotglyphcolor");
-          if (glyphColour == null) {
-            // the spot letter takes the document's default font colour, wherever it is written (CLS-28 order matrix)
-            glyphColour = look.defaultFontColour();
-          }
-          out.add(new PathShape(glyph, glyphColour == null ? Paint.BLACK : glyphColour, null));
+        Paint glyphColour = look.themed("themespotglyphcolor");
+        if (glyphColour == null) {
+          // the spot letter takes the document's default font colour, wherever it is written (CLS-28 order matrix)
+          glyphColour = look.defaultFontColour();
         }
+        out.addAll(TextDrawing.centredGlyph(new String(Character.toChars(letter)), true, 17f, cx, cy, m,
+            glyphColour == null ? Paint.BLACK : glyphColour, null));
       }
       textX = x + left + 22 + gap;
     } else {

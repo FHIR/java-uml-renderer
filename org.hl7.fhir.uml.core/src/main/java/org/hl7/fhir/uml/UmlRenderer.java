@@ -53,6 +53,7 @@ import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.style.Themes;
+import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.hl7.fhir.uml.text.SpriteSet;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -72,14 +73,52 @@ public final class UmlRenderer {
 
   private final IncludeResolver includeResolver;
   private final Limits limits;
+  /**
+   * The measurer the render paths draw with. On a built renderer it is the builder's measurer, or null for the JDK
+   * default, which is made on the first render that needs it ({@link #configuredMeasurer}); a render works on a copy
+   * that always holds the measurer selected for its request ({@link #render}).
+   */
   private final TextMeasurer measurer;
   private final Clock clock;
+  private final Object defaultLock;
+  private volatile TextMeasurer jdkDefault;
 
   private UmlRenderer(Builder b) {
     this.clock = b.clock == null ? Clock.systemUTC() : b.clock;
     this.includeResolver = b.includeResolver == null ? IncludeResolver.none() : b.includeResolver;
     this.limits = b.limits == null ? Limits.defaults() : b.limits;
-    this.measurer = b.measurer == null ? new JdkTextMeasurer() : b.measurer;
+    this.measurer = b.measurer;
+    this.defaultLock = new Object();
+  }
+
+  /** The renderer of one request: {@code base}'s settings with the measurer selected for the request. */
+  private UmlRenderer(UmlRenderer base, TextMeasurer selected) {
+    this.clock = base.clock;
+    this.includeResolver = base.includeResolver;
+    this.limits = base.limits;
+    this.measurer = selected;
+    this.defaultLock = base.defaultLock;
+  }
+
+  /**
+   * The builder's measurer, else the JDK default. The default is made on the first request that needs it, so a request
+   * with built-in font metrics never initialises the JDK font machinery.
+   */
+  private TextMeasurer configuredMeasurer() {
+    if (measurer != null) {
+      return measurer;
+    }
+    TextMeasurer m = jdkDefault;
+    if (m == null) {
+      synchronized (defaultLock) {
+        m = jdkDefault;
+        if (m == null) {
+          m = new JdkTextMeasurer();
+          jdkDefault = m;
+        }
+      }
+    }
+    return m;
   }
 
   /** A builder with the defaults: no includes resolvable, {@link Limits#defaults()}, the JDK text measurer. */
@@ -108,7 +147,10 @@ public final class UmlRenderer {
       return this;
     }
 
-    /** Replaces the default text measurer; it must be deterministic and thread-safe. */
+    /**
+     * Replaces the default text measurer; it must be deterministic and thread-safe. A request with
+     * {@link RenderRequest#builtInFontMetrics(boolean) built-in font metrics} uses the built-in tables instead.
+     */
     public Builder textMeasurer(TextMeasurer newMeasurer) {
       this.measurer = Objects.requireNonNull(newMeasurer, "measurer");
       return this;
@@ -139,7 +181,10 @@ public final class UmlRenderer {
       Limits lim = request.limits() == null ? limits : request.limits();
       IncludeResolver resolver = request.includeResolver() == null ? includeResolver : request.includeResolver();
       Clock c = request.clock() == null ? clock : request.clock();
-      renderAll(request.source(), name, lim, resolver, c.instant(), images, issues);
+      // the request's measurer is chosen inside the error boundary: a bad built-in resource is an internal error
+      TextMeasurer m = request.builtInFontMetrics() ? BuiltInTextMeasurer.instance() : configuredMeasurer();
+      UmlRenderer target = m == measurer ? this : new UmlRenderer(this, m);
+      target.renderAll(request.source(), name, lim, resolver, c.instant(), images, issues);
     } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
       issues.add(Issue.error(name, 0, internal(t)));
     }

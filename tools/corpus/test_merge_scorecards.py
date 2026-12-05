@@ -530,5 +530,27 @@ class ForeignRasterHost(unittest.TestCase):
                     self.assertIn("first", out.getvalue())
                     self.assertIn("second", out.getvalue())
 
+class BuiltInFontMetricsReport(unittest.TestCase):
+    """The opt-in built-in font metrics corpus run (decision 1396) writes its scorecards to a subdirectory of the
+    target, which the merge never reads: it is a diagnostic, never compared with the JDK-mode baseline."""
+
+    def card(self, cases):
+        host = {k: "x" for k in m.T3_HOST_FIELDS}
+        host["secondsPerImage"] = 1
+        return {"oracle": {"t3Host": host}, "tolerances": {"t3Pass": 0.9}, "cases": cases, "totals": {}}
+
+    def test_the_built_in_subdirectory_is_ignored(self):
+        with tempfile.TemporaryDirectory() as target:
+            with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
+                json.dump(self.card({"r/a.puml": case()}), f)
+            sub = os.path.join(target, "built-in-font-metrics")
+            os.makedirs(sub)
+            with open(os.path.join(sub, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
+                json.dump(self.card({"r/a.puml": case(t2=False), "r/b.puml": case()}), f)
+            cases, host, errors = m.load_union(target, 0.9)
+            self.assertEqual(errors, [])
+            self.assertEqual(sorted(cases), ["r/a.puml"])
+            self.assertTrue(cases["r/a.puml"]["t2"])
+
 if __name__ == "__main__":
     unittest.main()

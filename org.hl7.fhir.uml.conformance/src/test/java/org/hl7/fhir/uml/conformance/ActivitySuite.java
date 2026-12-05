@@ -53,10 +53,16 @@ public final class ActivitySuite {
 
   /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
   static int renderSource(Path source, String name, Path includeRoot, Path oursDir) throws IOException {
+    return renderSource(source, name, includeRoot, oursDir, false);
+  }
+
+  /** As above, with the request's built-in font metrics option (the corpus report mode, {@link FontMetricsMode}). */
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, boolean builtInFontMetrics)
+      throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
     UmlRenderer renderer = SequenceSuite.builder().includeResolver(SequenceSuite.resolver(includeRoot)).build();
-    RenderResult rr = renderer.render(RenderRequest.of(text).sourceName(name));
+    RenderResult rr = renderer.render(RenderRequest.of(text).sourceName(name).builtInFontMetrics(builtInFontMetrics));
     List<String> notes = new ArrayList<>();
     rr.issues().forEach(i -> notes.add(i.toString()));
     StringBuilder json = new StringBuilder(
@@ -163,7 +169,7 @@ public final class ActivitySuite {
         Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
-        renderSource(source, key, src, ours.resolve(rel));
+        renderSource(source, key, src, ours.resolve(rel), FontMetricsMode.builtIn());
       } catch (IOException | RuntimeException e) {
         Files.createDirectories(ours.resolve(rel));
       }

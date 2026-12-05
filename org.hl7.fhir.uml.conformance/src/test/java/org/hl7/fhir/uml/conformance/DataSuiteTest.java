@@ -88,8 +88,12 @@ class DataSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    Path official = DataSuite.renderCorpus(corpus, OUT);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus-data", official, OUT.resolve("ours-corpus-data"), OUT, true);
+    Path out = FontMetricsMode.corpusOut(OUT);
+    Path official = DataSuite.renderCorpus(corpus, out);
+    SuiteRunner.Run run = SequenceSuite.compare("corpus-data", official, out.resolve("ours-corpus-data"), out, true);
+    if (FontMetricsMode.reportOnly("DATA", run)) {
+      return;
+    }
     int cases = total(run, "cases");
     assertTrue(cases >= 5, run.scorecard().totals().toString());
     assertEquals(cases, total(run, "t0"), run.scorecard().totals().toString());
