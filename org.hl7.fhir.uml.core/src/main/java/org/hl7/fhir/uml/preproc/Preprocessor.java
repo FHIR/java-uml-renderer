@@ -755,6 +755,12 @@ public final class Preprocessor {
       for (String a : args) {
         values.add(a.strip());
       }
+      // the room is checked before anything is appended, and a word longer than every parameter name is not looked up
+      // (no copy of it is taken): a long literal word is refused before it is copied (decision 1374 F10)
+      int longestParam = 0;
+      for (String p : fn.params()) {
+        longestParam = Math.max(longestParam, p.length());
+      }
       StringBuilder sb = new StringBuilder((int) Math.min(body.length() + 16L, limit + 16L));
       int n = body.length();
       int i = 0;
@@ -765,26 +771,37 @@ public final class Preprocessor {
           while (j < n && isNameChar(body.charAt(j))) {
             j++;
           }
-          int k = fn.params().indexOf(body.substring(i, j));
-          if (k >= 0) {
-            String v = values.get(k);
-            if ((long) sb.length() + v.length() > limit) {
-              throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
-            }
+          int k = j - i <= longestParam ? paramIndex(fn.params(), body, i, j) : -1;
+          String v = k >= 0 ? values.get(k) : null;
+          if ((long) sb.length() + (v != null ? v.length() : j - i) > limit) {
+            throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
+          }
+          if (v != null) {
             sb.append(v);
           } else {
             sb.append(body, i, j);
           }
           i = j;
         } else {
+          if (sb.length() + 1L > limit) {
+            throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
+          }
           sb.append(c);
           i++;
         }
-        if (sb.length() > limit) {
-          throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
-        }
       }
       return sb.toString();
+    }
+
+    /** The index of the parameter named by {@code body[i, j)}, or -1; compares in place, without a copy. */
+    private static int paramIndex(List<String> params, String body, int i, int j) {
+      for (int k = 0; k < params.size(); k++) {
+        String p = params.get(k);
+        if (p.length() == j - i && body.regionMatches(i, p, 0, p.length())) {
+          return k;
+        }
+      }
+      return -1;
     }
 
     /** {@code $name = value}, {@code $name ?= value}; {@code global} for {@code !global}. */

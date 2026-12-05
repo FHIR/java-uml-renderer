@@ -607,4 +607,30 @@ class MacroTest {
     String arg = "q".repeat(20_000);
     assertEquals(List.of(arg + " " + arg + " " + arg), texts(run("!define T(a) a a a\nT(" + arg + ")")));
   }
+
+  /**
+   * Decision 1374 F10: a literal word of a called {@code !definelong} body longer than the line limit is refused before
+   * it is copied: neither the parameter lookup nor the result takes a copy of it. The extra allocation of the call
+   * (against the same source calling a short macro instead) stays far below the 1.8 MB two copies of the 900,000
+   * characters took.
+   */
+  @Test
+  void aLongLiteralWordIsRefusedBeforeItIsCopied() {
+    Limits lim = Limits.defaults().withMaxSourceChars(4 << 20);
+    String head = "!define H(a) a\n!definelong G(a)\nx " + "q".repeat(900_000) + " a\n!enddefinelong\n";
+    long called = 0;
+    long other = 0;
+    for (int rep = 0; rep < 3; rep++) {
+      long before = allocated();
+      PreprocessResult r = run(head + "G(1)", lim);
+      called = allocated() - before;
+      assertTrue(error(r).contains("expands to more than 65536"), error(r));
+      before = allocated();
+      PreprocessResult o = run(head + "H(1)", lim);
+      other = allocated() - before;
+      assertEquals("(no error)", error(o));
+    }
+    org.junit.jupiter.api.Assumptions.assumeTrue(allocated() >= 0, "no allocation counter");
+    assertTrue(called - other < 512L << 10, "the call allocated " + (called - other) + " bytes more");
+  }
 }
