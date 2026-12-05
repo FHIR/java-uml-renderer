@@ -127,10 +127,11 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). Without the corpus, `./mvnw verify` prints
-1152 tests in `core` (1 skipped), 7 in `cli` and 138 in `conformance`
-(12 skipped), all passing; the skipped ones in `conformance` are the corpus
-tests, which run when `UML_CORPUS_DIR` is set (then 1 skipped in `core` and 1
-in `conformance`). Counts as of decision 1409 (re-measured at `761b1a7f`); they grow with each work
+1152 tests in `core` (17 skipped), 7 in `cli` and 138 in `conformance`
+(12 skipped), all passing; the skipped ones are the corpus tests, which run
+when `UML_CORPUS_DIR` is set, or in `core` when the checkout holds
+`testdata/corpus/src/` (then 1 skipped in `core` and 1 in `conformance`).
+Counts as of decision 1409 (re-measured at `761b1a7f`); they grow with each work
 package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
