@@ -458,6 +458,30 @@ class ClassLayoutBudgetTest {
   }
 
   /**
+   * A class diagram that passes a size limit reports it whichever family reads the block first (decision 1406): with a
+   * class body holding {@code |x|} the activity parser rejects the block, and its fallback used to drop the class
+   * parser's limit error and report the activity's {@code Syntax Error?} at line 2. Now both blocks report the limit at
+   * the line where the class parser found it, with no image.
+   */
+  @Test
+  void aClassLimitFailureIsNotHiddenByTheActivityFallback() {
+    StringBuilder direct = new StringBuilder("package \"" + "p".repeat(90) + "\" {\n");
+    for (int i = 0; i < 7; i++) {
+      direct.append("class C").append(i).append('\n');
+    }
+    direct.append("}\n");
+    String fallback = direct.toString().replace("class C6\n", "class C6\nclass D {\n|x|\n}\n");
+    Limits lim = Limits.defaults().withMaxExpandedChars(512);
+    String msg = "The names in the diagram add up to more than 512 characters";
+    RenderResult d = render(direct.toString(), lim, FIXED);
+    assertTrue(d.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 7, msg)), d.issues());
+    RenderResult f = render(fallback, lim, FIXED);
+    assertTrue(f.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 7, msg)), f.issues());
+  }
+
+  /**
    * 40,000 flat links from one class: with the parse linear the layout is reached, and the nesting levels of the flat arcs
    * (quadratic, unpolled) took 31 s whatever the budget. They poll the deadline now, so the render stops near its budget.
    */

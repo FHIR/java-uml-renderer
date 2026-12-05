@@ -584,6 +584,11 @@ public final class UmlRenderer {
     if ((now = until(lim, end)) == null) {
       return budgetExceeded(block, issues);
     }
+    if (c.limitExceeded()) {
+      // a size limit the class parser passed is reported, not hidden behind the activity parser's error (decision 1406)
+      issues.addAll(c.issues());
+      return true;
+    }
     if (c.outcome() != ClassParseResult.Outcome.CLASS) {
       return false;
     }

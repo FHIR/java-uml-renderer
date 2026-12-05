@@ -761,4 +761,18 @@ class ClassParserTest {
     assertEquals(p + ".B", d.relations().get(1_999).right());
     assertTrue(mb < 60, "allocated " + mb + " MB");
   }
+
+  /** A size limit is a typed failure, so family dispatch can keep it (decision 1406); a syntax error is not one. */
+  @Test
+  void aLimitFailureIsMarkedAsOne() {
+    ClassParseResult names = runWith(Limits.defaults().withMaxExpandedChars(64),
+        List.of("package \"" + "p".repeat(40) + "\" {", "class A", "class B"));
+    assertEquals(ClassParseResult.Outcome.ERROR, names.outcome());
+    assertTrue(names.limitExceeded());
+    ClassParseResult elements = runWith(Limits.defaults().withMaxElements(2), List.of("class A", "class B", "class C"));
+    assertEquals(ClassParseResult.Outcome.ERROR, elements.outcome());
+    assertTrue(elements.limitExceeded());
+    ClassParseResult syntax = runWith(Limits.defaults(), List.of("class A", "class A {", "}", "}"));
+    assertFalse(syntax.limitExceeded(), syntax.toString());
+  }
 }

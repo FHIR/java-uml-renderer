@@ -166,7 +166,7 @@ public final class ClassParser {
       SourceLine at = f.at != null ? f.at : run.current;
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
-      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue), f.limit);
     } catch (TimedOut t) {
       throw t;
     } catch (RuntimeException | StackOverflowError e) {
@@ -191,11 +191,19 @@ public final class ClassParser {
     private static final long serialVersionUID = 1L;
     final transient SourceLine at;
     final boolean foreign;
+    /** One of the size limits was passed (decision 1406). */
+    boolean limit;
 
     Fail(String message, SourceLine at, boolean foreign) {
       super(message, null, false, false);
       this.at = at;
       this.foreign = foreign;
+    }
+
+    static Fail limit(String message, SourceLine at) {
+      Fail f = new Fail(message, at, false);
+      f.limit = true;
+      return f;
     }
   }
 
@@ -373,10 +381,10 @@ public final class ClassParser {
 
     private void count() {
       if (frames.size() > limits.maxNestingDepth()) {
-        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+        throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
       }
       if (++elements > limits.maxElements()) {
-        throw new Fail("The diagram has more than " + limits.maxElements() + " elements", current, false);
+        throw Fail.limit("The diagram has more than " + limits.maxElements() + " elements", current);
       }
     }
 
@@ -742,8 +750,8 @@ public final class ClassParser {
     private void countName(String id) {
       nameChars += id.length();
       if (nameChars > limits.maxExpandedChars()) {
-        throw new Fail("The names in the diagram add up to more than " + limits.maxExpandedChars() + " characters",
-            current, false);
+        throw Fail.limit("The names in the diagram add up to more than " + limits.maxExpandedChars()
+            + " characters", current);
       }
     }
 
@@ -821,7 +829,7 @@ public final class ClassParser {
       if (splitDots && !separator.isEmpty() && name.contains(separator) && !name.startsWith(separator)) {
         String[] parts = name.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
         boolean ok = true;
         for (String p : parts) {
@@ -1469,7 +1477,7 @@ public final class ClassParser {
       if (!quoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
         return entityAt(g, QualifiedIds.joined(g, parts));
       }
@@ -1536,7 +1544,7 @@ public final class ClassParser {
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
         String g = parent;
         for (int k = 0; k < parts.length - 1; k++) {
