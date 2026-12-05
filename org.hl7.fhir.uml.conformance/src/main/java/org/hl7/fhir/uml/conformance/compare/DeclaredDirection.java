@@ -54,10 +54,10 @@ public final class DeclaredDirection {
       Pattern.compile("^\\s*(left\\s+to\\s+right|top\\s+to\\s+bottom)\\s+direction\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern START = Pattern.compile("^\\s*@start(\\w+)\\b(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern END = Pattern.compile("^\\s*@end\\w+\\b", Pattern.CASE_INSENSITIVE);
-  private static final Pattern INCLUDE =
+  static final Pattern INCLUDE =
       Pattern.compile("^\\s*!include(?:_once)?\\s+([^\\s<>\"]+)\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern IMAGE_INDEX = Pattern.compile("^(.*)_(\\d{3})$");
-  private static final int MAX_INCLUDE_DEPTH = 3;
+  static final int MAX_INCLUDE_DEPTH = 3;
   /**
    * The longest file read, in bytes: the renderer's source limit in characters, four bytes each (the longest UTF-8
    * character), so that no file the renderer accepts is cut.

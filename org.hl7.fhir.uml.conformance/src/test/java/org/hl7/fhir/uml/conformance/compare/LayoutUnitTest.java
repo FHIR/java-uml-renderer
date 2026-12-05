@@ -239,4 +239,67 @@ class LayoutUnitTest {
     assertTrue(mc.geometry(Family.GRAPH, off, pair(3, 14), Boolean.FALSE, new LayoutUnit.Hints(false, 1, 5)).issues
         .stream().anyMatch(s -> s.contains("I10 gap")));
   }
+
+  /**
+   * Decision 1374 F8 (a): inline link styles and thick arrows restyle a link's stroke, so a fitting form under them is not
+   * read from the default stroke (a component diagram with such a link at scale 0.563 read unit 1.127 before).
+   */
+  @Test
+  void inlineLinkStylesAndThickArrowsAreLinkStyling() throws Exception {
+    for (String style : new String[] {"A ==> B", "A <== B", "A --> B #line.bold", "A --> B #line:red;line.bold",
+        "[A] --> [B] #line.dashed", "class A #line.bold", "A -[#red,bold]-> B", "A --> B #red;line.bold",
+        "skinparam arrow {\n  thickness 2\n}", "skinparam {\n  ArrowThickness 2\n}"}) {
+      LayoutUnit.Hints h = LayoutUnit.scan(style + "\nscale max 300 width\n");
+      assertTrue(h.strokesStyled(), style);
+      double[] u = LayoutUnit.units(linked(300.4, 1.127), linked(300.2, 1.127), h);
+      assertEquals("unknown for a fitting form: unit 1", LayoutUnit.basis(u[2]), style);
+    }
+    // plain links, a bold font and a separator line of a note are not link styling
+    for (String plain : new String[] {"A --> B", "A -[#red]-> B", "skinparam classFontStyle bold", "note \"== x ==\" as N"}) {
+      assertFalse(LayoutUnit.scan(plain + "\nscale max 300 width\n").strokesStyled(), plain);
+    }
+  }
+
+  /**
+   * Decision 1374 F8 (b): the stroke ratio assumes both drawings style their links alike. The source sets
+   * {@code ArrowThickness 2}; the official drawing is halved (shafts 2 x 0.5 = 1), ours is below the target (unit 1)
+   * but ignored the thickness (shafts 1). The ratio would give the official unit 1; our exact side does not draw the
+   * declared stroke, so the ratio is not trusted and the unit is unknown.
+   */
+  @Test
+  void theStrokeRatioNeedsBothDrawingsToStyleAlike() throws Exception {
+    LayoutUnit.Hints h = LayoutUnit.scan("skinparam ArrowThickness 2\nscale max 300 width\nA -> B\n");
+    double[] u = LayoutUnit.units(linked(300.5, 1.0), linked(280, 1.0), h);
+    assertEquals("unknown for a fitting form: unit 1", LayoutUnit.basis(u[2]));
+    // a styling whose natural stroke is not known (here a style block) cannot be checked either
+    LayoutUnit.Hints block = LayoutUnit.scan("<style>\narrow { LineThickness 2 }\n</style>\nscale max 300 width\n");
+    assertEquals("unknown for a fitting form: unit 1",
+        LayoutUnit.basis(LayoutUnit.units(linked(300.5, 1.0), linked(280, 2.0), block)[2]));
+  }
+
+  /**
+   * Decision 1374 F9: {@code dpi} is read as the skinparam reader reads it, in a block as well as flat and through an
+   * include; a {@code max} drawing at {@code dpi 48} below its target has unit 0.5, not 1.
+   */
+  @Test
+  void dpiIsReadInEveryForm() throws Exception {
+    SvgModel at48 = linked(140, 0.5);
+    assertEquals(0.5, LayoutUnit.of(at48, LayoutUnit.scan("skinparam {\n  dpi 48\n}\nscale max 300 width\n")), 1e-9);
+    assertEquals(0.5, LayoutUnit.of(at48, LayoutUnit.scan("skinparam dpi 48\nscale max 300 width\n")), 1e-9);
+    Path caseDir = Files.createDirectories(tmp.resolve("dpi"));
+    Files.writeString(caseDir.resolve("common.iuml"), "skinparam {\n  dpi 48\n}\n");
+    Files.writeString(caseDir.resolve("case.puml"), "@startuml\n!include common.iuml\nscale max 300 width\nA -> B\n@enduml\n");
+    Path official = Files.createDirectories(caseDir.resolve("official"));
+    LayoutUnit.Hints h = LayoutUnit.forCase(official, "case.svg");
+    assertEquals(0.5, h.dpi(), 1e-9);
+    assertEquals(0.5, LayoutUnit.of(at48, h), 1e-9);
+  }
+
+  /** Decision 1374 F9 (nit): a fractional target; a reduced drawing as wide as the floored target is not "below" it. */
+  @Test
+  void aFractionalTargetIsFloored() throws Exception {
+    LayoutUnit.Hints h = LayoutUnit.scan("scale max 100.5 width\n");
+    assertTrue(Double.isNaN(LayoutUnit.exact(linked(100, 0.995), h)));
+    assertEquals(1, LayoutUnit.exact(linked(90, 1), h), 1e-9);
+  }
 }

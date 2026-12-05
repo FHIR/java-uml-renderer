@@ -34,6 +34,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.conformance.graph.GraphInvariants;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
+import org.hl7.fhir.uml.style.SkinparamReader;
+import org.hl7.fhir.uml.style.SkinparamStore;
+import org.hl7.fhir.uml.style.Theme;
+import org.hl7.fhir.uml.style.Themes;
 
 /**
  * The size of one layout unit in a drawing, for the node-gap invariant I10 (decisions 1358, 1368). The oracle multiplies
@@ -52,15 +56,18 @@ import org.hl7.fhir.uml.conformance.svg.SvgModel;
  * decision 1369 S5), so a fitting form is resolved only where it is exact:
  *
  * <ul>
- *   <li>a {@code max} form whose drawing is smaller than the target on every axis it names was not reduced: its factor
- *       is 1 (times {@code dpi / 96}, which multiplies after the scale, scale.md section 3.2);
+ *   <li>a {@code max} form whose drawing is smaller than the (floored) target on every axis it names was not reduced:
+ *       its factor is 1 (times {@code dpi / 96}, which multiplies after the scale, scale.md section 3.2; {@code dpi} is
+ *       read as the skinparam reader reads it, flat, in a block, from a theme or an include; decision 1374 F9);
  *   <li>a source that declares nothing able to change a link's stroke width (no {@code thickness} of any kind, no
- *       {@code bold} style, no {@code <style>} block, no {@code !theme}, no {@code !include}, no {@code handwritten})
- *       draws its links at the default width 1, multiplied by the factor like every number: there the most common
- *       stroke width of the shapes inside link groups is the factor;
+ *       {@code bold} style, no inline {@code #line} style, no thick {@code ==>} arrow, no {@code <style>} block, no
+ *       {@code !theme}, no {@code !include}, no {@code handwritten}) draws its links at the default width 1, multiplied
+ *       by the factor like every number: there the most common stroke width of the shapes inside link groups is the
+ *       factor;
  *   <li>when one drawing's unit is known so, the other's is that unit times the ratio of the two drawings' most common
- *       link stroke width: both drawings come from the same source, so whatever styling sets the strokes sets them alike
- *       and cancels in the ratio;
+ *       link stroke width, provided the exact drawing draws the stroke the source declares (1 unstyled, {@code N} for a
+ *       lone {@code skinparam ArrowThickness N}): only then do both drawings style their links alike, so that the
+ *       styling cancels in the ratio (decision 1374 F8); a styling whose natural stroke is not known cannot be checked;
  *   <li>otherwise the unit is 1 (not guessed), and the comparison metrics say so ({@code layoutUnitBasis}).
  * </ul>
  *
@@ -73,7 +80,8 @@ public final class LayoutUnit {
    * ({@code NaN} for a fitting form, whose factor depends on the natural size; 1 when there is no statement), and the
    * {@code skinparam nodesep} it declares (0 when it declares none, or a value the oracle ignores).
    */
-  public record Hints(boolean scaled, double factor, double nodesep, Fit fit, double dpi, boolean strokesStyled) {
+  public record Hints(boolean scaled, double factor, double nodesep, Fit fit, double dpi, boolean strokesStyled,
+      double naturalStroke) {
     public static final Hints NONE = new Hints(false, 1, 0);
 
     public Hints(boolean scaled, double factor) {
@@ -82,6 +90,11 @@ public final class LayoutUnit {
 
     public Hints(boolean scaled, double factor, double nodesep) {
       this(scaled, factor, nodesep, null, 1, false);
+    }
+
+    /** {@code naturalStroke}: 1 for an unstyled source, unknown ({@code NaN}) for a styled one. */
+    public Hints(boolean scaled, double factor, double nodesep, Fit fit, double dpi, boolean strokesStyled) {
+      this(scaled, factor, nodesep, fit, dpi, strokesStyled, strokesStyled ? Double.NaN : 1);
     }
 
     /**
@@ -110,11 +123,19 @@ public final class LayoutUnit {
   /** The statement forms of scale.md section 2: [max] N [width|height | *H | /B]. */
   private static final Pattern SCALE_FORM = Pattern.compile("^(max\\s+)?(" + NUMBER + ")(?:\\s+(width|height)|\\s*[*x]\\s*("
       + NUMBER + ")|\\s*/\\s*(" + NUMBER + "))?$", Pattern.CASE_INSENSITIVE);
-  /** {@code skinparam dpi N}: multiplies the drawing by {@code N / 96} after the scale (scale.md section 3.2). */
-  private static final Pattern DPI = Pattern.compile("^\\s*skinparam\\s+dpi\\s+(\\d+)\\s*$", Pattern.CASE_INSENSITIVE);
-  /** A declaration that can change the stroke width of a link (see the class comment). */
-  private static final Pattern STROKE_STYLE = Pattern.compile(
-      "thickness|\\[[^\\]]*\\bbold\\b|<style|!theme|!include|handwritten", Pattern.CASE_INSENSITIVE);
+  /** The largest {@code dpi} the renderer applies; a larger one is ignored like a malformed one. */
+  private static final double MAX_DPI = 2400;
+  /**
+   * A declaration that can change the stroke width of a link (see the class comment): {@code thickness} of any kind
+   * (skinparam, block, inline), {@code bold} in an arrow's brackets or an inline style ({@code #line.bold},
+   * {@code #red;line.bold}), any inline {@code #line} style, a thick arrow ({@code ==>}, {@code <==}), a style block,
+   * a theme, an include, the handwritten look (decision 1374 F8).
+   */
+  private static final Pattern STROKE_STYLE = Pattern.compile("thickness|\\[[^\\]]*\\bbold\\b|[#;.]\\s*(?:line\\.)?bold\\b"
+      + "|#line\\b|={2,}>|<={2,}|<style|!theme|!include|handwritten", Pattern.CASE_INSENSITIVE);
+  /** {@code skinparam ArrowThickness N} on its own line: the one styling whose natural link stroke is known. */
+  private static final Pattern ARROW_THICKNESS = Pattern.compile(
+      "^\\s*skinparam\\s+arrowThickness\\s+([0-9]+(?:\\.[0-9]+)?)\\s*$", Pattern.CASE_INSENSITIVE);
   /** {@code skinparam nodesep N}: the oracle accepts a whole number of 1 or more (graph-layout.md section 7). */
   private static final Pattern NODESEP =
       Pattern.compile("^\\s*skinparam\\s+nodesep\\s+(\\d+)\\s*$", Pattern.CASE_INSENSITIVE);
@@ -173,12 +194,21 @@ public final class LayoutUnit {
 
   /** The hints in one block text: comment lines and {@code /' '/} blocks are skipped, the last statement wins. */
   static Hints scan(String text) {
+    return scan(text, null, null);
+  }
+
+  /**
+   * As {@link #scan(String)}, reading the skinparams of the files a relative {@code !include} names inside {@code root}
+   * (looked up from {@code includeDir}; null follows none) for {@code dpi}.
+   */
+  static Hints scan(String text, Path includeDir, Path root) {
     boolean scaled = false;
     double factor = 1;
     double nodesep = 0;
-    double dpi = 1;
     Fit fit = null;
     boolean styled = false;
+    boolean otherStyle = false;
+    double arrowThickness = 0;
     boolean inBlock = false;
     for (String line : text.split("\r\n|\r|\n", -1)) {
       String t = line.strip();
@@ -199,11 +229,14 @@ public final class LayoutUnit {
         factor = f;
         fit = Double.isNaN(f) ? fitOf(line) : null;
       }
-      styled |= STROKE_STYLE.matcher(line).find();
-      Matcher dp = DPI.matcher(line);
-      if (dp.matches()) {
-        double v = Double.parseDouble(dp.group(1));
-        dpi = v > 0 ? v / 96 : dpi;
+      if (STROKE_STYLE.matcher(line).find()) {
+        styled = true;
+        Matcher at = ARROW_THICKNESS.matcher(line);
+        if (at.matches()) {
+          arrowThickness = Double.parseDouble(at.group(1));
+        } else {
+          otherStyle = true;
+        }
       }
       Matcher ns = NODESEP.matcher(line);
       if (ns.matches()) {
@@ -211,7 +244,68 @@ public final class LayoutUnit {
         nodesep = v >= 1 ? v : nodesep;
       }
     }
-    return new Hints(scaled, scaled ? factor : 1, nodesep, fit, dpi, styled);
+    double natural = !styled ? 1 : !otherStyle && arrowThickness > 0 ? arrowThickness : Double.NaN;
+    return new Hints(scaled, scaled ? factor : 1, nodesep, fit, dpi(text, includeDir, root), styled, natural);
+  }
+
+  /**
+   * The {@code dpi} multiplier ({@code dpi / 96}) of a block, read by the library's skinparam reader as the renderer
+   * reads it: {@code skinparam dpi N}, a {@code skinparam} block, a {@code !theme}, and the files a relative
+   * {@code !include} names inside {@code root} (decision 1374 F9). 1 when none is declared, or the value is not
+   * applied (not above 0, above 2400).
+   */
+  static double dpi(String text, Path includeDir, Path root) {
+    SkinparamStore store = new SkinparamStore();
+    SkinparamReader reader = new SkinparamReader(store);
+    readSkinparams(text, reader, store, includeDir, root, 0);
+    reader.finish();
+    try {
+      double v = Double.parseDouble(store.get("dpi").orElse("").strip());
+      return v > 0 && v <= MAX_DPI ? v / 96 : 1;
+    } catch (NumberFormatException e) {
+      return 1;
+    }
+  }
+
+  private static void readSkinparams(String text, SkinparamReader reader, SkinparamStore store, Path includeDir,
+      Path root, int depth) {
+    boolean inBlock = false;
+    int n = 0;
+    for (String line : text.split("\r\n|\r|\n", -1)) {
+      n++;
+      String t = line.strip();
+      if (inBlock) {
+        inBlock = !t.contains("'/");
+        continue;
+      }
+      if (t.startsWith("/'")) {
+        inBlock = !t.contains("'/");
+        continue;
+      }
+      if (t.startsWith("'") || reader.accept(n, line)) {
+        continue;
+      }
+      if (Themes.isThemeLine(t)) {
+        Themes.apply(t, store, Theme.Family.ALL);
+        continue;
+      }
+      Matcher inc = DeclaredDirection.INCLUDE.matcher(line);
+      if (inc.matches() && includeDir != null && depth < DeclaredDirection.MAX_INCLUDE_DEPTH) {
+        String target = inc.group(1);
+        int bang = target.indexOf('!');
+        Path file = DeclaredDirection.contained(root, includeDir, bang < 0 ? target : target.substring(0, bang));
+        if (file != null) {
+          try {
+            String included = DeclaredDirection.readCapped(file);
+            if (included != null) {
+              readSkinparams(included, reader, store, file.getParent(), root, depth + 1);
+            }
+          } catch (IOException e) {
+            // an unreadable include declares nothing
+          }
+        }
+      }
+    }
   }
 
   /** The hints of one image of the case in {@code officialDir}; {@link Hints#NONE} when the source is not found. */
@@ -223,7 +317,7 @@ public final class LayoutUnit {
     try {
       String text = DeclaredDirection.readCapped(src);
       DeclaredDirection.Block b = text == null ? null : DeclaredDirection.blockFor(text, imageName);
-      return b == null ? Hints.NONE : scan(b.text());
+      return b == null ? Hints.NONE : scan(b.text(), src.getParent(), DeclaredDirection.rootOf(officialDir, src));
     } catch (IOException e) {
       return Hints.NONE;
     }
@@ -264,7 +358,14 @@ public final class LayoutUnit {
     if (!Double.isNaN(a) || !Double.isNaN(b)) {
       double sa = edgeStroke(off);
       double sb = edgeStroke(ours);
-      if (sa > 0 && sb > 0) {
+      // the ratio holds only when both drawings style their links alike: the exact one must draw the natural stroke
+      // the source declares (decision 1374 F8); a styling whose natural stroke is unknown cannot be checked
+      double se = Double.isNaN(a) ? sb : sa;
+      double ue = Double.isNaN(a) ? b : a;
+      double natural = h.naturalStroke();
+      boolean trusted = !Double.isNaN(natural) && natural > 0 && se > 0
+          && Math.abs(se / ue - natural) <= 0.01 * natural;
+      if (sa > 0 && sb > 0 && trusted) {
         return Double.isNaN(a) ? new double[] {clamp(b * sa / sb), b, 2} : new double[] {a, clamp(a * sb / sa), 2};
       }
       return new double[] {Double.isNaN(a) ? 1 : a, Double.isNaN(b) ? 1 : b, 3};
@@ -288,8 +389,9 @@ public final class LayoutUnit {
       return Double.NaN;
     }
     double dpi = h.dpi() > 0 ? h.dpi() : 1;
-    boolean underW = Double.isNaN(fit.width()) || m.width / dpi < fit.width();
-    boolean underH = Double.isNaN(fit.height()) || m.height / dpi < fit.height();
+    // a reduced drawing is at least as large as the floored target (a fractional target: decision 1374 F9)
+    boolean underW = Double.isNaN(fit.width()) || m.width / dpi < Math.floor(fit.width());
+    boolean underH = Double.isNaN(fit.height()) || m.height / dpi < Math.floor(fit.height());
     return underW && underH ? dpi : Double.NaN;
   }
 
