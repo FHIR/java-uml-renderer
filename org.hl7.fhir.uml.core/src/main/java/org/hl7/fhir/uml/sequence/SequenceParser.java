@@ -121,6 +121,7 @@ public final class SequenceParser {
     List<String> body = List.of();
     int boxIndex = -1;
     boolean implicit;
+    boolean introducedByNote;
     /** Made by an activate, deactivate or destroy before anything declared or used it (decision 0130). */
     boolean byLifecycle;
     boolean created;
@@ -699,7 +700,7 @@ public final class SequenceParser {
             parts.get(k).index = k;
           }
         }
-        if (pb.implicit && pb.boxIndex < 0 && !boxStack.isEmpty()) {
+        if (pb.introducedByNote && pb.boxIndex < 0 && !boxStack.isEmpty()) {
           pb.boxIndex = boxStack.peek();
         }
         return;
@@ -933,7 +934,13 @@ public final class SequenceParser {
       if (pos != Item.NotePosition.ACROSS) {
         while (p < s.length() && (s.charAt(p) == '"' || MessageSyntax.isNameChar(s.charAt(p)))) {
           Object[] n = readName(s, p);
-          names.add(resolve((String) n[0], (Boolean) n[2], sl).id);
+          String name = (String) n[0];
+          PB participant = byId.get(name);
+          if (participant == null) {
+            participant = resolve(name, (Boolean) n[2], sl);
+            participant.introducedByNote = true;
+          }
+          names.add(participant.id);
           p = MessageSyntax.skipWs(s, (Integer) n[1]);
           if (pos == Item.NotePosition.OVER && p < s.length() && s.charAt(p) == ',') {
             p = MessageSyntax.skipWs(s, p + 1);

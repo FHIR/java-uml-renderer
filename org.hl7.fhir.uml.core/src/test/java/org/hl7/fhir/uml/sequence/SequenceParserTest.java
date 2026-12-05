@@ -69,6 +69,13 @@ class SequenceParserTest {
   }
 
   @Test
+  void aNoteCanNameAParticipantBeforeItsBoxDeclaration() {
+    SequenceDiagram d = ok("note over A : note", "box B", "participant A", "end box");
+    assertEquals(1, d.participants().size());
+    assertEquals(0, d.participants().get(0).boxIndex());
+  }
+
+  @Test
   void participantsKeepDeclarationAndImplicitOrderAndOrderKeyword() {
     SequenceDiagram d = ok("participant \"Long Name\" as L <<svc>> order 5 #lightgreen", "actor A", "B -> A : x",
         "participant C order -1");
