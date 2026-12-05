@@ -109,7 +109,7 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 |-|-|-|
 | `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
-| `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
+| `maxExpandedChars`: characters of a block after includes and macros; also the total length of the class and object names of a block, which hold their packages' names | 4,194,304 | `The diagram is longer than N characters after includes and macros`; for the names, `The names in the diagram add up to more than N characters` at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
 | `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
 | `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
@@ -118,18 +118,20 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)` |
 | `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below) |
 
-Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars` and `maxMacroSteps`
-messages are quoted from the code. A single line longer than 65,536 characters after substitution is also an error.
+Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, names and
+`maxMacroSteps` messages are quoted from the code (the names limit: decision 1400). A single line longer than 65,536 characters after substitution is also an error.
 
 ## The layout time budget
 
-`Limits.layoutBudget` is a wall-clock budget for the whole source: later blocks get what earlier blocks left. What
-happens when it runs out depends on the diagram type:
+`Limits.layoutBudget` is a wall-clock budget for the whole source: later blocks get what earlier blocks left. Each
+block has one deadline, the moment its share of the budget ends, and everything done for the block counts against
+it, including the parse and the attempts to recognise its diagram type. What happens when it runs out depends on the
+diagram type:
 
 | Diagram type | When the budget runs out |
 |-|-|
-| Class and object | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings. This holds both for a class diagram recognised directly and for one reached after the activity parser rejected the block (decision 1394). |
-| Description, state, legacy activity | The layout falls back to a simpler drawing, and the image comes with the warning `the layout time budget ran out; a simpler layout was used` (decision 1394, open point 1). |
+| Class and object | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse, the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406). |
+| Description, state, legacy activity | The layout falls back to a simpler drawing, and the image comes with the warning `the layout time budget ran out; a simpler layout was used`. Whether these types should fail like class diagrams is an open question for the owners (decisions 1394, 1406, 1409). |
 | Any diagram, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
 | Macros that run too long | Error `The macros ran for longer than the time budget of <duration>`. |
 
@@ -149,5 +151,6 @@ are unaffected. Please report it ([Reporting a problem](reporting-problems.md)).
 
 Features ERR-01 to ERR-12, SEC-02, API-02 in [features.md](../features.md) §16. Behaviour:
 [spec/errors.md](../spec/errors.md) (sections 1, 3, 4, 5 and 11), [decision 1394](../decisions/1394-class-layout-budget-error.md),
+[decision 1400](../decisions/1400-class-budget-review-fixes.md), [decision 1406](../decisions/1406-class-budget-review-fixes-3.md),
 [decision 1392](../decisions/1392-owner-answers-after-m5-round-3.md) item 3, [decision 0008](../decisions/0008-preprocessor.md),
 and the code of `org.hl7.fhir.uml.Issue`, `Limits`, `UmlRenderer` and `source.SourceLine` at the time of writing.

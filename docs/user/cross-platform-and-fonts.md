@@ -109,6 +109,9 @@ rendered the whole corpus both ways on the same host (decision 1396):
 - **T1 loses 62 files.** T1 compares font sizes and line breaks as well as text, and in some diagrams those follow
   from measured widths (a diagram scaled to a maximum width, for example). The decision does not break the 62 down.
 
+A rerun with the final T3 metric and ratchet ([decision 1397](../decisions/1397-cross-platform-readiness.md),
+validation) gave T3 1,014 in the default mode and 177 with built-in metrics; T0, T1 and T2 were unchanged.
+
 T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-measured).
 
 ## Which mode to use
