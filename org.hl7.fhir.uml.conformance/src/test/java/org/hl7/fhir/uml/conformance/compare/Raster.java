@@ -246,11 +246,14 @@ public final class Raster {
     int[] pixelsB = opaquePixels(ours, w, h);
     int bgA = background(official);
     int bgB = background(ours);
-    // A tiled canvas fill can evade SVG background detection. Require agreement from both borders
-    // before replacing the declared colours, so a real canvas recolouring still affects the score.
+    // Tiled canvas paint can evade SVG background detection. A shared border colour is evidence
+    // of canvas paint only when it matches a resolved background and also dominates both interiors.
     if (bgA != bgB) {
       int border = majorityBorder(pixelsA, w, official.getWidth(), official.getHeight());
-      if (border != 0 && border == majorityBorder(pixelsB, w, ours.getWidth(), ours.getHeight())) {
+      if ((border == bgA || border == bgB)
+          && border == majorityBorder(pixelsB, w, ours.getWidth(), ours.getHeight())
+          && dominatesInterior(pixelsA, w, official.getWidth(), official.getHeight(), border)
+          && dominatesInterior(pixelsB, w, ours.getWidth(), ours.getHeight(), border)) {
         bgA = border;
         bgB = border;
       }
@@ -316,6 +319,18 @@ public final class Raster {
       }
     }
     return 0;
+  }
+
+  private static boolean dominatesInterior(int[] pixels, int stride, int width, int height, int colour) {
+    int required = Math.max(0, width - 2) * Math.max(0, height - 2) / 2 + 1;
+    for (int y = 1; y < height - 1; y++) {
+      for (int x = 1; x < width - 1; x++) {
+        if (pixels[y * stride + x] == colour && --required == 0) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private static int[] opaquePixels(BufferedImage img, int w, int h) {
