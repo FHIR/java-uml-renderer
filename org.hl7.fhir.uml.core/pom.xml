@@ -26,6 +26,11 @@
     <resources>
       <resource>
         <directory>src/main/resources</directory>
+        <!-- the retired single-file font metrics layout mixed two licences in one file (decisions 1402, 1405) -->
+        <excludes>
+          <exclude>org/hl7/fhir/uml/text/fontmetrics/advances.bin</exclude>
+          <exclude>org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv</exclude>
+        </excludes>
       </resource>
       <!-- the attribution for every bundled third-party work ships in the jar (decision 1300 item 5); it names the
            licence of each bundled resource that is not MIT, such as the font metrics data (decision 1402) -->
@@ -37,5 +42,20 @@
         <targetPath>META-INF</targetPath>
       </resource>
     </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <!-- the resources step never deletes old output, so a build over a target/ directory made before the split
+               of decision 1402 still holds the retired mixed-licence files; they never reach the jar (decision 1405).
+               FontMetricsResourcesTest and the CLI's CoreJarContentsTest fail on any other file under fontmetrics/ -->
+          <excludes>
+            <exclude>org/hl7/fhir/uml/text/fontmetrics/advances.bin</exclude>
+            <exclude>org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>
