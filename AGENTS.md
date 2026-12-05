@@ -389,6 +389,8 @@ An exploration carries no `Issue` binding.
   Its concurrency and total-child budgets include rechecks and retries;
   resuming does not reset cumulative spend.
 - Do not add new linting, building, or testing tooling without being asked.
+- Do not run `./mvnw install`: it leaves snapshot jars in `~/.m2` that a
+  `-pl` build without `-am` silently picks up (decision 1392).
 - Prefer the smallest targeted verification that covers the change; escalate
   to the full suite only when the targeted run indicates it is needed.
 - Freeze a short revisioned product contract before alternatives; preserve
