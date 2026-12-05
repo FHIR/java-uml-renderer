@@ -224,6 +224,12 @@ final class LevelLayout {
   boolean degraded;
   /** The vertex budget when {@link #run} began, so a second run of the level can be given the same. */
   int budgetAtStart;
+  /**
+   * The levels above this one (0 for the root): each of them builds a column for the cluster this level lays out (or
+   * for one that holds it), at least as long as this level's bands, so the long edges of this level leave that much
+   * of the budget to them (decision 1369 S1).
+   */
+  int ancestors;
 
   LevelLayout(double[] w, double[] h, boolean[] isCluster, boolean[] linkedElsewhere, String[] names,
       List<LevelEdge> edges, Params p, Deadline deadline) {
@@ -635,6 +641,15 @@ final class LevelLayout {
     int[] vertexOfItem = new int[n];
     Arrays.fill(vertexOfItem, -1);
     int[][] chainV = new int[n][]; // a cluster item over several ranks: its vertex in each layer it spans
+    // the cluster columns are structure and a long edge's dummies are optional (a long edge degrades to DIRECT): the
+    // edges of this level draw only on what is left after the columns of this level and the columns the levels above
+    // will build for this cluster (decision 1369 S1)
+    long reserve = (long) ancestors * Math.max(0, 2L * ranks - 2);
+    for (IntList c : comps) {
+      for (int k = 0; k < c.size(); k++) {
+        reserve += 2L * span[c.get(k)] - 2;
+      }
+    }
     for (int[] entry : entries) {
       if (entry[1] == 1) {
         runX0[entry[2]] = offset;
@@ -660,6 +675,7 @@ final class LevelLayout {
             throw new CapReached("cluster " + names[i] + " spans " + span[i] + " ranks");
           }
           p.dummyBudget[0] -= need;
+          reserve -= need;
           chainV[i] = new int[2 * span[i] - 1];
           chainV[i][0] = vertexOfItem[i];
           int prevV = vertexOfItem[i];
@@ -707,7 +723,7 @@ final class LevelLayout {
         int rU = Math.min(ru, rv);
         int edgeSpan = Math.abs(rv - ru);
         int dummies = 2 * edgeSpan - 1;
-        if (p.dummyBudget[0] < dummies || deadline.expired()) {
+        if (p.dummyBudget[0] - reserve < dummies || deadline.expired()) {
           geom[e].kind = DIRECT;
           degraded = true;
           continue;

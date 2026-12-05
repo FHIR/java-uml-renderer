@@ -538,4 +538,28 @@ class LayoutPropertiesTest {
       assertEquals(first, r.edges().get("a" + id).path().size(), "a" + id);
     }
   }
+
+  /**
+   * Decision 1369 S1: a cluster column is structure, a long edge's dummies are optional. A disconnected root link of
+   * 50,000 ranks placed before a cluster whose internal link spans 80,000 ranks must go DIRECT rather than take the
+   * vertices the cluster's 160,000-vertex column needs: the cluster keeps its geometry (no grid fallback).
+   */
+  @Test
+  void aRequiredClusterColumnComesBeforeAnOptionalLongEdge() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    b.node("R1", 20, 20);
+    b.node("R2", 20, 20);
+    b.edge(EdgeSpec.of("root", "R1", "R2").withMinLength(50_000));
+    b.cluster(ClusterSpec.of("P", null));
+    b.node(NodeSpec.of("A", 20, 20).inCluster("P"));
+    b.node(NodeSpec.of("C", 20, 20).inCluster("P"));
+    b.edge(EdgeSpec.of("inner", "A", "C").withMinLength(80_000));
+    long t0 = System.nanoTime();
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(), LayoutOptions.defaults());
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(ms < 20_000, "took " + ms + " ms");
+    assertTrue(r.issues().stream().noneMatch(s -> s.contains("placed in a grid")), r.issues().toString());
+    // the cluster's internal link is laid out in layers, the root link is the one that degrades
+    assertTrue(r.edges().get("inner").path().size() > r.edges().get("root").path().size(), r.issues().toString());
+  }
 }
