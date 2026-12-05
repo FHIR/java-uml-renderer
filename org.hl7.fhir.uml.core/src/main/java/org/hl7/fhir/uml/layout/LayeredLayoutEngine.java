@@ -526,13 +526,15 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       double pathRight = boxRight - NATURAL_PATH_MARGIN;
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
-      double hiddenLeft = Double.POSITIVE_INFINITY;
+      double hiddenLeft = firstRankNoteExtent();
       for (int i = 0; i < m; i++) {
         // the routing polls the deadline: once it has passed, the remaining edges are straight lines between the box
         // centres, as in the grid fallback, and the result is degraded (decision 1374 F3)
         EdgeSpec edge = es.get(i);
-        boolean measureHidden = edge.hidden() && ltr && opts.stateLayout() && !graph.notes().isEmpty()
-            && edge.hint() != Hint.SAME_RANK && !edge.from().equals(edge.to());
+        LevelLayout.EdgeGeom gm = edgeGeometry(i);
+        boolean measureHidden = edge.hidden() && (gm != null && gm.detourOffset > 0
+            || ltr && opts.stateLayout() && !graph.notes().isEmpty()
+            && edge.hint() != Hint.SAME_RANK && !edge.from().equals(edge.to()));
         EdgeRoute path = deadline.expired() ? quickRoute(i) : route(i, obstacles, ink, pathRight, measureHidden);
         if (measureHidden && !path.path().isEmpty()) {
           hiddenLeft = Math.min(hiddenLeft, Geometry.xExtreme(path.path(), ltr, false));
@@ -547,6 +549,36 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         issues.add("layout simplified: time budget or size cap reached");
       }
       return finish(routes, hiddenLeft);
+    }
+
+    /** The hidden attachment link can span the chain after its notes gather (width-fit.md D2). */
+    private double firstRankNoteExtent() {
+      double left = Double.POSITIVE_INFINITY;
+      if (!ltr || !opts.stateLayout() || graph.notes().isEmpty()) {
+        return left;
+      }
+      for (int l = 0; l <= nc; l++) {
+        List<Pending> links = pending.get(l);
+        for (int i = 0; i < links.size() && !deadline.expired(); i++) {
+          Pending note = links.get(i);
+          LevelLayout.EdgeGeom gm = levels[l].geom[i];
+          if (note.note() && gm.detourOffset > 0) {
+            List<Coord> path = fitDetour(l, gm, box(note.eu()), box(note.ev()));
+            left = Math.min(left, Geometry.xExtreme(path, true, false));
+          }
+        }
+      }
+      return left;
+    }
+
+    private LevelLayout.EdgeGeom edgeGeometry(int edge) {
+      return edgeSlot[edge] < 0 ? null : levels[edgeLevel[edge]].geom[edgeSlot[edge]];
+    }
+
+    private List<Coord> fitDetour(int level, LevelLayout.EdgeGeom gm, Box from, Box to) {
+      Coord first = new Coord(gm.points[0] + ox[level], gm.points[1] + oy[level]);
+      Coord last = new Coord(gm.points[2] + ox[level], gm.points[3] + oy[level]);
+      return new FlatDetour(first, last, gm.detourOffset, params.nodeSep).fit(from, to);
     }
 
     /** The level {@code l} ready to run: its items, its edges with the rank offsets of their members, its clusters. */
@@ -729,13 +761,30 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       int a = index.get(spec.from());
       int b = index.get(spec.to());
       int l = edgeLevel[i];
-      LevelLayout.EdgeGeom gm = edgeSlot[i] >= 0 ? levels[l].geom[edgeSlot[i]] : null;
+      LevelLayout.EdgeGeom gm = edgeGeometry(i);
       Box ba = box(a);
       Box bb = box(b);
       Size lab = spec.label() == null ? null : (ltr ? spec.label().transpose() : spec.label());
       int side = ltr ? -1 : 1;
       if (gm != null && gm.kind == LevelLayout.SELF) {
         return selfLoop(spec, ba, gm.loopIndex, lab, side);
+      }
+      if (gm != null && gm.detourOffset > 0) {
+        List<Coord> path = fitDetour(l, gm, ba, bb);
+        if (measureHidden) {
+          return new EdgeRoute(spec.id(), true, path, null, null, null, null, null);
+        }
+        if (Geometry.trimStart(path, p -> inShape(p, ba, shape(a)))
+            && Geometry.trimEnd(path, p -> inShape(p, bb, shape(b)))
+            && !ink.hitsSampled(Geometry.sample(path, 12), a, b)) {
+          List<Coord> clipped = List.copyOf(path);
+          Coord tail = clipped.get(0);
+          Coord head = clipped.get(clipped.size() - 1);
+          if ((spec.tailInset() == 0 || Geometry.trimStart(path, p -> distance(p, tail) <= spec.tailInset()))
+              && (spec.headInset() == 0 || Geometry.trimEnd(path, p -> distance(p, head) <= spec.headInset()))) {
+            return finishRoute(spec, gm, lab, clipped, path, ink, side, l);
+          }
+        }
       }
       List<Coord> pts = new ArrayList<>();
       pts.add(new Coord(ba.centerX(), ba.centerY()));
@@ -786,12 +835,27 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       if (measureHidden) {
         return new EdgeRoute(spec.id(), true, path, null, null, null, null, null);
       }
+      return finishRoute(spec, gm, lab, pts, path, ink, side, l);
+    }
+
+    private boolean inShape(Coord point, Box box, NodeShape shape) {
+      Coord centre = new Coord(box.centerX(), box.centerY());
+      Coord border = Geometry.clip(box, shape, point.x(), point.y());
+      return distance(point, centre) <= distance(border, centre);
+    }
+
+    private double distance(Coord a, Coord b) {
+      return Math.hypot(a.x() - b.x(), a.y() - b.y());
+    }
+
+    private EdgeRoute finishRoute(EdgeSpec spec, LevelLayout.EdgeGeom gm, Size lab, List<Coord> pts, List<Coord> path,
+        Obstacles ink, int side, int level) {
       Coord tailPt = pts.get(0);
       Coord headPt = pts.get(pts.size() - 1);
       Box label = null;
       if (lab != null && lab.width() > 0 && lab.height() > 0) {
         if (gm != null && gm.label != null) {
-          label = gm.label.translate(ox[l], oy[l]);
+          label = gm.label.translate(ox[level], oy[level]);
         } else {
           label = midLabel(pts, lab, side);
         }

@@ -1,39 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:284px;height:205px;background:#FFF;" width="284px" height="205px" viewBox="0 0 284 205" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:288px;height:205px;background:#FFF;" width="288px" height="205px" viewBox="0 0 288 205" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="s1" id="ent0001" data-source-line="114">
-<rect x="86.69" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="86.69" y1="38.488" x2="136.69" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="103.696" y="30.535" fill="#000" font-size="14" textLength="15.989">s1</text>
+<rect x="90.734" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="90.734" y1="38.488" x2="140.734" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="107.739" y="30.535" fill="#000" font-size="14" textLength="15.989">s1</text>
 </g>
 <g class="entity" data-qualified-name="s2" id="ent0002" data-source-line="115">
-<rect x="86.69" y="139" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="86.69" y1="165.488" x2="136.69" y2="165.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="103.696" y="157.535" fill="#000" font-size="14" textLength="15.989">s2</text>
+<rect x="90.734" y="139" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="90.734" y1="165.488" x2="140.734" y2="165.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="107.739" y="157.535" fill="#000" font-size="14" textLength="15.989">s2</text>
 </g>
 <g class="entity" data-qualified-name="A" id="ent0004" data-source-line="117">
-<rect x="228.69" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="228.69" y1="38.488" x2="278.69" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="248.861" y="30.535" fill="#000" font-size="14">A</text>
+<rect x="232.734" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="232.734" y1="38.488" x2="282.734" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="252.904" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0006" data-source-line="118">
-<rect x="228.69" y="139" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="228.69" y1="165.488" x2="278.69" y2="165.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="249.664" y="157.535" fill="#000" font-size="14">B</text>
+<rect x="232.734" y="139" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="232.734" y1="165.488" x2="282.734" y2="165.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="253.708" y="157.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="entity" data-qualified-name="GMN8" id="ent0009" data-source-line="119">
-<path d="M23.69,80 L23.69,120.621 L107.69,120.621 L111.69,139.2 L115.69,120.621 L198.735,120.621 L198.735,90 L188.735,80 L23.69,80" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M188.735,80 L188.735,90 L198.735,90 L188.735,80" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="29.69" y="97.568" fill="#000" font-size="13" textLength="154.045">a note above the second</text>
-<text x="29.69" y="112.879" fill="#000" font-size="13" textLength="87.249">with two lines</text>
+<path d="M27.734,80 L27.734,120.621 L111.734,120.621 L115.734,139.2 L119.734,120.621 L202.779,120.621 L202.779,90 L192.779,80 L27.734,80" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M192.779,80 L192.779,90 L202.779,90 L192.779,80" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="33.734" y="97.568" fill="#000" font-size="13" textLength="154.045">a note above the second</text>
+<text x="33.734" y="112.879" fill="#000" font-size="13" textLength="87.249">with two lines</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0004" data-link-type="dependency" id="lnk5">
-<polygon points="228.69,37,219.69,41,223.69,37,219.69,33,228.69,37" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M136.69,37 C149.527,37,199.213,37,213.713,37 C228.213,37,222.027,37,223.69,37" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="232.734,37,223.734,41,227.734,37,223.734,33,232.734,37" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M140.734,37 C153.571,37,203.256,37,217.756,37 C232.256,37,226.071,37,227.734,37" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0006" data-link-type="dependency" id="lnk7">
-<polygon points="228.69,163.775,219.655,167.694,223.691,163.73,219.727,159.694,228.69,163.775" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M136.69,163.912 C149.527,163.866,199.213,163.67,213.713,163.64 C228.213,163.61,222.028,163.715,223.691,163.73" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="232.734,163.775,223.698,167.694,227.734,163.73,223.77,159.694,232.734,163.775" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M140.734,163.912 C153.571,163.866,203.256,163.67,217.756,163.64 C232.256,163.61,226.071,163.715,227.734,163.73" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>
