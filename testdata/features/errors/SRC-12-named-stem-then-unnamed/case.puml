@@ -1,0 +1,6 @@
+@startuml case
+a -> b : m1p1
+@enduml
+@startuml
+a -> b : m2p1
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+a -> b : m1p1
+@enduml
+@startfoo
+x
+@endfoo
+@startuml
+a -> b : m3p1
+@enduml

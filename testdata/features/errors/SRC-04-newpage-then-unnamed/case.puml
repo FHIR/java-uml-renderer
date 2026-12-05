@@ -1,0 +1,8 @@
+@startuml
+a -> b : m1p1
+newpage
+a -> b : m1p2
+@enduml
+@startuml
+a -> b : m2p1
+@enduml

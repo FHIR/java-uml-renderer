@@ -1,0 +1,9 @@
+@startuml x.svg
+a -> b : m1p1
+@enduml
+@startuml x.png
+a -> b : m2p1
+@enduml
+@startuml x
+a -> b : m3p1
+@enduml

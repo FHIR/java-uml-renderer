@@ -1,0 +1,21 @@
+@startuml
+a -> b : m1p1
+@enduml
+@startuml flow
+a -> b : m2p1
+newpage
+a -> b : m2p2
+newpage
+a -> b : m2p3
+@enduml
+@startuml
+a -> b : m3p1
+@enduml
+@startuml other
+a -> b : m4p1
+newpage
+a -> b : m4p2
+@enduml
+@startuml
+a -> b : m5p1
+@enduml

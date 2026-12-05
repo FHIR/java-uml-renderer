@@ -1,0 +1,10 @@
+@startuml case_002
+a -> b : m1p1
+@enduml
+@startuml
+a -> b : m2p1
+newpage
+a -> b : m2p2
+newpage
+a -> b : m2p3
+@enduml

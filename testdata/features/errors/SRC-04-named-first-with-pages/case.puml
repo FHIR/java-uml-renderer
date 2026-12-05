@@ -1,0 +1,13 @@
+@startuml flow
+a -> b : m1p1
+newpage
+a -> b : m1p2
+newpage
+a -> b : m1p3
+@enduml
+@startuml
+a -> b : m2p1
+@enduml
+@startuml
+a -> b : m3p1
+@enduml
