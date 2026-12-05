@@ -347,4 +347,19 @@ class ObjectParserTest {
     assertEquals("A0." + tail, r.diagram().orElseThrow().relations().get(0).relation().right());
     assertTrue(mb < 1_000, "allocated " + mb + " MB");
   }
+
+  /** Object ids count against the expanded text limit too: a long package name with many objects in it stops there. */
+  @Test
+  void aLongPackageNameWithManyObjectsStopsAtTheNameLimit() {
+    List<String> ls = new ArrayList<>();
+    ls.add("package \"" + dotted(200_000) + "\" {");
+    for (int i = 0; i < 2_000; i++) {
+      ls.add("object C" + i);
+    }
+    ls.add("}");
+    ObjectParseResult r = parseAll(ls);
+    assertEquals(ObjectParseResult.Outcome.ERROR, r.outcome());
+    assertEquals(List.of(org.hl7.fhir.uml.Issue.error("d.puml", 21,
+        "The names in the diagram add up to more than 4194304 characters")), r.issues());
+  }
 }

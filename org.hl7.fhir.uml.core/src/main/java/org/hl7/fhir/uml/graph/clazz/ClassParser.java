@@ -290,6 +290,8 @@ public final class ClassParser {
     private String separator = ".";
     private String lastEntity = "";
     private int elements;
+    /** The characters of every id added, counted against the expanded text limit (decision 1400). */
+    private long nameChars;
     private SourceLine newpageLine;
     private boolean hideBeforeDeclaration;
     /** The first statement was the link {@code scale - 3}; {@code statements} counts the statements read so far. */
@@ -703,9 +705,23 @@ public final class ClassParser {
       return group.isEmpty() ? "" : group + ".";
     }
 
+    /**
+     * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
+     * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
+     * grow with the square of the text.
+     */
+    private void countName(String id) {
+      nameChars += id.length();
+      if (nameChars > limits.maxExpandedChars()) {
+        throw new Fail("The names in the diagram add up to more than " + limits.maxExpandedChars() + " characters",
+            current, false);
+      }
+    }
+
     /** Adds or replaces an entity; a new id is indexed under its tails, a replaced one keeps its place. */
     private void putEntity(EB e) {
       if (entities.put(e.id, e) == null) {
+        countName(e.id);
         entityTails.add(e.id);
       }
     }
@@ -725,6 +741,7 @@ public final class ClassParser {
     /** Adds or replaces a group; a new id is indexed under its tails. */
     private void putGroup(Group g) {
       if (groups.put(g.id(), g) == null) {
+        countName(g.id());
         groupTails.add(g.id());
       }
     }

@@ -708,4 +708,27 @@ class ClassParserTest {
     assertEquals(100_001, r.diagram().orElseThrow().entities().size());
     assertTrue(ms < 5_000, "took " + ms + " ms");
   }
+
+  /**
+   * Every id holds the id of its package, so a package name of 200,000 characters with 2,000 classes in it made 400 MB of
+   * ids (and, indexed, much more). The ids count against the expanded text limit: the parse stops at the class that
+   * passes it, with an error at that line.
+   */
+  @Test
+  void aLongPackageNameWithManyClassesStopsAtTheNameLimit() {
+    List<String> ls = new ArrayList<>();
+    ls.add("package \"" + dotted(200_000) + "\" {");
+    for (int i = 0; i < 2_000; i++) {
+      ls.add("class C" + i);
+    }
+    ls.add("}");
+    long a0 = allocated();
+    ClassParseResult r = runWith(Limits.defaults(), ls);
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ClassParseResult.Outcome.ERROR, r.outcome());
+    // 4 << 20 characters: the package and 19 classes fit (200,001 characters each, with the package's own id)
+    assertEquals(List.of(org.hl7.fhir.uml.Issue.error("d.puml", 21,
+        "The names in the diagram add up to more than 4194304 characters")), r.issues());
+    assertTrue(mb < 1_000, "allocated " + mb + " MB");
+  }
 }

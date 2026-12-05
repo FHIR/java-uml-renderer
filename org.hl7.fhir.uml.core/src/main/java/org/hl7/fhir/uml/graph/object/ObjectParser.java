@@ -236,6 +236,8 @@ public final class ObjectParser {
     private String separator = ".";
     private String lastNode = "";
     private int elements;
+    /** The characters of every id added, counted against the expanded text limit (decision 1400). */
+    private long nameChars;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines;
@@ -435,9 +437,23 @@ public final class ObjectParser {
       return q;
     }
 
+    /**
+     * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
+     * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
+     * grow with the square of the text.
+     */
+    private void countName(String id) {
+      nameChars += id.length();
+      if (nameChars > limits.maxExpandedChars()) {
+        throw new GraphFail("The names in the diagram add up to more than " + limits.maxExpandedChars()
+            + " characters", current);
+      }
+    }
+
     /** Adds or replaces a node; a new id is indexed under its tails, a replaced one keeps its place. */
     private void putNode(NB e) {
       if (nodes.put(e.id, e) == null) {
+        countName(e.id);
         nodeTails.add(e.id);
       }
     }
@@ -445,6 +461,7 @@ public final class ObjectParser {
     /** Adds or replaces a group; a new id is indexed under its tails. */
     private void putGroup(Group g) {
       if (groups.put(g.id(), g) == null) {
+        countName(g.id());
         groupTails.add(g.id());
       }
     }
