@@ -110,6 +110,11 @@ public final class ClassRenderer {
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
     int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
     try {
+      // no drawing work starts once the deadline has passed: it is read before the replay, before the scene, before
+      // the furniture (which measures the title) and before the SVG is written (decision 1406)
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
@@ -127,10 +132,16 @@ public final class ClassRenderer {
       CommonCommands commands = common.build().withThemeScale(replay.theme());
       CommonSettings settings = CommonSettings.from(style);
       double wrap = style.number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       // text is wrapped and written word by word under skinparam wrapWidth (defaults.md 10)
       ClassScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
           () -> new ClassScene(d, look, measurer, limits, objects, deadline));
       Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       if (sp.get("handwritten").isPresent()) {
         body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
             + sp.get("handwritten").get().strip() + "' instead", measurer);
@@ -138,6 +149,9 @@ public final class ClassRenderer {
       issues.addAll(scene.issues(file));
       FurnitureResult fr = FurnitureComposer.compose("CLASS", body, commands, settings, style, measurer,
           FurnitureMetrics.GRAPH);
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
       // nothing finished after the deadline is returned, an image or the size error (decisions 1394, 1400)
@@ -161,6 +175,21 @@ public final class ClassRenderer {
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
       return new Result("", issues);
     }
+  }
+
+  /**
+   * True when {@code deadline} ({@link System#nanoTime()} scale, read through {@link org.hl7.fhir.uml.layout.LayoutClock})
+   * has passed.
+   */
+  public static boolean passed(long deadline) {
+    return ClassScene.passed(deadline);
+  }
+
+  /** The budget error of the block {@code pre}, as a drawing past its deadline returns it (decision 1406). */
+  public static Result budgetExceeded(PreprocessResult pre) {
+    String file = pre == null || pre.block() == null ? "" : pre.block().file();
+    int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
+    return budgetExceeded(file, line);
   }
 
   /**

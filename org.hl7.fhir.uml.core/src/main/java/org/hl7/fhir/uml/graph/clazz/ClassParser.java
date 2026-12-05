@@ -43,6 +43,7 @@ import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -318,7 +319,7 @@ public final class ClassParser {
     /** Returns the diagram, or null when the block is another kind. */
     ClassDiagram run() {
       while (i < lines.size()) {
-        if (deadline != NO_DEADLINE && System.nanoTime() - deadline > 0) {
+        if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
           throw new TimedOut();
         }
         SourceLine sl = lines.get(i++);

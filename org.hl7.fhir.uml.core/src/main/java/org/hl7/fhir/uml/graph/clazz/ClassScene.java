@@ -52,6 +52,7 @@ import org.hl7.fhir.uml.layout.EdgeRoute;
 import org.hl7.fhir.uml.layout.EdgeSpec;
 import org.hl7.fhir.uml.layout.Hint;
 import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.LayoutGraph;
 import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
@@ -110,17 +111,17 @@ final class ClassScene {
   /** The deadline of {@code limits}' layout budget counted from now ({@link System#nanoTime()} scale). */
   static long deadlineFrom(Limits limits) {
     long budget = limits == null ? Long.MAX_VALUE / 4 : Math.min(limits.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
-    return System.nanoTime() + budget;
+    return LayoutClock.nanoTime() + budget;
   }
 
   /** True when {@code deadline} ({@link System#nanoTime()} scale) has passed. */
   static boolean passed(long deadline) {
-    return System.nanoTime() - deadline > 0;
+    return LayoutClock.passed(deadline);
   }
 
   /** Throws {@link BudgetExceeded} when the budget is spent; the clock is read every few calls. */
   private void checkTime() {
-    if ((++tick & 15) == 0 && System.nanoTime() - deadline > 0) {
+    if ((++tick & 15) == 0 && LayoutClock.passed(deadline)) {
       throw new BudgetExceeded();
     }
   }
@@ -480,6 +481,8 @@ final class ClassScene {
   private final Map<String, TextLayout> clusterTitles = new HashMap<>();
 
   Body build() {
+    // nothing is measured once the deadline has passed (decision 1406)
+    checkDeadline();
     evaluateVisibility();
     number();
     double minW = look.resolver().number("minclasswidth", Selector.NONE).orElse(0);
@@ -665,7 +668,7 @@ final class ClassScene {
       opt = opt.withRankSep(ranksep);
     }
     if (limits != null) {
-      long left = deadline - System.nanoTime();
+      long left = deadline - LayoutClock.nanoTime();
       if (left <= 0) {
         throw new BudgetExceeded();
       }

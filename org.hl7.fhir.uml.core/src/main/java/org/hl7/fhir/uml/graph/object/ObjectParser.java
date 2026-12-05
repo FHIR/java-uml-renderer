@@ -55,6 +55,7 @@ import org.hl7.fhir.uml.graph.clazz.Relation;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
 import org.hl7.fhir.uml.graph.clazz.Stereotype;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -110,6 +111,20 @@ public final class ObjectParser {
   }
 
   /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1406, as the class parser: decision 1374 F3).
+   */
+  public static ObjectParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (TimedOut t) {
+      return error(null, file, "The layout time budget was exceeded");
+    }
+  }
+
+  /**
    * Parses preprocessed lines.
    *
    * @param lines       the lines with their origins
@@ -119,6 +134,13 @@ public final class ObjectParser {
    */
   public static ObjectParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, NO_DEADLINE);
+  }
+
+  private static final long NO_DEADLINE = Long.MIN_VALUE;
+
+  private static ObjectParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     List<SourceLine> in = lines == null ? List.of() : lines;
     boolean mayBeObject = false;
     for (SourceLine l : in) {
@@ -131,6 +153,7 @@ public final class ObjectParser {
       return notObject();
     }
     Run run = new Run(in, pragmas, limits == null ? Limits.defaults() : limits);
+    run.deadline = deadline;
     String file = diagramFile == null ? "" : diagramFile;
     try {
       ObjectDiagram d = run.run();
@@ -142,6 +165,8 @@ public final class ObjectParser {
       return notObject();
     } catch (GraphFail f) {
       return error(f.at() != null ? f.at() : run.current, file, f.getMessage());
+    } catch (TimedOut t) {
+      throw t;
     } catch (RuntimeException | StackOverflowError e) {
       return error(run.current, file, "Internal error while reading the diagram");
     }
@@ -154,6 +179,15 @@ public final class ObjectParser {
   private static ObjectParseResult error(SourceLine at, String file, String message) {
     Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, message) : Issue.error(file, 0, message);
     return new ObjectParseResult(ObjectParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+  }
+
+  /** Stops a parse whose deadline has passed. */
+  private static final class TimedOut extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    TimedOut() {
+      super("The layout time budget was exceeded", null, false, false);
+    }
   }
 
   /** The block is of another family (or a class diagram): not an error here. */
@@ -243,6 +277,8 @@ public final class ObjectParser {
     private int elements;
     /** The characters of every id added, counted against the expanded text limit (decision 1400). */
     private long nameChars;
+    /** The end of the parse ({@link System#nanoTime()} scale), or {@link #NO_DEADLINE}. */
+    long deadline = NO_DEADLINE;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines;
@@ -254,6 +290,9 @@ public final class ObjectParser {
     /** Returns the diagram, or null when the block is another kind. */
     ObjectDiagram run() {
       while (cur.hasNext()) {
+        if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
+          throw new TimedOut();
+        }
         SourceLine sl = cur.take();
         current = sl;
         String t = sl.text().strip();
