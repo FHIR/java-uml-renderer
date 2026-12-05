@@ -1,6 +1,6 @@
 # 1384 Implement width-fit rank and extent rules
 
-Date: 2026-12-04. Implementation from [decision 1381](1381-width-fit-spec.md), [width-fit.md](../spec/width-fit.md),
+Date: 2026-12-04. Implementation from [decision 1381](1381-width-fit-spec-probes.md), [width-fit.md](../spec/width-fit.md),
 the stored feature and corpus SVGs, and the repository's layout engine. The width-fit branch starts at `12dec959`
 and includes the `gfe_coordination` routing change from [1379](1379-width-fit-layout-fixes.md).
 

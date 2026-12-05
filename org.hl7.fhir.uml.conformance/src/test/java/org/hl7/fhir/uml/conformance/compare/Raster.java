@@ -33,21 +33,18 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.apache.batik.Version;
+import org.apache.batik.anim.dom.SAXSVGDocumentFactory;
 import org.apache.batik.bridge.UserAgent;
-import org.apache.batik.util.ParsedURL;
+import org.apache.batik.dom.util.DocumentFactory;
+import org.apache.batik.gvt.renderer.ImageRenderer;
 import org.apache.batik.transcoder.TranscoderException;
 import org.apache.batik.transcoder.TranscoderInput;
 import org.apache.batik.transcoder.TranscoderOutput;
 import org.apache.batik.transcoder.image.ImageTranscoder;
+import org.apache.batik.util.ParsedURL;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
+import org.w3c.dom.DOMImplementation;
 
 /** Tier T3: rasterises two SVGs, scores their similarity and draws the side-by-side picture. */
 public final class Raster {
@@ -56,12 +53,6 @@ public final class Raster {
   public static final int MAX_SIDE = 1000;
 
   public static final int SECONDS_PER_IMAGE = 10;
-  private static final ThreadPoolExecutor WORKERS = new ThreadPoolExecutor(
-      0, 8, 30, TimeUnit.SECONDS, new SynchronousQueue<>(), task -> {
-        Thread thread = new Thread(task, "t3-raster");
-        thread.setDaemon(true);
-        return thread;
-      });
 
   public static String version() {
     return Version.getVersion();
@@ -87,43 +78,14 @@ public final class Raster {
     }
   }
 
-  /** Corpus measurement uses the original SVG, with no substitution or removal of content. */
-  static BufferedImage measure(Path svg, SvgModel model, double scale) throws IOException {
-    Future<BufferedImage> task;
-    try {
-      task = WORKERS.submit(() -> transcode(svg, model, scale, true));
-    } catch (RejectedExecutionException e) {
-      throw new IOException("raster worker limit reached", e);
-    }
-    try {
-      return task.get(SECONDS_PER_IMAGE, TimeUnit.SECONDS);
-    } catch (TimeoutException e) {
-      task.cancel(true);
-      throw new IOException("rasterisation timed out after " + SECONDS_PER_IMAGE + " s", e);
-    } catch (InterruptedException e) {
-      task.cancel(true);
-      Thread.currentThread().interrupt();
-      throw new IOException("rasterisation interrupted", e);
-    } catch (ExecutionException e) {
-      if (e.getCause() instanceof Error error) {
-        throw error;
-      }
-      throw new IOException(e.getCause().getMessage(), e.getCause());
-    }
-  }
+  /** A rendered canvas with its independently resolved background color. */
+  static final class Canvas extends BufferedImage {
+    final int background;
 
-  static BufferedImage pad(BufferedImage raster, int width, int height) {
-    if (raster.getWidth() == width && raster.getHeight() == height) {
-      return raster;
+    Canvas(int width, int height, int background) {
+      super(width, height, TYPE_INT_RGB);
+      this.background = background;
     }
-    BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-    Graphics2D g = out.createGraphics();
-    // Keep size differences visible without treating the padding itself as ink.
-    g.setColor(new Color(raster.getRGB(0, 0)));
-    g.fillRect(0, 0, width, height);
-    g.drawImage(raster, 0, 0, null);
-    g.dispose();
-    return out;
   }
 
   private static BufferedImage render(Path svg, SvgModel model, double scale, boolean dropImages) throws IOException {
@@ -141,7 +103,8 @@ public final class Raster {
       source = temp;
     }
     try {
-      return transcode(source, model, scale, false);
+      return transcode(source, (float) Math.max(1, model.width * scale),
+          (float) Math.max(1, model.height * scale), false);
     } finally {
       if (temp != null) {
         Files.deleteIfExists(temp);
@@ -149,7 +112,7 @@ public final class Raster {
     }
   }
 
-  private static BufferedImage transcode(Path source, SvgModel model, double scale, boolean strict) throws IOException {
+  static Canvas transcode(Path source, float width, float height, boolean strict) throws IOException {
     Capture t = new Capture(strict);
     t.setErrorHandler(
         new org.apache.batik.transcoder.ErrorHandler() {
@@ -168,8 +131,8 @@ public final class Raster {
             // ignored: Batik warns about SVG features that do not matter for the similarity score
           }
         });
-    t.addTranscodingHint(ImageTranscoder.KEY_WIDTH, (float) Math.max(1, model.width * scale));
-    t.addTranscodingHint(ImageTranscoder.KEY_HEIGHT, (float) Math.max(1, model.height * scale));
+    t.addTranscodingHint(ImageTranscoder.KEY_WIDTH, width);
+    t.addTranscodingHint(ImageTranscoder.KEY_HEIGHT, height);
     try {
       t.transcode(new TranscoderInput(source.toUri().toString()), new TranscoderOutput(new ByteArrayOutputStream()));
     } catch (TranscoderException e) {
@@ -179,9 +142,9 @@ public final class Raster {
     if (png == null) {
       throw new IOException("Batik produced no raster");
     }
-    BufferedImage rgb = new BufferedImage(png.getWidth(), png.getHeight(), BufferedImage.TYPE_INT_RGB);
+    Canvas rgb = new Canvas(png.getWidth(), png.getHeight(), t.background.getRGB());
     Graphics2D g = rgb.createGraphics();
-    g.setColor(Color.WHITE);
+    g.setColor(t.matte);
     g.fillRect(0, 0, rgb.getWidth(), rgb.getHeight());
     g.drawImage(png, 0, 0, null);
     g.dispose();
@@ -192,6 +155,8 @@ public final class Raster {
   private static final class Capture extends ImageTranscoder {
     private final boolean strict;
     BufferedImage image;
+    Color matte;
+    Color background;
 
     Capture(boolean strict) {
       this.strict = strict;
@@ -228,6 +193,23 @@ public final class Raster {
     }
 
     @Override
+    protected DocumentFactory createDocumentFactory(DOMImplementation impl, String parser) {
+      return new SAXSVGDocumentFactory(parser) {
+        @Override
+        public DOMImplementation getDOMImplementation(String version) {
+          return "1.2".equals(version) ? super.getDOMImplementation(version) : RasterBackground.DOM;
+        }
+      };
+    }
+
+    @Override
+    protected ImageRenderer createRenderer() {
+      matte = RasterBackground.matte(ctx.getDocument().getDocumentElement());
+      background = RasterBackground.behindInk(root, curTxf, Math.round(width), Math.round(height), matte);
+      return super.createRenderer();
+    }
+
+    @Override
     public BufferedImage createImage(int w, int h) {
       return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
     }
@@ -249,7 +231,7 @@ public final class Raster {
   /**
    * Similarity of two rasters: images are padded top-left to a common size, "ink" is every pixel that
    * differs clearly from the image's own background, and the score is the F-measure of ink matched
-   * within a {@value #DILATE} px neighbourhood. 1.0 means identical drawing; a size mismatch lowers it.
+   * within a {@value #DILATE} px neighbourhood. 1.0 means the ink masks agree within that neighbourhood.
    */
   public static Score similarity(BufferedImage official, BufferedImage ours) {
     int w = Math.max(official.getWidth(), ours.getWidth());
@@ -287,7 +269,7 @@ public final class Raster {
 
   private static boolean[] ink(BufferedImage img, int w, int h) {
     boolean[] out = new boolean[w * h];
-    int bg = img.getRGB(0, 0);
+    int bg = img instanceof Canvas canvas ? canvas.background : Color.WHITE.getRGB();
     int br = (bg >> 16) & 255;
     int bgc = (bg >> 8) & 255;
     int bb = bg & 255;

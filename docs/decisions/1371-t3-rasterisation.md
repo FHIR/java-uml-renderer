@@ -2,6 +2,9 @@
 
 Date 2026-12-04. Implementation session using stored official SVGs and existing fixtures.
 
+[Decision 1391](1391-final-review-fixes-t3.md) amends canvas paint, worker lifetime and baseline
+comparison. The corpus results below record the original T3 rollout.
+
 ## Decision
 
 [Owner decision 1370](1370-owner-answers-after-m5-round-2.md) puts Batik 1.19 and its PNG codec on the
@@ -17,27 +20,34 @@ The diagnostic CLI's existing workarounds remain available. Its launch command i
 
 ## Measurement and ratchet
 
-Use the original T3 ink F-measure and inclusive 0.90 threshold. Compute one scale for the SVG pair, at
-most 1× and capped at 1000 px on the longest side. Render each original at that scale and pad its
-top-left-aligned raster to the shared pixel dimensions with its own background. A pixel counts as
-ink when the sum of absolute RGB differences from the raster's top-left pixel exceeds 60. Precision
-and recall count matches within a two-pixel square neighbourhood. Their harmonic mean gives the
-similarity. The metric is sensitive to placement, outlines and text ink. It can give a score of 1
-when different colours produce the same ink mask.
+Use the T3 ink F-measure and inclusive 0.90 threshold. Compute one scale for the SVG pair, at most
+1× and capped at 1000 px on the longest side. Compare the top-left-aligned rasters at that scale.
+The rasteriser composites each SVG against the solid outer SVG CSS background or a white matte.
+A solid leading rectangle that covers the canvas supplies the reference colour for that side.
+A pixel counts as ink when the sum of absolute RGB differences from that reference exceeds 60.
+Precision and recall count matches within a two-pixel square neighbourhood. Their harmonic mean
+gives the similarity.
 
-Corpus suites compare four files concurrently and wait at most ten seconds per side. They cancel
-the raster task on timeout. The daemon worker pool limits live raster work to eight workers, including
-any timed-out work that takes longer to stop. Corpus rasterisation permits document-local references
-and inline data images. The T3 host metadata includes the operating system, architecture, JDK, Java
-font-family fingerprint, Batik version and image time budget.
+The measure tracks ink placement. Identical ink masks can score 1 when a canvas gains blank
+space or the ink changes colour. A very pale fill can sit below the RGB-distance threshold.
+[Decision 1391](1391-final-review-fixes-t3.md) records the probes and the owner question on adding
+canvas-size or colour checks.
 
-The scorecard retains full score precision, the case minimum over scored images, and each result for
-multi-image cases. A raster failure has a side and reason. A case with one failing image fails T3.
-Error-only cases retain the cumulative tier bookkeeping and contribute no appearance measurement. The
-union checks image coverage, outcome consistency and matching host metadata across suites. It ratchets
-T3 passes by case and by family and type row. The migration replaces the old skipped T3 placeholders.
-M1 and M2 now have T3 failure lists, and the M3 and M4 samples use the measured results when drawing
-their passing and failing strata.
+The corpus suites compare four files concurrently and give each SVG ten seconds after a worker
+accepts it. A timed-out subprocess is killed and reaped before its slot is reused. Affected images
+are retried once, serially after the parallel pass. Persistent failures remain explicit
+`raster-error` outcomes. Corpus rasterisation permits document-local references and inline data
+images. The host metadata includes the operating system, architecture, JDK, Java font-family
+fingerprint, Batik version and image time budget.
+
+The scorecard retains full score precision, the case minimum over scored images, and each result
+for multi-image cases. A raster failure has a side and reason. A case with one failing image
+fails T3. Error-only cases retain the cumulative tier bookkeeping and contribute no appearance
+measurement. The union checks image coverage, outcome consistency and matching host metadata
+across suites. It ratchets T3 passes by case, named image and family and type row on a matching
+raster host. Cross-host T3 differences are reported as non-comparable and require explicit
+authorisation to approve. M1 and M2 have T3 failure lists, and the M3 and M4 samples use the
+measured results when drawing their passing and failing strata.
 
 ## Measured baseline
 
