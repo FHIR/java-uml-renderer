@@ -96,6 +96,16 @@ final class ClassScene {
     }
   }
 
+  /**
+   * Throws {@link BudgetExceeded} when the budget is spent, reading the clock now: after the layout and once the image is
+   * written, so a drawing finished after the deadline is the budget error and not an image (decision 1394).
+   */
+  void checkDeadline() {
+    if (System.nanoTime() - deadline > 0) {
+      throw new BudgetExceeded();
+    }
+  }
+
   /** Throws {@link BudgetExceeded} when the budget is spent; the clock is read every few calls. */
   private void checkTime() {
     if ((++tick & 15) == 0 && System.nanoTime() - deadline > 0) {
@@ -643,8 +653,12 @@ final class ClassScene {
       opt = opt.withBudget(java.time.Duration.ofNanos(left));
     }
     LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt);
+    // a layout that ran out of time is the budget error with no image, as on the class fallback (decision 1394); what
+    // degrades within the budget (a size cap, a step's own time slice, a step that failed) is still drawn simply and
+    // warned about
+    checkDeadline();
     if (lr.degraded()) {
-      problems.add("the layout time budget ran out; a simpler layout was used");
+      problems.add("a step of the layout reached its limit; a simpler layout was used");
     }
     return draw(lr, drawn, linkNote);
   }

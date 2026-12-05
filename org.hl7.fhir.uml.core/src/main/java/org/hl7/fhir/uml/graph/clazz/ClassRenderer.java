@@ -124,6 +124,8 @@ public final class ClassRenderer {
           FurnitureMetrics.GRAPH);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      // an image finished after the deadline is not returned (decision 1394)
+      scene.checkDeadline();
       if (limits != null && doc.text().length() > limits.maxOutputChars()) {
         issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
             + " characters)"));
@@ -131,8 +133,10 @@ public final class ClassRenderer {
       }
       return new Result(doc.text(), issues);
     } catch (ClassScene.BudgetExceeded e) {
-      issues.add(Issue.error(file, 0, "The layout time budget was exceeded"));
-      return new Result("", issues);
+      // the budget error alone, at the block's first line as on the class fallback: the drawing's warnings go with the
+      // drawing (decision 1394)
+      int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
+      return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
     } catch (RuntimeException | StackOverflowError e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
       return new Result("", issues);
