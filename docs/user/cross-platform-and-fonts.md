@@ -1,7 +1,7 @@
 # Cross-platform output and fonts
 
 The same diagram can produce slightly different SVG on two machines. This page explains why, what stays the same,
-and how to get identical output everywhere when you need it.
+and how to make text measurement independent of the host when you need it.
 
 ## Why output depends on the machine
 
@@ -25,7 +25,7 @@ What never depends on the host: which images are produced and their names, the i
 in the SVG, the element order and ids, and the formatting of numbers. Only measured sizes and the positions that follow
 from them change.
 
-## Built-in font metrics: identical output everywhere
+## Built-in font metrics: host-independent measurement
 
 Set the request option to measure with tables bundled in the library instead of the host's fonts (decisions 1395 and
 1396):
@@ -45,20 +45,29 @@ RenderResult result = UmlRenderer.builder().build()
 
 ### What it guarantees
 
-For the same request and library version, the SVG is byte-for-byte the same:
+What is guaranteed is host-independent font measurement: every text width, line height, ascent and descent comes
+from the bundled tables, never from the host's fonts (decision 1405). Byte identity of the whole SVG is verified, not
+promised. For the same request and library version, with a fixed clock and the same include inputs and limits, the
+SVG was byte-for-byte the same in the tested configurations:
 
 - from run to run;
-- under any default locale (verified with German, Turkish, Thai with Thai digits, Arabic with Arabic-Indic digits and
-  Japanese with a non-UTF-8 default encoding) and any default time zone (four were checked);
+- in separately launched JVMs of one JDK with other default locales (German, Turkish, Thai with Thai digits, Arabic
+  with Arabic-Indic digits and Japanese with a non-UTF-8 default encoding) and time zones (four were checked);
 - on a JVM with only `java.base`;
 - across concurrent requests on one renderer.
+
+What is not guaranteed: the preprocessor's `%upper` and `%lower` and the parsers' letter, digit and whitespace classes
+use the running JDK's Unicode tables, so a character one JDK version knows and another does not can give different
+output; seven drawing calls to `Math.sin`, `cos`, `tan` and `atan2` are not yet audited for last-bit differences
+between hosts; and the layout time budget is wall-clock time, so equal limits can end one run in a timeout and not
+another.
 
 Those checks were made on one host. Whether the bytes are also identical on **Linux and Windows** is the subject of
 [decision 1397](../decisions/1397-cross-platform-readiness.md). The tooling is in place: every corpus run in this mode
 records the SHA-256 of each SVG, and a comparison tool fails if any image differs between two hosts. The comparison
 itself is **readiness-blocked** until the owners run the corpus on those systems. Until then, cross-host identity is
-the design goal, not a measured result. A few geometry calculations use JDK maths functions that could in principle
-differ in the last bit between processors; the same comparison would show it.
+the design goal, not a measured result. The same comparison would show a last-bit difference in the maths
+functions above.
 
 `%date()` still prints the clock. Pass a fixed `Clock` (`UmlRenderer.builder().clock(...)` or
 `RenderRequest.clock(...)`) as well if your diagrams use it.
@@ -116,7 +125,7 @@ T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-meas
 | You need | Use |
 |-|-|
 | Output as close as possible to what PlantUML produced on the same machine | The default |
-| The same bytes on every developer machine and build server (reproducible builds, golden-file tests, caching by digest) | `builtInFontMetrics(true)` |
+| Text measurement that does not depend on the machine (reproducible builds, golden-file tests, caching by digest; byte identity verified for the tested configurations) | `builtInFontMetrics(true)` |
 | A JVM without the `java.desktop` module, or a headless container with no fonts installed | `builtInFontMetrics(true)` |
 
 The conformance results in this documentation are for the default mode, and that mode is what the maintainers keep

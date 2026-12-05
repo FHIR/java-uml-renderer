@@ -151,9 +151,11 @@ Points to know:
   produces no image, and the other blocks are still drawn. Check `issues()` even when `images()` is not empty.
 - **Per-request settings** replace the renderer's: `includeResolver`, `limits`, `clock` and `builtInFontMetrics`. The
   renderer's own settings stay untouched, so one renderer can serve requests with different settings at the same time.
-- **`builtInFontMetrics(true)`** measures text with tables bundled in the jar instead of the host's fonts, so the same
-  request gives byte-identical SVG on any machine. It is off by default because the default (JDK) measurement is the one
-  that matches PlantUML's output most closely. See [Cross-platform output and fonts](cross-platform-and-fonts.md).
+- **`builtInFontMetrics(true)`** measures text with tables bundled in the jar instead of the host's fonts, so text
+  measurement no longer depends on the machine. Byte-identical SVG is verified for the tested configurations, not
+  promised: the JDK's Unicode tables, a few maths functions and the wall-clock layout budget can still change a result.
+  It is off by default because the default (JDK) measurement is the one that matches PlantUML's output most closely.
+  See [Cross-platform output and fonts](cross-platform-and-fonts.md).
 - **`clock`** is what `%date()` prints. It is read once per render and formatted in UTC. Pass a fixed clock for
   reproducible output (see [Preprocessor](preprocessor.md#the-date-built-in)).
 - `Builder.textMeasurer(...)` replaces the default JDK text measurement with your own implementation of
