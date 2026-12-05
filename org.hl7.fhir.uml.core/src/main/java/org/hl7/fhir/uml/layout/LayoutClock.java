@@ -24,7 +24,10 @@
 package org.hl7.fhir.uml.layout;
 
 import java.time.Duration;
+import java.util.AbstractList;
+import java.util.List;
 import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -79,22 +82,72 @@ public final class LayoutClock {
     }
   }
 
-  /** The time left until {@code deadline}; throws {@link Expired} when none is left. */
+  /**
+   * The time left until {@code deadline}, never negative; throws {@link Expired} once it has passed (as {@link #check}
+   * does: a deadline that is now is not yet passed).
+   */
   public static Duration left(long deadline) {
     if (deadline == NO_DEADLINE) {
       return Duration.ofNanos(Long.MAX_VALUE / 4);
     }
     long left = deadline - nanoTime();
-    if (left <= 0) {
+    if (left < 0) {
       throw new Expired();
     }
     return Duration.ofNanos(left);
   }
 
+  /**
+   * {@code budget} in nanoseconds, at most {@code Long.MAX_VALUE / 4} (so a deadline counted from any clock reading
+   * cannot overflow); a null budget, or one too long for a {@code long} of nanoseconds, is that maximum.
+   */
+  public static long nanos(Duration budget) {
+    if (budget == null) {
+      return Long.MAX_VALUE / 4;
+    }
+    try {
+      return Math.min(budget.toNanos(), Long.MAX_VALUE / 4);
+    } catch (ArithmeticException e) {
+      return budget.isNegative() ? Long.MIN_VALUE / 4 : Long.MAX_VALUE / 4;
+    }
+  }
+
   /** The deadline {@code budget} from now ({@link System#nanoTime()} scale); a null budget is a deadline far away. */
   public static long after(Duration budget) {
-    long nanos = budget == null ? Long.MAX_VALUE / 4 : Math.min(budget.toNanos(), Long.MAX_VALUE / 4);
-    return nanoTime() + nanos;
+    return nanoTime() + nanos(budget);
+  }
+
+  /**
+   * {@code lines} as a list whose every {@code get} first {@link #check checks} {@code deadline} (decision 1416): a parse
+   * that reads its lines through it stops at the deadline in every loop, a multi-line statement's included. With
+   * {@link #NO_DEADLINE}, or a null list, the list itself.
+   */
+  public static <T> List<T> polled(List<T> lines, long deadline) {
+    if (lines == null || deadline == NO_DEADLINE) {
+      return lines;
+    }
+    return new Polled<>(lines, deadline);
+  }
+
+  private static final class Polled<T> extends AbstractList<T> implements RandomAccess {
+    private final List<T> lines;
+    private final long deadline;
+
+    Polled(List<T> lines, long deadline) {
+      this.lines = lines;
+      this.deadline = deadline;
+    }
+
+    @Override
+    public T get(int index) {
+      check(deadline);
+      return lines.get(index);
+    }
+
+    @Override
+    public int size() {
+      return lines.size();
+    }
   }
 
   /** Runs {@code body} with {@code clock} as this thread's clock, then restores the previous one. */

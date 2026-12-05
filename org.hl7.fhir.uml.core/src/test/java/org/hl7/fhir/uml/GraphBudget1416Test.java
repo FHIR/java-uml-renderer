@@ -78,22 +78,36 @@ class GraphBudget1416Test {
   }
 
   /**
-   * A clock that is past every deadline from the first read made while a method of {@code className} is on the stack
-   * (and stays past). Reads made anywhere else see the real time, so only polling inside that class can end the render.
+   * A clock that is past every deadline from the first read made while every one of {@code frames} is on the stack
+   * (and stays past). A frame is a binary class name, or {@code class#method}. Reads made anywhere else see the real
+   * time, so only polling inside those frames can end the render.
    */
   private static final class PastInside implements LongSupplier {
     private static final StackWalker WALKER = StackWalker.getInstance();
-    private final String className;
+    private final List<String> frames;
     private boolean past;
 
     PastInside(Class<?> type) {
-      this.className = type.getName();
+      this(type.getName());
+    }
+
+    PastInside(String... frames) {
+      this.frames = List.of(frames);
+    }
+
+    private static boolean matches(StackWalker.StackFrame f, String frame) {
+      int hash = frame.indexOf('#');
+      return hash < 0 ? f.getClassName().equals(frame)
+          : f.getClassName().equals(frame.substring(0, hash)) && f.getMethodName().equals(frame.substring(hash + 1));
     }
 
     @Override
     public long getAsLong() {
       if (!past) {
-        past = WALKER.walk(s -> s.anyMatch(f -> f.getClassName().equals(className)));
+        past = WALKER.walk(s -> {
+          List<StackWalker.StackFrame> st = s.toList();
+          return frames.stream().allMatch(fr -> st.stream().anyMatch(f -> matches(f, fr)));
+        });
       }
       return System.nanoTime() + (past ? Duration.ofDays(1).toNanos() : 0);
     }
@@ -263,31 +277,39 @@ class GraphBudget1416Test {
   }
 
   /**
-   * A parse that polls: 5,000 links, and a clock that moves 60 ms at every read, so it passes the 60 s budget at about
-   * the 1,000th read. The render reads it about once per line and stops at the first read past it.
+   * A parse that polls: 5,000 links, and a clock that moves 60 ms at every read made inside the family's own parser (and
+   * not at all elsewhere), so it passes the 60 s budget at about that parser's 1,000th read. The earlier probes see the
+   * real time; the family's parser stops at its first read past the deadline.
    */
   @Test
   void aLongDiagramStopsNearTheDeadline() {
-    for (String head : List.of("component A\ncomponent B\n", "state A\nstate B\n", "(*) --> \"A\"\n")) {
-      StringBuilder b = new StringBuilder(head);
-      String link = head.startsWith("(*)") ? "\"A\" --> \"B\"\n" : "A --> B\n";
-      b.append(link.repeat(5_000));
+    record Case(Class<?> parser, String head, String link) {
+    }
+    for (Case c : List.of(new Case(DescriptionParser.class, "component A\ncomponent B\n", "A --> B\n"),
+        new Case(StateParser.class, "state A\nstate B\n", "A --> B\n"),
+        new Case(OldActivityParser.class, "(*) --> \"A\"\n", "\"A\" --> \"B\"\n"))) {
+      String body = c.head() + c.link().repeat(5_000);
       long step = 60_000_000L;
+      StackWalker walker = StackWalker.getInstance();
+      String name = c.parser().getName();
       int[] reads = {0};
       long[] offset = {0};
       LongSupplier clock = () -> {
-        reads[0]++;
         long now = System.nanoTime() + offset[0];
-        offset[0] += step;
+        if (walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(name)))) {
+          reads[0]++;
+          offset[0] += step;
+        }
         return now;
       };
       Counting m = new Counting();
-      RenderResult r = render(b.toString(), clock, m);
-      assertBudgetError(r, head);
-      assertEquals(0, m.calls, head + ": the drawing started");
+      RenderResult r = render(body, clock, m);
+      String what = c.parser().getSimpleName();
+      assertBudgetError(r, what);
+      assertEquals(0, m.calls, what + ": the drawing started");
       long expiry = BUDGET_NS / step;
-      assertTrue(reads[0] >= expiry - 50 && reads[0] <= expiry + 3, head + ": read the clock " + reads[0]
-          + " times for an expiry at read " + expiry);
+      assertTrue(reads[0] >= expiry - 50 && reads[0] <= expiry + 3, what + ": read the clock " + reads[0]
+          + " times inside the parser for an expiry at read " + expiry);
     }
   }
 
@@ -378,6 +400,172 @@ class GraphBudget1416Test {
     assertTrue(past[0]);
     assertTrue(r.images().isEmpty());
     assertEquals(List.of(Issue.error("f.puml", 2, "Syntax Error?"), BUDGET_AT_1), r.issues());
+  }
+
+  /**
+   * The deadline passes once a multi-line statement has been entered: every line its reader takes polls it (review of
+   * decision 1416). Before, the readers of continuation lines, blocks, bodies and notes read no clock, so an action of
+   * 82,000 lines ran to its end after the deadline. Each block draws within the budget.
+   */
+  @Test
+  void aDeadlineInsideAMultiLineStatementStopsTheParse() {
+    String act = "org.hl7.fhir.uml.activity.ActivityParser$Run";
+    String seq = "org.hl7.fhir.uml.sequence.SequenceParser$Run";
+    String desc = "org.hl7.fhir.uml.graph.description.DescriptionParser$Run";
+    String shared = "org.hl7.fhir.uml.graph.SharedStatements#block";
+    String note = "org.hl7.fhir.uml.graph.NoteReader#block";
+    String state = "org.hl7.fhir.uml.graph.state.StateParser$Run";
+    String legacy = "org.hl7.fhir.uml.graph.oldactivity.OldActivityParser$Run";
+    String cls = "org.hl7.fhir.uml.graph.clazz.ClassParser$Run";
+    String obj = "org.hl7.fhir.uml.graph.object.ObjectParser$Run";
+    String text = "more text\n".repeat(20);
+    record Case(String body, String... frames) {
+    }
+    for (Case c : List.of(
+        new Case("start\n:first line\n" + text + "last line;\nstop\n", act + "#action"),
+        new Case("Alice -> Bob : hi\nref over Alice, Bob\n" + text + "end ref\n", seq + "#readUntil"),
+        new Case("skinparam sequence {\n" + "ArrowColor red\n".repeat(20) + "}\nAlice -> Bob : hi\n", seq + "#skinparam"),
+        new Case(DESCRIPTION + "legend\n" + text + "end legend\n", desc + "#block"),
+        new Case("component A [\n" + text + "]\ncomponent B\nA --> B\n", desc + "#readBody"),
+        new Case(DESCRIPTION + "note right of A\n" + text + "end note\n", desc + "#addNote"),
+        new Case(STATE + "legend\n" + text + "end legend\n", state, shared),
+        new Case(STATE + "note right of S1\n" + text + "end note\n", state, note),
+        new Case(LEGACY + "legend\n" + text + "end legend\n", legacy, shared),
+        new Case("class A\nclass B\nA --> B\nlegend\n" + text + "end legend\n", cls + "#blockDirective"),
+        new Case("object A\nobject B\nA --> B\nlegend\n" + text + "end legend\n", obj, shared))) {
+      String what = String.join(" + ", c.frames());
+      RenderResult ok = render(c.body(), new TestClock(), FIXED);
+      assertEquals(1, ok.images().size(), what + " " + ok.issues());
+      assertTrue(ok.issues().stream().noneMatch(Issue::isError), what + " " + ok.issues());
+      PastInside clock = new PastInside(c.frames());
+      RenderResult r = render(c.body(), clock, FIXED);
+      assertTrue(clock.past, what + ": nothing read the clock inside it");
+      assertBudgetError(r, what);
+    }
+  }
+
+  /**
+   * Decision 1374 F3 for both timings of the deadline right after a rejected activity parse: past at the first read
+   * after the parser returns, wherever it is made, the activity's error still comes before the budget error. Before,
+   * that read was the activity renderer's, and the error was dropped.
+   */
+  @Test
+  void aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse() {
+    StackWalker walker = StackWalker.getInstance();
+    String parser = org.hl7.fhir.uml.activity.ActivityParser.class.getName();
+    boolean[] parsed = {false};
+    boolean[] past = {false};
+    LongSupplier clock = () -> {
+      if (!past[0]) {
+        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(parser)));
+        if (inside) {
+          parsed[0] = true;
+        } else if (parsed[0]) {
+          past[0] = true;
+        }
+      }
+      return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
+    };
+    RenderResult r = render("class C0 {\n|x|\n}\nC0 --> B\n", clock, FIXED);
+    assertTrue(past[0]);
+    assertTrue(r.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 2, "Syntax Error?"), BUDGET_AT_1), r.issues());
+  }
+
+  /**
+   * A layout budget too long for a {@code long} of nanoseconds is still a valid limit: the direct renderers and the
+   * public path draw as they do with the default (decision 1416 review; the description, state and legacy activity
+   * overloads threw an ArithmeticException, and the public path reported an internal error before decision 1416 too).
+   */
+  @Test
+  void aHugeBudgetStillDraws() {
+    Limits huge = Limits.defaults().withLayoutBudget(Duration.ofDays(200_000));
+    var d = DescriptionParser.parse(lines(DESCRIPTION), "f.puml", Map.of(), huge).diagram().orElseThrow();
+    var s = StateParser.parse(lines(STATE), "f.puml", Map.of(), huge).diagram().orElseThrow();
+    var o = OldActivityParser.parse(lines(LEGACY), "f.puml", Map.of(), huge).diagram().orElseThrow();
+    var c = org.hl7.fhir.uml.graph.clazz.ClassParser.parse(lines("class A\n"), "f.puml", Map.of(), huge).diagram()
+        .orElseThrow();
+    assertTrue(DescriptionRenderer.render(d, null, huge, FIXED).svg().startsWith("<"));
+    assertTrue(StateRenderer.render(s, null, huge, FIXED).svg().startsWith("<"));
+    assertTrue(OldActivityRenderer.render(o, null, huge, FIXED).svg().startsWith("<"));
+    assertTrue(org.hl7.fhir.uml.graph.clazz.ClassRenderer.render(c, null, huge, FIXED).svg().startsWith("<"));
+    for (String body : List.of(DESCRIPTION, STATE, LEGACY, "class A\n", "object A\n", "Alice -> Bob : hi\n",
+        "start\n:a;\nstop\n")) {
+      RenderResult r = render("@startuml\n" + body + "@enduml\n", huge, FIXED);
+      assertEquals(List.of(), r.issues(), body);
+      assertEquals(1, r.images().size(), body);
+    }
+    for (String source : List.of("@startmindmap\n* a\n** b\n@endmindmap\n", "@startjson\n{\"a\": 1}\n@endjson\n")) {
+      RenderResult r = render(source, huge, FIXED);
+      assertEquals(List.of(), r.issues(), source);
+      assertEquals(1, r.images().size(), source);
+    }
+  }
+
+  /** {@link LayoutClock#left} agrees with {@link LayoutClock#check}: a deadline that is now has not passed yet. */
+  @Test
+  void theTimeLeftAgreesWithTheCheck() {
+    LayoutClock.with(() -> 1_000L, () -> {
+      LayoutClock.check(1_000L);
+      assertEquals(Duration.ZERO, LayoutClock.left(1_000L));
+      assertEquals(Duration.ofNanos(5), LayoutClock.left(1_005L));
+      boolean threw = false;
+      try {
+        LayoutClock.left(999L);
+      } catch (LayoutClock.Expired e) {
+        threw = true;
+      }
+      assertTrue(threw, "a passed deadline has no time left");
+      return null;
+    });
+  }
+
+  /**
+   * What the activity and sequence families do with the block deadline, as the documentation states it: their layouts
+   * keep their own budgets, so a drawing that finishes after the block's deadline (here the clock passes it while the
+   * title is measured) is still returned with its image. Their layouts' own deadlines are set after the block's, so
+   * a sequence layout that runs out is always past the block's deadline too, and the block's budget error at its
+   * {@code @start} line replaces the sequence message; an activity layout that runs out keeps its own message.
+   */
+  @Test
+  void theActivityAndSequenceLayoutsKeepTheirOwnBudgets() {
+    for (String body : List.of("start\n:a;\nstop\ntitle SLOW\n", "Alice -> Bob : hi\ntitle SLOW\n")) {
+      TestClock clock = new TestClock();
+      Gate m = new Gate(clock);
+      RenderResult r = render(body, clock, m);
+      assertTrue(m.reached, body);
+      assertEquals(1, r.images().size(), body);
+      assertEquals(List.of(), r.issues(), body);
+    }
+    // the sequence layout keeps its own deadline on the real clock, set after the block's: a measurer that takes 5 ms a
+    // call makes it run out, and the block's deadline has passed by then
+    TextMeasurer slow = new TextMeasurer() {
+      @Override
+      public double width(String text, FontSpec font) {
+        try {
+          Thread.sleep(5);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+        return FIXED.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(FontSpec font) {
+        return FIXED.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(FontSpec font) {
+        return FIXED.ascent(font);
+      }
+    };
+    RenderResult r = render("@startuml\n" + "Alice -> Bob : hi\n".repeat(200) + "@enduml\n", budget(50), slow);
+    assertBudgetError(r, "sequence");
+    // an activity layout that runs out of its own budget keeps its own message, at line 0
+    RenderResult a = render("@startuml\nstart\n" + ":a;\n".repeat(200) + "stop\n@enduml\n", budget(50), slow);
+    assertTrue(a.images().isEmpty(), "activity: an image came back");
+    assertEquals(List.of(Issue.error("f.puml", 0, "layout budget exceeded")), a.issues(), "activity");
   }
 
   private static List<SourceLine> lines(String body) {

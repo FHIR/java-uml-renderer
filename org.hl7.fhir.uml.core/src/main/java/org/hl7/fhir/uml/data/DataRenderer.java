@@ -93,7 +93,7 @@ public final class DataRenderer {
         naturalH = MESSAGE_HEIGHT;
       } else {
         DataLayout layout = new DataLayout(block.value(), yaml, block.highlights(), measurer,
-            Math.max(1, limits.maxElements()), System.nanoTime() + limits.layoutBudget().toNanos());
+            Math.max(1, limits.maxElements()), System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget()));
         elements.addAll(DataDrawing.draw(layout, block.style(), measurer));
         naturalW = layout.maxRight + DataLayout.MARGIN;
         naturalH = layout.maxBottom + DataLayout.MARGIN;

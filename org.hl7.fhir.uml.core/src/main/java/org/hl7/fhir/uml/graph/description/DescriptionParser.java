@@ -143,8 +143,8 @@ public final class DescriptionParser {
 
   private static DescriptionParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits, long deadline) {
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
-    run.deadline = deadline;
+    // every line read, in every loop of the parse, polls the deadline (decision 1416)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     String file = diagramFile == null ? "" : diagramFile;
     try {
       DescriptionDiagram d = run.run();
@@ -267,8 +267,6 @@ public final class DescriptionParser {
     /** The depth of braces opened by class-family declarations. */
     private int classBody;
     private int count;
-    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
-    long deadline = LayoutClock.NO_DEADLINE;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -279,7 +277,6 @@ public final class DescriptionParser {
     /** Returns the diagram, or null when the block is another kind. */
     DescriptionDiagram run() {
       while (i < lines.size()) {
-        LayoutClock.check(deadline);
         SourceLine sl = lines.get(i++);
         current = sl;
         String t = sl.text().strip();
@@ -351,7 +348,6 @@ public final class DescriptionParser {
       StringBuilder b = new StringBuilder(first);
       int save = i;
       while (i < lines.size()) {
-        LayoutClock.check(deadline);
         SourceLine l = lines.get(i++);
         b.append("\\n").append(l.text().strip());
         if (l.text().indexOf('"') >= 0) {

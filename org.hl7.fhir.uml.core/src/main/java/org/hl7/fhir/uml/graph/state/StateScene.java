@@ -208,6 +208,7 @@ final class StateScene {
       ev.add(new Event(declared ? 1 : 2, lineAt, 0, seq++, "s:" + s.id()));
       if (composites.contains(s.id())) {
         for (int k = 1; k <= s.dividers().length(); k++) {
+          checkTime();
           double at = Double.NaN;
           double last = line(s.source());
           for (State c : d.states()) {

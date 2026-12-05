@@ -110,8 +110,7 @@ final class ClassScene {
 
   /** The deadline of {@code limits}' layout budget counted from now ({@link System#nanoTime()} scale). */
   static long deadlineFrom(Limits limits) {
-    long budget = limits == null ? Long.MAX_VALUE / 4 : Math.min(limits.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
-    return LayoutClock.nanoTime() + budget;
+    return LayoutClock.after(limits == null ? null : limits.layoutBudget());
   }
 
   /** True when {@code deadline} ({@link System#nanoTime()} scale) has passed. */

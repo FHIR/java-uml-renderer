@@ -118,7 +118,7 @@ public final class ClassParser {
     String file = pre.block().file() == null ? "" : pre.block().file();
     try {
       return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
-    } catch (TimedOut t) {
+    } catch (TimedOut | LayoutClock.Expired t) {
       return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
           List.of(Issue.error(file, 0, "The layout time budget was exceeded")));
     }
@@ -141,7 +141,9 @@ public final class ClassParser {
 
   private static ClassParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits, long deadline) {
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    // every line read, in the multi-line statements too, polls the deadline (decision 1416); the statements poll it
+    // as well, and the dotted-tail index every 4,096 parts (decisions 1406, 1411)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     run.deadline = deadline;
     String file = diagramFile == null ? "" : diagramFile;
     try {
@@ -169,7 +171,7 @@ public final class ClassParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue), f.limit);
-    } catch (TimedOut t) {
+    } catch (TimedOut | LayoutClock.Expired t) {
       throw t;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.current;

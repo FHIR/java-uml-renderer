@@ -117,8 +117,8 @@ public final class OldActivityParser {
   private static OldActivityParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits, long deadline) {
     String file = diagramFile == null ? "" : diagramFile;
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
-    run.deadline = deadline;
+    // every line read, through the cursor and the shared statement readers too, polls the deadline (decision 1416)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     try {
       OldActivityDiagram d = run.run();
       if (d == null) {
@@ -280,8 +280,6 @@ public final class OldActivityParser {
     private final Map<String, String> pragmas;
     private final Limits limits;
     final LineCursor cur;
-    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
-    long deadline = LayoutClock.NO_DEADLINE;
     private final SharedStatements shared = new SharedStatements();
     private final Map<String, Node> nodes = new LinkedHashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
@@ -312,7 +310,6 @@ public final class OldActivityParser {
         return null;
       }
       while (cur.hasNext()) {
-        LayoutClock.check(deadline);
         SourceLine sl = cur.take();
         String t = sl.text().strip();
         if (t.isEmpty()) {
@@ -332,7 +329,6 @@ public final class OldActivityParser {
     private boolean evidence() {
       String endsWith = null;
       for (SourceLine sl : lines) {
-        LayoutClock.check(deadline);
         String t = sl.text().strip();
         if (endsWith != null) {
           if (t.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").equals(endsWith)) {

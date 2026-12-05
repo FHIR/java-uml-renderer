@@ -95,16 +95,15 @@ public final class ActivityRenderer {
 
   /**
    * Renders a preprocessed block whose probe and parse poll the block's absolute {@code deadline}
-   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416). A probe or parse that ends at or
-   * after it, with any outcome but an activity diagram, is the budget error at the block's first line, marked
-   * {@link Result#timedOut()} so that no other diagram type is tried. The layout keeps its own budget from
-   * {@code limits}.
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416). A probe or parse stopped by it is
+   * the budget error at the block's first line, marked {@link Result#timedOut()} so that no other diagram type is
+   * tried; a rejection the parse completed is returned as it is, whenever the deadline passes, and the caller decides
+   * (decision 1374 F3). The layout keeps its own budget from {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
     long start = System.nanoTime();
     ActivityParser.Result pr = ActivityParser.parse(pre, limits, deadline);
-    if (pr.outcome() != ActivityParser.Outcome.ACTIVITY && deadline != LayoutClock.NO_DEADLINE
-        && LayoutClock.passed(deadline)) {
+    if (pr.timedOut()) {
       String file = pre.block() == null ? "" : pre.block().file();
       int line = pre.block() == null ? 0 : pre.block().startLine();
       return new Result(ActivityParser.Outcome.ERROR, List.of(),

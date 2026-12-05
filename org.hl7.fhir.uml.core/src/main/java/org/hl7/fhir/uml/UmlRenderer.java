@@ -299,7 +299,7 @@ public final class UmlRenderer {
       return;
     }
     // the layout budget is for the whole source: later blocks get what the earlier ones left
-    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    long left = LayoutClock.nanos(lim.layoutBudget()) - (System.nanoTime() - start);
     if (left <= 0) {
       issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
       return;
@@ -308,7 +308,7 @@ public final class UmlRenderer {
     // the block's one absolute deadline: the family probes and parsers poll it, the class, object, description, state
     // and legacy activity renderers and the class fallback all end at it, so the time spent before a renderer starts
     // counts against the budget (decisions 1374 F3, 1400, 1416)
-    long end = start + Math.min(lim.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+    long end = start + LayoutClock.nanos(lim.layoutBudget());
     if (startsWithScaleLink(pr)
         && (descriptionBlock(pr, blockLimits, end, block, name, images, issues)
             || classBlock(pr, blockLimits, end, block, name, images, issues, false))) {
@@ -405,7 +405,7 @@ public final class UmlRenderer {
   /** Mindmap and WBS blocks (the tree family). */
   private void renderTree(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
-    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    long left = LayoutClock.nanos(lim.layoutBudget()) - (System.nanoTime() - start);
     if (left <= 0) {
       issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
       return;

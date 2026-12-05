@@ -106,8 +106,8 @@ public final class SequenceParser {
 
   private static ParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits, long deadline) {
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
-    run.deadline = deadline;
+    // every line read, in every loop of the parse, polls the deadline (decision 1416)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     String file = diagramFile == null ? "" : diagramFile;
     try {
       SequenceDiagram d = run.run();
@@ -217,9 +217,6 @@ public final class SequenceParser {
     private String pendingCreateId;
     private boolean messageAdded;
     private String lastMessageTo;
-    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
-    long deadline = LayoutClock.NO_DEADLINE;
-
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
       this.pragmas = pragmas == null ? Map.of() : pragmas;
@@ -232,7 +229,6 @@ public final class SequenceParser {
 
     SequenceDiagram run() {
       while (i < lines.size()) {
-        LayoutClock.check(deadline);
         SourceLine sl = lines.get(i);
         currentLine = sl;
         String t = syntaxBlanks(sl.text()).strip();

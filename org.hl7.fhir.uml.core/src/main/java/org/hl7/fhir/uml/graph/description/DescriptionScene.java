@@ -567,6 +567,7 @@ final class DescriptionScene {
     }
     number();
     for (int i = 0; i < d.notes().size(); i++) {
+      checkTime();
       Note n = d.notes().get(i);
       noteBoxes.put(i, new NoteBox(n.lines(), n.colour(), null, cl, m));
       if (!n.alias().isEmpty()) {
@@ -606,12 +607,14 @@ final class DescriptionScene {
     // links
     Map<Integer, Integer> linkNote = new HashMap<>();
     for (int i = 0; i < d.notes().size(); i++) {
+      checkTime();
       Note n = d.notes().get(i);
       if (n.onLink() && n.linkIndex() >= 0) {
         linkNote.put(n.linkIndex(), i);
       }
     }
     for (Link l : d.links()) {
+      checkTime();
       for (String id : List.of(l.from(), l.to())) {
         String nn = node(id);
         if (nn != null && nn.startsWith("n:")) {
@@ -625,6 +628,7 @@ final class DescriptionScene {
       addEdge(gb, i, d.links().get(i), linkNote.get(i), drawn);
     }
     for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
+      checkTime();
       Note n = d.notes().get(en.getKey());
       if (n.onLink() || n.target().isEmpty()) {
         continue;

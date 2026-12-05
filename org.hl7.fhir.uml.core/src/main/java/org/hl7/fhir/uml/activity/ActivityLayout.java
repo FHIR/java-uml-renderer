@@ -148,7 +148,7 @@ final class ActivityLayout {
   }
 
   ActivityLayout(ActStyle style, TextMeasurer measurer, Duration budget) {
-    this(style, measurer, System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos()));
+    this(style, measurer, System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(budget));
   }
 
   /** A layout that ends at the given {@code System.nanoTime()} deadline (the swimlane re-layout keeps its caller's). */

@@ -54,10 +54,17 @@ public final class ActivityParser {
     ACTIVITY, NOT_ACTIVITY, ERROR
   }
 
-  /** The result: a model only for {@link Outcome#ACTIVITY}. */
-  public record Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues) {
+  /**
+   * The result: a model only for {@link Outcome#ACTIVITY}. {@code timedOut} marks an {@link Outcome#ERROR} that is the
+   * deadline of {@link #parse(PreprocessResult, Limits, long)}, not a rejection the parse completed (decision 1416).
+   */
+  public record Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues, boolean timedOut) {
     public Result {
       issues = List.copyOf(issues);
+    }
+
+    public Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues) {
+      this(outcome, diagram, issues, false);
     }
   }
 
@@ -118,25 +125,26 @@ public final class ActivityParser {
     try {
       return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
     } catch (LayoutClock.Expired e) {
-      return new Result(Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())));
+      return new Result(Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())), true);
     }
   }
 
   private static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits,
       long deadline) {
     String file = diagramFile == null ? "" : diagramFile;
-    if (usesStartToken(lines, deadline)) {
+    // every line read below, in the probe's passes and in every loop of the parse, polls the deadline (decision 1416)
+    lines = LayoutClock.polled(lines, deadline);
+    if (usesStartToken(lines)) {
       // the old syntax with (*) belongs to the legacy parser (package graph.oldactivity, decision 0901)
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
     }
-    boolean decided = decides(lines, deadline);
-    boolean legacy = !decided && LegacyActivity.detect(lines, deadline);
+    boolean decided = decides(lines);
+    boolean legacy = !decided && LegacyActivity.detect(lines);
     if (!legacy && !decided) {
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
     }
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
     run.legacy = legacy;
-    run.deadline = deadline;
     try {
       return new Result(Outcome.ACTIVITY, Optional.of(run.run()), List.of());
     } catch (Fail f) {
@@ -158,9 +166,8 @@ public final class ActivityParser {
       "^(?:\\(\\*(?:top)?\\)\\s*[-.<].*|.*[-.>]\\s*\\(\\*(?:top)?\\)\\s*)$", Pattern.CASE_INSENSITIVE);
 
   /** True when some statement is an arrow from or to the old syntax's {@code (*)} token. */
-  private static boolean usesStartToken(List<SourceLine> lines, long deadline) {
+  private static boolean usesStartToken(List<SourceLine> lines) {
     for (SourceLine sl : lines) {
-      LayoutClock.check(deadline);
       String t = sl.text().strip();
       if (t.indexOf("(*") >= 0 && START_TOKEN_STATEMENT.matcher(t).matches()) {
         return true;
@@ -170,17 +177,15 @@ public final class ActivityParser {
   }
 
   /** True when some statement is one only an activity diagram has. */
-  private static boolean decides(List<SourceLine> lines, long deadline) {
+  static boolean decides(List<SourceLine> lines) {
     boolean actionEnd = false;
     for (SourceLine sl : lines) {
-      LayoutClock.check(deadline);
       if (sl.text().strip().endsWith(";")) {
         actionEnd = true;
         break;
       }
     }
     for (SourceLine sl : lines) {
-      LayoutClock.check(deadline);
       String t = sl.text().strip();
       if (t.isEmpty()) {
         continue;
@@ -189,7 +194,7 @@ public final class ActivityParser {
         return true;
       }
     }
-    return bulletStatement(lines, deadline);
+    return bulletStatement(lines);
   }
 
   /** A bullet action: {@code * a}, {@code ** b} (spec activity 21); not an arrow such as {@code *-->}. */
@@ -208,11 +213,10 @@ public final class ActivityParser {
    * activity 21). Lines inside such a block are Creole list items or members ({@code object X { * a }}) and decide
    * nothing.
    */
-  private static boolean bulletStatement(List<SourceLine> lines, long deadline) {
+  private static boolean bulletStatement(List<SourceLine> lines) {
     boolean inText = false;
     int depth = 0;
     for (SourceLine sl : lines) {
-      LayoutClock.check(deadline);
       String t = sl.text().strip();
       if (t.isEmpty()) {
         continue;
@@ -350,8 +354,6 @@ public final class ActivityParser {
     /** Set when the frames still open at the end of the source are closed. */
     private boolean atEnd;
     private final List<LegacyActivity.Link> links = new ArrayList<>();
-    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
-    long deadline = LayoutClock.NO_DEADLINE;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -362,7 +364,6 @@ public final class ActivityParser {
 
     ActivityDiagram run() {
       while (i < lines.size()) {
-        LayoutClock.check(deadline);
         SourceLine sl = lines.get(i);
         current = sl;
         String t = sl.text().strip();
