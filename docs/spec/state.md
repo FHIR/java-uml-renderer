@@ -49,7 +49,7 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
   (section 7). Dotted names `A.b.c` are a nesting shorthand (section 6.5).
 - `[*] --> P.q.r` (dotted target used before any declaration) is a syntax error and falls back to a sequence
   diagram (STA-04/s-dotted-in-transitions). Declaring the dotted composite first and then linking
-  `P.q --> X.y` to an undeclared dotted name is the error "The state X.y cannot be used here"
+  `P.q --> X.y` to an undeclared dotted name is the error `State 'X.y' is unavailable in this scope`
   (STA-04/t-dotted-explicit-then-use).
 - A star with a colour (`A --> [*] #red`) is an error (STA-02/i2-star-colour-error); a colour on a declared
   state (`state A #pink`) is accepted.

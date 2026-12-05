@@ -59,14 +59,14 @@ class ThemeRenderTest {
     Issue i = r.issues().get(0);
     assertTrue(i.isError());
     assertEquals(2, i.line());
-    assertEquals("Cannot load theme nosuchtheme", i.message());
+    assertEquals("Theme 'nosuchtheme' is unavailable", i.message());
   }
 
   @Test
   void aThemeFromADirectoryIsNeverLoaded() {
     RenderResult r = render("@startuml\n!theme mine from ./themes\nA -> B\n@enduml\n");
     assertTrue(r.images().isEmpty());
-    assertEquals("Cannot load theme mine in ./themes", r.issues().get(0).message());
+    assertEquals("Theme 'mine' cannot be loaded from ./themes", r.issues().get(0).message());
     assertEquals(2, r.issues().get(0).line());
     // also for a theme that is built in: the directory form is not read
     assertTrue(render("@startmindmap\n!theme plain from ./x\n* a\n@endmindmap\n").images().isEmpty());

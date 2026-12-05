@@ -27,9 +27,9 @@ Related: [mindmap.md](mindmap.md) section 9, [activity.md](activity.md) section 
 ## 1. Block syntax (STY-07/a-t)
 
 - `<style>` on its own line opens, `</style>` on its own line closes. A block may stand anywhere **before the first diagram statement**; a block written after the content is **ignored** (STY-07/e: nodes keep the default look).
-  Several blocks are merged (STY-07/d). A block without `</style>` is the error `Unclosed <style> block: '</style>' is missing` (STY-07/o). A missing closing `}` in a block that has `</style>` is tolerated (STY-07/n).
+  Several blocks are merged (STY-07/d). A block without `</style>` gets the error `Close the style block with '</style>'` (STY-07/o). A missing closing `}` in a block that has `</style>` is tolerated (STY-07/n).
 - Inside: `selector { property value ... }`. Selectors can be nested (`mindmapDiagram { node { ... } }`); the diagram wrapper is optional (`node { }` at top level works, MM-09/k; `root { }` too). `element { }` applies to every element (ACT-15/h).
-  Several selectors separated by commas share a body (`node, boxless { FontColor red }`, STY-07/c). A selector chain on one line (`mindmapDiagram node { ... }`) is the error `Error in style definition: Property 'mindmapDiagram' declared outside of any block` (STY-07/p).
+  Several selectors separated by commas share a body (`node, boxless { FontColor red }`, STY-07/c). A selector chain on one line (`mindmapDiagram node { ... }`) gets an error asking for the property inside a selector block (STY-07/p).
 - Properties and selectors are **case-insensitive** (`backgroundcolor`, `BackGroundColor`, `LINECOLOR`, STY-07/a, b; the corpus writes `BackGroundColor`); class names `.a` and `.A` are the same class (STY-07/s).
 - One property per line; the value is the rest of the line. `Property: value` with a colon is accepted, and so is a trailing `;` (MM-09/q, r). Two properties on one line make an invalid value (STY-07/w: `BackgroundColor pink  LineColor red` gives a white fill).
 - Comments: a full line `' ...` and `/' ... '/` block comments are ignored; a trailing `' comment` **after** a value becomes part of the value and ruins it (STY-07/f: the fill became `#FFF`, the block comment before `LineColor red` worked).

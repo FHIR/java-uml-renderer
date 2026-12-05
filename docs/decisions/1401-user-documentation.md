@@ -90,8 +90,8 @@ Where the guide states what PlantUML does, it repeats what the specs and the sto
    [spec/stdlib.md](../spec/stdlib.md) §3.3 but are not implemented; they stay in the text as written.
 5. **Budget warning text.** Description, state and legacy activity still fall back with the warning `the layout time
    budget ran out; a simpler layout was used` rather than an error (decision 1394, open point 1).
-6. **Unclosed `<style>`.** Reported as `Syntax Error?` at the opening line; the spec records the message
-   `Unclosed <style> block`. Only the line is compared, so the tiers are unaffected.
+6. **Unclosed `<style>`.** Reported as `Syntax Error?` at the opening line; the stored oracle output reports
+   `Unclosed <style> block`. The check compares the first error line. See [decision 1424](1424-diagnostic-wording.md) for current wording.
 7. **Out-of-date message.** A `salt` block inside `@startuml` is reported as
    `This diagram type is not yet supported (only sequence diagrams can be rendered)` (`UmlRenderer`), a message from
    before the other diagram types were built.

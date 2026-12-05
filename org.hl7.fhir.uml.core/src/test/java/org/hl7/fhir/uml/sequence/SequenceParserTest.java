@@ -289,10 +289,10 @@ class SequenceParserTest {
   void errorsAreReportedAtTheOffendingLine() {
     assertError("Syntax Error?", 11, "A -> B", "A");
     assertError("No such color", 10, "participant A #notacolor");
-    assertError("Nowhere to return to.", 10, "return x");
+    assertError("Send a message before using 'return'", 10, "return x");
     assertError("Syntax Error?", 10, "participant my-svc");
     assertError("Syntax Error?", 11, "participant A", "A - > B");
-    assertError("After create command, you have to send a message to \"C\"", 12, "participant B", "create C",
+    assertError("The next message must go to the newly created participant \"C\"", 12, "participant B", "create C",
         "B -> B");
   }
 

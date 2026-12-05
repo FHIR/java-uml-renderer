@@ -344,7 +344,7 @@ public final class SpriteSet {
             : jm.group(1).equals("material") ? MaterialIcons.sprite(name, jm.group(2)) : null;
         if (lib == null) {
           String what = jm.matches() ? jm.group(1) + "/" + jm.group(2) : rest0.substring(4);
-          issues.add(sl.report(Issue.Severity.ERROR, file, "No such internal sprite: " + what));
+          issues.add(sl.report(Issue.Severity.ERROR, file, "Bundled sprite not found: " + what));
         } else if (!budget.charge(1)) {
           issues.add(sl.report(Issue.Severity.ERROR, file, "The sprites of the diagram are too complex"));
         } else {

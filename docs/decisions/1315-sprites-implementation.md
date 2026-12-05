@@ -29,7 +29,7 @@ corpus `HL7Austria/ELGA-e-Medikation-R4/plantuml/patient_journey_overview`, `hl7
 5. **Archimate sprites are bundled** by `tools/stdlib/gen_archimate_sprites.py` (pin `12f7a140…`, v3.2.3; `--check`;
    lock `lock/archimate-sprites.lock.json`; resource `text/sprites/archimate.tsv`: 61 sprites, 8 alias lines). Only the
    viewBox, transforms and path data are kept. An unknown `jar:archimate/<name>` is an error issue
-   (`No such internal sprite: archimate/<name>`), a bad name or unclosed `<svg` is `Syntax Error?`. The `!include <archimate/…>`
+   (`Bundled sprite not found: archimate/<name>`), a bad name or unclosed `<svg` is `Syntax Error?`. The `!include <archimate/…>`
    macros stay WP-5.6.
 6. **Stereotype sprites** (description family; class head): natural size, a row above the name, centred, always black; only
    `{scale=N}` is honoured; the last sprite stereotype wins and plain ones are suppressed next to it; the shape is not widened

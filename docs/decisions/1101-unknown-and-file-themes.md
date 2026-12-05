@@ -4,10 +4,10 @@ Status: accepted. Evidence: `testdata/features/themes/THM-07` (`filetheme`, `unk
 decision 0006, `docs/spec/themes.md` sections 2.5 and 7.
 
 - A `!theme` line that names no built-in theme (`plain`, `spacelab`, `toy`, `vibrant`, case-insensitive) is an **error at
-  that line**: `Cannot load theme <name>`; the diagram gets no image, other diagrams of the file render.
-- The `from` form is **always** that error, with the directory: `Cannot load theme <name> in <dir>`, also when the name
-  is built in. No file is opened, no path is resolved (library input is untrusted); this equals the oracle in the
-  publisher's sandbox profile. Rendering the style blocks of a theme file stays out of scope until the sandbox is
+  that line**: `Theme '<name>' is unavailable`; the diagram gets no image, other diagrams of the file render.
+- The `from` form is **always** that error, with the directory: `Theme '<name>' cannot be loaded from <dir>`, also when the name
+  is built in. The library leaves the file unread. The outcome and the line match the oracle in the publisher's
+  sandbox profile. Rendering the style blocks of a theme file stays out of scope until the sandbox is
   lifted (style-blocks.md).
 - The check is **family independent**: `UmlRenderer.renderBlock` scans the preprocessed lines for `!theme` before it
   hands the block to any engine, so sequence, activity, mindmap, data, class, state and the engines still to come all

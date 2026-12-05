@@ -134,7 +134,7 @@ space, and no `textLength` on a space or a single character (use-case labels are
   (CMP-07/b). `:Alone:`, `:Wide Actor Name: as w` declare actors (CMP-06/b).
 - `"Generate a report" as (create)` declares a use case with label `Generate a report` and alias `create` (CMP-07/f; 9 corpus files, ADR 0006).
   `"X" as (y)` is the quoted-label form of the use case shorthand. The same form for actors (`"X" as :y:`) was not probed.
-- A second element of the same name in the same scope is an error (`This element (A) is already defined`); the same name in a
+- A second element of the same name in the same scope is an error (`Duplicate element declaration for 'A'`). The same name in a
   different container is a different element, `P.A` (CMP-05/zf).
 - An element keyword spelled with a trailing `/` (`actor/ "Biz" as b`, `usecase/ "Biz" as b`, `:Biz2:/ as b2`, `(Biz2)/ as b2`) is the
   *business* variant (section 4.7).
@@ -349,7 +349,7 @@ at most 1. When the outermost object is a cluster the canvas is `x2 + 8` wide an
 
 ## 6. Ports (CMP-09)
 
-`port`, `portin`, `portout` declare a port **inside a component** (or other container) body; outside it the error is `Port can only be used inside an element and not at the root` (CMP-09/e). A port is a 12 x 12
+`port`, `portin`, `portout` declare a port **inside a component** (or other container) body; outside it the error is `Declare the port within an element body` (CMP-09/e). A port is a 12 x 12
 `rect` (`#F1F1F1`, stroke `#181818` width **1.5**, no radius) centred on the cluster border: the probe CMP-09/a puts ports on the **bottom** edge (cluster y 4..53, ports y 47..59), reversed
 order (the first port at the right). `port`, `portin`, `portout` look identical (no arrows). The label (14 px) is below the square, left of centre (x = square x - 2.832 for `p1`, baseline
 square y + 25.535), not centred. The container stays a cluster with its own children; a cluster with only ports is 70 x 49 (CMP-09/a) and is drawn as the component outline with its title. Links may
@@ -502,7 +502,7 @@ Corpus: 5 files define sprites, mostly `sprite $x jar:archimate/...` (standard l
 `allowmixing` (also `allow_mixing`) before the first element lets class-family and description-family elements share one diagram. The oracle then writes **`data-diagram-type="CLASS"`** (every `allowmixing` probe: CLASS; 22 of 25
 corpus `allowmixing` files are CLASS, the other 3 are the new activity diagram). The elements are drawn by the class diagram renderer with the description shapes: `component` is the 49.140 x 46.488 box of 4.1 with the plug,
 `usecase` the ellipse (28.778 x 24.224 for `U`), `actor` the 26 x 58 figure, `state` a 50 x 50 rounded box, `object` a 24.876 x 36.488 box, `class` the class box with icon (41.687 x 48). Links are ordinary arrows (CMP-18/a, c-e).
-Without `allowmixing`: `Use 'allowmixing' if you want to mix classes and other UML elements` (CMP-18/b); `rectangle R` then `class K` is `Syntax Error?` (CMP-19/l). The class-family layout and furniture belong to the class spec (M3).
+Without `allowmixing`, `class C` then `component K` gives `Add 'allowmixing' before combining classes with other UML elements` (CMP-18/b). The reverse mix `rectangle R` then `class K` gives `Syntax Error?` (CMP-19/l). The class-family layout and furniture belong to the class spec (M3).
 
 ### 12.2 ArchiMate
 

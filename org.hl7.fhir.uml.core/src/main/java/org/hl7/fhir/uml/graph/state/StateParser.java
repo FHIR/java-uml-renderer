@@ -410,7 +410,7 @@ public final class StateParser {
       }
       int dot = name.indexOf('.');
       if (dot > 0 && fromTransition && !introduced.contains(name.substring(0, dot))) {
-        throw new GraphFail("The state " + name + " cannot be used here.", cur.current());
+        throw new GraphFail("State '" + name + "' is unavailable in this scope", cur.current());
       }
       return create(name);
     }

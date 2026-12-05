@@ -35,7 +35,7 @@ URL. Related forms:
 
 | Input | Message |
 |-|-|
-| `!theme cerulean from https://example.org/themes` | `Cannot load theme cerulean in https://example.org/themes` |
+| `!theme cerulean from https://example.org/themes` | `Theme 'cerulean' cannot be loaded from https://example.org/themes` |
 | `!import https://example.org/lib.zip` | `The preprocessor statement !import is not supported` |
 
 **Workaround.** Download the file once, commit it next to your diagrams and include it by a relative path. With the

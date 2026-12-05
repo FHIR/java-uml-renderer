@@ -247,11 +247,11 @@ public final class SequenceParser {
         }
         statement(t, sl);
         if (pcId != null && !(messageAdded && pcId.equals(lastMessageTo))) {
-          throw new Fail("After create command, you have to send a message to \"" + pcId + "\"", sl, false);
+          throw new Fail("The next message must go to the newly created participant \"" + pcId + "\"", sl, false);
         }
       }
       if (pendingCreateId != null) {
-        throw new Fail("After create command, you have to send a message to \"" + pendingCreateId + "\"",
+        throw new Fail("The next message must go to the newly created participant \"" + pendingCreateId + "\"",
             pendingCreateLine, false);
       }
       if (!decided && delaySeen) {
@@ -350,7 +350,7 @@ public final class SequenceParser {
       case "return" -> {
         decide();
         if (messages == 0) {
-          throw Fail.of("Nowhere to return to.");
+          throw Fail.of("Send a message before using 'return'");
         }
         append(new Item.Return(blankToNull(t.substring(word.length()).strip()), sl));
         return;
@@ -785,7 +785,7 @@ public final class SequenceParser {
       List<Item> cur = groups.isEmpty() ? root : groups.peek().items;
       if (!cur.isEmpty() && cur.get(cur.size() - 1) instanceof Item.Delay) {
         // decision 1323: an activate, deactivate or destroy straight after a '...' is an error
-        throw Fail.of("You cannot Activate/Deactivate just after a ...");
+        throw Fail.of("'" + word + "' cannot immediately follow a delay");
       }
       String s = rest.strip();
       LifecycleAction act = switch (word) {
@@ -1357,7 +1357,7 @@ public final class SequenceParser {
         }
         String zero = org.hl7.fhir.uml.model.CommonCommandParser.scaleProblem(t);
         if (zero != null) {
-          throw new Fail(zero, null, false); // scale 0: "Scale cannot be zero"
+          throw new Fail(zero, null, false);
         }
         directives.add(new Directive(lw, "", r, List.of(), sl));
       }

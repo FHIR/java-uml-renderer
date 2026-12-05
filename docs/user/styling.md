@@ -117,8 +117,8 @@ A -> B : plain theme
 
 | Input | Result |
 |-|-|
-| `!theme <name>` for any other name | Error `Cannot load theme <name>` at that line; no image for that block (other blocks in the file still render). |
-| `!theme <name> from <dir>` | Error `Cannot load theme <name> in <dir>`; theme files are never read (PRE-10). |
+| `!theme <name>` for any other name | Error `Theme '<name>' is unavailable` at that line; no image for that block (other blocks in the file still render). |
+| `!theme <name> from <dir>` | Error `Theme '<name>' cannot be loaded from <dir>`; theme files are never read (PRE-10). |
 
 <!-- expect-error -->
 ```plantuml
@@ -128,7 +128,7 @@ A -> B
 @enduml
 ```
 
-Result: `diagram.puml:2: error: Cannot load theme cerulean` and no image.
+Result: `diagram.puml:2: error: Theme 'cerulean' is unavailable` and no image.
 
 ## Not supported, and what happens
 

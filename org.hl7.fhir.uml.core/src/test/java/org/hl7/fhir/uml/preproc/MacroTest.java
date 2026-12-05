@@ -87,7 +87,7 @@ class MacroTest {
   @Test
   void aFunctionLikeDefineChecksItsArity() {
     PreprocessResult r = run("!definelong BANNER\nA -> B\n!enddefinelong\nBANNER(1)");
-    assertEquals("Function not found BANNER", error(r));
+    assertEquals("No matching function for BANNER", error(r));
     assertEquals(5, r.issues().get(0).line());
     assertEquals(List.of("F()"), texts(run("!define F(a) a\n!undef F\nF()")));
   }
@@ -110,7 +110,7 @@ class MacroTest {
   @Test
   void errorsNameTheStatementAndTheLine() {
     PreprocessResult arity = run("!procedure Two($a, $b)\nx\n!endprocedure\nTwo(only)");
-    assertEquals("Function not found Two", error(arity));
+    assertEquals("No matching function for Two", error(arity));
     assertEquals(5, arity.issues().get(0).line());
     assertEquals("!return is only allowed inside a !function", error(run("a\n!return 1")));
     assertTrue(error(run("a\n!endif")).startsWith("!endif without a matching"));
@@ -537,7 +537,7 @@ class MacroTest {
   @Test
   void aMacroErrorInsideTheLibraryIsReportedAtTheCall() {
     PreprocessResult r = run("!include <archimate/Archimate>\nBusiness_Event(only)");
-    assertEquals("Function not found Business_Event", error(r));
+    assertEquals("No matching function for Business_Event", error(r));
     assertEquals(3, r.issues().get(0).line());
     // a name the library does not define is plain text for the later stages to reject
     assertEquals(List.of("Business_Evnt(a, \"x\")"), texts(run("Business_Evnt(a, \"x\")")));

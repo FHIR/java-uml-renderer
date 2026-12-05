@@ -207,7 +207,7 @@ class SpriteTest {
         .issues().get(0).message());
     assertTrue(SpriteSet.collect(lines("sprite $a <svg><path/></svg>"), "f").hasErrors());
     List<Issue> jar = SpriteSet.collect(lines("x", "sprite $a jar:archimate/no-such-thing"), "f").issues();
-    assertEquals("No such internal sprite: archimate/no-such-thing", jar.get(0).message());
+    assertEquals("Bundled sprite not found: archimate/no-such-thing", jar.get(0).message());
     assertEquals(2, jar.get(0).line());
     SpriteSet.Collected pixel = SpriteSet.collect(lines("sprite $g [2x2/16] {", "0123", "}"), "f");
     assertFalse(pixel.hasErrors());

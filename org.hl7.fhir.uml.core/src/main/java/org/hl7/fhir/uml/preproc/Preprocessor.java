@@ -637,7 +637,7 @@ public final class Preprocessor {
      * icon sprite, tinted and scaled, and then the label text left-aligned after one blank (the reference tool's
      * left-aligned block, the first label line indented one space), the alias and the stereotype {@code MA <ICON>}. One
      * or two arguments, a named argument or text after the closing parenthesis make no call: the line stays text.
-     * Nothing, or more than five arguments, is {@code Function not found}.
+     * Nothing, or more than five arguments, is reported as a missing function overload.
      *
      * @return true when the line was a call and has been expanded
      */
@@ -655,7 +655,7 @@ public final class Preprocessor {
       String icon = m.group(1).toLowerCase(Locale.ROOT);
       List<String> args = Expr.splitArgs(expand(sl, lead.substring(open + 1, close)));
       if (args.isEmpty() || args.size() > 5) {
-        throw fail(sl, "Function not found MA_" + m.group(1));
+        throw fail(sl, "No matching function for MA_" + m.group(1));
       }
       if (args.size() < 3) {
         return false;
@@ -923,7 +923,7 @@ public final class Preprocessor {
     void callProcedure(SourceLine at, String name, List<String> args, int depth) {
       Macro m = pick(procedures.get(name), args.size());
       if (m == null) {
-        throw fail(at, "Function not found " + name);
+        throw fail(at, "No matching function for " + name);
       }
       Frame f = bind(at, m, args, false);
       run(at, m, f, depth);
@@ -932,7 +932,7 @@ public final class Preprocessor {
     String callFunction(SourceLine at, String name, List<String> values) {
       Macro m = pick(functions.get(name), values.size());
       if (m == null) {
-        throw fail(at, "Function not found " + name);
+        throw fail(at, "No matching function for " + name);
       }
       Frame f = bind(at, m, values, true);
       run(at, m, f, 0);
@@ -977,7 +977,7 @@ public final class Preprocessor {
             pos++;
           }
           if (pos >= values.length) {
-            throw fail(at, "Function not found " + m.name());
+            throw fail(at, "No matching function for " + m.name());
           }
           index = pos++;
         }
@@ -988,7 +988,7 @@ public final class Preprocessor {
         Param p = params.get(k);
         String v = values[k] != null ? values[k] : p.defaultValue();
         if (v == null) {
-          throw fail(at, "Function not found " + m.name());
+          throw fail(at, "No matching function for " + m.name());
         }
         (p.dollar() ? f.vars : f.bare).put(p.name(), v);
       }
@@ -1181,7 +1181,7 @@ public final class Preprocessor {
               if (close >= 0) {
                 List<String> args = Expr.splitArgs(s.substring(j + 1, close));
                 if (args.size() != fn.params().size()) {
-                  throw fail(at, "Function not found " + word);
+                  throw fail(at, "No matching function for " + word);
                 }
                 // what is already built plus the text before the call: the macro may use only the rest
                 long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);

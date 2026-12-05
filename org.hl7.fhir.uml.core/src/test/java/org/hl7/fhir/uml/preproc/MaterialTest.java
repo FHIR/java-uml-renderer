@@ -138,7 +138,7 @@ class MaterialTest {
     // none or more than five: the macro is known, so no definition fits
     for (String call : List.of("MA_KEY()", "MA_KEY(Black,1,a,rectangle,x,extra)")) {
       PreprocessResult r = run(HEAD + call);
-      assertEquals("Function not found MA_KEY", error(r), call);
+      assertEquals("No matching function for MA_KEY", error(r), call);
       assertEquals(4, r.issues().get(0).line(), call);
     }
   }

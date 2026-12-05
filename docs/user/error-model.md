@@ -13,7 +13,7 @@ an image.
 | `severity()` | `ERROR`: the block it belongs to produced no image. `WARNING`: something was ignored or approximated; the image is still produced. |
 | `file()` | The diagram source the problem belongs to: the request's source name. For a problem inside an included file it is still the diagram's name (see below). Empty if not known. |
 | `line()` | 1-based line in `file()`, or `0` when there is no single line to point at. |
-| `message()` | A sentence an author can act on. |
+| `message()` | A short label or explanation for the author. |
 
 `Issue.toString()` gives `ERROR flow.plantuml:4 Syntax Error?`; the CLI prints `flow.plantuml:4: error: Syntax Error?`.
 `RenderResult.hasErrors()` is true when any issue is an error. Because each block is rendered on its own, a result can
@@ -36,8 +36,8 @@ ERR-12):
    `!endif` with no `!if`).
 6. Line numbers count from the top of the file, whatever comes before the block and whatever the line endings.
 
-Messages are written in this project's own words; only the line is compared with PlantUML's. Common messages:
-`Syntax Error?`, `Cannot create group`, `No such color`, `Bad indentation`, `Cannot load theme <name>`,
+Short functional messages may match PlantUML's wording. Longer messages use this project's own words.
+Examples include `Syntax Error?`, `Cannot create group`, `No such color`, `Bad indentation`, `Theme '<name>' is unavailable`,
 `Cannot include <target>: <reason>`, `The preprocessor statement !<name> is not supported`.
 
 <!-- expect-error -->

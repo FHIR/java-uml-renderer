@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.conformance;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -32,7 +33,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -137,6 +141,56 @@ class ErrorSuiteTest {
       }
     }
     assertTrue(differ.isEmpty(), "first error line differs from the oracle's: " + differ);
+  }
+
+  /** Decision 1424: use the stored feature outputs as the list of observable oracle wording. */
+  @Test
+  void longerDiagnosticsUseOurOwnWording() throws IOException {
+    Path root = repoRoot().resolve("testdata/features");
+    List<Path> oracleFiles;
+    try (Stream<Path> files = Files.walk(root)) {
+      oracleFiles = files.filter(p -> p.endsWith("official/oracle.json")).sorted().toList();
+    }
+    Set<String> oracleMessages = new HashSet<>();
+    List<Path> rejectedCases = new ArrayList<>();
+    for (Path file : oracleFiles) {
+      Map<String, Object> output = Json.parseObject(Files.readString(file));
+      if (!(output.get("errors") instanceof List<?> errors) || errors.isEmpty()) {
+        continue;
+      }
+      rejectedCases.add(file.getParent().getParent());
+      for (Object entry : errors) {
+        if (entry instanceof Map<?, ?> error && error.get("message") instanceof String message) {
+          String wording = diagnosticWording(message);
+          if (wording.split("\\s+").length > 3) {
+            oracleMessages.add(wording);
+          }
+        }
+      }
+    }
+
+    assertFalse(oracleMessages.isEmpty(), "stored long oracle diagnostics are missing");
+    UmlRenderer renderer = SequenceSuite.builder().build();
+    List<String> matches = new ArrayList<>();
+    for (Path dir : rejectedCases) {
+      Path source = dir.resolve("case.puml");
+      RenderResult result = renderer.render(RenderRequest.of(SourceText.decode(Files.readAllBytes(source)))
+          .sourceName("case.puml").includeResolver(SequenceSuite.resolver(dir)));
+      for (Issue issue : result.issues()) {
+        if (oracleMessages.contains(diagnosticWording(issue.message()))) {
+          matches.add(root.relativize(dir) + ": " + issue.message());
+        }
+      }
+    }
+    assertTrue(matches.isEmpty(), () -> "long diagnostics share oracle wording:\n" + String.join("\n", matches));
+  }
+
+  private static String diagnosticWording(String message) {
+    return message.replaceFirst("^PlantUML: ", "")
+        .replaceFirst(" \\(Assumed diagram type: [^)]+\\)", "")
+        .replaceFirst(" \\(at line \\d+ of [^)]+\\)$", "")
+        .replaceFirst("\\.$", "")
+        .toLowerCase(Locale.ROOT);
   }
 
   /**

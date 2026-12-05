@@ -40,4 +40,9 @@ renders and "an error where the oracle reports one"; WP-5.7 adds "with a line nu
 ## Not decided here
 
 - The ranked renderer repairs (spec section 6, "Order of repair") are an implementation session's to schedule.
-- Error messages stay in our own words; adding the oracle's "(Assumed diagram type: X)" is optional and unscored.
+
+## Message wording
+
+Short functional messages may match the oracle. Longer messages use our own wording. See
+[decision 1414 item 12](1414-owner-answers-after-m7.md#decisions) and [decision 1424](1424-diagnostic-wording.md).
+The oracle's assumed diagram type is unscored.

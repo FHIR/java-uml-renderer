@@ -87,7 +87,7 @@ public final class StyleBlockReader {
   /** Reports a block that never closed; call once after the last line. */
   public void finish() {
     if (inBlock) {
-      errors.add(new StyleWarning(blockLine, "Unclosed <style> block: '</style>' is missing"));
+      errors.add(new StyleWarning(blockLine, "Close the style block with '</style>'"));
       inBlock = false;
     }
   }
@@ -162,7 +162,7 @@ public final class StyleBlockReader {
       if (p.matches(".*\\s.*")) {
         String first = p.split("\\s+")[0];
         errors.add(new StyleWarning(lineNo,
-            "Error in style definition: Property '" + first + "' declared outside of any block"));
+            "Place style property '" + first + "' inside a selector block"));
         return false;
       }
       selectors.add(p);
@@ -207,7 +207,7 @@ public final class StyleBlockReader {
     if (frames.isEmpty()) {
       String name = text.split("[\\s:]")[0];
       errors.add(new StyleWarning(lineNo,
-          "Error in style definition: Property '" + name + "' declared outside of any block"));
+          "Place style property '" + name + "' inside a selector block"));
       return;
     }
     int i = 0;

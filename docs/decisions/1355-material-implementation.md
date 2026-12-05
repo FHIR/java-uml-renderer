@@ -31,7 +31,7 @@ Items marked **owner** need the owners' attention; none blocks the work.
    (in either order), expands to one description line carrying the call's origin:
    `shape "<color:#rgb><$ma_icon{scale=S}></color>\l label" as alias <<MA ICON>>`. The `\l` makes the label block left-aligned with the first label line one space in, which reproduces
    the oracle's layout (spec 5.2: box, icon and text positions, 4.429 first-line offset) exactly, with no layout code of our own. A missing label gives no label line, `""` gives one blank
-   line. One or two arguments, named arguments, or text after the call: not a call (plain text, the oracle's `Syntax Error?` follows). No arguments, or more than five: `Function not found MA_<ICON>`
+   line. One or two arguments, named arguments, or text after the call: not a call (plain text, the oracle's `Syntax Error?` follows). No arguments, or more than five: `No matching function for MA_<ICON>`
    at the call line. The macro name is case-sensitive; arguments are split at top-level commas and quotes are removed. The colour is normalised in the preprocessor: a name, `#rgb`, `#rrggbb` or
    `rrggbb`; anything else, an alpha colour included, is black.
    A first try used a `[ ... ]` body; it gives the right box but the oracle's `data-diagram-type` becomes `CLASS` when every element has a body (decision 0800), so T1 failed on the type. The quoted

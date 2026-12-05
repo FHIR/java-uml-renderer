@@ -53,7 +53,8 @@ as written (with `#`) after validation with `style.Color`; an unknown name is th
   `participant "n" as A [[url]]` (kept as `Participant.link`); multi-line `sprite ... <svg>`; bare `deactivate`
   (participant null: the last one).
 - **Errors reproduced:** `Syntax Error?`, `No such color`, `Cannot create group`, `Missing starting box`,
-  `Nowhere to return to.`, the create message, and the empty participant body (reported on the closing `]` line).
+  missing caller before the first message, the required message after `create`, and the empty participant body
+  (reported on the closing `]` line). See [decision 1424](1424-diagnostic-wording.md) for current wording.
   The create error is reported at the statement after `create`, as the oracle does.
 - **Limits.** Participants plus items are bounded by `Limits.maxElements()` (error beyond it). Nesting uses an
   explicit stack, not recursion.

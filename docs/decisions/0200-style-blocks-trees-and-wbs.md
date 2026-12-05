@@ -27,7 +27,7 @@ Feature probes: MM-01 to MM-05 and 11 of 12 WBS-01 cases are identical to the of
 One parser for mindmap and WBS: `*`, `+`, `-` bullets, `_` boxless, `[#colour]`, `*:` multi line nodes, indentation
 lists, `left side` / `right side`, directions, `<<class>>` stereotypes. `** #pink A` is a numbered list item (the
 parser reads `#x` as `# x`). A WBS reports `Bad tree structure` (skipped level) and
-`WBS diagram only accepts one root first declared.` Several mindmap roots stack like children of an invisible root.
+`A WBS diagram must have a single root`. Several mindmap roots stack like children of an invisible root.
 
 ## Mindmap layout
 
