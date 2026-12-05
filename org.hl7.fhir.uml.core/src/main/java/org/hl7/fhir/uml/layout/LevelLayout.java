@@ -787,7 +787,7 @@ final class LevelLayout {
         // A detached state composite counts as one rank. Its box already spans the expanded body.
         int labelLayer = -1;
         if (le.hasLabel()) {
-          labelLayer = 2 * rU + (p.stateLayout ? edgeSpan : 1 + 2 * ((edgeSpan - 1) / 2));
+          labelLayer = 2 * rU + (p.stateLayout || p.labelled && depthFirstOrder ? edgeSpan : 1 + 2 * ((edgeSpan - 1) / 2));
         }
         int[] ch = new int[dummies + 2];
         ch[0] = vtx(chainV, vertexOfItem, upper, upperOff);
