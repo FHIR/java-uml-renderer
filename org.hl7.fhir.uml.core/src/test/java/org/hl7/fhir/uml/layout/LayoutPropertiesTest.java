@@ -562,4 +562,57 @@ class LayoutPropertiesTest {
     // the cluster's internal link is laid out in layers, the root link is the one that degrades
     assertTrue(r.edges().get("inner").path().size() > r.edges().get("root").path().size(), r.issues().toString());
   }
+
+  /**
+   * Decision 1374 F1: sibling clusters. P's internal link spans 80,000 ranks and Q's 50,000: the root must build both
+   * columns (160,000 and 100,000 vertices), so of the 400,000 vertices only 140,000 are free for optional chains. Every
+   * column is reserved before any chain is allocated, so neither declaration order loses the cluster geometry, and
+   * both orders lay out the same edges.
+   */
+  @Test
+  void siblingClusterColumnsAreReservedWhateverTheDeclarationOrder() {
+    Map<String, Integer> first = null;
+    for (boolean pFirst : new boolean[] {true, false}) {
+      LayoutGraph.Builder b = LayoutGraph.builder();
+      for (String c : pFirst ? List.of("P", "Q") : List.of("Q", "P")) {
+        b.cluster(ClusterSpec.of(c, null));
+        b.node(NodeSpec.of(c + "1", 20, 20).inCluster(c));
+        b.node(NodeSpec.of(c + "2", 20, 20).inCluster(c));
+        b.edge(EdgeSpec.of(c + "in", c + "1", c + "2").withMinLength(c.equals("P") ? 80_000 : 50_000));
+      }
+      long t0 = System.nanoTime();
+      LayoutResult r = new LayeredLayoutEngine().layout(b.build(), LayoutOptions.defaults());
+      long ms = (System.nanoTime() - t0) / 1_000_000;
+      assertTrue(ms < 20_000, "took " + ms + " ms");
+      assertTrue(r.issues().stream().noneMatch(s -> s.contains("placed in a grid")), pFirst + " " + r.issues());
+      assertEquals(2, r.clusters().size(), r.issues().toString());
+      Map<String, Integer> sizes = Map.of("Pin", r.edges().get("Pin").path().size(), "Qin",
+          r.edges().get("Qin").path().size());
+      if (first == null) {
+        first = sizes;
+      } else {
+        assertEquals(first, sizes, "the declaration order changes which edges are laid out");
+      }
+    }
+  }
+
+  /**
+   * Decision 1374 F1: two sibling clusters with 60,000-rank internal links need 240,000 column vertices; the optional
+   * chains (about 120,000 each) cannot both fit, so one degrades to DIRECT, never a column.
+   */
+  @Test
+  void twoSiblingClustersWithLongLinksKeepTheirColumns() {
+    for (boolean swap : new boolean[] {false, true}) {
+      LayoutGraph.Builder b = LayoutGraph.builder();
+      for (String c : swap ? List.of("Y", "X") : List.of("X", "Y")) {
+        b.cluster(ClusterSpec.of(c, null));
+        b.node(NodeSpec.of(c + "1", 20, 20).inCluster(c));
+        b.node(NodeSpec.of(c + "2", 20, 20).inCluster(c));
+        b.edge(EdgeSpec.of(c + "in", c + "1", c + "2").withMinLength(60_000));
+      }
+      LayoutResult r = new LayeredLayoutEngine().layout(b.build(), LayoutOptions.defaults());
+      assertTrue(r.issues().stream().noneMatch(s -> s.contains("placed in a grid")), swap + " " + r.issues());
+      assertEquals(2, r.clusters().size(), r.issues().toString());
+    }
+  }
 }

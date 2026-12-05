@@ -402,9 +402,27 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       params.longestPair = opts.longestPair();
       List<Integer> processing = new ArrayList<>(Arrays.asList(orderBox));
       processing.add(root);
+      // the rank pre-pass (decision 1374 F1): every level's bands, and so every cluster column of the natural pass, are
+      // known before any long edge takes vertices; the columns are committed first, so an optional chain cannot starve
+      // a required column whatever order the levels come in, and columns that cannot all fit end the layout now
+      Ranking[] preRank = new Ranking[nc + 1];
+      long committed = 0;
+      for (int l : processing) {
+        LevelLayout pre = makeLevel(l);
+        pre.rankOnly = true;
+        pre.run();
+        natural[l] = pre;
+        preRank[l] = pre.rankResult;
+        committed += pre.columnDemand;
+        if (committed > params.dummyBudget[0]) {
+          throw new LevelLayout.CapReached("cluster " + pre.widestColumn + " spans " + pre.widestSpan + " ranks");
+        }
+      }
+      params.committed[0] = committed;
       for (int l : processing) {
         int[] items = levelItems[l];
         LevelLayout lv = makeLevel(l);
+        lv.preRank = preRank[l];
         lv.run();
         natural[l] = lv;
         degraded |= lv.degraded;
@@ -526,9 +544,6 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             attachX(pe.eu(), pe.iu()), attachX(pe.ev(), pe.iv())));
       }
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
-      for (int up = l; up != root; up = container[nn + up]) {
-        lv.ancestors++;
-      }
       lv.solo = new boolean[items.length];
       for (int k = 0; k < items.length; k++) {
         lv.solo[k] = items[k] < nn && graph.nodes().get(items[k]).solo();
@@ -625,11 +640,15 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       // the second run gets the vertex budget of the first, and gives back what it takes: it builds the same chains
       // (decision 1367), instead of degrading edges the natural run laid out
       int saved = params.dummyBudget[0];
+      long savedCommitted = params.committed[0];
       params.dummyBudget[0] = nat.budgetAtStart;
+      params.committed[0] = nat.committedAtStart;
+      lv.preRank = nat.rankResult;
       try {
         lv.run();
       } finally {
         params.dummyBudget[0] = saved;
+        params.committed[0] = savedCommitted;
       }
       issues.addAll(lv.issues.stream().filter(x -> !issues.contains(x)).toList());
       return lv;

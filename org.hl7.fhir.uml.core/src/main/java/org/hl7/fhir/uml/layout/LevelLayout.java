@@ -134,6 +134,13 @@ final class LevelLayout {
      * budget it had the first time ({@link LevelLayout#budgetAtStart}), so both runs decide the same.
      */
     int[] dummyBudget = {400_000};
+    /**
+     * The column vertices the natural pass has still to build: every cluster column of every level, known from the
+     * rank pre-pass before any chain is allocated, less those already built. A long edge's dummies draw only on
+     * {@code dummyBudget - committed}, so an optional chain never takes what a required column needs, whatever order
+     * the levels are laid out in (decision 1374 F1).
+     */
+    long[] committed = {0};
   }
 
   /** Thrown when the cluster columns of a level alone need more vertices than the budget holds: the layout gives up. */
@@ -224,12 +231,22 @@ final class LevelLayout {
   boolean degraded;
   /** The vertex budget when {@link #run} began, so a second run of the level can be given the same. */
   int budgetAtStart;
+  /** The column budget committed when {@link #run} began, so a second run of the level can be given the same. */
+  long committedAtStart;
   /**
-   * The levels above this one (0 for the root): each of them builds a column for the cluster this level lays out (or
-   * for one that holds it), at least as long as this level's bands, so the long edges of this level leave that much
-   * of the budget to them (decision 1369 S1).
+   * Set for the rank pre-pass (decision 1374 F1): {@link #run} stops once the ranks are known, leaving
+   * {@link #bandCount}, {@link #rankResult} and {@link #columnDemand}.
    */
-  int ancestors;
+  boolean rankOnly;
+  /** The ranking of this level's pre-pass, reused by its natural run instead of ranking again; null to rank. */
+  Ranking preRank;
+  /** The ranking this level computed (or reused). */
+  Ranking rankResult;
+  /** The column vertices this level builds for its clusters over several ranks (set by the pre-pass). */
+  long columnDemand;
+  /** The cluster of this level with the longest column, and its span: named when the columns cannot all fit. */
+  String widestColumn;
+  int widestSpan;
 
   LevelLayout(double[] w, double[] h, boolean[] isCluster, boolean[] linkedElsewhere, String[] names,
       List<LevelEdge> edges, Params p, Deadline deadline) {
@@ -274,6 +291,7 @@ final class LevelLayout {
 
   void run() {
     budgetAtStart = p.dummyBudget[0];
+    committedAtStart = p.committed[0];
     if (n == 0) {
       return;
     }
@@ -426,7 +444,9 @@ final class LevelLayout {
       dO.add(ce[5]);
     }
     // 2. ranks
-    Ranking rk = Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dO.toArray(), deadline);
+    Ranking rk = preRank != null && preRank.rank.length == n ? preRank
+        : Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dO.toArray(), deadline);
+    rankResult = rk;
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
     // flat edges are preferences (graph-layout.md 16.1): report those that ended on different ranks
@@ -590,6 +610,28 @@ final class LevelLayout {
       }
     }
     int ranks = comps.isEmpty() ? 0 : maxRank + 1;
+    if (rankOnly) {
+      // the pre-pass: the bands and the columns this level will build are known now (decision 1374 F1)
+      bandCount = ranks;
+      for (int i = 0; i < n; i++) {
+        if (!linked[i]) {
+          rank[i] = -1; // as the natural run leaves an item of a grid
+        }
+      }
+      for (IntList c : comps) {
+        for (int k = 0; k < c.size(); k++) {
+          int i = c.get(k);
+          if (span[i] > 1) {
+            columnDemand += 2L * span[i] - 2;
+            if (span[i] > widestSpan) {
+              widestSpan = span[i];
+              widestColumn = names[i];
+            }
+          }
+        }
+      }
+      return;
+    }
     double[] bandH = new double[ranks];
     double[] bandAbove = new double[ranks];
     double[] bandBelow = new double[ranks];
@@ -642,14 +684,8 @@ final class LevelLayout {
     Arrays.fill(vertexOfItem, -1);
     int[][] chainV = new int[n][]; // a cluster item over several ranks: its vertex in each layer it spans
     // the cluster columns are structure and a long edge's dummies are optional (a long edge degrades to DIRECT): the
-    // edges of this level draw only on what is left after the columns of this level and the columns the levels above
-    // will build for this cluster (decision 1369 S1)
-    long reserve = (long) ancestors * Math.max(0, 2L * ranks - 2);
-    for (IntList c : comps) {
-      for (int k = 0; k < c.size(); k++) {
-        reserve += 2L * span[c.get(k)] - 2;
-      }
-    }
+    // edges draw only on what is left after every column the natural pass has still to build, this level's and every
+    // other level's (Params.committed, from the rank pre-pass; decision 1374 F1)
     for (int[] entry : entries) {
       if (entry[1] == 1) {
         runX0[entry[2]] = offset;
@@ -675,7 +711,7 @@ final class LevelLayout {
             throw new CapReached("cluster " + names[i] + " spans " + span[i] + " ranks");
           }
           p.dummyBudget[0] -= need;
-          reserve -= need;
+          p.committed[0] = Math.max(0, p.committed[0] - need);
           chainV[i] = new int[2 * span[i] - 1];
           chainV[i][0] = vertexOfItem[i];
           int prevV = vertexOfItem[i];
@@ -723,7 +759,7 @@ final class LevelLayout {
         int rU = Math.min(ru, rv);
         int edgeSpan = Math.abs(rv - ru);
         int dummies = 2 * edgeSpan - 1;
-        if (p.dummyBudget[0] - reserve < dummies || deadline.expired()) {
+        if (p.dummyBudget[0] - p.committed[0] < dummies || deadline.expired()) {
           geom[e].kind = DIRECT;
           degraded = true;
           continue;
