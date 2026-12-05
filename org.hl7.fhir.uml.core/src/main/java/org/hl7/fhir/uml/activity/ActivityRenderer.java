@@ -150,9 +150,12 @@ public final class ActivityRenderer {
         banner.add(Rect.rounded(13, 13, bannerW + 10, bannerH, 2.5, 2.5, Paint.of("#FFC"),
             Stroke.of(Paint.of("#FD8"), 3)));
         for (int k = 0; k < lines.size(); k++) {
+          // a line's leading blanks are an x offset, not text (spec 23.7: banner, "Padding 50" at 32.041)
           String l = lines.get(k);
-          banner.add(new TextRun(20, ys.get(k), l, "monospace", 10, Paint.BLACK, false, false,
-              org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(l, mono)));
+          String core = l.replaceFirst("^\u00A0+", "");
+          double dx = core.length() == l.length() ? 0 : measurer.width(l.substring(0, l.length() - core.length()), mono);
+          banner.add(new TextRun(20 + dx, ys.get(k), core, "monospace", 10, Paint.BLACK, false, false,
+              org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(core, mono)));
         }
       }
       // the layout gets what is left of the block's budget after parsing (decision 1369 S7)
