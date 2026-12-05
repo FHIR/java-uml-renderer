@@ -33,8 +33,11 @@ in bytes` or `font metrics builtin: all 1681 images compared are byte-identical 
 met)`. A side without digests is refused in jdk mode too: the T2 cause list ("our SVGs identical or not") needs
 them, and the owner runs always produce them.
 
-The rule matches the real output: on a corpus run of this branch, the manifests of all ten suites cover all
-1,699 cases and all 1,681 images exactly.
+The rule matches the real output. A corpus run of this branch produced manifests for all ten suites that cover
+1,699 cases and 1,681 images exactly. [Decision 1413](1413-preserve-parser-limits-and-validate-gate-evidence.md)
+requires all ten suites on each side of a WP-7.4 comparison. The suite file names are `corpus` (sequence),
+`corpus-activity`, `corpus-class`, `corpus-data`, `corpus-description`, `corpus-errors`, `corpus-object`,
+`corpus-oldactivity`, `corpus-state` and `corpus-tree`.
 
 ## 2. The per-host ratchet crashed on a threshold mismatch (Important)
 
@@ -78,8 +81,10 @@ raster host comparison.
 - **A metrics-neutral update keeps the T2 host.** A JDK patch or OS point update that leaves `fontMetricsHash` and
   `fontFamiliesHash` alone keeps the id and keeps the legacy match. T2 is ratcheted, and the absolute corpus T2 floors
   apply, because `SequenceSuite.corpusT2FloorsApply` uses the same test. T3 is `NON-COMPARABLE` on the changed raster
-  host, as it was before 1397, and `--approve` then needs `--allow-t3-host-change` (1391). An update that changes the
-  font metrics or the font families is another host.
+  host, as it was before 1397, and `--approve` then needs `--allow-t3-host-change` (1391). When both scorecards
+  record a host id, a change to the font metrics fingerprint or font families hash gives the run another host id.
+  The legacy rule for the committed baseline compares the raster OS, architecture and font list hash, plus the
+  oracle version and font list hash, and requires JDK font metrics mode.
 - **No baseline for the host is loud but not failing.** On another host without
   `testdata/corpus/baseline/hosts/<id>.json`, both the merge and the Java suites print
   `NO-BASELINE-FOR-HOST <id>: T2 and T3 are reported, not ratcheted (…)`, followed by one line per difference from the

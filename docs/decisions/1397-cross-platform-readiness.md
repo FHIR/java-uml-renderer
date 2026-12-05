@@ -126,14 +126,17 @@ applies on top, so T3 stays comparable only on the same OS version, JDK version 
 | Mode | `VERDICT: FAIL` when | Byte differences between two hosts |
 |-|-|-|
 | `jdk` | T0/T1 differ; the scored cases differ; two runs with the same host id differ in bytes (output must be deterministic) | expected (the fonts differ), reported, not failed |
-| `builtin` | T0/T1 differ; the scored cases differ; any image differs in bytes or exists on one side only, on any two hosts | none allowed: a PASS between two hosts prints `WP-7.4 cross-host gate met` |
+| `builtin` | T0/T1 differ; the scored cases differ; any image differs in bytes or exists on one side only, on any two hosts | none allowed. A PASS between two hosts prints `WP-7.4 cross-host gate met` |
 
   Exit status is 0 for PASS, 1 for FAIL and 2 for unusable input. **Amended by [1410](1410-host-ratchet-and-gate-evidence-fixes.md):** as first merged, two
   sides with empty digest manifests met the gate with zero images compared. Since 1410 the digest manifests of each
   side must cover its scorecards exactly (same suite, host id and mode; every image of every case), in both modes;
   otherwise, or when zero images are compared, the verdict is `VERDICT: REFUSED` with exit status 2, and every
-  verdict names the number of images compared. **The cross-host gate of WP-7.4 is a `builtin`
-  PASS between the macOS run and each of the Linux and Windows runs.**
+  verdict names the number of images compared. [Decision 1413](1413-preserve-parser-limits-and-validate-gate-evidence.md)
+  also requires complete suite coverage for WP-7.4 and names missing suites in the refusal. The comparison needs
+  `corpus` (sequence), `corpus-activity`, `corpus-class`, `corpus-data`, `corpus-description`, `corpus-errors`,
+  `corpus-object`, `corpus-oldactivity`, `corpus-state` and `corpus-tree` on both sides. **The cross-host gate of
+  WP-7.4 is a `builtin` PASS between the macOS run and each of the Linux and Windows runs.**
 
 ## Host-dependence audit
 
