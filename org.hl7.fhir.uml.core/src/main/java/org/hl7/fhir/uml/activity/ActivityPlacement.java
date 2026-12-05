@@ -741,8 +741,14 @@ final class ActivityPlacement {
       return kids.isEmpty();
     }
 
+    /** The style of the edge into the first drawable element (labels draw nothing; decision 1390 F1). */
     Node.EdgeStyle firstStyle() {
-      return ins.isEmpty() ? Node.EdgeStyle.PLAIN : ins.get(0);
+      for (int i = 0; i < kids.size(); i++) {
+        if (!(kids.get(i) instanceof Mark)) {
+          return ins.get(i);
+        }
+      }
+      return Node.EdgeStyle.PLAIN;
     }
 
     /** Only closers: stop, end, detach, kill. */
@@ -870,6 +876,13 @@ final class ActivityPlacement {
         pendingLabel = a.label();
         continue;
       }
+      if (n instanceof Node.Label) {
+        // a label draws nothing and the edges run through it, so the arrow before it (style and label) belongs to the
+        // next drawable element, as in the structured layout's flow (decision 1390 F1)
+        s.kids.add(new Mark());
+        s.ins.add(Node.EdgeStyle.PLAIN);
+        continue;
+      }
       // a labelled arrow is placed only where it ends a sequence (a repeat body, an empty branch); a hidden one only
       // into detach or kill, which draw nothing
       if (pendingLabel != null || pending != null && pending.hidden() && !(n instanceof Node.Detach)) {
@@ -885,9 +898,7 @@ final class ActivityPlacement {
         continue;
       }
       Blk b;
-      if (n instanceof Node.Label) {
-        b = new Mark();
-      } else if (n instanceof Node.Action || n instanceof Node.Start || n instanceof Node.Stop
+      if (n instanceof Node.Action || n instanceof Node.Start || n instanceof Node.Stop
           || n instanceof Node.Detach) {
         b = new Leaf(n);
       } else if (n instanceof Node.If x) {
