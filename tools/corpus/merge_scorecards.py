@@ -11,6 +11,7 @@ of those files. This tool builds the union, so the baseline is reproducible from
     python3 tools/corpus/merge_scorecards.py --approve-host  # on another host: write its per-host baseline
 
 Checks (exit status 1 when any fails; nothing is written unless --approve):
+  * JSON inputs with duplicate object keys are refused;
   * a corpus file in two suites is an error (double counting);
   * every non-duplicate corpus file whose stored oracle.json has status `ok` must be in the union, or be listed in
     `testdata/corpus/baseline/exceptions.md` (a line `- `repo/path` ...` naming it);
@@ -80,6 +81,8 @@ import json
 import os
 import re
 import sys
+
+from corpus_common import unique_json_object
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORPUS = os.path.join(ROOT, "testdata", "corpus")
@@ -208,7 +211,7 @@ def host_label(oracle):
 def read_json(path):
     try:
         with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
+            return json.load(fh, object_pairs_hook=unique_json_object)
     except (OSError, ValueError, RecursionError, MemoryError) as e:
         sys.exit("could not load JSON from %s: %s" % (path, e))
 
@@ -216,7 +219,7 @@ def read_json(path):
 def load_union(target, threshold):
     """(cases, run oracle block, errors). The run block holds the T3 raster host (`t3Host`), the host identity
     (`host`, decision 1397) and the oracle `version` and `fontListHash`; every suite must agree on all of them."""
-    files = sorted(glob.glob(os.path.join(target, "scorecard-corpus*.json")))
+    files = sorted(glob.glob(os.path.join(glob.escape(target), "scorecard-corpus*.json")))
     if not files:
         sys.exit("no scorecard-corpus*.json in %s: run the unit tests with UML_CORPUS_DIR set first" % target)
     cases, owner, errors = {}, {}, []

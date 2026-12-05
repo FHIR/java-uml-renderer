@@ -981,6 +981,15 @@ class OtherHost(HostRun):
 
 
 class UnionHost(unittest.TestCase):
+    def test_load_union_refuses_duplicate_json_keys(self):
+        with tempfile.TemporaryDirectory() as target:
+            suite = Path(target, "scorecard-corpus.json")
+            suite.write_text('{"cases": {"r/a.puml": null, "r/a.puml": {}}}', encoding="utf-8")
+            with self.assertRaises(SystemExit) as refusal:
+                m.load_union(target, 0.9)
+            self.assertIn("could not load JSON from %s" % suite, str(refusal.exception))
+            self.assertIn("duplicate JSON key 'r/a.puml'", str(refusal.exception))
+
     def write(self, d, name, host, version="1.2026.10"):
         card = {"oracle": {"t3Host": RASTER, "host": host, "version": version, "fontListHash": "f"},
                 "tolerances": {"t3Pass": 0.9}, "cases": {name: case()}}
@@ -997,6 +1006,24 @@ class UnionHost(unittest.TestCase):
             self.write(d, "c", {"id": "linux-amd64-ffffffffffff"})
             _, _, errors = m.load_union(d, 0.9)
             self.assertTrue(any("host identity differs" in e for e in errors), errors)
+
+    def test_union_target_is_a_literal_directory(self):
+        names = [("bundle [Windows]", "bundle W")]
+        if os.name != "nt":
+            names += [("star *", "star sibling"), ("question ?", "question x")]
+        with tempfile.TemporaryDirectory() as root:
+            for name, sibling_name in names:
+                target = Path(root, name)
+                target.mkdir()
+                self.write(target, "wanted", {"id": LINUX})
+                for with_sibling in (False, True):
+                    if with_sibling:
+                        sibling = Path(root, sibling_name)
+                        sibling.mkdir()
+                        self.write(sibling, "unwanted", {"id": "wrong-host"})
+                    with self.subTest(name=name, with_sibling=with_sibling):
+                        cases, run, errors = m.load_union(target, 0.9)
+                        self.assertEqual(({"wanted"}, LINUX, []), (set(cases), run["host"]["id"], errors))
 
     def test_host_ids_that_are_no_safe_file_names_have_no_host_baseline(self):
         self.assertIsNone(m.host_baseline_path("../../x"))
@@ -1032,6 +1059,7 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             script = root / "tools" / "corpus" / "merge_scorecards.py"
             script.parent.mkdir(parents=True)
             shutil.copyfile(m.__file__, script)
+            shutil.copyfile(Path(m.__file__).with_name("corpus_common.py"), script.with_name("corpus_common.py"))
             corpus = root / "testdata" / "corpus"
             baseline = corpus / "baseline" / "scorecard.json"
             per_host = baseline.parent / "hosts" / ("%s.json" % LINUX)
@@ -1079,6 +1107,7 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             script = root / "tools" / "corpus" / "merge_scorecards.py"
             script.parent.mkdir(parents=True)
             shutil.copyfile(m.__file__, script)
+            shutil.copyfile(Path(m.__file__).with_name("corpus_common.py"), script.with_name("corpus_common.py"))
             corpus = root / "testdata" / "corpus"
             baseline = corpus / "baseline"
             baseline.mkdir(parents=True)
@@ -1097,6 +1126,7 @@ class BuiltInFontMetricsReport(unittest.TestCase):
 import builtins, json, runpy, sys
 from pathlib import Path
 sys.argv = sys.argv[1:]
+sys.path.insert(0, str(Path(sys.argv[0]).parent))
 candidate = Path(sys.argv.pop())
 original_print = builtins.print
 def checked_print(*args, **kwargs):

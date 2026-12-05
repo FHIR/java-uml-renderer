@@ -18,6 +18,16 @@ COLUMNS = [
 ]
 
 
+def unique_json_object(entries):
+    """Build a JSON object without silently overwriting duplicate keys."""
+    obj = {}
+    for key, value in entries:
+        if key in obj:
+            raise ValueError("duplicate JSON key %r" % key)
+        obj[key] = value
+    return obj
+
+
 def file_id(repo, path):
     return hashlib.sha1((repo + "/" + path).encode("utf-8")).hexdigest()[:10]
 
