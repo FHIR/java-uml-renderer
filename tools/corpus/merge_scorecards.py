@@ -65,7 +65,11 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
         needs --retire-near-miss and is recorded under its `retiredNearMisses`).
     A baseline without a host id (before its first approval under decision 1397) is on the run's host when the OS
     name, architecture and JDK font families of the T3 raster host, the oracle version and the oracle font
-    fingerprint all match and the run measured with the JDK.
+    fingerprint all match and the run measured with the JDK; the check says so in a `BASELINE-WITHOUT-PLATFORM` line.
+  * platform information (decision 1421): --approve and --approve-host write the run's host block into the baseline
+    they write, and refuse a run whose block lacks a field of PLATFORM_FIELDS (the host id and its T2 determinants,
+    OS version, Java vendor and version), holds a field the conformance suites do not write, or holds a path into a
+    home directory; a value holding the user name or the machine's network name as a word is printed as a WARNING.
   * a run whose host records `fontMetrics: builtin` (the opt-in corpus report, `-Dconformance.builtInFontMetrics=true`,
     decisions 1396 and 1402; `--target org.hl7.fhir.uml.conformance/target/conformance/built-in-font-metrics`) is a
     diagnostic: coverage, double counting and the T3 outcomes are checked and the tiers are reported; no tier is
@@ -76,10 +80,13 @@ Standard library only. Never runs the oracle.
 import argparse
 import csv
 from decimal import Decimal
+import getpass
 import glob
 import json
 import os
+import platform
 import re
+import socket
 import sys
 
 from corpus_common import unique_json_object
@@ -134,6 +141,11 @@ T3_HOST_FIELDS = ("batikVersion", "os", "osVersion", "arch", "javaVersion", "fon
 T2_DETERMINANTS = ("os", "arch", "fontFamiliesHash", "fontMetrics", "fontMetricsHash", "oracleVersion", "oracleOs",
                    "oracleFontListHash")
 LEGACY_T2_HOST_FIELDS = ("os", "arch", "fontListHash")
+# The platform information an approved baseline must carry (decision 1421): the host id, its T2 determinants, and the
+# OS version and the Java vendor and version (HostIdentity.RECORDED_FIELDS in Java). The oracle's OS detail and Java
+# version are recorded when the official output names them. No other field may be written into a baseline.
+PLATFORM_FIELDS = ("id", *T2_DETERMINANTS, "osVersion", "javaVendor", "javaVersion")
+HOST_FIELDS = (*PLATFORM_FIELDS, "oracleOsDetail", "oracleJava")
 
 
 def comparable_t3_hosts(baseline, run):
@@ -200,6 +212,67 @@ def host_differences(baseline, run):
             out.append("raster host (T3 only) differs: %s: baseline %s, run %s" % (k, jtext(old.get(k)),
                                                                                     jtext(new.get(k))))
     return out
+
+
+HOME_PATHS = re.compile(r"(?:^|[\\/])(?:Users|home)[\\/]|^~", re.I)
+
+
+def user_markers():
+    """Names that would identify the user or the machine if they reached a baseline (decision 1421): the user name
+    and the machine's network name. Names shorter than three characters and `localhost` are left out."""
+    markers = set()
+    try:
+        markers.add(getpass.getuser())
+    except (KeyError, OSError, ImportError):
+        pass
+    markers.update((socket.gethostname(), platform.node()))
+    return sorted(m for m in markers if m and len(m) >= 3 and m.lower() != "localhost")
+
+
+def platform_values(oracle):
+    """(field, value) for every string of the host block and the T3 raster host of an `oracle` block."""
+    host, raster = (oracle or {}).get("host"), (oracle or {}).get("t3Host")
+    return [(k, v) for k, v in (host.items() if isinstance(host, dict) else ()) if isinstance(v, str)] + [
+        ("t3Host." + k, v) for k, v in (raster.items() if isinstance(raster, dict) else ()) if isinstance(v, str)]
+
+
+def platform_problems(oracle, home=None):
+    """Why a run's platform information may not be written into a baseline (decision 1421), or []: the host block
+    must hold every field of PLATFORM_FIELDS as a non-empty string and no field outside HOST_FIELDS, the id must be a
+    safe host id, and no value may hold a path into a home directory (the user's own, `/Users/`, `/home/`, `~`)."""
+    host = (oracle or {}).get("host")
+    if not isinstance(host, dict):
+        return ["the run records no platform information (oracle.host): rebuild and rerun the corpus suites"]
+    out = ["platform field missing or empty: " + k for k in PLATFORM_FIELDS
+           if not isinstance(host.get(k), str) or not host[k].strip()]
+    out += ["platform field not written by the conformance suites: " + k for k in sorted(host)
+            if k not in HOST_FIELDS]
+    if isinstance(host.get("id"), str) and not HOST_ID.match(host["id"]):
+        out.append("unsafe host id: %r" % host["id"])
+    home = os.path.expanduser("~") if home is None else home
+    out += ["%s holds a home directory path; not recorded" % k for k, v in platform_values(oracle)
+            if HOME_PATHS.search(v) or len(home) > 1 and home in v]
+    return out
+
+
+def platform_warnings(oracle, markers=None):
+    """The platform fields whose value holds the user name or the machine's network name as a whole word (decision
+    1421). A warning, not a refusal: a machine may be named like its OS (`Mac`) and a user like a JDK vendor
+    (`ubuntu`). The owners review the written baseline before it is committed."""
+    markers = user_markers() if markers is None else markers
+    return ["WARNING platform: %s holds a word equal to the user or machine name; check it before committing" % k
+            for k, v in platform_values(oracle)
+            if any(re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(n), v, re.I) for n in markers)]
+
+
+def legacy_baseline_note(oracle):
+    """The line a check prints when the committed baseline records no platform information (decision 1421), or None:
+    it was approved before decision 1397 and is matched the legacy way (Scorecard.legacyBaselineNote in Java)."""
+    if host_id(oracle) is not None:
+        return None
+    return ("BASELINE-WITHOUT-PLATFORM: the committed baseline records no host id or platform information; it is "
+            "matched by its T3 raster host, oracle version and oracle fonts (decisions 1397, 1410). A same-host "
+            "--approve records them (decision 1421)")
 
 
 def host_label(oracle):
@@ -887,6 +960,8 @@ def main():
     infos = []
     host_file, host_doc = None, None
     near_misses = []
+    if legacy_baseline_note(base_oracle) and not diagnostic:
+        print(legacy_baseline_note(base_oracle))
     if diagnostic:
         # the opt-in built-in metrics corpus report (decisions 1396, 1402) is never ratcheted or approved (1397)
         print("FONT METRICS: %s - a diagnostic corpus report: coverage, double counting and the T3 outcomes are "
@@ -1002,6 +1077,12 @@ def main():
             sys.exit(refusal)
         if problems:
             sys.exit("coverage problems; not writing the per-host baseline")
+        refusal = platform_problems(run)
+        if refusal:
+            sys.exit("incomplete or unsafe platform information; not writing the per-host baseline: "
+                     + "; ".join(refusal))
+        for warning in platform_warnings(run):
+            print(warning)
         write_json(host_file, host_baseline(base, cases, run, host_doc, near_misses))
         print("per-host baseline written: %s" % os.path.relpath(host_file, ROOT))
         return
@@ -1016,6 +1097,11 @@ def main():
             sys.exit(refusal)
         if problems:
             sys.exit("coverage problems; not writing the baseline")
+        refusal = platform_problems(run)
+        if refusal:
+            sys.exit("incomplete or unsafe platform information; not writing the baseline: " + "; ".join(refusal))
+        for warning in platform_warnings(run):
+            print(warning)
         out = dict(base)
         if near_misses:
             out["retiredNearMisses"] = [*base.get("retiredNearMisses", []), *near_misses]
@@ -1023,9 +1109,9 @@ def main():
         out["cases"] = {key: {k: v for k, v in case.items() if k != "review"}
                         for key, case in sorted(cases.items())}
         out["totals"] = totals(cases)
-        out["oracle"] = {**base["oracle"], "t3Host": host}
-        if run.get("host"):
-            out["oracle"]["host"] = run["host"]
+        # the platform of this run replaces the baseline's (decision 1421); the oracle facts are the run's too
+        out["oracle"] = {**base["oracle"], "version": run.get("version"), "fontListHash": run.get("fontListHash"),
+                         "t3Host": host, "host": run["host"]}
         write_json(BASELINE, out)  # LF line ends on every host (decision 1397)
         print("baseline written: %s" % out["totals"])
         return

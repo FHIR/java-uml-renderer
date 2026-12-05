@@ -533,8 +533,9 @@ class T3RatchetTolerance(unittest.TestCase):
 
         def run(cases, *args, rejection=None, run_host=host):
             inventory = {key: [im["name"] for im in m.image_records(record)] for key, record in cases.items()}
+            union = {"t3Host": run_host, "host": platform_block("macosx-aarch64-000000000001")}
             with mock.patch.object(m, "BASELINE", path), \
-                    mock.patch.object(m, "load_union", return_value=(cases, {"t3Host": run_host}, [])), \
+                    mock.patch.object(m, "load_union", return_value=(cases, union, [])), \
                     mock.patch.object(m, "oracle_ok_files", return_value=inventory), \
                     mock.patch.object(m, "entry_lines", return_value=[]), \
                     mock.patch.object(sys, "argv", ["merge_scorecards.py", "--approve", *args]), \
@@ -639,8 +640,17 @@ RASTER = dict(os="macOS", osVersion="1", arch="aarch64", javaVersion="21", fontL
               secondsPerImage=10)
 
 
+def platform_block(hid, t3=None, version="1.2026.10", fonts="oracle-fonts"):
+    """A complete host block as the conformance suites write it (decisions 1397, 1421), on the raster host t3."""
+    t3 = t3 or RASTER
+    return {"id": hid, "os": t3["os"], "osVersion": t3["osVersion"], "arch": t3["arch"], "javaVendor": "Vendor",
+            "javaVersion": t3["javaVersion"], "fontFamiliesHash": t3["fontListHash"], "fontMetrics": "jdk",
+            "fontMetricsHash": "metrics", "oracleVersion": version, "oracleOs": "Darwin",
+            "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": fonts}
+
+
 def run_block(hid, t3=None, version="1.2026.10", fonts="oracle-fonts"):
-    return {"t3Host": dict(t3 or RASTER), "host": {"id": hid, "fontMetrics": "jdk"} if hid else None,
+    return {"t3Host": dict(t3 or RASTER), "host": platform_block(hid, t3, version, fonts) if hid else None,
             "version": version, "fontListHash": fonts}
 
 
@@ -742,6 +752,74 @@ class LegacyBaselineHost(HostRun):
             written = json.load(fh)
         self.assertEqual("macosx-aarch64-000000000001", written["oracle"]["host"]["id"])
         self.assertEqual("1.2026.10", written["oracle"]["version"])
+
+    def test_approval_records_the_full_platform_and_the_next_check_matches_by_id(self):
+        # decision 1421: OS name and version, architecture, Java vendor and version, oracle version and fonts, host id
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        run = run_block("macosx-aarch64-000000000001")
+        code, out = self.main({"x": case()}, run)
+        self.assertEqual(0, code, out)
+        self.assertIn("BASELINE-WITHOUT-PLATFORM", out)
+        code, out = self.main({"x": case()}, run, "--approve")
+        self.assertIsNone(code, out)
+        with open(self.baseline, encoding="utf-8") as fh:
+            written = json.load(fh)["oracle"]
+        self.assertEqual(platform_block("macosx-aarch64-000000000001"), written["host"])
+        for field in m.PLATFORM_FIELDS:
+            self.assertTrue(written["host"][field], field)
+        self.assertEqual(("1.2026.10", "oracle-fonts", RASTER), (written["version"], written["fontListHash"],
+                                                                 written["t3Host"]))
+        code, out = self.main({"x": case()}, run)
+        self.assertEqual(0, code, out)
+        self.assertNotIn("BASELINE-WITHOUT-PLATFORM", out)
+        self.assertNotIn("HOST:", out)
+        # with the platform recorded, the id decides: the same raster host under another id is another host
+        code, out = self.main({"x": case()}, run_block("macosx-aarch64-000000000009"))
+        self.assertIn("HOST: this run is on macosx-aarch64-000000000009", out)
+
+    def test_approval_refuses_incomplete_or_user_specific_platform_information(self):
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        with open(self.baseline, encoding="utf-8") as fh:
+            before = fh.read()
+        home = os.path.expanduser("~")
+        variants = {
+            "osVersion": lambda h: h.pop("osVersion"),
+            "javaVendor": lambda h: h.update(javaVendor=""),
+            "not written by the conformance suites: userHome": lambda h: h.update(userHome="x"),
+            "oracleOsDetail holds a home directory path": lambda h: h.update(oracleOsDetail="Darwin " + home),
+            "javaVendor holds a home directory path": lambda h: h.update(javaVendor="/home/someone/jdk"),
+        }
+        for phrase, change in variants.items():
+            with self.subTest(phrase=phrase):
+                run = run_block("macosx-aarch64-000000000001")
+                change(run["host"])
+                code, _ = self.main({"x": case()}, run, "--approve")
+                self.assertIn("incomplete or unsafe platform information", code)
+                self.assertIn(phrase, code)
+                with open(self.baseline, encoding="utf-8") as fh:
+                    self.assertEqual(before, fh.read(), "nothing written")
+        legacy_run = run_block("macosx-aarch64-000000000001")
+        legacy_run["host"] = None
+        code, _ = self.main({"x": case()}, legacy_run, "--approve")
+        self.assertIn("records no platform information", code)
+
+    def test_user_and_machine_names_are_warnings_and_match_whole_words(self):
+        oracle = {"host": platform_block("macosx-aarch64-000000000001"), "t3Host": dict(RASTER)}
+        self.assertEqual([], m.platform_problems(oracle, "/Users/someone"))
+        self.assertEqual([], m.platform_warnings(oracle, ["someone", "box-7", "Darwin2"]))
+        oracle["t3Host"]["osVersion"] = "1 (box-7.local)"
+        oracle["host"]["javaVendor"] = "Someone's build"
+        self.assertEqual(["javaVendor", "t3Host.osVersion"],
+                         [w.split()[2] for w in m.platform_warnings(oracle, ["box-7", "someone"])])
+        self.assertEqual([], m.platform_problems(oracle, "/Users/someone"), "names alone never refuse")
+        self.assertNotIn("localhost", m.user_markers())
+        # a machine named like its OS warns at approval and still writes the baseline
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        with mock.patch.object(m, "user_markers", return_value=["macOS"]):
+            code, out = self.main({"x": case()}, run_block("macosx-aarch64-000000000001"), "--approve")
+        self.assertIsNone(code, out)
+        self.assertIn("WARNING platform: os holds a word equal to the user or machine name", out)
+        self.assertIn("baseline written", out)
 
     def test_another_oracle_is_another_host(self):
         base = {"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}
@@ -860,6 +938,18 @@ class OtherHost(HostRun):
         # a T1 difference is never approved for a host
         code, out = self.main({"x": case(t1=False, t2=False, t3=False), "y": case()}, self.run_, "--approve-host")
         self.assertIn("T0/T1 differ", code)
+
+    def test_approve_host_records_the_full_platform_and_refuses_an_incomplete_one(self):
+        cases = {"x": case(t2=False, t3=False), "y": case(t2=True, t3=True)}
+        incomplete = dict(self.run_, host=dict(self.run_["host"]))
+        del incomplete["host"]["javaVersion"]
+        code, _ = self.main(cases, incomplete, "--approve-host")
+        self.assertIn("platform field missing or empty: javaVersion", code)
+        self.assertFalse(os.path.exists(self.hosts))
+        code, out = self.main(cases, self.run_, "--approve-host")
+        self.assertIsNone(code, out)
+        with open(os.path.join(self.hosts, LINUX + ".json"), encoding="utf-8") as fh:
+            self.assertEqual(self.run_["host"], json.load(fh)["oracle"]["host"])
 
     def test_approve_host_is_refused_on_the_baselines_own_host(self):
         run = run_block("macosx-aarch64-000000000001")

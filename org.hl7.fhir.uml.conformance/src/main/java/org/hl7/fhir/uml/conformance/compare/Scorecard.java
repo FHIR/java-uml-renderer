@@ -413,6 +413,10 @@ public final class Scorecard {
    */
   public List<String> regressions(Path baselineFile, boolean complete) throws IOException {
     Scorecard primary = read(baselineFile);
+    String note = legacyBaselineNote(primary.oracle);
+    if (note != null && jdkMetrics(oracle)) {
+      System.out.println(note);
+    }
     if (t3Pass != primary.t3Pass) {
       return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
     }
@@ -432,6 +436,20 @@ public final class Scorecard {
       }
     }
     return out;
+  }
+
+  /**
+   * The line printed when the committed baseline records no platform information (decision 1421), or null: it was
+   * approved before decision 1397 and is matched the legacy way ({@link #sameHost}). The same line as
+   * {@code legacy_baseline_note} in {@code tools/corpus/merge_scorecards.py}.
+   */
+  public static String legacyBaselineNote(Map<String, Object> baselineOracle) {
+    if (hostId(baselineOracle) != null) {
+      return null;
+    }
+    return "BASELINE-WITHOUT-PLATFORM: the committed baseline records no host id or platform information; it is"
+        + " matched by its T3 raster host, oracle version and oracle fonts (decisions 1397, 1410). A same-host"
+        + " --approve records them (decision 1421)";
   }
 
   /** Where the per-host baseline of this run's host lives, next to the committed baseline; null without a host id. */

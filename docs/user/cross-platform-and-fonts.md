@@ -123,6 +123,17 @@ validation) gave T3 1,014 in the default mode and 177 with built-in metrics; T0,
 
 T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-measured).
 
+## How the maintainers' results record the machine
+
+The conformance results in this documentation were measured on one machine, and they depend on it in the default
+mode. The committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) therefore records the platform it was
+measured on (decision 1421): the operating system name and version, the processor architecture, the Java vendor and
+version, the version of PlantUML that made the reference output and a fingerprint of the fonts it saw, and a host id
+computed from the parts that decide text measurement. Results from another machine are compared with a baseline
+recorded for that machine's host id, never with the main one (decision 1397). The platform information names no user,
+home directory or machine. A baseline approved before this was recorded carries no host id; it is still read and is
+matched by the older rule, and the comparison tool says so.
+
 ## Which mode to use
 
 | You need | Use |
@@ -141,4 +152,5 @@ Work package 7.4 and D7 in [plan.md](../plan.md);
 [decision 1395](../decisions/1395-font-metrics-design.md), [decision 1396](../decisions/1396-font-metrics-implementation.md)
 (implementation, verification and the corpus comparison);
 [decision 1397](../decisions/1397-cross-platform-readiness.md) (cross-platform readiness, readiness-blocked);
+[decision 1421](../decisions/1421-platform-information-in-the-baseline.md) (platform information in the baseline);
 `THIRD-PARTY-NOTICES.md` (DejaVu and Liberation attribution).
