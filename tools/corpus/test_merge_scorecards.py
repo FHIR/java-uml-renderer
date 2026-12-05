@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -1022,6 +1023,20 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(sorted(cases), ["r/a.puml"])
             self.assertTrue(cases["r/a.puml"]["t2"])
+
+    def test_builtin_diagnostic_prints_under_cp932(self):
+        with tempfile.TemporaryDirectory() as target:
+            card = self.card({"r/a.puml": case()})
+            card["oracle"]["host"] = {"id": "test-id", "fontMetrics": "builtin"}
+            with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as fh:
+                json.dump(card, fh)
+            # This approval exits after the diagnostic and before any baseline writes.
+            cli = subprocess.run([sys.executable, m.__file__, "--target", target, "--approve-host"],
+                                 capture_output=True, encoding="cp932",
+                                 env={**os.environ, "PYTHONIOENCODING": "cp932:strict"})
+        self.assertEqual(1, cli.returncode, cli.stdout + cli.stderr)
+        self.assertIn("FONT METRICS: builtin", cli.stdout)
+        self.assertIn("never approved", cli.stderr)
 
     def test_union_threshold_binding_agrees_with_the_java_scorecard_fixtures(self):
         fixture = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "test", "resources",

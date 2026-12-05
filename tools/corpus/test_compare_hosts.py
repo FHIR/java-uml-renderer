@@ -7,9 +7,11 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_hosts as c  # noqa: E402
@@ -45,6 +47,10 @@ class Hosts(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        self.expected_cases = os.path.join(self.tmp.name, "expected-scorecard.json")
+        cases, _ = gate_results()
+        with open(self.expected_cases, "w", encoding="utf-8") as fh:
+            json.dump({"cases": cases}, fh)
 
     def side(self, name, host_id, cases, digests=None, mode="jdk", suites=None, java=None):
         """A result directory like target/conformance: scorecards split over `suites` files, one digest manifest
@@ -71,7 +77,8 @@ class Hosts(unittest.TestCase):
 
     def run_main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                mock.patch.object(c, "EXPECTED_CASES", self.expected_cases):
             code = c.main(list(argv))
         return code, out.getvalue(), err.getvalue()
 
@@ -82,7 +89,7 @@ class Hosts(unittest.TestCase):
         b = self.side("linux", "linux-amd64-000000000002", cases, digests)
         code, out, err = self.run_main(a, b)
         self.assertEqual(0, code, out)
-        self.assertIn("VERDICT: PASS — T0/T1 identical on 2 cases; T2 differs in 0 files", out)
+        self.assertIn("VERDICT: PASS - T0/T1 identical on 2 cases; T2 differs in 0 files", out)
         self.assertIn("2 images compared, 0 differ in bytes", out)
 
     def test_a_t1_difference_fails_and_is_listed_by_case_and_image(self):
@@ -98,7 +105,7 @@ class Hosts(unittest.TestCase):
         self.assertIn("r/a.puml: T1 A pass, B fail", out)
         self.assertIn("r/a.puml#y.svg: T1 A pass, B fail", out)
         self.assertIn("r/b.puml: T0 A pass, B fail", out)
-        self.assertIn("VERDICT: FAIL — 3 images compared; 3 T0/T1 differences", out)
+        self.assertIn("VERDICT: FAIL - 3 images compared; 3 T0/T1 differences", out)
 
     def test_a_case_on_one_side_only_fails(self):
         a = self.side("mac", "m-a-000000000001", {"r/a.puml": case(), "r/b.puml": case()},
@@ -141,7 +148,7 @@ class Hosts(unittest.TestCase):
         code, out, err = self.run_main(a, b)
         self.assertEqual(1, code, out)
         self.assertIn("same host id", out)
-        self.assertIn("VERDICT: FAIL — 1 images compared; 1 images differ in bytes under the same host", out)
+        self.assertIn("VERDICT: FAIL - 1 images compared; 1 images differ in bytes under the same host", out)
         self.assertNotIn("JDK versions differ", out)
 
     def test_same_host_jdk_byte_difference_mentions_a_jdk_version_change(self):
@@ -171,13 +178,24 @@ class Hosts(unittest.TestCase):
         cases, digests = gate_results()
         a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
         b = self.side("linux", "l-a-000000000002", cases, digests, mode="builtin")
+        error_case = case(rendered=False, images=0, name=None, family="", diagramType="", level=3)
+        errors = {"r/error-%02d.puml" % n: error_case for n in range(17)}
+        errors["r/05.puml"] = error_case
+        cases.update(errors)
+        for side in (a, b):
+            self.rewrite_json(side, "scorecard-corpus-errors.json", cases=errors)
+            self.rewrite_json(side, "digests-corpus-errors.json", images={key: {} for key in errors})
+        with open(self.expected_cases, "w", encoding="utf-8") as fh:
+            json.dump({"cases": cases}, fh)
         report = os.path.join(self.tmp.name, "report.json")
         code, out, err = self.run_main(a, b, "--json", report)
         self.assertEqual(0, code, out)
-        self.assertIn("font metrics builtin: all 10 images compared are byte-identical across hosts "
+        self.assertIn("font metrics builtin: all 9 images compared are byte-identical across hosts "
                       "(WP-7.4 cross-host gate met)", out)
         with open(report, encoding="utf-8") as fh:
-            self.assertEqual("builtin", json.load(fh)["fontMetrics"])
+            doc = json.load(fh)
+            self.assertEqual("builtin", doc["fontMetrics"])
+            self.assertEqual(27, doc["casesBoth"])
         merged = self.merged_scorecard(cases, "m-a-000000000001")
         code, out, err = self.run_main(merged, b, "--digests-a", a)
         self.assertEqual(0, code, out)
@@ -207,7 +225,7 @@ class Hosts(unittest.TestCase):
         del cases["r/09.puml"]
         merged = self.merged_scorecard(cases, "mac-id")
         result = self.run_main(merged, b, "--digests-a", a)
-        self.assertRefused(*result, "evidence problems on A", "1 problems on A, 0 on B",
+        self.assertRefused(*result, "evidence problems on A", "2 problems on A, 0 on B",
                            "WP-7.4 cross-host gate: missing suites: corpus-tree")
 
     def test_same_host_builtin_partial_run_passes_as_a_determinism_check(self):
@@ -232,14 +250,43 @@ class Hosts(unittest.TestCase):
         self.assertRefused(*self.run_main(merged_a, merged_b, "--digests-a", a, "--digests-b", b),
                            "corpus-tree has no cases")
 
-    def test_the_cross_host_gate_refuses_a_suite_with_cases_but_no_images(self):
+    def test_the_cross_host_gate_accepts_matching_t0_failures_with_no_images_in_a_suite(self):
         cases, digests = gate_results()
-        cases["r/09.puml"] = case(rendered=False, images=0, name=None)
+        cases["r/09.puml"] = case(t0=False, t1=False, t2=False, t3=False, rendered=False, images=0, name=None)
         digests["r/09.puml"] = {}
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
         b = self.side("linux", "linux-id", cases, digests, mode="builtin")
         merged = self.merged_scorecard(cases, "mac-id")
-        self.assertRefused(*self.run_main(merged, b, "--digests-a", a), "corpus-tree has no digest images")
+        code, out, err = self.run_main(merged, b, "--digests-a", a)
+        self.assertEqual(0, code, out + err)
+        self.assertIn("WP-7.4 cross-host gate met", out)
+        self.rewrite_json(b, "scorecard-corpus-tree.json",
+                          cases={"r/09.puml": case(rendered=False, images=0, name=None)})
+        code, out, err = self.run_main(merged, b, "--digests-a", a)
+        self.assertEqual(1, code, out + err)
+        self.assertIn("r/09.puml: T0 A fail, B pass", out)
+
+    def test_the_cross_host_gate_refuses_cases_omitted_from_both_bundles(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        expected = os.path.join(self.tmp.name, "override.json")
+        missing = {"r/omitted-%02d.puml" % n: case() for n in range(7)}
+        with open(expected, "w", encoding="utf-8") as fh:
+            json.dump({"cases": {**cases, **missing}}, fh)
+        original = self.expected_cases
+        self.expected_cases = expected
+        self.assertRefused(*self.run_main(a, b), "missing 7 expected cases")
+        self.expected_cases = original
+        report = os.path.join(self.tmp.name, "report.json")
+        self.assertRefused(*self.run_main(a, b, "--expected-cases", expected, "--json", report),
+                           "missing 7 expected cases", "r/omitted-00.puml", "r/omitted-04.puml")
+        with open(report, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertEqual(0, doc["imagesCompared"])
+        for side in ("a", "b"):
+            self.assertIn("missing 7 expected cases", doc["refused"][side][0])
+            self.assertNotIn("r/omitted-05.puml", doc["refused"][side][0])
 
     def test_the_cross_host_gate_refuses_matching_counts_with_cases_in_different_suites(self):
         cases, digests = gate_results()
@@ -250,7 +297,7 @@ class Hosts(unittest.TestCase):
         for result in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
             self.assertRefused(*result, "corpus-state case keys differ", "corpus-tree case keys differ")
 
-    def test_the_cross_host_gate_refuses_differing_image_counts_per_suite(self):
+    def test_differing_image_counts_per_suite_fail_and_list_the_exact_images(self):
         cases, digests = gate_results()
         cases["r/08.puml"] = cases["r/09.puml"] = case(t0=False)
         digests["r/08.puml"]["extra.svg"] = sha(99)
@@ -258,9 +305,11 @@ class Hosts(unittest.TestCase):
         digests["r/09.puml"]["extra.svg"] = digests["r/08.puml"].pop("extra.svg")
         b = self.side("linux", "linux-id", cases, digests, mode="builtin")
         merged = self.merged_scorecard(cases, "mac-id")
-        for result in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
-            self.assertRefused(*result, "corpus-state digest image counts differ (A 2, B 1)",
-                               "corpus-tree digest image counts differ (A 1, B 2)")
+        for code, out, err in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
+            self.assertEqual(1, code, out + err)
+            self.assertIn("VERDICT: FAIL", out)
+            self.assertIn("r/08.puml#extra.svg", out)
+            self.assertIn("r/09.puml#extra.svg", out)
 
     def test_duplicate_cases_across_suites_are_refused(self):
         cases = {"r/a.puml": case()}
@@ -281,8 +330,22 @@ class Hosts(unittest.TestCase):
         self.rewrite_json(b, "scorecard-corpus.json",
                           oracle={"host": {"id": "linux-id", "fontMetrics": "builtin"}})
         self.assertRefused(*self.run_main(a, b), "font metrics modes differ (A jdk, B builtin,jdk)")
+
+    def test_null_and_absent_font_metrics_default_to_jdk_even_with_host_ids(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "mac-id", cases, digests, mode=None)
+        b = self.side("linux", "linux-id", cases, digests)
         self.rewrite_json(b, "scorecard-corpus.json", oracle={"host": {"id": "linux-id"}})
-        self.assertRefused(*self.run_main(a, b), "scorecard-corpus.json records no font metrics mode")
+        manifest = os.path.join(b, "digests-corpus.json")
+        with open(manifest, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        del doc["fontMetrics"]
+        with open(manifest, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+        code, out, err = self.run_main(a, b)
+        self.assertEqual(0, code, out + err)
+        self.assertIn("mode jdk", out)
 
     def test_matching_invalid_digests_are_refused(self):
         cases = {"r/a.puml": case()}
@@ -416,7 +479,12 @@ class Hosts(unittest.TestCase):
                 a = self.side("first-" + mode, "same-host", cases, {"r/a.puml": {}}, mode=mode)
                 b = self.side("second-" + mode, "same-host", cases, {"r/a.puml": {}}, mode=mode)
                 code, out, err = self.run_main(a, b)
-                self.assertRefused(code, out, err, "VERDICT: REFUSED — 0 images compared")
+                self.assertRefused(code, out, err, "VERDICT: REFUSED - 0 images compared")
+
+        cases = dict.fromkeys(gate_results()[0], case(rendered=False, images=0, name=None))
+        a = self.side("mac", "mac-id", cases, {}, mode="builtin")
+        b = self.side("linux", "linux-id", cases, {}, mode="builtin")
+        self.assertRefused(*self.run_main(a, b), "VERDICT: REFUSED - 0 images compared")
 
     def test_jdk_byte_differences_between_hosts_are_expected(self):
         cases = {"r/a.puml": case()}
@@ -440,9 +508,23 @@ class Hosts(unittest.TestCase):
         self.assertEqual(0, doc["imagesCompared"])
         self.assertIn("font metrics modes differ (A builtin, B jdk)", doc["refused"][0])
 
+    def test_mode_mismatch_writes_json_with_restricted_stdout_encoding(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("win", "win-id", cases, digests)
+        for encoding in ("cp932", "ascii"):
+            with self.subTest(encoding=encoding):
+                report = os.path.join(self.tmp.name, encoding + ".json")
+                cli = subprocess.run([sys.executable, c.__file__, a, b, "--json", report], capture_output=True,
+                                     encoding=encoding, env={**os.environ, "PYTHONIOENCODING": encoding + ":strict"})
+                self.assertRefused(cli.returncode, cli.stdout, cli.stderr, "font metrics modes differ")
+                with open(report, encoding="utf-8") as fh:
+                    self.assertEqual(0, json.load(fh)["imagesCompared"])
+
     def test_unknown_font_metrics_modes_are_refused_even_when_they_match(self):
         cases = {"r/a.puml": case()}
-        for n, mode in enumerate(("built-in", "", 1, False, None, [])):
+        for n, mode in enumerate(("built-in", "", 1, False, [])):
             with self.subTest(mode=mode):
                 a = self.side("mac%d" % n, "mac-id", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode=mode)
                 b = self.side("linux%d" % n, "linux-id", cases, {"r/a.puml": {"A.svg": sha(2)}}, mode=mode)

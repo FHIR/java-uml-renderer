@@ -881,7 +881,7 @@ def main():
     near_misses = []
     if diagnostic:
         # the opt-in built-in metrics corpus report (decisions 1396, 1402) is never ratcheted or approved (1397)
-        print("FONT METRICS: %s — a diagnostic corpus report: coverage, double counting and the T3 outcomes are "
+        print("FONT METRICS: %s - a diagnostic corpus report: coverage, double counting and the T3 outcomes are "
               "checked; no tier is ratcheted and nothing is approved. Compare two hosts' built-in runs with "
               "compare_hosts.py (decision 1397)" % metrics)
         if args.approve or args.approve_host:
@@ -890,7 +890,7 @@ def main():
     elif home or args.allow_t3_host_change:
         ratchet = case_ratchet(base["cases"], cases, threshold) + family_ratchet(base["cases"], cases, threshold)
         if not comparable:
-            print("T3 NON-COMPARABLE — raster host differs or is unknown")
+            print("T3 NON-COMPARABLE - raster host differs or is unknown")
             print("  baseline host: %s" % json.dumps(base_host, sort_keys=True))
             print("  run host:      %s" % json.dumps(host, sort_keys=True))
             for difference in ratchet:
@@ -925,7 +925,7 @@ def main():
             drops = [r for r in case_ratchet(host_doc["cases"], cases, threshold)
                      + family_ratchet(host_doc["cases"], cases, threshold) if T23.search(r)]
             if not t3_ok:
-                print("T3 NON-COMPARABLE — raster host differs from the per-host baseline's")
+                print("T3 NON-COMPARABLE - raster host differs from the per-host baseline's")
                 for d in drops:
                     if T3.search(d):
                         print("NON-COMPARABLE " + d)
@@ -1026,4 +1026,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # Corpus keys and host labels can contain characters unavailable in the terminal's encoding.
+    sys.stdout.reconfigure(errors="backslashreplace")
     main()
