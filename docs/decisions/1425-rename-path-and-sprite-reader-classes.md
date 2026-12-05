@@ -34,11 +34,11 @@ What changed:
   1414) keep the old names as written.
 
 Behaviour is unchanged. The rename touches only identifiers that do not appear in any output. The conformance feature
-suites compare each rendered SVG with its `ours/` snapshot, and they passed without `-Dconformance.approve`.
+suites compare each rendered SVG with its `ours/` snapshot, and every committed `ours/` snapshot matched without `-Dconformance.approve`. (A case without a committed snapshot, such as `THM-04-state`, is rendered but not compared.)
 
 ## Other names in the same package
 
-Decision 1414 item 14 also asked for a check of the other class names in `org.hl7.fhir.uml.text`. The check reviewed
+Decision 1414 item 14 asks only for the two renames and the disclosure update. This package added a check of the other class names in `org.hl7.fhir.uml.text` as an extra step. The check reviewed
 the names in that package (`Align`, `BuiltInTextMeasurer`, `CreoleParser`, `FontMetricsData`, `FontSpec`, `Guillemets`,
 `JdkTextMeasurer`, `LayoutOptions`, `MaterialIcons`, `MeasurementObserver`, `OpenIconic`, `RichText`, `Run`, `Sprite`,
 `SpriteLibrary`, `SpriteSet`, `TextBlockLayout`, `TextLayout`, `TextMeasurer`, `TextStyle`, `WrapContext`) and the
