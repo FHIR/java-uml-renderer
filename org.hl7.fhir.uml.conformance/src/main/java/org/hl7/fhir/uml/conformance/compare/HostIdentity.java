@@ -35,8 +35,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * The identity of the host a corpus run was made on (decision 1397): the operating system and architecture, the JDK,
@@ -51,8 +53,14 @@ import org.hl7.fhir.uml.text.JdkTextMeasurer;
  */
 public final class HostIdentity {
 
-  /** The text measurement the renderer used. A later opt-in built-in metrics run records another mode (WP-7.4). */
+  /** The text measurement of a default run: the JDK's font system, so the output depends on the host's fonts. */
   public static final String FONT_METRICS_JDK = "jdk";
+
+  /**
+   * The text measurement of the opt-in corpus report mode ({@code -Dconformance.builtInFontMetrics=true}, decisions
+   * 1396 and 1402): the tables bundled in the library, so the output is meant to be byte-identical on every host.
+   */
+  public static final String FONT_METRICS_BUILTIN = "builtin";
 
   /** The fields the id is computed from, in this order. */
   public static final List<String> ID_FIELDS = List.of("os", "arch", "javaVersion", "fontFamiliesHash", "fontMetrics",
@@ -70,9 +78,21 @@ public final class HostIdentity {
    * output's {@code oracle.json} files ({@code oracleVersion}; {@code oracleOs}, the system names only, such as
    * {@code Darwin}; {@code oracleOsDetail} with the release and machine; {@code oracleJava};
    * {@code oracleFontListHash}). Several values are joined with commas, as in the scorecard's {@code oracle} block.
+   * The text measurement is the JDK's ({@link #FONT_METRICS_JDK}).
    */
   public static Map<String, Object> describe(String oracleVersion, String oracleOs, String oracleOsDetail,
       String oracleJava, String oracleFontListHash) {
+    return describe(oracleVersion, oracleOs, oracleOsDetail, oracleJava, oracleFontListHash, false);
+  }
+
+  /**
+   * As {@link #describe(String, String, String, String, String)}, for a run that measured with the built-in tables
+   * when {@code builtInFontMetrics} is true: {@code fontMetrics} is then {@link #FONT_METRICS_BUILTIN} and
+   * {@code fontMetricsHash} fingerprints the built-in measurer (the same value on every host). The mode is an id
+   * field, so a built-in run never shares its id, and so never its baseline, with a JDK-measured run.
+   */
+  public static Map<String, Object> describe(String oracleVersion, String oracleOs, String oracleOsDetail,
+      String oracleJava, String oracleFontListHash, boolean builtInFontMetrics) {
     Map<String, Object> h = new LinkedHashMap<>();
     h.put("os", System.getProperty("os.name"));
     h.put("osVersion", System.getProperty("os.version"));
@@ -80,8 +100,9 @@ public final class HostIdentity {
     h.put("javaVendor", System.getProperty("java.vendor"));
     h.put("javaVersion", System.getProperty("java.runtime.version"));
     h.put("fontFamiliesHash", fontFamiliesHash());
-    h.put("fontMetrics", FONT_METRICS_JDK);
-    h.put("fontMetricsHash", fontMetricsHash(new JdkTextMeasurer()));
+    h.put("fontMetrics", builtInFontMetrics ? FONT_METRICS_BUILTIN : FONT_METRICS_JDK);
+    h.put("fontMetricsHash",
+        fontMetricsHash(builtInFontMetrics ? BuiltInTextMeasurer.instance() : new JdkTextMeasurer()));
     h.put("oracleVersion", oracleVersion);
     h.put("oracleOs", oracleOs);
     h.put("oracleOsDetail", oracleOsDetail);
@@ -125,7 +146,7 @@ public final class HostIdentity {
    * text's width, the line height, ascent and descent for sans-serif, serif and monospace, plain, bold and italic,
    * at 13 and 14 px. Two hosts with the same value measure these fonts alike, whatever else they have installed.
    */
-  public static String fontMetricsHash(JdkTextMeasurer m) {
+  public static String fontMetricsHash(TextMeasurer m) {
     StringBuilder b = new StringBuilder();
     for (String family : List.of("sans-serif", "serif", "monospace")) {
       for (double size : new double[] {13, 14}) {

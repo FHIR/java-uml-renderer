@@ -870,6 +870,22 @@ class OtherHost(HostRun):
         self.assertEqual(1, code, out)
         self.assertIn("%s.json: T3 pass threshold differs from baseline" % LINUX, out)
 
+    def test_a_built_in_run_is_a_diagnostic_never_ratcheted_or_approved(self):
+        # decisions 1396 and 1397: --target .../built-in-font-metrics checks coverage only
+        builtin = dict(self.run_, host={"id": "macosx-aarch64-00000000000b", "fontMetrics": "builtin"})
+        cases = {"x": case(t1=False, t2=False, t3=False), "y": case(t2=False, t3=False)}
+        code, out = self.main(cases, builtin)
+        self.assertEqual(0, code, out)
+        self.assertIn("FONT METRICS: builtin", out)
+        self.assertNotIn("FAIL", out)
+        self.assertFalse(os.path.exists(self.target), "no candidate per-host baseline")
+        code, out = self.main(cases, builtin, problems=["missing image coverage"])
+        self.assertEqual(1, code)
+        for flag in ("--approve", "--approve-host"):
+            code, _ = self.main(cases, builtin, flag)
+            self.assertIn("never approved", code)
+        self.assertFalse(os.path.exists(self.hosts))
+
     def test_retire_near_miss_needs_an_approval(self):
         with contextlib.redirect_stderr(io.StringIO()) as err:
             code, _ = self.main({}, self.run_, "--retire-near-miss", "x")

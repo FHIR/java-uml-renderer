@@ -53,6 +53,7 @@ public final class SuiteRunner {
   private final RasterMode raster;
   private final boolean allPictures;
   private final int threads;
+  private boolean builtInFontMetrics;
 
   public SuiteRunner(Tolerances tol, boolean raster, boolean allPictures, int threads) {
     this(tol, raster ? RasterMode.PREVIEW : RasterMode.SKIP, allPictures, threads);
@@ -63,6 +64,16 @@ public final class SuiteRunner {
     this.raster = raster;
     this.allPictures = allPictures;
     this.threads = Math.max(1, threads);
+  }
+
+  /**
+   * Records in a measured run's host block that our output was measured with the built-in font metrics (the corpus
+   * report mode of decision 1396; {@code fontMetrics: builtin}, decision 1397). The runner does not render; the
+   * caller rendered with the matching measurer.
+   */
+  public SuiteRunner builtInFontMetrics(boolean builtIn) {
+    this.builtInFontMetrics = builtIn;
+    return this;
   }
 
   /** A case located on disk. */
@@ -204,7 +215,8 @@ public final class SuiteRunner {
         oracle.put("t3Host", host);
         // the identity T2 and T3 are ratcheted under (decision 1397)
         oracle.put("host", HostIdentity.describe(String.join(",", versions), String.join(",", oracleOs),
-            String.join(",", oracleOsDetail), String.join(",", oracleJava), String.join(",", fonts)));
+            String.join(",", oracleOsDetail), String.join(",", oracleJava), String.join(",", fonts),
+            builtInFontMetrics));
       }
       Scorecard sc = new Scorecard(suite, oracle);
       for (CaseResult r : results) {

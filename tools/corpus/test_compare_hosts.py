@@ -113,18 +113,55 @@ class Hosts(unittest.TestCase):
         self.assertIn("same host id", out)
         self.assertIn("1 images differ in bytes under the same host", out)
 
-    def test_byte_differences_fail_under_built_in_metrics_but_not_across_modes(self):
+    def test_byte_differences_fail_under_built_in_metrics_on_any_two_hosts(self):
         cases = {"r/a.puml": case()}
         a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
         b = self.side("win", "w-a-000000000002", cases, {"r/a.puml": {"A.svg": "2", "extra.svg": "3"}},
                       mode="builtin")
         code, out = self.run_main(a, b)
         self.assertEqual(1, code)
+        self.assertIn("mode builtin: our output must be byte-identical on every host", out)
         self.assertIn("2 images differ in bytes under font metrics builtin", out)
-        c_dir = self.side("lin", "l-a-000000000003", cases, {"r/a.puml": {"A.svg": "4"}}, mode="jdk")
-        code, out = self.run_main(a, c_dir)
+        self.assertIn("images on one side only: 1", out)
+
+    def test_identical_built_in_digests_on_two_hosts_meet_the_cross_host_gate(self):
+        cases = {"r/a.puml": case(), "r/b.puml": case(t2=False)}
+        digests = {"r/a.puml": {"A.svg": "1"}, "r/b.puml": {"B.svg": "2"}}
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin", suites=2)
+        b = self.side("linux", "l-a-000000000002", cases, digests, mode="builtin")
+        report = os.path.join(self.tmp.name, "report.json")
+        code, out = self.run_main(a, b, "--json", report)
         self.assertEqual(0, code, out)
-        self.assertIn("font metrics modes differ (builtin, jdk)", out)
+        self.assertIn("font metrics builtin: all 2 images byte-identical across hosts (WP-7.4 cross-host gate met)",
+                      out)
+        with open(report, encoding="utf-8") as fh:
+            self.assertEqual("builtin", json.load(fh)["fontMetrics"])
+
+    def test_built_in_metrics_without_digests_fail(self):
+        cases = {"r/a.puml": case()}
+        a = self.side("mac", "m-a-000000000001", cases, None, mode="builtin")
+        b = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
+        code, out = self.run_main(a, b)
+        self.assertEqual(1, code)
+        self.assertIn("built-in font metrics need digests-corpus*.json on both sides", out)
+
+    def test_jdk_byte_differences_between_hosts_are_expected(self):
+        cases = {"r/a.puml": case()}
+        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}})
+        b = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": "2"}})
+        code, out = self.run_main(a, b)
+        self.assertEqual(0, code, out)
+        self.assertIn("mode jdk: our output depends on the host's fonts", out)
+        self.assertIn("1 of 1 images differ in bytes (expected with jdk font metrics", out)
+
+    def test_two_modes_are_unusable_input(self):
+        cases = {"r/a.puml": case()}
+        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
+        b = self.side("lin", "l-a-000000000003", cases, {"r/a.puml": {"A.svg": "1"}}, mode="jdk")
+        code, out = self.run_main(a, b)
+        self.assertEqual(2, code, out)
+        self.assertIn("font metrics modes differ (A builtin, B jdk)", out)
+        self.assertIn("built-in-font-metrics/", out)
 
     def test_a_merged_scorecard_file_with_separate_digests(self):
         cases = {"r/a.puml": case()}

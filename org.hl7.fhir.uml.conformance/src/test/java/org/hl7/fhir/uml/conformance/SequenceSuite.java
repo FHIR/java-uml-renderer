@@ -363,11 +363,13 @@ public final class SequenceSuite {
         : suite.equals("corpus") || suite.startsWith("corpus-")
             ? RasterMode.MEASURE
             : RasterMode.PREVIEW;
-    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4);
+    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4)
+        .builtInFontMetrics(mode == RasterMode.MEASURE && FontMetricsMode.builtIn());
     SuiteRunner.Run run = runner.run(suite, official, ours, out.resolve("diff").resolve(suite), null);
     run.scorecard().write(out.resolve("scorecard-" + suite + ".json"), Tolerances.defaults());
     if (mode == RasterMode.MEASURE) {
-      // the per-image output digests a cross-host comparison reads (decision 1397)
+      // the per-image output digests a cross-host comparison reads (decision 1397); in the built-in font metrics
+      // mode they go with the scorecard to FontMetricsMode.corpusOut, fontMetrics: builtin
       @SuppressWarnings("unchecked")
       java.util.Map<String, Object> host = (java.util.Map<String, Object>) run.scorecard().oracle.get("host");
       DigestManifest.write(out.resolve("digests-" + suite + ".json"), suite, host, ours,

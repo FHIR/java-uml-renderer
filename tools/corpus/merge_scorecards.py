@@ -61,6 +61,10 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
         needs --retire-near-miss and is recorded under its `retiredNearMisses`).
     A baseline without a host id (before its first approval under decision 1397) is on the run's host when the T3
     raster host, the oracle version and the oracle font fingerprint all match.
+  * a run whose host records `fontMetrics: builtin` (the opt-in corpus report, `-Dconformance.builtInFontMetrics=true`,
+    decisions 1396 and 1402; `--target org.hl7.fhir.uml.conformance/target/conformance/built-in-font-metrics`) is a
+    diagnostic: coverage, double counting and the T3 outcomes are checked and the tiers are reported; no tier is
+    ratcheted, exception findings are informational, no candidate is written, and --approve / --approve-host refuse.
 
 Standard library only. Never runs the oracle.
 """
@@ -423,7 +427,7 @@ def t2_accepted(case, cause):
     return all(f == "GRAPH" for f, _, ok in units(None, case) if not ok)
 
 
-def check_tier_exceptions(cases, tiered, info=None):
+def check_tier_exceptions(cases, tiered, info=None, info_tiers=("t2", "t3")):
     """Problems of the per-tier entries against the union: not in the corpus, not scored, listed tier passes, a T2
     exception with no failing graph image. With `info` (a list; another host than the baseline's, decision 1397) the
     T2 and T3 findings are appended there instead: those exceptions were judged on the baseline's host."""
@@ -438,7 +442,7 @@ def check_tier_exceptions(cases, tiered, info=None):
             problems.append("exception for a file that is not in the scorecard: " + key)
             continue
         for t in tiers:
-            out = info if info is not None and t in ("t2", "t3") else problems
+            out = info if info is not None and t in info_tiers else problems
             if case[t]:
                 out.append("stale exception: %s passes %s" % (key, t.upper()))
             elif t == "t2" and not any(f == "GRAPH" and not ok for f, _, ok in units(key, case)):
@@ -665,6 +669,12 @@ T23 = re.compile(r"(?:^T[23] | dropped T[23]$)")
 T3 = re.compile(r"(?:^T3 | dropped T3$)")
 
 
+def font_metrics(run):
+    """The text measurement a run used (decision 1397): `jdk` by default, `builtin` for the opt-in corpus report."""
+    h = (run or {}).get("host")
+    return (h.get("fontMetrics") if isinstance(h, dict) else None) or "jdk"
+
+
 def host_baseline_path(hid):
     if not hid or not HOST_ID.match(hid):
         return None
@@ -812,14 +822,24 @@ def main():
     cases, run, problems = load_union(args.target, threshold)
     host = run.get("t3Host")
     base_oracle = base.get("oracle", {})
-    home = same_host(base_oracle, run)
+    metrics = font_metrics(run)
+    diagnostic = metrics != "jdk"
+    home = same_host(base_oracle, run) and not diagnostic
     hid = host_id(run)
     base_host = base_oracle.get("t3Host")
     comparable = home and comparable_t3_hosts(base_host or {}, host or {})
     infos = []
     host_file, host_doc = None, None
     near_misses = []
-    if home or args.allow_t3_host_change:
+    if diagnostic:
+        # the opt-in built-in metrics corpus report (decisions 1396, 1402) is never ratcheted or approved (1397)
+        print("FONT METRICS: %s — a diagnostic corpus report: coverage, double counting and the T3 outcomes are "
+              "checked; no tier is ratcheted and nothing is approved. Compare two hosts' built-in runs with "
+              "compare_hosts.py (decision 1397)" % metrics)
+        if args.approve or args.approve_host:
+            sys.exit("a %s font metrics run is never approved; approve a default (jdk) run" % metrics)
+        ratchet = []
+    elif home or args.allow_t3_host_change:
         ratchet = case_ratchet(base["cases"], cases, threshold) + family_ratchet(base["cases"], cases, threshold)
         if not comparable:
             print("T3 NON-COMPARABLE — raster host differs or is unknown")
@@ -868,9 +888,10 @@ def main():
         else:
             print("T2/T3: no baseline for this host %s — reported, not ratcheted" % hid)
     removed, added = image_inventory_changes(base["cases"], cases)
-    ratchet += removed
-    for addition in added:
-        print("INFO " + addition)
+    for change in (removed + added if diagnostic else added):
+        print("INFO " + change)
+    if not diagnostic:
+        ratchet += removed
     oracle_ok = oracle_ok_files()
     problems += check_t3_coverage(cases, oracle_ok, threshold)
     file_level, tiered, grammar = parse_exceptions(entry_lines())
@@ -879,7 +900,8 @@ def main():
     uncovered = [k for k in oracle_ok if k not in cases and k not in allowed]
     problems += ["not scored and not an exception: " + k for k in uncovered]
     problems += grammar
-    problems += check_tier_exceptions(cases, tiered, None if home else infos)
+    problems += check_tier_exceptions(cases, tiered, None if home else infos,
+                                      TIERS if diagnostic else ("t2", "t3"))
     problems += check_file_level(file_level, manifest)
 
     print("union: %s" % totals(cases))

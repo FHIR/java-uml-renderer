@@ -36,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.hl7.fhir.uml.conformance.Json;
+import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -100,6 +101,22 @@ class HostIdentityTest {
     assertEquals(64, ((String) a.get("fontMetricsHash")).length());
     assertEquals(HostIdentity.fontMetricsHash(new JdkTextMeasurer()), a.get("fontMetricsHash"));
   }
+
+  @Test
+  void theBuiltInCorpusReportModeRecordsItsOwnFontMetrics() {
+    Map<String, Object> jdk = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f", false);
+    Map<String, Object> builtIn = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f", true);
+    assertEquals(HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f"), jdk, "jdk is the default");
+    assertEquals("builtin", builtIn.get("fontMetrics"));
+    assertEquals(HostIdentity.fontMetricsHash(BuiltInTextMeasurer.instance()), builtIn.get("fontMetricsHash"));
+    // the built-in tables measure alike on every host: this value is the same on macOS, Linux and Windows
+    assertEquals(BUILTIN_METRICS_HASH, builtIn.get("fontMetricsHash"));
+    assertNotEquals(jdk.get("id"), builtIn.get("id"), "a built-in run never shares a JDK run's baseline");
+    assertEquals(jdk.get("fontFamiliesHash"), builtIn.get("fontFamiliesHash"));
+  }
+
+  private static final String BUILTIN_METRICS_HASH =
+      "d44db347fbc05ff0d80a30f812bc653fbf71a9b762c45eb8a50fc3fd78af23ef";
 
   private static Map<String, Object> oracle(String id) {
     Map<String, Object> o = new LinkedHashMap<>();
@@ -203,5 +220,8 @@ class HostIdentityTest {
     assertEquals(Map.of("A.svg", HostIdentity.sha256("<svg/>".getBytes(StandardCharsets.UTF_8))),
         images.get("repo/a.puml"));
     assertEquals(Map.of(), images.get("repo/missing.puml"));
+    DigestManifest.write(file, "corpus", Map.of("id", "h-1-000000000001", "fontMetrics", "builtin"), ours,
+        List.of("repo/a.puml"));
+    assertEquals("builtin", Json.parseObject(Files.readString(file)).get("fontMetrics"));
   }
 }

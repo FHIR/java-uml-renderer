@@ -40,9 +40,11 @@ import org.hl7.fhir.uml.conformance.Json;
  * ({@code tools/corpus/compare_hosts.py}). Written next to the scorecard as {@code digests-<suite>.json}; never part
  * of the committed baseline.
  *
- * <p>{@code fontMetrics} names the text measurement of the run ({@code jdk} today). With the JDK's font system the
- * bytes differ between hosts whose fonts differ; an opt-in built-in metrics run (WP-7.4) records its own mode, and
- * only two runs of that mode are expected to be identical everywhere.
+ * <p>{@code fontMetrics} names the text measurement of the run: {@code jdk} for a default run, {@code builtin} for the
+ * opt-in corpus report mode ({@code -Dconformance.builtInFontMetrics=true}, decisions 1396 and 1402), which writes its
+ * manifests to its own folder, {@code target/conformance/built-in-font-metrics/}. With the JDK's font system the
+ * bytes differ between hosts whose fonts differ; two {@code builtin} runs must be byte-identical on every host
+ * (the WP-7.4 cross-host gate).
  */
 public final class DigestManifest {
 
