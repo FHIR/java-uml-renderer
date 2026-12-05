@@ -24,7 +24,9 @@
 package org.hl7.fhir.uml.sequence;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.hl7.fhir.uml.text.TextLayout;
 
 /**
@@ -183,6 +185,8 @@ final class Placed {
     Frame parent;
     final List<Frame> children = new ArrayList<>();
     final List<Object> contents = new ArrayList<>();
+    /** First lanes of adjacent pairs widened by a label in this frame. */
+    final Set<Integer> widenedPairs = new HashSet<>();
     int minIndex = Integer.MAX_VALUE;
     int maxIndex = -1;
     boolean degenerate;

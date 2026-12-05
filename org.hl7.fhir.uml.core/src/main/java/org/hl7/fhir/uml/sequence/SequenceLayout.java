@@ -192,7 +192,6 @@ final class SequenceLayout {
     int sourceLine;
     double loopRight;
     int level;
-    double pairNeed;
     /** An rnote holding a list is drawn as an ordinary note (decision 0130). */
     boolean asNote;
     /** The note opened its row of '&' members (decision 1323). */
@@ -1001,6 +1000,11 @@ final class SequenceLayout {
     if (frame != null) {
       frame.contents.add(pm);
       noteFrameIndices(frame, a, b);
+      int lo = Math.min(a, b);
+      int hi = Math.max(a, b);
+      if (lo >= 0 && hi == lo + 1 && totalW + 24 > (out.heads.get(lo).width + out.heads.get(hi).width) / 2 + 10) {
+        frame.widenedPairs.add(lo);
+      }
     }
     addMessageConstraints(pm, totalW, reversed);
   }
@@ -1637,10 +1641,6 @@ final class SequenceLayout {
         if (ns.i1 == ns.i2) {
           // a note over one participant that does not fit moves every lifeline right (decision 1323)
           ns.leftNeed = ns.leftMin + textNeed(ns) / 2;
-        } else {
-          // centre between the two: left edge at midpoint - wExact/2 - 0.5
-          constraints.add(new Constraint(ns.i1, ns.i2, 0));
-          ns.pairNeed = wExact;
         }
       }
       default -> {
@@ -1821,13 +1821,6 @@ final class SequenceLayout {
         x.maxIndex = Math.max(x.maxIndex, f.maxIndex);
       }
     }
-    if (n > 0) {
-      if (parent == null && f.maxIndex + 1 < n && singleLaneNote(f) == null) {
-        // a wide tab and label keep the next lifeline 9 clear of the frame (corpus pharm-supply usecase-3)
-        constraints.add(new Constraint(f.minIndex, f.maxIndex + 1,
-            f.tabWidth + 9 + (f.label == null ? 0 : f.label.layout().width() + 15 + f.labelPadding)));
-      }
-    }
     out.order.add(f);
   }
 
@@ -1963,7 +1956,7 @@ final class SequenceLayout {
     if (!t.isBlank()) {
       // "=== text ===" leaves "= text =", which Creole reads as a heading (SEQ-24/h)
       boolean heading = t.length() > 1 && t.charAt(0) == '=' && t.charAt(1) != '=';
-      TextLayout lay = heading ? tx.block(t, dividerFont, Align.CENTER, 0) : tx.label(t, dividerFont, Align.CENTER, 0);
+      TextLayout lay = heading ? tx.block(t, dividerFont, Align.CENTER, 0) : tx.label(t, dividerFont, Align.LEFT, 0);
       pd.text = new Placed.Block(lay, 0, 0);
       pd.boxWidth = lay.width() + 14 + (!heading && dv.trailingSpace() ? 4.285 : 0); // a heading box is 4.29 narrower (SEQ-24/h)
       pd.boxHeight = lay.height() + 8;
@@ -2144,7 +2137,7 @@ final class SequenceLayout {
       for (Placed.Frame a = f.parent; a != null && a.maxIndex == f.maxIndex; a = a.parent) {
         k++;
       }
-      cs.add(new Constraint(f.minIndex, f.maxIndex + 1, w - 16 + 25 * k + 9));
+      cs.add(new Constraint(f.minIndex, f.maxIndex + 1, w + frameLeftOffset(f) + 25 * k + 9));
     }
     // Keep each span tied to its own start lane. Distributing it over adjacent gaps would make a later
     // increase inside the span move its end even when the full span is already wide enough (spec 23.2).
@@ -2155,13 +2148,6 @@ final class SequenceLayout {
     for (Constraint c : cs) {
       if (c.lo >= 0 && c.lo < c.hi && c.hi < n) {
         endingAt.get(c.hi).add(c);
-      }
-    }
-    // pairwise note needs (over two participants)
-    for (NoteSpec ns : noteSpecs) {
-      if (ns.item.position() == Item.NotePosition.OVER && ns.i2 > ns.i1 && ns.pairNeed > 0) {
-        // centred on the midpoint: needs x_mid >= 15 + w/2 + 0.5 handled below via minX of the left one
-        minX[ns.i1] = Math.max(minX[ns.i1], 0);
       }
     }
     // the bounds above count from the left edge of the indented diagram; a stick figure has no margin there, so a
@@ -2440,6 +2426,18 @@ final class SequenceLayout {
       return ns;
     }
     return null;
+  }
+
+  /** A wide note on the first lane places the frame header to the left of that lane's normal item edge. */
+  private double frameLeftOffset(Placed.Frame frame) {
+    double left = -16;
+    for (Object item : frame.contents) {
+      if (item instanceof NoteSpec ns && ns.item.position() == Item.NotePosition.OVER
+          && ns.i1 == frame.minIndex && ns.i2 == ns.i1) {
+        left = Math.min(left, -textNeed(ns) / 2 - 21);
+      }
+    }
+    return left;
   }
 
   private static double frameHeaderWidth(Placed.Frame f) {
@@ -3147,9 +3145,7 @@ final class SequenceLayout {
         // a note over several lanes gives the note's interval and the heads' (spec 19.3 rule 1)
         Placed.Head first = out.heads.get(ns.i1);
         Placed.Head last = out.heads.get(ns.i2);
-        if (ns.i2 == ns.i1 + 1 && headsDriven(ns) && f.contents.stream().anyMatch(item -> item instanceof Placed.Message m
-            && Math.min(m.fromIndex, m.toIndex) == ns.i1 && Math.max(m.fromIndex, m.toIndex) == ns.i2
-            && m.labelWidth + 24 > (first.width + last.width) / 2 + 10)) {
+        if (ns.i2 == ns.i1 + 1 && headsDriven(ns) && f.widenedPairs.contains(ns.i1)) {
           leftTerm = Math.min(leftTerm, first.left - 16);
           rightTerm = Math.max(rightTerm, last.left + last.width + 16);
         } else {
@@ -3159,14 +3155,11 @@ final class SequenceLayout {
         }
         any = true;
       } else if (o instanceof NoteSpec ns) {
-        leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
-        if (noteX(ns) - 21 < 14.5) {
-          // a widened note that reaches the left margin pulls its frame there (corpus euridice patient-summary-auth)
-          leftTerm = Math.min(leftTerm, noteX(ns) - 21);
-        }
+        double noteLeft = noteX(ns);
+        leftTerm = Math.min(leftTerm, noteLeft - 21);
         // the frame ends 36 past the note's text end, i.e. 42 past the note's left edge, whatever lies beside the note
         // (SEQ-19-group-note-right-extent a to l; decision 1335)
-        rightTerm = Math.max(rightTerm, noteFrameX(ns) + noteFootprint(ns)
+        rightTerm = Math.max(rightTerm, noteLeft + noteFootprint(ns)
             + (ns.afterSelfLoop == 1 ? 15 + 7 * ns.level : 22));
         any = true;
       } else if (o instanceof Placed.Ref r) {
@@ -3542,16 +3535,7 @@ final class SequenceLayout {
 
   private boolean noteTextLeft;
 
-  /** The left edge of a note as the frame computation sees it: a widened note counts at its text's width. */
-  private double noteFrameX(NoteSpec ns) {
-    return noteX(ns, false);
-  }
-
   private double noteX(NoteSpec ns) {
-    return noteX(ns, true);
-  }
-
-  private double noteX(NoteSpec ns, boolean widen) {
     if (!Double.isNaN(ns.fixedX)) {
       return ns.fixedX;
     }
@@ -3769,8 +3753,7 @@ final class SequenceLayout {
       }
       minInd = Math.min(minInd, k);
     }
-    String common = minInd == Integer.MAX_VALUE ? null : " ".repeat(minInd);
-    int cut = common == null ? 0 : common.length();
+    int cut = minInd == Integer.MAX_VALUE ? 0 : minInd;
     StringBuilder sb = new StringBuilder();
     for (int n = 0; n < lines.size(); n++) {
       String l = lines.get(n);

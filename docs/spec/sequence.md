@@ -1001,7 +1001,7 @@ Corrects 18.3 (the clamp is not on the note's left edge; it is on the note place
    `[x_from - 16, x_to + 16]` (a self message the lane), a note over `[left - pad, right + pad]` with
    `pad = 16 - 5m` when the note is heads-driven and `pad = 21` when it is text-driven, and a `note over` with `k > i`
    adds the heads item `[head_left_i - 16, head_right_k + 16]`. Nested frames: outer left = inner left - 19, outer
-   right = inner right + 25.
+   right = inner right + 25. See 23.9 and 23.27 for notes over lanes widened by a message.
 2. **Push from the left edge (first involved lane is lane 0).** The lanes move right until the **natural** note
    (`W0`, centred where the note is) satisfies `centre >= 13 + 19(d-1) + pad + W0/2`, `d` the frame depth
    (unframed: left edge `>= 10 - 5m` heads-driven, `>= 15` text-driven, i.e. 15 for a plain single-lane note).
@@ -1420,7 +1420,7 @@ Implementation session, stored official output only. Section 21 stands except fo
 **Review fixes (decision [1367](../decisions/1367-review-fixes-core.md)).** (a) A short `note left:` / `note right:` binds to a frame only when it comes right after the frame's `end`:
 any other item in between (a message, frame, divider, delay, ref, lifecycle, spacing) ends that; the autonumber and autoactivate switches do not. (b) An empty frame's left edge
 (`13 + 19 x level`, 21.5) moves with the shift that makes room for a bound `note left:`, so the note starts at 18 as after a frame with contents. (c) A bound note lower than the
-lifelines would otherwise end keeps them running 15 past its bottom (no probe; spec request 1 of 1367).
+lifelines would otherwise end keeps them running past its bottom. The probes in 23.20 set the margin at 10 px.
 
 ## 23. Round 12: the 18 sequence T2 leftovers (decision 1373)
 
@@ -1627,7 +1627,9 @@ Corpus: `image7`: note left of `cps` at `x_gf + 30 = 177.207`, `x_cps = note rig
 
 `?-> X : label`: the arrow starts at x 10, the label at 17; `x_X >= 17 + w + 17` (`single`: `x_F = 17 + 112.131 + 17 = 146.131`, ours 83.881). With `&` the next incoming message
 starts at the previous target's lifeline: `x_next >= x_prev + 7 + w + 17` (`parallel`: `x_I = 73.133 + 7 + 46.96 + 17 = 144.093`, `x_F = 144.093 + 7 + 86.09 + 17 = 254.187`). Without
-`&` each starts at 10 again (`sequential`). Corpus: `payload-comparison` (the incoming part; the rest is 23.25 item 3).
+`&` each reserves its distance from x = 10. Its actual shaft starts at the target minus that distance when earlier lanes
+already make the target sit farther right (`sequential`: x = 10, 31.984 and 22.620). Horizontal `Padding p` adds `2p`
+to the required span and `p` to the label inset (stored `payload-comparison`). Corpus: `payload-comparison` (the incoming part; the rest is 23.25 item 3).
 
 ### 23.18 The row after a `create` (R-CREATE; SEQ-16-create-next-row)
 
@@ -1708,7 +1710,7 @@ form draws the arrow `#FF0000`). Ours matches on all 8 cases (canvas and lanes e
 Each case stores official output and an `ours/` snapshot of the current renderer (generated with the CLI jar built from the current sources; see decision 1373), so the snapshot check
 passes and an implementation's diff shows the change.
 
-### 23.25 Not explained
+### 23.25 Open at the end of the spec session
 
 1. **The lane after a stack of frames with a bound note** (23.19): `outermost F_r + 6.173` in every probe (anchored to the natural geometry), `F_r + 9.0` in `data-element-submission`.
    A probe that reproduces 9.0 is missing; the 9.0 may be the 19.3.4 push with the actual geometry when a lane between is involved.
@@ -1735,3 +1737,32 @@ passes and an implementation's diff shows the change.
 | 5 | R-BLANK, R-ALIGN, R-PADNOTE, R-PADCMT, R-SHADOW, R-IMG, R-BOXCANVAS (23.4 – 23.9, 23.14) | ex6, actor-sequence, write_summary_list_error, imaging, uc_3 | small each |
 | 6 | R-NESTNOTE, R-TALL (23.19, 23.20) | data-element-submission x2 (frame term only) | small; lane push open |
 | 7 | R-INC (23.17) | payload-comparison (part) | small |
+
+
+### 23.27 Round 12 implementation (decision 1378)
+
+- For a heads-driven note spanning adjacent lanes, use only the heads item when a message in the same frame widens
+  that pair beyond its natural gap. Keep the note item for the natural-width and intermediate-lane cases in 19.3.
+  Those older probes place the frame tab from the note.
+- A box-spanning note ending in another box keeps the first box's 9 px inset. A note across the whole box determines
+  a symmetric extent from the first and last lanes on their natural spacing. The widest spanning note supplies the
+  extent, including a note inside a frame. A reversed span straight from a box onto the immediately following lane
+  puts that lane at `2 * boxRight - lastMemberX + 12` in `reversed-no-middle`.
+- A frame header starts at the frame's item edge. For a note over its first lane, that edge can be left of
+  `firstLaneX - 16`; measure the header's right edge from there before adding the next lane's 9 px clearance.
+  In `image8` the inner frame starts at 121.024, its header ends at 780.922, and `cps` sits at 789.922.
+  The same file places both lines of its divider label at x = 403.930, aligned to the left within the divider.
+- The left edge of an unlabelled delay-only nested frame follows the midpoint of the outermost lanes minus 16.
+  In `self-then-delay-frame` that is `(31.827 + 222.529)/2 - 16 = 111.178`.
+- An activation on the creation row moves the drawn participant head 5 px to the bar edge. A delay only interrupts
+  a lifeline during that participant's lifetime. A short right note after an activated, cross-ended self message
+  clears the active lane by 5 px per activation level.
+- The enclosing frame of a nested bound note clears its exact right edge by 31 px. In the simple pair-of-lanes
+  probes the following lane is 6.173 px past the natural frame stack, measured with the bound frame's own labels.
+  In the `data-element-submission` files the bound frame contains other notes and a self message. Measuring the
+  contents of the frame stack and clearing its actual right edge by 9 px gives x = 1146.817 for the next lane.
+
+Both surveillance workflow files and both `data-element-submission` copies now pass corpus T2. The outgoing arrow in
+`payload-comparison` and the three incoming arrows all match the stored horizontal spans. Every lane is 438.734 px
+left of the stored output. A separate spec probe is needed to identify the source of that horizontal translation
+under `teoz`.

@@ -2478,7 +2478,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.12198609641713151,
+      "t3Score": 0.1292845766750891,
       "t3Status": "scored"
     },
     "HL7/Vulcan-schedule-ig/input/images-source/odm-fhir-map.plantuml": {
@@ -2537,26 +2537,26 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.7916583974634173,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "HL7/cqf-measures/diagrams/data-element-submission.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.7613720523723084,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "HL7/cqf-measures/diagrams/measure-evaluation-extraction.puml": {
@@ -2800,13 +2800,13 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 2,
       "rendered": true,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3553745753699231,
+      "t3Score": 0.3042712812244757,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/4_1_dicom_sr_measurement_report_mapping_overview.plantuml": {
@@ -2949,7 +2949,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4211438632377617,
+      "t3Score": 0.41370648738108695,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/dicom_sr_measurement_report_inheritence_sequence.plantuml": {
@@ -3255,11 +3255,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "t3Score": 0.9991918925875598,
       "t3Status": "scored"
@@ -3801,13 +3801,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.8773299250175423,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/comm-push-request.plantuml": {
@@ -5257,7 +5257,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.14866269758805328,
+      "t3Score": 0.23498662352985794,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/publish.plantuml": {
@@ -6064,13 +6064,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.999041711407751,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "HL7/imaging-service-request-ig/input/images-source/mwl_entry_content.puml": {
@@ -6326,7 +6326,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.421110083820183,
+      "t3Score": 0.4196228932414837,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-AustrianPatientSummary-R4/input/images-source/aps-uml.plantuml": {
@@ -6502,13 +6502,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.9453201761972534,
+      "t3Score": 0.9897592752932449,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/write_summary_list_remove_entry.plantuml": {
@@ -6534,7 +6534,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.71314982117956,
+      "t3Score": 0.7143134988023376,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_01_01.plantuml": {
@@ -8541,11 +8541,11 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
       "t3Score": 1,
       "t3Status": "scored"
@@ -8684,13 +8684,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.6622633541512171,
+      "t2": true,
+      "t3": true,
+      "t3Score": 0.9959840173860004,
       "t3Status": "scored"
     },
     "IHE/ITI.SVCM/input/images-source/ActorsAndTransactions.plantuml": {
@@ -9945,26 +9945,26 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.6212253882186245,
+      "t2": true,
+      "t3": true,
+      "t3Score": 0.9999909862811199,
       "t3Status": "scored"
     },
     "IHE/QRPH.CCG/input/images-source/image8.plantuml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.8017185928604812,
+      "t2": true,
+      "t3": true,
+      "t3Score": 0.9999435783368517,
       "t3Status": "scored"
     },
     "IHE/QRPH.QMOD/input/images-source/QRPH-60-seq.plantuml": {
@@ -11512,13 +11512,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.8832591120230502,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "IHE/pharm-supply/input/images-source/usecase-5-diagram2.plantuml": {
@@ -11941,13 +11941,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.9501295043467808,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Review-Workflow.plantuml": {
@@ -11967,13 +11967,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.9759102464676144,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-comp-1.plantuml": {
@@ -13462,26 +13462,26 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.8918520328913638,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "cqframework/aphl-chronic-ig/docs/surveillance-workflow.puml": {
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.8927546083843935,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "cqframework/cms-qmd/input/images-source/logic-layers.plantuml": {
@@ -13592,13 +13592,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.9816276627280396,
+      "t3Score": 0.9974972002899505,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/ATNA_actor_diagram.plantuml": {
@@ -14027,7 +14027,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3656476532719476,
+      "t3Score": 0.36199639258113037,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/3_02_read_hcp.plantuml": {
@@ -16803,7 +16803,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.4269359587515396,
+      "t3Score": 0.4273739948662834,
       "t3Status": "scored"
     },
     "hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml": {
@@ -17391,7 +17391,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.999837100646029,
+      "t3Score": 0.9998371019417154,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCA01_GP.plantuml": {
@@ -17443,7 +17443,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998441123790677,
+      "t3Score": 0.999844111240417,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCA03_GP.plantuml": {
@@ -17456,7 +17456,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9999373968771713,
+      "t3Score": 0.9999373966328938,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCA04.plantuml": {
@@ -17469,7 +17469,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.99993995302611,
+      "t3Score": 0.9999397929220559,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCA04_GP.plantuml": {
@@ -17495,7 +17495,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998204894099539,
+      "t3Score": 0.9998204896815966,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCB02.plantuml": {
@@ -17508,7 +17508,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.999820497170019,
+      "t3Score": 0.9998204968984046,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCB03.plantuml": {
@@ -17534,7 +17534,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.999825786651012,
+      "t3Score": 0.9998257861393246,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCB05.plantuml": {
@@ -17547,7 +17547,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998204931116512,
+      "t3Score": 0.999820493383278,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCC01.plantuml": {
@@ -17560,7 +17560,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998330336172704,
+      "t3Score": 0.9998328538725914,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCC02.plantuml": {
@@ -17586,7 +17586,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998374584885126,
+      "t3Score": 0.9998372583111081,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCC04.plantuml": {
@@ -17599,7 +17599,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998346993995857,
+      "t3Score": 0.9998344766570401,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCC05.plantuml": {
@@ -17612,7 +17612,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998339540843153,
+      "t3Score": 0.999833953851892,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCD01.plantuml": {
@@ -17625,7 +17625,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9996450613544791,
+      "t3Score": 0.9996450618453948,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCD02.plantuml": {
@@ -17638,7 +17638,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9996573212692901,
+      "t3Score": 0.9996573216551973,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCD03.plantuml": {
@@ -17651,7 +17651,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9995668622794055,
+      "t3Score": 0.9995673807540312,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCE01.plantuml": {
@@ -17664,7 +17664,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998193130757026,
+      "t3Score": 0.9998190979031306,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCF01.plantuml": {
@@ -17677,7 +17677,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998361100816695,
+      "t3Score": 0.9998359075442255,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCF02.plantuml": {
@@ -17690,7 +17690,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998336616187438,
+      "t3Score": 0.9998336608687893,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCF03.plantuml": {
@@ -17703,7 +17703,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9998377243660301,
+      "t3Score": 0.9998379214085563,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/cds-flow.plantuml": {
@@ -17729,7 +17729,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.703904342374179,
+      "t3Score": 0.7039965456962137,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/client-server.plantuml": {
@@ -19367,7 +19367,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3560294635482706,
+      "t3Score": 0.36973726861531664,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/3.3.puml": {
@@ -19632,7 +19632,7 @@
           "t1": true,
           "t2": true,
           "t3": false,
-          "t3Score": 0.410928755191199,
+          "t3Score": 0.41512965959707976,
           "t3Status": "scored"
         },
         {
@@ -19651,7 +19651,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.410928755191199
+      "t3Score": 0.41512965959707976
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases.puml": {
       "diagramType": "DESCRIPTION",
@@ -20265,7 +20265,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9804717455899937,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/care-services-use-case-1.plantuml": {
@@ -22236,13 +22236,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": true,
-      "t3Score": 0.9635408767358781,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "vadi2/MRI-Scheduling/input/images-source/workflow.plantuml": {
@@ -22300,9 +22300,9 @@
     "cases": 1699,
     "rendered": 1658,
     "t0": 1699,
-    "t1": 1692,
-    "t2": 1626,
-    "t3": 1193,
+    "t1": 1693,
+    "t2": 1643,
+    "t3": 1202,
     "t3Skipped": 0
   }
 }

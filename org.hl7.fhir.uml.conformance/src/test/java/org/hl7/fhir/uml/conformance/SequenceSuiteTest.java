@@ -88,12 +88,10 @@ class SequenceSuiteTest {
     SequenceSuite.renderCases(root, ours);
     SuiteRunner.Run run = SequenceSuite.compare("features-sequence", root, ours, OUT, false);
     assertSnapshots(root, ours);
-    // floors are the accepted result (case files, a file passes when all its images do), 99 case files; T0 and T1 stop short
-    // of 99 because the oracle draws some SEQ-04/06/11/25 probes as class, state or description diagrams (decision 0090);
-    // decision 1357 (rules 1 to 6 of 1351 / spec sequence 21) moved the probes to 95 / 94 / 87
-    assertTrue(total(run, "t0") >= 95, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 94, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 87, "T2 " + run.scorecard().totals());
+    // Round 12 (decision 1378): all 18 new case folders pass. The earlier 99 folders keep their floors of 95 / 94 / 87.
+    assertTrue(total(run, "t0") >= 113, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 112, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 105, "T2 " + run.scorecard().totals());
   }
 
   @Test
