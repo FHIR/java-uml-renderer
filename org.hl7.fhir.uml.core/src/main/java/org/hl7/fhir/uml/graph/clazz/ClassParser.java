@@ -151,7 +151,8 @@ public final class ClassParser {
       }
       return new ClassParseResult(ClassParseResult.Outcome.CLASS, Optional.of(d), List.of());
     } catch (Fail f) {
-      if (run.scaleLinkFirst && run.statements > 1 && (f.foreign || !run.classEvidence) && run.current != null) {
+      if (!f.limit && run.scaleLinkFirst && run.statements > 1 && (f.foreign || !run.classEvidence)
+          && run.current != null) {
         // "scale -3" first made this a class diagram (the link scale - 3): the first statement that is not class
         // syntax is the error, whatever family it belongs to (spec scale.md 11)
         String word = run.current.text().strip().split("\\s+")[0].toLowerCase(Locale.ROOT);
@@ -160,8 +161,8 @@ public final class ClassParser {
         return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
             List.of(run.current.report(Issue.Severity.ERROR, file, msg)));
       }
-      if (f.foreign || !run.classEvidence) {
-        // an error before anything shows this is a class diagram is not ours to report
+      if (!f.limit && (f.foreign || !run.classEvidence)) {
+        // A size limit can be reached while indexing a package before the first class declaration.
         return new ClassParseResult(ClassParseResult.Outcome.NOT_CLASS, Optional.empty(), List.of());
       }
       SourceLine at = f.at != null ? f.at : run.current;

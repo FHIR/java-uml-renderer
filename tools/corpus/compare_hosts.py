@@ -20,11 +20,11 @@ Font metrics modes. Each side is either a default run (`fontMetrics: jdk`: text 
 `target/conformance/built-in-font-metrics/`). Both sides must have the same mode; comparing a jdk run with a builtin
 run is unusable input (exit status 2).
 
-Digest evidence (decision 1410). Before any verdict, each side's digest manifests are checked against its
+Digest evidence (decisions 1410 and 1413). Before any verdict, each side's digest manifests are checked against its
 scorecards: one `digests-<suite>.json` per `scorecard-<suite>.json` (a merged file: the manifests together cover its
-cases exactly), each recording the same suite, the scorecards' host id and font metrics mode; every case of each
-scorecard has an entry and no other case does; every image a case with T0 pass names (`name`, `perImage`) has a
-digest and no other image does (a case without names: as many digests as `images`); a case with T0 fail only needs
+cases exactly), each recording the same suite, the scorecards' host id and font metrics mode. Each case belongs to
+one suite and has a manifest entry. Every image a case with T0 pass names (`name`, `perImage`) has a 64-hex-character
+SHA-256 digest and no other image does (a case without names: as many digests as `images`); a case with T0 fail only needs
 its entry. Built-in mode needs a host id in the scorecards. Missing or incomplete evidence is refused (exit status
 2, `VERDICT: REFUSED`), in both modes, and so is a comparison of zero images. A verdict names the number of images
 compared.
@@ -39,7 +39,9 @@ images whose bytes differ. The last line is the verdict, by mode:
                     are expected (their fonts differ) and reported, not failed.
   builtin  VERDICT: FAIL when T0/T1 differ, the scored cases differ, or any image differs in bytes or exists on one
                     side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
-                    hosts is the WP-7.4 cross-host gate: built-in-mode output byte-identical across hosts.
+                    hosts is the WP-7.4 cross-host gate and requires all ten suites on both sides:
+                    corpus, corpus-activity, corpus-class, corpus-data, corpus-description, corpus-errors,
+                    corpus-object, corpus-oldactivity, corpus-state and corpus-tree.
 
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
@@ -47,9 +49,20 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
-TIERS = ("t0", "t1", "t2", "t3")
+# The sequence suite writes "corpus". Keep this list in step with the corpus runners and decisions 1397/1410.
+GATE_SUITES = frozenset({
+    "corpus", "corpus-activity", "corpus-class", "corpus-data", "corpus-description", "corpus-errors",
+    "corpus-object", "corpus-oldactivity", "corpus-state", "corpus-tree",
+})
+SHA256_HEX = re.compile(r"[0-9a-fA-F]{64}")
+
+
+def scorecard_host(card):
+    host = (card.get("oracle") or {}).get("host")
+    return host if isinstance(host, dict) else {}
 
 
 class Side:
@@ -69,14 +82,15 @@ class Side:
             self.digests = {}
             for doc in manifests.values():
                 for key, per in (doc.get("images") or {}).items():
-                    self.digests.setdefault(key, {}).update(per if isinstance(per, dict) else {})
+                    self.digests.setdefault(key, {}).update(
+                        {name: digest.lower() if isinstance(digest, str) else digest for name, digest in per.items()}
+                        if isinstance(per, dict) else {})
         else:
             self.digests = None
 
     @property
     def host(self):
-        h = self.oracle.get("host")
-        return h if isinstance(h, dict) else {}
+        return scorecard_host(next(iter(self.cards.values())))
 
     @property
     def digest_host(self):
@@ -89,12 +103,10 @@ class Side:
 
     @property
     def mode(self):
-        """The font metrics mode: from the scorecards' host block and the digest manifests; `jdk` when neither
-        records one (a scorecard before decision 1397). Several modes are joined with commas (unusable input)."""
+        """The modes from all scorecards and digest manifests. A legacy scorecard defaults to `jdk`."""
         modes = {doc.get("fontMetrics") or "jdk" for doc in (self.manifests or {}).values()}
-        if self.host.get("fontMetrics"):
-            modes.add(self.host["fontMetrics"])
-        return ",".join(sorted(modes)) if modes else "jdk"
+        modes.update(scorecard_host(card).get("fontMetrics") or "jdk" for card in self.cards.values())
+        return ",".join(sorted(modes))
 
 
 def read_json(path):
@@ -146,7 +158,7 @@ def coverage_problems(key, record, digests):
     if not isinstance(digests, dict):
         return ["%s: the digest entry is not an object" % key]
     out = ["%s#%s: no SHA-256 digest" % (key, name) for name, v in sorted(digests.items())
-           if not isinstance(v, str) or not v]
+           if not isinstance(v, str) or not SHA256_HEX.fullmatch(v)]
     want = expected_images(record)
     if want is None:
         return out
@@ -161,14 +173,28 @@ def coverage_problems(key, record, digests):
     return out
 
 
-def evidence_problems(side):
+def evidence_problems(side, require_gate_suites):
     """Why a side's digest manifests are no complete evidence for its scorecards (decision 1410); empty when they
     are."""
     out = []
-    ids = {(card.get("oracle") or {}).get("host", {}).get("id") if isinstance(
-        (card.get("oracle") or {}).get("host"), dict) else None for card in side.cards.values()}
+    owners = {}
+    ids = set()
+    for suite, card in side.cards.items():
+        host = scorecard_host(card)
+        ids.add(host.get("id"))
+        if host.get("id") and not host.get("fontMetrics"):
+            out.append("scorecard-%s.json records no font metrics mode" % suite)
+        for key in card.get("cases", {}):
+            if key in owners:
+                out.append("%s: in scorecard-%s.json and scorecard-%s.json" % (key, owners[key], suite))
+            owners[key] = suite
     if len(ids) > 1:
         out.append("the scorecards record several host ids: %s" % ", ".join(sorted(map(str, ids))))
+    if require_gate_suites:
+        suites = side.manifests if side.merged else side.cards
+        missing = GATE_SUITES - suites.keys()
+        if missing:
+            out.append("WP-7.4 cross-host gate: missing suites: %s" % ", ".join(sorted(missing)))
     if not side.manifests:
         hint = " (name their directory with --digests-a / --digests-b)" if side.merged else ""
         return out + ["no digests-corpus*.json%s" % hint]
@@ -352,7 +378,12 @@ def compare(a, b, limit=40):
         compared, differing, img_a, img_b = raw
         if (same_host or builtin) and (differing or img_a or img_b):
             why = "the same host" if same_host else "font metrics builtin"
-            reasons.append("%d images differ in bytes under %s" % (len(differing) + len(img_a) + len(img_b), why))
+            reason = "%d images differ in bytes under %s" % (len(differing) + len(img_a) + len(img_b), why)
+            java_a, java_b = a.host.get("javaVersion"), b.host.get("javaVersion")
+            if not builtin and java_a and java_b and java_a != java_b:
+                reason += ". JDK versions differ (A %s, B %s), which may explain the byte differences" % (
+                    java_a, java_b)
+            reasons.append(reason)
     t2_ours = sum(1 for v in t2_cause.values() if v is False)
     t2_oracle = sum(1 for v in t2_cause.values() if v is True)
     report = {
@@ -406,16 +437,17 @@ def main(argv=None):
         print("compare_hosts: %s" % e, file=sys.stderr)
         return 2
     if a.mode != b.mode or "," in a.mode:
-        print("compare_hosts: the font metrics modes differ (A %s, B %s): compare a default run "
+        print("VERDICT: REFUSED — the font metrics modes differ (A %s, B %s): compare a default run "
               "(target/conformance/) with a default run, and a built-in run (target/conformance/built-in-font-metrics/) "
               "with a built-in run" % (a.mode, b.mode), file=sys.stderr)
         return 2
-    problems = {"a": evidence_problems(a), "b": evidence_problems(b)}
+    require_gate_suites = a.mode == "builtin" and a.host_id != b.host_id
+    problems = {"a": evidence_problems(a, require_gate_suites), "b": evidence_problems(b, require_gate_suites)}
     if problems["a"] or problems["b"]:
         for side, label in (("a", "A"), ("b", "B")):
             show("evidence problems on %s (%s)" % (label, (a if side == "a" else b).label), problems[side],
                  args.list)
-        print("VERDICT: REFUSED — incomplete or mismatched digest evidence (%d problems on A, %d on B): every "
+        print("VERDICT: REFUSED — incomplete or mismatched corpus evidence (%d problems on A, %d on B): every "
               "rendered image of every scored case needs a digest from the same suite, host and font metrics mode" % (
                   len(problems["a"]), len(problems["b"])))
         status, report = 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}

@@ -59,6 +59,23 @@ class ClassIndexBound1411Test {
     assertPartsBounded("object");
   }
 
+  @Test
+  void anOversizedPackageReportsThePartsLimitBeforeAClassDeclaration() {
+    String pkg = "package \"" + parts(101) + "\" {\nclass C\n}\n";
+    RenderResult ok = render(pkg, Limits.defaults());
+    assertEquals(List.of(), ok.issues());
+    assertEquals(1, ok.images().size());
+
+    Limits lim = Limits.defaults().withMaxExpandedChars(800);
+    for (String prefix : List.of("", "class First\n", "scale -3\n")) {
+      RenderResult r = render(prefix + pkg, lim);
+      assertTrue(r.images().isEmpty(), "an image came back");
+      int packageLine = prefix.isEmpty() ? 2 : 3;
+      assertEquals(List.of(Issue.error("f.puml", packageLine,
+          "The names in the diagram have more than 100 dot-separated parts")), r.issues(), prefix);
+    }
+  }
+
   private static void assertPartsBounded(String keyword) {
     Limits lim = Limits.defaults().withMaxExpandedChars(800);
     String first = "set separator none\n" + keyword + " \"" + parts(99) + "\"\n";
