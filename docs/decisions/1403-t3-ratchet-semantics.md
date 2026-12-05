@@ -4,6 +4,9 @@ Date 2026-12-05. Follow-up to [decision 1399](1399-t3-ratchet-and-background-fix
 
 ## T3 pass retention
 
+The band below was amended by [decision 1404](1404-t3-ratchet-parity-and-drift-band.md)
+and its rationale by [decision 1408](1408-t3-raster-normalisation-and-threshold-binding.md).
+
 On comparable hosts a raw pass at or above 0.90 retains a baseline pass. A lower
 score retains it only if the score reaches the greater of 0.899 and the stored
 baseline score minus 0.001. With an older pass that has no score, use 0.899.
