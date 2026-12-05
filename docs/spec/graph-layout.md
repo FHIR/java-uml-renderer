@@ -1283,6 +1283,10 @@ The crossing tie-break within a rank (O), notes in clusters (`ansforge/prescript
   the size-cap issue), and a long edge draws only on the budget less the columns still to be built. Siblings no longer depend on their order.
 - **Routing after the deadline (decision 1374 F3).** The routing loop polls the deadline; once it has passed, the remaining edges are straight
   lines between the centres of their ends, as in the grid fallback, and the layout is degraded.
+  A class or object diagram whose layout ran out of time is not drawn from that result: the renderer reports the budget error with no
+  image (decision [1394](../decisions/1394-class-layout-budget-error.md), errors.md 11); the other graph families keep the degraded drawing.
+- **Flat-arc levels after the deadline (decision 1394).** The nesting levels of the flat arcs of a rank (each arc compared with the shorter ones
+  before it) poll the deadline; once it has passed, the remaining arcs take level 1 and the layout is degraded.
 - **Reversed constraints and member offsets.** A constraint `tail -> head` of length `base + offset` (the offset being the member rank of the tail minus that of the head, 20.2)
   that the cycle-breaking search reverses keeps the members' distance: `head -> tail` of `base - offset`.
 - **Legacy activity (20.2).** A self arrow is no rank constraint; the rank model and the grid placement run inside the render's layout budget.

@@ -320,3 +320,11 @@ it returns, so it reports "layout budget exceeded" rather than an image finished
 class fallback takes runs within the block's one absolute deadline: the class parse polls it, every later step gets only the time left, and a
 fallback that passes the deadline, or has none left to start, ends with "The layout time budget was exceeded" (with the activity's parse errors
 when it did not start).
+
+A class or object diagram drawn **directly** that exceeds its layout budget fails the same way (owner decision
+[1392](../decisions/1392-owner-answers-after-m5-round-3.md) item 3, decision [1394](../decisions/1394-class-layout-budget-error.md)):
+the result is one error, "The layout time budget was exceeded", at the block's `@start` line, and no image; no simplified
+drawing is produced and the drawing's own warnings are not reported. The deadline is read after the layout and again once
+the image is written. A layout that degrades **within** the budget (the vertex size cap, the 1.5 s slice of the
+positioning, a step that failed) is still drawn and carries the warning "a step of the layout reached its limit; a simpler
+layout was used". The budget error has no oracle counterpart (the oracle has no budget), so there is no feature case.

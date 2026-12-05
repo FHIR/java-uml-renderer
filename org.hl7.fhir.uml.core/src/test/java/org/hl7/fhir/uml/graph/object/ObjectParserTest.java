@@ -249,4 +249,36 @@ class ObjectParserTest {
     RenderResult t = r.render(RenderRequest.of("@startuml\n!theme plain\nobject o\n@enduml\n").sourceName("t.puml"));
     assertTrue(t.images().get(0).svg().contains("stroke:#000;stroke-width:1;"), t.images().get(0).svg());
   }
+  // ------------------------------------------------------------------------------------------- decision 1394: lookups
+
+  /**
+   * Every link names a new node, which the parser looked for by a scan of every node and every package (quadratic
+   * before decision 1394). The tail indexes make each lookup constant time.
+   */
+  @Test
+  void manyNewNamesAreResolvedInLinearTime() {
+    List<SourceLine> ls = new ArrayList<>();
+    ls.add(new SourceLine("object A", "d.puml", 1));
+    for (int i = 0; i < 20_000; i++) {
+      ls.add(new SourceLine("package q.P" + i + " {", "d.puml", ls.size() + 1));
+      ls.add(new SourceLine("}", "d.puml", ls.size() + 1));
+    }
+    for (int i = 0; i < 40_000; i++) {
+      ls.add(new SourceLine("A --> B" + i, "d.puml", ls.size() + 1));
+    }
+    long t0 = System.nanoTime();
+    ObjectParseResult r = ObjectParser.parse(ls, "d.puml", Map.of(), Limits.defaults().withMaxElements(1_000_000));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertEquals(ObjectParseResult.Outcome.OBJECT, r.outcome(), r.issues().toString());
+    assertEquals(40_001, r.diagram().orElseThrow().nodes().size());
+    assertTrue(ms < 3_000, "took " + ms + " ms");
+  }
+
+  /** A short name resolves to the first node, in declaration order, whose id ends with it. */
+  @Test
+  void aShortNameResolvesToTheFirstDeclaredMatch() {
+    ObjectDiagram d = ok("object a.X", "object b.X", "object c.b.X", "Y --> X", "Z --> b.X");
+    assertEquals("a.X", d.relations().get(0).relation().right());
+    assertEquals("b.X", d.relations().get(1).relation().right());
+  }
 }
