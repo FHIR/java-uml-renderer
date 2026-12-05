@@ -20,6 +20,15 @@ Font metrics modes. Each side is either a default run (`fontMetrics: jdk`: text 
 `target/conformance/built-in-font-metrics/`). Both sides must have the same mode; comparing a jdk run with a builtin
 run is unusable input (exit status 2).
 
+Digest evidence (decision 1410). Before any verdict, each side's digest manifests are checked against its
+scorecards: one `digests-<suite>.json` per `scorecard-<suite>.json` (a merged file: the manifests together cover its
+cases exactly), each recording the same suite, the scorecards' host id and font metrics mode; every case of each
+scorecard has an entry and no other case does; every image a case with T0 pass names (`name`, `perImage`) has a
+digest and no other image does (a case without names: as many digests as `images`); a case with T0 fail only needs
+its entry. Built-in mode needs a host id in the scorecards. Missing or incomplete evidence is refused (exit status
+2, `VERDICT: REFUSED`), in both modes, and so is a comparison of zero images. A verdict names the number of images
+compared.
+
 Reported: the two hosts and the mode; cases scored on one side only; T0/T1 differences per case and per named image
 (there must be none); T2 and T3 pass differences per file, each T2 one marked by whether our SVGs of that file are
 byte-identical on both hosts (then the difference comes from the oracle's output, else from our measurement); and the
@@ -28,11 +37,11 @@ images whose bytes differ. The last line is the verdict, by mode:
   jdk      VERDICT: FAIL when T0/T1 differ, the scored cases differ, or two runs on the same host id differ in bytes
                     (the output must be deterministic); VERDICT: PASS otherwise. Byte differences between two hosts
                     are expected (their fonts differ) and reported, not failed.
-  builtin  VERDICT: FAIL when T0/T1 differ, the scored cases differ, a side has no digests, or any image differs in
-                    bytes or exists on one side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
+  builtin  VERDICT: FAIL when T0/T1 differ, the scored cases differ, or any image differs in bytes or exists on one
+                    side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
                     hosts is the WP-7.4 cross-host gate: built-in-mode output byte-identical across hosts.
 
-Exit status 0 for PASS, 1 for FAIL, 2 for unusable input. Standard library only; never runs the oracle.
+Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
 import argparse
 import glob
@@ -44,15 +53,25 @@ TIERS = ("t0", "t1", "t2", "t3")
 
 
 class Side:
-    """One host's results: cases, host block, T3 raster host, digests (or None) and the font metrics mode."""
+    """One host's results: the scorecards by suite, their cases, host block and T3 raster host, the digest
+    manifests by suite (or none) and the font metrics mode."""
 
-    def __init__(self, label, cases, oracle, digests, modes, digest_host):
+    def __init__(self, label, cards, manifests, merged):
         self.label = label
-        self.cases = cases
-        self.oracle = oracle or {}
-        self.digests = digests
-        self.modes = modes
-        self.digest_host = digest_host
+        self.cards = cards
+        self.merged = merged
+        self.cases = {}
+        for card in cards.values():
+            self.cases.update(card.get("cases", {}))
+        self.oracle = next(iter(cards.values())).get("oracle", {}) or {}
+        self.manifests = manifests
+        if manifests:
+            self.digests = {}
+            for doc in manifests.values():
+                for key, per in (doc.get("images") or {}).items():
+                    self.digests.setdefault(key, {}).update(per if isinstance(per, dict) else {})
+        else:
+            self.digests = None
 
     @property
     def host(self):
@@ -60,14 +79,19 @@ class Side:
         return h if isinstance(h, dict) else {}
 
     @property
+    def digest_host(self):
+        ids = sorted({doc.get("hostId") for doc in (self.manifests or {}).values() if doc.get("hostId")})
+        return ",".join(ids) or None
+
+    @property
     def host_id(self):
         return self.host.get("id") or self.digest_host
 
     @property
     def mode(self):
-        """The font metrics mode: from the digest manifests and the scorecards' host block; `jdk` when neither
+        """The font metrics mode: from the scorecards' host block and the digest manifests; `jdk` when neither
         records one (a scorecard before decision 1397). Several modes are joined with commas (unusable input)."""
-        modes = set(self.modes)
+        modes = {doc.get("fontMetrics") or "jdk" for doc in (self.manifests or {}).values()}
         if self.host.get("fontMetrics"):
             modes.add(self.host["fontMetrics"])
         return ",".join(sorted(modes)) if modes else "jdk"
@@ -78,22 +102,14 @@ def read_json(path):
         return json.load(fh)
 
 
-def load_digests(directory):
-    """(images {case: {image: sha256}}, fontMetrics modes, host id) of the digest manifests in a directory, or
-    (None, set(), None) when it holds none."""
-    files = sorted(glob.glob(os.path.join(directory, "digests-corpus*.json")))
-    if not files:
-        return None, set(), None
-    images, modes, host = {}, set(), None
-    for f in files:
-        doc = read_json(f)
-        if doc.get("algorithm", "sha256") != "sha256":
-            raise ValueError("%s: unknown digest algorithm %r" % (f, doc.get("algorithm")))
-        modes.add(doc.get("fontMetrics") or "jdk")
-        host = host or doc.get("hostId")
-        for key, per in doc.get("images", {}).items():
-            images.setdefault(key, {}).update(per)
-    return images, modes, host
+def suite_of(path, prefix):
+    return os.path.basename(path)[len(prefix):-len(".json")]
+
+
+def load_manifests(directory):
+    """{suite: manifest} of the `digests-<suite>.json` files in a directory (empty when it holds none)."""
+    return {suite_of(f, "digests-"): read_json(f)
+            for f in sorted(glob.glob(os.path.join(directory, "digests-corpus*.json")))}
 
 
 def load_side(path, digests_dir=None):
@@ -102,19 +118,100 @@ def load_side(path, digests_dir=None):
         files = sorted(glob.glob(os.path.join(path, "scorecard-corpus*.json")))
         if not files:
             raise ValueError("%s holds no scorecard-corpus*.json" % path)
-        cases, oracle = {}, None
-        for f in files:
-            card = read_json(f)
-            oracle = oracle or card.get("oracle", {})
-            cases.update(card.get("cases", {}))
-        digests, modes, dhost = load_digests(digests_dir or path)
-    elif os.path.isfile(path):
+        cards = {suite_of(f, "scorecard-"): read_json(f) for f in files}
+        return Side(path, cards, load_manifests(digests_dir or path), False)
+    if os.path.isfile(path):
         card = read_json(path)
-        cases, oracle = card.get("cases", {}), card.get("oracle", {})
-        digests, modes, dhost = load_digests(digests_dir) if digests_dir else (None, set(), None)
+        return Side(path, {card.get("suite") or "merged": card}, load_manifests(digests_dir) if digests_dir else {},
+                    True)
+    raise ValueError("no such file or directory: %s" % path)
+
+
+def expected_images(record):
+    """The image names a case record's digests must cover exactly, or the number of digests when it names none;
+    None when its digests are not checked (T0 fail: our images were not paired with the oracle's)."""
+    if record.get("t0") is not True:
+        return None
+    names = {i.get("name") for i in record.get("perImage") or () if isinstance(i, dict) and i.get("name")}
+    if not names and record.get("name"):
+        names = {record["name"]}
+    if names:
+        return names
+    count = record.get("images")
+    return count if isinstance(count, int) and not isinstance(count, bool) else "unknown"
+
+
+def coverage_problems(key, record, digests):
+    """The digest coverage problems of one case."""
+    if not isinstance(digests, dict):
+        return ["%s: the digest entry is not an object" % key]
+    out = ["%s#%s: no SHA-256 digest" % (key, name) for name, v in sorted(digests.items())
+           if not isinstance(v, str) or not v]
+    want = expected_images(record)
+    if want is None:
+        return out
+    if want == "unknown":
+        return out + ["%s: the scorecard records no image inventory (`images`, `name` or `perImage`)" % key]
+    if isinstance(want, int):
+        if len(digests) != want:
+            out.append("%s: %d digests for %d images" % (key, len(digests), want))
+        return out
+    out += ["%s#%s: rendered image without a digest" % (key, n) for n in sorted(want - digests.keys())]
+    out += ["%s#%s: digest of an image the scorecard does not name" % (key, n) for n in sorted(digests.keys() - want)]
+    return out
+
+
+def evidence_problems(side):
+    """Why a side's digest manifests are no complete evidence for its scorecards (decision 1410); empty when they
+    are."""
+    out = []
+    ids = {(card.get("oracle") or {}).get("host", {}).get("id") if isinstance(
+        (card.get("oracle") or {}).get("host"), dict) else None for card in side.cards.values()}
+    if len(ids) > 1:
+        out.append("the scorecards record several host ids: %s" % ", ".join(sorted(map(str, ids))))
+    if not side.manifests:
+        hint = " (name their directory with --digests-a / --digests-b)" if side.merged else ""
+        return out + ["no digests-corpus*.json%s" % hint]
+    hid = side.host.get("id")
+    mode = side.host.get("fontMetrics") or "jdk"
+    if not hid and mode == "builtin":
+        out.append("the scorecards record no host id: built-in evidence must name its host")
+    if not hid and len({doc.get("hostId") for doc in side.manifests.values()}) > 1:
+        out.append("the digest manifests come from several hosts")
+    for suite, doc in sorted(side.manifests.items()):
+        name = "digests-%s.json" % suite
+        if doc.get("algorithm", "sha256") != "sha256":
+            out.append("%s: unknown digest algorithm %r" % (name, doc.get("algorithm")))
+        if doc.get("suite") != suite:
+            out.append("%s records suite %r" % (name, doc.get("suite")))
+        if (doc.get("fontMetrics") or "jdk") != mode:
+            out.append("%s records font metrics %s, the scorecards %s" % (name, doc.get("fontMetrics") or "jdk", mode))
+        if hid and doc.get("hostId") != hid:
+            out.append("%s records host %s, the scorecards %s" % (name, doc.get("hostId"), hid))
+        if not isinstance(doc.get("images"), dict):
+            out.append("%s has no images object" % name)
+    if side.merged:
+        owner = {}
+        for suite, doc in sorted(side.manifests.items()):
+            for key in doc.get("images") or {}:
+                if key in owner:
+                    out.append("%s: in digests-%s.json and digests-%s.json" % (key, owner[key], suite))
+                owner[key] = suite
+        pairs = [(side.cases, side.digests or {})]
     else:
-        raise ValueError("no such file or directory: %s" % path)
-    return Side(path, cases, oracle, digests, modes, dhost)
+        for suite in sorted(side.cards.keys() - side.manifests.keys()):
+            out.append("scorecard-%s.json has no digests-%s.json" % (suite, suite))
+        for suite in sorted(side.manifests.keys() - side.cards.keys()):
+            out.append("digests-%s.json has no scorecard-%s.json" % (suite, suite))
+        pairs = [(side.cards[s].get("cases", {}), side.manifests[s].get("images") or {})
+                 for s in sorted(side.cards.keys() & side.manifests.keys())
+                 if isinstance(side.manifests[s].get("images"), dict)]
+    for cases, images in pairs:
+        out += ["%s: scored, no digest entry" % k for k in sorted(cases.keys() - images.keys())]
+        out += ["%s: digest entry, not scored" % k for k in sorted(images.keys() - cases.keys())]
+        for key in sorted(cases.keys() & images.keys()):
+            out += coverage_problems(key, cases[key], images[key])
+    return out
 
 
 def passes(record, tier):
@@ -194,7 +291,8 @@ def describe_host(side):
 
 
 def compare(a, b, limit=40):
-    """Prints the report; returns (passed, report dict)."""
+    """Prints the report; returns (exit status, report dict): 0 PASS, 1 FAIL, 2 REFUSED (no image compared). The
+    digest evidence of both sides was checked first (evidence_problems)."""
     mode = a.mode
     builtin = mode == "builtin"
     print("A: %s" % a.label)
@@ -250,8 +348,6 @@ def compare(a, b, limit=40):
         reasons.append("%d T0/T1 differences" % len(t01))
     if only_a or only_b:
         reasons.append("%d cases scored on one side only" % (len(only_a) + len(only_b)))
-    if raw is None and builtin:
-        reasons.append("bytes not compared: built-in font metrics need digests-corpus*.json on both sides")
     if raw is not None:
         compared, differing, img_a, img_b = raw
         if (same_host or builtin) and (differing or img_a or img_b):
@@ -271,22 +367,27 @@ def compare(a, b, limit=40):
                                            "onlyA": [list(d) for d in raw[2]], "onlyB": [list(d) for d in raw[3]]},
         "failures": reasons,
     }
+    compared = 0 if raw is None else raw[0]
+    report["imagesCompared"] = compared
+    if compared == 0:
+        # complete evidence of nothing is no evidence: never a gate (decision 1410)
+        report["refused"] = ["0 images compared"]
+        print("VERDICT: REFUSED — 0 images compared: no byte evidence for a verdict")
+        return 2, report
     if reasons:
-        print("VERDICT: FAIL — " + "; ".join(reasons))
-        return False, report
-    if raw is None:
-        tail = "bytes not compared"
-    elif builtin:
-        tail = "font metrics builtin: all %d images byte-identical%s" % (
-            raw[0], "" if same_host else " across hosts (WP-7.4 cross-host gate met)")
+        print("VERDICT: FAIL — %d images compared; %s" % (compared, "; ".join(reasons)))
+        return 1, report
+    if builtin:
+        tail = "font metrics builtin: all %d images compared are byte-identical%s" % (
+            compared, "" if same_host else " across hosts (WP-7.4 cross-host gate met)")
     else:
-        tail = "%d of %d images differ in bytes%s" % (
-            len(raw[1]), raw[0], " (expected with jdk font metrics on two font environments)"
+        tail = "%d images compared, %d differ in bytes%s" % (
+            compared, len(raw[1]), " (expected with jdk font metrics on two font environments)"
             if raw[1] and not same_host else "")
     print("VERDICT: PASS — T0/T1 identical on %d cases; T2 differs in %d files (%d where our SVGs differ, %d where "
           "they are identical), T3 in %d files; %s" % (
               report["casesBoth"], len(t2), t2_ours, t2_oracle, len(t3), tail))
-    return True, report
+    return 0, report
 
 
 def main(argv=None):
@@ -309,11 +410,21 @@ def main(argv=None):
               "(target/conformance/) with a default run, and a built-in run (target/conformance/built-in-font-metrics/) "
               "with a built-in run" % (a.mode, b.mode), file=sys.stderr)
         return 2
-    ok, report = compare(a, b, args.list)
+    problems = {"a": evidence_problems(a), "b": evidence_problems(b)}
+    if problems["a"] or problems["b"]:
+        for side, label in (("a", "A"), ("b", "B")):
+            show("evidence problems on %s (%s)" % (label, (a if side == "a" else b).label), problems[side],
+                 args.list)
+        print("VERDICT: REFUSED — incomplete or mismatched digest evidence (%d problems on A, %d on B): every "
+              "rendered image of every scored case needs a digest from the same suite, host and font metrics mode" % (
+                  len(problems["a"]), len(problems["b"])))
+        status, report = 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}
+    else:
+        status, report = compare(a, b, args.list)
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(report, fh, indent=2, sort_keys=True)
-    return 0 if ok else 1
+    return status
 
 
 if __name__ == "__main__":
