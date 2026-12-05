@@ -130,7 +130,9 @@ input. Spec: [graph-layout.md](../spec/graph-layout.md) 21.
   of large but well-formed inputs into errors without an owner decision.
 - **Budget measured from the scene's start.** As before (decision 1345), the scene's deadline is the block's remaining budget
   counted from when the scene starts; the direct path's parse time is not charged to it (the fallback counts from the block's
-  start). With the linear parse this is milliseconds on any input the element limit admits.
+  start). With the linear parse this is milliseconds on any input the element limit admits. *Superseded by decision
+  [1400](1400-class-budget-review-fixes.md): both paths now end at the block's one absolute deadline, and a failure after it is
+  the budget error.*
 - **Parse warnings kept.** On the direct path the parser's warnings stay with the budget error, as with every other render error
   of that path; the fallback drops them because its parse is a second reading of a block another parser rejected.
 

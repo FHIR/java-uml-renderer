@@ -323,8 +323,19 @@ when it did not start).
 
 A class or object diagram drawn **directly** that exceeds its layout budget fails the same way (owner decision
 [1392](../decisions/1392-owner-answers-after-m5-round-3.md) item 3, decision [1394](../decisions/1394-class-layout-budget-error.md)):
-the result is one error, "The layout time budget was exceeded", at the block's `@start` line, and no image; no simplified
-drawing is produced and the drawing's own warnings are not reported. The deadline is read after the layout and again once
-the image is written. A layout that degrades **within** the budget (the vertex size cap, the 1.5 s slice of the
+the renderer's result is one error, "The layout time budget was exceeded", at the block's `@start` line, and no image; no
+simplified drawing is produced and the drawing's own warnings are not reported. Issues reported before the renderer runs stay
+alongside it on both paths: the preprocessor's (an unknown `!pragma`, say) and, on the direct path, those of the parse and of
+the family probes before it (decision [1400](../decisions/1400-class-budget-review-fixes.md)). Both paths end at the
+block's one absolute deadline, counted from the start of the source as for every block, so the time spent before the
+renderer starts counts against it. The deadline is read after the layout and again before the renderer returns anything
+(after the title, legend and SVG writer), and a failure once it has passed (a text measurer that gives up, say) is the
+budget error, not an internal error. A layout that degrades **within** the budget (the vertex size cap, the 1.5 s slice of the
 positioning, a step that failed) is still drawn and carries the warning "a step of the layout reached its limit; a simpler
 layout was used". The budget error has no oracle counterpart (the oracle has no budget), so there is no feature case.
+
+The ids of a class or object diagram count against the expanded text limit (`Limits.maxExpandedChars`, 4 Mi characters by
+default; decision [1400](../decisions/1400-class-budget-review-fixes.md)): every id holds the ids of its packages, so a long
+package name with many elements in it would otherwise make the ids grow with the square of the text. The element whose id
+passes the limit is an error at its line, "The names in the diagram add up to more than 4194304 characters", and the block has
+no image. No corpus file comes near it.
