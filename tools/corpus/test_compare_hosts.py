@@ -22,7 +22,7 @@ import compare_hosts as c  # noqa: E402
 def case(t0=True, t1=True, t2=True, t3=True, name="A.svg", **extra):
     """A single-image case record as a corpus scorecard stores it (`images` and `name` are its image inventory)."""
     return dict({"rendered": True, "family": "RULE", "diagramType": "SEQUENCE", "images": 1, "name": name, "t0": t0,
-                 "t1": t1, "t2": t2, "t3": t3}, **extra)
+                 "t1": t0 and t1, "t2": t0 and t2, "t3": t0 and t3}, **extra)
 
 
 def multi(*names):
@@ -107,7 +107,7 @@ class Hosts(unittest.TestCase):
         self.assertIn("r/a.puml: T1 A pass, B fail", out)
         self.assertIn("r/a.puml#y.svg: T1 A pass, B fail", out)
         self.assertIn("r/b.puml: T0 A pass, B fail", out)
-        self.assertIn("VERDICT: FAIL - 3 images compared; 3 T0/T1 differences", out)
+        self.assertIn("VERDICT: FAIL - 3 images compared; 4 T0/T1 differences", out)
 
     def test_a_case_on_one_side_only_fails(self):
         a = self.side("mac", "m-a-000000000001", {"r/a.puml": case(), "r/b.puml": case()},
@@ -266,8 +266,8 @@ class Hosts(unittest.TestCase):
         code, out, err = self.run_main(merged, b, "--digests-a", a)
         self.assertEqual(0, code, out + err)
         self.assertIn("WP-7.4 cross-host gate met", out)
-        self.rewrite_json(b, "scorecard-corpus-tree.json",
-                          cases={"r/09.puml": case(rendered=False, images=0, name=None)})
+        self.rewrite_json(b, "scorecard-corpus-tree.json", cases={"r/09.puml": case()})
+        self.rewrite_json(b, "digests-corpus-tree.json", images={"r/09.puml": {"A.svg": sha(1)}})
         code, out, err = self.run_main(merged, b, "--digests-a", a)
         self.assertEqual(1, code, out + err)
         self.assertIn("r/09.puml: T0 A fail, B pass", out)
@@ -304,18 +304,18 @@ class Hosts(unittest.TestCase):
                 self.rewrite_json(a, "scorecard-corpus-tree.json", suite=declared)
                 self.assertRefused(*self.run_main(a, b), "scorecard-corpus-tree.json records suite %r" % declared)
 
-    def expected_metadata(self, path, count, source, *, applied=False):
-        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest() if os.path.isfile(path) else None
+    def expected_metadata(self, path, count, source, *, applied=False, read=True):
+        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest() if read and os.path.isfile(path) else None
         return {"path": os.path.abspath(path), "sha256": digest, "count": count, "source": source, "applied": applied}
 
     def test_a_reduced_override_is_disclosed_on_pass_and_fail(self):
         cases, digests = gate_results()
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
         b = self.side("linux", "linux-id", cases, digests, mode="builtin")
-        Path(self.expected_cases).write_text(json.dumps({"cases": {**cases, "omitted.puml": {}}}), encoding="utf-8")
+        Path(self.expected_cases).write_text(json.dumps({"cases": {**cases, "omitted.puml": case()}}), encoding="utf-8")
         self.assertRefused(*self.run_main(a, b), "missing 1 expected cases")
         override = Path(self.tmp.name, "override.json")
-        override.write_text(json.dumps({"cases": {"r/00.puml": {}}}), encoding="utf-8")
+        override.write_text(json.dumps({"cases": {"r/00.puml": case()}}), encoding="utf-8")
         report = Path(self.tmp.name, "report.json")
         for status in (0, 1):
             with self.subTest(status=status):
@@ -341,7 +341,7 @@ class Hosts(unittest.TestCase):
                 code, out, err = self.run_main(a, b, "--expected-cases", self.expected_cases, "--json", str(report))
                 self.assertEqual(0, code, out + err)
                 self.assertNotIn("override", out.splitlines()[-1])
-                self.assertEqual(self.expected_metadata(self.expected_cases, 10, "override"),
+                self.assertEqual(self.expected_metadata(self.expected_cases, None, "override", read=False),
                                  c.read_json(report)["expectedCases"])
 
     def test_missing_unreadable_and_empty_overrides_are_refused(self):
@@ -383,6 +383,49 @@ class Hosts(unittest.TestCase):
         for side in ("a", "b"):
             self.assertIn("missing 7 expected cases", doc["refused"][side][0])
             self.assertNotIn("r/omitted-05.puml", doc["refused"][side][0])
+
+    def test_the_cross_host_gate_refuses_changed_image_inventories_on_both_sides(self):
+        key = "r/00.puml"
+        cases, digests = gate_results()
+        expected = self.merged_scorecard({**cases, key: multi("A.svg", "B.svg")}, "reference",
+                                         filename="expected.json")
+        for label, record, images, problems in (
+                ("omitted", case(), {"A.svg": sha(1)}, ["B.svg: expected image missing"]),
+                ("renamed", multi("A.svg", "C.svg"), {"A.svg": sha(1), "C.svg": sha(2)},
+                 ["B.svg: expected image missing", "C.svg: image absent from expected inventory"]),
+                ("added", multi("A.svg", "B.svg", "C.svg"), {"A.svg": sha(1), "B.svg": sha(2), "C.svg": sha(3)},
+                 ["C.svg: image absent from expected inventory"])):
+            with self.subTest(label=label):
+                records = {**cases, key: record}
+                hashes = {**digests, key: images}
+                a = self.side(label + "-mac", "mac-id", records, hashes, mode="builtin")
+                b = self.side(label + "-linux", "linux-id", records, hashes, mode="builtin")
+                merged = self.merged_scorecard(records, "mac-id")
+                for inputs in ((a, b), (merged, b, "--digests-a", a)):
+                    self.assertRefused(*self.run_main(*inputs, "--expected-cases", expected),
+                                       *["corpus: %s#%s" % (key, problem) for problem in problems])
+                    with mock.patch.object(self, "expected_cases", expected):
+                        self.assertRefused(*self.run_main(*inputs),
+                                           *["corpus: %s#%s" % (key, problem) for problem in problems])
+
+    def test_gate_refuses_invalid_expected_inventory(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        expected = self.merged_scorecard({**cases, "r/00.puml": case(images=2)}, "reference",
+                                         filename="expected.json")
+        self.assertRefused(*self.run_main(a, b, "--expected-cases", expected),
+                           "could not load expected cases", "r/00.puml", "perImage must contain 2")
+
+    def test_the_cross_host_gate_accepts_an_image_inventory_after_a_baseline_t0_failure(self):
+        cases, digests = gate_results()
+        reference = {**cases, "r/00.puml": case(t0=False, images=0, name=None)}
+        expected = self.merged_scorecard(reference, "reference", filename="expected.json")
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        code, out, err = self.run_main(a, b, "--expected-cases", expected)
+        self.assertEqual(0, code, out + err)
+        self.assertIn("WP-7.4 cross-host gate met", out)
 
     def test_the_cross_host_gate_refuses_matching_counts_with_cases_in_different_suites(self):
         cases, digests = gate_results()
@@ -500,6 +543,7 @@ class Hosts(unittest.TestCase):
     def test_partial_manifests_are_refused(self):
         cases, full = gate_results()
         cases["r/00.puml"] = multi("x.svg", "y.svg")
+        Path(self.expected_cases).write_text(json.dumps({"cases": cases}), encoding="utf-8")
         full["r/00.puml"] = {"x.svg": sha(1), "y.svg": sha(2)}
         a = self.side("mac", "mac-id", cases, full, mode="builtin")
         partial = {**full, "r/00.puml": {"x.svg": sha(1)}, "r/02.puml": {"A.svg": ""}}
@@ -548,6 +592,38 @@ class Hosts(unittest.TestCase):
                 for result in (self.run_main(a, b), self.run_main(a, merged, "--digests-b", b)):
                     self.assertRefused(*result, "corpus: " + key, message)
 
+    def test_aggregate_tiers_must_agree_with_the_image_tiers(self):
+        key = "r/a.puml"
+        digests = {key: {"A.svg": sha(1), "B.svg": sha(2)}}
+        a = self.side("mac", "mac-id", {key: multi("A.svg", "B.svg")}, digests)
+        b = self.side("linux", "linux-id", {key: multi("A.svg", "B.svg")}, digests)
+        for tier in ("t1", "t2", "t3"):
+            for aggregate in (False, True):
+                with self.subTest(tier=tier, aggregate=aggregate):
+                    record = multi("A.svg", "B.svg")
+                    record[tier] = aggregate
+                    record["perImage"][1][tier] = not aggregate
+                    for side in (a, b):
+                        self.rewrite_json(side, "scorecard-corpus.json", cases={key: record})
+                    merged = self.merged_scorecard({key: record}, "mac-id", mode="jdk")
+                    for result in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
+                        self.assertRefused(*result, "corpus: %s: %s must agree with perImage" % (key, tier))
+
+    def test_image_free_tiers_match_t0_and_t0_failures_have_no_passing_tiers(self):
+        key = "r/a.puml"
+        cases = {key: case(), "r/b.puml": case()}
+        digests = {k: {"A.svg": sha(1)} for k in cases}
+        a = self.side("mac", "mac-id", cases, digests)
+        b = self.side("linux", "linux-id", cases, digests)
+        for record, phrase in (
+                (dict(case(t0=False), t1=True), "t1 must be false when T0 fails"),
+                (case(images=0, name=None, t3=False), "t3 must agree with T0 for a case with no images"),
+                (dict(multi("A.svg", "B.svg"), t0=False, t1=False, t2=False, t3=False),
+                 "perImage 'A.svg': t1 must be false when T0 fails")):
+            with self.subTest(record=record):
+                self.rewrite_json(a, "scorecard-corpus.json", cases={**cases, key: record})
+                self.assertRefused(*self.run_main(a, b), "corpus: " + key, phrase)
+
     def test_image_t3_differences_are_reported_when_both_cases_fail_t3(self):
         key = "r/a.puml"
         a_record = multi("A.svg", "B.svg")
@@ -573,11 +649,26 @@ class Hosts(unittest.TestCase):
         b = self.side("linux", "linux-id", cases, digests)
         self.assertRefused(*self.run_main(a, b), "corpus: r/b.puml: a case must have a name")
 
+    def test_a_case_without_images_cannot_record_a_name(self):
+        cases = {"r/a.puml": case(images=0), "r/b.puml": case()}
+        digests = {"r/a.puml": {}, "r/b.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "mac-id", cases, digests)
+        self.assertRefused(*self.run_main(a, a), "corpus: r/a.puml: a case must have a name")
+
+    def test_a_case_name_must_match_its_explicit_image_inventory(self):
+        for names in (("A.svg",), ("A.svg", "B.svg")):
+            with self.subTest(names=names):
+                cases = {"r/a.puml": dict(multi(*names), name="B.svg")}
+                digests = {"r/a.puml": {name: sha(1) for name in names}}
+                a = self.side("mac%d" % len(names), "mac-id", cases, digests)
+                self.assertRefused(*self.run_main(a, a), "corpus: r/a.puml: name must match the sole perImage name")
+
     def test_case_level_single_image_tiers_are_compared_to_explicit_per_image_tiers(self):
         key = "r/a.puml"
         digests = {key: {"A.svg": sha(1)}}
         a = self.side("mac", "mac-id", {key: case()}, digests)
         record = multi("A.svg")
+        record["t1"] = False
         record["perImage"][0]["t1"] = False
         b = self.side("linux", "linux-id", {key: record}, digests)
         code, out, err = self.run_main(a, b)
@@ -651,6 +742,7 @@ class Hosts(unittest.TestCase):
                 self.assertRefused(code, out, err, "VERDICT: REFUSED - 0 images compared")
 
         cases = dict.fromkeys(gate_results()[0], case(rendered=False, images=0, name=None))
+        Path(self.expected_cases).write_text(json.dumps({"cases": cases}), encoding="utf-8")
         a = self.side("mac", "mac-id", cases, {}, mode="builtin")
         b = self.side("linux", "linux-id", cases, {}, mode="builtin")
         self.assertRefused(*self.run_main(a, b), "VERDICT: REFUSED - 0 images compared")
@@ -749,6 +841,17 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         code, out, err = self.run_main(merged, lin, "--digests-a", part)
         self.assertRefused(code, out, err, "r/b.puml: scored, no digest entry")
 
+    def test_digest_overrides_require_a_merged_scorecard(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "mac-id", cases, digests)
+        b = self.side("linux", "linux-id", cases, digests)
+        cards_only = self.side("cards", "mac-id", cases)
+        self.assertRefused(*self.run_main(a, b, "--digests-a", a), "digest override requires a merged scorecard", a)
+        self.assertRefused(*self.run_main(a, b, "--digests-b", b), "digest override requires a merged scorecard", b)
+        self.assertRefused(*self.run_main(cards_only, b, "--digests-a", a),
+                           "digest override requires a merged scorecard", cards_only)
+
     def test_unusable_input(self):
         a = self.side("mac", "mac-id", {"r/a.puml": case()}, {"r/a.puml": {"A.svg": sha(1)}})
         report = os.path.join(self.tmp.name, "report.json")
@@ -768,24 +871,24 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual("REFUSED", doc["verdict"])
                 self.assertIn(phrase, doc["refused"][0])
                 self.assertEqual(0, doc["imagesCompared"])
-                self.assertEqual(self.expected_metadata(self.expected_cases, 10, "default-baseline"),
+                self.assertEqual(self.expected_metadata(self.expected_cases, None, "default-baseline", read=False),
                                  doc["expectedCases"])
 
     def test_deep_json_in_any_input_refuses_and_replaces_a_stale_report(self):
-        cases = {"r/a.puml": case()}
-        digests = {"r/a.puml": {"A.svg": sha(1)}}
-        side = self.side("mac", "mac-id", cases, digests)
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
         report = Path(self.tmp.name, "report.json")
         override = Path(self.expected_cases)
         for path, extra, message in (
-                (Path(side, "scorecard-corpus.json"), [], "could not load corpus evidence"),
-                (Path(side, "digests-corpus.json"), [], "could not load corpus evidence"),
+                (Path(a, "scorecard-corpus.json"), [], "could not load corpus evidence"),
+                (Path(a, "digests-corpus.json"), [], "could not load corpus evidence"),
                 (override, ["--expected-cases", str(override)], "could not load expected cases")):
             with self.subTest(path=path):
-                self.assertEqual(0, self.run_main(side, side, "--json", str(report), *extra)[0])
+                self.assertEqual(0, self.run_main(a, b, "--json", str(report), *extra)[0])
                 original = path.read_bytes()
                 path.write_text('{"cases":' + "[" * 200_000 + "0" + "]" * 200_000 + "}", encoding="utf-8")
-                cli = subprocess.run([sys.executable, c.__file__, side, side, "--json", str(report), *extra],
+                cli = subprocess.run([sys.executable, c.__file__, a, b, "--json", str(report), *extra],
                                      capture_output=True, text=True)
                 path.write_bytes(original)
                 self.assertRefused(cli.returncode, cli.stdout, cli.stderr, message, str(path))
@@ -794,26 +897,35 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual(0, doc["imagesCompared"])
                 self.assertIn(str(path), doc["refused"][0])
 
-    def test_deep_default_expected_cases_are_refused_even_outside_the_gate(self):
-        side = self.side("mac", "mac-id", {"r/a.puml": case()}, {"r/a.puml": {"A.svg": sha(1)}})
-        Path(self.expected_cases).write_text('{"cases":' + "[" * 200_000 + "0" + "]" * 200_000 + "}",
-                                             encoding="utf-8")
-        self.assertRefused(*self.run_main(side, side), "could not load expected cases", self.expected_cases)
+    def test_expected_cases_are_read_and_validated_only_at_the_cross_host_gate(self):
+        cases, digests = gate_results()
+        jdk_a = self.side("jdk-mac", "mac-id", cases, digests)
+        jdk_b = self.side("jdk-linux", "linux-id", cases, digests)
+        builtin_a = self.side("builtin-mac", "mac-id", cases, digests, mode="builtin")
+        builtin_b = self.side("builtin-linux", "linux-id", cases, digests, mode="builtin")
+        report = Path(self.tmp.name, "report.json")
+        for data, error in (
+                ('{"cases":' + "[" * 200_000 + "0" + "]" * 200_000 + "}", "could not load expected cases"),
+                ('{"cases": {"r/a.puml": {}, "r/a.puml": {}}}', "duplicate JSON key")):
+            Path(self.expected_cases).write_text(data, encoding="utf-8")
+            for extra, source in (([], "default-baseline"), (["--expected-cases", self.expected_cases], "override")):
+                for a, b in ((jdk_a, jdk_b), (builtin_a, builtin_a)):
+                    with self.subTest(error=error, source=source, a=a):
+                        code, out, err = self.run_main(a, b, "--json", str(report), *extra)
+                        self.assertEqual(0, code, out + err)
+                        self.assertEqual({"path": self.expected_cases, "source": source, "sha256": None,
+                                          "count": None, "applied": False}, c.read_json(report)["expectedCases"])
+                self.assertRefused(*self.run_main(builtin_a, builtin_b, *extra), error, self.expected_cases)
 
     def test_duplicate_json_keys_cannot_overwrite_corpus_evidence(self):
         key = "r/a.puml"
         side = self.side("mac", "mac-id", {key: case()}, {key: {"A.svg": sha(1)}})
-        for path, extra in ((Path(side, "scorecard-corpus.json"), []),
-                            (Path(side, "digests-corpus.json"), []),
-                            (Path(self.expected_cases), ["--expected-cases", self.expected_cases])):
+        for path in (Path(side, "scorecard-corpus.json"), Path(side, "digests-corpus.json")):
             with self.subTest(path=path):
                 original = path.read_text(encoding="utf-8")
-                if extra:
-                    data = '{"cases": {"r/a.puml": {}, "r/a.puml": {}}}'
-                else:
-                    data = original.replace('"' + key + '":', '"' + key + '": null, "' + key + '":')
+                data = original.replace('"' + key + '":', '"' + key + '": null, "' + key + '":')
                 path.write_text(data, encoding="utf-8")
-                self.assertRefused(*self.run_main(side, side, *extra), "duplicate JSON key %r" % key, str(path))
+                self.assertRefused(*self.run_main(side, side), "duplicate JSON key %r" % key, str(path))
                 path.write_text(original, encoding="utf-8")
 
     def test_legacy_skipped_t3_is_no_pass(self):
