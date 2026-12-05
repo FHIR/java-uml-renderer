@@ -907,10 +907,18 @@ final class LevelLayout {
     arcs.sort((s, t) -> s[3] - s[2] != t[3] - t[2] ? Integer.compare(s[3] - s[2], t[3] - t[2])
         : Integer.compare(s[0], t[0]));
     double[] topExtra = new double[ranks];
+    // the nesting levels compare each arc with the shorter ones before it (quadratic in the flat arcs of one rank): the
+    // loop polls the deadline, and once it has passed the remaining arcs take level 1 and the layout is degraded
+    // (decision 1394: 40,000 flat links took 31 s here with any budget)
+    boolean late = false;
     for (int i = 0; i < arcs.size(); i++) {
       int[] a = arcs.get(i);
       int level = 1;
-      for (int j = 0; j < i; j++) {
+      if (!late && deadline.expired()) {
+        late = true;
+        degraded = true;
+      }
+      for (int j = late ? i : 0; j < i; j++) {
         int[] b = arcs.get(j);
         if (b[1] == a[1] && b[4] == a[4] && b[2] >= a[2] && b[3] <= a[3]) {
           level = Math.max(level, b[5] + 1);

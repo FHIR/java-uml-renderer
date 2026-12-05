@@ -183,4 +183,24 @@ class ClassLayoutBudgetTest {
     assertEquals(1, r.images().size());
     assertEquals(List.of(Issue.error("f.puml", 4, BUDGET)), r.issues());
   }
+
+  /**
+   * 40,000 flat links from one class: with the parse linear the layout is reached, and the nesting levels of the flat arcs
+   * (quadratic, unpolled) took 31 s whatever the budget. They poll the deadline now, so the render stops near its budget.
+   */
+  @Test
+  void manyFlatLinksStopNearTheBudget() {
+    StringBuilder b = new StringBuilder("class A\n");
+    for (int i = 0; i < 40_000; i++) {
+      b.append("A -right-> B").append(i).append('\n');
+    }
+    // a budget the ranking fits in, so the deadline passes inside the flat-arc levels (a shorter one stops earlier)
+    Limits lim = budget(3_000).withMaxElements(1_000_000).withMaxSourceChars(8 << 20);
+    long t0 = System.nanoTime();
+    RenderResult r = render(b.toString(), lim, FIXED);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(r.images().isEmpty(), "an image came back");
+    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertTrue(ms < 12_000, "took " + ms + " ms");
+  }
 }
