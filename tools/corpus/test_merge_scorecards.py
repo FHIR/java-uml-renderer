@@ -386,5 +386,35 @@ class Decision1374Grammar(unittest.TestCase):
         self.assertEqual((True, False), (tiered["a/p.puml"]["t2"].partial, tiered["a/f.puml"]["t2"].partial))
 
 
+class Decision1374Ratchet(unittest.TestCase):
+    """Decision 1374 F7: the family ratchet compares images, not only row totals."""
+
+    def test_an_image_that_drops_inside_a_failing_file_is_caught(self):
+        base = {"x": mixed([("RULE", "SEQUENCE", True), ("RULE", "SEQUENCE", False)])}
+        new = {"x": mixed([("RULE", "SEQUENCE", False), ("RULE", "SEQUENCE", False)])}
+        problems = m.family_ratchet(base, new)
+        self.assertTrue(any("x" in p and "image 0" in p and "RULE / SEQUENCE" in p for p in problems), problems)
+
+    def test_one_file_improving_does_not_hide_another_regressing(self):
+        base = {"x": mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)]),
+                "y": mixed([("GRAPH", "CLASS", False), ("RULE", "SEQUENCE", True)])}
+        new = {"x": mixed([("GRAPH", "CLASS", False), ("RULE", "SEQUENCE", True)]),
+               "y": mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)])}
+        problems = m.family_ratchet(base, new)
+        self.assertTrue(any(p.startswith("T2 image") and "x" in p and "image 0" in p for p in problems), problems)
+        self.assertFalse(any("y" in p.split(":")[0] for p in problems if p.startswith("T2 image")), problems)
+
+    def test_a_changed_image_count_is_left_to_the_row_check(self):
+        base = {"x": mixed([("RULE", "SEQUENCE", True), ("RULE", "SEQUENCE", True)])}
+        new = {"x": mixed([("RULE", "SEQUENCE", True)])}
+        self.assertFalse(any(p.startswith("T2 image") for p in m.family_ratchet(base, new)))
+
+    def test_t3_images_are_compared_too(self):
+        base = {"x": mixed([("RULE", "SEQUENCE", True), ("RULE", "SEQUENCE", True)])}
+        new = {"x": mixed([("RULE", "SEQUENCE", True), ("RULE", "SEQUENCE", True)])}
+        new["x"]["perImage"][1]["t3"] = False
+        new["x"]["t3"] = False
+        self.assertTrue(any(p.startswith("T3 image") and "image 1" in p for p in m.family_ratchet(base, new)))
+
 if __name__ == "__main__":
     unittest.main()

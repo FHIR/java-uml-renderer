@@ -33,8 +33,9 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     of it is a graph image, else the case is partial and failing (decision 1369 S3);
   * T3 coverage requires a similarity or an explicit failure for each oracle image in a scored case. The union
     reports measured T3 by family and diagram type (decision 1371);
-  * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3), and no T2 or T3 family row may pass
-    fewer units than in the baseline (image-level, decision 1369). --approve is refused while
+  * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3); no image of a multi-image case
+    (same image count) may drop T2 or T3, and no T2 or T3 family row may pass fewer units (files per row) than in the
+    baseline (decisions 1369, 1374 F7). --approve is refused while
     the ratchet fails unless --force is given (the same change must then say why).
 
 Standard library only. Never runs the oracle.
@@ -424,9 +425,24 @@ def family_groups(cases, tiered, tier="t2"):
 
 
 def family_ratchet(base_cases, cases):
-    """Image-level non-regression (decision 1369): no family row may pass fewer units than in the baseline, so a drop
-    inside a multi-image case whose case-level T2 already failed is caught too."""
+    """Non-regression below the case (decisions 1369, 1374 F7), for T2 and T3. Per image: for every baseline case with
+    `perImage` whose image count is unchanged, an image that passed and now fails is a regression (file, index, row),
+    so a drop inside a case that already failed, or one file regressing while another improves, is caught. Per row: no
+    family row may pass fewer units (row_units: one per file per row) than in the baseline."""
     regressions = []
+    for tier in ("t2", "t3"):
+        for key, old in sorted(base_cases.items()):
+            new = cases.get(key)
+            if not new or not old.get("perImage") or not new.get("perImage") or \
+                    len(old["perImage"]) != len(new["perImage"]):
+                continue
+            before, after = units(key, old, tier), units(key, new, tier)
+            if len(before) != len(after):
+                continue  # T3 not measured on one side
+            for i, ((fam, dtype, was), (_, _, now)) in enumerate(zip(before, after)):
+                if was and not now:
+                    regressions.append("%s image regression: %s image %d (%s), row %s / %s" % (
+                        tier.upper(), key, i, old["perImage"][i].get("name", "?"), fam, dtype))
     for tier in ("t2", "t3"):
         old = family_groups(base_cases, {}, tier)
         new = family_groups(cases, {}, tier)
