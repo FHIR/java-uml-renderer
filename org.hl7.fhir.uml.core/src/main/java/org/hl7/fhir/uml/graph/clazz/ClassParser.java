@@ -26,10 +26,8 @@ package org.hl7.fhir.uml.graph.clazz;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,6 +38,7 @@ import java.util.regex.Pattern;
 
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.DottedTails;
 import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
@@ -252,13 +251,14 @@ public final class ClassParser {
     private final Map<String, EB> entities = new LinkedHashMap<>();
     /**
      * Each entity id under every dotted tail it has ({@code a.b.C} under {@code b.C} and {@code C}), the ids of one tail
-     * in the order of {@link #entities}: the first is the first id that ends with {@code "." + tail} (decision 1394).
+     * in the order of {@link #entities}: the first is the first id that ends with {@code "." + tail} (decisions 1394,
+     * 1400: a trie of segments, linear in the length of the ids).
      */
-    private final Map<String, LinkedHashSet<String>> entityTails = new HashMap<>();
+    private final DottedTails entityTails = DottedTails.ordered();
     /** Changed only through {@link #putGroup}, which keeps {@link #groupTails} in step; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
-    /** The one group id under each dotted tail, or {@link #AMBIGUOUS} when several ids have it (decision 1394). */
-    private final Map<String, String> groupTails = new HashMap<>();
+    /** The group ids under each dotted tail: a tail names a group when only one id has it (decisions 1394, 1400). */
+    private final DottedTails groupTails = DottedTails.firstOnly();
     /** The ids at either end of a relation; relations are only added (decision 1394). */
     private final Set<String> relationEnds = new HashSet<>();
     /**
@@ -290,6 +290,8 @@ public final class ClassParser {
     private String separator = ".";
     private String lastEntity = "";
     private int elements;
+    /** The characters of every id added, counted against the expanded text limit (decision 1400). */
+    private long nameChars;
     private SourceLine newpageLine;
     private boolean hideBeforeDeclaration;
     /** The first statement was the link {@code scale - 3}; {@code statements} counts the statements read so far. */
@@ -703,45 +705,44 @@ public final class ClassParser {
       return group.isEmpty() ? "" : group + ".";
     }
 
-    /** A value of {@link #groupTails}: more than one group id has the tail. */
-    private static final String AMBIGUOUS = new String("\u0000ambiguous");
+    /**
+     * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
+     * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
+     * grow with the square of the text.
+     */
+    private void countName(String id) {
+      nameChars += id.length();
+      if (nameChars > limits.maxExpandedChars()) {
+        throw new Fail("The names in the diagram add up to more than " + limits.maxExpandedChars() + " characters",
+            current, false);
+      }
+    }
 
     /** Adds or replaces an entity; a new id is indexed under its tails, a replaced one keeps its place. */
     private void putEntity(EB e) {
       if (entities.put(e.id, e) == null) {
-        String id = e.id;
-        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
-          entityTails.computeIfAbsent(id.substring(p + 1), k -> new LinkedHashSet<>()).add(id);
-        }
+        countName(e.id);
+        entityTails.add(e.id);
       }
     }
 
     private void removeEntity(String id) {
-      if (entities.remove(id) == null) {
-        return;
-      }
-      for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
-        String tail = id.substring(p + 1);
-        LinkedHashSet<String> ids = entityTails.get(tail);
-        if (ids != null && ids.remove(id) && ids.isEmpty()) {
-          entityTails.remove(tail);
-        }
+      if (entities.remove(id) != null) {
+        entityTails.remove(id);
       }
     }
 
     /** The first entity, in declaration order, whose id ends with {@code "." + name}, or null. */
     private EB firstEndingWith(String name) {
-      LinkedHashSet<String> ids = entityTails.get(name);
-      return ids == null || ids.isEmpty() ? null : entities.get(ids.iterator().next());
+      String id = entityTails.first(name);
+      return id == null ? null : entities.get(id);
     }
 
     /** Adds or replaces a group; a new id is indexed under its tails. */
     private void putGroup(Group g) {
       if (groups.put(g.id(), g) == null) {
-        String id = g.id();
-        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
-          groupTails.merge(id.substring(p + 1), id, (a, b) -> AMBIGUOUS);
-        }
+        countName(g.id());
+        groupTails.add(g.id());
       }
     }
 
@@ -1060,8 +1061,8 @@ public final class ClassParser {
           g = gr == null ? "" : gr.parent();
         }
         // or a nested package named by its last segment, when only one has it (corpus dicom-sr dicom_sr_device)
-        String found = groupTails.get(text);
-        if (found != null && found != AMBIGUOUS) {
+        String found = groupTails.only(text);
+        if (found != null) {
           return found;
         }
       }

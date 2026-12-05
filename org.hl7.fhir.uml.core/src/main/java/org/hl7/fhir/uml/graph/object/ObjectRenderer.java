@@ -49,4 +49,13 @@ public final class ObjectRenderer {
       TextMeasurer measurer) {
     return ClassRenderer.renderObjects(ObjectAdapter.toClassModel(d), pre, limits, measurer);
   }
+
+  /**
+   * Renders a parsed object diagram within the block's absolute {@code deadline} ({@link System#nanoTime()} scale;
+   * decision 1400): past it the result is the budget error and no image.
+   */
+  public static ClassRenderer.Result render(ObjectDiagram d, PreprocessResult pre, Limits limits,
+      TextMeasurer measurer, long deadline) {
+    return ClassRenderer.renderObjects(ObjectAdapter.toClassModel(d), pre, limits, measurer, deadline);
+  }
 }

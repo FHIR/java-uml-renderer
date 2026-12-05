@@ -26,7 +26,6 @@ package org.hl7.fhir.uml.graph.object;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +37,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.DottedTails;
 import org.hl7.fhir.uml.graph.GraphFail;
 import org.hl7.fhir.uml.graph.GraphNote;
 import org.hl7.fhir.uml.graph.LineCursor;
@@ -219,12 +219,12 @@ public final class ObjectParser {
 
     /** Changed only through {@link #putNode}; nodes are never removed. */
     private final Map<String, NB> nodes = new LinkedHashMap<>();
-    /** The first node id, in declaration order, under each of its dotted tails (decision 1394). */
-    private final Map<String, String> nodeTails = new HashMap<>();
+    /** The first node id, in declaration order, under each of its dotted tails (decisions 1394, 1400). */
+    private final DottedTails nodeTails = DottedTails.firstOnly();
     /** Changed only through {@link #putGroup}; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
-    /** The one group id under each dotted tail, or {@link #AMBIGUOUS} when several ids have it (decision 1394). */
-    private final Map<String, String> groupTails = new HashMap<>();
+    /** The group ids under each dotted tail: a tail names a group when only one id has it (decisions 1394, 1400). */
+    private final DottedTails groupTails = DottedTails.firstOnly();
     private final List<ObjectRelation> relations = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<HideShow> visibility = new ArrayList<>();
@@ -236,6 +236,8 @@ public final class ObjectParser {
     private String separator = ".";
     private String lastNode = "";
     private int elements;
+    /** The characters of every id added, counted against the expanded text limit (decision 1400). */
+    private long nameChars;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines;
@@ -435,26 +437,32 @@ public final class ObjectParser {
       return q;
     }
 
-    /** A value of {@link #groupTails}: more than one group id has the tail. */
-    private static final String AMBIGUOUS = new String("\u0000ambiguous");
+    /**
+     * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
+     * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
+     * grow with the square of the text.
+     */
+    private void countName(String id) {
+      nameChars += id.length();
+      if (nameChars > limits.maxExpandedChars()) {
+        throw new GraphFail("The names in the diagram add up to more than " + limits.maxExpandedChars()
+            + " characters", current);
+      }
+    }
 
     /** Adds or replaces a node; a new id is indexed under its tails, a replaced one keeps its place. */
     private void putNode(NB e) {
       if (nodes.put(e.id, e) == null) {
-        String id = e.id;
-        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
-          nodeTails.putIfAbsent(id.substring(p + 1), id);
-        }
+        countName(e.id);
+        nodeTails.add(e.id);
       }
     }
 
     /** Adds or replaces a group; a new id is indexed under its tails. */
     private void putGroup(Group g) {
       if (groups.put(g.id(), g) == null) {
-        String id = g.id();
-        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
-          groupTails.merge(id.substring(p + 1), id, (a, b) -> AMBIGUOUS);
-        }
+        countName(g.id());
+        groupTails.add(g.id());
       }
     }
 
@@ -473,7 +481,7 @@ public final class ObjectParser {
         g = gr == null ? "" : gr.parent();
       }
       // the first node whose id ends with "." + name, from the index rather than a scan (decision 1394)
-      String id = nodeTails.get(name);
+      String id = nodeTails.first(name);
       return id == null ? null : nodes.get(id);
     }
 
@@ -518,8 +526,7 @@ public final class ObjectParser {
         Group gr = groups.get(g);
         g = gr == null ? "" : gr.parent();
       }
-      String found = groupTails.get(name);
-      return found == AMBIGUOUS ? null : found;
+      return groupTails.only(name);
     }
 
     /** Creates a node under {@code local}, which may be dotted (then its containers are created too). */
