@@ -23,8 +23,8 @@ PLANTUML_SECURITY_PROFILE=SANDBOX JAVA_TOOL_OPTIONS=-Djava.awt.headless=true \
   plantuml --svg --disable-metadata --no-error-image --config .config -stdrpt:1 --output-dir out case.puml
 ```
 
-Variants are named in the table: several source files on one command line (E15, E16, F08, F09) and no
-`--output-dir`, so output goes next to the source (E17). A `-pipe` probe was not observed. It waits for standard
+Variants are named in the table: several source files on one command line (E15, E16, F08, F09, X, Y), the
+same with `--threads 1` (Y), and no `--output-dir`, so output goes next to the source (E17). A `-pipe` probe was not observed. It waits for standard
 input, which the probe did not give it, and the IG never used it.
 
 **IG use.** The IG templates ran the PlantUML command line over the `images-source` folders. Each block, and each
@@ -53,6 +53,7 @@ alone); a name is written as it appears after `@startuml`; `(3p)` means three pa
 | E03 | u, u (2p), u | `case`=m1p1, `case_001`=m2p1, `case_002`=m2p2, `case_003`=m3p1 |
 | E19 | u (2p), u (2p) | `case`=m1p1, `case_001`=m1p2, `case_002`=m2p1, `case_003`=m2p2 |
 | F05 | u (leading `newpage`, then one message), u | `case`=empty page, `case_001`=m1p2, `case_002`=m2p1 |
+| K03 | u, an empty block (`@startuml` then `@enduml`), u | `case`=m1p1, `case_001`=empty, `case_002`=m3p1 |
 | F14 | u, u holding only `newpage`, u | `case`=m1p1, `case_001`=empty (one image: a `CLASS` diagram with no entity, [errors.md](errors.md) section 9), `case_002`=m3p1 |
 | F06 | u, `@startmindmap` u, `@startjson` u, u | `case`=m1p1, `case_001`=mindmap, `case_002`=json, `case_003`=m4p1 |
 | F10 | u, `@startsalt` u, u | `case`=m1p1, `case_001`=salt, `case_002`=m3p1 |
@@ -95,6 +96,7 @@ alone); a name is written as it appears after `@startuml`; `(3p)` means three pa
 | E11 | `x.svg`, `x.png`, `x` | `x.svg`=m3p1 only |
 | E12 | `a/x`, `b/x` | `out/a/x.svg`=m1p1, `out/b/x.svg`=m2p1 (no clash on disk; the same base name) |
 | E10 | `Flow`, `flow` | one file, `Flow.svg`=**m2p1** (this volume ignores case: the first spelling, the last content) |
+| K02 | `Flow`, `flow`, `FLOW` | one file, `Flow.svg`=**m3p1** |
 | F07 | `some/folder/`, u | `out/some/folder/case.svg`=m1p1, `out/case.svg`=m2p1 |
 | G07 | `some/folder/` (2p), u | `out/some/folder/case.svg`=m1p1, `out/some/folder/case_001.svg`=m1p2, `out/case_001.svg`=m2p1 |
 
@@ -109,8 +111,10 @@ No probe printed a warning or other message about an overwrite. Standard output 
 | H01 | `@startuml(id=foo)`, `@startuml (id=bar)`, `@startuml(foo)`, u | `case`=m1p1, `(id=bar).svg`=m2p1, `case_001`=m3p1, `case_002`=m4p1 |
 | H02 | `@startuml(id=foo)` (2p), u | `case`=m1p1, `case_001`=m1p2, `case_002`=m2p1 |
 | H05 | `@startuml(id=foo) named`, `@startuml(id=x)named2`, u | `named.svg`=m1p1, `case`=m2p1, `case_001`=m3p1 |
+| K01 | `@startuml-dash`, `@startuml_us`, `@startuml:colon`, `@startuml"q"`, `@startuml<TAB>tabbed`, `@startuml(id=foo) "quoted name"`, u | `case`=m1p1, `case_001`=m2p1, `case_002`=m3p1, `case_003`=m4p1, `tabbed.svg`=m5p1, `quoted name.svg`=m6p1, `case_004`=m7p1 |
 
-Earlier cases that still hold: quotes around a name are removed, spaces inside are kept, and a trailing `.svg` or `.png` is
+So any character attached to the keyword (`(`, `-`, `_`, `:`, `"`) starts a token that runs to the next white
+space, and a tab separates like a space. Earlier cases that still hold: quotes around a name are removed, spaces inside are kept, and a trailing `.svg` or `.png` is
 dropped (`SRC-02-named-blocks`).
 
 ### 2.6 Several source files in one run
@@ -121,9 +125,13 @@ dropped (`SRC-02-named-blocks`).
 | E16 | the same two files, reversed | the same result |
 | F08 | `a.puml` (`same`), `z.puml` (`same`) | `same.svg`=m1p1 (from `a.puml`) |
 | F09 | the same two files, reversed | the same result |
+| X00-X05 | F08 and F09 again, six runs each | `a, z` order: m2p1, m1p1, m2p1, m2p1, m1p1, m1p1; `z, a` order: m2p1, m1p1, m2p1, m2p1, m2p1, m1p1 |
+| Y00-Y02 | F08 and F09 with `--threads 1`, three runs each | always the **last argument's** image: m2p1 for `a, z`, m1p1 for `z, a` |
 
-In both orders, the file whose name sorts first won. The order the oracle processes files in was not investigated
-further. Section 4.6 says why our library does not need it.
+**Across files the oracle's result is not deterministic.** With its default settings the command line renders
+several files concurrently, so which file's image survives changes from run to run (X). With `--threads 1` it
+renders them in argument order and the last argument wins (Y). The first runs (E15, E16, F08, F09) only looked
+consistent by chance. Two independent reviews reproduced the race. Section 4.6 sets our CLI's rule.
 
 ### 2.7 A side observation (not naming)
 
@@ -151,7 +159,9 @@ For one source file, all observations above fit this rule:
 4. The start token is `@start` followed by its keyword and everything attached to it, up to the first white space.
    The name is the rest of the line after that white space, trimmed. So `@startuml(id=foo)` and
    `@startuml(id=x)named2` have no name, while `@startuml (id=bar)` is named `(id=bar)` and
-   `@startuml(id=foo) named` is named `named` (E13, H01, H02, H05).
+   `@startuml(id=foo) named` is named `named` (E13, H01, H02, H05). Any attached character starts the token:
+   `@startuml-dash`, `@startuml_us`, `@startuml:colon` and `@startuml"q"` have no name; a tab is white space; and
+   `@startuml(id=foo) "quoted name"` is named `quoted name` (K01).
 5. Files are written in source order, block by block and page by page. A file name that is already written is
    **overwritten without any message**: the last writer wins (section 2.4). Nothing is renamed or suffixed to avoid a
    clash. On a file system that ignores case, names that differ only in case also overwrite: the first spelling
@@ -172,16 +182,29 @@ image name from two sources (for example `HL7/davinci-epdx`, `pdex/bulk-p2p-exch
 ### 4.1 Blocks and image counts
 
 Each complete block takes part in naming, in source order, including a block that fails for any reason (syntax, an
-unknown or undrawn kind, a preprocessor error, a limit or the layout budget). The block's **image count** `n` is the
-number of `RenderedImage`s it produced, or **1** when it produced none because it failed. Incomplete blocks, and text
-outside blocks, take no part ([errors.md](errors.md) section 3).
+unknown or undrawn kind, a preprocessor error, a limit or the layout budget). The block's **image count** is
+`n = max(1, number of images it produced)`, for **every** complete block. A block that produces nothing therefore
+counts as one image whatever the reason: it failed, or a caller skipped it without an error (a suite's "not a
+sequence diagram" branch, for example). An empty block renders one image in the oracle (K03; [errors.md](errors.md)
+section 3), and ours renders one too, so it needs no special case. Incomplete blocks, and text outside blocks, take
+no part ([errors.md](errors.md) section 3).
 
 ### 4.2 The start token and the name
 
 `BlockSplitter` takes the name as in section 3 rule 4. After `@start` and the keyword letters, everything up to the
 first white space belongs to the start token and is ignored. The declared name is the rest of the line, trimmed, with
-surrounding quotes removed as today. Today any `(...)` after the keyword is stripped, whether or not white space
-separates it. That changes: `@startuml (id=bar)` is named `(id=bar)`, and `@startuml(id=x)named2` is unnamed.
+surrounding quotes removed as today. White space means a space or a tab. Today any `(...)` after the keyword is
+stripped, whether or not white space separates it, and any other attached text is the name. Both change:
+
+| Start line | Today | Contract |
+|-|-|-|
+| `@startuml (id=bar)` | unnamed | `(id=bar)` |
+| `@startuml(id=x)named2` | `named2` | unnamed |
+| `@startuml-dash`, `@startuml_us`, `@startuml:colon` | `-dash`, `_us`, `:colon` | unnamed |
+| `@startuml"q"` | `q` | unnamed |
+| `@startuml<TAB>tabbed` | `tabbed` | `tabbed` (unchanged) |
+| `@startuml(id=foo) "quoted name"` | `quoted name` | `quoted name` (unchanged) |
+
 `ImageNames.fromDeclared` is unchanged: only the last path segment counts, a trailing `.svg` or `.png` is dropped
 (case-insensitively), control characters become `_`, and an empty, `.`, `..` or folder-only (`x/`) name means "no
 name".
@@ -203,16 +226,23 @@ once the block's image count is known.
 
 ### 4.4 Clashes inside one source
 
-After numbering, the images are taken in source order (block, then page). Each is compared with the images kept so far:
+After numbering, the images are taken in source order (block, then page). Each is compared with the images kept so
+far, and gets **at most one** warning:
 
 - **Same name** (exact, case-sensitive): the earlier image is **removed** from the result and the later one is kept,
   in its own position. This matches the oracle's last-writer-wins file set and content. A **warning** is added, at the
   later block's start line, in the source's file:
   `The image name "<name>" is used again; the image from the block at line <L> is replaced`, where `<L>` is the
   start line of the block whose image is removed. One warning per replaced image.
-- **Same name ignoring case** (Locale.ROOT lower case) but not exactly the same: **both are kept**, and a warning is
-  added at the later block's start line:
+- **Same name ignoring case** (Locale.ROOT lower case) but not exactly the same, and no exact repeat: **both are
+  kept**, and a warning is added at the later block's start line, naming the **first** kept image whose name equals
+  it ignoring case:
   `The image names "<earlier>" and "<later>" differ only in case; on a case-insensitive file system one replaces the other`.
+  So `Flow`, `flow`, `FLOW` keep three images and give two warnings, both naming `Flow`. On a file system that
+  ignores case they become one file when written: the oracle on macOS writes `Flow.svg` holding the third block (K02).
+
+An image that replaces an exact repeat gets only the exact-repeat warning, even if another kept image also equals
+it ignoring case (`Flow`, `flow`, `flow`: one case warning for the second, one exact warning for the third).
 
 A warning never changes the outcome: the status stays `ok` or `error` from the errors alone, and no image is renamed.
 After this step no two images of one `RenderResult` have the same name.
@@ -223,19 +253,34 @@ Names are file names only (decision 0007, kept). `@startuml a/x` and `@startuml 
 exact clash under 4.4. The oracle writes `a/x.svg` and `b/x.svg` (E12). A folder-only name gives the stem as an unnamed
 block (4.3). The oracle writes `some/folder/case.svg` and does not move the unnamed counter (F07, G07). Under our
 rule F07 gives `case.svg` (block 1) and `case_001.svg` (block 2), with no clash. The publisher writes every image
-into one folder, so a subfolder cannot be reproduced there. No corpus file uses either form. These two
-differences are accepted. The oracle runner flattens such output as well (section 6).
+into one folder, so a subfolder cannot be reproduced there. No corpus file uses either form. Flattening can lose an
+image (`a/x` then `b/x` keeps only `b/x`'s, with the warning of 4.4). Both departures are proposed here and listed for
+owner confirmation in decision 1417. The oracle runner flattens such output as well (section 6).
 
-### 4.6 Across sources (CLI only)
+### 4.6 Across sources, and the CLI
 
-The library sees one source per call, so clashes between files are its callers' concern. The CLI
-(`org.hl7.fhir.uml.cli.Main`, `render <file...> [-o dir]`) keeps a set of the names it has written in the current
-run, compared ignoring case (Locale.ROOT), the same comparison the publisher uses. When a later source file produces
-a name already written from an earlier file in the same run, the CLI does **not** write it. It prints
-`<file>: warning: <name> was already written from <earlier file>; not overwritten`. A clash does not change the exit
-code. Files that existed before the run are overwritten as today. The first file on the command line wins.
-That matches the publisher (sorted, first wins, warning) and, for a sorted command line such as a shell glob, the
-oracle's observed result (section 2.6).
+The library sees one source per call, so clashes between files are its callers' concern. The oracle's result across
+files is a race (section 2.6), so there is no oracle behaviour to copy. The CLI (`org.hl7.fhir.uml.cli.Main`,
+`render <file...> [-o dir]`) **keeps today's behaviour**: it writes each file's images in argument order, so a later
+image replaces an earlier one of the same name. That is deterministic and equals the oracle with `--threads 1`. It
+adds warnings:
+
+- The CLI keeps, for the current run, every image name it has written, with the file it came from, from the same
+  file and from earlier files alike.
+- Before writing an image, it looks the name up ignoring case (Locale.ROOT). If the earlier image came from
+  **another file**, it prints one warning and then writes as today:
+  - exact name: `<file>: warning: <name> replaces the image of the same name from <earlier file>`;
+  - case only: `<file>: warning: <name> and <earlier name> from <earlier file> differ only in case; on a case-insensitive file system the later replaces the earlier`.
+- If the earlier image came from the **same file**, the CLI adds nothing. An exact repeat cannot happen (4.4 removed
+  it), and a case-only one has already been reported by the library's warning, which the CLI prints like every
+  issue. The CLI writes both images. On a file system that ignores case, the later one's content replaces the
+  earlier one's on disk.
+
+A warning does not change the exit code. Files that existed before the run are overwritten as today.
+
+The publisher keeps the **first** image of a name, compared ignoring case, and warns. For the CLI to match it, the CLI
+would skip writing an image whose name (ignoring case) is already in the run's set from another file, instead of
+replacing. That choice is listed for owner confirmation in decision 1417.
 
 ## 5. Differences from today, and from the publisher's code
 
@@ -248,17 +293,22 @@ oracle's observed result (section 2.6).
 | u, u (2p) failing, u (F01) | `case`, `case_002` | `case`, `case_002` | the same |
 | `same`, `same` (E06) | `same.svg` = 2nd | two images named `same.svg` in the result, no warning | one image (2nd), warning |
 | `Flow`, `flow` (E10) | host-dependent: one file on macOS | two images | two images, warning |
+| `Flow`, `flow`, `FLOW` (K02) | host-dependent: one file on macOS (`Flow.svg` = 3rd) | three images | three images, two warnings |
+| `@startuml-dash`, `_us`, `:colon`, `"q"` (K01) | unnamed | `-dash.svg`, `_us.svg`, `:colon.svg`, `q.svg` | as the oracle |
+| `@startuml(foo)` (H01) | unnamed | unnamed | the same |
 | `@startuml (id=bar)` (H01) | `(id=bar).svg` | unnamed: `case_NNN` | as the oracle |
 | `@startuml(id=x)named2` (H05) | unnamed | `named2.svg` | as the oracle |
 | `some/folder/` (F07) | `some/folder/case.svg`, `case.svg` | `case`, `case_001` | unchanged (4.5) |
-| two files, same name (CLI) | the sorted-first file's image | the last file on the command line | the first on the command line, warning |
+| two files, same name (CLI) | **not deterministic** (a race); with `--threads 1` the last argument's | the last file on the command line | the last file on the command line (unchanged), warning |
 
 The publisher's `ImageSourceRenderer` (HL7 code; integration is out of scope, D14) numbers unnamed blocks by
 **block**, as our library does today. It therefore has the E01 clash, while the command line it replaces does not.
 Its `renderImageSources` keeps the **first** image of a repeated name (case-insensitive) and warns, while the command
-line keeps the last. When the publisher adopts the library, the names come from `RenderedImage.name()`. They are then
-unique within a source and follow the command line. The publisher's own first-wins rule then applies only across
-sources. This is recorded for the owners. It needs no change in this repository.
+line keeps the last. So within one source the library (last wins, 4.4) agrees with the command line the templates
+ran, not with the current publisher. When the publisher adopts the library, the names come from
+`RenderedImage.name()`. They are then unique within a source and follow the command line. The publisher's own
+first-wins rule then applies only across sources. Both choices, first or last within a source and across sources,
+are listed for owner confirmation in decision 1417. Nothing changes in the publisher from this repository.
 
 ## 6. Not covered, and what the harness cannot see
 
@@ -288,7 +338,8 @@ Official output by `tools/oracle/run <case dir>`, PlantUML 1.2026.10. Each case 
 | `SRC-04-named-pages-advance-counter` | G01 | fails |
 | `SRC-04-named-first-with-pages` | G02 | fails |
 | `SRC-04-leading-newpage-counts` | F05 | fails |
-| `SRC-02-start-parentheses` | H01 + H05 | fails |
+| `SRC-02-start-parentheses` | H01 (without `(foo)`) + H05 | fails |
+| `SRC-02-start-token-attached` | K01 + `@startuml(foo)` | fails |
 | `ERR-06-failing-block-with-newpage` | F01 | passes |
 | `ERR-06-failing-named-block` | G03 | passes |
 | `ERR-06-unknown-kind-between` | H03 | passes |
