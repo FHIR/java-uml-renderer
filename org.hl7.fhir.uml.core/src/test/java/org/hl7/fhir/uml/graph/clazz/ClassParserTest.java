@@ -776,7 +776,7 @@ class ClassParserTest {
   /** A size limit is a typed failure, so family dispatch can keep it (decision 1406); a syntax error is not one. */
   @Test
   void aLimitFailureIsMarkedAsOne() {
-    ClassParseResult names = runWith(Limits.defaults().withMaxExpandedChars(64),
+    ClassParseResult names = runWith(Limits.defaults().withMaxIdChars(64),
         List.of("package \"" + "p".repeat(40) + "\" {", "class A", "class B"));
     assertEquals(ClassParseResult.Outcome.ERROR, names.outcome());
     assertTrue(names.limitExceeded());

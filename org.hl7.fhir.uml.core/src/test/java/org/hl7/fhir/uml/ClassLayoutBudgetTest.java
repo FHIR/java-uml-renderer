@@ -471,7 +471,7 @@ class ClassLayoutBudgetTest {
     }
     direct.append("}\n");
     String fallback = direct.toString().replace("class C6\n", "class C6\nclass D {\n|x|\n}\n");
-    Limits lim = Limits.defaults().withMaxExpandedChars(512);
+    Limits lim = Limits.defaults().withMaxIdChars(512);
     String msg = "The names in the diagram add up to more than 512 characters";
     RenderResult d = render(direct.toString(), lim, FIXED);
     assertTrue(d.images().isEmpty());

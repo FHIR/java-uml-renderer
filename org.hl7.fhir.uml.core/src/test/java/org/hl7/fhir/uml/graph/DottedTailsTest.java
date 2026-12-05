@@ -95,19 +95,19 @@ class DottedTailsTest {
     assertEquals(3, NameBudget.parts("a..b"));
     assertEquals(2, NameBudget.parts("."));
     assertEquals(524_288, NameBudget.maxParts(Limits.defaults()));
-    assertEquals(100, NameBudget.maxParts(Limits.defaults().withMaxExpandedChars(800)));
-    assertEquals(1, NameBudget.maxParts(Limits.defaults().withMaxExpandedChars(7)));
+    assertEquals(100, NameBudget.maxParts(Limits.defaults().withMaxIdChars(800)));
+    assertEquals(1, NameBudget.maxParts(Limits.defaults().withMaxIdChars(7)));
   }
 
   /** Characters are checked first, then parts; both only grow. */
   @Test
   void theBudgetCountsCharactersThenParts() {
-    NameBudget b = new NameBudget(Limits.defaults().withMaxExpandedChars(80));
+    NameBudget b = new NameBudget(Limits.defaults().withMaxIdChars(80));
     assertNull(b.add("a.b.c.d.e.f"));
     assertEquals(6, b.parts());
     assertNull(b.add("x"));
     assertEquals("The names in the diagram have more than 10 dot-separated parts", b.add("p.q.r.s"));
-    NameBudget c = new NameBudget(Limits.defaults().withMaxExpandedChars(80));
+    NameBudget c = new NameBudget(Limits.defaults().withMaxIdChars(80));
     assertEquals("The names in the diagram add up to more than 80 characters", c.add(".".repeat(81)));
   }
 

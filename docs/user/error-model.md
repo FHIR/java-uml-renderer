@@ -109,7 +109,8 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 |-|-|-|
 | `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
-| `maxExpandedChars`: characters of a block after includes and macros; also the total length of the class and object names of a block, which hold their packages' names | 4,194,304 | `The diagram is longer than N characters after includes and macros`; for the names, `The names in the diagram add up to more than N characters` at the element that passes the limit, no image |
+| `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
+| `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `maxIdChars / 8` dot-separated parts in all | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
 | `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
 | `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
@@ -118,8 +119,9 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)` |
 | `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below) |
 
-Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, names and
-`maxMacroSteps` messages are quoted from the code (the names limit: decision 1400). A single line longer than 65,536 characters after substitution is also an error.
+Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, `maxIdChars` and
+`maxMacroSteps` messages are quoted from the code (the names limit: decisions 1400 and 1411; its own field since
+decision 1416, before which it shared `maxExpandedChars`). A single line longer than 65,536 characters after substitution is also an error.
 
 ## The layout time budget
 
