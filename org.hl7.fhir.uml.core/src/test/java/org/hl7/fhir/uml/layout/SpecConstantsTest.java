@@ -103,6 +103,19 @@ class SpecConstantsTest {
   }
 
   @Test
+  void topNotesGatherBeforeTheFirstNotedMemberInReverseChainOrder() {
+    LayoutResult r = run(ab().node("C", WA, 48).node("NB", 100, 40).node("NC", 100, 40)
+        .edge(EdgeSpec.of("bc", "B", "C").withMinLength(0))
+        .edge(EdgeSpec.of("ab", "A", "B").withMinLength(0))
+        .note(new NoteSpec("NC", "C", Side.TOP)).note(new NoteSpec("NB", "B", Side.TOP))
+        .build(), LayoutOptions.defaults().forStateDiagram(true).withDirection(Direction.LEFT_TO_RIGHT));
+    assertTrue(r.nodes().get("A").bottom() < r.nodes().get("NC").y());
+    assertTrue(r.nodes().get("NC").bottom() < r.nodes().get("NB").y());
+    assertTrue(r.nodes().get("NB").bottom() < r.nodes().get("B").y());
+    assertTrue(r.nodes().get("B").bottom() < r.nodes().get("C").y());
+  }
+
+  @Test
   void cubicExtentUsesTheCurveInsteadOfItsControlPolygon() {
     var path = java.util.List.of(new Coord(12.898, 80), new Coord(3.701, 96.244),
         new Coord(3.701, 105.756), new Coord(12.898, 122));
