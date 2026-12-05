@@ -1421,3 +1421,317 @@ Implementation session, stored official output only. Section 21 stands except fo
 any other item in between (a message, frame, divider, delay, ref, lifecycle, spacing) ends that; the autonumber and autoactivate switches do not. (b) An empty frame's left edge
 (`13 + 19 x level`, 21.5) moves with the shift that makes room for a bound `note left:`, so the note starts at 18 as after a frame with contents. (c) A bound note lower than the
 lifelines would otherwise end keeps them running 15 past its bottom (no probe; spec request 1 of 1367).
+
+## 23. Round 12: the 18 sequence T2 leftovers (decision 1373)
+
+Spec session on the oracle (`plantuml` 1.2026.10, `!pragma layout smetana`), no build run. 18 sequence files miss T2 (the committed baseline and the current corpus scorecard agree on the 18; the brief for this round said 19) on the rule-based comparator (an item off by more than 2 px, a
+pairwise order flip, or a canvas off by more than 2 %). Each file was reduced against the oracle on a copy of the current jar, then the cause was pinned with purpose-written probes and
+checked against the file's stored official output. The probes that pin each rule are stored as feature cases with official output (23.24); every number below is from the oracle's
+SVG of those cases unless it names a corpus file. `x_P` is the lifeline x of lane `P`; "head right" is the right edge of the head box (or of the actor figure or label, whichever is
+wider); `T` is the widest text line of a note; "exact width" of a note is `T + 20` (22.6), the drawn rectangle is that rounded up.
+
+### 23.1 The 18 files
+
+| corpus file | cause(s) | rule | prediction checked on the file | status |
+|-|-|-|-|-|
+| `HL7/cqf-measures/archived/diagrams/data-element-submission.puml` | note bound to an inner frame inside an outer frame | 23.19 | outer frame right `1106.817 + 31 = 1137.817` (exact) | frame pinned; lane push after the stack open (23.25 item 1) |
+| `HL7/cqf-measures/diagrams/data-element-submission.puml` | same file content | 23.19 | same | same |
+| `HL7/fhir-cow-ig/.../ex6-lab-order-flow-with-reference-lab.plantuml` | blank note line made only of the common tab indent | 23.4 | one NBSP at x 813.781, no `textLength` (ours 24 NBSPs, 98.719) | covered |
+| `HL7/fhir-patient-correction/.../actor-sequence.plantuml` | `DefaultTextAlignment center`, `Padding 2` in a frame, bracket comment header | 23.5, 23.6, 23.7 | note `+9` (centre) `+4` (`2p`) = the file's 6.5 lane offset per side (4.5 + 2); rows 1.955 lower | covered |
+| `HL7/fhir-subscription-backport-ig/.../payload-comparison.plantuml` | `?->` incoming labels with `&`; a 440 px shift of lane `S` | 23.17 | incoming part predicted | partial (23.25 item 3) |
+| `HL7/imaging-service-request-ig/.../imaging_service_request_workflow.plantuml` | heads-driven `note over` in a frame, widened lanes | 23.9 | actor label left 48, frame left `48 - 16 = 32` (ours 23.6) | covered; resolves 21.7 |
+| `HL7Austria/ELGA-e-Diagnose-R4/.../write_summary_list_error.plantuml` | `skinparam note { Shadowing true }` | 23.8 | 3 notes: canvas `+9` tall, lanes `+1.5` | covered |
+| `IHE/ITI.PIXm/.../uc_3.plantuml` | canvas of a box around a right note | 23.14 | height `ceil(box bottom + 14) = 285`; width `ceil(note exact right + 16)` | covered |
+| `IHE/ITI.RESTfulATNA/.../usecase2-processflow.plantuml` | reversed `note over Y, X` from a box member; frame after the box | 23.11, 23.12 | box right `R = 329.93`; lane `HIS = R + 63.28 = 393.21` | covered |
+| `IHE/QRPH.CCG/.../image7.plantuml` | `note left of X` in a frame | 23.16 | note left `x_gf + 30 = 177.207`, `x_cps + 30 = 539.597`; frames `x_gf + 9`, `x_cps + 9` | covered |
+| `IHE/QRPH.CCG/.../image8.plantuml` | `note over` the first member of a box in a frame; a note over two lanes spanning the box | 23.15 | lane `gf = 131.145 + W/2 = 265.57` | partial (23.25 item 2: `cps` +89) |
+| `IHE/pharm-supply/.../usecase-5-diagram1.plantuml` | a nested frame that holds only a delay | 23.3 | lane `AI = 690.359 + 9 = 699.359` | covered |
+| `RIVO-Noord/zorgviewer-ig/.../NutsXzorgviewer.plantuml` | `note right` (no `of`) after a message to a box's last member | 23.13 | box `Opvrager` right 1808.948 (ours 1963.293); lane `Adressering` 94.9 left of ours | covered |
+| `RIVO-Noord/zorgviewer-ig/.../Security-Design-seq.plantuml` | same as Nuts; row after a `create` | 23.13, 23.18 | lane `AOBron` 21.2 left of ours; height `+53.82` over ours | covered |
+| `cqframework/aphl-chronic-ig/docs/surveillance-workflow-measure.puml` | note over box members at the left edge | 23.10 | note left 30 (ours 15) in the reduction; lane `ECR` | partial: the reduction is covered, `ECR -33.94` only partly (23.25 item 4) |
+| `cqframework/aphl-chronic-ig/docs/surveillance-workflow.puml` | note over box members, natural anchor | 23.10 | the predicted move of lane `SR` is `-63.609`, the file's error is `-63.61` | covered |
+| `ehealthsuisse/ch-epr-fhir/.../3_02_write_tcu.plantuml` | spanning labels in a different message order | 23.2 | the reduction (`AC -> AuthServer` then `pixmconsumer <- ref_mgr`) is 33.2 too wide in ours | covered; a 2 px `Padding 1` term on an implicit lane stays (23.25 item 5) |
+| `vadi2/MRI-Scheduling/.../workflow-with-moh.plantuml` | spanning labels in a different message order | 23.2 | `x_MoH = max(x_HMO + 612.16, x_MRI + 486.617) = 1041.80` | covered |
+
+Count: **13 covered** (every failing item of the file is predicted by a rule: ex6, actor-sequence, imaging, write_summary_list_error, uc_3, usecase2-processflow, image7,
+usecase-5-diagram1, NutsXzorgviewer, Security-Design-seq, surveillance-workflow, 3_02_write_tcu, workflow-with-moh) and **5 partial** (both data-element-submission copies: the frame
+width is pinned, the lane after it is not; surveillance-workflow-measure; image8; payload-comparison). The corpus checks are by hand on the stored official SVG; they are
+predictions, not a run of an implementation.
+
+### 23.2 Lane spacing does not depend on message order (R-ORDER; SEQ-07-overlapping-spans)
+
+Every label, note and frame gives a requirement `x_q - x_p >= d` between two lanes. The lane x are the **longest path** over all requirements, in lane order, whatever row the
+requirement comes from. Lanes `A B C D`; `C -> A` needs `x_C >= x_A + 196.6`; `B -> D` with a wider label needs `x_D >= x_B + 398.835`:
+
+| case | A | B | C | D |
+|-|-|-|-|-|
+| `inner-first` (`C -> A` then `B -> D`), `right-inner-first` | 21.830 | 54.686 | 218.422 | 453.521 |
+| `outer-first` (`B -> D` then `C -> A`), `right-outer-first` | 21.830 | 54.686 | 218.422 | 453.521 (ours 584.388) |
+
+Ours places a spanning message's lane relative to the inner lane where it stood when the message was read, so a later push of the inner lane carries the outer one along (+130.867).
+Corpus: `workflow-with-moh` (`x_MoH = max(x_HMO + 612.16, x_MRI + 486.617)`; ours takes the gap 612.161 from where the inner lane then was), `3_02_write_tcu` (reduced: +33.2).
+
+### 23.3 A nested frame holding only a delay, or nothing, does not cancel the outer frame's push (R-DFRAME; SEQ-25-delay-frame-lane-push)
+
+19.3.4 pushes the lane after a frame: `x_q >= F_r + 9`. A nested frame inside that frame whose only contents are a delay (`...`), or which is empty, is laid out **after** the lanes are
+fixed: the lanes are as if it were absent. Lanes `P Q R`, a two-line self message on `Q` in `group Outer`:
+
+| case | x_R | outer frame | inner frame |
+|-|-|-|-|
+| `self-in-frame` (no inner frame) | 222.529 | 77.442 .. 213.529 (`x_R - 9`) | |
+| `self-then-delay-frame` | 222.529 (ours 204.529) | 77.442 .. 232.090 (inner right + 25, past `x_R`) | 111.178 .. 207.090 (ours 9 to the left) |
+| `self-then-empty-frame` | 244.529 (ours 226.529) | 13 .. 235.529 (`x_R - 9`) | 32 .. 127.912, title width only (ours to 242.529) |
+| `self-then-message-frame`, `self-and-delay` | match ours | | |
+
+Rule: solve the lanes without such frames, then draw them: an empty one is title-wide at `outer left + 19` (21.5); a delay-only one is title-wide at `x_Q + 17.736` (the
+self-message lane; one case, the 17.736 is measured, not explained); the outer frame then covers it (`inner right + 25`) even past the next lane. Ours drops the outer push by 18.
+Corpus: `usecase-5-diagram1`, lane `AI = 690.359 + 9 = 699.359` (the outer frame right without the delay frame).
+
+### 23.4 Blank lines in a note body (R-BLANK; SEQ-21-note-blank-lines)
+
+The common indent `c` of a note body (the leading whitespace removed from every line, 17.10) is computed over the lines that hold something other than whitespace. Each line then
+loses up to `c` leading characters, and the remainder decides what is drawn:
+
+| remainder | drawn | width counted | case |
+|-|-|-|-|
+| empty | one `<text>` holding a single NBSP, no `textLength` | 0 | `tab-indent-blank-tabs`, `space-indent-blank-spaces`, `blank-shorter-than-indent` (ours 24 or 8 NBSPs with a length) |
+| spaces only | an NBSP run with its `textLength` (4.113 a space) | the run | `blank-spaces-longer` (4 spaces 16.453), `no-indent-blank-spaces` |
+| tabs only | **no** `<text>` element | 8 spaces a tab (32.906 a tab) | `blank-tabs-longer` (2 tabs, note width `65.8 + 20` = 86), `no-indent-blank-tabs` (3 tabs, 119) |
+| empty line in the source | nothing (as today) | 0 | `empty-line` |
+
+The empty line's row height is kept in every case. Corpus: `ex6`, a `\t\t\t` line in a note indented by three tabs: the oracle draws one NBSP; ours draws 24 NBSPs with
+`textLength 98.719`, which flips the order of the `t|#82` text items (the only T2 failures of the file).
+
+### 23.5 Note text alignment (R-ALIGN; SEQ-31-text-alignment-center)
+
+`skinparam DefaultTextAlignment center` or `skinparam NoteTextAlignment center`:
+
+- every note is **9 wider** (exact width `T + 29`), its text block starts at `note left + 15` (not `+ 6`), and each line is centred on the widest line: `default-center`, note over A
+  76.619 .. 233.619 (157 against 148), first line at 91.619, `short` at `91.619 + (127.912 - 32.862)/2 = 139.144`. The 9 does not scale with the font (`center-font-20`: 226 against 217);
+- a message label is centred on the midpoint of its two lifelines, each line separately (`label-two-lines`: `first line` at 90.292, the second at 33.83); the lane gap does not change.
+  A self message label stays at `lane + 7` (`label-self`).
+
+`DefaultTextAlignment right`: the note width does not change; the text block starts at `note left + 10` and each line is right-aligned to `note right - 10.088` (`default-right`:
+`short` at 177.169). `<style> note { HorizontalAlignment center }` centres the lines inside the block without widening the note (`style-center`: `short` at 125.644, first line at
+`left + 6`). Corpus: `actor-sequence` (centre).
+
+### 23.6 `skinparam Padding` and a note in a frame (R-PADNOTE; SEQ-33-padding-frame)
+
+`Padding p` widens a note by `2p`. Inside a frame the text-driven note's interval is still `[left - 21, right + 21]`, and the frame's left edge stays at 13 (`note-in-frame-2`: frame
+13 .. 220.645, ours 11; `note-in-frame-5`: frame 13, ours 8); the lanes move right by `p` instead (A 116.823 against ours 114.823). Ours subtracts `p` from the frame's left edge.
+
+### 23.7 A frame header with a bracket comment under `Padding` (R-PADCMT; SEQ-33-padding-frame)
+
+`group Title [comment]` with `Padding p`: the frame is **`4p`** wider than at `p = 0` (ours `2p`: `comment-header-1` 231.282 against ours 229.282; `-4` 243.282 against 235.282), and the
+first row inside the frame is `max(0, 2p - 2.045)` lower than ours (`p = 1`: 0; 2: 1.955; 4: 5.955; 6: 9.955; the frame bottoms 157.375, 177.375, 197.375 against ours 155.42, 171.42,
+187.42). The plain header (`plain-header-p`) already matches. Corpus: `actor-sequence`, with 23.5 and 23.6.
+
+### 23.8 Note shadowing (R-SHADOW; SEQ-21-note-shadowing)
+
+`skinparam note { Shadowing true }` makes every note's **footprint** 3 wider and 3 taller for layout; the drawn path is unchanged. `over-shadow`: lanes `+1.5` (A 104.473 against
+102.973 without shadow), canvas `+3` each way; `three-shadow`: three notes, canvas height `+9`, lanes `+1.5`. Corpus: `write_summary_list_error` (three notes: height +9, lanes +1.5).
+
+### 23.9 A heads-driven `note over` in a frame contributes only its heads item (R-IMG; SEQ-19-note-over-widened-frame)
+
+Corrects 19.3.1 for a heads-driven note: when the note's width is set by the lanes (`W_h > W_t`), its own interval `[left - pad, right + pad]` is **not** an item of the frame; only the
+heads item `[head_left_i - 16, head_right_k + 16]` is. A label that widens the lanes therefore does not move the frame's left edge with the widened note:
+
+| case | first head | frame left | ours |
+|-|-|-|-|
+| `actor-widened` (actor `Ab`, figure half 13.5 wider than the label) | 357.153 - 13.5 = 343.653 | 327.653 | 298.150 (`note left - 16`) |
+| `participant-widened` | 340.918 | 324.918 | 296.782 |
+| `natural`, `actor-two-line-widened` (text-driven or not widened) | | match | |
+
+Corpus: `imaging_service_request_workflow`: the actor's label left is 48, the frame left is 32. 21.7 is resolved by this rule.
+
+### 23.10 `note over` box members from the box's first member (R-BOXSPAN; SEQ-27-box-note-span)
+
+Generalises the first two bullets of 19.5. A `note over` whose first lane is the **first member** of a box, spanning `m` lanes in total, has its left edge at
+
+    note left >= B_l + 9 + 5 (m - 1) + 5 [the span leaves the box]
+
+where `B_l` is the box's left edge (16 for a box at the diagram's left edge, `previous head right + 6` otherwise). It holds for text-driven and heads-driven notes:
+
+| case | m | leaves | note left |
+|-|-|-|-|
+| `one-lane` | 1 | no | 25 |
+| `two-members`, `heads-driven` | 2 | no | 30 (ours 15; heads-driven 19.636) |
+| `three-members` | 3 | no | 35 |
+| `member-and-outside` | 3 | yes | 40 |
+| `member-and-two-outside` | 4 | yes | 45 |
+| `lane-before-two-members` (B_l 37.738) | 2 | no | 51.738 |
+| `lane-before-member-outside` | 3 | yes | 61.738 (ours 51.738) |
+| `second-member` (note over the second member) | | | no box term (15) |
+
+- **Natural anchor.** The bound is checked on the **natural** geometry (the note at `W0`, the lanes at their message-free spacing, 19.2): a self message that widens the gap
+  inside the span does not move the first lane. `natural-anchor`: `x_E` stays 195.371 (as in `lane-before-two-members`) and only `F` moves (497.568); ours puts `E` at 60.047.
+  The drawn note is then centred on the actual lanes (`centre - 0.406`, as for any note over).
+- **Single-member box.** When the box has one member and the span leaves it, the margin is **2.57 larger** (`single-member-outside` 37.57, `single-member-two-outside` 42.57).
+  Measured on two cases; not explained (23.25 item 6).
+
+Corpus: `surveillance-workflow` (the predicted move of `SR` is `-63.609`, the file's error `-63.61`), `surveillance-workflow-measure` (reduced: box at the left edge, note over
+`ECR, MR`: note left 30, ours 15).
+
+### 23.11 A reversed `note over` from a box member (R-REV; SEQ-27-box-note-span `reversed-*`)
+
+`note over Y, X` written with the later lane first, where `X` is the last member of a box and `Y` is to the right of the box: the box's right edge is
+
+    R = x_X + (h_X + h_Y)/2 + T/2 + sum of h over the lanes between + 19.5
+
+`h` half head widths. `reversed-20` (20 `m`, `T = 242.73`, `h_A = 63.044`, `h_Z = 37.133`, `h_M = 13.03`): `R = 83.044 + 50.089 + 121.367 + 13.03 + 19.5 = 287.03` (oracle 287.030);
+`reversed-10`, `-40` step by `T/2`. The lanes after the box start from `R` as after any box; the note is centred on its lanes. Without a box (`reversed-no-box`) the reversed note is
+the normal one. Corpus: `usecase2-processflow`, `R = 329.93`.
+
+### 23.12 A frame after a box (R-FRAMEBOX; SEQ-19-frame-after-box)
+
+A frame whose first involved lane is the first lane after a box has `F_l >= R` (the box's right edge), in addition to `F_l >= x_p + 9` (19.3.4). `note-in-frame`: frame left
+150.089 = box right (ours 115.273), `x_B = 211.931` (ours 177.115). The message form (`message-in-frame`) already satisfies it (frame left `x_B - 16`). Corpus: `usecase2-processflow`,
+`x_HIS = R + 63.28 = 393.21`.
+
+### 23.13 `note right` without `of` after a message to a box's last member (R-NBOX; SEQ-27-box-note-right-unbound)
+
+An unbound `note right` (21.6.1) after a message whose rightmost lane is the last member of a box is **not** a box member's note: the box keeps its width (`box-note-right`: box right
+82.993 = head right of B + 4) and the next lane is not pushed (`x_C = 110.836`, ours 346.560; `box-note-right-destroy` the same). `note right of B` grows the box (to 318.330) and
+pushes `C` (346.173), as ours does for both. Without a box, both forms already match. Corpus: `NutsXzorgviewer` (box `Opvrager` right 1808.948, ours 1963.293; `Adressering` 94.9 to the
+left of ours), `Security-Design-seq` (`AOBron` 21.2).
+
+### 23.14 The canvas when a box holds a right note (R-BOXCANVAS; SEQ-27-box-canvas)
+
+- Width: `ceil(note exact right + 16)` as without a box (`box-note-right`: note right 283.966, canvas 300, ours 310 from the box). The box ends `note right + 9.212` (293.178).
+- Height with a box: `ceil(box bottom + 14)` (`box-note-right` 196 from 181.908; `box-note-right-no-footbox` 165 from 150.420, ours 164; `box-only-no-footbox` 130, ours 129).
+
+Corpus: `uc_3` (285 = `ceil(box bottom + 14)`; the note there measures the trailing space of `"determined "`).
+
+### 23.15 A note over a box's first member inside a frame (R-BOXFRAME; SEQ-19-note-box-first-in-frame)
+
+19.5's `note left = previous head right + 15` still holds inside frames; the frame bound (19.3.2) is a second lower bound and the larger wins. `one-frame`: note left 71.696, as
+unframed (ours 63.348, the frame bound alone), frame left `71.696 - 21`; `two-frames`: the frame bound (88.348) is larger, ours matches. Corpus: `image8`, lane `gf` from its widest
+note (`131.145 + W/2 = 265.57`).
+
+### 23.16 `note left of X` inside a frame (R-NLFRAME; SEQ-19-note-left-of-in-frame)
+
+A `note left of X` inside a frame never shifts the whole diagram. Its interval in the frame is `[note left - 21, ...]`, bounded by `F_l >= x_p + 9` (`x_p` the lane before the frame's
+first involved lane), so `note left >= x_p + 30`, and the lanes from `X` on move right to make room (`X = note right + 5.564`, the usual `note left of` gap):
+
+| case | x_A | x_C | note | frame |
+|-|-|-|-|-|
+| `unframed`, `note-only` | 224.839 | 290.564 | 15 .. 285 | |
+| `framed` (frame involves B..D) | 21.830 (ours 243.839) | 327.394 | 51.830 .. 321.830 | 30.830 (`x_A + 9`) |
+| `framed-nested-after` (a nested frame after the note) | 21.830 | 327.394 | same | outer 19.686 = nested left `x_B - 16` - 19 |
+| `framed-note-only` (frame involves only C) | 21.830 | 360.250 | 84.686 .. | 63.686 (`x_B + 9`); ours pushes D by 78.9 |
+
+Corpus: `image7`: note left of `cps` at `x_gf + 30 = 177.207`, `x_cps = note right + 5.39` (Arial notes); note left of `gp` at `x_cps + 30 = 539.597`; frames `x_gf + 9 = 156.207`,
+`x_cps + 9 = 518.597`. Depth 1 only is pinned.
+
+### 23.17 Incoming `?->` labels (R-INC; SEQ-10-incoming-label)
+
+`?-> X : label`: the arrow starts at x 10, the label at 17; `x_X >= 17 + w + 17` (`single`: `x_F = 17 + 112.131 + 17 = 146.131`, ours 83.881). With `&` the next incoming message
+starts at the previous target's lifeline: `x_next >= x_prev + 7 + w + 17` (`parallel`: `x_I = 73.133 + 7 + 46.96 + 17 = 144.093`, `x_F = 144.093 + 7 + 86.09 + 17 = 254.187`). Without
+`&` each starts at 10 again (`sequential`). Corpus: `payload-comparison` (the incoming part; the rest is 23.25 item 3).
+
+### 23.18 The row after a `create` (R-CREATE; SEQ-16-create-next-row)
+
+After a message that creates its target (`create B` or `A -> B **`), the created head's top is `shaft - 21.311`; the **next** row's shaft is at least `created head bottom + 22.311`.
+For a one-line head that is 2.178 lower than ours (`one-line-head` canvas 162 against 160), for two lines 18.667 (`two-line-head`, `create-keyword`, `then-activate`: 212 against 193),
+three lines 35.155 (`three-line-head`: 261 against 232). Corpus: `Security-Design-seq` (canvas height 53.82 over ours, from its creates).
+
+### 23.19 A note bound to an inner frame inside outer frames (R-NESTNOTE; SEQ-21-note-bound-nested-frame; open question d)
+
+A frame-bound note (21.6.3) after the `end` of an inner frame that is itself inside other frames:
+
+- **Right.** The enclosing frame's right edge is `note exact right + 31` (exact right `inner x2 + 5 + T + 20`); each further enclosing frame `+25`. `right-depth-2`: note exact right
+  226.947, outer frame 257.947 (ours 248.947, +22); `right-depth-3` 276.947, 301.947; `right-depth-4` +25 again; `right-middle-of-3` (bound to the middle frame) the same `+31`, then
+  `+25`. The lane after the stack is `outermost F_r + 6.173` **on the natural geometry**: `right-label-widened` (a label widens `A`–`B`, the note and frames move right) keeps
+  `x_C = 264.120`; `right-long-head` keeps it too.
+- **Left.** `note left` bound to an inner frame: note exact right `= inner frame left - 6` (22.6); the note's left edge is `18 + 19 k`, `k` the number of enclosing frames
+  (`left-depth-1` 18, `-2` 37, `-3` 56); each enclosing frame's left edge is `note left - 24` then `- 19` (13, 32). The lanes left of the note move with the shift (`x_A = 128.954 + 19 k`);
+  ours puts `A` at 21.83 for `k >= 1`.
+
+Corpus: both `data-element-submission` copies: note exact right 1106.817, outer frame 1137.817. The lane after the stack is `F_r + 9.0` there against 6.173 in every probe (23.25 item 1).
+
+### 23.20 A tall frame-bound note and the lifeline end (R-TALL; SEQ-21-note-bound-tall; open question a)
+
+Corrects 1367 6c / 22 review fix (c) ("15 past"): when a frame-bound note (after an `end`) reaches below where the lifelines would end, the lifelines end **10.0** below the note's
+bottom (`right-after-last-frame`: note bottom 159.488, lifeline end 169.488; ours 175.352, `+15.864`); the canvas then follows 19.6 (footbox `ceil(tail bottom + 11)` = 211;
+`right-no-footbox` `ceil(lifeline end + 10)` = 180). The same for `left-after-last-frame`, `right-then-message`. An enclosing outer frame's bottom does not grow for it
+(`right-bound-inner-frame`; the width there is 23.19). A note bound to a message (`right-of-message`, `right-inside-frame`) keeps its normal row and matches ours; `note over` and
+`note right of` after a frame are normal rows (`over-after-frame`, `right-of-after-frame`: match).
+
+### 23.21 `scale ->` is a message (open question b; SEQ-07-scale-as-participant)
+
+`scale -> Bob`, `scale --> Bob`, `scale -[#red]> Bob`, alone or followed by other lines, with or without a label, are a message from a participant named `scale` to `Bob` (the coloured
+form draws the arrow `#FF0000`). Ours matches on all 8 cases (canvas and lanes equal); no rule needed.
+
+### 23.22 A note declared outside a box (open question c)
+
+- **Sequence.** `note over A` written before the `box` that declares `A` attaches to `A`; `A` joins the box when the box is read, and 23.10 applies (note left 25 for a box at the
+  edge). A floating `note "x" as N` is an error in a sequence diagram (the oracle reports the line).
+- **Graph (flagged, not sequence).** In a class/object diagram an outside-declared note `N` linked to a member of a `package` takes the column of the linked member in the rank above, and the
+  package's members are laid out reversed (`B, A` for declared `A, B`; C1 of 1363): `N .. A` puts `N` right (x 59), `N .. B` left (x 6); ours puts `N` left and the members in
+  declared order. Pinned by six scratch probes, not stored as a case here (graph is outside this sequence round); recorded for a graph session.
+
+### 23.23 Order of evaluation
+
+1. **Sizes** (before any lane is placed): note width and footprint from text, alignment (23.5), `Padding` (23.6), shadow (23.8), blank lines (23.4); frame header width (23.7).
+2. **Natural geometry**: heads at their message-free spacing; `W0` of each note over (19.2); the box-span bound (23.10), the reversed-note box edge (23.11) and the note-over-first-
+   member bound (19.5, 23.15) are evaluated here and become fixed lane requirements.
+3. **Lane solve**: all requirements (labels, incoming labels 23.17, notes, the box terms, frame pushes 19.3.4 with 23.12 and 23.16) as one longest path in lane order (23.2).
+   Frames holding only a delay or nothing are left out (23.3); an unbound `note right` beside a box's last member adds nothing (23.13).
+4. **Frames**: item intervals (23.9: a heads-driven note over gives only its heads item), nesting, then frame-bound notes (23.19), which widen the enclosing frames; the lane after a
+   frame stack is pushed from the natural-geometry frame (`+6.173`, 23.19).
+5. **Rows**: create rows (23.18), shadow heights, the bracket-comment header (23.7), the lifeline end below a tall bound note (23.20).
+6. **Canvas**: 19.6, with 23.14 for a box.
+
+### 23.24 Case index
+
+| case | probes | section |
+|-|-|-|
+| `SEQ-07-overlapping-spans` | spanning labels in both orders, both directions | 23.2 |
+| `SEQ-25-delay-frame-lane-push` | self message in a frame, then a delay-only, empty or message frame | 23.3 |
+| `SEQ-21-note-blank-lines` | tab or space indents with blank, shorter or longer whitespace lines | 23.4 |
+| `SEQ-31-text-alignment-center` | `DefaultTextAlignment` / `NoteTextAlignment` center and right, `<style>`, label forms | 23.5 |
+| `SEQ-33-padding-frame` | `Padding` 0 to 6 with a note in a frame and with a bracket-comment header | 23.6, 23.7 |
+| `SEQ-21-note-shadowing` | shadowed notes over, right, three | 23.8 |
+| `SEQ-19-note-over-widened-frame` | heads-driven note over an actor or participant in a widened frame | 23.9 |
+| `SEQ-27-box-note-span` | note over box members, 1 to 4 lanes, in and out of the box, natural anchor, single-member box, reversed | 23.10, 23.11 |
+| `SEQ-19-frame-after-box` | note or message in a frame after a box | 23.12 |
+| `SEQ-27-box-note-right-unbound` | `note right` and `note right of` beside a box's last member | 23.13 |
+| `SEQ-27-box-canvas` | box with a right note, with and without footbox | 23.14 |
+| `SEQ-19-note-box-first-in-frame` | note over a box's first member, unframed and in one or two frames | 23.15 |
+| `SEQ-19-note-left-of-in-frame` | `note left of` in a frame, nested frame after, note only | 23.16 |
+| `SEQ-10-incoming-label` | `?->` single, sequential, parallel | 23.17 |
+| `SEQ-16-create-next-row` | create with one- to three-line heads | 23.18 |
+| `SEQ-21-note-bound-nested-frame` | bound note right/left at depth 1 to 4, widened, long head, no lane after | 23.19 |
+| `SEQ-21-note-bound-tall` | tall bound note after a frame, footbox, inner frame, message-bound, `over` / `right of` | 23.20 |
+| `SEQ-07-scale-as-participant` | `scale ->` forms | 23.21 |
+
+Each case stores official output and an `ours/` snapshot of the current renderer (generated with the CLI jar built from the current sources; see decision 1373), so the snapshot check
+passes and an implementation's diff shows the change.
+
+### 23.25 Not explained
+
+1. **The lane after a stack of frames with a bound note** (23.19): `outermost F_r + 6.173` in every probe (anchored to the natural geometry), `F_r + 9.0` in `data-element-submission`.
+   A probe that reproduces 9.0 is missing; the 9.0 may be the 19.3.4 push with the actual geometry when a lane between is involved.
+2. **image8, lane `cps` +89**: a `note over cpc, cps` in a frame spanning the box `gf, ge`; 23.10 and 23.15 do not cover a note whose first lane is before the box and whose last is after
+   it.
+3. **payload-comparison, lane `S` shifted 440**: an outgoing `S -> ]` (or `->]`) under `!pragma teoz true`; not reduced to a rule.
+4. **surveillance-workflow-measure, `ECR -33.94`**: 23.10 explains the reduced note; the full file's `ECR` error is only partly predicted (an edge box whose margin is beyond 16 in ours).
+5. **3_02_write_tcu, 2 px**: `skinparam Padding 1` on an implicitly declared lane adds 2 px in the oracle; inside T2 tolerance on its own.
+6. **Single-member box, +2.57** (23.10): constant in two cases, cause unknown.
+7. **Ours over-pushes the lane after a frame that holds only a note** (`SEQ-19-frame-after-box` `no-box` C +42.257, `SEQ-19-note-left-of-in-frame` `framed-note-only` D +78.9, the
+   `usecase2-processflow` lane `ARR1` 292.785 against `F_r + 9 = 278.438`). The oracle follows 19.3.4 (`max(natural, F_r + 9)`); ours adds the note's own push as well. Not a new
+   rule, an implementation defect.
+8. **Canvas 1 px** in `SEQ-31-text-alignment-center` `plain` (237 against 236): a pre-existing rounding of a `note left of` near the right margin, not a cause of any of the 19.
+9. **The delay-only frame's x** (23.3: `x_Q + 17.736`) is measured on one case.
+
+### 23.26 Ranked fix list for an implementation session
+
+| # | rule | corpus files | effort |
+|-|-|-|-|
+| 1 | R-ORDER (23.2): longest-path lane solve | workflow-with-moh, 3_02_write_tcu | medium (solver change, many snapshots may move) |
+| 2 | R-BOXSPAN, R-REV, R-FRAMEBOX, R-BOXFRAME (23.10 – 23.12, 23.15) | surveillance-workflow x2, usecase2-processflow, image8 (part) | medium |
+| 3 | R-NBOX, R-CREATE (23.13, 23.18) | NutsXzorgviewer, Security-Design-seq | small |
+| 4 | R-DFRAME (23.3), R-NLFRAME (23.16) | usecase-5-diagram1, image7 | small |
+| 5 | R-BLANK, R-ALIGN, R-PADNOTE, R-PADCMT, R-SHADOW, R-IMG, R-BOXCANVAS (23.4 – 23.9, 23.14) | ex6, actor-sequence, write_summary_list_error, imaging, uc_3 | small each |
+| 6 | R-NESTNOTE, R-TALL (23.19, 23.20) | data-element-submission x2 (frame term only) | small; lane push open |
+| 7 | R-INC (23.17) | payload-comparison (part) | small |
