@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="JSON" style="width:233px;height:203px;background:#FFF;" width="233px" height="203px" viewBox="0 0 233 203" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="10" y="80.479" width="42.565" height="40.977" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="15" y="96.015" fill="#000" font-size="14" font-weight="700">a</text>
+<text x="34.276" y="96.015" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="29.276" y1="80.479" x2="29.276" y2="100.968" style="stroke:#000;stroke-width:1;"/>
+<line x1="10" y1="100.968" x2="52.565" y2="100.968" style="stroke:#000;stroke-width:1;"/>
+<text x="15" y="116.503" fill="#000" font-size="14" font-weight="700">b</text>
+<text x="34.276" y="116.503" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="29.276" y1="100.968" x2="29.276" y2="121.456" style="stroke:#000;stroke-width:1;"/>
+<rect x="10" y="80.479" width="42.565" height="40.977" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="92.5" y="60.728" width="42.148" height="20.488" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="97.5" y="76.263" fill="#000" font-size="14" font-weight="700">k</text>
+<text x="116.359" y="76.263" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="111.359" y1="60.728" x2="111.359" y2="81.216" style="stroke:#000;stroke-width:1;"/>
+<rect x="92.5" y="60.728" width="42.148" height="20.488" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="174" y="10" width="47.364" height="81.953" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="179" y="25.535" fill="#000" font-size="14" textLength="18.512" font-weight="700">p0</text>
+<text x="207.512" y="25.535" fill="#000" font-size="14">0</text>
+<line x1="202.512" y1="10" x2="202.512" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="30.488" x2="221.364" y2="30.488" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="46.023" fill="#000" font-size="14" textLength="18.512" font-weight="700">p1</text>
+<text x="207.512" y="46.023" fill="#000" font-size="14">1</text>
+<line x1="202.512" y1="30.488" x2="202.512" y2="50.977" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="50.977" x2="221.364" y2="50.977" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="66.512" fill="#000" font-size="14" textLength="18.512" font-weight="700">p2</text>
+<text x="207.512" y="66.512" fill="#000" font-size="14">2</text>
+<line x1="202.512" y1="50.977" x2="202.512" y2="71.465" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="71.465" x2="221.364" y2="71.465" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="87" fill="#000" font-size="14" textLength="18.512" font-weight="700">p3</text>
+<text x="207.512" y="87" fill="#000" font-size="14">3</text>
+<line x1="202.512" y1="71.465" x2="202.512" y2="91.953" style="stroke:#000;stroke-width:1;"/>
+<rect x="174" y="10" width="47.364" height="81.953" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="90" y="120.728" width="46.865" height="20.488" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="95" y="136.263" fill="#000" font-size="14" font-weight="700">m</text>
+<text x="118.576" y="136.263" fill="#000" font-size="14" textLength="13.289">   </text>
+<line x1="113.576" y1="120.728" x2="113.576" y2="141.216" style="stroke:#000;stroke-width:1;"/>
+<rect x="90" y="120.728" width="46.865" height="20.488" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<rect x="174" y="110" width="47.364" height="81.953" fill="#F1F1F1" style="stroke:#F1F1F1;stroke-width:1.5;" rx="5" ry="5"/>
+<text x="179" y="125.535" fill="#000" font-size="14" textLength="18.512" font-weight="700">q0</text>
+<text x="207.512" y="125.535" fill="#000" font-size="14">0</text>
+<line x1="202.512" y1="110" x2="202.512" y2="130.488" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="130.488" x2="221.364" y2="130.488" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="146.023" fill="#000" font-size="14" textLength="18.512" font-weight="700">q1</text>
+<text x="207.512" y="146.023" fill="#000" font-size="14">1</text>
+<line x1="202.512" y1="130.488" x2="202.512" y2="150.977" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="150.977" x2="221.364" y2="150.977" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="166.512" fill="#000" font-size="14" textLength="18.512" font-weight="700">q2</text>
+<text x="207.512" y="166.512" fill="#000" font-size="14">2</text>
+<line x1="202.512" y1="150.977" x2="202.512" y2="171.465" style="stroke:#000;stroke-width:1;"/>
+<line x1="174" y1="171.465" x2="221.364" y2="171.465" style="stroke:#000;stroke-width:1;"/>
+<text x="179" y="187" fill="#000" font-size="14" textLength="18.512" font-weight="700">q3</text>
+<text x="207.512" y="187" fill="#000" font-size="14">3</text>
+<line x1="202.512" y1="171.465" x2="202.512" y2="191.953" style="stroke:#000;stroke-width:1;"/>
+<rect x="174" y="110" width="47.364" height="81.953" fill="none" style="stroke:#000;stroke-width:1.5;" rx="5" ry="5"/>
+<path d="M123,70.972 L136,70.972 C146.213,70.972,157.2,64.869,166.949,62.062" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M167.784,64.962 L169.125,61.436 L166.115,59.162 L174.2,59.975 L167.784,64.962" fill="#000"/>
+<ellipse cx="123" cy="70.972" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+<path d="M125,130.972 L138,130.972 C147.564,130.972,157.852,137.006,166.981,139.781" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M166.103,142.668 L169.147,140.439 L167.859,136.893 L174.2,141.975 L166.103,142.668" fill="#000"/>
+<ellipse cx="125" cy="130.972" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+<path d="M41,90.968 L54,90.968 C64.425,90.968,75.639,83.279,85.59,79.743" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M86.601,82.586 L87.724,78.985 L84.58,76.899 L92.7,77.216 L86.601,82.586" fill="#000"/>
+<ellipse cx="41" cy="90.968" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+<path d="M41,110.968 L54,110.968 C63.619,110.968,73.966,118.557,83.147,122.047" fill="none" style="stroke:#000;stroke-width:1;stroke-dasharray:3,3;"/>
+<path d="M82.075,124.868 L85.264,122.852 L84.22,119.226 L90.2,124.728 L82.075,124.868" fill="#000"/>
+<ellipse cx="41" cy="110.968" rx="3" ry="3" fill="#000" style="stroke:#000;stroke-width:1;"/>
+</g>
+</svg>

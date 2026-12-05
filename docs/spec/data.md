@@ -82,9 +82,69 @@ canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r).
 |---|---|---|
 | `json/JSN-01-json` | a-z | JSN-01, JSN-03 |
 | `json/JSN-02-yaml` | a-t | JSN-02 |
+| `data/JSN-01-nested-chain-plateau` | chains of single-row objects between a parent row and a tall child (section 9); not read by the data suite yet | JSN-01 |
 
 ## 8. Not measured or not understood
 
-- Vertical placement of nested boxes (gap between siblings, centring of a parent over a column of children) and the exact curve of the dashed link beyond the one fitted segment; large documents (the corpus FHIR resource examples have up to 60 rows and four nesting levels).
+- Vertical placement of nested boxes (gap between siblings, centring of a parent over a column of children; the point the oracle picks inside a flat range is section 9) and the exact curve of the dashed link beyond the one fitted segment; large documents (the corpus FHIR resource examples have up to 60 rows and four nesting levels).
 - Highlight of several paths at once, highlight style variants (`#highlight "k" <<name>>`), `<style>` `highlight`; JSON `<style>` properties other than `BackgroundColor`; long string wrapping; very long numbers; arrays inside arrays beyond one level.
 - YAML: anchors, aliases, multi document streams, flow mappings, tags, tabs.
+
+## 9. The one failing corpus file: where a box sits inside a flat range (decision 1386)
+
+Spec session 2026-12-04 (same oracle and settings as above; our output from a CLI jar built from `HEAD` 5cbf8a0e).
+The T2 comparator for data diagrams is the rule-based one: it matches text items between the two SVGs (box rectangles
+and links carry no text and are not matched), and fails on an item more than 2 px off after scaling, a pairwise order
+flip of matched items on either axis, or a canvas more than 2 % off.
+
+**What is wrong.** `HL7/fhir-pacio-adi/input/images-source/structure.plantuml` (16 boxes, 5 columns) passes T0 and T1;
+T2 lists 56 position and 322 order violations, largest 68.1 px, canvas height 0.3 %. Every box has the right x. In
+y, seven boxes move together: the root, `subject`, `source`, `practitioner`, the `entry` array and the objects
+`entry[0]` and `entry[1]` sit 44.25 to 45.25 lower in ours; `entry[3]` sits 70.4 higher; the other boxes are within
+2.5. The order flips are the text rows of the moved boxes against those of the boxes beside them.
+
+**Why it is a tie.** The seven boxes form one rigid group that can slide without changing the total link length: of
+the four links that leave the group, two point up (`entry[0]` to its `item`, `entry[1]` to its `item`) and two point
+down (the `entry` array rows 2 and 3 to `entry[2]` and `entry[3]`). Measured on the stored output with links aimed at
+the child's centre and sibling centres at least `round(h1)/2 + round(h2)/2 + 18` apart (section 3, decision 0400), the
+group can move 46.047 up (until the `entry[1]` link is straight) and 92.0 down (until `entry[1]` and `entry[2]` touch).
+The oracle sits at 0 of that range `[-46.047, +92.0]`; its midpoint is +22.98; ours is +44.5. `entry[3]` (one row,
+between the array row at 504.686 and its `item` centre at 894.686, at least 631.685 because of `entry[2]`) is at
+831.685 in the oracle (63.0 above straight), 761.31 in ours (near the midpoint 763.185). No tight constraint ties the
+group to the other boxes in the stored output, so the oracle's point is not an end of the range either. The stored
+output is the same with Graphviz `dot` 16.1.2 as with the Smetana pragma (byte-identical SVG), and the links are
+Bézier curves between integer end points.
+
+**Probes** (`data/JSN-01-nested-chain-plateau`, `{"a": {"k": T}, "b": {"m": T}}` with `T` an object of `n` rows):
+the one-row object between the root row and its tall child (a chain box) is neither at an end nor at the middle of its
+range, and the offset depends on the whole tree:
+
+| image | child height | chain box centre | from the child centre | from the parent row's link start | ours |
+|-|-|-|-|-|-|
+| `chain-two-height-3` | 61.465 | 50.732 | 9.999 | 19.0 | fails |
+| `chain-two-height-4` | 81.953 | 66.0 | 15.023 | 24.0 | fails |
+| `chain-two` (8 rows) | 163.906 | 128.0 | 36.047 | 45.0 | 132.449, fails |
+| `chain-two-height-12` | 245.859 | 189.0 | 56.07 | 65.0 | fails |
+| `chain-two-spread-root` (two plain rows between `a` and `b`) | 163.906 | 152.0 | 60.047 | 15.0 | fails |
+| `chain-three` (three chains, 6 rows) | 122.93 | 122.5 (outer), 212.5 (middle, straight) | 51.035 | 69.5 | passes (0.465 off) |
+
+`chain-one` (a single chain: straight) and `two-tall`, `two-tall-gap` (no chain box) pass. In the symmetric
+`chain-two` family the distance to the parent row exceeds the distance to the child by 9.0, 8.98, 8.95 and 8.93 for 3,
+4, 8 and 12 rows (the box sits about 4.5 nearer the child than the middle of its range); spreading the root's rows by 40 moves it to 15 from the parent row. A local rule (fixed fraction,
+fixed offset, midpoint, end) fits none of these together.
+
+**Verdict.** Not derived (D15 stall). The file stays failing T2; the cause is the tie-break of the vertical
+placement, as decision 0400 found. Exact questions for a later session:
+
+1. Which end points does the oracle's objective use for a link: the child's centre, the point where the arrow meets
+   the child's outline, or the start row rounded to an integer (the link starts are integers: 173, 193)?
+2. Are all links weighted alike, or does a link into a box with more rows, or from a box deeper in the tree, weigh
+   more?
+3. After a minimum is reached, what step picks the point inside a flat range: the `chain-two` family suggests a
+   point about 4.5 nearer the child than the midpoint, `chain-two-spread-root` a different one.
+4. Evidence that would settle 1 to 3: the `chain-two` family with unequal children, with the chain box made two rows
+   tall, and with a third column behind the children; then the seven-box group of the corpus file reduced to its four
+   outgoing links.
+
+The case folder is under `testdata/features/data/` because the data suite (`DataSuiteTest`) expects exactly its two
+`json/` case folders to pass T0 to T2; moving it to `json/` belongs to the session that implements the rule.
