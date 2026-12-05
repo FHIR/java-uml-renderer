@@ -72,7 +72,7 @@ testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationP
 testdata/corpus/src/HL7/ihe-sdc-ecc-on-fhir/input/images-source/ecp-to-fhir-general.plantuml
 # acom-observations.plantuml: fails T3
 testdata/corpus/src/HL7/phd/input/images-source/acom-observations.plantuml
-# relationships.plantuml: fails T2, exception T2
+# relationships.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # document-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/uv-lab-rep-ig/input/images-source/document-overview.plantuml

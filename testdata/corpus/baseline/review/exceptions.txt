@@ -19,7 +19,7 @@ testdata/corpus/src/HL7/fhir-registry-protocols-ig/input/images-source/datasourc
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml
 # OrganizationAffiliationPharm.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationPharm.plantuml
-# relationships.plantuml: fails T2, exception T2
+# relationships.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # document-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/uv-lab-rep-ig/input/images-source/document-overview.plantuml

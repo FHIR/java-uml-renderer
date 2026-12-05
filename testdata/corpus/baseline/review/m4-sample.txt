@@ -11,7 +11,7 @@ testdata/corpus/src/IHE/ITI.PCF/input/images-source/ActorsAndTransactions.plantu
 testdata/corpus/src/hl7-eu/gravitate-health/input/images-source/overview.plantuml
 # DocumentRegistryActor.plantuml: fails T3
 testdata/corpus/src/IHE/ITI.MHDS/input/images-source/DocumentRegistryActor.plantuml
-# relationships.plantuml: fails T2, exception T2
+# relationships.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # architecture.plantuml: fails T3
 testdata/corpus/src/jgsuess/au-core-tests/input/images-source/architecture.plantuml
