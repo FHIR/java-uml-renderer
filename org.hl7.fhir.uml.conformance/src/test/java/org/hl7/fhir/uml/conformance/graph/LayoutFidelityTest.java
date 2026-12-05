@@ -401,6 +401,7 @@ class LayoutFidelityTest {
    * 16.9); k puts a right hint 0.1 px off after positioning. CLS-30 b and g are the nested-frame ranking probes of
    * decisions 1381 and 1384 (rule R-D1 of docs/spec/width-fit.md: the oracle stops following the cycle-breaking rule when a
    * class sits inside a nested frame; stalled under D15, the same cause as the fhir-sdhr-resource-model width-fit failure).
+   * CLS-31 b to g are the frame-ranking probes of decision 1387 (same cause, spec 21 of docs/spec/width-fit.md).
    * Entries are block ids; remove one when its block passes.
    */
   static final List<String> PENDING = List.of(
@@ -410,7 +411,13 @@ class LayoutFidelityTest {
       "LAY-18-same-rank-conflicts/z-q-hub-edge-first",
       "LAY-18-same-rank-conflicts/zc-q-long-arrow",
       "CLS-30-nested-cluster-rank/b-nested-three-edges",
-      "CLS-30-nested-cluster-rank/g-nested-visible");
+      "CLS-30-nested-cluster-rank/g-nested-visible",
+      "CLS-31-frame-rank-probes/b-sibling-down-and-up",
+      "CLS-31-frame-rank-probes/c-sibling-three-links",
+      "CLS-31-frame-rank-probes/d-nested-three-links-reversed-statements",
+      "CLS-31-frame-rank-probes/e-nested-three-links-up-first",
+      "CLS-31-frame-rank-probes/f-nested-three-links-visible-down",
+      "CLS-31-frame-rank-probes/g-nested-three-links-short-up");
 
   /** Probe blocks with accepted differences, each with the reason (see decision 0500). */
   static final Map<String, String> KNOWN = new TreeMap<>(Map.of(

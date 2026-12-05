@@ -36,26 +36,16 @@ MAX_SOURCE = 400_000  # characters of source embedded per file
 EXCEPTIONS = TESTDATA / "corpus" / "baseline" / "exceptions.md"
 TIER_NAMES = ("t0", "t1", "t2", "t3")
 REVIEW_HEADER = "# Review page: "
-# Owner's seven width-fit cases (decision 1370 §4). See decision 1375 for the SVG evidence.
+# The owner's seven width-fit cases (decision 1370 §4) that still fail T1; see decision 1375 for the SVG evidence.
+# Four have since been fixed and left the list: cgm flow (1385), order-statuses (1384), microbiology-workflow (1389),
+# gfe_coordination (1379).
 SCALE_CASES = {
-    "HL7/cgm/input/images-source/flow.plantuml":
-        ("scale 500 width", "The partition is narrower in ours, which increases the fit factor. "
-                            "The canvas height and activity positions also differ."),
     "TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml":
         ("scale 600 width", "State1 shifts to the left of the composite and State2 straddles its right edge. "
                             "The oracle puts both states to the right, where a curve sets the fit width."),
-    "IHE/pharm-mm/input/images-source/order-statuses.plantuml":
-        ("scale 600 width", "The composite and its adjacent rank set a much wider natural drawing in ours. "
-                            "The vertical border-crossing canvas adjustment cannot account for that gap."),
-    "hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml":
-        ("scale max 1100 width", "The rightmost state note sits farther out in natural coordinates. Note slots "
-                                 "also overlap, and a transition crosses a note."),
     "hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml":
         ("scale max 800 width", "The URL labels and the ranks of the opposing links occupy less width in ours, "
                                 "so our natural drawing stays below the fit cap."),
-    "HL7/davinci-pct/input/images-source/gfe_coordination.plantuml":
-        ("scale 1024 width", "An outward curve in ours extends farther right than the nodes. "
-                             "The oracle width is set by a node instead."),
     "tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml":
         ("scale max 340 width", "A different class arrangement increases the natural width before the dpi adjustment. "
                                 "The T1 clock exception covers the date alone."),

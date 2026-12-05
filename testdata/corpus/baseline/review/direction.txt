@@ -36,7 +36,7 @@ testdata/corpus/src/HL7/Vulcan-schedule-ig/input/images-source/implementation-pl
 testdata/corpus/src/HL7/data-access-policies/input/images-source/using-rules.plantuml
 # aeob.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/davinci-pct/input/images-source/aeob.plantuml
-# gfe_coordination.plantuml: fails T1 T3
+# gfe_coordination.plantuml: fails T3
 testdata/corpus/src/HL7/davinci-pct/input/images-source/gfe_coordination.plantuml
 # 4_1_dicom_sr_measurement_report_mapping_overview.plantuml: fails T3
 testdata/corpus/src/HL7/dicom-sr/input/images-source/4_1_dicom_sr_measurement_report_mapping_overview.plantuml
@@ -178,7 +178,7 @@ testdata/corpus/src/jembi/botswana-hie-fhir-ig/input/images-source/LabOrderResul
 testdata/corpus/src/jembi/botswana-hie-fhir-ig/input/images-source/captureLabOrders.plantuml
 # retrievalOfLabOrders.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/jembi/botswana-hie-fhir-ig/input/images-source/retrievalOfLabOrders.plantuml
-# fhir-henvisning-use-cases-claude.puml: fails T2 T3
+# fhir-henvisning-use-cases-claude.puml: fails T3
 testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml
 # fhir-henvisning-use-cases.puml: fails T3
 testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases.puml

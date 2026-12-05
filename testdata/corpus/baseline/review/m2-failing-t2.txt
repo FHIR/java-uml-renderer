@@ -2,42 +2,6 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Gate M2: files failing T2 (accepted exceptions marked).
 
-# activity failing T2: 17 files
-# flow.plantuml: fails T1 T2 T3
-testdata/corpus/src/HL7/cgm/input/images-source/flow.plantuml
-# member-match-consent-decision-flow.plantuml: fails T2 T3
-testdata/corpus/src/HL7/davinci-epdx/input/images-source/member-match-consent-decision-flow.plantuml
-# single-member-match-consent-decision-flow.plantuml: fails T2 T3
-testdata/corpus/src/HL7/davinci-epdx/input/images-source/pdex/single-member-match-consent-decision-flow.plantuml
-# workflow-basic.plantuml: fails T2 T3
-testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/workflow-basic.plantuml
-# workflow-overview.plantuml: fails T2 T3
-testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/workflow-overview.plantuml
-# Condition-flow-Patient.plantuml: fails T2 T3
-testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/Condition-flow-Patient.plantuml
-# UC_eMed_01_01_plancheck.plantuml: fails T2
-testdata/corpus/src/HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_01_01_plancheck.plantuml
-# flowchart-debugging.plantuml: fails T2 T3
-testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/flowchart-debugging.plantuml
-# sf-activity-pdlgc-export-archive-portabilite.plantuml: fails T2 T3
-testdata/corpus/src/ansforge/interop-ig-portabilite/input/images-source/sf-activity-pdlgc-export-archive-portabilite.plantuml
-# 3-way-focusing.plantuml: fails T2
-testdata/corpus/src/hl7-eu/gravitate-health/input/images-source/3-way-focusing.plantuml
-# dsa_breach.plantuml: fails T2 T3
-testdata/corpus/src/litlfred/smart-trust/input/images-source/dsa_breach.plantuml
-# MII-PRO-Terminologie-Entscheidungsbaum.plantuml: fails T2
-testdata/corpus/src/medizininformatik-initiative/kerndatensatzmodul-proms/input/Images/MII-PRO-Terminologie-Entscheidungsbaum.plantuml
-# routing-mdm-t02.plantuml: fails T2
-testdata/corpus/src/nw-gmsa/nw-gmsa.github.com/input/images-source/routing-mdm-t02.plantuml
-# routing-oru-r01.plantuml: fails T2 T3
-testdata/corpus/src/nw-gmsa/nw-gmsa.github.com/input/images-source/routing-oru-r01.plantuml
-# patient-historic-load-activity-diagram.puml: fails T2 T3
-testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/patient-historic-load-activity-diagram.puml
-# practice-hostoric-load-activity-diagram.puml: fails T2 T3
-testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/practice-hostoric-load-activity-diagram.puml
-# push-onboarding-flow.puml: fails T2 T3
-testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/push-onboarding-flow.puml
-
 # json failing T2: 1 files
 # structure.plantuml: fails T2
 testdata/corpus/src/HL7/fhir-pacio-adi/input/images-source/structure.plantuml

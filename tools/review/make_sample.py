@@ -15,7 +15,7 @@ Lists (one viewer reference per line, `testdata/corpus/src/<repo>/<path>`; open 
   m1-failing-tN.txt         sequence files failing tier N (gate M1), one list per tier that has failures
   m2-failing-tN.txt         mindmap, activity, JSON, YAML and WBS files failing tier N (gate M2)
   direction.txt             graph T2 axis changes and same-rank failures (requires fresh corpus scorecards)
-  scale.txt                 seven T1 width-fit failures identified by the owners
+  scale.txt                 the T1 width-fit failures (of the owners' seven) that still fail
 
 Families are read per image (decision 1368): a file with a description image and a sequence image is in the component
 pool for the first and in the M1 list when the second fails. --out removes only `.txt` files that carry this tool's own

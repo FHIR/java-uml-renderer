@@ -9,11 +9,9 @@ comment line above it giving the file's tier result and exception.
 | `m3-sample.txt` | M3 | 30 class and 15 object files (stratified, see below) |
 | `m4-sample.txt` | M4 | 30 component files (survey type `component`, pool 206) and all 15 state files |
 | `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 42 scored files with per-tier entries (42 graph T2, one of them also T1 `%date`, a partial exception) and the Salt file the oracle renders and we do not (43 files) |
-| `m1-failing-t2.txt` | M1 | the 19 files with a sequence image failing T2: 18 sequence files and the sequence image of `fhir-henvisning-use-cases-claude` (decision 1368; no sequence image fails T0, T1 or T3) |
-| `m2-failing-t1.txt` | M2 | the 1 activity file failing T1 |
 | `m2-failing-t2.txt` | M2 | the 17 activity files and 1 JSON file failing T2 (mindmap, WBS and YAML pass every tier) |
 | `direction.txt` | owner | graph files with an axis-sensitive T2 result or a same-rank failure |
-| `scale.txt` | owner | the seven width-fit T1 failures, including the SDHR file with a partial clock exception |
+| `scale.txt` | owner | the width-fit T1 failures of the owners' seven that still fail (three after decision 1389), including the SDHR file with a partial clock exception |
 | `m1-m2-summary.md` | M1, M2 | the failing files of M1 and M2 with their known causes, for the owner |
 
 Regenerate the `.txt` files after a scorecard, exception or manifest change. The direction list uses the graph
@@ -52,10 +50,6 @@ python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/rev
 open "file://$PWD/target/review/m4-sample.html"
 python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/exceptions.txt --out target/review/exceptions.html
 open "file://$PWD/target/review/exceptions.html#filter=exceptions"
-python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/m1-failing-t2.txt --out target/review/m1-failing-t2.html
-open "file://$PWD/target/review/m1-failing-t2.html#filter=failing"
-python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/m2-failing-t1.txt --out target/review/m2-failing-t1.html
-open "file://$PWD/target/review/m2-failing-t1.html#filter=failing"
 python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/m2-failing-t2.txt --out target/review/m2-failing-t2.html
 open "file://$PWD/target/review/m2-failing-t2.html#filter=failing"
 ```
@@ -76,6 +70,9 @@ open "file://$PWD/target/review/scale.html"
 
 Use `xdg-open` on Linux. The direction list aggregates T2 over each file's graph images. It includes files that
 change when every graph image uses its opposite axis, files that change when undeclared images default to TB, and
-files with a same-rank violation under the scored axis. The scale list follows the seven T1 failures named by the owners.
+files with a same-rank violation under the scored axis. The scale list follows those of the seven T1 failures named by the owners that still fail.
 Both pages show the corresponding SVGs and the current tier and exception status. See [decision 1375](../../../../docs/decisions/1375-direction-and-scale-review-pages.md)
 for the comparison results and the scale diagnoses.
+
+
+The lists `m1-failing-t2.txt` (sequence T2), `m1-failing-t3.txt`, `m2-failing-t1.txt` and `m2-failing-t3.txt` are no longer generated: after decisions 1385 to 1389 no sequence image fails T2 or T3 and no M2 file fails T1 (the generator drops an empty list).

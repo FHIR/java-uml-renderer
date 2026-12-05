@@ -2,7 +2,7 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Every file with an exception in testdata/corpus/baseline/exceptions.md, once each.
 
-# per-tier exception (scored): 42 files
+# per-tier exception (scored): 40 files
 # how_plantuml_is_used.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml
 # elpBody-map-cs.plantuml: fails T2 T3, exception T2
@@ -51,8 +51,6 @@ testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.pla
 testdata/corpus/src/hl7-eu/laboratory/input/images-source/document-overview.plantuml
 # links-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/laboratory/input/images-source/links-overview.plantuml
-# microbiology-workflow.plantuml: fails T1 T2 T3, exception T2
-testdata/corpus/src/hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml
 # protect-child-model-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml
 # ig-dependencies.plantuml: fails T2 T3, exception T2
@@ -69,8 +67,6 @@ testdata/corpus/src/medizininformatik-initiative/kerndatensatzmodul-proms/input/
 testdata/corpus/src/nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer2.plantuml
 # fhir-sdhr-resource-model.plantuml: fails T1 T2 T3, exception T1 T2 (partial: T1)
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml
-# referral-states.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml
 # blood-service-model-en.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-en.plantuml
 # blood-service-model-ru.plantuml: fails T2 T3, exception T2

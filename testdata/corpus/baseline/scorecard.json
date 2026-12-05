@@ -5251,13 +5251,13 @@
       "diagramType": "SEQUENCE",
       "family": "RULE",
       "images": 1,
-      "level": 1,
+      "level": 3,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
-      "t3": false,
-      "t3Score": 0.23498662352985794,
+      "t2": true,
+      "t3": true,
+      "t3Score": 1,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/publish.plantuml": {
@@ -16810,13 +16810,13 @@
       "diagramType": "STATE",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 2,
       "rendered": true,
       "t0": true,
-      "t1": false,
-      "t2": false,
+      "t1": true,
+      "t2": true,
       "t3": false,
-      "t3Score": 0.6252630748038804,
+      "t3Score": 0.6159058778323784,
       "t3Status": "scored"
     },
     "hl7-eu/laboratory/input/images-source/microbiology/labReport-core-components.plantuml": {
@@ -19623,7 +19623,7 @@
       "diagramType": "DESCRIPTION",
       "family": "GRAPH",
       "images": 2,
-      "level": 1,
+      "level": 2,
       "perImage": [
         {
           "diagramType": "DESCRIPTION",
@@ -19640,16 +19640,16 @@
           "family": "RULE",
           "name": "FHIR_Henvisning_Use_Cases.svg",
           "t1": true,
-          "t2": false,
+          "t2": true,
           "t3": true,
-          "t3Score": 0.9950265136817522,
+          "t3Score": 0.9966362928935412,
           "t3Status": "scored"
         }
       ],
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": false,
       "t3Score": 0.41512965959707976
     },
@@ -22300,9 +22300,9 @@
     "cases": 1699,
     "rendered": 1658,
     "t0": 1699,
-    "t1": 1695,
-    "t2": 1655,
-    "t3": 1212,
+    "t1": 1696,
+    "t2": 1658,
+    "t3": 1213,
     "t3Skipped": 0
   }
 }

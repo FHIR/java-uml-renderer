@@ -65,16 +65,14 @@ testdata/corpus/src/HL7/Vulcan-schedule-ig/input/images-source/basic-structure.p
 testdata/corpus/src/hl7ch/ch-emr/input/images-source/document.plantuml
 
 # state, all of 15: 15 files
-# referral-states.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml
-# imgOrder_StatusMan-CZ.plantuml: fails T3
-testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ.plantuml
 # state-diagram2.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml
+# imgOrder_StatusMan-CZ.plantuml: fails T3
+testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ.plantuml
+# referral-states.plantuml: fails T3
+testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml
 # Review-Workflow.plantuml: fails T3
 testdata/corpus/src/RIVO-Noord/zorgviewer-ig/input/images-source/Review-Workflow.plantuml
-# microbiology-workflow.plantuml: fails T1 T2 T3, exception T2
-testdata/corpus/src/hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml
 # state-processing.plantuml: fails T3
 testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/state-processing.plantuml
 # servicerequeststatus.plantuml: fails T3
@@ -83,7 +81,9 @@ testdata/corpus/src/hl7-be/referral/input/images-source/servicerequeststatus.pla
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/state-diagram.plantuml
 # sample.plantuml: fails T1 T3
 testdata/corpus/src/TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml
-# order-statuses.plantuml: fails T1 T3
+# microbiology-workflow.plantuml: fails T3
+testdata/corpus/src/hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml
+# order-statuses.plantuml: fails T3
 testdata/corpus/src/IHE/pharm-mm/input/images-source/order-statuses.plantuml
 # consent-network-state.plantuml: fails T3
 testdata/corpus/src/HL7/fhir-consent-management/input/images-source/consent-network-state.plantuml
