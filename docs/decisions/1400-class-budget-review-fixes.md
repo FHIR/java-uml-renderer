@@ -114,8 +114,10 @@ error while drawing the class diagram".
 - The error is the 1394 contract: `The layout time budget was exceeded` at the block's `@start` line, no image, and no issue from
   the renderer. The fallback is unchanged in behaviour: its scene now has the exact `end` instead of the time left counted from
   the scene's start, and its own checks around the drawing are as they were.
-- The direct parse does not poll the deadline (the fallback's parse does). The parse is linear now, and once it ends, the
-  scene's check before the layout fails a parse that used the whole budget.
+- The direct parse does not poll the deadline (the fallback's parse does). *Corrected by decision
+  [1406](1406-class-budget-review-fixes-3.md):* the claim that "the parse is linear now" was wrong (open point 2 below: every
+  lookup copied the enclosing packages' ids, so a long package name with many references took 26 s to parse). The direct
+  class and object parses poll the block's deadline since 1406, and their lookups no longer copy the ids.
 
 Decision 1394's "Budget measured from the scene's start" is marked superseded.
 
