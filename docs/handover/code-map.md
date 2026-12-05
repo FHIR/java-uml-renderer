@@ -1,15 +1,16 @@
 # Code map
 
-Part of the [hand-over package](README.md). Base commit `25412c5654d12558566eb0f136aed51cec7c33ff`. Sizes are lines of
-Java including the 22-line licence header of every file, at the base commit; they will drift.
+Part of the [hand-over package](README.md). Base commit `809f314c695e84c4e0120feda4416da02e9840d6` (refreshed from
+`25412c56` by decision 1409). Sizes are lines of Java including the 22-line licence header of every file, at the base
+commit; they will drift.
 
 ## Modules
 
 | Module | Purpose | Main code | Tests | Dependencies |
 |-|-|-|-|-|
-| `org.hl7.fhir.uml.core` | The library: PlantUML-subset text in, SVG out. The only shipped artifact that matters. | 262 files, 60,885 lines | 104 files, 22,116 lines | none beyond the JDK at runtime (plan §1, enforced by review); JUnit 5 at test scope |
-| `org.hl7.fhir.uml.cli` | A thin command-line runner (`render <file…>`), decision [0017](../decisions/0017-public-api-and-cli.md) | 2 files, 215 lines | 2 files, 194 lines (one checks the packaged core jar's contents, decision [1405](../decisions/1405-font-metrics-review-fixes-2.md)) | core |
-| `org.hl7.fhir.uml.conformance` | The comparator (tiers T0 to T3), scorecards and the suite harnesses that run the feature, publisher and corpus cases against stored oracle output (plan §7.3, decisions [0002](../decisions/0002-comparator-design.md), [0003](../decisions/0003-comparator-tolerances.md), [1371](../decisions/1371-t3-rasterisation.md)) | 17 files, 3,779 lines | 40 files, 8,301 lines | core; Apache Batik at test scope (T3 rasterisation, decision 1370) |
+| `org.hl7.fhir.uml.core` | The library: PlantUML-subset text in, SVG out. The only shipped artifact that matters. | 264 files, 61,332 lines | 106 files, 22,564 lines | none beyond the JDK at runtime (plan §1, enforced by review); JUnit 5 at test scope |
+| `org.hl7.fhir.uml.cli` | A thin command-line runner (`render <file…>`), decision [0017](../decisions/0017-public-api-and-cli.md) | 2 files, 229 lines | 2 files, 203 lines (one checks the packaged core jar's contents, decision [1405](../decisions/1405-font-metrics-review-fixes-2.md)) | core |
+| `org.hl7.fhir.uml.conformance` | The comparator (tiers T0 to T3), scorecards and the suite harnesses that run the feature, publisher and corpus cases against stored oracle output (plan §7.3, decisions [0002](../decisions/0002-comparator-design.md), [0003](../decisions/0003-comparator-tolerances.md), [1371](../decisions/1371-t3-rasterisation.md)) | 19 files, 4,148 lines | 42 files, 8,878 lines | core; Apache Batik at test scope (T3 rasterisation, decision 1370) |
 
 Build: the parent [pom.xml](../../pom.xml) pins Java 17 and bans `net.sourceforge.plantuml:*` through the Maven enforcer;
 `com.mycila:license-maven-plugin` checks the MIT header of every Java file (decision [0001](../decisions/0001-build-scaffold.md)).
@@ -29,11 +30,11 @@ after preprocessing.
 Each row: what the package is for, its main classes (largest first), size, what drove it (spec and decisions), and
 bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 
-### `org.hl7.fhir.uml` — public API (8 files, 1,270 lines)
+### `org.hl7.fhir.uml` — public API (8 files, 1,295 lines)
 
 - **For:** the library's public surface (plan §6.6): `UmlRenderer` (builder, `render`, family dispatch), `RenderRequest`,
   `RenderResult`, `RenderedImage`, `Issue`, `IncludeResolver`, `Limits`, `Version`.
-- **Main classes:** [UmlRenderer](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java) (about 620
+- **Main classes:** [UmlRenderer](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java) (about 640
   lines: `render`, `renderAll`, `renderBlock`, the `*Block` dispatch methods, `KNOWN_KINDS`),
   [Limits](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/Limits.java),
   [RenderRequest](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/RenderRequest.java) (including
@@ -82,7 +83,9 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   `org/hl7/fhir/uml/text/openiconic/icons.tsv` (Open Iconic, 41 KB),
   `org/hl7/fhir/uml/text/sprites/archimate.tsv` (Archimate sprites, 81 KB),
   `org/hl7/fhir/uml/text/material/icons.tsv` (Google and community Material, 690 KB),
-  `org/hl7/fhir/uml/text/fontmetrics/set-1/` (DejaVu-derived, 261 KB) and `org/hl7/fhir/uml/text/fontmetrics/set-2/` (Liberation-derived, 167 KB).
+  `org/hl7/fhir/uml/text/fontmetrics/set-1/` (DejaVu-derived, 261 KB) and `org/hl7/fhir/uml/text/fontmetrics/set-2/` (Liberation-derived, 167 KB): one upstream and one
+  licence per directory (decision 1402); `FontMetricsResourcesTest` (core) and `CoreJarContentsTest` (CLI) fail on any other
+  file under `fontmetrics/`, such as the retired mixed file of a stale build (decision 1405).
 
 ### `.style` — colours, skinparams, `<style>`, themes (15 files, 1,919 lines)
 
@@ -137,7 +140,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   to [0362](../decisions/0362-activity-partition-edges-and-lane-forks.md), [1351](../decisions/1351-activity-sequence-spec.md),
   [1357](../decisions/1357-sequence-activity-implementation.md), [1372](../decisions/1372-activity-placement-spec.md),
   [1377](../decisions/1377-activity-placement-implementation.md), [1380](../decisions/1380-activity-spec-round-2.md) to
-  [1385](../decisions/1385-activity-placement-increment-3.md).
+  [1385](../decisions/1385-activity-placement-increment-3.md), [1405](../decisions/1405-font-metrics-review-fixes-2.md) (a lane is
+  widened once when a built-in connector label would leave it).
 
 ### `.tree` — mindmap and WBS (9 files, 1,695 lines)
 
@@ -153,32 +157,33 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   `DataLayout`, `YamlReader`, `JsonReader`, `LinkLengthSolver`, `DataDrawing`, `DataBlock`.
 - **Drove it:** spec [data.md](../spec/data.md); decision [0400](../decisions/0400-data-diagrams.md).
 
-### `.graph` — shared graph-family code (14 files, 1,625 lines)
+### `.graph` — shared graph-family code (15 files, 1,788 lines)
 
 - **For:** what the class, object, description, state and legacy-activity families share: arrow specs, notes, shared
   statements (`skinparam`, `hide`/`show`, `left to right direction`, …), drawing helpers, look. **Main classes:**
-  `DottedTails`, `GraphLook`, `SharedStatements`, `GraphFrame`, `NoteReader`, `ArrowSpec`, `GraphDraw`, `NoteShape`,
+  `DottedTails`, `QualifiedIds` (the class and object parsers' id indexes, decisions 1400 and 1406), `GraphLook`, `SharedStatements`, `GraphFrame`, `NoteReader`, `ArrowSpec`, `GraphDraw`, `NoteShape`,
   `DirectiveReplay`, `HideShow`, `GraphFail`.
 - **Drove it:** decisions [0811](../decisions/0811-description-dispatch-and-shared-drawing.md), [0912](../decisions/0912-shared-graph-drawing.md),
   [1011](../decisions/1011-graph-theme-hook.md).
 
-### `.graph.clazz` — class diagrams (25 files, 6,733 lines)
+### `.graph.clazz` — class diagrams (25 files, 6,854 lines)
 
 - **For:** class parser and model, the scene that maps a class diagram onto the layout graph, class boxes, links and
-  their ends, clusters (`package`, `namespace`), notes. **Main classes:** `ClassParser` (about 1,780 lines), `ClassScene`,
+  their ends, clusters (`package`, `namespace`), notes. **Main classes:** `ClassParser` (about 1,810 lines), `ClassScene`,
   `EntityBox`, `ClassLook`, `LinkDrawing`, `ClassRenderer`, `ArrowSyntax`, `ClassStyleBlocks`, `ClusterShape`, `NoteBox`.
   (`clazz` because `class` is a keyword.)
 - **Drove it:** spec [class.md](../spec/class.md), [graph-layout.md](../spec/graph-layout.md); decisions
   [0600](../decisions/0600-class-parser-and-model.md), [0601](../decisions/0601-class-dispatch.md), [0700](../decisions/0700-class-renderer.md),
   [0701](../decisions/0701-class-burn-down.md), [1329](../decisions/1329-class-routing-spec.md), [1333](../decisions/1333-class-routing-implementation.md),
-  [1394](../decisions/1394-class-layout-budget-error.md), [1400](../decisions/1400-class-budget-review-fixes.md).
+  [1394](../decisions/1394-class-layout-budget-error.md), [1400](../decisions/1400-class-budget-review-fixes.md),
+  [1406](../decisions/1406-class-budget-review-fixes-3.md) (the layout-budget error on one absolute block deadline).
 
-### `.graph.object` — object and map diagrams (10 files, 1,742 lines)
+### `.graph.object` — object and map diagrams (10 files, 1,811 lines)
 
 - **For:** the object parser and model (`object`, `map`, rows), adapted onto the class scene. **Main classes:**
-  `ObjectParser` (about 1,170 lines), `ObjectAdapter`, `ObjectNode`, `ObjectRenderer`.
+  `ObjectParser` (about 1,230 lines), `ObjectAdapter`, `ObjectNode`, `ObjectRenderer`.
 - **Drove it:** spec [object.md](../spec/object.md); decisions [1000](../decisions/1000-object-parser-and-model.md),
-  [1010](../decisions/1010-object-renderer.md).
+  [1010](../decisions/1010-object-renderer.md), [1406](../decisions/1406-class-budget-review-fixes-3.md) (deadline polling in the parse).
 
 ### `.graph.description` — component, deployment, use case (17 files, 3,650 lines)
 
@@ -203,7 +208,7 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **Drove it:** spec [activity-legacy.md](../spec/activity-legacy.md); decisions [0901](../decisions/0901-legacy-activity-parser-and-model.md),
   [0911](../decisions/0911-legacy-activity-renderer.md).
 
-### `.layout` — the graph layout engine (30 files, 6,847 lines)
+### `.layout` — the graph layout engine (31 files, 6,916 lines)
 
 - **For:** a layered layout of nodes, edges and nested clusters that knows nothing about UML (plan §6.5, decision D2):
   cycle removal, network-simplex ranking, crossing reduction, coordinate assignment, clusters bottom-up, edge routing
@@ -211,7 +216,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   [LevelLayout](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/layout/LevelLayout.java) (about 1,500 lines),
   [LayeredLayoutEngine](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/layout/LayeredLayoutEngine.java) (about
   1,430), `Positioning`, `Ordering`, `NetworkSimplex`, `Geometry`, `LayoutGraph`, `Ranking`, `LayoutOptions`, `Layers`,
-  `Obstacles`, `Deadline`, `FlatDetour`.
+  `Obstacles`, `Deadline`, `FlatDetour`, `LayoutClock` (a thread-scoped clock for the class and object deadlines, so tests
+  can drive expiry, decision 1406).
 - **Drove it:** the literature in [plan §6.5](../plan.md#65-graph-layout) (cited in the Javadoc of each step); spec
   [graph-layout.md](../spec/graph-layout.md), [width-fit.md](../spec/width-fit.md); decisions [0500](../decisions/0500-layered-layout-engine.md),
   [1320](../decisions/1320-same-rank-spec.md), [1325](../decisions/1325-same-rank-engine.md), [1331](../decisions/1331-note-placement-spec.md),
@@ -239,10 +245,10 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 
 | Package | Files / lines | For |
 |-|-|-|
-| `org.hl7.fhir.uml.cli` | 2 / 215 | `Main` (argument handling, render to files, exit codes), `FolderIncludeResolver` (includes confined to a folder). Decision 0017. |
+| `org.hl7.fhir.uml.cli` | 2 / 229 | `Main` (argument handling, render to files, exit codes; an image name the file system refuses is a per-image error, decision 1397), `FolderIncludeResolver` (includes confined to a folder). Decision 0017. |
 | `org.hl7.fhir.uml.conformance` | 2 / 295 | `Json` (a small JSON writer and reader for scorecards). |
 | `….conformance.svg` | 3 / 728 | `SvgExtractor`, `SvgModel`: reads an SVG (ours or the oracle's) into a comparable model (spec oracle-svg-structure.md). |
-| `….conformance.compare` | 8 / about 2,100 | `ModelComparator`, `LayoutUnit`, `Scorecard`, `DeclaredDirection`, `CaseResult`, `Tolerances`, `TierResult`, `Family`: the tiers T0 to T2 and the scorecard ratchet (decisions 0002, 0003, 1316, 1348, 1353, 1403, 1404). T3 rasterisation lives in the test tree (`compare/Raster`, Batik). |
+| `….conformance.compare` | 10 / about 2,470 | `ModelComparator`, `LayoutUnit`, `Scorecard`, `DeclaredDirection`, `CaseResult`, `Tolerances`, `TierResult`, `Family`: the tiers T0 to T2 and the scorecard ratchet (decisions 0002, 0003, 1316, 1348, 1353, 1403, 1404, 1408); `HostIdentity` (the host id a corpus scorecard records: OS, architecture, JDK, Java font fingerprint and font metrics mode) and `DigestManifest` (SHA-256 of every SVG a corpus run produces), decision 1397. T3 rasterisation lives in the test tree (`compare/Raster`, Batik; the composite ink, canvas and colour score of decisions 1393 and 1398, the U+200B normalisation of 1408). |
 | `….conformance.graph` | 3 / 467 | `GraphInvariants`, `GraphDrawing`, `Constraint`: the invariant checks used as graph T2 (decision 0003 revision, spec graph-layout.md). |
 | `….conformance.report` | 1 / 184 | `HtmlReport`. |
 
@@ -254,8 +260,8 @@ The suite harnesses (`SequenceSuite`, `ClassSuite`, `ErrorSuite`, `GraphFamilySu
 
 | Folder | Files | For | Notes |
 |-|-|-|-|
-| [tools/corpus/](../../tools/corpus/) | `fetch.py`, `build_manifest.py`, `triage.py`, `merge_scorecards.py` (+ tests), `corpus_common.py`; about 2,200 lines | Fetch the pinned corpus files (never committed), build the manifest with each repository's licence, triage, and merge per-suite scorecards into the committed baseline with the ratchet (decisions 0002, 0006, 1316, 1366, 1368, 1403, 1404). | Reads GitHub; never runs the oracle. |
-| [tools/oracle/](../../tools/oracle/) | `run`, `oracle_common.py`, `README.md` | Runs `plantuml` (1.2026.1 or later) as a separate process the way the publisher configures it and stores `<case>/official/` output and `oracle.json`. | The only place the oracle is invoked; used by spec sessions and for the stored corpus output. Include rules follow the publisher's `ImageSourceRenderer` (HL7). |
+| [tools/corpus/](../../tools/corpus/) | `fetch.py`, `build_manifest.py`, `triage.py`, `merge_scorecards.py` (+ tests), `compare_hosts.py` (+ tests), `corpus_common.py`; about 3,250 lines | Fetch the pinned corpus files (never committed), build the manifest with each repository's licence, triage, merge per-suite scorecards into the committed baseline with the ratchet (per host since decision 1397), and compare two hosts' corpus results of one font metrics mode (decisions 0002, 0006, 1316, 1366, 1368, 1397, 1403, 1404, 1408). | Reads GitHub; never runs the oracle. |
+| [tools/oracle/](../../tools/oracle/) | `run`, `oracle_common.py` (+ tests; works on Windows since decision 1397), `README.md` | Runs `plantuml` (1.2026.1 or later) as a separate process the way the publisher configures it and stores `<case>/official/` output and `oracle.json`. | The only place the oracle is invoked; used by spec sessions and for the stored corpus output. Include rules follow the publisher's `ImageSourceRenderer` (HL7). |
 | [tools/review/](../../tools/review/) | `build.py`, `make_sample.py`, `viewer.html` (+ tests) | The static side-by-side review viewer and the review sample lists in `testdata/corpus/baseline/review/` (decisions 1366, 1375). | Owner review tooling. |
 | [tools/stdlib/](../../tools/stdlib/) | `gen_openiconic.py`, `gen_archimate_sprites.py`, `gen_archimate_puml.py`, `gen_material.py`, `gen_fontmetrics.py`, `stdlib_common.py` (+ tests), `lock/*.lock.json` | Rerunnable generators for every bundled third-party resource, from pinned upstream checkouts or release archives, with a lock file per upstream (decisions 1300, 1311, 1315, 1324, 1349, 1355, 1395, 1396, 1402, 1405). | `--check` mode is read-only and must reproduce the committed resources byte for byte. See [licences.md](licences.md). |
 

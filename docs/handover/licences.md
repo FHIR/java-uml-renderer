@@ -1,6 +1,7 @@
 # Licence inventory
 
-Part of the [hand-over package](README.md). Base commit `25412c5654d12558566eb0f136aed51cec7c33ff`. The authoritative
+Part of the [hand-over package](README.md). Base commit `809f314c695e84c4e0120feda4416da02e9840d6` (refreshed from `25412c56` by decision 1409; no
+bundled work, licence or lock file changed between the two commits). The authoritative
 attribution file is [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) (packaged in the core jar as the entry
 META-INF/THIRD-PARTY-NOTICES.md); exact upstream commits and per-file hashes are in `tools/stdlib/lock/`. This page
 summarises them for the licence decision (D12) and lists the open questions. It is not legal advice.

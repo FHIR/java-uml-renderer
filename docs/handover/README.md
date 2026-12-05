@@ -3,7 +3,8 @@
 This package supports the owners' manual clean-room analysis of java-uml-renderer (work package 7.5 of
 [plan §8](../plan.md#m7--hardening-and-release)). It does not perform that analysis and it does not reach its
 conclusion; it gives the reviewers a map, the traceability, and an honest list of everything in the repository that
-may need their attention. Decision record: [1407](../decisions/1407-handover-package.md).
+may need their attention. Decision record: [1407](../decisions/1407-handover-package.md); refreshed to the current
+commit by [1409](../decisions/1409-m7-hardening-round-status.md).
 
 ## Why the analysis is needed
 
@@ -19,17 +20,18 @@ traceability of every feature to a spec and a test case. This package gathers th
 
 | | |
 |-|-|
-| Repository commit | `25412c5654d12558566eb0f136aed51cec7c33ff` (branch `dev`, 2026-12-05, "Merge the second font metrics review fixes (decision 1405)") |
-| Written | 2026-12-05 |
+| Repository commit | `809f314c695e84c4e0120feda4416da02e9840d6` (branch `dev`, 2026-12-05, "Merge the cross-platform readiness port (decision 1397)") |
+| Written | 2026-12-05, from `25412c5654d12558566eb0f136aed51cec7c33ff`; refreshed the same day to the commit above (decision 1409) |
 | Must be refreshed | before the owners start, and again after any change to `org.hl7.fhir.uml.*`, `docs/spec/`, `docs/decisions/`, `testdata/features/`, `THIRD-PARTY-NOTICES.md` or `tools/stdlib/` (see [Keeping the package current](#keeping-the-package-current)) |
 
-Work still in flight at that commit, which the refresh will have to pick up:
-
-- **Cross-platform readiness (decision 1397)** is recorded on unmerged branches (`t3/cross-platform-readiness-host-aware-ratchet`,
-  `t3/port-cross-platform-readiness-to-dev`); the record is not in `docs/decisions/` at the base commit.
-- **Parallel fix rounds** on the T3 metric and ratchet, the class layout budget and the built-in font metrics were
-  still running (branches such as `t3/class-budget-review-fixes-3`, `t3/t3-raster-threshold-review-fixes`,
-  `t3/fix-t3-raster-threshold-binding`). Decisions 1403 to 1405 of those rounds are included; later ones are not.
+Everything that was in flight when the package was first written is merged at this commit and described here:
+cross-platform readiness ([1397](../decisions/1397-cross-platform-readiness.md): host identity, per-image output
+digests, `tools/corpus/compare_hosts.py`, the Windows fixes of the oracle runner and the CLI), the last class budget
+round ([1406](../decisions/1406-class-budget-review-fixes-3.md): `QualifiedIds`, `LayoutClock`, deadline polling in the
+direct class and object parses) and the T3 raster normalisation and threshold binding
+([1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md)). Two things are still open outside the
+code: the owner action of decision 1397 (the Linux and Windows corpus runs, which close WP-7.3 and the WP-7.4
+cross-host gate), and the owners' own decision on how plain `./mvnw verify` should pass on Linux CI.
 
 The code is described at package and class granularity, with method names and line anchors at the base commit, so
 that small changes do not invalidate the map; line anchors are the first thing to go stale.
@@ -146,6 +148,14 @@ described here so that anyone can rewrite them:
 4. **Write the pages** `docs/handover/traceability.md` and `docs/handover/traceability/NN-<section>.md`, with line
    anchors pointing at method declarations.
 
+The 1409 refresh did not re-run the scripts: no feature ID, case folder or spec heading was added between the two
+commits. It re-mapped every line anchor from the old commit to the new one by a line diff of each changed file (76
+anchors; one method, `ClassScene.pairKey`, was replaced by the record `ClassScene.Pair`), updated the abridged Status
+cells to the feature grid as changed by decision 1409, removed the duplicate rows of SEQ-12, SEQ-13 and SEQ-24 and
+recomputed the coverage figures, and added by hand the new classes and tests of decisions 1394 to 1406 and 1397 to
+four rows (SEC-02, TXT-01 decisions, OUT-06 and API-06 tests). Those hand-added links are not "named" references in
+the sense of the Tests column; they are pointers to the code and tests that changed.
+
 On a refresh, re-run steps 1 to 4 at the new commit, look at every row whose code cell changed or became empty,
 update the curated table where a method was renamed or moved, update the commit in this README and in
 [traceability.md](traceability.md), and re-run the checks below.
@@ -166,3 +176,5 @@ A link checker (also kept outside the repository) reads every Markdown file of t
   `org/hl7/fhir/uml/text/material/icons.tsv`) exists.
 
 Result at the base commit: 0 broken links or paths (the counts are in [decision 1407](../decisions/1407-handover-package.md)).
+Result after the refresh: 0 broken links, line anchors, method names, heading anchors or paths (the counts are in
+[decision 1409](../decisions/1409-m7-hardening-round-status.md)).
