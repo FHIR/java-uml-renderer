@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -86,7 +87,27 @@ public final class SequenceParser {
    */
   public static ParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1416). The caller reads the deadline again and reports the block's budget error.
+   */
+  public static ParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block() == null || pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (LayoutClock.Expired e) {
+      return new ParseResult(ParseResult.Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())));
+    }
+  }
+
+  private static ParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    run.deadline = deadline;
     String file = diagramFile == null ? "" : diagramFile;
     try {
       SequenceDiagram d = run.run();
@@ -99,6 +120,8 @@ public final class SequenceParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new ParseResult(ParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (LayoutClock.Expired e) {
+      throw e;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.current();
       String msg = "Internal error while reading the diagram";
@@ -194,6 +217,8 @@ public final class SequenceParser {
     private String pendingCreateId;
     private boolean messageAdded;
     private String lastMessageTo;
+    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
+    long deadline = LayoutClock.NO_DEADLINE;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
@@ -207,6 +232,7 @@ public final class SequenceParser {
 
     SequenceDiagram run() {
       while (i < lines.size()) {
+        LayoutClock.check(deadline);
         SourceLine sl = lines.get(i);
         currentLine = sl;
         String t = syntaxBlanks(sl.text()).strip();

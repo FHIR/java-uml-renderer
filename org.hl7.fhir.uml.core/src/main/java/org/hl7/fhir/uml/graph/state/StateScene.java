@@ -54,6 +54,7 @@ import org.hl7.fhir.uml.layout.EdgeRoute;
 import org.hl7.fhir.uml.layout.EdgeSpec;
 import org.hl7.fhir.uml.layout.Hint;
 import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.LayoutGraph;
 import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
@@ -81,6 +82,9 @@ final class StateScene {
   private final GraphLook look;
   private final TextMeasurer m;
   private final Limits limits;
+  /** The block's absolute deadline ({@link System#nanoTime()} scale, read through {@link LayoutClock}). */
+  private final long deadline;
+  private int tick;
   private final List<String> problems = new ArrayList<>();
   private final boolean ltr;
 
@@ -97,7 +101,8 @@ final class StateScene {
   private final Set<String> linkedStates = new HashSet<>();
   private final List<Integer> transitionOrder = new ArrayList<>();
 
-  StateScene(StateDiagram d, GraphLook look, TextMeasurer m, Limits limits) {
+  StateScene(StateDiagram d, GraphLook look, TextMeasurer m, Limits limits, long deadline) {
+    this.deadline = deadline;
     this.d = d;
     this.look = look;
     this.m = m;
@@ -182,6 +187,7 @@ final class StateScene {
     List<Event> ev = new ArrayList<>();
     int seq = 0;
     for (State s : d.states()) {
+      checkTime();
       if (canonical.containsKey(s.id()) && !canonical.get(s.id()).equals(s.id())) {
         continue;
       }
@@ -305,6 +311,7 @@ final class StateScene {
       }
     }
     for (String c : composites) {
+      checkTime();
       State cs = byId.get(c);
       boolean cluster = false;
       if (cs.implicit()) {
@@ -374,11 +381,21 @@ final class StateScene {
 
   // ------------------------------------------------------------------ building
 
+  /** Stops the scene once the deadline has passed; the clock is read every few calls. */
+  private void checkTime() {
+    if ((++tick & 15) == 0) {
+      LayoutClock.check(deadline);
+    }
+  }
+
   Body build() {
+    // nothing is measured once the deadline has passed (decision 1416)
+    LayoutClock.check(deadline);
     classify();
     number();
     boolean hide = d.hideEmptyDescription();
     for (State s : d.states()) {
+      checkTime();
       boxes.put(s.id(), new StateBox(withUrl(s), composites.contains(s.id()), groups.contains(s.id()), look, m, ltr, hide));
     }
     for (int i = 0; i < d.notes().size(); i++) {
@@ -468,7 +485,7 @@ final class StateScene {
       opt = opt.withRankSep(ranksep);
     }
     if (limits != null) {
-      opt = opt.withBudget(limits.layoutBudget());
+      opt = opt.withBudget(LayoutClock.left(deadline));
     }
     return opt;
   }
@@ -842,8 +859,12 @@ final class StateScene {
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
     LayoutResult lr = new LayeredLayoutEngine().layout(graph, options(container.isEmpty()));
+    // a layout that ran out of time is the budget error with no image, as for class diagrams (decision 1416); what
+    // degrades within the budget (a size cap, a step's own time slice, a step that failed) is still drawn simply and
+    // warned about
+    LayoutClock.check(deadline);
     if (lr.degraded()) {
-      problems.add("the layout time budget ran out; a simpler layout was used");
+      problems.add("a step of the layout reached its limit; a simpler layout was used");
     }
     Map<Integer, EdgeRoute> routes = new LinkedHashMap<>();
     for (int ti : trs) {

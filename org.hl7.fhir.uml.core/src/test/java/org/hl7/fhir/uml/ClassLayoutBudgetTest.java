@@ -344,8 +344,10 @@ class ClassLayoutBudgetTest {
   /**
    * A deadline already passed starts no drawing work: the class and object renderers return the budget error without
    * a single measurer call (the class renderer measured three texts first before decision 1406), and so does the
-   * public path when the clock is past the block's deadline from its first read. (The fallback of a rejected activity
-   * is then skipped, with the activity's own issues before the budget error: decision 1374 F3.)
+   * public path when the clock is past the block's deadline from its first read. The activity probe polls the deadline
+   * since decision 1416, so the block with a rejected activity stops there too, with the budget error alone; before, the
+   * probe ran to its {@code Syntax Error?} and the fallback was skipped with that error before the budget error
+   * (decision 1374 F3, still the case when the deadline passes after the activity parse: GraphBudget1416Test).
    */
   @Test
   void anExpiredDeadlineMeasuresNothing() {
@@ -368,9 +370,7 @@ class ClassLayoutBudgetTest {
       Counting pm = new Counting();
       RenderResult pr = render(body, new TestClock(2 * BUDGET_NS, 0), pm);
       assertTrue(pr.images().isEmpty(), body);
-      List<Issue> want = body.contains("|x|") ? List.of(Issue.error("f.puml", 2, "Syntax Error?"), budgetError)
-          : List.of(budgetError);
-      assertEquals(want, pr.issues(), body);
+      assertEquals(List.of(budgetError), pr.issues(), body);
       assertEquals(0, pm.calls, body);
     }
   }

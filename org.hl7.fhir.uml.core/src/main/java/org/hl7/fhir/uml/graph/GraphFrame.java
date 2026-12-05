@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -113,10 +114,24 @@ public final class GraphFrame {
    */
   public String finish(String diagramType, Body body, TextMeasurer measurer, List<Issue> issues, String file,
       Limits limits) {
+    return finish(diagramType, body, measurer, issues, file, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * {@link #finish(String, Body, TextMeasurer, List, String, Limits)} within the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}): it is read before the furniture, after it and
+   * after the SVG is written, and throws {@link LayoutClock.Expired} once it has passed (decision 1416).
+   */
+  public String finish(String diagramType, Body body, TextMeasurer measurer, List<Issue> issues, String file,
+      Limits limits, long deadline) {
+    LayoutClock.check(deadline);
     FurnitureResult fr = FurnitureComposer.compose(diagramType, body, commands, settings, style, measurer,
         FurnitureMetrics.GRAPH);
+    LayoutClock.check(deadline);
     DisplayList list = withBackgroundRect(fr.list());
     SvgDocument doc = SvgWriter.write(list, fr.options(""));
+    // nothing finished after the deadline is returned, an image or the size error
+    LayoutClock.check(deadline);
     if (limits != null && doc.text().length() > limits.maxOutputChars()) {
       issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
           + " characters)"));

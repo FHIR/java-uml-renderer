@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Paint;
@@ -89,8 +90,26 @@ public final class ActivityRenderer {
 
   /** Renders a preprocessed block. */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    return render(pre, limits, measurer, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Renders a preprocessed block whose probe and parse poll the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416). A probe or parse that ends at or
+   * after it, with any outcome but an activity diagram, is the budget error at the block's first line, marked
+   * {@link Result#timedOut()} so that no other diagram type is tried. The layout keeps its own budget from
+   * {@code limits}.
+   */
+  public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
     long start = System.nanoTime();
-    ActivityParser.Result pr = ActivityParser.parse(pre, limits);
+    ActivityParser.Result pr = ActivityParser.parse(pre, limits, deadline);
+    if (pr.outcome() != ActivityParser.Outcome.ACTIVITY && deadline != LayoutClock.NO_DEADLINE
+        && LayoutClock.passed(deadline)) {
+      String file = pre.block() == null ? "" : pre.block().file();
+      int line = pre.block() == null ? 0 : pre.block().startLine();
+      return new Result(ActivityParser.Outcome.ERROR, List.of(),
+          List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
+    }
     if (pr.outcome() != ActivityParser.Outcome.ACTIVITY || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
     }

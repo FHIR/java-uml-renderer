@@ -36,6 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.graph.ArrowSpec;
 import org.hl7.fhir.uml.graph.GraphFail;
 import org.hl7.fhir.uml.graph.GraphNote;
@@ -96,8 +97,28 @@ public final class OldActivityParser {
    */
   public static OldActivityParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1416). The caller reads the deadline again and reports the block's budget error.
+   */
+  public static OldActivityParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (LayoutClock.Expired e) {
+      return new OldActivityParseResult(OldActivityParseResult.Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())));
+    }
+  }
+
+  private static OldActivityParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     String file = diagramFile == null ? "" : diagramFile;
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    run.deadline = deadline;
     try {
       OldActivityDiagram d = run.run();
       if (d == null) {
@@ -110,6 +131,8 @@ public final class OldActivityParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new OldActivityParseResult(OldActivityParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (LayoutClock.Expired e) {
+      throw e;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.cur.current();
       String msg = "Internal error while reading the diagram";
@@ -257,6 +280,8 @@ public final class OldActivityParser {
     private final Map<String, String> pragmas;
     private final Limits limits;
     final LineCursor cur;
+    /** The end of the parse ({@link System#nanoTime()} scale), or {@link LayoutClock#NO_DEADLINE}. */
+    long deadline = LayoutClock.NO_DEADLINE;
     private final SharedStatements shared = new SharedStatements();
     private final Map<String, Node> nodes = new LinkedHashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
@@ -287,6 +312,7 @@ public final class OldActivityParser {
         return null;
       }
       while (cur.hasNext()) {
+        LayoutClock.check(deadline);
         SourceLine sl = cur.take();
         String t = sl.text().strip();
         if (t.isEmpty()) {
@@ -306,6 +332,7 @@ public final class OldActivityParser {
     private boolean evidence() {
       String endsWith = null;
       for (SourceLine sl : lines) {
+        LayoutClock.check(deadline);
         String t = sl.text().strip();
         if (endsWith != null) {
           if (t.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").equals(endsWith)) {

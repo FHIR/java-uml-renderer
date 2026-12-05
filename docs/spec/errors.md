@@ -338,6 +338,20 @@ internal error. A layout that degrades **within** the budget (the vertex size ca
 positioning, a step that failed) is still drawn and carries the warning "a step of the layout reached its limit; a simpler
 layout was used". The budget error has no oracle counterpart (the oracle has no budget), so there is no feature case.
 
+Description, state and legacy activity diagrams drawn directly follow the same contract (owner decision
+[1414](../decisions/1414-owner-answers-after-m7.md) item 1, decision [1416](../decisions/1416-layout-budget-and-limits.md)):
+their parsers poll the block's deadline at every statement, their renderers read it before the directive replay, before
+and after the scene (whose layout gets only the time left, and whose measuring polls it), around the furniture and after
+the SVG writer, and a deadline passed at any of these points is the one budget error at the `@start` line, with no image
+and none of the drawing's warnings. A layout of theirs that degrades within the budget carries the same warning as a class
+layout; the old warning "the layout time budget ran out; a simpler layout was used" is gone. The probes that read every
+block before its family is known poll the same deadline at every line: the activity probe and parse, the sequence parse,
+the description parse, the class and object parses (as before) and the state and legacy activity parses. One that ends
+at or after the deadline ends the block with the budget error at the `@start` line, and no other family is tried. The
+activity and sequence families keep their own layout budgets and messages ("layout budget exceeded" at line 0), but a
+block that a sequence attempt did not draw is the budget error once the deadline has passed, and a probe of either that
+passes the deadline is too.
+
 The ids of a class or object diagram count against their own limit (`Limits.maxIdChars`, 4 Mi characters by default;
 decision [1400](../decisions/1400-class-budget-review-fixes.md) introduced the bound on the expanded text limit
 `Limits.maxExpandedChars`, and decision [1416](../decisions/1416-layout-budget-and-limits.md) gave it a field of its own, so

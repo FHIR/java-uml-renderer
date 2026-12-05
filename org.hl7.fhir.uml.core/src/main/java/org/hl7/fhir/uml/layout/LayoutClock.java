@@ -23,24 +23,40 @@
  */
 package org.hl7.fhir.uml.layout;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * The monotonic clock the class and object diagram deadlines read (decision 1406): {@link System#nanoTime()}, or,
+ * The monotonic clock the block deadlines read (decisions 1406, 1416): {@link System#nanoTime()}, or,
  * inside {@link #with}, a clock the caller supplies for the current thread. A supplied clock must be on the
  * {@code System.nanoTime()} scale and never go back (a test adds a controlled offset to it, so expiry does not depend on
  * how fast the machine is). The clock is thread-confined, like the other drawing contexts: a clock set by
  * {@link #with} is seen only by the thread that set it, and only until {@code with} returns or throws.
  *
  * @apiNote Internal: not part of the supported API, which is the package {@code org.hl7.fhir.uml} (decision 1411). It
- *     is public only because the renderer and the class and object parsers, in other packages, read it; {@link #with}
+ *     is public only because the renderer and the family parsers and scenes, in other packages, read it; {@link #with}
  *     is a test seam and may change or go without notice.
  */
 public final class LayoutClock {
 
   private static final ThreadLocal<LongSupplier> CURRENT = new ThreadLocal<>();
+
+  /** No deadline: {@link #check} never stops a step that has none. */
+  public static final long NO_DEADLINE = Long.MIN_VALUE;
+
+  /**
+   * Thrown by {@link #check} once a deadline has passed: the parse or drawing that polls it stops, and its caller reports
+   * the block's budget error (decision 1416). Carries no stack trace.
+   */
+  public static final class Expired extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    Expired() {
+      super("The layout time budget was exceeded", null, false, false);
+    }
+  }
 
   private LayoutClock() {
   }
@@ -54,6 +70,31 @@ public final class LayoutClock {
   /** True when {@code deadline} ({@link System#nanoTime()} scale) has passed. */
   public static boolean passed(long deadline) {
     return nanoTime() - deadline > 0;
+  }
+
+  /** Throws {@link Expired} when {@code deadline} has passed; a {@link #NO_DEADLINE} never does. */
+  public static void check(long deadline) {
+    if (deadline != NO_DEADLINE && passed(deadline)) {
+      throw new Expired();
+    }
+  }
+
+  /** The time left until {@code deadline}; throws {@link Expired} when none is left. */
+  public static Duration left(long deadline) {
+    if (deadline == NO_DEADLINE) {
+      return Duration.ofNanos(Long.MAX_VALUE / 4);
+    }
+    long left = deadline - nanoTime();
+    if (left <= 0) {
+      throw new Expired();
+    }
+    return Duration.ofNanos(left);
+  }
+
+  /** The deadline {@code budget} from now ({@link System#nanoTime()} scale); a null budget is a deadline far away. */
+  public static long after(Duration budget) {
+    long nanos = budget == null ? Long.MAX_VALUE / 4 : Math.min(budget.toNanos(), Long.MAX_VALUE / 4);
+    return nanoTime() + nanos;
   }
 
   /** Runs {@code body} with {@code clock} as this thread's clock, then restores the previous one. */

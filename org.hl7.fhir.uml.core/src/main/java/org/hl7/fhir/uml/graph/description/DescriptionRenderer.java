@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.graph.DirectiveReplay;
 import org.hl7.fhir.uml.graph.clazz.ClassLook;
 import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassStyleBlocks;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -77,11 +78,25 @@ public final class DescriptionRenderer {
     return render(d, pre, limits, new JdkTextMeasurer());
   }
 
-  /** Renders a parsed description diagram of the preprocessed block {@code pre}. */
+  /** Renders a parsed description diagram of the preprocessed block {@code pre}; the layout budget counts from now. */
   public static Result render(DescriptionDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    return render(d, pre, limits, measurer, LayoutClock.after(limits == null ? null : limits.layoutBudget()));
+  }
+
+  /**
+   * Renders a parsed description diagram of the preprocessed block {@code pre} within the block's absolute
+   * {@code deadline} ({@link System#nanoTime()} scale, read through {@link LayoutClock}): past it the result is the
+   * budget error at the block's first line and no image, as for class diagrams (decision 1416).
+   */
+  public static Result render(DescriptionDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer,
+      long deadline) {
     List<Issue> issues = new ArrayList<>();
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
+    int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
     try {
+      // no drawing work starts once the deadline has passed: it is read before the replay, before the scene, after
+      // it, before the furniture and before anything is returned (decisions 1406, 1416)
+      LayoutClock.check(deadline);
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
@@ -99,9 +114,11 @@ public final class DescriptionRenderer {
       CommonSettings settings = CommonSettings.from(style);
       double wrap = style.number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
       // text is wrapped and written word by word under skinparam wrapWidth (defaults.md 10)
+      LayoutClock.check(deadline);
       DescriptionScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
-          () -> new DescriptionScene(d, look, measurer, limits));
+          () -> new DescriptionScene(d, look, measurer, limits, deadline));
       Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
+      LayoutClock.check(deadline);
       if (sp.get("handwritten").isPresent()) {
         body = ClassRenderer.withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
             + sp.get("handwritten").get().strip() + "' instead", measurer);
@@ -111,20 +128,35 @@ public final class DescriptionRenderer {
             "<style>", "participant {", "  Padding " + sp.get("participantpadding").get(), "}", "</style>"), measurer);
       }
       issues.addAll(scene.issues(file));
+      LayoutClock.check(deadline);
       FurnitureResult fr = FurnitureComposer.compose(d.classEngine() ? "CLASS" : "DESCRIPTION", body, commands, settings, style, measurer,
           FurnitureMetrics.GRAPH);
+      LayoutClock.check(deadline);
       DisplayList list = ClassRenderer.withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      // nothing finished after the deadline is returned, an image or the size error
+      LayoutClock.check(deadline);
       if (limits != null && doc.text().length() > limits.maxOutputChars()) {
         issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
             + " characters)"));
         return new Result("", issues);
       }
       return new Result(doc.text(), issues);
+    } catch (LayoutClock.Expired e) {
+      return budgetExceeded(file, line);
     } catch (RuntimeException | StackOverflowError e) {
+      // a failure once the deadline has passed (a text measurer giving up, say) is the budget error
+      if (LayoutClock.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       issues.add(Issue.error(file, 0, "internal error while drawing the description diagram: " + e));
       return new Result("", issues);
     }
+  }
+
+  /** The budget error alone, at the block's first line: the drawing's warnings go with the drawing. */
+  private static Result budgetExceeded(String file, int line) {
+    return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
   }
 
   /** The skinparam prefix a {@code <style>} selector element stands for. */

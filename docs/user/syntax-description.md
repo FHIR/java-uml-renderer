@@ -119,12 +119,12 @@ component Server {
 | An `archimate` element with the alias before the stereotype (`archimate #Business "X" as x <<business-process>>`) | Error `Syntax Error?` at that line. Put `as x` last. |
 | Class elements mixed with description elements | Needs `allowmixing`; the diagram is then a class diagram ([Class and object diagrams](syntax-class-object.md#not-supported-and-what-happens)). |
 | Ports on a container placed on a side other than the bottom, links to ports | Accepted; placement was only measured for the simplest cases (spec description.md §13). |
-| A layout that runs out of its time budget | Drawn with a simpler layout and the warning `the layout time budget ran out; a simpler layout was used` (unlike class diagrams, which fail; see the [error model](error-model.md#the-layout-time-budget)). |
+| A layout that runs out of its time budget | Error `The layout time budget was exceeded` at the block's `@start` line; no image, as for class diagrams (see the [error model](error-model.md#the-layout-time-budget)). |
 
 ## Evidence
 
 Features CMP-01 to CMP-17, CMP-20, STY-07 in [features.md](../features.md) §9 and §14. Behaviour:
 [spec/description.md](../spec/description.md) (sections 1 to 12 and 16), [spec/graph-layout.md](../spec/graph-layout.md),
-[decision 1394](../decisions/1394-class-layout-budget-error.md) open point 1 (budget behaviour of the other graph
-families). Corpus result: of 248 rendered description files, 247 pass T1 and 233 pass T2; the other 15 are listed
+[decision 1416](../decisions/1416-layout-budget-and-limits.md) (budget behaviour of the other graph families, decided
+from open point 1 of [decision 1394](../decisions/1394-class-layout-budget-error.md)). Corpus result: of 248 rendered description files, 247 pass T1 and 233 pass T2; the other 15 are listed
 graph-layout exceptions in `testdata/corpus/baseline/exceptions.md`.

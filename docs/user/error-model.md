@@ -90,8 +90,7 @@ Warnings report something the renderer accepted but did not honour. Current warn
 | `!pragma <name> is ignored` | A pragma other than `layout` and `teoz` |
 | `!option <name> is ignored` | Any `!option` line |
 | `Pixel sprites are not supported; sprite <name> is ignored` | A sprite defined with a pixel grid |
-| `a step of the layout reached its limit; a simpler layout was used` | A class or object layout that had to fall back within its time budget (a size cap or a sub-step limit) |
-| `the layout time budget ran out; a simpler layout was used` | A description, state or legacy activity layout that ran out of time |
+| `a step of the layout reached its limit; a simpler layout was used` | A class, object, description, state or legacy activity layout that had to fall back within its time budget (a size cap or a sub-step limit) |
 
 Many accepted-but-ignored settings do not give a warning yet: unknown `skinparam` names, `skinparam monochrome`,
 `handwritten`, unknown `<style>` rules, unknown Open Iconic names (ERR-03 is not built). Some outdated forms make
@@ -132,13 +131,14 @@ diagram type:
 
 | Diagram type | When the budget runs out |
 |-|-|
-| Class and object | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse, the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406). |
-| Description, state, legacy activity | The layout falls back to a simpler drawing, and the image comes with the warning `the layout time budget ran out; a simpler layout was used`. Whether these types should fail like class diagrams is an open question for the owners (decisions 1394, 1406, 1409). |
+| Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse, the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
+| Any diagram, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
 | Any diagram, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
 | Macros that run too long | Error `The macros ran for longer than the time budget of <duration>`. |
 
-A class or object layout that has to simplify **within** the budget (a size cap or a sub-step limit) is still drawn,
-with the warning `a step of the layout reached its limit; a simpler layout was used`. Because the budget is wall-clock
+A class, object, description, state or legacy activity layout that has to simplify **within** the budget (a size cap
+or a sub-step limit) is still drawn, with the warning `a step of the layout reached its limit; a simpler layout was
+used`. Because the budget is wall-clock
 time, a slow or heavily loaded machine can reach it where a fast one does not; the outcome is then an error, not a
 different picture. No corpus file comes near the default budget.
 
@@ -154,5 +154,6 @@ are unaffected. Please report it ([Reporting a problem](reporting-problems.md)).
 Features ERR-01 to ERR-12, SEC-02, API-02 in [features.md](../features.md) §16. Behaviour:
 [spec/errors.md](../spec/errors.md) (sections 1, 3, 4, 5 and 11), [decision 1394](../decisions/1394-class-layout-budget-error.md),
 [decision 1400](../decisions/1400-class-budget-review-fixes.md), [decision 1406](../decisions/1406-class-budget-review-fixes-3.md),
+[decision 1416](../decisions/1416-layout-budget-and-limits.md),
 [decision 1392](../decisions/1392-owner-answers-after-m5-round-3.md) item 3, [decision 0008](../decisions/0008-preprocessor.md),
 and the code of `org.hl7.fhir.uml.Issue`, `Limits`, `UmlRenderer` and `source.SourceLine` at the time of writing.

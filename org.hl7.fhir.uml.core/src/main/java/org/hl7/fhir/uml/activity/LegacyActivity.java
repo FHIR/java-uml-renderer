@@ -90,8 +90,9 @@ final class LegacyActivity {
   }
 
   /** True when some line is an arrow between two quoted names. */
-  static boolean detect(List<SourceLine> lines) {
+  static boolean detect(List<SourceLine> lines, long deadline) {
     for (SourceLine sl : lines) {
+      org.hl7.fhir.uml.layout.LayoutClock.check(deadline);
       String t = sl.text().strip();
       if (t.startsWith("\"") && parse(sl) != null) {
         return true;
