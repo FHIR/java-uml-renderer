@@ -33,10 +33,13 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     of it is a graph image, else the case is partial and failing (decision 1369 S3);
   * T3 coverage requires a similarity or an explicit failure for each oracle image in a scored case. The union
     reports measured T3 by family and diagram type (decision 1371);
-  * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3); no image of a multi-image case
-    (same image count) may drop T2 or T3, and no T2 or T3 family row may pass fewer units (files per row) than in the
-    baseline (decisions 1369, 1374 F7). --approve is refused while
-    the ratchet fails unless --force is given (the same change must then say why).
+  * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
+    position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
+    image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet.
+  * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
+    The report shows both hosts and flags T3 drops without failing on them. T0 through T2 and coverage still apply.
+    --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
+    --force overrides comparable ratchet drops only (the same change must then say why).
 
 Standard library only. Never runs the oracle.
 """
@@ -62,10 +65,10 @@ TIERS = ("t0", "t1", "t2", "t3")
 # file-level (every backticked path in it is a file the scorecard need not hold). Decisions 1369 S4, 1374 F4.
 TIER_ENTRY = re.compile(
     r"^-\s+`(?P<file>[^`]+)`\s+(?:—|--?)\s+(?P<tiers>[Tt][0-3](?:\s*[,/]\s*[Tt][0-3])*)\s*:\s*(?P<rest>.*)$")
-# What looks like a per-tier entry: backticked files (joined by `,`, `and`, `&` or nothing), an optional dash-like
+# What looks like a per-tier entry: backticked files (joined by `,`, `/`, `and`, `&` or nothing), an optional dash-like
 # separator (an en dash too, which the grammar does not accept), then T and a digit (`T22:`, `t4:`, `T2 x`, two files
 # sharing `T2:`, `– T2:`).
-TIER_LIKE = re.compile(r"^-\s+`[^`]+`(?:\s*(?:,|and|&)?\s*`[^`]+`)*\s*(?:(?:—|–|--?)\s*)?[Tt]\d")
+TIER_LIKE = re.compile(r"^-\s+`[^`]+`(?:\s*(?:[,/]|and|&)?\s*`[^`]+`)*\s*(?:(?:—|–|--?)\s*)?[*_`~]*[Tt]\d")
 # One reference of the reference part: `decision NNNN` (exactly four digits) with optional qualifiers (`item 5`,
 # `item (a)`, `section 2`, `sections 2, 3`, `owner decision 1`), or a repository file `docs/...` (an optional `#anchor`)
 # with optional `section n` / `sections n, m and k`; section numbers are whole (`2`, `19.3`, never `.`); either may end
@@ -82,6 +85,11 @@ PARTIAL = re.compile(r"\(partial:\s*also fails for\s+[^)\s][^)]*\)", re.I)
 PARTIAL_LIKE = re.compile(r"\(\s*partial\b", re.I)
 SEPARATOR = re.compile(r"\s+(?:—|--?)\s+")
 DOCS = os.path.join(ROOT, "docs")
+T3_HOST_FIELDS = ("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash")
+
+
+def comparable_t3_hosts(baseline, run):
+    return all(baseline.get(k) and baseline[k] == run.get(k) for k in T3_HOST_FIELDS)
 
 
 def load_union(target, threshold):
@@ -95,7 +103,7 @@ def load_union(target, threshold):
         with open(f, encoding="utf-8") as fh:
             card = json.load(fh)
         suite_host = card.get("oracle", {}).get("t3Host")
-        required = ("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash", "secondsPerImage")
+        required = (*T3_HOST_FIELDS, "secondsPerImage")
         if not isinstance(suite_host, dict) or not all(suite_host.get(k) for k in required):
             errors.append(name + ": missing T3 raster host metadata")
         elif host is None:
@@ -424,25 +432,55 @@ def family_groups(cases, tiered, tier="t2"):
     return groups
 
 
+def image_records(case):
+    """Records in scorecard order, or None for a legacy singleton with an unknown inventory."""
+    if case.get("perImage"):
+        return case["perImage"]
+    if case.get("name"):
+        return [case]
+    if case.get("images") == 0:
+        return []
+    return None
+
+
+def named_images(records):
+    return {i["name"]: (pos, i) for pos, i in enumerate(records or ()) if i.get("name")}
+
+
+def image_inventory_changes(base_cases, cases):
+    removed, added = [], []
+    for key in sorted(base_cases.keys() & cases.keys()):
+        before, after = image_records(base_cases[key]), image_records(cases[key])
+        if before is None or after is None:
+            continue
+        old, new = named_images(before), named_images(after)
+        if len(old) != len(before) or len(new) != len(after):
+            continue  # a legacy unnamed record does not establish the image's identity
+        removed.extend(f"{key}: baseline image removed: {name}" for name in sorted(old.keys() - new.keys()))
+        added.extend(f"{key}: image added: {name}" for name in sorted(new.keys() - old.keys()))
+    return removed, added
+
+
+def matched_images(old, new):
+    before, after = image_records(old) or [], image_records(new) or []
+    old_names, new_names = named_images(before), named_images(after)
+    if old_names or new_names:
+        return [(pos, im, new_names[name][1]) for name, (pos, im) in old_names.items() if name in new_names]
+    return [(pos, a, b) for pos, (a, b) in enumerate(zip(before, after))]
+
+
 def family_ratchet(base_cases, cases):
-    """Non-regression below the case (decisions 1369, 1374 F7), for T2 and T3. Per image: for every baseline case with
-    `perImage` whose image count is unchanged, an image that passed and now fails is a regression (file, index, row),
-    so a drop inside a case that already failed, or one file regressing while another improves, is caught. Per row: no
-    family row may pass fewer units (row_units: one per file per row) than in the baseline."""
+    """Ratchet image passes within each case and file passes by family and type."""
     regressions = []
-    for tier in ("t2", "t3"):
-        for key, old in sorted(base_cases.items()):
-            new = cases.get(key)
-            if not new or not old.get("perImage") or not new.get("perImage") or \
-                    len(old["perImage"]) != len(new["perImage"]):
-                continue
-            before, after = units(key, old, tier), units(key, new, tier)
-            if len(before) != len(after):
-                continue  # T3 not measured on one side
-            for i, ((fam, dtype, was), (_, _, now)) in enumerate(zip(before, after)):
-                if was and not now:
+    for key in sorted(base_cases.keys() & cases.keys()):
+        old, new = base_cases[key], cases[key]
+        for pos, before, after in matched_images(old, new):
+            for tier in ("t2", "t3"):
+                if old["t0"] and tier_passes(before, tier) and not (new["t0"] and tier_passes(after, tier)):
+                    name = before.get("name", "?")
+                    fam, dtype = before.get("family") or "?", before.get("diagramType") or "?"
                     regressions.append("%s image regression: %s image %d (%s), row %s / %s" % (
-                        tier.upper(), key, i, old["perImage"][i].get("name", "?"), fam, dtype))
+                        tier.upper(), key, pos, name, fam, dtype))
     for tier in ("t2", "t3"):
         old = family_groups(base_cases, {}, tier)
         new = family_groups(cases, {}, tier)
@@ -482,7 +520,8 @@ def check_t3_coverage(cases, oracle_ok, threshold):
             problems.append(key + ": missing measured T3 image coverage")
             continue
         images = case.get("perImage") or ([case] if len(names) == 1 else [])
-        if len(images) != len(names) or images != [case] and {i.get("name") for i in images} != set(names):
+        if len(images) != len(names) or (
+                (images != [case] or "name" in case) and {i.get("name") for i in images} != set(names)):
             problems.append(key + ": T3 images differ from oracle image names")
             continue
         scores = []
@@ -553,6 +592,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--approve", action="store_true", help="rewrite the baseline from the union")
     ap.add_argument("--force", action="store_true", help="with --approve: write although the ratchet fails")
+    ap.add_argument("--allow-t3-host-change", action="store_true",
+                    help="with --approve: replace the T3 baseline on a different raster host")
     ap.add_argument("--target", default=TARGET, help="directory holding the per-suite scorecards")
     args = ap.parse_args()
 
@@ -560,7 +601,21 @@ def main():
         base = json.load(fh)
     threshold = base["tolerances"]["t3Pass"]
     cases, host, problems = load_union(args.target, threshold)
+    base_host = base.get("oracle", {}).get("t3Host")
+    comparable = comparable_t3_hosts(base_host or {}, host or {})
     ratchet = case_ratchet(base["cases"], cases) + family_ratchet(base["cases"], cases)
+    if not comparable:
+        print("T3 NON-COMPARABLE — raster host differs or is unknown")
+        print("  baseline host: %s" % json.dumps(base_host, sort_keys=True))
+        print("  run host:      %s" % json.dumps(host, sort_keys=True))
+        for difference in ratchet:
+            if re.search(r"(?:^T3 | dropped T3$)", difference):
+                print("NON-COMPARABLE " + difference)
+        ratchet = [r for r in ratchet if not re.search(r"(?:^T3 | dropped T3$)", r)]
+    removed, added = image_inventory_changes(base["cases"], cases)
+    ratchet += removed
+    for addition in added:
+        print("INFO " + addition)
     oracle_ok = oracle_ok_files()
     problems += check_t3_coverage(cases, oracle_ok, threshold)
     file_level, tiered, grammar = parse_exceptions(entry_lines())
@@ -586,6 +641,9 @@ def main():
     for p in problems + ratchet:
         print("FAIL " + p)
     if args.approve:
+        if not comparable and not args.allow_t3_host_change and (base_host or any(
+                c.get("t3Status") in ("scored", "raster-error") for c in base["cases"].values())):
+            sys.exit("T3 baseline uses a different or unknown host; approval requires --allow-t3-host-change")
         if ratchet and not args.force:
             sys.exit("ratchet fails; not writing the baseline (--force to override)")
         if problems:

@@ -5,6 +5,7 @@
 """
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
@@ -260,6 +261,12 @@ class Decision1369Grammar(unittest.TestCase):
         self.assert_error("- `a/x.puml` T2: no separator — decision 1365\n", "malformed tier list")
         self.assert_error("- `a/x.puml` — t5: cause — decision 1365\n", "malformed tier list")
 
+    def test_emphasis_and_path_delimiters_do_not_turn_a_tier_waiver_into_a_file_waiver(self):
+        for lead in ("`a/x.puml` — **T2**", "`a/x.puml` — _T2_", "`a/x.puml` — `T2`",
+                     "`a/x.puml` / `a/y.puml` — T2", "`a/x.puml`, `a/y.puml` — **T2**"):
+            with self.subTest(lead=lead):
+                self.assert_error("- %s: cause — decision 1365\n" % lead, "malformed tier list")
+
     def test_the_committed_exceptions_file_is_clean(self):
         fl, tiered, errors = m.parse_exceptions(m.entry_lines())
         self.assertEqual([], errors)
@@ -415,6 +422,76 @@ class Decision1374Ratchet(unittest.TestCase):
         new["x"]["perImage"][1]["t3"] = False
         new["x"]["t3"] = False
         self.assertTrue(any(p.startswith("T3 image") and "image 1" in p for p in m.family_ratchet(base, new)))
+
+class FinalReviewImageRatchet(unittest.TestCase):
+    def test_a_named_image_drop_still_counts_when_an_image_is_added(self):
+        base = mixed([("GRAPH", "CLASS", True), ("GRAPH", "CLASS", False)])
+        base["perImage"][1]["t3"] = base["t3"] = False
+        new = mixed([("GRAPH", "CLASS", False), ("GRAPH", "CLASS", False), ("GRAPH", "CLASS", True)])
+        new["perImage"][0]["t3"] = new["perImage"][1]["t3"] = new["t3"] = False
+        problems = m.family_ratchet({"x": base}, {"x": new})
+        for tier in ("T2", "T3"):
+            self.assertTrue(any(tier + " image regression" in p and "0.svg" in p for p in problems), problems)
+
+    def test_reordering_named_images_is_not_a_regression(self):
+        base = mixed([("GRAPH", "CLASS", True), ("GRAPH", "CLASS", False)])
+        new = dict(base, perImage=list(reversed(base["perImage"])))
+        self.assertEqual([], m.family_ratchet({"x": base}, {"x": new}))
+
+    def test_inventory_reports_added_and_removed_names_even_when_the_count_is_equal(self):
+        base = mixed([("GRAPH", "CLASS", True), ("GRAPH", "CLASS", True)])
+        new = dict(base, perImage=[base["perImage"][0], dict(base["perImage"][1], name="replacement.svg")])
+        self.assertEqual((["x: baseline image removed: 1.svg"], ["x: image added: replacement.svg"]),
+                         m.image_inventory_changes({"x": base}, {"x": new}))
+
+    def test_legacy_unnamed_records_are_matched_by_position(self):
+        base = mixed([("GRAPH", "CLASS", True), ("GRAPH", "CLASS", False)])
+        new = mixed([("GRAPH", "CLASS", False), ("GRAPH", "CLASS", False)])
+        for c in (base, new):
+            for image in c["perImage"]:
+                del image["name"]
+        self.assertTrue(any("T2 image regression" in p and "image 0" in p
+                            for p in m.family_ratchet({"x": base}, {"x": new})))
+
+
+class ForeignRasterHost(unittest.TestCase):
+    def test_check_and_approval_separate_t3_drops_from_other_tiers(self):
+        host = dict(os="macOS", osVersion="1", arch="aarch64", javaVersion="21",
+                    fontListHash="first", batikVersion="1.19", secondsPerImage=10)
+        old = {"oracle": {"t3Host": host}, "cases": {"x": case()}, "totals": {},
+               "tolerances": {"t3Pass": 0.9}}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "baseline.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(old, fh)
+            run_host = dict(host, fontListHash="second")
+            cases = {"x": case(t3=False)}
+            for args, code, phrase, t2, coverage in [
+                    ([], 0, "NON-COMPARABLE", True, []),
+                    ([], 1, "dropped T2", False, []),
+                    ([], 1, "missing image coverage", True, ["missing image coverage"]),
+                    (["--approve", "--force"], "different", "--allow-t3-host-change", True, []),
+                    (["--approve", "--allow-t3-host-change"], None, "baseline written", True, [])]:
+                cases["x"]["t2"] = t2
+                with mock.patch.multiple(m, BASELINE=path), \
+                        mock.patch.object(m, "load_union", return_value=(cases, run_host, coverage.copy())), \
+                        mock.patch.object(m, "oracle_ok_files", return_value={}), \
+                        mock.patch.object(m, "entry_lines", return_value=[]), \
+                        mock.patch.object(sys, "argv", ["merge_scorecards.py", *args]), \
+                        contextlib.redirect_stdout(io.StringIO()) as out:
+                    if code is None:
+                        m.main()
+                    else:
+                        with self.assertRaises(SystemExit) as exc:
+                            m.main()
+                        if isinstance(code, int):
+                            self.assertEqual(code, exc.exception.code)
+                        else:
+                            self.assertIn(code, exc.exception.code)
+                            print(exc.exception.code)
+                    self.assertIn(phrase, out.getvalue())
+                    self.assertIn("first", out.getvalue())
+                    self.assertIn("second", out.getvalue())
 
 if __name__ == "__main__":
     unittest.main()
