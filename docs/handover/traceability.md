@@ -116,7 +116,7 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | STY-09 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
 | STY-10 | [§4](traceability/04-colour-and-styling.md) | In progress (the sequence parameters … | a | 0 | — | yes | no test |
 | STY-11 | [§4](traceability/04-colour-and-styling.md) | In progress (class diagrams only … | a | 0 | — | yes | no test |
-| STY-12 | [§4](traceability/04-colour-and-styling.md) | In progress (class and description … | a | 0 | — | yes | no test |
+| STY-12 | [§4](traceability/04-colour-and-styling.md) | In progress (class, object and … | a | 0 | — | yes | no test |
 | STY-13 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
 | STY-14 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented in every … | a | 0 | — | yes | no test |
 | STY-15 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented: `Stereotype` … | a | 0 | — | yes | no test |
