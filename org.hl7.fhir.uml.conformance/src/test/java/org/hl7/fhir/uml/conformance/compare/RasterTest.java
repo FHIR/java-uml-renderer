@@ -217,6 +217,84 @@ class RasterTest {
   }
 
   @Test
+  void equivalentPaintWithDifferentResolvedBackgroundsScoresOne() throws Exception {
+    var single = (Raster.Canvas) render(100, "", "<rect width='100' height='100' fill='#f0f0f0'/>");
+    var split = (Raster.Canvas) render(100, "", """
+        <rect width='50' height='100' fill='#f0f0f0'/>
+        <rect x='50' width='50' height='100' fill='#f0f0f0'/>
+        """);
+    assertEquals(0xfff0f0f0, single.background);
+    assertEquals(0xffffffff, split.background);
+    assertEquals(1.0, Raster.similarity(single, split).similarity());
+    assertEquals(1.0, Raster.similarity(split, single).similarity());
+  }
+
+  @Test
+  void exactInkBoundaryPassesWithDifferentPrecisionAndRecall() throws Exception {
+    String shared = "<rect x='10' y='10' width='8' height='8'/>";
+    BufferedImage official = render(100, "", shared
+        + "<rect x='18' y='10' width='1' height='8'/><rect x='30' y='30' width='7' height='1'/>");
+    BufferedImage ours = render(100, "", shared + "<rect x='60' y='60' width='8' height='1'/>");
+    Raster.Score score = Raster.similarity(official, ours);
+    assertEquals(64.0 / 72, score.precision());
+    assertEquals(72.0 / 79, score.recall());
+    assertEquals(Tolerances.defaults().t3Pass(), score.inkSimilarity());
+    assertTrue(score.similarity() >= Tolerances.defaults().t3Pass());
+  }
+
+  @Test
+  void exactColourBoundaryPasses() throws Exception {
+    String shared = "<rect x='10' y='10' width='9' height='1' fill='#f0f0f0'/>";
+    BufferedImage official = render(100, "", shared
+        + "<rect x='30' y='30' width='2' height='1' fill='#f0f0f0'/>");
+    BufferedImage ours = render(100, "", shared);
+    Raster.Score score = Raster.similarity(official, ours);
+    assertEquals(1.0, score.inkSimilarity());
+    assertEquals(Tolerances.defaults().t3Pass(), score.colourSimilarity());
+    assertTrue(score.similarity() >= Tolerances.defaults().t3Pass());
+  }
+
+  @Test
+  void colourSamplesCanMatchPixelsBelowTheOtherSamplingCutoff() throws Exception {
+    String smallFill = "<rect x='10' y='10' width='30' height='30' fill='%s'/>";
+    String backgroundFill = "<rect width='100' height='100' fill='%s'/>";
+    for (String fill : List.of(smallFill, backgroundFill)) {
+      BufferedImage pale = render(100, "", fill.formatted("#f8f8f8") + INK.formatted("black"));
+      BufferedImage darker = render(100, "", fill.formatted("#f6f6f6") + INK.formatted("black"));
+      Raster.Score score = Raster.similarity(pale, darker);
+      assertEquals(fill.equals(smallFill) ? 1.0 : 253.0 / 255, score.colourSimilarity());
+      assertEquals(score.similarity(), Raster.similarity(darker, pale).similarity());
+    }
+    // A local fill can also match pixels classified as the other raster's background.
+    BufferedImage almostFull = render(100, "", "<rect width='99' height='100' fill='#f6f6f6'/>"
+        + INK.formatted("black"));
+    var full = (Raster.Canvas) render(100, "", backgroundFill.formatted("#f8f8f8") + INK.formatted("black"));
+    assertEquals(0xfff8f8f8, full.background);
+    assertEquals(248.0 / 255, Raster.similarity(full, almostFull).colourSimilarity());
+  }
+
+  @Test
+  void inkCutoffStillDistinguishesNearBackgroundPixels() throws Exception {
+    String drawing = "<rect x='5' y='5' width='30' height='30' fill='%s'/>" + INK.formatted("black");
+    Raster.Score score = Raster.similarity(render(100, "", drawing.formatted("#f0f0f0")),
+        render(100, "", drawing.formatted("#e8e8e8")));
+    assertEquals(1.0, score.colourSimilarity());
+    assertEquals(800.0 / 1700, score.inkSimilarity());
+  }
+
+  @Test
+  void transparentPixelsAreCompositedOverWhite() throws Exception {
+    var argb = new BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB);
+    argb.setRGB(0, 0, 0x00ff0000);
+    argb.setRGB(10, 10, 0x80000000);
+    BufferedImage opaque = render(100, "", "<rect x='10' y='10' width='1' height='1' fill='#7f7f7f'/>");
+    Raster.Score score = Raster.similarity(argb, opaque);
+    assertEquals(1.0, score.similarity());
+    assertFalse(score.officialInk()[0]);
+    assertTrue(score.officialInk()[1010]);
+  }
+
+  @Test
   void extraBlankSpaceChangesOnlyTheCanvasScore() throws Exception {
     BufferedImage original = render(100, "", INK.formatted("black"));
     Raster.Score larger = Raster.similarity(original, render(200, "", INK.formatted("black")));
@@ -256,6 +334,15 @@ class RasterTest {
         "<rect x='42' y='40' width='20' height='20' fill='#180000'/>");
     assertEquals(1.0, Raster.similarity(original, inTolerance).similarity());
     assertEquals(0.0, Raster.similarity(original, render(100, "", INK.formatted("#190000"))).similarity());
+  }
+
+  @Test
+  void aThreePixelOffsetFallsOutsideTheMatchingNeighbourhood() throws Exception {
+    BufferedImage original = render(100, "", "<rect x='10' y='10' width='1' height='10'/>");
+    BufferedImage shifted = render(100, "", "<rect x='13' y='10' width='1' height='10'/>");
+    Raster.Score score = Raster.similarity(original, shifted);
+    assertEquals(0.0, score.inkSimilarity());
+    assertEquals(0.0, score.colourSimilarity());
   }
 
   @Test

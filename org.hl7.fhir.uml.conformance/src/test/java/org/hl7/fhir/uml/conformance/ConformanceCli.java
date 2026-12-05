@@ -138,7 +138,7 @@ public final class ConformanceCli {
         || !String.valueOf(base.oracle.get("fontListHash")).equals(String.valueOf(sc.oracle.get("fontListHash")))) {
       System.out.println("warning: baseline was scored against a different oracle version or font set");
     }
-    List<String> reg = sc.regressions(base, only == null);
+    List<String> reg = sc.regressions(base, only == null, tol.t3Pass());
     for (String r : reg) {
       System.out.println("REGRESSION " + r);
     }

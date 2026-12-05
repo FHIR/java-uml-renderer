@@ -308,7 +308,7 @@ public final class CaseComparator {
         .metric("oracleWidth", official.getWidth()).metric("oracleHeight", official.getHeight())
         .metric("oursWidth", ours.getWidth()).metric("oursHeight", ours.getHeight());
     if (score.similarity() < tol.t3Pass()) {
-      im.t3.fail(String.format(java.util.Locale.ROOT, "similarity %.3f below %.2f", score.similarity(), tol.t3Pass()));
+      im.t3.fail("similarity " + score.similarity() + " below " + tol.t3Pass());
     }
   }
 

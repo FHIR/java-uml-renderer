@@ -454,6 +454,43 @@ class FinalReviewImageRatchet(unittest.TestCase):
                             for p in m.family_ratchet({"x": base}, {"x": new})))
 
 
+class T3RatchetTolerance(unittest.TestCase):
+    def test_near_miss_retains_baseline_pass_for_all_ratchets_but_is_still_a_raw_failure(self):
+        base = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.9)
+        new = dict(base, t3=False, t3Score=0.899)
+        old_cases, new_cases = {"x": base}, {"x": new}
+        self.assertEqual([], m.case_ratchet(old_cases, new_cases))
+        self.assertEqual([], m.family_ratchet(old_cases, new_cases))
+        self.assertEqual([], m.check_t3_coverage(new_cases, {"x": ["diagram.svg"]}, 0.90))
+        self.assertEqual(0, m.totals(new_cases)["t3"])
+        self.assertEqual(0, m.family_groups(new_cases, {}, "t3")["GRAPH"][0])
+
+        for changed in (dict(new, t3Score=0.8989), dict(new, t3Status="raster-error"), dict(new, t0=False)):
+            with self.subTest(changed=changed):
+                self.assertIn("x dropped T3", m.case_ratchet(old_cases, {"x": changed}))
+                self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(old_cases, {"x": changed})))
+                self.assertTrue(any(p.startswith("T3 family") for p in m.family_ratchet(old_cases, {"x": changed})))
+
+    def test_reordered_images_receive_tolerance_only_for_matched_passes(self):
+        base = mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)])
+        base["perImage"][1]["t3"] = base["t3"] = False
+        before_pass, before_fail = base["perImage"]
+        new = dict(base, perImage=[
+            dict(before_fail, t3Status="scored", t3Score=0.899, family="GRAPH", diagramType="CLASS"),
+            dict(before_pass, t3=False, t3Status="scored", t3Score=0.899)])
+        problems = m.family_ratchet({"x": base}, {"x": new})
+        self.assertTrue(any(p.startswith("T3 family GRAPH") for p in problems), problems)
+        self.assertFalse(any(p.startswith("T3 image") for p in problems), problems)
+
+    def test_raster_failure_on_one_image_is_not_hidden_by_the_case_minimum(self):
+        base = mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)])
+        good, bad = base["perImage"]
+        new = dict(base, t3=False, t3Score=0.899, perImage=[
+            dict(good, t3=False, t3Status="scored", t3Score=0.899),
+            dict(bad, t3=False, t3Status="raster-error")])
+        self.assertIn("x dropped T3", m.case_ratchet({"x": base}, {"x": new}))
+
+
 class ForeignRasterHost(unittest.TestCase):
     def test_check_and_approval_separate_t3_drops_from_other_tiers(self):
         host = dict(os="macOS", osVersion="1", arch="aarch64", javaVersion="21",
