@@ -30,9 +30,14 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.LongSupplier;
 import org.hl7.fhir.uml.graph.clazz.ClassParseResult;
 import org.hl7.fhir.uml.graph.clazz.ClassParser;
 import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
+import org.hl7.fhir.uml.graph.object.ObjectParseResult;
+import org.hl7.fhir.uml.graph.object.ObjectParser;
+import org.hl7.fhir.uml.graph.object.ObjectRenderer;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -47,29 +52,67 @@ class ClassLayoutBudgetTest {
 
   private static final String BUDGET = "The layout time budget was exceeded";
 
+  /** Long enough that the machine's speed never decides a test: expiry comes from the {@link TestClock}. */
+  private static final long BUDGET_MS = 60_000;
+  private static final long BUDGET_NS = BUDGET_MS * 1_000_000;
+
   /**
-   * A measurer that, on the first width of a text holding {@code slowOn}, records that it was reached and waits: for
-   * {@code ms}, or until the instant set by {@link #wakeAt} ({@link System#nanoTime()} scale); then, when {@code fail},
-   * it throws. Every other width is the JDK measurer's.
+   * The layout clock of a test ({@link LayoutClock}): {@link System#nanoTime()} plus an offset the test controls. The
+   * offset grows by {@code onFirstRead} at the first read, by {@code step} after every read, and by {@link #advance}.
+   */
+  private static final class TestClock implements LongSupplier {
+    private final long onFirstRead;
+    private final long step;
+    private long offset;
+    private int reads;
+
+    TestClock(long onFirstRead, long step) {
+      this.onFirstRead = onFirstRead;
+      this.step = step;
+    }
+
+    /** A clock that moves only when advanced. */
+    static TestClock still() {
+      return new TestClock(0, 0);
+    }
+
+    void advance(long nanos) {
+      offset += nanos;
+    }
+
+    int reads() {
+      return reads;
+    }
+
+    @Override
+    public long getAsLong() {
+      if (reads++ == 0) {
+        offset += onFirstRead;
+      }
+      long now = System.nanoTime() + offset;
+      offset += step;
+      return now;
+    }
+  }
+
+  /**
+   * A measurer that, on the first width of a text holding {@code slowOn}, records that it was reached and moves the
+   * test clock on by {@code advance} (the time the measuring "took"); then, when {@code fail}, it throws. Every other
+   * width is the JDK measurer's. It never sleeps.
    */
   private static final class Gate implements TextMeasurer {
     private final TextMeasurer jdk = new JdkTextMeasurer();
     private final String slowOn;
-    private final long ms;
+    private final TestClock clock;
+    private final long advance;
     private final boolean fail;
-    private long wakeAt;
-    private volatile boolean reached;
+    private boolean reached;
 
-    Gate(String slowOn, long ms, boolean fail) {
+    Gate(String slowOn, TestClock clock, long advance, boolean fail) {
       this.slowOn = slowOn;
-      this.ms = ms;
+      this.clock = clock;
+      this.advance = advance;
       this.fail = fail;
-    }
-
-    /** Waits until {@code nanos} instead of for a fixed time. */
-    Gate wakeAt(long nanos) {
-      this.wakeAt = nanos;
-      return this;
     }
 
     boolean reached() {
@@ -80,14 +123,8 @@ class ClassLayoutBudgetTest {
     public double width(String text, FontSpec font) {
       if (text.contains(slowOn) && !reached) {
         reached = true;
-        long until = wakeAt != 0 ? wakeAt : System.nanoTime() + ms * 1_000_000;
-        for (long left = until - System.nanoTime(); left > 0; left = until - System.nanoTime()) {
-          try {
-            Thread.sleep(Math.max(1, left / 1_000_000));
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            break;
-          }
+        if (clock != null) {
+          clock.advance(advance);
         }
         if (fail) {
           throw new IllegalStateException("the measurer gave up");
@@ -107,9 +144,33 @@ class ClassLayoutBudgetTest {
     }
   }
 
-  /** A gate that waits {@code ms} on the first text holding {@code slowOn}. */
-  private static Gate slowOn(String slowOn, long ms) {
-    return new Gate(slowOn, ms, false);
+  /** A gate on {@code SLOW} that moves {@code clock} past the whole budget when reached. */
+  private static Gate pastTheBudget(TestClock clock, boolean fail) {
+    return new Gate("SLOW", clock, 2 * BUDGET_NS, fail);
+  }
+
+  /** Counts the measurer calls. */
+  private static final class Counting implements TextMeasurer {
+    private final TextMeasurer jdk = new JdkTextMeasurer();
+    private int calls;
+
+    @Override
+    public double width(String text, FontSpec font) {
+      calls++;
+      return jdk.width(text, font);
+    }
+
+    @Override
+    public double lineHeight(FontSpec font) {
+      calls++;
+      return jdk.lineHeight(font);
+    }
+
+    @Override
+    public double ascent(FontSpec font) {
+      calls++;
+      return jdk.ascent(font);
+    }
   }
 
   /** A fast measurer of fixed advance, so a large diagram's boxes are measured in no time and its layout is the cost. */
@@ -135,16 +196,13 @@ class ClassLayoutBudgetTest {
         .render(RenderRequest.of("@startuml\n" + body + "@enduml\n").sourceName("f.puml"));
   }
 
-  private static Limits budget(long ms) {
-    return Limits.defaults().withLayoutBudget(Duration.ofMillis(ms));
+  /** {@link #render} with {@code clock} as the layout clock and the long test budget. */
+  private static RenderResult render(String body, TestClock clock, TextMeasurer m) {
+    return LayoutClock.with(clock, () -> render(body, budget(BUDGET_MS), m));
   }
 
-  /** Loads the classes and fonts first, so a 100 ms budget is spent where the test means it to be. */
-  private static void warmUp() {
-    for (String body : List.of("class A\nA --> B\ntitle T\n", "object A\nobject B\nA --> B\ntitle T\n",
-        "class C0 {\n|x|\n}\nC0 --> B\ntitle T\n")) {
-      render(body, budget(10_000), new JdkTextMeasurer());
-    }
+  private static Limits budget(long ms) {
+    return Limits.defaults().withLayoutBudget(Duration.ofMillis(ms));
   }
 
   /**
@@ -172,14 +230,14 @@ class ClassLayoutBudgetTest {
   }
 
   /**
-   * The deadline passes after the layout, while the title is measured (the gate is reached, then waits past the 300 ms
-   * budget): the drawing finished after the deadline is not returned (it was before).
+   * The deadline passes after the layout, while the title is measured (the gate moves the clock past the budget): the
+   * drawing finished after the deadline is not returned.
    */
   @Test
   void aClassDrawingFinishedAfterTheDeadlineIsNotReturned() {
-    warmUp();
-    Gate m = slowOn("SLOW", 400);
-    RenderResult r = render("class A\nclass B\nA --> B\ntitle SLOW\n", budget(300), m);
+    TestClock clock = TestClock.still();
+    Gate m = pastTheBudget(clock, false);
+    RenderResult r = render("class A\nclass B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
@@ -188,9 +246,9 @@ class ClassLayoutBudgetTest {
   /** Object diagrams share the class scene: the same contract. */
   @Test
   void anObjectDiagramOverItsBudgetFailsTheSameWay() {
-    warmUp();
-    Gate m = slowOn("SLOW", 400);
-    RenderResult r = render("object A\nobject B\nA --> B\ntitle SLOW\n", budget(300), m);
+    TestClock clock = TestClock.still();
+    Gate m = pastTheBudget(clock, false);
+    RenderResult r = render("object A\nobject B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
@@ -199,12 +257,13 @@ class ClassLayoutBudgetTest {
   /** The direct path's issue is the fallback's: same severity, file, line and message. */
   @Test
   void theDirectAndTheFallbackBudgetErrorsAreTheSame() {
-    warmUp();
-    Gate dm = slowOn("SLOW", 400);
-    RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", budget(300), dm);
+    TestClock dc = TestClock.still();
+    Gate dm = pastTheBudget(dc, false);
+    RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", dc, dm);
     // a block the activity parser rejects (a swimlane-like line in a class body) is drawn by the class fallback
-    Gate fm = slowOn("SLOW", 400);
-    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", budget(300), fm);
+    TestClock fc = TestClock.still();
+    Gate fm = pastTheBudget(fc, false);
+    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(direct.images().isEmpty() && fallback.images().isEmpty());
     assertEquals(fallback.issues(), direct.issues());
@@ -213,40 +272,40 @@ class ClassLayoutBudgetTest {
 
   /**
    * The direct path ends at the block's absolute deadline, as the fallback does: the time spent before the scene starts
-   * (here the probes and the replay of 60,000 skinparam lines) counts. The title is measured inside the budget and
-   * finishes 20 ms after the block's end; before, the scene counted the budget afresh from its own start and returned
-   * the image.
+   * counts. The clock moves 0.6 of the budget at its first read (in the class parse) and another 0.6 while the title is
+   * measured: together past the deadline, so no image. With 0.3 for the title the drawing is in time and returned.
    */
   @Test
   void theTimeBeforeTheSceneCountsAgainstTheBudget() {
-    warmUp();
-    StringBuilder b = new StringBuilder("class A\nclass B\nA --> B\ntitle SLOW\n");
-    for (int i = 0; i < 60_000; i++) {
-      b.append("skinparam classFontSize 12\n");
-    }
-    long ms = 2_000;
-    long t0 = System.nanoTime();
-    // the block starts after t0, so its deadline is no earlier than t0 + budget
-    Gate m = slowOn("SLOW", 0).wakeAt(t0 + (ms + 20) * 1_000_000);
-    RenderResult r = render(b.toString(), budget(ms).withMaxSourceChars(4 << 20), m);
+    long part = BUDGET_NS * 6 / 10;
+    TestClock clock = new TestClock(part, 0);
+    Gate m = new Gate("SLOW", clock, part, false);
+    RenderResult r = render("class A\nclass B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier " + r.issues());
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    TestClock inTime = new TestClock(part, 0);
+    Gate quick = new Gate("SLOW", inTime, BUDGET_NS * 3 / 10, false);
+    RenderResult ok = render("class A\nclass B\nA --> B\ntitle SLOW\n", inTime, quick);
+    assertTrue(quick.reached());
+    assertEquals(1, ok.images().size(), ok.issues().toString());
   }
 
   /**
-   * A failure once the deadline has passed (a measurer that gives up after waiting past it) is the budget error on both
-   * paths; the direct path reported an internal error before.
+   * A failure once the deadline has passed (a measurer that gives up after the clock passed it) is the budget error on
+   * both paths; the direct path reported an internal error before decision 1400.
    */
   @Test
   void aFailureAfterTheDeadlineIsTheBudgetError() {
-    warmUp();
-    Gate dm = new Gate("SLOW", 400, true);
-    RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", budget(300), dm);
-    Gate fm = new Gate("SLOW", 400, true);
-    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", budget(300), fm);
-    Gate om = new Gate("SLOW", 400, true);
-    RenderResult object = render("object A\nobject B\nA --> B\ntitle SLOW\n", budget(300), om);
+    TestClock dc = TestClock.still();
+    Gate dm = pastTheBudget(dc, true);
+    RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", dc, dm);
+    TestClock fc = TestClock.still();
+    Gate fm = pastTheBudget(fc, true);
+    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
+    TestClock oc = TestClock.still();
+    Gate om = pastTheBudget(oc, true);
+    RenderResult object = render("object A\nobject B\nA --> B\ntitle SLOW\n", oc, om);
     assertTrue(dm.reached() && fm.reached() && om.reached(), "the title was not measured: the budget ran out earlier");
     for (RenderResult r : List.of(direct, fallback, object)) {
       assertTrue(r.images().isEmpty(), "an image came back");
@@ -257,7 +316,8 @@ class ClassLayoutBudgetTest {
   /** Within the budget a measurer failure is still the internal error it was. */
   @Test
   void aFailureWithinTheBudgetIsStillAnInternalError() {
-    RenderResult r = render("class C0\nC0 --> B\ntitle SLOW\n", budget(10_000), new Gate("SLOW", 0, true));
+    RenderResult r = render("class C0\nC0 --> B\ntitle SLOW\n", TestClock.still(),
+        new Gate("SLOW", null, 0, true));
     assertTrue(r.images().isEmpty());
     assertEquals(1, r.issues().size(), r.issues().toString());
     assertTrue(r.issues().get(0).message().startsWith("internal error while drawing the class diagram"),
@@ -282,16 +342,51 @@ class ClassLayoutBudgetTest {
   }
 
   /**
+   * A deadline already passed starts no drawing work: the class and object renderers return the budget error without
+   * a single measurer call (the class renderer measured three texts first before decision 1406), and so does the
+   * public path when the clock is past the block's deadline from its first read. (The fallback of a rejected activity
+   * is then skipped, with the activity's own issues before the budget error: decision 1374 F3.)
+   */
+  @Test
+  void anExpiredDeadlineMeasuresNothing() {
+    ClassParseResult c = ClassParser.parse(List.of(new SourceLine("class A", "f.puml", 1),
+        new SourceLine("title T", "f.puml", 2)), "f.puml", Map.of(), Limits.defaults());
+    Counting cm = new Counting();
+    ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), null, budget(60_000), cm,
+        System.nanoTime() - 1);
+    assertEquals(List.of(Issue.error("", 0, BUDGET)), r.issues());
+    assertEquals(0, cm.calls);
+    ObjectParseResult o = ObjectParser.parse(List.of(new SourceLine("object A", "f.puml", 1)), "f.puml", Map.of(),
+        Limits.defaults());
+    Counting om = new Counting();
+    ClassRenderer.Result or = ObjectRenderer.render(o.diagram().orElseThrow(), null, budget(60_000), om,
+        System.nanoTime() - 1);
+    assertEquals(List.of(Issue.error("", 0, BUDGET)), or.issues());
+    assertEquals(0, om.calls);
+    Issue budgetError = Issue.error("f.puml", 1, BUDGET);
+    for (String body : List.of("class A\ntitle T\n", "object A\ntitle T\n", "class C0 {\n|x|\n}\ntitle T\n")) {
+      Counting pm = new Counting();
+      RenderResult pr = render(body, new TestClock(2 * BUDGET_NS, 0), pm);
+      assertTrue(pr.images().isEmpty(), body);
+      List<Issue> want = body.contains("|x|") ? List.of(Issue.error("f.puml", 2, "Syntax Error?"), budgetError)
+          : List.of(budgetError);
+      assertEquals(want, pr.issues(), body);
+      assertEquals(0, pm.calls, body);
+    }
+  }
+
+  /**
    * Issues reported before the renderer runs stay with the budget error, on both paths: here the preprocessor's
    * warning for an unknown pragma. The renderer's own warnings go with the drawing.
    */
   @Test
   void issuesFromBeforeTheRendererStayWithTheBudgetError() {
-    warmUp();
-    Gate dm = slowOn("SLOW", 400);
-    RenderResult direct = render("!pragma zzz\nclass C0\nC0 --> B\ntitle SLOW\n", budget(300), dm);
-    Gate fm = slowOn("SLOW", 400);
-    RenderResult fallback = render("!pragma zzz\nclass C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", budget(300), fm);
+    TestClock dc = TestClock.still();
+    Gate dm = pastTheBudget(dc, false);
+    RenderResult direct = render("!pragma zzz\nclass C0\nC0 --> B\ntitle SLOW\n", dc, dm);
+    TestClock fc = TestClock.still();
+    Gate fm = pastTheBudget(fc, false);
+    RenderResult fallback = render("!pragma zzz\nclass C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     List<Issue> expected = List.of(Issue.warning("f.puml", 2, "!pragma zzz is ignored"),
         Issue.error("f.puml", 1, BUDGET));
@@ -304,7 +399,7 @@ class ClassLayoutBudgetTest {
   void withinTheBudgetTheDiagramsStillDraw() {
     for (String body : List.of("class A\nclass B\nA --> B\ntitle SLOW\n", "object A\nobject B\nA --> B\ntitle SLOW\n",
         "class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n")) {
-      RenderResult r = render(body, budget(5_000), slowOn("SLOW", 1));
+      RenderResult r = render(body, TestClock.still(), new Gate("SLOW", null, 0, false));
       assertEquals(1, r.images().size(), body);
       assertTrue(r.issues().stream().noneMatch(Issue::isError), r.issues().toString());
     }
@@ -313,14 +408,77 @@ class ClassLayoutBudgetTest {
   /** The second block of a source gets what the first left (the budget is for the whole source): its error is at its own line. */
   @Test
   void aLaterBlockReportsAtItsOwnFirstLine() {
-    warmUp();
-    Gate m = slowOn("SLOW", 400);
-    RenderResult r = UmlRenderer.builder().limits(budget(300)).textMeasurer(m).build()
-        .render(RenderRequest.of("@startuml\nclass A\n@enduml\n@startuml\nclass B\ntitle SLOW\n@enduml\n")
-            .sourceName("f.puml"));
+    TestClock clock = TestClock.still();
+    Gate m = pastTheBudget(clock, false);
+    RenderResult r = LayoutClock.with(clock, () -> UmlRenderer.builder().limits(budget(BUDGET_MS)).textMeasurer(m)
+        .build().render(RenderRequest.of("@startuml\nclass A\n@enduml\n@startuml\nclass B\ntitle SLOW\n@enduml\n")
+            .sourceName("f.puml")));
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertEquals(1, r.images().size());
     assertEquals(List.of(Issue.error("f.puml", 4, BUDGET)), r.issues());
+  }
+
+  /**
+   * The direct class parse polls the block's deadline (decision 1406). A package of a long name, two classes and 5,000
+   * links between them; the clock moves 60 ms at every read, so it passes the 60 s budget at about the 1,000th read.
+   * The parse reads it once per statement and stops at the first read past it: the budget error, at the block's first
+   * line, no image, and no more reads than that. Before, the parse read no clock: it ran to the end (26 s for the
+   * reviewers' 200,000-character name and 19,000 links), and the scene's few reads then drew the image.
+   */
+  @Test
+  void aDirectClassParseStopsAtTheDeadline() {
+    assertParseStopsAtTheDeadline("class");
+  }
+
+  /** The direct object parse polls the block's deadline the same way (decision 1406). */
+  @Test
+  void aDirectObjectParseStopsAtTheDeadline() {
+    assertParseStopsAtTheDeadline("object");
+  }
+
+  private static void assertParseStopsAtTheDeadline(String keyword) {
+    StringBuilder b = new StringBuilder("package \"" + "x".repeat(2_000) + "\" {\n");
+    b.append(keyword).append(" A\n").append(keyword).append(" B\n");
+    int links = 5_000;
+    for (int i = 0; i < links; i++) {
+      b.append("A --> B\n");
+    }
+    b.append("}\n");
+    long step = 60_000_000L;
+    TestClock clock = new TestClock(0, step);
+    Counting m = new Counting();
+    RenderResult r = render(b.toString(), clock, m);
+    assertTrue(r.images().isEmpty(), "an image came back");
+    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(0, m.calls, "the drawing started");
+    // the reads before the deadline, less the few the real time since the start took away
+    long expiry = BUDGET_NS / step;
+    assertTrue(clock.reads() >= expiry - 50 && clock.reads() <= expiry + 3, "read the clock " + clock.reads()
+        + " times for an expiry at read " + expiry);
+  }
+
+  /**
+   * A class diagram that passes a size limit reports it whichever family reads the block first (decision 1406): with a
+   * class body holding {@code |x|} the activity parser rejects the block, and its fallback used to drop the class
+   * parser's limit error and report the activity's {@code Syntax Error?} at line 2. Now both blocks report the limit at
+   * the line where the class parser found it, with no image.
+   */
+  @Test
+  void aClassLimitFailureIsNotHiddenByTheActivityFallback() {
+    StringBuilder direct = new StringBuilder("package \"" + "p".repeat(90) + "\" {\n");
+    for (int i = 0; i < 7; i++) {
+      direct.append("class C").append(i).append('\n');
+    }
+    direct.append("}\n");
+    String fallback = direct.toString().replace("class C6\n", "class C6\nclass D {\n|x|\n}\n");
+    Limits lim = Limits.defaults().withMaxExpandedChars(512);
+    String msg = "The names in the diagram add up to more than 512 characters";
+    RenderResult d = render(direct.toString(), lim, FIXED);
+    assertTrue(d.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 7, msg)), d.issues());
+    RenderResult f = render(fallback, lim, FIXED);
+    assertTrue(f.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 7, msg)), f.issues());
   }
 
   /**

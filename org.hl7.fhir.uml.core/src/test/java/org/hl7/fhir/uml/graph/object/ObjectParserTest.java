@@ -362,4 +362,28 @@ class ObjectParserTest {
     assertEquals(List.of(org.hl7.fhir.uml.Issue.error("d.puml", 21,
         "The names in the diagram add up to more than 4194304 characters")), r.issues());
   }
+
+  /**
+   * 2,000 links between two objects in a package of a 20,000-character name: the lookups copied the package's id each
+   * time (157 MB allocated); the id index finds them by group and name (about 4 MB, decision 1406).
+   */
+  @Test
+  void referencesInALongPackageDoNotCopyItsName() {
+    List<String> ls = new ArrayList<>();
+    String p = "x".repeat(20_000);
+    ls.add("package \"" + p + "\" {");
+    ls.add("object A");
+    ls.add("object B");
+    for (int i = 0; i < 2_000; i++) {
+      ls.add("A --> B");
+    }
+    ls.add("}");
+    long a0 = allocated();
+    ObjectParseResult r = parseAll(ls);
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ObjectParseResult.Outcome.OBJECT, r.outcome(), r.issues().toString());
+    assertEquals(2, r.diagram().orElseThrow().nodes().size());
+    assertEquals(p + ".B", r.diagram().orElseThrow().relations().get(1_999).relation().right());
+    assertTrue(mb < 40, "allocated " + mb + " MB");
+  }
 }

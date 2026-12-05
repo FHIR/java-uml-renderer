@@ -35,8 +35,11 @@ import org.hl7.fhir.uml.Issue;
  * @param outcome whether it is a class diagram, another kind, or an error
  * @param diagram present only for {@link Outcome#CLASS}
  * @param issues  errors (then no diagram) and warnings
+ * @param limitExceeded an {@link Outcome#ERROR} because the diagram passed one of the size limits (elements, nesting,
+ *                      the length of its names), which no other family's reading of the block hides (decision 1406)
  */
-public record ClassParseResult(Outcome outcome, Optional<ClassDiagram> diagram, List<Issue> issues) {
+public record ClassParseResult(Outcome outcome, Optional<ClassDiagram> diagram, List<Issue> issues,
+    boolean limitExceeded) {
 
   /** What the parser decided. */
   public enum Outcome {
@@ -51,6 +54,11 @@ public record ClassParseResult(Outcome outcome, Optional<ClassDiagram> diagram, 
   public ClassParseResult {
     Objects.requireNonNull(outcome, "outcome");
     issues = List.copyOf(issues);
+  }
+
+  /** A result that is not a limit failure. */
+  public ClassParseResult(Outcome outcome, Optional<ClassDiagram> diagram, List<Issue> issues) {
+    this(outcome, diagram, issues, false);
   }
 
   /** True for {@link Outcome#ERROR}. */

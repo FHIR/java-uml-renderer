@@ -56,6 +56,10 @@ public final class ObjectRenderer {
    */
   public static ClassRenderer.Result render(ObjectDiagram d, PreprocessResult pre, Limits limits,
       TextMeasurer measurer, long deadline) {
+    // no conversion or drawing once the deadline has passed (decision 1406)
+    if (ClassRenderer.passed(deadline)) {
+      return ClassRenderer.budgetExceeded(pre);
+    }
     return ClassRenderer.renderObjects(ObjectAdapter.toClassModel(d), pre, limits, measurer, deadline);
   }
 }

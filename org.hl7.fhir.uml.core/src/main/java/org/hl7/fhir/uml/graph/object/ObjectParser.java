@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.graph.DottedTails;
+import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.GraphFail;
 import org.hl7.fhir.uml.graph.GraphNote;
 import org.hl7.fhir.uml.graph.LineCursor;
@@ -54,6 +55,7 @@ import org.hl7.fhir.uml.graph.clazz.Relation;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
 import org.hl7.fhir.uml.graph.clazz.Stereotype;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -109,6 +111,20 @@ public final class ObjectParser {
   }
 
   /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1406, as the class parser: decision 1374 F3).
+   */
+  public static ObjectParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (TimedOut t) {
+      return error(null, file, "The layout time budget was exceeded");
+    }
+  }
+
+  /**
    * Parses preprocessed lines.
    *
    * @param lines       the lines with their origins
@@ -118,6 +134,13 @@ public final class ObjectParser {
    */
   public static ObjectParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, NO_DEADLINE);
+  }
+
+  private static final long NO_DEADLINE = Long.MIN_VALUE;
+
+  private static ObjectParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     List<SourceLine> in = lines == null ? List.of() : lines;
     boolean mayBeObject = false;
     for (SourceLine l : in) {
@@ -130,6 +153,7 @@ public final class ObjectParser {
       return notObject();
     }
     Run run = new Run(in, pragmas, limits == null ? Limits.defaults() : limits);
+    run.deadline = deadline;
     String file = diagramFile == null ? "" : diagramFile;
     try {
       ObjectDiagram d = run.run();
@@ -141,6 +165,8 @@ public final class ObjectParser {
       return notObject();
     } catch (GraphFail f) {
       return error(f.at() != null ? f.at() : run.current, file, f.getMessage());
+    } catch (TimedOut t) {
+      throw t;
     } catch (RuntimeException | StackOverflowError e) {
       return error(run.current, file, "Internal error while reading the diagram");
     }
@@ -153,6 +179,15 @@ public final class ObjectParser {
   private static ObjectParseResult error(SourceLine at, String file, String message) {
     Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, message) : Issue.error(file, 0, message);
     return new ObjectParseResult(ObjectParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+  }
+
+  /** Stops a parse whose deadline has passed. */
+  private static final class TimedOut extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    TimedOut() {
+      super("The layout time budget was exceeded", null, false, false);
+    }
   }
 
   /** The block is of another family (or a class diagram): not an error here. */
@@ -221,10 +256,14 @@ public final class ObjectParser {
     private final Map<String, NB> nodes = new LinkedHashMap<>();
     /** The first node id, in declaration order, under each of its dotted tails (decisions 1394, 1400). */
     private final DottedTails nodeTails = DottedTails.firstOnly();
+    /** The node ids by group and name, so a lookup does not copy the group's id (decision 1406). */
+    private final QualifiedIds nodeIds = new QualifiedIds();
     /** Changed only through {@link #putGroup}; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
     /** The group ids under each dotted tail: a tail names a group when only one id has it (decisions 1394, 1400). */
     private final DottedTails groupTails = DottedTails.firstOnly();
+    /** The group ids by parent and name (decision 1406). */
+    private final QualifiedIds groupIds = new QualifiedIds();
     private final List<ObjectRelation> relations = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<HideShow> visibility = new ArrayList<>();
@@ -238,6 +277,8 @@ public final class ObjectParser {
     private int elements;
     /** The characters of every id added, counted against the expanded text limit (decision 1400). */
     private long nameChars;
+    /** The end of the parse ({@link System#nanoTime()} scale), or {@link #NO_DEADLINE}. */
+    long deadline = NO_DEADLINE;
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines;
@@ -249,6 +290,9 @@ public final class ObjectParser {
     /** Returns the diagram, or null when the block is another kind. */
     ObjectDiagram run() {
       while (cur.hasNext()) {
+        if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
+          throw new TimedOut();
+        }
         SourceLine sl = cur.take();
         current = sl;
         String t = sl.text().strip();
@@ -437,6 +481,26 @@ public final class ObjectParser {
       return q;
     }
 
+    /** The node whose id is {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private NB nodeAt(String g, String name) {
+      String id = nodeIds.find(g, name);
+      return id == null ? null : nodes.get(id);
+    }
+
+    /** The id of the group {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private String groupAt(String g, String name) {
+      return groupIds.find(g, name);
+    }
+
+    /** {@code prefix(g) + name}: the id of the group or node that has it, so nothing is copied, else a new string. */
+    private String qualified(String g, String name) {
+      String id = groupIds.find(g, name);
+      if (id == null) {
+        id = nodeIds.find(g, name);
+      }
+      return id != null ? id : prefix(g) + name;
+    }
+
     /**
      * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
      * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
@@ -455,6 +519,7 @@ public final class ObjectParser {
       if (nodes.put(e.id, e) == null) {
         countName(e.id);
         nodeTails.add(e.id);
+        nodeIds.add(e.id, e.group);
       }
     }
 
@@ -463,6 +528,7 @@ public final class ObjectParser {
       if (groups.put(g.id(), g) == null) {
         countName(g.id());
         groupTails.add(g.id());
+        groupIds.add(g.id(), g.parent());
       }
     }
 
@@ -470,7 +536,7 @@ public final class ObjectParser {
     private NB find(String name) {
       String g = currentGroup();
       while (true) {
-        NB e = nodes.get(prefix(g) + name);
+        NB e = nodeAt(g, name);
         if (e != null) {
           return e;
         }
@@ -517,8 +583,9 @@ public final class ObjectParser {
     private String findGroup(String name) {
       String g = currentGroup();
       while (true) {
-        if (groups.containsKey(prefix(g) + name)) {
-          return prefix(g) + name;
+        String gid = groupAt(g, name);
+        if (gid != null) {
+          return gid;
         }
         if (g.isEmpty()) {
           break;
@@ -553,7 +620,7 @@ public final class ObjectParser {
         }
       }
       NB e = new NB();
-      e.id = prefix(g) + name;
+      e.id = qualified(g, name);
       e.display = display.equals(local) ? name : display;
       e.group = g;
       e.source = current;
@@ -574,18 +641,15 @@ public final class ObjectParser {
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
-        String gg = g;
-        for (int k = 0; k < parts.length - 1; k++) {
-          gg = prefix(gg) + parts[k];
-        }
-        return nodes.get(prefix(gg) + parts[parts.length - 1]);
+        return nodeAt(g, QualifiedIds.joined(g, parts));
       }
-      return nodes.get(prefix(g) + local);
+      return nodeAt(g, local);
     }
 
     private String ensureGroup(String parent, String name) {
-      String id = prefix(parent) + name;
-      if (!groups.containsKey(id)) {
+      String id = groupAt(parent, name);
+      if (id == null) {
+        id = qualified(parent, name);
         putGroup(new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
       }
       return id;
@@ -957,7 +1021,7 @@ public final class ObjectParser {
       if (d.alias != null && d.aliasQuoted && !d.nameQuoted) {
         local = d.name;
       }
-      String id = prefix(parent) + local;
+      String id = qualified(parent, local);
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
@@ -969,7 +1033,7 @@ public final class ObjectParser {
         }
         parent = g;
         local = parts[parts.length - 1];
-        id = prefix(parent) + local;
+        id = qualified(parent, local);
       }
       GroupKind kind = switch (word) {
         case "namespace" -> GroupKind.NAMESPACE;
@@ -1146,7 +1210,8 @@ public final class ObjectParser {
       if (e != null) {
         return e.id;
       }
-      Group g = groups.get(prefix(currentGroup()) + ref);
+      String gid = groupAt(currentGroup(), ref);
+      Group g = gid == null ? null : groups.get(gid);
       if (g == null) {
         g = groups.get(ref);
       }

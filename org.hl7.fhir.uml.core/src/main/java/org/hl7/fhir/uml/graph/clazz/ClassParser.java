@@ -39,9 +39,11 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.graph.DottedTails;
+import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -164,7 +166,7 @@ public final class ClassParser {
       SourceLine at = f.at != null ? f.at : run.current;
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
-      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue), f.limit);
     } catch (TimedOut t) {
       throw t;
     } catch (RuntimeException | StackOverflowError e) {
@@ -189,11 +191,19 @@ public final class ClassParser {
     private static final long serialVersionUID = 1L;
     final transient SourceLine at;
     final boolean foreign;
+    /** One of the size limits was passed (decision 1406). */
+    boolean limit;
 
     Fail(String message, SourceLine at, boolean foreign) {
       super(message, null, false, false);
       this.at = at;
       this.foreign = foreign;
+    }
+
+    static Fail limit(String message, SourceLine at) {
+      Fail f = new Fail(message, at, false);
+      f.limit = true;
+      return f;
     }
   }
 
@@ -247,7 +257,10 @@ public final class ClassParser {
     private int i;
     SourceLine current;
 
-    /** Changed only through {@link #putEntity} and {@link #removeEntity}, which keep {@link #entityTails} in step. */
+    /**
+     * Changed only through {@link #putEntity} and {@link #removeEntity}, which keep {@link #entityTails} and
+     * {@link #entityIds} in step.
+     */
     private final Map<String, EB> entities = new LinkedHashMap<>();
     /**
      * Each entity id under every dotted tail it has ({@code a.b.C} under {@code b.C} and {@code C}), the ids of one tail
@@ -255,10 +268,14 @@ public final class ClassParser {
      * 1400: a trie of segments, linear in the length of the ids).
      */
     private final DottedTails entityTails = DottedTails.ordered();
-    /** Changed only through {@link #putGroup}, which keeps {@link #groupTails} in step; groups are never removed. */
+    /** The entity ids by group and name, so a lookup does not copy the group's id (decision 1406). */
+    private final QualifiedIds entityIds = new QualifiedIds();
+    /** Changed only through {@link #putGroup}, which keeps {@link #groupTails} and {@link #groupIds} in step. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
     /** The group ids under each dotted tail: a tail names a group when only one id has it (decisions 1394, 1400). */
     private final DottedTails groupTails = DottedTails.firstOnly();
+    /** The group ids by parent and name (decision 1406). */
+    private final QualifiedIds groupIds = new QualifiedIds();
     /** The ids at either end of a relation; relations are only added (decision 1394). */
     private final Set<String> relationEnds = new HashSet<>();
     /**
@@ -310,7 +327,7 @@ public final class ClassParser {
     /** Returns the diagram, or null when the block is another kind. */
     ClassDiagram run() {
       while (i < lines.size()) {
-        if (deadline != NO_DEADLINE && System.nanoTime() - deadline > 0) {
+        if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
           throw new TimedOut();
         }
         SourceLine sl = lines.get(i++);
@@ -364,10 +381,10 @@ public final class ClassParser {
 
     private void count() {
       if (frames.size() > limits.maxNestingDepth()) {
-        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+        throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
       }
       if (++elements > limits.maxElements()) {
-        throw new Fail("The diagram has more than " + limits.maxElements() + " elements", current, false);
+        throw Fail.limit("The diagram has more than " + limits.maxElements() + " elements", current);
       }
     }
 
@@ -705,6 +722,26 @@ public final class ClassParser {
       return group.isEmpty() ? "" : group + ".";
     }
 
+    /** The entity whose id is {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private EB entityAt(String g, String name) {
+      String id = entityIds.find(g, name);
+      return id == null ? null : entities.get(id);
+    }
+
+    /** The id of the group {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private String groupAt(String g, String name) {
+      return groupIds.find(g, name);
+    }
+
+    /** {@code prefix(g) + name}: the id of the group or entity that has it, so nothing is copied, else a new string. */
+    private String qualified(String g, String name) {
+      String id = groupIds.find(g, name);
+      if (id == null) {
+        id = entityIds.find(g, name);
+      }
+      return id != null ? id : prefix(g) + name;
+    }
+
     /**
      * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
      * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
@@ -713,8 +750,8 @@ public final class ClassParser {
     private void countName(String id) {
       nameChars += id.length();
       if (nameChars > limits.maxExpandedChars()) {
-        throw new Fail("The names in the diagram add up to more than " + limits.maxExpandedChars() + " characters",
-            current, false);
+        throw Fail.limit("The names in the diagram add up to more than " + limits.maxExpandedChars()
+            + " characters", current);
       }
     }
 
@@ -723,12 +760,14 @@ public final class ClassParser {
       if (entities.put(e.id, e) == null) {
         countName(e.id);
         entityTails.add(e.id);
+        entityIds.add(e.id, e.group);
       }
     }
 
     private void removeEntity(String id) {
       if (entities.remove(id) != null) {
         entityTails.remove(id);
+        entityIds.remove(id);
       }
     }
 
@@ -743,6 +782,7 @@ public final class ClassParser {
       if (groups.put(g.id(), g) == null) {
         countName(g.id());
         groupTails.add(g.id());
+        groupIds.add(g.id(), g.parent());
       }
     }
 
@@ -750,7 +790,7 @@ public final class ClassParser {
     private EB find(String name) {
       String g = currentGroup();
       while (true) {
-        EB e = entities.get(prefix(g) + name);
+        EB e = entityAt(g, name);
         if (e != null) {
           return e;
         }
@@ -789,7 +829,7 @@ public final class ClassParser {
       if (splitDots && !separator.isEmpty() && name.contains(separator) && !name.startsWith(separator)) {
         String[] parts = name.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
         boolean ok = true;
         for (String p : parts) {
@@ -805,7 +845,7 @@ public final class ClassParser {
         }
       }
       EB e = new EB();
-      e.id = prefix(g) + name;
+      e.id = qualified(g, name);
       e.display = display.equals(local) ? name : display;
       e.group = g;
       e.source = current;
@@ -822,8 +862,9 @@ public final class ClassParser {
     }
 
     private String ensureGroup(String parent, String name) {
-      String id = prefix(parent) + name;
-      if (!groups.containsKey(id)) {
+      String id = groupAt(parent, name);
+      if (id == null) {
+        id = qualified(parent, name);
         putGroup(new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
         declaredNames.add(id);
         declaredNames.add(name);
@@ -1006,7 +1047,7 @@ public final class ClassParser {
     private EB findExact(String name) {
       String g = currentGroup();
       while (true) {
-        EB e = entities.get(prefix(g) + name);
+        EB e = entityAt(g, name);
         if (e != null) {
           return e;
         }
@@ -1037,8 +1078,9 @@ public final class ClassParser {
       if (findExact(text) == null) {
         String g = currentGroup();
         while (true) {
-          if (groups.containsKey(prefix(g) + text)) {
-            return prefix(g) + text;
+          String gid = groupAt(g, text);
+          if (gid != null) {
+            return gid;
           }
           if (g.isEmpty()) {
             break;
@@ -1051,8 +1093,9 @@ public final class ClassParser {
         // a link may end at a package already declared (corpus frankoemig base_model: "s ... orc")
         String g = currentGroup();
         while (true) {
-          if (groups.containsKey(prefix(g) + text)) {
-            return prefix(g) + text;
+          String gid = groupAt(g, text);
+          if (gid != null) {
+            return gid;
           }
           if (g.isEmpty()) {
             break;
@@ -1434,15 +1477,11 @@ public final class ClassParser {
       if (!quoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
-        String gg = g;
-        for (int k = 0; k < parts.length - 1; k++) {
-          gg = prefix(gg) + parts[k];
-        }
-        return entities.get(prefix(gg) + parts[parts.length - 1]);
+        return entityAt(g, QualifiedIds.joined(g, parts));
       }
-      return entities.get(prefix(g) + local);
+      return entityAt(g, local);
     }
 
     private void generated(String target, EB e, boolean dotted, SourceLine sl) {
@@ -1492,7 +1531,7 @@ public final class ClassParser {
         d.nameQuoted = true;
       }
       String local = d.alias != null ? d.alias : d.name;
-      String id = prefix(parent) + local;
+      String id = qualified(parent, local);
       String display = d.alias == null ? d.name : d.aliasQuoted && !d.nameQuoted ? d.alias : d.name;
       if (anonymous && d.alias == null) {
         // an unnamed container shows no title (corpus HL7 data-access-policies using-rules)
@@ -1500,12 +1539,12 @@ public final class ClassParser {
       }
       if (d.alias != null && d.aliasQuoted && !d.nameQuoted) {
         local = d.name;
-        id = prefix(parent) + local;
+        id = qualified(parent, local);
       }
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
-          throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current, false);
+          throw Fail.limit("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
         String g = parent;
         for (int k = 0; k < parts.length - 1; k++) {
@@ -1513,7 +1552,7 @@ public final class ClassParser {
         }
         parent = g;
         local = parts[parts.length - 1];
-        id = prefix(parent) + local;
+        id = qualified(parent, local);
       }
       GroupKind kind = switch (word) {
         case "namespace" -> GroupKind.NAMESPACE;
@@ -1704,7 +1743,8 @@ public final class ClassParser {
       if (e != null) {
         return e.id;
       }
-      Group g = groups.get(prefix(currentGroup()) + ref);
+      String gid = groupAt(currentGroup(), ref);
+      Group g = gid == null ? null : groups.get(gid);
       if (g == null) {
         g = groups.get(ref);
       }
