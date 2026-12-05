@@ -103,3 +103,27 @@ Verification on 2026-12-05 used Python 3.14.3 on macOS arm64. The implementation
 - Two copies of that bundle with built-in mode and distinct synthetic host ids passed the gate with the same
   case and SVG totals. The base revision refused the pair because `corpus-errors` had zero digest images.
   This simulation verifies the gate logic. The Linux and Windows corpus runs remain with the owners.
+
+## Fourth review round
+
+Each case must record boolean T0 through T3 outcomes and a non-negative integer image count. Only an explicit
+T0 failure exempts a case from the exact image coverage check. The refusal identifies the suite and case.
+For directory input, each scorecard and digest manifest must declare the suite named in its filename.
+For merged input, the manifests still supply suite membership.
+
+The comparator records the expected-case scorecard's absolute path, SHA-256, key count and source in every
+JSON report. The PASS verdict names an override, and the text output identifies the default baseline when read.
+An invalid override is refused. Unavailable metadata is recorded as null. A refusal replaces any prior JSON
+report at the requested path, including when a scorecard or manifest cannot be loaded.
+
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `7439481d`.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 41 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 84 tests.
+- Targeted reversions in scratch copies reproduced the comparator failures. Both tools' subprocess tests failed
+  when stdout escaping was removed or the JSON write was moved after its verdict or announcement.
+- The existing JDK bundle passed a read-only self-comparison with 1,699 cases and 1,681 identical SVG digests.
+  Two copies marked as built-in and assigned distinct synthetic host ids passed the gate with the same totals.
+  The simulation checked the comparison logic. The Linux and Windows corpus runs remain with the owners.
+
+The reports and test evidence are under `scratch/1205-01/`.

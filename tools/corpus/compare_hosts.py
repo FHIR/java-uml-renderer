@@ -22,8 +22,9 @@ known mode. An unknown mode or a comparison of different modes is refused (exit 
 
 Digest evidence (decisions 1410 and 1413). Before any verdict, each side's digest manifests are checked against its
 scorecards: one `digests-<suite>.json` per `scorecard-<suite>.json` (a merged file: the manifests together cover its
-cases exactly), each recording the same suite, the scorecards' host id and font metrics mode. Each case belongs to
-one suite and has a manifest entry. Every image a case with T0 pass names (`name`, `perImage`) has a 64-hex-character
+cases exactly). The directory filenames and declared suites must agree, as must the recorded host and font metrics
+mode. Each case belongs to one suite and has a manifest entry, explicit tier booleans and an image count.
+Every image a case with T0 pass names (`name`, `perImage`) has a 64-hex-character
 SHA-256 digest and no other image does (a case without names: as many digests as `images`); a case with T0 fail only needs
 its entry. Built-in mode needs a host id in the scorecards. Missing or incomplete evidence is refused (exit status
 2, `VERDICT: REFUSED`), in both modes, and so is a comparison of zero images. A verdict names the number of images
@@ -47,10 +48,12 @@ images whose bytes differ. The last line is the verdict, by mode:
                     each suite. The comparison lists individual images that differ or occur on one side only.
                     For a merged scorecard, the manifests supply suite membership.
 
+The JSON report records the verdict and the expected-case scorecard's source, path, SHA-256 and key count.
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -122,14 +125,26 @@ class Side:
 
 def read_json(path):
     with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+        try:
+            doc = json.load(fh)
+        except ValueError as e:
+            raise ValueError("%s: %s" % (path, e)) from e
+    if not isinstance(doc, dict):
+        raise ValueError("%s must contain a JSON object" % path)
+    return doc
 
 
-def load_expected_cases(path):
-    card = read_json(path)
+def load_expected_cases(metadata):
+    """Record the provenance of the same bytes used to read the expected case keys."""
+    with open(metadata["path"], "rb") as fh:
+        data = fh.read()
+    metadata["sha256"] = hashlib.sha256(data).hexdigest()
+    card = json.loads(data.decode("utf-8"))
     cases = card.get("cases") if isinstance(card, dict) else None
+    if isinstance(cases, dict):
+        metadata["count"] = len(cases)
     if not isinstance(cases, dict) or not cases:
-        raise ValueError("%s must contain a non-empty cases object" % path)
+        raise ValueError("must contain a non-empty cases object")
     return cases.keys()
 
 
@@ -139,8 +154,26 @@ def suite_of(path, prefix):
 
 def load_manifests(directory):
     """{suite: manifest} of the `digests-<suite>.json` files in a directory (empty when it holds none)."""
-    return {suite_of(f, "digests-"): read_json(f)
-            for f in sorted(glob.glob(os.path.join(directory, "digests-corpus*.json")))}
+    manifests = {}
+    for path in sorted(glob.glob(os.path.join(directory, "digests-corpus*.json"))):
+        doc = read_json(path)
+        if doc.get("hostId") is not None and not isinstance(doc["hostId"], str):
+            raise ValueError("%s: hostId must be a string" % path)
+        manifests[suite_of(path, "digests-")] = doc
+    return manifests
+
+
+def load_scorecard(path):
+    card = read_json(path)
+    if not isinstance(card.get("cases"), dict):
+        raise ValueError("%s must contain a cases object" % path)
+    oracle = card.get("oracle")
+    if oracle is not None and not isinstance(oracle, dict):
+        raise ValueError("%s: oracle must be an object" % path)
+    host_id = scorecard_host(card).get("id")
+    if host_id is not None and not isinstance(host_id, str):
+        raise ValueError("%s: oracle.host.id must be a string" % path)
+    return card
 
 
 def load_side(path, digests_dir=None):
@@ -149,27 +182,44 @@ def load_side(path, digests_dir=None):
         files = sorted(glob.glob(os.path.join(path, "scorecard-corpus*.json")))
         if not files:
             raise ValueError("%s holds no scorecard-corpus*.json" % path)
-        cards = {suite_of(f, "scorecard-"): read_json(f) for f in files}
+        cards = {suite_of(f, "scorecard-"): load_scorecard(f) for f in files}
         return Side(path, cards, load_manifests(digests_dir or path), False)
     if os.path.isfile(path):
-        card = read_json(path)
-        return Side(path, {card.get("suite") or "merged": card}, load_manifests(digests_dir) if digests_dir else {},
-                    True)
+        card = load_scorecard(path)
+        return Side(path, {"merged": card}, load_manifests(digests_dir) if digests_dir else {}, True)
     raise ValueError("no such file or directory: %s" % path)
+
+
+def record_problem(record):
+    """Explain why a record cannot supply case-tier or image inventory evidence."""
+    if not isinstance(record, dict):
+        return "the case record must be an object"
+    for tier in ("t0", "t1", "t2", "t3"):
+        if not isinstance(record.get(tier), bool):
+            return "%s must be an explicit boolean" % tier
+    count = record.get("images")
+    if type(count) is not int or count < 0:
+        return "images must be a non-negative integer"
+    if record.get("name") is not None and not isinstance(record["name"], str):
+        return "name must be a string"
+    images = record.get("perImage")
+    if images is not None and (not isinstance(images, list) or any(
+            not isinstance(image, dict) or not isinstance(image.get("name"), str) for image in images)):
+        return "perImage must be a list of image objects with string names"
+    return None
 
 
 def expected_images(record):
     """The image names a case record's digests must cover exactly, or the number of digests when it names none;
     None when its digests are not checked (T0 fail: our images were not paired with the oracle's)."""
-    if record.get("t0") is not True:
+    if record["t0"] is False:
         return None
     names = {i.get("name") for i in record.get("perImage") or () if isinstance(i, dict) and i.get("name")}
     if not names and record.get("name"):
         names = {record["name"]}
     if names:
         return names
-    count = record.get("images")
-    return count if isinstance(count, int) and not isinstance(count, bool) else "unknown"
+    return record["images"]
 
 
 def coverage_problems(key, record, digests):
@@ -181,8 +231,6 @@ def coverage_problems(key, record, digests):
     want = expected_images(record)
     if want is None:
         return out
-    if want == "unknown":
-        return out + ["%s: the scorecard records no image inventory (`images`, `name` or `perImage`)" % key]
     if isinstance(want, int):
         if len(digests) != want:
             out.append("%s: %d digests for %d images" % (key, len(digests), want))
@@ -195,14 +243,28 @@ def coverage_problems(key, record, digests):
 def evidence_problems(side, expected_cases):
     """Find incomplete or inconsistent digest evidence and, when requested, missing gate cases or suites."""
     out = []
+    manifest_owners = {}
+    if side.merged:
+        for suite, images in sorted(side.images_by_suite.items()):
+            for key in images:
+                if key in manifest_owners:
+                    out.append("%s: in digests-%s.json and digests-%s.json" % (key, manifest_owners[key], suite))
+                manifest_owners[key] = suite
     owners = {}
+    invalid = set()
     ids = set()
     for suite, card in side.cards.items():
+        if not side.merged and card.get("suite") != suite:
+            out.append("scorecard-%s.json records suite %r" % (suite, card.get("suite")))
         ids.add(scorecard_host(card).get("id"))
-        for key in card.get("cases", {}):
+        for key, record in card["cases"].items():
             if key in owners:
                 out.append("%s: in scorecard-%s.json and scorecard-%s.json" % (key, owners[key], suite))
             owners[key] = suite
+            problem = record_problem(record)
+            if problem:
+                out.append("%s: %s: %s" % (manifest_owners.get(key, suite), key, problem))
+                invalid.add((suite, key))
     if len(ids) > 1:
         out.append("the scorecards record several host ids: %s" % ", ".join(sorted(map(str, ids))))
     if expected_cases is not None:
@@ -211,7 +273,7 @@ def evidence_problems(side, expected_cases):
         if missing:
             out.append("WP-7.4 cross-host gate: missing suites: %s" % ", ".join(sorted(missing)))
         for suite in sorted(GATE_SUITES & suites.keys()):
-            cases = side.images_by_suite.get(suite) if side.merged else side.cards[suite].get("cases", {})
+            cases = side.images_by_suite.get(suite) if side.merged else side.cards[suite]["cases"]
             if cases == {}:
                 out.append("WP-7.4 cross-host gate: %s has no cases" % suite)
         missing_cases = sorted(expected_cases - side.cases.keys())
@@ -241,25 +303,20 @@ def evidence_problems(side, expected_cases):
         if suite not in side.images_by_suite:
             out.append("%s has no images object" % name)
     if side.merged:
-        owner = {}
-        for suite, images in sorted(side.images_by_suite.items()):
-            for key in images:
-                if key in owner:
-                    out.append("%s: in digests-%s.json and digests-%s.json" % (key, owner[key], suite))
-                owner[key] = suite
-        pairs = [(side.cases, side.digests or {})]
+        pairs = [("merged", side.cases, side.digests or {})]
     else:
         for suite in sorted(side.cards.keys() - side.manifests.keys()):
             out.append("scorecard-%s.json has no digests-%s.json" % (suite, suite))
         for suite in sorted(side.manifests.keys() - side.cards.keys()):
             out.append("digests-%s.json has no scorecard-%s.json" % (suite, suite))
-        pairs = [(side.cards[s].get("cases", {}), side.images_by_suite[s])
+        pairs = [(s, side.cards[s]["cases"], side.images_by_suite[s])
                  for s in sorted(side.cards.keys() & side.images_by_suite.keys())]
-    for cases, images in pairs:
+    for suite, cases, images in pairs:
         out += ["%s: scored, no digest entry" % k for k in sorted(cases.keys() - images.keys())]
         out += ["%s: digest entry, not scored" % k for k in sorted(images.keys() - cases.keys())]
         for key in sorted(cases.keys() & images.keys()):
-            out += coverage_problems(key, cases[key], images[key])
+            if (suite, key) not in invalid:
+                out += coverage_problems(key, cases[key], images[key])
     return out
 
 
@@ -452,13 +509,7 @@ def compare(a, b, limit=40):
     return 0, report, verdict
 
 
-def compare_evidence(a, b, limit, expected_cases_path):
-    require_gate = a.mode == "builtin" and a.host_id != b.host_id
-    try:
-        expected_cases = load_expected_cases(expected_cases_path) if require_gate else None
-    except (OSError, ValueError) as e:
-        reason = "WP-7.4 cross-host gate: could not load expected cases: %s" % e
-        return 2, {"fontMetrics": a.mode, "refused": [reason], "imagesCompared": 0}, "VERDICT: REFUSED - " + reason
+def compare_evidence(a, b, limit, expected_cases):
     problems = {"a": evidence_problems(a, expected_cases), "b": evidence_problems(b, expected_cases)}
     if problems["a"] or problems["b"]:
         for side, label in ((a, "A"), (b, "B")):
@@ -466,7 +517,7 @@ def compare_evidence(a, b, limit, expected_cases_path):
         verdict = "VERDICT: REFUSED - incomplete or mismatched corpus evidence (%d problems on A, %d on B)" % (
             len(problems["a"]), len(problems["b"]))
         return 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}, verdict
-    if require_gate:
+    if expected_cases is not None:
         cross_host = gate_suite_problems(a, b)
         if cross_host:
             show("WP-7.4 cross-host suite inventory mismatches", cross_host, limit)
@@ -476,40 +527,67 @@ def compare_evidence(a, b, limit, expected_cases_path):
     return compare(a, b, limit)
 
 
+def compare_inputs(args, expected_cases, expected_error):
+    """Load both sides and compare them, returning a report even when loading fails."""
+    mode = None
+    try:
+        a = load_side(args.a, args.digests_a)
+        b = load_side(args.b, args.digests_b)
+    except (OSError, ValueError) as e:
+        reason = "could not load corpus evidence: %s" % e
+    else:
+        unknown = sorted({repr(m) for m in a.font_modes + b.font_modes if m not in ("jdk", "builtin")})
+        if unknown:
+            reason = "unknown font metrics mode: %s (expected jdk or builtin)" % ", ".join(unknown)
+        elif a.mode != b.mode or "," in a.mode:
+            reason = ("the font metrics modes differ (A %s, B %s): compare a default run "
+                      "(target/conformance/) with a default run, and a built-in run "
+                      "(target/conformance/built-in-font-metrics/) with a built-in run" % (a.mode, b.mode))
+        else:
+            mode = a.mode
+            require_gate = mode == "builtin" and a.host_id != b.host_id
+            if expected_error and (require_gate or args.expected_cases is not None):
+                reason = "WP-7.4 cross-host gate: " + expected_error
+            else:
+                return compare_evidence(a, b, args.list, expected_cases if require_gate else None)
+    return 2, {"fontMetrics": mode, "refused": [reason], "imagesCompared": 0}, "VERDICT: REFUSED - " + reason
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("a", help="host A: a result directory or a merged scorecard file")
     ap.add_argument("b", help="host B: a result directory or a merged scorecard file")
     ap.add_argument("--digests-a", help="directory with host A's digests-corpus*.json (when A is a file)")
     ap.add_argument("--digests-b", help="directory with host B's digests-corpus*.json (when B is a file)")
-    ap.add_argument("--expected-cases", default=EXPECTED_CASES, metavar="PATH",
+    ap.add_argument("--expected-cases", metavar="PATH",
                     help="scorecard listing the required WP-7.4 case keys (default: committed baseline)")
     ap.add_argument("--list", type=int, default=40, help="list at most N entries per section (default 40)")
     ap.add_argument("--json", help="also write the report as JSON to this file")
     args = ap.parse_args(argv)
+    override = args.expected_cases is not None
+    metadata = {
+        "path": os.path.abspath(args.expected_cases if override else EXPECTED_CASES),
+        "source": "override" if override else "default-baseline", "sha256": None, "count": None,
+    }
+    expected_cases, expected_error = None, None
     try:
-        a = load_side(args.a, args.digests_a)
-        b = load_side(args.b, args.digests_b)
+        expected_cases = load_expected_cases(metadata)
     except (OSError, ValueError) as e:
-        print("compare_hosts: %s" % e, file=sys.stderr)
-        return 2
-    unknown = sorted({repr(mode) for mode in a.font_modes + b.font_modes if mode not in ("jdk", "builtin")})
-    if unknown:
-        reason = "unknown font metrics mode: %s (expected jdk or builtin)" % ", ".join(unknown)
-    elif a.mode != b.mode or "," in a.mode:
-        reason = ("the font metrics modes differ (A %s, B %s): compare a default run "
-                  "(target/conformance/) with a default run, and a built-in run (target/conformance/built-in-font-metrics/) "
-                  "with a built-in run" % (a.mode, b.mode))
-    else:
-        reason = None
-    if reason:
-        verdict = "VERDICT: REFUSED - " + reason
-        status, report = 2, {"fontMetrics": None, "refused": [reason], "imagesCompared": 0}
-    else:
-        status, report, verdict = compare_evidence(a, b, args.list, args.expected_cases)
+        expected_error = "could not load expected cases from %s: %s" % (metadata["path"], e)
+    status, report, verdict = compare_inputs(args, expected_cases, expected_error)
+    report["verdict"] = ("PASS", "FAIL", "REFUSED")[status]
+    report["expectedCases"] = metadata
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(report, fh, indent=2, sort_keys=True)
+    if expected_cases is not None:
+        provenance = "expected cases from %s %s (%d %s, SHA-256 %s)" % (
+            metadata["source"], metadata["path"], metadata["count"],
+            "key" if metadata["count"] == 1 else "keys", metadata["sha256"])
+        if override and status == 0:
+            verdict += "; " + provenance
+        else:
+            print(provenance)
     print(verdict)
     return status
 

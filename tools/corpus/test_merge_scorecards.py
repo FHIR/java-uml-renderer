@@ -7,10 +7,12 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1037,6 +1039,49 @@ class BuiltInFontMetricsReport(unittest.TestCase):
         self.assertEqual(1, cli.returncode, cli.stdout + cli.stderr)
         self.assertIn("FONT METRICS: builtin", cli.stdout)
         self.assertIn("never approved", cli.stderr)
+
+    def test_ascii_stdout_escapes_labels_and_candidate_precedes_announcement(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            script = root / "tools" / "corpus" / "merge_scorecards.py"
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(m.__file__, script)
+            corpus = root / "testdata" / "corpus"
+            baseline = corpus / "baseline"
+            baseline.mkdir(parents=True)
+            (baseline / "exceptions.md").touch()
+            (corpus / "manifest.csv").write_text("repo,path,duplicate_of\n", encoding="utf-8")
+            key = "r/hôte.puml"
+            card = self.card({key: case()})
+            card["oracle"]["host"] = {"id": "macosx-aarch64-000000000001", "os": "macOS"}
+            (baseline / "scorecard.json").write_text(json.dumps(card), encoding="utf-8")
+            target = root / "hôte"
+            target.mkdir()
+            card["oracle"]["host"] = {"id": LINUX, "os": "hôte"}
+            (target / "scorecard-corpus.json").write_text(json.dumps(card), encoding="utf-8")
+            candidate = target / ("host-baseline-%s.json" % LINUX)
+            hook = """
+import builtins, json, runpy, sys
+from pathlib import Path
+sys.argv = sys.argv[1:]
+candidate = Path(sys.argv.pop())
+original_print = builtins.print
+def checked_print(*args, **kwargs):
+    if args and args[0].startswith("candidate per-host baseline written:"):
+        report = json.loads(candidate.read_text(encoding="utf-8"))
+        assert "r/hôte.puml" in report["cases"]
+    original_print(*args, **kwargs)
+builtins.print = checked_print
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+            cli = subprocess.run([sys.executable, "-c", hook, str(script), "--target", str(target), str(candidate)],
+                                 capture_output=True, encoding="ascii",
+                                 env={**os.environ, "PYTHONIOENCODING": "ascii:strict"})
+            self.assertEqual(0, cli.returncode, cli.stdout + cli.stderr)
+            self.assertIn("NO-BASELINE-FOR-HOST", cli.stdout)
+            self.assertIn("determinant differs: os: baseline macOS, run " + r"h\xf4te", cli.stdout)
+            self.assertIn("candidate per-host baseline written:", cli.stdout)
+            self.assertIn(key, json.loads(candidate.read_text(encoding="utf-8"))["cases"])
 
     def test_union_threshold_binding_agrees_with_the_java_scorecard_fixtures(self):
         fixture = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "test", "resources",
