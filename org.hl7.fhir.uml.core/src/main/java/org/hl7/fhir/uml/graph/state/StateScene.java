@@ -175,9 +175,8 @@ final class StateScene {
 
   /**
    * The oracle creates the entities of {@code state} declarations (and the region groups a divider opens) first, in
-   * source order, and only then the entities that links, notes and descriptions create, each link after its ends
-   * (probes STA-05/d, STA-05/e, STA-06/d). The containers of a dotted name come with the links. An up or left link
-   * takes two numbers.
+   * source order. Links and their implicit ends come next, with an up or left link taking two numbers. Attached
+   * notes follow the transitions, while a note on a link is part of the link itself (STA-10/k, STA-11).
    */
   private void number() {
     List<Event> ev = new ArrayList<>();
@@ -188,7 +187,7 @@ final class StateScene {
       }
       boolean pseudo = s.kind() == State.StateKind.START || s.kind() == State.StateKind.END
           || s.kind() == State.StateKind.HISTORY || s.kind() == State.StateKind.DEEP_HISTORY;
-      boolean declared = !pseudo && !s.implicit();
+      boolean declared = !s.implicit() && (!pseudo || !s.stereotypes().isEmpty());
       double lineAt = line(s.source());
       if (s.implicit() && composites.contains(s.id()) && !groups.contains(s.id())) {
         // the containers of a dotted name come with the leaf, innermost first (probes STA-01/d, STA-01/q)
@@ -221,7 +220,11 @@ final class StateScene {
       ev.add(new Event(2, line(transitions.get(i).source()), 1, seq++, "t:" + i));
     }
     for (int i = 0; i < d.notes().size(); i++) {
-      ev.add(new Event(2, line(d.notes().get(i).note().source()), 2, seq++, "n:" + i));
+      StateNote note = d.notes().get(i);
+      if (!note.note().onLink()) {
+        int pass = note.targetId().isEmpty() ? 2 : 3;
+        ev.add(new Event(pass, line(note.note().source()), 2, seq++, "n:" + i));
+      }
     }
     ev.sort((a, b) -> a.pass() != b.pass() ? Integer.compare(a.pass(), b.pass())
         : a.line() != b.line() ? Double.compare(a.line(), b.line())
@@ -235,7 +238,7 @@ final class StateScene {
           noteName.put(idx, n++);
         }
         num.put(e.key(), n++);
-        if (!sn.targetId().isEmpty() || sn.note().onLink()) {
+        if (!sn.targetId().isEmpty()) {
           n++;
         }
       } else if (e.key().startsWith("t:")) {

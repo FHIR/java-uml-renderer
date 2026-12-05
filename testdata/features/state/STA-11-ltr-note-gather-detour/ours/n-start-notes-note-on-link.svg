@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:391px;height:248px;background:#FFF;" width="391px" height="248px" viewBox="0 0 391 248" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
+<g class="start_entity" data-qualified-name="s1" id="ent0001" data-source-line="177">
+<ellipse cx="86.956" cy="148" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="start_entity" data-qualified-name="s2" id="ent0002" data-source-line="178">
+<ellipse cx="86.956" cy="212" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
 <rect x="189.956" y="127" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="197.949" y="150.964" fill="#000" font-size="12" textLength="34.014" font-family="Arial">Check</text>
 <rect x="189.956" y="192" width="50.699" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="194.956" y="215.964" fill="#000" font-size="12" textLength="40.699" font-family="Arial">Appoint</text>
-<g class="start_entity" data-qualified-name="s1" id="ent0003" data-source-line="177">
-<ellipse cx="86.956" cy="148" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-</g>
-<g class="start_entity" data-qualified-name="s2" id="ent0004" data-source-line="178">
-<ellipse cx="86.956" cy="212" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-</g>
-<g class="entity" data-qualified-name="GMN5" id="ent0006" data-source-line="179">
+<rect x="335.956" y="127" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="347.608" y="150.964" fill="#000" font-size="12" textLength="26.695" font-family="Arial">done</text>
+<g class="entity" data-qualified-name="GMN10" id="ent0011" data-source-line="179">
 <path d="M26.956,75 L26.956,112.598 L84.956,112.598 L88.956,138.2 L92.956,112.598 L150.009,112.598 L150.009,85 L140.009,75 L26.956,75" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M140.009,75 L140.009,85 L150.009,85 L140.009,75" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="32.956" y="90.863" fill="#000" font-size="12" textLength="102.053" font-family="Arial">Specimen received</text>
 <text x="32.956" y="104.662" fill="#000" font-size="12" textLength="89.391" font-family="Arial">and order known</text>
 </g>
-<g class="entity" data-qualified-name="GMN8" id="ent0009" data-source-line="180">
+<g class="entity" data-qualified-name="GMN13" id="ent0014" data-source-line="180">
 <path d="M18.956,12 L18.956,49.598 L84.956,49.598 L88.956,202.2 L92.956,49.598 L158.678,49.598 L158.678,22 L148.678,12 L18.956,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M148.678,12 L148.678,22 L158.678,22 L148.678,12" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="24.956" y="27.863" fill="#000" font-size="12" textLength="118.723" font-family="Arial">No specimen received</text>
 <text x="24.956" y="41.662" fill="#000" font-size="12" textLength="86.051" font-family="Arial">but order known</text>
 </g>
-<rect x="335.956" y="127" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="347.608" y="150.964" fill="#000" font-size="12" textLength="26.695" font-family="Arial">done</text>
-<g class="link" data-entity-1="ent0003" data-entity-2="ent0001" data-link-type="dependency" id="lnk12">
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk6">
 <polygon points="189.956,147.246,180.996,151.334,184.956,147.295,180.917,143.335,189.956,147.246" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M100.956,147.916 C125.41,147.744,149.863,147.572,174.317,147.4 C177.863,147.365,181.41,147.33,184.956,147.295" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
-<g class="link" data-entity-1="ent0004" data-entity-2="ent0002" data-link-type="dependency" id="lnk13">
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0004" data-link-type="dependency" id="lnk7">
 <polygon points="189.956,212.247,180.995,216.335,184.956,212.296,180.917,208.335,189.956,212.247" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M100.956,212.056 C113.183,212.114,160.317,212.36,174.317,212.4 C188.317,212.44,183.183,212.313,184.956,212.296" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
-<g class="link" data-entity-1="ent0001" data-entity-2="ent0014" data-link-type="dependency" id="lnk15">
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0008" data-link-type="dependency" id="lnk9">
 <polygon points="335.956,147.138,326.978,151.187,330.956,147.165,326.934,143.187,335.956,147.138" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M239.956,147.136 C248.014,147.18,273.139,147.395,288.305,147.4 C303.472,147.405,323.847,147.204,330.956,147.165" fill="none" style="stroke:#181818;stroke-width:1;"/>
 <path d="M261,104 L261,141 L316,141 L316,114 L306,104 L261,104" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
