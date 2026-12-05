@@ -36,9 +36,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.conformance.compare.CaseComparator.RasterMode;
@@ -101,6 +103,13 @@ public final class SuiteRunner {
   }
 
   public Run run(String suite, Path officialRoot, Path oursRoot, Path diffRoot, String only) throws IOException {
+    try (RasterWorkers workers = raster == RasterMode.MEASURE ? new RasterWorkers(threads) : null) {
+      return run(suite, officialRoot, oursRoot, diffRoot, only, workers);
+    }
+  }
+
+  Run run(String suite, Path officialRoot, Path oursRoot, Path diffRoot, String only, RasterWorkers workers)
+      throws IOException {
     List<Located> cases = new ArrayList<>();
     int duplicates = 0;
     for (Located l : discover(officialRoot, oursRoot, only)) {
@@ -120,34 +129,40 @@ public final class SuiteRunner {
       warnings.add(duplicates + " duplicate sources skipped (scored under the file they duplicate)");
     }
     ExecutorService pool = Executors.newFixedThreadPool(threads);
-    List<Future<CaseResult>> fs = new ArrayList<>();
+    List<CompletableFuture<CaseResult>> fs = new ArrayList<>();
+    var retries = new ConcurrentLinkedQueue<CaseComparator.RasterRetry>();
     try {
+      var measurement = workers == null ? null : new CaseComparator.Measurement(workers, retries::add);
       for (Located l : cases) {
         fs.add(
-            pool.submit(
+            CompletableFuture.supplyAsync(
                 () -> {
                   CaseComparator cc = new CaseComparator(tol, raster);
                   Path diff = diffRoot == null ? null : diffRoot.resolve(l.id());
                   try {
-                    return cc.compare(l.id(), l.official(), l.ours(), diff, allPictures);
+                    return cc.compare(l.id(), l.official(), l.ours(), diff, allPictures, measurement);
                   } catch (IOException | RuntimeException e) {
                     CaseResult r = new CaseResult(l.id());
                     r.t0 = new TierResult("T0").fail("comparator error: " + e);
                     return r;
                   }
-                }));
+                }, pool));
       }
-      List<CaseResult> results = new ArrayList<>();
-      for (Future<CaseResult> f : fs) {
-        try {
-          results.add(f.get());
-        } catch (Exception e) {
-          throw new IOException(e);
-        }
+      try {
+        CompletableFuture.allOf(fs.toArray(CompletableFuture<?>[]::new)).join();
+      } catch (CompletionException e) {
+        throw new IOException("case comparison failed", e.getCause());
       }
-      for (Located l : cases) {
-        Path oj = l.official().resolve("oracle.json");
+      List<CaseResult> results = fs.stream().map(CompletableFuture::join).toList();
+      for (CaseComparator.RasterRetry retry : retries) {
+        retry.run();
+      }
+      for (int i = 0; i < cases.size(); i++) {
+        Path oj = cases.get(i).official().resolve("oracle.json");
         Map<String, Object> m = Json.parseObject(Files.readString(oj));
+        if (raster == RasterMode.MEASURE && "ok".equals(m.get("status"))) {
+          checkCoverage(results.get(i), m.get("images"));
+        }
         if (m.get("version") != null) {
           versions.add(String.valueOf(m.get("version")));
         }
@@ -188,6 +203,26 @@ public final class SuiteRunner {
       return new Run(sc, results, warnings);
     } finally {
       pool.shutdown();
+    }
+  }
+
+  private static void checkCoverage(CaseResult result, Object oracleImages) throws IOException {
+    Set<String> names = new TreeSet<>();
+    if (oracleImages instanceof List<?> images) {
+      for (Object image : images) {
+        if (image instanceof Map<?, ?> record && record.get("name") instanceof String name) {
+          names.add(name);
+        }
+      }
+    }
+    if (names.isEmpty() || !names.equals(new TreeSet<>(result.images.stream().map(i -> i.name).toList()))) {
+      throw new IOException(result.id + ": missing measured T3 image coverage for " + names);
+    }
+    for (CaseResult.Image image : result.images) {
+      if (image.t3 == null || image.t3.metrics.containsKey("skipped")
+          || image.t3.pass && !Double.isFinite(image.t3Score)) {
+        throw new IOException(result.id + "#" + image.name + ": missing measured T3 outcome");
+      }
     }
   }
 }

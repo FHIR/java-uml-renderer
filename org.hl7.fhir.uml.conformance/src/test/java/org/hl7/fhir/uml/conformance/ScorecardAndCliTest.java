@@ -71,6 +71,21 @@ class ScorecardAndCliTest {
   }
 
   @Test
+  void measuredT3IsOnlyRatchetedOnTheBaselineHost() {
+    Map<String, Object> host = Map.of("os", "macOS", "osVersion", "1", "arch", "aarch64",
+        "javaVersion", "21", "batikVersion", "1.19", "fontListHash", "first");
+    Scorecard baseline = new Scorecard("corpus", Map.of("t3Host", host));
+    baseline.cases.put("a", Map.of("t0", true, "t1", true, "t2", true, "t3", true));
+    var foreignHost = new java.util.LinkedHashMap<>(host);
+    foreignHost.put("fontListHash", "second");
+    Scorecard run = new Scorecard("corpus", Map.of("t3Host", foreignHost));
+    run.cases.put("a", Map.of("t0", true, "t1", true, "t2", false, "t3", false));
+    assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
+    foreignHost.put("fontListHash", "first");
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+  }
+
+  @Test
   void cliWritesScorecardReportAndEnforcesRatchet() throws Exception {
     // Feature-suite layout: <case>/official and <case>/ours; here ours is a copy of the official output.
     Path src = Path.of(getClass().getResource("/fixtures").toURI());

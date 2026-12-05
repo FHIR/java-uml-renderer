@@ -65,6 +65,7 @@ public final class Scorecard {
       m.put("t3Skipped", true);
     }
     if (r.images.size() == 1) {
+      m.put("name", r.images.get(0).name);
       putT3Outcome(m, r.images.get(0));
     }
     if (r.images.size() > 1) {
@@ -126,6 +127,9 @@ public final class Scorecard {
   private static void putT3Outcome(Map<String, Object> out, CaseResult.Image image) {
     if (image.t3 == null) {
       return;
+    }
+    if (image.t3.metrics.containsKey("initialRasterTimeouts")) {
+      out.put("t3InitialTimeouts", image.t3.metrics.get("initialRasterTimeouts"));
     }
     Map<String, Object> errors = new LinkedHashMap<>();
     for (String side : List.of("oracle", "ours")) {
@@ -217,6 +221,13 @@ public final class Scorecard {
    */
   public List<String> regressions(Scorecard baseline, boolean complete) {
     List<String> out = new ArrayList<>();
+    Object baselineHost = baseline.oracle.get("t3Host");
+    Object runHost = oracle.get("t3Host");
+    boolean comparable = baselineHost == null && runHost == null || comparableT3Hosts(baselineHost, runHost);
+    if (!comparable) {
+      System.out.println("T3 NON-COMPARABLE — raster host differs or is unknown"
+          + "\n  baseline host: " + baselineHost + "\n  run host:      " + runHost);
+    }
     for (Map.Entry<String, Map<String, Object>> e : baseline.cases.entrySet()) {
       Map<String, Object> now = cases.get(e.getKey());
       if (now == null) {
@@ -232,10 +243,27 @@ public final class Scorecard {
           continue;
         }
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !Boolean.TRUE.equals(now.get(k))) {
-          out.add(e.getKey() + ": dropped " + k.toUpperCase());
+          String drop = e.getKey() + ": dropped " + k.toUpperCase();
+          if (i == 3 && !comparable) {
+            System.out.println("NON-COMPARABLE " + drop);
+          } else {
+            out.add(drop);
+          }
         }
       }
     }
     return out;
+  }
+
+  private static boolean comparableT3Hosts(Object baseline, Object run) {
+    if (!(baseline instanceof Map<?, ?> oldHost) || !(run instanceof Map<?, ?> newHost)) {
+      return false;
+    }
+    for (String key : List.of("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash")) {
+      if (!(oldHost.get(key) instanceof String value) || value.isEmpty() || !value.equals(newHost.get(key))) {
+        return false;
+      }
+    }
+    return true;
   }
 }

@@ -29,9 +29,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import org.hl7.fhir.uml.conformance.Json;
@@ -90,6 +92,29 @@ public final class CaseComparator {
    */
   public CaseResult compare(String id, Path officialDir, Path oursDir, Path diffDir, boolean allPictures)
       throws IOException {
+    if (raster != RasterMode.MEASURE) {
+      return compare(id, officialDir, oursDir, diffDir, allPictures, null);
+    }
+    try (RasterWorkers workers = new RasterWorkers(1)) {
+      List<RasterRetry> retries = new ArrayList<>();
+      CaseResult result = compare(id, officialDir, oursDir, diffDir, allPictures,
+          new Measurement(workers, retries::add));
+      for (RasterRetry retry : retries) {
+        retry.run();
+      }
+      return result;
+    }
+  }
+
+  @FunctionalInterface
+  interface RasterRetry {
+    void run() throws IOException;
+  }
+
+  record Measurement(RasterWorkers workers, Consumer<RasterRetry> retryLater) {}
+
+  CaseResult compare(String id, Path officialDir, Path oursDir, Path diffDir, boolean allPictures,
+      Measurement measurement) throws IOException {
     CaseResult cr = new CaseResult(id);
     Side off = read(officialDir, "oracle.json");
     Side ours = read(oursDir, "result.json");
@@ -111,7 +136,7 @@ public final class CaseComparator {
       return cr;
     }
     for (String name : off.images()) {
-      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures));
+      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures, measurement));
     }
     if (!cr.images.isEmpty()) {
       cr.family = cr.images.get(0).family.name();
@@ -188,7 +213,7 @@ public final class CaseComparator {
   }
 
   private CaseResult.Image compareImage(CaseResult cr, String name, Path officialDir, Path oursSvg, Path diffDir,
-      boolean all) throws IOException {
+      boolean all, Measurement measurement) throws IOException {
     Path offSvg = officialDir.resolve(name);
     CaseResult.Image im = new CaseResult.Image();
     im.name = name;
@@ -216,7 +241,7 @@ public final class CaseComparator {
     if (ours == null) {
       im.t2 = new TierResult("T2").fail("no SVG to compare");
       im.t3 = new TierResult("T3").fail("no SVG to compare");
-      write(cr, im, diffDir, null);
+      write(cr, im, diffDir);
       return im;
     }
     im.t1 = models.content(off, ours);
@@ -225,7 +250,15 @@ public final class CaseComparator {
         im.family == Family.GRAPH ? LayoutUnit.forCase(officialDir, name) : LayoutUnit.Hints.NONE);
     im.t3 = new TierResult("T3");
     if (raster == RasterMode.MEASURE) {
-      measureT3(im, offSvg, off, oursSvg, ours);
+      SvgModel ourModel = ours;
+      Map<String, String> timeouts = measureT3(im, offSvg, off, oursSvg, ourModel, measurement.workers());
+      if (!timeouts.isEmpty()) {
+        measurement.retryLater().accept(() -> {
+          im.t3 = new TierResult("T3").metric("initialRasterTimeouts", timeouts);
+          measureT3(im, offSvg, off, oursSvg, ourModel, measurement.workers());
+          write(cr, im, diffDir);
+        });
+      }
     } else if (raster == RasterMode.PREVIEW) {
       try {
         double scale = Raster.scaleFor(off, ours);
@@ -252,32 +285,38 @@ public final class CaseComparator {
     } else {
       im.t3.metric("skipped", true);
     }
-    write(cr, im, diffDir, ours);
+    write(cr, im, diffDir);
     return im;
   }
 
-  private void measureT3(CaseResult.Image im, Path offSvg, SvgModel off, Path oursSvg, SvgModel ours) {
+  private Map<String, String> measureT3(CaseResult.Image im, Path offSvg, SvgModel off, Path oursSvg, SvgModel ours,
+      RasterWorkers workers) {
+    Map<String, String> timeouts = new LinkedHashMap<>();
     double scale = Raster.scaleFor(off, ours);
-    BufferedImage a = measureSide(im.t3, "oracle", offSvg, off, scale);
-    BufferedImage b = measureSide(im.t3, "ours", oursSvg, ours, scale);
+    Raster.Canvas a = measureSide(im.t3, "oracle", offSvg, off, scale, workers, timeouts);
+    Raster.Canvas b = measureSide(im.t3, "ours", oursSvg, ours, scale, workers, timeouts);
     if (a == null || b == null) {
-      return;
+      return timeouts;
     }
     int width = Math.max(a.getWidth(), b.getWidth());
     int height = Math.max(a.getHeight(), b.getHeight());
-    Raster.Score score = Raster.similarity(Raster.pad(a, width, height), Raster.pad(b, width, height));
+    Raster.Score score = Raster.similarity(a, b);
     im.t3Score = score.similarity();
-    im.t3.metric("similarity", score.similarity()).metric("precision", score.precision())
+    im.t3.metric("oracleBackground", String.format("#%06x", a.background & 0xffffff))
+        .metric("oursBackground", String.format("#%06x", b.background & 0xffffff))
+        .metric("similarity", score.similarity()).metric("precision", score.precision())
         .metric("recall", score.recall()).metric("scale", scale)
         .metric("width", width).metric("height", height);
     if (score.similarity() < tol.t3Pass()) {
       im.t3.fail(String.format(java.util.Locale.ROOT, "similarity %.3f below %.2f", score.similarity(), tol.t3Pass()));
     }
+    return timeouts;
   }
 
-  private static BufferedImage measureSide(TierResult tier, String side, Path svg, SvgModel model, double scale) {
+  private static Raster.Canvas measureSide(TierResult tier, String side, Path svg, SvgModel model, double scale,
+      RasterWorkers workers, Map<String, String> timeouts) {
     try {
-      return Raster.measure(svg, model, scale);
+      return workers.measure(svg, model, scale);
     } catch (IOException | RuntimeException e) {
       String message = String.valueOf(e.getMessage()).replace(svg.toUri().toString(), svg.getFileName().toString())
           .replace(svg.toAbsolutePath().toString(), svg.getFileName().toString());
@@ -285,12 +324,18 @@ public final class CaseComparator {
       message = message.lines().map(String::strip)
           .filter(line -> !line.equals("null") && !line.equals("Enclosed Exception:") && !line.startsWith("file:"))
           .collect(java.util.stream.Collectors.joining(" "));
+      if (message.isBlank()) {
+        message = e instanceof java.io.EOFException ? "raster worker exited before returning an outcome" : e.toString();
+      }
+      if (e instanceof RasterWorkers.Timeout) {
+        timeouts.put(side, message);
+      }
       tier.metric(side + "RasterError", message).fail(side + " rasterisation failed: " + message);
       return null;
     }
   }
 
-  private void write(CaseResult cr, CaseResult.Image im, Path diffDir, SvgModel ours) throws IOException {
+  private void write(CaseResult cr, CaseResult.Image im, Path diffDir) throws IOException {
     if (diffDir == null) {
       return;
     }
