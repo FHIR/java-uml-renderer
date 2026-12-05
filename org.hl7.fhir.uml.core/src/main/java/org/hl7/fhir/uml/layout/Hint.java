@@ -38,5 +38,7 @@ public enum Hint {
   /** The target is on the source's rank, immediately before it. */
   LEFT,
   /** The target is on the source's rank, immediately after it. */
-  RIGHT
+  RIGHT,
+  /** Keep two items on one rank without forcing them to be adjacent. */
+  SAME_RANK
 }

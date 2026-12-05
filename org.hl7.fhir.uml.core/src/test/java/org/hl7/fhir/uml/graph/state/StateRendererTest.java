@@ -92,6 +92,23 @@ class StateRendererTest {
   }
 
   @Test
+  void externalStartSharesACompositeRowWithoutOverridingSiblingOrder() {
+    String s = svg("state Outer {", "state act", "state hold", "state fin {",
+        "state f1", "state f2", "state f3", "}", "state err", "state mid", "state unk", "}",
+        "[*] -d-> mid", "[*] -d-> unk", "mid --> act", "mid -r-> err",
+        "act -r-> hold", "act --> fin", "fin --> [*]");
+    assertTrue(textX(s, "unk") < textX(s, "mid"), s);
+    assertTrue(textX(s, "mid") < textX(s, "err"), s);
+    assertTrue(textX(s, "f1") < textX(s, "f2"), s);
+  }
+
+  private static double textX(String svg, String text) {
+    var m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
   void forkAndJoinAreDrawnWithoutAGroup() {
     String s = svg("state f <<fork>>", "state A", "f --> A");
     assertFalse(s.contains("data-qualified-name=\"f\""), s);

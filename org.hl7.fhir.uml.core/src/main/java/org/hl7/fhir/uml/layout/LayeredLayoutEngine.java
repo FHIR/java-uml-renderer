@@ -569,6 +569,12 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             }
             lv.junction[k] = true;
           }
+          if (node.shape() == NodeShape.COMPOSITE_STATE) {
+            if (lv.compositeState == null) {
+              lv.compositeState = new boolean[items.length];
+            }
+            lv.compositeState[k] = true;
+          }
         }
       }
       lv.child = new LevelLayout[items.length];

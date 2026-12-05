@@ -167,6 +167,7 @@ final class LevelLayout {
   /** Items that are not cells of a grid of unlinked items although they are plain nodes (braced empty containers). */
   boolean[] solo;
   boolean[] junction;
+  boolean[] compositeState;
 
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
@@ -337,7 +338,8 @@ final class LevelLayout {
         continue;
       }
       Hint hint = le.hint;
-      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || (hint == Hint.NONE && le.minLength == 0);
+      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || hint == Hint.SAME_RANK
+          || (hint == Hint.NONE && le.minLength == 0);
       int tail;
       int head;
       int len;
@@ -391,7 +393,7 @@ final class LevelLayout {
         }
         // order insertion: the first flat edge of the pair says which side the items sit on. A plain flat edge between
         // two clusters does not order them: clusters stay in creation order (graph-layout.md 19.2, R-C3)
-        if (!(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
+        if (hint != Hint.SAME_RANK && !(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
           pairInsert.putIfAbsent(key,
               new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0, le.offU, le.offV});
         }
@@ -741,6 +743,7 @@ final class LevelLayout {
           }
         }
       }
+      boolean[] startRows = null;
       for (int e = 0; e < edges.size(); e++) {
         LevelEdge le = edges.get(e);
         if (le.u == le.v || compIndexOf(comp, compIndex, le.u) != ci) {
@@ -749,6 +752,12 @@ final class LevelLayout {
         int ru = rank[le.u] + le.offU;
         int rv = rank[le.v] + le.offV;
         if (ru == rv) {
+          if (compositeState != null && le.hint == Hint.SAME_RANK) {
+            if (startRows == null) {
+              startRows = new boolean[cmax + 1];
+            }
+            startRows[ru] = true;
+          }
           continue; // flat, handled after ordering
         }
         int upper = ru < rv ? le.u : le.v;
@@ -827,6 +836,9 @@ final class LevelLayout {
       };
       double[] xs = Positioning.run(g, gap, deadline);
       straightenColumns(g, xs, chainV, c, gap);
+      if (startRows != null) {
+        centreStartRows(g, xs, startRows);
+      }
       if (junction != null) {
         centreJunctions(g, xs, c, vertexOfItem, gap);
       }
@@ -1145,6 +1157,30 @@ final class LevelLayout {
     for (int i = 0; i < n; i++) {
       boxTop[i] -= sy;
       boxBottom[i] -= sy;
+    }
+  }
+
+  /** Centre an external start's target row over the following nested composite (width-fit.md O2). */
+  private void centreStartRows(Layers g, double[] xs, boolean[] startRows) {
+    int nested = -1;
+    for (int r = startRows.length - 1; r >= 0; r--) {
+      int[] row = g.order[2 * r];
+      if (startRows[r] && nested >= 0 && row.length > 0
+          && Arrays.stream(row).noneMatch(v -> g.owner(v) >= 0 && isCluster[g.owner(v)])) {
+        int left = row[0];
+        int right = row[row.length - 1];
+        double centre = (xs[left] - g.leftExt[left] + xs[right] + g.rightExt[right]) / 2;
+        double shift = xs[nested] - centre;
+        double width = xs[right] + g.rightExt[right] - xs[left] + g.leftExt[left];
+        if (width <= g.leftExt[nested] + g.rightExt[nested]) {
+          for (int v : row) {
+            xs[v] += shift;
+          }
+        }
+      }
+      if (row.length == 1 && !g.dummy(row[0]) && compositeState[g.item[row[0]]]) {
+        nested = row[0];
+      }
     }
   }
 

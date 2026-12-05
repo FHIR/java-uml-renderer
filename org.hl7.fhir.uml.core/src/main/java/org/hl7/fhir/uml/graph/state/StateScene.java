@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.graph.state;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,6 +57,7 @@ import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
 import org.hl7.fhir.uml.layout.LayoutGraph;
 import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
+import org.hl7.fhir.uml.layout.NodeShape;
 import org.hl7.fhir.uml.layout.NodeSpec;
 import org.hl7.fhir.uml.layout.NoteSpec;
 import org.hl7.fhir.uml.layout.Side;
@@ -92,6 +94,7 @@ final class StateScene {
   private final Set<String> clusters = new HashSet<>();
   private final Set<String> groups = new HashSet<>();
   private final List<Transition> transitions = new ArrayList<>();
+  private final Set<String> linkedStates = new HashSet<>();
   private final List<Integer> transitionOrder = new ArrayList<>();
 
   StateScene(StateDiagram d, GraphLook look, TextMeasurer m, Limits limits) {
@@ -114,6 +117,8 @@ final class StateScene {
     for (Transition t : d.transitions()) {
       transitions.add(new Transition(canon(t.from()), canon(t.to()), t.arrow(), t.label(), t.colour(), t.parent(),
           t.source()));
+      linkedStates.add(canon(t.from()));
+      linkedStates.add(canon(t.to()));
     }
   }
 
@@ -740,6 +745,25 @@ final class StateScene {
       }
     }
     members.sort((a, b) -> Integer.compare(num.get("s:" + a.id()), num.get("s:" + b.id())));
+    // C1 / O2: reverse each composite's members while preserving the top-level order and SVG node IDs.
+    Set<String> rankedComposites = new HashSet<>();
+    for (State s : members) {
+      if (composites.contains(s.parent()) && linkedStates.contains(s.id())) {
+        rankedComposites.add(s.parent());
+      }
+    }
+    Map<String, ArrayDeque<State>> nested = new HashMap<>();
+    for (State s : members) {
+      if (rankedComposites.contains(s.parent())) {
+        nested.computeIfAbsent(s.parent(), key -> new ArrayDeque<>()).addFirst(s);
+      }
+    }
+    for (int i = 0; i < members.size(); i++) {
+      ArrayDeque<State> siblings = nested.get(members.get(i).parent());
+      if (siblings != null) {
+        members.set(i, siblings.removeFirst());
+      }
+    }
     Set<String> ids = new HashSet<>();
     for (State s : members) {
       ids.add(s.id());
@@ -760,7 +784,8 @@ final class StateScene {
         w = lv.width;
         h = lv.height;
       }
-      gb.node(new NodeSpec("s:" + s.id(), w, h, sb.shape, parent));
+      NodeShape shape = composites.contains(s.id()) ? NodeShape.COMPOSITE_STATE : sb.shape;
+      gb.node(new NodeSpec("s:" + s.id(), w, h, shape, parent));
     }
     List<Integer> noteIdx = new ArrayList<>();
     for (int i = 0; i < d.notes().size(); i++) {
@@ -802,6 +827,7 @@ final class StateScene {
       }
       trs.add(i);
     }
+    tieExternalStartTargets(gb, trs);
     for (int i : noteIdx) {
       StateNote sn = d.notes().get(i);
       if (!sn.targetId().isEmpty() && ids.contains(canon(sn.targetId()))) {
@@ -872,6 +898,32 @@ final class StateScene {
       return new Region(lr, 0, 0, 0, 0, routes, members);
     }
     return new Region(lr, minX, minY, maxX, maxY, routes, members);
+  }
+
+  /**
+   * Two equal-length descending links from the same external start give the sibling targets a common row.
+   * Preserve their normal order on that row. The original links still cross the frame and are routed individually.
+   */
+  private void tieExternalStartTargets(LayoutGraph.Builder graph, List<Integer> transitionIds) {
+    record Branch(String from, String parent, int length) {}
+    Map<Branch, String> first = new HashMap<>();
+    for (int i : transitionIds) {
+      Transition t = transitions.get(i);
+      State from = byId.get(t.from());
+      State to = byId.get(t.to());
+      Hint direction = hint(t);
+      if (from.kind() != State.StateKind.START || from.parent().equals(to.parent())
+          || !clusters.contains(to.parent()) || t.arrow().hidden()
+          || (direction != Hint.DOWN && (direction != Hint.NONE || t.arrow().length() < 2))) {
+        continue;
+      }
+      Branch branch = new Branch(from.id(), to.parent(), Math.max(1, t.arrow().length() - 1));
+      String peer = first.putIfAbsent(branch, to.id());
+      if (peer != null && !peer.equals(to.id())) {
+        graph.edge(EdgeSpec.of("start-row:" + i, "s:" + peer, "s:" + to.id())
+            .withHint(Hint.SAME_RANK).withHidden(true));
+      }
+    }
   }
 
   private String noteOwner(StateNote sn) {
