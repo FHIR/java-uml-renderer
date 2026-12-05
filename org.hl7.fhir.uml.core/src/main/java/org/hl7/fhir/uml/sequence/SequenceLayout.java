@@ -2182,8 +2182,27 @@ final class SequenceLayout {
       return;
     }
     double[] bounds = new double[n];
+    Map<Integer, Double> chainBounds = new HashMap<>();
     for (List<Placed.Message> row : parallelRows) {
       checkBudget();
+      Placed.Message nearest = nearestReverseSource(row);
+      if (nearest != null) {
+        double[] base = solveLaneBounds(gap, endingAt, minX.clone(), Set.copyOf(row));
+        int target = nearest.toIndex;
+        double bound = parallelReference(row, base, nearest.fromIndex);
+        double preceding = parallelRequirement(nearest);
+        Double earlier = chainBounds.get(target);
+        if (earlier != null) {
+          bound = Math.max(bound, earlier + preceding);
+        }
+        for (int i = 1; i < row.size() - 1; i++) {
+          preceding += parallelRequirement(row.get(i));
+          bound += preceding;
+        }
+        chainBounds.put(target, bound);
+        bounds[target] = Math.max(bounds[target], bound);
+        continue;
+      }
       if (row.size() != 2) {
         continue;
       }
@@ -2204,6 +2223,28 @@ final class SequenceLayout {
     for (int i = 0; i < n; i++) {
       minX[i] = Math.max(minX[i], bounds[i]);
     }
+  }
+
+  /** For two reversed messages the source order is immaterial. Longer chains are specified nearest first. */
+  private static Placed.Message nearestReverseSource(List<Placed.Message> row) {
+    Placed.Message first = row.get(0);
+    int target = first.toIndex;
+    int previous = target;
+    for (Placed.Message m : row) {
+      if (!betweenLanes(m) || m.toIndex != target || m.fromIndex <= target
+          || (row.size() > 2 && m.fromIndex <= previous)) {
+        return null;
+      }
+      previous = m.fromIndex;
+    }
+    if (row.size() == 2) {
+      Placed.Message second = row.get(1);
+      if (first.fromIndex == second.fromIndex) {
+        return null;
+      }
+      return first.fromIndex < second.fromIndex ? first : second;
+    }
+    return first;
   }
 
   private static boolean betweenLanes(Placed.Message m) {

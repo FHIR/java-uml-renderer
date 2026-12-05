@@ -88,6 +88,14 @@ class SequenceParallelRowTest {
   }
 
   @Test
+  void laterReverseParallelGroupBuildsOnTheEarlierBound() {
+    String s = svg("skinparam Padding 2\nparticipant Aa\nparticipant Bb\nparticipant Cc\nparticipant Dd"
+        + "\nBb --> Aa : a label here\n& Cc --> Aa\n& Dd --> Aa"
+        + "\nBb -> Aa : a label here\n& Cc -> Aa");
+    assertEquals(355.889, lifeline(s, 1), 0.001);
+  }
+
+  @Test
   void aBarOpenedByAnEarlierMemberStartsAtTheMovedShaft() {
     String svg = svg("A -> B ++ : first\n& A -> C : second\\nline\nC -> B : follow");
     double shaft = shafts(svg).get(0);
