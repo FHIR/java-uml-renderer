@@ -6,7 +6,7 @@
 <text x="47.49" y="105.098" fill="#000" font-size="12">A</text>
 <line x1="20" y1="17.297" x2="20" y2="267.895" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="100.298" y="137.629" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="110.298" y="159.231" fill="#000" font-size="12">B</text>
+<text x="110.298" y="159.23" fill="#000" font-size="12">B</text>
 <line x1="82.119" y1="17.297" x2="82.119" y2="267.895" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="161.716" y="191.762" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="171.716" y="213.363" fill="#000" font-size="12">C</text>

@@ -12,7 +12,7 @@
 <line x1="129.281" y1="17.297" x2="129.281" y2="234.961" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="191.4" y1="17.297" x2="191.4" y2="234.961" style="stroke:#000;stroke-width:1.5;"/>
 <text x="25" y="34.699" fill="#000" font-size="18" textLength="57.814">Lane 1</text>
-<text x="25" y="55.899" fill="#000" font-size="18" textLength="99.281">second line</text>
+<text x="25" y="55.898" fill="#000" font-size="18" textLength="99.281">second line</text>
 <text x="134.281" y="34.699" fill="#000" font-size="18" textLength="52.119">Lane2</text>
 <line x1="75.211" y1="84.695" x2="75.211" y2="104.695" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="71.211,94.695,75.211,104.695,79.211,94.695,75.211,98.695" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

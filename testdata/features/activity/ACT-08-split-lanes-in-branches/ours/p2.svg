@@ -4,12 +4,12 @@
 <rect x="45.881" y="64.996" width="124.232" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="55.881" y="86.598" fill="#000" font-size="12" textLength="104.232">Implement Topics</text>
 <rect x="26" y="119.129" width="163.994" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="36" y="140.731" fill="#000" font-size="12" textLength="143.994">Subscription Negotiation</text>
+<text x="36" y="140.73" fill="#000" font-size="12" textLength="143.994">Subscription Negotiation</text>
 <line x1="20" y1="17.297" x2="20" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="497.773" y="64.996" width="112.092" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="507.773" y="86.598" fill="#000" font-size="12" textLength="92.092">Topic Discovery</text>
 <rect x="477.21" y="119.129" width="153.219" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="487.21" y="140.731" fill="#000" font-size="12" textLength="133.219">Request a Subscription</text>
+<text x="487.21" y="140.73" fill="#000" font-size="12" textLength="133.219">Request a Subscription</text>
 <line x1="375.213" y1="17.297" x2="375.213" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
 <line x1="538.432" y1="17.297" x2="538.432" y2="153.262" style="stroke:#000;stroke-width:1.5;"/>
 <text x="170.708" y="34.699" fill="#000" font-size="18" textLength="53.798">Server</text>

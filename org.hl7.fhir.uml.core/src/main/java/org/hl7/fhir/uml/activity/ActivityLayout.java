@@ -299,6 +299,30 @@ final class ActivityLayout {
     return null;
   }
 
+  /** Whether a branch of {@code n} names a swimlane, at any depth. */
+  private static boolean branchesChangeLane(Node.If n) {
+    for (Node.Branch b : n.branches()) {
+      if (namesLane(b.body())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean namesLane(List<Node> nodes) {
+    for (Node x : nodes) {
+      if (x instanceof Node.Lane) {
+        return true;
+      }
+      for (List<Node> sub : children(x)) {
+        if (namesLane(sub)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /** Swimlanes are drawn only when the diagram names at least two different ones. */
   private static boolean hasLane(List<Node> nodes) {
     java.util.Set<String> names = new java.util.HashSet<>();
@@ -523,7 +547,11 @@ final class ActivityLayout {
       laneAxis[k] = titleDriven[k] ? x + width[k] / 2 + 0.57 - (lo[k] + hi[k]) / 2 : x + 6 - lo[k];
       x += width[k];
     }
-    double bandTop = 17.297 + offsetY;
+    // the band starts 13.5 plus the title font's descent down (16.031 at 12 px, 17.297 at the default 18), 16 with a
+    // style Padding, and 8 below a notice banner (spec 23.7: ACT-08-placement-lanes header-*, split-padding, banner)
+    double lanePad = st.number("padding", 0);
+    double bandTop = offsetY > 0 ? offsetY + 16 : lanePad != 0 ? 16 : 13.5 + m.lineHeight(tf) - m.ascent(tf);
+    titleH += 2 * lanePad;
     double top = bandTop + titleH + 5;
     ctxLane = flow.isEmpty() ? 0 : laneIndex(flow.get(0).node);
     emitFlow(flow, laneAxis[ctxLane], top, true);
@@ -552,7 +580,7 @@ final class ActivityLayout {
     shapes.addAll(ordered);
     for (int k = 0; k < n; k++) {
       TextLayout tl = titles.get(k);
-      shapes.addAll(TextDrawing.draw(tl, left[k] + (width[k] - tl.width()) / 2, bandTop, titleFill, m));
+      shapes.addAll(TextDrawing.draw(tl, left[k] + (width[k] - tl.width()) / 2, bandTop + lanePad, titleFill, m));
     }
     List<Element> all = new ArrayList<>(shapes);
     all.addAll(edges);
@@ -800,8 +828,10 @@ final class ActivityLayout {
       gap = 10;
     }
     if (it.arrow != null && it.arrow.label() != null && !it.arrow.style().hidden()) {
+      // a labelled edge: n LH + desc + 26 in the flow, 30.25 - desc + 0.75 n LH into another lane (spec 23.6)
       TextLayout tl = label(it.arrow.label());
-      gap = tl.height() + 28.315;
+      double desc = labelLineHeight() - labelAscent();
+      gap = prev != null && crossesLane(prev, it) ? 30.25 - desc + 0.75 * tl.height() : tl.height() + desc + 26;
     }
     if (prev != null && prev.node instanceof Node.While pw && whileBreaks(pw) && gap == GAP) {
       // the exit line of a loop left by break turns to the axis 15 above the next element (ACT-06/g)
@@ -893,15 +923,23 @@ final class ActivityLayout {
           double top = it.node instanceof Node.Partition ? y + partitionEntry(it) : y;
           boolean emptyPart = it.node instanceof Node.Partition ep && flow(ep.body()).isEmpty();
           if (!es.hidden() && !emptyPart) {
+            boolean labelled = it.arrow != null && it.arrow.label() != null;
+            boolean across = labelled && prev != null && crossesLane(prev, it);
             if (Math.abs(iax - prevAx) > 0.01) {
-              edgeLine(prevAx, edgeFrom, prevAx, edgeFrom + 5, es);
-              edgeLine(prevAx, edgeFrom + 5, iax, edgeFrom + 5, es);
-              edgeDown(iax, edgeFrom + 5, top, es);
+              // a labelled edge into another lane turns 15 above its target (ACT-10-placement-edge-labels/inter-lane-*)
+              double bend = across ? top - 15 : edgeFrom + 5;
+              edgeLine(prevAx, edgeFrom, prevAx, bend, es);
+              edgeLine(prevAx, bend, iax, bend, es);
+              edgeDown(iax, bend, top, es);
             } else {
               edgeDown(iax, edgeFrom, top, es);
             }
-            if (it.arrow != null && it.arrow.label() != null) {
-              label(it.arrow.label(), iax + 4, edgeFrom + 10.818, es);
+            if (labelled) {
+              // first baseline LH + 8.5 below the source in the flow, 8.75 + asc - n LH / 4 into another lane, at the
+              // source axis + 4 (spec 23.6)
+              double lh = label(it.arrow.label()).height();
+              double desc = labelLineHeight() - labelAscent();
+              label(it.arrow.label(), prevAx + 4, edgeFrom + (across ? 8.75 - 0.25 * lh : 8.5 + desc), es);
             }
           }
         }
@@ -930,6 +968,11 @@ final class ActivityLayout {
       any = true;
     }
     return prevBottom;
+  }
+
+  /** Whether the edge from {@code prev} to {@code it} changes swimlane. */
+  private boolean crossesLane(Item prev, Item it) {
+    return laneMode && laneIndex(prev.node) != laneIndex(it.node);
   }
 
   /** Distance from a frame's top to where the entering edge ends: the top of its innermost first element (ACT-09/g). */
@@ -1743,7 +1786,8 @@ final class ActivityLayout {
       double l = Math.max(Math.max(hx.w / 2 + lw - 1, hx.w / 2), s / 2 + b1.l());
       double r = Math.max(Math.max(hx.w / 2 + rw, hx.w / 2), s / 2 - pull + b2.r() + 2);
       boolean any = b1.open() || b2.open();
-      double h = hh + (laneDiagram ? 20 : 10) + Math.max(b1.h(), b2.h()) + (laneDiagram && !(b1.open() != b2.open()) ? 4 : 0);
+      boolean wide = laneDiagram && branchesChangeLane(n);
+      double h = hh + (wide ? 20 : 10) + Math.max(b1.h(), b2.h()) + (wide && !(b1.open() != b2.open()) ? 4 : 0);
       if (b1.open() != b2.open() && !hline) {
         h += 5;
       } else if (any) {
@@ -1927,7 +1971,10 @@ final class ActivityLayout {
       double c1 = ax - s / 2;
       double c2 = ax + s / 2 - pull;
       emitHex(hx, hl, y);
-      double top = y + hh + (laneDiagram ? 20 : 10);
+      // a decision whose branches change lane gives them more room (ACT-08/f); one inside its lane does not (spec 23.9:
+      // corpus sf-activity, branch tops at hexagon bottom + 10)
+      boolean wide = laneDiagram && branchesChangeLane(n);
+      double top = y + hh + (wide ? 20 : 10);
       branchLabel(bs.get(0).label(), hl, y + hh / 2 - 2.32, true);
       branchLabel(bs.get(1).label(), hl + hx.w, y + hh / 2 - 2.32, false);
       emitFlow(f1, c1, top, false);
@@ -1962,7 +2009,7 @@ final class ActivityLayout {
       double from2 = Math.abs(out2 - in2) > 0.01 ? bottom2 + 4 : bottom2;
       c1 = out1;
       c2 = out2;
-      double jt = Math.max(bottom1, bottom2) + (laneDiagram ? 10 : 6);
+      double jt = Math.max(bottom1, bottom2) + (wide ? 10 : 6);
       boolean any = b1.open() || b2.open();
       if (b1.open() != b2.open() && !hline) {
         // one branch ends (stop, kill, detach): no join diamond, the open branch bends to the axis 5 below the lower end
