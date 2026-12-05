@@ -1,6 +1,6 @@
 # 1409 Status after the M7 hardening round, and the owner decisions it leaves
 
-Date 2026-12-05. Documentation session from dev `809f314c` ("Merge the cross-platform readiness port (decision 1397)").
+Date 2026-12-05. Documentation session from dev `5dc0b0dd` ("Merge the cross-platform readiness port (decision 1397)").
 No application code changed and the oracle was not run. This record summarises the round that followed the owner
 answers of [decision 1392](1392-owner-answers-after-m5-round-3.md), records the status documents brought up to date
 with it, and collects every question the round left for the owners.
@@ -24,7 +24,7 @@ the macOS development machine, nothing in the corpus moved except T3, whose numb
 | Class and object layout budget (1392 §3) | Done: the budget error at the `@start` line, no image, one absolute block deadline on the direct and the fallback path; indexed lookups (`DottedTails`, `QualifiedIds`); the parses poll the deadline; ids count against `maxExpandedChars` | [1394](1394-class-layout-budget-error.md), [1400](1400-class-budget-review-fixes.md), [1406](1406-class-budget-review-fixes-3.md) |
 | WP-7.4 built-in font metrics | Implemented as an opt-in (`RenderRequest.builtInFontMetrics(true)`); byte-identical across runs, locales, time zones and a `java.base`-only JVM on one host. Gate (identical bytes across hosts): **blocked** on the owner run below | [1395](1395-font-metrics-design.md), [1396](1396-font-metrics-implementation.md), [1402](1402-font-metrics-review-fixes.md), [1405](1405-font-metrics-review-fixes-2.md) |
 | WP-7.3 cross-platform run | **Readiness-blocked**: host ids, per-host T2/T3 baselines, per-image digests in both font modes, `tools/corpus/compare_hosts.py` and four Windows fixes are merged. The single unblock step is the [owner action of 1397](1397-cross-platform-readiness.md#owner-action-the-single-unblock-step) | [1397](1397-cross-platform-readiness.md) |
-| WP-7.5 hand-over package | Delivered ([docs/handover/](../handover/README.md)), refreshed here to `809f314c`. The owners' analysis is pending | [1407](1407-handover-package.md) |
+| WP-7.5 hand-over package | Delivered ([docs/handover/](../handover/README.md)), refreshed here to `5dc0b0dd`. The owners' analysis is pending | [1407](1407-handover-package.md) |
 | WP-7.6 user documentation | Delivered ([docs/user/](../user/README.md)), corrected here | [1401](1401-user-documentation.md) |
 | WP-7.7 release 1.0 | Waits for the owners' review and socialisation (D14) | plan §8 |
 | M5 release bar | Met except the owners' visual review of a stratified sample (D16) | [roadmap](../roadmap.md) |
@@ -37,7 +37,7 @@ T2 failure ([1386](1386-sequence-json-leftovers-spec.md)); the nested-frame rank
 SDHR file needs; and two activity `switch` feature cases, a switch inside a branch and a switch with one case
 ([1385](1385-activity-placement-increment-3.md) probe question 5).
 
-## Corpus at `809f314c`
+## Corpus at `5dc0b0dd`
 
 Measured in this session with `UML_CORPUS_DIR=<main checkout>/testdata/corpus ./mvnw verify` and a read-only
 `python3 tools/corpus/merge_scorecards.py` (exit 0, union equal to the committed baseline):
@@ -51,33 +51,33 @@ Measured in this session with `UML_CORPUS_DIR=<main checkout>/testdata/corpus ./
 
 ## Commits of the round, by decision
 
-First-parent merges on dev from `231caa53` (decision 1392) to `809f314c`:
+First-parent merges on dev from `0eae305d` (decision 1392) to `5dc0b0dd`:
 
 | Decision | Merge | Subject |
 |-|-|-|
-| 1392 | `231caa53`, `d5a605c6` | Owner answers; forbid `mvnw install` in the guardrails |
-| 1393 | `9f11ca2f` | T3 canvas-size and colour metric |
-| 1395 | `f4a7639d` | Font-metrics design |
-| 1394 | `002591c5` | Class layout budget error and indexed parser lookups |
-| 1398 | `f0f7af71` | T3 metric review fixes |
-| 1396 | `89d8f924` | Opt-in built-in font metrics |
-| 1399 | `67a67644` | T3 ratchet protection and background fixes |
-| 1403 | `fc45585c` | T3 pass-flag ratchet semantics |
-| 1400 | `d3b07f96` | Class budget review fixes |
-| 1402 | `2b6f9c37` | Font metrics review fixes |
-| 1401 | `80c25562` | User documentation |
-| 1404 | `fdb61920` | T3 ratchet parity and drift band |
-| 1405 | `25412c56` | Second font metrics review fixes |
-| 1408 | `3c663b28` | T3 raster normalisation and threshold binding |
-| 1406 | `daa05bce` | Third class budget review fixes |
-| 1407 | `d5be4b1a` | Hand-over package |
-| 1397 | `809f314c` | Cross-platform readiness port |
+| 1392 | `0eae305d`, `ab3d64a5` | Owner answers; forbid `mvnw install` in the guardrails |
+| 1393 | `06f58309` | T3 canvas-size and colour metric |
+| 1395 | `39f0fc2f` | Font-metrics design |
+| 1394 | `5bbfdbf1` | Class layout budget error and indexed parser lookups |
+| 1398 | `eec7d5ad` | T3 metric review fixes |
+| 1396 | `39f0f063` | Opt-in built-in font metrics |
+| 1399 | `d3006aa0` | T3 ratchet protection and background fixes |
+| 1403 | `9b919f8a` | T3 pass-flag ratchet semantics |
+| 1400 | `65c3966c` | Class budget review fixes |
+| 1402 | `451f6904` | Font metrics review fixes |
+| 1401 | `cd9e47e7` | User documentation |
+| 1404 | `6c1e59a0` | T3 ratchet parity and drift band |
+| 1405 | `9d67f7c1` | Second font metrics review fixes |
+| 1408 | `a7eb7185` | T3 raster normalisation and threshold binding |
+| 1406 | `6ce5028d` | Third class budget review fixes |
+| 1407 | `80700956` | Hand-over package |
+| 1397 | `5dc0b0dd` | Cross-platform readiness port |
 | 1409 | this branch | Status documents (below) |
 
 ## What this session changed
 
 - **[features.md](../features.md).** Status values verified against code, tests and the feature-case scorecards of a
-  run at `809f314c` before changing them:
+  run at `5dc0b0dd` before changing them:
 
   | ID | Before | After |
   |-|-|-|
@@ -101,10 +101,10 @@ First-parent merges on dev from `231caa53` (decision 1392) to `809f314c`:
   and the stalled causes.
 - **[AGENTS.md](../../AGENTS.md).** Status line; test counts measured here; `docs/user/` and `docs/handover/` in the
   layout; the Run section points at the CLI instructions. The `tools/corpus/` row already listed `compare_hosts.py`.
-- **[docs/handover/](../handover/README.md).** Refreshed to `809f314c` (README "Keeping the package current" says
+- **[docs/handover/](../handover/README.md).** Refreshed to `5dc0b0dd` (README "Keeping the package current" says
   how): 76 line anchors re-mapped, one replaced method, Status cells and coverage over 268 IDs, the code map's sizes
   and new classes, the new decisions in the disclosures. The licence inventory needed only its commit: no bundled
-  work, notice, lock file or POM changed after `25412c56`.
+  work, notice, lock file or POM changed after `9d67f7c1`.
 - **[docs/user/](../user/README.md).** The layout budget per decisions 1400 and 1406, the class and object name
   limit, `monochrome`, `handwritten` and `<img>` as the code behaves, and the T3 rerun figures of 1397. The link
   to decision 1397 already resolved, and no page said it was missing.
@@ -200,10 +200,10 @@ First-parent merges on dev from `231caa53` (decision 1392) to `809f314c`:
 
 ## Validation
 
-- Plain `./mvnw verify` (Maven 3.9.11, Microsoft JDK 21.0.6 targeting Java 17, macOS 27.2.1 aarch64) at `809f314c`:
+- Plain `./mvnw verify` (Maven 3.9.11, Microsoft JDK 21.0.6 targeting Java 17, macOS 27.2.1 aarch64) at `5dc0b0dd`:
   `BUILD SUCCESS`; core 1,135 tests (17 skipped), CLI 7, conformance 134 (12 skipped). With the corpus
   (`UML_CORPUS_DIR` set): the same counts with 1 skipped in core and 1 in conformance, `BUILD SUCCESS`.
-- Re-measured at the merge of decisions 1410 to 1412 (`761b1a7f`): plain `./mvnw verify` `BUILD SUCCESS`; core 1,152
+- Re-measured at the merge of decisions 1410 to 1412 (`4a4dc344`): plain `./mvnw verify` `BUILD SUCCESS`; core 1,152
   tests (17 skipped in a checkout without the corpus, 1 where `testdata/corpus/src/` exists), CLI 7, conformance 138
   (12 skipped). With the corpus: core 1,152 (1 skipped), conformance 138
   (1 skipped), `BUILD SUCCESS`. `merge_scorecards.py` exit 0 with unchanged numbers (T0 1699, T1 1696, T2 1658 plus

@@ -1,6 +1,6 @@
 # Traceability 8: Object diagrams — 94 files, 18 repos (M3)
 
-Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §8](../../../docs/features.md). Base commit `809f314c695e`.
+Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §8](../../../docs/features.md). Base commit `5dc0b0dd7908`.
 
 Main code of this area (entry points; every row below names its specific locations):
 

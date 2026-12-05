@@ -4,7 +4,7 @@ Date: 2026-12-04. Implementation session (no oracle run; stored official output,
 [1359](1359-graph-clusters-implementation.md) and [1352](1352-graph-t2-spec.md); the invariants are in [graph-layout.md](../spec/graph-layout.md) 13 and 19.
 
 Result: graph T2 **684 to 702 of 758** (class + object 447 to 457 of 484, description 216 to 224 of 248, state 12 and legacy activity 9 unchanged); whole corpus T2 1589 to 1607 of 1699. 18 files gained, none lost;
-T0 1699, T1 1691 and T3 1699 unchanged; rule-based 864 of 900 unchanged. Four commits: the I10 floor (47feda3e), the cloud container (1758a6f9), note-aware routing and label placement (5134ac0b), the baseline (380e845f).
+T0 1699, T1 1691 and T3 1699 unchanged; rule-based 864 of 900 unchanged. Four commits: the I10 floor (28ad1d33), the cloud container (fb17fdab), note-aware routing and label placement (0c4fc5d1), the baseline (4f097192).
 
 ## 1. The per-file table (the 74 files that failed graph T2 at the start)
 

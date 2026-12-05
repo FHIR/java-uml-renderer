@@ -90,7 +90,7 @@ The other five graphs in the table and `HL7/cgm/flow` are the remaining T1 failu
 The baseline is ready for the orchestrator to refresh after integration.
 
 Validation finished at 2026-12-05 01:42 UTC on macOS arm64 with JDK 21.0.6 (target release 17),
-Maven 3.9.11, and Python 3.14.3. Inputs were `e6439ff6` plus this change. The full
+Maven 3.9.11, and Python 3.14.3. Inputs were `43265ddb` plus this change. The full
 `UML_CORPUS_DIR=… ./mvnw verify` passed in all four reactor entries, including the new renderer
 regression and the existing feature snapshots. The optional standalone corpus layout sweep was
 skipped by its existing prerequisite. The scored suites all ran, and

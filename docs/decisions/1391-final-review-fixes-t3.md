@@ -1,6 +1,6 @@
 # 1391 Correct T3 raster measurement and scorecard checks
 
-Date 2026-12-04. Implementation from dev `7c04414c` using stored SVGs and the final Sol 6.2 and Opus 5.5
+Date 2026-12-04. Implementation from dev `28cf2bfb` using stored SVGs and the final Sol 6.2 and Opus 5.5
 findings. Amends [1371](1371-t3-rasterisation.md) and the image and waiver checks in
 [1374](1374-review-fixes-round-d.md).
 
@@ -38,11 +38,11 @@ findings. Amends [1371](1371-t3-rasterisation.md) and the image and waiver check
   exceptions still parse. The link from [1384](1384-width-fit-rules-implementation.md) resolves
   to [1381](1381-width-fit-spec-probes.md).
 
-Implementation commits `1ae10163` (Java) and `0e98ea70` (merge tool).
+Implementation commits `beac2361` (Java) and `b4c97152` (merge tool).
 
 ## Corpus results
 
-The comparison is against the committed baseline at `7c04414c` on the same raster host.
+The comparison is against the committed baseline at `28cf2bfb` on the same raster host.
 T0, T1 and T2 held at 1699, 1696 and 1658 of 1699 cases, with every case retaining its tier
 results at T0 through T2. All 1,681 oracle images had outcomes. The one raster error remains the
 unsupported `wavy underline` in `fhir-sdhr-resource-model.svg`. There were zero corpus timeouts.

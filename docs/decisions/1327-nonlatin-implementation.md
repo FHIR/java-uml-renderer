@@ -1,7 +1,7 @@
 # 1327 Non-Latin text: blank runs, guillemets, zero-width characters, en dash, NBSP syntax
 
 Date: 2026-12-03. Implementation session (WP-5.5), from [spec/text-nonlatin.md](../spec/text-nonlatin.md) section 14 (spec
-session 49aaba5; 26 probes `testdata/features/text/TXT-13-*`). Related: [0011](0011-text-model-and-layout.md),
+session c2813ce; 26 probes `testdata/features/text/TXT-13-*`). Related: [0011](0011-text-model-and-layout.md),
 [1316](1316-scorecard-coverage.md), [1318](1318-creole-table-implementation.md).
 
 Corpus (baseline 2026-12-03 before, after): T0 1678 / 1678, T1 1604 / **1615**, T2 1486 / 1486 of 1681. The ratchet

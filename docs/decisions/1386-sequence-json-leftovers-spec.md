@@ -11,7 +11,7 @@ failures outside activity: sequence `payload-comparison` (every lane 438.734 px 
 sequence image `FHIR_Henvisning_Use_Cases` of the mixed file
 `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml` (its description image passes the
 graph invariants), and the JSON file `HL7/fhir-pacio-adi/input/images-source/structure.plantuml`. Each was reproduced
-with a CLI jar built from `HEAD` 5cbf8a0e by plain `javac` (sources taken with `git archive`, so the concurrent
+with a CLI jar built from `HEAD` f690969b by plain `javac` (sources taken with `git archive`, so the concurrent
 activity work in the checkout was not included). The jar reproduced 63 committed `ours/` snapshots byte for byte
 before it was used. The conformance comparator was compiled the same way to list the failing items per image.
 

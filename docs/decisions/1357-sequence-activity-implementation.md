@@ -42,7 +42,7 @@ Files gained (5, all T2): `dicom-sr` `dicom_sr_measurement_report_inheritence_se
 
 - **A note bound to an inner frame inside an outer frame** (`cqf-measures` `data-element-submission`, `diagrams/` and `archived/`): the outer frame's right edge is the bound note's right edge
   + 30.4 (ours + 14.4) and lane 2 sits 9.0 right of that frame (920.08 against 701.44 between lanes 1 and 2; every later lane is displaced by the same 218.6). Both numbers come from one
-  file, and the lane push needs a second solve after frames are measured. The enclosing frame now sees the bound note's position (commit `9fd04e9d`), which changes no output.
+  file, and the lane push needs a second solve after frames are measured. The enclosing frame now sees the bound note's position (commit `fa607b1e`), which changes no output.
 - **Rule 7, the imaging frame left edge** (32 against 23.6; `imaging_service_request_workflow`, lanes and canvas already equal): the spec says no probe reproduced 32. Not attempted.
 - **Activity (spec 19):** one attempt per cause, no rule pinned, no code change (activity.md 19.7). Not tuned.
 

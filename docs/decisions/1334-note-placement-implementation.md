@@ -6,22 +6,22 @@ official output, the stored corpus. Clean-room: our own code and our own probes 
 
 ## Decisions taken
 
-1. **Pointer tip 0.2 inside the target's edge** (`NoteShape`, commit 119f57f), the alternative 1331 recommended. The real
+1. **Pointer tip 0.2 inside the target's edge** (`NoteShape`, commit 5fe365c), the alternative 1331 recommended. The real
    scorer agrees with the simulation: **+10 T2** (9 class, 1 description), nothing lost; the baseline moved from T2 1506
    to 1516.
-2. **Notes are hint edges to a new node** (fd1d983). `Ranking` lost the strict same-rank merges; `LevelLayout` takes a
+2. **Notes are hint edges to a new node** (d094bcc). `Ranking` lost the strict same-rank merges; `LevelLayout` takes a
    note as a hint block whose members move together (`right of X` = `X -right-> N`, `left of X` = `N -right-> X`,
    top/bottom = down hints), with no reservation for the flat arc a hidden hint would get (`LevelEdge.note`). In LTR the
    sides are the page sides: left/right become adjacent ranks, top/bottom neighbours in the rank. Several notes on one
    side stack outward, the first declared farthest.
-3. **Runs of unlinked nodes are components** (c3f2453): a run of consecutive unlinked items is one grid, placed among the
+3. **Runs of unlinked nodes are components** (f4af8ca): a run of consecutive unlinked items is one grid, placed among the
    components by its first creation (reversed in LTR). A component with a note follows the head of the note's block,
    not its earliest item (LAY-27/d: `X` then `note left of A`: X, note, cluster).
-4. **Note on a link** (fafa543): note x = edge + 5, a floor-sized box, the label stacked above it with a 1.7 gap,
+4. **Note on a link** (3d85c65): note x = edge + 5, a floor-sized box, the label stacked above it with a 1.7 gap,
    flat edge and LTR: the note above the line and the label width floor(w) + 6.1; canvas right margin = label right + 7
    (the oracle's file shows +6; 7 is the value that keeps the stored cases within a pixel); the node note after a link
    note is drawn. Class, description and state builders; `EdgeSpec.noteLabel`.
-5. **Outside notes stay outside the cluster in class diagrams** (c50c15f): `noteGroup` is the package whose block the note
+5. **Outside notes stay outside the cluster in class diagrams** (a281645): `noteGroup` is the package whose block the note
    was written in; a note outside a block whose target is in a package is a root-level hint to the cluster, drawn left
    whatever side was written (graph-layout.md 17.9), anchored on the member's row. Description diagrams keep the old rule.
 6. **Crossing tie-break: stalled (D15, two attempts).** The up-first sweep explains LAY-31/a, b, g but costs corpus

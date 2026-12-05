@@ -276,8 +276,8 @@ Each rule above has a stored block.
 Measured 2026-12-04 on the same pinned oracle (PlantUML 1.2026.10, Smetana pragma, SANDBOX, macOS, Java 21). Spec session of
 decision [1387](../decisions/1387-width-fit-spec-round-2.md). Sources: purpose-written probes, the stored corpus output, natural
 renders of the four corpus files with the `scale` line removed (scratch only, not stored), and our CLI from a scratch build of
-`896bd5de` (its output reproduces the committed `ours/` snapshots of STA-07, STA-09, STA-10, CMP-21, CLS-19 and CLS-30 byte for
-byte). The reverted L1 trial `a2269f9f` was built the same way and scored with the repository's comparator (no raster) on the
+`84799349` (its output reproduces the committed `ours/` snapshots of STA-07, STA-09, STA-10, CMP-21, CLS-19 and CLS-30 byte for
+byte). The reverted L1 trial `800ff27b` was built the same way and scored with the repository's comparator (no raster) on the
 files it lost.
 
 New feature cases (stored official output and `ours/` snapshots):
@@ -444,7 +444,7 @@ against `ARRARF`'s 333.6, between the medians of a different order.
 
 ## 19. L1 in class and description diagrams: why two files lost T2
 
-The trial `a2269f9f` placed every label on L1's rank. Scored with the repository's comparator against the stored official output:
+The trial `800ff27b` placed every label on L1's rank. Scored with the repository's comparator against the stored official output:
 
 | File | `HEAD` | L1 trial | Failing check in the trial |
 |---|---|---|---|

@@ -46,7 +46,7 @@ width difference, and unmeasured parallel-row combinations remain outside these 
 
 ### Other gains already present at the starting revision
 
-These files already gained tiers against the committed scorecard on `7e6bd04b`. Both validation runs
+These files already gained tiers against the committed scorecard on `88823fe0`. Both validation runs
 recorded the same gains.
 
 | Corpus file | Image | New tiers |
@@ -66,7 +66,7 @@ recorded the same gains.
 ## Validation
 
 Maven 3.9.11, Microsoft OpenJDK 21.0.6 targeting Java 17, macOS aarch64. The comparison uses the
-starting revision `7e6bd04b` and the sequence code through `6e2a98ee`. The focused sequence tests
+starting revision `88823fe0` and the sequence code through `6acf63aa`. The focused sequence tests
 and all 32 suite tests passed. The suite run used `UML_CORPUS_DIR` with
 `./mvnw verify -Dtest='*SuiteTest' -Dsurefire.failIfNoSpecifiedTests=false` and finished at 21:50:17 CST.
 `python3 tools/corpus/merge_scorecards.py` verified coverage and the per-file, per-image and family ratchets.
@@ -74,4 +74,4 @@ The scorecards are under `org.hl7.fhir.uml.conformance/target/conformance`.
 
 The unrestricted `UML_CORPUS_DIR=… ./mvnw verify` stopped on
 `ActivityPlacementTest.everyOtherConstructKeepsTheStructuredLayout`, which failed with the same assertion
-on an archive of `7e6bd04b`. The committed corpus baseline awaits the orchestrator's approval.
+on an archive of `88823fe0`. The committed corpus baseline awaits the orchestrator's approval.

@@ -51,8 +51,8 @@ looked up), and memory is O(total number of dots in the ids) plus the ids themse
 O(log k) comparisons each, as for every other string-keyed map of the parsers.
 
 **Equivalence.** A differential fuzz compared the parse results (`String.valueOf` of the whole `ClassParseResult` /
-`ObjectParseResult`) of the new parsers with the pre-1394 scans (`git show 442171ae^:...`) and with the 1394 substring index
-(`b0cd73c0`). The fuzz ran 200,000 random inputs: seeds 1 to 200,000, two thirds class, one third object. Half the inputs were
+`ObjectParseResult`) of the new parsers with the pre-1394 scans (`git show 1234547a^:...`) and with the 1394 substring index
+(`0dc95db6`). The fuzz ran 200,000 random inputs: seeds 1 to 200,000, two thirds class, one third object. Half the inputs were
 grown statement by statement so the parse stays valid (about 54 % of all runs parse to a diagram). Names were drawn from
 `A`, `b.A`, `.A`, `A.`, `a..b`, the empty name, `Aa`/`BB` (equal `String` hashes) and `::` ports. The inputs also used
 `set separator none`, `::` and `.` switched mid-diagram, nested and reopened packages, classes replaced by their package, aliases

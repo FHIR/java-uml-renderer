@@ -1,7 +1,7 @@
 # 1345 Round 4 review fixes
 
 Date: 2026-12-03. Implementation session (no oracle). Inputs: `scratch/m5/review/round4-opus.md` and
-`round4-codex.md` (range `f4251786..1757f12d` plus the rule-based commits to `299127ab`). Every claim was reproduced
+`round4-codex.md` (range `602d33a5..4cbff844` plus the rule-based commits to `335592db`). Every claim was reproduced
 against the committed sources first (a probe program on the compiled `HEAD` classes), then fixed; each fix has a
 regression test in `Round4ReviewFixesTest` or the test of the class it touches. The `%date()` decision is its own
 record: [1346](1346-date-builtin-clock.md).

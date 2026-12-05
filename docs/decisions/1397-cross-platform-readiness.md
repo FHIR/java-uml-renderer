@@ -3,7 +3,7 @@
 Date 2026-12-05. **Status: readiness-blocked.** WP-7.3 of [plan §8 M7](../plan.md#m7--hardening-and-release)
 ("Cross-platform run (Linux, macOS, Windows): T0 and T1 identical everywhere; T2 differences explained by fonts"),
 with [plan §6.4](../plan.md#64-text-measurement), D7, and the cross-host gate of WP-7.4. First implemented from dev
-`9f11ca2f`, then ported onto dev `fdb61920`, after the T3 ratchet rounds
+`06f58309`, then ported onto dev `6c1e59a0`, after the T3 ratchet rounds
 ([1398](1398-t3-metric-review-fixes.md), [1399](1399-t3-ratchet-and-background-fixes.md),
 [1403](1403-t3-ratchet-semantics.md), [1404](1404-t3-ratchet-parity-and-drift-band.md)) and the opt-in built-in
 font metrics ([1395](1395-font-metrics-design.md), [1396](1396-font-metrics-implementation.md),
@@ -25,7 +25,7 @@ single unblock step is the [owner action](#owner-action-the-single-unblock-step)
 - Since 1396 and 1402, `-Dconformance.builtInFontMetrics=true` with `UML_CORPUS_DIR` renders every corpus suite with
   the built-in tables and writes work files and scorecards to `target/conformance/built-in-font-metrics/`. That mode
   is a diagnostic: its floors and ratchet are skipped and the default merge never reads it.
-- **Linux evidence exists.** The repository's CI (`ubuntu-latest`, Temurin 17) ran once, on dev `72f1ba4f`
+- **Linux evidence exists.** The repository's CI (`ubuntu-latest`, Temurin 17) ran once, on dev `64a5e28b`
   (decision 1369, run 47455185016, 2026-12-05). `org.hl7.fhir.uml.core` failed with 59 failures and 1 error in
   1016 tests across 15 classes, and the CLI and conformance modules were skipped. Every failure pins a macOS JDK
   text metric. Two examples: sans-serif 14 px `Alice` measures 32.724 on macOS and 33.667 on the runner, and the
@@ -195,7 +195,7 @@ there. The tests below pin a value only the macOS JDK fonts produce. The counts 
 simulation, because no Linux machine is available: `JdkTextMeasurer` was temporarily patched (never committed) to scale
 every width by 1.0288 and the line height, ascent and descent by 0.98842, the ratios the CI run showed (33.667/32.724
 and 16.297/16.488), and plain `./mvnw verify -Dmaven.test.failure.ignore=true` was run. The simulation reproduces all
-15 classes of the CI run and finds 4 more that were added since `72f1ba4f`. A real Linux font environment differs per
+15 classes of the CI run and finds 4 more that were added since `64a5e28b`. A real Linux font environment differs per
 glyph, not by one ratio, so it can add a few tests that happen to survive a uniform scale; it cannot remove any of these.
 
 | Category | Module | Classes (failing tests / tests in class) | Failing |
@@ -342,7 +342,7 @@ python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-me
 ## Validation
 
 All runs used the documented host: macOS 27.2.1 on aarch64, Microsoft JDK 21.0.6+7-LTS, Maven 3.9.11 with a
-Java 17 release target, and Python 3.14.3, on this branch (dev `fdb61920` plus the four port commits). The corpus was
+Java 17 release target, and Python 3.14.3, on this branch (dev `6c1e59a0` plus the four port commits). The corpus was
 the main checkout's fetched corpus, read-only; `merge_scorecards.py` read its `official/` through a temporary symbolic
 link that was removed afterwards. The default-mode host id was `macosx-aarch64-abc4615234bc` (font metrics fingerprint
 `7a515ffc…`, unchanged from the first implementation; `macosx-aarch64-bb6b15a7138c` since 1410 dropped `javaVersion`

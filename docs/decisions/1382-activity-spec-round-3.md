@@ -33,7 +33,7 @@ Eight new feature cases with stored official output (44 images, all written for 
 - `ACT-08-placement-lanes` (5)
 - `ACT-03-placement-closed-down` (3)
 
-Their `ours/` snapshots are today's output of the committed renderer (ac24d0f2). Maven could not be run in this shared checkout, so the renderer was compiled with `javac` from
+Their `ours/` snapshots are today's output of the committed renderer (da65a113). Maven could not be run in this shared checkout, so the renderer was compiled with `javac` from
 `git archive HEAD`. It reproduces all 35 existing activity snapshots byte for byte. These cases are the implementer's gate: every image should pass T2 once its rule is in.
 Further scratch probes (about 250 images: partition series, detach-beside in fork lanes with 1 to 40 character branches and three hexagon widths, tall notes, lane fonts) fixed the
 constants and are summarised in the spec.

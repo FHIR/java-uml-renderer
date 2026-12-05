@@ -1,7 +1,7 @@
 # 1317 Sprite limits and the fixes from the icons and sprites review
 
 Date: 2026-12-03. Status: accepted. Follows decisions 1314 (OpenIconic) and 1315 (sprites). Input: two independent
-reviews of commits `b408a80..a3bf56d` (one blocker, several important findings; reports kept in the private scratch
+reviews of commits `7d451f8..3591bdf` (one blocker, several important findings; reports kept in the private scratch
 area). Plan 6.7 governs: untrusted input is bounded, and a limit that is exceeded is an error issue, never an
 unbounded computation.
 
@@ -51,10 +51,10 @@ unbounded computation.
 6. **The text suite enforces its feature floors** (T0 23, T1 18, T2 20) next to the snapshot comparison. The stdlib
    generators read the SVG and licence **blobs of the pinned commit** (`git ls-tree`/`cat-file`) instead of the working
    tree, so a change `git status` does not show cannot reach the output.
-7. **`== text` is a heading in every family** (found by decision 1314's `OBJ-05`/note probes, commit `4ff5dd0`; not listed
+7. **`== text` is a heading in every family** (found by decision 1314's `OBJ-05`/note probes, commit `7f1a18a`; not listed
    in 1314): a line `== text` without closing marks is a bold heading two sizes larger in notes, legends and every other
    creole text (`spec/creole-tables.md`). Recorded here so the cross-family effect is on the record.
-8. **The baseline file is two-space JSON.** `a3bf56d` rewrote the whole `scorecard.json` because the file had been written
+8. **The baseline file is two-space JSON.** `3591bdf` rewrote the whole `scorecard.json` because the file had been written
    with one-space indentation by an earlier tool; the harness (`Json.java`) and `tools/corpus/merge_scorecards.py` both write two
    spaces, so that is the stable form and later approvals do not churn it. The only data change in that commit was the five
    `bdat*` files (T1 1542 to 1547).

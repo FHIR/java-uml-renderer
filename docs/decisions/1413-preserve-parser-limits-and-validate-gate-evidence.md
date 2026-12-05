@@ -27,7 +27,7 @@ continues to use its recorded raster and oracle fields.
 ## Verification
 
 Run on 2026-12-05 on macOS arm64 with JDK 21.0.6, Maven 3.9.11, JUnit 5.11.4 and Python 3.14.3.
-The two implementation commits are `26c3f65b` and `3bf780f2`, based on `0fa59569`.
+The two implementation commits are `7f0e1638` and `c08bdda2`, based on `fcf287c7`.
 The package regression and the Python regressions for the review findings failed with the original code.
 
 - `python3 tools/corpus/test_compare_hosts.py` passed 25 tests.
@@ -61,7 +61,7 @@ at the fourth package. The regression test checks both errors and the absence of
 is the same as in the first round.
 
 Verification on 2026-12-05 used macOS arm64, JDK 21.0.6, Maven 3.9.11, JUnit 5.11.4 and Python 3.14.3.
-The second-round changes are `e0a04f39` and `40d4ccd8`, based on `b8ef7450`. The Python tests reproduced
+The second-round changes are `52ec6067` and `79a78240`, based on `0e231fcd`. The Python tests reproduced
 the behavioral defects against the base revision.
 
 - `python3 tools/corpus/test_compare_hosts.py` passed 33 tests.
@@ -94,8 +94,8 @@ Absent or null `fontMetrics` defaults to `jdk` for every scorecard and manifest,
 id. Both corpus tools use ASCII punctuation in their diagnostics and escape characters unavailable in stdout's
 encoding. The comparator writes the requested JSON report before printing the verdict.
 
-Verification on 2026-12-05 used Python 3.14.3 on macOS arm64. The implementation is `6632c830`, based on
-`71850dbd`. The regression tests reproduced the review findings against the base revision.
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64. The implementation is `8e867849`, based on
+`e1f00dfe`. The regression tests reproduced the review findings against the base revision.
 
 - `python3 tools/corpus/test_compare_hosts.py` passed 36 tests.
 - `python3 tools/corpus/test_merge_scorecards.py` passed 83 tests.
@@ -116,7 +116,7 @@ JSON report. The PASS verdict names an override, and the text output identifies 
 An invalid override is refused. Unavailable metadata is recorded as null. A refusal replaces any prior JSON
 report at the requested path, including when a scorecard or manifest cannot be loaded.
 
-Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `7439481d`.
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `79acfe0e`.
 
 - `python3 tools/corpus/test_compare_hosts.py` passed 41 tests.
 - `python3 tools/corpus/test_merge_scorecards.py` passed 84 tests.
@@ -144,7 +144,7 @@ The JSON field `expectedCases.applied` records whether the gate checked the supp
 FAIL verdicts name an override when the gate applied it. JSON loading errors caused by excessive nesting produce
 a refusal with a fresh JSON report in the comparator and a controlled error in the merger.
 
-Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `f8642674`.
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `907b0bd8`.
 
 - `python3 tools/corpus/test_compare_hosts.py` passed 50 tests.
 - `python3 tools/corpus/test_merge_scorecards.py` passed 85 tests.

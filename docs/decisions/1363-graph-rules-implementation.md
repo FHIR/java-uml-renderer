@@ -19,11 +19,11 @@ The committed baseline moved forward in the same commits (T2 1614 after the cycl
 
 | Commit | Rule | Gain |
 |---|---|---|
-| `cde7cfac` | the round 3A/3B probes registered with `ours/` snapshots and restated floors | none (green with and without the corpus) |
-| `24da1dd3` | **R-D1** one DFS over all links, flat ones included (roots in creation order, out-edges in statement order, a reversed edge keeps its length); **R-D2** the parallel pair collapses per diagram type (longest in description, state, legacy activity; a flat one wins in class and object); `linetype ortho` and `norank` change nothing. Legacy activity rows come from the same ranking (`LinkRanks`) | `actorDiagram`, `ActorsAndTransactions`, `interoperabilitymodel`, `hospital` |
-| `c1feb244` | **R-N1** a note is in a container only when written inside its block | `seguridad-mhd-xroad`, 2 `layers` |
-| `ce3cdda7` | braced empty rectangles are siblings on one rank (`NodeSpec.solo`); a left-to-right component with one port is 67 high | `TestSimpleDiagram` |
-| `3e9ead51` | **C2** (width part): a cluster reached by a link from outside has `16 + nodesep` more room left of its members | `ext-resolution-conflict-elements` |
+| `fc4a6008` | the round 3A/3B probes registered with `ours/` snapshots and restated floors | none (green with and without the corpus) |
+| `95228253` | **R-D1** one DFS over all links, flat ones included (roots in creation order, out-edges in statement order, a reversed edge keeps its length); **R-D2** the parallel pair collapses per diagram type (longest in description, state, legacy activity; a flat one wins in class and object); `linetype ortho` and `norank` change nothing. Legacy activity rows come from the same ranking (`LinkRanks`) | `actorDiagram`, `ActorsAndTransactions`, `interoperabilitymodel`, `hospital` |
+| `cbe26628` | **R-N1** a note is in a container only when written inside its block | `seguridad-mhd-xroad`, 2 `layers` |
+| `f6d50ba8` | braced empty rectangles are siblings on one rank (`NodeSpec.solo`); a left-to-right component with one port is 67 high | `TestSimpleDiagram` |
+| `572c76ac` | **C2** (width part): a cluster reached by a link from outside has `16 + nodesep` more room left of its members | `ext-resolution-conflict-elements` |
 
 ## Rules not implemented, with the evidence (D15: one honest attempt each)
 

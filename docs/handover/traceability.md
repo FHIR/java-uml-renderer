@@ -1,6 +1,6 @@
 # Feature traceability
 
-Part of the [hand-over package](README.md). Describes the repository at commit `809f314c695e84c4e0120feda4416da02e9840d6`; refresh it with the package (see [README.md](README.md#keeping-the-package-current)).
+Part of the [hand-over package](README.md). Describes the repository at commit `5dc0b0dd79081a982572f50b536d2d4e7027a01a`; refresh it with the package (see [README.md](README.md#keeping-the-package-current)).
 
 Every feature ID of [docs/features.md](../features.md) is mapped to the behaviour spec that describes it, the feature cases that exercise it, the tests that run or name it, the main code that implements it, the decision records that shaped it and its corpus evidence. The detail is in one page per section of the feature grid; this page explains how the mapping was made, what each column means, how complete it is, and lists every ID.
 

@@ -20,7 +20,7 @@ contract revision 3. This is the last planned fix round for the area.
      before packaging, so a stale build fails instead of shipping. `CoreJarContentsTest` (CLI) checks the packaged
      core jar the same way, including `META-INF/THIRD-PARTY-NOTICES.md`. In a reactor build after `package`, the CLI
      tests see the core classes through that jar.
-   - **Reproduction.** The two retired files were restored from the commit before their deletion (`9ca6f058^`) into
+   - **Reproduction.** The two retired files were restored from the commit before their deletion (`9991a667^`) into
      `org.hl7.fhir.uml.core/target/classes/…/fontmetrics/`. Their SHA-256 was `1e20e0c6…`, the original mixed file.
      Then:
      - `./mvnw -o verify -pl core,cli` with both checks selected failed in `FontMetricsResourcesTest`, listing

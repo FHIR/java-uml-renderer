@@ -60,7 +60,7 @@ already polls at every statement, but one id of half a million parts is a single
 leaves the index unfinished, and the parse that owns it ends with the budget error.
 
 **Equivalence.** I reran the differential fuzz harness of decision 1406 (seeds 1 to 200,000, two thirds class and one third
-object, half grown statement by statement) against the pre-1394 parsers (`442171ae^`), and a second run with dot-heavy names
+object, half grown statement by statement) against the pre-1394 parsers (`1234547a^`), and a second run with dot-heavy names
 and groups added (`a.a.a.a.a.a.a.a`, `"x....y"`, `"....."`, `"a.a.a.a.a"`, a 13-part name, `"q.r.s.t.u.v.w"`, and packages
 `a.a.a.a`, `"a.a.a"`, `s.t.u`, `"...."`). The outcome, model and issues of every run were compared.
 
@@ -128,7 +128,7 @@ documentation), public only for those readers, `with` a test seam that may chang
 - `python3 tools/corpus/merge_scorecards.py` (no `--approve`, against the main checkout's corpus): exit 0. The union equals
   the committed baseline: 1699 cases, T0 1699, T1 1696, T2 1658 + 40 accepted, T3 1014. All 1699 cases match the baseline
   field by field (`rendered`, `images`, T0 to T3, `t3Score`, `t3Status`, `level`).
-- The SHA-256 digests of all 1681 corpus images equal those of a corpus run of the base commit (`809f314c`) on the same
+- The SHA-256 digests of all 1681 corpus images equal those of a corpus run of the base commit (`5dc0b0dd`) on the same
   host: the output is byte-identical.
 - The first commit does not pass on its own: `ClassParserTest` and `ObjectParserTest` used a dotted 200,000-character
   package for the character limit, and the parts bound now stops it at line 6. The fourth commit adapts them (the dotted name

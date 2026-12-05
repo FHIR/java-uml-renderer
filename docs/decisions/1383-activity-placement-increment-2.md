@@ -12,13 +12,13 @@ layout as a whole.
 
 | family | commit | gate |
 |-|-|-|
-| font metrics per text kind, multi-line conditions and labels; notes (22.1, 22.5) | 8fd29dbb | `ACT-15-placement-fonts` 13/13, `ACT-12-placement-notes` 5/5, `ACT-12-placement-notes-side` 7/7 |
-| closed-decision trail and fork / split (22.2, 22.3) | ebd39c32 | `ACT-07-placement-fork` 71/71 |
-| repeat (22.4) | 949a588a | `ACT-05-placement-repeat` 40/40 |
-| colour-prefix banner as page furniture (22.8) | 9146fabd | the three `fhir-sdhr` files |
-| partitions (22.6) | ca1e6ffc | `ACT-09-placement-partition` 8/8, `ACT-09-partition-group` 19/19 (`g` newly passing) |
-| stall rule: trailing note blanks, partition title solid span | 48408e7f | corpus `HL7/cgm` flow |
-| stall rule: blank note line as one NBSP | 942c6bd0 | corpus `MII-PRO` body exact |
+| font metrics per text kind, multi-line conditions and labels; notes (22.1, 22.5) | 2dc2a0bc | `ACT-15-placement-fonts` 13/13, `ACT-12-placement-notes` 5/5, `ACT-12-placement-notes-side` 7/7 |
+| closed-decision trail and fork / split (22.2, 22.3) | 588ccbed | `ACT-07-placement-fork` 71/71 |
+| repeat (22.4) | 97aad3fa | `ACT-05-placement-repeat` 40/40 |
+| colour-prefix banner as page furniture (22.8) | edc2e2c2 | the three `fhir-sdhr` files |
+| partitions (22.6) | 2aab0970 | `ACT-09-placement-partition` 8/8, `ACT-09-partition-group` 19/19 (`g` newly passing) |
+| stall rule: trailing note blanks, partition title solid span | 4826d6db | corpus `HL7/cgm` flow |
+| stall rule: blank note line as one NBSP | 290e8961 | corpus `MII-PRO` body exact |
 
 Structure: each block reports its height, padded and true extents, entry, exit, open flag, `trail` and `rise` (the part of a tip label
 above the block's first element). New blocks: `ForkBlk`, `RepeatBlk`, `PartBlk`. New primitives: bar ends, bars, split lines, frame side
@@ -95,5 +95,5 @@ Each remaining file got a bounded look at the stored oracle output:
 
 ## Notes
 
-- The `LayoutFidelityTest` failures in the CLS-30 class cases are pre-existing on the base commit 12dec959 and unrelated.
-- Commit 48408e7f lacks the agent `Co-Authored-By` trailer. History is not rewritten to add it.
+- The `LayoutFidelityTest` failures in the CLS-30 class cases are pre-existing on the base commit 7aadfba2 and unrelated.
+- Commit 4826d6db lacks the agent `Co-Authored-By` trailer. History is not rewritten to add it.

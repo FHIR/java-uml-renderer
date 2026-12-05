@@ -14,5 +14,5 @@ Date: 2026-12-05. Owner answers to the questions at the end of the third M5 orch
 4. **Stale local snapshot jars removed.** `~/.m2/repository/org/hl7/fhir/uml/` was deleted on 2026-12-05. Agents
    do not run `./mvnw install`. It is not a documented command, and a `-pl` build without `-am` would pick up stale
    jars.
-5. **Process slips left in history.** Commit `48408e7f` lacks the agent `Co-Authored-By:` trailer, and `aeaf1019`
+5. **Process slips left in history.** Commit `4826d6db` lacks the agent `Co-Authored-By:` trailer, and `418298c9`
    has a garbled first bullet. History is not rewritten; this record notes them.

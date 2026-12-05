@@ -1,6 +1,6 @@
 # 1344 Rule-based T2: implementation of the ranked causes
 
-Date: 2026-12-03. Implementation session (no oracle). Inputs: the ranked list of [1343](1343-rule-based-t2-spec.md) (spec commit 7addf964), the stored official output, the probe
+Date: 2026-12-03. Implementation session (no oracle). Inputs: the ranked list of [1343](1343-rule-based-t2-spec.md) (spec commit 9dae1b9c), the stored official output, the probe
 cases `SEQ-24-divider-frame-left`, `SEQ-27-box-padding-gaps`, `TXT-09-list-levels`, `THM-03-activity-plain-margins`, `ACT-03-nested-if-lanes`, `ACT-03-elseif-lane-*`.
 
 ## Result

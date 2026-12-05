@@ -107,7 +107,7 @@ built-in run do not), and the difference lines. `test_merge_scorecards.py` (Pyth
 ## Validation
 
 All runs on the documented host (macOS 27.2.1 aarch64, Microsoft JDK 21.0.6+7-LTS, Maven 3.9.11 with a Java 17
-release target), on this branch (dev `809f314c` plus the four commits of this change). The corpus was the main
+release target), on this branch (dev `5dc0b0dd` plus the four commits of this change). The corpus was the main
 checkout's, read-only. `merge_scorecards.py` read its `official/` through a temporary symbolic link, removed
 afterwards.
 

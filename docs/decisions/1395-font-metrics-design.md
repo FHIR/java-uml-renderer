@@ -62,7 +62,7 @@ the effect of changed line wrapping. Unknown requested families use default sans
 match for particular fonts such as Roboto Condensed.
 
 In the width probe 17,528 labels exceeded 2 px absolute width error. A paired geometry and raster probe
-used the renderer and Batik comparator built from `d5a605c6`, the same stored oracle files, and the
+used the renderer and Batik comparator built from `ab3d64a5`, the same stored oracle files, and the
 same host. It took 12 single-image oracle-ok sources per family, ordered by SHA-256 of the corpus-relative
 source path. The oracle's `ACTIVITY`, `SEQUENCE` and `CLASS` image type labels determined the strata.
 Both modes ran through `UmlRenderer`, with a corpus-rooted resolver and the conformance fixed clock.

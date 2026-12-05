@@ -24,7 +24,7 @@ nominal values before compression, plus the items that are solid in each project
 
 Five new feature cases with stored official output, all images written for this round: `ACT-07-placement-fork` (71), `ACT-05-placement-repeat` (40),
 `ACT-15-placement-fonts` (13), `ACT-12-placement-notes-side` (7), `ACT-09-placement-partition` (8). Their `ours/` snapshots were rendered from the
-committed renderer (73c555bb), which refuses these constructs in the placement pass, so the snapshots show today's structured layout. They are the
+committed renderer (03e97e05), which refuses these constructs in the placement pass, so the snapshots show today's structured layout. They are the
 implementer's gate for this round: every image should pass T2 once the matching rule is in. The corpus files cited in 22.9 were also used.
 
 ## Prototype accuracy

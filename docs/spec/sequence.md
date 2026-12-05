@@ -1772,7 +1772,7 @@ under `teoz`.
 Spec session on the oracle (`plantuml` 1.2026.10, `!pragma layout smetana`, SANDBOX), no build run. After decision 1378
 the corpus has two sequence images that miss T2: `payload-comparison` (all lanes 438.734 px left of the stored output)
 and the sequence image of a mixed file under `medcomdk` (three divider labels 5 px off). Both were reproduced with a
-CLI jar built from `HEAD` (5cbf8a0e) with plain `javac`, reduced against the oracle with purpose-written probes, and
+CLI jar built from `HEAD` (f690969b) with plain `javac`, reduced against the oracle with purpose-written probes, and
 the resulting rules were checked by hand against the stored official SVG. The probes are stored as feature cases
 (24.8); every number below is from their official output unless it names a corpus file.
 
@@ -1922,7 +1922,7 @@ centres `521.535`: `443.165 + 156.74 / 2`, as stored. Ours draws `20 .. 1033.069
 | `SEQ-10-outgoing-bare` | `A -> :` against `A ->] :`, dashed, with the pragma, without a label | 24.5 |
 | `SEQ-24-divider-theme-plain` | dividers with and without `!theme plain`, ended by heads, a self label, a note, a frame, the divider label | 24.6 |
 
-Each case stores official output and an `ours/` snapshot from the CLI jar built from `HEAD` 5cbf8a0e (the jar
+Each case stores official output and an `ours/` snapshot from the CLI jar built from `HEAD` f690969b (the jar
 reproduced 63 existing snapshots byte for byte first, in `SEQ-10-incoming-label`, `SEQ-21-note-blank-lines`,
 `SEQ-24-dividers`, `SEQ-40-parallel-rows`, `THM-01-sequence` and `JSN-01-json`). Currently failing T2: 17 of the 21
 `SEQ-40` images (all but the four no-bound ones), `bare`, `bare-teoz`, `bare-dashed`, and the five divider images

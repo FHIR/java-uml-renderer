@@ -1,7 +1,7 @@
 # 1326 Round 2 review fixes: macro resource budgets, sequence `&` rows, tab stops, `scale 2/3`
 
 Date: 2026-12-03. Implementation session. Reviews: `scratch/m5/review/round2-codex.md` and `round2-opus.md` of
-`4a84aef..b232789`. Decisions touched: [1323](1323-sequence-round-7.md), [1324](1324-stdlib-implementation.md),
+`c4a9164..cb9cee9`. Decisions touched: [1323](1323-sequence-round-7.md), [1324](1324-stdlib-implementation.md),
 [1325](1325-same-rank-engine.md).
 
 Every claim was checked before it was fixed. The time and memory claims were taken from the reviewers' probes (24 s for 200

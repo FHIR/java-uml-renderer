@@ -1,6 +1,6 @@
 # Licence inventory
 
-Part of the [hand-over package](README.md). Base commit `809f314c695e84c4e0120feda4416da02e9840d6` (refreshed from `25412c56` by decision 1409; no
+Part of the [hand-over package](README.md). Base commit `5dc0b0dd79081a982572f50b536d2d4e7027a01a` (refreshed from `9d67f7c1` by decision 1409; no
 bundled work, licence or lock file changed between the two commits). The authoritative
 attribution file is [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) (packaged in the core jar as the entry
 META-INF/THIRD-PARTY-NOTICES.md); exact upstream commits and per-file hashes are in `tools/stdlib/lock/`. This page

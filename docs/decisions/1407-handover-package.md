@@ -1,8 +1,8 @@
 # 1407 Hand-over package for the owners' clean-room analysis
 
 Date 2026-12-05. Work package 7.5 of [plan.md](../plan.md) ("Support the owners' manual clean-room analysis: hand
-over the code with its spec and test-case traceability"), written from dev `25412c56` (the branch was created at
-`80c25562` and fast-forwarded to dev before any change, so the package describes the later commit). Documentation
+over the code with its spec and test-case traceability"), written from dev `9d67f7c1` (the branch was created at
+`cd9e47e7` and fast-forwarded to dev before any change, so the package describes the later commit). Documentation
 only: no code, spec, feature-grid Status, roadmap or AGENTS.md change.
 
 ## Scope

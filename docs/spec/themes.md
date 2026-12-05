@@ -181,7 +181,7 @@ that competes by position, such as a class font role, lets the family's value wi
 ## 10. Corpus status of the `!theme` files (2026-12-03, stored output and the probes below)
 
 Which files of the corpus use a theme and fail, and which part of the theme layer they need. "Ours" is the build at
-`ff63f8f`. Probes: `testdata/features/themes/THM-08..10`; every row was confirmed by reading the official SVG against ours.
+`c5d4acb`. Probes: `testdata/features/themes/THM-08..10`; every row was confirmed by reading the official SVG against ours.
 
 | File (`!theme plain` unless noted) | Family | Fails | Cause |
 |---|---|---|---|

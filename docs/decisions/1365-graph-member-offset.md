@@ -17,7 +17,7 @@ Graph T2 711 to **715** of 758: class and object 459 to 460 of 484, description 
 
 | Commit | Change | Gain |
 |---|---|---|
-| `f33baed1` | the attach-offset mechanism, its use for members and anchors, the rank-gap rule for an anchored cluster, unit tests, `ours/` snapshots of 156 blocks re-approved | the four files above |
+| `17822593` | the attach-offset mechanism, its use for members and anchors, the rank-gap rule for an anchored cluster, unit tests, `ours/` snapshots of 156 blocks re-approved | the four files above |
 
 ## The mechanism (step 1)
 

@@ -4,7 +4,7 @@ Date: 2026-12-04. Spec session (oracle `plantuml` 1.2026.10, `!pragma layout sme
 is in [width-fit.md](../spec/width-fit.md) sections 14 to 23. This record keeps the decisions, the evidence and what stays open after
 [decision 1384](1384-width-fit-rules-implementation.md), which implemented [1381](1381-width-fit-spec-probes.md) and left four files
 failing T1: `TEHIK-EE/ig-ee-allergy` `sample`, `hl7-eu/laboratory` `microbiology-workflow`, `hl7ch/ch-vacd` `concept-mappings` and
-`tewhatuora/fhir-sdhr` `fhir-sdhr-resource-model`, plus the class/description L1 revert (`a2269f9f`, `1fbab099`).
+`tewhatuora/fhir-sdhr` `fhir-sdhr-resource-model`, plus the class/description L1 revert (`800ff27b`, `20cb5fed`).
 
 ## Decisions
 
@@ -26,7 +26,7 @@ failing T1: `TEHIK-EE/ig-ee-allergy` `sample`, `hl7-eu/laboratory` `microbiology
    re-read STA-09 blocks; by hand it reproduces the complete stored rank orders of `ActorsAndTransactions` and `concept-mappings`. That
    closes 1381's open question 3 (label order inside a rank) and replaces the statement-order sentence of
    [state.md](../spec/state.md) section 6.3 (the O1 line citing STA-09/a–f). That file is left to its next edit to avoid conflicting
-   with parallel work. Ours uses statement order for state diagrams (`3eafe9d5`) and creation order per rank without the search for class
+   with parallel work. Ours uses statement order for state diagrams (`fa512b64`) and creation order per rank without the search for class
    and description diagrams. Both differ on STA-12 `a`, `c`, `d` and CMP-22 `b`, `c`, `e`, `h`.
 5. **L1 in class and description diagrams: keep the rule, add O3.** In both files the trial lost, the stored labels are on L1's rank. The
    `ActorsAndTransactions` loss comes from the rank order (`SA` last instead of second) and the sink's placement that follows (the stored
@@ -37,7 +37,7 @@ failing T1: `TEHIK-EE/ig-ee-allergy` `sample`, `hl7-eu/laboratory` `microbiology
    frames). No tried reading fits all of them; the remaining questions are listed in spec section 21.
 7. **Feature cases** `STA-11-ltr-note-gather-detour` (15 blocks), `STA-12-sibling-creation-order` (5), `CMP-22-initial-order` (10) and
    `CLS-31-frame-rank-probes` (8) are committed with stored official output (`tools/oracle/run <case>`, 38 images `ok`). Their `ours/`
-   snapshots come from a scratch `javac` build of `896bd5de`. Before use, that build reproduced the committed snapshots of STA-07, STA-09,
+   snapshots come from a scratch `javac` build of `84799349`. Before use, that build reproduced the committed snapshots of STA-07, STA-09,
    STA-10, CMP-21, CLS-19 and CLS-30 byte for byte. The implementer re-approves them with `./mvnw verify -Dconformance.approve` when rules land.
 
 ## Evidence per file
@@ -54,7 +54,7 @@ failing T1: `TEHIK-EE/ig-ee-allergy` `sample`, `hl7-eu/laboratory` `microbiology
 | Step | Rule | Effort | Verify on | Expected |
 |---:|---|---|---|---|
 | 1 | O3 initial order (state, class, description), with A1 | medium, ordering | STA-12, CMP-22, STA-09 `a`–`f`, LAY order probes | Broad: needs a full corpus run; likely moves T2 both ways |
-| 2 | L1 for class and description, on top of step 1 | small (re-apply `a2269f9f`) | CMP-21, CLS-30 `i`; corpus `ActorsAndTransactions`, `orders-model` | `ActorsAndTransactions` keeps T2 (prediction, not run) |
+| 2 | L1 for class and description, on top of step 1 | small (re-apply `800ff27b`) | CMP-21, CLS-30 `i`; corpus `ActorsAndTransactions`, `orders-model` | `ActorsAndTransactions` keeps T2 (prediction, not run) |
 | 3 | N1 note gathering, left to right | small, state notes | STA-11 `a`–`f`, STA-10 `l`–`n` | Prerequisite of step 4 |
 | 4 | D2 joint offset and S2 arms for the first-rank detour, with the note link as the routed edge | medium, D1 path | STA-11 `f`–`o`, STA-10 `l`, `m` | `microbiology-workflow` T1 (`X` about 1329.5) |
 | 5 | S2 as the router's general cubic fit | large, router | every graph probe; T3 | Path terms of `X` and T3 similarity; needed by `sample` |
@@ -76,7 +76,7 @@ failing T1: `TEHIK-EE/ig-ee-allergy` `sample`, `hl7-eu/laboratory` `microbiology
 
 No Maven run (the checkout is shared with the activity implementer), no Java written. Oracle runs: the four new cases (38 images) and about
 110 scratch probe blocks plus the four natural corpus renders, PlantUML 1.2026.10, macOS arm64, Java 21.0.6. Our output came from scratch
-`javac` builds of `5cbf8a0e` and then `896bd5de` (the later commits change only activity and furniture code; the new snapshots are
-identical under both), and of the reverted trial `a2269f9f`. The trial's T2 losses were reproduced with the repository's comparator,
+`javac` builds of `f690969b` and then `84799349` (the later commits change only activity and furniture code; the new snapshots are
+identical under both), and of the reverted trial `800ff27b`. The trial's T2 losses were reproduced with the repository's comparator,
 compiled from `HEAD` into scratch, with `--no-raster` on the three affected corpus files. The detour and spline numbers come from a throwaway
 Python prototype in the session scratch directory. The corpus sources and stored official output were read only.

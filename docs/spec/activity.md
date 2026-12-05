@@ -1280,7 +1280,7 @@ need (22.9 rows 1 to 5, 9 and 12), and checks two assumptions of decision 1377. 
 y compression (20), translation and canvas. As in section 22, every rule gives the **nominal** values and says which items are **solid**. Where a statement
 of sections 9, 11, 12, 20 or 22 disagrees, this section wins.
 
-New probe cases (each image's `official/` output is stored; `ours/` holds today's rendering from the committed renderer, ac24d0f2):
+New probe cases (each image's `official/` output is stored; `ours/` holds today's rendering from the committed renderer, da65a113):
 
 | case | images | rules |
 |-|-|-|

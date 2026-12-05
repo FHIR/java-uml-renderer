@@ -12,18 +12,18 @@ structured layout as a whole. Swimlanes stay on the structured layout (`Activity
 
 | family | commit | gate |
 |-|-|-|
-| refresh of the round-3 probe snapshots (rendered before increment 2; no rule change) | b2d16da6 | - |
-| plain-theme title 5 higher over an unmoved body (1382 order 1) | e696985f | corpus `MII-PRO` title exact; `THM-03-activity/plain` title exact |
-| note lines indented beyond the common indentation (23.2) | 23994959 | `ACT-12-placement-notes-tall` 7/7 |
-| partition title and content modes, tab overhang (23.1) | aeaf1019 | `ACT-09-placement-partition-frame` 7/7 |
-| lane header band, labelled edges in the flow and between lanes, in-lane decisions (23.6, 23.7, 22.1) | c0682ac8 | `ACT-10-placement-edge-labels` 6/6; corpus `sf-activity` |
-| `label` and an `if` left open at `@enduml` (23.4) | b94167ad | `ACT-14-placement-label` 2/2 |
-| a one-action detached branch beside its decision (23.3) | 17bd39f4 | `ACT-11-placement-detach-beside` 8/9; corpus `davinci-epdx` both files |
-| `skinparam Padding` and centred text (23.5) | dfa49211 | `ACT-15-placement-padding` 5/5, `ACT-11-placement-detach-beside` 9/9 |
-| notice banner leading blanks as an x offset (23.7) | aca12ba2 | `ACT-08-placement-lanes/banner` |
-| lanes opened inside `split` branches (23.7) | 2984af85 | `ACT-08-placement-lanes` 5/5, `ACT-08-split-lanes-in-branches` 5/5; corpus `workflow-overview` |
-| straight-down branch ending closed (23.8) | a6872a03 | `ACT-03-placement-closed-down` 3/3 |
-| stall rule: `workflow-basic`'s trailing arrows and bare repeat | 896bd5de | corpus `workflow-basic` (T2 and T3) |
+| refresh of the round-3 probe snapshots (rendered before increment 2; no rule change) | d4ed7467 | - |
+| plain-theme title 5 higher over an unmoved body (1382 order 1) | a33091d4 | corpus `MII-PRO` title exact; `THM-03-activity/plain` title exact |
+| note lines indented beyond the common indentation (23.2) | 03c5863c | `ACT-12-placement-notes-tall` 7/7 |
+| partition title and content modes, tab overhang (23.1) | 418298c9 | `ACT-09-placement-partition-frame` 7/7 |
+| lane header band, labelled edges in the flow and between lanes, in-lane decisions (23.6, 23.7, 22.1) | 22474a2c | `ACT-10-placement-edge-labels` 6/6; corpus `sf-activity` |
+| `label` and an `if` left open at `@enduml` (23.4) | 5636ce41 | `ACT-14-placement-label` 2/2 |
+| a one-action detached branch beside its decision (23.3) | 3e19544e | `ACT-11-placement-detach-beside` 8/9; corpus `davinci-epdx` both files |
+| `skinparam Padding` and centred text (23.5) | abca5a49 | `ACT-15-placement-padding` 5/5, `ACT-11-placement-detach-beside` 9/9 |
+| notice banner leading blanks as an x offset (23.7) | e1660214 | `ACT-08-placement-lanes/banner` |
+| lanes opened inside `split` branches (23.7) | 0f9e4866 | `ACT-08-placement-lanes` 5/5, `ACT-08-split-lanes-in-branches` 5/5; corpus `workflow-overview` |
+| straight-down branch ending closed (23.8) | d6a15545 | `ACT-03-placement-closed-down` 3/3 |
+| stall rule: `workflow-basic`'s trailing arrows and bare repeat | 84799349 | corpus `workflow-basic` (T2 and T3) |
 | unit tests, floors, scorecard, this record | (this change) | full suite |
 
 ## Deviations from spec section 23
@@ -126,9 +126,9 @@ Both are marked in spec 23.10.
 ## Notes
 
 - `LayoutFidelityTest` reports 9 new violations, all in the class probe case `CLS-31-frame-rank-probes`, which a concurrent width-fit session
-  added (a7d8d394, decision 1387). This increment does not touch class layout.
+  added (d79d0cda, decision 1387). This increment does not touch class layout.
 
-- Commit aeaf1019's first bullet contains an editing slip ("... no: when tw + 5 > TL + TR"); the rule is the second half. History is not
+- Commit 418298c9's first bullet contains an editing slip ("... no: when tw + 5 > TL + TR"); the rule is the second half. History is not
   rewritten.
 - One `./mvnw install -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.cli -DskipTests` was run during the session to refresh the local repository for
   a scoped conformance run. It is not an `AGENTS.md` command; it wrote only to `~/.m2`.

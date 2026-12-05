@@ -1,7 +1,7 @@
 # 1337 Round 3 review fixes: bounded tie pass, metered includes, kind list, small slips
 
 Date: 2026-12-03. Implementation session. Reviews: `scratch/m5/review/round3-opus.md` and `round3-codex.md` of
-`b232789..f4251786`. Decisions touched: [1325](1325-same-rank-engine.md), [1326](1326-round-2-review-fixes.md),
+`cb9cee9..602d33a5`. Decisions touched: [1325](1325-same-rank-engine.md), [1326](1326-round-2-review-fixes.md),
 [1332](1332-error-parity-implementation.md), [1334](1334-note-placement-implementation.md),
 [1336](1336-start-kind-provenance.md).
 

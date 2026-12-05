@@ -1,6 +1,6 @@
 # 1393 Compare canvas size and colour in T3
 
-Date 2026-12-05. Implemented from `d5a605c6` using the stored official SVGs. Implements
+Date 2026-12-05. Implemented from `ab3d64a5` using the stored official SVGs. Implements
 [owner decision 1392 §2](1392-owner-answers-after-m5-round-3.md) and resolves the appearance
 probes in [1391](1391-final-review-fixes-t3.md).
 
@@ -41,7 +41,7 @@ and explicit raster errors. The existing same-host ratchet and human release rev
 
 ## Corpus
 
-The original corpus run at `d5a605c6` reproduced every committed tier and T3 image score
+The original corpus run at `ab3d64a5` reproduced every committed tier and T3 image score
 and error on the documented host. Both metrics use macOS 27.2.1 aarch64, Microsoft JDK
 21.0.6+7-LTS, Batik 1.19 and Java font fingerprint
 `52986d89-ec2f-3df5-b6ca-ff160145c691`. The per-SVG raster budget is 10 seconds.
@@ -102,7 +102,7 @@ Maven 3.9.11 built for Java 17 on the recorded raster host. The final
 5 CLI and 98 conformance tests and two skips in total. The read-only merge passed
 the union, coverage and ratchet checks. Plain `./mvnw verify` passed in 1m48s with
 the same test totals and 17 core, zero CLI and 12 conformance skips. Conformance
-had 93 tests at `d5a605c6`, seven above the count in AGENTS.md before these five
+had 93 tests at `ab3d64a5`, seven above the count in AGENTS.md before these five
 new tests. The Python merge-tool suite passed all 51 tests. Local logs and the
 score analysis are in `target/t3-1393/`.
 

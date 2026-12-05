@@ -1,6 +1,6 @@
 # Traceability 3: Text and Creole
 
-Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §3](../../../docs/features.md). Base commit `809f314c695e`.
+Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §3](../../../docs/features.md). Base commit `5dc0b0dd7908`.
 
 Main code of this area (entry points; every row below names its specific locations):
 

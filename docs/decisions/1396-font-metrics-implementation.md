@@ -1,7 +1,7 @@
 # 1396 Implement opt-in built-in font metrics
 
 Date 2026-12-05. Implements packages 1 and 2 of [decision 1395](1395-font-metrics-design.md) and the corpus
-report mode of its package 3, from `f4a7639d`, following [the specification](../spec/font-metrics.md). Its section 7
+report mode of its package 3, from `39f0fc2f`, following [the specification](../spec/font-metrics.md). Its section 7
 records the clarifications made while implementing. The cross-host SVG digest comparison that closes the WP-7.4 gate is
 separate work.
 

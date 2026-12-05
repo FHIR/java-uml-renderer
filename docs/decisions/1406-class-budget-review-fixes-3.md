@@ -75,8 +75,8 @@ two thirds class and one third object. Half were grown statement by statement so
 `A`, `b.A`, `.A`, `A.`, `a..b`, `""`, `Aa`/`BB` (equal `String` hashes), `AaBB`, `::` ports and dotted paths. The inputs also
 used `set separator none`/`::`/`.` mid-diagram, packages and namespaces (nested, reopened, quoted), aliases, notes and links.
 Outcomes: class 87,903 CLASS, 31,878 ERROR, 13,553 NOT_CLASS; object 42,687 OBJECT, 17,543 ERROR, 6,436 NOT_OBJECT. The
-outcome, model and issues of every run were compared with the pre-1394 scans (`442171ae^`) and with the parsers before this
-change (`HEAD` at `2b6f9c37`). **0 differences against either.**
+outcome, model and issues of every run were compared with the pre-1394 scans (`1234547a^`) and with the parsers before this
+change (`HEAD` at `451f6904`). **0 differences against either.**
 
 Planted bugs, 40,000 runs each:
 - `joined` dropping the empty-group rule: 248 differences.

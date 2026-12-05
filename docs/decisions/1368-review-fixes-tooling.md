@@ -1,7 +1,7 @@
 # 1368 Review fixes in the conformance tooling, the review lists and the records (two-model review, scope B)
 
 Date: 2026-12-04. Implementation and documentation session (stored official output, decisions and specs only; the oracle was not
-run). Inputs: the combined findings of two independent reviews (Opus 5.5 and Sol 6.2) of `git diff d330fa05..HEAD` without the core
+run). Inputs: the combined findings of two independent reviews (Opus 5.5 and Sol 6.2) of `git diff 44a581c4..HEAD` without the core
 library's main code (scope B: the comparator, the suites, `tools/corpus`, `tools/review`, `tools/stdlib`, the baseline and the
 records); decisions [1348](1348-owner-answers-after-m5.md), [1353](1353-comparator-t0-exceptions.md),
 [1355](1355-material-implementation.md), [1358](1358-graph-t1-residue-and-i10.md), [1366](1366-exceptions-and-review-samples.md),

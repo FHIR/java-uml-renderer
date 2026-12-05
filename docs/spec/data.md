@@ -92,7 +92,7 @@ canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r).
 
 ## 9. The one failing corpus file: where a box sits inside a flat range (decision 1386)
 
-Spec session 2026-12-04 (same oracle and settings as above; our output from a CLI jar built from `HEAD` 5cbf8a0e).
+Spec session 2026-12-04 (same oracle and settings as above; our output from a CLI jar built from `HEAD` f690969b).
 The T2 comparator for data diagrams is the rule-based one: it matches text items between the two SVGs (box rectangles
 and links carry no text and are not matched), and fails on an item more than 2 px off after scaling, a pairwise order
 flip of matched items on either axis, or a canvas more than 2 % off.

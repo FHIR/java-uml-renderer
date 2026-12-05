@@ -19,12 +19,12 @@ Feature cases: the preproc suite is now T0 55, T1 50, T2 55 of 55 (T1 fails only
 
 | Commit | Rule | Gain |
 |---|---|---|
-| `f1543705` | **10** ArchiMate arrow words: `~` dotted body, `@` filled disc end, `>>` small triangle, `\\` one-sided half arrow (not "no decoration"), a single `\` stays a syntax error | `PRE-11-archimate-arrow-words` (26 `ours/`), `PRE-11-archimate-relations` |
-| `5cae14f1` | **9** a bare element line is an actor (`tryBareElement`); `Foo-Bar #fff` and `foo.bar #fff` are class-diagram links, not actors (spec correction) | `PRE-07-bare-element-lines`, `PRE-07-variables` |
-| `ee6891b0` | **8** function-like `!define N()` / `!definelong N` called only as `N()`, `!define N text` only by bare name | `PRE-06-define` (line 12), `PRE-06-definelong-call-forms` |
-| `8146d90b` | **7** `scale abc` / `scale 0` / bare `scale` error at the statement line in class and object blocks too; `scale -3` is the link `scale - 3` (state, activity, mindmap fail one statement later) | `COM-14-scale-statement-errors` 47 of 49 blocks |
-| `721a08cd` | **5** plain-theme stick figures: no margin, padding 0.5; participant slot margin 10 / 5 | `THM-12-plain-actor-heads` all 15 images T1 and T2 |
-| `a5838612` | **6** natural width and height of the scale fit by the oracle's terms; unrounded furniture offset; state canvas +5 by drawn direction | `2023genderharmony` T1 |
+| `730e5f57` | **10** ArchiMate arrow words: `~` dotted body, `@` filled disc end, `>>` small triangle, `\\` one-sided half arrow (not "no decoration"), a single `\` stays a syntax error | `PRE-11-archimate-arrow-words` (26 `ours/`), `PRE-11-archimate-relations` |
+| `07274c50` | **9** a bare element line is an actor (`tryBareElement`); `Foo-Bar #fff` and `foo.bar #fff` are class-diagram links, not actors (spec correction) | `PRE-07-bare-element-lines`, `PRE-07-variables` |
+| `166fd4ac` | **8** function-like `!define N()` / `!definelong N` called only as `N()`, `!define N text` only by bare name | `PRE-06-define` (line 12), `PRE-06-definelong-call-forms` |
+| `518ebbd7` | **7** `scale abc` / `scale 0` / bare `scale` error at the statement line in class and object blocks too; `scale -3` is the link `scale - 3` (state, activity, mindmap fail one statement later) | `COM-14-scale-statement-errors` 47 of 49 blocks |
+| `c7a9c0d6` | **5** plain-theme stick figures: no margin, padding 0.5; participant slot margin 10 / 5 | `THM-12-plain-actor-heads` all 15 images T1 and T2 |
+| `9f860679` | **6** natural width and height of the scale fit by the oracle's terms; unrounded furniture offset; state canvas +5 by drawn direction | `2023genderharmony` T1 |
 
 ## What each rule changed
 

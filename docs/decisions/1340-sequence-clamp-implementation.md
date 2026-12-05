@@ -30,12 +30,12 @@ tier, and the ratchet passes without `--force`.
 
 ## Process notes
 
-- Commit `c3eae692` ("Round a titled sequence canvas height ...") also carried the earlier framed-note change in
+- Commit `20daa4dc` ("Round a titled sequence canvas height ...") also carried the earlier framed-note change in
   `SequenceLayout`; it was committed together by accident, not a separate decision.
 - `-Dconformance.approve=false` still approves (the property is tested for presence); only intended folders were
   committed: the 23 SEQ-19 probe folders, SEQ-27-box f, PRE-01, TXT-13 (two) and THM-01-sequence.
 - Failures seen in the last `./mvnw verify` that this work did not touch: the `CLS-17`, `CLS-19`, `CLS-21`, `CLS-24`,
-  `CLS-28`, `CMP-09`, `CMP-10` and `CMP-16` probes added by `ee512b8e` (no `ours/` yet; class and description cases), and
+  `CLS-28`, `CMP-09`, `CMP-10` and `CMP-16` probes added by `cf447ce5` (no `ours/` yet; class and description cases), and
   `ERR-05-autonumber-only` (first error line 2 against -1; not investigated, not a sequence layout path). They make
   `./mvnw verify` fail in `org.hl7.fhir.uml.core` and the conformance suites until those cases are implemented, so the
   corpus run used `-Dmaven.test.failure.ignore=true` (tests still run; it is not a skip flag).

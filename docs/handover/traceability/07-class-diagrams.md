@@ -1,6 +1,6 @@
 # Traceability 7: Class diagrams — 372 files, 74 repos (M3)
 
-Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §7](../../../docs/features.md). Base commit `809f314c695e`.
+Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §7](../../../docs/features.md). Base commit `5dc0b0dd7908`.
 
 Main code of this area (entry points; every row below names its specific locations):
 

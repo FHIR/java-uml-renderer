@@ -1,7 +1,7 @@
 # Code map
 
-Part of the [hand-over package](README.md). Base commit `809f314c695e84c4e0120feda4416da02e9840d6` (refreshed from
-`25412c56` by decision 1409). Sizes are lines of Java including the 22-line licence header of every file, at the base
+Part of the [hand-over package](README.md). Base commit `5dc0b0dd79081a982572f50b536d2d4e7027a01a` (refreshed from
+`9d67f7c1` by decision 1409). Sizes are lines of Java including the 22-line licence header of every file, at the base
 commit; they will drift.
 
 ## Modules

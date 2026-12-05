@@ -1,7 +1,7 @@
 # 1401 User documentation
 
 Date 2026-12-05. Work package 7.6 of [plan.md](../plan.md) ("supported syntax, known differences, how to report a
-diagram that renders wrongly"), written from dev `67a67644`.
+diagram that renders wrongly"), written from dev `d3006aa0`.
 
 ## Scope
 
@@ -33,10 +33,10 @@ Every page ends with an Evidence footer naming the feature IDs, spec sections an
 - Decision records, in particular 1300, 1348, 1349 and 1355 (bundled libraries), 1371, 1391 to 1393, 1398 and 1399
   (T3), 1394 (layout budget), 1395 and 1396 (built-in font metrics), and the D15 stall records 1381, 1385, 1386 and
   1389.
-- `testdata/corpus/baseline/scorecard.json` and `exceptions.md` at `67a67644` for every corpus number.
+- `testdata/corpus/baseline/scorecard.json` and `exceptions.md` at `d3006aa0` for every corpus number.
 - The public API and CLI sources (`org.hl7.fhir.uml`, `org.hl7.fhir.uml.cli`) for names, defaults, messages and exit
   codes.
-- Observed behaviour of this renderer: the core and CLI jars built from `67a67644`
+- Observed behaviour of this renderer: the core and CLI jars built from `d3006aa0`
   (`./mvnw -q -DskipTests -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.cli -am package`; no `install`), run on probe
   sources kept outside the repository.
 
@@ -69,7 +69,7 @@ Where the guide states what PlantUML does, it repeats what the specs and the sto
 ## Not verified
 
 - Cross-host output. The pages state that byte identity of built-in metrics across operating systems is pending
-  decision 1397, which is not in the repository at `67a67644`; `cross-platform-and-fonts.md` links
+  decision 1397, which is not in the repository at `d3006aa0`; `cross-platform-and-fonts.md` links
   `1397-cross-platform-readiness.md` on purpose so the link resolves once that record lands.
 - PlantUML's behaviour where no spec records it, for example `newpage` outside sequence diagrams (an error here).
 - T3 figures are host-specific (macOS arm64, JDK 21, Batik 1.19) and are quoted, not re-measured.

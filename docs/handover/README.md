@@ -20,8 +20,8 @@ traceability of every feature to a spec and a test case. This package gathers th
 
 | | |
 |-|-|
-| Repository commit | `809f314c695e84c4e0120feda4416da02e9840d6` (branch `dev`, 2026-12-05, "Merge the cross-platform readiness port (decision 1397)") |
-| Written | 2026-12-05, from `25412c5654d12558566eb0f136aed51cec7c33ff`; refreshed the same day to the commit above (decision 1409) |
+| Repository commit | `5dc0b0dd79081a982572f50b536d2d4e7027a01a` (branch `dev`, 2026-12-05, "Merge the cross-platform readiness port (decision 1397)") |
+| Written | 2026-12-05, from `9d67f7c1809199559d99ee7f0446fac0dc20363b`; refreshed the same day to the commit above (decision 1409) |
 | Must be refreshed | before the owners start, and again after any change to `org.hl7.fhir.uml.*`, `docs/spec/`, `docs/decisions/`, `testdata/features/`, `THIRD-PARTY-NOTICES.md` or `tools/stdlib/` (see [Keeping the package current](#keeping-the-package-current)) |
 
 Everything that was in flight when the package was first written is merged at this commit and described here:

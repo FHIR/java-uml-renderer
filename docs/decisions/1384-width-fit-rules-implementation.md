@@ -1,21 +1,21 @@
 # 1384 Implement width-fit rank and extent rules
 
 Date: 2026-12-04. Implementation from [decision 1381](1381-width-fit-spec-probes.md), [width-fit.md](../spec/width-fit.md),
-the stored feature and corpus SVGs, and the repository's layout engine. The width-fit branch starts at `12dec959`
+the stored feature and corpus SVGs, and the repository's layout engine. The width-fit branch starts at `7aadfba2`
 and includes the `gfe_coordination` routing change from [1379](1379-width-fit-layout-fixes.md).
 
 ## Rules and commits
 
 | Rule | Commit | Result |
 |-|-|-|
-| W1 | `7097ac28` | Hidden empty descriptions use a 10-unit inset sum and a height of at least 40. The multiline name is centred as a block and left-aligned inside it. STA-01/p and STA-10/a,b measure the new boxes. |
-| G1 | `59cfacd2` | State, description and class gaps use the even-rounded separation and the widest label slot, with a one-unit slot for an empty gap. STA-10/g–i match the recorded canvases. The broad trial also changed object and legacy activity diagrams; the object `IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-inter.plantuml` dropped T3. Those two unprobed families keep the original gap. |
-| F1 | `148f3c7e` | The left-to-right bar begins its 16-unit rank slot and is centred across its fan. Edges clip to the 8-unit strip. STA-10/c,d match the bar positions and rank starts. In c the upstream node still aligns with the first branch. |
-| S1 | `3f8555fd` | In a separately laid-out single-region top-to-bottom composite, the loop label starts 20 units after the rounded state slot. When the frame is bounded by the label, it leaves 17 units to its right. STA-09/m has label x 180 and a frame right of 231.29. |
-| O2 | `eb7b0f3d` | Reverse member order in ranked state composites, respecting the flat-link unit. Equal descending links from an external start group its child targets on one row. The row centres over its following nested composite when it fits. STA-09/g–i put `unk` before `mid, err`; j puts it after them. |
-| L1 | `a2269f9f`, reverted by `1fbab099`; state rule `2604e84e` | The midpoint in the doubled state rank grid can share an ordinary state or a detached composite's rank. STA-09/n places the second label at baseline 376.157, official 376.068. The shared class/description trial dropped T2 in two files and was reverted. |
-| O1 | `3eafe9d5` | A top-level state layout seeds order with a depth-first traversal. Statement order breaks ties with composite targets visited first. Flat units and crossing reduction remain in the engine. The order in STA-09/a–f follows the stored probes. |
-| D1 | `d0ea6d78` | The horizontal minimum is evaluated on each cubic, including eligible hidden detours around notes in left-to-right state diagrams. A top note can sit immediately before its target in a flat chain. The drawing is translated until the left extremum is at x 6, and the right margin uses `max(15 − s, 5)` when a shift of `s` is needed. STA-10/l,m share a shift of 17.69 units against 21.898 official. STA-10/n is unshifted. |
+| W1 | `dd8a2496` | Hidden empty descriptions use a 10-unit inset sum and a height of at least 40. The multiline name is centred as a block and left-aligned inside it. STA-01/p and STA-10/a,b measure the new boxes. |
+| G1 | `ef665591` | State, description and class gaps use the even-rounded separation and the widest label slot, with a one-unit slot for an empty gap. STA-10/g–i match the recorded canvases. The broad trial also changed object and legacy activity diagrams; the object `IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-inter.plantuml` dropped T3. Those two unprobed families keep the original gap. |
+| F1 | `3f4ae353` | The left-to-right bar begins its 16-unit rank slot and is centred across its fan. Edges clip to the 8-unit strip. STA-10/c,d match the bar positions and rank starts. In c the upstream node still aligns with the first branch. |
+| S1 | `e387b160` | In a separately laid-out single-region top-to-bottom composite, the loop label starts 20 units after the rounded state slot. When the frame is bounded by the label, it leaves 17 units to its right. STA-09/m has label x 180 and a frame right of 231.29. |
+| O2 | `03924d57` | Reverse member order in ranked state composites, respecting the flat-link unit. Equal descending links from an external start group its child targets on one row. The row centres over its following nested composite when it fits. STA-09/g–i put `unk` before `mid, err`; j puts it after them. |
+| L1 | `800ff27b`, reverted by `20cb5fed`; state rule `d2bd76de` | The midpoint in the doubled state rank grid can share an ordinary state or a detached composite's rank. STA-09/n places the second label at baseline 376.157, official 376.068. The shared class/description trial dropped T2 in two files and was reverted. |
+| O1 | `fa512b64` | A top-level state layout seeds order with a depth-first traversal. Statement order breaks ties with composite targets visited first. Flat units and crossing reduction remain in the engine. The order in STA-09/a–f follows the stored probes. |
+| D1 | `c8f2f5b1` | The horizontal minimum is evaluated on each cubic, including eligible hidden detours around notes in left-to-right state diagrams. A top note can sit immediately before its target in a flat chain. The drawing is translated until the left extremum is at x 6, and the right margin uses `max(15 − s, 5)` when a shift of `s` is needed. STA-10/l,m share a shift of 17.69 units against 21.898 official. STA-10/n is unshifted. |
 
 For L1, `IHE/ITI.RESTfulATNA/input/images-source/ActorsAndTransactions.plantuml` lost the apparent same rank
 of `ARRARF` and `ARR` on the inferred left-to-right axis. `nw-gmsa/nw-gmsa.github.com/input/images-source/orders-model.plantuml`
@@ -24,7 +24,7 @@ direction hint. The state-only retry preserved their passes. The comparator, tol
 
 ## Corpus and targets
 
-Compared with a fresh run at `12dec959` on the same stored corpus.
+Compared with a fresh run at `7aadfba2` on the same stored corpus.
 
 | Measure | Before | After |
 |-|-:|-:|
@@ -73,9 +73,9 @@ The only file and image tier changes are these.
 ## Validation
 
 The final `UML_CORPUS_DIR=… ./mvnw verify` completed on macOS arm64 with JDK 21.0.6 (target 17),
-Maven 3.9.11 and Python 3.14.3. It used the code and snapshots committed in `d0ea6d78`. Core and CLI
+Maven 3.9.11 and Python 3.14.3. It used the code and snapshots committed in `c8f2f5b1`. Core and CLI
 verification passed. Every scored corpus suite ran and read-only `python3 tools/corpus/merge_scorecards.py`
-passed. The overall Maven run reports the same `LayoutFidelityTest` failure as `12dec959`: two I2 violations
+passed. The overall Maven run reports the same `LayoutFidelityTest` failure as `7aadfba2`: two I2 violations
 and one I1 violation in CLS-30/b,g. The optional standalone corpus layout sweep retains its existing skip.
 An earlier run hit Batik worker exhaustion after timeouts on unchanged official SVGs; the fresh full
 run recovered the measured corpus coverage. No oracle run, reference source inspection, or baseline
