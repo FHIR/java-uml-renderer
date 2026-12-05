@@ -659,7 +659,7 @@ final class StateScene {
 
   /** One region of a container laid out on its own. */
   private record Region(LayoutResult lr, double minX, double minY, double maxX, double maxY,
-      List<Integer> transitions, List<State> members) {
+      Map<Integer, EdgeRoute> routes, List<State> members) {
     double width() {
       return Math.max(0, maxX - minX);
     }
@@ -789,12 +789,17 @@ final class StateScene {
       noteIdx.add(i);
     }
     List<Integer> trs = new ArrayList<>();
+    Set<Integer> linkNoteTransitions = new HashSet<>();
     for (int i = 0; i < transitions.size(); i++) {
       Transition t = transitions.get(i);
       if (!ids.contains(t.from()) || !ids.contains(t.to())) {
         continue;
       }
-      gb.edge(edge(i, t, "s:" + t.from(), "s:" + t.to(), linkNote(i)));
+      NoteBox linkNote = linkNote(i);
+      gb.edge(edge(i, t, "s:" + t.from(), "s:" + t.to(), linkNote));
+      if (linkNote != null) {
+        linkNoteTransitions.add(i);
+      }
       trs.add(i);
     }
     for (int i : noteIdx) {
@@ -809,8 +814,15 @@ final class StateScene {
     if (lr.degraded()) {
       problems.add("the layout time budget ran out; a simpler layout was used");
     }
+    Map<Integer, EdgeRoute> routes = new LinkedHashMap<>();
+    for (int ti : trs) {
+      EdgeRoute route = lr.edges().get("t" + ti);
+      if (route != null && !route.hidden()) {
+        routes.put(ti, route);
+      }
+    }
     if (container.isEmpty()) {
-      return new Region(lr, 0, 0, lr.width(), lr.height(), trs, members);
+      return new Region(lr, 0, 0, lr.width(), lr.height(), routes, members);
     }
     double minX = Double.MAX_VALUE;
     double minY = Double.MAX_VALUE;
@@ -824,24 +836,42 @@ final class StateScene {
       maxX = Math.max(maxX, b.right());
       maxY = Math.max(maxY, b.bottom());
     }
-    for (EdgeRoute r : lr.edges().values()) {
+    boolean alignLoopLabels = !ltr && byId.get(container).dividers().isEmpty();
+    Map<String, Integer> loopCounts = new HashMap<>();
+    for (Map.Entry<Integer, EdgeRoute> entry : routes.entrySet()) {
+      EdgeRoute r = entry.getValue();
+      Transition t = transitions.get(entry.getKey());
+      Box label = r.label();
+      Box node = alignLoopLabels && t.from().equals(t.to()) ? lr.nodes().get("s:" + t.from()) : null;
+      boolean slotLabel = false;
+      if (node != null) {
+        int loop = loopCounts.merge(t.from(), 1, Integer::sum) - 1;
+        if (label != null && !linkNoteTransitions.contains(entry.getKey())) {
+          double x = node.x() + Math.rint(node.width()) + 20 + 8 * loop;
+          label = new Box(x, label.y(), label.width(), label.height());
+          entry.setValue(new EdgeRoute(r.id(), false, r.path(), r.tailPoint(), r.headPoint(), label,
+              r.tailLabel(), r.headLabel()));
+          slotLabel = true;
+        }
+      }
       for (Coord c : r.path()) {
         minX = Math.min(minX, c.x());
         maxX = Math.max(maxX, c.x());
         minY = Math.min(minY, c.y());
         maxY = Math.max(maxY, c.y());
       }
-      if (r.label() != null) {
-        minX = Math.min(minX, r.label().x());
-        maxX = Math.max(maxX, r.label().right());
-        minY = Math.min(minY, r.label().y());
-        maxY = Math.max(maxY, r.label().bottom());
+      if (label != null) {
+        minX = Math.min(minX, label.x());
+        // The frame adds 19 to its rightmost content. A loop label requires 17 of that padding.
+        maxX = Math.max(maxX, label.right() - (slotLabel ? 2 : 0));
+        minY = Math.min(minY, label.y());
+        maxY = Math.max(maxY, label.bottom());
       }
     }
     if (minX == Double.MAX_VALUE) {
-      return new Region(lr, 0, 0, 0, 0, trs, members);
+      return new Region(lr, 0, 0, 0, 0, routes, members);
     }
-    return new Region(lr, minX, minY, maxX, maxY, trs, members);
+    return new Region(lr, minX, minY, maxX, maxY, routes, members);
   }
 
   private String noteOwner(StateNote sn) {
@@ -935,9 +965,10 @@ final class StateScene {
           items.add(noteItem(idx, b, r.lr, ax, ay));
         }
       }
-      for (int ti : r.transitions) {
-        EdgeRoute route = r.lr.edges().get("t" + ti);
-        if (route == null || route.hidden() || route.path().isEmpty()) {
+      for (Map.Entry<Integer, EdgeRoute> entry : r.routes.entrySet()) {
+        int ti = entry.getKey();
+        EdgeRoute route = entry.getValue();
+        if (route.path().isEmpty()) {
           continue;
         }
         links.add(new Item(0, num.get("t:" + ti), List.of(link(ti, transitions.get(ti), shift(route, ax, ay),

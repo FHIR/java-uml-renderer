@@ -85,6 +85,13 @@ class StateRendererTest {
   }
 
   @Test
+  void compositeSelfLoopLabelStartsTwentyUnitsAfterTheRoundedSlot() {
+    String s = svg("state Box {", "state \"A wider inner state\" as w", "[*] --> w", "w --> w : again", "}");
+    assertTrue(s.contains("<text x=\"180\""), s);
+    assertTrue(s.contains("width=\"248px\""), s);
+  }
+
+  @Test
   void forkAndJoinAreDrawnWithoutAGroup() {
     String s = svg("state f <<fork>>", "state A", "f --> A");
     assertFalse(s.contains("data-qualified-name=\"f\""), s);
