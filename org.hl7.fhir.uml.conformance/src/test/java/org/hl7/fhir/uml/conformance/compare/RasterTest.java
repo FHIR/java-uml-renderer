@@ -258,6 +258,65 @@ class RasterTest {
   }
 
   @Test
+  void aSharedFrameCannotHideRecolouredCssBackgrounds() throws Exception {
+    String frame = frame("#180000");
+    BufferedImage a = render(100, "style='background: #000000'", frame);
+    BufferedImage b = render(100, "style='background: #300000'", frame);
+    assertEquals(207.0 / 255, Raster.similarity(a, b).similarity());
+    assertEquals(207.0 / 255, Raster.similarity(b, a).similarity());
+  }
+
+  @Test
+  void aSharedFramePreservesTheResolvedCanvasComparison() throws Exception {
+    String frame = frame("white");
+    BufferedImage white = render(100, "style='background: white'", frame);
+    BufferedImage grey = render(100, "style='background: #f6f6f6'", frame);
+    assertEquals(246.0 / 255, Raster.similarity(white, grey).similarity());
+
+    frame = frame("black");
+    white = render(100, "style='background: white'", frame);
+    grey = render(100, "style='background: #f6f6f6'", frame);
+    assertEquals(246.0 / 255, Raster.similarity(white, grey).similarity());
+    grey = render(100, "style='background: #c0c0c0'", frame);
+    assertEquals(192.0 / 255, Raster.similarity(white, grey).similarity());
+  }
+
+  @Test
+  void aSharedFrameDoesNotCollapseAScoreForOneDifferingPixel() throws Exception {
+    String drawing = "<rect x='1' y='1' width='98' height='98' fill='#eeeeee'/>" + frame("white");
+    BufferedImage a = render(100, "style='background: #f8f8f8'", drawing);
+    BufferedImage b = render(100, "style='background: #f1f8f8'", drawing
+        + "<rect x='20' y='20' width='1' height='1' fill='#eaeaea'/>");
+    assertEquals(248.0 / 255, Raster.similarity(a, b).similarity());
+    assertEquals(248.0 / 255, Raster.similarity(b, a).similarity());
+  }
+
+  @Test
+  void aNoisyBorderWithoutASharedMajorityKeepsIndependentBackgrounds() throws Exception {
+    String ink = INK.formatted("white");
+    String fill = "<rect width='100' height='100' fill='#202020'/>";
+    String split = """
+        <rect width='50' height='100' fill='#202020'/>
+        <rect x='50' width='50' height='100' fill='#202020'/>
+        """;
+    // The overpaint covers most of one border and leaves the two resolved backgrounds different.
+    var a = (Raster.Canvas) render(100, "", fill + ink);
+    var b = (Raster.Canvas) render(100, "", split + frame("red") + ink);
+    assertEquals(0xff202020, a.background);
+    assertEquals(0xffffffff, b.background);
+    Raster.Score score = Raster.similarity(a, b);
+    assertEquals(32.0 / 255, score.colourSimilarity());
+    assertEquals(198.0 / 5675, score.similarity(), 1e-12);
+    assertEquals(score.similarity(), Raster.similarity(b, a).similarity());
+  }
+
+  private static String frame(String colour) {
+    return """
+        <rect x='.5' y='.5' width='99' height='99' fill='none' stroke='%s'/>
+        """.formatted(colour);
+  }
+
+  @Test
   void exactInkBoundaryPassesWithDifferentPrecisionAndRecall() throws Exception {
     String shared = "<rect x='10' y='10' width='8' height='8'/>";
     BufferedImage official = render(100, "", shared
