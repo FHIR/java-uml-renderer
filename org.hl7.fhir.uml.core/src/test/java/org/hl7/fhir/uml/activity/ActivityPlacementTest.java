@@ -186,6 +186,13 @@ class ActivityPlacementTest {
   }
 
   @Test
+  void aBlankNoteLineIsOneNoBreakSpaceWithoutALength() {
+    // corpus MII-PRO-Terminologie-Entscheidungsbaum: the blank line between two parts of a note
+    String s = svg("start\n:A;\nnote right\n  first\n  \n  second\nend note\nstop");
+    assertTrue(Pattern.compile("<text (?![^>]*textLength)[^>]*>\u00A0</text>").matcher(s).find(), s);
+  }
+
+  @Test
   void aChainWithoutElseDrawsItsElseLineFourteenRightOfTheLastTip() {
     // ACT-03-elseif-lane-distance/chain-f: the axis is placed by the virtual column, the line drawn at tip + 14
     String s = svg("start\nif (C1?) then (a)\n  :A;\nelseif (C2?) then (b)\n  :B;\nendif\nstop");

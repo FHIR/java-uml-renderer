@@ -1096,7 +1096,14 @@ final class ActivityLayout {
 
   /** The laid-out text of a note (spec 22.1: note text {@code fn}, box {@code textW + 21} by {@code LH n + 10}). */
   TextLayout noteText(Node.Note note) {
-    return block(note.text(), noteLook.font(), Align.LEFT);
+    // a blank line of a note block is a line holding one no-break space, as in class and sequence notes (corpus
+    // medizininformatik-initiative MII-PRO-Terminologie-Entscheidungsbaum: one NBSP text, no textLength)
+    String text = note.text();
+    if (text.contains("\n")) {
+      text = java.util.Arrays.stream(text.split("\n", -1)).map(l -> l.isBlank() ? "\u00A0" : l)
+          .collect(java.util.stream.Collectors.joining("\n"));
+    }
+    return block(text, noteLook.font(), Align.LEFT);
   }
 
   /**
