@@ -151,6 +151,7 @@ public final class ClassParser {
       }
       return new ClassParseResult(ClassParseResult.Outcome.CLASS, Optional.of(d), List.of());
     } catch (Fail f) {
+      // Preserve every size-limit error for the caller, even before a class declaration or after a link-scale command.
       if (!f.limit && run.scaleLinkFirst && run.statements > 1 && (f.foreign || !run.classEvidence)
           && run.current != null) {
         // "scale -3" first made this a class diagram (the link scale - 3): the first statement that is not class
@@ -162,7 +163,6 @@ public final class ClassParser {
             List.of(run.current.report(Issue.Severity.ERROR, file, msg)));
       }
       if (!f.limit && (f.foreign || !run.classEvidence)) {
-        // A size limit can be reached while indexing a package before the first class declaration.
         return new ClassParseResult(ClassParseResult.Outcome.NOT_CLASS, Optional.empty(), List.of());
       }
       SourceLine at = f.at != null ? f.at : run.current;
