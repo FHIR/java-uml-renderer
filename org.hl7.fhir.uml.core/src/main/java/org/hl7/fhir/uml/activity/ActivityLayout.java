@@ -256,8 +256,9 @@ final class ActivityLayout {
   /** For a lane without an element on its own axis: branch column offset (x1000) to position relative to the axis. */
   private final Map<Integer, java.util.TreeMap<Long, Double>> laneColPos = new java.util.HashMap<>();
   /**
-   * The built-in text runs drawn in place of connector names, wider than the connector, each as {lane, left and right
-   * relative to the lane's axis}; only the built-in measurer draws them (decision 1405).
+   * The built-in connector names wider than the connector, drawn as bundled outlines or as text runs in their place,
+   * each as {lane, left and right relative to the lane's axis}; only the built-in measurer reserves them (decisions
+   * 1405, 1412).
    */
   private final List<double[]> laneFallbackLabels = new ArrayList<>();
   /** Per lane, extents relative to its axis that the lane must also hold, from an earlier pass; null on a first pass. */
@@ -617,11 +618,11 @@ final class ActivityLayout {
   }
 
   /**
-   * The layout again with wider lanes when a built-in text run drawn in place of a connector name left its lane, or
-   * null when every such run fits (decision 1405). The lane sizing places a branch's elements by the measured columns,
+   * The layout again with wider lanes when a built-in connector name (outline or text run) left its lane, or null when
+   * every such name fits (decisions 1405, 1412). The lane sizing places a branch's elements by the measured columns,
    * which do not always match where they are drawn (a {@code switch} case in another lane), so the runs are known only
-   * after drawing. Each relative extent stays the same in a second pass, which therefore holds every run; there is at
-   * most one. Only the built-in measurer draws such runs, so other measurers never get here.
+   * after drawing. Each relative extent stays the same in a second pass, which therefore holds every name; there is at
+   * most one. Only the built-in measurer reserves such names, so other measurers never get here.
    */
   private Result widenLanesForFallbackLabels(ActivityDiagram d, double offsetY, int n, double[] left, double[] width) {
     if (laneExtraExtents != null || laneFallbackLabels.isEmpty()) {
@@ -1306,12 +1307,13 @@ final class ActivityLayout {
   }
 
   /**
-   * Half the width a connector takes: its radius 10, or half the built-in centred text run that replaces a name the
-   * bundled outlines cannot draw when that is wider, so the label stays centred on the connector and inside the canvas
-   * (decision 1402). Always 10 with any other measurer.
+   * Half the width a connector takes: its radius 10, or half its built-in name when that is wider, whether drawn as the
+   * bundled outline or as the centred text run that replaces a name the outlines cannot draw, so the label stays
+   * centred on the connector and inside the canvas, its column, its lane and clear of its notes (decisions 1402,
+   * 1412). Always 10 with any other measurer.
    */
   private double connectorHalf(Node.Connector c) {
-    return Math.max(10, TextDrawing.centredGlyphTextWidth(c.name(), false, 14f, m) / 2);
+    return Math.max(10, TextDrawing.centredGlyphWidth(c.name(), false, 14f, m) / 2);
   }
 
   /** The start disc: radius 10, its top at {@code y}. */

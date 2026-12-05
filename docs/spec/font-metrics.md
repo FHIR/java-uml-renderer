@@ -1,6 +1,6 @@
 # Built-in font metrics (WP-7.4)
 
-Contract revision 3, 2026-12-05; section 7 records the implementation (decisions 1396, 1402 and 1405). [D7](../plan.md#12-open-decisions) and
+Contract revision 3, 2026-12-05; section 7 records the implementation (decisions 1396, 1402, 1405 and 1412). [D7](../plan.md#12-open-decisions) and
 [decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
 generation across hosts. The mode guarantees host-independent font measurement. Byte identity of the whole SVG is
 verified for the tested configurations only; section 7 lists them and the known limits (decision 1405).
@@ -220,12 +220,17 @@ clarifications of the text above.
 - **Outlines (section 4).** `furniture.TextDrawing.centredGlyph` is the only caller of `draw.GlyphOutline`. Outline
   coordinates are rounded to three decimals, as the JDK outline path does. The fallback text run uses the default
   family (no `font-family` attribute), the requested size and weight, and the built-in width as its `textLength`.
-  An activity connector whose name is drawn as that text run takes half the run's width on each side when it is wider
-  than the connector's radius 10, in its own size, its column and its notes' placement, so the label stays centred on
-  the connector and inside the canvas (decision 1402). Outlined names and every other measurer keep the radius 10.
+  An activity connector whose built-in name is wider than the connector's radius 10 takes half the name's width on
+  each side, in its own size, its column, its lane and its notes' placement, so the label stays centred on the
+  connector and inside the canvas. The width is the run's width for a name drawn as that text run (decision 1402),
+  and the glyph box the outline is centred on for a name drawn as a bundled outline (decision 1412): every outline
+  point lies inside it, up to the three-decimal rounding. Every other measurer keeps the radius 10.
   Swimlane sizing places a branch's elements by their measured columns, which do not always match where they are drawn
-  (a `switch` case in another lane). When such a run leaves its lane, the diagram is laid out once more with that lane
-  wide enough to hold it (decision 1405).
+  (a `switch` case in another lane). When such a name leaves its lane, the diagram is laid out once more with that lane
+  wide enough to hold it (decision 1405). A class spot letter is one code point centred in the spot circle (radius 11,
+  at least 4 inside the box) and reserves nothing more in either mode. In built-in mode 153 scalars are wider than the
+  circle at bold 17, 10 are wider than 30 and can cross the box's left border, and one, U+E000 (47.35), starts left of
+  the viewBox in a class at the canvas edge (decision 1412: a known limit, left to the class layout's owner).
 - **Platform drift (section 6).** The forked-JVM locale test reproduced one drift: legacy activity element IDs
   (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
   formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`

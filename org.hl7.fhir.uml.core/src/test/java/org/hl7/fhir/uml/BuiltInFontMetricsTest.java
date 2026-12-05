@@ -242,6 +242,97 @@ class BuiltInFontMetricsTest {
     }
   }
 
+  @Test
+  void activityConnectorOutlinesStayInsideTheCanvas() {
+    // decision 1412: a printable ASCII connector name drawn as a bundled outline wider than the connector used to get
+    // only the radius 10, so "Continue here" reached x = -22.863; every drawn coordinate now lies inside the viewBox
+    UmlRenderer renderer = UmlRenderer.builder().build();
+    String[] bodies = {"(Continue here)\nstop", "start\n(Continue here)\nstop", "start\n(Continue here)\nnote left: n\nstop",
+        "start\n(Continue here)\nnote right: n\nstop", "start\n(" + "W".repeat(64) + ")\n:abc;",
+        "start\n(WMWMWMWM)\n:x;", "start\nif (a) then\n(Continue here)\nelse\n:b;\nendif\nstop",
+        "|A|\nstart\n(Continue here)\n|B|\n:x;\nstop", "|A|\n:a;\n|B|\n(Continue here)\n|A|\n:c;",
+        "|A|\nswitch (s)\ncase (1)\n:x;\ncase (2)\n|B|\n(Continue here)\nendswitch",
+        "|A|\nstart\n(中文中文中文)\n|B|\n:x;\nstop"};
+    java.util.regex.Pattern view = java.util.regex.Pattern.compile("viewBox=\"0 0 ([0-9.]+) ([0-9.]+)\"");
+    java.util.regex.Pattern path = java.util.regex.Pattern.compile("<path d=\"([^\"]+)\" fill=\"([^\"]+)\"");
+    java.util.regex.Pattern text = java.util.regex.Pattern.compile("<text x=\"([-0-9.]+)\"[^>]* textLength=\"([0-9.]+)\"");
+    java.util.regex.Pattern disc = java.util.regex.Pattern.compile(
+        "<ellipse cx=\"([-0-9.]+)\" cy=\"[-0-9.]+\" rx=\"10\" ry=\"10\" fill=\"#F1F1F1\"");
+    java.util.regex.Pattern border = java.util.regex.Pattern.compile(
+        "<line x1=\"([0-9.]+)\" y1=\"[0-9.]+\" x2=\"\\1\" y2=\"[0-9.]+\" style=\"stroke:#000;stroke-width:1.5;\"/>");
+    for (String body : bodies) {
+      RenderResult r = renderer.render(RenderRequest.of("@startuml\n" + body + "\n@enduml\n").builtInFontMetrics(true));
+      assertEquals(1, r.images().size(), body + ": " + r.issues());
+      String svg = new String(r.images().get(0).bytes(), StandardCharsets.UTF_8);
+      java.util.regex.Matcher v = view.matcher(svg);
+      assertTrue(v.find(), body);
+      double width = Double.parseDouble(v.group(1));
+      java.util.regex.Matcher d = disc.matcher(svg);
+      assertTrue(d.find(), body + ": " + svg);
+      double axis = Double.parseDouble(d.group(1));
+      // the label: the connector name's outline (fill #000) or its fallback text run
+      double labelLo = Double.NaN;
+      double labelHi = Double.NaN;
+      double noteLo = Double.MAX_VALUE;
+      double noteHi = -Double.MAX_VALUE;
+      java.util.regex.Matcher p = path.matcher(svg);
+      while (p.find()) {
+        assertTrue(p.group(1).matches("[MLQCAZ0-9., -]+"), body + ": unexpected path command in " + p.group(1));
+        double lo = Double.MAX_VALUE;
+        double hi = -Double.MAX_VALUE;
+        java.util.regex.Matcher seg = java.util.regex.Pattern.compile("([MLQCAZ])([^MLQCAZ]*)").matcher(p.group(1));
+        while (seg.find()) {
+          String args = seg.group(2).trim();
+          String[] nums = args.isEmpty() ? new String[0] : args.split("[ ,]+");
+          // absolute commands only: x is every second number, or the sixth of an arc's seven
+          boolean arc = seg.group(1).equals("A");
+          for (int i = arc ? 5 : 0; i < nums.length; i += arc ? 7 : 2) {
+            double x = Double.parseDouble(nums[i]);
+            lo = Math.min(lo, x);
+            hi = Math.max(hi, x);
+          }
+        }
+        assertTrue(lo >= 0 && hi <= width, body + ": path from " + lo + " to " + hi + " in a canvas " + width + " wide");
+        if (p.group(2).equals("#000")) {
+          labelLo = lo;
+          labelHi = hi;
+        } else if (p.group(2).equals("#FEFFDD")) {
+          noteLo = Math.min(noteLo, lo);
+          noteHi = Math.max(noteHi, hi);
+        }
+      }
+      java.util.regex.Matcher t = text.matcher(svg);
+      while (t.find()) {
+        double x = Double.parseDouble(t.group(1));
+        double len = Double.parseDouble(t.group(2));
+        assertTrue(x >= 0 && x + len <= width, body + ": text from " + x + " to " + (x + len) + " in " + width);
+        if (Double.isNaN(labelLo) && Math.abs(x + len / 2 - axis) < 0.002 && len > 20) {
+          labelLo = x;
+          labelHi = x + len;
+        }
+      }
+      assertFalse(Double.isNaN(labelLo), body + ": no label in " + svg);
+      assertEquals(axis, (labelLo + labelHi) / 2, 0.002, body + ": centred on the connector");
+      assertTrue(labelHi - labelLo > 20, body + ": wider than the connector");
+      if (body.contains("note left")) {
+        assertTrue(noteHi <= labelLo, body + ": note ends at " + noteHi + ", label starts at " + labelLo);
+      } else if (body.contains("note right")) {
+        assertTrue(noteLo >= labelHi, body + ": note starts at " + noteLo + ", label ends at " + labelHi);
+      }
+      if (body.startsWith("|")) {
+        List<Double> lines = new ArrayList<>();
+        java.util.regex.Matcher b = border.matcher(svg);
+        while (b.find()) {
+          lines.add(Double.parseDouble(b.group(1)));
+        }
+        double lo = labelLo;
+        double hi = labelHi;
+        assertTrue(lines.size() >= 3, body + ": " + svg);
+        assertTrue(lines.stream().noneMatch(l -> l > lo && l < hi), body + ": label crosses a lane border " + lines);
+      }
+    }
+  }
+
   private static final long FORK_TIMEOUT_MINUTES = 5;
 
   /** Runs {@link BuiltInSamples#main} in a new JVM with these options and returns its digests. */
