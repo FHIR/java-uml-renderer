@@ -24,10 +24,12 @@
 
 package org.hl7.fhir.uml.conformance.compare;
 
+import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +41,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.conformance.Json;
+import org.hl7.fhir.uml.conformance.compare.CaseComparator.RasterMode;
 
 /** Finds the cases of a suite, compares each, and gathers the scorecard. */
 public final class SuiteRunner {
@@ -47,11 +50,15 @@ public final class SuiteRunner {
   public record Run(Scorecard scorecard, List<CaseResult> results, List<String> warnings) {}
 
   private final Tolerances tol;
-  private final boolean raster;
+  private final RasterMode raster;
   private final boolean allPictures;
   private final int threads;
 
   public SuiteRunner(Tolerances tol, boolean raster, boolean allPictures, int threads) {
+    this(tol, raster ? RasterMode.PREVIEW : RasterMode.SKIP, allPictures, threads);
+  }
+
+  public SuiteRunner(Tolerances tol, RasterMode raster, boolean allPictures, int threads) {
     this.tol = tol;
     this.raster = raster;
     this.allPictures = allPictures;
@@ -160,6 +167,19 @@ public final class SuiteRunner {
       }
       if (fonts.size() > 1) {
         warnings.add("official output was made with several font sets");
+      }
+      if (raster == RasterMode.MEASURE) {
+        Map<String, Object> host = new LinkedHashMap<>();
+        host.put("batikVersion", Raster.version());
+        host.put("os", System.getProperty("os.name"));
+        host.put("osVersion", System.getProperty("os.version"));
+        host.put("arch", System.getProperty("os.arch"));
+        host.put("javaVersion", System.getProperty("java.runtime.version"));
+        host.put("fontListHash", java.util.UUID.nameUUIDFromBytes(String.join("\n", Arrays.stream(
+            GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(java.util.Locale.ROOT))
+            .sorted().toList()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());
+        host.put("secondsPerImage", Raster.SECONDS_PER_IMAGE);
+        oracle.put("t3Host", host);
       }
       Scorecard sc = new Scorecard(suite, oracle);
       for (CaseResult r : results) {

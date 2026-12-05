@@ -3,95 +3,95 @@
 # Gate M3 visual review sample (plan section 8). Seed 1366.
 
 # class, pool of 354: 30 files
-# prescription.plantuml: fails T2, exception T2
+# prescription.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml
-# blood-service-model-ru.plantuml: fails T2, exception T2
-testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml
-# fhir-henvisning-logisk-model.puml: fails T2, exception T2
-testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml
-# GatewayModel.puml: fails T2, exception T2
-testdata/corpus/src/hl7dk/kl-gateway/puml/GatewayModel.puml
-# base_model.plantuml: fails T2, exception T2
-testdata/corpus/src/frankoemig/bloodpressure/input/images-source/base_model.plantuml
-# elpBody-map-cs.plantuml: fails T2, exception T2
-testdata/corpus/src/HL7-cz/elp/input/images-source/elpBody-map-cs.plantuml
-# authorization-model-layer2.plantuml: fails T2, exception T2
-testdata/corpus/src/nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer2.plantuml
-# protect-child-model-overview.plantuml: fails T2, exception T2
-testdata/corpus/src/hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml
-# CancerModel.plantuml: fails T2, exception T2
-testdata/corpus/src/hl7-eu/cancer-common/input/images-source/CancerModel.plantuml
-# fhir-sdhr-resource-model.plantuml: fails T1 T2, exception T1 T2 (partial: T1)
-testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml
-# post-enforcement-searchset.plantuml: passes
+# post-enforcement-searchset.plantuml: fails T3
 testdata/corpus/src/IHE/ITI.PCF/input/images-source/post-enforcement-searchset.plantuml
+# blood-service-model-ru.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml
+# SactConceptualModel.plantuml: fails T3
+testdata/corpus/src/hl7-eu/phoenix-sact/input/images-source/SactConceptualModel.plantuml
+# fhir-henvisning-logisk-model.puml: fails T2 T3, exception T2
+testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml
+# model_logicalmodel.plantuml: fails T3
+testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_logicalmodel.plantuml
+# GatewayModel.puml: fails T2 T3, exception T2
+testdata/corpus/src/hl7dk/kl-gateway/puml/GatewayModel.puml
+# imgOrderHead-map-cs.plantuml: fails T3
+testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderHead-map-cs.plantuml
+# base_model.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/frankoemig/bloodpressure/input/images-source/base_model.plantuml
+# lab-references.plantuml: fails T3
+testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/lab-references.plantuml
 # SactFhirModel.plantuml: passes
 testdata/corpus/src/hl7-eu/phoenix-sact/input/images-source/SactFhirModel.plantuml
 # model_scenario.plantuml: passes
 testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_scenario.plantuml
-# imgOrderHead-map-cs.plantuml: passes
-testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderHead-map-cs.plantuml
-# lab-references.plantuml: passes
-testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/lab-references.plantuml
 # ClassSbdhScope.plantuml: passes
 testdata/corpus/src/medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhScope.plantuml
-# mwl_information_model.plantuml: passes
-testdata/corpus/src/HL7/imaging-service-request-ig/input/images-source/mwl_information_model.plantuml
-# class-person-student.plantuml: passes
-testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/class-person-student.plantuml
 # HospitalNotificationAdmitTwoEOCid.puml: passes
 testdata/corpus/src/medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationAdmitTwoEOCid.puml
-# example-structured.plantuml: passes
-testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/example-structured.plantuml
 # childrecordmodel.plantuml: passes
 testdata/corpus/src/hl7-be/childrecord/input/images-source/childrecordmodel.plantuml
-# acom-observations.plantuml: passes
-testdata/corpus/src/HL7/phd/input/images-source/acom-observations.plantuml
 # BeModelMedicationPrescription.plantuml: passes
 testdata/corpus/src/hl7-be/medication/input/images-source/BeModelMedicationPrescription.plantuml
 # bloc_PresenceAbsence_repas.plantuml: passes
 testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_PresenceAbsence_repas.plantuml
 # LabelerCodeRequestLogicalModel.plantuml: passes
 testdata/corpus/src/HL7/fhir-spl/input/images-source/LabelerCodeRequestLogicalModel.plantuml
-# MedComEkgRecordingOLD.puml: passes
-testdata/corpus/src/medcomdk/dk-medcom-ekg/input/puml/MedComEkgRecordingOLD.puml
-# group-dependentrequests.plantuml: passes
-testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/group-dependentrequests.plantuml
+# group-groupedrequests.plantuml: passes
+testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/group-groupedrequests.plantuml
 # HospitalDischargeReport-map.plantuml: passes
 testdata/corpus/src/HL7-cz/hdr/input/images-source/HospitalDischargeReport-map.plantuml
-# SymptomLogicalModel.plantuml: passes
-testdata/corpus/src/HL7/fhir-symptoms-ig/input/images-source/SymptomLogicalModel.plantuml
-# Class_diagram_with_VMPexample.plantuml: passes
-testdata/corpus/src/fhir-ru/RuCoreIG/input/images/Class_diagram_with_VMPexample.plantuml
+# forms-vol08-structure-ru.plantuml: passes
+testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure-ru.plantuml
+# HealthMeasure-map.plantuml: passes
+testdata/corpus/src/hl7-eu/oah/input/images-source/HealthMeasure-map.plantuml
+# terms1.plantuml: passes
+testdata/corpus/src/hl7-eu/medtechlabel-wp2-im/input/images-source/terms1.plantuml
+# FT-Attachment-map.plantuml: passes
+testdata/corpus/src/HL7-cz/k-order/input/images-source/FT-Attachment-map.plantuml
+# AcknowledgementOK.puml: passes
+testdata/corpus/src/medcomdk/dk-medcom-acknowledgement/puml/AcknowledgementOK.puml
+# explanation.plantuml: passes
+testdata/corpus/src/IHE-Germany/ITI.XDS.VS/input/images-source/explanation.plantuml
+# AdverseEvent-map.plantuml: passes
+testdata/corpus/src/hl7-eu/idea4rc/input/images-source/AdverseEvent-map.plantuml
+# hier-requestgroup.plantuml: passes
+testdata/corpus/src/hl7-be/referral/input/images-source/hier-requestgroup.plantuml
+# body_height_im.plantuml: passes
+testdata/corpus/src/frankoemig/bodyheight/input/images-source/body_height_im.plantuml
+# average_model.plantuml: passes
+testdata/corpus/src/frankoemig/bloodpressure/input/images-source/average_model.plantuml
 
 # object, pool of 79: 15 files
-# donnees_admin.plantuml: fails T2, exception T2
+# donnees_admin.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/donnees_admin.plantuml
-# IDEA4RC_DATAMODEL.plantuml: fails T2, exception T2
-testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml
-# OrganizationAffiliationIHE3.plantuml: fails T2, exception T2
-testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml
-# IDEA4RC_ModelOverview.plantuml: fails T2, exception T2
-testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml
-# repeated-dispense.plantuml: passes
+# repeated-dispense.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-emed/input/images-source/repeated-dispense.plantuml
+# IDEA4RC_DATAMODEL.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml
+# mapping_TDDUIQuestionnaireResponse.plantuml: fails T3
+testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUIQuestionnaireResponse.plantuml
+# OrganizationAffiliationIHE3.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml
 # mapping_TDDUITaskAction.plantuml: passes
 testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskAction.plantuml
 # dir-org-specific-endpoint-parent.plantuml: passes
 testdata/corpus/src/IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-parent.plantuml
 # hsCharacteristics-bestpractice.plantuml: passes
 testdata/corpus/src/servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-bestpractice.plantuml
-# profile_hierarchy4.plantuml: passes
-testdata/corpus/src/frankoemig/vital-signs-demo/input/images-source/profile_hierarchy4.plantuml
+# profile_hierarchy3.plantuml: passes
+testdata/corpus/src/frankoemig/vital-signs-demo/input/images-source/profile_hierarchy3.plantuml
 # uc_1_domains.plantuml: passes
 testdata/corpus/src/IHE/ITI.PIXm/input/images-source/uc_1_domains.plantuml
-# IDEA4RC_ModelOverview-no-colors.plantuml: passes
-testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview-no-colors.plantuml
-# OrganizationAffiliationIHE4.plantuml: passes
-testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE4.plantuml
-# example.plantuml: passes
-testdata/corpus/src/JohnMoehrke/RelatedPersonConsent/input/images-source/example.plantuml
-# magic_code.plantuml: passes
-testdata/corpus/src/frankoemig/bloodpressure/input/images-source/magic_code.plantuml
-# odm-fhir-map.plantuml: passes
-testdata/corpus/src/HL7/Vulcan-schedule-ig/input/images-source/odm-fhir-map.plantuml
+# Ndh-update-usecase-actor.plantuml: passes
+testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/Ndh-update-usecase-actor.plantuml
+# 4_6_imaging_measurement_mapping.plantuml: passes
+testdata/corpus/src/HL7/dicom-sr/input/images-source/4_6_imaging_measurement_mapping.plantuml
+# composition.plantuml: passes
+testdata/corpus/src/hl7-pt/obs-neonat-ig/input/images-source/composition.plantuml
+# example3.plantuml: passes
+testdata/corpus/src/HL7/fhir-radiation-dose-summary-ig/input/images-source/example3.plantuml
+# immunization-administration-document-aggregation.plantuml: passes
+testdata/corpus/src/hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation.plantuml

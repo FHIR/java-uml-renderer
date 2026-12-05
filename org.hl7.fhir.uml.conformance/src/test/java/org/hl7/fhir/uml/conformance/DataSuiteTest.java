@@ -89,7 +89,7 @@ class DataSuiteTest {
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
     Path official = DataSuite.renderCorpus(corpus, OUT);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus-data", official, OUT.resolve("ours-corpus-data"), OUT, false);
+    SuiteRunner.Run run = SequenceSuite.compare("corpus-data", official, OUT.resolve("ours-corpus-data"), OUT, true);
     int cases = total(run, "cases");
     assertTrue(cases >= 5, run.scorecard().totals().toString());
     assertEquals(cases, total(run, "t0"), run.scorecard().totals().toString());

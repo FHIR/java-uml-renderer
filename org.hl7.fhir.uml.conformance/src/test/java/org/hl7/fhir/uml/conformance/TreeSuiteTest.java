@@ -91,7 +91,7 @@ class TreeSuiteTest {
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
     Path official = TreeSuite.renderCorpus(corpus, OUT);
-    SuiteRunner.Run run = TreeSuite.compare("corpus-tree", official, OUT.resolve("ours-corpus-tree"), OUT, false);
+    SuiteRunner.Run run = TreeSuite.compare("corpus-tree", official, OUT.resolve("ours-corpus-tree"), OUT, true);
     // the accepted result: 92 mindmap and WBS files, T1 for all (the plain and spacelab themes, decision 1100)
     assertTrue(total(run, "t0") >= 92, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 92, "T1 " + run.scorecard().totals());

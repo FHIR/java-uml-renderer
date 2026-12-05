@@ -104,12 +104,10 @@ class SequenceSuiteTest {
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
     Path official = SequenceSuite.renderCorpus(corpus, OUT);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus", official, OUT.resolve("ours-corpus"), OUT, false);
+    SuiteRunner.Run run = SequenceSuite.compare("corpus", official, OUT.resolve("ours-corpus"), OUT, true);
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    // raster results depend on the machine's fonts, so tier 3 is left to the scorecard report
-    List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
-        .filter(r -> !r.endsWith("dropped T3")).toList();
+    List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false);
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

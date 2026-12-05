@@ -132,10 +132,10 @@ public final class ErrorSuite {
     return offDir;
   }
 
-  /** Renders the corpus error files and compares them (no raster tier). */
+  /** Renders the corpus error files and compares them. */
   static SuiteRunner.Run compareCorpus(Path corpus, Path out) throws IOException {
     Path off = renderCorpus(corpus, out);
-    return SequenceSuite.compare("corpus-errors", off, out.resolve("ours-corpus-errors"), out, false);
+    return SequenceSuite.compare("corpus-errors", off, out.resolve("ours-corpus-errors"), out, true);
   }
 
   /** Renders the feature cases and compares them (no raster tier). */

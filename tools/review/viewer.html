@@ -222,6 +222,7 @@ function show() {
   const excLabel = i => { const es = excOf(i); return !es.length ? ' FAIL' : es.every(e => e.p) ? ' FAIL (partial exception)' : ' FAIL (exception)'; };
   if (it.tiers) it.tiers.forEach((v, i) => add('T' + i + (v === true ? ' pass' : v === false ? excLabel(i) : ' –'), v === true ? 'ok' : v === false ? 'bad' : 'na'));
   else add('no score', 'na');
+  if (it.t3Score != null) add('T3 similarity ' + it.t3Score.toFixed(4), 'na');
   if (it.fail && it.fail.length) add('failing: ' + it.fail.map(i => 'T' + i).join(' '), 'bad');
   if (it.exc && it.exc.length) add(it.exc.every(e => e.p) ? 'exception (partial)' : 'exception', 'na');
   if (!it.image) add('no image on either side', 'bad');

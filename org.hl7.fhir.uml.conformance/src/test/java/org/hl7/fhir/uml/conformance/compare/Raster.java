@@ -31,7 +31,18 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import org.apache.batik.Version;
+import org.apache.batik.bridge.UserAgent;
+import org.apache.batik.util.ParsedURL;
 import org.apache.batik.transcoder.TranscoderException;
 import org.apache.batik.transcoder.TranscoderInput;
 import org.apache.batik.transcoder.TranscoderOutput;
@@ -43,6 +54,18 @@ public final class Raster {
 
   /** Longest side of the raster in pixels; larger diagrams are scaled down. */
   public static final int MAX_SIDE = 1000;
+
+  public static final int SECONDS_PER_IMAGE = 10;
+  private static final ThreadPoolExecutor WORKERS = new ThreadPoolExecutor(
+      0, 8, 30, TimeUnit.SECONDS, new SynchronousQueue<>(), task -> {
+        Thread thread = new Thread(task, "t3-raster");
+        thread.setDaemon(true);
+        return thread;
+      });
+
+  public static String version() {
+    return Version.getVersion();
+  }
 
   private static final int DILATE = 2;
   private static final int INK_DISTANCE = 60;
@@ -64,6 +87,45 @@ public final class Raster {
     }
   }
 
+  /** Corpus measurement uses the original SVG, with no substitution or removal of content. */
+  static BufferedImage measure(Path svg, SvgModel model, double scale) throws IOException {
+    Future<BufferedImage> task;
+    try {
+      task = WORKERS.submit(() -> transcode(svg, model, scale, true));
+    } catch (RejectedExecutionException e) {
+      throw new IOException("raster worker limit reached", e);
+    }
+    try {
+      return task.get(SECONDS_PER_IMAGE, TimeUnit.SECONDS);
+    } catch (TimeoutException e) {
+      task.cancel(true);
+      throw new IOException("rasterisation timed out after " + SECONDS_PER_IMAGE + " s", e);
+    } catch (InterruptedException e) {
+      task.cancel(true);
+      Thread.currentThread().interrupt();
+      throw new IOException("rasterisation interrupted", e);
+    } catch (ExecutionException e) {
+      if (e.getCause() instanceof Error error) {
+        throw error;
+      }
+      throw new IOException(e.getCause().getMessage(), e.getCause());
+    }
+  }
+
+  static BufferedImage pad(BufferedImage raster, int width, int height) {
+    if (raster.getWidth() == width && raster.getHeight() == height) {
+      return raster;
+    }
+    BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    // Keep size differences visible without treating the padding itself as ink.
+    g.setColor(new Color(raster.getRGB(0, 0)));
+    g.fillRect(0, 0, width, height);
+    g.drawImage(raster, 0, 0, null);
+    g.dispose();
+    return out;
+  }
+
   private static BufferedImage render(Path svg, SvgModel model, double scale, boolean dropImages) throws IOException {
     // Batik rejects the SVG 2 value "wavy underline"; draw it as a plain underline for the picture only.
     Path source = svg;
@@ -78,7 +140,17 @@ public final class Raster {
       java.nio.file.Files.writeString(temp, fixed);
       source = temp;
     }
-    Capture t = new Capture();
+    try {
+      return transcode(source, model, scale, false);
+    } finally {
+      if (temp != null) {
+        Files.deleteIfExists(temp);
+      }
+    }
+  }
+
+  private static BufferedImage transcode(Path source, SvgModel model, double scale, boolean strict) throws IOException {
+    Capture t = new Capture(strict);
     t.setErrorHandler(
         new org.apache.batik.transcoder.ErrorHandler() {
           @Override
@@ -101,13 +173,12 @@ public final class Raster {
     try {
       t.transcode(new TranscoderInput(source.toUri().toString()), new TranscoderOutput(new ByteArrayOutputStream()));
     } catch (TranscoderException e) {
-      throw new IOException("Cannot rasterise " + svg + ": " + e.getMessage(), e);
-    } finally {
-      if (temp != null) {
-        java.nio.file.Files.deleteIfExists(temp);
-      }
+      throw new IOException(e.getMessage(), e);
     }
     BufferedImage png = t.image;
+    if (png == null) {
+      throw new IOException("Batik produced no raster");
+    }
     BufferedImage rgb = new BufferedImage(png.getWidth(), png.getHeight(), BufferedImage.TYPE_INT_RGB);
     Graphics2D g = rgb.createGraphics();
     g.setColor(Color.WHITE);
@@ -119,7 +190,42 @@ public final class Raster {
 
   /** Transcoder that keeps the bitmap in memory instead of encoding a file. */
   private static final class Capture extends ImageTranscoder {
+    private final boolean strict;
     BufferedImage image;
+
+    Capture(boolean strict) {
+      this.strict = strict;
+    }
+
+    @Override
+    protected UserAgent createUserAgent() {
+      return new SVGAbstractTranscoderUserAgent() {
+        @Override
+        public void displayError(String message) {
+          if (strict) {
+            throw new IllegalArgumentException(message);
+          }
+          super.displayError(message);
+        }
+
+        @Override
+        public void displayError(Exception error) {
+          if (strict) {
+            throw new IllegalArgumentException(error.getMessage(), error);
+          }
+          super.displayError(error);
+        }
+
+        @Override
+        public void checkLoadExternalResource(ParsedURL resource, ParsedURL document) {
+          if (!strict) {
+            super.checkLoadExternalResource(resource, document);
+          } else if (!"data".equals(resource.getProtocol()) && (document == null || !resource.sameFile(document))) {
+            throw new SecurityException("external SVG resource blocked");
+          }
+        }
+      };
+    }
 
     @Override
     public BufferedImage createImage(int w, int h) {

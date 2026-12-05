@@ -43,9 +43,15 @@ public final class CaseComparator {
 
   private final ModelComparator models;
   private final Tolerances tol;
-  private final boolean raster;
+  private final RasterMode raster;
+
+  public enum RasterMode { SKIP, PREVIEW, MEASURE }
 
   public CaseComparator(Tolerances tol, boolean raster) {
+    this(tol, raster ? RasterMode.PREVIEW : RasterMode.SKIP);
+  }
+
+  public CaseComparator(Tolerances tol, RasterMode raster) {
     this.tol = tol;
     this.models = new ModelComparator(tol);
     this.raster = raster;
@@ -218,7 +224,9 @@ public final class CaseComparator {
         im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null,
         im.family == Family.GRAPH ? LayoutUnit.forCase(officialDir, name) : LayoutUnit.Hints.NONE);
     im.t3 = new TierResult("T3");
-    if (raster) {
+    if (raster == RasterMode.MEASURE) {
+      measureT3(im, offSvg, off, oursSvg, ours);
+    } else if (raster == RasterMode.PREVIEW) {
       try {
         double scale = Raster.scaleFor(off, ours);
         BufferedImage a = Raster.render(offSvg, off, scale);
@@ -240,13 +248,46 @@ public final class CaseComparator {
         }
       } catch (IOException | RuntimeException e) {
         im.t3.fail("rasterisation failed: " + e.getMessage());
-        im.t3Score = 0;
       }
     } else {
       im.t3.metric("skipped", true);
     }
     write(cr, im, diffDir, ours);
     return im;
+  }
+
+  private void measureT3(CaseResult.Image im, Path offSvg, SvgModel off, Path oursSvg, SvgModel ours) {
+    double scale = Raster.scaleFor(off, ours);
+    BufferedImage a = measureSide(im.t3, "oracle", offSvg, off, scale);
+    BufferedImage b = measureSide(im.t3, "ours", oursSvg, ours, scale);
+    if (a == null || b == null) {
+      return;
+    }
+    int width = Math.max(a.getWidth(), b.getWidth());
+    int height = Math.max(a.getHeight(), b.getHeight());
+    Raster.Score score = Raster.similarity(Raster.pad(a, width, height), Raster.pad(b, width, height));
+    im.t3Score = score.similarity();
+    im.t3.metric("similarity", score.similarity()).metric("precision", score.precision())
+        .metric("recall", score.recall()).metric("scale", scale)
+        .metric("width", width).metric("height", height);
+    if (score.similarity() < tol.t3Pass()) {
+      im.t3.fail(String.format(java.util.Locale.ROOT, "similarity %.3f below %.2f", score.similarity(), tol.t3Pass()));
+    }
+  }
+
+  private static BufferedImage measureSide(TierResult tier, String side, Path svg, SvgModel model, double scale) {
+    try {
+      return Raster.measure(svg, model, scale);
+    } catch (IOException | RuntimeException e) {
+      String message = String.valueOf(e.getMessage()).replace(svg.toUri().toString(), svg.getFileName().toString())
+          .replace(svg.toAbsolutePath().toString(), svg.getFileName().toString());
+      // Batik sometimes supplies a local file URI in the first line and the actual cause on subsequent lines.
+      message = message.lines().map(String::strip)
+          .filter(line -> !line.equals("null") && !line.equals("Enclosed Exception:") && !line.startsWith("file:"))
+          .collect(java.util.stream.Collectors.joining(" "));
+      tier.metric(side + "RasterError", message).fail(side + " rasterisation failed: " + message);
+      return null;
+    }
   }
 
   private void write(CaseResult cr, CaseResult.Image im, Path diffDir, SvgModel ours) throws IOException {

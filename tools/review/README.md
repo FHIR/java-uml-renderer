@@ -40,7 +40,8 @@ For each pair the badges show every tier (`T2 FAIL`, `T1 FAIL (exception)` when 
 `T1 FAIL (partial exception)` when the entry carries the partial marker of decision 1368 and the tier still fails for another
 cause) and a `failing: T1 T2` summary. In a file with several images, T1 to T3 are those of the image (the scorecard's
 `perImage`), so a passing description image of a file whose sequence image fails is not marked failing. Below the badges, each
-exception of the file is listed with its tier and reason.
+exception of the file is listed with its tier and reason. The viewer shows corpus T3 similarity in a badge
+and reports raster failures and the affected sides in the notes.
 
 The selection is part of the URL hash (`#ref=<encoded reference>&filter=<all|failing|exceptions|either>`; an older
 `#<encoded reference>` still works) and is remembered in the browser, so a reload, bookmark or shared link returns to

@@ -196,7 +196,7 @@ class ErrorSuiteTest {
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
-        .filter(r -> !r.endsWith("dropped T3")).filter(r -> !r.contains("missing")).toList();
+        .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

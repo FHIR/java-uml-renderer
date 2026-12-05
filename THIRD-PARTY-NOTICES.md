@@ -14,6 +14,23 @@ Exact upstream commits and per-file hashes are recorded by the generators in `to
 | Material Design Icons (community) | https://github.com/Templarian/MaterialDesign-SVG (tag `v2.1.19`, commit `78b94a6f95896c0f618b888f95d5cfd6b3e94b5e`, 2017-12-06) | MIT (`LICENSE` at that commit: "Copyright (c) 2017 Austin Andrews") | The names behind `<material/…>` and the drawings Google does not have (decisions 1348 and 1349); the set includes third-party brand logos, bundled for parity with the reference tool (decision 1355) | Bundled (WP-5.6, `tools/stdlib/gen_material.py`): 1,764 drawings (of 2,119 names) in the same `icons.tsv`, `source` column `community` (lock: `tools/stdlib/lock/material-community.lock.json`) |
 | Open Iconic | https://github.com/iconic/open-iconic | MIT (icons) | `<&name>` icons in text, from the SVG sources (the SIL OFL font files are not used) | Bundled: `org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/openiconic/icons.tsv`, generated from commit `1d1e8885c5031874b32f4e480e371ce2b1c24144` (lock: `tools/stdlib/lock/open-iconic.lock.json`) |
 
+
+## Test-only SVG rasterisation
+
+Maven resolves the following dependencies only for tests in `org.hl7.fhir.uml.conformance`. The project
+does not bundle or ship these artifacts. They rasterise SVG for T3 and decode embedded PNG images.
+The licence declarations come from the published Maven POMs and, for XML Commons, the archives'
+`license/` notices.
+
+| Test dependency | Version | Licence |
+|-|-|-|
+| Apache Batik (`org.apache.xmlgraphics`) modules `batik-transcoder`, `batik-codec`, `batik-anim`, `batik-awt-util`, `batik-bridge`, `batik-constants`, `batik-css`, `batik-dom`, `batik-ext`, `batik-gvt`, `batik-i18n`, `batik-parser`, `batik-script`, `batik-shared-resources`, `batik-svg-dom`, `batik-svggen`, `batik-util`, `batik-xml` | 1.19 | Apache-2.0 |
+| Apache XML Graphics Commons (`org.apache.xmlgraphics:xmlgraphics-commons`) | 2.11 | Apache-2.0 |
+| Apache Commons IO (`commons-io:commons-io`) | 2.17.0 | Apache-2.0 |
+| Apache Commons Logging (`commons-logging:commons-logging`) | 1.3.0 | Apache-2.0 |
+| Apache XML Commons XML APIs (`xml-apis:xml-apis`) | 1.4.01 | Apache-2.0, SAX public-domain notice, W3C Software and Document notices for DOM |
+| Apache XML Commons XML APIs Extensions (`xml-apis:xml-apis-ext`) | 1.3.04 | Apache-2.0, W3C Software and Document notices for DOM and W3C Software notice for SAC |
+
 ---
 
 ## Archimate-PlantUML

@@ -101,3 +101,12 @@ Contents of a group, by kind:
 6. Where a label wraps and, in some activity diagrams, the font size (the drawing is scaled to a
    maximum width) depend on font metrics. The font size under `scale N width` is `base x N / X` with `X` the diagram's natural
    width: [scale.md](scale.md). See `docs/decisions/0003-comparator-tolerances.md`.
+
+## Corpus appearance comparison
+
+Batik renders the original SVGs at a shared scale, downsampling only if the longest side exceeds
+1000 pixels. The two top-left-aligned rasters are padded to a common canvas. Ink is the set of pixels
+whose RGB distance from their own top-left background pixel is more than 60, using the sum of the
+channel differences. The similarity is the harmonic mean of ink precision and recall within a
+two-pixel square neighbourhood. A score of 0.90 or above passes. A Batik error records the affected
+side and fails T3 without a similarity for that image. [Decision 1371](../decisions/1371-t3-rasterisation.md).

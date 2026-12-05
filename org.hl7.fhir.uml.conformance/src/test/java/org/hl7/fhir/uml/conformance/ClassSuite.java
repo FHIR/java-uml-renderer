@@ -154,10 +154,10 @@ public final class ClassSuite {
     return offDir;
   }
 
-  /** Renders the corpus class files and compares them (no raster tier). */
+  /** Renders the corpus class files and compares them. */
   static SuiteRunner.Run compareCorpus(Path corpus, Path out) throws IOException {
     Path off = renderCorpus(corpus, out);
-    return SequenceSuite.compare("corpus-class", off, out.resolve("ours-corpus-class"), out, false);
+    return SequenceSuite.compare("corpus-class", off, out.resolve("ours-corpus-class"), out, true);
   }
 
   /** Runs the comparator and returns the run. */

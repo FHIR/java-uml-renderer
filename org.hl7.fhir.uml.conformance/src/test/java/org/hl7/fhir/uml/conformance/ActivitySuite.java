@@ -221,6 +221,6 @@ public final class ActivitySuite {
   /** Used by the test class: runs the comparator over the corpus selection. */
   static SuiteRunner.Run compareCorpus(Path corpus, Path out) throws IOException {
     Path off = renderCorpus(corpus, out);
-    return SequenceSuite.compare("corpus-activity", off, out.resolve("ours-activity-corpus"), out, false);
+    return SequenceSuite.compare("corpus-activity", off, out.resolve("ours-activity-corpus"), out, true);
   }
 }

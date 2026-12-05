@@ -106,8 +106,7 @@ public final class CaseResult {
 
   /**
    * True when the case passes T3 only because nothing was rasterised: it has images and the T3 of every one of them
-   * was skipped (the suites run without the raster tier). Reports print such a pass as not measured (decision 1368
-   * item 10).
+   * was skipped by a run that requested no raster tier.
    */
   public boolean t3Skipped() {
     if (!t3() || images.isEmpty()) {

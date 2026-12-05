@@ -33,12 +33,14 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.conformance.compare.CaseComparator;
 import org.hl7.fhir.uml.conformance.compare.CaseResult;
 import org.hl7.fhir.uml.conformance.compare.Family;
+import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.conformance.svg.SvgExtractor;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
@@ -222,6 +224,45 @@ class ComparatorTest {
     assertTrue(r.minT3Score() < 0.999, "score " + r.minT3Score());
     assertNotNull(r.images.get(0).compareImage);
     assertTrue(Files.exists(tmp.resolve("diff").resolve("probe-seq.compare.png")));
+  }
+
+  @Test
+  void measuredT3KeepsTheCommonScaleAndReportsUnsupportedSvgOnEitherSide() throws Exception {
+    Path oracle = Files.createDirectory(tmp.resolve("oracle"));
+    Path ours = Files.createDirectory(tmp.resolve("ours"));
+    String svg = """
+        <svg xmlns="http://www.w3.org/2000/svg" width="%d" height="100">
+          <rect x="15" y="15" width="60" height="60" fill="black"/>
+        </svg>
+        """;
+    Path offSvg = oracle.resolve("drawing.svg");
+    Path ourSvg = ours.resolve("drawing.svg");
+    Files.writeString(offSvg, svg.formatted(100));
+    Files.writeString(ourSvg, svg.formatted(120));
+    CaseComparator measured = new CaseComparator(Tolerances.defaults(), CaseComparator.RasterMode.MEASURE);
+    CaseResult matched = measured.compare("x", oracle, ours, null, false);
+    assertTrue(matched.t3());
+    assertEquals(1.0, matched.minT3Score());
+    assertEquals(120, matched.images.get(0).t3.metrics.get("width"));
+
+    String unsupported = """
+        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+          <text x="10" y="10" text-decoration="wavy underline">text</text>
+        </svg>
+        """;
+    Files.writeString(offSvg, unsupported);
+    Files.writeString(ourSvg, unsupported);
+    CaseResult failed = measured.compare("x", oracle, ours, null, false);
+    assertFalse(failed.t3());
+    assertTrue(Double.isNaN(failed.minT3Score()));
+    var card = new Scorecard("test", Map.of());
+    card.add(failed);
+    var entry = card.cases.get("x");
+    assertEquals("raster-error", entry.get("t3Status"));
+    var errors = (Map<?, ?>) entry.get("t3Errors");
+    assertTrue(errors.get("oracle").toString().contains("wavy"));
+    assertTrue(errors.get("ours").toString().contains("wavy"));
+    assertFalse(entry.containsKey("t3Score"));
   }
 
   @Test

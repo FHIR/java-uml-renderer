@@ -157,6 +157,37 @@ class T3Reporting(unittest.TestCase):
         self.assertEqual(1, m.totals({"a": a, "b": b})["t3Skipped"])
 
 
+    def test_legacy_skips_are_replaced_but_measured_passes_are_ratchet_baselines(self):
+        skipped = dict(case(), t3Skipped=True)
+        measured = dict(case(), t3Status="scored", t3Score=1)
+        failed = dict(case(), t3=False, t3Status="scored", t3Score=0.6)
+        self.assertEqual([], m.case_ratchet({"a": skipped}, {"a": failed}))
+        self.assertEqual(["a dropped T3"], m.case_ratchet({"a": measured}, {"a": failed}))
+        self.assertEqual(["a dropped T3"], m.case_ratchet({"a": measured}, {"a": skipped}))
+
+    def test_coverage_requires_outcomes_and_accepts_a_recorded_oracle_error(self):
+        scored = dict(case(), images=1, t3Status="scored", t3Score=0.9)
+        names = {"x": ["x.svg"]}
+        self.assertEqual([], m.check_t3_coverage({"x": scored}, names, 0.9))
+        self.assertTrue(m.check_t3_coverage({"x": dict(scored, t3Score=0.89999)}, names, 0.9))
+        self.assertTrue(m.check_t3_coverage({"x": dict(scored, t3Skipped=True)}, names, 0.9))
+        self.assertTrue(m.check_t3_coverage({"x": dict(scored, rendered=False)}, names, 0.9))
+        error = dict(scored, t3=False, t3Status="raster-error", t3Errors={"oracle": "unsupported paint"})
+        del error["t3Score"]
+        self.assertEqual([], m.check_t3_coverage({"x": error}, names, 0.9))
+        self.assertTrue(m.check_t3_coverage({"x": dict(error, t3Errors={})}, names, 0.9))
+
+    def test_family_t3_drop_is_caught_inside_an_already_failing_case(self):
+        prior = dict(two_families(), t3=False)
+        graph, rule = prior["perImage"]
+        graph.update(t3=True, t3Status="scored", t3Score=0.95)
+        rule.update(t3=False, t3Status="scored", t3Score=0.8)
+        after = dict(prior, perImage=[dict(graph, t3=False, t3Score=0.85), rule])
+        self.assertEqual([], m.case_ratchet({"x": prior}, {"x": after}))
+        self.assertIn("T3 family GRAPH: 0 units pass, 1 in the baseline",
+                      m.family_ratchet({"x": prior}, {"x": after}))
+
+
 class Checks(unittest.TestCase):
     def check(self, cases, tiered, manifest):
         with mock.patch.object(m, "manifest_keys", return_value=manifest):

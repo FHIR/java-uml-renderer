@@ -65,6 +65,8 @@ public final class Json {
       quote(sb, s);
     } else if (v instanceof Boolean b) {
       sb.append(b);
+    } else if (v instanceof java.math.BigDecimal exact) {
+      sb.append(exact.stripTrailingZeros().toPlainString());
     } else if (v instanceof Number n) {
       double d = n.doubleValue();
       if (d == Math.rint(d) && Math.abs(d) < 1e15) {

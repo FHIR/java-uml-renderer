@@ -143,8 +143,10 @@ python3 tools/corpus/merge_scorecards.py --approve             # rewrite testdat
 There is **no `-Pcorpus` profile** in any pom (decision 1316). The corpus tests of each conformance suite run when
 `UML_CORPUS_DIR` names a corpus directory (one holding `official/`, `src/`, `manifest.csv`); they write one
 `target/conformance/scorecard-corpus*.json` per suite and fail on a floor or a regression of their own files.
+The corpus scorecards record measured T3 similarity or a raster failure for each image using Batik on the
+conformance test classpath. Image-free error cases have no T3 measurement.
 `merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
-file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop. The corpus must be
+file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. The corpus must be
 present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (needs `plantuml`).
 
 ### Scoped — one module

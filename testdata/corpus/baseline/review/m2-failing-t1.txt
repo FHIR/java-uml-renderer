@@ -3,5 +3,5 @@
 # Gate M2: files failing T1 (accepted exceptions marked).
 
 # activity failing T1: 1 files
-# flow.plantuml: fails T1 T2
+# flow.plantuml: fails T1 T2 T3
 testdata/corpus/src/HL7/cgm/input/images-source/flow.plantuml

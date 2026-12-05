@@ -25,6 +25,7 @@
 package org.hl7.fhir.uml.conformance.compare;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -63,6 +64,9 @@ public final class Scorecard {
     if (r.t3Skipped()) {
       m.put("t3Skipped", true);
     }
+    if (r.images.size() == 1) {
+      putT3Outcome(m, r.images.get(0));
+    }
     if (r.images.size() > 1) {
       // per image, so that a report can count each image in its own family (decision 1368 item 1)
       List<Map<String, Object>> per = new ArrayList<>();
@@ -74,16 +78,42 @@ public final class Scorecard {
         p.put("t1", r.t0() && im.t1 != null && im.t1.pass);
         p.put("t2", r.t0() && im.t2 != null && im.t2.pass);
         p.put("t3", r.t0() && im.t3 != null && im.t3.pass);
+        putT3Outcome(p, im);
         per.add(p);
       }
       m.put("perImage", per);
     }
     double s = r.minT3Score();
     if (!Double.isNaN(s)) {
-      m.put("t3Score", s);
+      m.put("t3Score", BigDecimal.valueOf(s));
     }
     m.put("level", r.level());
     cases.put(r.id, m);
+  }
+
+  private static void putT3Outcome(Map<String, Object> out, CaseResult.Image image) {
+    if (image.t3 == null) {
+      return;
+    }
+    Map<String, Object> errors = new LinkedHashMap<>();
+    for (String side : List.of("oracle", "ours")) {
+      Object error = image.t3.metrics.get(side + "RasterError");
+      if (error != null) {
+        errors.put(side, error);
+      }
+    }
+    if (!errors.isEmpty()) {
+      out.put("t3Status", "raster-error");
+      out.put("t3Errors", errors);
+    } else if (Double.isFinite(image.t3Score)) {
+      out.put("t3Status", "scored");
+      out.put("t3Score", BigDecimal.valueOf(image.t3Score));
+    } else if (Boolean.TRUE.equals(image.t3.metrics.get("skipped"))) {
+      out.put("t3Status", "skipped");
+    } else {
+      out.put("t3Status", "unavailable");
+      out.put("t3Reason", String.join("; ", image.t3.issues));
+    }
   }
 
   public Map<String, Object> totals() {
@@ -165,6 +195,10 @@ public final class Scorecard {
       }
       for (int i = 0; i < 4; i++) {
         String k = "t" + i;
+        // The pre-measurement corpus baseline gave every skipped image a placeholder T3 pass.
+        if (i == 3 && Boolean.TRUE.equals(e.getValue().get("t3Skipped"))) {
+          continue;
+        }
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !Boolean.TRUE.equals(now.get(k))) {
           out.add(e.getKey() + ": dropped " + k.toUpperCase());
         }

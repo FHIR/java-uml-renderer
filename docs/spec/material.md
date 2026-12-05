@@ -271,13 +271,15 @@ picture equals the oracle's. Two rasterisers:
 | `verification` (1.0) | 0.9892 | 0.9883 | 0.923 | 0.926 |
 
 - With a rasteriser that draws both sides, the glyph source moves the similarity by at most 0.002, far from the 0.90 line.
-- The comparator uses Batik (`batik-transcoder` only, no `batik-codec`): it **cannot read the oracle's PNG data URIs** ("URL data in
+- The experiment above used Batik without `batik-codec` and could not read the oracle's PNG data URIs ("URL data in
   unsupported format"), so `Raster.render` falls back to drawing the oracle's picture **without any `<image>`**; our SVG data URIs are
   readable, so our icons are drawn where the oracle's picture has none. That is what the Batik columns measure: 0.917, 0.954, 0.923,
   pass by 0.017 to 0.054 with a perfect layout, and the source of the glyph again moves it by 0.006 or less (Google first is
   slightly higher only because its `key` has less ink). If our `<image>`s were dropped too, the score would be 1.0 on this
   count; with the icons drawn, it is the figures above.
-- Conclusion: **no tier result changes if Google's glyphs are used for the names both sets have.** The owner decision "report rather
+- Corpus T3 now uses `batik-codec` to decode these images and records any decode failure.
+  [Decision 1371](../decisions/1371-t3-rasterisation.md).
+- Conclusion of the original experiment: **no tier result changes if Google's glyphs are used for the names both sets have.** The owner decision "report rather
   than switch silently" is therefore not triggered. What the owner may want to know: (1) `key`, used 6 times in 3 files, will not look like
   the oracle's key (overlap 0.75 against 0.95); (2) `qrcode` will not look like the oracle's with either source; (3) T3 of these
   files is limited by the comparator not reading PNG `<image>`s, not by the glyph source (section 9, question 4).

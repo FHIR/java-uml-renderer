@@ -34,6 +34,7 @@ import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.conformance.compare.CaseComparator.RasterMode;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.conformance.report.HtmlReport;
@@ -309,7 +310,11 @@ public final class SequenceSuite {
   public static SuiteRunner.Run compare(String suite, Path official, Path ours, Path out, boolean raster)
       throws IOException {
     System.setProperty("java.awt.headless", "true");
-    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), raster, false, 4);
+    var mode = !raster ? RasterMode.SKIP
+        : suite.equals("corpus") || suite.startsWith("corpus-")
+            ? RasterMode.MEASURE
+            : RasterMode.PREVIEW;
+    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4);
     SuiteRunner.Run run = runner.run(suite, official, ours, out.resolve("diff").resolve(suite), null);
     run.scorecard().write(out.resolve("scorecard-" + suite + ".json"), Tolerances.defaults());
     HtmlReport.write(out.resolve("report-" + suite), suite, run.scorecard(), run.results(), run.warnings());

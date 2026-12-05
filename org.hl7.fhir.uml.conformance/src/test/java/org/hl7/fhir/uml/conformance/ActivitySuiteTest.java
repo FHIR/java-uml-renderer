@@ -95,7 +95,7 @@ class ActivitySuiteTest {
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     // the committed baseline holds the sequence files only; an activity file must not drop below its own entry
     List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
-        .filter(r -> !r.endsWith("dropped T3")).filter(r -> !r.contains("missing")).toList();
+        .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

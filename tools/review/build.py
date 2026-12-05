@@ -141,9 +141,11 @@ def image_tiers(tier, image):
     for im in tier.get("perImage") or []:
         if im.get("name") == image:
             rec = dict(tier)
-            for k in ("t1", "t2", "t3", "family", "diagramType"):
+            for k in ("t1", "t2", "t3", "family", "diagramType", "t3Status", "t3Score", "t3Errors", "t3Reason"):
                 if k in im:
                     rec[k] = im[k]
+                elif k.startswith("t3") and k != "t3":
+                    rec.pop(k, None)
             return rec
     return tier
 
@@ -228,7 +230,11 @@ class Builder:
             "src": self.source(src_path),
             "type": (tier or {}).get("diagramType") or "",
             "tiers": [tier.get(k) for k in ("t0", "t1", "t2", "t3")] if tier else None,
-            "notes": notes,
+            "t3Score": (tier or {}).get("t3Score"),
+            "notes": notes + [
+                "T3 " + side + " rasterisation: " + reason
+                for side, reason in (tier or {}).get("t3Errors", {}).items()
+            ] + (["T3: " + tier["t3Reason"]] if tier and tier.get("t3Reason") else []),
         })
 
 

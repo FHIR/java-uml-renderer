@@ -28,9 +28,10 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * T2 by family counts each file once in every row (family, family / type) it has an image in, passing there when
     all its images of that row pass (the conformance scorecard records the family of each image of a multi-image file
     under `perImage`). The overall T2 counts are per case: a T2 exception accepts a case only when every failing image
-    of it is a graph image, else the case is partial and failing (decision 1369 S3); T3 prints how many passes were not rasterised
-    (`t3Skipped`, decision 1368);
-  * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3), and no T2 family row may pass
+    of it is a graph image, else the case is partial and failing (decision 1369 S3);
+  * T3 coverage requires a similarity or an explicit failure for each oracle image in a scored case. The union
+    reports measured T3 by family and diagram type (decision 1371);
+  * ratchet: no baseline case may be missing from the union or drop a tier (T0 to T3), and no T2 or T3 family row may pass
     fewer units than in the baseline (image-level, decision 1369). --approve is refused while
     the ratchet fails unless --force is given (the same change must then say why).
 
@@ -74,19 +75,32 @@ SEPARATOR = re.compile(r"\s+(?:—|--?)\s+")
 DOCS = os.path.join(ROOT, "docs")
 
 
-def load_union(target):
+def load_union(target, threshold):
     files = sorted(glob.glob(os.path.join(target, "scorecard-corpus*.json")))
     if not files:
         sys.exit("no scorecard-corpus*.json in %s: run the unit tests with UML_CORPUS_DIR set first" % target)
     cases, owner, errors = {}, {}, []
+    host = None
     for f in files:
         name = os.path.basename(f)[len("scorecard-"):-len(".json")]
-        for key, case in json.load(open(f, encoding="utf-8"))["cases"].items():
+        with open(f, encoding="utf-8") as fh:
+            card = json.load(fh)
+        suite_host = card.get("oracle", {}).get("t3Host")
+        required = ("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash", "secondsPerImage")
+        if not isinstance(suite_host, dict) or not all(suite_host.get(k) for k in required):
+            errors.append(name + ": missing T3 raster host metadata")
+        elif host is None:
+            host = suite_host
+        elif host != suite_host:
+            errors.append(name + ": T3 raster host metadata differs between suites")
+        if card.get("tolerances", {}).get("t3Pass") != threshold:
+            errors.append(name + ": T3 pass threshold differs from baseline")
+        for key, case in card["cases"].items():
             if key in cases:
                 errors.append("double counted: %s (in %s and %s)" % (key, owner[key], name))
             cases[key] = case
             owner[key] = name
-    return cases, owner, errors
+    return cases, host, errors
 
 
 def totals(cases):
@@ -260,22 +274,23 @@ def check_file_level(file_level, manifest):
             for k in sorted(file_level) if k not in manifest]
 
 
-def units(key, case):
-    """The image units of a case: (family, diagram type, t2) per image (one for a case without `perImage`). An image
-    passes T2 when it does and the case passes T0."""
+def units(key, case, tier="t2"):
+    """The image units of a case: (family, diagram type, pass) per image."""
     per = case.get("perImage")
+    if tier == "t3" and case.get("t3Skipped"):
+        return []
     if not per:
-        return [(case.get("family") or "?", case.get("diagramType") or "?", bool(case.get("t2")))]
-    return [(im.get("family") or "?", im.get("diagramType") or "?", bool(im.get("t2")) and bool(case.get("t0")))
+        return [(case.get("family") or "?", case.get("diagramType") or "?", tier_passes(case, tier))]
+    return [(im.get("family") or "?", im.get("diagramType") or "?", tier_passes(im, tier) and bool(case.get("t0")))
             for im in per]
 
 
-def row_units(key, case):
+def row_units(key, case, tier="t2"):
     """The family-row units of a case (decision 1369 S3): row name -> (passes, family). A case contributes one unit to
     each row it has an image in (`GRAPH`, `GRAPH / CLASS`, ...): a file with a state and a class image is one file in
     the `GRAPH` row, which it passes only when both images pass, and one in each of the two type rows."""
     rows = {}
-    for fam, dtype, ok in units(key, case):
+    for fam, dtype, ok in units(key, case, tier):
         for g in (fam, fam + " / " + dtype):
             rows[g] = (rows.get(g, (True, fam))[0] and ok, fam)
     return rows
@@ -353,15 +368,15 @@ def tier_report(cases, tiered, label):
             100.0 * p / (n - acc) if n - acc else 0.0, p, n - acc, extra))
 
 
-def family_groups(cases, tiered):
+def family_groups(cases, tiered, tier="t2"):
     """group name -> [pass, accepted, partial, total] over the row units (row_units) of the files that produced an
     image. Only a graph row can be accepted (graph T2 exceptions only, decision 1348)."""
     groups = {}
     for key, c in cases.items():
         if not c["rendered"]:
             continue
-        exc = tiered.get(key, {}).get("t2")
-        for g, (ok, fam) in row_units(key, c).items():
+        exc = tiered.get(key, {}).get("t2") if tier == "t2" else None
+        for g, (ok, fam) in row_units(key, c, tier).items():
             row = groups.setdefault(g, [0, 0, 0, 0])
             row[3] += 1
             if ok:
@@ -374,10 +389,84 @@ def family_groups(cases, tiered):
 def family_ratchet(base_cases, cases):
     """Image-level non-regression (decision 1369): no family row may pass fewer units than in the baseline, so a drop
     inside a multi-image case whose case-level T2 already failed is caught too."""
-    old = family_groups(base_cases, {})
-    new = family_groups(cases, {})
-    return ["T2 family %s: %d units pass, %d in the baseline" % (g, new.get(g, [0])[0], row[0])
-            for g, row in sorted(old.items()) if new.get(g, [0])[0] < row[0]]
+    regressions = []
+    for tier in ("t2", "t3"):
+        old = family_groups(base_cases, {}, tier)
+        new = family_groups(cases, {}, tier)
+        regressions.extend(
+            "%s family %s: %d units pass, %d in the baseline" % (tier.upper(), g, new.get(g, [0])[0], row[0])
+            for g, row in sorted(old.items()) if new.get(g, [0])[0] < row[0])
+    return regressions
+
+
+def tier_passes(record, tier):
+    """Legacy skipped T3 passes are placeholders. Recorded T3 failures and measured passes take their place."""
+    return bool(record.get(tier)) and (tier != "t3" or not (
+        record.get("t3Skipped") or record.get("t3Status") == "skipped"))
+
+
+def case_ratchet(old_cases, cases):
+    regressions = []
+    for key, old in old_cases.items():
+        new = cases.get(key)
+        if new is None:
+            regressions.append("missing from this run: " + key)
+            continue
+        for tier in TIERS:
+            if tier_passes(old, tier) and not tier_passes(new, tier):
+                regressions.append("%s dropped %s" % (key, tier.upper()))
+    return regressions
+
+
+def check_t3_coverage(cases, oracle_ok, threshold):
+    """Require one consistent score or explicit failure per stored oracle image in a scored file."""
+    problems = []
+    for key, names in oracle_ok.items():
+        case = cases.get(key)
+        if case is None:
+            continue  # file-level coverage handles unscored files
+        if not case.get("rendered") or not names or case.get("images") != len(names) or case.get("t3Skipped"):
+            problems.append(key + ": missing measured T3 image coverage")
+            continue
+        images = case.get("perImage") or ([case] if len(names) == 1 else [])
+        if len(images) != len(names) or images != [case] and {i.get("name") for i in images} != set(names):
+            problems.append(key + ": T3 images differ from oracle image names")
+            continue
+        scores = []
+        for image in images:
+            status, score = image.get("t3Status"), image.get("t3Score")
+            if status == "scored" and type(score) in (float, int) and 0 <= score <= 1:
+                scores.append(score)
+                valid = image.get("t3") is (case["t0"] is True and score >= threshold)
+            elif status == "raster-error":
+                errors = image.get("t3Errors")
+                valid = (score is None and image.get("t3") is False and isinstance(errors, dict) and bool(errors)
+                         and all(side in ("oracle", "ours") and isinstance(msg, str) and msg.strip()
+                                 for side, msg in errors.items()))
+            else:
+                valid = (status == "unavailable" and score is None and image.get("t3") is False
+                         and bool(image.get("t3Reason")))
+            if not valid:
+                problems.append("%s%s: missing or inconsistent T3 outcome" % (
+                    key, "#" + image["name"] if "name" in image else ""))
+        if case.get("t3") is not all(i.get("t3") is True for i in images):
+            problems.append(key + ": inconsistent case T3 pass")
+        if case.get("t3Score") != (min(scores) if scores else None):
+            problems.append(key + ": inconsistent minimum T3 score")
+    return problems
+
+
+def report_t3(cases):
+    print("T3 by family (a file passes a row when all its images in that row pass):")
+    for group, (passed, _, _, count) in sorted(family_groups(cases, {}, "t3").items()):
+        print("  %-26s %4d of %4d" % (group, passed, count))
+    outcomes = {}
+    for case in cases.values():
+        if case["rendered"]:
+            for image in case.get("perImage") or [case]:
+                status = image.get("t3Status", "missing")
+                outcomes[status] = outcomes.get(status, 0) + 1
+    print("T3 image outcomes: %s" % dict(sorted(outcomes.items())))
 
 
 def family_t2(cases, tiered):
@@ -392,15 +481,18 @@ def family_t2(cases, tiered):
 
 
 def oracle_ok_files():
-    out = []
+    out = {}
     with open(os.path.join(CORPUS, "manifest.csv"), encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             if row["duplicate_of"]:
                 continue
             key = row["repo"] + "/" + row["path"]
             j = os.path.join(CORPUS, "official", key, "oracle.json")
-            if os.path.isfile(j) and json.load(open(j, encoding="utf-8")).get("status") == "ok":
-                out.append(key)
+            if os.path.isfile(j):
+                with open(j, encoding="utf-8") as oracle:
+                    meta = json.load(oracle)
+                if meta.get("status") == "ok":
+                    out[key] = [i["name"] for i in meta["images"]]
     return out
 
 
@@ -411,22 +503,17 @@ def main():
     ap.add_argument("--target", default=TARGET, help="directory holding the per-suite scorecards")
     args = ap.parse_args()
 
-    cases, _, problems = load_union(args.target)
-    base = json.load(open(BASELINE, encoding="utf-8"))
-    ratchet = []
-    for key, old in base["cases"].items():
-        new = cases.get(key)
-        if new is None:
-            ratchet.append("missing from this run: " + key)
-            continue
-        for k in TIERS:
-            if old[k] and not new[k]:
-                ratchet.append("%s dropped %s" % (key, k.upper()))
-    ratchet += family_ratchet(base["cases"], cases)
+    with open(BASELINE, encoding="utf-8") as fh:
+        base = json.load(fh)
+    threshold = base["tolerances"]["t3Pass"]
+    cases, host, problems = load_union(args.target, threshold)
+    ratchet = case_ratchet(base["cases"], cases) + family_ratchet(base["cases"], cases)
+    oracle_ok = oracle_ok_files()
+    problems += check_t3_coverage(cases, oracle_ok, threshold)
     file_level, tiered, grammar = parse_exceptions(entry_lines())
     allowed = file_level | set(tiered)
     manifest = manifest_keys() if os.path.isfile(os.path.join(CORPUS, "manifest.csv")) else None
-    uncovered = [k for k in oracle_ok_files() if k not in cases and k not in allowed]
+    uncovered = [k for k in oracle_ok if k not in cases and k not in allowed]
     problems += ["not scored and not an exception: " + k for k in uncovered]
     problems += grammar
     problems += check_tier_exceptions(cases, tiered)
@@ -442,6 +529,7 @@ def main():
     tier_report(cases, tiered, "tiers, all scored cases")
     tier_report({k: c for k, c in cases.items() if c["rendered"]}, tiered, "tiers, files that produced an image")
     family_t2(cases, tiered)
+    report_t3(cases)
     for p in problems + ratchet:
         print("FAIL " + p)
     if args.approve:
@@ -452,6 +540,7 @@ def main():
         out = dict(base)
         out["cases"] = dict(sorted(cases.items()))
         out["totals"] = totals(cases)
+        out["oracle"] = {**base["oracle"], "t3Host": host}
         with open(BASELINE, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(out, indent=2, sort_keys=True, ensure_ascii=False))
         print("baseline written: %s" % out["totals"])

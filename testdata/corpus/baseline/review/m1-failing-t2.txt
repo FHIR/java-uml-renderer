@@ -3,15 +3,15 @@
 # Gate M1: files failing T2 (accepted exceptions marked).
 
 # sequence failing T2: 19 files
-# data-element-submission.puml: fails T2
+# data-element-submission.puml: fails T2 T3
 testdata/corpus/src/HL7/cqf-measures/archived/diagrams/data-element-submission.puml
-# data-element-submission.puml: fails T2
+# data-element-submission.puml: fails T2 T3
 testdata/corpus/src/HL7/cqf-measures/diagrams/data-element-submission.puml
 # ex6-lab-order-flow-with-reference-lab.plantuml: fails T2
 testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/ex6-lab-order-flow-with-reference-lab.plantuml
-# actor-sequence.plantuml: fails T2
+# actor-sequence.plantuml: fails T2 T3
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/actor-sequence.plantuml
-# payload-comparison.plantuml: fails T2
+# payload-comparison.plantuml: fails T2 T3
 testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/payload-comparison.plantuml
 # imaging_service_request_workflow.plantuml: fails T2
 testdata/corpus/src/HL7/imaging-service-request-ig/input/images-source/imaging_service_request_workflow.plantuml
@@ -19,25 +19,25 @@ testdata/corpus/src/HL7/imaging-service-request-ig/input/images-source/imaging_s
 testdata/corpus/src/HL7Austria/ELGA-e-Diagnose-R4/input/images-source/write_summary_list_error.plantuml
 # uc_3.plantuml: fails T2
 testdata/corpus/src/IHE/ITI.PIXm/input/images-source/uc_3.plantuml
-# usecase2-processflow.plantuml: fails T2
+# usecase2-processflow.plantuml: fails T2 T3
 testdata/corpus/src/IHE/ITI.RESTfulATNA/input/images-source/usecase2-processflow.plantuml
-# image7.plantuml: fails T2
+# image7.plantuml: fails T2 T3
 testdata/corpus/src/IHE/QRPH.CCG/input/images-source/image7.plantuml
-# image8.plantuml: fails T2
+# image8.plantuml: fails T2 T3
 testdata/corpus/src/IHE/QRPH.CCG/input/images-source/image8.plantuml
-# usecase-5-diagram1.plantuml: fails T2
+# usecase-5-diagram1.plantuml: fails T2 T3
 testdata/corpus/src/IHE/pharm-supply/input/images-source/usecase-5-diagram1.plantuml
 # NutsXzorgviewer.plantuml: fails T2
 testdata/corpus/src/RIVO-Noord/zorgviewer-ig/input/images-source/NutsXzorgviewer.plantuml
 # Security-Design-seq.plantuml: fails T2
 testdata/corpus/src/RIVO-Noord/zorgviewer-ig/input/images-source/Security-Design-seq.plantuml
-# surveillance-workflow-measure.puml: fails T2
+# surveillance-workflow-measure.puml: fails T2 T3
 testdata/corpus/src/cqframework/aphl-chronic-ig/docs/surveillance-workflow-measure.puml
-# surveillance-workflow.puml: fails T2
+# surveillance-workflow.puml: fails T2 T3
 testdata/corpus/src/cqframework/aphl-chronic-ig/docs/surveillance-workflow.puml
 # 3_02_write_tcu.plantuml: fails T2
 testdata/corpus/src/ehealthsuisse/ch-epr-fhir/input/images-source/3_02_write_tcu.plantuml
-# fhir-henvisning-use-cases-claude.puml: fails T2
+# fhir-henvisning-use-cases-claude.puml: fails T2 T3
 testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml
 # workflow-with-moh.plantuml: fails T2
 testdata/corpus/src/vadi2/MRI-Scheduling/input/images-source/workflow-with-moh.plantuml

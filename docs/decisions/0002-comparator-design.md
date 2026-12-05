@@ -54,9 +54,12 @@ Date: 2026-12-02. Work package: WP-0.4. Spec: `docs/spec/oracle-svg-structure.md
 
 ## Running
 
+The comparator CLI uses the conformance module's test classpath after
+[decision 1371](1371-t3-rasterisation.md).
+
 ```sh
-./mvnw -q -pl org.hl7.fhir.uml.conformance -am compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
-java -cp org.hl7.fhir.uml.conformance/target/classes:$(cat org.hl7.fhir.uml.conformance/target/cp.txt) \
+./mvnw -q -pl org.hl7.fhir.uml.conformance -am test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+java -cp org.hl7.fhir.uml.conformance/target/test-classes:org.hl7.fhir.uml.conformance/target/classes:$(cat org.hl7.fhir.uml.conformance/target/cp.txt) \
   org.hl7.fhir.uml.conformance.ConformanceCli --suite corpus \
   --official testdata/corpus/official --ours target/conformance/ours/corpus \
   --out target/conformance --baseline testdata/corpus/baseline/scorecard.json
