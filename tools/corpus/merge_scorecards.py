@@ -205,6 +205,14 @@ def host_label(oracle):
         (oracle or {}).get("fontListHash"))
 
 
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError, RecursionError, MemoryError) as e:
+        sys.exit("could not load JSON from %s: %s" % (path, e))
+
+
 def load_union(target, threshold):
     """(cases, run oracle block, errors). The run block holds the T3 raster host (`t3Host`), the host identity
     (`host`, decision 1397) and the oracle `version` and `fontListHash`; every suite must agree on all of them."""
@@ -216,8 +224,7 @@ def load_union(target, threshold):
     run = {}
     for f in files:
         name = os.path.basename(f)[len("scorecard-"):-len(".json")]
-        with open(f, encoding="utf-8") as fh:
-            card = json.load(fh)
+        card = read_json(f)
         for k in ("host", "version", "fontListHash"):
             v = card.get("oracle", {}).get(k)
             if k not in run:
@@ -842,8 +849,7 @@ def oracle_ok_files():
             key = row["repo"] + "/" + row["path"]
             j = os.path.join(CORPUS, "official", key, "oracle.json")
             if os.path.isfile(j):
-                with open(j, encoding="utf-8") as oracle:
-                    meta = json.load(oracle)
+                meta = read_json(j)
                 if meta.get("status") == "ok":
                     out[key] = [i["name"] for i in meta["images"]]
     return out
@@ -864,8 +870,7 @@ def main():
     if args.retire_near_miss and not (args.approve or args.approve_host):
         ap.error("--retire-near-miss requires --approve or --approve-host")
 
-    with open(BASELINE, encoding="utf-8") as fh:
-        base = json.load(fh)
+    base = read_json(BASELINE)
     threshold = base["tolerances"]["t3Pass"]
     cases, run, problems = load_union(args.target, threshold)
     host = run.get("t3Host")
@@ -912,8 +917,7 @@ def main():
         elif host_file is None:
             problems.append("unsafe host id: %r" % hid)
         if host_file and os.path.isfile(host_file):
-            with open(host_file, encoding="utf-8") as fh:
-                host_doc = json.load(fh)
+            host_doc = read_json(host_file)
             hb_oracle = host_doc.get("oracle", {})
             if host_id(hb_oracle) != hid:
                 problems.append("%s records host %s" % (os.path.relpath(host_file, ROOT), host_id(hb_oracle)))
