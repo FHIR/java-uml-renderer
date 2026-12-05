@@ -227,7 +227,7 @@ class ComparatorTest {
   }
 
   @Test
-  void measuredT3KeepsTheCommonScaleAndReportsUnsupportedSvgOnEitherSide() throws Exception {
+  void measuredT3ScoresCanvasDifferencesAndReportsUnsupportedSvgOnEitherSide() throws Exception {
     Path oracle = Files.createDirectory(tmp.resolve("oracle"));
     Path ours = Files.createDirectory(tmp.resolve("ours"));
     String svg = """
@@ -240,10 +240,14 @@ class ComparatorTest {
     Files.writeString(offSvg, svg.formatted(100));
     Files.writeString(ourSvg, svg.formatted(120));
     CaseComparator measured = new CaseComparator(Tolerances.defaults(), CaseComparator.RasterMode.MEASURE);
-    CaseResult matched = measured.compare("x", oracle, ours, null, false);
-    assertTrue(matched.t3());
-    assertEquals(1.0, matched.minT3Score());
-    assertEquals(120, matched.images.get(0).t3.metrics.get("width"));
+    CaseResult resized = measured.compare("x", oracle, ours, null, false);
+    assertFalse(resized.t3());
+    assertEquals(0.85, resized.minT3Score());
+    var metrics = resized.images.get(0).t3.metrics;
+    assertEquals(1.0, metrics.get("inkSimilarity"));
+    assertEquals(1.0, metrics.get("colourSimilarity"));
+    assertEquals(100, metrics.get("oracleWidth"));
+    assertEquals(120, metrics.get("oursWidth"));
 
     String unsupported = """
         <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
