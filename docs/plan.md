@@ -228,11 +228,12 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
 - T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery. The corpus
   suites record Batik similarity or an explicit raster failure for each image. An image passes the tracked metric when
   each of its ink, canvas and colour similarities reaches 0.90.
-  The T3 ratchet protects measured passes per file, image and family row. On comparable hosts,
-  the new score must reach the greater of 0.899 and the stored baseline score minus 0.001.
-  A retained score below 0.90 remains a raw failure. Recording it with `--approve` requires `--force`.
+  The T3 ratchet protects measured pass flags per file, image and family row on comparable hosts.
+  A raw pass at 0.90 or higher always retains the pass. Below 0.90, a measured score retains a pass
+  only if it reaches the greater of 0.899 and the stored baseline score minus 0.001. It still counts
+  as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
   The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md)
-  and [decision 1399](decisions/1399-t3-ratchet-and-background-fixes.md).
+  and [decision 1403](decisions/1403-t3-ratchet-semantics.md).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -406,13 +407,16 @@ at most 1× with the longest side capped at 1000 px. It compares the measured wi
 padding and aligns the raster origins for ink and colour matching. The scorecard records the minimum
 of the component scores, sided raster errors and the raster host. Per-image diagnostics record the
 components and both raster sizes ([decision 1393](decisions/1393-t3-canvas-and-colour.md)).
-When the resolved backgrounds disagree and the same RGB colour has a strict majority on both
-raster borders, both masks and the colour comparison use that shared background.
+When the resolved backgrounds disagree, both masks and the colour comparison use a shared
+background only if it matches one of the resolved backgrounds and has a strict majority on
+each raster's border and in each raster's interior.
 The scorecard stores scores rounded down to four decimal places. The merge check prints
 `RETAINED-NEAR-MISS` with the old and new scores when a raw failure still retains a baseline pass
-under the ratchet in §5. Ordinary approval refuses to overwrite that pass. `--approve --force`
-records the raw failure and removes its protection in subsequent runs.
-[Decision 1399](decisions/1399-t3-ratchet-and-background-fixes.md).
+under the ratchet in §5. On a comparable host, pass loss during approval requires an explicit
+override. Use `--approve --retire-near-miss KEY` for each retained near-miss and `--force` for
+ratchet failures. The baseline records the retired keys and scores in `retiredNearMisses`.
+Use `--allow-t3-host-change` to replace a measured T3 baseline on another host.
+[Decision 1403](decisions/1403-t3-ratchet-semantics.md).
 
 ### 7.4 Commands
 

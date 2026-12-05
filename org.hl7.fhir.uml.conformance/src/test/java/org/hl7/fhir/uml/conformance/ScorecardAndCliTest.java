@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.hl7.fhir.uml.conformance.compare.Scorecard;
@@ -125,10 +126,26 @@ class ScorecardAndCliTest {
     now.put("t3Score", 0.8995);
     assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
     now.put("t3", true);
-    now.put("t3Score", 0.9889);
-    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
-    now.put("t3Score", 0.989);
+    for (double rawPass : new double[] {0.9889, 0.95, 0.90}) {
+      now.put("t3Score", rawPass);
+      assertEquals(List.of(), run.regressions(baseline, false));
+    }
+  }
+
+  @Test
+  void t3RatchetUsesTheMatchedImageScoreEvenInsideAFailingFile() {
+    Scorecard baseline = card("a", new boolean[] {true, true, true, false});
+    Scorecard run = card("a", new boolean[] {true, true, true, false});
+    Map<String, Object> high = Map.of("name", "high.svg", "t3Status", "scored", "t3", true, "t3Score", 0.99);
+    Map<String, Object> bad = Map.of("name", "bad.svg", "t3Status", "scored", "t3", false, "t3Score", 0.2);
+    baseline.cases.get("a").put("perImage", List.of(high, bad));
+    var image = new LinkedHashMap<>(high);
+    run.cases.get("a").put("perImage", List.of(bad, image));
+    image.put("t3Score", 0.9047);
     assertEquals(List.of(), run.regressions(baseline, false));
+    image.put("t3", false);
+    image.put("t3Score", 0.8995);
+    assertEquals(List.of("a: dropped T3 on image high.svg"), run.regressions(baseline, false));
   }
 
   @Test

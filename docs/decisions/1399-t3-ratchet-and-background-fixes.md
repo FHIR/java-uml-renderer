@@ -4,21 +4,23 @@ Date 2026-12-05. Follow-up to [decision 1398](1398-t3-metric-review-fixes.md).
 
 ## T3 ratchet and approval
 
-On comparable hosts, a measured baseline pass is retained when the new score reaches
-the greater of 0.899 and the stored baseline score minus 0.001. Java checks a file
-against its baseline minimum and requires every image to meet that floor. The Python
-merge also tests each matched image against its own baseline score, and credits a
-retained near-miss in family rows only for the same family and diagram type. Legacy
-passes without a stored score use the threshold minus 0.001 if the new score falls
-below the raw pass threshold. Image-free cases continue to use their recorded pass flags.
+This change applied the greater of 0.899 and the stored baseline score minus 0.001
+to all new scores on comparable hosts. Java checked a file against its baseline
+minimum and required every image to meet that floor. The Python merge also tested
+each matched image against its own baseline score and credited a retained near-miss
+in family rows only for the same family and diagram type. Legacy passes without a
+stored score use the threshold minus 0.001 if the new score falls below the raw
+pass threshold. Image-free cases continue to use their recorded pass flags.
+[Decision 1403](1403-t3-ratchet-semantics.md) limits the floor to below-threshold
+scores and adds the matched-image check in Java.
 
 The scorecard stores scores rounded down to four decimal places. The stored 0.9000
 for `push-processflow` retains its pass down to 0.8990 for ratchet purposes, while a
 drop from 0.9900 to 0.8995 is a regression. Raw T3 still requires 0.90. The merge
 reports retained raw failures as `RETAINED-NEAR-MISS` with the file or image and its old
-and new scores. Ordinary `--approve` refuses to overwrite any such pass. Explicit
-`--approve --force` records the raw failure and retires that pass's protection for the
-next run. The host-change flag remains a separate approval requirement.
+and new scores. Ordinary `--approve` refuses to overwrite any such pass on a comparable
+host. This change used `--approve --force` for the override. The current per-key approval
+flag and host-change rules are in [decision 1403](1403-t3-ratchet-semantics.md).
 
 ## Shared raster background
 
@@ -26,11 +28,11 @@ Canvas paint can appear as a full-canvas rectangle, CSS background or several sh
 The latter can escape SVG background detection and make identical paint produce
 different ink masks even when the rasters differ by only one pixel. When the resolved
 backgrounds differ, count the exact flattened RGB colours along each raster border,
-including each corner once. If one colour occupies more than half of each border,
-use it as the shared background for the ink masks and the colour comparison. The
-strict majority makes the result deterministic in either input order. If the borders
-provide no shared majority, use the original background estimates. Actual canvas
-recolouring still contributes to the colour score in that case.
+including each corner once. This change used a colour as the shared background
+when it occupied more than half of each border. The strict majority makes the result
+deterministic in either input order. [Decision 1403](1403-t3-ratchet-semantics.md)
+adds checks for a matching resolved background and an interior majority. When
+these checks fail, the original background estimates contribute to the colour score.
 
 Decision 1398 now states explicitly that the colour sample cutoff and match tolerance
 of 24 refer to the sum of absolute RGB channel differences. A blank raster compared

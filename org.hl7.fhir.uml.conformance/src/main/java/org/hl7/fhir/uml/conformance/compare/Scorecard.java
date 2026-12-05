@@ -266,32 +266,79 @@ public final class Scorecard {
         }
         boolean passes = Boolean.TRUE.equals(now.get(k));
         if (i == 3 && Boolean.TRUE.equals(e.getValue().get(k))) {
-          passes = retainsT3(e.getValue(), now, t3Pass);
+          passes = Boolean.TRUE.equals(now.get("t0")) && retainsT3(e.getValue(), now, t3Pass);
         }
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !passes) {
           String drop = e.getKey() + ": dropped " + k.toUpperCase();
-          if (i == 3 && !comparable) {
-            System.out.println("NON-COMPARABLE " + drop);
-          } else {
-            out.add(drop);
-          }
+          reportDrop(out, drop, i != 3 || comparable);
         }
+      }
+      if (Boolean.TRUE.equals(e.getValue().get("t0"))) {
+        checkT3Images(out, e.getKey(), e.getValue(), now, t3Pass, comparable);
       }
     }
     return out;
+  }
+
+  private static void reportDrop(List<String> out, String drop, boolean comparable) {
+    if (comparable) {
+      out.add(drop);
+    } else {
+      System.out.println("NON-COMPARABLE " + drop);
+    }
+  }
+
+  private static void checkT3Images(List<String> out, String key, Map<?, ?> baseline, Map<?, ?> record,
+      double threshold, boolean comparable) {
+    List<?> before = imageRecords(baseline);
+    List<?> after = imageRecords(record);
+    // The case check already covers a singleton. Multi-image files also protect each matched pass.
+    if (before.size() <= 1 && after.size() <= 1) {
+      return;
+    }
+    Map<Object, Map<?, ?>> byName = new LinkedHashMap<>();
+    for (Object entry : after) {
+      Map<?, ?> image = (Map<?, ?>) entry;
+      if (image.get("name") != null) {
+        byName.put(image.get("name"), image);
+      }
+    }
+    boolean matchByName = !byName.isEmpty() && before.stream().anyMatch(entry -> ((Map<?, ?>) entry).get("name") != null);
+    for (int i = 0; i < before.size(); i++) {
+      Map<?, ?> oldImage = (Map<?, ?>) before.get(i);
+      if (!rawT3Pass(oldImage)) {
+        continue;
+      }
+      Object name = oldImage.get("name");
+      Map<?, ?> newImage = matchByName ? byName.get(name) : i < after.size() ? (Map<?, ?>) after.get(i) : null;
+      if (newImage != null && (!Boolean.TRUE.equals(record.get("t0"))
+          || !retainsT3(oldImage, newImage, threshold))) {
+        reportDrop(out, key + ": dropped T3 on image " + (name != null ? name : i), comparable);
+      }
+    }
+  }
+
+  private static List<?> imageRecords(Map<?, ?> record) {
+    if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
+      return images;
+    }
+    return record.get("name") != null ? List.of(record) : List.of();
+  }
+
+  private static boolean rawT3Pass(Map<?, ?> record) {
+    return Boolean.TRUE.equals(record.get("t3")) && !skippedT3(record);
   }
 
   private static boolean skippedT3(Map<?, ?> record) {
     return Boolean.TRUE.equals(record.get("t3Skipped")) || "skipped".equals(record.get("t3Status"));
   }
 
-  private static boolean retainsT3(Map<String, Object> baseline, Map<String, Object> record, double threshold) {
-    if (!Boolean.TRUE.equals(record.get("t0")) || skippedT3(record)) {
-      return false;
-    }
-    // Legacy records and image-free cases may have a pass without a numeric score.
-    if (!baseline.containsKey("t3Score") && Boolean.TRUE.equals(record.get("t3"))) {
+  private static boolean retainsT3(Map<?, ?> baseline, Map<?, ?> record, double threshold) {
+    if (rawT3Pass(record)) {
       return true;
+    }
+    if (skippedT3(record)) {
+      return false;
     }
     double anchor = threshold;
     if (baseline.get("t3Score") instanceof Number score && score.doubleValue() >= threshold
