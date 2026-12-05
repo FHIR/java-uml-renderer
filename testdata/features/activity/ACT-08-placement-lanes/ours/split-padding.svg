@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:397px;height:126px;background:#FFF;" width="397px" height="126px" viewBox="0 0 397 126" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:225px;height:130px;background:#FFF;" width="225px" height="130px" viewBox="0 0 225 130" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<line x1="20" y1="16" x2="20" y2="105.832" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="171.072" y="67.699" width="96.721" height="38.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="183.072" y="91.301" fill="#000" font-size="12" textLength="72.721">Alpha action</text>
-<line x1="203.424" y1="16" x2="203.424" y2="105.832" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="378.505" y="67.699" width="48.703" height="38.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="390.505" y="91.301" fill="#000" font-size="12" textLength="24.703">Beta</text>
-<line x1="310.145" y1="16" x2="310.145" y2="105.832" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="368.848" y1="16" x2="368.848" y2="105.832" style="stroke:#000;stroke-width:1.5;"/>
-<text x="239.193" y="35.402" fill="#000" font-size="18" textLength="35.183">One</text>
-<text x="321.342" y="35.402" fill="#000" font-size="18" textLength="36.308">Two</text>
-<line x1="74.36" y1="46.199" x2="175.072" y2="46.199" style="stroke:#181818;stroke-width:1.5;"/>
+<rect x="26" y="51.199" width="96.721" height="38.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38" y="74.801" fill="#000" font-size="12" textLength="72.721">Alpha action</text>
+<rect x="143.721" y="51.199" width="48.703" height="38.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="155.721" y="74.801" fill="#000" font-size="12" textLength="24.703">Beta</text>
+<line x1="20" y1="16" x2="20" y2="109.332" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="137.721" y1="16" x2="137.721" y2="109.332" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="196.424" y1="16" x2="196.424" y2="109.332" style="stroke:#000;stroke-width:1.5;"/>
+<text x="61.269" y="35.402" fill="#000" font-size="18" textLength="35.183">One</text>
+<text x="148.918" y="35.402" fill="#000" font-size="18" textLength="36.308">Two</text>
+<line x1="74.36" y1="46.199" x2="132.721" y2="46.199" style="stroke:#181818;stroke-width:1.5;"/>
 </g>
 </svg>

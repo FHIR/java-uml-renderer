@@ -485,6 +485,10 @@ final class ActivityLayout {
   }
 
   private Result layoutLanes(ActivityDiagram d, List<Item> flow, double offsetY) {
+    Result split = layoutSplitLanes(d, offsetY);
+    if (split != null) {
+      return split;
+    }
     laneMode = true;
     assignLanes(d.body());
     int n = laneNames.size();
@@ -583,6 +587,169 @@ final class ActivityLayout {
       shapes.addAll(TextDrawing.draw(tl, left[k] + (width[k] - tl.width()) / 2, bandTop + lanePad, titleFill, m));
     }
     List<Element> all = new ArrayList<>(shapes);
+    all.addAll(edges);
+    return new Result(all, x + 8.8, bottom + 1, 20);
+  }
+
+  /**
+   * A diagram that is one {@code split} whose branches each open their own swimlane and run a column of actions to
+   * {@code kill} or {@code detach} (spec 23.7: ACT-08-placement-lanes split-*, ACT-08-split-lanes-in-branches,
+   * corpus workflow-overview). The split line is 5 below the header band, from the first lane's axis to its content's
+   * right + 10; the branches start 15 below it (5 after a hidden arrow) and are centred against the tallest; the first
+   * lane is {@code 6 + content + 15} wide, the others {@code max(6 + content + 4, title + 10)} with the content centred
+   * in {@code [left + 6, right - 4]}; the lane lines end 20 below the lowest element. Null for any other diagram.
+   */
+  private Result layoutSplitLanes(ActivityDiagram d, double offsetY) {
+    // a lane named before the split is the lane of a branch that names none (ACT-08-split-lanes-in-branches/p2 is
+    // drawn exactly as p1)
+    List<Node> body = new ArrayList<>();
+    Node.Lane before = null;
+    for (Node n : d.body()) {
+      if (n instanceof Node.Lane l && body.isEmpty()) {
+        before = l;
+      } else if (!(n instanceof Node.Arrow)) {
+        body.add(n);
+      }
+    }
+    if (body.size() != 1 || !(body.get(0) instanceof Node.Fork fk) || !fk.split() || fk.branches().size() < 2) {
+      return null;
+    }
+    int n = fk.branches().size();
+    List<String> names = new ArrayList<>();
+    List<String> colors = new ArrayList<>();
+    List<List<Node.Action>> cols = new ArrayList<>();
+    boolean[] hidden = new boolean[n];
+    for (int k = 0; k < n; k++) {
+      List<Node> b = fk.branches().get(k);
+      int from = !b.isEmpty() && b.get(0) instanceof Node.Lane ? 1 : 0;
+      Node.Lane lane = from == 1 ? (Node.Lane) b.get(0) : before;
+      if (lane == null || b.size() < from + 2 || !(b.get(b.size() - 1) instanceof Node.Detach)
+          || names.contains(lane.name())) {
+        return null;
+      }
+      before = lane;
+      names.add(lane.name());
+      colors.add(lane.color());
+      List<Node.Action> acts = new ArrayList<>();
+      for (int i = from; i < b.size() - 1; i++) {
+        Node x = b.get(i);
+        if (x instanceof Node.Arrow a && i == from && a.style().hidden() && a.label() == null) {
+          hidden[k] = true;
+        } else if (x instanceof Node.Action a && a.stereotype() == null) {
+          acts.add(a);
+        } else {
+          return null;
+        }
+      }
+      if (acts.isEmpty()) {
+        return null;
+      }
+      cols.add(acts);
+    }
+    FontSpec tf = st.look("swimlanetitle", 18).font();
+    Paint titleFill = st.paint("swimlanetitlefontcolor", Paint.BLACK);
+    double lanePad = st.number("padding", 0);
+    double bandTop = offsetY > 0 ? offsetY + 16 : lanePad != 0 ? 16 : 13.5 + m.lineHeight(tf) - m.ascent(tf);
+    List<TextLayout> titles = new ArrayList<>();
+    double titleH = 0;
+    for (String name : names) {
+      TextLayout tl = block(name, tf, Align.LEFT);
+      titles.add(tl);
+      titleH = Math.max(titleH, tl.height());
+    }
+    titleH += 2 * lanePad;
+    double[] left = new double[n];
+    double[] width = new double[n];
+    double[] axis = new double[n];
+    double[] content = new double[n];
+    double[] colH = new double[n];
+    double x = 20;
+    for (int k = 0; k < n; k++) {
+      double c = 0;
+      double h = -ActivityPlacement.GAP_OPEN;
+      for (Node.Action a : cols.get(k)) {
+        c = Math.max(c, actionBox(a).w);
+        h += ActivityPlacement.GAP_OPEN + actionBox(a).h;
+      }
+      content[k] = c;
+      colH[k] = h;
+      left[k] = x;
+      if (k == 0) {
+        width[k] = 6 + c + 15;
+        axis[k] = x + 6 + c / 2;
+      } else {
+        width[k] = Math.max(6 + c + 4, titles.get(k).width() + 10);
+        axis[k] = x + (6 + width[k] - 4) / 2;
+      }
+      x += width[k];
+    }
+    double splitY = bandTop + titleH + 5;
+    double tallest = 0;
+    for (double h : colH) {
+      tallest = Math.max(tallest, h);
+    }
+    // as fork lanes: the columns stand 35 apart nominally and are centred against the tallest, then every gap that
+    // nothing beside it covers compresses to 20 (ACT-08-placement-lanes/banner keeps 35 beside the shorter column)
+    double[][] tops = new double[n][];
+    List<double[]> spans = new ArrayList<>();
+    for (int k = 0; k < n; k++) {
+      tops[k] = new double[cols.get(k).size()];
+      double y = (tallest - colH[k]) / 2;
+      for (int i = 0; i < tops[k].length; i++) {
+        tops[k][i] = y;
+        spans.add(new double[] {y, y + actionBox(cols.get(k).get(i)).h});
+        y += actionBox(cols.get(k).get(i)).h + ActivityPlacement.GAP_OPEN;
+      }
+    }
+    ActivityPlacement.Axis ys = ActivityPlacement.Axis.of(spans, ActivityPlacement.Y_LIMIT);
+    double bottom = 0;
+    double phantom = axis[0] + content[0] / 2 + 10;
+    Paint lineColor = st.paint("swimlanebordercolor", Paint.BLACK);
+    double bw = st.number("swimlaneborderthickness", 1.5);
+    List<Element> ordered = new ArrayList<>();
+    for (int k = 0; k < n; k++) {
+      Paint c = colors.get(k) == null ? null : ActStyle.fromSource(colors.get(k));
+      int first = shapes.size();
+      double base = splitY + (hidden[k] ? 5 : 15);
+      double top = base + ys.map(tops[k][0]);
+      double prevBottom = Double.NaN;
+      for (int i = 0; i < tops[k].length; i++) {
+        tick();
+        Node.Action a = cols.get(k).get(i);
+        double y = base + ys.map(tops[k][i]);
+        if (!Double.isNaN(prevBottom)) {
+          edgeDown(axis[k], prevBottom, y, Node.EdgeStyle.PLAIN);
+        }
+        emitAction(a, axis[k], y);
+        prevBottom = y + actionBox(a).h;
+      }
+      bottom = Math.max(bottom, prevBottom + 20);
+      if (!hidden[k]) {
+        double ax = axis[k];
+        if (k == 0) {
+          edgeDown(ax, splitY, top, Node.EdgeStyle.PLAIN);
+        } else {
+          edgeLine(phantom, splitY, ax, splitY, Node.EdgeStyle.PLAIN);
+          edgeDown(ax, splitY, top, Node.EdgeStyle.PLAIN);
+        }
+      }
+      List<Element> laneShapes = new ArrayList<>(shapes.subList(first, shapes.size()));
+      shapes.subList(first, shapes.size()).clear();
+      if (c != null && !c.isNone()) {
+        ordered.add(Rect.of(left[k], bandTop, width[k], 0, c, Stroke.of(c, 1)));
+      }
+      ordered.addAll(laneShapes);
+    }
+    for (int k = 0; k < n; k++) {
+      ordered.add(new Line(left[k], bandTop, left[k], bottom, Stroke.of(lineColor, bw)));
+    }
+    ordered.add(new Line(x, bandTop, x, bottom, Stroke.of(lineColor, bw)));
+    edgeLineW(axis[0], splitY, phantom, splitY, 1.5);
+    for (int k = 0; k < n; k++) {
+      TextLayout tl = titles.get(k);
+      ordered.addAll(TextDrawing.draw(tl, left[k] + (width[k] - tl.width()) / 2, bandTop + lanePad, titleFill, m));
+    }
+    List<Element> all = new ArrayList<>(ordered);
     all.addAll(edges);
     return new Result(all, x + 8.8, bottom + 1, 20);
   }

@@ -1,20 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:644px;height:120px;background:#FFF;" width="644px" height="120px" viewBox="0 0 644 120" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:357px;height:123px;background:#FFF;" width="357px" height="123px" viewBox="0 0 357 123" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<line x1="20" y1="17.297" x2="20" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="226.32" y="64.996" width="92.721" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="236.32" y="86.598" fill="#000" font-size="12" textLength="72.721">Alpha action</text>
-<line x1="317.92" y1="17.297" x2="317.92" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="407.753" y="64.996" width="44.703" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="417.753" y="86.598" fill="#000" font-size="12" textLength="24.703">Beta</text>
-<line x1="420.641" y1="17.297" x2="420.641" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="560.056" y="64.996" width="130.496" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="570.056" y="86.598" fill="#000" font-size="12" textLength="110.496">Gamma action text</text>
-<line x1="475.344" y1="17.297" x2="475.344" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
-<line x1="615.84" y1="17.297" x2="615.84" y2="99.129" style="stroke:#000;stroke-width:1.5;"/>
-<text x="351.689" y="34.699" fill="#000" font-size="18" textLength="35.183">One</text>
-<text x="429.838" y="34.699" fill="#000" font-size="18" textLength="36.308">Two</text>
-<text x="520.604" y="34.699" fill="#000" font-size="18" textLength="49.975">Three</text>
-<line x1="72.36" y1="43.496" x2="248.672" y2="43.496" style="stroke:#181818;stroke-width:1.5;"/>
+<rect x="26" y="48.496" width="92.721" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36" y="70.098" fill="#000" font-size="12" textLength="72.721">Alpha action</text>
+<rect x="139.721" y="48.496" width="44.703" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="149.721" y="70.098" fill="#000" font-size="12" textLength="24.703">Beta</text>
+<rect x="194.424" y="48.496" width="130.496" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="204.424" y="70.098" fill="#000" font-size="12" textLength="110.496">Gamma action text</text>
+<line x1="20" y1="17.297" x2="20" y2="102.629" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="133.721" y1="17.297" x2="133.721" y2="102.629" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="188.424" y1="17.297" x2="188.424" y2="102.629" style="stroke:#000;stroke-width:1.5;"/>
+<line x1="328.92" y1="17.297" x2="328.92" y2="102.629" style="stroke:#000;stroke-width:1.5;"/>
+<text x="59.269" y="34.699" fill="#000" font-size="18" textLength="35.183">One</text>
+<text x="142.918" y="34.699" fill="#000" font-size="18" textLength="36.308">Two</text>
+<text x="233.685" y="34.699" fill="#000" font-size="18" textLength="49.975">Three</text>
+<line x1="72.36" y1="43.496" x2="128.721" y2="43.496" style="stroke:#181818;stroke-width:1.5;"/>
 </g>
 </svg>
