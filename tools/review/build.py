@@ -208,6 +208,8 @@ class Builder:
         a scored failure without images is in the failing selection."""
         tier = image_tiers(tier, image)
         exc = self.exceptions.get(cid, []) if suite == "corpus" else []
+        if (tier or {}).get("family") != "GRAPH":
+            exc = graph_only(exc)
         ref = Path(os.path.relpath(src_path, ROOT)).as_posix() + ("#" + image if image else "")
         if self.wanted is not None:
             keys = list_keys(ref) | {cid, cid + "#" + image}
@@ -233,6 +235,19 @@ class Builder:
                 for side, reason in (tier or {}).get("t3Errors", {}).items()
             ] + (["T3: " + tier["t3Reason"]] if tier and tier.get("t3Reason") else []),
         })
+
+
+def graph_only(exc):
+    """The exceptions of a case as they apply to an image that is not a graph image: T2 is left out of every per-tier
+    entry (T2 exceptions are for graph images only, decision 1348), so a failing rule-based image shows a plain FAIL;
+    an entry left with no tier is dropped, a file-level entry stays (decision 1374 F6)."""
+    out = []
+    for e in exc:
+        if not e["t"]:
+            out.append(e)
+        elif any(t != 2 for t in e["t"]):
+            out.append(dict(e, t=[t for t in e["t"] if t != 2]))
+    return out
 
 
 def ours_notes(folder):

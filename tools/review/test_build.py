@@ -176,5 +176,25 @@ class Decision1368(unittest.TestCase):
         self.assertEqual(["DESCRIPTION", "SEQUENCE"], [i["type"] for i in b.items])
 
 
+
+class Decision1374(unittest.TestCase):
+    def test_a_t2_exception_marks_only_graph_images(self):
+        """F6: a case with a failing class image and a failing sequence image: the graph T2 exception labels the class
+        image, the sequence image is a plain failure."""
+        rec = {"t0": True, "t1": True, "t2": False, "t3": True, "family": "GRAPH", "perImage": [
+            {"name": "a.svg", "family": "GRAPH", "diagramType": "CLASS", "t1": True, "t2": False, "t3": True},
+            {"name": "b.svg", "family": "RULE", "diagramType": "SEQUENCE", "t1": True, "t2": False, "t3": True}]}
+        ex = {"r/p/two.plantuml": [{"t": [2], "r": "order \u2014 decision 1365"},
+                                   {"t": [1, 2], "r": "both \u2014 decision 1365"},
+                                   {"t": [], "r": "file-level"}]}
+        b = build.Builder(build.ROOT, exceptions=ex)
+        src = build.TESTDATA / "corpus" / "src" / "r/p/two.plantuml"
+        b.add("corpus", "r/p/two.plantuml", src, "a.svg", None, None, rec, [])
+        b.add("corpus", "r/p/two.plantuml", src, "b.svg", None, None, rec, [])
+        graph, rule = b.items
+        self.assertEqual([[2], [1, 2], []], [e["t"] for e in graph["exc"]])
+        self.assertEqual([[1], []], [e["t"] for e in rule["exc"]])
+        self.assertFalse(any(2 in e["t"] for e in rule["exc"]))
+
 if __name__ == "__main__":
     unittest.main()
