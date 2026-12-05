@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:138px;height:124px;background:#FFF;" width="138px" height="124px" viewBox="0 0 138 124" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="30.962" y="16" width="73.039" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="40.962" y="37.602" fill="#000" font-size="12" textLength="53.039">first item</text>
+<rect x="16" y="70.133" width="102.963" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38" y="91.734" fill="#000" font-size="12" textLength="70.963">second item</text>
+<ellipse cx="31.5" cy="86.764" rx="2.5" ry="2.5" fill="#000"/>
+<line x1="67.481" y1="50.133" x2="67.481" y2="70.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="63.481,60.133,67.481,70.133,71.481,60.133,67.481,64.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

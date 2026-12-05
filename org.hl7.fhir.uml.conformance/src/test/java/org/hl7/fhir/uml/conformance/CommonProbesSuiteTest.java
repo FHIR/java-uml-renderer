@@ -69,17 +69,18 @@ class CommonProbesSuiteTest {
     System.out.println("COMMON features: " + run.scorecard().totals());
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
-    // Decision 1364 rule 7: COM-14 now matches the oracle in 47 of its 49 blocks (scale abc/0/bare error at the statement,
-    // scale -3 is a link, a line later in state, activity and mindmap blocks); the two left, mind-zero-width and
-    // mind-one-width, are an activity diagram of the bullet lines "* a" / "** b", which no activity parser reads yet.
-    // 24 case files (decision 1363 registered the eight round 3A/3B probes: COM-13 passes every tier; COM-14 and LAY-50
-    // fail T0 because ours renders other blocks or errors in one, LAY-51 to LAY-55 pass T0 and T1 and fail T2 on the
+    // Decision 1364 rule 7: COM-14 matches the oracle in 47 of its 49 blocks (scale abc/0/bare error at the statement,
+    // scale -3 is a link, a line later in state, activity and mindmap blocks); decision 1377: the last two,
+    // mind-zero-width and mind-one-width, are an activity diagram of the bullet lines "* a" / "** b" (spec activity 21)
+    // and now pass every tier, so COM-14 passes and the floors rose by one each.
+    // 24 case files (decision 1363 registered the eight round 3A/3B probes: COM-13 passes every tier; LAY-50
+    // fails T0 because ours renders other blocks or errors in one, LAY-51 to LAY-55 pass T0 and T1 and fail T2 on the
     // graph invariants of the oracle's layout), a file passes a tier when all its images do. Known gaps (not passes), decisions 1350, 1352, 1356,
     // 1358: T1 fails for COM-06, COM-08 (not scale related) and COM-09 (the 49 graph blocks whose layout is 1 to 2 px
     // off the oracle's natural width, so the fitted font differs); T2 also for COM-03 and LAY-35 (cluster rank grid) and
     // CMP-09-port-label-side-lr (the label sides match, the rank gaps to the ports and the cluster heights do not)
-    assertTrue(total(run, "t0") >= 22, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 18, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 15, "T2 " + run.scorecard().totals());
+    assertTrue(total(run, "t0") >= 23, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 19, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 16, "T2 " + run.scorecard().totals());
   }
 }

@@ -161,6 +161,53 @@ public final class ActivityParser {
         return true;
       }
     }
+    return bulletStatement(lines);
+  }
+
+  /** A bullet action: {@code * a}, {@code ** b} (spec activity 21); not an arrow such as {@code *-->}. */
+  private static final Pattern BULLET = Pattern.compile("^\\*+\\s*[^\\s*\\-.<>].*$");
+
+  /** The words that open a multi-line block whose lines are text, not statements, and the words that close it. */
+  private static final Pattern TEXT_BLOCK_OPEN = Pattern.compile(
+      "^(?:(?:left|right|center|centered|top|bottom)\\s+)*(?:legend|header|footer|title|caption)"
+          + "(?:\\s+(?:left|right|center|top|bottom))*\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern TEXT_BLOCK_CLOSE = Pattern.compile(
+      "^end\\s*(?:legend|header|footer|title|caption|[rh]?note|ref)\\s*$", Pattern.CASE_INSENSITIVE);
+
+  /**
+   * True when a statement outside every multi-line note, legend, header, footer or title and outside every braced
+   * body is a bullet action: in a {@code @startuml} block the oracle reads {@code * a} as an activity action (spec
+   * activity 21). Lines inside such a block are Creole list items or members ({@code object X { * a }}) and decide
+   * nothing.
+   */
+  private static boolean bulletStatement(List<SourceLine> lines) {
+    boolean inText = false;
+    int depth = 0;
+    for (SourceLine sl : lines) {
+      String t = sl.text().strip();
+      if (t.isEmpty()) {
+        continue;
+      }
+      if (inText) {
+        inText = !TEXT_BLOCK_CLOSE.matcher(t).matches();
+        continue;
+      }
+      if (t.startsWith("}")) {
+        depth = Math.max(0, depth - 1);
+        continue;
+      }
+      if (t.endsWith("{")) {
+        depth++;
+        continue;
+      }
+      if (TEXT_BLOCK_OPEN.matcher(t).matches()) {
+        inText = true;
+        continue;
+      }
+      if (depth == 0 && BULLET.matcher(t).matches()) {
+        return true;
+      }
+    }
     return false;
   }
 
@@ -472,6 +519,11 @@ public final class ActivityParser {
       String l = t.toLowerCase(Locale.ROOT);
       if (c == ':') {
         action(t, sl, null);
+        return;
+      }
+      if (c == '*' && BULLET.matcher(t).matches()) {
+        // a bullet action: the line minus its first star; the stars left over are a Creole list item (spec activity 21)
+        add(new Node.Action(t.substring(1).strip(), null, sl));
         return;
       }
       if (c == '#') {
