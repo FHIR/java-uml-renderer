@@ -107,6 +107,8 @@ public final class ErrorSuite {
     Path ours = work.resolve("ours-corpus-errors");
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offDir); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     UmlRenderer renderer = SequenceSuite.builder().build();
     for (String key : errorEntries(corpus)) {
       Path dir = official.resolve(key);
@@ -158,7 +160,7 @@ public final class ErrorSuite {
         case "features" -> System.out.println("errors features: "
             + compareCases(repo.resolve("testdata/features/errors"), out).scorecard().totals());
         case "corpus" -> System.out.println(
-            "errors corpus: " + compareCorpus(Path.of(args[++i]), out).scorecard().totals());
+            "errors corpus: " + compareCorpus(Path.of(args[++i]), FontMetricsMode.corpusOut(out)).scorecard().totals());
         default -> throw new IllegalArgumentException(args[i]);
       }
     }

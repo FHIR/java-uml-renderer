@@ -214,5 +214,7 @@ clarifications of the text above.
 - **Corpus report mode (section 6).** Every conformance corpus run honours `-Dconformance.builtInFontMetrics=true`:
   the suites that render through `UmlRenderer` set the request option, the sequence and data suites pass
   `BuiltInTextMeasurer.instance()` to the family renderer. Work files and scorecards go to
-  `target/conformance/built-in-font-metrics/`; the corpus floors and the ratchet are not applied in that mode, and the
+  `target/conformance/built-in-font-metrics/`, from the JUnit corpus tests and from every suite's standalone `main`
+  alike (decision 1402: a standalone built-in run used to write `scorecard-corpus*.json` to the given output directory,
+  where the default merge reads it); the corpus floors and the ratchet are not applied in that mode, and the
   measurement-independent first-error-line check runs only in the JDK-mode run.
