@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph.object;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -216,8 +217,14 @@ public final class ObjectParser {
     private final SharedStatements shared = new SharedStatements();
     SourceLine current;
 
+    /** Changed only through {@link #putNode}; nodes are never removed. */
     private final Map<String, NB> nodes = new LinkedHashMap<>();
+    /** The first node id, in declaration order, under each of its dotted tails (decision 1394). */
+    private final Map<String, String> nodeTails = new HashMap<>();
+    /** Changed only through {@link #putGroup}; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
+    /** The one group id under each dotted tail, or {@link #AMBIGUOUS} when several ids have it (decision 1394). */
+    private final Map<String, String> groupTails = new HashMap<>();
     private final List<ObjectRelation> relations = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<HideShow> visibility = new ArrayList<>();
@@ -428,6 +435,29 @@ public final class ObjectParser {
       return q;
     }
 
+    /** A value of {@link #groupTails}: more than one group id has the tail. */
+    private static final String AMBIGUOUS = new String("\u0000ambiguous");
+
+    /** Adds or replaces a node; a new id is indexed under its tails, a replaced one keeps its place. */
+    private void putNode(NB e) {
+      if (nodes.put(e.id, e) == null) {
+        String id = e.id;
+        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
+          nodeTails.putIfAbsent(id.substring(p + 1), id);
+        }
+      }
+    }
+
+    /** Adds or replaces a group; a new id is indexed under its tails. */
+    private void putGroup(Group g) {
+      if (groups.put(g.id(), g) == null) {
+        String id = g.id();
+        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
+          groupTails.merge(id.substring(p + 1), id, (a, b) -> AMBIGUOUS);
+        }
+      }
+    }
+
     /** Finds the node a name refers to, or null: this package and its parents, then a unique last segment. */
     private NB find(String name) {
       String g = currentGroup();
@@ -442,17 +472,9 @@ public final class ObjectParser {
         Group gr = groups.get(g);
         g = gr == null ? "" : gr.parent();
       }
-      NB found = null;
-      String suffix = "." + name;
-      for (Map.Entry<String, NB> en : nodes.entrySet()) {
-        if (en.getKey().endsWith(suffix)) {
-          if (found != null) {
-            return found;
-          }
-          found = en.getValue();
-        }
-      }
-      return found;
+      // the first node whose id ends with "." + name, from the index rather than a scan (decision 1394)
+      String id = nodeTails.get(name);
+      return id == null ? null : nodes.get(id);
     }
 
     /** Resolves an operand, creating an implicit class for a new name. A {@code node::row} names a row of a node. */
@@ -496,16 +518,8 @@ public final class ObjectParser {
         Group gr = groups.get(g);
         g = gr == null ? "" : gr.parent();
       }
-      String found = null;
-      for (String id : groups.keySet()) {
-        if (id.endsWith("." + name)) {
-          if (found != null) {
-            return null;
-          }
-          found = id;
-        }
-      }
-      return found;
+      String found = groupTails.get(name);
+      return found == AMBIGUOUS ? null : found;
     }
 
     /** Creates a node under {@code local}, which may be dotted (then its containers are created too). */
@@ -536,7 +550,7 @@ public final class ObjectParser {
       e.display = display.equals(local) ? name : display;
       e.group = g;
       e.source = current;
-      nodes.put(e.id, e);
+      putNode(e);
       for (Frame f : frames) {
         if (f.kind() == 'T') {
           f.together().add(e.id);
@@ -565,7 +579,7 @@ public final class ObjectParser {
     private String ensureGroup(String parent, String name) {
       String id = prefix(parent) + name;
       if (!groups.containsKey(id)) {
-        groups.put(id, new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
+        putGroup(new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
       }
       return id;
     }
@@ -964,7 +978,7 @@ public final class ObjectParser {
       Group g = new Group(id, display, kind, parent, d.stereotypes, d.colour, d.link, d.open, false, sl);
       Group old = groups.get(id);
       if (old == null || old.implicit()) {
-        groups.put(id, g);
+        putGroup(g);
       }
       if (d.open) {
         frames.push(new Frame('G', id, null, null, sl));

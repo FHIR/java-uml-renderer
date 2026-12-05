@@ -26,8 +26,10 @@ package org.hl7.fhir.uml.graph.clazz;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -246,8 +248,19 @@ public final class ClassParser {
     private int i;
     SourceLine current;
 
+    /** Changed only through {@link #putEntity} and {@link #removeEntity}, which keep {@link #entityTails} in step. */
     private final Map<String, EB> entities = new LinkedHashMap<>();
+    /**
+     * Each entity id under every dotted tail it has ({@code a.b.C} under {@code b.C} and {@code C}), the ids of one tail
+     * in the order of {@link #entities}: the first is the first id that ends with {@code "." + tail} (decision 1394).
+     */
+    private final Map<String, LinkedHashSet<String>> entityTails = new HashMap<>();
+    /** Changed only through {@link #putGroup}, which keeps {@link #groupTails} in step; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
+    /** The one group id under each dotted tail, or {@link #AMBIGUOUS} when several ids have it (decision 1394). */
+    private final Map<String, String> groupTails = new HashMap<>();
+    /** The ids at either end of a relation; relations are only added (decision 1394). */
+    private final Set<String> relationEnds = new HashSet<>();
     /**
      * Every name a hide/show target may use: the id and last dotted segment of each entity, the id and display of each
      * group. Only added to, so a lookup is constant time however many statements name an element (decision 1345).
@@ -690,6 +703,48 @@ public final class ClassParser {
       return group.isEmpty() ? "" : group + ".";
     }
 
+    /** A value of {@link #groupTails}: more than one group id has the tail. */
+    private static final String AMBIGUOUS = new String("\u0000ambiguous");
+
+    /** Adds or replaces an entity; a new id is indexed under its tails, a replaced one keeps its place. */
+    private void putEntity(EB e) {
+      if (entities.put(e.id, e) == null) {
+        String id = e.id;
+        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
+          entityTails.computeIfAbsent(id.substring(p + 1), k -> new LinkedHashSet<>()).add(id);
+        }
+      }
+    }
+
+    private void removeEntity(String id) {
+      if (entities.remove(id) == null) {
+        return;
+      }
+      for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
+        String tail = id.substring(p + 1);
+        LinkedHashSet<String> ids = entityTails.get(tail);
+        if (ids != null && ids.remove(id) && ids.isEmpty()) {
+          entityTails.remove(tail);
+        }
+      }
+    }
+
+    /** The first entity, in declaration order, whose id ends with {@code "." + name}, or null. */
+    private EB firstEndingWith(String name) {
+      LinkedHashSet<String> ids = entityTails.get(name);
+      return ids == null || ids.isEmpty() ? null : entities.get(ids.iterator().next());
+    }
+
+    /** Adds or replaces a group; a new id is indexed under its tails. */
+    private void putGroup(Group g) {
+      if (groups.put(g.id(), g) == null) {
+        String id = g.id();
+        for (int p = id.indexOf('.'); p >= 0; p = id.indexOf('.', p + 1)) {
+          groupTails.merge(id.substring(p + 1), id, (a, b) -> AMBIGUOUS);
+        }
+      }
+    }
+
     /** Finds the entity a reference names, or null. */
     private EB find(String name) {
       String g = currentGroup();
@@ -704,17 +759,8 @@ public final class ClassParser {
         Group gr = groups.get(g);
         g = gr == null ? "" : gr.parent();
       }
-      EB found = null;
-      String suffix = "." + name;
-      for (Map.Entry<String, EB> en : entities.entrySet()) {
-        if (en.getKey().endsWith(suffix)) {
-          if (found != null) {
-            return found;
-          }
-          found = en.getValue();
-        }
-      }
-      return found;
+      // the first entity whose id ends with "." + name, from the index rather than a scan (decision 1394)
+      return firstEndingWith(name);
     }
 
     /** Resolves a reference, creating an implicit class if it is new. */
@@ -762,7 +808,7 @@ public final class ClassParser {
       e.display = display.equals(local) ? name : display;
       e.group = g;
       e.source = current;
-      entities.put(e.id, e);
+      putEntity(e);
       declaredNames.add(e.id);
       declaredNames.add(e.id.substring(e.id.lastIndexOf('.') + 1));
       for (Frame f : frames) {
@@ -777,7 +823,7 @@ public final class ClassParser {
     private String ensureGroup(String parent, String name) {
       String id = prefix(parent) + name;
       if (!groups.containsKey(id)) {
-        groups.put(id, new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
+        putGroup(new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
         declaredNames.add(id);
         declaredNames.add(name);
       }
@@ -922,7 +968,7 @@ public final class ClassParser {
         }
       }
       count();
-      relations.add(new Relation(left, right, s.leftEnd(), s.rightEnd(), s.dotted(), s.length(), s.direction(),
+      addRelation(new Relation(left, right, s.leftEnd(), s.rightEnd(), s.dotted(), s.length(), s.direction(),
           s.hidden(), s.norank(), s.style(), leftLabel, rightLabel, leftQualifier, rightQualifier, label, arrow,
           false, sl));
       return true;
@@ -972,12 +1018,13 @@ public final class ClassParser {
     }
 
     private boolean hasRelation(String id) {
-      for (Relation r : relations) {
-        if (r.left().equals(id) || r.right().equals(id)) {
-          return true;
-        }
-      }
-      return false;
+      return relationEnds.contains(id);
+    }
+
+    private void addRelation(Relation r) {
+      relations.add(r);
+      relationEnds.add(r.left());
+      relationEnds.add(r.right());
     }
 
     private String refId(String text) {
@@ -1013,17 +1060,8 @@ public final class ClassParser {
           g = gr == null ? "" : gr.parent();
         }
         // or a nested package named by its last segment, when only one has it (corpus dicom-sr dicom_sr_device)
-        String found = null;
-        for (String id : groups.keySet()) {
-          if (id.endsWith("." + text)) {
-            if (found != null) {
-              found = null;
-              break;
-            }
-            found = id;
-          }
-        }
-        if (found != null) {
+        String found = groupTails.get(text);
+        if (found != null && found != AMBIGUOUS) {
           return found;
         }
       }
@@ -1409,7 +1447,7 @@ public final class ClassParser {
     private void generated(String target, EB e, boolean dotted, SourceLine sl) {
       EB other = entityFor(target);
       count();
-      relations.add(new Relation(other.id, e.id, End.EXTENDS, End.NONE, dotted, 2, null, false, false,
+      addRelation(new Relation(other.id, e.id, End.EXTENDS, End.NONE, dotted, 2, null, false, false,
           Relation.Style.NONE, null, null, null, null, null, LabelArrow.NONE, true, sl));
     }
 
@@ -1492,13 +1530,13 @@ public final class ClassParser {
           d.colour, d.link, d.open, false, sl);
       Group old = groups.get(id);
       if (old == null || old.implicit()) {
-        groups.put(id, g);
+        putGroup(g);
         declaredNames.add(id);
         declaredNames.add(display);
         // a class written before a package of its name is the package (corpus medcomdk ehmi-henvisning-meddelelse-lm)
         EB same = entities.get(id);
         if (same != null && same.members.isEmpty() && same.group.equals(parent) && !hasRelation(id)) {
-          entities.remove(id);
+          removeEntity(id);
         }
       }
       if (d.open) {

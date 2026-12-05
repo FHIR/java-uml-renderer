@@ -529,4 +529,85 @@ class ClassParserTest {
     }
     assertNotNull(run(ls).outcome());
   }
+
+  // ------------------------------------------------------------------------------------------- decision 1394: lookups
+
+  private static ClassParseResult runWith(Limits limits, List<String> lines) {
+    List<SourceLine> ls = new ArrayList<>();
+    int n = 1;
+    for (String l : lines) {
+      ls.add(new SourceLine(l, "d.puml", n++));
+    }
+    return ClassParser.parse(ls, "d.puml", Map.of(), limits);
+  }
+
+  /**
+   * Every link names a new class, which the parser looked for by a scan of every entity (a quadratic parse: about
+   * 25 s for these 40,000 links before decision 1394). The suffix index makes each lookup constant time.
+   */
+  @Test
+  void manyNewNamesAreResolvedInLinearTime() {
+    List<String> ls = new ArrayList<>();
+    for (int i = 0; i < 40_000; i++) {
+      ls.add("\"A\" -right-> \"B" + i + "\"");
+    }
+    Limits lim = Limits.defaults().withMaxElements(1_000_000);
+    long t0 = System.nanoTime();
+    ClassParseResult r = runWith(lim, ls);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    assertEquals(40_001, r.diagram().orElseThrow().entities().size());
+    assertTrue(ms < 3_000, "took " + ms + " ms");
+  }
+
+  /** Unresolved names against many nested packages: the package suffix match is an index as well (decision 1394). */
+  @Test
+  void manyNamesAgainstManyPackagesAreResolvedInLinearTime() {
+    List<String> ls = new ArrayList<>();
+    for (int i = 0; i < 20_000; i++) {
+      ls.add("package q.P" + i + " {");
+      ls.add("}");
+    }
+    for (int i = 0; i < 20_000; i++) {
+      ls.add("A --> N" + i);
+    }
+    Limits lim = Limits.defaults().withMaxElements(1_000_000);
+    long t0 = System.nanoTime();
+    ClassParseResult r = runWith(lim, ls);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    assertTrue(ms < 3_000, "took " + ms + " ms");
+  }
+
+  /** A short name resolves to the first entity, in declaration order, whose id ends with it. */
+  @Test
+  void aShortNameResolvesToTheFirstDeclaredMatch() {
+    ClassDiagram d = ok("class a.X", "class b.X", "class c.b.X", "Y --> X", "Z --> b.X");
+    Relation r1 = d.relations().get(0);
+    Relation r2 = d.relations().get(1);
+    assertEquals("a.X", r1.right());
+    assertEquals("b.X", r2.right());
+  }
+
+  /** A class removed for a package of its name is no longer a suffix match. */
+  @Test
+  void aClassReplacedByItsPackageIsNoLongerFound() {
+    ClassDiagram d = ok("package r {", "class Q", "package Q {", "}", "}", "class s.Q", "Y --> Q");
+    assertTrue(d.entities().stream().noneMatch(x -> x.id().equals("r.Q")));
+    assertEquals("s.Q", d.relations().get(0).right());
+  }
+
+  /** A name holding a dot under {@code set separator none} is matched by its dotted tail too. */
+  @Test
+  void aDottedNameWithoutSeparatorIsMatchedByItsTail() {
+    ClassDiagram d = ok("set separator none", "class a.b.C", "package P {", "Y --> b.C", "}");
+    assertEquals("a.b.C", d.relations().get(0).right());
+  }
+
+  /** An alias is the id a reference resolves to, inside or outside its package. */
+  @Test
+  void anAliasIsFoundByItsSuffix() {
+    ClassDiagram d = ok("package P {", "class \"Long name\" as L", "}", "Y --> L");
+    assertEquals("P.L", d.relations().get(0).right());
+  }
 }
