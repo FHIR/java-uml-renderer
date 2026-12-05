@@ -918,7 +918,7 @@ public final class ActivityParser {
       String padded;
       if (text == null) {
         StringBuilder sb = new StringBuilder();
-        StringBuilder pb = new StringBuilder();
+        List<String> raw = new ArrayList<>();
         boolean closed = false;
         while (i < lines.size()) {
           SourceLine x = lines.get(i);
@@ -930,16 +930,28 @@ public final class ActivityParser {
           }
           if (sb.length() > 0) {
             sb.append('\n');
-            pb.append('\n');
           }
           sb.append(x.text().strip());
-          pb.append(x.text().stripLeading());
+          raw.add(x.text());
         }
         if (!closed) {
           throw syntax();
         }
         text = sb.toString();
-        padded = pb.toString();
+        // the lines keep their trailing blanks and what they are indented beyond the note's common indentation
+        // (spec 23.2: ACT-12-placement-notes-tall/indented-lines; corpus MII-PRO, whose uniformly indented lines are
+        // drawn without an offset)
+        int common = Integer.MAX_VALUE;
+        for (String r : raw) {
+          if (!r.isBlank()) {
+            common = Math.min(common, r.length() - r.stripLeading().length());
+          }
+        }
+        List<String> kept = new ArrayList<>();
+        for (String r : raw) {
+          kept.add(r.isBlank() ? "" : r.substring(common));
+        }
+        padded = String.join("\n", kept);
       } else {
         text = text.strip();
         padded = text;

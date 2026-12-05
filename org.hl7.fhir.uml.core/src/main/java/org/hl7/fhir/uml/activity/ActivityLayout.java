@@ -1094,7 +1094,11 @@ final class ActivityLayout {
     return m.ascent(condLook.font());
   }
 
-  /** The laid-out text of a note (spec 22.1: note text {@code fn}, box {@code textW + 21} by {@code LH n + 10}). */
+  /**
+   * The laid-out text of a note (spec 22.1: note text {@code fn}, box {@code textW + 21} by {@code LH n + 10}). A line
+   * indented beyond the note's common indentation is drawn that many blanks further right, and the offset counts for
+   * the width (23.2: ACT-12-placement-notes-tall/indented-lines).
+   */
   TextLayout noteText(Node.Note note) {
     // a blank line of a note block is a line holding one no-break space, as in class and sequence notes (corpus
     // medizininformatik-initiative MII-PRO-Terminologie-Entscheidungsbaum: one NBSP text, no textLength)
@@ -1103,7 +1107,49 @@ final class ActivityLayout {
       text = java.util.Arrays.stream(text.split("\n", -1)).map(l -> l.isBlank() ? "\u00A0" : l)
           .collect(java.util.stream.Collectors.joining("\n"));
     }
-    return block(text, noteLook.font(), Align.LEFT);
+    TextLayout tl = block(text, noteLook.font(), Align.LEFT);
+    double[] lead = noteLeads(note);
+    if (lead == null) {
+      return tl;
+    }
+    // the runs of line i share the i-th distinct baseline; shift them when the lines map one to one
+    java.util.TreeSet<Double> bases = new java.util.TreeSet<>();
+    for (TextLayout.Text t : tl.texts()) {
+      bases.add(Math.round(t.baseline() * 1000) / 1000.0);
+    }
+    if (bases.size() != lead.length) {
+      return tl;
+    }
+    List<Double> order = new ArrayList<>(bases);
+    List<TextLayout.Text> moved = new ArrayList<>();
+    double w = tl.width();
+    for (TextLayout.Text t : tl.texts()) {
+      double dx = lead[order.indexOf(Math.round(t.baseline() * 1000) / 1000.0)];
+      TextLayout.Text n = dx == 0 ? t
+          : new TextLayout.Text(t.x() + dx, t.baseline(), t.text(), t.style(), t.font(), t.width(), t.iconTop(),
+              t.cellBlank());
+      moved.add(n);
+      w = Math.max(w, n.x() + n.width());
+    }
+    return new TextLayout(w, tl.height(), moved, tl.rules(), tl.boxes(), tl.trees(), tl.bullets(), tl.grid());
+  }
+
+  /** Each line's indentation beyond the note's common one, as a width; null when no line is indented. */
+  private double[] noteLeads(Node.Note note) {
+    if (note.padded() == null || !note.padded().contains("\n")) {
+      return null;
+    }
+    String[] ls = note.padded().split("\n", -1);
+    double[] lead = new double[ls.length];
+    boolean any = false;
+    for (int k = 0; k < ls.length; k++) {
+      String b = ls[k].substring(0, ls[k].length() - ls[k].stripLeading().length()).replace('\t', ' ');
+      if (!b.isEmpty() && !ls[k].isBlank()) {
+        lead[k] = m.width(b, noteLook.font());
+        any = true;
+      }
+    }
+    return any ? lead : null;
   }
 
   /**
@@ -1117,11 +1163,13 @@ final class ActivityLayout {
     double w = 0;
     for (String line : note.padded().split("\n", -1)) {
       String core = line.stripTrailing();
-      if (core.length() == line.length()) {
+      if (core.length() == line.length() || core.isEmpty()) {
         continue;
       }
+      String body = core.stripLeading();
+      double lead = m.width(core.substring(0, core.length() - body.length()).replace('\t', ' '), noteLook.font());
       double blanks = m.width(line.substring(core.length()).replace('\t', ' '), noteLook.font());
-      w = Math.max(w, block(core, noteLook.font(), Align.LEFT).width() + blanks);
+      w = Math.max(w, lead + block(body, noteLook.font(), Align.LEFT).width() + blanks);
     }
     return Math.max(0, w - textW);
   }
