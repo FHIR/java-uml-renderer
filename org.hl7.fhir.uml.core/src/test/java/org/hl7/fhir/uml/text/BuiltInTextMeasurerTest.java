@@ -338,6 +338,45 @@ class BuiltInTextMeasurerTest {
     assertInvalid(adv, tsv.replace("\n", "\r\n").getBytes(StandardCharsets.US_ASCII));
   }
 
+  @Test
+  void outlineFacesMustMapEveryPrintableAsciiLetter() {
+    byte[] adv = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
+    byte[] out = resource(FontMetricsData.OUTLINES);
+    // family 0 regular and bold (the outline faces) lose 'A'; italic losing it is allowed
+    for (int face = 0; face < 3; face++) {
+      byte[] corrupt = withoutScalar(adv, face, 'A');
+      if (face < 2) {
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+            () -> FontMetricsData.parse(corrupt, adv2, out), "face " + face);
+        assertTrue(e.getMessage().contains("does not map U+0041"), e.getMessage());
+      } else {
+        assertEquals(-1, FontMetricsData.parse(corrupt, adv2, out).face(0, face).advance('A'));
+      }
+    }
+  }
+
+  /** The advances resource with one row of one face (in file order) removed and that face's row count reduced. */
+  private static byte[] withoutScalar(byte[] adv, int faceIndex, int cp) {
+    ByteBuffer b = ByteBuffer.wrap(adv);
+    int at = 8;
+    for (int i = 0; i < faceIndex; i++) {
+      at += 14 + 6 * b.getInt(at + 10);
+    }
+    int rows = b.getInt(at + 10);
+    int row = at + 14;
+    while (b.getInt(row) != cp) {
+      row += 6;
+    }
+    assertTrue(row < at + 14 + 6 * rows);
+    ByteArrayOutputStream o = new ByteArrayOutputStream();
+    o.write(adv, 0, row);
+    o.write(adv, row + 6, adv.length - row - 6);
+    byte[] c = o.toByteArray();
+    ByteBuffer.wrap(c).putInt(at + 10, rows - 1);
+    return c;
+  }
+
   private static void assertInvalid(byte[] adv, byte[] out) {
     byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
     assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, adv2, out));

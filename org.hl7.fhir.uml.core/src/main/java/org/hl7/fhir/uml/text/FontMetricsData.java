@@ -178,6 +178,14 @@ final class FontMetricsData {
       if (face.advance(' ') < 0) {
         throw invalid("face " + family + "/" + style + " has no space");
       }
+      if (family == DEFAULT_SANS && style <= 1) {
+        // the outline faces: every printable ASCII letter needs an advance, or the outline pen would walk backwards
+        for (int c = ' '; c <= LAST_OUTLINE; c++) {
+          if (face.advance(c) < 0) {
+            throw invalid("face " + family + "/" + style + " does not map U+00" + Integer.toHexString(c));
+          }
+        }
+      }
       faces[family * STYLES + style] = face;
     }
     if (b.hasRemaining()) {

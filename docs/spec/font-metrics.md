@@ -124,7 +124,8 @@ each file is derived from exactly one upstream and is under exactly one licence 
   em, s16 ascent, s16 descender, s16 line gap, and u32 row count. Each row is a u32 scalar and u16 advance. Sort
   faces by family ID then style, with four styles of each family and no gap, and rows by increasing scalar. Store
   arrays with binary lookup or an equivalent immutable representation. The loader rejects a file whose faces are
-  not exactly its set's families.
+  not exactly its set's families, and a family 0 regular or bold face (the outline faces) that does not map every
+  scalar U+0020–U+007E.
 - `set-1/spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
   `style<TAB>scalar<TAB>xMin<TAB>yMin<TAB>xMax<TAB>yMax<TAB>path` sorted by style (0 then 1) and
   scalar. Scalars are decimal. Bounds and path coordinates are integers in half-design-unit increments
