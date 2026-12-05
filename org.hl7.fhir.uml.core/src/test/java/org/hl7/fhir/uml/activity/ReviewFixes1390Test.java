@@ -171,4 +171,96 @@ class ReviewFixes1390Test {
     ActivityRenderer.Result r = renderWith("@startuml\n" + body + "\n@enduml\n", lim, slowOn("slow note", 150));
     assertTrue(r.timedOut(), "an image came back after the deadline: " + r.issues());
   }
+
+  // F3: the activity parser enforces maxNestingDepth on every frame kind and counts every element
+
+  private static String parseError(String body, Limits limits) {
+    List<SourceLine> lines = new ArrayList<>();
+    int n = 1;
+    for (String l : body.split("\n", -1)) {
+      lines.add(new SourceLine(l, "a.puml", n++));
+    }
+    ActivityParser.Result r = ActivityParser.parse(lines, "a.puml", Map.of(), limits);
+    return r.outcome() == ActivityParser.Outcome.ERROR ? r.issues().toString() : null;
+  }
+
+  private static final String[][] FRAMES = {
+      {"if (c?) then (y)", "endif"},
+      {"switch (s)\ncase (a)", "endswitch"},
+      {"while (c?)", "endwhile"},
+      {"repeat", "repeat while (c?)"},
+      {"repeat :R;", "repeat while (c?)"},
+      {"fork", "end fork"},
+      {"split", "end split"},
+      {"partition P {", "}"},
+      {"group G", "end group"},
+      {"package K {", "}"},
+      {"rectangle Q {", "}"},
+      {"card C {", "}"},
+  };
+
+  @Test
+  void everyFrameKindCountsTowardsTheNestingDepth() {
+    Limits one = Limits.defaults().withMaxNestingDepth(1);
+    for (String[] outer : FRAMES) {
+      String flat = "start\n" + outer[0] + "\n:A;\n" + outer[1] + "\nstop";
+      assertNull(parseError(flat, one), flat);
+      for (String[] inner : FRAMES) {
+        String nested = "start\n" + outer[0] + "\n" + inner[0] + "\n:A;\n" + inner[1] + "\n" + outer[1] + "\nstop";
+        String err = parseError(nested, one);
+        assertTrue(err != null && err.contains("nested too deeply (more than 1 levels)"), nested + "\n" + err);
+        // left open at the end of the source as well
+        String open = "start\n" + outer[0] + "\n" + inner[0] + "\n:A;";
+        err = parseError(open, one);
+        assertTrue(err != null && err.contains("nested too deeply"), open + "\n" + err);
+      }
+    }
+    // the default depth (100) still takes 100 levels and refuses 101
+    String ok = "start\n" + "if (c) then (y)\n".repeat(100) + ":a;\n" + "endif\n".repeat(100) + "stop";
+    assertNull(parseError(ok, Limits.defaults()));
+    String deep = "start\n" + "if (c) then (y)\n".repeat(101) + ":a;\n" + "endif\n".repeat(101) + "stop";
+    assertTrue(parseError(deep, Limits.defaults()).contains("nested too deeply (more than 100 levels)"));
+  }
+
+  @Test
+  void deepActivityInputIsRefusedCleanlyAndQuickly() {
+    for (String deep : new String[] {
+        "start\n" + "if (c) then (y)\n".repeat(20_000) + ":a;\n" + "endif\n".repeat(20_000) + "stop",
+        "start\n" + "while (c)\nfork\n".repeat(10_000),
+        "start\n" + "partition p {\n".repeat(20_000),
+        "start\n" + "repeat\nsplit\n".repeat(10_000)}) {
+      long t0 = System.nanoTime();
+      RenderResult r = R.render(RenderRequest.of("@startuml\n" + deep + "\n@enduml\n").sourceName("a.puml"));
+      long ms = (System.nanoTime() - t0) / 1_000_000;
+      assertTrue(r.hasErrors() && r.images().isEmpty(), r.issues().toString());
+      assertTrue(r.issues().toString().contains("nested too deeply"), r.issues().toString());
+      assertTrue(ms < 5_000, ms + " ms");
+    }
+  }
+
+  @Test
+  void everyClosedFrameCountsAsAnElement() {
+    // start is one element, so a limit of 2 takes start and one closed frame, not two
+    Limits two = Limits.defaults().withMaxElements(2);
+    String[] twos = {
+        "partition P {\n}\npartition Q {\n}",
+        "partition P {\n}\npartition Q {",
+        "group G\nend group\ngroup H\nend group",
+        "if (c?) then\nendif\nif (d?) then\nendif",
+        "if (c?) then\nendif\nif (d?) then",
+        "while (c?)\nendwhile\nwhile (d?)\nendwhile",
+        "repeat\nrepeat while (c?)\nrepeat\nrepeat while (d?)",
+        "fork\nend fork\nfork\nend fork",
+        "split\nend split\nsplit",
+        "switch (s)\ncase (a)\nendswitch\nswitch (t)\ncase (b)\nendswitch",
+        "repeat :R;\nrepeat while (c?)",
+        "while (c?)\nbackward :B;\nendwhile"};
+    for (String t : twos) {
+      String src = "start\n" + t;
+      String err = parseError(src, two);
+      assertTrue(err != null && err.contains("Too many elements in the diagram (limit 2)"), src + "\n" + err);
+      assertNull(parseError(src, Limits.defaults().withMaxElements(4)), src);
+    }
+    assertNull(parseError("start\npartition P {\n}", two));
+  }
 }

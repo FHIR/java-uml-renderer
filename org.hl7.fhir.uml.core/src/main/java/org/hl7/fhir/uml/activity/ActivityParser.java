@@ -364,11 +364,32 @@ public final class ActivityParser {
       return stack.peek().items;
     }
 
+    /**
+     * Adds {@code n} to the open flow, counting it against {@code maxElements}. Every node of the diagram, a closed
+     * frame included, goes through here (decision 1390 F3).
+     */
     private void add(Node n) {
+      count();
+      flow().add(n);
+    }
+
+    /** Counts one element against {@code maxElements}. */
+    private void count() {
       if (++elements > limits.maxElements()) {
         throw new Fail("Too many elements in the diagram (limit " + limits.maxElements() + ")", current);
       }
-      flow().add(n);
+    }
+
+    /**
+     * Opens {@code f}, refusing more than {@code maxNestingDepth} open frames of any kind (if, switch, while, repeat,
+     * fork, split, partition and its aliases; decision 1390 F3).
+     */
+    private void push(Frame f) {
+      if (stack.size() > limits.maxNestingDepth()) {
+        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)",
+            current);
+      }
+      stack.push(f);
     }
 
     private static Fail syntax() {
@@ -599,7 +620,7 @@ public final class ActivityParser {
           ForkFrame f = new ForkFrame();
           f.split = l.equals("split");
           f.source = sl;
-          stack.push(f);
+          push(f);
           return;
         }
         case "fork again", "split again" -> {
@@ -609,7 +630,7 @@ public final class ActivityParser {
         case "repeat" -> {
           RepeatFrame f = new RepeatFrame();
           f.source = sl;
-          stack.push(f);
+          push(f);
           return;
         }
         default -> {
@@ -654,7 +675,7 @@ public final class ActivityParser {
         f.source = sl;
         f.condition = clean(m.group(1));
         f.label = firstNonNull(m.group(3), m.group(2));
-        stack.push(f);
+        push(f);
         return;
       }
       if (l.startsWith("while") && (m = WHILE.matcher(t)).matches()) {
@@ -662,7 +683,7 @@ public final class ActivityParser {
         f.source = sl;
         f.condition = clean(m.group(1));
         f.label = clean(m.group(2));
-        stack.push(f);
+        push(f);
         return;
       }
       if (l.startsWith("repeat")) {
@@ -674,7 +695,7 @@ public final class ActivityParser {
         if (rest.startsWith(":")) {
           RepeatFrame f = new RepeatFrame();
           f.source = sl;
-          stack.push(f);
+          push(f);
           Node.Action a = (Node.Action) action(rest, sl, null, false);
           f.first = a;
           return;
@@ -701,7 +722,7 @@ public final class ActivityParser {
         SwitchFrame f = new SwitchFrame();
         f.source = sl;
         f.condition = clean(m.group(1));
-        stack.push(f);
+        push(f);
         return;
       }
       if (l.startsWith("case") && (m = CASE.matcher(t)).matches()) {
@@ -796,6 +817,9 @@ public final class ActivityParser {
       Node.Action a = new Node.Action(body, stereo, sl);
       if (addIt) {
         add(a);
+      } else {
+        // the first action of a repeat and a backward action are elements as well (decision 1390 F3)
+        count();
       }
       return a;
     }
@@ -968,8 +992,7 @@ public final class ActivityParser {
       Frame f = stack.pop();
       Node n = build(f);
       if (n != null) {
-        flow().add(n);
-        elements++;
+        add(n);
       }
     }
 
@@ -1041,8 +1064,7 @@ public final class ActivityParser {
         closeTop();
       }
       WhileFrame f = (WhileFrame) stack.pop();
-      flow().add(new Node.While(f.condition, f.label, clean(exit), f.items, f.backward, f.source));
-      elements++;
+      add(new Node.While(f.condition, f.label, clean(exit), f.items, f.backward, f.source));
     }
 
     private void repeatEnd(Matcher m, SourceLine sl) {
@@ -1054,9 +1076,8 @@ public final class ActivityParser {
         closeTop();
       }
       RepeatFrame f = (RepeatFrame) stack.pop();
-      flow().add(new Node.Repeat(f.first, f.items, f.backward, clean(m.group(1)), clean(m.group(2)),
+      add(new Node.Repeat(f.first, f.items, f.backward, clean(m.group(1)), clean(m.group(2)),
           clean(m.group(3)), m.group(1) != null, f.source));
-      elements++;
     }
 
     /**
@@ -1141,8 +1162,7 @@ public final class ActivityParser {
       List<List<Node>> bs = new ArrayList<>(f.done);
       bs.add(f.items);
       String end = word.equals("merge") ? "merge" : label != null ? label.toLowerCase(Locale.ROOT) : word;
-      flow().add(new Node.Fork(f.split, bs, end, f.source));
-      elements++;
+      add(new Node.Fork(f.split, bs, end, f.source));
     }
 
     private void partition(Matcher m, SourceLine sl) {
@@ -1171,7 +1191,7 @@ public final class ActivityParser {
         banner.add("Missing '{': write '" + kind + " " + shownTitle + " {' and close it with '}'");
         banner.add("'end " + kind + "' is deprecated: close the " + kind + " with '}' instead");
       }
-      stack.push(f);
+      push(f);
     }
 
     private void closePartition(SourceLine sl) {
