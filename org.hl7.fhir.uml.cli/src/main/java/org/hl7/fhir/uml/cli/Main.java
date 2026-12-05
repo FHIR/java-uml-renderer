@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.cli;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -102,6 +103,20 @@ public final class Main {
     return render(files, outDir, err);
   }
 
+  /**
+   * Writes one image; returns null, or why it could not be written. A name the file system cannot hold (Windows
+   * refuses {@code :}, {@code *}, {@code ?} and others in a file name) is reported like any other write failure and
+   * does not stop the run (decision 1397).
+   */
+  static String write(Path outDir, String name, byte[] bytes) {
+    try {
+      Files.write(outDir.resolve(name), bytes);
+      return null;
+    } catch (IOException | InvalidPathException e) {
+      return e.getMessage();
+    }
+  }
+
   private static int render(List<Path> files, Path outDir, PrintStream err) {
     int status = 0;
     try {
@@ -124,10 +139,9 @@ public final class Main {
       UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
       RenderResult result = renderer.render(RenderRequest.of(text).sourceName(name));
       for (RenderedImage image : result.images()) {
-        try {
-          Files.write(outDir.resolve(image.name()), image.bytes());
-        } catch (IOException e) {
-          err.println(file + ": error: cannot write " + image.name() + ": " + e.getMessage());
+        String problem = write(outDir, image.name(), image.bytes());
+        if (problem != null) {
+          err.println(file + ": error: cannot write " + image.name() + ": " + problem);
           status = 1;
         }
       }

@@ -35,6 +35,7 @@ import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.UmlRenderer;
 import org.hl7.fhir.uml.conformance.compare.CaseComparator.RasterMode;
+import org.hl7.fhir.uml.conformance.compare.DigestManifest;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.conformance.report.HtmlReport;
@@ -285,7 +286,7 @@ public final class SequenceSuite {
         files = s.toList();
       }
       for (Path f : files) {
-        Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
+        linkOrCopy(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
         renderSource(source, rel.toString().replace('\\', '/'), src, ours.resolve(rel), m);
@@ -294,6 +295,51 @@ public final class SequenceSuite {
       }
     }
     return offSeq;
+  }
+
+  /**
+   * Whether a corpus run's absolute T2 floors apply: they were set on the committed baseline's host, and T2 depends on
+   * the fonts, so on another host only T0 and T1 are held to their floors (decision 1397).
+   */
+  static boolean corpusT2FloorsApply(SuiteRunner.Run run) throws IOException {
+    Path p = Path.of("").toAbsolutePath();
+    while (p != null && !Files.isDirectory(p.resolve("testdata").resolve("features"))) {
+      p = p.getParent();
+    }
+    if (p == null) {
+      return true;
+    }
+    boolean same = run.scorecard().sameHostAs(p.resolve("testdata/corpus/baseline/scorecard.json"));
+    if (!same) {
+      System.out.println(run.scorecard().suite + ": T2 floors not applied, the baseline was recorded on another host"
+          + " (decision 1397)");
+    }
+    return same;
+  }
+
+  /** Creates a link, given a file and the path a link to it is to be made at. */
+  @FunctionalInterface
+  interface Linker {
+    void link(Path link, Path target) throws IOException;
+  }
+
+  /**
+   * Makes {@code link} show {@code target}: a symbolic link where the file system allows one, else a copy. Windows
+   * refuses symbolic links to accounts without the privilege (no Developer Mode), so the corpus suites copy there
+   * (decision 1397).
+   */
+  static void linkOrCopy(Path link, Path target) throws IOException {
+    linkOrCopy(link, target, (l, t) -> Files.createSymbolicLink(l, t));
+  }
+
+  static void linkOrCopy(Path link, Path target, Linker linker) throws IOException {
+    try {
+      linker.link(link, target);
+    } catch (java.nio.file.FileAlreadyExistsException e) {
+      throw e;
+    } catch (UnsupportedOperationException | java.nio.file.FileSystemException e) {
+      Files.copy(target, link);
+    }
   }
 
   static void deleteTree(Path p) throws IOException {
@@ -317,9 +363,18 @@ public final class SequenceSuite {
         : suite.equals("corpus") || suite.startsWith("corpus-")
             ? RasterMode.MEASURE
             : RasterMode.PREVIEW;
-    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4);
+    SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4)
+        .builtInFontMetrics(mode == RasterMode.MEASURE && FontMetricsMode.builtIn());
     SuiteRunner.Run run = runner.run(suite, official, ours, out.resolve("diff").resolve(suite), null);
     run.scorecard().write(out.resolve("scorecard-" + suite + ".json"), Tolerances.defaults());
+    if (mode == RasterMode.MEASURE) {
+      // the per-image output digests a cross-host comparison reads (decision 1397); in the built-in font metrics
+      // mode they go with the scorecard to FontMetricsMode.corpusOut, fontMetrics: builtin
+      @SuppressWarnings("unchecked")
+      java.util.Map<String, Object> host = (java.util.Map<String, Object>) run.scorecard().oracle.get("host");
+      DigestManifest.write(out.resolve("digests-" + suite + ".json"), suite, host, ours,
+          List.copyOf(run.scorecard().cases.keySet()));
+    }
     HtmlReport.write(out.resolve("report-" + suite), suite, run.scorecard(), run.results(), run.warnings());
     return run;
   }

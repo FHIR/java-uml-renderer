@@ -94,6 +94,8 @@ class OldActivitySuiteTest {
     System.out.println("LEGACY ACTIVITY corpus: " + run.scorecard().totals());
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= CORPUS_T1, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= CORPUS_T2, "T2 " + run.scorecard().totals());
+    if (SequenceSuite.corpusT2FloorsApply(run)) {
+      assertTrue(total(run, "t2") >= CORPUS_T2, "T2 " + run.scorecard().totals());
+    }
   }
 }

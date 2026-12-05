@@ -116,4 +116,13 @@ class MainTest {
     assertEquals(1, r.status());
     assertTrue(r.err().contains("m.puml:1: error:") && r.err().contains("not yet supported"), r.err());
   }
+
+  @Test
+  void anImageNameTheFileSystemRefusesIsAnErrorNotACrash(@TempDir Path dir) throws IOException {
+    // a NUL is refused everywhere; on Windows a ':' or '*' in an @startuml name is refused the same way
+    String problem = Main.write(dir, "bad\0name.svg", new byte[] {1});
+    assertTrue(problem != null && !problem.isEmpty(), String.valueOf(problem));
+    assertEquals(null, Main.write(dir, "good.svg", new byte[] {1}));
+    assertTrue(Files.exists(dir.resolve("good.svg")));
+  }
 }

@@ -1,0 +1,6 @@
+# Check every file out exactly as committed, on every host (decision 1397). The test data are byte-exact: the
+# committed ours/ snapshots are compared byte for byte, and Git for Windows' default core.autocrlf=true would turn
+# their LF line ends into CRLF. The Windows wrapper script is the one file that wants CRLF.
+* -text
+*.cmd text eol=crlf
+*.bat text eol=crlf

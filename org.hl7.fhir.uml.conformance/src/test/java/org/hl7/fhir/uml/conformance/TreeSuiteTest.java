@@ -99,6 +99,8 @@ class TreeSuiteTest {
     // the accepted result: 92 mindmap and WBS files, T1 for all (the plain and spacelab themes, decision 1100)
     assertTrue(total(run, "t0") >= 92, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 92, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 91, "T2 " + run.scorecard().totals());
+    if (SequenceSuite.corpusT2FloorsApply(run)) {
+      assertTrue(total(run, "t2") >= 91, "T2 " + run.scorecard().totals());
+    }
   }
 }

@@ -41,7 +41,6 @@ import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
-import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.source.SourceText;
 import org.junit.jupiter.api.Test;
@@ -201,7 +200,7 @@ class ErrorSuiteTest {
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
+    List<String> regressions = run.scorecard().regressions(baselineFile, false).stream()
         .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }

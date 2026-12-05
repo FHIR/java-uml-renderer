@@ -151,7 +151,7 @@ public final class ClassSuite {
         files = s.toList();
       }
       for (Path f : files) {
-        Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
+        SequenceSuite.linkOrCopy(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
         renderSource(source, key, src, ours.resolve(key), renderer, FontMetricsMode.builtIn());

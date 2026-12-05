@@ -151,7 +151,7 @@ public final class TreeSuite {
         files = s.toList();
       }
       for (Path f : files) {
-        Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
+        SequenceSuite.linkOrCopy(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
         renderSource(source, rel.toString().replace('\\', '/'), src, ours.resolve(rel), renderer,

@@ -1,0 +1,230 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package org.hl7.fhir.uml.conformance.compare;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.hl7.fhir.uml.conformance.Json;
+import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Decision 1397: the host identity, the host-aware T2/T3 ratchet with per-host baselines, the digest manifest. */
+class HostIdentityTest {
+
+  @TempDir Path tmp;
+
+  @BeforeAll
+  static void headless() {
+    System.setProperty("java.awt.headless", "true");
+  }
+
+  private static Map<String, Object> fields() {
+    Map<String, Object> h = new LinkedHashMap<>();
+    h.put("os", "Linux");
+    h.put("osVersion", "6.8");
+    h.put("arch", "amd64");
+    h.put("javaVendor", "Eclipse Adoptium");
+    h.put("javaVersion", "17.0.12+7");
+    h.put("fontFamiliesHash", "families");
+    h.put("fontMetrics", "jdk");
+    h.put("fontMetricsHash", "metrics");
+    h.put("oracleVersion", "1.2026.10");
+    h.put("oracleOs", "Linux");
+    h.put("oracleOsDetail", "Linux 6.8 (x86_64)");
+    h.put("oracleJava", "17.0.12");
+    h.put("oracleFontListHash", "oracle-fonts");
+    return h;
+  }
+
+  @Test
+  void theIdIsReadableAndCoversOnlyTheIdentityFields() {
+    Map<String, Object> h = fields();
+    String id = HostIdentity.id(h);
+    assertTrue(id.matches("linux-amd64-[0-9a-f]{12}"), id);
+    assertEquals(id, HostIdentity.id(new LinkedHashMap<>(h)), "deterministic");
+    for (String unrelated : List.of("osVersion", "javaVendor", "oracleOsDetail", "oracleJava")) {
+      Map<String, Object> other = new LinkedHashMap<>(h);
+      other.put(unrelated, "changed");
+      assertEquals(id, HostIdentity.id(other), unrelated);
+    }
+    for (String field : HostIdentity.ID_FIELDS) {
+      Map<String, Object> other = new LinkedHashMap<>(h);
+      other.put(field, "changed");
+      assertNotEquals(id, HostIdentity.id(other), field);
+    }
+    assertEquals("macosx", HostIdentity.slug("Mac OS X"));
+    assertEquals("windows11", HostIdentity.slug("Windows 11"));
+    assertEquals("unknown", HostIdentity.slug("—"));
+  }
+
+  @Test
+  void thisJvmDescribesItselfTheSameWayTwice() {
+    Map<String, Object> a = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f");
+    Map<String, Object> b = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f");
+    assertEquals(a, b);
+    assertEquals("jdk", a.get("fontMetrics"));
+    assertEquals(HostIdentity.id(a), a.get("id"));
+    assertEquals(64, ((String) a.get("fontMetricsHash")).length());
+    assertEquals(HostIdentity.fontMetricsHash(new JdkTextMeasurer()), a.get("fontMetricsHash"));
+  }
+
+  @Test
+  void theBuiltInCorpusReportModeRecordsItsOwnFontMetrics() {
+    Map<String, Object> jdk = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f", false);
+    Map<String, Object> builtIn = HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f", true);
+    assertEquals(HostIdentity.describe("v", "Darwin", "Darwin 1 (arm64)", "21", "f"), jdk, "jdk is the default");
+    assertEquals("builtin", builtIn.get("fontMetrics"));
+    assertEquals(HostIdentity.fontMetricsHash(BuiltInTextMeasurer.instance()), builtIn.get("fontMetricsHash"));
+    // the built-in tables measure alike on every host: this value is the same on macOS, Linux and Windows
+    assertEquals(BUILTIN_METRICS_HASH, builtIn.get("fontMetricsHash"));
+    assertNotEquals(jdk.get("id"), builtIn.get("id"), "a built-in run never shares a JDK run's baseline");
+    assertEquals(jdk.get("fontFamiliesHash"), builtIn.get("fontFamiliesHash"));
+  }
+
+  private static final String BUILTIN_METRICS_HASH =
+      "d44db347fbc05ff0d80a30f812bc653fbf71a9b762c45eb8a50fc3fd78af23ef";
+
+  private static Map<String, Object> oracle(String id) {
+    Map<String, Object> o = new LinkedHashMap<>();
+    o.put("host", Map.of("id", id));
+    return o;
+  }
+
+  private static Scorecard card(Map<String, Object> oracle, boolean t1, boolean t2, boolean t3) {
+    Scorecard s = new Scorecard("corpus", oracle);
+    s.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", t1, "t2", t2, "t3", t3)));
+    return s;
+  }
+
+  @Test
+  void hostsWithIdsAreCompared_byIdLegacyBaselinesByRasterHostAndOracle() {
+    assertTrue(Scorecard.sameHost(oracle("x-y-000000000001"), oracle("x-y-000000000001")));
+    assertFalse(Scorecard.sameHost(oracle("x-y-000000000001"), oracle("x-y-000000000002")));
+    assertFalse(Scorecard.sameHost(oracle("x-y-000000000001"), Map.of()));
+    assertTrue(Scorecard.sameHost(Map.of(), Map.of()), "feature suites record no host");
+    Map<String, Object> t3 = Map.of("os", "macOS", "osVersion", "1", "arch", "aarch64", "javaVersion", "21",
+        "batikVersion", "1.19", "fontListHash", "f");
+    Map<String, Object> legacy = Map.of("t3Host", t3, "version", "1.2026.10", "fontListHash", "o");
+    Map<String, Object> run = new LinkedHashMap<>(legacy);
+    run.put("host", Map.of("id", "macosx-aarch64-000000000001"));
+    assertTrue(Scorecard.sameHost(legacy, run), "the committed baseline before its first approval with a host id");
+    run.put("fontListHash", "other oracle fonts");
+    assertFalse(Scorecard.sameHost(legacy, run));
+  }
+
+  @Test
+  void onAnotherHostT0AndT1AreHeldAndT2AndT3UseThePerHostBaseline() throws Exception {
+    Path baseline = tmp.resolve("baseline/scorecard.json");
+    card(oracle("macosx-aarch64-000000000001"), true, true, true).write(baseline, Tolerances.defaults());
+    Scorecard run = card(oracle("linux-amd64-00000000000a"), true, false, false);
+    // no per-host baseline: T2 and T3 are not compared
+    assertEquals(List.of(), run.regressions(baseline, false));
+    assertEquals(baseline.getParent().resolve("hosts/linux-amd64-00000000000a.json"), run.hostBaseline(baseline));
+    assertFalse(run.sameHostAs(baseline));
+    // T1 is compared with the committed baseline on every host
+    Scorecard t1 = card(oracle("linux-amd64-00000000000a"), false, true, true);
+    assertEquals(List.of("a: dropped T1"), t1.regressions(baseline, false));
+    // a committed per-host baseline makes T2 and T3 drops count again
+    card(oracle("linux-amd64-00000000000a"), true, true, true).write(run.hostBaseline(baseline), Tolerances.defaults());
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+    // on the committed baseline's own host nothing changes
+    Scorecard home = card(oracle("macosx-aarch64-000000000001"), true, false, true);
+    assertTrue(home.sameHostAs(baseline));
+    assertEquals(List.of("a: dropped T2"), home.regressions(baseline, false));
+  }
+
+  private static Scorecard scored(Map<String, Object> oracle, double score) {
+    Scorecard s = new Scorecard("corpus", oracle);
+    s.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", score >= 0.9,
+        "name", "a.svg", "images", 1, "t3Status", "scored", "t3Score", score)));
+    return s;
+  }
+
+  @Test
+  void thePerHostT3RatchetKeepsTheNearMissBandAndTheThresholdCheck() throws Exception {
+    Path baseline = tmp.resolve("baseline/scorecard.json");
+    scored(oracle("macosx-aarch64-000000000001"), 0.9).write(baseline, Tolerances.defaults());
+    Scorecard near = scored(oracle("linux-amd64-00000000000a"), 0.8999);
+    scored(oracle("linux-amd64-00000000000a"), 0.9).write(near.hostBaseline(baseline), Tolerances.defaults());
+    // within max(0.895, stored - 0.005) of the per-host baseline: retained (decisions 1403, 1404)
+    assertEquals(List.of(), near.regressions(baseline, false));
+    assertEquals(List.of("a: dropped T3"),
+        scored(oracle("linux-amd64-00000000000a"), 0.8949).regressions(baseline, false));
+    // a per-host baseline stored under another T3 pass threshold is refused, as the committed one is
+    Path properties = tmp.resolve("tolerances.properties");
+    Files.writeString(properties, "t3Pass=0.85\n");
+    Scorecard otherThreshold = new Scorecard("corpus", oracle("linux-amd64-00000000000a"), 0.85);
+    otherThreshold.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true,
+        "name", "a.svg", "images", 1, "t3Status", "scored", "t3Score", 0.9)));
+    otherThreshold.write(near.hostBaseline(baseline), Tolerances.load(properties));
+    assertEquals(List.of("corpus: T3 pass threshold differs from baseline"), near.regressions(baseline, false));
+    // the same rules on the committed baseline's own host
+    assertEquals(List.of(), scored(oracle("macosx-aarch64-000000000001"), 0.8999).regressions(baseline, false));
+    assertEquals(List.of("a: dropped T3"),
+        scored(oracle("macosx-aarch64-000000000001"), 0.8949).regressions(baseline, false));
+  }
+
+  @Test
+  void aHostIdThatIsNoSafeFileNameHasNoPerHostBaseline() {
+    Scorecard odd = card(oracle("../../etc/passwd"), true, true, true);
+    assertEquals(null, odd.hostBaseline(tmp.resolve("scorecard.json")));
+  }
+
+  @Test
+  void theDigestManifestHasOneSha256PerImageAndTheFontMetricsMode() throws Exception {
+    Path ours = tmp.resolve("ours");
+    Files.createDirectories(ours.resolve("repo/a.puml"));
+    Files.writeString(ours.resolve("repo/a.puml/A.svg"), "<svg/>", StandardCharsets.UTF_8);
+    Files.writeString(ours.resolve("repo/a.puml/result.json"), "{}", StandardCharsets.UTF_8);
+    Path file = tmp.resolve("digests-corpus.json");
+    DigestManifest.write(file, "corpus", Map.of("id", "h-1-000000000000", "fontMetrics", "jdk"), ours,
+        List.of("repo/a.puml", "repo/missing.puml"));
+    Map<String, Object> m = Json.parseObject(Files.readString(file));
+    assertEquals("jdk", m.get("fontMetrics"));
+    assertEquals("h-1-000000000000", m.get("hostId"));
+    assertEquals("sha256", m.get("algorithm"));
+    @SuppressWarnings("unchecked")
+    Map<String, Map<String, Object>> images = (Map<String, Map<String, Object>>) m.get("images");
+    // sha256("<svg/>")
+    assertEquals(Map.of("A.svg", HostIdentity.sha256("<svg/>".getBytes(StandardCharsets.UTF_8))),
+        images.get("repo/a.puml"));
+    assertEquals(Map.of(), images.get("repo/missing.puml"));
+    DigestManifest.write(file, "corpus", Map.of("id", "h-1-000000000001", "fontMetrics", "builtin"), ours,
+        List.of("repo/a.puml"));
+    assertEquals("builtin", Json.parseObject(Files.readString(file)).get("fontMetrics"));
+  }
+}

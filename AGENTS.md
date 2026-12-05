@@ -46,8 +46,8 @@ here until the owners socialise a complete pass (D14). See
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
 | `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
-| `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `corpus_common.py` (Python 3, stdlib only) |
-| `tools/oracle/` | Oracle runner script, outside the Maven reactor |
+| `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `compare_hosts.py` (tests: `python3 tools/corpus/test_compare_hosts.py`), `corpus_common.py` (Python 3, stdlib only) |
+| `tools/oracle/` | Oracle runner script, outside the Maven reactor (process tests: `python3 tools/oracle/test_oracle_common.py`) |
 | `tools/review/` | `build.py` (static side-by-side review viewer, `--list` samples, failing/exception filter) and `make_sample.py` (regenerates `testdata/corpus/baseline/review/`); tests: `cd tools/review && python3 -m unittest` |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Built-in font metrics: `python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive A --liberation-archive B` (two local pinned release archives, never downloaded by the tool; decisions 1395, 1396). Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
@@ -146,6 +146,8 @@ UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify              # adds the corpus
 ./mvnw verify -Dconformance.approve                            # rewrite feature-case ours/ snapshots after an intended change
 python3 tools/corpus/merge_scorecards.py                       # after a corpus run: union, coverage, ratchet (read-only)
 python3 tools/corpus/merge_scorecards.py --approve             # rewrite testdata/corpus/baseline/scorecard.json
+python3 tools/corpus/merge_scorecards.py --approve-host        # on another host: write baseline/hosts/<host id>.json
+python3 tools/corpus/compare_hosts.py DIR_A DIR_B              # two hosts' corpus results of one font metrics mode: T0/T1, T2/T3, bytes, verdict
 ```
 
 There is **no `-Pcorpus` profile** in any pom (decision 1316). The corpus tests of each conformance suite run when
@@ -153,6 +155,13 @@ There is **no `-Pcorpus` profile** in any pom (decision 1316). The corpus tests 
 `target/conformance/scorecard-corpus*.json` per suite and fail on a floor or a regression of their own files.
 The corpus scorecards record measured T3 similarity or a raster failure for each image using Batik on the
 conformance test classpath. Image-free error cases have no T3 measurement.
+Each corpus run also writes `target/conformance/digests-corpus*.json` (the SHA-256 of every SVG ours produces) and
+records its host id; on another host than the committed baseline's, T0 and T1 must be identical and T2/T3 are ratcheted
+(with the same T3 near-miss rules) only against `testdata/corpus/baseline/hosts/<host id>.json` (decision 1397). The
+built-in font metrics corpus report (`-Dconformance.builtInFontMetrics=true`, decision 1396) writes its scorecards and
+digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builtin`; it is never ratcheted or approved
+(`merge_scorecards.py --target` on that folder checks coverage only), and `compare_hosts.py` compares two runs of the same mode only (byte differences expected for `jdk`, none allowed for
+`builtin`).
 `merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
 file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. The corpus must be
 present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (needs `plantuml`).
