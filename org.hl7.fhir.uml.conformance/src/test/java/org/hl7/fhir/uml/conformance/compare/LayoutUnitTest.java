@@ -302,4 +302,24 @@ class LayoutUnitTest {
     assertTrue(Double.isNaN(LayoutUnit.exact(linked(100, 0.995), h)));
     assertEquals(1, LayoutUnit.exact(linked(90, 1), h), 1e-9);
   }
+
+  /**
+   * Decision 1390 F4: {@code dpi} multiplies the unscaled and the declared units too. With {@code dpi 192} a default
+   * stroke is drawn 2 wide and the unit is 2; with {@code scale 0.5} as well, the stroke is 1 and the unit 1.
+   */
+  @Test
+  void dpiMultipliesTheUnscaledAndTheDeclaredUnits() throws Exception {
+    double[] u = LayoutUnit.units(linked(400, 2), linked(400, 2), LayoutUnit.scan("skinparam dpi 192\nA -> B\n"));
+    assertEquals(2, u[0], 1e-9);
+    assertEquals(2, u[1], 1e-9);
+    assertEquals(0, u[2], 1e-9);
+    u = LayoutUnit.units(linked(200, 1), linked(200, 1), LayoutUnit.scan("skinparam dpi 192\nscale 0.5\nA -> B\n"));
+    assertEquals(1, u[0], 1e-9);
+    assertEquals(1, u[1], 1e-9);
+    assertEquals(1, LayoutUnit.of(linked(200, 1), LayoutUnit.scan("skinparam {\n  dpi 192\n}\nscale 1/2\n")), 1e-9);
+    assertEquals(0.25, LayoutUnit.of(linked(50, 0.25), LayoutUnit.scan("skinparam dpi 48\nscale 0.5\n")), 1e-9);
+    // a dpi the renderer does not apply leaves the unit alone
+    assertEquals(0.5, LayoutUnit.of(linked(100, 0.5), LayoutUnit.scan("skinparam dpi 9999\nscale 0.5\n")), 1e-9);
+    assertEquals(1, LayoutUnit.of(linked(100, 1), LayoutUnit.scan("A -> B\n")), 1e-9);
+  }
 }
