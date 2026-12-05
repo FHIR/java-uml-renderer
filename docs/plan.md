@@ -550,7 +550,7 @@ See [§9](#9-integration-into-the-publisher-and-core).
 | 7.2 | Fuzzing: mutated corpus files and generated input | No exception escapes `render`; limits hold; no unsafe output |
 | 7.3 | Cross-platform run (Linux, macOS, Windows) | T0 and T1 identical everywhere; T2 differences explained by fonts |
 | 7.4 | Optional built-in font metrics (D7) | Byte-identical output across platforms |
-| 7.5 | Support the owners' manual clean-room analysis: hand over the code with its spec and test-case traceability; fix anything it finds | Owners record the outcome in `docs/decisions/` |
+| 7.5 | Support the owners' manual clean-room analysis: hand over the code with its spec and test-case traceability ([hand-over package](handover/README.md)); fix anything it finds | Owners record the outcome in `docs/decisions/` |
 | 7.6 | Documentation: supported syntax, known differences, how to report a diagram that renders wrongly | Published with the release |
 | 7.7 | Release 1.0 | Release bar met; owners' socialisation done (M6 is no longer a precondition here, D14) |
 
