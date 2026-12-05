@@ -32,7 +32,7 @@ Graph T2 715 of 758 (+ 43 accepted), rule-based 864 of 900, legacy activity suit
 
 ## Choices not covered by the plan
 
-- **Cap, not degrade, for cluster columns (3).** A long edge degrades to DIRECT when the budget is short; a cluster column cannot, because ordering, flat-edge adjacency and the block joins all address the column's per-layer vertices. A column beyond the budget (400,000 vertices for the whole layout) takes the existing grid fallback with its own message. No corpus file or feature case comes near it.
+- **Cap, not degrade, for cluster columns (3).** A long edge degrades to DIRECT when the budget is short; a cluster column cannot, because ordering, flat-edge adjacency and the block joins all address the column's per-layer vertices. A column beyond the budget (400,000 vertices for the natural pass of the layout; decision 1369 states the bound of the second runs) takes the existing grid fallback with its own message. No corpus file or feature case comes near it.
 - **6c without a probe.** "Nothing below it moves" (spec 21.6) holds for every probed bound note because each is shorter than what follows its frame. For a taller one the lifelines are extended, not the next items moved; the canvas follows the lifelines.
 - **5: dispatch only.** The narrower predicate is used where the family is decided; inside a class or description block `scale -> Bob` is still an arrow from `scale`, as it was.
 

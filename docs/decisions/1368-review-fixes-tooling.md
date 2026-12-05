@@ -109,7 +109,7 @@ before and still does. Only its classification changed.
     "pass T3" is corrected there.
 11. **Community icons whose upstream author is Google.** Confirmed by reading `meta.json` of the pinned checkout
     (`../MaterialDesign-SVG` at `v2.1.19`, commit `78b94a6f…`, through `git cat-file`): 485 of the 1,764 icons drawn from the
-    community set have `author: "Google"` (771 Austin Andrews, 194 Cody, 70 Michael Richins, the rest 21 other names).
+    community set have `author: "Google"` (771 Austin Andrews, 194 Cody, 70 Michael Richins, and 20 other names for the remaining 244; corrected by decision 1369).
     `gen_material.py` now records the counts and the 485 names under `upstream_author` in
     `tools/stdlib/lock/material-community.lock.json` (regenerated; the resource is byte-identical; `--check` is clean).
     `THIRD-PARTY-NOTICES.md` states the fact and points to the Apache-2.0 text already reproduced. The licence classification
