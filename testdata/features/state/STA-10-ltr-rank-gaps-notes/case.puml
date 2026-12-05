@@ -1,0 +1,141 @@
+@startuml a-hide-empty-widths
+hide empty description
+state "Some long label" as a
+state "Two\nlines here" as t
+a --> b
+a --> t
+@enduml
+@startuml b-hide-empty-ltr
+left to right direction
+hide empty description
+state "Some long label" as a
+a --> b
+@enduml
+@startuml c-ltr-fork-slot
+left to right direction
+skinparam ranksep 30
+state f1 <<fork>>
+state A
+state B
+state C
+A --> f1
+f1 --> B
+f1 --> C
+@enduml
+@startuml d-ltr-fork-first
+left to right direction
+skinparam ranksep 30
+state f1 <<fork>>
+state B
+state C
+f1 --> B
+f1 --> C
+@enduml
+@startuml e-tb-fork-slot
+skinparam ranksep 30
+state f1 <<fork>>
+state A
+state B
+state C
+A --> f1
+f1 --> B
+f1 --> C
+@enduml
+@startuml f-gap-unlabelled-rs30
+skinparam ranksep 30
+state A
+state B
+state C
+state D
+state E
+A --> B
+B --> E
+C --> D
+@enduml
+@startuml g-gap-labelled-rs30
+skinparam ranksep 30
+state A
+state B
+state C
+state D
+state E
+A --> B
+B --> E
+C --> D : lk
+@enduml
+@startuml h-gap-labelled-rs25
+skinparam ranksep 25
+state A
+state B
+state C
+state D
+state E
+A --> B
+B --> E
+C --> D : lk
+@enduml
+@startuml i-gap-labelled-default
+state A
+state B
+state C
+state D
+state E
+A --> B
+B --> E
+C --> D : lk
+@enduml
+@startuml j-ltr-note-after-label
+left to right direction
+skinparam ranksep 30
+state A
+state B
+state C
+state D
+C --> D : lk
+A --> B
+note right of B : some note text
+@enduml
+@startuml k-ltr-note-after-link-note
+left to right direction
+skinparam ranksep 30
+state A
+state B
+state C
+state D
+C --> D
+note on link
+  lk
+end note
+A --> B
+note right of B : some note text
+@enduml
+@startuml l-ltr-top-note-between-hidden
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+s1 -[hidden]> s2
+s1 --> A
+s2 --> B
+note top of s2 : a note above the second\nwith two lines
+@enduml
+@startuml m-ltr-top-note-between-visible
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+s1 -> s2
+s1 --> A
+s2 --> B
+note top of s2 : a note above the second\nwith two lines
+@enduml
+@startuml n-ltr-top-note-first
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+s1 -[hidden]> s2
+s1 --> A
+s2 --> B
+note top of s1 : a note above the second\nwith two lines
+@enduml

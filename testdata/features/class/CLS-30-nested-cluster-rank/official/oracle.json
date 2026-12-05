@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "60051b31d69b436f195e72777d60a78cebca25c8be3306a659cb24def3d7ea2d",
+  "expanded_sha256": "fd5bb0f69bc9fdf7f7a91cc7432eb25643b4066b07df0c56aa71cbeb72c26068",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-weak-flats-member-ranks.svg",
+      "bytes": 7803,
+      "sha256": "79a43206db1da4fce9aac1a8aeec2c1d0ef8dae8786c48e82b9629e3c32cbd91"
+    },
+    {
+      "name": "b-nested-three-edges.svg",
+      "bytes": 6356,
+      "sha256": "033b1e9e3fbebb8173fe3f1c8b2fc91457c317ea9882523024f0c96af5a4c0d5"
+    },
+    {
+      "name": "c-unnested-three-edges.svg",
+      "bytes": 5972,
+      "sha256": "34df27b585983501995f8008972f52f35e84849c41cc83bab4c827b6ba475855"
+    },
+    {
+      "name": "d-nested-without-up.svg",
+      "bytes": 6122,
+      "sha256": "57c151d90010d0483dbb4e450ea7b906146a8b81d5eba61fd77dc3d360ea6c4e"
+    },
+    {
+      "name": "e-nested-up-and-down.svg",
+      "bytes": 6430,
+      "sha256": "ede59f20588c696739fbc56e82c201502a55c7aa9db317a79c79ccec17112abb"
+    },
+    {
+      "name": "f-nested-up-only.svg",
+      "bytes": 6038,
+      "sha256": "652a671b8287b4f10155f77381cd95198abfc5cc924e00bfbdaa24508ba03ad3"
+    },
+    {
+      "name": "g-nested-visible.svg",
+      "bytes": 7017,
+      "sha256": "d2a1ccef48efd27d2713941a646e22eb594178e23cbbfe0703ce31cb76727b6f"
+    },
+    {
+      "name": "h-gap-labelled.svg",
+      "bytes": 7009,
+      "sha256": "51ca4d1b42ab3a2020a1441797c5409a6b5e2ba5c2fcab91df3898ad3d49448f"
+    },
+    {
+      "name": "i-skip-label.svg",
+      "bytes": 4964,
+      "sha256": "819b0018e23336670eed2cd1b3798ee345690c9e128e5a38d291af91272a0602"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.01
+}

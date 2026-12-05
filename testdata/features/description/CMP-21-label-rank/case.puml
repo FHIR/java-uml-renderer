@@ -1,0 +1,76 @@
+@startuml a-skip-label
+rectangle A
+rectangle B
+rectangle C
+A --> B
+B --> C
+A --> C : skip label
+@enduml
+@startuml b-skip-label-reversed
+rectangle A
+rectangle B
+rectangle C
+A --> B
+B --> C
+C --> A : back label
+@enduml
+@startuml c-skip-three
+rectangle A
+rectangle B
+rectangle C
+rectangle D
+A --> B
+B --> C
+C --> D
+A --> D : long label
+@enduml
+@startuml d-skip-both-ways
+rectangle A
+rectangle B
+rectangle C
+A --> B : ab
+B --> C : bc
+A --> C : skip label
+C --> A : back label
+@enduml
+@startuml e-three-skips
+rectangle A
+rectangle B
+rectangle C
+rectangle D
+A --> B : ab
+B --> C : bc
+C --> D : cd
+A --> C : ac label
+B --> D : bd label
+A --> D : ad label
+@enduml
+@startuml f-gap-labelled
+rectangle A
+rectangle B
+rectangle C
+rectangle D
+rectangle E
+A --> B
+B --> E
+C --> D : lk
+@enduml
+@startuml g-link-text-same-size
+rectangle "[[http://example.org/a/very/long/path.html Some words here]]" as R
+rectangle "x" as S
+S --> R
+@enduml
+@startuml h-label-term
+rectangle A
+rectangle B
+A --> B : "short"
+@enduml
+@startuml i-left-detour-shift
+rectangle "Wide upper box here" as U
+rectangle "Wide lower box here" as L
+rectangle T
+U --> L : "first label\nsecond line\nthird line here"
+L --> U : "back label\nsecond line"
+U --> T
+T --> L
+@enduml

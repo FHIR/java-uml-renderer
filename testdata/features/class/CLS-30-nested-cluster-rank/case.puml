@@ -1,0 +1,120 @@
+@startuml a-weak-flats-member-ranks
+frame F {
+  class c1
+  class a1
+  class o1
+  class m1
+  class d1
+  class i1
+}
+c1 -[hidden]right- a1
+a1 -[hidden]right- o1
+m1 -[hidden]right- d1
+d1 -[hidden]right- i1
+c1 -[hidden]down- m1
+a1 -[hidden]down- d1
+o1 -[hidden]down- i1
+d1 -up-- m1
+@enduml
+@startuml b-nested-three-edges
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml c-unnested-three-edges
+frame F {
+  class x1
+  class x2
+  class x3
+  class p
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml d-nested-without-up
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x3 --> p
+@enduml
+@startuml e-nested-up-and-down
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml f-nested-up-only
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x2 -up-- p
+@enduml
+@startuml g-nested-visible
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -right- x2
+x2 -down- x3
+x1 -down- p
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml h-gap-labelled
+class A
+class B
+class C
+class D
+class E
+A --> B
+B --> E
+C --> D : lk
+@enduml
+@startuml i-skip-label
+class A
+class B
+class C
+A --> B
+B --> C
+A --> C : skip label
+@enduml

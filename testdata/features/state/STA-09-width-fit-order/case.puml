@@ -1,0 +1,204 @@
+@startuml a-long-edges-pass-right
+[*] -> Pa
+Pa --> Pb
+Pa --> [*]
+Pb --> Box
+Pb --> [*]
+state Box {
+  [*] --> in1
+  in1 --> in2
+}
+Box --> [*]
+@enduml
+@startuml b-long-edge-declared-first
+Pa --> Zed
+Pa --> Pb
+Pb --> Box
+state Box {
+  [*] --> in1
+}
+Box --> Zed
+@enduml
+@startuml c-composite-before-long-edge
+state Pa
+Pa --> Pb
+Pb --> Zed
+Pb --> Box
+state Box {
+  [*] --> in1
+  in1 --> in2
+}
+Box --> Zed
+@enduml
+@startuml d-plain-long-edge-first
+state Pa
+Pa --> Pb
+Pb --> Zed
+Pb --> Q
+Q --> Qb
+Qb --> Zed
+@enduml
+@startuml e-plain-sibling-first
+state Pa
+Pa --> Pb
+Pb --> Q
+Pb --> Zed
+Q --> Qb
+Qb --> Zed
+@enduml
+@startuml f-declared-node-before-composite
+state Q
+[*] -> Pa
+Pa --> Pb
+Pb --> Box
+Pb --> Q
+Q --> [*]
+state Box {
+  [*] --> in1
+  in1 --> in2
+}
+Box --> [*]
+@enduml
+@startuml g-members-reversed
+state Outer {
+  state act
+  state hold
+  state fin {
+    state f1
+    state f2
+    state f3
+  }
+  state err
+  state mid
+  state unk
+}
+[*] -d-> unk
+[*] -d-> mid
+mid --> act
+mid -r-> err
+act -r-> hold
+hold -l-> act
+act --> fin
+fin --> [*]
+@enduml
+@startuml h-members-start-swapped
+state Outer {
+  state act
+  state hold
+  state fin {
+    state f1
+    state f2
+    state f3
+  }
+  state err
+  state mid
+  state unk
+}
+[*] -d-> mid
+[*] -d-> unk
+mid --> act
+mid -r-> err
+act -r-> hold
+hold -l-> act
+act --> fin
+fin --> [*]
+@enduml
+@startuml i-members-flat-head-follows-tail
+state Outer {
+  state act
+  state hold
+  state fin {
+    state f1
+    state f2
+    state f3
+  }
+  state mid
+  state unk
+  state err
+}
+[*] -d-> unk
+[*] -d-> mid
+mid --> act
+mid -r-> err
+act -r-> hold
+hold -l-> act
+act --> fin
+fin --> [*]
+@enduml
+@startuml j-members-declared-forward
+state Outer {
+  state unk
+  state mid
+  state err
+  state fin {
+    state f1
+    state f2
+    state f3
+  }
+  state hold
+  state act
+}
+[*] -d-> unk
+[*] -d-> mid
+mid --> act
+mid -r-> err
+act -r-> hold
+hold -l-> act
+act --> fin
+fin --> [*]
+@enduml
+@startuml k-top-level-not-reversed
+state act
+state hold
+state err
+state mid
+state unk
+[*] -d-> unk
+[*] -d-> mid
+mid --> act
+mid -r-> err
+act -r-> hold
+hold -l-> act
+@enduml
+@startuml l-skip-rank-label-in-middle
+state A
+state B
+state C
+A --> B
+B --> C
+A --> C : skip label
+@enduml
+@startuml m-self-loop-label-in-composite
+state Box {
+  state "A wider inner state" as w
+  [*] --> w
+  w --> w : again
+}
+@enduml
+@startuml n-label-beside-composite
+state A
+state B
+state Z
+A --> B
+B --> Box
+state Box {
+  [*] --> in1
+  in1 --> in2
+  in2 --> in3
+}
+Box --> Z
+A --> Z : from top
+B --> Z : from second
+@enduml
+@startuml o-label-plain-chain
+state A
+state B
+state Z
+A --> B
+B --> C1
+C1 --> C2
+C2 --> C3
+C3 --> Z
+A --> Z : from top
+B --> Z : from second
+@enduml

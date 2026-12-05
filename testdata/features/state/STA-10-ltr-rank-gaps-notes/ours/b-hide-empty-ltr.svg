@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:236px;height:68px;background:#FFF;" width="236px" height="68px" viewBox="0 0 236 68" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="6" y="12" width="128.37" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="16" y="37.291" fill="#000" font-size="14" textLength="108.37">Some long label</text>
+<rect x="170" y="12" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="190.594" y="37.291" fill="#000" font-size="14">b</text>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
+<polygon points="170,32,161,36,165,32,161,28,170,32" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M134.37,32 C137.339,32,147.08,32,152.185,32 C157.29,32,162.864,32,165,32" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+</g>
+</svg>
