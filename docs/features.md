@@ -57,7 +57,7 @@ The OBJ-01 to OBJ-04 rows are `In progress` as of WP-3.9 (parser half): the obje
 The STA-01 to STA-07 and ACO-01 to ACO-04 rows are `In progress` as of WP-4.6 and WP-4.7 (drawing half): the state and legacy-activity (`(*)`) parsers agree with the oracle on every probe and corpus file of their kind ([decision 0900](decisions/0900-state-parser-and-model.md), [decision 0901](decisions/0901-legacy-activity-parser-and-model.md), dispatch in [decision 0902](decisions/0902-state-and-legacy-dispatch.md)), and `StateRenderer` and `OldActivityRenderer` draw them through the layered layout engine ([decision 0910](decisions/0910-state-renderer.md), [decision 0911](decisions/0911-legacy-activity-renderer.md), shared helpers in [decision 0912](decisions/0912-shared-graph-drawing.md)). Of the 15 corpus state files (14 typed `state` plus one surveyed as `seq`), T0 15, T1 11 and graph T2 11 pass; of the 8 legacy activity files, T0 8, T1 8 and T2 7. The 8 state probe cases pass T0 8, T1 8, T2 8 and the 4 legacy probe cases T0 4, T1 4, T2 4 (every one of the 98 state and 44 legacy images passes every tier on its own; the oracle's per-folder error status only hides this in the folder totals). The three quoted-arrow files keep the placeholder drawing of decision 0320. A row moves to `Done` once its feature cases pass exact geometry as well.
 The CMP rows are `Drawn` as of WP-4.5/4.2: the description renderer lays out and draws component, deployment and use case diagrams ([decision 0810](decisions/0810-description-renderer.md)); conformance is tracked by the `corpus-description` and `features-description` suites ([decision 0812](decisions/0812-description-conformance-and-open-causes.md)).
 
-Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0002](decisions/0002-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
+Rows marked **(M0)** were re-measured by the corpus triage on 2026-12-02 ([decision 0006](decisions/0006-corpus-triage.md), `python3 -I tools/corpus/triage.py`). That measurement counts unique file contents among the 1,728 diagram files available, scopes each pattern by the diagram type PlantUML itself reports (not the survey's label), and strips comments first. "Repos" counts every repository that holds a copy of the content, so it can exceed the number of files.
 
 ## Summary by diagram type
 
@@ -459,7 +459,7 @@ is not built. **M5 (2026-12-03):** LAY-18 to LAY-22 are specified in graph-layou
 
 ## 18. Items settled in M0
 
-Every open question from the first draft was answered by the corpus triage (WP-0.5); the answers are in the rows above (marked **(M0)**) and in [decisions/0002-corpus-triage.md](decisions/0002-corpus-triage.md). Nothing remains to confirm.
+Every open question from the first draft was answered by the corpus triage (WP-0.5); the answers are in the rows above (marked **(M0)**) and in [decisions/0006-corpus-triage.md](decisions/0006-corpus-triage.md). Nothing remains to confirm.
 
 | Question | Answer | Where |
 |---|---|---|
