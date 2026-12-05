@@ -64,11 +64,18 @@ public final class ActivityRenderer {
   public record Page(int index, String svg) {
   }
 
-  /** The outcome: pages (empty on error or for another kind) and the issues found. */
-  public record Result(ActivityParser.Outcome outcome, List<Page> pages, List<Issue> issues) {
+  /**
+   * The outcome: pages (empty on error or for another kind), the issues found, and whether the layout ran out of its
+   * time budget (then the caller must not start another full attempt on the block, decision 1369 S7).
+   */
+  public record Result(ActivityParser.Outcome outcome, List<Page> pages, List<Issue> issues, boolean timedOut) {
     public Result {
       pages = List.copyOf(pages);
       issues = List.copyOf(issues);
+    }
+
+    public Result(ActivityParser.Outcome outcome, List<Page> pages, List<Issue> issues) {
+      this(outcome, pages, issues, false);
     }
   }
 
@@ -82,6 +89,7 @@ public final class ActivityRenderer {
 
   /** Renders a preprocessed block. */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    long start = System.nanoTime();
     ActivityParser.Result pr = ActivityParser.parse(pre, limits);
     if (pr.outcome() != ActivityParser.Outcome.ACTIVITY || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
@@ -147,9 +155,11 @@ public final class ActivityRenderer {
               org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(l, mono)));
         }
       }
-      ActivityLayout layout = new ActivityLayout(as, measurer, limits == null ? null : limits.layoutBudget());
+      // the layout gets what is left of the block's budget after parsing (decision 1369 S7)
+      java.time.Duration left = limits == null ? null : remaining(limits.layoutBudget(), start);
+      ActivityLayout layout = new ActivityLayout(as, measurer, left);
       ActivityLayout.Result lr = d.legacy().isEmpty() ? layout.layout(d, offset)
-          : LegacyActivity.layout(d.legacy(), as, measurer, limits == null ? null : limits.layoutBudget());
+          : LegacyActivity.layout(d.legacy(), as, measurer, left);
       List<Element> els = new ArrayList<>(banner);
       els.addAll(lr.elements());
       // the plain theme's margin is 5 smaller on the right and below as well (spec activity 16d)
@@ -169,11 +179,24 @@ public final class ActivityRenderer {
       return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
     } catch (ActivityLayout.Timeout e) {
       issues.add(Issue.error(file, 0, "layout budget exceeded"));
-      return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
+      return new Result(ActivityParser.Outcome.ERROR, List.of(), issues, true);
     } catch (RuntimeException | StackOverflowError e) {
       issues.add(Issue.error(file, 0, e instanceof StackOverflowError ? "The diagram is nested too deeply to draw"
           : "internal error while drawing the activity diagram: " + e));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
+    }
+  }
+
+  /** What is left of {@code budget} since {@code start} (never negative); null stays null (no limit). */
+  private static java.time.Duration remaining(java.time.Duration budget, long start) {
+    if (budget == null) {
+      return null;
+    }
+    long used = System.nanoTime() - start;
+    try {
+      return budget.minusNanos(used).isNegative() ? java.time.Duration.ZERO : budget.minusNanos(used);
+    } catch (ArithmeticException e) {
+      return budget;
     }
   }
 

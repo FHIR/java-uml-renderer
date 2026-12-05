@@ -266,8 +266,13 @@ public final class UmlRenderer {
       return;
     }
     ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer);
-    if (ar.outcome() == ActivityParser.Outcome.ERROR && classOverride(pr, blockLimits, block, name, images, issues)) {
-      return;
+    // one deadline for the block: a layout that ran out of time is reported, not retried as a class diagram, and the
+    // class fallback of a rejected activity gets only what is left (decision 1369 S7)
+    if (ar.outcome() == ActivityParser.Outcome.ERROR && !ar.timedOut()) {
+      long rest = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+      if (rest > 0 && classOverride(pr, lim.withLayoutBudget(Duration.ofNanos(rest)), block, name, images, issues)) {
+        return;
+      }
     }
     if (ar.outcome() != ActivityParser.Outcome.NOT_ACTIVITY) {
       issues.addAll(ar.issues());

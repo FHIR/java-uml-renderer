@@ -199,4 +199,25 @@ class ReviewFixes1367Test {
         () -> org.hl7.fhir.uml.activity.ActivityRenderer.render(pre, lim));
     assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("budget")), r.issues().toString());
   }
+
+  /**
+   * Decision 1369 S7: through the public renderer, a legacy activity that runs out of the layout budget reports it and
+   * does not start the class fallback on a fresh budget; the whole render stays near the budget.
+   */
+  @Test
+  void theRendererStopsALegacyActivityTimeoutWithoutAFreshFallback() {
+    StringBuilder b = new StringBuilder("@startuml\n");
+    for (int i = 0; i < 40_000; i++) {
+      b.append("\"A\" -right-> \"B").append(i).append("\"\n");
+    }
+    b.append("@enduml\n");
+    Limits lim = Limits.defaults().withMaxElements(100_000).withMaxSourceChars(4 << 20)
+        .withLayoutBudget(java.time.Duration.ofMillis(500));
+    UmlRenderer r = UmlRenderer.builder().limits(lim).build();
+    long t0 = System.nanoTime();
+    RenderResult res = r.render(RenderRequest.of(b.toString()).sourceName("l.puml"));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertTrue(firstError(res).contains("budget"), firstError(res));
+    assertTrue(ms < 3_000, "took " + ms + " ms");
+  }
 }

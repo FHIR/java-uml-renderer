@@ -129,7 +129,8 @@ final class LegacyActivity {
 
   /**
    * The legacy layout within {@code budget} (the render's remaining layout time, null for no limit): the rank model
-   * gets what is left and the grid placement polls the clock, throwing {@link ActivityLayout.Timeout} (decision 1367).
+   * gets what is left, and the box measurement, the grid placement, the label gaps and the drawing poll the clock,
+   * throwing {@link ActivityLayout.Timeout} (decisions 1367, 1369 S7).
    */
   static ActivityLayout.Result layout(List<Link> links, ActStyle style, TextMeasurer m, java.time.Duration budget) {
     long start = System.nanoTime();
@@ -144,6 +145,7 @@ final class LegacyActivity {
     FontSpec labelFont = look.font().withSize(11);
     Map<String, Box> boxes = new LinkedHashMap<>();
     for (Link l : links) {
+      clock.poll();
       for (String n : new String[] {l.from(), l.to()}) {
         boxes.computeIfAbsent(n, k -> new Box(TextBlockLayout.layout(CreoleParser.parse(k), m,
             LayoutOptions.of(look.font(), Align.LEFT))));
@@ -169,6 +171,7 @@ final class LegacyActivity {
     double gapX = 60;
     double gapY = 52;
     for (Link l : links) {
+      clock.poll();
       if (l.label() != null && boxes.get(l.from()).row == boxes.get(l.to()).row) {
         gapX = Math.max(gapX, labelLayout(l, labelFont, m).width() + 22);
       }
@@ -191,6 +194,7 @@ final class LegacyActivity {
     Paint fill = Paint.of("#F1F1F1");
     Stroke box = Stroke.of(Paint.of("#181818"), 0.5);
     for (Box b : boxes.values()) {
+      clock.poll();
       b.x = colX[b.col - minCol] + (colW[b.col - minCol] - b.w) / 2;
       b.y = rowY[b.row - minRow] + (rowH[b.row - minRow] - b.h) / 2;
       els.add(Rect.rounded(b.x, b.y, b.w, b.h, 12.5, 12.5, fill, box));
@@ -200,6 +204,7 @@ final class LegacyActivity {
     }
     int counter = 1;
     for (Link l : links) {
+      clock.poll();
       for (String n : new String[] {l.from(), l.to()}) {
         Box nb = boxes.get(n);
         if (nb.uid == null) {
@@ -302,6 +307,7 @@ final class LegacyActivity {
         java.util.Arrays.copyOf(head, k), java.util.Arrays.copyOf(len, k), clock.left());
     Map<Long, Box> placed = new LinkedHashMap<>();
     for (int i = 0; i < order.size(); i++) {
+      clock.poll();
       Box bx = order.get(i);
       bx.row = rank[i];
       while (placed.containsKey(key(bx.col, bx.row))) {
