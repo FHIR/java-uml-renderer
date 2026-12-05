@@ -31,10 +31,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -44,6 +46,7 @@ import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.hl7.fhir.uml.conformance.svg.SvgExtractor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -67,8 +70,74 @@ class RasterTest {
     String label = "<text x='10' y='30' font-family='Arial' font-size='13' textLength='151'>%s</text>";
     String text = "POST $groupidentifier-create";
     var expected = render(180, "", label.formatted(text));
-    var withBreaks = render(180, "", label.formatted(text + "\u200B&#x200B;"));
+    for (String encoded : List.of(
+        text + "\u200B&#x200B;",
+        "<!-- before -->" + text + "\u200B",
+        text + "<!-- split -->\u200B<!-- after -->",
+        text + "<![CDATA[\u200B]]>",
+        text + "\u200B \t<![CDATA[\u200B]]><!-- after -->\n")) {
+      var withBreaks = render(180, "", label.formatted(encoded));
+      assertEquals(1, Raster.similarity(expected, withBreaks).similarity(), encoded);
+      assertEquals(1, Raster.similarity(withBreaks, expected).similarity(), encoded);
+    }
+  }
+
+  @Test
+  void trailingBreaksAreRemovedInsideStyledSpansWithoutFlatteningTheSpans() throws Exception {
+    String label = "<text x='10' y='30' font-family='Arial' font-size='13' textLength='151'>POST %s</text>";
+    String span = "<tspan fill='red'>$groupidentifier-<tspan font-weight='bold'>create%s</tspan></tspan>";
+    var expected = render(180, "", label.formatted(span.formatted("")));
+    var withBreaks = render(180, "", label.formatted(span.formatted("<![CDATA[\u200B]]>") + "<!-- end --> "));
     assertEquals(1, Raster.similarity(expected, withBreaks).similarity());
+    assertEquals(1, Raster.similarity(withBreaks, expected).similarity());
+    assertTrue(Raster.similarity(expected,
+        render(180, "", label.formatted("$groupidentifier-create"))).similarity() < 1);
+  }
+
+  @Test
+  void embeddedZeroWidthSpaceGlyphDifferencesRemainVisible() throws Exception {
+    String svg = """
+        <defs><font id='embedded' horiz-adv-x='1000'>
+          <font-face font-family='Embedded' units-per-em='1000' ascent='800' descent='200'/>
+          <glyph unicode='A' d='M0 0H600V700H0Z'/>
+          <glyph unicode='&#x200B;' d='%s'/>
+        </font></defs>
+        <text x='10' y='65' font-family='Embedded' font-size='35' textLength='100'>A&#x200B;</text>
+        """;
+    var square = render(140, "", svg.formatted("M0 0H650V650H0Z"));
+    var triangle = render(140, "", svg.formatted("M0 0H650L0 650Z"));
+    assertTrue(Raster.similarity(square, triangle).similarity() < 1);
+  }
+
+  @Test
+  void normalizationPreservesMidLabelBreaksAndBreaksWithoutTextLength() throws Exception {
+    String svg = """
+        <text textLength='90'>foo\u200B<tspan>bar</tspan></text>
+        <text>foo\u200B</text>
+        <text textLength='90' xml:space='preserve'>foo\u200B \t<![CDATA[\u200B]]><!-- after --> </text>
+        """;
+    assertEquals(List.of("foo\u200Bbar", "foo\u200B", "foo \t "), normalizedLabels(svg));
+  }
+
+  @Test
+  void cssFontFaceDeclarationsProtectTrailingBreaks() throws Exception {
+    assertEquals(List.of("foo\u200B"), normalizedLabels("""
+        <style><![CDATA[@FONT-FACE {font-family: Custom; src: url(data:font/woff;base64,AA==)}]]></style>
+        <text textLength='90'>foo\u200B</text>
+        """));
+  }
+
+  private static List<String> normalizedLabels(String content) throws Exception {
+    String svg = "<svg xmlns='http://www.w3.org/2000/svg'>" + content + "</svg>";
+    var builder = DocumentBuilderFactory.newNSInstance().newDocumentBuilder();
+    var document = builder.parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+    Raster.normalizeTextLengthLabels(document);
+    var labels = document.getElementsByTagNameNS("http://www.w3.org/2000/svg", "text");
+    List<String> normalized = new ArrayList<>();
+    for (int i = 0; i < labels.getLength(); i++) {
+      normalized.add(labels.item(i).getTextContent());
+    }
+    return normalized;
   }
 
   @Test
