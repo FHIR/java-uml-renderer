@@ -26,11 +26,12 @@ cases exactly). The directory filenames and declared suites must agree, as must 
 mode. Each case belongs to one suite and has a manifest entry, explicit tier booleans and an image count.
 Single-image cases can store the image name and tiers on the case itself. Multi-image cases must record one
 named `perImage` entry with explicit T1/T2/T3 booleans for every image. Each case tier beyond T0 passes when
-T0 passes and every recorded image passes that tier. Image-free cases inherit T0 for those tiers. For a T0
-pass the digest names and count must match this inventory exactly. For a T0 fail the inventory describes the
-oracle's images, so the renderer's digest entry and any hashes are checked without requiring matching names or
-counts. Built-in mode needs a host id in the scorecards. Both modes refuse missing or incomplete evidence and
-comparisons of zero images (exit status 2, `VERDICT: REFUSED`). A verdict names the number of images compared.
+T0 passes and every recorded image passes that tier. Image-free cases inherit T0 for those tiers. Every digest
+names a plain SVG basename and records a SHA-256 hash. For a T0 pass the digest names and count must match the
+scorecard exactly. For a T0 fail the manifest lists what the renderer actually wrote and can be empty.
+Built-in mode needs a host id in the scorecards. Both modes refuse missing or malformed evidence
+(exit status 2, `VERDICT: REFUSED`). Zero compared images also cause a refusal unless a result fails an
+expected T0 pass. A verdict names the number of images compared.
 
 Reported: the two hosts and the mode; cases scored on one side only; T0/T1 differences (there must be none);
 T2 and T3 pass differences; and the images whose bytes differ. Tier differences include both case and image
@@ -47,11 +48,9 @@ difference comes from the oracle's output, else from our measurement). The last 
                     corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain at least one
                     scored case, which may have zero images. Both sides must contain every case in the committed
                     baseline scorecard (or the scorecard given by --expected-cases) and agree on the case keys in
-                    each suite. When the expected case passes T0, both manifests must contain every expected
-                    image. A result that passes T0 must match the expected image count and names exactly.
-                    A result that fails T0 against an expected pass may have additional digests. With complete
-                    evidence it fails the gate even when both hosts record the failure. Incomplete evidence
-                    results in REFUSED.
+                    each suite. When the expected case and a result pass T0, the result's scorecard and digest
+                    manifest must match the expected image count and names exactly. A result that fails T0
+                    against an expected pass fails the gate even when both hosts record the failure.
                     For a merged scorecard, the manifests supply suite membership.
 
 The JSON report records the verdict, the expected-case scorecard's source and path, and whether the gate
@@ -253,17 +252,19 @@ def record_problem(record):
     return None
 
 
-def coverage_problems(key, record, digests, expected_images=None):
+def coverage_problems(key, record, digests):
     """The digest coverage problems of one case."""
     if not isinstance(digests, dict):
         return ["%s: the digest entry is not an object" % key]
-    out = ["%s#%s: no SHA-256 digest" % (key, name) for name, v in sorted(digests.items())
-           if not isinstance(v, str) or not SHA256_HEX.fullmatch(v)]
+    out = []
+    for name, digest in sorted(digests.items()):
+        if (len(name) <= len(".svg") or not name.endswith(".svg") or name != name.strip()
+                or ".." in name or any(c in name for c in "/\\:\0")):
+            out.append("%s: invalid digest image name %r (expected a plain .svg basename)" % (key, name))
+        if not isinstance(digest, str) or not SHA256_HEX.fullmatch(digest):
+            out.append("%s#%s: no SHA-256 digest" % (key, name))
     if not record["t0"]:
-        # The host's oracle and renderer may disagree, but the gate still needs the expected bytes.
-        if expected_images is not None:
-            out += ["%s#%s: expected image missing from digests" % (key, n)
-                    for n in sorted(expected_images - digests.keys())]
+        # Digests describe the actual renderer outputs, even when the renderer produced nothing.
         return out
     if len(digests) != record["images"]:
         out.append("%s: %d digests for %d images" % (key, len(digests), record["images"]))
@@ -360,8 +361,7 @@ def evidence_problems(side, expected_cases):
         for key in sorted(cases.keys() & images.keys()):
             if (suite, key) not in invalid:
                 label = "%s: %s" % (manifest_owners.get(key, suite), key)
-                expected_images = expected_cases.get(key) if expected_cases is not None else None
-                out += coverage_problems(label, cases[key], images[key], expected_images)
+                out += coverage_problems(label, cases[key], images[key])
     return out
 
 
@@ -554,8 +554,8 @@ def compare(a, b, limit=40, expected_cases=None):
     }
     compared = 0 if raw is None else raw[0]
     report["imagesCompared"] = compared
-    if compared == 0:
-        # complete evidence of nothing is no evidence: never a gate (decision 1410)
+    if compared == 0 and not expected_t0_failures:
+        # Passing the gate requires byte evidence. An observed T0 regression can fail it by itself.
         report["refused"] = ["0 images compared"]
         return 2, report, "VERDICT: REFUSED - 0 images compared: no byte evidence for a verdict"
     if reasons:

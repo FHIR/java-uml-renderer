@@ -140,3 +140,36 @@ sequence case to T0 failure with the digests present produced `FAIL` with 1,681 
 `sequence.svg` from both manifests then produced `REFUSED` and named the same missing image on both sides.
 The built-in comparisons used synthetic host ids on copies of the macOS bytes. The real Linux and Windows
 runs remain with the owners. Review-fix logs are under `target/decision-1415/review-fixes/`.
+
+### Second review round
+
+This round supersedes the requirement above for a T0-failing result to include the baseline image names in
+its manifest. The manifest records the renderer's actual SVGs, so an honest renderer error can produce a valid
+empty entry. WP-7.4 still fails a result that drops an expected T0 pass, even if both hosts report that failure
+or no images can be compared. The report retains the T0 outcomes and the actual byte comparison. A T0 pass
+still needs exact evidence for the scorecard inventory and, when the baseline T0 also passes, for the expected
+inventory. An absent manifest or case entry remains grounds for refusal.
+
+Each digest name must have a non-empty stem and a literal lowercase `.svg` suffix, matching the file selection
+in `DigestManifest.java`. Names with surrounding whitespace, double dots, either path separator, a colon
+(Windows drive or stream syntax), or a NUL character are refused with the suite, case and offending name.
+This applies regardless of T0 and to both directory and merged-scorecard inputs. A fabricated name can no
+longer supply byte evidence for an image-free comparison.
+
+On macOS arm64 with Python 3.14.3, the new regressions failed on `514c1d8e`. Eleven independent mutations
+triggered the targeted regression tests. These removed each of the eight filename checks independently,
+removed the failure verdict for zero shared images or matching T0 failures, and restored the superseded
+baseline digest requirement for T0 failures.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 63 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 87 tests.
+- `python3 tools/oracle/test_oracle_common.py` passed 3 tests.
+- `cd tools/review && python3 -m unittest` passed 39 tests.
+- `./mvnw verify` passed with 1,154 core tests (17 skipped), 7 CLI tests, and 138 conformance tests
+  (12 skipped). The worktree had no corpus.
+
+The four bundle comparisons again passed with 1,699 cases and 1,681 identical digests. In the synthetic built-in
+pair, a simulated renderer failure for the guidance sequence case left an empty manifest entry on Windows.
+The comparison returned `FAIL`, named the T0 regression and the SVG present on the other host, and compared
+1,680 images. Simulating the same error on both sides also returned `FAIL` at 1,680 images. The real Linux and
+Windows runs remain with the owners. Logs are under `target/decision-1415/review-fixes-2/`.

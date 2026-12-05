@@ -166,16 +166,15 @@ class Hosts(unittest.TestCase):
         cases, digests = gate_results()
         cases["r/01.puml"] = case(t0=False)
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
-        # T0 fail: the renderer can record extra images alongside the expected one.
+        # T0 fail: the renderer's actual images can differ from the oracle's inventory.
         b = self.side("win", "win-id", cases,
-                      {**digests, "r/00.puml": {"A.svg": sha(99)}, "r/01.puml": {**digests["r/01.puml"],
-                                                                             "extra.svg": sha(2)}},
+                      {**digests, "r/00.puml": {"A.svg": sha(99)}, "r/01.puml": {"extra.svg": sha(2)}},
                       mode="builtin")
         code, out, err = self.run_main(a, b)
         self.assertEqual(1, code, out)
         self.assertIn("mode builtin: our output must be byte-identical on every host", out)
-        self.assertIn("2 images differ in bytes under font metrics builtin", out)
-        self.assertIn("images on one side only: 1", out)
+        self.assertIn("3 images differ in bytes under font metrics builtin", out)
+        self.assertIn("images on one side only: 2", out)
 
     def test_identical_built_in_digests_on_two_hosts_meet_the_cross_host_gate(self):
         cases, digests = gate_results()
@@ -439,9 +438,30 @@ class Hosts(unittest.TestCase):
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
         b = self.side("linux", "linux-id", cases, digests, mode="builtin")
         merged = self.merged_scorecard(cases, "mac-id")
+        report = Path(self.tmp.name, "report.json")
         for inputs in ((a, b), (merged, b, "--digests-a", a)):
-            self.assertRefused(*self.run_main(*inputs), "corpus: r/00.puml#A.svg: expected image missing from digests",
-                               "1 problems on A, 1 on B")
+            with self.subTest(inputs=inputs):
+                code, out, err = self.run_main(*inputs, "--json", str(report))
+                self.assertEqual(1, code, out + err)
+                self.assertIn("r/00.puml: T0 expected pass, A fail, B fail", out)
+                self.assertIn("VERDICT: FAIL", out)
+                self.assertNotIn("VERDICT: PASS", out)
+                doc = c.read_json(report)
+                self.assertEqual(9, doc["imagesCompared"])
+                self.assertEqual([[key, False, False]], doc["expectedT0Failures"])
+
+    def test_a_renderer_failure_is_reported_even_without_shared_images(self):
+        key = "r/00.puml"
+        cases = dict.fromkeys(gate_results()[0], case(rendered=False, images=0, name=None))
+        cases[key] = case()
+        Path(self.expected_cases).write_text(json.dumps({"cases": cases}), encoding="utf-8")
+        a = self.side("mac", "mac-id", cases, {key: {"A.svg": sha(1)}}, mode="builtin")
+        b = self.side("linux", "linux-id", {**cases, key: case(t0=False, rendered=False)}, {}, mode="builtin")
+        code, out, err = self.run_main(a, b)
+        self.assertEqual(1, code, out + err)
+        self.assertIn("r/00.puml: T0 expected pass, A pass, B fail", out)
+        self.assertIn("r/00.puml#A.svg", out)
+        self.assertIn("VERDICT: FAIL - 0 images compared", out)
 
     def test_matching_t0_failures_with_complete_expected_digests_fail_the_gate(self):
         cases, digests = gate_results()
@@ -450,8 +470,7 @@ class Hosts(unittest.TestCase):
         digests["r/05.puml"] = {}
         Path(self.expected_cases).write_text(json.dumps({"cases": cases}), encoding="utf-8")
         cases["r/05.puml"] = case(t0=False, rendered=False, images=0, name=None)
-        # On a T0 failure the scorecard may describe different oracle images. Only the baseline names are
-        # required in the manifests, and a renderer can record additional images.
+        # On a T0 failure the scorecard may describe different oracle images from the renderer's output.
         cases["r/00.puml"] = case(t0=False, name="other-oracle.svg")
         digests["r/00.puml"]["extra.svg"] = sha(99)
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
@@ -548,6 +567,26 @@ class Hosts(unittest.TestCase):
         merged = self.merged_scorecard(cases, "mac-id", mode="jdk")
         for result in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
             self.assertRefused(*result, "r/b.puml: the digest entry is not an object")
+
+    def test_digest_keys_must_be_plain_svg_basenames(self):
+        key = "r/00.puml"
+        image_free = case(rendered=False, images=0, name=None)
+        cases = dict.fromkeys(gate_results()[0], image_free)
+        expected = self.merged_scorecard({k: record for k, record in cases.items() if k != key}, "reference",
+                                         filename="expected.json")
+        for t0 in (False, True):
+            records = {**cases, key: case() if t0 else dict(image_free, t0=False, t1=False, t2=False, t3=False)}
+            a = self.side("mac-%s" % t0, "mac-id", records, {}, mode="builtin")
+            b = self.side("linux-%s" % t0, "linux-id", records, {}, mode="builtin")
+            merged = self.merged_scorecard(records, "mac-id")
+            for name in ("", ".svg", "img.png", "folder/A.svg", r"folder\A.svg", "A..B.svg",
+                         r"C:A.svg", " A.svg", "A.svg ", "A\0.svg"):
+                for side in (a, b):
+                    self.rewrite_manifest(side, images={key: {name: sha(1)}})
+                for inputs in ((a, b), (merged, b, "--digests-a", a)):
+                    with self.subTest(t0=t0, name=name, inputs=inputs):
+                        self.assertRefused(*self.run_main(*inputs, "--expected-cases", expected),
+                                           "corpus: %s: invalid digest image name %r" % (key, name))
 
     def assertRefused(self, code, out, err, *phrases):
         self.assertEqual(2, code, out + err)
