@@ -45,10 +45,11 @@ DejaVu files, and the static regular, bold, italic and bold-italic Liberation fi
 | Generic serif | `serif`, `Times`, `Times New Roman`, `Liberation Serif` | Liberation Serif |
 | Courier New | `Courier New`, `Liberation Mono` | Liberation Mono |
 
-Trim ASCII whitespace and match names without ASCII case distinctions. Remove an outer matching single or double
-quote pair when it encloses the entire value. For the simple comma-separated family spelling found in the corpus,
-take the first recognised token, trimming it and removing one matching quote pair per token as needed. Empty names,
-unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
+Trim ASCII whitespace and match names without ASCII case distinctions. Split the value at commas and scan the tokens
+in order: trim each token, remove one matching single or double quote pair that encloses the whole token, trim again,
+and take the first recognised token, so `"Foo", "Arial"` is Arial. A value without commas is one token. When no token
+is recognised and one matching quote pair encloses the entire value (a quoted list such as `'Arial, serif'`), scan
+the tokens inside it the same way. Empty names, unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
 implementation does not need a general CSS family parser.
 
 ## 3. Advance width and vertical metrics
@@ -196,7 +197,10 @@ clarifications of the text above.
   unchanged. The JDK default measurer is created on the first request that needs it. A resource that fails loading
   fails each built-in request with `Internal error: java.lang.IllegalStateException: ...`.
 - **Family names (section 2).** After removing an enclosing quote pair, the value is trimmed of ASCII whitespace again,
-  so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`.
+  so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`. Decision 1402 fixed lists of quoted names
+  (`"Arial", "serif"` was measured with the default sans because the first and last quotes were removed as a pair
+  before splitting): quotes are now removed per token, and the scan works on index ranges of the name without
+  allocating, once per measurement, in time linear in the name's length.
 - **Outline resource (section 5).** A contour whose last point is on curve ends with an explicit `L` back to its start
   before `Z`; the drawn shape is the same. The generator measures the compressed limit with zlib's default level, the
   level a jar entry uses; a core test measures the classpath resources the same way.

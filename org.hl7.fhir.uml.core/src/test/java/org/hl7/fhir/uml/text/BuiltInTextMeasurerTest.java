@@ -123,6 +123,34 @@ class BuiltInTextMeasurerTest {
   }
 
   @Test
+  void quotedFamilyListsTakeTheFirstRecognisedToken() {
+    // decision 1402: quotes are removed per token, so a list of quoted names no longer falls to the default sans
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Arial\", \"serif\""));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Foo\", \"Arial\""));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("'Foo' , ' Arial ' ,serif"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("\"Times New Roman\", Arial"));
+    assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family(",, , 'courier new'"));
+    assertEquals(FontMetricsData.MONOSPACE, BuiltInTextMeasurer.family("\"Foo\",'mono'"));
+    // a quoted list as a whole
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("'Arial, serif'"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family(" \"Foo, 'serif'\" "));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Arial, 'serif\""));
+    // unmatched or unrecognised
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"Foo, Bar\""));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("\"Arial', serif")); // mismatched pair skipped
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"Arial', 'Helvetica\""));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(","));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"\""));
+    // the reported case: Hello in "Arial", "serif" measures as Arial (29.625 px at 13 px), not the default sans
+    FontSpec list = f("\"Arial\", \"serif\"", 13, false, false);
+    assertEquals(M.width("Hello", f("Arial", 13, false, false)), M.width("Hello", list), 0);
+    assertEquals(29.62451171875, M.width("Hello", list), 0); // 29.625 in the SVG
+    // a long untrusted list is scanned in order, the first recognised token winning
+    String longList = "x,".repeat(100_000) + "'courier new', serif";
+    assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family(longList));
+  }
+
+  @Test
   void fixedRules() {
     FontSpec font = FontSpec.of(10);
     double space = em(651, 10);
