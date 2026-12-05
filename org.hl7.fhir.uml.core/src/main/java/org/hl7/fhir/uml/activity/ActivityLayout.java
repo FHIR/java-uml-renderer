@@ -1085,6 +1085,20 @@ final class ActivityLayout {
     return st;
   }
 
+  /** Line height and ascent of the branch label font (spec 22.1: {@code LH(fl)}, {@code asc(fl)}). */
+  double labelLineHeight() {
+    return m.lineHeight(condLook.font());
+  }
+
+  double labelAscent() {
+    return m.ascent(condLook.font());
+  }
+
+  /** The laid-out text of a note (spec 22.1: note text {@code fn}, box {@code textW + 21} by {@code LH n + 10}). */
+  TextLayout noteText(Node.Note note) {
+    return block(note.text(), noteLook.font(), Align.LEFT);
+  }
+
   /** Font sizes of action text, branch labels and condition text (12, 11 and 11 by default). */
   double[] fontSizes() {
     return new double[] {actionLook.font().size(), condLook.font().size(), hexLook.font().size()};
@@ -1336,39 +1350,9 @@ final class ActivityLayout {
         }
         tail = false;
       }
-      Paint fill = noteFill;
-      if (note.color() != null) {
-        Paint p = ActStyle.fromSource(note.color());
-        if (p != null) {
-          fill = p;
-        }
-      }
-      Stroke stroke = Stroke.of(noteLine, 0.5);
-      PathData p = new PathData();
-      double bottom = top + h;
-      if (!left) {
-        p.moveTo(x, top);
-        if (!tail) {
-          p.lineTo(x, bottom).lineTo(x + w, bottom);
-        } else {
-          p.lineTo(x, cy - 4).lineTo(x - 20, cy).lineTo(x, cy + 4).lineTo(x, bottom).arcTo(0, 0, 0, false, false, x, bottom)
-              .lineTo(x + w, bottom).arcTo(0, 0, 0, false, false, x + w, bottom);
-        }
-        p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
-      } else {
-        p.moveTo(x, top).lineTo(x, bottom).lineTo(x + w, bottom);
-        if (tail) {
-          double up = Math.max(cy - 4, top + 10);
-          p.lineTo(x + w, up + 8).lineTo(x + w + 20, cy).lineTo(x + w, up);
-        }
-        p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
-      }
-      shapes.add(new PathShape(p, fill, stroke));
-      shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
-          .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
-      shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
+      drawNote(note, tl, x, top, w, h, cy, left, tail);
       // the canvas reaches 20 beyond a note's right edge (19 beyond other shapes), 30 beyond a stack (ACT-12/m)
-      bound(x, top, x + w + 1 + (stk != null && !left ? STACK_OFF : 0), bottom);
+      bound(x, top, x + w + 1 + (stk != null && !left ? STACK_OFF : 0), top + h);
       if (stk == null) {
         if (left) {
           leftUsed += w + 10;
@@ -1377,6 +1361,45 @@ final class ActivityLayout {
         }
       }
     }
+  }
+
+  /**
+   * Draws one note: its folded box at {@code (x, top)}, {@code w} by {@code h}, with a pointer towards {@code cy} on
+   * the element side when {@code tail}, and its text.
+   */
+  void drawNote(Node.Note note, TextLayout tl, double x, double top, double w, double h, double cy, boolean left,
+      boolean tail) {
+    Paint fill = noteFill;
+    if (note.color() != null) {
+      Paint p = ActStyle.fromSource(note.color());
+      if (p != null) {
+        fill = p;
+      }
+    }
+    Stroke stroke = Stroke.of(noteLine, 0.5);
+    PathData p = new PathData();
+    double bottom = top + h;
+    if (!left) {
+      p.moveTo(x, top);
+      if (!tail) {
+        p.lineTo(x, bottom).lineTo(x + w, bottom);
+      } else {
+        p.lineTo(x, cy - 4).lineTo(x - 20, cy).lineTo(x, cy + 4).lineTo(x, bottom).arcTo(0, 0, 0, false, false, x, bottom)
+            .lineTo(x + w, bottom).arcTo(0, 0, 0, false, false, x + w, bottom);
+      }
+      p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
+    } else {
+      p.moveTo(x, top).lineTo(x, bottom).lineTo(x + w, bottom);
+      if (tail) {
+        double up = Math.max(cy - 4, top + 10);
+        p.lineTo(x + w, up + 8).lineTo(x + w + 20, cy).lineTo(x + w, up);
+      }
+      p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
+    }
+    shapes.add(new PathShape(p, fill, stroke));
+    shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
+        .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
+    shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
   }
 
   /** Stacked notes start 10 beside the element, keep 20 between them, and 10 above and below the stack (ACT-12/m). */

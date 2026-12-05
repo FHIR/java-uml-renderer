@@ -9,8 +9,8 @@
 <ellipse cx="108.583" cy="67" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="108.583" cy="67" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <rect x="34.86" y="103.478" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="44.86" y="125.08" fill="#000" font-size="12">A</text>
-<rect x="35.373" y="157.611" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="44.86" y="125.079" fill="#000" font-size="12">A</text>
+<rect x="35.373" y="157.61" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="45.373" y="179.212" fill="#000" font-size="12">Z</text>
 <line x1="49" y1="79" x2="49" y2="103.478" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="45,93.478,49,103.478,53,93.478,49,97.478" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
@@ -18,7 +18,7 @@
 <polygon points="87.583,63,97.583,67,87.583,71,91.583,67" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="49" y1="35" x2="49" y2="55" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="45,45,49,55,53,45,49,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="49" y1="137.611" x2="49" y2="157.611" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="45,147.611,49,157.611,53,147.611,49,151.611" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="49" y1="137.61" x2="49" y2="157.61" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="45,147.61,49,157.61,53,147.61,49,151.61" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

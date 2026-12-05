@@ -81,8 +81,13 @@ public sealed interface Node {
   record Lane(String name, String color, SourceLine source) implements Node {
   }
 
-  /** A note attached to the previous node ({@code floating} ones have no pointer). */
-  record Note(String side, boolean floating, String color, String text, SourceLine source) implements Node {
+  /**
+   * A note attached to the previous node ({@code floating} ones have no pointer). {@code sideless}: written without
+   * {@code left} or {@code right} ({@code side} is then "right" for the structured layout; the placement model draws
+   * it on the left, spec activity 22.5).
+   */
+  record Note(String side, boolean floating, String color, String text, boolean sideless, SourceLine source)
+      implements Node {
   }
 
   /** One branch of an {@code if}: its condition (null for {@code else}), the label after {@code then}/{@code else}. */

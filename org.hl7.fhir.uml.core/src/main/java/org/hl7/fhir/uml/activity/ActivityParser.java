@@ -938,7 +938,7 @@ public final class ActivityParser {
       } else {
         text = text.strip();
       }
-      add(new Node.Note(side, floating, color, text, sl));
+      add(new Node.Note(side, floating, color, text, m.group(2) == null, sl));
     }
 
     // ---- structures

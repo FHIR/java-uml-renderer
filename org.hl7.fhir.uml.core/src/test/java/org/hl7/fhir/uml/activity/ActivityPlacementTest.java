@@ -94,23 +94,28 @@ class ActivityPlacementTest {
     assertNull(gap("start\nswitch (S)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch\nstop"));
     assertNull(gap("start\n:A;\ndetach\n:B;\nend"));
     assertNull(gap("!theme plain\nstart\n:A;\n-[#red]->\n:B;"));
+    // round 2 (spec 22.1, 22.5): other font sizes, multi-line conditions and labels, one note per element
+    assertNull(gap("skinparam defaultFontSize 14\nstart\nif (C\\nD?) then (y\\nz)\n:A;\nelse\n:B;\nendif"));
+    assertNull(gap("start\n:A;\nnote right: n\n:B;\nfloating note left: m\nstop"));
   }
 
   @Test
   void everyOtherConstructKeepsTheStructuredLayout() {
-    assertEquals("note", gap("start\n:A;\nnote right: n\nstop"));
+    assertEquals("note on a block, before any element, or a second note on one element",
+        gap("start\n:A;\nnote left: n\nnote right: m\nstop"));
     assertEquals("while", gap("start\nwhile (C?)\n:A;\nendwhile\nstop"));
     assertEquals("repeat", gap("start\nrepeat\n:A;\nrepeat while (C?)\nstop"));
     assertEquals("fork", gap("start\nfork\n:A;\nfork again\n:B;\nend fork\nstop"));
     assertEquals("partition", gap("start\npartition P {\n:A;\n}\nstop"));
     assertEquals("lane", gap("|L1|\nstart\n:A;\n|L2|\nstop"));
     assertEquals("labelled or hidden arrow", gap("start\n-> go;\n:A;"));
-    assertEquals("multi-line condition", gap("start\nif (C\\nD?) then\n:A;\nelse\n:B;\nendif"));
+    assertEquals("multi-line condition", gap("start\nswitch (C\\nD?)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
     assertEquals("switch with fewer than two cases", gap("start\nswitch (S)\ncase (a)\n:A;\nendswitch"));
     assertEquals("branch ending in detach after other elements",
         gap("start\nif (C?) then\n:A;\ndetach\nelse\n:B;\nendif"));
     assertEquals("hline, shadowing or padding", gap("skinparam conditionEndStyle hline\nstart\n:A;"));
-    assertEquals("font size", gap("skinparam defaultFontSize 14\nstart\n:A;"));
+    assertEquals("elseif or switch with a label font other than 11 px",
+        gap("skinparam defaultFontSize 14\nstart\nswitch (S)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
   }
 
   @Test

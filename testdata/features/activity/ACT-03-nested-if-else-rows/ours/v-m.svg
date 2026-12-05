@@ -25,8 +25,8 @@
 <text x="198.185" y="164.734" fill="#000" font-size="12">C</text>
 <polygon points="190.336,212.266,214.336,212.266,226.336,224.266,214.336,236.266,190.336,236.266,178.336,224.266,190.336,212.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="195.896" y="228.423" fill="#000" font-size="11" textLength="12.88">D?</text>
-<text x="171.482" y="221.946" fill="#000" font-size="11">Y</text>
-<text x="226.336" y="221.946" fill="#000" font-size="11">N</text>
+<text x="171.482" y="221.945" fill="#000" font-size="11">Y</text>
+<text x="226.336" y="221.945" fill="#000" font-size="11">N</text>
 <rect x="154" y="246.266" width="28.672" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="164" y="267.867" fill="#000" font-size="12">G</text>
 <rect x="222.179" y="246.266" width="28.314" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>

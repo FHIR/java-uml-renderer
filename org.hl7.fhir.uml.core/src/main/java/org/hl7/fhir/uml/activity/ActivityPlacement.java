@@ -52,9 +52,6 @@ final class ActivityPlacement {
   /** Nominal gap after an open and after a closed element of a sequence (20.3). */
   static final double GAP_OPEN = 35;
   static final double GAP_CLOSED = 10;
-  /** A label is solid from 9.68 above its baseline to 1.5 below it (20.2). */
-  static final double LABEL_UP = 9.68;
-  static final double LABEL_DOWN = 1.5;
   /** One more line of a label (switch case labels, section 5). */
   static final double LABEL_LINE = 12.955;
   static final double HEX_H = 24;
@@ -71,7 +68,7 @@ final class ActivityPlacement {
 
   /** The kinds of solid item; {@link #JOIN_LINE} is solid in y only, {@link #HEAD} is drawn with its edge. */
   enum Kind {
-    ACTION, START, STOP, HEX, DIAMOND, SWITCH_JOIN, LABEL, HEAD, JOIN_LINE
+    ACTION, START, STOP, HEX, DIAMOND, SWITCH_JOIN, LABEL, HEAD, JOIN_LINE, NOTE
   }
 
   /** One solid item in nominal, then compressed, then page coordinates. */
@@ -87,6 +84,15 @@ final class ActivityPlacement {
     TextLayout text;
     /** A straight-down or first-elseif hexagon: it keeps 9 left of its tip for the page margin (20.10). */
     boolean marginHex;
+    /** Where a label's first baseline is below the item's solid top (22.1). */
+    double baseline;
+    /** A note: its text, where its box is drawn relative to the solid span, its size, side and pointer (22.5). */
+    Node.Note note;
+    double dx;
+    double dy;
+    double nw;
+    double nh;
+    boolean left;
 
     Prim(Kind kind, double x, double y, double w, double h) {
       this.kind = kind;
@@ -107,6 +113,10 @@ final class ActivityPlacement {
 
   private final ActivityLayout lay;
   private final boolean plain;
+  /** Size, line height and ascent of the branch label font (spec 22.1: {@code fl}, {@code LH(fl)}, {@code asc(fl)}). */
+  private final double fl;
+  private final double lhL;
+  private final double ascL;
   private final List<Prim> prims = new ArrayList<>();
   private final List<Runnable> edges = new ArrayList<>();
   private Axis xs;
@@ -117,6 +127,9 @@ final class ActivityPlacement {
   private ActivityPlacement(ActivityLayout lay, boolean plain) {
     this.lay = lay;
     this.plain = plain;
+    this.fl = lay.fontSizes()[1];
+    this.lhL = lay.labelLineHeight();
+    this.ascL = lay.labelAscent();
   }
 
   // ------------------------------------------------------------------------------------------------- entry
@@ -156,10 +169,6 @@ final class ActivityPlacement {
     if (lay.placementQuirks()) {
       throw new Unsupported("hline, shadowing or padding");
     }
-    double[] fs = lay.fontSizes();
-    if (fs[0] != 12 || fs[1] != 11 || fs[2] != 11) {
-      throw new Unsupported("font size");
-    }
     Seq s = seq(d.body(), false);
     if (s.kids.isEmpty()) {
       throw new Unsupported("empty diagram");
@@ -188,19 +197,22 @@ final class ActivityPlacement {
     // step 4: translation to the margins (20.10)
     double shift = plain ? ActivityLayout.PLAIN_SHIFT : 0;
     double left = Double.MAX_VALUE;
-    Prim first = null;
+    double down = -Double.MAX_VALUE;
     for (Prim p : prims) {
       if (p.kind == Kind.HEAD || p.kind == Kind.JOIN_LINE) {
         continue;
       }
-      double eff = p.kind == Kind.LABEL || p.circle() ? p.x + 1 : p.marginHex ? p.x - 9 : p.x;
+      // labels, circles and notes reach 15, everything else 16 (20.10; a note: ACT-12-placement-notes-side/nl,
+      // ACT-12-notes/f, where a note on start sets the top)
+      double eff = p.kind == Kind.LABEL || p.circle() ? p.x + 1 : p.marginHex ? p.x - 9
+          : p.kind == Kind.NOTE ? p.x + p.dx + 1 : p.x;
       left = Math.min(left, eff);
-      if (first == null || p.y < first.y - 1e-9) {
-        first = p;
+      if (p.kind != Kind.LABEL) {
+        down = Math.max(down, p.kind == Kind.NOTE ? 15 - (p.y + p.dy) : (p.circle() ? 15 : 16) - p.y);
       }
     }
     tx = 16 - shift - left;
-    ty = (first.circle() ? 15 : 16) - shift + offsetY - first.y;
+    ty = down - shift + offsetY;
     for (Prim p : prims) {
       if (p.solidX()) {
         p.x += tx;
@@ -229,11 +241,15 @@ final class ActivityPlacement {
       switch (p.kind) {
         case ACTION -> right = Math.max(right, p.x + p.w);
         case LABEL -> right = Math.max(right, p.x + p.w + 1);
+        case NOTE -> right = Math.max(right, p.x + p.dx + p.nw + 1);
         case HEX, DIAMOND, SWITCH_JOIN, START, STOP -> right = Math.max(right, p.x + p.w);
         default -> {
         }
       }
-      if (p.kind != Kind.LABEL && p.kind != Kind.HEAD) {
+      if (p.kind == Kind.NOTE) {
+        // a note reaches 1 further right and down than its box (ACT-12-notes/g: a note on the last stop)
+        bottom = Math.max(bottom, p.y + p.dy + p.nh + 1);
+      } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD) {
         bottom = Math.max(bottom, p.y + p.h);
       }
       if (p.solidX()) {
@@ -251,7 +267,9 @@ final class ActivityPlacement {
       case HEX -> lay.emitHex(p.hex, p.x, p.y);
       case DIAMOND -> lay.emitDiamond(p.x + 12, p.y + 12);
       case SWITCH_JOIN -> lay.emitSwitchJoin(p.x + 12, p.y + 12);
-      case LABEL -> lay.drawLabel(p.text, p.x, p.y + LABEL_UP);
+      case LABEL -> lay.drawLabel(p.text, p.x, p.y + p.baseline);
+      case NOTE -> lay.drawNote(p.note, p.text, p.x + p.dx, p.y + p.dy, p.nw, p.nh, p.y + p.dy + p.nh / 2, p.left,
+          !p.note.floating());
       default -> {
       }
     }
@@ -276,30 +294,65 @@ final class ActivityPlacement {
     return label == null || label.isEmpty() ? 0 : lay.label(label).width();
   }
 
-  private static int lines(TextLayout tl) {
-    return tl == null ? 0 : (int) Math.max(1, Math.round(tl.height() / 12.8));
+  private int lines(TextLayout tl) {
+    return tl == null ? 0 : (int) Math.max(1, Math.round(tl.height() / lhL));
   }
 
-  /** A branch label with its first baseline at {@code baseline}; null when there is none. */
+  private int lines(String raw) {
+    return raw == null || raw.isEmpty() ? 0 : lines(lay.label(raw));
+  }
+
+  /**
+   * A label with its first baseline at {@code baseline}, solid from {@code 0.88 fl} above it to {@code 1.5 fl / 11}
+   * below its last line (20.2: 9.68 and 1.5 at 11 px; 22.1 gives 0.136 fl); null when there is none.
+   */
   private Prim label(String raw, double x, double baseline, boolean rightAligned) {
     if (raw == null || raw.isEmpty()) {
       return null;
     }
+    return labelSpan(raw, x, baseline, rightAligned, baseline - 0.88 * fl);
+  }
+
+  /**
+   * A tip label (then, else, beside and {@code is} labels): its block ends at the hexagon's vertical centre and it is
+   * solid in y from {@code first baseline - LH(fl) + 11.5} (22.1).
+   */
+  private Prim tipLabel(String raw, double x, double hexTop, double hexH, boolean rightAligned) {
+    if (raw == null || raw.isEmpty()) {
+      return null;
+    }
+    double baseline = hexTop + hexH / 2 - lines(raw) * lhL + ascL;
+    return labelSpan(raw, x, baseline, rightAligned, baseline - lhL + 11.5);
+  }
+
+  private Prim labelSpan(String raw, double x, double baseline, boolean rightAligned, double top) {
     TextLayout tl = lay.label(raw);
-    double h = LABEL_UP + LABEL_DOWN + LABEL_LINE * (lines(tl) - 1);
-    Prim p = new Prim(Kind.LABEL, rightAligned ? x - tl.width() : x, baseline - LABEL_UP, tl.width(), h);
+    double bottom = baseline + lhL * (lines(tl) - 1) + 1.5 * fl / 11;
+    Prim p = new Prim(Kind.LABEL, rightAligned ? x - tl.width() : x, top, tl.width(), bottom - top);
     p.text = tl;
+    p.baseline = baseline - top;
     return add(p);
   }
 
-  /** A one-line label, as the model needs for if and elseif labels. */
+  /** The 11 px one-line labels the elseif and switch rules were measured with (20.7, 20.8). */
+  private void elevenPx(String raw) {
+    if (Math.abs(fl - 11) > 1e-9) {
+      throw new Unsupported("elseif or switch with a label font other than 11 px");
+    }
+  }
+
+  /** A one-line label, as the model needs for elseif labels. */
   private void oneLine(String raw) {
-    if (raw != null && !raw.isEmpty() && lines(lay.label(raw)) > 1) {
+    if (lines(raw) > 1) {
       throw new Unsupported("multi-line branch label");
     }
   }
 
   private ActivityLayout.Hex hexOf(Object key, String cond) {
+    return lay.hex(key, cond);
+  }
+
+  private ActivityLayout.Hex oneLineHex(Object key, String cond) {
     ActivityLayout.Hex hx = lay.hex(key, cond);
     if (hx.h > HEX_H + 1e-9) {
       throw new Unsupported("multi-line condition");
@@ -380,6 +433,8 @@ final class ActivityPlacement {
     boolean open = true;
     /** Where the edge to the next element leaves (local y); the bottom unless the block says otherwise. */
     double exit;
+    /** Where the edge from the previous element arrives (local y): the top unless a taller note centres the element. */
+    double entry;
     /** The first and the next free index of this block's items in {@link #prims}. */
     int from;
     int to;
@@ -388,10 +443,32 @@ final class ActivityPlacement {
 
     abstract void placeAt(double ax, double top);
 
+    /** How far a tip label of several lines rises above the hexagon top (22.1); the block starts there. */
+    double rise;
+
     final void place(double ax, double top) {
       from = prims.size();
-      placeAt(ax, top);
+      placeAt(ax, top + rise);
       to = prims.size();
+    }
+
+    /**
+     * Makes room above the hexagon for the tip labels {@code labels}: a label block ends at the hexagon centre and is
+     * solid from {@code first baseline - LH + 11.5}, so a label of several lines reaches above the hexagon, and the
+     * gap before the decision is measured to it (22.1, ACT-15-placement-fonts/l2, l3). Call at the end of measure.
+     */
+    final void riseFor(double hexH, String... labels) {
+      double r = 0;
+      for (String l : labels) {
+        int n = lines(l);
+        if (n > 0) {
+          r = Math.max(r, n * lhL - hexH / 2 - ascL + lhL - 11.5);
+        }
+      }
+      rise = r;
+      h += r;
+      exit += r;
+      entry += r;
     }
 
     boolean nothing() {
@@ -411,11 +488,19 @@ final class ActivityPlacement {
     }
   }
 
-  /** An action, start, stop, end, or detach/kill (which draws nothing). */
+  /** An action, start, stop, end, or detach/kill (which draws nothing), with at most one note (22.5). */
   private final class Leaf extends Blk {
     final Node node;
     final Kind kind;
     final double w;
+    /** The element's own height; {@code h} is larger when a taller note centres the element in its block. */
+    final double own;
+    Node.Note note;
+    TextLayout noteText;
+    double nw;
+    double nh;
+    double elemTop;
+    double noteTop;
 
     Leaf(Node node) {
       this.node = node;
@@ -438,13 +523,37 @@ final class ActivityPlacement {
         h = 0;
         open = false;
       }
+      own = h;
+    }
+
+    /** A note drawn without a side is a left note (22.5). */
+    boolean noteLeft() {
+      return note.sideless() || "left".equals(note.side());
     }
 
     @Override
     void measure() {
       el = kind == null ? 0 : Math.max(w / 2, 15);
       er = el;
-      exit = h;
+      h = own;
+      elemTop = 0;
+      if (note != null) {
+        // the side's extent grows to the note's far edge; a taller note centres its element (22.5)
+        noteText = lay.noteText(note);
+        nw = noteText.width() + 21;
+        nh = noteText.height() + 10;
+        double far = w / 2 + 20 + nw;
+        if (noteLeft()) {
+          el = Math.max(el, far);
+        } else {
+          er = Math.max(er, far);
+        }
+        h = Math.max(own, nh);
+        elemTop = (h - own) / 2;
+        noteTop = (h - nh) / 2;
+      }
+      entry = elemTop;
+      exit = elemTop + own;
     }
 
     @Override
@@ -461,11 +570,30 @@ final class ActivityPlacement {
       if (kind == null) {
         return;
       }
-      Prim p = add(new Prim(kind, ax - w / 2, top, w, h));
+      Prim p = add(new Prim(kind, ax - w / 2, top + elemTop, w, own));
       if (node instanceof Node.Action a) {
         p.action = a;
       } else if (node instanceof Node.Stop sp) {
         p.stop = sp;
+      }
+      if (note != null) {
+        // solid in x over the note and, when attached, its 20 px pointer gap; in y from the element's top to the
+        // note's bottom (22.5)
+        boolean left = noteLeft();
+        double nx = left ? ax - w / 2 - 20 - nw : ax + w / 2 + 20;
+        double sx = note.floating() ? nx : left ? nx : ax + w / 2;
+        double sw = note.floating() ? nw : nw + 20;
+        // a taller note is solid from 10 below its own top, below its folded corner (ACT-12-placement-notes-side/ntall)
+        double ny = top + noteTop;
+        double sy = Math.min(top + elemTop, ny + 10);
+        Prim np = add(new Prim(Kind.NOTE, sx, sy, sw, Math.max(ny + nh - sy, 0)));
+        np.note = note;
+        np.text = noteText;
+        np.dx = nx - sx;
+        np.dy = ny - sy;
+        np.nw = nw;
+        np.nh = nh;
+        np.left = left;
       }
     }
   }
@@ -533,6 +661,7 @@ final class ActivityPlacement {
       h = y;
       // the edge to what follows leaves where the last child lets it (a beside decision: its down branch's end)
       exit = kids.isEmpty() ? 0 : tops[kids.size() - 1] + kids.get(kids.size() - 1).exit;
+      entry = kids.isEmpty() ? 0 : kids.get(0).entry;
       open = kids.isEmpty() || kids.get(kids.size() - 1).open;
     }
 
@@ -544,7 +673,7 @@ final class ActivityPlacement {
         if (i > 0 && kids.get(i - 1).open && !k.nothing()) {
           Blk p = kids.get(i - 1);
           double y1 = top + tops[i - 1] + p.exit;
-          double y2 = top + tops[i];
+          double y2 = top + tops[i] + k.entry;
           Node.EdgeStyle es = ins.get(i);
           edges.add(() -> lay.edgeDown(mx(ax), my(y1), my(y2), es));
         }
@@ -562,6 +691,14 @@ final class ActivityPlacement {
           throw new Unsupported("labelled or hidden arrow");
         }
         pending = a.style();
+        continue;
+      }
+      if (n instanceof Node.Note note) {
+        if (s.kids.isEmpty() || !(s.kids.get(s.kids.size() - 1) instanceof Leaf l) || l.kind == null
+            || l.note != null) {
+          throw new Unsupported("note on a block, before any element, or a second note on one element");
+        }
+        l.note = note;
         continue;
       }
       Blk b;
@@ -586,9 +723,6 @@ final class ActivityPlacement {
 
   private Blk ifBlock(Node.If n) {
     List<Node.Branch> bs = n.branches();
-    for (Node.Branch b : bs) {
-      oneLine(b.label());
-    }
     if (bs.size() > 2 || bs.size() == 2 && !n.hasElse()) {
       return new Chain(n);
     }
@@ -662,7 +796,7 @@ final class ActivityPlacement {
       e.measure();
       double hh = hx.w / 2;
       d = Math.max(hx.w + 20, t.er + 20 + e.el);
-      double mb = 34 + Math.max(t.h, e.h);
+      double mb = hx.h + 10 + Math.max(t.h, e.h);
       if (t.open && e.open) {
         diamondTop = mb + 6;
         h = diamondTop + 24;
@@ -677,26 +811,29 @@ final class ActivityPlacement {
       exit = diamondTop < 0 && open ? mb + 5 : h;
       el = Math.max(d / 2 + t.el + 10, hh + tw(l0));
       er = Math.max(d / 2 + e.er + 10, hh + tw(l1));
+      entry = 0;
+      riseFor(hx.h, l0, l1);
     }
 
     @Override
     void placeAt(double ax, double top) {
       double hh = hx.w / 2;
-      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, HEX_H));
+      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
-      label(l0, ax - hh, top + 9.68, true);
-      label(l1, ax + hh, top + 9.68, false);
+      tipLabel(l0, ax - hh, top, hx.h, true);
+      tipLabel(l1, ax + hh, top, hx.h, false);
       double c1 = ax - d / 2;
       double c2 = ax + d / 2;
-      t.place(c1, top + 34);
-      e.place(c2, top + 34);
-      double mid = top + 12;
-      double bt = top + 34 + t.exit;
-      double be = top + 34 + e.exit;
+      double bt0 = top + hx.h + 10;
+      t.place(c1, bt0);
+      e.place(c2, bt0);
+      double mid = top + hx.h / 2;
+      double bt = bt0 + t.exit;
+      double be = bt0 + e.exit;
       Node.EdgeStyle s1 = t.firstStyle();
       Node.EdgeStyle s2 = e.firstStyle();
-      edges.add(() -> lay.edgeElbowH(mx(ax - hh), my(mid), mx(c1), my(top + 34), s1, true));
-      edges.add(() -> lay.edgeElbowH(mx(ax + hh), my(mid), mx(c2), my(top + 34), s2, true));
+      edges.add(() -> lay.edgeElbowH(mx(ax - hh), my(mid), mx(c1), my(bt0 + t.entry), s1, true));
+      edges.add(() -> lay.edgeElbowH(mx(ax + hh), my(mid), mx(c2), my(bt0 + e.entry), s2, true));
       if (diamondTop >= 0) {
         add(new Prim(Kind.DIAMOND, ax - 12, top + diamondTop, 24, 24));
         double dc = top + diamondTop + 12;
@@ -714,9 +851,12 @@ final class ActivityPlacement {
     }
   }
 
-  /** The offset of a straight-down branch below the hexagon top: 24 + 24, or 24 + 24.478 with a label (20.5). */
-  private static double downTop(String label) {
-    return HEX_H + (label == null || label.isEmpty() ? 24 : 24.478);
+  /**
+   * The offset of a straight-down branch below the hexagon top: hexagon + 24, or hexagon + 18 + LH(fl) n / 2 with a
+   * label of n lines (20.5: 24.478 at 11 px; UC_eMed_01_01_plancheck: 26.05 at Arial 14).
+   */
+  private double downTop(ActivityLayout.Hex hx, String label) {
+    return hx.h + (label == null || label.isEmpty() ? 24 : 18 + lines(label) * lhL / 2);
   }
 
   /** One branch straight down, the other missing or empty (20.5). */
@@ -740,7 +880,7 @@ final class ActivityPlacement {
     void measure() {
       b.measure();
       double hh = hx.w / 2;
-      top0 = downTop(downLabel);
+      top0 = downTop(hx, downLabel);
       double bottom = top0 + b.h;
       if (b.open) {
         diamondTop = bottom + 24;
@@ -751,21 +891,23 @@ final class ActivityPlacement {
       exit = h;
       el = Math.max(hh, b.el + 10);
       er = Math.max(Math.max(hh + 12, b.er + 22), Math.max(4 + tw(downLabel), hh + tw(tipLabel)));
+      entry = 0;
+      riseFor(hx.h, tipLabel);
     }
 
     @Override
     void placeAt(double ax, double top) {
       double hh = hx.w / 2;
-      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, HEX_H));
+      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4, top + HEX_H + 10.635, false);
-      label(tipLabel, ax + hh, top + 9.68, false);
+      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      tipLabel(tipLabel, ax + hh, top, hx.h, false);
       b.place(ax, top + top0);
       Node.EdgeStyle es = b.firstStyle();
-      edges.add(() -> lay.edgeDown(mx(ax), my(top + HEX_H), my(top + top0), es));
+      edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
       double bottom = top + top0 + b.exit;
-      double mid = top + 12;
+      double mid = top + hx.h / 2;
       double jy = diamondTop >= 0 ? top + diamondTop + 12 : top + h;
       if (diamondTop >= 0) {
         add(new Prim(Kind.DIAMOND, ax - 12, top + diamondTop, 24, 24));
@@ -817,36 +959,39 @@ final class ActivityPlacement {
       b.measure();
       ring.measure();
       double hh = hx.w / 2;
-      top0 = downTop(downLabel);
+      top0 = downTop(hx, downLabel);
       gap = Math.max(22, sideLabel == null || sideLabel.isEmpty() ? 0 : tw(sideLabel) + 11);
       double bottom = top0 + b.h;
       // as the last element of a branch the decision reserves 4 below its down branch, once: a down branch that
       // itself ends in such a decision has reserved it already (Condition-flow-Patient: the join is 10 below)
       boolean reserved = !b.kids.isEmpty() && b.kids.get(b.kids.size() - 1) instanceof Beside in && in.lastInBranch;
-      h = bottom + (lastInBranch ? (reserved ? 0 : 4) : top0 - HEX_H);
+      h = bottom + (lastInBranch ? (reserved ? 0 : 4) : top0 - hx.h);
       exit = top0 + b.exit;
       open = b.open;
       el = Math.max(hh, b.el + 10);
       er = Math.max(hh + gap + 34, b.er + gap + 44);
+      entry = 0;
+      riseFor(hx.h, sideLabel);
     }
 
     @Override
     void placeAt(double ax, double top) {
       double hh = hx.w / 2;
-      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, HEX_H));
+      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4, top + HEX_H + 10.635, false);
-      label(sideLabel, ax + hh, top + 9.68, false);
+      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      tipLabel(sideLabel, ax + hh, top, hx.h, false);
       double rl = ax + hh + gap;
-      double rt = top + (ring.w == 22 ? 1 : 2);
+      // the ring is centred vertically on the hexagon (stop r 11 at top 1, end r 10 at top 2 beside a 24 hexagon)
+      double rt = top + (hx.h - ring.w) / 2;
       Prim rp = add(new Prim(Kind.STOP, rl, rt, ring.w, ring.w));
       rp.stop = (Node.Stop) ring.node;
-      add(new Prim(Kind.HEAD, rl - 10, top + 8, 10, 8));
+      add(new Prim(Kind.HEAD, rl - 10, top + hx.h / 2 - 4, 10, 8));
       b.place(ax, top + top0);
       Node.EdgeStyle es = b.firstStyle();
-      edges.add(() -> lay.edgeDown(mx(ax), my(top + HEX_H), my(top + top0), es));
-      edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + 12), mx(rl)));
+      edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
+      edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + hx.h / 2), mx(rl)));
     }
   }
 
@@ -869,6 +1014,10 @@ final class ActivityPlacement {
     Chain(Node.If n) {
       List<Node.Branch> bs = n.branches();
       int conds = n.hasElse() ? bs.size() - 1 : bs.size();
+      for (Node.Branch b : bs) {
+        elevenPx(b.label());
+        oneLine(b.label());
+      }
       for (int i = 0; i < conds; i++) {
         Node.Branch b = bs.get(i);
         ActivityLayout.Hex hx = lay.new Hex(b.condition(), HEX_MIN);
@@ -977,7 +1126,7 @@ final class ActivityPlacement {
         b.place(a, bt);
         Node.EdgeStyle es = b.firstStyle();
         if (!b.empty()) {
-          edges.add(() -> lay.edgeDown(mx(a), my(top + HEX_H), my(bt), es));
+          edges.add(() -> lay.edgeDown(mx(a), my(top + HEX_H), my(bt + b.entry), es));
         }
         if (b.open) {
           double from = b.empty() ? top + HEX_H : bt + b.exit;
@@ -988,7 +1137,7 @@ final class ActivityPlacement {
         double et = top + eTop;
         els.place(e, et);
         Node.EdgeStyle es = els.firstStyle();
-        edges.add(() -> lay.edgeElbowH(mx(tip), my(top + 12), mx(e), my(et), es, true));
+        edges.add(() -> lay.edgeElbowH(mx(tip), my(top + 12), mx(e), my(et + els.entry), es, true));
         if (els.open) {
           edges.add(() -> lay.edgeDown(mx(e), my(et + els.exit), my(join), Node.EdgeStyle.PLAIN));
         }
@@ -1027,8 +1176,9 @@ final class ActivityPlacement {
       if (n.cases().size() < 2) {
         throw new Unsupported("switch with fewer than two cases");
       }
-      hx = hexOf(n, n.condition());
+      hx = oneLineHex(n, n.condition());
       for (Node.Case c : n.cases()) {
+        elevenPx(c.label());
         bodies.add(seq(c.body(), true));
         labels.add(c.label());
         texts.add(c.label() == null || c.label().isEmpty() ? null : lay.label(c.label()));
@@ -1107,11 +1257,11 @@ final class ActivityPlacement {
           edges.add(() -> {
             lay.edgeLine(mx(ax), my(hb), mx(ax), my(bend), es);
             lay.edgeLine(mx(ax), my(bend), mx(a), my(bend), es);
-            lay.edgeDown(mx(a), my(bend), my(lt), es);
+            lay.edgeDown(mx(a), my(bend), my(lt + b.entry), es);
           });
         } else {
           double tipX = i == 0 ? ax - hh : ax + hh;
-          edges.add(() -> lay.edgeElbowH(mx(tipX), my(mid), mx(a), my(lt), es, true));
+          edges.add(() -> lay.edgeElbowH(mx(tipX), my(mid), mx(a), my(lt + b.entry), es, true));
         }
       }
       if (diamondTop < 0) {
