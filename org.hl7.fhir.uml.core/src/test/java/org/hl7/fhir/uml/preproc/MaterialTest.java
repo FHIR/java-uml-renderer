@@ -222,7 +222,7 @@ class MaterialTest {
     var r = org.hl7.fhir.uml.UmlRenderer.builder().limits(lim).build()
         .render(org.hl7.fhir.uml.RenderRequest.of("@startuml\n" + b + "@enduml"));
     long ms = (System.nanoTime() - start) / 1_000_000;
-    assertTrue(r.hasErrors(), "120,000 icon uses must pass the work limit");
+    assertTrue(r.hasErrors(), "120,000 icon uses must be refused by the work limit");
     assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("sprites used by the diagram")), r.issues().toString());
     assertTrue(r.images().isEmpty());
     assertTrue(ms < 20_000, ms + " ms");
