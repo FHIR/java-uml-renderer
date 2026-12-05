@@ -75,14 +75,15 @@ class ActivitySuiteTest {
   }
 
   /**
-   * Accepted results of the 35 probe case files (a file passes a tier when all its images do). ACT-04 fails every
+   * Accepted results of the probe case files (43 since decision 1385; a file passes a tier when all its images do). ACT-04 fails every
    * tier: its image i (a switch without a case) is a crash dump in the oracle and an error without an image here.
    * Decision 1377 (placement model, bullet actions) raised them from 15 / 14 / 8 to the achieved 29 / 29 / 20,
-   * decision 1383 (placement round 2: fonts, notes, fork, repeat, partitions) to the achieved 34 / 34 / 27.
+   * decision 1383 (placement round 2: fonts, notes, fork, repeat, partitions) to the achieved 34 / 34 / 27, decision
+   * 1385 (placement round 3, eight more probe case files: 43 in all) to the achieved 42 / 42 / 36.
    */
-  private static final int FLOOR_T0 = 34;
-  private static final int FLOOR_T1 = 34;
-  private static final int FLOOR_T2 = 27;
+  private static final int FLOOR_T0 = 42;
+  private static final int FLOOR_T1 = 42;
+  private static final int FLOOR_T2 = 36;
 
   @Test
   void corpusActivityFilesDoNotDropATier() throws IOException {

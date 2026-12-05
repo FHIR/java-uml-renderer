@@ -1506,8 +1506,8 @@ which it does not model and the implementation already handles (two of the seven
 | `ER` of a beside box: the `+1` at the minimum hexagon (hh 24) | measured, not derived | - |
 | canvas width of lanes opened in `split` | `split-three` ends 28.08 beyond the last lane, `split-padding` 30.576; the header band is 1.848 / 3.847 wider than the lanes | - (`workflow-overview` takes its width from the banner) |
 | straight-down closed branch | the constants of 23.8 are measured, not derived | - |
-| an empty `repeat while` | draws no diamond; reproduced in `workflow-basic` without a rule of its own | 4 |
-| arrow labels on an empty else branch and after `endif` (only one label drawn) | observed once in `workflow-basic` (baseline 16.456 below the branch end); not isolated | 4 |
+| an empty `repeat while` | draws no diamond; reproduced in `workflow-basic` without a rule of its own. **Implemented as observed, decision 1385** (only before a hidden arrow into `detach`) | 4 |
+| arrow labels on an empty else branch and after `endif` (only one label drawn) | observed once in `workflow-basic` (baseline 16.456 below the branch end); not isolated. **Implemented as observed, decision 1385** (the beside block is the box height from the hexagon top; the label 23.6 below that) | 4 |
 | `switch` in a branch with short labels (`ACT-04-switch-in-if-gap`), switch with one case | not probed in this round (stall rule) | - |
 | `while`, `end merge`, `end fork {and}`, nested forks, `backward`, `break` | unchanged from 22.10 | - |
 
