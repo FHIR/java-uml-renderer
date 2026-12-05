@@ -191,7 +191,13 @@ First-parent merges on dev from `231caa53` (decision 1392) to `809f314c`:
 - Plain `./mvnw verify` (Maven 3.9.11, Microsoft JDK 21.0.6 targeting Java 17, macOS 27.2.1 aarch64) at `809f314c`:
   `BUILD SUCCESS`; core 1,135 tests (17 skipped), CLI 7, conformance 134 (12 skipped). With the corpus
   (`UML_CORPUS_DIR` set): the same counts with 1 skipped in core and 1 in conformance, `BUILD SUCCESS`.
-  These are the counts AGENTS.md now quotes.
+- Re-measured at the merge of decisions 1410 to 1412 (`761b1a7f`): plain `./mvnw verify` `BUILD SUCCESS`; core 1,152
+  tests (1 skipped), CLI 7, conformance 138 (12 skipped). With the corpus: core 1,152 (1 skipped), conformance 138
+  (1 skipped), `BUILD SUCCESS`. `merge_scorecards.py` exit 0 with unchanged numbers (T0 1699, T1 1696, T2 1658 plus
+  40 accepted, T3 1014 of 1699). The Python suites (`test_merge_scorecards`, `test_compare_hosts`,
+  `test_oracle_common`, `tools/review`) pass. These are the counts AGENTS.md now quotes. Decisions 1410 to 1412
+  add the owner questions: parts bound versus a dedicated Limits field, wide class spot-letter clipping in
+  built-in mode, and the legacy-baseline host gap.
 - `python3 tools/corpus/merge_scorecards.py` after the corpus run, read-only: exit 0, numbers above. The official
   output was reached through a temporary symbolic link, removed afterwards.
 - A link checker kept outside the repository checks relative links, `#L` line anchors (and, where the link text
