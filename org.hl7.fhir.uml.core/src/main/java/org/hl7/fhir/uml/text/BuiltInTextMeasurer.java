@@ -349,29 +349,13 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
     int style = bold ? 1 : 0;
     FontMetricsData.Face face = d.face(FontMetricsData.DEFAULT_SANS, style);
     long[] pens = new long[text.length()];
-    long pen = 0;
-    long x0 = Long.MAX_VALUE;
-    long y0 = Long.MAX_VALUE;
-    long x1 = Long.MIN_VALUE;
-    long y1 = Long.MIN_VALUE;
-    for (int i = 0; i < text.length(); i++) {
-      char c = text.charAt(i);
-      pens[i] = pen;
-      if (c != ' ') {
-        FontMetricsData.Glyph g = d.outline(style, c);
-        x0 = Math.min(x0, pen + g.xMin);
-        y0 = Math.min(y0, g.yMin);
-        x1 = Math.max(x1, pen + g.xMax);
-        y1 = Math.max(y1, g.yMax);
-      }
-      pen += 2L * face.advance(c); // outline units are doubled design units
-    }
-    if (x0 == Long.MAX_VALUE) {
+    long[] box = glyphBox(text, style, pens);
+    if (box == null) {
       return null;
     }
     double s = size / (2.0 * face.unitsPerEm);
-    double ux = (x0 + x1) / 2.0;
-    double uy = (y0 + y1) / 2.0;
+    double ux = (box[0] + box[2]) / 2.0;
+    double uy = (box[1] + box[3]) / 2.0;
     PathData out = new PathData();
     for (int i = 0; i < text.length(); i++) {
       char c = text.charAt(i);
@@ -401,6 +385,50 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
       }
     }
     return out;
+  }
+
+  /**
+   * The width of the glyph box {@link #outline} centres for these arguments: every point of the outline lies within
+   * half of it either side of the centre, up to the three-decimal rounding (decision 1412). 0 for an empty name or one
+   * of spaces only. Requires {@link #outlinable}.
+   */
+  public double outlineWidth(String text, boolean bold, double size) {
+    if (!outlinable(text)) {
+      throw new IllegalArgumentException("not drawable as an outline: " + text.length() + " chars");
+    }
+    int style = bold ? 1 : 0;
+    long[] box = glyphBox(text, style, new long[text.length()]);
+    if (box == null) {
+      return 0;
+    }
+    return (box[2] - box[0]) * size / (2.0 * data().face(FontMetricsData.DEFAULT_SANS, style).unitsPerEm);
+  }
+
+  /**
+   * The union of the glyph boxes of {@code text} on an unkerned pen, in outline units, as {xMin, yMin, xMax, yMax};
+   * null when no character has a glyph (spaces only). Writes each character's pen position into {@code pens}.
+   */
+  private long[] glyphBox(String text, int style, long[] pens) {
+    FontMetricsData d = data();
+    FontMetricsData.Face face = d.face(FontMetricsData.DEFAULT_SANS, style);
+    long pen = 0;
+    long x0 = Long.MAX_VALUE;
+    long y0 = Long.MAX_VALUE;
+    long x1 = Long.MIN_VALUE;
+    long y1 = Long.MIN_VALUE;
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      pens[i] = pen;
+      if (c != ' ') {
+        FontMetricsData.Glyph g = d.outline(style, c);
+        x0 = Math.min(x0, pen + g.xMin);
+        y0 = Math.min(y0, g.yMin);
+        x1 = Math.max(x1, pen + g.xMax);
+        y1 = Math.max(y1, g.yMax);
+      }
+      pen += 2L * face.advance(c); // outline units are doubled design units
+    }
+    return x0 == Long.MAX_VALUE ? null : new long[] {x0, y0, x1, y1};
   }
 
   private static double x(int v, long pen, double ux, double s, double cx) {

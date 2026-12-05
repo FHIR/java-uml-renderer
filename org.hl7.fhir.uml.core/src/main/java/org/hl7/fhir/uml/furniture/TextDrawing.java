@@ -79,12 +79,17 @@ public final class TextDrawing {
   }
 
   /**
-   * The width of the centred text run {@link #centredGlyph} draws for these arguments in place of an outline, so a
-   * caller can keep it inside the canvas (decision 1402); 0 when it draws an outline or nothing.
+   * The width of what {@link #centredGlyph} draws for these arguments with the built-in measurer, centred on its point:
+   * the glyph box of the bundled outline, or the centred text run that replaces a name the outlines cannot draw, so a
+   * caller can keep either inside the canvas (decisions 1402, 1412); 0 when it draws nothing. Also 0 with any other
+   * measurer, whose JDK outline keeps the reserved space it always had.
    */
-  public static double centredGlyphTextWidth(String text, boolean bold, float size, TextMeasurer measurer) {
-    if (!(measurer instanceof BuiltInTextMeasurer builtIn) || BuiltInTextMeasurer.outlinable(text)) {
+  public static double centredGlyphWidth(String text, boolean bold, float size, TextMeasurer measurer) {
+    if (!(measurer instanceof BuiltInTextMeasurer builtIn)) {
       return 0;
+    }
+    if (BuiltInTextMeasurer.outlinable(text)) {
+      return builtIn.outlineWidth(text, bold, size);
     }
     return builtIn.width(text, new FontSpec(FontSpec.DEFAULT_FAMILY, size, bold, false));
   }

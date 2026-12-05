@@ -79,13 +79,33 @@ class CentredGlyphTest {
   }
 
   @Test
-  void fallbackTextWidthIsReportedOnlyForTheTextRun() {
+  void builtInWidthCoversTheTextRunOrTheOutline() {
     FontSpec font = new FontSpec(FontSpec.DEFAULT_FAMILY, 14, false, false);
-    assertEquals(B.width("中文", font), TextDrawing.centredGlyphTextWidth("中文", false, 14f, B), 0);
+    assertEquals(B.width("中文", font), TextDrawing.centredGlyphWidth("中文", false, 14f, B), 0);
     TextRun t = (TextRun) TextDrawing.centredGlyph("中文", false, 14f, 0, 0, B, RED, null).get(0);
-    assertEquals(t.textLength(), TextDrawing.centredGlyphTextWidth("中文", false, 14f, B), 0);
-    assertEquals(0, TextDrawing.centredGlyphTextWidth("AB", false, 14f, B), "drawn as an outline");
-    assertEquals(0, TextDrawing.centredGlyphTextWidth("中文", false, 14f, new JdkTextMeasurer()), "JDK outline");
+    assertEquals(t.textLength(), TextDrawing.centredGlyphWidth("中文", false, 14f, B), 0);
+    assertEquals(0, TextDrawing.centredGlyphWidth("中文", false, 14f, new JdkTextMeasurer()), "JDK outline");
+    assertEquals(0, TextDrawing.centredGlyphWidth("AB", false, 14f, new JdkTextMeasurer()), "JDK outline");
+    assertEquals(0, TextDrawing.centredGlyphWidth("   ", false, 14f, B), "nothing drawn");
+    // decision 1412: an outlined name reports its glyph box, which holds every point of the path centred on cx
+    for (String s : new String[] {"A", "AB", "Continue here", "WWWWWWWW", "j", " x ", "x".repeat(64)}) {
+      for (boolean bold : new boolean[] {false, true}) {
+        double w = TextDrawing.centredGlyphWidth(s, bold, 14f, B);
+        assertEquals(B.outlineWidth(s, bold, 14), w, 0, s);
+        PathShape p = (PathShape) TextDrawing.centredGlyph(s, bold, 14f, 100, 50, B, RED, null).get(0);
+        double lo = Double.MAX_VALUE;
+        double hi = -Double.MAX_VALUE;
+        for (PathData.Command c : p.data().commands()) {
+          double[] a = c.args();
+          for (int i = 0; i + 1 < a.length; i += 2) {
+            lo = Math.min(lo, a[i]);
+            hi = Math.max(hi, a[i]);
+          }
+        }
+        assertEquals(100 - w / 2, lo, 0.0006, s + ": left edge");
+        assertEquals(100 + w / 2, hi, 0.0006, s + ": right edge");
+      }
+    }
   }
 
   @Test
