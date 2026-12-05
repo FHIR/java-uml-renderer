@@ -178,12 +178,12 @@ public final class JdkTextMeasurer implements TextMeasurer {
 
   @Override
   public double lineHeight(FontSpec font) {
-    return MeasurementObserver.vertical(this, font, metrics(font)[0]);
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.HEIGHT, metrics(font)[0]);
   }
 
   @Override
   public double ascent(FontSpec font) {
-    return MeasurementObserver.vertical(this, font, metrics(font)[1]);
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.ASCENT, metrics(font)[1]);
   }
 
   @Override

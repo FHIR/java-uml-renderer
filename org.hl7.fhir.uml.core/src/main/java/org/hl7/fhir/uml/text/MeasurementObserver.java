@@ -32,18 +32,26 @@ package org.hl7.fhir.uml.text;
 interface MeasurementObserver {
   ThreadLocal<MeasurementObserver> CURRENT = new ThreadLocal<>();
 
-  /** A null text denotes a standalone vertical measurement. */
-  void measured(TextMeasurer measurer, String text, FontSpec font, double width);
-
-  static double width(TextMeasurer measurer, String text, FontSpec font, double width) {
-    MeasurementObserver observer = CURRENT.get();
-    if (observer != null) {
-      observer.measured(measurer, text, font, width);
-    }
-    return width;
+  enum Metric {
+    WIDTH, HEIGHT, ASCENT
   }
 
-  static double vertical(TextMeasurer measurer, FontSpec font, double value) {
-    return width(measurer, null, font, value);
+  /** A null text denotes a vertical measurement for the font. */
+  void measured(TextMeasurer measurer, String text, FontSpec font, Metric metric, double value);
+
+  static double width(TextMeasurer measurer, String text, FontSpec font, double width) {
+    return observe(measurer, text, font, Metric.WIDTH, width);
+  }
+
+  static double vertical(TextMeasurer measurer, FontSpec font, Metric metric, double value) {
+    return observe(measurer, null, font, metric, value);
+  }
+
+  private static double observe(TextMeasurer measurer, String text, FontSpec font, Metric metric, double value) {
+    MeasurementObserver observer = CURRENT.get();
+    if (observer != null) {
+      observer.measured(measurer, text, font, metric, value);
+    }
+    return value;
   }
 }

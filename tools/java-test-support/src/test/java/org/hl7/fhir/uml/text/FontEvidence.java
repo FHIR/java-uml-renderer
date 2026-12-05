@@ -32,10 +32,13 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.hl7.fhir.uml.conformance.compare.HostIdentity;
@@ -66,13 +69,20 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     output = new Output(directory, hostProbe);
   }
 
-  private record Key(String text, FontSpec font, boolean builtIn) {}
+  private record Key(String text, FontSpec font, TextMeasurer measurer) {
+    boolean builtIn() {
+      return measurer instanceof BuiltInTextMeasurer;
+    }
+  }
 
-  private record Reading(TextMeasurer measurer, double width) {}
+  private static final class Vertical {
+    final Set<Double> heights = new LinkedHashSet<>();
+    final Set<Double> ascents = new LinkedHashSet<>();
+  }
 
   private static final class Capture implements MeasurementObserver {
-    final Map<Key, Reading> widths = new LinkedHashMap<>();
-    final Map<Key, Reading> vertical = new LinkedHashMap<>();
+    final Map<Key, Double> widths = new LinkedHashMap<>();
+    final Map<Key, Vertical> vertical = new LinkedHashMap<>();
     final List<String> expectations = new ArrayList<>();
     final List<String> comparedMeasurements = new ArrayList<>();
     final List<Consumer<Report>> suites = new ArrayList<>();
@@ -81,18 +91,26 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     int verticalBudget = 256;
 
     @Override
-    public void measured(TextMeasurer measurer, String text, FontSpec font, double width) {
-      if (text == null) {
-        if (verticalBudget > 0 && vertical.size() < SAMPLE_LIMIT) {
-          verticalBudget--;
-          vertical.putIfAbsent(new Key(null, font, measurer instanceof BuiltInTextMeasurer),
-              new Reading(measurer, width));
+    public void measured(TextMeasurer measurer, String text, FontSpec font, Metric metric, double value) {
+      if (metric == Metric.WIDTH) {
+        if (widthBudget > 0 && widths.size() < SAMPLE_LIMIT) {
+          widthBudget--;
+          widths.putIfAbsent(new Key(text.length() <= 320 ? text : text.substring(0, 320), font, measurer), value);
         }
-      } else if (widthBudget > 0 && widths.size() < SAMPLE_LIMIT) {
-        widthBudget--;
-        widths.putIfAbsent(new Key(text.length() <= 320 ? text : text.substring(0, 320), font,
-            measurer instanceof BuiltInTextMeasurer),
-            new Reading(measurer, width));
+      } else if (verticalBudget > 0) {
+        verticalBudget--;
+        Key key = new Key(null, font, measurer);
+        Vertical observed = vertical.get(key);
+        if (observed == null && vertical.size() < SAMPLE_LIMIT) {
+          observed = new Vertical();
+          vertical.put(key, observed);
+        }
+        if (observed != null) {
+          Set<Double> values = metric == Metric.HEIGHT ? observed.heights : observed.ascents;
+          if (values.size() < DETAIL_LIMIT) {
+            values.add(value);
+          }
+        }
       }
     }
   }
@@ -120,7 +138,7 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     try {
       invocation.proceed();
     } catch (Throwable failure) {
-      restore(previous);
+      MeasurementObserver.CURRENT.remove();
       reportFailure(context, capture, failure);
       throw failure;
     } finally {
@@ -167,15 +185,18 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
         return capture.widths.entrySet().stream()
             .sorted(Comparator.comparing(entry -> sameWidth(entry, other)))
             .limit(SAMPLE_LIMIT / 2)
-            .map(entry -> reading(entry.getKey(), entry.getValue(), expected)).toList();
+            .map(entry -> reading(capture, entry.getKey(), entry.getValue(), expected)).toList();
       } catch (Throwable problem) {
         return List.of(diagnostic("sample", problem));
       }
     }
 
-    private static boolean sameWidth(Map.Entry<Key, Reading> entry, Sample<?> other) {
-      Reading match = other.capture.widths.get(entry.getKey());
-      return match != null && Double.compare(entry.getValue().width(), match.width()) == 0;
+    private static boolean sameWidth(Map.Entry<Key, Double> entry, Sample<?> other) {
+      // Distinct renderer instances can use different measurer objects for the same font.
+      Key key = entry.getKey();
+      return other.capture.widths.entrySet().stream().anyMatch(peer -> peer.getKey().builtIn() == key.builtIn()
+          && peer.getKey().font().equals(key.font()) && peer.getKey().text().equals(key.text())
+          && peer.getValue().equals(entry.getValue()));
     }
   }
 
@@ -243,9 +264,12 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
         id.getSegments().stream().filter(segment -> segment.getType().equals("test-factory"))
             .map(segment -> segment.getValue().split("\\(", 2)[0]).findFirst().orElse("dynamic"));
     var invocation = id.getLastSegment();
-    return name + "#" + method
-        + (invocation.getType().equals("test-template-invocation") || invocation.getType().equals("dynamic-test")
-            ? " invocation=" + quoted(invocation.getValue()) : "");
+    String label = name + "#" + method;
+    if (invocation.getType().equals("dynamic-test")) {
+      return label + " invocation=" + quoted(invocation.getValue()) + " display=" + quoted(context.getDisplayName());
+    }
+    return invocation.getType().equals("test-template-invocation")
+        ? label + " invocation=" + quoted(invocation.getValue()) : label;
   }
 
   private static String diagnostic(String stage, Throwable problem) {
@@ -255,9 +279,23 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     return "diagnosticError=" + problem.getClass().getSimpleName() + " stage=" + stage;
   }
 
-  private static String reading(Key key, Reading value, boolean expected) {
-    return measurement(key.text(), key.font(), value.measurer(),
-        key.text() == null ? "unasserted" : Double.toString(value.width()), expected ? "expected" : "measured");
+  private static String reading(Capture capture, Key key, Double width, boolean expected) {
+    Vertical vertical = capture.vertical.get(new Key(null, key.font(), key.measurer()));
+    String height = metricValue(vertical == null ? Set.of() : vertical.heights,
+        () -> key.measurer().lineHeight(key.font()));
+    String ascent = metricValue(vertical == null ? Set.of() : vertical.ascents,
+        () -> key.measurer().ascent(key.font()));
+    String widthValue = width == null ? "notMeasured(reason: test measured vertical metrics only)" : width.toString();
+    String text = key.text() == null ? "" : "text=" + quoted(key.text()) + " ";
+    return text + font(key.font()) + (expected ? " expected" : " measured") + " width=" + widthValue
+        + " height=" + height + " ascent=" + ascent;
+  }
+
+  private static String metricValue(Set<Double> observed, DoubleSupplier remeasure) {
+    if (observed.isEmpty()) {
+      return remeasure.getAsDouble() + " (remeasured)";
+    }
+    return (observed.size() == 1 ? observed.iterator().next().toString() : observed.toString()) + " (observed)";
   }
 
   private static final class Output {
@@ -313,10 +351,17 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
           }
         }
         if (!report.hasDetails && capture.comparedMeasurements.isEmpty()) {
-          Map<Key, Reading> readings = capture.widths.isEmpty() ? capture.vertical : capture.widths;
-          for (var entry : readings.entrySet()) {
+          List<Key> keys = new ArrayList<>();
+          for (Key key : capture.vertical.keySet()) {
+            if (capture.widths.keySet().stream().noneMatch(width -> width.font().equals(key.font())
+                && width.measurer() == key.measurer())) {
+              keys.add(key);
+            }
+          }
+          keys.addAll(capture.widths.keySet());
+          for (Key key : keys.subList(0, Math.min(keys.size(), SAMPLE_LIMIT))) {
             try {
-              report.line(reading(entry.getKey(), entry.getValue(), false));
+              report.line(reading(capture, key, capture.widths.get(key), false));
             } catch (Throwable problem) {
               report.line(diagnostic("measurement", problem));
             }
@@ -391,12 +436,9 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
   }
 
   public static String measurement(String text, FontSpec font, TextMeasurer measurer, String width) {
-    return measurement(text, font, measurer, width, "measured");
-  }
-
-  private static String measurement(String text, FontSpec font, TextMeasurer measurer, String width, String side) {
-    return "text=" + (text == null ? "unasserted" : quoted(text)) + " " + font(font)
-        + " " + side + " width=" + width + " height=" + measurer.lineHeight(font) + " ascent=" + measurer.ascent(font);
+    return "text=" + quoted(text) + " " + font(font) + " measured width=" + width
+        + " height=" + metricValue(Set.of(), () -> measurer.lineHeight(font))
+        + " ascent=" + metricValue(Set.of(), () -> measurer.ascent(font));
   }
 
   /** Keep a record on one bounded line, even for markup, control characters or a source with long labels. */

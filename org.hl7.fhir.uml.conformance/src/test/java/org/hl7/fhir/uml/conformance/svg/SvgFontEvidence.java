@@ -114,13 +114,25 @@ public final class SvgFontEvidence {
                     || image.t3Score > 1;
         if (selected) {
           diagnostics.put(pair(run, result, image), "tier=T3 rasterScore="
-              + (Double.isFinite(image.t3Score) ? image.t3Score : "unavailable")
+              + rasterScore(image)
               + " rawPassThreshold=" + drop.passThreshold() + " ratchetFloor=" + drop.floor()
-              + " baselineScore=" + (drop.baselineScore() == null ? "unrecorded" : drop.baselineScore()));
+              + " baselineScore=" + (drop.baselineScore() == null
+                  ? "unavailable(reason: selected baseline row has no recorded raster score)" : drop.baselineScore()));
         }
       }
     }
     return diagnostics;
+  }
+
+  private static String rasterScore(CaseResult.Image image) {
+    if (Double.isFinite(image.t3Score)) {
+      return Double.toString(image.t3Score);
+    }
+    String reason = image.t3 == null ? "image has no T3 result"
+        : !image.t3.issues.isEmpty() ? String.join("; ", image.t3.issues)
+            : Boolean.TRUE.equals(image.t3.metrics.get("skipped")) ? "rasterisation was skipped"
+                : "T3 result has no score or failure reason";
+    return "unavailable(reason: " + FontEvidence.quoted(reason) + ")";
   }
 
   private static Pair pair(SuiteRunner.Run run, CaseResult result, CaseResult.Image image) {
@@ -149,9 +161,11 @@ public final class SvgFontEvidence {
     try (var now = Files.newInputStream(pair.measured()); var then = Files.newInputStream(pair.expected())) {
       Element actual = SvgExtractor.parse(now).getDocumentElement();
       Element expected = SvgExtractor.parse(then).getDocumentElement();
+      boolean snapshot = pair.expected().getParent().getFileName().toString().equals("ours");
       return id + " canvas measured " + attributes(actual, List.of("width", "height", "viewBox"))
           + " expected " + attributes(expected, List.of("width", "height", "viewBox"))
-          + " firstElement=" + firstElement(actual, expected) + " " + firstText(actual, expected, measurer, referenceFontList(pair.expected()));
+          + " firstElement=" + firstElement(actual, expected) + " "
+          + firstText(actual, expected, measurer, oracleFontList(pair.expected(), snapshot), snapshot);
     } catch (IOException | SAXException | ParserConfigurationException | RuntimeException e) {
       return id + " unreadable=" + e.getClass().getSimpleName();
     }
@@ -179,7 +193,7 @@ public final class SvgFontEvidence {
 
   private static String element(Element actual, Element expected, int index) {
     Set<String> changed = differences(actual, expected);
-    List<String> names = changed.stream().limit(4).toList();
+    List<String> names = changed.stream().filter(name -> !name.equals("textLength")).limit(4).toList();
     return index + " measured <" + actual.getTagName() + "> " + attributes(actual, names)
         + " expected <" + expected.getTagName() + "> " + attributes(expected, names);
   }
@@ -196,42 +210,46 @@ public final class SvgFontEvidence {
     return names;
   }
 
-  private static String firstText(Element actual, Element expected, TextMeasurer measurer, String referenceHash) {
+  private static String firstText(Element actual, Element expected, TextMeasurer measurer, String referenceHash,
+      boolean snapshot) {
     NodeList a = actual.getElementsByTagName("text");
     NodeList b = expected.getElementsByTagName("text");
-    List<String> geometry = List.of("x", "y", "textLength", "font-size");
+    List<String> geometry = List.of("x", "y", "font-size");
     int count = Math.max(a.getLength(), b.getLength());
     for (int i = 0; i < count; i++) {
       Element x = (Element) a.item(i);
       Element y = (Element) b.item(i);
       if (x == null) {
-        return "firstText=" + i + " measured=missing expected " + textAttributes(y, geometry, referenceHash);
+        return "firstText=" + i + " measured=missing expected " + textAttributes(y, geometry, referenceHash, snapshot);
       }
       if (y == null || !x.getTextContent().equals(y.getTextContent()) || !differences(x, y).isEmpty()) {
-        return "firstText=" + i + " " + textComparison(x, y, geometry, measurer, referenceHash);
+        return "firstText=" + i + " " + textComparison(x, y, geometry, measurer, referenceHash, snapshot);
       }
     }
     return count == 0 ? "firstText=none(reason: SVG has no text elements)"
         : "firstText=unchanged " + textComparison((Element) a.item(0), (Element) b.item(0), geometry, measurer,
-            referenceHash);
+            referenceHash, snapshot);
   }
 
   private static String textComparison(Element actual, Element expected, List<String> geometry, TextMeasurer measurer,
-      String referenceHash) {
+      String referenceHash, boolean snapshot) {
     FontSpec font = font(actual);
     String width = actual.hasAttribute("textLength") ? actual.getAttribute("textLength")
         : Double.toString(measurer.width(actual.getTextContent(), font)) + " (remeasured)";
     return FontEvidence.measurement(actual.getTextContent(), font, measurer, width) + " " + attributes(actual, geometry)
-        + " expected " + (expected == null ? "missing" : textAttributes(expected, geometry, referenceHash));
+        + " expected " + (expected == null ? "missing" : textAttributes(expected, geometry, referenceHash, snapshot));
   }
 
-  private static String textAttributes(Element text, List<String> geometry, String referenceHash) {
+  private static String textAttributes(Element text, List<String> geometry, String referenceHash, boolean snapshot) {
     FontSpec font = font(text);
     String width = text.hasAttribute("textLength")
         ? "width=" + value(text, "textLength") + " expected(derived: SVG textLength)"
-        : "width=unavailable(reason: SVG omits textLength; glyph positions do not pin the advance)";
-    return "text=" + FontEvidence.quoted(text.getTextContent()) + " " + FontEvidence.font(font)
-        + " " + width + " " + referenceVertical(font, referenceHash) + " " + attributes(text, geometry);
+        : "width=unavailable(reason: SVG omits textLength; advance not recovered)";
+    String source = snapshot ? "snapshot SVG" : "stored SVG";
+    return "text=" + FontEvidence.quoted(text.getTextContent()) + " " + FontEvidence.font(font) + " " + width
+        + " height=unavailable(reason: " + source + " does not record its measured line height)"
+        + " ascent=unavailable(reason: " + source + " does not record its measured ascent)"
+        + " " + attributes(text, geometry) + " " + nominalVertical(font, referenceHash);
   }
 
   private record ReferenceMetrics(double heightPerPx, double ascentPerPx, String source) {}
@@ -243,32 +261,26 @@ public final class SvgFontEvidence {
       "arial", new ReferenceMetrics(1.14993, 0.93800, ACTIVITY_SPEC),
       "verdana", new ReferenceMetrics(1.21533, 1.00533, ACTIVITY_SPEC));
 
-  private static String referenceVertical(FontSpec font, String hash) {
+  private static String nominalVertical(FontSpec font, String hash) {
     if (!FontEvidence.isReferenceFontList(hash)) {
-      return absentVertical("oracle metadata lacks the documented reference font fingerprint");
+      return "nominalReference=unavailable(reason: oracle metadata lacks the documented reference font fingerprint)";
     }
     String family = font.family().toLowerCase(Locale.ROOT);
     ReferenceMetrics metrics = REFERENCE.get(family);
     if (metrics == null || ((family.equals("arial") || family.equals("verdana")) && (font.bold() || font.italic()))) {
-      return absentVertical("no pinned nominal metrics for this font family/style");
+      return "nominalReference=unavailable(reason: no nominal spec metrics for this font family/style)";
     }
     if (family.equals("sans-serif") && font.size() == 14) {
-      return "height=16.488 expected(derived: defaults.md section 2) "
-          + "ascent=13.535 expected(derived: sequence participant baseline 20.535 minus 7 px padding)";
+      return "nominalHeight=16.488 nominalReference(spec: defaults.md section 2) "
+          + "nominalAscent=13.535 nominalReference(spec: sequence participant baseline 20.535 minus 7 px padding)";
     }
-    return String.format(Locale.ROOT, "height=%.3f expected(derived: %s) ascent=%.3f expected(derived: %s)",
+    return String.format(Locale.ROOT, "nominalHeight=%.3f nominalReference(spec: %s) nominalAscent=%.3f nominalReference(spec: %s)",
         font.size() * metrics.heightPerPx(), metrics.source(), font.size() * metrics.ascentPerPx(), metrics.source());
   }
 
-  private static String absentVertical(String reason) {
-    return "height=unavailable(reason: " + reason + ") ascent=unavailable(reason: " + reason + ")";
-  }
-
-  private static String referenceFontList(Path svg) {
-    Path dir = svg.getParent();
-    if (dir.getFileName().toString().equals("ours")) {
-      dir = dir.resolveSibling("official");
-    }
+  /** The oracle's metadata can qualify a nominal reference, regardless of who rendered the compared SVG. */
+  private static String oracleFontList(Path svg, boolean snapshot) {
+    Path dir = snapshot ? svg.getParent().resolveSibling("official") : svg.getParent();
     try {
       Object hash = Json.parseObject(Files.readString(dir.resolve("oracle.json"))).get("font_list_hash");
       return hash instanceof String value ? value : "";
@@ -278,11 +290,23 @@ public final class SvgFontEvidence {
   }
 
   private static FontSpec font(Element text) {
-    String family = text.getAttribute("font-family");
+    String family = firstFontFamily(text.getAttribute("font-family"));
     String size = text.getAttribute("font-size").replaceFirst("px$", "");
     return new FontSpec(family.isEmpty() ? "sans-serif" : family, size.isEmpty() ? 13 : Double.parseDouble(size),
         Set.of("bold", "700").contains(text.getAttribute("font-weight")),
         text.getAttribute("font-style").equals("italic"));
+  }
+
+  private static String firstFontFamily(String css) {
+    String family = css.strip();
+    if (!family.isEmpty() && (family.charAt(0) == '"' || family.charAt(0) == '\'')) {
+      int close = family.indexOf(family.charAt(0), 1);
+      if (close > 0) {
+        return family.substring(1, close).strip();
+      }
+    }
+    int comma = family.indexOf(',');
+    return comma < 0 ? family : family.substring(0, comma).strip();
   }
 
   private static String attributes(Element e, List<String> names) {

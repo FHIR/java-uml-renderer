@@ -102,6 +102,60 @@ class FontEvidenceTest {
   }
 
   @Test
+  void reportsTheObservedHeightRatherThanTheProbeReading() {
+    FontEvidence extension = extension(directory);
+    var measurer = new JdkTextMeasurer();
+    var failure = assertThrows(org.opentest4j.AssertionFailedError.class, () -> assertEquals(16.0, 99.0));
+    String log = console(() -> {
+      ExtensionContext context = context(failure);
+      extension.beforeEach(context);
+      MeasurementObserver.vertical(measurer, font, MeasurementObserver.Metric.HEIGHT, 99.0);
+      extension.afterEach(context);
+    });
+    assertTrue(log.contains("width=notMeasured(reason: test measured vertical metrics only)"), log);
+    assertTrue(log.contains("height=99.0 (observed)"), log);
+    assertTrue(log.contains("ascent=" + measurer.ascent(font) + " (remeasured)"), log);
+  }
+
+  @Test
+  void retainsDistinctObservedAscentAndHeightValuesAlongsideWidths() {
+    FontEvidence extension = extension(directory);
+    var measurer = new JdkTextMeasurer();
+    String log = console(() -> {
+      ExtensionContext context = context(new AssertionError("original"));
+      extension.beforeEach(context);
+      measurer.width("hello", font);
+      MeasurementObserver.vertical(measurer, font, MeasurementObserver.Metric.HEIGHT, 99);
+      MeasurementObserver.vertical(measurer, font, MeasurementObserver.Metric.ASCENT, 61);
+      MeasurementObserver.vertical(measurer, font, MeasurementObserver.Metric.HEIGHT, 98);
+      extension.afterEach(context);
+    });
+    assertTrue(log.contains("height=[99.0, 98.0] (observed) ascent=61.0 (observed)"), log);
+  }
+
+  @Test
+  void dynamicFailureReportingKeepsDiagnosticReadsOutOfTheOuterCapture() {
+    FontEvidence extension = extension(directory);
+    var measurer = new JdkTextMeasurer();
+    var outerReads = new java.util.concurrent.atomic.AtomicInteger();
+    MeasurementObserver previous = MeasurementObserver.CURRENT.get();
+    MeasurementObserver outer = (m, text, f, metric, value) -> outerReads.incrementAndGet();
+    MeasurementObserver.CURRENT.set(outer);
+    try {
+      String log = console(() -> assertThrows(AssertionError.class,
+          () -> extension.interceptDynamicTest(() -> {
+            measurer.width("hello", font);
+            throw new AssertionError("original");
+          }, null, context(null, true))));
+      assertTrue(log.contains(" (remeasured)"), log);
+      assertEquals(0, outerReads.get());
+      assertSame(outer, MeasurementObserver.CURRENT.get());
+    } finally {
+      MeasurementObserver.CURRENT.set(previous);
+    }
+  }
+
+  @Test
   void dynamicTestRethrowsTheExactFailureAndReportsItsGeometry() {
     FontEvidence extension = extension(directory);
     AssertionError original = new AssertionError("original");
@@ -117,7 +171,7 @@ class FontEvidenceTest {
           }, null, context(null, true)));
       assertSame(original, raised);
     });
-    assertTrue(log.contains("test=FontEvidenceTest#factory invocation=\"#1\""), log);
+    assertTrue(log.contains("test=FontEvidenceTest#factory invocation=\"#1\" display=\"geometry example\""), log);
     assertTrue(log.contains("measured candidate=\"<rect x=\\\"41\\\">\""), log);
     assertTrue(log.contains("T2 expectedMinimum=189 measured=188"), log);
     assertFalse(log.contains("measured=189"));
@@ -154,6 +208,7 @@ class FontEvidenceTest {
               ? "[engine:junit-jupiter]/[class:org.hl7.fhir.uml.text.FontEvidenceTest]/[test-factory:factory()]/[dynamic-test:#1]"
               : "[engine:junit-jupiter]/[test-template-invocation:#2]";
           case "getExecutionException" -> Optional.ofNullable(failure);
+          case "getDisplayName" -> "geometry example";
           default -> throw new UnsupportedOperationException(method.getName());
         });
   }

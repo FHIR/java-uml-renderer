@@ -62,8 +62,48 @@ class SvgFontEvidenceTest {
     assertTrue(evidence.contains("firstText=0 text=\"Alice\" family=\"sans-serif\" style=italic size=14.0"), evidence);
     assertTrue(evidence.contains("measured width=34 height=") && evidence.contains(" ascent="), evidence);
     assertTrue(evidence.contains("width=\"33\" expected(derived: SVG textLength)"), evidence);
-    assertTrue(evidence.contains("height=16.488 expected(derived: defaults.md"), evidence);
-    assertTrue(evidence.contains("ascent=13.535 expected(derived: sequence participant baseline"), evidence);
+    assertTrue(evidence.contains("nominalHeight=16.488 nominalReference(spec: defaults.md"), evidence);
+    assertTrue(evidence.contains("nominalAscent=13.535 nominalReference(spec: sequence participant baseline"), evidence);
+  }
+
+  @Test
+  void officialMetadataDoesNotDescribeTheVerticalMetricsOfAnOursSnapshot() throws Exception {
+    Path official = Files.createDirectory(directory.resolve("official"));
+    Path ours = Files.createDirectory(directory.resolve("ours"));
+    Files.copy(Path.of("../testdata/features/activity/ACT-01-actions/official/oracle.json"),
+        official.resolve("oracle.json"));
+    Path snapshot = Files.writeString(ours.resolve("case.svg"), """
+        <svg><rect height="16.296875"/><text font-family="sans-serif" font-size="14"
+            y="12.9951171875" textLength="33">Alice</text></svg>
+        """);
+    Path actual = Files.writeString(directory.resolve("actual.svg"), """
+        <svg><rect height="17"/><text font-family="sans-serif" font-size="14" y="14" textLength="34">Alice</text></svg>
+        """);
+    String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, snapshot),
+        BuiltInTextMeasurer.instance());
+    assertTrue(evidence.contains("height=\"16.296875\"") && evidence.contains("y=\"12.9951171875\""), evidence);
+    assertTrue(evidence.contains("height=unavailable(reason: snapshot SVG does not record its measured line height)"), evidence);
+    assertTrue(evidence.contains("ascent=unavailable(reason: snapshot SVG does not record its measured ascent)"), evidence);
+    assertTrue(evidence.contains("nominalHeight=16.488 nominalReference(spec:") &&
+        evidence.contains("nominalAscent=13.535 nominalReference(spec:"), evidence);
+    assertTrue(!evidence.contains("height=16.488 expected") && !evidence.contains("ascent=13.535 expected"), evidence);
+  }
+
+  @Test
+  void quotedFontFamilyListsUseTheSameFirstFamilyAsPlainNames() throws Exception {
+    Files.copy(Path.of("../testdata/features/activity/ACT-01-actions/official/oracle.json"),
+        directory.resolve("oracle.json"));
+    String plain = familyEvidence("Verdana");
+    assertTrue(plain.contains("family=\"Verdana\"") && plain.contains("nominalReference(spec: activity.md"), plain);
+    assertEquals(plain, familyEvidence("'Verdana'"));
+    assertEquals(plain, familyEvidence("&quot;Verdana&quot;, sans-serif"));
+  }
+
+  private String familyEvidence(String family) throws Exception {
+    String svg = "<svg><text font-family=\"%s\" font-size=\"14\" y=\"%d\">Alice</text></svg>";
+    Path actual = Files.writeString(directory.resolve("actual.svg"), svg.formatted(family, 14));
+    Path expected = Files.writeString(directory.resolve("expected.svg"), svg.formatted(family, 13));
+    return SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, expected), BuiltInTextMeasurer.instance());
   }
 
   @Test
@@ -81,8 +121,8 @@ class SvgFontEvidenceTest {
     String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, expected),
         BuiltInTextMeasurer.instance());
     assertTrue(evidence.contains("width=unavailable(reason: SVG omits textLength"), evidence);
-    assertTrue(evidence.contains("height=unavailable(reason: oracle metadata lacks"), evidence);
-    assertTrue(evidence.contains("ascent=unavailable(reason: oracle metadata lacks"), evidence);
+    assertTrue(evidence.contains("nominalReference=unavailable(reason: oracle metadata lacks"), evidence);
+    assertTrue(evidence.contains("ascent=unavailable(reason: stored SVG does not record its measured ascent"), evidence);
   }
 
   @Test
@@ -106,6 +146,20 @@ class SvgFontEvidenceTest {
     assertEquals("dropped/a.svg", evidence.keySet().iterator().next().name());
     assertEquals("tier=T3 rasterScore=0.88 rawPassThreshold=0.9 ratchetFloor=0.965 baselineScore=0.97",
         evidence.values().iterator().next());
+  }
+
+  @Test
+  void reportsTheRecordedRasterFailureAndWhyTheBaselineScoreIsAbsent() {
+    var failed = rasterCase("timeout", Double.NaN);
+    failed.images.get(0).t3.fail("ours rasterisation failed: timed out after 10 seconds");
+    var scorecard = new Scorecard("corpus", Map.of());
+    var run = new SuiteRunner.Run(scorecard, List.of(failed), List.of(), directory, directory);
+    var drop = new Scorecard.GeometryDrop("timeout", 3, "a.svg", 0, null, 0.9, 0.895);
+    String evidence = SvgFontEvidence.ratchetImages(run, List.of(drop)).values().iterator().next();
+    assertTrue(evidence.contains("rasterScore=unavailable(reason: \"ours rasterisation failed: timed out after 10 seconds\")"),
+        evidence);
+    assertTrue(evidence.contains("baselineScore=unavailable(reason: selected baseline row has no recorded raster score)"),
+        evidence);
   }
 
   private static CaseResult rasterCase(String id, double score) {

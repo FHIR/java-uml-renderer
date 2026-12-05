@@ -98,13 +98,14 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
   @Override
   public double lineHeight(FontSpec font) {
     FontMetricsData.Face f = face(font);
-    return MeasurementObserver.vertical(this, font, scale(f.ascent - f.descender + Math.max(0, f.lineGap), f, font));
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.HEIGHT,
+        scale(f.ascent - f.descender + Math.max(0, f.lineGap), f, font));
   }
 
   @Override
   public double ascent(FontSpec font) {
     FontMetricsData.Face f = face(font);
-    return MeasurementObserver.vertical(this, font, scale(f.ascent, f, font));
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.ASCENT, scale(f.ascent, f, font));
   }
 
   @Override
