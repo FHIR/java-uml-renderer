@@ -54,10 +54,11 @@ For the same request and library version, the SVG is byte-for-byte the same:
 - across concurrent requests on one renderer.
 
 Those checks were made on one host. Whether the bytes are also identical on **Linux and Windows** is the subject of
-[decision 1397](../decisions/1397-cross-platform-readiness.md), which is **pending**: the comparison across operating
-systems is readiness-blocked until the owners run it there. Until then, cross-host identity is the design goal, not a
-measured result. A few geometry calculations use JDK maths functions that could in principle differ in the last bit
-between processors; that audit is part of the same pending work.
+[decision 1397](../decisions/1397-cross-platform-readiness.md). The tooling is in place: every corpus run in this mode
+records the SHA-256 of each SVG, and a comparison tool fails if any image differs between two hosts. The comparison
+itself is **readiness-blocked** until the owners run the corpus on those systems. Until then, cross-host identity is
+the design goal, not a measured result. A few geometry calculations use JDK maths functions that could in principle
+differ in the last bit between processors; the same comparison would show it.
 
 `%date()` still prints the clock. Pass a fixed `Clock` (`UmlRenderer.builder().clock(...)` or
 `RenderRequest.clock(...)`) as well if your diagrams use it.
@@ -126,5 +127,6 @@ comparable with PlantUML.
 Work package 7.4 and D7 in [plan.md](../plan.md);
 [spec/font-metrics.md](../spec/font-metrics.md) sections 1 to 4 and 6;
 [decision 1395](../decisions/1395-font-metrics-design.md), [decision 1396](../decisions/1396-font-metrics-implementation.md)
-(implementation, verification and the corpus comparison); decision 1397 (pending, not yet in the repository);
+(implementation, verification and the corpus comparison);
+[decision 1397](../decisions/1397-cross-platform-readiness.md) (cross-platform readiness, readiness-blocked);
 `THIRD-PARTY-NOTICES.md` (DejaVu and Liberation attribution).
