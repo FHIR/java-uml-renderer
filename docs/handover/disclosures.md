@@ -32,7 +32,8 @@ output, which plan §2 allows (allowed input 2).
 
 Decision [1348](../decisions/1348-owner-answers-after-m5.md) item 8: "Clean-room disclosures accepted (decision 1336,
 the `StandardLibrary` names, `SvgPath`/`SpriteSvg`). No action beyond the owners' manual analysis (WP-7.5)." The three
-items are therefore expected on the owners' list; they are described here so the analysis can close them.
+items are therefore expected on the owners' list; they are described here so the analysis can close them. The
+class names were renamed afterwards, in decision 1425 (§1.3).
 
 ### 1.1 The `@start<kind>` list (decision 1336)
 
@@ -82,24 +83,32 @@ items are therefore expected on the owners' list; they are described here so the
 - **For the owners:** the names are an interface the corpus depends on; the question is only whether the sourcing
   (documentation page plus a model summary for three names) is good enough.
 
-### 1.3 The class names `SvgPath` and `SpriteSvg`
+### 1.3 The class names `SvgPath` and `SpriteSvg` (now `PathSegments` and `SpriteMarkupReader`)
 
-- **Where:** [SvgPath.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/text/SvgPath.java),
-  [SpriteSvg.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/text/SpriteSvg.java); decision
-  [1317](../decisions/1317-sprite-limits-and-review-fixes.md) "Not done": "The class names `SvgPath` and `SpriteSvg`
-  (clean-room review remark) are the owners' decision; not renamed."
-- **What the classes implement:** `SvgPath` parses SVG path data (`d` attribute) into absolute `M`/`L`/`C`/`A` segments:
-  relative commands made absolute, `z` emits nothing, a smooth cubic without a preceding cubic uses its own control
-  point, quadratics become cubics ([spec/sprites.md](../spec/sprites.md) 3.2). The grammar is the public SVG 1.1 path
-  grammar; the normalisation choices are ours and recorded in the spec. `SpriteSvg` reads the SVG of an inline sprite
-  definition: `path`, `circle`, `ellipse` drawn; `g` passes transform, fill, stroke and width down; everything else
-  skipped; box from `viewBox` or `width`/`height` ([spec/sprites.md](../spec/sprites.md) sections 1 to 3, which record
-  what the oracle draws for each construct). Its parsing conventions (one linear pass, hand-written attribute scanner,
-  possessive number patterns, bounded nesting) were chosen for hostile input in decision 1317, not for parity.
+- **History:** the two classes were added under the names `SvgPath` and `SpriteSvg` with the sprites implementation
+  (decision [1315](../decisions/1315-sprites-implementation.md), commit `f73ec9a4`). A clean-room review remark questioned the names; decision [1317](../decisions/1317-sprite-limits-and-review-fixes.md)
+  "Not done" recorded: "The class names `SvgPath` and `SpriteSvg` (clean-room review remark) are the owners' decision;
+  not renamed." Decision [1348](../decisions/1348-owner-answers-after-m5.md) item 8 accepted them as disclosed. Decision
+  [1414](../decisions/1414-owner-answers-after-m7.md) item 14 then asked for names of our own, and decision
+  [1425](../decisions/1425-rename-path-and-sprite-reader-classes.md) renamed them: `SvgPath` is now `PathSegments`
+  and `SpriteSvg` is now `SpriteMarkupReader`. The rename changed only the names (files moved with `git mv`); the
+  behaviour and the SVG output are unchanged.
+- **Where:** [PathSegments.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/text/PathSegments.java),
+  [SpriteMarkupReader.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/text/SpriteMarkupReader.java).
+- **What the classes implement:** `PathSegments` parses SVG path data (`d` attribute) into absolute `M`/`L`/`C`/`A`
+  segments: relative commands made absolute, `z` emits nothing, a smooth cubic without a preceding cubic uses its own
+  control point, quadratics become cubics ([spec/sprites.md](../spec/sprites.md) 3.2). The grammar is the public SVG
+  1.1 path grammar; the normalisation choices are ours and recorded in the spec. `SpriteMarkupReader` reads the SVG of
+  an inline sprite definition: `path`, `circle`, `ellipse` drawn; `g` passes transform, fill, stroke and width down;
+  everything else skipped; box from `viewBox` or `width`/`height` ([spec/sprites.md](../spec/sprites.md) sections 1 to
+  3, which record what the oracle draws for each construct). Its parsing conventions (one linear pass, hand-written
+  attribute scanner, possessive number patterns, bounded nesting) were chosen for hostile input in decision 1317, not
+  for parity.
 - **What the remark was about:** the review report is not in the repository; the record says only that the names were
-  raised as a clean-room remark. The names describe what the classes do (SVG path data; the SVG form of a sprite).
-- **For the owners:** decide whether to rename. Renaming is mechanical (both classes are package-private in
-  `org.hl7.fhir.uml.text`).
+  raised as a clean-room remark. The new names say what the classes are in our design: the absolute segment list of a
+  path (shared by the Open Iconic icons and the sprites), and the reader of a sprite's SVG markup.
+- **For the owners:** the rename is done (1425). What remains is the history: the earlier names were in the code from
+  1315 until 1425, so they appear in the git history and in the decision records of that period.
 
 ## 2. Material icons (decisions 1348, 1349, 1355, 1370)
 
@@ -253,7 +262,7 @@ roughly by how much of the output's exact geometry they carry.
 
 By contrast, these parts implement public specifications or our own design and are lower risk: `svg/Xml` and the XML
 escaping (XML 1.0), `svg/Numbers`, `svg/LinkPolicy` (our link sanitising), `style/NamedColors` (the W3C SVG/CSS colour
-keywords), `text/SvgPath` (SVG 1.1 path grammar), `data/JsonReader` and `YamlReader` (JSON and a YAML subset), the
+keywords), `text/PathSegments` (SVG 1.1 path grammar), `data/JsonReader` and `YamlReader` (JSON and a YAML subset), the
 public API (`UmlRenderer`, `RenderRequest`, `Limits`, `IncludeResolver`, decision 0017), the limits and deadlines
 (decisions 1200, 1210, 1317, 1347), `text/BuiltInTextMeasurer` and `FontMetricsData` (decision 1395 and the font
 files), and the CLI.
@@ -271,8 +280,9 @@ measurements are written.
 
 The plan's rule is "our own design, our own names" (plan §2, §6.3); package names follow plan §6.3 exactly
 (`source`, `preproc`, `text`, `style`, `model`, `sequence`, `activity`, `tree`, `data`, `graph`, `layout`, `draw`,
-`svg`, plus `furniture` and the `graph.*` family packages). The only naming remark on record is `SvgPath`/`SpriteSvg`
-([§1.3](#13-the-class-names-svgpath-and-spritesvg)). No decision record discusses any other naming coincidence or a
+`svg`, plus `furniture` and the `graph.*` family packages). The only naming remark on record is `SvgPath`/`SpriteSvg`,
+renamed in decision 1425 to `PathSegments`/`SpriteMarkupReader`
+([§1.3](#13-the-class-names-svgpath-and-spritesvg-now-pathsegments-and-spritemarkupreader)). No decision record discusses any other naming coincidence or a
 constant that looked recalled. Generic names (`Element`, `Box`, `Link`, `Note`, `Group`, `Direction`) occur in several
 packages.
 

@@ -63,8 +63,8 @@ class SpriteLimitsTest {
     return SpriteSet.collect(lines(l), "f");
   }
 
-  private static SpriteSvg.Result parse(String svg) {
-    return SpriteSvg.parse("s", svg, SpriteSet.Budget.trusted());
+  private static SpriteMarkupReader.Result parse(String svg) {
+    return SpriteMarkupReader.parse("s", svg, SpriteSet.Budget.trusted());
   }
 
   private static RenderResult render(String source) {
@@ -158,7 +158,7 @@ class SpriteLimitsTest {
     for (int i = 0; i < 2_000_000; i++) {
       d.append(" L1 1");
     }
-    SpriteSvg.Result r = parse("<svg viewBox=\"0 0 10 10\"><path d=\"" + d + "\"/></svg>");
+    SpriteMarkupReader.Result r = parse("<svg viewBox=\"0 0 10 10\"><path d=\"" + d + "\"/></svg>");
     assertNull(r.sprite());
     assertTrue(r.error().contains("too complex"), r.error());
   }
@@ -166,10 +166,10 @@ class SpriteLimitsTest {
   @Test
   void moreShapesThanTheBoundIsAnError() {
     StringBuilder svg = new StringBuilder("<svg viewBox=\"0 0 10 10\">");
-    for (int i = 0; i <= SpriteSvg.MAX_SHAPES; i++) {
+    for (int i = 0; i <= SpriteMarkupReader.MAX_SHAPES; i++) {
       svg.append("<circle cx=\"1\" cy=\"1\" r=\"1\"/>");
     }
-    SpriteSvg.Result r = parse(svg + "</svg>");
+    SpriteMarkupReader.Result r = parse(svg + "</svg>");
     assertNull(r.sprite());
     assertTrue(r.error().contains("too many shapes"), r.error());
   }
@@ -319,8 +319,8 @@ class SpriteLimitsTest {
   void manyOpeningTagsFailAtTheNestingBoundNotAfterAQuadraticScan() {
     assertFast("deep open tags", () -> {
       String svg = "<svg viewBox=\"0 0 10 10\">" + "<g>".repeat(50_000) + "</x>".repeat(50_000) + "</svg>";
-      SpriteSvg.Result r = SpriteSvg.parse("s", svg, new SpriteSet.Budget(System.nanoTime() + 60_000_000_000L, 100,
-          1_000_000));
+      SpriteMarkupReader.Result r = SpriteMarkupReader.parse("s", svg,
+          new SpriteSet.Budget(System.nanoTime() + 60_000_000_000L, 100, 1_000_000));
       assertNull(r.sprite());
       assertTrue(r.error().contains("nested too deeply"));
     });

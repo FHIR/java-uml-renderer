@@ -51,7 +51,7 @@ public final class Sprite {
    * One drawn shape. {@code fill} is null for "the ink", {@code "none"}, or a colour; {@code stroke} is null for none;
    * {@code strokeWidth} is NaN when the source gave none. A circle keeps its centre and radius.
    */
-  record Shape(List<SvgPath.Seg> segs, boolean circle, double cx, double cy, double r, String fill, String stroke,
+  record Shape(List<PathSegments.Seg> segs, boolean circle, double cx, double cy, double r, String fill, String stroke,
       double strokeWidth) {}
 
   private final String name;
@@ -183,7 +183,7 @@ public final class Sprite {
         continue;
       }
       PathData pd = new PathData();
-      for (SvgPath.Seg g : sh.segs()) {
+      for (PathSegments.Seg g : sh.segs()) {
         double[] a = g.a();
         switch (g.op()) {
           case 'M' -> pd.moveTo(left + a[0] * s, top + a[1] * s);

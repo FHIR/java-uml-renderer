@@ -44,8 +44,8 @@ class SpriteTest {
 
   private final TextMeasurer m = new JdkTextMeasurer();
 
-  private static SpriteSvg.Result parse(String svg) {
-    return SpriteSvg.parse("s", svg, SpriteSet.Budget.trusted());
+  private static SpriteMarkupReader.Result parse(String svg) {
+    return SpriteMarkupReader.parse("s", svg, SpriteSet.Budget.trusted());
   }
 
   private static Sprite sprite(String svg) {
