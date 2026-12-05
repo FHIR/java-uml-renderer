@@ -70,6 +70,13 @@ class StateRendererTest {
   }
 
   @Test
+  void hiddenEmptyDescriptionSizesAndLeftAlignsTheNameBlock() {
+    String s = svg("hide empty description", "state \"Two\\nlines here\" as A");
+    assertTrue(s.contains("width=\"76.165\" height=\"42.977\""), s);
+    assertEquals(2, s.split("<text x=\"11\"", -1).length - 1, s);
+  }
+
+  @Test
   void forkAndJoinAreDrawnWithoutAGroup() {
     String s = svg("state f <<fork>>", "state A", "f --> A");
     assertFalse(s.contains("data-qualified-name=\"f\""), s);

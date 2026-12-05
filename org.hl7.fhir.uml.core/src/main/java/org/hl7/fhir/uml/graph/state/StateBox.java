@@ -103,7 +103,9 @@ final class StateBox {
     FontSpec pf = look.font("state", List.of(), 14);
     switch (s.kind()) {
       case STATE, SDL -> {
-        name = text(s.name(), f, Align.CENTER, false);
+        boolean empty = s.kind() == State.StateKind.STATE && hideEmpty && s.description().isEmpty()
+            && !composite && !s.composite();
+        name = text(s.name(), f, empty ? Align.LEFT : Align.CENTER, false);
         desc = s.description().isEmpty() ? null : text(String.join("\n", s.description()), f, Align.LEFT, true);
         header = name.height() + 10;
         double tw = Math.max(name.width(), desc == null ? 0 : desc.width());
@@ -114,8 +116,9 @@ final class StateBox {
           h = name.height() + 20;
         } else if (composite) {
           h = header;
-        } else if (hideEmpty && desc == null && !s.composite()) {
-          h = 40;
+        } else if (empty) {
+          w = Math.max(50, name.width() + 10);
+          h = Math.max(40, name.height() + 10);
         } else {
           h = Math.max(50, header + (desc == null ? 0 : desc.height()) + 10);
         }

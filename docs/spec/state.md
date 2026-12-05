@@ -103,8 +103,9 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
 ### 3.2 `hide empty description` (STA-01/f, p-hide-empty-widths, STA-07/m)
 
 - An empty state (no description, not composite) is drawn as a plain `rect` (no group, no header line), rx
-  12.5, height 40, width `max(50, tw + 20)`, text centred vertically (baseline top + 25.5 for one line). A
-  state with a description keeps the full header drawing. Probes: STA-01/f and p.
+  12.5, width `max(50, tw + 10)`, height `max(40, textHeight + 10)`. The name block is centred in the rectangle
+  and its lines are left-aligned. At the default font, `textHeight = n * 16.4885` and the one-line baseline is
+  top + 25.5. A state with a description keeps the full header drawing. Probes: STA-01/f, p and STA-10/a, b.
 - It does not apply to composites (STA-04/r-composite-hide-empty).
 
 ### 3.3 Dotted names (STA-01/q-dotted-leaf-names, STA-04/i-dotted-name)
