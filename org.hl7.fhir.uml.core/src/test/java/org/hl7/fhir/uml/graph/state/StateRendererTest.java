@@ -110,6 +110,18 @@ class StateRendererTest {
     assertTrue(textX(s, "Pb") < textX(s, "Pa"), s);
   }
 
+  @Test
+  void hiddenAndVisibleNoteDetoursSetTheSameLeftMargin() {
+    String visible = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -> s2", "s1 --> A", "s2 --> B", "note top of s2 : a note above the second\\nwith two lines");
+    String hidden = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -[hidden]> s2", "s1 --> A", "s2 --> B", "note top of s2 : a note above the second\\nwith two lines");
+    String unshifted = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -[hidden]> s2", "s1 --> A", "s2 --> B", "note top of s1 : a note above the second\\nwith two lines");
+    assertEquals(textX(visible, "s1"), textX(hidden, "s1"), 0.001);
+    assertTrue(textX(hidden, "s1") > textX(unshifted, "s1") + 1, hidden);
+  }
+
   private static double textX(String svg, String text) {
     var m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
     assertTrue(m.find(), svg);

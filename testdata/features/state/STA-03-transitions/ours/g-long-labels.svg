@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:263px;height:198px;background:#FFF;" width="263px" height="198px" viewBox="0 0 263 198" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:260px;height:198px;background:#FFF;" width="260px" height="198px" viewBox="0 0 260 198" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="49">
-<rect x="72" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="72" y1="38.488" x2="122" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="92.17" y="30.535" fill="#000" font-size="14">A</text>
+<rect x="71.903" y="12" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="71.903" y1="38.488" x2="121.903" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="92.073" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="50">
-<rect x="72" y="132" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="72" y1="158.488" x2="122" y2="158.488" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="92.974" y="150.535" fill="#000" font-size="14">B</text>
+<rect x="71.903" y="132" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="71.903" y1="158.488" x2="121.903" y2="158.488" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="92.876" y="150.535" fill="#000" font-size="14">B</text>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="72,140.498,62.285,138.878,67.827,137.743,66.692,132.201,72,140.498" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M72,53.502 C61.017,60.752,6.8,82.96,6.104,97 C5.409,111.04,57.54,130.953,67.827,137.743" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="8.104" y="101.913" fill="#000" font-size="13" textLength="167.096">a long transition label text</text>
+<polygon points="71.903,140.498,62.188,138.878,67.73,137.743,66.595,132.201,71.903,140.498" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M71.903,53.502 C60.92,60.752,6.702,82.96,6.007,97 C5.311,111.04,57.443,130.953,67.73,137.743" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="8.007" y="101.913" fill="#000" font-size="13" textLength="167.096">a long transition label text</text>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0001" data-link-type="dependency" id="lnk4">
-<polygon points="122,53.575,131.711,55.214,126.167,56.337,127.291,61.882,122,53.575" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M122,140.425 C132.917,133.188,186.805,111.015,187.5,97 C188.195,82.985,136.389,63.115,126.167,56.337" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="201.738" y="94.258" fill="#000" font-size="13" textLength="32.583">multi</text>
-<text x="189.5" y="109.568" fill="#000" font-size="13" textLength="57.059">line label</text>
+<polygon points="121.903,53.575,131.614,55.214,126.07,56.337,127.193,61.882,121.903,53.575" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M121.903,140.425 C132.819,133.188,186.708,111.015,187.403,97 C188.097,82.985,136.292,63.115,126.07,56.337" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="201.641" y="94.258" fill="#000" font-size="13" textLength="32.583">multi</text>
+<text x="189.403" y="109.568" fill="#000" font-size="13" textLength="57.059">line label</text>
 </g>
 </g>
 </svg>

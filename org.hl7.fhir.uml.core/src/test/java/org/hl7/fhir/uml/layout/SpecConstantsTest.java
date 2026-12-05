@@ -103,6 +103,14 @@ class SpecConstantsTest {
   }
 
   @Test
+  void cubicExtentUsesTheCurveInsteadOfItsControlPolygon() {
+    var path = java.util.List.of(new Coord(12.898, 80), new Coord(3.701, 96.244),
+        new Coord(3.701, 105.756), new Coord(12.898, 122));
+    assertEquals(6, Geometry.xExtreme(path, false, false), 0.001);
+    assertEquals(12.898, Geometry.xExtreme(path, false, true), 0.001);
+  }
+
+  @Test
   void labelWidensRankGap() { // LAY-06/b: gap 55 for one 15.311 line
     LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withLabel(new Size(30, 15.311))).build());
     double gap = r.nodes().get("B").y() - r.nodes().get("A").bottom();

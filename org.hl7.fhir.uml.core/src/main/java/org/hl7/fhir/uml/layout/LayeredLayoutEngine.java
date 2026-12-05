@@ -379,8 +379,13 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         boolean before = side == Side.LEFT || side == Side.TOP;
         boolean rankAxis = ltr ? (side == Side.LEFT || side == Side.RIGHT) : (side == Side.TOP || side == Side.BOTTOM);
         // the note and the member inside a cluster share a row (rank axis: next rank) through the member's offset
-        pending.get(l).add(new Pending(before ? a : b, before ? b : a, before ? ia : ib, before ? ib : ia,
-            rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT, true, 0, 0, true));
+        if (ltr && side == Side.TOP && opts.stateLayout()) {
+          // The note belongs immediately above its target, including when the target is already in a flat chain.
+          pending.get(l).add(new Pending(b, a, ib, ia, 0, Hint.LEFT, true, 0, 0, true));
+        } else {
+          pending.get(l).add(new Pending(before ? a : b, before ? b : a, before ? ia : ib, before ? ib : ia,
+              rankAxis ? 1 : 0, rankAxis ? Hint.DOWN : Hint.RIGHT, true, 0, 0, true));
+        }
       }
       touchedInside = new boolean[nc];
       for (int e = 0; e < nn; e++) {
@@ -521,10 +526,19 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       double pathRight = boxRight - NATURAL_PATH_MARGIN;
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
+      double hiddenLeft = Double.POSITIVE_INFINITY;
       for (int i = 0; i < m; i++) {
         // the routing polls the deadline: once it has passed, the remaining edges are straight lines between the box
         // centres, as in the grid fallback, and the result is degraded (decision 1374 F3)
-        routes.put(es.get(i).id(), deadline.expired() ? quickRoute(i) : route(i, obstacles, ink, pathRight));
+        EdgeSpec edge = es.get(i);
+        boolean measureHidden = edge.hidden() && ltr && opts.stateLayout() && !graph.notes().isEmpty()
+            && edge.hint() != Hint.SAME_RANK && !edge.from().equals(edge.to());
+        EdgeRoute path = deadline.expired() ? quickRoute(i) : route(i, obstacles, ink, pathRight, measureHidden);
+        if (measureHidden && !path.path().isEmpty()) {
+          hiddenLeft = Math.min(hiddenLeft, Geometry.xExtreme(path.path(), ltr, false));
+          path = new EdgeRoute(edge.id(), true, List.of(), null, null, null, null, null);
+        }
+        routes.put(edge.id(), path);
       }
       if (deadline.expiredNow()) {
         degraded = true;
@@ -532,7 +546,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       if (degraded) {
         issues.add("layout simplified: time budget or size cap reached");
       }
-      return finish(routes);
+      return finish(routes, hiddenLeft);
     }
 
     /** The level {@code l} ready to run: its items, its edges with the rank offsets of their members, its clusters. */
@@ -707,9 +721,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return new EdgeRoute(spec.id(), false, Geometry.straight(List.of(p, q)), p, q, null, null, null);
     }
 
-    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink, double right) {
+    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink, double right, boolean measureHidden) {
       EdgeSpec spec = graph.edges().get(i);
-      if (spec.hidden()) {
+      if (spec.hidden() && !measureHidden) {
         return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
       }
       int a = index.get(spec.from());
@@ -768,6 +782,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       if (path == null) {
         path = drawRoute(pts, spec, ink, a, b);
+      }
+      if (measureHidden) {
+        return new EdgeRoute(spec.id(), true, path, null, null, null, null, null);
       }
       Coord tailPt = pts.get(0);
       Coord headPt = pts.get(pts.size() - 1);
@@ -1153,7 +1170,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     }
 
     /** Transposes back for left-to-right, applies margins and builds the result. */
-    LayoutResult finish(Map<String, EdgeRoute> routes) {
+    LayoutResult finish(Map<String, EdgeRoute> routes, double hiddenLeft) {
       Map<String, Box> nodes = new LinkedHashMap<>();
       Map<String, Box> clusters = new LinkedHashMap<>();
       for (int i = 0; i < nn; i++) {
@@ -1169,11 +1186,14 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       // offsets from margins
       double offX = Double.NEGATIVE_INFINITY;
       double offY = Double.NEGATIVE_INFINITY;
+      double boxLeft = Double.POSITIVE_INFINITY;
       for (Box b : nodes.values()) {
+        boxLeft = Math.min(boxLeft, b.x());
         offX = Math.max(offX, opts.nodeMargin(0) - b.x());
         offY = Math.max(offY, opts.nodeMargin(1) - b.y());
       }
       for (Box b : clusters.values()) {
+        boxLeft = Math.min(boxLeft, b.x());
         offX = Math.max(offX, opts.clusterMargin(0) - b.x());
         offY = Math.max(offY, opts.clusterMargin(1) - b.y());
       }
@@ -1195,6 +1215,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           offX = Math.max(offX, opts.nodeMargin(0) - b.x());
           offY = Math.max(offY, opts.nodeMargin(1) - b.y());
         }
+      }
+      double boxAndLabelOffset = Math.ceil(offX - 1e-9);
+      double pathLeft = hiddenLeft;
+      for (EdgeRoute r : edges.values()) {
+        pathLeft = Math.min(pathLeft, Geometry.xExtreme(r.path(), false, false));
         for (int k = 0; k < r.path().size(); k += 3) {
           offX = Math.max(offX, opts.nodeMargin(0) - r.path().get(k).x());
           offY = Math.max(offY, opts.nodeMargin(1) - r.path().get(k).y());
@@ -1210,9 +1235,18 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         offY = 0;
       }
       double dx = Math.ceil(offX - 1e-9);
+      double leftShift = 0;
+      if (pathLeft < boxLeft) {
+        double curveOffset = opts.nodeMargin(0) - pathLeft;
+        if (curveOffset > boxAndLabelOffset) {
+          dx = curveOffset;
+          leftShift = dx - boxAndLabelOffset;
+        }
+      }
       double dy = Math.ceil(offY - 1e-9);
       double maxX = 0;
       double maxY = 0;
+      double rightInk = 0;
       // the natural size the scale statement divides by (spec scale.md 10, decision 1364): a node counts with its
       // width and height rounded to whole numbers and a margin of 15, a cluster with 7, a label with 7 and a path with
       // 5 beyond its largest control point; the canvas above keeps its own margins
@@ -1222,6 +1256,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       for (Map.Entry<String, Box> en : nodes.entrySet()) {
         Box b = en.getValue().translate(dx, dy);
         fn.put(en.getKey(), b);
+        rightInk = Math.max(rightInk, b.right());
         maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
         natX = Math.max(natX, naturalBoxRight(b, false));
@@ -1231,6 +1266,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       for (Map.Entry<String, Box> en : clusters.entrySet()) {
         Box b = en.getValue().translate(dx, dy);
         fc.put(en.getKey(), b);
+        rightInk = Math.max(rightInk, b.right());
         maxX = Math.max(maxX, b.right() + opts.clusterMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.clusterMargin(3));
         natX = Math.max(natX, naturalBoxRight(b, true));
@@ -1240,7 +1276,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       for (Map.Entry<String, EdgeRoute> en : edges.entrySet()) {
         EdgeRoute r = translate(en.getValue(), dx, dy);
         fe.put(en.getKey(), r);
+        if (leftShift > 0) {
+          rightInk = Math.max(rightInk, Geometry.xExtreme(r.path(), false, true));
+        }
         for (Box b : labels(r)) {
+          rightInk = Math.max(rightInk, b.right());
           maxX = Math.max(maxX, b.right() + (noteLabels.contains(r.id()) ? 7 : opts.nodeMargin(2)));
           maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
           natX = Math.max(natX, b.right() + 7);
@@ -1261,6 +1301,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           natX = Math.max(natX, ink[k]);
           natY = Math.max(natY, ink[k + 1]);
         }
+      }
+      if (leftShift > 0) {
+        // Width-fit D1: use the margin measured on the left-to-right note detours.
+        natX = rightInk + Math.max(NATURAL_NODE_MARGIN - leftShift, NATURAL_PATH_MARGIN);
+        maxX = natX;
       }
       Map<String, Integer> ranks = new LinkedHashMap<>();
       for (int l = 0; l <= nc; l++) {
