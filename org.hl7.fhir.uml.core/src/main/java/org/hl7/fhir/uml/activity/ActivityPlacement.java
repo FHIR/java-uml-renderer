@@ -158,6 +158,8 @@ final class ActivityPlacement {
   private final double fl;
   private final double lhL;
   private final double ascL;
+  /** {@code skinparam Padding} (23.5). */
+  private final double pad;
   private final List<Prim> prims = new ArrayList<>();
   private final List<Runnable> edges = new ArrayList<>();
   private Axis xs;
@@ -173,6 +175,7 @@ final class ActivityPlacement {
     this.fl = lay.fontSizes()[1];
     this.lhL = lay.labelLineHeight();
     this.ascL = lay.labelAscent();
+    this.pad = lay.padding();
   }
 
   // ------------------------------------------------------------------------------------------------- entry
@@ -385,8 +388,9 @@ final class ActivityPlacement {
     if (raw == null || raw.isEmpty()) {
       return null;
     }
-    double baseline = hexTop + hexH / 2 - lines(raw) * lhL + ascL;
-    return labelSpan(raw, x, baseline, rightAligned, baseline - lhL + 11.5);
+    // a style Padding moves a tip label P further out and P up (23.5)
+    double baseline = hexTop + hexH / 2 - lines(raw) * lhL + ascL - pad;
+    return labelSpan(raw, x + (rightAligned ? -pad : pad), baseline, rightAligned, baseline - lhL + 11.5);
   }
 
   private Prim labelSpan(String raw, double x, double baseline, boolean rightAligned, double top) {
@@ -1012,7 +1016,8 @@ final class ActivityPlacement {
       d = Math.max(hx.w + 20, t.er + 20 + e.el);
       double mb = hx.h + 10 + Math.max(t.h, e.h);
       if (t.open && e.open) {
-        diamondTop = mb + 6;
+        // a style Padding puts the join 2P lower (23.5)
+        diamondTop = mb + 6 + 2 * pad;
         h = diamondTop + 24;
       } else if (t.open || e.open) {
         h = mb + 6;
@@ -1082,7 +1087,7 @@ final class ActivityPlacement {
    * label of n lines (20.5: 24.478 at 11 px; UC_eMed_01_01_plancheck: 26.05 at Arial 14).
    */
   private double downTop(ActivityLayout.Hex hx, String label) {
-    return hx.h + (label == null || label.isEmpty() ? 24 : 18 + lines(label) * lhL / 2);
+    return hx.h + (label == null || label.isEmpty() ? 24 : 18 + lines(label) * lhL / 2) + pad;
   }
 
   /** One branch straight down, the other missing or empty (20.5). */
@@ -1127,7 +1132,7 @@ final class ActivityPlacement {
       Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       tipLabel(tipLabel, ax + hh, top, hx.h, false);
       b.place(ax, top + top0);
       Node.EdgeStyle es = b.firstStyle();
@@ -1210,7 +1215,7 @@ final class ActivityPlacement {
       Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       tipLabel(sideLabel, ax + hh, top, hx.h, false);
       double rl = ax + hh + gap;
       // the ring is centred vertically on the hexagon (stop r 11 at top 1, end r 10 at top 2 beside a 24 hexagon)
@@ -1253,7 +1258,7 @@ final class ActivityPlacement {
       box.measure();
       double hh = hx.w / 2;
       top0 = downTop(hx, downLabel);
-      off = Math.max(tw(sideLabel) + box.w / 2, box.w);
+      off = Math.max(tw(sideLabel) + 2 * pad + box.w / 2, box.w);
       double bottom = top0 + b.h;
       h = b.open ? bottom + top0 - hx.h : bottom;
       exit = top0 + b.exit;
@@ -1282,7 +1287,7 @@ final class ActivityPlacement {
       Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       tipLabel(sideLabel, ax + hh, top, hx.h, false);
       double bl = ax + hh + off;
       double bt = top + (hx.h - box.own) / 2;

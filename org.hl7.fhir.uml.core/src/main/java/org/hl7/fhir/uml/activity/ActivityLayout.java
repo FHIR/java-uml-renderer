@@ -1223,12 +1223,12 @@ final class ActivityLayout {
   }
 
   /**
-   * {@code conditionEndStyle hline}, {@code shadowing}, the style {@code Padding} and a {@code conditionStyle} other
+   * {@code conditionEndStyle hline}, {@code shadowing} and a {@code conditionStyle} other
    * than {@code inside}: placements the model lacks.
    */
   boolean placementQuirks() {
     String cs = st.string("conditionstyle");
-    return hline || shadow || st.number("padding", 0) != 0 || cs != null && !cs.strip().equalsIgnoreCase("inside");
+    return hline || shadow || cs != null && !cs.strip().equalsIgnoreCase("inside");
   }
 
   /** The edges drawn so far (lines and arrowheads). */
@@ -1274,7 +1274,11 @@ final class ActivityLayout {
       return b;
     }
     FontSpec font = actionLook.font();
+    // DefaultTextAlignment center centres each line of an action in its box (spec 23.5)
     String ha = st.string("elementhorizontalalignment");
+    if (ha == null) {
+      ha = st.string("defaulttextalignment");
+    }
     Align align = ha == null ? Align.LEFT : switch (ha.strip().toLowerCase(Locale.ROOT)) {
       case "center" -> Align.CENTER;
       case "right" -> Align.RIGHT;
@@ -1557,10 +1561,24 @@ final class ActivityLayout {
 
     Hex(String cond, double minW) {
       this.text = cond == null || cond.isEmpty() ? new TextLayout(0, 0, List.of(), List.of(), List.of())
-          : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(hexLook.font(), Align.LEFT));
-      this.w = text.width() == 0 ? 24 : Math.max(text.width() + 24 + 2 * st.number("padding", 0), minW);
-      this.h = Math.max(24, text.height());
+          : TextBlockLayout.layout(CreoleParser.parseLabel(cond), m, LayoutOptions.of(hexLook.font(), centred()
+              ? Align.CENTER : Align.LEFT));
+      double pad = st.number("padding", 0);
+      this.w = text.width() == 0 ? 24 : Math.max(text.width() + 24 + 2 * pad, minW);
+      // a style Padding adds 2P to a multi-line hexagon (spec 23.5: center-padding 29.910)
+      this.h = Math.max(24, text.height() + (text.height() > 0 ? 2 * pad : 0));
     }
+  }
+
+  /** {@code skinparam DefaultTextAlignment center}: hexagon lines are centred on the axis (spec 23.5). */
+  private boolean centred() {
+    String a = st.string("defaulttextalignment");
+    return a != null && a.strip().equalsIgnoreCase("center");
+  }
+
+  /** {@code skinparam Padding} (spec 23.5; 0 by default). */
+  double padding() {
+    return st.number("padding", 0);
   }
 
   private final Map<Object, Hex> hexes = new IdentityHashMap<>();
