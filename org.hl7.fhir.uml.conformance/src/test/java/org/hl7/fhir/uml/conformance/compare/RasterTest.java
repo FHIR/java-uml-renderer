@@ -141,6 +141,47 @@ class RasterTest {
   }
 
   @Test
+  void theWorkerRastersAlikeWhateverTheDefaultLocaleOfItsJvm() throws Exception {
+    // decision 1422: a Turkish default locale moved ten corpus T3 scores (italic Arial labels) by up to 0.0005 while
+    // both SVGs stayed byte-identical. The worker pins its locale; a locale given before its own options, as
+    // JAVA_TOOL_OPTIONS is, must not change the raster.
+    Path path = tmp.resolve("italic.svg");
+    StringBuilder labels = new StringBuilder();
+    String[] families = {"Arial", "'Arial'", "sans-serif", "Helvetica"};
+    for (int i = 0; i < 16; i++) {
+      labels.append("<text x=\"4\" y=\"%d\" font-family=\"%s\" font-size=\"14\" font-style=\"%s\" font-weight=\"%s\">"
+          .formatted(18 + 18 * i, families[i % 4], i % 2 == 0 ? "italic" : "normal", i % 3 == 0 ? "700" : "400"))
+          .append("Interaction Information Item II ii 1-I</text>");
+    }
+    Files.writeString(path, """
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="310">
+        <rect width="320" height="310" fill="#ffffff"/>%s</svg>
+        """.formatted(labels));
+    var model = SvgExtractor.extract(path);
+    List<String> turkish = new ArrayList<>(RasterWorkers.javaCommand(RasterWorkers.class));
+    turkish.addAll(1, List.of("-Duser.language=tr", "-Duser.country=TR"));
+    BufferedImage plain;
+    BufferedImage localised;
+    try (var workers = new RasterWorkers(1)) {
+      plain = workers.measure(path, model, 1);
+    }
+    try (var workers = new RasterWorkers(1, Duration.ofSeconds(Raster.SECONDS_PER_IMAGE), turkish)) {
+      localised = workers.measure(path, model, 1);
+    }
+    assertEquals(plain.getWidth(), localised.getWidth());
+    assertEquals(plain.getHeight(), localised.getHeight());
+    int w = plain.getWidth();
+    int h = plain.getHeight();
+    int[] a = plain.getRGB(0, 0, w, h, null, 0, w);
+    int[] b = localised.getRGB(0, 0, w, h, null, 0, w);
+    int changed = 0;
+    for (int i = 0; i < a.length; i++) {
+      changed += a[i] == b[i] ? 0 : 1;
+    }
+    assertEquals(0, changed, "pixels changed by the worker JVM's default locale");
+  }
+
+  @Test
   void concurrentImagesQueueRatherThanRejectAtTheWorkerLimit() throws Exception {
     Path path = tmp.resolve("concurrent.svg");
     Files.writeString(path, """

@@ -42,7 +42,6 @@ public final class Scorecard {
 
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
-  private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.005");
   private static final List<Integer> ALL_TIERS = List.of(0, 1, 2, 3);
 
   public final String suite;
@@ -213,11 +212,27 @@ public final class Scorecard {
     m.put("tolerances", t);
     m.put("totals", totals());
     // Round down to keep scores on the original side of both thresholds after serialization.
-    int decimals = Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(t3Pass).scale());
+    int decimals = t3Decimals(t3Pass);
     Map<String, Object> storedCases = new LinkedHashMap<>();
     cases.forEach((key, record) -> storedCases.put(key, quantizeT3(record, decimals)));
     m.put("cases", storedCases);
     return m;
+  }
+
+  /** The decimal places a T3 score is stored with under a pass threshold: four, or more if the threshold has more. */
+  private static int t3Decimals(double threshold) {
+    return Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).scale());
+  }
+
+  /**
+   * The T3 near-miss band under a pass threshold (decision 1422): one unit in the last decimal place a score is
+   * stored with, 0.0001 at the corpus threshold of 0.90. Repeated corpus runs on the documented raster host
+   * reproduced every stored score exactly, so the band only absorbs a last-bit difference that moves a score across
+   * a stored decimal. Other hosts are compared with their own baselines. {@code t3_band} in
+   * {@code merge_scorecards.py}.
+   */
+  public static BigDecimal t3Band(double threshold) {
+    return BigDecimal.ONE.movePointLeft(t3Decimals(threshold));
   }
 
   private static Map<?, ?> quantizeT3(Map<?, ?> record, int decimals) {
@@ -255,7 +270,8 @@ public final class Scorecard {
   /**
    * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
    * in the baseline but absent from this run counts as a regression only when {@code complete} is true
-   * (the run covered the whole suite). Measured T3 passes allow small raster variation.
+   * (the run covered the whole suite). A measured T3 pass is kept by a score one stored decimal below the threshold
+   * or its stored score (decision 1422), reported as a retained near-miss by the merge.
    *
    * <p>T0 and T1 do not depend on the host and are always compared. T2 and T3 are compared only when the baseline
    * was recorded on the same host ({@link #sameHost}, decision 1397), T3 also only on a comparable raster host
@@ -392,7 +408,7 @@ public final class Scorecard {
         && score.doubleValue() <= 1) {
       anchor = score.doubleValue();
     }
-    double floor = BigDecimal.valueOf(anchor).subtract(T3_RATCHET_EPSILON).doubleValue();
+    double floor = BigDecimal.valueOf(anchor).subtract(t3Band(threshold)).doubleValue();
     if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
       return images.stream().allMatch(image -> measuredAtLeast((Map<?, ?>) image, floor));
     }

@@ -61,10 +61,17 @@ final class RasterWorkers implements AutoCloseable {
     watchdog.setRemoveOnCancelPolicy(true);
   }
 
+  /**
+   * The worker JVM's command. It pins the default locale to {@code en-US}, the documented raster host's (decision
+   * 1422): with a Turkish default locale Batik and AWT drew italic Arial labels differently, which moved ten corpus T3
+   * scores by up to 0.0005 with both SVGs byte-identical. Options on the command line override
+   * {@code JAVA_TOOL_OPTIONS}, so an inherited locale cannot reach the raster.
+   */
   static List<String> javaCommand(Class<?> main) {
     String cp = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
     return List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx256m",
-        "-Djava.awt.headless=true", "-cp", cp, main.getName());
+        "-Djava.awt.headless=true", "-Duser.language=en", "-Duser.country=US", "-Duser.variant=", "-Duser.script=",
+        "-cp", cp, main.getName());
   }
 
   static final class Timeout extends IOException {

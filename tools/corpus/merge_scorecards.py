@@ -38,9 +38,10 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
     position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
     image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet. A raw T3 pass
-    retains a baseline pass regardless of score drift. Below threshold the score may fall at most 0.005 below
-    its stored score and 0.005 below the pass threshold. A retained near-miss remains a raw failure. Approval
-    requires --retire-near-miss KEY for each such case or image (decisions 1403 and 1404).
+    retains a baseline pass regardless of score drift. Below threshold the score may fall at most one stored
+    decimal (0.0001 at the 0.90 threshold) below its stored score and the pass threshold. A retained near-miss
+    remains a raw failure. Approval requires --retire-near-miss KEY for each such case or image (decisions 1403,
+    1404 and 1422).
   * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
     The report shows both hosts and flags T3 drops without failing on them.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
@@ -99,14 +100,23 @@ TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conforman
 HOSTS = os.path.join(CORPUS, "baseline", "hosts")
 HOST_ID = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}$")
 TIERS = ("t0", "t1", "t2", "t3")
-T3_RATCHET_EPSILON = Decimal("0.005")
+T3_SCORE_DECIMALS = 4
+
+
+def t3_band(threshold):
+    """The T3 near-miss band under a pass threshold (decision 1422; Scorecard.t3Band in Java): one unit in the last
+    decimal place a score is stored with, four places or the threshold's own if it has more (0.0001 at 0.90). Repeated
+    corpus runs on the documented raster host reproduced every stored score exactly, so the band only absorbs a
+    last-bit difference that moves a score across a stored decimal. Other hosts use their own baselines."""
+    return Decimal(1).scaleb(-max(T3_SCORE_DECIMALS, -Decimal(str(threshold)).as_tuple().exponent))
 
 
 def t3_floor(baseline, threshold):
+    band = t3_band(threshold)
     score = baseline.get("t3Score")
     if type(score) in (int, float) and threshold <= score <= 1:
         threshold = score
-    return float(Decimal(str(threshold)) - T3_RATCHET_EPSILON)
+    return float(Decimal(str(threshold)) - band)
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.

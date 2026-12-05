@@ -41,6 +41,9 @@ recorded in the baseline by decision 1404.
 
 ## Drift band amendment
 
+**Amended by [1422](1422-t3-near-miss-band.md):** the 0.005 band was narrowed to one stored decimal
+(0.0001 at 0.90), and the raster worker now pins its default locale.
+
 The 0.0030 drift stayed above 0.90 and the raster normalisation resolved it
 in the observed case. Keep the 0.005 band because the Batik or AWT layout state
 that caused the switch remains unidentified and similar drift may affect other

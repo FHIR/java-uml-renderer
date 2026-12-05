@@ -386,10 +386,10 @@ class HostIdentityTest {
     scored(oracle("macosx-aarch64-000000000001"), 0.9).write(baseline, Tolerances.defaults());
     Scorecard near = scored(oracle("linux-amd64-00000000000a"), 0.8999);
     scored(oracle("linux-amd64-00000000000a"), 0.9).write(near.hostBaseline(baseline), Tolerances.defaults());
-    // within max(0.895, stored - 0.005) of the per-host baseline: retained (decisions 1403, 1404)
+    // one stored decimal below the per-host baseline's score: retained (decisions 1403, 1422)
     assertEquals(List.of(), near.regressions(baseline, false));
     assertEquals(List.of("a: dropped T3"),
-        scored(oracle("linux-amd64-00000000000a"), 0.8949).regressions(baseline, false));
+        scored(oracle("linux-amd64-00000000000a"), 0.8998).regressions(baseline, false));
     // a per-host baseline stored under another T3 pass threshold is refused, as the committed one is
     Path properties = tmp.resolve("tolerances.properties");
     Files.writeString(properties, "t3Pass=0.85\n");
@@ -401,7 +401,7 @@ class HostIdentityTest {
     // the same rules on the committed baseline's own host
     assertEquals(List.of(), scored(oracle("macosx-aarch64-000000000001"), 0.8999).regressions(baseline, false));
     assertEquals(List.of("a: dropped T3"),
-        scored(oracle("macosx-aarch64-000000000001"), 0.8949).regressions(baseline, false));
+        scored(oracle("macosx-aarch64-000000000001"), 0.8998).regressions(baseline, false));
   }
 
   @Test

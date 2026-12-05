@@ -119,13 +119,15 @@ Reading a T3 result:
   (decision 1398 records an example).
 - **T3 is host-specific.** Scores are only compared on the documented raster host (operating system and version,
   architecture, JDK, Batik version and installed fonts). A score on another machine is reported as not comparable.
-- On comparable hosts, a measured score below 0.90 retains a stored pass only if it reaches
-  `max(0.895, stored score − 0.005)`. For a legacy pass without a valid stored score, the floor is 0.895.
-  A retained near-miss remains a raw T3 failure. Approving it with the corpus merge requires
-  `--retire-near-miss KEY` for each reported case or image. See
+- On comparable hosts, a measured score below 0.90 retains a stored pass only if it reaches the stored score
+  minus 0.0001, one unit in the last decimal place a score is stored with. In practice only a pass stored at
+  exactly 0.9000 can be kept, at 0.8999; for a legacy pass without a valid stored score, the floor is 0.8999.
+  Repeated corpus runs on the documented host reproduce every stored score exactly, so the band absorbs only a
+  last-digit rounding difference. A retained near-miss remains a raw T3 failure. Approving it with the corpus
+  merge requires `--retire-near-miss KEY` for each reported case or image. See
   [decision 1403](../decisions/1403-t3-ratchet-semantics.md),
-  [decision 1404](../decisions/1404-t3-ratchet-parity-and-drift-band.md), and
-  [decision 1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md).
+  [decision 1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md) and
+  [decision 1422](../decisions/1422-t3-near-miss-band.md).
 
 ## Fonts
 
