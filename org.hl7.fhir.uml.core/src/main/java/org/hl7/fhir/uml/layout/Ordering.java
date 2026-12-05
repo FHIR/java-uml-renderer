@@ -26,7 +26,6 @@ package org.hl7.fhir.uml.layout;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -55,15 +54,15 @@ final class Ordering {
   }
 
   /**
-   * Initial order follows the depth-first walk on graph levels that use O3. The other levels start with real
-   * vertices in creation order and long edges beside their upper ends. Crossing reduction keeps an improved order.
+   * Initial order: real vertices by creation order (the item slot, graph-layout.md 16.5), a dummy just after the vertex
+   * above it, so a long edge starts beside its upper end. Crossing reduction then changes it only to improve.
    */
   private void initial() {
     int n = g.size();
     for (int l = 0; l < g.layerCount; l++) {
       unitOrder.add(new IntList());
     }
-    boolean depthFirst = g.depthFirstOrder;
+    boolean depthFirst = g.compositeLinks != null;
     double[] key = depthFirst ? depthFirstKeys() : new double[n];
     List<List<Integer>> byLayer = new ArrayList<>();
     for (int l = 0; l < g.layerCount; l++) {
@@ -113,7 +112,7 @@ final class Ordering {
     }
   }
 
-  /** O3: creation-order roots and target order within each source, with reversed parallel edges second. */
+  /** O1: creation-order roots, statement-order edges, with composite targets first. */
   private double[] depthFirstKeys() {
     double[] keys = new double[g.size()];
     Arrays.fill(keys, -1);
@@ -128,42 +127,14 @@ final class Ordering {
         }
         keys[v] = next++;
         int[] children = g.downs[v];
-        if (children.length < 2) {
-          if (children.length == 1) {
-            stack.push(children[0]);
-          }
-          continue;
-        }
-        List<Integer> ordered = new ArrayList<>(children.length);
-        for (int child : children) {
-          ordered.add(child);
-        }
-        ordered.sort(Comparator.<Integer>comparingInt(child -> {
-          Layers.Branch branch = g.branches.get(child);
-          return branch == null ? g.owner(child) : branch.target();
-        }).thenComparing(child -> {
-          Layers.Branch branch = g.branches.get(child);
-          return branch != null && branch.reversed();
-        }));
-        // In the state probes a composite precedes earlier long edges, while siblings keep creation order.
-        for (int j = 1; j < ordered.size(); j++) {
-          Layers.Branch branch = g.branches.get(ordered.get(j));
-          if (branch == null || !branch.composite()) {
-            continue;
-          }
-          int at = j;
-          while (at > 0) {
-            Layers.Branch previous = g.branches.get(ordered.get(at - 1));
-            if (previous == null || !previous.longEdge() || previous.composite()
-                || previous.target() == branch.target()) {
-              break;
+        // The stack reverses each list and consumes the composite targets first.
+        for (int pass = 0; pass < 2; pass++) {
+          for (int j = children.length - 1; j >= 0; j--) {
+            int child = children[j];
+            if (keys[child] < 0 && g.compositeLinks.get(child) == (pass == 1)) {
+              stack.push(child);
             }
-            at--;
           }
-          ordered.add(at, ordered.remove(j));
-        }
-        for (int j = ordered.size() - 1; j >= 0; j--) {
-          stack.push(ordered.get(j));
         }
       }
     }

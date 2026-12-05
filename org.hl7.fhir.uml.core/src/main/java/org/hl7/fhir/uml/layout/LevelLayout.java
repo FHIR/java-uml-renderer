@@ -327,9 +327,6 @@ final class LevelLayout {
     Map<PairKey, int[]> pairInsert = new java.util.HashMap<>();
     List<int[]> cons = new ArrayList<>(); // {tail, head, len incl. offsets, flat?1:0, weak?1:0}, in statement order
     List<PairKey> consKeys = new ArrayList<>();
-    IntList edgeOfConstraint = new IntList();
-    int[] constraintOfEdge = new int[edges.size()];
-    Arrays.fill(constraintOfEdge, -1);
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
       linked[le.u] = true;
@@ -407,7 +404,6 @@ final class LevelLayout {
       }
       cons.add(new int[] {tail, head, len + offT - offH, flat ? 1 : 0, weak ? 1 : 0, offT - offH});
       consKeys.add(key);
-      edgeOfConstraint.add(e);
     }
     // a pair is flat when it has a flat link that is not weak (or has no directed link): in the class family any flat
     // link decides, in description and state only a pair without a directed link is (R-D2)
@@ -447,7 +443,6 @@ final class LevelLayout {
       if (flat && ce[4] == 1) {
         continue; // a weak flat link loses against a directed one of the pair
       }
-      constraintOfEdge[edgeOfConstraint.get(k)] = dT.size();
       dT.add(ce[0]);
       dH.add(ce[1]);
       dL.add(ce[2]);
@@ -709,7 +704,9 @@ final class LevelLayout {
         cmax = Math.max(cmax, rank[c.get(k)] + span[c.get(k)] - 1);
       }
       Layers g = new Layers(2 * cmax + 1);
-      g.depthFirstOrder = depthFirstOrder;
+      if (depthFirstOrder) {
+        g.compositeLinks = new java.util.BitSet();
+      }
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         vertexOfItem[i] = g.add(2 * rank[i], i, leftExt(i), rightExt(i));
@@ -807,11 +804,9 @@ final class LevelLayout {
           if (layer == labelLayer) {
             labelVertex[e] = v;
           }
-          if (depthFirstOrder && d == 1) {
-            int constraint = constraintOfEdge[e];
-            boolean reversed = constraint >= 0 && rk.reversed[constraint];
-            boolean composite = compositeState != null && compositeState[lower];
-            g.branches.put(v, new Layers.Branch(lower, reversed, composite, edgeSpan > 1));
+          if (depthFirstOrder && d == 1 && (isCluster[lower]
+              || (compositeState != null && compositeState[lower]))) {
+            g.compositeLinks.set(v);
           }
           if (layer % 2 == 0) {
             double slot = layer == labelLayer ? Math.round(le.labelH + p.labelGapExtra) : 1;
