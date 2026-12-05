@@ -31,7 +31,12 @@ import java.util.function.Supplier;
  * The monotonic clock the class and object diagram deadlines read (decision 1406): {@link System#nanoTime()}, or,
  * inside {@link #with}, a clock the caller supplies for the current thread. A supplied clock must be on the
  * {@code System.nanoTime()} scale and never go back (a test adds a controlled offset to it, so expiry does not depend on
- * how fast the machine is). The clock is thread-confined, like the other drawing contexts.
+ * how fast the machine is). The clock is thread-confined, like the other drawing contexts: a clock set by
+ * {@link #with} is seen only by the thread that set it, and only until {@code with} returns or throws.
+ *
+ * @apiNote Internal: not part of the supported API, which is the package {@code org.hl7.fhir.uml} (decision 1411). It
+ *     is public only because the renderer and the class and object parsers, in other packages, read it; {@link #with}
+ *     is a test seam and may change or go without notice.
  */
 public final class LayoutClock {
 
