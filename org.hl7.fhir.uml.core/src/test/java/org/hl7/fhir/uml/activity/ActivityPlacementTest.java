@@ -103,6 +103,8 @@ class ActivityPlacementTest {
     // spec 22.4: repeat with an action or a diamond first, with or without a condition or a body
     assertNull(gap("start\nrepeat :A;\n:B;\nrepeat while (C?) is (y) not (n)\nstop"));
     assertNull(gap("start\nrepeat\nrepeat while\nstop"));
+    // spec 22.8: the deprecation banner of a colour prefix is page furniture, not a row of the model
+    assertNull(gap("start\n#pink:A;\nstop"));
   }
 
   @Test

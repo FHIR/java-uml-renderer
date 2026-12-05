@@ -180,9 +180,6 @@ final class ActivityPlacement {
     if (!d.legacy().isEmpty()) {
       throw new Unsupported("legacy syntax");
     }
-    if (!d.banner().isEmpty()) {
-      throw new Unsupported("banner");
-    }
     if (lay.placementQuirks()) {
       throw new Unsupported("hline, shadowing or padding");
     }
