@@ -44,7 +44,7 @@ import org.hl7.fhir.uml.style.Color;
  * of unbounded length), shape, segment and nesting counts are bounded, and a sprite over a bound is an error, not a
  * truncated drawing. The bounds come from the {@link SpriteSet.Budget} of the diagram.
  */
-final class SpriteSvg {
+final class SpriteMarkupReader {
 
   /** The parse outcome: a sprite, or the reason there is none. */
   record Result(Sprite sprite, String error) {}
@@ -68,7 +68,7 @@ final class SpriteSvg {
   /** How many tags are read between two looks at the clock. */
   private static final int CLOCK_EVERY = 256;
 
-  private SpriteSvg() {}
+  private SpriteMarkupReader() {}
 
   /** An affine transform: x' = a x + c y + e, y' = b x + d y + f. */
   private record Mat(double a, double b, double c, double d, double e, double f) {
@@ -464,7 +464,7 @@ final class SpriteSvg {
   private static Sprite.Shape shape(String tag, Attrs attrs, State st, int[] segCount, SpriteSet.Budget budget) {
     int room = Math.max(0, Math.min(MAX_SEGMENTS, budget.remaining()) - segCount[0]);
     Mat m = st.m();
-    List<SvgPath.Seg> segs;
+    List<PathSegments.Seg> segs;
     boolean circle = false;
     double cx = 0;
     double cy = 0;
@@ -475,7 +475,7 @@ final class SpriteSvg {
         if (d == null) {
           return null;
         }
-        List<SvgPath.Seg> raw = SvgPath.parse(d, room);
+        List<PathSegments.Seg> raw = PathSegments.parse(d, room);
         if (raw.size() > room) {
           segCount[0] = -1;
           return null;
@@ -532,22 +532,22 @@ final class SpriteSvg {
   }
 
   /** An ellipse as four arcs from its left point: top, right, bottom, left (spec/sprites.md 3.1). */
-  private static List<SvgPath.Seg> ellipse(double cx, double cy, double rx, double ry) {
-    List<SvgPath.Seg> out = new ArrayList<>();
-    out.add(new SvgPath.Seg('M', new double[] {cx - rx, cy}));
-    out.add(new SvgPath.Seg('A', new double[] {rx, ry, 0, 0, 1, cx, cy - ry}));
-    out.add(new SvgPath.Seg('A', new double[] {rx, ry, 0, 0, 1, cx + rx, cy}));
-    out.add(new SvgPath.Seg('A', new double[] {rx, ry, 0, 0, 1, cx, cy + ry}));
-    out.add(new SvgPath.Seg('A', new double[] {rx, ry, 0, 0, 1, cx - rx, cy}));
+  private static List<PathSegments.Seg> ellipse(double cx, double cy, double rx, double ry) {
+    List<PathSegments.Seg> out = new ArrayList<>();
+    out.add(new PathSegments.Seg('M', new double[] {cx - rx, cy}));
+    out.add(new PathSegments.Seg('A', new double[] {rx, ry, 0, 0, 1, cx, cy - ry}));
+    out.add(new PathSegments.Seg('A', new double[] {rx, ry, 0, 0, 1, cx + rx, cy}));
+    out.add(new PathSegments.Seg('A', new double[] {rx, ry, 0, 0, 1, cx, cy + ry}));
+    out.add(new PathSegments.Seg('A', new double[] {rx, ry, 0, 0, 1, cx - rx, cy}));
     return out;
   }
 
-  private static List<SvgPath.Seg> transformed(List<SvgPath.Seg> in, Mat m) {
+  private static List<PathSegments.Seg> transformed(List<PathSegments.Seg> in, Mat m) {
     if (m.equals(Mat.ID)) {
       return in;
     }
-    List<SvgPath.Seg> out = new ArrayList<>(in.size());
-    for (SvgPath.Seg g : in) {
+    List<PathSegments.Seg> out = new ArrayList<>(in.size());
+    for (PathSegments.Seg g : in) {
       double[] a = g.a();
       double[] b = new double[a.length];
       if (g.op() == 'A') {
@@ -564,13 +564,13 @@ final class SpriteSvg {
           b[i + 1] = m.y(a[i], a[i + 1]);
         }
       }
-      out.add(new SvgPath.Seg(g.op(), b));
+      out.add(new PathSegments.Seg(g.op(), b));
     }
     return out;
   }
 
-  private static boolean finite(List<SvgPath.Seg> segs) {
-    for (SvgPath.Seg g : segs) {
+  private static boolean finite(List<PathSegments.Seg> segs) {
+    for (PathSegments.Seg g : segs) {
       for (double v : g.a()) {
         if (Double.isNaN(v) || Math.abs(v) > LIMIT) {
           return false;

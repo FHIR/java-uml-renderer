@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * second control point, and a quadratic ({@code Q}, {@code T}) is written as a cubic with both control points at the
  * quadratic's one (spec/sprites.md 3.2). Parsing stops quietly at the first malformed operand.
  */
-final class SvgPath {
+final class PathSegments {
 
   /** A number; possessive so that a failing context never re-scans a long digit run. */
   private static final Pattern NUM = Pattern.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
@@ -43,7 +43,7 @@ final class SvgPath {
   /** One absolute segment: {@code M}, {@code L}, {@code C} or {@code A}, with its operands. */
   record Seg(char op, double[] a) {}
 
-  private SvgPath() {}
+  private PathSegments() {}
 
   /** The segments of {@code d}. */
   static List<Seg> parse(String d) {

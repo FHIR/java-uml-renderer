@@ -74,7 +74,7 @@ public final class OpenIconic {
     }
   }
 
-  private static final Map<String, List<SvgPath.Seg>> PARSED = new java.util.concurrent.ConcurrentHashMap<>();
+  private static final Map<String, List<PathSegments.Seg>> PARSED = new java.util.concurrent.ConcurrentHashMap<>();
 
   private OpenIconic() {}
 
@@ -118,12 +118,12 @@ public final class OpenIconic {
    * Numbers are rounded to three decimals by the writer.
    */
   public static PathData path(String name, double s, double ox, double oy) {
-    List<SvgPath.Seg> segs = segments(name);
+    List<PathSegments.Seg> segs = segments(name);
     if (segs == null) {
       return null;
     }
     PathData out = new PathData();
-    for (SvgPath.Seg g : segs) {
+    for (PathSegments.Seg g : segs) {
       double[] a = g.a();
       switch (g.op()) {
         case 'M' -> out.moveTo(ox + a[0] * s, oy + a[1] * s);
@@ -137,11 +137,11 @@ public final class OpenIconic {
     return out;
   }
 
-  private static List<SvgPath.Seg> segments(String name) {
+  private static List<PathSegments.Seg> segments(String name) {
     String d = Holder.DATA.get(name);
     if (d == null) {
       return null;
     }
-    return PARSED.computeIfAbsent(name, k -> SvgPath.parse(d));
+    return PARSED.computeIfAbsent(name, k -> PathSegments.parse(d));
   }
 }

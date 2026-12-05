@@ -87,7 +87,7 @@ final class SpriteLibrary {
     if (svg == null) {
       return null;
     }
-    return CACHE.computeIfAbsent(name, k -> SpriteSvg.parse(k, svg, SpriteSet.Budget.trusted()).sprite());
+    return CACHE.computeIfAbsent(name, k -> SpriteMarkupReader.parse(k, svg, SpriteSet.Budget.trusted()).sprite());
   }
 
   /** Whether the library has {@code archimate/<name>} (an ArchiMate element shows its icon, not the stereotype). */

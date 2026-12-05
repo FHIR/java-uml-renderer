@@ -332,7 +332,7 @@ public final class SpriteSet {
           break;
         }
         i = j;
-        SpriteSvg.Result r = SpriteSvg.parse(name, svg.toString(), budget);
+        SpriteMarkupReader.Result r = SpriteMarkupReader.parse(name, svg.toString(), budget);
         if (r.sprite() == null) {
           issues.add(sl.report(Issue.Severity.ERROR, file, r.error()));
         } else {
