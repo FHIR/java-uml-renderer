@@ -1286,3 +1286,13 @@ The crossing tie-break within a rank (O), notes in clusters (`ansforge/prescript
 - **Reversed constraints and member offsets.** A constraint `tail -> head` of length `base + offset` (the offset being the member rank of the tail minus that of the head, 20.2)
   that the cycle-breaking search reverses keeps the members' distance: `head -> tail` of `base - offset`.
 - **Legacy activity (20.2).** A self arrow is no rank constraint; the rank model and the grid placement run inside the render's layout budget.
+
+## 22. Width-fit rank and extent rules
+
+The observations and probe measurements are in [width-fit.md](width-fit.md). [Decision 1384](../decisions/1384-width-fit-rules-implementation.md)
+records the implementation and the corpus results. G1 applies to the state, class and description renderers.
+State diagrams also use the L1 midpoint rank and the O1 initial depth-first order at the top level.
+The class and description midpoint trial is recorded with its two T2 regressions. D1 measures the
+leftmost point on the routed cubic and includes a hidden detour in left-to-right state diagrams with notes.
+The width after translation uses the measured state-note margin rule. The description margin and
+nested-frame ranking remain open.

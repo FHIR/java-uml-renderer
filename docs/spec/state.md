@@ -65,13 +65,11 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
 - Vertical rank gap (bottom edge of one box to the top of the next in a top-to-bottom chain): plain boxes 36
   (STA-03/l-chain: A bottom 62, B top 98, C top 184, B bottom 148). Start disc bottom to next box top: 40
   (STA-02/a: 32 to 72). Box bottom to end ring top: 36 (122 to 158; ring centre 169, r=11).
-- Each transition label adds to the gap: one 13 px label line adds 19 (STA-02/d: 59 and 55 where the plain
-  gaps are 40 and 36); two labelled parallel links in opposite directions give a gap of 55 (STA-03/a). Wider
-  fits per label size are not measured beyond this.
-- Horizontal gap between boxes on one rank: 18 (STA-08/b: boxes at 6 and 74). In left to right a one-line
-  label widens it (STA-03/i-ltr: A right 56, B left 111 with a 15.7 wide label: gap 55). The label formula
-  is not fitted.
-- Left to right: the same numbers rotated: rank gap 36 horizontal plus label growth.
+- A labelled rank grid uses `2 * ceil(ranksep / 2) + m` for a gap, with `m` the largest label slot there
+  or 1 for a gap without a label. See [width-fit G1](width-fit.md#3-g1-rank-gaps-in-a-labelled-diagram) for the
+  measured gaps, including notes on links. A separately laid-out composite uses the labels in its own grid.
+- The cross-axis gap between ordinary boxes on a rank defaults to 18 (STA-08/b: boxes at 6 and 74).
+  In left to right the rank gap runs horizontally and follows G1.
 - Centring: single elements are centred on the rank axis; children of a rank are laid out left to right in
   declaration order with 18 between boxes (STA-02/b-two-starts, STA-03/m-fan).
 
@@ -134,7 +132,9 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
   `#F1F1F1`, stroke `#181818` 0.5. No text.
 - Fork and join (`<<fork>>`, `<<join>>`): a `rect` 80 by 8 in top-to-bottom, 8 by 80 in left-to-right, fill
   `#555`, stroke none, with no `g` wrapper (STA-05/b, c). Sets of links to one bar fan across the bar width.
-  Colour via `#colour` on the state sets the fill (STA-05/l).
+  Left to right the bar is drawn at the left of a 16-unit slot and centred across its fan. Top to bottom
+  the bar is drawn at the top of a 24-unit slot. Colour via `#colour` on the state sets the fill (STA-05/l).
+  See [width-fit F1](width-fit.md#4-f1-fork-and-join-bars-left-to-right).
 - Labels on links leaving a choice are placed beside each link, left or right depending on the side
   (STA-05/h-choice-labels: `yes` at x=55, `no` at x=85 around the diamond centre 65; the two links leave
   the diamond as curves bending outward).
@@ -200,11 +200,20 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
 
 - A link to a composite ends on its outline (clipped at the rect), with the head touching the border. The
   composite then takes part in ranking as one box (STA-04/q: two composites linked vertically).
+- A transition label takes the middle of the doubled rank span. A separately laid-out composite counts as one rank.
+  A label on that rank uses the middle of the composite slot. See [width-fit L1](width-fit.md#6-l1-the-rank-of-a-label-node).
 
 ### 6.3 Layout inside
 
 - Children are ranked as a separate graph inside the cluster; the cluster is as wide as that layout plus the
   margins. A transition from outside to a child crosses the border (STA-04/f).
+- Reverse the creation order of members in a ranked composite, then apply flat-link adjacency. Unlinked children
+  inside a separately laid-out body keep their declaration order. A common external start can align its sibling targets
+  on one rank, centred over the following nested composite (STA-09/g–j).
+- In a single-region composite, a top-to-bottom self-loop label starts 20 units after the rounded state slot
+  and the frame leaves 17 to the right of that label (STA-09/m).
+- Initial top-level order follows a depth-first walk with creation-order roots, statement-order edges and
+  priority for composite targets. Crossing reduction follows that initial order (STA-09/a–f).
 
 ### 6.4 Dotted names in transitions
 

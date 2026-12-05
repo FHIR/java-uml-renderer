@@ -334,6 +334,10 @@ CLS-13 (hints), CLS-14 (hidden), CLS-15 (arrow length), CLS-22 (`together`) and 
 specified in graph-layout.md (LAY-03, LAY-04, LAY-02, LAY-13, LAY-11). CLS-25 (`linetype`) has **no effect**
 (graph-layout.md 11.3; CLS-25 a to f are identical).
 
+Class diagrams use [width-fit G1](width-fit.md#3-g1-rank-gaps-in-a-labelled-diagram) for labelled rank gaps.
+The exact midpoint label trial exposed a T2 regression, and the ranks of nested frames reached by mixed
+up and down links remain open. See CLS-30 and [decision 1384](../decisions/1384-width-fit-rules-implementation.md).
+
 ## 13. Package sizes (CLS-19)
 
 Measured outer boxes for a package holding one `class A` (box 36 x 48): default folder 68 x 107 (6 + padding, tab 22.5),
