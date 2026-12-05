@@ -610,4 +610,102 @@ class ClassParserTest {
     ClassDiagram d = ok("package P {", "class \"Long name\" as L", "}", "Y --> L");
     assertEquals("P.L", d.relations().get(0).right());
   }
+
+  /** When the first match of a tail is replaced by its package, the next one in declaration order takes the tail. */
+  @Test
+  void theNextMatchTakesOverWhenTheFirstIsReplacedByItsPackage() {
+    ClassDiagram d = ok("package r {", "class Q", "}", "class s.Q", "class t.Q", "package r {", "package Q {", "}", "}",
+        "Y --> Q");
+    assertTrue(d.entities().stream().noneMatch(x -> x.id().equals("r.Q")));
+    assertEquals("s.Q", d.relations().get(0).right());
+  }
+
+  // -------------------------------------------------------------------------------- decision 1400: linear index memory
+
+  /** Bytes this thread has allocated so far, or -1 where the JVM cannot tell. */
+  static long allocated() {
+    java.lang.management.ThreadMXBean b = java.lang.management.ManagementFactory.getThreadMXBean();
+    if (b instanceof com.sun.management.ThreadMXBean sb && sb.isThreadAllocatedMemorySupported()
+        && sb.isThreadAllocatedMemoryEnabled()) {
+      return sb.getThreadAllocatedBytes(Thread.currentThread().getId());
+    }
+    return -1;
+  }
+
+  /** {@code x.x.x...x.y} of at least {@code chars} characters: one dot in every two. */
+  static String dotted(int chars) {
+    StringBuilder b = new StringBuilder(chars + 2);
+    while (b.length() < chars) {
+      b.append("x.");
+    }
+    return b.append('y').toString();
+  }
+
+  /**
+   * One literal id of 400,000 characters and 200,000 dots (a quoted name under {@code set separator none}, which the
+   * nesting limit does not see). The 1394 index copied every tail of it, tens of GB for this one line (3.9 GB and out of
+   * memory at 200,000 characters); the segment trie refers to the id's own text: about 30 MB allocated by the whole parse.
+   */
+  @Test
+  void oneIdOfManyDotsIsIndexedInLinearMemory() {
+    String id = dotted(400_000);
+    List<String> ls = List.of("set separator none", "class \"" + id + "\"", "Y --> x.y", "Z --> q.y");
+    long a0 = allocated();
+    long t0 = System.nanoTime();
+    ClassParseResult r = runWith(Limits.defaults().withMaxSourceChars(8 << 20), ls);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    // the tail x.y is the long id's; q.y is a tail it does not have, so a new class
+    assertEquals(id, r.diagram().orElseThrow().relations().get(0).right());
+    assertEquals("q.y", r.diagram().orElseThrow().relations().get(1).right());
+    assertTrue(ms < 10_000, "took " + ms + " ms");
+    assertTrue(mb < 400, "allocated " + mb + " MB");
+  }
+
+  /**
+   * 50 ids sharing one tail of 20,000 characters: each id walks the shared path of the trie once, segment by segment
+   * (4.9 GB allocated by the 1394 index, which copied every tail of every id; about 100 MB now, the parse included).
+   */
+  @Test
+  void idsSharingALongTailAreIndexedInLinearMemory() {
+    String tail = dotted(20_000);
+    List<String> ls = new ArrayList<>();
+    ls.add("set separator none");
+    for (int i = 0; i < 50; i++) {
+      ls.add("class \"A" + i + "." + tail + "\"");
+    }
+    ls.add("Y --> " + tail);
+    long a0 = allocated();
+    long t0 = System.nanoTime();
+    ClassParseResult r = runWith(Limits.defaults().withMaxSourceChars(8 << 20), ls);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    assertEquals("A0." + tail, r.diagram().orElseThrow().relations().get(0).right());
+    assertTrue(ms < 10_000, "took " + ms + " ms");
+    assertTrue(mb < 1_000, "allocated " + mb + " MB");
+  }
+
+  /**
+   * 50,000 ids with the same last segment, then 50,000 references that end with it and match none: each miss is found
+   * at the second segment of the trie, not by a look at every id that ends with {@code .C}.
+   */
+  @Test
+  void manyIdsWithOneLastSegmentAndManyMissesAreLinear() {
+    List<String> ls = new ArrayList<>();
+    ls.add("set separator none");
+    for (int i = 0; i < 50_000; i++) {
+      ls.add("class \"P" + i + ".C\"");
+    }
+    for (int i = 0; i < 50_000; i++) {
+      ls.add("A --> Q" + i + ".C");
+    }
+    long t0 = System.nanoTime();
+    ClassParseResult r = runWith(Limits.defaults().withMaxElements(1_000_000).withMaxSourceChars(8 << 20), ls);
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    assertEquals(100_001, r.diagram().orElseThrow().entities().size());
+    assertTrue(ms < 5_000, "took " + ms + " ms");
+  }
 }

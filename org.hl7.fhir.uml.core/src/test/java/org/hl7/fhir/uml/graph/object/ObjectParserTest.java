@@ -249,6 +249,7 @@ class ObjectParserTest {
     RenderResult t = r.render(RenderRequest.of("@startuml\n!theme plain\nobject o\n@enduml\n").sourceName("t.puml"));
     assertTrue(t.images().get(0).svg().contains("stroke:#000;stroke-width:1;"), t.images().get(0).svg());
   }
+
   // ------------------------------------------------------------------------------------------- decision 1394: lookups
 
   /**
@@ -280,5 +281,70 @@ class ObjectParserTest {
     ObjectDiagram d = ok("object a.X", "object b.X", "object c.b.X", "Y --> X", "Z --> b.X");
     assertEquals("a.X", d.relations().get(0).relation().right());
     assertEquals("b.X", d.relations().get(1).relation().right());
+  }
+
+  // -------------------------------------------------------------------------------- decision 1400: linear index memory
+
+  /** Bytes this thread has allocated so far, or -1 where the JVM cannot tell. */
+  private static long allocated() {
+    java.lang.management.ThreadMXBean b = java.lang.management.ManagementFactory.getThreadMXBean();
+    if (b instanceof com.sun.management.ThreadMXBean sb && sb.isThreadAllocatedMemorySupported()
+        && sb.isThreadAllocatedMemoryEnabled()) {
+      return sb.getThreadAllocatedBytes(Thread.currentThread().getId());
+    }
+    return -1;
+  }
+
+  private static ObjectParseResult parseAll(List<String> lines) {
+    List<SourceLine> ls = new ArrayList<>();
+    for (String l : lines) {
+      ls.add(new SourceLine(l, "d.puml", ls.size() + 1));
+    }
+    return ObjectParser.parse(ls, "d.puml", Map.of(), Limits.defaults().withMaxSourceChars(8 << 20));
+  }
+
+  /** {@code x.x.x...x.y} of at least {@code chars} characters: one dot in every two. */
+  private static String dotted(int chars) {
+    StringBuilder b = new StringBuilder(chars + 2);
+    while (b.length() < chars) {
+      b.append("x.");
+    }
+    return b.append('y').toString();
+  }
+
+  /**
+   * One literal object id of 400,000 characters and 200,000 dots: the 1394 index copied every tail of it (3.9 GB and out
+   * of memory at 200,000 characters); the segment trie refers to the id's own text.
+   */
+  @Test
+  void oneIdOfManyDotsIsIndexedInLinearMemory() {
+    String id = dotted(400_000);
+    long a0 = allocated();
+    long t0 = System.nanoTime();
+    ObjectParseResult r = parseAll(List.of("set separator none", "object \"" + id + "\"", "Y --> x.y"));
+    long ms = (System.nanoTime() - t0) / 1_000_000;
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ObjectParseResult.Outcome.OBJECT, r.outcome(), r.issues().toString());
+    assertEquals(id, r.diagram().orElseThrow().relations().get(0).relation().right());
+    assertTrue(ms < 10_000, "took " + ms + " ms");
+    assertTrue(mb < 400, "allocated " + mb + " MB");
+  }
+
+  /** 50 object ids sharing one tail of 20,000 characters: linear in the length of the ids. */
+  @Test
+  void idsSharingALongTailAreIndexedInLinearMemory() {
+    String tail = dotted(20_000);
+    List<String> ls = new ArrayList<>();
+    ls.add("set separator none");
+    for (int i = 0; i < 50; i++) {
+      ls.add("object \"A" + i + "." + tail + "\"");
+    }
+    ls.add("Y --> " + tail);
+    long a0 = allocated();
+    ObjectParseResult r = parseAll(ls);
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ObjectParseResult.Outcome.OBJECT, r.outcome(), r.issues().toString());
+    assertEquals("A0." + tail, r.diagram().orElseThrow().relations().get(0).relation().right());
+    assertTrue(mb < 1_000, "allocated " + mb + " MB");
   }
 }
