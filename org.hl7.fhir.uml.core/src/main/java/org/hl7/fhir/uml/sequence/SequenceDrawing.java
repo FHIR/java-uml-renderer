@@ -676,8 +676,9 @@ final class SequenceDrawing {
     }
     Markers mk = mk("message", m.sourceLine);
     if (m.idFrom != null || m.idTo != null) {
-      // a numbered incoming or outgoing message names its one participant at both ends
-      boolean bare = m.item != null && (m.item.toEnd() == End.UNSPECIFIED || m.item.fromEnd() == End.UNSPECIFIED);
+      // An unspecified endpoint or a numbered border arrow names its one participant at both ends.
+      boolean bare = m.item != null && (m.item.toEnd() == End.UNSPECIFIED || m.item.fromEnd() == End.UNSPECIFIED
+          || m.item.fromEnd() == End.INCOMING || m.item.toEnd() == End.INCOMING);
       boolean both = (m.number != null || p.responseBelow || bare) && (m.idFrom == null || m.idTo == null);
       mk.ends(both && m.idFrom == null ? m.idTo : m.idFrom, both && m.idTo == null ? m.idFrom : m.idTo);
     }

@@ -92,7 +92,7 @@ final class MessageSyntax {
       left = new Endpoint(End.LEFT_BORDER, null, false);
       p = 1;
     } else if (c == '?' && n > 1 && (s.charAt(1) == '-' || s.charAt(1) == '<')) {
-      left = new Endpoint(End.UNSPECIFIED, null, false);
+      left = new Endpoint(End.INCOMING, null, false);
       p = 1;
     } else if (isNameChar(c)) {
       int q = nameEnd(s, 0);

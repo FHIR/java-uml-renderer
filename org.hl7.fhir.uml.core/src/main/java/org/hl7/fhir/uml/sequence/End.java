@@ -31,6 +31,8 @@ public enum End {
   LEFT_BORDER,
   /** The right border of the diagram: {@code ->]}. */
   RIGHT_BORDER,
+  /** An incoming arrow whose starting point has no participant: {@code ?-> A}. */
+  INCOMING,
   /** Nothing named: {@code A ->} and {@code A ->?} (a short stub). */
   UNSPECIFIED
 }

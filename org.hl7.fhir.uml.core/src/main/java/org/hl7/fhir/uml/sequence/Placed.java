@@ -139,6 +139,8 @@ final class Placed {
     double labelX;
     double selfNeed;
     boolean incoming;
+    /** Previous target for a chain of parallel incoming arrows. */
+    int incomingFrom = -1;
     boolean outgoing;
     boolean ltr;
     double lx;

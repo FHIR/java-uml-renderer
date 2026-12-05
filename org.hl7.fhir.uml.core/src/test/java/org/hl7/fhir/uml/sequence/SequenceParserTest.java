@@ -61,6 +61,14 @@ class SequenceParserTest {
   }
 
   @Test
+  void anIncomingQuestionMarkHasItsOwnEndpoint() {
+    SequenceDiagram d = ok("?-> A : incoming", "[-> A : border", "A -> : outgoing");
+    assertEquals(End.INCOMING, msg(d, 0).fromEnd());
+    assertEquals(End.LEFT_BORDER, msg(d, 1).fromEnd());
+    assertEquals(End.UNSPECIFIED, msg(d, 2).toEnd());
+  }
+
+  @Test
   void participantsKeepDeclarationAndImplicitOrderAndOrderKeyword() {
     SequenceDiagram d = ok("participant \"Long Name\" as L <<svc>> order 5 #lightgreen", "actor A", "B -> A : x",
         "participant C order -1");

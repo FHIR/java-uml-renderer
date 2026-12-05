@@ -843,6 +843,10 @@ final class SequenceLayout {
     }
     boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
         && !pm.below && !below && rowOpen;
+    if (parallel && pm.item.fromEnd() == End.INCOMING && lastMessage.item.fromEnd() == End.INCOMING
+        && lastMessage.toIndex >= 0 && lastMessage.toIndex < b) {
+      pm.incomingFrom = lastMessage.toIndex;
+    }
     double rowStart = cur;
     if (!parallel && lastMessage != null && lastMessage.createdTarget) {
       Placed.Head created = out.heads.get(lastMessage.toIndex);
@@ -1141,6 +1145,13 @@ final class SequenceLayout {
         constraints.add(new Constraint(a, a + 1, need));
       }
       pm.selfNeed = need;
+    } else if (a < 0 && b >= 0 && pm.item.fromEnd() == End.INCOMING) {
+      double need = incomingDistance(w);
+      if (pm.incomingFrom >= 0) {
+        constraints.add(new Constraint(pm.incomingFrom, b, need));
+      } else {
+        minX[b] = Math.max(minX[b], MARGIN + need);
+      }
     } else if (a < 0 && b >= 0 && pm.item.fromEnd() == End.LEFT_BORDER) {
       // incoming: A at >= 10 + w + 24
       minX[b] = Math.max(minX[b], MARGIN + w + 24);
@@ -1154,6 +1165,10 @@ final class SequenceLayout {
     } else if (a < 0 && b >= 0) {
       pm.stub = true;
     }
+  }
+
+  private double incomingDistance(double width) {
+    return width + 24 + 2 * pad;
   }
 
   // ---- numbering
@@ -3271,7 +3286,7 @@ final class SequenceLayout {
     } else if (a < 0 && b >= 0) {
       ltr = m.item.fromEnd() != End.RIGHT_BORDER;
     } else {
-      ltr = m.item.toEnd() != End.LEFT_BORDER;
+      ltr = m.item.toEnd() != End.LEFT_BORDER && m.item.toEnd() != End.INCOMING;
     }
     // map from/to tips to page left/right
     Tip pageLeft = ltr ? tl : tr;
@@ -3286,6 +3301,8 @@ final class SequenceLayout {
     double rx;
     if (leftIdx >= 0) {
       lx = out.heads.get(leftIdx).x;
+    } else if (m.item.fromEnd() == End.INCOMING && rightIdx >= 0) {
+      lx = m.incomingFrom >= 0 ? out.heads.get(m.incomingFrom).x : xb - incomingDistance(w);
     } else {
       lx = MARGIN;
     }
