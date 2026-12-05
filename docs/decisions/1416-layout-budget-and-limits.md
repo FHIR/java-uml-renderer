@@ -174,3 +174,78 @@ orchestrator runs it at integration).
   the description, state, legacy activity, activity and sequence parsers and renderers.
 - AGENTS.md test counts grow by 15 in `core` (1169 without the corpus).
 - The CLI package can expose `Limits.maxIdChars` alongside the other limits (owner item 8).
+
+## Review fixes
+
+The review of the sections above found one blocker, three important findings and a nit. Each is fixed below.
+
+1. **Blocker: multi-line statements did not poll.** The parsers checked the deadline once per statement, so a reader of
+   continuation lines, blocks, bodies or notes ran to its end past the deadline. Examples: an activity action of many
+   lines, `ref over` and `skinparam` blocks in sequence diagrams, `legend`/`skinparam`/`style`/`sprite` blocks, bracket
+   bodies and notes in description diagrams, and `SharedStatements` and `NoteReader` blocks in state, legacy activity
+   and object diagrams.
+   - Fix: `LayoutClock.polled(lines, deadline)` wraps a parser's line list in a read-only view whose every `get` checks
+     the deadline.
+   - Where it is used: the activity probe and parse, and the sequence, description, state, legacy activity, class and
+     object parsers, which all read their lines through it. Every loop that reads a line therefore polls, whatever
+     reads it. The per-statement checks and the deadline parameters of the probe helpers are gone.
+   - The scenes now also poll inside the description note loops (measuring, note links, nodes of links, note boxes) and
+     inside the dividers loop of `StateScene.number()`.
+   - `GraphBudget1416Test.aDeadlineInsideAMultiLineStatementStopsTheParse` covers 11 paths. For each, the clock goes past
+     only once the multi-line reader is on the stack, and the block then draws nothing and has the budget error at its
+     `@start` line. Each body draws without errors when the clock is not moved.
+   - `aLongDiagramStopsNearTheDeadline` now moves the clock only at reads made inside the family's own parser
+     (description, state, legacy activity), so it fails if that parser does not poll.
+2. **Important: decision 1374 F3 was lost when the deadline passed right after a completed activity rejection.** Before,
+   that rejection became the budget error alone. `ActivityParser.Result` now has a `timedOut` component (a three-argument
+   constructor keeps the old form, set to false). Only an `Expired` caught in the parse sets it.
+   - `ActivityRenderer`'s deadline overload returns a completed rejection as it is.
+   - `UmlRenderer` reads the clock before the class fallback: past the deadline, the result is the activity's issues
+     followed by the budget error.
+   - `aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse` turns the clock past at the first read made
+     outside the activity parser after the parser has read it, wherever that read is. The existing F3 test covers expiry
+     on the read in `UmlRenderer`.
+3. **Important: a huge `Duration` threw.** `Duration.toNanos()` overflows past about 292 years, so `Duration.ofDays(200_000)`
+   made the direct description, state and legacy activity overloads throw `ArithmeticException`.
+   - Fix: `LayoutClock.nanos(Duration)` clamps the budget to `Long.MAX_VALUE / 4` nanoseconds (about 73 years), and
+     `LayoutClock.after(Duration)` adds it to the clock. A null budget means the same.
+   - The same overflow was there before this decision, at every other site that turned the budget into nanoseconds.
+     These now use the clamp too: `UmlRenderer` (the block's share and its deadline), `ClassScene.deadlineFrom`,
+     `Preprocessor`, `DataRenderer`, `SequenceLayout.deadlineFor` and the `ActivityLayout` constructor.
+   - `aHugeBudgetStillDraws` covers the three direct overloads, the class renderer, and the public path for the
+     description, state, legacy activity, class, object, sequence, activity, mind map and JSON families.
+4. **Important: documentation.**
+   - `docs/features.md` row SEC-02 cites this decision and `maxIdChars`, and no longer says that the three families draw
+     a simpler layout.
+   - The parts bound is stated as `max(1, maxIdChars / 8)` in `docs/spec/errors.md` and `docs/user/error-model.md`.
+   - The activity and sequence statements now say exactly what is true, checked by
+     `theActivityAndSequenceLayoutsKeepTheirOwnBudgets`. Both layouts' own deadlines are set when their drawing starts,
+     after the block's. A drawing that finishes after the block's deadline but within its own budget is returned with its
+     image. A sequence layout that runs out is always past the block's deadline too, so through `UmlRenderer` it is the
+     budget error at `@start`, and the sequence message "layout budget exceeded" is not reachable there. An activity
+     layout that runs out keeps "layout budget exceeded" at line 0.
+   - `docs/user/syntax-activity.md` now says which legacy diagrams are which: one with `(*)` is a graph-family diagram,
+     and one with quoted names only is drawn by the activity layout.
+5. **Nit:** `LayoutClock.left(deadline)` now throws only when the clock is past the deadline, as `check` and `passed`
+   do, and returns zero when the deadline is now (`theTimeLeftAgreesWithTheCheck`).
+
+The polling granularity choice above changes accordingly: the parsers poll at every line read, which is one clock read
+(a few tens of nanoseconds) per read.
+
+Changed expectations: none in existing tests. `aLongDiagramStopsNearTheDeadline` was rewritten as the review asked. The
+`PastInside` helper now takes frames as `class` or `class#method`, and all of them must be on the stack.
+
+Verification of the review fixes, on the same host and toolchain as above:
+
+- `./mvnw verify`: `BUILD SUCCESS` for all four reactor entries. Core has 1174 tests (17 skipped), cli 7, conformance
+  138 (12 skipped): 5 more core tests than the first round's 1169. The log is
+  `target/decision-1416/review-verify.log`.
+- Base revision (a separate worktree at the first round's last commit, with the new `GraphBudget1416Test`):
+  - These tests fail there: `aDeadlineInsideAMultiLineStatementStopsTheParse` (all 11 cases, each run on its own: the
+    clock is never read inside the multi-line reader), `aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse`
+    (the budget error alone), `aHugeBudgetStillDraws` (`ArithmeticException`) and `theTimeLeftAgreesWithTheCheck`
+    (`Expired` at the deadline).
+  - These pass there, as expected: `aLongDiagramStopsNearTheDeadline`, because the per-statement polls were already
+    inside the parsers, and `theActivityAndSequenceLayoutsKeepTheirOwnBudgets`, which pins documented behaviour that did
+    not change.
+- The AGENTS.md test count in the follow-ups above becomes 1174 in `core`.

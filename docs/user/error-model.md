@@ -109,7 +109,7 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
 | `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
-| `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `maxIdChars / 8` dot-separated parts in all | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
+| `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
 | `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
 | `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
@@ -131,15 +131,17 @@ diagram type:
 
 | Diagram type | When the budget runs out |
 |-|-|
-| Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse, the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
+| Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse (inside a multi-line statement such as a note or a `legend` block too), the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
 | Any diagram, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
+| Activity, sequence | Their layouts have budgets of their own, started when the drawing starts, so after the block's deadline was set. A drawing that finishes after the block's deadline but within its own budget is returned with its image. An activity layout that runs out is the error `layout budget exceeded` at line 0, with no image. A sequence layout that runs out is always past the block's deadline too, so it is the error `The layout time budget was exceeded` at the block's `@start` line, with no image (decision 1416). |
 | Any diagram, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
 | Macros that run too long | Error `The macros ran for longer than the time budget of <duration>`. |
 
 A class, object, description, state or legacy activity layout that has to simplify **within** the budget (a size cap
 or a sub-step limit) is still drawn, with the warning `a step of the layout reached its limit; a simpler layout was
 used`. Because the budget is wall-clock
-time, a slow or heavily loaded machine can reach it where a fast one does not; the outcome is then an error, not a
+time, a slow or heavily loaded machine can reach it where a fast one does not (a budget too long to count in
+nanoseconds, such as 200,000 days, is treated as about 73 years); the outcome is then an error, not a
 different picture. No corpus file comes near the default budget.
 
 ## Internal errors

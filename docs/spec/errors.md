@@ -340,17 +340,32 @@ layout was used". The budget error has no oracle counterpart (the oracle has no 
 
 Description, state and legacy activity diagrams drawn directly follow the same contract (owner decision
 [1414](../decisions/1414-owner-answers-after-m7.md) item 1, decision [1416](../decisions/1416-layout-budget-and-limits.md)):
-their parsers poll the block's deadline at every statement, their renderers read it before the directive replay, before
+their parsers poll the block's deadline at every line they read, inside multi-line statements too (continuation lines,
+blocks such as `legend` and `skinparam`, bracket bodies and notes: the parsers read their lines through a list that
+checks the deadline at every read), their renderers read it before the directive replay, before
 and after the scene (whose layout gets only the time left, and whose measuring polls it), around the furniture and after
 the SVG writer, and a deadline passed at any of these points is the one budget error at the `@start` line, with no image
 and none of the drawing's warnings. A layout of theirs that degrades within the budget carries the same warning as a class
 layout; the old warning "the layout time budget ran out; a simpler layout was used" is gone. The probes that read every
-block before its family is known poll the same deadline at every line: the activity probe and parse, the sequence parse,
-the description parse, the class and object parses (as before) and the state and legacy activity parses. One that ends
-at or after the deadline ends the block with the budget error at the `@start` line, and no other family is tried. The
-activity and sequence families keep their own layout budgets and messages ("layout budget exceeded" at line 0), but a
-block that a sequence attempt did not draw is the budget error once the deadline has passed, and a probe of either that
-passes the deadline is too.
+block before its family is known poll the same deadline at every line in the same way: the activity probe and parse, the
+sequence parse, the description parse, the class and object parses and the state and legacy activity parses. One that
+passes the deadline ends the block with the budget error at the `@start` line, and no other family is tried. An activity
+parse that completed with a rejection is not a timeout, even if the deadline passes right after it: the block then has
+the activity's error followed by the budget error (decision [1374](../decisions/1374-review-fixes-round-d.md) F3).
+
+The activity and sequence families keep their own layout budgets, each started when the family's drawing starts, so
+always after the block's deadline was set and never ending before it:
+
+- An activity or sequence diagram whose drawing finishes after the block's deadline but within its own layout budget is
+  returned with its image.
+- An activity layout (including the legacy-syntax diagrams the activity parser takes, those without `(*)`) that runs out
+  of its own budget is the error "layout budget exceeded" at line 0, with no image.
+- A sequence layout that runs out of its own budget is always past the block's deadline too, so through `UmlRenderer` it
+  is the block's budget error at the `@start` line; the sequence renderer's own "layout budget exceeded" only reaches
+  callers of `SequenceRenderer` itself.
+
+A layout budget too long for a `long` of nanoseconds (`Duration.ofDays(200_000)`, say) counts as about 73 years, so it
+draws as an unlimited one instead of failing.
 
 The ids of a class or object diagram count against their own limit (`Limits.maxIdChars`, 4 Mi characters by default;
 decision [1400](../decisions/1400-class-budget-review-fixes.md) introduced the bound on the expanded text limit
@@ -360,7 +375,8 @@ package name with many elements in it would otherwise make the ids grow with the
 passes the limit is an error at its line, "The names in the diagram add up to more than 4194304 characters", and the block has
 no image. No corpus file comes near it. Their dot-separated parts are bounded too (decision
 [1411](../decisions/1411-class-index-bound-and-description-limit.md)): `a.b.C` has three parts, `a..b` three and `.` two, and
-the ids of one diagram may have `maxIdChars / 8` parts in all (524288 by default), because the parsers' indexes keep an
+the ids of one diagram may have `max(1, maxIdChars / 8)` parts in all (524288 by default; at least one part, so
+a `maxIdChars` below 8 still allows one), because the parsers' indexes keep an
 entry for each part. The element whose id passes it is an error at its line, "The names in the diagram have more than 524288
 dot-separated parts", and the block has no image. The characters are checked first. A size limit the class parser passes
 (these two, the element limit or the nesting limit) is reported at its line on the class fallback too: the activity parser's
