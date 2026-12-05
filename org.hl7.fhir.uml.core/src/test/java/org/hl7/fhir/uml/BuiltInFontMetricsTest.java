@@ -28,10 +28,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -42,6 +44,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -224,6 +227,8 @@ class BuiltInFontMetricsTest {
     }
   }
 
+  private static final long FORK_TIMEOUT_MINUTES = 5;
+
   /** Runs {@link BuiltInSamples#main} in a new JVM with these options and returns its digests. */
   private static Map<String, String> fork(List<String> options) throws Exception {
     String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
@@ -233,11 +238,19 @@ class BuiltInFontMetricsTest {
     cmd.addAll(options);
     cmd.addAll(List.of("-cp", cp, BuiltInSamples.class.getName()));
     Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
-    byte[] out;
-    try (InputStream in = p.getInputStream()) {
-      out = readAll(in);
+    // drain the output on another thread, so the timed wait below bounds the child even when it hangs without exiting
+    CompletableFuture<byte[]> output = CompletableFuture.supplyAsync(() -> {
+      try (InputStream in = p.getInputStream()) {
+        return readAll(in);
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    });
+    if (!p.waitFor(FORK_TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
+      p.destroyForcibly().waitFor(30, TimeUnit.SECONDS);
+      fail("forked JVM timed out after " + FORK_TIMEOUT_MINUTES + " minutes and was destroyed: " + options);
     }
-    assertTrue(p.waitFor(5, TimeUnit.MINUTES), "forked JVM timed out");
+    byte[] out = output.get(1, TimeUnit.MINUTES);
     String text = new String(out, StandardCharsets.UTF_8);
     assertEquals(0, p.exitValue(), text);
     Map<String, String> m = new LinkedHashMap<>();
