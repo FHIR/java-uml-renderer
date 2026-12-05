@@ -68,8 +68,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **For:** the Creole and HTML-like markup parser, the rich-text model, text-block layout (lines, wrapping, lists,
   tables, tree rows), text measurement (`TextMeasurer`: `JdkTextMeasurer` by default, `BuiltInTextMeasurer` opt-in),
   OpenIconic icons, material icons, sprites (pixel and SVG). **Main classes:** `CreoleParser`, `TextBlockLayout`,
-  `SpriteSvg`, `SpriteSet`, `BuiltInTextMeasurer`, `FontMetricsData`, `Sprite`, `SvgPath`, `JdkTextMeasurer`,
-  `OpenIconic`, `SpriteLibrary`, `MaterialIcons`, `Guillemets`.
+  `SpriteMarkupReader`, `SpriteSet`, `BuiltInTextMeasurer`, `FontMetricsData`, `Sprite`, `PathSegments`,
+  `JdkTextMeasurer`, `OpenIconic`, `SpriteLibrary`, `MaterialIcons`, `Guillemets`.
 - **Drove it:** decisions [0011](../decisions/0011-text-model-and-layout.md), [0012](../decisions/0012-style-text-integration-seam.md),
   [1311](../decisions/1311-openiconic-spec.md), [1314](../decisions/1314-openiconic-implementation.md),
   [1315](../decisions/1315-sprites-implementation.md), [1317](../decisions/1317-sprite-limits-and-review-fixes.md),

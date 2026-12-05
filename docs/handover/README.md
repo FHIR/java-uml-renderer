@@ -74,7 +74,8 @@ reason to look closer and to ask where the knowledge came from.
       plan (plan §6.3 lists our packages). The plan's rule is "our own design, our own names".
 - [ ] Class decomposition that has no reason in our own design (a class that exists only to mirror another code
       base's split of responsibilities).
-- [ ] The two names already raised in review, `SvgPath` and `SpriteSvg` ([disclosures.md §1.3](disclosures.md#13-the-class-names-svgpath-and-spritesvg)).
+- [ ] The two names already raised in review, `SvgPath` and `SpriteSvg`, renamed in decision 1425 to `PathSegments`
+      and `SpriteMarkupReader` ([disclosures.md §1.3](disclosures.md#13-the-class-names-svgpath-and-spritesvg-now-pathsegments-and-spritemarkupreader)).
 
 **Comments, strings and constants**
 
