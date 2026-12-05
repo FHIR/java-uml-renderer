@@ -33,7 +33,8 @@ import org.hl7.fhir.uml.text.TextMeasurer;
  * With {@code -Dconformance.builtInFontMetrics=true} and {@code UML_CORPUS_DIR} set, every corpus run renders with the
  * built-in tables: the request option where a suite uses {@code UmlRenderer}, the same
  * {@link BuiltInTextMeasurer} where it calls a family renderer directly. Its work files and scorecards go to
- * {@code target/conformance/built-in-font-metrics/}, which {@code tools/corpus/merge_scorecards.py} never reads, and the
+ * {@code target/conformance/built-in-font-metrics/} ({@link #corpusOut}, used by the JUnit corpus tests and by every
+ * suite's standalone {@code main}), which {@code tools/corpus/merge_scorecards.py} never reads, and the
  * corpus floors and the ratchet, which hold JDK measurements, are not applied: the run is a diagnostic. Feature cases,
  * snapshots and every other test keep the JDK measurer.
  */

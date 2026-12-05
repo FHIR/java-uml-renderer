@@ -119,14 +119,19 @@ python3 tools/stdlib/gen_fontmetrics.py --check --dejavu-archive ... --liberatio
 - **Tables read:** `head`, `hhea`, `maxp`, `hmtx`, `cmap` (format 4 or 12 from the first of (3,10), (0,4), (3,1),
   (0,3)), and `loca`/`glyf` simple glyphs for the outlines. Glyph 0 and surrogate code points are dropped. An
   unsupported format, a composite outline glyph or a malformed table stops the run.
-- **Output:** `org/hl7/fhir/uml/text/fontmetrics/advances.bin` (20 faces, 62,210 rows: advance widths and `hhea`
-  vertical metrics, big-endian, format in the spec) and `spot-outlines.tsv` (printable ASCII outlines of the default
-  sans regular and bold, 188 rows, coordinates doubled so implied midpoints stay integers). Neutral numeric family IDs;
-  no font names, hinting programs or font files. Size limits are enforced: 512 KiB uncompressed and 192 KiB deflated
-  for the two resources (currently 428,267 and 126,964 bytes).
+- **Output:** one resource directory per upstream, so that every file is derived from one upstream and is under one
+  licence ([decision 1402](../../docs/decisions/1402-font-metrics-review-fixes.md)).
+  `org/hl7/fhir/uml/text/fontmetrics/set-1/` holds the DejaVu-derived `advances.bin` (families 0 and 1, 8 faces) and
+  `spot-outlines.tsv` (printable ASCII outlines of the default sans regular and bold, 188 rows, coordinates doubled so
+  implied midpoints stay integers); `set-2/` holds the Liberation-derived `advances.bin` (families 2 to 4, 12 faces).
+  Together 20 faces and 62,210 rows of advance widths and `hhea` vertical metrics, big-endian, format in the spec.
+  Neutral directory names and numeric family IDs; no font names, hinting programs or font files. A run removes the
+  retired single-file layout (`fontmetrics/advances.bin`, `fontmetrics/spot-outlines.tsv`), which `--check` reports.
+  Size limits are enforced over the three resources: 512 KiB uncompressed and 192 KiB deflated (currently 428,275 and
+  126,517 bytes).
 - **Lock files:** `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json`: upstream URL, tag,
   commit, archive URL and SHA-256, licence member and SHA-256, the SHA-256 of each font member read, the row count of
-  each face, the SHA-256 of both resources.
+  each face, and the SHA-256 of that upstream's own resources only (`set-1/` and `set-2/` respectively).
 - **Notices:** both archived licences are reproduced verbatim in `THIRD-PARTY-NOTICES.md`; the pinned-archive test
   checks that.
 

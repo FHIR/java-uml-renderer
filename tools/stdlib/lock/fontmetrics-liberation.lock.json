@@ -25,8 +25,7 @@
     "liberation-fonts-ttf-2.1.5/LiberationSerif-Regular.ttf": "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74"
   },
   "outputs": {
-    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/advances.bin": "1e20e0c688fbfc9252f2825114d9b3badd48104aeffd3457b8b261ebede71500",
-    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv": "bf50640f98c35d03f58cff541c7f65c035f29ba39e24280580b1fad57df88c1b"
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-2/advances.bin": "79da3bf73e22e4401252aa929d19c84d6a90cbcd81350eec77c32097dd6d85ce"
   },
   "rows": {
     "2/0 LiberationSans-Regular.ttf": 2327,

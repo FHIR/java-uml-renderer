@@ -26,8 +26,9 @@ package org.hl7.fhir.uml.text;
 import org.hl7.fhir.uml.draw.PathData;
 
 /**
- * {@link TextMeasurer} backed by bundled font tables instead of the host's fonts, so the same request gives the same
- * SVG bytes on every host (WP-7.4, decision 1395, docs/spec/font-metrics.md). It is selected per request with
+ * {@link TextMeasurer} backed by bundled font tables instead of the host's fonts, so text measurement is the same on
+ * every host and JDK (WP-7.4, decision 1395, docs/spec/font-metrics.md); the conditions for byte-identical SVG are
+ * listed on {@code RenderRequest.builtInFontMetrics(boolean)}. It is selected per request with
  * {@code RenderRequest.builtInFontMetrics(true)}. Widths are additive sums of table advances with fixed rules for tabs,
  * invisible characters, a few spaces and unmapped scalars; there is no shaping, kerning or fallback to another face.
  * It never touches {@code java.awt}, also for the outlines of class spot letters and activity connector names
@@ -191,101 +192,118 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
   }
 
   /**
-   * The measurement family of a family name (spec section 2): ASCII whitespace trimmed, one enclosing quote pair
-   * removed, matched without ASCII case; for a comma-separated list, the first recognised name. Anything else is the
-   * default sans.
+   * The measurement family of a family name (spec section 2, decision 1402). The value is trimmed of ASCII whitespace
+   * and split at commas; each token is trimmed, loses one matching pair of single or double quotes around all of it,
+   * is trimmed again and is matched without ASCII case. The first recognised token wins, so {@code "Foo", "Arial"} is
+   * Arial. When no token is recognised and one matching quote pair encloses the whole value (a quoted list such as
+   * {@code 'Arial, serif'}), the same scan runs inside it. Anything else is the default sans.
+   *
+   * <p>The scan works on index ranges of the given string and allocates nothing, so it costs no garbage per
+   * measurement whatever the (untrusted) name holds; its time is linear in the name's length.
    */
   static int family(String name) {
     if (name == null || name.equals(FontSpec.DEFAULT_FAMILY)) {
       return FontMetricsData.DEFAULT_SANS;
     }
-    String v = unquote(trim(name));
-    int known = known(v);
-    if (known >= 0) {
-      return known;
+    int a = 0;
+    int b = name.length();
+    while (a < b && asciiSpace(name.charAt(a))) {
+      a++;
     }
-    if (v.indexOf(',') >= 0) {
-      for (String token : v.split(",", -1)) {
-        known = known(unquote(trim(token)));
+    while (b > a && asciiSpace(name.charAt(b - 1))) {
+      b--;
+    }
+    int known = list(name, a, b);
+    if (known < 0 && b - a >= 2 && quote(name.charAt(a)) && name.charAt(b - 1) == name.charAt(a)) {
+      known = list(name, a + 1, b - 1);
+    }
+    return known < 0 ? FontMetricsData.DEFAULT_SANS : known;
+  }
+
+  /** The first recognised comma-separated token of {@code s[from, to)}, or -1. */
+  private static int list(String s, int from, int to) {
+    int start = from;
+    for (int i = from; i <= to; i++) {
+      if (i == to || s.charAt(i) == ',') {
+        int known = token(s, start, i);
         if (known >= 0) {
           return known;
         }
+        start = i + 1;
       }
     }
-    return FontMetricsData.DEFAULT_SANS;
+    return -1;
   }
 
-  private static int known(String name) {
-    switch (asciiLower(name)) {
-      case "sans-serif":
-      case "sansserif":
-      case "sans":
-      case "dejavu sans":
-        return FontMetricsData.DEFAULT_SANS;
-      case "monospace":
-      case "monospaced":
-      case "mono":
-      case "courier":
-      case "menlo":
-      case "dejavu sans mono":
-        return FontMetricsData.MONOSPACE;
-      case "arial":
-      case "helvetica":
-      case "helvetica neue":
-      case "liberation sans":
-        return FontMetricsData.ARIAL_LIKE;
-      case "serif":
-      case "times":
-      case "times new roman":
-      case "liberation serif":
-        return FontMetricsData.SERIF;
-      case "courier new":
-      case "liberation mono":
-        return FontMetricsData.COURIER_NEW;
-      default:
-        return -1;
-    }
-  }
-
-  private static boolean asciiSpace(char c) {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
-  }
-
-  private static String trim(String s) {
-    int a = 0;
-    int b = s.length();
+  /** The family of one token {@code s[from, to)}: trimmed, one enclosing quote pair removed, trimmed again; or -1. */
+  private static int token(String s, int from, int to) {
+    int a = from;
+    int b = to;
     while (a < b && asciiSpace(s.charAt(a))) {
       a++;
     }
     while (b > a && asciiSpace(s.charAt(b - 1))) {
       b--;
     }
-    return s.substring(a, b);
-  }
-
-  /** The value without one matching pair of single or double quotes around all of it, then trimmed again. */
-  private static String unquote(String s) {
-    if (s.length() >= 2) {
-      char q = s.charAt(0);
-      if ((q == '"' || q == '\'') && s.charAt(s.length() - 1) == q) {
-        return trim(s.substring(1, s.length() - 1));
+    if (b - a >= 2 && quote(s.charAt(a)) && s.charAt(b - 1) == s.charAt(a)) {
+      a++;
+      b--;
+      while (a < b && asciiSpace(s.charAt(a))) {
+        a++;
+      }
+      while (b > a && asciiSpace(s.charAt(b - 1))) {
+        b--;
       }
     }
-    return s;
-  }
-
-  private static String asciiLower(String s) {
-    char[] c = null;
-    for (int i = 0; i < s.length(); i++) {
-      char ch = s.charAt(i);
-      if (ch >= 'A' && ch <= 'Z') {
-        if (c == null) {
-          c = s.toCharArray();
-        }
-        c[i] = (char) (ch + ('a' - 'A'));
+    for (int k = 0; k < NAMES.length; k++) {
+      if (asciiEqualsIgnoreCase(s, a, b, NAMES[k])) {
+        return NAME_FAMILIES[k];
       }
     }
-    return c == null ? s : new String(c);
+    return -1;
+  }
+
+  /** The recognised names, in lower case, and their families (spec section 2). */
+  private static final String[] NAMES = {
+    "sans-serif", "sansserif", "sans", "dejavu sans",
+    "monospace", "monospaced", "mono", "courier", "menlo", "dejavu sans mono",
+    "arial", "helvetica", "helvetica neue", "liberation sans",
+    "serif", "times", "times new roman", "liberation serif",
+    "courier new", "liberation mono",
+  };
+  private static final int[] NAME_FAMILIES = {
+    FontMetricsData.DEFAULT_SANS, FontMetricsData.DEFAULT_SANS, FontMetricsData.DEFAULT_SANS,
+    FontMetricsData.DEFAULT_SANS,
+    FontMetricsData.MONOSPACE, FontMetricsData.MONOSPACE, FontMetricsData.MONOSPACE, FontMetricsData.MONOSPACE,
+    FontMetricsData.MONOSPACE, FontMetricsData.MONOSPACE,
+    FontMetricsData.ARIAL_LIKE, FontMetricsData.ARIAL_LIKE, FontMetricsData.ARIAL_LIKE, FontMetricsData.ARIAL_LIKE,
+    FontMetricsData.SERIF, FontMetricsData.SERIF, FontMetricsData.SERIF, FontMetricsData.SERIF,
+    FontMetricsData.COURIER_NEW, FontMetricsData.COURIER_NEW,
+  };
+
+  /** True when {@code s[from, to)} equals the lower-case {@code lower}, folding only {@code A}-{@code Z}. */
+  private static boolean asciiEqualsIgnoreCase(String s, int from, int to, String lower) {
+    if (to - from != lower.length()) {
+      return false;
+    }
+    for (int i = from; i < to; i++) {
+      char c = s.charAt(i);
+      if (c >= 'A' && c <= 'Z') {
+        c = (char) (c + ('a' - 'A'));
+      }
+      if (c != lower.charAt(i - from)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean quote(char c) {
+    return c == '"' || c == '\'';
+  }
+
+  private static boolean asciiSpace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
   }
 
   // ------------------------------------------------------------------------------------------------ outlines

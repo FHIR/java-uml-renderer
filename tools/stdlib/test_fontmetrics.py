@@ -178,6 +178,22 @@ class ResourceTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from(">BB", data, 22 + 18), (0, 1))
         with self.assertRaises(C.StdlibError):
             G.advances_bytes([(0, 1, f), (0, 0, f)])
+        with self.assertRaisesRegex(C.StdlibError, "consecutive families"):
+            G.advances_bytes([(2, 0, f), (2, 1, f), (2, 2, f), (2, 3, f), (4, 0, f)])
+        later = G.advances_bytes([(2, s, f) for s in range(4)])
+        self.assertEqual(struct.unpack_from(">BB", later, 8), (2, 0))
+
+    def test_each_resource_comes_from_one_upstream(self):
+        # decision 1402: every resource file is derived from exactly one upstream, so it is under one licence
+        covered = []
+        for path, first, count in G.ADVANCES_SETS:
+            upstreams = {pin["name"] for f, _s, pin, _m in G.FACES if first <= f < first + count}
+            self.assertEqual(len(upstreams), 1, path)
+            covered += range(first, first + count)
+        self.assertEqual(covered, sorted({f for f, _s, _p, _m in G.FACES}))
+        self.assertEqual({G.DEJAVU["name"]}, {pin["name"] for f, _s, pin, m in G.FACES
+                                              if m in dict((m2, s2) for s2, m2 in G.OUTLINE_FACES)})
+        self.assertEqual(sorted(G.RESOURCE_PATHS), sorted({p for p, _f, _c in G.ADVANCES_SETS} | {G.OUTLINES_PATH}))
 
     def test_size_limits(self):
         self.assertEqual(G.check_size([b"a" * 10])[0], 10)
@@ -238,7 +254,10 @@ class PinnedArchivesTest(unittest.TestCase):
         self.assertEqual(first, G.generate(dv, lb))
         for path, data in first.items():
             self.assertEqual(C.read_bytes(path), data, path)
-        total, packed = G.check_size([first[G.ADVANCES_PATH], first[G.OUTLINES_PATH]])
+        self.assertEqual(sorted(first), sorted(G.RESOURCE_PATHS + (G.LOCK_DEJAVU, G.LOCK_LIBERATION)))
+        for path in G.RETIRED_PATHS:
+            self.assertFalse(os.path.exists(path), path)
+        total, packed = G.check_size([first[p] for p in G.RESOURCE_PATHS])
         self.assertLessEqual(total, G.MAX_UNCOMPRESSED)
         self.assertLessEqual(packed, G.MAX_COMPRESSED)
         # both archived licences are reproduced verbatim in the notices
@@ -254,13 +273,24 @@ class NoticesTest(unittest.TestCase):
         for pin in (G.DEJAVU, G.LIBERATION):
             for value in (pin["commit"], pin["archive_sha256"], pin["license_sha256"]):
                 self.assertIn(value, notices)
-        for path in (G.ADVANCES_REL, G.OUTLINES_REL, "tools/stdlib/lock/fontmetrics-dejavu.lock.json",
-                     "tools/stdlib/lock/fontmetrics-liberation.lock.json"):
+        for path in G.RESOURCE_RELS + ("tools/stdlib/lock/fontmetrics-dejavu.lock.json",
+                                       "tools/stdlib/lock/fontmetrics-liberation.lock.json"):
             self.assertIn(path, notices)
+
+    def test_each_notice_section_names_only_its_own_resources(self):
+        notices = C.read_bytes(os.path.join(C.ROOT, "THIRD-PARTY-NOTICES.md")).decode("utf-8")
+        own = {"DejaVu Fonts": (G.ADVANCES_1_REL, G.OUTLINES_REL), "Liberation Fonts": (G.ADVANCES_2_REL,)}
+        for heading, rels in own.items():
+            section = notices.split("\n## " + heading + "\n", 1)[1].split("\n```\n", 1)[0]
+            for rel in G.RESOURCE_RELS:
+                if rel in rels:
+                    self.assertIn(rel, section, heading)
+                else:
+                    self.assertNotIn(rel.rsplit("/", 2)[1] + "/", section, heading)
 
     def test_resource_paths_avoid_restricted_names(self):
         restricted = ("bitstream", "vera", "tavmjong", "arev", "liberation", "arimo", "tinos", "cousine", "dejavu")
-        for rel in (G.ADVANCES_REL, G.OUTLINES_REL):
+        for rel in G.RESOURCE_RELS:
             for name in restricted:
                 self.assertNotIn(name, rel.lower())
         header = C.read_bytes(G.OUTLINES_PATH).split(b"\n", 1)[0].decode("ascii").lower()

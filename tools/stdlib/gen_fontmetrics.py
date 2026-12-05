@@ -8,12 +8,14 @@ Sources (decision 1395, docs/spec/font-metrics.md section 5):
   Liberation Fonts 2.1.5 TTF release archive: the static Sans, Serif and Mono faces, regular, bold, italic and bold
   italic. Advance widths and vertical metrics.
 
-Writes:
+Writes one resource directory per upstream, so that every resource file is derived from exactly one upstream and is
+under exactly one licence (decision 1402):
 
-  org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/advances.bin
-  org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv
-  tools/stdlib/lock/fontmetrics-dejavu.lock.json
-  tools/stdlib/lock/fontmetrics-liberation.lock.json
+  org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-1/advances.bin       (DejaVu)
+  org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-1/spot-outlines.tsv  (DejaVu)
+  org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-2/advances.bin       (Liberation)
+  tools/stdlib/lock/fontmetrics-dejavu.lock.json      (outputs: the set-1 files)
+  tools/stdlib/lock/fontmetrics-liberation.lock.json  (outputs: the set-2 file)
 
 The archives are explicit local files (never downloaded by this tool) and are verified against their pinned SHA-256
 values, as are their licence files and the font members read, before anything else is parsed. Only the named members
@@ -98,11 +100,21 @@ MAX_UNCOMPRESSED = 512 * 1024
 MAX_COMPRESSED = 192 * 1024
 MAX_ROWS_PER_FACE = 70000
 
+# one directory per upstream; the names are neutral (no font or reserved names, decision 1402)
 RESOURCE_DIR_REL = "org/hl7/fhir/uml/text/fontmetrics"
-ADVANCES_REL = RESOURCE_DIR_REL + "/advances.bin"
-OUTLINES_REL = RESOURCE_DIR_REL + "/spot-outlines.tsv"
-ADVANCES_PATH = os.path.join(C.RESOURCES, *ADVANCES_REL.split("/"))
+ADVANCES_1_REL = RESOURCE_DIR_REL + "/set-1/advances.bin"
+OUTLINES_REL = RESOURCE_DIR_REL + "/set-1/spot-outlines.tsv"
+ADVANCES_2_REL = RESOURCE_DIR_REL + "/set-2/advances.bin"
+RESOURCE_RELS = (ADVANCES_1_REL, OUTLINES_REL, ADVANCES_2_REL)
+ADVANCES_1_PATH = os.path.join(C.RESOURCES, *ADVANCES_1_REL.split("/"))
 OUTLINES_PATH = os.path.join(C.RESOURCES, *OUTLINES_REL.split("/"))
+ADVANCES_2_PATH = os.path.join(C.RESOURCES, *ADVANCES_2_REL.split("/"))
+RESOURCE_PATHS = (ADVANCES_1_PATH, OUTLINES_PATH, ADVANCES_2_PATH)
+# the measurement families each advances resource holds: (path, first family, family count)
+ADVANCES_SETS = ((ADVANCES_1_PATH, 0, 2), (ADVANCES_2_PATH, 2, 3))
+# resources written by an earlier layout, which --check reports and a write removes
+RETIRED_PATHS = (os.path.join(C.RESOURCES, *(RESOURCE_DIR_REL + "/advances.bin").split("/")),
+                 os.path.join(C.RESOURCES, *(RESOURCE_DIR_REL + "/spot-outlines.tsv").split("/")))
 LOCK_DEJAVU = os.path.join(C.LOCK_DIR, "fontmetrics-dejavu.lock.json")
 LOCK_LIBERATION = os.path.join(C.LOCK_DIR, "fontmetrics-liberation.lock.json")
 
@@ -402,9 +414,11 @@ def contour_path(points):
 # ---------------------------------------------------------------- resources
 
 def advances_bytes(faces):
-    """advances.bin from [(family, style, Face)] in family then style order."""
+    """One advances.bin from [(family, style, Face)] in family then style order, without gaps."""
     if [(f, s) for f, s, _ in faces] != sorted((f, s) for f, s, _ in faces):
         raise C.StdlibError("faces are not in family and style order")
+    if faces and [(f, s) for f, s, _ in faces] != [(faces[0][0] + i // 4, i % 4) for i in range(len(faces))]:
+        raise C.StdlibError("faces do not cover four styles of consecutive families")
     out = bytearray(MAGIC)
     out += struct.pack(">HH", FORMAT_VERSION, len(faces))
     for family, style, face in faces:
@@ -466,7 +480,7 @@ def _lock(pin, members, files, row_counts, outputs):
 
 
 def generate(dejavu_archive, liberation_archive):
-    """Return {path: bytes} for the two resources and the two lock files."""
+    """Return {path: bytes} for the three resources and the two lock files."""
     dv_members = sorted({m for _, _, p, m in FACES if p is DEJAVU})
     lb_members = sorted({m for _, _, p, m in FACES if p is LIBERATION})
     dv = read_archive(dejavu_archive, DEJAVU, dv_members)
@@ -478,26 +492,28 @@ def generate(dejavu_archive, liberation_archive):
     for family, style, pin, member in FACES:
         face = parsed.setdefault(member, Face(files[member], member.rsplit("/", 1)[1]))
         faces.append((family, style, face))
-    advances = advances_bytes(faces)
-    outlines = outlines_bytes([(style, parsed[member]) for style, member in OUTLINE_FACES])
-    check_size([advances, outlines])
-    outputs = {
-        C.rel_to_root(ADVANCES_PATH): C.sha256_bytes(advances),
-        C.rel_to_root(OUTLINES_PATH): C.sha256_bytes(outlines),
-    }
+    resources = {}
+    for path, first, count in ADVANCES_SETS:
+        chosen = [(f, s, face) for f, s, face in faces if first <= f < first + count]
+        upstreams = {pin["name"] for f, s, pin, _m in FACES if first <= f < first + count}
+        if len(upstreams) != 1:
+            raise C.StdlibError("%s would mix upstreams %s" % (C.rel_to_root(path), sorted(upstreams)))
+        resources[path] = advances_bytes(chosen)
+    resources[OUTLINES_PATH] = outlines_bytes([(style, parsed[member]) for style, member in OUTLINE_FACES])
+    check_size(list(resources.values()))
+    dv_outputs = {C.rel_to_root(p): C.sha256_bytes(resources[p]) for p in (ADVANCES_1_PATH, OUTLINES_PATH)}
+    lb_outputs = {C.rel_to_root(ADVANCES_2_PATH): C.sha256_bytes(resources[ADVANCES_2_PATH])}
     rows = {}
     for family, style, pin, member in FACES:
         rows.setdefault(pin["name"], {})["%d/%d %s" % (family, style, member.rsplit("/", 1)[1])] = \
             len(parsed[member].cmap)
-    dv_lock = _lock(DEJAVU, dv_members, files, rows[DEJAVU["name"]], outputs)
+    dv_lock = _lock(DEJAVU, dv_members, files, rows[DEJAVU["name"]], dv_outputs)
     dv_lock["outline_rows"] = 2 * (OUTLINE_LAST - OUTLINE_FIRST + 1)
-    lb_lock = _lock(LIBERATION, lb_members, files, rows[LIBERATION["name"]], outputs)
-    return {
-        ADVANCES_PATH: advances,
-        OUTLINES_PATH: outlines,
-        LOCK_DEJAVU: C.lock_bytes(dv_lock),
-        LOCK_LIBERATION: C.lock_bytes(lb_lock),
-    }
+    lb_lock = _lock(LIBERATION, lb_members, files, rows[LIBERATION["name"]], lb_outputs)
+    out = dict(resources)
+    out[LOCK_DEJAVU] = C.lock_bytes(dv_lock)
+    out[LOCK_LIBERATION] = C.lock_bytes(lb_lock)
+    return out
 
 
 def main(argv=None):
@@ -513,6 +529,7 @@ def main(argv=None):
     if args.check:
         stale = [C.rel_to_root(path) for path, data in sorted(out.items())
                  if not os.path.isfile(path) or C.read_bytes(path) != data]
+        stale += ["%s (retired, remove it)" % C.rel_to_root(path) for path in RETIRED_PATHS if os.path.exists(path)]
         if stale:
             raise C.StdlibError("out of date (rerun without --check): " + ", ".join(stale))
         print("ok: archives at pins %s and %s; resources and locks match" % (DEJAVU["tag"], LIBERATION["tag"]))
@@ -520,7 +537,11 @@ def main(argv=None):
     for path, data in sorted(out.items()):
         C.write_bytes(path, data)
         print("wrote %s (%d bytes)" % (C.rel_to_root(path), len(data)))
-    total, packed = check_size([out[ADVANCES_PATH], out[OUTLINES_PATH]])
+    for path in RETIRED_PATHS:
+        if os.path.isfile(path):
+            os.remove(path)
+            print("removed %s (retired layout)" % C.rel_to_root(path))
+    total, packed = check_size([out[p] for p in RESOURCE_PATHS])
     print("resources: %d bytes, %d compressed" % (total, packed))
     return 0
 

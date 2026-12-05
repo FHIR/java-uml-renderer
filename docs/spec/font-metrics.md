@@ -1,8 +1,10 @@
 # Built-in font metrics (WP-7.4)
 
-Contract revision 1, 2026-12-05; section 7 records the implementation (decision 1396). [D7](../plan.md#12-open-decisions) and
+Contract revision 2, 2026-12-05; section 7 records the implementation (decisions 1396 and 1402). [D7](../plan.md#12-open-decisions) and
 [decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
-generation across hosts. The existing JDK mode remains the default for oracle conformance. This specification covers
+generation across hosts. The mode makes text measurement host-independent. Byte identity of the whole SVG also needs a
+fixed clock, the same resolver inputs and limits, and the same JDK Unicode character data (section 7, known limits).
+The existing JDK mode remains the default for oracle conformance. This specification covers
 SVG generation. Viewers still resolve the SVG's font names and shape and rasterise ordinary text on their own systems.
 
 ## 1. Request API and rendering
@@ -45,10 +47,11 @@ DejaVu files, and the static regular, bold, italic and bold-italic Liberation fi
 | Generic serif | `serif`, `Times`, `Times New Roman`, `Liberation Serif` | Liberation Serif |
 | Courier New | `Courier New`, `Liberation Mono` | Liberation Mono |
 
-Trim ASCII whitespace and match names without ASCII case distinctions. Remove an outer matching single or double
-quote pair when it encloses the entire value. For the simple comma-separated family spelling found in the corpus,
-take the first recognised token, trimming it and removing one matching quote pair per token as needed. Empty names,
-unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
+Trim ASCII whitespace and match names without ASCII case distinctions. Split the value at commas and scan the tokens
+in order: trim each token, remove one matching single or double quote pair that encloses the whole token, trim again,
+and take the first recognised token, so `"Foo", "Arial"` is Arial. A value without commas is one token. When no token
+is recognised and one matching quote pair encloses the entire value (a quoted list such as `'Arial, serif'`), scan
+the tokens inside it the same way. Empty names, unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
 implementation does not need a general CSS family parser.
 
 ## 3. Advance width and vertical metrics
@@ -113,14 +116,20 @@ Other text sizing already carries the supplied measurer, including furniture and
 
 ## 5. Generated resources and provenance
 
-Ship data in `org/hl7/fhir/uml/text/fontmetrics/` under core resources. Use two resources.
+Ship data in `org/hl7/fhir/uml/text/fontmetrics/` under core resources, in one directory per upstream so that
+each file is derived from exactly one upstream and is under exactly one licence (decision 1402). Use three resources:
+`set-1/advances.bin` (DejaVu, families 0 and 1), `set-1/spot-outlines.tsv` (DejaVu) and `set-2/advances.bin`
+(Liberation, families 2 to 4). Directory and file names are neutral and carry no font or reserved names.
 
-- `advances.bin` uses big-endian integers. Header is four ASCII bytes `UFMT`, a u16 format version (1),
-  and a u16 face count (20). Each face record contains u8 family ID (0–4 in the order in §2), u8 style
-  bitmask (bold = 1, italic = 2), u16 units per em, s16 ascent, s16 descender, s16 line gap, and u32 row
-  count. Each row is a u32 scalar and u16 advance. Sort faces by family ID then style, and rows by
-  increasing scalar. Store arrays with binary lookup or an equivalent immutable representation.
-- `spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
+- Each `advances.bin` uses big-endian integers. Header is four ASCII bytes `UFMT`, a u16 format version (1),
+  and a u16 face count (8 in `set-1`, 12 in `set-2`). Each face record contains u8 family ID (0–4 in the order
+  in §2; `set-1` holds 0 and 1, `set-2` holds 2 to 4), u8 style bitmask (bold = 1, italic = 2), u16 units per
+  em, s16 ascent, s16 descender, s16 line gap, and u32 row count. Each row is a u32 scalar and u16 advance. Sort
+  faces by family ID then style, with four styles of each family and no gap, and rows by increasing scalar. Store
+  arrays with binary lookup or an equivalent immutable representation. The loader rejects a file whose faces are
+  not exactly its set's families, and a family 0 regular or bold face (the outline faces) that does not map every
+  scalar U+0020–U+007E.
+- `set-1/spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
   `style<TAB>scalar<TAB>xMin<TAB>yMin<TAB>xMax<TAB>yMax<TAB>path` sorted by style (0 then 1) and
   scalar. Scalars are decimal. Bounds and path coordinates are integers in half-design-unit increments
   (multiply original font coordinates by two). The path uses uppercase absolute M/L/Q/Z commands
@@ -145,7 +154,8 @@ formats, point sequences or mismatched pins. The table formats are described in 
 
 Use `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json` with upstream URL, tag,
 commit, release archive URL and hash, licence path and hash, each used TTF member and hash, generated row counts
-and output hashes. Write only the two resources and lock files. `--check` recomputes their bytes and compares
+and the hashes of that upstream's own resources (`set-1/` and `set-2/` respectively). Write only the three resources
+and two lock files, and remove the retired single-file layout, which `--check` reports. `--check` recomputes their bytes and compares
 them with disk without writes or downloads. Use LF, fixed ordering, UTF-8 and no timestamps. Add the full
 upstream notices as specified by [decision 1395](../decisions/1395-font-metrics-design.md) in that same change.
 
@@ -189,19 +199,36 @@ clarifications of the text above.
   unchanged. The JDK default measurer is created on the first request that needs it. A resource that fails loading
   fails each built-in request with `Internal error: java.lang.IllegalStateException: ...`.
 - **Family names (section 2).** After removing an enclosing quote pair, the value is trimmed of ASCII whitespace again,
-  so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`.
+  so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`. Decision 1402 fixed lists of quoted names
+  (`"Arial", "serif"` was measured with the default sans because the first and last quotes were removed as a pair
+  before splitting): quotes are now removed per token, and the scan works on index ranges of the name without
+  allocating, once per measurement, in time linear in the name's length.
 - **Outline resource (section 5).** A contour whose last point is on curve ends with an explicit `L` back to its start
   before `Z`; the drawn shape is the same. The generator measures the compressed limit with zlib's default level, the
   level a jar entry uses; a core test measures the classpath resources the same way.
 - **Outlines (section 4).** `furniture.TextDrawing.centredGlyph` is the only caller of `draw.GlyphOutline`. Outline
   coordinates are rounded to three decimals, as the JDK outline path does. The fallback text run uses the default
   family (no `font-family` attribute), the requested size and weight, and the built-in width as its `textLength`.
+  An activity connector whose name is drawn as that text run takes half the run's width on each side when it is wider
+  than the connector's radius 10, in its own size, its column and its notes' placement, so the label stays centred on
+  the connector and inside the canvas (decision 1402). Outlined names and every other measurer keep the radius 10.
 - **Platform drift (section 6).** The forked-JVM locale test reproduced one drift: legacy activity element IDs
   (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
   formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`
   and `atan2` (6 call sites; `Math.hypot` delegates to `StrictMath`) is left to the cross-host gate.
+- **Known limits of byte identity (decision 1402).** The built-in tables make font measurement independent of the host
+  and JDK. Other inputs are still the JDK's own. The preprocessor's `%upper` and `%lower` and the parsers' letter,
+  digit and whitespace classes (`\p{L}`, `\p{N}`, `Character.isLetterOrDigit`, `Character.isWhitespace`) use the
+  running JDK's Unicode tables. JDK 17 has Unicode 13 and JDK 21 has Unicode 15, so a character assigned or given a
+  case mapping in between can render differently. For example, with a fixed clock `%upper` in a title left U+10597
+  unchanged on JDK 17.0.5 and produced U+10570 on JDK 21.0.6. The reproducibility tested here is: one JDK, separately
+  launched JVMs with other locales, time zones and file encodings, a `java.base`-only JVM, a fixed clock and the same
+  resolver inputs. Cross-JDK byte identity holds for input whose characters have the same Unicode properties in both
+  JDKs. The preprocessor's behaviour is unchanged.
 - **Corpus report mode (section 6).** Every conformance corpus run honours `-Dconformance.builtInFontMetrics=true`:
   the suites that render through `UmlRenderer` set the request option, the sequence and data suites pass
   `BuiltInTextMeasurer.instance()` to the family renderer. Work files and scorecards go to
-  `target/conformance/built-in-font-metrics/`; the corpus floors and the ratchet are not applied in that mode, and the
+  `target/conformance/built-in-font-metrics/`, from the JUnit corpus tests and from every suite's standalone `main`
+  alike (decision 1402: a standalone built-in run used to write `scorecard-corpus*.json` to the given output directory,
+  where the default merge reads it); the corpus floors and the ratchet are not applied in that mode, and the
   measurement-independent first-error-line check runs only in the JDK-mode run.

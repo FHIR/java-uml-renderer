@@ -134,6 +134,8 @@ public final class ClassSuite {
     Path ours = work.resolve("ours-corpus-class");
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offDir); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     UmlRenderer renderer = SequenceSuite.builder().build();
     Set<String> wanted = classEntries(corpus);
     for (String key : wanted) {
@@ -203,8 +205,9 @@ public final class ClassSuite {
           print(w, compare(w, root, ours, out, raster));
         }
         case "corpus" -> {
-          Path off = renderCorpus(corpus, out);
-          print("corpus", compare("corpus-class", off, out.resolve("ours-corpus-class"), out, raster));
+          Path cout = FontMetricsMode.corpusOut(out);
+          Path off = renderCorpus(corpus, cout);
+          print("corpus", compare("corpus-class", off, cout.resolve("ours-corpus-class"), cout, raster));
         }
         default -> throw new IllegalArgumentException(w);
       }

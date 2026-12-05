@@ -130,6 +130,8 @@ public final class TreeSuite {
     Path ours = work.resolve("ours-corpus-tree");
     SequenceSuite.deleteTree(offTree);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offTree); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     UmlRenderer renderer = SequenceSuite.builder().build();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
@@ -198,8 +200,9 @@ public final class TreeSuite {
           print(w, compare(w, root, ours, out, raster));
         }
         case "corpus" -> {
-          Path off = renderCorpus(corpus, out);
-          print("corpus", compare("corpus-tree", off, out.resolve("ours-corpus-tree"), out, raster));
+          Path cout = FontMetricsMode.corpusOut(out);
+          Path off = renderCorpus(corpus, cout);
+          print("corpus", compare("corpus-tree", off, cout.resolve("ours-corpus-tree"), cout, raster));
         }
         default -> throw new IllegalArgumentException(w);
       }

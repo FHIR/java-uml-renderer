@@ -22,8 +22,8 @@
   },
   "outline_rows": 188,
   "outputs": {
-    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/advances.bin": "1e20e0c688fbfc9252f2825114d9b3badd48104aeffd3457b8b261ebede71500",
-    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv": "bf50640f98c35d03f58cff541c7f65c035f29ba39e24280580b1fad57df88c1b"
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-1/advances.bin": "ef721136715eadeec33a3d602082e115068d24f4d6ef5fbadd00fd5e8f3fbd0d",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/set-1/spot-outlines.tsv": "bf50640f98c35d03f58cff541c7f65c035f29ba39e24280580b1fad57df88c1b"
   },
   "rows": {
     "0/0 DejaVuSans.ttf": 5918,

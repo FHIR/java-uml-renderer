@@ -146,6 +146,8 @@ public final class DataSuite {
     Path ours = work.resolve("ours-corpus-data");
     SequenceSuite.deleteTree(offData);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offData); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     TextMeasurer m = FontMetricsMode.corpusMeasurer();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
@@ -206,8 +208,9 @@ public final class DataSuite {
           print("features", SequenceSuite.compare("features-data", root, ours, out, raster));
         }
         case "corpus" -> {
-          Path off = renderCorpus(corpus, out);
-          print("corpus", SequenceSuite.compare("corpus-data", off, out.resolve("ours-corpus-data"), out, raster));
+          Path cout = FontMetricsMode.corpusOut(out);
+          Path off = renderCorpus(corpus, cout);
+          print("corpus", SequenceSuite.compare("corpus-data", off, cout.resolve("ours-corpus-data"), cout, raster));
         }
         default -> throw new IllegalArgumentException(w);
       }

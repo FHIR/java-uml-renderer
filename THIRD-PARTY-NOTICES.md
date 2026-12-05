@@ -10,8 +10,8 @@ Exact upstream commits and per-file hashes are recorded by the generators in `to
 | Work | Upstream | Licence | Used for | Status |
 |-|-|-|-|-|
 | Archimate-PlantUML | https://github.com/plantuml-stdlib/Archimate-PlantUML (commit `12f7a140bdd4d9f82ec730b8ac51f2294e45f53e`, v3.2.3) | MIT | `jar:archimate/…` SVG sprites (61 + 8 aliases) and the `!include <archimate/…>` library macros and themes | Bundled for the sprites (WP-5.3, `tools/stdlib/gen_archimate_sprites.py`, lock `tools/stdlib/lock/archimate-sprites.lock.json`, resource `org/hl7/fhir/uml/text/sprites/archimate.tsv`); and the library files themselves (`Archimate.puml`, `ArchimateSequenceDiagramSupport.puml`, `ArchimateSprites.puml`, `themes/*.puml`, copied verbatim, so `!include <archimate/…>` works) under `org/hl7/fhir/uml/preproc/stdlib/archimate/` (WP-5.6, `tools/stdlib/gen_archimate_puml.py`, lock `tools/stdlib/lock/archimate-puml.lock.json`) |
-| DejaVu Fonts | https://github.com/dejavu-fonts/dejavu-fonts (release 2.37, tag `version_2_37`, commit `0eda8a319c08835009849583cd090bb5b141ce25`) | Bitstream Vera and Arev font licences; DejaVu changes in the public domain (archived `LICENSE`, reproduced below) | Advance widths, vertical metrics and printable ASCII outlines for the opt-in built-in font metrics (`RenderRequest.builtInFontMetrics(true)`, decision 1395): default sans and generic monospace | Bundled as derived data (WP-7.4, `tools/stdlib/gen_fontmetrics.py`, lock `tools/stdlib/lock/fontmetrics-dejavu.lock.json`): families 0 and 1 of `org/hl7/fhir/uml/text/fontmetrics/advances.bin` and all of `org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv`; no font file is bundled |
-| Liberation Fonts | https://github.com/liberationfonts/liberation-fonts (release 2.1.5, tag `2.1.5`, commit `4b0192046158094654e865245832c66d2104219e`) | OFL-1.1 (archived `LICENSE`, reproduced below) | Advance widths and vertical metrics for the opt-in built-in font metrics: the Arial-like sans, generic serif and Courier New aliases | Bundled as derived data under OFL-1.1 (WP-7.4, `tools/stdlib/gen_fontmetrics.py`, lock `tools/stdlib/lock/fontmetrics-liberation.lock.json`): families 2 to 4 of `org/hl7/fhir/uml/text/fontmetrics/advances.bin`; no font file is bundled |
+| DejaVu Fonts | https://github.com/dejavu-fonts/dejavu-fonts (release 2.37, tag `version_2_37`, commit `0eda8a319c08835009849583cd090bb5b141ce25`) | Bitstream Vera and Arev font licences; DejaVu changes in the public domain (archived `LICENSE`, reproduced below) | Advance widths, vertical metrics and printable ASCII outlines for the opt-in built-in font metrics (`RenderRequest.builtInFontMetrics(true)`, decision 1395): default sans and generic monospace | Bundled as derived data (WP-7.4, `tools/stdlib/gen_fontmetrics.py`, lock `tools/stdlib/lock/fontmetrics-dejavu.lock.json`): every file in `org/hl7/fhir/uml/text/fontmetrics/set-1/`, that is `set-1/advances.bin` and `set-1/spot-outlines.tsv`, wholly under this licence; no font file is bundled |
+| Liberation Fonts | https://github.com/liberationfonts/liberation-fonts (release 2.1.5, tag `2.1.5`, commit `4b0192046158094654e865245832c66d2104219e`) | OFL-1.1 (archived `LICENSE`, reproduced below) | Advance widths and vertical metrics for the opt-in built-in font metrics: the Arial-like sans, generic serif and Courier New aliases | Bundled as derived data under OFL-1.1 (WP-7.4, `tools/stdlib/gen_fontmetrics.py`, lock `tools/stdlib/lock/fontmetrics-liberation.lock.json`): every file in `org/hl7/fhir/uml/text/fontmetrics/set-2/`, that is `set-2/advances.bin`, wholly under OFL-1.1; no font file is bundled |
 | Material Design Icons | https://github.com/google/material-design-icons (commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`, 2026-10-23) | Apache-2.0 | Drawings of the `<material/…>` icons whose name the community set shares, from `src/*/*/materialicons/24px.svg` (first choice, decisions 1348 and 1349) | Bundled (WP-5.6, `tools/stdlib/gen_material.py`): 355 drawings in `org/hl7/fhir/uml/text/material/icons.tsv`, `source` column `google` (lock: `tools/stdlib/lock/material-google.lock.json`) |
 | Material Design Icons (community) | https://github.com/Templarian/MaterialDesign-SVG (tag `v2.1.19`, commit `78b94a6f95896c0f618b888f95d5cfd6b3e94b5e`, 2017-12-06) | MIT (`LICENSE` at that commit: "Copyright (c) 2017 Austin Andrews") | The names behind `<material/…>` and the drawings Google does not have (decisions 1348 and 1349); the set includes third-party brand logos, bundled for parity with the reference tool (decision 1355) | Bundled (WP-5.6, `tools/stdlib/gen_material.py`): 1,764 drawings (of 2,119 names) in the same `icons.tsv`, `source` column `community` (lock: `tools/stdlib/lock/material-community.lock.json`) |
 | Open Iconic | https://github.com/iconic/open-iconic | MIT (icons) | `<&name>` icons in text, from the SVG sources (the SIL OFL font files are not used) | Bundled: `org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/openiconic/icons.tsv`, generated from commit `1d1e8885c5031874b32f4e480e371ce2b1c24144` (lock: `tools/stdlib/lock/open-iconic.lock.json`) |
@@ -66,9 +66,10 @@ SOFTWARE.
 
 ## DejaVu Fonts
 
-The built-in font metrics resources `org/hl7/fhir/uml/text/fontmetrics/advances.bin` (measurement families 0 and 1)
-and `org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv` are derived from DejaVu Sans and DejaVu Sans Mono in the
-DejaVu Fonts 2.37 release (https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37, tag
+The built-in font metrics resources in the directory `org/hl7/fhir/uml/text/fontmetrics/set-1/`, namely
+`org/hl7/fhir/uml/text/fontmetrics/set-1/advances.bin` and `org/hl7/fhir/uml/text/fontmetrics/set-1/spot-outlines.tsv`,
+are derived only from DejaVu Sans and DejaVu Sans Mono, and each of these files is wholly under the licence below. They
+come from the DejaVu Fonts 2.37 release (https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37, tag
 `version_2_37`, commit `0eda8a319c08835009849583cd090bb5b141ce25`), TTF archive `dejavu-fonts-ttf-2.37.tar.bz2`
 (SHA-256 `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`). `tools/stdlib/gen_fontmetrics.py`
 extracts the advance widths, the vertical metrics and the printable ASCII outlines of the regular and bold faces
@@ -271,9 +272,10 @@ $Id$
 
 ## Liberation Fonts
 
-The measurement families 2 to 4 of the built-in font metrics resource `org/hl7/fhir/uml/text/fontmetrics/advances.bin`
-are derived from Liberation Sans, Liberation Serif and Liberation Mono in the Liberation Fonts 2.1.5 release
-(https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5, tag `2.1.5`, commit
+The built-in font metrics resource in the directory `org/hl7/fhir/uml/text/fontmetrics/set-2/`, namely
+`org/hl7/fhir/uml/text/fontmetrics/set-2/advances.bin`, is derived only from Liberation Sans, Liberation Serif and
+Liberation Mono, and the whole file is under the SIL Open Font License 1.1. It comes from the Liberation Fonts 2.1.5
+release (https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5, tag `2.1.5`, commit
 `4b0192046158094654e865245832c66d2104219e`), TTF archive `liberation-fonts-ttf-2.1.5.tar.gz` (SHA-256
 `7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0`). `tools/stdlib/gen_fontmetrics.py` extracts the
 advance widths and vertical metrics of the regular, bold, italic and bold-italic files;

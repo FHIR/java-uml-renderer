@@ -12,6 +12,14 @@
   <name>java-uml-renderer</name>
   <description>Clean-room Java renderer for the PlantUML diagrams used in FHIR implementation guides.</description>
 
+  <!--
+    The project's own code is MIT. The core jar also bundles third-party data under their own licences, each listed
+    with its verbatim licence text in META-INF/THIRD-PARTY-NOTICES.md (THIRD-PARTY-NOTICES.md at the repository root),
+    including the built-in font metrics: org/hl7/fhir/uml/text/fontmetrics/set-1/ (Bitstream Vera and Arev font
+    licences) and org/hl7/fhir/uml/text/fontmetrics/set-2/ (SIL Open Font License 1.1). They are not listed as
+    further <license> entries because several entries read as a choice of licence for the whole artifact
+    (decision 1402).
+  -->
   <licenses>
     <license>
       <name>MIT License</name>

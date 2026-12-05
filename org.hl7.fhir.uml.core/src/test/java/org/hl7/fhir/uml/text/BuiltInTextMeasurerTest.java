@@ -123,6 +123,34 @@ class BuiltInTextMeasurerTest {
   }
 
   @Test
+  void quotedFamilyListsTakeTheFirstRecognisedToken() {
+    // decision 1402: quotes are removed per token, so a list of quoted names no longer falls to the default sans
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Arial\", \"serif\""));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Foo\", \"Arial\""));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("'Foo' , ' Arial ' ,serif"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("\"Times New Roman\", Arial"));
+    assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family(",, , 'courier new'"));
+    assertEquals(FontMetricsData.MONOSPACE, BuiltInTextMeasurer.family("\"Foo\",'mono'"));
+    // a quoted list as a whole
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("'Arial, serif'"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family(" \"Foo, 'serif'\" "));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("\"Arial, 'serif\""));
+    // unmatched or unrecognised
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"Foo, Bar\""));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("\"Arial', serif")); // mismatched pair skipped
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"Arial', 'Helvetica\""));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(","));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("\"\""));
+    // the reported case: Hello in "Arial", "serif" measures as Arial (29.625 px at 13 px), not the default sans
+    FontSpec list = f("\"Arial\", \"serif\"", 13, false, false);
+    assertEquals(M.width("Hello", f("Arial", 13, false, false)), M.width("Hello", list), 0);
+    assertEquals(29.62451171875, M.width("Hello", list), 0); // 29.625 in the SVG
+    // a long untrusted list is scanned in order, the first recognised token winning
+    String longList = "x,".repeat(100_000) + "'courier new', serif";
+    assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family(longList));
+  }
+
+  @Test
   void fixedRules() {
     FontSpec font = FontSpec.of(10);
     double space = em(651, 10);
@@ -281,28 +309,47 @@ class BuiltInTextMeasurerTest {
   // ------------------------------------------------------------------------------------------------ resources
 
   @Test
-  void resourcesMatchTheLockFilesAndSizeBudget() throws Exception {
-    byte[] adv = resource(FontMetricsData.ADVANCES);
+  void resourcesMatchTheirOwnLockFilesAndSizeBudget() throws Exception {
+    byte[] adv1 = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
     byte[] out = resource(FontMetricsData.OUTLINES);
-    assertTrue(adv.length + out.length <= 512 * 1024, "uncompressed " + (adv.length + out.length));
-    assertTrue(deflated(adv) + deflated(out) <= 192 * 1024, "compressed " + (deflated(adv) + deflated(out)));
-    Path lock = Path.of("..", "tools", "stdlib", "lock", "fontmetrics-dejavu.lock.json");
-    String lockText = Files.readString(lock, StandardCharsets.UTF_8);
-    assertTrue(lockText.contains("\"" + sha(adv) + "\""), "advances.bin hash is in the lock");
-    assertTrue(lockText.contains("\"" + sha(out) + "\""), "spot-outlines.tsv hash is in the lock");
+    int total = adv1.length + adv2.length + out.length;
+    int packed = deflated(adv1) + deflated(adv2) + deflated(out);
+    assertTrue(total <= 512 * 1024, "uncompressed " + total);
+    assertTrue(packed <= 192 * 1024, "compressed " + packed);
+    // decision 1402: each resource is derived from one upstream and its hash is recorded in that upstream's lock only
+    String first = lock("fontmetrics-dejavu.lock.json");
+    String second = lock("fontmetrics-liberation.lock.json");
+    for (byte[] own : List.of(adv1, out)) {
+      assertTrue(first.contains("\"" + sha(own) + "\""), "set-1 hash is in its own lock");
+      assertFalse(second.contains("\"" + sha(own) + "\""), "set-1 hash is not in the other lock");
+    }
+    assertTrue(second.contains("\"" + sha(adv2) + "\""), "set-2 hash is in its own lock");
+    assertFalse(first.contains("\"" + sha(adv2) + "\""), "set-2 hash is not in the other lock");
+    assertTrue(first.contains("/fontmetrics/set-1/advances.bin\"") && first.contains("/fontmetrics/set-1/spot-outlines.tsv\""));
+    assertTrue(second.contains("/fontmetrics/set-2/advances.bin\"") && !second.contains("/set-1/"));
+  }
+
+  private static String lock(String name) throws IOException {
+    return Files.readString(Path.of("..", "tools", "stdlib", "lock", name), StandardCharsets.UTF_8);
   }
 
   @Test
   void invalidResourcesAreRejected() throws Exception {
-    byte[] adv = resource(FontMetricsData.ADVANCES);
+    byte[] adv = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
     byte[] out = resource(FontMetricsData.OUTLINES);
-    FontMetricsData.parse(adv, out);
+    FontMetricsData.parse(adv, adv2, out);
     assertInvalid(set(adv, 0, (byte) 'X'), out);
     assertInvalid(set(adv, 5, (byte) 2), out); // version
     assertInvalid(set(adv, 7, (byte) 19), out); // face count
     assertInvalid(set(adv, 8, (byte) 1), out); // first face is not family 0
     assertInvalid(java.util.Arrays.copyOf(adv, adv.length + 1), out); // trailing byte
     assertInvalid(java.util.Arrays.copyOf(adv, adv.length - 1), out); // truncated
+    // the two sets swapped, or one set twice
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv2, adv, out));
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, adv, out));
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, set(adv2, 8, (byte) 0), out));
     // rows out of order: swap the first two scalars of face 0
     byte[] swapped = adv.clone();
     ByteBuffer b = ByteBuffer.wrap(swapped);
@@ -319,8 +366,48 @@ class BuiltInTextMeasurerTest {
     assertInvalid(adv, tsv.replace("\n", "\r\n").getBytes(StandardCharsets.US_ASCII));
   }
 
+  @Test
+  void outlineFacesMustMapEveryPrintableAsciiLetter() {
+    byte[] adv = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
+    byte[] out = resource(FontMetricsData.OUTLINES);
+    // family 0 regular and bold (the outline faces) lose 'A'; italic losing it is allowed
+    for (int face = 0; face < 3; face++) {
+      byte[] corrupt = withoutScalar(adv, face, 'A');
+      if (face < 2) {
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+            () -> FontMetricsData.parse(corrupt, adv2, out), "face " + face);
+        assertTrue(e.getMessage().contains("does not map U+0041"), e.getMessage());
+      } else {
+        assertEquals(-1, FontMetricsData.parse(corrupt, adv2, out).face(0, face).advance('A'));
+      }
+    }
+  }
+
+  /** The advances resource with one row of one face (in file order) removed and that face's row count reduced. */
+  private static byte[] withoutScalar(byte[] adv, int faceIndex, int cp) {
+    ByteBuffer b = ByteBuffer.wrap(adv);
+    int at = 8;
+    for (int i = 0; i < faceIndex; i++) {
+      at += 14 + 6 * b.getInt(at + 10);
+    }
+    int rows = b.getInt(at + 10);
+    int row = at + 14;
+    while (b.getInt(row) != cp) {
+      row += 6;
+    }
+    assertTrue(row < at + 14 + 6 * rows);
+    ByteArrayOutputStream o = new ByteArrayOutputStream();
+    o.write(adv, 0, row);
+    o.write(adv, row + 6, adv.length - row - 6);
+    byte[] c = o.toByteArray();
+    ByteBuffer.wrap(c).putInt(at + 10, rows - 1);
+    return c;
+  }
+
   private static void assertInvalid(byte[] adv, byte[] out) {
-    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, out));
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, adv2, out));
   }
 
   private static byte[] set(byte[] data, int at, byte v) {
@@ -330,7 +417,8 @@ class BuiltInTextMeasurerTest {
   }
 
   private static FontMetricsData data() {
-    return FontMetricsData.parse(resource(FontMetricsData.ADVANCES), resource(FontMetricsData.OUTLINES));
+    return FontMetricsData.parse(resource(FontMetricsData.ADVANCES_1), resource(FontMetricsData.ADVANCES_2),
+        resource(FontMetricsData.OUTLINES));
   }
 
   private static FontMetricsData.Face face(int family, int style) {

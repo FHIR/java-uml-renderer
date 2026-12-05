@@ -117,6 +117,8 @@ public final class GraphFamilySuite {
     Path ours = work.resolve("ours-corpus-" + name);
     SequenceSuite.deleteTree(offDir);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offDir); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     UmlRenderer renderer = SequenceSuite.builder().build();
     for (String key : entries(corpus)) {
       Path dir = official.resolve(key);
@@ -175,7 +177,7 @@ public final class GraphFamilySuite {
         System.out.println("probes: " + SequenceSuite.compare("features-" + fam.name, root, ours, out, false)
             .scorecard().totals());
       } else {
-        System.out.println("corpus: " + fam.compareCorpus(corpus, out).scorecard().totals());
+        System.out.println("corpus: " + fam.compareCorpus(corpus, FontMetricsMode.corpusOut(out)).scorecard().totals());
       }
     }
   }

@@ -134,6 +134,8 @@ public final class ActivitySuite {
     Path ours = work.resolve("ours-activity-corpus");
     SequenceSuite.deleteTree(offAct);
     SequenceSuite.deleteTree(ours);
+    Files.createDirectories(offAct); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     Set<String> newact = entriesOfType(corpus, "newact");
     Set<String> oldact = entriesOfType(corpus, "oldact");
     List<Path> jsons;
@@ -208,9 +210,11 @@ public final class ActivitySuite {
               + SequenceSuite.compare("features-activity", root, ours, out, raster).scorecard().totals());
         }
         case "corpus" -> {
-          Path off = renderCorpus(corpus, out);
+          Path cout = FontMetricsMode.corpusOut(out);
+          Path off = renderCorpus(corpus, cout);
           System.out.println("corpus: " + SequenceSuite
-              .compare("corpus-activity", off, out.resolve("ours-activity-corpus"), out, raster).scorecard().totals());
+              .compare("corpus-activity", off, cout.resolve("ours-activity-corpus"), cout, raster)
+              .scorecard().totals());
         }
         default -> {
           if (w.startsWith("src:")) {

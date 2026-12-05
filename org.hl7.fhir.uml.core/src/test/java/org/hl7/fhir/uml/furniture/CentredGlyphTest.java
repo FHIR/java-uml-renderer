@@ -79,6 +79,16 @@ class CentredGlyphTest {
   }
 
   @Test
+  void fallbackTextWidthIsReportedOnlyForTheTextRun() {
+    FontSpec font = new FontSpec(FontSpec.DEFAULT_FAMILY, 14, false, false);
+    assertEquals(B.width("中文", font), TextDrawing.centredGlyphTextWidth("中文", false, 14f, B), 0);
+    TextRun t = (TextRun) TextDrawing.centredGlyph("中文", false, 14f, 0, 0, B, RED, null).get(0);
+    assertEquals(t.textLength(), TextDrawing.centredGlyphTextWidth("中文", false, 14f, B), 0);
+    assertEquals(0, TextDrawing.centredGlyphTextWidth("AB", false, 14f, B), "drawn as an outline");
+    assertEquals(0, TextDrawing.centredGlyphTextWidth("中文", false, 14f, new JdkTextMeasurer()), "JDK outline");
+  }
+
+  @Test
   void otherMeasurersKeepTheJdkOutline() {
     PathData jdk = GlyphOutline.at("C", true, 17f, 10, 10);
     List<Element> e = TextDrawing.centredGlyph("C", true, 17f, 10, 10, new JdkTextMeasurer(), RED, null);

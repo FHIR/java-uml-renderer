@@ -264,6 +264,8 @@ public final class SequenceSuite {
     Path ours = work.resolve("ours-corpus");
     deleteTree(offSeq);
     deleteTree(ours);
+    Files.createDirectories(offSeq); // an empty corpus still compares (and writes) an empty scorecard
+    Files.createDirectories(ours);
     TextMeasurer m = FontMetricsMode.corpusMeasurer();
     List<Path> jsons;
     try (Stream<Path> s = Files.walk(official)) {
@@ -359,8 +361,9 @@ public final class SequenceSuite {
           print("publisher", compare("publisher", root, ours, out, raster));
         }
         case "corpus" -> {
-          Path off = renderCorpus(corpus, out);
-          print("corpus", compare("corpus", off, out.resolve("ours-corpus"), out, raster));
+          Path cout = FontMetricsMode.corpusOut(out);
+          Path off = renderCorpus(corpus, cout);
+          print("corpus", compare("corpus", off, cout.resolve("ours-corpus"), cout, raster));
         }
         default -> {
           if (w.startsWith("src:")) {
