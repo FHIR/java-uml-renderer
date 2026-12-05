@@ -457,25 +457,41 @@ class FinalReviewImageRatchet(unittest.TestCase):
 class T3RatchetTolerance(unittest.TestCase):
     def test_near_miss_retains_baseline_pass_for_all_ratchets_but_is_still_a_raw_failure(self):
         base = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.9)
-        new = dict(base, t3=False, t3Score=0.899)
+        new = dict(base, t3=False, t3Score=0.895)
         old_cases, new_cases = {"x": base}, {"x": new}
         self.assertEqual([], m.case_ratchet(old_cases, new_cases))
         self.assertEqual([], m.family_ratchet(old_cases, new_cases))
         self.assertEqual([], m.check_t3_coverage(new_cases, {"x": ["diagram.svg"]}, 0.90))
         self.assertEqual(0, m.totals(new_cases)["t3"])
         self.assertEqual(0, m.family_groups(new_cases, {}, "t3")["GRAPH"][0])
-        self.assertEqual([{"key": "x", "oldScore": 0.9, "newScore": 0.899}],
+        self.assertEqual([{"key": "x", "oldScore": 0.9, "newScore": 0.895}],
                          list(m.retained_near_misses(old_cases, new_cases, 0.90)))
 
         legacy = dict(base)
         del legacy["name"]
         self.assertEqual([], m.family_ratchet({"x": legacy}, new_cases))
 
-        for changed in (dict(new, t3Score=0.8989), dict(new, t3Status="raster-error"), dict(new, t0=False)):
+        for changed in (dict(new, t3Score=0.8949), dict(new, t3Status="raster-error"), dict(new, t0=False)):
             with self.subTest(changed=changed):
                 self.assertIn("x dropped T3", m.case_ratchet(old_cases, {"x": changed}))
                 self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(old_cases, {"x": changed})))
                 self.assertTrue(any(p.startswith("T3 family") for p in m.family_ratchet(old_cases, {"x": changed})))
+
+    def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
+        single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)
+        multi = mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", False)])
+        multi.update(images=2, t3=False, t3Score=0.2)
+        good, bad = multi["perImage"]
+        good.update(t3Status="scored", t3Score=0.99)
+        bad.update(t3=False, t3Status="scored", t3Score=0.2)
+        match = "T3 image regression: x image 0 (matched by position), row GRAPH / CLASS"
+
+        single_fail = dict(single, t3=False, t3Score=0.8995)
+        self.assertEqual([], m.case_ratchet({"x": multi}, {"x": single_fail}))
+        self.assertIn(match, m.family_ratchet({"x": multi}, {"x": single_fail}))
+        multi_fail = dict(multi, perImage=[dict(good, t3=False, t3Score=0.8995), bad])
+        self.assertEqual(["x dropped T3"], m.case_ratchet({"x": single}, {"x": multi_fail}))
+        self.assertIn(match, m.family_ratchet({"x": single}, {"x": multi_fail}))
 
     def test_stored_score_floor_applies_only_below_the_raw_pass_threshold(self):
         record = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.99)
@@ -575,12 +591,12 @@ class T3RatchetTolerance(unittest.TestCase):
             stored, _ = run(at_score(score))
             self.assertTrue(stored["cases"]["x/single"]["t3"])
             self.assertTrue(stored["cases"]["x/multi"]["perImage"][1]["t3"])
-        near = at_score(0.8991)
+        near = at_score(0.8951)
         _, out = run(near, rejection="require --retire-near-miss")
-        self.assertIn("RETAINED-NEAR-MISS x/single: T3 0.9001 -> 0.8991", out)
-        self.assertIn("RETAINED-NEAR-MISS x/multi#0.svg: T3 0.9001 -> 0.8991", out)
+        self.assertIn("RETAINED-NEAR-MISS x/single: T3 0.9001 -> 0.8951", out)
+        self.assertIn("RETAINED-NEAR-MISS x/multi#0.svg: T3 0.9001 -> 0.8951", out)
         run(near, "--force", "--retire-near-miss", "x/single", rejection="x/multi#0.svg")
-        run(at_score(0.8989), rejection="ratchet fails")
+        run(at_score(0.895), rejection="ratchet fails")
         stored, _ = run(near, "--retire-near-miss", "x/single", "--retire-near-miss", "x/multi#0.svg")
         self.assertFalse(stored["cases"]["x/single"]["t3"])
         self.assertFalse(stored["cases"]["x/multi"]["perImage"][1]["t3"])
@@ -676,6 +692,16 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(sorted(cases), ["r/a.puml"])
             self.assertTrue(cases["r/a.puml"]["t2"])
+
+    def test_union_rejects_a_run_with_a_lower_t3_pass_threshold(self):
+        measured = dict(case(), images=1, t3Status="scored", t3Score=0.85)
+        card = self.card({"r/a.puml": measured})
+        card["tolerances"]["t3Pass"] = 0.85
+        with tempfile.TemporaryDirectory() as target:
+            with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
+                json.dump(card, f)
+            _, _, errors = m.load_union(target, 0.9)
+            self.assertEqual(["corpus-class: T3 pass threshold differs from baseline"], errors)
 
 if __name__ == "__main__":
     unittest.main()

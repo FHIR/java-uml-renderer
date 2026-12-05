@@ -46,8 +46,12 @@ import org.apache.batik.transcoder.TranscoderInput;
 import org.apache.batik.transcoder.TranscoderOutput;
 import org.apache.batik.transcoder.image.ImageTranscoder;
 import org.apache.batik.util.ParsedURL;
+import org.apache.batik.util.SVGConstants;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
 import org.w3c.dom.DOMImplementation;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Text;
 
 /** Tier T3: rasterises two SVGs, scores their similarity and draws the side-by-side picture. */
 public final class Raster {
@@ -205,6 +209,21 @@ public final class Raster {
           return "1.2".equals(version) ? super.getDOMImplementation(version) : RasterBackground.DOM;
         }
       };
+    }
+
+    @Override
+    protected void transcode(Document document, String uri, TranscoderOutput output) throws TranscoderException {
+      // Batik can position the visible glyphs differently when a textLength label ends in a
+      // zero-width space. For T3, remove that trailing break opportunity from plain text runs.
+      var labels = document.getElementsByTagNameNS(SVGConstants.SVG_NAMESPACE_URI, "text");
+      for (int i = 0; i < labels.getLength(); i++) {
+        Element label = (Element) labels.item(i);
+        if (label.hasAttribute("textLength") && label.getFirstChild() instanceof Text text
+            && text == label.getLastChild() && text.getData().endsWith("\u200B")) {
+          text.setData(text.getData().replaceFirst("\u200B+$", ""));
+        }
+      }
+      super.transcode(document, uri, output);
     }
 
     @Override

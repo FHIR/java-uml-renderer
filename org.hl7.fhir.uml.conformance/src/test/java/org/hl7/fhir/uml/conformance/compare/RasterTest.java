@@ -63,6 +63,15 @@ class RasterTest {
   }
 
   @Test
+  void textLengthLabelsRasterizeWithoutTrailingZeroWidthSpaces() throws Exception {
+    String label = "<text x='10' y='30' font-family='Arial' font-size='13' textLength='151'>%s</text>";
+    String text = "POST $groupidentifier-create";
+    var expected = render(180, "", label.formatted(text));
+    var withBreaks = render(180, "", label.formatted(text + "\u200B&#x200B;"));
+    assertEquals(1, Raster.similarity(expected, withBreaks).similarity());
+  }
+
+  @Test
   void concurrentImagesQueueRatherThanRejectAtTheWorkerLimit() throws Exception {
     Path path = tmp.resolve("concurrent.svg");
     Files.writeString(path, """

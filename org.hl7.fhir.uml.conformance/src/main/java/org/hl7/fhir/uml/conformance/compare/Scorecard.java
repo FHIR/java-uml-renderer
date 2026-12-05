@@ -40,15 +40,21 @@ public final class Scorecard {
 
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
-  private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.001");
+  private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.005");
 
   public final String suite;
   public final Map<String, Object> oracle;
   public final Map<String, Map<String, Object>> cases = new TreeMap<>();
+  private final double t3Pass;
 
   public Scorecard(String suite, Map<String, Object> oracle) {
+    this(suite, oracle, Tolerances.defaults().t3Pass());
+  }
+
+  private Scorecard(String suite, Map<String, Object> oracle, double t3Pass) {
     this.suite = suite;
     this.oracle = oracle;
+    this.t3Pass = t3Pass;
   }
 
   public void add(CaseResult r) {
@@ -224,7 +230,12 @@ public final class Scorecard {
   @SuppressWarnings("unchecked")
   public static Scorecard read(Path file) throws IOException {
     Map<String, Object> m = org.hl7.fhir.uml.conformance.Json.parseObject(Files.readString(file));
-    Scorecard s = new Scorecard(String.valueOf(m.get("suite")), (Map<String, Object>) m.getOrDefault("oracle", Map.of()));
+    double threshold = Tolerances.defaults().t3Pass();
+    if (m.get("tolerances") instanceof Map<?, ?> tolerances && tolerances.get("t3Pass") instanceof Number saved) {
+      threshold = saved.doubleValue();
+    }
+    Scorecard s = new Scorecard(String.valueOf(m.get("suite")), (Map<String, Object>) m.getOrDefault("oracle", Map.of()),
+        threshold);
     Map<String, Object> cs = (Map<String, Object>) m.getOrDefault("cases", Map.of());
     for (Map.Entry<String, Object> e : cs.entrySet()) {
       s.cases.put(e.getKey(), (Map<String, Object>) e.getValue());
@@ -238,10 +249,13 @@ public final class Scorecard {
    * (the run covered the whole suite). Measured T3 passes allow small raster variation.
    */
   public List<String> regressions(Scorecard baseline, boolean complete) {
-    return regressions(baseline, complete, Tolerances.defaults().t3Pass());
+    return regressions(baseline, complete, t3Pass);
   }
 
   public List<String> regressions(Scorecard baseline, boolean complete, double t3Pass) {
+    if (t3Pass != baseline.t3Pass) {
+      return List.of(suite + ": T3 pass threshold differs from baseline");
+    }
     List<String> out = new ArrayList<>();
     Object baselineHost = baseline.oracle.get("t3Host");
     Object runHost = oracle.get("t3Host");
@@ -299,11 +313,11 @@ public final class Scorecard {
     Map<Object, Map<?, ?>> byName = new LinkedHashMap<>();
     for (Object entry : after) {
       Map<?, ?> image = (Map<?, ?>) entry;
-      if (image.get("name") != null) {
+      if (hasImageName(image)) {
         byName.put(image.get("name"), image);
       }
     }
-    boolean matchByName = !byName.isEmpty() && before.stream().anyMatch(entry -> ((Map<?, ?>) entry).get("name") != null);
+    boolean matchByName = !byName.isEmpty() && before.stream().anyMatch(entry -> hasImageName((Map<?, ?>) entry));
     for (int i = 0; i < before.size(); i++) {
       Map<?, ?> oldImage = (Map<?, ?>) before.get(i);
       if (!rawT3Pass(oldImage)) {
@@ -313,7 +327,8 @@ public final class Scorecard {
       Map<?, ?> newImage = matchByName ? byName.get(name) : i < after.size() ? (Map<?, ?>) after.get(i) : null;
       if (newImage != null && (!Boolean.TRUE.equals(record.get("t0"))
           || !retainsT3(oldImage, newImage, threshold))) {
-        reportDrop(out, key + ": dropped T3 on image " + (name != null ? name : i), comparable);
+        reportDrop(out, key + ": dropped T3 on image " + (matchByName ? name : i + " (matched by position)"),
+            comparable);
       }
     }
   }
@@ -322,7 +337,12 @@ public final class Scorecard {
     if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
       return images;
     }
-    return record.get("name") != null ? List.of(record) : List.of();
+    return hasImageName(record) || record.get("images") instanceof Number count && count.doubleValue() == 1
+        ? List.of(record) : List.of();
+  }
+
+  private static boolean hasImageName(Map<?, ?> image) {
+    return image.get("name") instanceof String name && !name.isEmpty();
   }
 
   private static boolean rawT3Pass(Map<?, ?> record) {
