@@ -227,7 +227,7 @@ final class SequenceLayout {
 
   /** The deadline for a layout that starts now. */
   static long deadlineFor(Limits limits) {
-    return System.nanoTime() + limits.layoutBudget().toNanos();
+    return System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget());
   }
 
   /**

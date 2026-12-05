@@ -34,6 +34,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -53,10 +54,17 @@ public final class ActivityParser {
     ACTIVITY, NOT_ACTIVITY, ERROR
   }
 
-  /** The result: a model only for {@link Outcome#ACTIVITY}. */
-  public record Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues) {
+  /**
+   * The result: a model only for {@link Outcome#ACTIVITY}. {@code timedOut} marks an {@link Outcome#ERROR} that is the
+   * deadline of {@link #parse(PreprocessResult, Limits, long)}, not a rejection the parse completed (decision 1416).
+   */
+  public record Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues, boolean timedOut) {
     public Result {
       issues = List.copyOf(issues);
+    }
+
+    public Result(Outcome outcome, Optional<ActivityDiagram> diagram, List<Issue> issues) {
+      this(outcome, diagram, issues, false);
     }
   }
 
@@ -103,13 +111,36 @@ public final class ActivityParser {
 
   /** Parses preprocessed lines. */
   public static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the probe that decides whether the block is an activity diagram, and the parse, poll it at
+   * every line and, once it has passed, end with the error "The layout time budget was exceeded" (decision 1416). The
+   * caller reads the deadline again and reports the block's budget error.
+   */
+  public static Result parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block() == null || pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (LayoutClock.Expired e) {
+      return new Result(Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())), true);
+    }
+  }
+
+  private static Result parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas, Limits limits,
+      long deadline) {
     String file = diagramFile == null ? "" : diagramFile;
+    // every line read below, in the probe's passes and in every loop of the parse, polls the deadline (decision 1416)
+    lines = LayoutClock.polled(lines, deadline);
     if (usesStartToken(lines)) {
       // the old syntax with (*) belongs to the legacy parser (package graph.oldactivity, decision 0901)
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
     }
-    boolean legacy = !decides(lines) && LegacyActivity.detect(lines);
-    if (!legacy && !decides(lines)) {
+    boolean decided = decides(lines);
+    boolean legacy = !decided && LegacyActivity.detect(lines);
+    if (!legacy && !decided) {
       return new Result(Outcome.NOT_ACTIVITY, Optional.empty(), List.of());
     }
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
@@ -121,6 +152,8 @@ public final class ActivityParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new Result(Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (LayoutClock.Expired e) {
+      throw e;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.current;
       String msg = "Internal error while reading the diagram";

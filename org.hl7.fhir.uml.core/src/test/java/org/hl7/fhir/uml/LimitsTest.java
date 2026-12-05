@@ -69,6 +69,27 @@ class LimitsTest {
     assertThrows(IllegalArgumentException.class, () -> d.withMaxExpandedChars(0));
   }
 
+  /**
+   * The class and object id limit is a field of its own (decision 1416): 4 Mi characters by default, kept by the other
+   * {@code with} methods, and independent of the expanded text limit it used to share.
+   */
+  @Test
+  void theIdLimitIsItsOwnField() {
+    Limits d = Limits.defaults();
+    assertEquals(4 << 20, d.maxIdChars());
+    Limits c = d.withMaxIdChars(99);
+    assertEquals(99, c.maxIdChars());
+    assertEquals(d.maxExpandedChars(), c.maxExpandedChars());
+    assertEquals(4 << 20, d.maxIdChars());
+    assertEquals(99, c.withMaxSourceChars(9).withMaxExpandedLines(9).withMaxIncludeDepth(9).withMaxElements(9)
+        .withLayoutBudget(Duration.ofSeconds(9)).withMaxNestingDepth(9).withMaxOutputChars(9).withMaxMacroDepth(9)
+        .withMaxMacroSteps(9).withMaxExpandedChars(9).maxIdChars());
+    assertEquals(4 << 20, d.withMaxExpandedChars(77).maxIdChars());
+    assertEquals(77, d.withMaxExpandedChars(77).withMaxIdChars(5).maxExpandedChars());
+    assertThrows(IllegalArgumentException.class, () -> d.withMaxIdChars(0));
+    assertThrows(IllegalArgumentException.class, () -> d.withMaxIdChars(-1));
+  }
+
   @Test
   void nonPositiveValuesAreRejected() {
     assertThrows(IllegalArgumentException.class, () -> Limits.defaults().withMaxElements(0));

@@ -146,7 +146,7 @@ public final class Preprocessor {
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
-    this.deadline = startNanos + this.limits.layoutBudget().toNanos();
+    this.deadline = startNanos + org.hl7.fhir.uml.layout.LayoutClock.nanos(this.limits.layoutBudget());
   }
 
   /** Preprocesses one block. Never throws; problems are in the result's issues. */

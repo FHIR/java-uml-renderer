@@ -90,8 +90,7 @@ Warnings report something the renderer accepted but did not honour. Current warn
 | `!pragma <name> is ignored` | A pragma other than `layout` and `teoz` |
 | `!option <name> is ignored` | Any `!option` line |
 | `Pixel sprites are not supported; sprite <name> is ignored` | A sprite defined with a pixel grid |
-| `a step of the layout reached its limit; a simpler layout was used` | A class or object layout that had to fall back within its time budget (a size cap or a sub-step limit) |
-| `the layout time budget ran out; a simpler layout was used` | A description, state or legacy activity layout that ran out of time |
+| `a step of the layout reached its limit; a simpler layout was used` | A class, object, description, state or legacy activity layout that had to fall back within its time budget (a size cap or a sub-step limit) |
 
 Many accepted-but-ignored settings do not give a warning yet: unknown `skinparam` names, `skinparam monochrome`,
 `handwritten`, unknown `<style>` rules, unknown Open Iconic names (ERR-03 is not built). Some outdated forms make
@@ -109,7 +108,8 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 |-|-|-|
 | `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
-| `maxExpandedChars`: characters of a block after includes and macros; also the total length of the class and object names of a block, which hold their packages' names | 4,194,304 | `The diagram is longer than N characters after includes and macros`; for the names, `The names in the diagram add up to more than N characters` at the element that passes the limit, no image |
+| `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
+| `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
 | `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
 | `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
@@ -118,26 +118,32 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)` |
 | `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below) |
 
-Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, names and
-`maxMacroSteps` messages are quoted from the code (the names limit: decision 1400). A single line longer than 65,536 characters after substitution is also an error.
+Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, `maxIdChars` and
+`maxMacroSteps` messages are quoted from the code (the names limit: decisions 1400 and 1411; its own field since
+decision 1416, before which it shared `maxExpandedChars`). A single line longer than 65,536 characters after substitution is also an error.
 
 ## The layout time budget
 
-`Limits.layoutBudget` is a wall-clock budget for the whole source: later blocks get what earlier blocks left. Each
-block has one deadline, the moment its share of the budget ends, and everything done for the block counts against
-it, including the parse and the attempts to recognise its diagram type. What happens when it runs out depends on the
+`Limits.layoutBudget` is a wall-clock budget for the whole source: later `@startuml`, `@startmindmap` and `@startwbs`
+blocks get what the earlier blocks left. Each `@startuml` block has one deadline, the moment its share of the budget
+ends, and everything done for the block counts against it, including the parse and the attempts to recognise its
+diagram type. JSON and YAML blocks are the exception (last rows below). What happens when it runs out depends on the
 diagram type:
 
 | Diagram type | When the budget runs out |
 |-|-|
-| Class and object | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse, the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406). |
-| Description, state, legacy activity | The layout falls back to a simpler drawing, and the image comes with the warning `the layout time budget ran out; a simpler layout was used`. Whether these types should fail like class diagrams is an open question for the owners (decisions 1394, 1406, 1409). |
-| Any diagram, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
+| Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse (inside a multi-line statement such as a note or a `legend` block too), the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
+| Any `@startuml` block, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
+| Activity, sequence | Their layouts have budgets of their own, started when the drawing starts, so after the block's deadline was set. A drawing that finishes after the block's deadline but within its own budget is returned with its image, and so is one that starts after the block's deadline, when the parse ended just before it. An activity layout that runs out is the error `layout budget exceeded` at line 0, with no image. A sequence layout that runs out is always past the block's deadline too, so it is the error `The layout time budget was exceeded` at the block's `@start` line, with no image (decision 1416). |
+| A `@startuml`, `@startmindmap` or `@startwbs` block, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
+| JSON, YAML | These blocks do not read the whole-source budget: they are drawn even when the earlier blocks, or their own title, used it all. Their layout gets the whole `layoutBudget` from the moment it starts, and a layout step that runs out of it is simplified, not an error. The time they take still counts for the `@startuml`, `@startmindmap` and `@startwbs` blocks after them. |
 | Macros that run too long | Error `The macros ran for longer than the time budget of <duration>`. |
 
-A class or object layout that has to simplify **within** the budget (a size cap or a sub-step limit) is still drawn,
-with the warning `a step of the layout reached its limit; a simpler layout was used`. Because the budget is wall-clock
-time, a slow or heavily loaded machine can reach it where a fast one does not; the outcome is then an error, not a
+A class, object, description, state or legacy activity layout that has to simplify **within** the budget (a size cap
+or a sub-step limit) is still drawn, with the warning `a step of the layout reached its limit; a simpler layout was
+used`. Because the budget is wall-clock
+time, a slow or heavily loaded machine can reach it where a fast one does not (a budget too long to count in
+nanoseconds, such as 200,000 days, is treated as about 73 years); the outcome is then an error, not a
 different picture. No corpus file comes near the default budget.
 
 ## Internal errors
@@ -152,5 +158,6 @@ are unaffected. Please report it ([Reporting a problem](reporting-problems.md)).
 Features ERR-01 to ERR-12, SEC-02, API-02 in [features.md](../features.md) §16. Behaviour:
 [spec/errors.md](../spec/errors.md) (sections 1, 3, 4, 5 and 11), [decision 1394](../decisions/1394-class-layout-budget-error.md),
 [decision 1400](../decisions/1400-class-budget-review-fixes.md), [decision 1406](../decisions/1406-class-budget-review-fixes-3.md),
+[decision 1416](../decisions/1416-layout-budget-and-limits.md),
 [decision 1392](../decisions/1392-owner-answers-after-m5-round-3.md) item 3, [decision 0008](../decisions/0008-preprocessor.md),
 and the code of `org.hl7.fhir.uml.Issue`, `Limits`, `UmlRenderer` and `source.SourceLine` at the time of writing.

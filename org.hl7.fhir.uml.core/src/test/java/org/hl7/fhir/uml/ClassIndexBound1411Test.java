@@ -48,7 +48,7 @@ class ClassIndexBound1411Test {
     return "a.".repeat(n - 1) + "a";
   }
 
-  /** With {@code maxExpandedChars} 800 the ids may have 100 parts: 100 draw, 101 are the error at the 101st part's line. */
+  /** With {@code maxIdChars} 800 the ids may have 100 parts: 100 draw, 101 are the error at the 101st part's line. */
   @Test
   void classIdPartsAreBounded() {
     assertPartsBounded("class");
@@ -66,7 +66,7 @@ class ClassIndexBound1411Test {
     assertEquals(List.of(), ok.issues());
     assertEquals(1, ok.images().size());
 
-    Limits lim = Limits.defaults().withMaxExpandedChars(800);
+    Limits lim = Limits.defaults().withMaxIdChars(800);
     for (String prefix : List.of("", "class First\n", "scale -3\n")) {
       RenderResult r = render(prefix + pkg, lim);
       assertTrue(r.images().isEmpty(), "an image came back");
@@ -93,7 +93,7 @@ class ClassIndexBound1411Test {
   }
 
   private static void assertPartsBounded(String keyword) {
-    Limits lim = Limits.defaults().withMaxExpandedChars(800);
+    Limits lim = Limits.defaults().withMaxIdChars(800);
     String first = "set separator none\n" + keyword + " \"" + parts(99) + "\"\n";
     RenderResult ok = render(first + keyword + " B\n", lim);
     assertEquals(List.of(), ok.issues());
@@ -165,7 +165,7 @@ class ClassIndexBound1411Test {
       b.append("interface C").append(i).append('\n');
     }
     b.append("}\nrectangle {{ nonsense\n");
-    RenderResult r = render(b.toString(), Limits.defaults().withMaxExpandedChars(512));
+    RenderResult r = render(b.toString(), Limits.defaults().withMaxIdChars(512));
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 7, "The names in the diagram add up to more than 512 characters")),
         r.issues());
@@ -184,7 +184,7 @@ class ClassIndexBound1411Test {
   /** The parts limit survives the activity fallback too (a class body holding {@code |x|}). */
   @Test
   void thePartsLimitSurvivesTheActivityFallback() {
-    Limits lim = Limits.defaults().withMaxExpandedChars(800);
+    Limits lim = Limits.defaults().withMaxIdChars(800);
     RenderResult r = render("set separator none\nclass \"" + parts(100) + "\"\nclass D {\n|x|\n}\n", lim);
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 4, "The names in the diagram have more than 100 dot-separated parts")),

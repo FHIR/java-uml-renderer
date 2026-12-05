@@ -26,13 +26,13 @@ package org.hl7.fhir.uml.graph;
 import org.hl7.fhir.uml.Limits;
 
 /**
- * What the ids a class or object parse adds may cost (decisions 1400, 1411), counted before they are indexed.
+ * What the ids a class or object parse adds may cost (decisions 1400, 1411, 1416), counted before they are indexed.
  *
  * <ul>
- * <li>Their characters add up to at most {@link Limits#maxExpandedChars()}: an id holds the ids of its packages, so a
- * long package name with many elements in it would otherwise make the ids grow with the square of the text.</li>
+ * <li>Their characters add up to at most {@link Limits#maxIdChars()}: an id holds the ids of its packages, so a long
+ * package name with many elements in it would otherwise make the ids grow with the square of the text.</li>
  * <li>Their parts, the dot-separated segments ({@code a.b.C} has three, {@code a..b} three, {@code .} two), add up to
- * at most {@link #maxParts(Limits)}: {@code maxExpandedChars / 8}, 512 Ki with the default limits. The indexes keep one
+ * at most {@link #maxParts(Limits)}: {@code maxIdChars / 8}, 512 Ki with the default limits. The indexes keep one
  * entry for each part of each id ({@link QualifiedIds} one for the id, {@link DottedTails} a node and a membership for
  * each dot), so their memory follows the parts, not the characters: millions of one-character parts fit in the
  * character limit. The bound keeps the indexes to a few tens of megabytes whatever the text.</li>
@@ -43,7 +43,7 @@ import org.hl7.fhir.uml.Limits;
  */
 public final class NameBudget {
 
-  /** How many characters of the expanded text limit one id part stands for. */
+  /** How many characters of the id limit one id part stands for. */
   static final int CHARS_PER_PART = 8;
 
   private final int maxChars;
@@ -53,13 +53,13 @@ public final class NameBudget {
 
   /** A budget of {@code limits}' size. */
   public NameBudget(Limits limits) {
-    this.maxChars = limits.maxExpandedChars();
+    this.maxChars = limits.maxIdChars();
     this.maxParts = maxParts(limits);
   }
 
-  /** The most id parts one diagram's ids may have in all: {@code maxExpandedChars / 8}, at least 1. */
+  /** The most id parts one diagram's ids may have in all: {@code maxIdChars / 8}, at least 1. */
   public static int maxParts(Limits limits) {
-    return Math.max(1, limits.maxExpandedChars() / CHARS_PER_PART);
+    return Math.max(1, limits.maxIdChars() / CHARS_PER_PART);
   }
 
   /** The dot-separated parts of {@code id}: one more than its dots. */

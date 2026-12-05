@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -122,7 +123,28 @@ public final class DescriptionParser {
    */
   public static DescriptionParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    return parse(lines, diagramFile, pragmas, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1416). The caller reads the deadline again and reports the block's budget error.
+   */
+  public static DescriptionParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (LayoutClock.Expired e) {
+      return new DescriptionParseResult(DescriptionParseResult.Outcome.ERROR, Optional.empty(),
+          List.of(Issue.error(file, 0, e.getMessage())));
+    }
+  }
+
+  private static DescriptionParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
+    // every line read, in every loop of the parse, polls the deadline (decision 1416)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     String file = diagramFile == null ? "" : diagramFile;
     try {
       DescriptionDiagram d = run.run();
@@ -138,6 +160,8 @@ public final class DescriptionParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new DescriptionParseResult(DescriptionParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (LayoutClock.Expired e) {
+      throw e;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.current;
       String msg = "Internal error while reading the diagram";

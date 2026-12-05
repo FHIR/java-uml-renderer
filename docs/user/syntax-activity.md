@@ -168,8 +168,10 @@ note right of "Assess" : by a nurse
 @enduml
 ```
 
-A legacy diagram whose layout runs out of its time budget is drawn with a simpler layout and the warning
-`the layout time budget ran out; a simpler layout was used`.
+A legacy diagram with `(*)` whose layout runs out of its time budget fails with the error `The layout time budget was
+exceeded` at the block's `@start` line and no image, as class diagrams do (decision 1416; see the
+[error model](error-model.md#the-layout-time-budget)). One without `(*)`, only arrows between quoted names, is drawn
+by the activity layout, and runs out as activity diagrams do: the error `layout budget exceeded` at line 0, no image.
 
 ## Evidence
 

@@ -86,7 +86,7 @@ Busy --> Busy2
 | Input | Result |
 |-|-|
 | A line that is not a state statement (for example a transition with no target, `A -> B ->`) | Error `Syntax Error?` at that line; no image. |
-| A layout that runs out of its time budget | Drawn with a simpler layout and the warning `the layout time budget ran out; a simpler layout was used` (class and object diagrams fail instead; see the [error model](error-model.md#the-layout-time-budget)). |
+| A layout that runs out of its time budget | Error `The layout time budget was exceeded` at the block's `@start` line; no image, as for class diagrams (decision 1416; see the [error model](error-model.md#the-layout-time-budget)). |
 
 No corpus state diagram uses concurrent regions, so their layout has only been compared on purpose-written cases.
 

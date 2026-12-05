@@ -37,6 +37,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.graph.ArrowSpec;
 import org.hl7.fhir.uml.graph.GraphFail;
 import org.hl7.fhir.uml.graph.GraphNote;
@@ -90,8 +91,28 @@ public final class StateParser {
    */
   public static StateParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale, read through
+   * {@link LayoutClock}): the parse polls it at every statement and, once it has passed, ends with the error "The layout
+   * time budget was exceeded" (decision 1416). The caller reads the deadline again and reports the block's budget error.
+   */
+  public static StateParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (LayoutClock.Expired e) {
+      return new StateParseResult(StateParseResult.Outcome.ERROR, Optional.empty(), List.of(Issue.error(file, 0, e.getMessage())));
+    }
+  }
+
+  private static StateParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     String file = diagramFile == null ? "" : diagramFile;
-    Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    // every line read, through the cursor and the shared statement readers too, polls the deadline (decision 1416)
+    Run run = new Run(LayoutClock.polled(lines, deadline), pragmas, limits == null ? Limits.defaults() : limits);
     try {
       StateDiagram d = run.run();
       if (d == null) {
@@ -103,6 +124,8 @@ public final class StateParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new StateParseResult(StateParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (LayoutClock.Expired e) {
+      throw e;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.cur.current();
       String msg = "Internal error while reading the diagram";

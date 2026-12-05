@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
@@ -82,19 +83,28 @@ public final class SequenceRenderer {
    * block are collected here, within the limits and the clock of {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    return render(pre, limits, measurer, LayoutClock.NO_DEADLINE);
+  }
+
+  /**
+   * {@link #render(PreprocessResult, Limits, TextMeasurer)} whose parse polls the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416): a parse that passes it ends with
+   * the budget error, and the caller reports the block's. The layout keeps its own budget from {@code limits}.
+   */
+  public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
     if (SpriteSet.inScope()) {
-      return renderParsed(pre, limits, measurer);
+      return renderParsed(pre, limits, measurer, deadline);
     }
     SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file(), limits,
         SpriteSet.deadline(System.nanoTime(), limits));
     if (sprites.set().isEmpty() && sprites.issues().isEmpty()) {
-      return renderParsed(pre, limits, measurer);
+      return renderParsed(pre, limits, measurer, deadline);
     }
     if (sprites.hasErrors()) {
       return new Result(ParseResult.Outcome.ERROR, List.of(), sprites.issues());
     }
     PreprocessResult parsed = new PreprocessResult(pre.block(), sprites.lines(), pre.pragmas(), pre.issues());
-    Result r = SpriteSet.within(sprites.set(), () -> renderParsed(parsed, limits, measurer));
+    Result r = SpriteSet.within(sprites.set(), () -> renderParsed(parsed, limits, measurer, deadline));
     List<Issue> all = new ArrayList<>(sprites.issues());
     all.addAll(r.issues());
     if (sprites.set().exceeded()) {
@@ -105,8 +115,8 @@ public final class SequenceRenderer {
     return new Result(r.outcome(), r.pages(), all);
   }
 
-  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
-    ParseResult pr = SequenceParser.parse(pre, limits);
+  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long parseDeadline) {
+    ParseResult pr = SequenceParser.parse(pre, limits, parseDeadline);
     if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
     }

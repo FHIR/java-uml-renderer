@@ -54,6 +54,7 @@ import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
+import org.hl7.fhir.uml.sequence.ParseResult;
 import org.hl7.fhir.uml.sequence.SequenceRenderer;
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
@@ -331,15 +332,16 @@ public final class UmlRenderer {
       return;
     }
     // the layout budget is for the whole source: later blocks get what the earlier ones left
-    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    long left = LayoutClock.nanos(lim.layoutBudget()) - (System.nanoTime() - start);
     if (left <= 0) {
       issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
-    // the block's one absolute deadline: the class and object renderers and the class fallback all end at it, so the
-    // time spent before a renderer starts counts against the budget (decisions 1374 F3, 1400)
-    long end = start + Math.min(lim.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+    // the block's one absolute deadline: the family probes and parsers poll it, the class, object, description, state
+    // and legacy activity renderers and the class fallback all end at it, so the time spent before a renderer starts
+    // counts against the budget (decisions 1374 F3, 1400, 1416)
+    long end = start + LayoutClock.nanos(lim.layoutBudget());
     if (startsWithScaleLink(pr)
         && (descriptionBlock(pr, blockLimits, end, block, name, images, issues)
             || classBlock(pr, blockLimits, end, block, name, images, issues, false))) {
@@ -347,16 +349,19 @@ public final class UmlRenderer {
       // first line on, so a state, activity or sequence statement after it is the error (spec scale.md 11)
       return;
     }
-    ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer);
+    ActivityRenderer.Result ar = ActivityRenderer.render(pr, blockLimits, measurer, end);
     // one deadline for the block: a layout that ran out of time is reported, not retried as a class diagram, and the
-    // class fallback of a rejected activity gets only what is left (decision 1369 S7)
+    // class fallback of a rejected activity gets only what is left (decision 1369 S7); a probe that passed the deadline
+    // is the budget error, and no other family is tried (decision 1416)
     if (ar.outcome() == ActivityParser.Outcome.ERROR && !ar.timedOut()) {
-      // the block's absolute deadline, read again at every step of the fallback (decision 1374 F3)
-      if (LayoutClock.nanoTime() - end >= 0) {
+      // the block's absolute deadline, read once to decide whether the fallback starts: with no time left it is
+      // skipped and the activity's issues stay; once started, every step reads it again (decisions 1374 F3, 1416)
+      Limits fallback = until(lim, end);
+      if (fallback == null) {
         issues.addAll(skippedFallbackIssues(ar.issues(), block.file(), block.startLine()));
         return;
       }
-      if (classOverride(pr, lim, end, block, name, images, issues)) {
+      if (classOverride(pr, lim, fallback, end, block, name, images, issues)) {
         return;
       }
     }
@@ -367,7 +372,13 @@ public final class UmlRenderer {
       }
       return;
     }
-    SequenceRenderer.Result r = SequenceRenderer.render(pr, blockLimits, measurer);
+    SequenceRenderer.Result r = SequenceRenderer.render(pr, blockLimits, measurer, end);
+    if (r.outcome() != ParseResult.Outcome.SEQUENCE && LayoutClock.passed(end)) {
+      // the sequence probe, or the sequence layout, ended after the block's deadline: no other family is tried
+      // (decision 1416)
+      budgetExceeded(block, issues);
+      return;
+    }
     switch (r.outcome()) {
       case SEQUENCE -> {
         issues.addAll(r.issues());
@@ -378,7 +389,7 @@ public final class UmlRenderer {
       case ERROR -> {
         if (!descriptionBlock(pr, blockLimits, end, block, name, images, issues)
             && !classBlock(pr, blockLimits, end, block, name, images, issues, true)
-            && !graphBlock(pr, blockLimits, block, name, images, issues)
+            && !graphBlock(pr, blockLimits, end, block, name, images, issues)
             && !noteOnlyBlock(pr, blockLimits, end, block, name, images, issues)) {
           issues.addAll(r.issues());
         }
@@ -387,7 +398,7 @@ public final class UmlRenderer {
         issues.addAll(r.issues());
         if (descriptionBlock(pr, blockLimits, end, block, name, images, issues)
             || classBlock(pr, blockLimits, end, block, name, images, issues, false)
-            || graphBlock(pr, blockLimits, block, name, images, issues)) {
+            || graphBlock(pr, blockLimits, end, block, name, images, issues)) {
           return;
         }
         issues.add(Issue.error(block.file(), block.startLine(),
@@ -429,7 +440,7 @@ public final class UmlRenderer {
   /** Mindmap and WBS blocks (the tree family). */
   private void renderTree(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
-    long left = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
+    long left = LayoutClock.nanos(lim.layoutBudget()) - (System.nanoTime() - start);
     if (left <= 0) {
       issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
       return;
@@ -444,18 +455,21 @@ public final class UmlRenderer {
   /**
    * Description diagrams (component, deployment, use case; decisions 0800, 0810) are offered before the class parser,
    * which also accepts some of their syntax; the oracle draws what both accept as a description diagram. Returns true
-   * when the block is a description diagram: its image, or its parse error, is then added. The class parse that decides
-   * an erroneous block polls the block's deadline {@code end}; one that ends at or after it is the budget error
-   * (decision 1406). A size limit the class parse passed is reported instead of the description's error (decision
-   * 1411).
+   * when the block is a description diagram: its image, or its parse error, is then added. The description parse, its
+   * drawing and the class parse that decides an erroneous block poll the block's deadline {@code end}; one that ends at
+   * or after it is the budget error, and no other family is tried (decisions 1406, 1416). A size limit the class parse
+   * passed is reported instead of the description's error (decision 1411).
    */
   private boolean descriptionBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
-    DescriptionParseResult d = DescriptionParser.parse(pr, lim);
+    DescriptionParseResult d = DescriptionParser.parse(pr, lim, end);
+    if (LayoutClock.passed(end)) {
+      return budgetExceeded(block, issues);
+    }
     switch (d.outcome()) {
       case DESCRIPTION -> {
         issues.addAll(d.issues());
-        DescriptionRenderer.Result r = DescriptionRenderer.render(d.diagram().orElseThrow(), pr, lim, measurer);
+        DescriptionRenderer.Result r = DescriptionRenderer.render(d.diagram().orElseThrow(), pr, lim, measurer, end);
         issues.addAll(r.issues());
         if (!r.hasErrors()) {
           images.add(new RenderedImage(name.fileName(0), r.svg()));
@@ -570,30 +584,37 @@ public final class UmlRenderer {
 
   /**
    * State and legacy activity diagrams (decisions 0900, 0901, 0910). Returns true when the block is one of them: its
-   * image, or its parse error, is then added.
+   * image, or its parse error, is then added. The parses and the drawing poll the block's deadline {@code end}; one
+   * that ends at or after it is the budget error, and no other family is tried (decision 1416).
    */
-  private boolean graphBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+  private boolean graphBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block, ImageNames.BlockName name,
       List<RenderedImage> images, List<Issue> issues) {
-    StateParseResult s = StateParser.parse(pr, lim);
+    StateParseResult s = StateParser.parse(pr, lim, end);
+    if (LayoutClock.passed(end)) {
+      return budgetExceeded(block, issues);
+    }
     if (s.outcome() == StateParseResult.Outcome.ERROR) {
       issues.addAll(s.issues());
       return true;
     }
     if (s.outcome() == StateParseResult.Outcome.STATE) {
-      StateRenderer.Result r = StateRenderer.render(s.diagram().orElseThrow(), pr, lim, measurer);
+      StateRenderer.Result r = StateRenderer.render(s.diagram().orElseThrow(), pr, lim, measurer, end);
       issues.addAll(r.issues());
       if (!r.hasErrors()) {
         images.add(new RenderedImage(name.fileName(0), r.svg()));
       }
       return true;
     }
-    OldActivityParseResult o = OldActivityParser.parse(pr, lim);
+    OldActivityParseResult o = OldActivityParser.parse(pr, lim, end);
+    if (LayoutClock.passed(end)) {
+      return budgetExceeded(block, issues);
+    }
     if (o.outcome() == OldActivityParseResult.Outcome.ERROR) {
       issues.addAll(o.issues());
       return true;
     }
     if (o.outcome() == OldActivityParseResult.Outcome.OLD_ACTIVITY) {
-      OldActivityRenderer.Result r = OldActivityRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer);
+      OldActivityRenderer.Result r = OldActivityRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer, end);
       issues.addAll(r.issues());
       if (!r.hasErrors()) {
         images.add(new RenderedImage(name.fileName(0), r.svg()));
@@ -607,14 +628,11 @@ public final class UmlRenderer {
    * A block the activity parser rejected that is a class diagram by its own syntax (a legend table read as swimlanes,
    * for example) is drawn as the class diagram the oracle draws.
    */
-  private boolean classOverride(PreprocessResult pr, Limits lim, long end, SourceBlock block,
+  private boolean classOverride(PreprocessResult pr, Limits lim, Limits now, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
-    // the fallback runs within the block's one absolute deadline (decision 1374 F3): every step gets the time left
-    // until `end`, the class parser polls it, and a drawing finished after it is not returned
-    Limits now = until(lim, end);
-    if (now == null) {
-      return budgetExceeded(block, issues);
-    }
+    // the fallback runs within the block's one absolute deadline (decision 1374 F3): it starts with `now`, the time
+    // the caller found left, every later step gets the time left until `end`, the class parser polls it, and a
+    // drawing finished after it is not returned
     ClassParseResult c = ClassParser.parse(pr, now, end);
     if ((now = until(lim, end)) == null) {
       return budgetExceeded(block, issues);
@@ -631,7 +649,7 @@ public final class UmlRenderer {
     List<Issue> drawnIssues = new ArrayList<>();
     boolean drawn;
     // what the description parser claims is drawn as a description diagram, as the oracle does
-    if (DescriptionParser.parse(pr, now).outcome() == DescriptionParseResult.Outcome.DESCRIPTION) {
+    if (DescriptionParser.parse(pr, now, end).outcome() == DescriptionParseResult.Outcome.DESCRIPTION) {
       if ((now = until(lim, end)) == null) {
         return budgetExceeded(block, issues);
       }

@@ -120,7 +120,7 @@ public final class ObjectParser {
     String file = pre.block().file() == null ? "" : pre.block().file();
     try {
       return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
-    } catch (TimedOut t) {
+    } catch (TimedOut | LayoutClock.Expired t) {
       return error(null, file, "The layout time budget was exceeded");
     }
   }
@@ -142,7 +142,8 @@ public final class ObjectParser {
 
   private static ObjectParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits, long deadline) {
-    List<SourceLine> in = lines == null ? List.of() : lines;
+    // every line read, in the multi-line statements too, polls the deadline (decision 1416)
+    List<SourceLine> in = LayoutClock.polled(lines == null ? List.of() : lines, deadline);
     boolean mayBeObject = false;
     for (SourceLine l : in) {
       if (OBJECT_START.matcher(l.text()).find()) {
@@ -166,7 +167,7 @@ public final class ObjectParser {
       return notObject();
     } catch (GraphFail f) {
       return error(f.at() != null ? f.at() : run.current, file, f.getMessage());
-    } catch (TimedOut t) {
+    } catch (TimedOut | LayoutClock.Expired t) {
       throw t;
     } catch (RuntimeException | StackOverflowError e) {
       return error(run.current, file, "Internal error while reading the diagram");

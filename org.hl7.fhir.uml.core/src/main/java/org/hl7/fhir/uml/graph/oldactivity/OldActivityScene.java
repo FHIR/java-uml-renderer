@@ -54,6 +54,7 @@ import org.hl7.fhir.uml.layout.EdgeRoute;
 import org.hl7.fhir.uml.layout.EdgeSpec;
 import org.hl7.fhir.uml.layout.Hint;
 import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.LayoutGraph;
 import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
@@ -87,6 +88,9 @@ final class OldActivityScene {
   private final GraphLook look;
   private final TextMeasurer m;
   private final Limits limits;
+  /** The block's absolute deadline ({@link System#nanoTime()} scale, read through {@link LayoutClock}). */
+  private final long deadline;
+  private int tick;
   private final boolean ltr;
   private final Map<String, OldActivityDiagram.Node> byId = new HashMap<>();
   private final Map<String, OldActivityDiagram.Partition> parts = new HashMap<>();
@@ -99,7 +103,8 @@ final class OldActivityScene {
   private final Map<Integer, TextLayout> noteTexts = new HashMap<>();
   private final List<String> problems = new ArrayList<>();
 
-  OldActivityScene(OldActivityDiagram d, GraphLook look, TextMeasurer m, Limits limits) {
+  OldActivityScene(OldActivityDiagram d, GraphLook look, TextMeasurer m, Limits limits, long deadline) {
+    this.deadline = deadline;
     this.d = d;
     this.look = look;
     this.m = m;
@@ -248,7 +253,7 @@ final class OldActivityScene {
       opt = opt.withRankSep(ranksep);
     }
     if (limits != null) {
-      opt = opt.withBudget(limits.layoutBudget());
+      opt = opt.withBudget(LayoutClock.left(deadline));
     }
     return opt;
   }
@@ -288,7 +293,16 @@ final class OldActivityScene {
 
   private record Item(int key, int num, List<Element> elements) {}
 
+  /** Stops the scene once the deadline has passed; the clock is read every few calls. */
+  private void checkTime() {
+    if ((++tick & 15) == 0) {
+      LayoutClock.check(deadline);
+    }
+  }
+
   Body build() {
+    // nothing is measured once the deadline has passed (decision 1416)
+    LayoutClock.check(deadline);
     number();
     LayoutGraph.Builder gb = LayoutGraph.builder();
     for (OldActivityDiagram.Partition p : d.partitions()) {
@@ -299,6 +313,7 @@ final class OldActivityScene {
     List<OldActivityDiagram.Node> nodes = new ArrayList<>(d.nodes());
     nodes.sort((a, b) -> Integer.compare(nodeNum.getOrDefault(a.id(), 0), nodeNum.getOrDefault(b.id(), 0)));
     for (OldActivityDiagram.Node n : nodes) {
+      checkTime();
       Size s = sizeOf(n);
       String parent = n.partition().isEmpty() || !parts.containsKey(n.partition()) ? null : "p:" + n.partition();
       NodeShape shape = n.kind() == OldActivityDiagram.Kind.DECISION ? NodeShape.DIAMOND : NodeShape.RECTANGLE;
@@ -333,8 +348,12 @@ final class OldActivityScene {
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
     LayoutResult lr = new LayeredLayoutEngine().layout(graph, options());
+    // a layout that ran out of time is the budget error with no image, as for class diagrams (decision 1416); what
+    // degrades within the budget (a size cap, a step's own time slice, a step that failed) is still drawn simply and
+    // warned about
+    LayoutClock.check(deadline);
     if (lr.degraded()) {
-      problems.add("the layout time budget ran out; a simpler layout was used");
+      problems.add("a step of the layout reached its limit; a simpler layout was used");
     }
     return draw(lr);
   }
