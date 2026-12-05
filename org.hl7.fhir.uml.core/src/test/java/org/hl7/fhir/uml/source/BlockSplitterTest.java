@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.hl7.fhir.uml.Issue;
@@ -37,6 +38,16 @@ class BlockSplitterTest {
 
   private static BlockSplitter.Result split(String text) {
     return BlockSplitter.split("t.puml", text, Limits.defaults());
+  }
+
+  @Test
+  void onlyTextAfterTheStartTokenCanBeAName() {
+    List<String> starts = List.of("@startuml(id=foo)", "@startuml(foo)", "@startuml (id=bar)",
+        "@startuml(id=foo) named", "@startuml(id=x)named2", "@startuml-dash", "@startuml_us",
+        "@startuml:colon", "@startuml\"q\"", "@startuml\ttabbed", "@startuml(id=foo) \"quoted name\"");
+    String source = String.join("\n@enduml\n", starts) + "\n@enduml";
+    assertEquals(Arrays.asList(null, null, "(id=bar)", "named", null, null, null, null, null, "tabbed", "quoted name"),
+        split(source).blocks().stream().map(SourceBlock::declaredName).toList());
   }
 
   @Test

@@ -75,6 +75,44 @@ class MainTest {
   }
 
   @Test
+  void laterFileReplacesAnExactNameAndWarns(@TempDir Path dir) throws IOException {
+    Path first = dir.resolve("first.puml");
+    Path last = dir.resolve("last.puml");
+    Files.writeString(first, "@startuml same\nA -> B : first image\n@enduml\n");
+    Files.writeString(last, "@startuml same\nA -> B : last image\n@enduml\n");
+    Outcome r = run("render", first.toString(), last.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(last + ": warning: same.svg replaces the image of the same name from " + first
+        + System.lineSeparator(), r.err());
+    assertTrue(Files.readString(dir.resolve("same.svg")).contains("last image"));
+    assertEquals("", run("render", last.toString(), "-o", dir.toString()).err());
+  }
+
+  @Test
+  void caseOnlyNamesAcrossFilesWarn(@TempDir Path dir) throws IOException {
+    Path first = dir.resolve("first.puml");
+    Path last = dir.resolve("last.puml");
+    Files.writeString(first, "@startuml Flow\nA -> B : first image\n@enduml\n");
+    Files.writeString(last, "@startuml flow\nA -> B : last image\n@enduml\n");
+    Outcome r = run("render", first.toString(), last.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(last + ": warning: flow.svg and Flow.svg from " + first
+        + " differ only in case; on a case-insensitive file system the later replaces the earlier"
+        + System.lineSeparator(), r.err());
+    assertTrue(Files.readString(dir.resolve("flow.svg")).contains("last image"));
+  }
+
+  @Test
+  void caseOnlyNamesInOneFileOnlyPrintTheLibraryWarning(@TempDir Path dir) throws IOException {
+    Path source = dir.resolve("source.puml");
+    Files.writeString(source, "@startuml Flow\nA -> B\n@enduml\n@startuml flow\nB -> A\n@enduml\n");
+    Outcome r = run("render", source.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(source + ":4: warning: The image names \"Flow.svg\" and \"flow.svg\" differ only in case;"
+        + " on a case-insensitive file system one replaces the other" + System.lineSeparator(), r.err());
+  }
+
+  @Test
   void includesAreResolvedInsideTheFolderOnly(@TempDir Path dir) throws IOException {
     Files.createDirectories(dir.resolve("sub"));
     Files.writeString(dir.resolve("sub/common.puml"), "A -> B : shared\n");

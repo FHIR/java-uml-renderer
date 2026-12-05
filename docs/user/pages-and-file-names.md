@@ -1,8 +1,7 @@
 # Blocks, pages and output file names
 
-One source file can hold several diagrams, and one diagram can span several pages. Each produces its own SVG, and the
-file names follow the rule the IG publisher has always used, because IG pages refer to the images by those names. Every
-example on this page was rendered with the library.
+One source file can hold several diagrams, and one sequence diagram can span several pages. Each page produces an SVG.
+The numbering follows the PlantUML command line used by the IG templates, whose pages refer to the images by name.
 
 ## Blocks
 
@@ -26,12 +25,14 @@ The source text is UTF-8 (a byte-order mark is dropped) with any line endings (S
 
 | Situation | Name |
 |-|-|
-| A block with a name after `@startuml` (`@startuml order-flow`) | `order-flow.svg` (SRC-02) |
-| A name with directories or an extension (`@startuml images/flow.png`) | Only the last segment is used and a trailing `.svg` or `.png` is dropped: `flow.svg` |
-| The first block without a name | The source file's name without its extension: `flow.plantuml` gives `flow.svg` |
-| Later blocks without a name | `flow_001.svg`, `flow_002.svg`, ... counted over the unnamed blocks of the file (SRC-03) |
-| A block that fails | Produces nothing, but still uses up its number: if the middle of three unnamed blocks fails, the images are `flow.svg` and `flow_002.svg` (ERR-06) |
-| Pages of a block split by `newpage` | The block's name for the first page, then `_001`, `_002`, ... (`flow.svg`, `flow_001.svg`) (SRC-04) |
+| A block with a name after a space or tab (`@startuml order-flow`) | `order-flow.svg` (SRC-02). Quotes around a name are removed, so `@startuml "order flow"` gives `order flow.svg`. |
+| Text attached to the start keyword | `@startuml(id=foo)` is unnamed and `@startuml(id=foo) named` gives `named.svg`. A space before the parentheses makes them the name, so `@startuml (id=foo)` gives `(id=foo).svg`. |
+| A name with directories or an extension (`@startuml images/flow.png`) | Only the last segment is used. A trailing `.svg` or `.png` is dropped, giving `flow.svg`. |
+| A folder-only name (`@startuml images/`) | Uses the same names as an unnamed block. |
+| Blocks without a name | Take the source stem and share one counter per source, starting at zero. For `flow.plantuml`, counter 0 gives `flow.svg`, then 1 gives `flow_001.svg`, and so on (SRC-03). |
+| Pages of an unnamed block | Each page takes the next number in the shared counter (SRC-04). |
+| Pages of a named block | Use the declared name with no suffix on the first page, followed by `_001`, `_002`, and so on. Each additional page advances the shared counter by one (SRC-04). |
+| A complete block that fails | Counts as one image for numbering. If the middle of three unnamed blocks fails, the images are `flow.svg` and `flow_002.svg`. A failing named block leaves the shared counter where it was (ERR-06). |
 
 Control characters in a name become underscores. With the Java API the source name is `RenderRequest.sourceName(...)`
 (default `diagram.puml`); the CLI uses the file name.
@@ -65,18 +66,33 @@ This gives `flow.svg` and `flow_001.svg`; the text after `newpage` becomes the s
 ## Pages
 
 `newpage` (optionally followed by a title) ends a page and starts another in a sequence diagram (SRC-04, SEQ-39).
-Every page is a separate SVG with its own canvas, and the participants are repeated on each page. In the other diagram
-types `newpage` is not accepted: it is the error `Syntax Error?` at that line (tried with activity, class and mindmap
-diagrams; no corpus file uses it there).
+Every page is a separate SVG with its own canvas, and the participants are repeated on each page. In `case.puml`, an
+unnamed two-page block followed by another unnamed block gives `case.svg`, `case_001.svg` and `case_002.svg`.
+If three single-page unnamed blocks alternate with a three-page block named `flow` and a two-page block named
+`other`, the unnamed images are `case.svg`, `case_003.svg` and `case_005.svg`. The named images are `flow.svg`,
+`flow_001.svg`, `flow_002.svg`, `other.svg` and `other_001.svg`.
 
-> **Caution: name clashes.** Page numbers and unnamed-block numbers share one counter, and the renderer does not
-> resolve clashes. An unnamed block with a `newpage`, followed by another unnamed block, gives two images that are both
-> named `<stem>_001.svg`; the CLI writes both, so the second overwrites the first. Give such blocks a name
-> (`@startuml part-one`), or put them in separate files. This behaviour is recorded for review in
-> [decision 1401](../decisions/1401-user-documentation.md).
+The renderer reports `Syntax Error?` for `newpage` between class declarations. In the same example, PlantUML draws one
+image with only the classes before `newpage`. An activity diagram reports a syntax error at the `newpage` line in both
+renderers. See the [observed class and activity examples](../spec/image-names.md#27-a-side-observation-not-naming).
+
+## Name clashes
+
+Within one source, the last image with an exact name wins. The renderer reports a warning at the later block's start
+line and identifies the line of the block whose image was replaced. This also applies to generated names. For
+example, naming a block `flow_001` can replace the second page of a block named `flow`.
+
+The library keeps images whose names differ only in case and warns at the later block's start line, naming the first
+retained image with a case-insensitive match. The CLI writes both. On a case-insensitive file system the later
+write replaces the earlier one. Exact repeats and case-only clashes leave the render status unchanged.
+
+The CLI processes files in argument order. It warns when a name matches one written earlier from another source,
+either exactly or ignoring case, and names both sources. A later file replaces the earlier file's image for an exact
+match. The CLI reports same-source warnings from the renderer and keeps the same exit status it would have without
+the warnings. See [Known differences](differences.md#image-names) for PlantUML's behaviour.
 
 ## Evidence
 
-Features SRC-01 to SRC-08, ERR-05, ERR-06, ERR-12 in [features.md](../features.md) §1 and §16. Behaviour:
-[spec/errors.md](../spec/errors.md) (sections 1 and 3), the naming rule in `org.hl7.fhir.uml.source.ImageNames`, and
+Features SRC-01 to SRC-08, SRC-12, ERR-05, ERR-06, ERR-12 in [features.md](../features.md) §1 and §16. Behaviour:
+[spec/errors.md](../spec/errors.md) (sections 1 and 3), [spec/image-names.md](../spec/image-names.md) (names and clashes), and
 [spec/sequence.md](../spec/sequence.md) §8 (pages).

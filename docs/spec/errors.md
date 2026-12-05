@@ -4,8 +4,9 @@ Behaviour spec for WP-5.7 ([decision 1328](../decisions/1328-error-parity-spec.m
 1.2026.10, the oracle runner's configuration: sandbox security profile, layout engine `smetana`, `--no-error-image`) does with the
 corpus files it rejects and with small probes of the same input classes. It never says how the reference decides anything.
 Cases: `testdata/features/errors/ERR-*` (83 cases, each with `official/oracle.json`; the sources are ours). Related specs: block
-detection and image names in [decision 0007](../decisions/0007-source-layer.md) (`testdata/features/source/SRC-*`), theme errors in
-[themes.md](themes.md) section 7, library includes in [stdlib.md](stdlib.md), per-family syntax errors in the family specs
+detection in [decision 0007](../decisions/0007-source-layer.md) (`testdata/features/source/SRC-*`), image names in
+[image-names.md](image-names.md), theme errors in [themes.md](themes.md) section 7, library includes in [stdlib.md](stdlib.md),
+per-family syntax errors in the family specs
 (`Syntax Error?` rows).
 
 Method. The 41 corpus files whose stored `oracle.json` has status `error` (23) or `no-diagram` (18) were read with the stored
@@ -30,7 +31,8 @@ publisher itself was not run here.
 A file with several blocks is `error` as soon as one block fails, whatever the other blocks do (ERR-06). Blocks that
 rendered keep their image under their own name, and a failing block still uses up its name: in a file with three unnamed blocks
 whose middle one fails, the images are `case.svg` and `case_002.svg` (ERR-06-middle-block-error). The comparator's T0 checks
-the status and the set of image names, so we must produce the good blocks' images when another block fails.
+the status and the set of image names, so we must produce the good blocks' images when another block fails. See
+[image-names.md](image-names.md#41-blocks-and-image-counts) for how failed blocks advance the image counter.
 
 ## 2. Corpus inventory
 

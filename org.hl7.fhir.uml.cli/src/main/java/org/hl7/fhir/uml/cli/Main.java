@@ -29,7 +29,10 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
@@ -117,6 +120,9 @@ public final class Main {
     }
   }
 
+  private record WrittenImage(String name, Path file) {
+  }
+
   private static int render(List<Path> files, Path outDir, PrintStream err) {
     int status = 0;
     try {
@@ -125,6 +131,7 @@ public final class Main {
       err.println("Cannot create " + outDir + ": " + e.getMessage());
       return 1;
     }
+    Map<String, WrittenImage> written = new HashMap<>();
     for (Path file : files) {
       String text;
       try {
@@ -139,10 +146,18 @@ public final class Main {
       UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
       RenderResult result = renderer.render(RenderRequest.of(text).sourceName(name));
       for (RenderedImage image : result.images()) {
+        String key = image.name().toLowerCase(Locale.ROOT);
+        WrittenImage earlier = written.get(key);
+        if (earlier != null && !earlier.file().equals(file)) {
+          Issue warning = Issue.warning(file.toString(), 0, replacementWarning(image.name(), earlier));
+          err.println(format(file, name, warning));
+        }
         String problem = write(outDir, image.name(), image.bytes());
         if (problem != null) {
           err.println(file + ": error: cannot write " + image.name() + ": " + problem);
           status = 1;
+        } else {
+          written.put(key, new WrittenImage(image.name(), file));
         }
       }
       for (Issue issue : result.issues()) {
@@ -153,6 +168,14 @@ public final class Main {
       }
     }
     return status;
+  }
+
+  private static String replacementWarning(String name, WrittenImage earlier) {
+    if (name.equals(earlier.name())) {
+      return name + " replaces the image of the same name from " + earlier.file();
+    }
+    return name + " and " + earlier.name() + " from " + earlier.file()
+        + " differ only in case; on a case-insensitive file system the later replaces the earlier";
   }
 
   private static String format(Path file, String name, Issue i) {

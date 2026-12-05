@@ -61,13 +61,12 @@ class ErrorSuiteTest {
   private static final int CORPUS_T0 = 18;
 
   /**
-   * Accepted feature-case results: of the 103 cases, those that pass T0, which includes the oracle's first error line
-   * since decision 1353. The ones that do not, by design: ERR-07-c4-include-only (decision 1332), the eight ERR-12
-   * cases of a kind the oracle renders and we do not draw yet (docs/spec/errors.md section 3, decision 1336), and
-   * ERR-12-kind-dot-body-error (the oracle fails at line 2 of a dot body, we at the start line): 103 - 10 = 93.
+   * Feature-case floors after image naming (decision 1420): 119 cases with at least 109 passing T0.
+   * The ten known differences are the C4 include, eight undrawn kinds, and the first error line of the DOT case
+   * (decision 1332 and docs/spec/errors.md section 3).
    */
-  private static final int CASES_T0 = 93;
-  private static final int CASES = 103;
+  private static final int CASES_T0 = 109;
+  private static final int CASES = 119;
 
   /** Cases whose status or first line differs from the oracle's on purpose (listed in docs/spec/errors.md and decision 1332). */
   private static final Set<String> KNOWN_DIFFERENT = Set.of("ERR-07-c4-include-only",

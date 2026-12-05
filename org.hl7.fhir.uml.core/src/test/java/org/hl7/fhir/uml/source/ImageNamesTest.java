@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -36,15 +37,52 @@ class ImageNamesTest {
     return new SourceBlock("uml", name, "f.puml", 1, 2, List.of());
   }
 
+  private record BlockImages(String name, int count) {
+  }
+
+  private static List<String> numbered(BlockImages... blocks) {
+    ImageNames.Counter names = new ImageNames.Counter("dir/case.plantuml");
+    List<String> images = new ArrayList<>();
+    for (BlockImages block : blocks) {
+      ImageNames.BlockName name = names.next(block(block.name()));
+      for (int i = 0; i < block.count(); i++) {
+        images.add(name.fileName(i));
+      }
+      names.advance(name, block.count());
+    }
+    return images;
+  }
+
   @Test
-  void unnamedBlocksUseTheStemAndACounter() {
-    List<ImageNames.BlockName> n = ImageNames.assign("dir/seq.plantuml",
-        List.of(block(null), block("x"), block(null), block(null)));
-    assertEquals("seq.svg", n.get(0).fileName(0));
-    assertEquals("x.svg", n.get(1).fileName(0));
-    assertEquals("seq_001.svg", n.get(2).fileName(0));
-    assertEquals("seq_002.svg", n.get(3).fileName(0));
-    assertEquals("seq_002.svg", n.get(2).fileName(1));
+  void unnamedBlocksCountAllPages() {
+    BlockImages single = new BlockImages(null, 1);
+    BlockImages twoPages = new BlockImages(null, 2);
+    // E01 and F05 (a leading newpage still produces two images)
+    assertEquals(List.of("case.svg", "case_001.svg", "case_002.svg"), numbered(twoPages, single));
+    // E03
+    assertEquals(List.of("case.svg", "case_001.svg", "case_002.svg", "case_003.svg"),
+        numbered(single, twoPages, single));
+  }
+
+  @Test
+  void namedBlocksHaveTheirOwnSuffixesAndAdvanceByTheirExtraPages() {
+    BlockImages single = new BlockImages(null, 1);
+    BlockImages flow = new BlockImages("flow", 3);
+    // G01
+    assertEquals(List.of("case.svg", "flow.svg", "flow_001.svg", "flow_002.svg", "case_003.svg",
+        "other.svg", "other_001.svg", "case_005.svg"),
+        numbered(single, flow, single, new BlockImages("other", 2), single));
+    // G02
+    assertEquals(List.of("flow.svg", "flow_001.svg", "flow_002.svg", "case_002.svg", "case_003.svg"),
+        numbered(flow, single, single));
+  }
+
+  @Test
+  void blocksWithoutImagesCountAsOne() {
+    BlockImages single = new BlockImages(null, 1);
+    // F01 and G03
+    assertEquals(List.of("case.svg", "case_002.svg"), numbered(single, new BlockImages(null, 0), single));
+    assertEquals(List.of("case.svg", "case_001.svg"), numbered(single, new BlockImages("broken", 0), single));
   }
 
   @Test

@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.IncludeResolver;
@@ -79,19 +80,20 @@ public final class SequenceSuite {
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
     Preprocessor pre = new Preprocessor(name, resolver(includeRoot), limits, System.nanoTime(), FIXED_NOW);
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    List<String> images = new ArrayList<>();
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    LinkedHashSet<String> images = new LinkedHashSet<>();
     List<String> notes = new ArrayList<>();
     List<Issue> errors = new ArrayList<>();
     split.issues().stream().filter(Issue::isError).forEach(errors::add);
     boolean error = !errors.isEmpty();
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
       PreprocessResult pr = pre.preprocess(block);
       if (pr.hasErrors()) {
         error = true;
         notes.add(pr.issues().get(0).toString());
         errors.add(firstError(pr.issues()));
+        names.advance(blockName, 0);
         continue;
       }
       SequenceRenderer.Result r;
@@ -101,25 +103,31 @@ public final class SequenceSuite {
         error = true;
         notes.add("exception " + e);
         errors.add(Issue.error(name, 0, "exception " + e));
+        names.advance(blockName, 0);
         continue;
       }
       if (r.outcome() == ParseResult.Outcome.ERROR) {
         error = true;
         notes.add(r.issues().isEmpty() ? "error" : r.issues().get(0).toString());
         errors.add(firstError(r.issues()));
+        names.advance(blockName, 0);
       } else if (r.outcome() == ParseResult.Outcome.SEQUENCE) {
         for (SequenceRenderer.Page pg : r.pages()) {
-          String image = names.get(b).fileName(pg.index());
+          String image = blockName.fileName(pg.index());
           Files.writeString(oursDir.resolve(image), pg.svg(), StandardCharsets.UTF_8);
+          images.remove(image);
           images.add(image);
         }
+        names.advance(blockName, r.pages().size());
       } else {
         notes.add("not a sequence diagram: " + block.declaredName());
+        names.advance(blockName, 0);
       }
     }
     StringBuilder json = new StringBuilder("{\n  \"status\": \"" + (error ? "error" : "ok") + "\",\n  \"images\": [");
-    for (int i = 0; i < images.size(); i++) {
-      json.append(i == 0 ? "\n" : ",\n").append("    {\"name\": \"").append(images.get(i)).append("\"}");
+    int imageIndex = 0;
+    for (String image : images) {
+      json.append(imageIndex++ == 0 ? "\n" : ",\n").append("    {\"name\": ").append(Json.quote(image)).append("}");
     }
     json.append(images.isEmpty() ? "]" : "\n  ]").append(",\n  \"notes\": [");
     for (int i = 0; i < notes.size(); i++) {

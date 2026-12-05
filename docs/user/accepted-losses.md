@@ -1,9 +1,9 @@
 # Accepted losses
 
 A few things that PlantUML can draw are deliberately not supported, because so few IGs use them, because they need
-network access, or both. They are losses under plan D10 and decision 1300 (C4 also under D6); D10 is still listed in
-the plan as provisional, so work follows its recommendation until the owners confirm it. Each is a clear error at a
-known line, never a wrong picture. This page gives the exact message and a workaround for each. Every example was
+network access, or both. The owners confirmed Salt, C4 and URL includes as accepted losses under plan D10 in
+[decision 1414](../decisions/1414-owner-answers-after-m7.md). Each produces an error at a known line.
+This page gives the exact message and a workaround for each. Every example was
 rendered with the library; the messages are copied from its output.
 
 | Loss | Corpus files affected | What you see |

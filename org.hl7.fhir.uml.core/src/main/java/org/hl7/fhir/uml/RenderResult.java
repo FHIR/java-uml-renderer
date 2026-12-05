@@ -29,7 +29,7 @@ import java.util.List;
  * The outcome of one {@link UmlRenderer#render} call: the images that were produced and every issue found. A block
  * with an error produces no image, so a source can have both images and error issues.
  *
- * @param images the images, in source order
+ * @param images the images in source order, with unique case-sensitive names in results from the renderer
  * @param issues errors and warnings, in the order found
  */
 public record RenderResult(List<RenderedImage> images, List<Issue> issues) {

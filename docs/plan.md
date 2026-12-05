@@ -603,6 +603,7 @@ For the agent that will coordinate implementation.
 4. features.md Status updated (`Spec`, `In progress`, `Done`).
 5. Anything learned that contradicts a spec is fixed in the spec, not just in code.
 6. Any design choice not covered here gets a short record in `docs/decisions/`.
+7. Update `docs/user/` when the supported syntax or the known differences change.
 
 **Burn-down work packages** (x.12, x.8, x.10) are loops: take the scorecard, group failures by cause, fix the largest group, repeat until the gate number is met. Report the remaining groups at the gate rather than chasing single files indefinitely.
 

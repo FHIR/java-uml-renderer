@@ -84,10 +84,11 @@ class ObjectCasesTest {
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
     Preprocessor pre = new Preprocessor(name, new DirectoryResolver(root), limits);
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
-      String image = names.get(b).fileName(0);
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
+      names.advance(blockName, 0);
+      String image = blockName.fileName(0);
       String id = label + "/" + image.replaceAll("\\.svg$", "");
       boolean oracleOk = e.imageNames().contains(image);
       if (!oracleOk && e.errorMessages().stream().anyMatch(m -> m.contains("Cannot open URL"))) {
@@ -233,13 +234,15 @@ class ObjectCasesTest {
       String text = SourceText.decode(Files.readAllBytes(e.source()));
       BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
       Preprocessor pre = new Preprocessor(name, new DirectoryResolver(root), limits);
-      List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-      for (int b = 0; b < split.blocks().size(); b++) {
-        String image = names.get(b).fileName(0);
-        if (!e.imageNames().contains(image) || !split.blocks().get(b).kind().equals("uml")) {
+      ImageNames.Counter names = new ImageNames.Counter(name);
+      for (SourceBlock block : split.blocks()) {
+        ImageNames.BlockName blockName = names.next(block);
+        names.advance(blockName, 0);
+        String image = blockName.fileName(0);
+        if (!e.imageNames().contains(image) || !block.kind().equals("uml")) {
           continue;
         }
-        PreprocessResult pr = pre.preprocess(split.blocks().get(b));
+        PreprocessResult pr = pre.preprocess(block);
         if (pr.hasErrors()) {
           continue;
         }

@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.Issue;
@@ -62,23 +63,25 @@ public final class DataSuite {
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
     Preprocessor pre = new Preprocessor(name, SequenceSuite.resolver(includeRoot), limits, System.nanoTime(),
         SequenceSuite.FIXED_NOW);
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    List<String> images = new ArrayList<>();
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    LinkedHashSet<String> images = new LinkedHashSet<>();
     List<String> notes = new ArrayList<>();
     List<Issue> errors = new ArrayList<>();
     split.issues().stream().filter(Issue::isError).forEach(errors::add);
     boolean error = !errors.isEmpty();
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
       PreprocessResult pr = pre.preprocess(block);
       if (pr.hasErrors()) {
         error = true;
         notes.add(pr.issues().get(0).toString());
         errors.add(SequenceSuite.firstError(pr.issues()));
+        names.advance(blockName, 0);
         continue;
       }
       if (!block.kind().equals("json") && !block.kind().equals("yaml")) {
         notes.add("not a data diagram: " + block.kind());
+        names.advance(blockName, 0);
         continue;
       }
       DataRenderer.Result r = DataRenderer.render(pr, block.kind().equals("yaml"), limits, measurer);
@@ -86,15 +89,19 @@ public final class DataSuite {
         error = true;
         notes.add(r.issues().isEmpty() ? "error" : r.issues().get(0).toString());
         errors.add(SequenceSuite.firstError(r.issues()));
+        names.advance(blockName, 0);
         continue;
       }
-      String image = names.get(b).fileName(0);
+      String image = blockName.fileName(0);
       Files.writeString(oursDir.resolve(image), r.svg(), StandardCharsets.UTF_8);
+      images.remove(image);
       images.add(image);
+      names.advance(blockName, 1);
     }
     StringBuilder json = new StringBuilder("{\n  \"status\": \"" + (error ? "error" : "ok") + "\",\n  \"images\": [");
-    for (int i = 0; i < images.size(); i++) {
-      json.append(i == 0 ? "\n" : ",\n").append("    {\"name\": \"").append(images.get(i)).append("\"}");
+    int imageIndex = 0;
+    for (String image : images) {
+      json.append(imageIndex++ == 0 ? "\n" : ",\n").append("    {\"name\": ").append(Json.quote(image)).append("}");
     }
     json.append(images.isEmpty() ? "]" : "\n  ]").append(",\n  \"notes\": [");
     for (int i = 0; i < notes.size(); i++) {
