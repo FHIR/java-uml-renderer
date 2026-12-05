@@ -321,12 +321,14 @@ public final class UmlRenderer {
     // class fallback of a rejected activity gets only what is left (decision 1369 S7); a probe that passed the deadline
     // is the budget error, and no other family is tried (decision 1416)
     if (ar.outcome() == ActivityParser.Outcome.ERROR && !ar.timedOut()) {
-      // the block's absolute deadline, read again at every step of the fallback (decision 1374 F3)
-      if (LayoutClock.nanoTime() - end >= 0) {
+      // the block's absolute deadline, read once to decide whether the fallback starts: with no time left it is
+      // skipped and the activity's issues stay; once started, every step reads it again (decisions 1374 F3, 1416)
+      Limits fallback = until(lim, end);
+      if (fallback == null) {
         issues.addAll(skippedFallbackIssues(ar.issues(), block.file(), block.startLine()));
         return;
       }
-      if (classOverride(pr, lim, end, block, name, images, issues)) {
+      if (classOverride(pr, lim, fallback, end, block, name, images, issues)) {
         return;
       }
     }
@@ -593,14 +595,11 @@ public final class UmlRenderer {
    * A block the activity parser rejected that is a class diagram by its own syntax (a legend table read as swimlanes,
    * for example) is drawn as the class diagram the oracle draws.
    */
-  private boolean classOverride(PreprocessResult pr, Limits lim, long end, SourceBlock block,
+  private boolean classOverride(PreprocessResult pr, Limits lim, Limits now, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
-    // the fallback runs within the block's one absolute deadline (decision 1374 F3): every step gets the time left
-    // until `end`, the class parser polls it, and a drawing finished after it is not returned
-    Limits now = until(lim, end);
-    if (now == null) {
-      return budgetExceeded(block, issues);
-    }
+    // the fallback runs within the block's one absolute deadline (decision 1374 F3): it starts with `now`, the time
+    // the caller found left, every later step gets the time left until `end`, the class parser polls it, and a
+    // drawing finished after it is not returned
     ClassParseResult c = ClassParser.parse(pr, now, end);
     if ((now = until(lim, end)) == null) {
       return budgetExceeded(block, issues);

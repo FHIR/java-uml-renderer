@@ -445,31 +445,44 @@ class GraphBudget1416Test {
   }
 
   /**
-   * Decision 1374 F3 for both timings of the deadline right after a rejected activity parse: past at the first read
-   * after the parser returns, wherever it is made, the activity's error still comes before the budget error. Before,
-   * that read was the activity renderer's, and the error was dropped.
+   * Decision 1374 F3 for both timings of the deadline right after a rejected activity parse. Past at the first read
+   * after the parser returns, the fallback does not start, and the activity's error comes before the budget error
+   * (before the first review round that read was the activity renderer's, and the error was dropped). Past at the
+   * second read, the fallback has started: one read decides whether it starts, so the second read is already the class
+   * parser's, and a fallback that runs out of time is the budget error alone, as in decision 1374. Before the second
+   * review round the second read was a separate check at the start of the fallback, which dropped the activity's error
+   * although the class parser never ran.
    */
   @Test
   void aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse() {
     StackWalker walker = StackWalker.getInstance();
-    String parser = org.hl7.fhir.uml.activity.ActivityParser.class.getName();
-    boolean[] parsed = {false};
-    boolean[] past = {false};
-    LongSupplier clock = () -> {
-      if (!past[0]) {
-        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(parser)));
-        if (inside) {
-          parsed[0] = true;
-        } else if (parsed[0]) {
-          past[0] = true;
+    String activity = org.hl7.fhir.uml.activity.ActivityParser.class.getName();
+    String clazz = org.hl7.fhir.uml.graph.clazz.ClassParser.class.getName();
+    for (int n = 1; n <= 2; n++) {
+      int expiry = n;
+      boolean[] parsed = {false};
+      boolean[] past = {false};
+      boolean[] inClassParser = {false};
+      int[] after = {0};
+      LongSupplier clock = () -> {
+        if (!past[0]) {
+          boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(activity)));
+          if (inside) {
+            parsed[0] = true;
+          } else if (parsed[0] && ++after[0] == expiry) {
+            past[0] = true;
+            inClassParser[0] = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(clazz)));
+          }
         }
-      }
-      return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
-    };
-    RenderResult r = render("class C0 {\n|x|\n}\nC0 --> B\n", clock, FIXED);
-    assertTrue(past[0]);
-    assertTrue(r.images().isEmpty());
-    assertEquals(List.of(Issue.error("f.puml", 2, "Syntax Error?"), BUDGET_AT_1), r.issues());
+        return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
+      };
+      RenderResult r = render("class C0 {\n|x|\n}\nC0 --> B\n", clock, FIXED);
+      assertTrue(past[0], "read " + n);
+      assertTrue(r.images().isEmpty(), "read " + n);
+      assertEquals(n == 2, inClassParser[0], "read " + n + " is the class parser's only from the second read on");
+      assertEquals(inClassParser[0] ? List.of(BUDGET_AT_1)
+          : List.of(Issue.error("f.puml", 2, "Syntax Error?"), BUDGET_AT_1), r.issues(), "read " + n);
+    }
   }
 
   /**
@@ -502,12 +515,15 @@ class GraphBudget1416Test {
     }
   }
 
-  /** {@link LayoutClock#left} agrees with {@link LayoutClock#check}: a deadline that is now has not passed yet. */
+  /**
+   * {@link LayoutClock#left} agrees with {@link LayoutClock#check}: a deadline that is now has not passed yet, and it
+   * leaves one nanosecond, never zero, because a zero layout budget means the default one.
+   */
   @Test
   void theTimeLeftAgreesWithTheCheck() {
     LayoutClock.with(() -> 1_000L, () -> {
       LayoutClock.check(1_000L);
-      assertEquals(Duration.ZERO, LayoutClock.left(1_000L));
+      assertEquals(Duration.ofNanos(1), LayoutClock.left(1_000L), "a deadline that is now still leaves a step");
       assertEquals(Duration.ofNanos(5), LayoutClock.left(1_005L));
       boolean threw = false;
       try {
@@ -566,6 +582,116 @@ class GraphBudget1416Test {
     RenderResult a = render("@startuml\nstart\n" + ":a;\n".repeat(200) + "stop\n@enduml\n", budget(50), slow);
     assertTrue(a.images().isEmpty(), "activity: an image came back");
     assertEquals(List.of(Issue.error("f.puml", 0, "layout budget exceeded")), a.issues(), "activity");
+  }
+
+  /**
+   * A clock frozen at the deadline leaves the layout one nanosecond, not the default 30 s: the layouts of the three
+   * families run out at once and draw the simpler layout, with the warning (decision 1416, second review round).
+   * Before, the time left was zero, which the layout options read as no budget given.
+   */
+  @Test
+  void aFrozenClockAtTheDeadlineLeavesTheLayoutNoTime() {
+    StringBuilder desc = new StringBuilder();
+    StringBuilder state = new StringBuilder("[*] --> S0\n");
+    StringBuilder legacy = new StringBuilder("(*) --> \"N0\"\n");
+    for (int i = 0; i < 40; i++) {
+      desc.append("component C").append(i).append(" \nC").append(i).append(" --> C").append((i * 7 + 3) % 40)
+          .append('\n');
+      state.append("S").append(i).append(" --> S").append((i * 7 + 3) % 40).append('\n');
+      legacy.append("\"N").append(i).append("\" --> \"N").append((i * 7 + 3) % 40).append("\"\n");
+    }
+    Limits lim = Limits.defaults();
+    var d = DescriptionParser.parse(lines(desc.toString()), "f.puml", Map.of(), lim).diagram().orElseThrow();
+    var st = StateParser.parse(lines(state.toString()), "f.puml", Map.of(), lim).diagram().orElseThrow();
+    var o = OldActivityParser.parse(lines(legacy.toString()), "f.puml", Map.of(), lim).diagram().orElseThrow();
+    long frozen = 1_000_000L;
+    List<List<Issue>> results = LayoutClock.with(() -> frozen, () -> List.of(
+        DescriptionRenderer.render(d, null, lim, FIXED, frozen).issues(),
+        StateRenderer.render(st, null, lim, FIXED, frozen).issues(),
+        OldActivityRenderer.render(o, null, lim, FIXED, frozen).issues()));
+    for (List<Issue> issues : results) {
+      assertTrue(issues.stream().noneMatch(Issue::isError), issues.toString());
+      assertTrue(issues.stream().anyMatch(i -> i.message().contains("a simpler layout was used")), issues.toString());
+    }
+  }
+
+  /**
+   * JSON and YAML blocks do not read the whole-source budget, as the error model states it: a first JSON block whose
+   * title takes 300 ms of a 100 ms budget is still drawn, and so is a second one; an {@code @startuml} block after them
+   * finds no budget left and is the budget error at its first line (decision 1416, second review round).
+   */
+  @Test
+  void dataBlocksDoNotReadTheWholeSourceBudget() {
+    TextMeasurer slowTitle = new TextMeasurer() {
+      @Override
+      public double width(String text, FontSpec font) {
+        if (text.equals("SLOW")) {
+          try {
+            Thread.sleep(300);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
+        }
+        return FIXED.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(FontSpec font) {
+        return FIXED.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(FontSpec font) {
+        return FIXED.ascent(font);
+      }
+    };
+    String source = "@startjson\ntitle SLOW\n{\"a\": 1}\n@endjson\n" + "@startyaml\na: 1\n@endyaml\n"
+        + "@startjson\n{\"b\": 2}\n@endjson\n" + "@startuml\nclass A\n@enduml\n";
+    RenderResult r = render(source, budget(100), slowTitle);
+    assertEquals(3, r.images().size(), r.issues().toString());
+    assertEquals(List.of(Issue.error("f.puml", 11, "The layout time budget was exceeded")), r.issues());
+  }
+
+  /**
+   * The known bound of decision 1416 (second review round): an activity or sequence parse that accepts the block inside
+   * the budget, with the clock past the deadline from the end of the parse on, is drawn under the family's own layout
+   * budget and returned with its image: nothing reads the block's deadline between that parse and the result (the one
+   * read counted is the test's own, after the render). Owner confirmation is possible.
+   */
+  @Test
+  void anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline() {
+    StackWalker walker = StackWalker.getInstance();
+    record Case(String parser, String body) {
+    }
+    for (Case c : List.of(new Case("org.hl7.fhir.uml.activity.ActivityParser", "start\n:a;\nstop\n"),
+        new Case("org.hl7.fhir.uml.sequence.SequenceParser", "Alice -> Bob : hi\n"))) {
+      boolean[] parsed = {false};
+      boolean[] past = {false};
+      int[] readsAfter = {0};
+      LongSupplier clock = () -> {
+        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(c.parser())));
+        if (inside) {
+          parsed[0] = true;
+        } else if (parsed[0]) {
+          past[0] = true;
+          readsAfter[0]++;
+        }
+        return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
+      };
+      long before = System.nanoTime();
+      long[] after = {0};
+      RenderResult r = LayoutClock.with(clock, () -> {
+        RenderResult res = render("@startuml\n" + c.body() + "@enduml\n", budget(BUDGET_MS), FIXED);
+        after[0] = LayoutClock.nanoTime();
+        return res;
+      });
+      assertTrue(parsed[0], c.parser());
+      // the clock is past the deadline from the end of the parse on: nothing in the render reads it there
+      assertEquals(1, readsAfter[0], c.parser() + ": the clock was read between the parse and the result");
+      assertTrue(after[0] - before > BUDGET_NS, c.parser());
+      assertEquals(1, r.images().size(), c.parser() + " " + r.issues());
+      assertEquals(List.of(), r.issues(), c.parser());
+    }
   }
 
   private static List<SourceLine> lines(String body) {

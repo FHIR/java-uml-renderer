@@ -249,3 +249,61 @@ Verification of the review fixes, on the same host and toolchain as above:
     inside the parsers, and `theActivityAndSequenceLayoutsKeepTheirOwnBudgets`, which pins documented behaviour that did
     not change.
 - The AGENTS.md test count in the follow-ups above becomes 1174 in `core`.
+
+## Second review round
+
+The re-checks (Sol 6.2 and Opus 5.5) confirmed the first round's fixes. They found in-budget output identical over
+2,067 corpus and 616 feature sources (digests and scorecards), no unpolled line reads and negligible overhead. These
+were left, and are fixed or recorded here:
+
+1. **Important (Sol): decision 1374 F3 was lost at the second read after an activity rejection.** The renderer read the
+   clock once to decide whether to skip the class fallback, and `classOverride` read it again before the class parse.
+   A deadline that passed between the two dropped the activity's error, although the class parser never ran.
+   - Fix: one read (`until`) decides whether the fallback starts. With no time left, it is skipped with the activity's
+     issues and the budget error. Otherwise `classOverride` takes the limits that read produced and starts the class
+     parse with no other check.
+   - A fallback that has started and then runs out of time is still the budget error alone, as in decision 1374
+     (`ReviewFixes1374Test.theClassFallbackOfARejectedActivityKeepsTheBlockDeadline`).
+   - `aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse` covers both timings:
+     - Past at the first read after the parse: the activity's error, then the budget error.
+     - Past at the second read: that read is now the class parser's, so the fallback has started, and the result is
+       the budget error alone.
+
+     At the previous commit, the second read was the check at the start of the fallback, and the test fails there.
+2. **Important (Sol): the error model overstated the whole-source budget for JSON and YAML.** These blocks never read
+   it. Their layout gets the whole `layoutBudget` from the moment it starts, its link-length solver simplifies when that
+   runs out, and nothing is an error for time.
+   - `docs/user/error-model.md` now limits the shared budget and the "no budget left" row to `@startuml`,
+     `@startmindmap` and `@startwbs` blocks. A new row describes JSON and YAML, and the bound is listed in
+     `docs/spec/errors.md`.
+   - `dataBlocksDoNotReadTheWholeSourceBudget` pins it. A first JSON block whose title takes 300 ms of a 100 ms budget
+     is drawn, and so are a YAML and a second JSON block after it. A class block after them is the budget error at its
+     `@startuml` line.
+   - This is documentation of existing behaviour; the code is unchanged.
+3. **Nit (Opus): a zero time left meant the default 30 s.** `LayoutOptions.withBudget` ignores a zero duration, so at a
+   deadline that was exactly now, the description, state and legacy activity scenes ran on the default budget.
+   - Fix: `LayoutClock.left` now returns at least one nanosecond while the deadline has not passed.
+   - `aFrozenClockAtTheDeadlineLeavesTheLayoutNoTime` covers the three direct renderers with the clock frozen at the
+     deadline: each draws the simpler layout, with its warning. It fails at the previous commit.
+   - `theTimeLeftAgreesWithTheCheck` now expects one nanosecond at the deadline instead of zero. This is the one changed
+     expectation, in a test added by the first review round.
+4. **Recorded, not changed: activity and sequence between the parse and the drawing (Sol).** An activity or sequence
+   parse that accepts the block inside the budget, with the clock passing the deadline before the drawing starts, is
+   drawn under the family's own layout budget and returned with its image: nothing reads the block's deadline in
+   between. Owner item 1 covers description, state and legacy activity only, and these two families keep their own
+   layout budgets by design.
+   - Reproductions: `start`, `:a;`, `stop` and `Alice -> Bob : hi`, with a test clock past the deadline from the end of
+     their parse on (`anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline`).
+   - Owner confirmation possible: should activity and sequence also stop at the block deadline between the parse and
+     the drawing?
+5. **Recorded: one huge element overshoots (Opus, nit 2).** The deadline is read between lines and between scene steps,
+   not inside one element's measuring or layout. A single huge element overshoots it by the time it takes: 45 to 67 ms
+   were measured for one note of 90,000 lines before the budget error. It is a known bound in `docs/spec/errors.md`.
+
+Verification: `./mvnw verify` gives `BUILD SUCCESS` for all four reactor entries. Core has 1177 tests (17 skipped), cli
+7, conformance 138 (12 skipped): 3 more core tests than the first review round's 1174. The log is
+`target/decision-1416/review2-verify.log`. With the previous commit's `UmlRenderer` and `LayoutClock` put back, three
+tests fail: `aRejectedActivityKeepsItsErrorWhenTheDeadlinePassesRightAfterItsParse`,
+`aFrozenClockAtTheDeadlineLeavesTheLayoutNoTime` and `theTimeLeftAgreesWithTheCheck`. The other two new tests pin
+documented behaviour that did not change: `dataBlocksDoNotReadTheWholeSourceBudget` and
+`anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline`.

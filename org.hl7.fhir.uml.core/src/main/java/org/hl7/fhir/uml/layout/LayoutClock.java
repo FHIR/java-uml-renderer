@@ -83,8 +83,9 @@ public final class LayoutClock {
   }
 
   /**
-   * The time left until {@code deadline}, never negative; throws {@link Expired} once it has passed (as {@link #check}
-   * does: a deadline that is now is not yet passed).
+   * The time left until {@code deadline}, at least one nanosecond (a zero layout budget means the default one in
+   * {@code LayoutOptions.withBudget}); throws {@link Expired} once it has passed (as {@link #check} does: a deadline
+   * that is now is not yet passed).
    */
   public static Duration left(long deadline) {
     if (deadline == NO_DEADLINE) {
@@ -94,7 +95,7 @@ public final class LayoutClock {
     if (left < 0) {
       throw new Expired();
     }
-    return Duration.ofNanos(left);
+    return Duration.ofNanos(Math.max(1, left));
   }
 
   /**

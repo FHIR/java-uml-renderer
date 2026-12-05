@@ -367,6 +367,25 @@ always after the block's deadline was set and never ending before it:
 A layout budget too long for a `long` of nanoseconds (`Duration.ofDays(200_000)`, say) counts as about 73 years, so it
 draws as an unlimited one instead of failing.
 
+Known bounds of the block deadline (decision [1416](../decisions/1416-layout-budget-and-limits.md), second review
+round):
+
+- **Between the parse and the drawing, activity and sequence diagrams keep their own budgets.** A block whose activity
+  or sequence parse finishes inside the budget, with the clock passing the deadline before the drawing starts, is drawn
+  under the family's own layout budget and returned with its image: nothing reads the block's deadline between that
+  parse and the result. Two reproductions, with a test clock past the deadline from the end of the parse on: the
+  activity diagram `start`, `:a;`, `stop` and the sequence diagram `Alice -> Bob : hi`
+  (`GraphBudget1416Test.anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline`). Owner decision 1414 item 1 covers description, state and legacy
+  activity diagrams only. Whether activity and sequence should also stop at the block deadline here is open to owner
+  confirmation.
+- **One huge element overshoots.** The deadline is read between lines and between the steps of a scene, not inside one
+  element's measuring or layout. A single huge element runs past it by the time that element takes: tens of
+  milliseconds were measured (45 to 67 ms for one note of 90,000 lines) before the budget error.
+- **JSON and YAML blocks do not read the whole-source budget.** Their layout gets the whole `layoutBudget` from the
+  moment it starts, a step that runs out of it is simplified, and nothing is an error for time. The time they take
+  still counts for the later `@startuml`, `@startmindmap` and `@startwbs` blocks
+  (`GraphBudget1416Test.dataBlocksDoNotReadTheWholeSourceBudget`).
+
 The ids of a class or object diagram count against their own limit (`Limits.maxIdChars`, 4 Mi characters by default;
 decision [1400](../decisions/1400-class-budget-review-fixes.md) introduced the bound on the expanded text limit
 `Limits.maxExpandedChars`, and decision [1416](../decisions/1416-layout-budget-and-limits.md) gave it a field of its own, so
