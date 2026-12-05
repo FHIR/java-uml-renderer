@@ -172,8 +172,9 @@ public final class ActivityRenderer {
       natW = Math.max(natW, 1);
       natH = Math.max(natH, 1);
       Body body = new Body(els, Math.floor(natW) + 1, Math.floor(natH) + 1, natW, natH);
+      // the plain theme draws the title 5 higher and leaves the body where it is (corpus MII-PRO, THM-03-activity/plain)
       FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
-          FurnitureMetrics.ACTIVITY);
+          cut > 0 ? FurnitureMetrics.ACTIVITY.withTitleRaise(cut) : FurnitureMetrics.ACTIVITY);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
       return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);

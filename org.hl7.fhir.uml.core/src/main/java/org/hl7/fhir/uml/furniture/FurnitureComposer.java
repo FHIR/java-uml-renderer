@@ -170,7 +170,8 @@ public final class FurnitureComposer {
         // skinparam Padding N: the title text sits N lower and the body 2N lower (decision 0100)
         double tpad = style.number("padding", Selector.NONE).orElse(0);
         elements.add(group("title", title.sourceLine(),
-            plainSpaces(TextDrawing.draw(tl, (frame - tl.width()) / 2, top + tpad, titleLook.fill, measurer))));
+            plainSpaces(TextDrawing.draw(tl, (frame - tl.width()) / 2, top + tpad - metrics.titleRaise(), titleLook.fill,
+                measurer))));
         bodyTop = top + tl.height() + TITLE_TO_BODY + (5 - inset) + 2 * tpad;
       } else if (hl != null) {
         // a header alone: the body's own 10 top margin is part of the gap (SEQ-39/f: heads 12.777 below the canvas top)

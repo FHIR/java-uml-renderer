@@ -52,11 +52,22 @@ package org.hl7.fhir.uml.furniture;
  *     the shift plus the body canvas, rounded up
  * @param defaultFontSizeApplies whether {@code skinparam defaultFontSize} sets the size of the title, header,
  *     footer, caption and legend (true except for activity diagrams: the title stays 14, decision 0321)
+ * @param titleRaise how much higher than its usual place the title text is drawn, the body staying where it was
+ *     (activity diagrams in the plain theme 5: corpus MII-PRO-Terminologie-Entscheidungsbaum, THM-03-activity/plain)
  */
 public record FurnitureMetrics(double inset, double frameTrim, double widthTrail,
     double bodyBottomGap, boolean legendAlignHonoured, double legendSideMargin, double legendPad,
     double bottomTrail, double sidePad, boolean defaultFontSizeApplies, boolean floorCanvas,
-    double legendFrameExtra, double legendBottomTrail, double captionLift) {
+    double legendFrameExtra, double legendBottomTrail, double captionLift, double titleRaise) {
+
+  /** The fourteen-argument form: the title sits where the inset puts it. */
+  public FurnitureMetrics(double inset, double frameTrim, double widthTrail, double bodyBottomGap,
+      boolean legendAlignHonoured, double legendSideMargin, double legendPad, double bottomTrail, double sidePad,
+      boolean defaultFontSizeApplies, boolean floorCanvas, double legendFrameExtra, double legendBottomTrail,
+      double captionLift) {
+    this(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, legendPad, bottomTrail,
+        sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail, captionLift, 0);
+  }
 
   /**
    * Whether a legend at the top sits 17 below the body top and the body 8 below it even when there is no title or
@@ -110,20 +121,29 @@ public record FurnitureMetrics(double inset, double frameTrim, double widthTrail
   /** The same metrics with another legend padding. */
   public FurnitureMetrics withLegendPad(double pad) {
     return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin, pad,
-        bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail, captionLift);
+        bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail, captionLift,
+        titleRaise);
   }
 
   /** The same metrics with a caption that is lifted when no legend sits above it. */
   public FurnitureMetrics withCaptionLift(double lift) {
     return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin,
-        legendPad, bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail, lift);
+        legendPad, bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail, lift,
+        titleRaise);
   }
 
   /** The same metrics with another legend frame width and trail below a last legend. */
   public FurnitureMetrics withLegendFrame(double frameExtra, double bottomTrailBelowLegend) {
     return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin,
         legendPad, bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, frameExtra, bottomTrailBelowLegend,
-        captionLift);
+        captionLift, titleRaise);
+  }
+
+  /** The same metrics with the title drawn {@code raise} higher and the body where it was. */
+  public FurnitureMetrics withTitleRaise(double raise) {
+    return new FurnitureMetrics(inset, frameTrim, widthTrail, bodyBottomGap, legendAlignHonoured, legendSideMargin,
+        legendPad, bottomTrail, sidePad, defaultFontSizeApplies, floorCanvas, legendFrameExtra, legendBottomTrail,
+        captionLift, raise);
   }
 
   /** Sequence diagrams (DEF-08 a, b; DEF-19 h). */
