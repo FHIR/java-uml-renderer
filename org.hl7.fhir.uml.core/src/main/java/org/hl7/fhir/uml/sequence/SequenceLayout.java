@@ -1770,11 +1770,13 @@ final class SequenceLayout {
     rowOpen = false; // a frame, divider, delay or reference ends the row an '&' could join
     cur = f.y2 + 6;
     lastBottom = Math.max(lastBottom, f.y2);
+    f.laneFree = parent != null && f.elseLines.isEmpty()
+        && f.contents.stream().allMatch(Placed.Delay.class::isInstance);
     if (f.minIndex == Integer.MAX_VALUE) {
       f.minIndex = 0;
       f.maxIndex = Math.max(0, n - 1);
     }
-    if (parent != null) {
+    if (parent != null && !f.laneFree) {
       for (Placed.Frame x = parent; x != null; x = x.parent) {
         x.minIndex = Math.min(x.minIndex, f.minIndex);
         x.maxIndex = Math.max(x.maxIndex, f.maxIndex);
@@ -2102,7 +2104,7 @@ final class SequenceLayout {
     // a frame wider than its lifelines (a long tab label or else text) keeps the next lifeline 9 outside its right
     // edge; each enclosing frame ending at the same lifeline adds 25 (corpus uzinfocom referral-sequence)
     for (Placed.Frame f : out.frames) {
-      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate || singleLaneNote(f) != null) {
+      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate || f.laneFree || singleLaneNote(f) != null) {
         continue;
       }
       double w = frameHeaderWidth(f);
@@ -2157,6 +2159,16 @@ final class SequenceLayout {
       // a note beside or over one lane in a frame, not at the first lane: the frame, 21 left of the note, keeps 9 + 25
       // per level clear of the lane before (spec 19.3 rule 4)
       for (NoteSpec ns : noteSpecs) {
+        if (framedLeftOf(ns)) {
+          int prev = ns.frame.minIndex - 1;
+          double bound = x[prev] + 30 + 25 * outerStarts(ns.frame, ns.frame.minIndex);
+          double deficit = bound - (x[ns.i1] - 6 - (textNeed(ns) - 1));
+          if (deficit > 0.0005) {
+            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            changed = true;
+          }
+          continue;
+        }
         if (ns.frame != null && ns.i1 > 0 && ns.i1 == ns.i2 && ns.frame.minIndex == ns.i1
             && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
           double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
@@ -2261,7 +2273,7 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       // a note that is the leftmost thing of its frame, at a lane after the first, moves only the lanes from its own
       // (the frame rule above); any other note moves every lane
-      if (ns.leftNeed > 0 && !ns.boxRel && !(ns.frame != null && ns.i1 > 0 && ns.frame.minIndex == ns.i1)) {
+      if (ns.leftNeed > 0 && !ns.boxRel && !framedLeftOf(ns) && !(ns.frame != null && ns.i1 > 0 && ns.frame.minIndex == ns.i1)) {
         leftNoteMin[ns.i1] = Math.max(leftNoteMin[ns.i1], ns.leftNeed);
       }
     }
@@ -2286,6 +2298,11 @@ final class SequenceLayout {
       h.left = x[i] - h.width / 2;
     }
     placeEverything();
+  }
+
+  private static boolean framedLeftOf(NoteSpec ns) {
+    return ns.item.position() == Item.NotePosition.LEFT && !ns.item.participants().isEmpty()
+        && ns.frame != null && ns.frame.minIndex > 0;
   }
 
   private static NoteSpec singleLaneNote(Placed.Frame f) {
@@ -3051,7 +3068,10 @@ final class SequenceLayout {
     if (!any) {
       // an empty frame (spec 21.5), moved with the whole diagram when a bound 'note left:' needs room (decision 1367)
       leftTerm = 13 + 19 * f.level + boundShift;
-      rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
+      if (!f.laneFree || f.parent.minIndex == 0 && f.parent.maxIndex == n - 1
+          && f.parent.contents.stream().allMatch(Placed.Frame.class::isInstance)) {
+        rightTerm = out.heads.get(Math.min(Math.max(f.maxIndex, 0), n - 1)).x + 16;
+      }
     }
     if (delayLeft != Double.MAX_VALUE) {
       leftTerm = Math.min(leftTerm, delayLeft);

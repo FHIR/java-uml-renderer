@@ -183,6 +183,8 @@ final class Placed {
     int minIndex = Integer.MAX_VALUE;
     int maxIndex = -1;
     boolean degenerate;
+    /** This nested frame holds only a delay or nothing and has no lane requirements of its own. */
+    boolean laneFree;
     int sourceLine;
     /** Position in the walk over the items, the order the reference output writes elements in. */
     int seq;
