@@ -1,8 +1,10 @@
 # Built-in font metrics (WP-7.4)
 
-Contract revision 1, 2026-12-05; section 7 records the implementation (decision 1396). [D7](../plan.md#12-open-decisions) and
+Contract revision 2, 2026-12-05; section 7 records the implementation (decisions 1396 and 1402). [D7](../plan.md#12-open-decisions) and
 [decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
-generation across hosts. The existing JDK mode remains the default for oracle conformance. This specification covers
+generation across hosts. The mode makes text measurement host-independent. Byte identity of the whole SVG also needs a
+fixed clock, the same resolver inputs and limits, and the same JDK Unicode character data (section 7, known limits).
+The existing JDK mode remains the default for oracle conformance. This specification covers
 SVG generation. Viewers still resolve the SVG's font names and shape and rasterise ordinary text on their own systems.
 
 ## 1. Request API and rendering
@@ -211,6 +213,15 @@ clarifications of the text above.
   (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
   formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`
   and `atan2` (6 call sites; `Math.hypot` delegates to `StrictMath`) is left to the cross-host gate.
+- **Known limits of byte identity (decision 1402).** The built-in tables make font measurement independent of the host
+  and JDK. Other inputs are still the JDK's own. The preprocessor's `%upper` and `%lower` and the parsers' letter,
+  digit and whitespace classes (`\p{L}`, `\p{N}`, `Character.isLetterOrDigit`, `Character.isWhitespace`) use the
+  running JDK's Unicode tables. JDK 17 has Unicode 13 and JDK 21 has Unicode 15, so a character assigned or given a
+  case mapping in between can render differently. For example, with a fixed clock `%upper` in a title left U+10597
+  unchanged on JDK 17.0.5 and produced U+10570 on JDK 21.0.6. The reproducibility tested here is: one JDK, separately
+  launched JVMs with other locales, time zones and file encodings, a `java.base`-only JVM, a fixed clock and the same
+  resolver inputs. Cross-JDK byte identity holds for input whose characters have the same Unicode properties in both
+  JDKs. The preprocessor's behaviour is unchanged.
 - **Corpus report mode (section 6).** Every conformance corpus run honours `-Dconformance.builtInFontMetrics=true`:
   the suites that render through `UmlRenderer` set the request option, the sequence and data suites pass
   `BuiltInTextMeasurer.instance()` to the family renderer. Work files and scorecards go to

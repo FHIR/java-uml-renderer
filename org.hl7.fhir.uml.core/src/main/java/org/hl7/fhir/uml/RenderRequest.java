@@ -90,10 +90,18 @@ public final class RenderRequest {
 
   /**
    * Measures this request's text with the bundled font tables instead of the host's fonts (WP-7.4,
-   * docs/spec/font-metrics.md), so equal requests give byte-identical SVG on every host and JDK. With {@code true}
+   * docs/spec/font-metrics.md), so text measurement no longer depends on the host's installed fonts. With {@code true}
    * every block of the request, including included text, is measured with the built-in tables, whatever text measurer
    * the renderer was built with; with {@code false}, the default, the renderer's own measurer is used. The SVG keeps
    * the font names the diagram asks for: a viewer still draws ordinary text with its own fonts.
+   *
+   * <p>Equal requests give byte-identical SVG when they also have a fixed {@link #clock(Clock) clock}, the same include
+   * resolver inputs and limits, and run on JDKs with the same Unicode character data. That last condition is a known
+   * limit across JDK feature releases: the preprocessor's {@code %upper} and {@code %lower} and the parsers' letter,
+   * digit and whitespace classes use the running JDK's Unicode tables, so a character that one JDK's Unicode version
+   * assigns and another's does not (for example U+10597, cased only from Unicode 14, which JDK 21 has and JDK 17 does
+   * not) can give different output. This is tested across locales, time zones and a {@code java.base}-only JVM on one
+   * JDK (decision 1402).
    */
   public RenderRequest builtInFontMetrics(boolean enabled) {
     return new RenderRequest(source, sourceName, includeResolver, limits, clock, enabled);
