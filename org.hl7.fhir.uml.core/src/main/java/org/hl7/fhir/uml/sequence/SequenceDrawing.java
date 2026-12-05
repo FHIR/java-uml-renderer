@@ -1059,7 +1059,7 @@ final class SequenceDrawing {
     double mid = dv.y + dv.boxHeight / 2;
     double l1 = mid - 1;
     double l2 = mid + 2;
-    double radius = corner();
+    double radius = st.number("themeleftshift", sel, 0) != 0 ? corner() : 0;
     out.add(rect(dividerLeft, l1, dividerRight - dividerLeft, 3, radius, fill, Stroke.of(fill, 1)));
     double lineW = st.number("themedividerlinewidth", sel, 1);
     out.add(new Line(dividerLeft, l1, dividerRight, l1, Stroke.of(border, lineW)));
