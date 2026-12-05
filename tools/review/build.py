@@ -72,57 +72,52 @@ def load_tiers():
 
 
 # --- exceptions ------------------------------------------------------------------------------------------
-# One small function reads exceptions.md, so switching to the parser of tools/corpus/merge_scorecards.py (which
-# only collects the file names today) is a one-place change. An entry is a line starting `- ` plus its indented
-# continuation lines. Accepted shapes:
+# The grammar is the one of tools/corpus/merge_scorecards.py (`entry_lines`, `parse_entry`; decision 1369 S4): the
+# viewer and the coverage check accept exactly the same per-tier entries, tier tokens case-insensitive, references
+# resolved. An entry that looks tiered but fails the grammar excuses nothing here either. Accepted shapes:
 #   - `repo/path` — reason                              file-level (every tier)
 #   - `repo/path` — T1: cause — decision 13xx           per tier; `T1, T2:` / `T1/T2:` for several
 # An entry that starts with prose and merely names files (`- URL includes ...: `a`, `b``) applies to each file
 # named in backticks, as a file-level exception with the whole text as its reason.
 
+sys.path.insert(0, str(ROOT / "tools" / "corpus"))
+import merge_scorecards as grammar  # noqa: E402  (the shared exceptions.md grammar)
+
 _LEADING_PATHS = re.compile(r"^((?:`[^`]+`(?:\s*(?:,|and|&)\s*)?)+)\s*(?:[—–]|--|-)?\s*(.*)$", re.S)
-_TIER_PREFIX = re.compile(r"^(T[0-3](?:\s*(?:,|/|&|and)\s*T[0-3])*)\s*:\s*(.*)$", re.S | re.I)
-# A partial exception (decision 1368): the file also fails the tier for a cause that is not accepted.
-_PARTIAL = re.compile(r"\(partial:\s*also fails for\s+[^)]+\)", re.I)
 MAX_REASON = 400
+
+
+def _cut(reason):
+    reason = re.sub(r"\s+", " ", reason).strip()
+    return reason[:MAX_REASON - 3] + "..." if len(reason) > MAX_REASON else reason
 
 
 def parse_exceptions(text):
     """exceptions.md text -> {path: [{"t": [tier numbers, empty = file-level], "r": reason}]}; an entry with the
-    partial marker `(partial: also fails for <cause>)` also has "p": True (decision 1368)."""
-    entries, cur = [], None
-    for line in text.splitlines():
-        if line.startswith("- "):
-            cur = [line[2:]]
-            entries.append(cur)
-        elif cur is not None and line.strip() and line[:1] in " \t":
-            cur.append(line.strip())
-        else:
-            cur = None
+    partial marker `(partial: also fails for <cause>)` also has "p": True (decision 1368). Malformed per-tier entries
+    are left out (decision 1369 S4)."""
     out = {}
-    for parts in entries:
-        body = " ".join(p.strip() for p in parts).strip()
+    for line in grammar.entry_lines(text):
+        e = grammar.parse_entry(line)
+        if e[0] == "error":
+            continue
+        if e[0] == "tier":
+            _, path, tiers, rest, partial = e
+            rec = {"t": sorted(int(t[1]) for t in tiers), "r": _cut(rest)}
+            if partial:
+                rec["p"] = True
+            out.setdefault(path, []).append(rec)
+            continue
+        body = line[2:].strip()
         m = _LEADING_PATHS.match(body)
         if m:
             paths = re.findall(r"`([^`]+)`", m.group(1))
-            reason = m.group(2).strip()
+            reason = m.group(2)
         else:
             paths = re.findall(r"`([^`]+)`", body)
             reason = body.replace("`", "")
-        tiers = []
-        t = _TIER_PREFIX.match(reason)
-        if t:
-            tiers = sorted({int(x) for x in re.findall(r"[0-3]", t.group(1))})
-            reason = t.group(2).strip()
-        reason = re.sub(r"\s+", " ", reason)
-        partial = bool(tiers) and bool(_PARTIAL.search(reason))
-        if len(reason) > MAX_REASON:
-            reason = reason[:MAX_REASON - 3] + "..."
         for path in paths:
-            e = {"t": tiers, "r": reason}
-            if partial:
-                e["p"] = True
-            out.setdefault(path, []).append(e)
+            out.setdefault(path, []).append({"t": [], "r": _cut(reason)})
     return out
 
 

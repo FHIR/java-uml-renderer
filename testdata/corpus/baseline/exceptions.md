@@ -26,7 +26,12 @@ tools/corpus/merge_scorecards.py` fails on an entry for a file that is not in `m
 tier the file passes (a stale exception: delete the entry), on a tier listed twice, on a tier token other than `T0` to `T3`
 (`T22:` is an error, not a file-level entry), on a per-tier entry with no cause before its reference, and on a reference that does
 not resolve (`decision NNNN` needs `docs/decisions/NNNN-*.md`, `docs/spec/<area>.md section n` needs that file and a heading
-numbered `n`; decision 1368). A T2 entry needs a failing **graph** image: the owners authorised graph T2 exceptions only (decision
+numbered `n`; decision 1368). Decision 1369 makes the grammar strict and shared by both tools (`parse_entry`): the tier tokens are
+case-insensitive (`t2:` is `T2:`); the cause is everything before the **last** separator and the part after it holds only
+references, separated by commas (`decision NNNN` with exactly four digits, optionally `item n` / `section n`; or an existing file
+`docs/...`, an optional `#anchor`, optionally `section n` / `sections n and m`; either may end in one parenthetical remark); a
+partial marker must name its other cause; and an entry that names files and then a tier-like token but breaks the grammar (two files
+sharing a tier list, no separator, `T4:`) is an error, never a file-level entry. A T2 entry needs a failing **graph** image: the owners authorised graph T2 exceptions only (decision
 1348), and the tool reads the family of each image of a multi-image file. In a file-level entry every backticked span that is a
 path (it holds a `/`, is no URL and does not start with `!`, `%` or `@`) must be a file of `manifest.csv`; other backticked words
 (`@startsalt`) are not files. It prints the tier counts raw, with the accepted failures counted apart from the failing ones, and as

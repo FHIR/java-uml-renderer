@@ -187,5 +187,95 @@ class Report(unittest.TestCase):
         self.assertIn("66.67%", t1)
 
 
+class Decision1369Grammar(unittest.TestCase):
+    """Decision 1369 S4: a malformed entry is an error and never a waiver."""
+
+    def parse(self, text):
+        return ParseExceptions.parse(self, text)
+
+    def assert_error(self, text, needle):
+        fl, tiered, errors = self.parse(text)
+        self.assertEqual((set(), {}), (fl, tiered), text)
+        self.assertTrue(any(needle in e for e in errors), (text, errors))
+
+    def test_a_docs_reference_must_be_an_existing_file(self):
+        self.assert_error("- `a/x.puml` — T2: cause — docs/spec/\n", "does not exist")
+        self.assert_error("- `a/x.puml` — T2: cause — docs/spec/nope.md\n", "does not exist")
+        _, tiered, errors = self.parse("- `a/x.puml` — T2: cause — docs/spec/graph-layout.md#section-19\n")
+        self.assertEqual(([], {"t2"}), (errors, set(tiered["a/x.puml"])))
+
+    def test_a_decision_number_is_exactly_four_digits(self):
+        self.assert_error("- `a/x.puml` — T2: cause — decision 134812\n", "not a reference")
+        self.assert_error("- `a/x.puml` — T2: cause — decision 134\n", "not a reference")
+
+    def test_a_reference_in_the_cause_followed_by_prose_is_no_reference(self):
+        self.assert_error("- `a/x.puml` — T2: order inside a rank, decision 1365 — see the notes\n", "not a reference")
+
+    def test_a_lowercase_tier_is_the_same_tier_here_and_in_the_viewer(self):
+        _, tiered, errors = self.parse("- `a/x.puml` — t2: cause — decision 1365\n")
+        self.assertEqual(([], {"t2"}), (errors, set(tiered["a/x.puml"])))
+        sys.path.insert(0, os.path.join(m.ROOT, "tools", "review"))
+        import build
+        self.assertEqual([2], build.parse_exceptions("- `a/x.puml` — t2: cause — decision 1365\n")["a/x.puml"][0]["t"])
+        # a malformed entry is no exception in the viewer either
+        self.assertNotIn("a/x.puml", build.parse_exceptions("- `a/x.puml` — T2: cause — decision 134812\n"))
+
+    def test_an_empty_partial_cause_is_an_error(self):
+        self.assert_error("- `a/x.puml` — T1: date (partial: also fails for) — decision 1346\n", "partial marker")
+        self.assert_error("- `a/x.puml` — T1: date (partial) — decision 1346\n", "partial marker")
+
+    def test_a_tier_like_entry_that_fails_the_grammar_is_an_error(self):
+        self.assert_error("- `a/x.puml`, `a/y.puml` — T2: shared cause — decision 1365\n", "malformed tier list")
+        self.assert_error("- `a/x.puml` T2: no separator — decision 1365\n", "malformed tier list")
+        self.assert_error("- `a/x.puml` — t5: cause — decision 1365\n", "malformed tier list")
+
+    def test_the_committed_exceptions_file_is_clean(self):
+        fl, tiered, errors = m.parse_exceptions(m.entry_lines())
+        self.assertEqual([], errors)
+        self.assertTrue(tiered)
+
+
+def mixed(images, t0=True):
+    """A case with the given (family, type, t2) images."""
+    c = case(t0=t0, t2=all(i[2] for i in images), family=images[0][0])
+    c["perImage"] = [{"name": "%d.svg" % n, "family": f, "diagramType": d, "t1": True, "t2": ok, "t3": True}
+                     for n, (f, d, ok) in enumerate(images)]
+    return c
+
+
+class Decision1369Accounting(unittest.TestCase):
+    """Decision 1369 S3: rows count each file once per row; the overall T2 is per case."""
+
+    def test_a_mixed_graph_file_is_one_graph_file(self):
+        g = m.family_groups({"x": mixed([("GRAPH", "STATE", True), ("GRAPH", "CLASS", False)])}, {})
+        self.assertEqual([0, 0, 0, 1], g["GRAPH"])
+        self.assertEqual([1, 0, 0, 1], g["GRAPH / STATE"])
+        self.assertEqual([0, 0, 0, 1], g["GRAPH / CLASS"])
+
+    def test_a_graph_exception_does_not_accept_a_failing_sequence_image(self):
+        cases = {"x": mixed([("GRAPH", "DESCRIPTION", False), ("RULE", "SEQUENCE", False)])}
+        tiered = {"x": {"t2": "c — decision 1365"}}
+        with mock.patch.object(m, "manifest_keys", return_value={"x"}):
+            self.assertEqual([], m.check_tier_exceptions(cases, tiered))
+        # the case: not accepted, partial and failing
+        self.assertEqual((0, 0, 1, 1), m.tier_counts(cases, tiered)["t2"])
+        g = m.family_groups(cases, tiered)
+        self.assertEqual([0, 1, 0, 1], g["GRAPH"])
+        self.assertEqual([0, 0, 0, 1], g["RULE"])
+        # with only the graph image failing the case is accepted
+        only_graph = {"x": mixed([("GRAPH", "DESCRIPTION", False), ("RULE", "SEQUENCE", True)])}
+        self.assertEqual((0, 1, 0, 0), m.tier_counts(only_graph, tiered)["t2"])
+
+    def test_the_ratchet_holds_family_rows(self):
+        base = {"x": mixed([("RULE", "SEQUENCE", True), ("RULE", "SEQUENCE", False)]),
+                "y": mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", False)])}
+        self.assertEqual([], m.family_ratchet(base, base))
+        # y's graph image drops: the case failed T2 already, the family row catches it
+        worse = dict(base, y=mixed([("GRAPH", "CLASS", False), ("RULE", "SEQUENCE", False)]))
+        problems = m.family_ratchet(base, worse)
+        self.assertIn("T2 family GRAPH: 0 units pass, 1 in the baseline", problems)
+        self.assertIn("T2 family GRAPH / CLASS: 0 units pass, 1 in the baseline", problems)
+
+
 if __name__ == "__main__":
     unittest.main()

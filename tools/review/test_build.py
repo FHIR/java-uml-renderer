@@ -28,12 +28,12 @@ SAMPLE = """# Corpus exceptions
 
 - `r/p/notes.plantuml` — T1: generated note ids — decision 1348
 - `r/p/date.plantuml` — T1, T2: `%date()` output differs — decision 1346
-- `r/p/slash.plantuml` — T0/T3: both tiers
+- `r/p/slash.plantuml` — T0/T3: both tiers — decision 1353
 - `r/p/plain.plantuml` - reason with hyphen separator
-- `r/p/one.plantuml`, `r/p/two.plantuml` — T2: shared cause
+- `r/p/one.plantuml`, `r/p/two.plantuml` — T2: shared cause — decision 1365
 - URL includes (`!include https://x`), scored as errors: `u/one.plantuml`,
   `u/two.plantuml` (the second line continues the entry)
-- `r/p/notes.plantuml` — T3: a second entry for the same file
+- `r/p/notes.plantuml` — T3: a second entry for the same file — decision 1348
 
 Prose paragraph with `r/p/not-an-entry.plantuml` is ignored.
 """
@@ -59,9 +59,10 @@ class ParseExceptions(unittest.TestCase):
     def test_hyphen_separator(self):
         self.assertEqual(self.ex["r/p/plain.plantuml"][0], {"t": [], "r": "reason with hyphen separator"})
 
-    def test_several_paths_share_one_entry(self):
-        self.assertEqual(self.ex["r/p/one.plantuml"][0], {"t": [2], "r": "shared cause"})
-        self.assertEqual(self.ex["r/p/two.plantuml"][0], {"t": [2], "r": "shared cause"})
+    def test_several_paths_cannot_share_a_per_tier_entry(self):
+        # decision 1369 S4: one file per per-tier entry; a tiered entry that fails the grammar excuses nothing
+        self.assertNotIn("r/p/one.plantuml", self.ex)
+        self.assertNotIn("r/p/two.plantuml", self.ex)
 
     def test_prose_entry_applies_to_every_named_file(self):
         for f in ("u/one.plantuml", "u/two.plantuml"):
