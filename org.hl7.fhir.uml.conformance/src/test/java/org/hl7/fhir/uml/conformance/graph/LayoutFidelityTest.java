@@ -23,6 +23,8 @@
  */
 package org.hl7.fhir.uml.conformance.graph;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -31,9 +33,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.conformance.svg.Box;
 import org.hl7.fhir.uml.conformance.svg.SvgExtractor;
@@ -359,16 +364,13 @@ class LayoutFidelityTest {
         }
       }
     }
-    List<String> failures = new ArrayList<>();
     Map<String, Integer> byInvariant = new TreeMap<>();
     for (Outcome o : all) {
       for (String v : o.violations()) {
         byInvariant.merge(v.substring(0, v.indexOf(' ')), 1, Integer::sum);
-        if (!KNOWN.containsKey(o.id()) && PENDING.stream().noneMatch(o.id()::startsWith)) {
-          failures.add(o.id() + ": " + v);
-        }
       }
     }
+    List<String> failures = judge(all, PENDING);
     long clean = all.stream().filter(o -> o.violations().isEmpty()).count();
     System.out.printf("layout fidelity: %d probe blocks checked, %d clean, %d skipped; new violations by invariant %s%n",
         all.size(), clean, skipped.size(), byInvariant);
@@ -379,11 +381,11 @@ class LayoutFidelityTest {
     System.out.printf("  of the skipped blocks, %d are note-on-link blocks (LAY-26)%n", noteOnLink);
     failures.forEach(f -> System.out.println("  " + f));
     if (System.getProperty("fidelity.pending") != null) {
-      long pending = all.stream().filter(o -> PENDING.stream().anyMatch(o.id()::startsWith)).count();
+      long pending = all.stream().filter(o -> PENDING.containsKey(o.id())).count();
       long pendingClean = all.stream()
-          .filter(o -> PENDING.stream().anyMatch(o.id()::startsWith) && o.violations().isEmpty()).count();
+          .filter(o -> PENDING.containsKey(o.id()) && o.violations().isEmpty()).count();
       System.out.printf("pending probe blocks: %d, clean %d%n", pending, pendingClean);
-      all.stream().filter(o -> PENDING.stream().anyMatch(o.id()::startsWith))
+      all.stream().filter(o -> PENDING.containsKey(o.id()))
           .forEach(o -> System.out.println("  PENDING " + o.id() + ": " + o.violations()));
     }
     if (System.getProperty("fidelity.skipped") != null) {
@@ -395,6 +397,59 @@ class LayoutFidelityTest {
   }
 
   /**
+   * The failures of a set of probe outcomes: a violation of a block that is neither known nor pending, and a pending
+   * block whose violations are not exactly its recorded set (a new one is a regression; a missing one, or a clean
+   * block, means the entry is stale), or that is no longer among the probes (decision 1390 F5).
+   */
+  static List<String> judge(List<Outcome> all, Map<String, Set<String>> pending) {
+    List<String> failures = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (Outcome o : all) {
+      Set<String> expected = pending.get(o.id());
+      if (expected == null) {
+        if (!KNOWN.containsKey(o.id())) {
+          o.violations().forEach(v -> failures.add(o.id() + ": " + v));
+        }
+        continue;
+      }
+      seen.add(o.id());
+      Set<String> actual = violationKeys(o.violations());
+      if (!actual.equals(expected)) {
+        failures.add(o.id() + ": pending block shows " + actual + ", recorded " + expected
+            + (actual.isEmpty() ? " (now clean: remove it from PENDING)" : ""));
+      }
+    }
+    for (String id : pending.keySet()) {
+      if (!seen.contains(id)) {
+        failures.add(id + ": pending block not found among the probes (remove it from PENDING)");
+      }
+    }
+    return failures;
+  }
+
+  @Test
+  void pendingBlocksMustShowExactlyTheirRecordedViolations() {
+    Map<String, Set<String>> pending = Map.of("P/a", Set.of("I2 hint right A -> B", "I1 main direction"));
+    List<String> recorded = List.of("I2 hint right A -> B", "I1 main direction (bias official 1.47, ours 0.10)");
+    // as recorded, the measured figures aside: accepted
+    assertTrue(judge(List.of(new Outcome("P/a", recorded), new Outcome("Q/b", List.of())), pending).isEmpty());
+    assertTrue(judge(List.of(new Outcome("P/a", List.of("I2 hint right A -> B", "I1 main direction (bias 9)"))),
+        pending).isEmpty());
+    // a new, unrelated violation on the pending block fails (the prefix rule let it pass)
+    List<String> more = new ArrayList<>(recorded);
+    more.add("I4 forward C -> D");
+    assertEquals(1, judge(List.of(new Outcome("P/a", more)), pending).size());
+    // a pending block that is now clean fails until its entry is removed, and so does one that lost a violation
+    assertTrue(judge(List.of(new Outcome("P/a", List.of())), pending).get(0).contains("now clean"));
+    assertEquals(1, judge(List.of(new Outcome("P/a", List.of("I1 main direction (x)"))), pending).size());
+    // an entry whose block is gone fails; a block id that only starts like an entry is not pending
+    assertEquals(1, judge(List.of(), pending).size());
+    assertEquals(2, judge(List.of(new Outcome("P/a-other", List.of("I3 same rank X -> Y"))), pending).size());
+    // every PENDING entry records at least one violation
+    PENDING.forEach((id, set) -> assertFalse(set.isEmpty(), id));
+  }
+
+  /**
    * Probe blocks written for M5 (decision 1320) that the engine does not match yet; decision 1325 lists the rest. The note
    * probes of decision 1331 (LAY-23 to LAY-31) left this list in decision 1334. The
    * LAY-18 q, y, z and zc blocks put the second hub on the first hub's rank for a reason the probes do not explain (spec
@@ -402,22 +457,42 @@ class LayoutFidelityTest {
    * decisions 1381 and 1384 (rule R-D1 of docs/spec/width-fit.md: the oracle stops following the cycle-breaking rule when a
    * class sits inside a nested frame; stalled under D15, the same cause as the fhir-sdhr-resource-model width-fit failure).
    * CLS-31 b to g are the frame-ranking probes of decision 1387 (same cause, spec 21 of docs/spec/width-fit.md).
-   * Entries are block ids; remove one when its block passes.
+   * Each entry maps a block id to the exact set of violations the block shows today, each as its invariant and the
+   * elements it names (the measured figures in parentheses dropped, see {@link #violationKeys}). The test fails when a
+   * pending block shows a violation outside its set, loses one of them (update the set; a clean block is removed), or
+   * is no longer among the probes (decision 1390 F5).
    */
-  static final List<String> PENDING = List.of(
-      "LAY-18-same-rank-conflicts/k-hub-right-hint-partners",
-      "LAY-18-same-rank-conflicts/q-three-hubs-one-chain",
-      "LAY-18-same-rank-conflicts/y-q-reversed-edge-order",
-      "LAY-18-same-rank-conflicts/z-q-hub-edge-first",
-      "LAY-18-same-rank-conflicts/zc-q-long-arrow",
-      "CLS-30-nested-cluster-rank/b-nested-three-edges",
-      "CLS-30-nested-cluster-rank/g-nested-visible",
-      "CLS-31-frame-rank-probes/b-sibling-down-and-up",
-      "CLS-31-frame-rank-probes/c-sibling-three-links",
-      "CLS-31-frame-rank-probes/d-nested-three-links-reversed-statements",
-      "CLS-31-frame-rank-probes/e-nested-three-links-up-first",
-      "CLS-31-frame-rank-probes/f-nested-three-links-visible-down",
-      "CLS-31-frame-rank-probes/g-nested-three-links-short-up");
+  static final Map<String, Set<String>> PENDING = Map.ofEntries(
+      Map.entry("LAY-18-same-rank-conflicts/k-hub-right-hint-partners", Set.of("I2 hint right H -> C2")),
+      Map.entry("LAY-18-same-rank-conflicts/q-three-hubs-one-chain", Set.of("I3 same rank H2 -> H1")),
+      Map.entry("LAY-18-same-rank-conflicts/y-q-reversed-edge-order", Set.of("I3 same rank H2 -> H1")),
+      Map.entry("LAY-18-same-rank-conflicts/z-q-hub-edge-first", Set.of("I3 same rank H2 -> H1")),
+      Map.entry("LAY-18-same-rank-conflicts/zc-q-long-arrow", Set.of("I3 same rank H2 -> H1")),
+      Map.entry("CLS-30-nested-cluster-rank/b-nested-three-edges",
+          Set.of("I2 hint right F.x1 -> F.x2", "I1 main direction")),
+      Map.entry("CLS-30-nested-cluster-rank/g-nested-visible", Set.of("I2 hint right F.x1 -> F.x2")),
+      Map.entry("CLS-31-frame-rank-probes/b-sibling-down-and-up", Set.of("I2 hint up F.x2 -> G.p")),
+      Map.entry("CLS-31-frame-rank-probes/c-sibling-three-links", Set.of("I1 main direction")),
+      Map.entry("CLS-31-frame-rank-probes/d-nested-three-links-reversed-statements",
+          Set.of("I2 hint right F.x1 -> F.x2", "I1 main direction")),
+      Map.entry("CLS-31-frame-rank-probes/e-nested-three-links-up-first",
+          Set.of("I2 hint right F.x1 -> F.x2", "I1 main direction")),
+      Map.entry("CLS-31-frame-rank-probes/f-nested-three-links-visible-down", Set.of("I2 hint right F.x1 -> F.x2")),
+      Map.entry("CLS-31-frame-rank-probes/g-nested-three-links-short-up",
+          Set.of("I2 hint right F.x1 -> F.x2", "I1 main direction")));
+
+  /**
+   * A violation as {@link #PENDING} records it: its text without a trailing measured part in parentheses ({@code I1
+   * main direction (bias official 1.47, ours 0.10)} is {@code I1 main direction}), so a figure that moves with an
+   * unrelated change does not count as a different violation.
+   */
+  static Set<String> violationKeys(java.util.Collection<String> violations) {
+    Set<String> keys = new TreeSet<>();
+    for (String v : violations) {
+      keys.add(v.replaceFirst("\\s*\\([^()]*\\)$", "").strip());
+    }
+    return keys;
+  }
 
   /** Probe blocks with accepted differences, each with the reason (see decision 0500). */
   static final Map<String, String> KNOWN = new TreeMap<>(Map.of(
