@@ -2,10 +2,10 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <ellipse cx="37" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="22.86" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="32.86" y="76.602" fill="#000" font-size="12">A</text>
 <rect x="23.549" y="109.133" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="33.549" y="130.734" fill="#000" font-size="12">B</text>
+<rect x="22.86" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="32.86" y="76.602" fill="#000" font-size="12">A</text>
 <polygon points="37,163.266,49,175.266,37,187.266,25,175.266,37,163.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <rect x="23.373" y="207.266" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="33.373" y="228.867" fill="#000" font-size="12">Z</text>

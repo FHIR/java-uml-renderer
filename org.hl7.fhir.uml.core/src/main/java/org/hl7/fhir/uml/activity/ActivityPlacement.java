@@ -730,6 +730,11 @@ final class ActivityPlacement {
   private final class Seq extends Blk {
     final List<Blk> kids = new ArrayList<>();
     final List<Node.EdgeStyle> ins = new ArrayList<>();
+    /** An arrow after the last element (its label and style), drawn by whatever the sequence leads into. */
+    String trailLabel;
+    Node.EdgeStyle trailStyle;
+    /** Whether the block that holds this sequence places a trailing labelled arrow. */
+    boolean trailOk;
     double[] tops;
 
     boolean empty() {
@@ -796,6 +801,9 @@ final class ActivityPlacement {
 
     @Override
     void measure() {
+      if (trailLabel != null && !trailOk) {
+        throw new Unsupported("labelled arrow at the end of a flow");
+      }
       tops = new double[kids.size()];
       double y = 0;
       el = 0;
@@ -854,15 +862,20 @@ final class ActivityPlacement {
   private Seq seq(List<Node> nodes, boolean branch) {
     Seq s = new Seq();
     Node.EdgeStyle pending = null;
+    String pendingLabel = null;
     for (Node n : nodes) {
       lay.tick();
       if (n instanceof Node.Arrow a) {
-        if (a.label() != null || a.style().hidden()) {
-          throw new Unsupported("labelled or hidden arrow");
-        }
         pending = a.style();
+        pendingLabel = a.label();
         continue;
       }
+      // a labelled arrow is placed only where it ends a sequence (a repeat body, an empty branch); a hidden one only
+      // into detach or kill, which draw nothing
+      if (pendingLabel != null || pending != null && pending.hidden() && !(n instanceof Node.Detach)) {
+        throw new Unsupported("labelled or hidden arrow");
+      }
+      pendingLabel = null;
       if (n instanceof Node.Note note) {
         if (s.kids.isEmpty() || !(s.kids.get(s.kids.size() - 1) instanceof Leaf l) || l.kind == null
             || l.note != null) {
@@ -894,8 +907,23 @@ final class ActivityPlacement {
       s.ins.add(pending == null ? Node.EdgeStyle.PLAIN : pending);
       pending = null;
     }
+    if (pending != null) {
+      if (pending.hidden()) {
+        throw new Unsupported("hidden arrow at the end of a flow");
+      }
+      s.trailLabel = pendingLabel;
+      s.trailStyle = pending;
+    }
     if (branch && !s.kids.isEmpty() && s.kids.get(s.kids.size() - 1) instanceof Beside bs) {
       bs.lastInBranch = true;
+    }
+    // a bare repeat while that leads through a hidden arrow into detach draws no diamond: its condition is a point on
+    // the return line (corpus workflow-basic; observed once, decision 1385)
+    for (int i = 0; i + 1 < s.kids.size(); i++) {
+      if (s.kids.get(i) instanceof RepeatBlk rb && rb.hx == null && s.kids.get(i + 1).nothing()
+          && s.ins.get(i + 1).hidden()) {
+        rb.pointCond = true;
+      }
     }
     return s;
   }
@@ -954,10 +982,10 @@ final class ActivityPlacement {
       throw new Unsupported("if with two empty branches");
     }
     // a branch of one action and detach (or kill) beside an open one is drawn beside the decision (23.3)
-    if (e.oneActionDetached() && !t.empty() && !closes(bs.get(0).body())) {
+    if (e.oneActionDetached() && !closes(bs.get(0).body())) {
       return new DetachBeside(hx, t, l0, e, l1);
     }
-    if (t.oneActionDetached() && !e.empty() && !closes(bs.get(1).body())) {
+    if (t.oneActionDetached() && !closes(bs.get(1).body())) {
       return new DetachBeside(hx, e, l1, t, l0);
     }
     if (t.endsDetached() && e.endsDetached()) {
@@ -1270,6 +1298,8 @@ final class ActivityPlacement {
       this.downLabel = downLabel;
       this.sideLabel = sideLabel;
       this.box = (Leaf) side.kids.get(0);
+      // the label of an arrow that is all an empty down branch holds is not drawn (corpus workflow-basic)
+      b.trailOk = b.empty();
     }
 
     @Override
@@ -1282,6 +1312,12 @@ final class ActivityPlacement {
       double bottom = top0 + b.h;
       h = b.open ? bottom + top0 - hx.h : bottom;
       exit = top0 + b.exit;
+      if (b.empty()) {
+        // an empty down branch (its arrow's label is not drawn): the block is as tall as the box, measured from the
+        // hexagon top (corpus workflow-basic: the labelled edge leaves 38.133 below the hexagon top; decision 1385)
+        h = Math.max(hx.h, box.own);
+        exit = h;
+      }
       open = b.open;
       trail = b.open ? 0 : b.trail;
       el = Math.max(hh, b.el + 10);
@@ -1304,10 +1340,14 @@ final class ActivityPlacement {
     @Override
     void placeAt(double ax, double top) {
       double hh = hx.w / 2;
+      // drawn in the oracle's order: the down branch, its label, the hexagon, the side label, the box (workflow-basic)
+      if (!b.empty()) {
+        b.place(ax, top + top0);
+      }
+      label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
       hp.hex = hx;
       hp.marginHex = true;
-      label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       tipLabel(sideLabel, ax + hh, top, hx.h, false);
       double bl = ax + hh + off;
       double bt = top + (hx.h - box.own) / 2;
@@ -1319,10 +1359,13 @@ final class ActivityPlacement {
       bp.anchor = solid;
       bp.anchorOff = bt - top;
       add(new Prim(Kind.HEAD, bl - 10, top + hx.h / 2 - 4, 10, 8));
-      b.place(ax, top + top0);
+      edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + hx.h / 2), mx(bl)));
+      if (b.empty()) {
+        edges.add(() -> lay.edgeLine(mx(ax), my(top + hx.h), mx(ax), my(top + exit), Node.EdgeStyle.PLAIN));
+        return;
+      }
       Node.EdgeStyle es = b.firstStyle();
       edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
-      edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + hx.h / 2), mx(bl)));
     }
   }
 
@@ -1764,6 +1807,8 @@ final class ActivityPlacement {
     double hw;
     double hexH;
     double xb;
+    /** No diamond: the condition is a point the return line starts from (set by {@link #seq}). */
+    boolean pointCond;
 
     RepeatBlk(Node.Repeat n) {
       this.n = n;
@@ -1772,6 +1817,7 @@ final class ActivityPlacement {
       }
       first = n.first() == null ? null : new Leaf(n.first());
       body = seq(n.body(), true);
+      body.trailOk = true;
       hx = n.hasCondition() && n.condition() != null && !n.condition().isEmpty() ? lay.hex(n, n.condition()) : null;
     }
 
@@ -1789,15 +1835,21 @@ final class ActivityPlacement {
         fel = 12;
       }
       body.measure();
-      hw = hx == null ? 24 : hx.w;
-      hexH = hx == null ? 24 : hx.h;
+      hw = pointCond ? 0 : hx == null ? 24 : hx.w;
+      hexH = pointCond ? 0 : hx == null ? 24 : hx.h;
+      if (body.trailLabel != null && (body.empty() || !body.open)) {
+        throw new Unsupported("labelled arrow after a closed or empty repeat body");
+      }
       if (body.empty()) {
         // an empty body counts as one of height 0: the condition is 48 + 48 below the first element, and both gaps
         // compress around the return arrowhead's base (ACT-05-repeat/l: 40 from the diamond to the hexagon)
         hexTop = fh + 96;
       } else {
         bodyTop = fh + 48;
-        hexTop = bodyTop + body.h + (body.open ? 48 : GAP_CLOSED - body.trail);
+        // a labelled arrow into the condition is a gap of n LH + desc + 26 (23.6)
+        double into = body.trailLabel != null ? lines(body.trailLabel) * lhL + lhL - ascL + 26 : 48;
+        hexTop = bodyTop + (body.trailLabel != null ? body.exit : body.h) + (body.open ? into
+            : GAP_CLOSED - body.trail);
       }
       // the body counts with its drawn extent (ACT-05-placement-repeat/r4: 12 right of the first action)
       xb = Math.max(Math.max(fRight, hw / 2), body.trueR()) + 12;
@@ -1814,7 +1866,7 @@ final class ActivityPlacement {
       double fMid;
       double fBottom;
       if (first != null) {
-        first.place(ax, top);
+        // the first action is drawn after the body (corpus workflow-basic: the oracle's text order), placed below
         fMid = top + first.elemTop + first.own / 2;
         fBottom = top + first.exit;
       } else {
@@ -1827,23 +1879,40 @@ final class ActivityPlacement {
       if (!body.empty()) {
         double bt = top + bodyTop;
         body.place(ax, bt);
+        if (first != null) {
+          first.place(ax, top);
+        }
         Node.EdgeStyle es = body.firstStyle();
         edges.add(() -> lay.edgeDown(mx(ax), my(fBottom), my(bt + body.entry), es));
         if (body.open) {
           double from = bt + body.exit;
-          edges.add(() -> lay.edgeDown(mx(ax), my(from), my(ht), Node.EdgeStyle.PLAIN));
+          Node.EdgeStyle into = body.trailStyle == null ? Node.EdgeStyle.PLAIN : body.trailStyle;
+          if (body.trailLabel != null) {
+            // first baseline LH + 8.5 below the source, at the axis + 4 + P (23.6; workflow-basic: + 6 with Padding 2)
+            label(body.trailLabel, ax + 4 + pad, from + lhL + 8.5, false);
+          }
+          if (pointCond) {
+            edges.add(() -> lay.edgeLine(mx(ax), my(from), mx(ax), my(ht), into));
+          } else {
+            edges.add(() -> lay.edgeDown(mx(ax), my(from), my(ht), into));
+          }
         }
       } else {
+        if (first != null) {
+          first.place(ax, top);
+        }
         edges.add(() -> lay.edgeDown(mx(ax), my(fBottom), my(ht), Node.EdgeStyle.PLAIN));
       }
       Prim hp;
-      if (hx != null) {
+      if (pointCond) {
+        hp = add(new Prim(Kind.SPACER, ax, ht, 0, 0));
+      } else if (hx != null) {
         hp = add(new Prim(Kind.HEX, ax - hw / 2, ht, hw, hexH));
         hp.hex = hx;
       } else {
         hp = add(new Prim(Kind.DIAMOND, ax - 12, ht, 24, 24));
       }
-      hp.marginHex = true;
+      hp.marginHex = !pointCond;
       tipLabel(n.label(), ax + hw / 2, ht, hexH, false);
       label(n.exitLabel(), ax + 4, ht + hexH + ascL, false);
       double hMid = ht + hexH / 2;
@@ -1862,6 +1931,10 @@ final class ActivityPlacement {
         lay.head(x, (ym + yf) / 2, 0, -1);
         lay.edgeLine(x, yf, mx(fr), yf, Node.EdgeStyle.PLAIN);
         lay.head(mx(fr), yf, -1, 0);
+        if (pointCond) {
+          // the return line is the last thing drawn; the canvas reaches 1 below it (as a missing endif, 23.4)
+          edgeBottom = Math.max(edgeBottom, ym + 1);
+        }
       });
     }
   }
