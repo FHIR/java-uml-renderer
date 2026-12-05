@@ -27,8 +27,8 @@ import org.hl7.fhir.uml.draw.PathData;
 
 /**
  * {@link TextMeasurer} backed by bundled font tables instead of the host's fonts, so text measurement is the same on
- * every host and JDK (WP-7.4, decision 1395, docs/spec/font-metrics.md); the conditions for byte-identical SVG are
- * listed on {@code RenderRequest.builtInFontMetrics(boolean)}. It is selected per request with
+ * every host and JDK (WP-7.4, decision 1395, docs/spec/font-metrics.md). That is all it guarantees; what whole-SVG
+ * byte identity is verified for, and its known limits, are listed on {@code RenderRequest.builtInFontMetrics(boolean)}. It is selected per request with
  * {@code RenderRequest.builtInFontMetrics(true)}. Widths are additive sums of table advances with fixed rules for tabs,
  * invisible characters, a few spaces and unmapped scalars; there is no shaping, kerning or fallback to another face.
  * It never touches {@code java.awt}, also for the outlines of class spot letters and activity connector names
