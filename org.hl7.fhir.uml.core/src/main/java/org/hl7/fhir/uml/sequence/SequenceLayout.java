@@ -2814,18 +2814,17 @@ final class SequenceLayout {
       }
     }
     double right = Math.max(maxX, 0);
+    double themeExtraWidth = st.number("themeextrawidth", st.plain(), 0);
     for (Placed.Divider dv : out.dividers) {
       if (dv.text != null) {
-        right = Math.max(right, MARGIN + dv.boxWidth + 24); // 12 clear on each side (SEQ-24/a, c)
+        // The final canvas gives the label 12 to each bar end and 10 beyond each end (spec 24.6).
+        right = Math.max(right, MARGIN + dv.boxWidth + 24 - themeExtraWidth);
       }
     }
     for (Placed.Delay dl : out.delays) {
       right = Math.max(right, dl.textWidth + 2 * MARGIN);
     }
     maxX = Math.max(maxX, right);
-    for (Placed.Divider dv : out.dividers) {
-      dv.boxX = MARGIN + (maxX - MARGIN - dv.boxWidth) / 2;
-    }
     // boxes
     out.lifeEnd = lifeEnd;
     placeBoxes();

@@ -158,11 +158,11 @@ public final class SequenceRenderer {
         }
         Placed placed = SequenceLayout.layout(d, seq, text, limits, page, offset, plan, deadline);
         placed.banner = b;
-        Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart);
         double shift = seq.number("themeleftshift", seq.plain(), 0);
         double shiftY = seq.number("themetopshift", seq.plain(), 0);
         double extraW = seq.number("themeextrawidth", seq.plain(), 0);
         double extraH = seq.number("themeextraheight", seq.plain(), 0);
+        Body body = SequenceDrawing.draw(placed, d, seq, measurer, blockStart, shift, extraW);
         if (shift != 0 || shiftY != 0 || extraW != 0 || extraH != 0) {
           // a theme that indents the whole diagram and widens its margins (plain: 10 and 5, margins 20 / 15 / 16.2,
           // THM-01/plain, THM-10/plain; spec/themes.md 12)

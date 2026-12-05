@@ -31,11 +31,11 @@
 <rect x="99.402" y="157.613" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
 <text x="104.402" y="176.688" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
 </g>
-<rect x="20" y="76.914" width="284.654" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="76.914" x2="304.654" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="79.914" x2="304.654" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
-<rect x="122.255" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
-<text x="128.255" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
+<rect x="10" y="76.914" width="294.654" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="10" y1="76.914" x2="304.654" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="79.914" x2="304.654" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="117.255" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<text x="123.255" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
 <g class="message" data-entity-1="part2" data-entity-2="part2" id="msg1" data-source-line="5">
 <line x1="120.333" y1="121.613" x2="162.333" y2="121.613" style="stroke:#000;stroke-width:1;"/>
 <line x1="162.333" y1="121.613" x2="162.333" y2="134.613" style="stroke:#000;stroke-width:1;"/>

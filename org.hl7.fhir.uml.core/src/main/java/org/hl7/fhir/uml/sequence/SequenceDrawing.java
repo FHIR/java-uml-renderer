@@ -62,23 +62,34 @@ final class SequenceDrawing {
   private final SeqStyle st;
   private final TextMeasurer m;
   private final int blockStart;
+  private final double dividerLeft;
+  private final double dividerRight;
   private final List<Element> out = new ArrayList<>();
 
-  private SequenceDrawing(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart) {
+  private SequenceDrawing(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart,
+      double dividerLeft, double dividerRight) {
     this.p = p;
     this.d = d;
     this.st = st;
     this.m = m;
     this.blockStart = blockStart;
+    this.dividerLeft = dividerLeft;
+    this.dividerRight = dividerRight;
   }
 
-  static Body draw(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart) {
-    SequenceDrawing w = new SequenceDrawing(p, d, st, m, blockStart);
-    w.all();
+  static Body draw(Placed p, SequenceDiagram d, SeqStyle st, TextMeasurer m, int blockStart,
+      double themeShift, double themeExtraWidth) {
     double natW = Math.max(p.maxX + 10, p.headsRight + 10 + p.headRightMargin);
+    double dividerCanvas = natW + themeExtraWidth;
     if (p.banner != null) {
-      natW = Math.max(natW, 8 + p.banner.width() + 12); // the banner's right edge is 12 short of the canvas (SEQ-33)
+      double bannerWidth = 8 + p.banner.width() + 12; // the banner's right edge is 12 short of the canvas (SEQ-33)
+      natW = Math.max(natW, bannerWidth);
+      dividerCanvas = Math.max(dividerCanvas, bannerWidth);
     }
+    // The renderer translates the body by themeShift after drawing. Dividers use the final body's margins.
+    SequenceDrawing w = new SequenceDrawing(p, d, st, m, blockStart, 10 - themeShift,
+        dividerCanvas - 10 - themeShift);
+    w.all();
     double natH = p.maxY + 10 + (p.lowestIsTail ? 1 : 0);
     double cw = Math.floor(natW) + 1;
     double ch = Math.floor(natH) + 1;
@@ -788,7 +799,7 @@ final class SequenceDrawing {
     return r > 0 ? Rect.rounded(x, y, w, h, r, r, fill, stroke) : Rect.of(x, y, w, h, fill, stroke);
   }
 
-  /** The corner radius that {@code skinparam roundCorner N} gives frames, refs and notes: N / 2, or 0 when unset. */
+  /** The corner radius that {@code skinparam roundCorner N} gives these shapes: N / 2, or 0 when unset. */
   private double corner() {
     double rc = st.number("roundcorner", st.plain(), 0);
     return rc > 0 ? rc / 2 : 0;
@@ -1045,17 +1056,17 @@ final class SequenceDrawing {
     Paint fill = st.paint("dividerbackgroundcolor", sel, Paint.of("#EEE"));
     Paint border = st.paint("dividerbordercolor", sel, Paint.BLACK);
     SeqStyle.Look look = st.look("divider", sel, 13, true);
-    double right = p.maxX;
     double mid = dv.y + dv.boxHeight / 2;
     double l1 = mid - 1;
     double l2 = mid + 2;
-    out.add(Rect.of(10, l1, right - 10, 3, fill, Stroke.of(fill, 1)));
+    double radius = corner();
+    out.add(rect(dividerLeft, l1, dividerRight - dividerLeft, 3, radius, fill, Stroke.of(fill, 1)));
     double lineW = st.number("themedividerlinewidth", sel, 1);
-    out.add(new Line(10, l1, right, l1, Stroke.of(border, lineW)));
-    out.add(new Line(10, l2, right, l2, Stroke.of(border, lineW)));
+    out.add(new Line(dividerLeft, l1, dividerRight, l1, Stroke.of(border, lineW)));
+    out.add(new Line(dividerLeft, l2, dividerRight, l2, Stroke.of(border, lineW)));
     if (dv.text != null) {
-      double bx = 10 + (right - 10 - dv.boxWidth) / 2;
-      out.add(Rect.of(bx, dv.y, dv.boxWidth, dv.boxHeight, fill,
+      double bx = (dividerLeft + dividerRight - dv.boxWidth) / 2;
+      out.add(rect(bx, dv.y, dv.boxWidth, dv.boxHeight, radius, fill,
           Stroke.of(border, st.number("themedividerboxwidth", sel, 2))));
       out.addAll(text(dv.text.layout(), bx + 6, dv.y + 4, look.fill()));
     }

@@ -100,6 +100,14 @@ class SequenceRound3Test {
   }
 
   @Test
+  void plainThemeKeepsTheDividerAtTheOuterMargin() {
+    String s = svg("!theme plain\nskinparam roundCorner 8\nparticipant Alpha\nparticipant Beta"
+        + "\n== Part one ==\nAlpha -> Beta : hello there");
+    assertEquals(180, width(s));
+    assertTrue(s.matches("(?s).*<rect x=\"10\"[^>]*width=\"159\\.583\" height=\"3\"[^>]*rx=\"4\" ry=\"4\"/>.*"));
+  }
+
+  @Test
   void threeEqualsMakeAHeading() {
     String s = svg("A -> B : x\n=== triple ===\nB -> A : y");
     assertTrue(s.contains("font-size=\"17\""), "the divider text is a 17 px heading");
