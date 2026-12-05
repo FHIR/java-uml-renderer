@@ -520,3 +520,28 @@ STA-11: `a`–`e` (N1), `f`, `n`, `o` (hidden detours, labelled and not), `g`–
 corners). STA-12: `a`–`e` (O3 in state diagrams). CMP-22: `a`–`d` (A1), `e`–`j` (O3). CLS-31: `a`–`h` (section 21). Scratch only: `c1`–`c11`,
 `n01`–`n09` (N1), `f01`–`f10`, `L01`–`L06`, `V01`–`V03` (D2), `k0`–`k6` and `m00`–`m06` (bisection of `microbiology-workflow`), `o01`–`o21` (O3),
 `r01`–`r09` (section 21).
+
+## 24. Implementation and validation
+
+[Decision 1389](../decisions/1389-width-fit-rules-implementation-2.md) records the implementation
+and corpus results. Sections 14–23 describe the observations before implementation.
+
+- N1 gathers notes from the existing flat ordering unit. D2 routes first-rank detours in
+  left-to-right state graphs. It measures hidden note links as well as visible and hidden transitions.
+  The fitter checks the piecewise corridor and splits a cubic at a polyline vertex when its arms
+  cannot be shortened enough. The five visible joint probes (STA-11/g–k) match the stored canvas
+  sizes and the joint offsets. The wide-tail and start-disc probes still differ in the endpoint
+  slots and some split positions.
+- `microbiology-workflow` fits a natural width of about 1329.2. All T1 text matches by D2.
+  STA-10/k and STA-11 show that the attached notes take their numbers after the transitions and a
+  link note consumes no entity number. With those markers, the corpus file passes T1 and T2.
+- The broad O3 and shared L1 trials were withdrawn. With both rules, the ATNA rank is ordered as
+  observed but the audit repository sink still fails T2. Its middle incoming dummy is at x 300.8,
+  left of its source at x 498.6, and the sink is at x 208.2. Determine how to align the incoming
+  lane with its source while making room for the two following label slots.
+- The general S2 trial brought `sample` from a fit width of about 492.7 to 530.6 against 546.7
+  official. It dropped the T3 tier on two class maps and was withdrawn. For `sample`, measure which
+  neighbouring slot fixes the long edge at x 462.5 near the top and x 455.5 at the bottom of the
+  composite, and which incoming lanes place the end disc at x 359.5. For `concept-mappings`, measure
+  which upstream lanes shift the rank with SCTVC and both midpoint labels away from x 6, and which
+  left extent yields the 4-unit right margin. Frame ranking remains open in section 21.

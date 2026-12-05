@@ -103,6 +103,39 @@ class SpecConstantsTest {
   }
 
   @Test
+  void topNotesGatherBeforeTheFirstNotedMemberInReverseChainOrder() {
+    LayoutResult r = run(ab().node("C", WA, 48).node("NB", 100, 40).node("NC", 100, 40)
+        .edge(EdgeSpec.of("bc", "B", "C").withMinLength(0))
+        .edge(EdgeSpec.of("ab", "A", "B").withMinLength(0))
+        .note(new NoteSpec("NC", "C", Side.TOP)).note(new NoteSpec("NB", "B", Side.TOP))
+        .build(), LayoutOptions.defaults().forStateDiagram(true).withDirection(Direction.LEFT_TO_RIGHT));
+    assertTrue(r.nodes().get("A").bottom() < r.nodes().get("NC").y());
+    assertTrue(r.nodes().get("NC").bottom() < r.nodes().get("NB").y());
+    assertTrue(r.nodes().get("NB").bottom() < r.nodes().get("B").y());
+    assertTrue(r.nodes().get("B").bottom() < r.nodes().get("C").y());
+  }
+
+  @Test
+  void firstRankFlatDetourUsesRankGapAndFitsTheSpannedSlot() {
+    LayoutGraph graph = LayoutGraph.builder()
+        .node("A", 50, 50).node("B", 50, 50).node("C", 50, 50).node("D", 50, 50)
+        .edge(EdgeSpec.of("ab", "A", "B").withMinLength(0))
+        .edge(EdgeSpec.of("bc", "B", "C").withMinLength(0))
+        .edge(EdgeSpec.of("ac", "A", "C").withMinLength(0))
+        .edge(EdgeSpec.of("ad", "A", "D"))
+        .build();
+    LayoutResult r = run(graph, LayoutOptions.defaults().forStateDiagram(true)
+        .withDirection(Direction.LEFT_TO_RIGHT).withRankSep(30));
+    var path = r.edges().get("ac").path();
+    assertEquals(10, path.size());
+    assertEquals(6, Geometry.xExtreme(path, false, false), 0.001);
+    double joint = r.nodes().get("A").x() - 15;
+    assertEquals(new Coord(joint, r.nodes().get("B").y()), path.get(3));
+    assertEquals(joint, path.get(6).x(), 0.001);
+    assertEquals(3.967, path.get(4).x(), 0.001);
+  }
+
+  @Test
   void cubicExtentUsesTheCurveInsteadOfItsControlPolygon() {
     var path = java.util.List.of(new Coord(12.898, 80), new Coord(3.701, 96.244),
         new Coord(3.701, 105.756), new Coord(12.898, 122));

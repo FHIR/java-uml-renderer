@@ -58,6 +58,15 @@ class StateRendererTest {
   }
 
   @Test
+  void attachedNotesAreNumberedAfterTransitions() {
+    String s = svg("state s <<start>>", "note top of s : start note", "state A",
+        "s --> A", "note on link : transition note", "A --> B");
+    assertTrue(s.contains(link(1, 2, 3)), s);
+    assertTrue(s.contains(link(2, 4, 5)), s);
+    assertTrue(s.contains("data-qualified-name=\"GMN6\" id=\"ent0007\""), s);
+  }
+
+  @Test
   void oneStartDiscServesEveryStarUse() {
     String s = svg("[*] --> A", "[*] --> B");
     assertEquals(1, s.split("class=\"start_entity\"", -1).length - 1, s);

@@ -102,6 +102,7 @@ final class LevelLayout {
     int kind;
     double[] points = new double[0];
     Box label;
+    double detourOffset;
     int loopIndex;
   }
 
@@ -546,6 +547,9 @@ final class LevelLayout {
       }
       block[by] = new IntList(1);
     }
+    if (p.stateLayout && p.reverseComponents) {
+      gatherTopNotes(block, blockOf);
+    }
     // flat label extras between items
     Map<Long, Double> flatExtra = new TreeMap<>();
     for (LevelEdge le : edges) {
@@ -890,8 +894,14 @@ final class LevelLayout {
         }
       }
       geom[e].kind = adjacent ? FLAT_ADJACENT : FLAT_ARC;
-      if (!adjacent && !le.note) {
-        arcs.add(new int[] {e, rank[le.u] + le.offU, lo, hi, ci, 0});
+      if (!adjacent) {
+        int r = rank[le.u] + le.offU;
+        if (r == 0 && p.stateLayout && p.reverseComponents && !isCluster[le.u] && !isCluster[le.v]) {
+          geom[e].detourOffset = p.labelled ? Math.ceil(p.rankSep / 2) / 2 : p.rankSep / 2;
+        }
+        if (!le.note || geom[e].detourOffset > 0) {
+          arcs.add(new int[] {e, r, lo, hi, ci, 0});
+        }
       }
     }
     arcs.sort((s, t) -> s[3] - s[2] != t[3] - t[2] ? Integer.compare(s[3] - s[2], t[3] - t[2])
@@ -1058,6 +1068,10 @@ final class LevelLayout {
       }
     }
     // 9. edge geometry
+    int[][] arcOfEdge = new int[edges.size()][];
+    for (int[] arc : arcs) {
+      arcOfEdge[arc[0]] = arc;
+    }
     for (int e = 0; e < edges.size(); e++) {
       LevelEdge le = edges.get(e);
       EdgeGeom gm = geom[e];
@@ -1082,14 +1096,33 @@ final class LevelLayout {
       } else if (gm.kind == FLAT_ADJACENT || gm.kind == FLAT_ARC) {
         int r = rank[le.u] + le.offU;
         if (gm.kind == FLAT_ARC) {
-          int level = 1;
-          for (int[] a : arcs) {
-            if (a[0] == e) {
-              level = a[5];
-            }
-          }
+          int[] arc = arcOfEdge[e];
+          int level = arc == null ? 1 : arc[5];
           double arcY = bandTop[r] - p.arcStep * level + 4;
-          gm.points = new double[] {x[le.u], arcY, x[le.v], arcY};
+          if (gm.detourOffset > 0) {
+            int first = arc[2] + 1;
+            int last = arc[3] - 1;
+            Layers g = compLayers[arc[4]];
+            int[] row = g.order[0];
+            while (g.owner(row[first]) < 0) {
+              first++;
+            }
+            while (g.owner(row[last]) < 0) {
+              last--;
+            }
+            int start = g.owner(row[first]);
+            int end = g.owner(row[last]);
+            arcY = bandTop[r] - gm.detourOffset;
+            gm.points = new double[] {x[start] - Math.rint(w[start]) / 2, arcY,
+                x[end] + Math.rint(w[end]) / 2, arcY};
+            if (x[le.u] > x[le.v]) {
+              double swap = gm.points[0];
+              gm.points[0] = gm.points[2];
+              gm.points[2] = swap;
+            }
+          } else {
+            gm.points = new double[] {x[le.u], arcY, x[le.v], arcY};
+          }
           if (le.hasLabel()) {
             gm.label = new Box((x[le.u] + x[le.v]) / 2 - le.labelW / 2, arcY - 2 - le.labelH, le.labelW,
                 le.labelH);
@@ -1171,6 +1204,55 @@ final class LevelLayout {
     for (int i = 0; i < n; i++) {
       boxTop[i] -= sy;
       boxBottom[i] -= sy;
+    }
+  }
+
+  /** Gather top notes before the first noted member of a flat chain (width-fit.md N1). */
+  private void gatherTopNotes(IntList[] block, int[] blockOf) {
+    int[] targetOfNote = new int[block.length];
+    Arrays.fill(targetOfNote, -1);
+    for (LevelEdge edge : edges) {
+      if (edge.note && edge.hint == Hint.LEFT && blockOf[edge.u] == blockOf[edge.v]) {
+        targetOfNote[edge.v] = edge.u;
+      }
+    }
+    for (int b = 0; b < block.length; b++) {
+      IntList members = block[b];
+      if (members.size() < 4) {
+        continue;
+      }
+      Map<Integer, IntList> notesByTarget = new java.util.HashMap<>();
+      for (int k = 0; k < members.size(); k++) {
+        int member = members.get(k);
+        int target = targetOfNote[member];
+        if (target >= 0) {
+          notesByTarget.computeIfAbsent(target, unused -> new IntList(1)).add(member);
+        }
+      }
+      if (notesByTarget.size() < 2) {
+        continue;
+      }
+      IntList ordered = new IntList(members.size());
+      boolean gathered = false;
+      for (int k = 0; k < members.size(); k++) {
+        int member = members.get(k);
+        if (targetOfNote[member] >= 0) {
+          continue;
+        }
+        if (!gathered && notesByTarget.containsKey(member)) {
+          for (int r = members.size() - 1; r >= k; r--) {
+            IntList notes = notesByTarget.get(members.get(r));
+            if (notes != null) {
+              for (int j = 0; j < notes.size(); j++) {
+                ordered.add(notes.get(j));
+              }
+            }
+          }
+          gathered = true;
+        }
+        ordered.add(member);
+      }
+      block[b] = ordered;
     }
   }
 

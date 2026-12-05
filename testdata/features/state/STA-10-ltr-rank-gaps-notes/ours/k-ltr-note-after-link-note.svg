@@ -21,7 +21,7 @@
 <line x1="128" y1="38.488" x2="178" y2="38.488" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="147.757" y="30.535" fill="#000" font-size="14">D</text>
 </g>
-<g class="entity" data-qualified-name="GMN10" id="ent0011" data-source-line="109">
+<g class="entity" data-qualified-name="GMN7" id="ent0008" data-source-line="109">
 <path d="M209,92 L209,101 L177.8,105 L209,109 L209,117.311 L325.316,117.311 L325.316,102 L315.316,92 L209,92" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M315.316,92 L315.316,102 L325.316,102 L315.316,92" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="215" y="109.568" fill="#000" font-size="13" textLength="95.316">some note text</text>
@@ -33,7 +33,7 @@
 <path d="M98,6 L98,16 L108,16 L98,6" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="82" y="23.568" fill="#000" font-size="13" textLength="11.356">lk</text>
 </g>
-<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk9">
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk6">
 <polygon points="128,105,119,109,123,105,119,101,128,105" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M56,105 C62,105,80.833,105,92,105 C103.167,105,117.833,105,123,105" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>

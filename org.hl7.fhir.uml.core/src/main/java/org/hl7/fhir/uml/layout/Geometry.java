@@ -24,7 +24,9 @@
 package org.hl7.fhir.uml.layout;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Plane geometry used by routing: shape clipping, segment tests, Bezier sampling and spline fitting. */
 final class Geometry {
@@ -207,6 +209,128 @@ final class Geometry {
       out.add(p2);
     }
     return out;
+  }
+
+  /** Fits cubic arms to the polyline tangents and halves them until each segment fits its corridor (S2). */
+  static List<Coord> fit(List<Coord> vertices, Predicate<List<Coord>> fits) {
+    List<Coord> tangents = new ArrayList<>(vertices.size());
+    Coord zero = new Coord(0, 0);
+    tangents.add(zero);
+    for (int k = 1; k < vertices.size() - 1; k++) {
+      Coord before = unit(vertices.get(k - 1), vertices.get(k));
+      Coord after = unit(vertices.get(k), vertices.get(k + 1));
+      tangents.add(unit(zero, before.translate(after.x(), after.y())));
+    }
+    tangents.add(zero);
+    List<Coord> path = new ArrayList<>();
+    path.add(vertices.get(0));
+    fit(vertices, tangents, 0, vertices.size() - 1, fits, path);
+    return path;
+  }
+
+  private static void fit(List<Coord> vertices, List<Coord> tangents, int first, int last,
+      Predicate<List<Coord>> fits, List<Coord> path) {
+    Coord start = vertices.get(first);
+    Coord end = vertices.get(last);
+    Coord from = tangents.get(first);
+    Coord to = tangents.get(last);
+    double arm = 4.0 / 9 * Math.hypot(end.x() - start.x(), end.y() - start.y());
+    List<Coord> candidate = List.of(start, start, end, end);
+    for (int halving = 0; halving < 4; halving++, arm /= 2) {
+      candidate = List.of(start, start.translate(arm * from.x(), arm * from.y()),
+          end.translate(-arm * to.x(), -arm * to.y()), end);
+      if (fits.test(candidate)) {
+        path.addAll(candidate.subList(1, 4));
+        return;
+      }
+    }
+    if (last == first + 1) {
+      path.add(start);
+      path.add(end);
+      path.add(end);
+      return;
+    }
+    double[] samples = sample(candidate, 16);
+    int split = first + 1;
+    double farthest = -1;
+    for (int k = first + 1; k < last; k++) {
+      Coord vertex = vertices.get(k);
+      double distance = Double.POSITIVE_INFINITY;
+      for (int j = 0; j + 3 < samples.length; j += 2) {
+        distance = Math.min(distance, segmentDistanceSquared(vertex, samples, j));
+      }
+      if (distance > farthest) {
+        farthest = distance;
+        split = k;
+      }
+    }
+    fit(vertices, tangents, first, split, fits, path);
+    fit(vertices, tangents, split, last, fits, path);
+  }
+
+  private static double segmentDistanceSquared(Coord point, double[] segment, int at) {
+    double dx = segment[at + 2] - segment[at];
+    double dy = segment[at + 3] - segment[at + 1];
+    double lengthSquared = dx * dx + dy * dy;
+    double x = point.x() - segment[at];
+    double y = point.y() - segment[at + 1];
+    double t = lengthSquared == 0 ? 0 : Math.max(0, Math.min(1, (x * dx + y * dy) / lengthSquared));
+    return (x - t * dx) * (x - t * dx) + (y - t * dy) * (y - t * dy);
+  }
+
+  private static Coord unit(Coord start, Coord end) {
+    double x = end.x() - start.x();
+    double y = end.y() - start.y();
+    double length = Math.hypot(x, y);
+    return length == 0 ? new Coord(0, 0) : new Coord(x / length, y / length);
+  }
+
+  /** Trims a spline at the first exit from a region by splitting its exiting cubic. */
+  static boolean trimStart(List<Coord> path, Predicate<Coord> inside) {
+    for (int k = 0; k + 3 < path.size(); k += 3) {
+      Coord a = path.get(k);
+      Coord b = path.get(k + 1);
+      Coord c = path.get(k + 2);
+      Coord d = path.get(k + 3);
+      for (int sample = 1; sample <= 16; sample++) {
+        double hi = sample / 16.0;
+        if (inside.test(cubic(a, b, c, d, hi))) {
+          continue;
+        }
+        double lo = (sample - 1) / 16.0;
+        for (int step = 0; step < 24; step++) {
+          double mid = (lo + hi) / 2;
+          if (inside.test(cubic(a, b, c, d, mid))) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        Coord cd = mix(c, d, hi);
+        path.set(k, cubic(a, b, c, d, hi));
+        path.set(k + 1, mix(mix(b, c, hi), cd, hi));
+        path.set(k + 2, cd);
+        path.subList(0, k).clear();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static boolean trimEnd(List<Coord> path, Predicate<Coord> inside) {
+    Collections.reverse(path);
+    boolean trimmed = trimStart(path, inside);
+    Collections.reverse(path);
+    return trimmed;
+  }
+
+  private static Coord cubic(Coord a, Coord b, Coord c, Coord d, double t) {
+    Coord middle = mix(b, c, t);
+    return mix(mix(mix(a, b, t), middle, t), mix(middle, mix(c, d, t), t), t);
+  }
+
+  private static Coord mix(Coord a, Coord b, double t) {
+    return new Coord(a.x() + t * (b.x() - a.x()), a.y() + t * (b.y() - a.y()));
   }
 
   /** Moves {@code a} towards {@code b} by {@code d}, at most 80% of the way. */
