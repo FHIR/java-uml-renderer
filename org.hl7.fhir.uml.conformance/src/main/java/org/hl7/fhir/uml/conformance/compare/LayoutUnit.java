@@ -71,7 +71,8 @@ import org.hl7.fhir.uml.style.Themes;
  *   <li>otherwise the unit is 1 (not guessed), and the comparison metrics say so ({@code layoutUnitBasis}).
  * </ul>
  *
- * <p>A source without a statement has unit 1.
+ * <p>A source without a statement has unit 1, and a declared factor is itself the unit; both are multiplied by the
+ * {@code dpi} multiplier, as the exact form is (decision 1390 F4).
  */
 public final class LayoutUnit {
 
@@ -325,7 +326,8 @@ public final class LayoutUnit {
 
   /**
    * The unit of a drawing on its own: 1 unless the source scales it; the declared factor for {@code scale N} and
-   * {@code A/B}; for a fitting form the exact factor where {@link #exact} has one, else 1.
+   * {@code A/B}; for a fitting form the exact factor where {@link #exact} has one, else 1. The unscaled and declared
+   * units are multiplied by the {@code dpi} multiplier (decision 1390 F4).
    */
   public static double of(SvgModel m, Hints h) {
     double[] u = units(m, null, h);
@@ -338,11 +340,14 @@ public final class LayoutUnit {
    * unknown (unit 1), 4 the default link stroke of an unstyled source.
    */
   static double[] units(SvgModel off, SvgModel ours, Hints h) {
+    // dpi multiplies every number after the scale (scale.md section 3.2), in the unscaled and the declared forms as in
+    // the exact one (decision 1390 F4)
+    double dpi = h != null && h.dpi() > 0 ? h.dpi() : 1;
     if (h == null || !h.scaled()) {
-      return new double[] {1, 1, 0};
+      return new double[] {dpi, dpi, 0};
     }
     if (!Double.isNaN(h.factor())) {
-      double f = h.factor() > 0 ? h.factor() : 1;
+      double f = (h.factor() > 0 ? h.factor() : 1) * dpi;
       return new double[] {f, f, 0};
     }
     double a = off == null ? Double.NaN : exact(off, h);

@@ -386,7 +386,7 @@ public final class ModelComparator {
         r.metric("nodesep", units.nodesep());
       }
     }
-    if (units != null && units.scaled()) {
+    if (units != null && (units.scaled() || units.dpi() != 1)) {
       r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit))
           .metric("layoutUnitBasis", LayoutUnit.basis(u[2]));
     }
