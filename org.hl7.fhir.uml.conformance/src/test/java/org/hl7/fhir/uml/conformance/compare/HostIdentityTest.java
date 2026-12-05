@@ -76,7 +76,8 @@ class HostIdentityTest {
     String id = HostIdentity.id(h);
     assertTrue(id.matches("linux-amd64-[0-9a-f]{12}"), id);
     assertEquals(id, HostIdentity.id(new LinkedHashMap<>(h)), "deterministic");
-    for (String unrelated : List.of("osVersion", "javaVendor", "oracleOsDetail", "oracleJava")) {
+    // decision 1410: the OS, JDK and vendor versions are recorded but do not decide the T2 host
+    for (String unrelated : List.of("osVersion", "javaVendor", "javaVersion", "oracleOsDetail", "oracleJava")) {
       Map<String, Object> other = new LinkedHashMap<>(h);
       other.put(unrelated, "changed");
       assertEquals(id, HostIdentity.id(other), unrelated);
@@ -144,6 +145,117 @@ class HostIdentityTest {
     assertTrue(Scorecard.sameHost(legacy, run), "the committed baseline before its first approval with a host id");
     run.put("fontListHash", "other oracle fonts");
     assertFalse(Scorecard.sameHost(legacy, run));
+  }
+
+  private static Map<String, Object> raster(String javaVersion, String osVersion, String batik, String families) {
+    return Map.of("os", "Mac OS X", "osVersion", osVersion, "arch", "aarch64", "javaVersion", javaVersion,
+        "batikVersion", batik, "fontListHash", families, "secondsPerImage", 10);
+  }
+
+  private static Map<String, Object> legacyBaselineOracle() {
+    return Map.of("t3Host", raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"), "version", "1.2026.10",
+        "fontListHash", "oracle-fonts");
+  }
+
+  private static Map<String, Object> runOracle(Map<String, Object> raster, Map<String, Object> host) {
+    Map<String, Object> o = new LinkedHashMap<>(Map.of("t3Host", raster, "version", "1.2026.10",
+        "fontListHash", "oracle-fonts"));
+    Map<String, Object> h = new LinkedHashMap<>(host);
+    h.put("id", HostIdentity.id(h));
+    o.put("host", h);
+    return o;
+  }
+
+  private static Map<String, Object> macHost(String javaVersion, String metrics) {
+    Map<String, Object> h = fields();
+    h.put("os", "Mac OS X");
+    h.put("arch", "aarch64");
+    h.put("osVersion", "27.2.1");
+    h.put("javaVersion", javaVersion);
+    h.put("fontFamiliesHash", "families");
+    h.put("fontMetricsHash", metrics);
+    h.put("oracleOs", "Darwin");
+    h.put("oracleFontListHash", "oracle-fonts");
+    return h;
+  }
+
+  @Test
+  void aJdkPatchUpdateKeepsTheT2HostAndAFontMetricsChangeDoesNot() throws Exception {
+    // decision 1410: a JDK patch update (21.0.6 -> 21.0.7) that leaves the metrics alone keeps the id
+    Map<String, Object> before = macHost("21.0.6+7-LTS", "metrics");
+    Map<String, Object> patched = macHost("21.0.7+6-LTS", "metrics");
+    patched.put("osVersion", "27.2.2");
+    patched.put("javaVendor", "Another vendor");
+    assertEquals(HostIdentity.id(before), HostIdentity.id(patched));
+    Map<String, Object> baselineOracle = runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"), before);
+    Map<String, Object> patchedOracle = runOracle(raster("21.0.7+6-LTS", "27.2.2", "1.19", "families"), patched);
+    assertTrue(Scorecard.sameHost(baselineOracle, patchedOracle));
+    // a font metrics change is another host, and so is another set of font families
+    Map<String, Object> remeasured = macHost("21.0.7+6-LTS", "other metrics");
+    assertNotEquals(HostIdentity.id(before), HostIdentity.id(remeasured));
+    assertFalse(Scorecard.sameHost(baselineOracle,
+        runOracle(raster("21.0.7+6-LTS", "27.2.2", "1.19", "families"), remeasured)));
+    // on the T2 host after the update: T2 is ratcheted, T3 stays non-comparable on the changed raster host (1391)
+    Path baseline = tmp.resolve("baseline/scorecard.json");
+    card(baselineOracle, true, true, true).write(baseline, Tolerances.defaults());
+    Scorecard run = card(patchedOracle, true, false, false);
+    assertTrue(run.sameHostAs(baseline), "the absolute corpus T2 floors keep applying");
+    assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
+  }
+
+  @Test
+  void theLegacyBaselineIsMatchedOnItsT2DeterminantsAndT3StaysStrict() throws Exception {
+    // the committed baseline has no host id: OS name, architecture, JDK font families and oracle decide T2
+    Map<String, Object> legacy = legacyBaselineOracle();
+    Map<String, Object> same = runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"),
+        macHost("21.0.6+7-LTS", "metrics"));
+    assertTrue(Scorecard.sameHost(legacy, same));
+    Map<String, Object> updated = runOracle(raster("21.0.7+6-LTS", "27.3", "1.19", "families"),
+        macHost("21.0.7+6-LTS", "metrics"));
+    assertTrue(Scorecard.sameHost(legacy, updated), "an OS or JDK update keeps the legacy T2 host");
+    Map<String, Object> otherFamilies = runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "other families"),
+        macHost("21.0.6+7-LTS", "metrics"));
+    assertFalse(Scorecard.sameHost(legacy, otherFamilies));
+    Map<String, Object> builtIn = macHost("21.0.6+7-LTS", BUILTIN_METRICS_HASH);
+    builtIn.put("fontMetrics", "builtin");
+    assertFalse(Scorecard.sameHost(legacy, runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"), builtIn)),
+        "a built-in run is never on a JDK baseline's host");
+    Map<String, Object> otherOracle = new LinkedHashMap<>(same);
+    otherOracle.put("version", "1.2026.11");
+    assertFalse(Scorecard.sameHost(legacy, otherOracle));
+
+    Path baseline = tmp.resolve("legacy/scorecard.json");
+    card(legacy, true, true, true).write(baseline, Tolerances.defaults());
+    // the same raster host: every tier as before
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), card(same, true, false, false).regressions(baseline, false));
+    // a JDK update: T2 ratcheted, T3 non-comparable (the raster host compares the JDK, OS and Batik versions)
+    assertEquals(List.of("a: dropped T2"), card(updated, true, false, false).regressions(baseline, false));
+    Map<String, Object> newBatik = runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.20", "families"),
+        macHost("21.0.6+7-LTS", "metrics"));
+    assertEquals(List.of("a: dropped T2"), card(newBatik, true, false, false).regressions(baseline, false));
+  }
+
+  @Test
+  void aRunWithNoPerHostBaselineNamesTheDeterminantsThatDiffer() {
+    Map<String, Object> linux = fields();
+    linux.put("fontFamiliesHash", "linux families");
+    List<String> lines = Scorecard.hostDifferences(legacyBaselineOracle(),
+        runOracle(raster("17.0.12+7", "6.8", "1.19", "linux families"), linux));
+    assertTrue(lines.contains("determinant differs: os: baseline Mac OS X, run Linux"), lines.toString());
+    assertTrue(lines.contains("determinant differs: fontFamiliesHash: baseline families, run linux families"),
+        lines.toString());
+    assertTrue(lines.contains("determinant not recorded by the baseline: fontMetricsHash (run metrics)"),
+        lines.toString());
+    assertTrue(lines.contains("raster host (T3 only) differs: javaVersion: baseline 21.0.6+7-LTS, run 17.0.12+7"),
+        lines.toString());
+    assertTrue(lines.contains("determinant not recorded by the baseline: oracleOs (run Linux)"), lines.toString());
+    assertFalse(lines.stream().anyMatch(l -> l.contains("oracleVersion")), lines.toString());
+    Map<String, Object> mac = macHost("21.0.6+7-LTS", "metrics");
+    List<String> metricsOnly = Scorecard.hostDifferences(
+        runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"), mac),
+        runOracle(raster("21.0.7+6-LTS", "27.2.1", "1.19", "families"), macHost("21.0.7+6-LTS", "new metrics")));
+    assertEquals(List.of("determinant differs: fontMetricsHash: baseline metrics, run new metrics",
+        "raster host (T3 only) differs: javaVersion: baseline 21.0.6+7-LTS, run 21.0.7+6-LTS"), metricsOnly);
   }
 
   private static Scorecard thresholdCard(Map<String, Object> oracle, double t3Pass) {

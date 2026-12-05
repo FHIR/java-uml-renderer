@@ -408,8 +408,8 @@ public final class Scorecard {
    * The ratchet against the committed corpus baseline file and, on another host, the per-host baseline next to it
    * ({@code hosts/<host id>.json}, decision 1397): T0 and T1 against the committed baseline always; T2 and T3 against
    * the committed baseline on its own host, else against the per-host baseline when one is committed, else not at
-   * all ("no baseline for this host" is printed). A T3 pass threshold that differs from the committed baseline's is
-   * the only finding, on every host (decision 1410).
+   * all ({@code NO-BASELINE-FOR-HOST} is printed with the T2 determinants that differ, decision 1410). A T3 pass
+   * threshold that differs from the committed baseline's is the only finding, on every host.
    */
   public List<String> regressions(Path baselineFile, boolean complete) throws IOException {
     Scorecard primary = read(baselineFile);
@@ -425,7 +425,11 @@ public final class Scorecard {
       Scorecard host = read(perHost);
       out.addAll(regressions(host, false, t3Pass, List.of(2, 3)));
     } else {
-      System.out.println("T2/T3: no baseline for this host " + hostId(oracle) + " (decision 1397)");
+      System.out.println("NO-BASELINE-FOR-HOST " + hostId(oracle) + ": T2 and T3 are reported, not ratcheted"
+          + " (no hosts/" + hostId(oracle) + ".json; decisions 1397, 1410)");
+      for (String difference : hostDifferences(primary.oracle, oracle)) {
+        System.out.println("  " + difference);
+      }
     }
     return out;
   }
@@ -457,10 +461,13 @@ public final class Scorecard {
   }
 
   /**
-   * Whether two scorecards were recorded on the same host (decision 1397). When both carry a host block with an id,
-   * the ids decide. A scorecard without one (the baseline before its first approval under decision 1397) is compared
-   * the legacy way: the same T3 raster host (decision 1391) and the same oracle version and font fingerprint. Two
-   * scorecards with no host information at all (feature suites) are on the same host.
+   * Whether two scorecards were recorded on the same host for T2 (decisions 1397, 1410). When both carry a host block
+   * with an id, the ids decide; the id is computed from the T2 determinants only, so an OS or JDK update that leaves
+   * the font metrics alone keeps it. A baseline without one (before its first approval under decision 1397) is
+   * compared the legacy way: the same OS name, architecture and JDK font families in the T3 raster host, the same
+   * oracle version and font fingerprint, and a run measured with the JDK. The OS, JDK and Batik versions are not
+   * compared here; the T3 raster host check (decision 1391) still compares them for T3. Two scorecards with no host
+   * information at all (feature suites) are on the same host.
    */
   public static boolean sameHost(Map<String, Object> baseline, Map<String, Object> run) {
     String a = hostId(baseline);
@@ -476,15 +483,94 @@ public final class Scorecard {
     if (bt == null && rt == null && baseline.get("host") == null && run.get("host") == null) {
       return true;
     }
-    return comparableT3Hosts(bt, rt) && Objects.equals(baseline.get("version"), run.get("version"))
+    return jdkMetrics(run) && sameLegacyT2Host(bt, rt) && Objects.equals(baseline.get("version"), run.get("version"))
         && Objects.equals(baseline.get("fontListHash"), run.get("fontListHash"));
   }
+
+  /** The raster host fields a baseline without a host id is matched on for T2 (decision 1410). */
+  private static final List<String> LEGACY_T2_HOST_FIELDS = List.of("os", "arch", "fontListHash");
+
+  private static boolean sameLegacyT2Host(Object baseline, Object run) {
+    if (!(baseline instanceof Map<?, ?> oldHost) || !(run instanceof Map<?, ?> newHost)) {
+      return false;
+    }
+    for (String key : LEGACY_T2_HOST_FIELDS) {
+      if (!(oldHost.get(key) instanceof String value) || value.isEmpty() || !value.equals(newHost.get(key))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean jdkMetrics(Map<String, Object> oracle) {
+    return !(oracle.get("host") instanceof Map<?, ?> h) || h.get("fontMetrics") == null
+        || HostIdentity.FONT_METRICS_JDK.equals(h.get("fontMetrics"));
+  }
+
+  /**
+   * The T2 determinants of an {@code oracle} block ({@link HostIdentity#ID_FIELDS}): from its host block, or for a
+   * scorecard without one from its T3 raster host and oracle facts, with null for what such a scorecard does not
+   * record ({@code fontMetricsHash}, {@code oracleOs}).
+   */
+  static Map<String, Object> determinants(Map<String, Object> oracle) {
+    Map<String, Object> d = new LinkedHashMap<>();
+    if (oracle.get("host") instanceof Map<?, ?> h && h.get("os") != null) {
+      for (String key : HostIdentity.ID_FIELDS) {
+        d.put(key, h.get(key));
+      }
+      return d;
+    }
+    Map<?, ?> t3 = oracle.get("t3Host") instanceof Map<?, ?> m ? m : Map.of();
+    d.put("os", t3.get("os"));
+    d.put("arch", t3.get("arch"));
+    d.put("fontFamiliesHash", t3.get("fontListHash"));
+    d.put("fontMetrics", HostIdentity.FONT_METRICS_JDK);
+    d.put("fontMetricsHash", null);
+    d.put("oracleVersion", oracle.get("version"));
+    d.put("oracleOs", null);
+    d.put("oracleFontListHash", oracle.get("fontListHash"));
+    return d;
+  }
+
+  /**
+   * What differs between a baseline's host and a run's (decision 1410), one line each: the T2 determinants that
+   * differ or that the baseline does not record, then the T3 raster host fields that differ (they do not decide the
+   * T2 host). A run on another host with no per-host baseline prints these, so a metrics-neutral update can be told
+   * from a real font change.
+   */
+  public static List<String> hostDifferences(Map<String, Object> baseline, Map<String, Object> run) {
+    List<String> out = new ArrayList<>();
+    Map<String, Object> a = determinants(baseline);
+    Map<String, Object> b = determinants(run);
+    for (String key : HostIdentity.ID_FIELDS) {
+      Object before = a.get(key);
+      Object after = b.get(key);
+      if (before == null && after != null) {
+        out.add("determinant not recorded by the baseline: " + key + " (run " + after + ")");
+      } else if (!Objects.equals(before, after)) {
+        out.add("determinant differs: " + key + ": baseline " + before + ", run " + after);
+      }
+    }
+    Map<?, ?> oldRaster = baseline.get("t3Host") instanceof Map<?, ?> m ? m : Map.of();
+    Map<?, ?> newRaster = run.get("t3Host") instanceof Map<?, ?> m ? m : Map.of();
+    for (String key : T3_HOST_FIELDS) {
+      if (!Objects.equals(oldRaster.get(key), newRaster.get(key))) {
+        out.add("raster host (T3 only) differs: " + key + ": baseline " + oldRaster.get(key) + ", run "
+            + newRaster.get(key));
+      }
+    }
+    return out;
+  }
+
+  /** The T3 raster host fields (decision 1391): T3 is compared only when all of them are equal. */
+  private static final List<String> T3_HOST_FIELDS =
+      List.of("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash");
 
   private static boolean comparableT3Hosts(Object baseline, Object run) {
     if (!(baseline instanceof Map<?, ?> oldHost) || !(run instanceof Map<?, ?> newHost)) {
       return false;
     }
-    for (String key : List.of("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash")) {
+    for (String key : T3_HOST_FIELDS) {
       if (!(oldHost.get(key) instanceof String value) || value.isEmpty() || !value.equals(newHost.get(key))) {
         return false;
       }

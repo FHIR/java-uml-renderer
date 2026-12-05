@@ -748,6 +748,50 @@ class LegacyBaselineHost(HostRun):
         self.assertFalse(m.same_host({"host": {"id": "a"}}, run_block(None)))
         self.assertTrue(m.same_host({}, {}))
 
+    def test_an_os_or_jdk_update_keeps_the_legacy_t2_host_and_t3_stays_strict(self):
+        # decision 1410: the OS, JDK and Batik versions decide the T3 raster host, not the T2 host
+        base = {"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}
+        updated = run_block("macosx-aarch64-000000000001", dict(RASTER, osVersion="2", javaVersion="21.0.7"))
+        self.assertTrue(m.same_host(base, updated))
+        self.assertTrue(m.same_host(base, run_block("h", dict(RASTER, batikVersion="1.20"))))
+        self.assertFalse(m.same_host(base, run_block("h", dict(RASTER, fontListHash="other families"))))
+        self.assertFalse(m.same_host(base, run_block("h", dict(RASTER, arch="amd64"))))
+        builtin = dict(run_block("h"), host={"id": "h", "fontMetrics": "builtin"})
+        self.assertFalse(m.same_host(base, builtin), "a built-in run is never on a JDK baseline's host")
+        self.write_baseline(base, {"x": dict(case(), name="d.svg", images=1, t3Status="scored", t3Score=0.95)})
+        # T2 is ratcheted after the update, T3 is not comparable on the changed raster host
+        code, out = self.main({"x": dict(case(t2=False, t3=False), name="d.svg", images=1)}, updated)
+        self.assertEqual(1, code, out)
+        self.assertIn("FAIL x dropped T2", out)
+        self.assertIn("NON-COMPARABLE x dropped T3", out)
+        self.assertNotIn("FAIL x dropped T3", out)
+        self.assertNotIn("HOST:", out)
+        code, out = self.main({"x": dict(case(t3=False), name="d.svg", images=1)}, updated)
+        self.assertEqual(0, code, out)
+        self.assertIn("T3 NON-COMPARABLE", out)
+        self.assertFalse(os.path.exists(self.target), "no candidate on the baseline's own T2 host")
+
+    def test_a_metrics_change_is_another_host_and_names_its_determinants(self):
+        base = {"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts",
+                "host": {"id": "macosx-aarch64-000000000001", "os": "macOS", "arch": "aarch64",
+                         "fontFamiliesHash": "first", "fontMetrics": "jdk", "fontMetricsHash": "m1",
+                         "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleFontListHash": "oracle-fonts"}}
+        self.write_baseline(base, {"x": case()})
+        run = run_block("macosx-aarch64-000000000002", dict(RASTER, javaVersion="21.0.7"))
+        run["host"] = dict(base["host"], id="macosx-aarch64-000000000002", fontMetricsHash="m2", javaVersion="21.0.7")
+        code, out = self.main({"x": case(t2=False)}, run)
+        self.assertEqual(0, code, out)
+        self.assertIn("NO-BASELINE-FOR-HOST macosx-aarch64-000000000002", out)
+        self.assertIn("  determinant differs: fontMetricsHash: baseline m1, run m2", out)
+        self.assertIn("  raster host (T3 only) differs: javaVersion: baseline 21, run 21.0.7", out)
+        self.assertNotIn("determinant differs: os", out)
+        self.assertEqual(["determinant differs: fontMetricsHash: baseline m1, run m2",
+                          "raster host (T3 only) differs: javaVersion: baseline 21, run 21.0.7"],
+                         m.host_differences(base, run))
+        legacy = m.host_differences({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, run)
+        self.assertIn("determinant not recorded by the baseline: fontMetricsHash (run m2)", legacy)
+        self.assertIn("determinant not recorded by the baseline: oracleOs (run Darwin)", legacy)
+
 
 LINUX = "linux-amd64-0123456789ab"
 
@@ -764,7 +808,8 @@ class OtherHost(HostRun):
     def test_t2_and_t3_without_a_host_baseline_are_reported_and_a_candidate_is_written(self):
         code, out = self.main({"x": case(t2=False, t3=False), "y": case(t2=True, t3=False)}, self.run_)
         self.assertEqual(0, code, out)
-        self.assertIn("no baseline for this host " + LINUX, out)
+        self.assertIn("NO-BASELINE-FOR-HOST %s: T2 and T3 are reported, not ratcheted" % LINUX, out)
+        self.assertIn("  determinant differs: os: baseline macOS, run Linux", out)
         self.assertNotIn("FAIL", out)
         candidate = os.path.join(self.target, "host-baseline-%s.json" % LINUX)
         with open(candidate, encoding="utf-8") as fh:

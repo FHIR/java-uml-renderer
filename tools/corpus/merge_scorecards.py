@@ -44,23 +44,27 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     The report shows both hosts and flags T3 drops without failing on them.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
     --force overrides ratchet drops (the same change must then say why).
-  * host-aware T2 and T3 (decision 1397). Each run records its host (`oracle.host`: OS, architecture, JDK, the font
-    environment the JDK measures with, the oracle that made the official output) under an id. On the committed
-    baseline's own host everything above applies unchanged, including the T3 near-miss band and --retire-near-miss.
+  * host-aware T2 and T3 (decisions 1397, 1410). Each run records its host (`oracle.host`: OS, architecture, JDK, the
+    font environment the JDK measures with, the oracle that made the official output) under an id computed from the
+    T2 determinants only: OS name and architecture, the JDK font families and font metrics fingerprint, the font
+    metrics mode and the oracle's version, OS and fonts. An OS or JDK update that leaves the metrics alone keeps the
+    id; the T3 raster host above still compares the OS, JDK and Batik versions. On the committed baseline's own host
+    everything above applies unchanged, including the T3 near-miss band and --retire-near-miss.
     On another host:
       - T0 and T1 must be identical to the committed baseline, case by case and image by image (a gain fails too:
         approve it on the baseline's host first); the same cases must be scored;
       - T2 and T3 are ratcheted against `testdata/corpus/baseline/hosts/<host id>.json` when it exists, with the same
         rules as on the baseline's host (near-miss band, retained near-misses reported, family rows, its own T3 pass
-        threshold must equal the committed one), else they are reported as "no baseline for this host" and do not
-        fail;
+        threshold must equal the committed one), else a `NO-BASELINE-FOR-HOST <id>` line and the determinants that
+        differ from the baseline's host are printed, and T2/T3 are reported, not failed (exit status 0);
       - stale or rule-based T2/T3 exceptions are reported, not failed (they were judged on the baseline's host);
       - a candidate per-host baseline is written to `<target>/host-baseline-<host id>.json` for the owner to review;
         --approve-host writes it to `testdata/corpus/baseline/hosts/<host id>.json` (T0/T1 identity and coverage must
         hold; --force overrides a T2/T3 drop against an existing per-host baseline; a retained near-miss against it
         needs --retire-near-miss and is recorded under its `retiredNearMisses`).
-    A baseline without a host id (before its first approval under decision 1397) is on the run's host when the T3
-    raster host, the oracle version and the oracle font fingerprint all match.
+    A baseline without a host id (before its first approval under decision 1397) is on the run's host when the OS
+    name, architecture and JDK font families of the T3 raster host, the oracle version and the oracle font
+    fingerprint all match and the run measured with the JDK.
   * a run whose host records `fontMetrics: builtin` (the opt-in corpus report, `-Dconformance.builtInFontMetrics=true`,
     decisions 1396 and 1402; `--target org.hl7.fhir.uml.conformance/target/conformance/built-in-font-metrics`) is a
     diagnostic: coverage, double counting and the T3 outcomes are checked and the tiers are reported; no tier is
@@ -122,6 +126,11 @@ PARTIAL_LIKE = re.compile(r"\(\s*partial\b", re.I)
 SEPARATOR = re.compile(r"\s+(?:—|--?)\s+")
 DOCS = os.path.join(ROOT, "docs")
 T3_HOST_FIELDS = ("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash")
+# The T2 determinants a host id is computed from (HostIdentity.ID_FIELDS, decision 1410), and the raster host fields a
+# baseline without a host id is matched on for T2.
+T2_DETERMINANTS = ("os", "arch", "fontFamiliesHash", "fontMetrics", "fontMetricsHash", "oracleVersion", "oracleOs",
+                   "oracleFontListHash")
+LEGACY_T2_HOST_FIELDS = ("os", "arch", "fontListHash")
 
 
 def comparable_t3_hosts(baseline, run):
@@ -135,10 +144,11 @@ def host_id(oracle):
 
 
 def same_host(baseline, run):
-    """Whether the run is on the host a baseline was recorded on (decision 1397; Scorecard.sameHost in Java). Host
-    ids decide when both have one; a baseline without one is on the run's host when the T3 raster host (decision
-    1391), the oracle version and the oracle font fingerprint match; two blocks with no host information at all are
-    on the same host."""
+    """Whether the run is on the host a baseline was recorded on for T2 (decisions 1397, 1410; Scorecard.sameHost in
+    Java). Host ids decide when both have one (an id covers the T2 determinants only); a baseline without one is on
+    the run's host when the OS name, architecture and JDK font families of the T3 raster host, the oracle version and
+    the oracle font fingerprint match and the run measured with the JDK (the OS, JDK and Batik versions are left to
+    the T3 raster host check); two blocks with no host information at all are on the same host."""
     a, b = host_id(baseline), host_id(run)
     if a is not None and b is not None:
         return a == b
@@ -147,8 +157,46 @@ def same_host(baseline, run):
     bt, rt = (baseline or {}).get("t3Host"), (run or {}).get("t3Host")
     if not bt and not rt and not (baseline or {}).get("host") and not (run or {}).get("host"):
         return True
-    return (comparable_t3_hosts(bt or {}, rt or {}) and baseline.get("version") == run.get("version")
+    return (font_metrics(run) == "jdk"
+            and all((bt or {}).get(k) and bt[k] == (rt or {}).get(k) for k in LEGACY_T2_HOST_FIELDS)
+            and baseline.get("version") == run.get("version")
             and baseline.get("fontListHash") == run.get("fontListHash"))
+
+
+def determinants(oracle):
+    """The T2 determinants of an `oracle` block: from its host block, or for one without (a legacy baseline) from its
+    T3 raster host and oracle facts, with None for what it does not record (Scorecard.determinants in Java)."""
+    oracle = oracle or {}
+    h = oracle.get("host")
+    if isinstance(h, dict) and h.get("os") is not None:
+        return {k: h.get(k) for k in T2_DETERMINANTS}
+    t3 = oracle.get("t3Host") or {}
+    return {"os": t3.get("os"), "arch": t3.get("arch"), "fontFamiliesHash": t3.get("fontListHash"),
+            "fontMetrics": "jdk", "fontMetricsHash": None, "oracleVersion": oracle.get("version"), "oracleOs": None,
+            "oracleFontListHash": oracle.get("fontListHash")}
+
+
+def jtext(v):
+    """A value as Java's string concatenation prints it, so both tools print the same lines."""
+    return "null" if v is None else str(v)
+
+
+def host_differences(baseline, run):
+    """What differs between a baseline's host and a run's, one line each (decision 1410; Scorecard.hostDifferences):
+    the T2 determinants that differ or the baseline does not record, then the T3 raster host fields that differ."""
+    out = []
+    a, b = determinants(baseline), determinants(run)
+    for k in T2_DETERMINANTS:
+        if a[k] is None and b[k] is not None:
+            out.append("determinant not recorded by the baseline: %s (run %s)" % (k, jtext(b[k])))
+        elif a[k] != b[k]:
+            out.append("determinant differs: %s: baseline %s, run %s" % (k, jtext(a[k]), jtext(b[k])))
+    old, new = (baseline or {}).get("t3Host") or {}, (run or {}).get("t3Host") or {}
+    for k in T3_HOST_FIELDS:
+        if old.get(k) != new.get(k):
+            out.append("raster host (T3 only) differs: %s: baseline %s, run %s" % (k, jtext(old.get(k)),
+                                                                                    jtext(new.get(k))))
+    return out
 
 
 def host_label(oracle):
@@ -885,8 +933,12 @@ def main():
             else:
                 near_misses = list(retained_near_misses(host_doc["cases"], cases, threshold))
             ratchet += drops
-        else:
-            print("T2/T3: no baseline for this host %s — reported, not ratcheted" % hid)
+        elif host_file:
+            # loud, but exit status 0: a first run on a new host is report-only (decision 1410)
+            print("NO-BASELINE-FOR-HOST %s: T2 and T3 are reported, not ratcheted (no %s; decisions 1397, 1410)" % (
+                hid, os.path.relpath(host_file, ROOT)))
+            for difference in host_differences(base_oracle, run):
+                print("  " + difference)
     removed, added = image_inventory_changes(base["cases"], cases)
     for change in (removed + added if diagnostic else added):
         print("INFO " + change)
