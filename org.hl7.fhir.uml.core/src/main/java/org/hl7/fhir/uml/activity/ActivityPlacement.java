@@ -56,6 +56,10 @@ final class ActivityPlacement {
   static final double LABEL_LINE = 12.955;
   static final double HEX_H = 24;
   static final double HEX_MIN = 48;
+  /** A straight-down branch ending in a ring (23.8): the else line 30.478 below it, 22 free; the ring 28.434 free. */
+  static final double CLOSED_JOIN = 30.478;
+  static final double CLOSED_JOIN_FREE = 22;
+  static final double CLOSED_RING_FREE = 28.434;
   /** How much lower a decision opening the diagram's first partition starts than an action would (23.1). */
   static final double FIRST_HEX_DROP = 1.776;
 
@@ -79,7 +83,9 @@ final class ActivityPlacement {
      * A partition (22.6): its left and right lines (solid in x only), its top and bottom lines (solid in y only),
      * its tab band with the title (solid in both), and the frame drawn between its lines (not solid).
      */
-    FRAME_V, FRAME_H, TAB, FRAME
+    FRAME_V, FRAME_H, TAB, FRAME,
+    /** An invisible piece solid in y only that holds a measured minimum gap open (23.8). */
+    SPACER
   }
 
   /** One solid item in nominal, then compressed, then page coordinates. */
@@ -134,7 +140,7 @@ final class ActivityPlacement {
 
     boolean solidX() {
       return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE && kind != Kind.FRAME_H
-          && kind != Kind.FRAME;
+          && kind != Kind.FRAME && kind != Kind.SPACER;
     }
 
     boolean solidY() {
@@ -144,7 +150,7 @@ final class ActivityPlacement {
     /** Furniture that never sets a margin or the canvas. */
     boolean furniture() {
       return kind == Kind.HEAD || kind == Kind.JOIN_LINE || kind == Kind.BAR || kind == Kind.SPLIT_LINE
-          || kind == Kind.FRAME || kind == Kind.TAB;
+          || kind == Kind.FRAME || kind == Kind.TAB || kind == Kind.SPACER;
     }
 
     boolean circle() {
@@ -312,7 +318,7 @@ final class ActivityPlacement {
         // a note reaches 1 further right and down than its box (ACT-12-notes/g: a note on the last stop)
         bottom = Math.max(bottom, p.y + p.dy + p.nh + 1);
       } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD && p.kind != Kind.BAR && p.kind != Kind.SPLIT_LINE
-          && p.kind != Kind.FRAME_V && p.kind != Kind.FRAME && p.kind != Kind.TAB) {
+          && p.kind != Kind.FRAME_V && p.kind != Kind.FRAME && p.kind != Kind.TAB && p.kind != Kind.SPACER) {
         bottom = Math.max(bottom, p.y + p.h);
       }
       if (p.solidX() && p.kind != Kind.FRAME_H) {
@@ -958,13 +964,11 @@ final class ActivityPlacement {
       throw new Unsupported("both branches ending in detach after other elements");
     }
     if (e.empty()) {
-      if (l1 != null && !l1.isEmpty()) {
-        throw new Unsupported("labelled empty else");
-      }
       if (t.onlyClosers()) {
         throw new Unsupported("empty else beside a closed branch");
       }
-      return new Down(hx, t, l0, null);
+      // the label of an empty else sits at the right tip (23.8: then-stop-empty-else)
+      return new Down(hx, t, l0, l1 == null || l1.isEmpty() ? null : l1);
     }
     if (t.empty()) {
       if (e.onlyClosers()) {
@@ -1099,6 +1103,8 @@ final class ActivityPlacement {
     final String tipLabel;
     double top0;
     double diamondTop = -1;
+    /** The branch ends in a stop or end ring (23.8). */
+    boolean ringEnd;
 
     Down(ActivityLayout.Hex hx, Seq b, String downLabel, String tipLabel) {
       this.hx = hx;
@@ -1113,9 +1119,13 @@ final class ActivityPlacement {
       double hh = hx.w / 2;
       top0 = downTop(hx, downLabel);
       double bottom = top0 + b.h;
+      ringEnd = !b.open && b.kids.get(b.kids.size() - 1) instanceof Leaf lf && lf.kind == Kind.STOP;
       if (b.open) {
         diamondTop = bottom + 24;
         h = diamondTop + 24;
+      } else if (ringEnd) {
+        // a branch ending in stop or end: the else line returns 30.478 below the ring, 22 when free (23.8)
+        h = bottom + CLOSED_JOIN;
       } else {
         h = bottom + 20;
       }
@@ -1135,6 +1145,16 @@ final class ActivityPlacement {
       label(downLabel, ax + 4 + pad, top + hx.h + ascL + pad, false);
       tipLabel(tipLabel, ax + hh, top, hx.h, false);
       b.place(ax, top + top0);
+      if (ringEnd) {
+        // the measured gaps of 23.8: the ring 28.434 (end 27.434) below the element above it when free, 35 when held;
+        // the else line 22 below the ring when free, 30.478 when held. Solid pieces above the ring and below it keep
+        // the excess over 20 when the gaps compress.
+        Prim ring = prims.get(prims.size() - 1);
+        double above = (ring.h < 22 ? CLOSED_RING_FREE - 1 : CLOSED_RING_FREE) - Y_LIMIT;
+        add(new Prim(Kind.SPACER, ax, ring.y - above, 0, above));
+        add(new Prim(Kind.SPACER, ax, ring.y + ring.h, 0, CLOSED_JOIN_FREE - Y_LIMIT));
+        add(new Prim(Kind.JOIN_LINE, ax, top + h, 0, 0));
+      }
       Node.EdgeStyle es = b.firstStyle();
       edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
       double bottom = top + top0 + b.exit;
