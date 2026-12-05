@@ -84,10 +84,11 @@ public sealed interface Node {
   /**
    * A note attached to the previous node ({@code floating} ones have no pointer). {@code sideless}: written without
    * {@code left} or {@code right} ({@code side} is then "right" for the structured layout; the placement model draws
-   * it on the left, spec activity 22.5).
+   * it on the left, spec activity 22.5). {@code padded}: the text of a multi-line note with each line's trailing
+   * blanks kept; they widen the note without being drawn (corpus HL7/cgm flow).
    */
-  record Note(String side, boolean floating, String color, String text, boolean sideless, SourceLine source)
-      implements Node {
+  record Note(String side, boolean floating, String color, String text, boolean sideless, String padded,
+      SourceLine source) implements Node {
   }
 
   /** One branch of an {@code if}: its condition (null for {@code else}), the label after {@code then}/{@code else}. */

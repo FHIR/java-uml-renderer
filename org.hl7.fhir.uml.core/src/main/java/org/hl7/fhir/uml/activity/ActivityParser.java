@@ -915,8 +915,10 @@ public final class ActivityParser {
         checkColor(color);
       }
       String text = m.group(4);
+      String padded;
       if (text == null) {
         StringBuilder sb = new StringBuilder();
+        StringBuilder pb = new StringBuilder();
         boolean closed = false;
         while (i < lines.size()) {
           SourceLine x = lines.get(i);
@@ -928,17 +930,21 @@ public final class ActivityParser {
           }
           if (sb.length() > 0) {
             sb.append('\n');
+            pb.append('\n');
           }
           sb.append(x.text().strip());
+          pb.append(x.text().stripLeading());
         }
         if (!closed) {
           throw syntax();
         }
         text = sb.toString();
+        padded = pb.toString();
       } else {
         text = text.strip();
+        padded = text;
       }
-      add(new Node.Note(side, floating, color, text, m.group(2) == null, sl));
+      add(new Node.Note(side, floating, color, text, m.group(2) == null, padded, sl));
     }
 
     // ---- structures

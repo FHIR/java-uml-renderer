@@ -174,6 +174,18 @@ class ActivityPlacementTest {
   }
 
   @Test
+  void trailingBlanksOfAMultiLineNoteWidenItWithoutBeingDrawn() {
+    // corpus HL7/cgm flow: a note line ending in eight blanks makes the note (and here the canvas) wider
+    String plain = svg("start\n:A;\nnote right\nlong line\nx\nend note\nstop");
+    String padded = svg("start\n:A;\nnote right\nlong line        \nx\nend note\nstop");
+    Matcher a = Pattern.compile("width=\"([0-9]+)px\"").matcher(plain);
+    Matcher b = Pattern.compile("width=\"([0-9]+)px\"").matcher(padded);
+    assertTrue(a.find() && b.find());
+    assertTrue(Integer.parseInt(b.group(1)) > Integer.parseInt(a.group(1)) + 20, plain + "\n" + padded);
+    assertTrue(padded.contains(">long line<"), padded);
+  }
+
+  @Test
   void aChainWithoutElseDrawsItsElseLineFourteenRightOfTheLastTip() {
     // ACT-03-elseif-lane-distance/chain-f: the axis is placed by the virtual column, the line drawn at tip + 14
     String s = svg("start\nif (C1?) then (a)\n  :A;\nelseif (C2?) then (b)\n  :B;\nendif\nstop");

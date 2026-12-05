@@ -1099,6 +1099,26 @@ final class ActivityLayout {
     return block(note.text(), noteLook.font(), Align.LEFT);
   }
 
+  /**
+   * How much wider than its drawn text a note is: trailing blanks of a multi-line note's lines count for its width
+   * (corpus HL7/cgm flow: eight trailing blanks make the note 32.9 wider). Zero when no line ends in a blank.
+   */
+  double noteTrailing(Node.Note note, double textW) {
+    if (note.padded() == null || note.padded().equals(note.text())) {
+      return 0;
+    }
+    double w = 0;
+    for (String line : note.padded().split("\n", -1)) {
+      String core = line.stripTrailing();
+      if (core.length() == line.length()) {
+        continue;
+      }
+      double blanks = m.width(line.substring(core.length()).replace('\t', ' '), noteLook.font());
+      w = Math.max(w, block(core, noteLook.font(), Align.LEFT).width() + blanks);
+    }
+    return Math.max(0, w - textW);
+  }
+
   /** Font sizes of action text, branch labels and condition text (12, 11 and 11 by default). */
   double[] fontSizes() {
     return new double[] {actionLook.font().size(), condLook.font().size(), hexLook.font().size()};

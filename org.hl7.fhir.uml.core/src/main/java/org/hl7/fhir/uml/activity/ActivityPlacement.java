@@ -603,7 +603,7 @@ final class ActivityPlacement {
       if (note != null) {
         // the side's extent grows to the note's far edge; a taller note centres its element (22.5)
         noteText = lay.noteText(note);
-        nw = noteText.width() + 21;
+        nw = noteText.width() + lay.noteTrailing(note, noteText.width()) + 21;
         nh = noteText.height() + 10;
         double far = w / 2 + 20 + nw;
         if (noteLeft()) {
@@ -1643,6 +1643,8 @@ final class ActivityPlacement {
     final Node.Partition p;
     final Seq body;
     boolean firstInDiagram;
+    /** Whether the title is wider than the content's frame, and so decides the frame width. */
+    boolean titleWide;
     /** The 0.453 a title-wide frame sits lower. */
     double drop;
     TextLayout title;
@@ -1674,7 +1676,8 @@ final class ActivityPlacement {
       // a frame whose title is wider than its content sits 0.453 lower than the 10 below the previous element
       // (observed on ACT-09-placement-partition p3, p4 "Two", q1 to q4 and ACT-09-partition-group b, j; not
       // explained, decision 1383)
-      drop = extra > 1e-9 ? 0.453 : 0;
+      titleWide = extra > 1e-9;
+      drop = titleWide ? 0.453 : 0;
       // an empty partition is its title band and 12 below it (ACT-09-partition-group/j); a partition is 10 below
       // whatever precedes it, the tab included
       Blk first = body.empty() ? null : body.kids.get(0);
@@ -1709,9 +1712,16 @@ final class ActivityPlacement {
       frame.fr = add(new Prim(Kind.FRAME_V, ax + right - 2, top, 2, h));
       frame.ft = add(new Prim(Kind.FRAME_H, ax + left, top, right - left, 0));
       frame.fb = add(new Prim(Kind.FRAME_H, ax + left, top + h, right - left, 0));
-      // the title is solid in x to the end of its text (left + 3 + textW), so with the 2 px side piece a title-wide
-      // frame loses 5 on its right when nothing covers it (22.6: q1 to q3 are textW + 15 wide)
-      add(new Prim(Kind.TAB, ax + left, top, title.width() + 3, tab));
+      // in x a title that decides the frame width is solid from the frame left to the end of its text, so with the
+      // 2 px side piece the frame loses 5 on its right when nothing covers it (22.6: q1 to q3 are textW + 15 wide);
+      // under wider content only a 2 px piece 3 beyond the text's end is solid, so a long title does not keep the
+      // content's side gaps open (corpus HL7/cgm flow: the widest frame 12 left of its widest action) while a short
+      // one still blocks (ACT-09-partition-group/h: 20.86 left of the then action); the tab band is solid in y
+      if (titleWide) {
+        add(new Prim(Kind.TAB, ax + left, top, title.width() + 3, tab));
+      } else {
+        add(new Prim(Kind.TAB, ax + left + title.width() + 3, top, 2, tab));
+      }
       body.place(ax, top + contentTop);
     }
   }
