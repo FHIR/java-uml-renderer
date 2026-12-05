@@ -193,7 +193,7 @@ public final class SequenceSuite {
   public static List<String> snapshots(Path suiteRoot, Path oursRoot, boolean approve) throws IOException {
     List<SvgFontEvidence.Pair> differences = new ArrayList<>();
     List<String> problems = snapshots(suiteRoot, oursRoot, approve, differences);
-    SvgFontEvidence.snapshots(oursRoot, differences);
+    SvgFontEvidence.snapshots(oursRoot, differences, FontMetricsMode.featureMeasurer());
     return problems;
   }
 
@@ -390,8 +390,13 @@ public final class SequenceSuite {
           List.copyOf(run.scorecard().cases.keySet()));
     }
     HtmlReport.write(out.resolve("report-" + suite), suite, run.scorecard(), run.results(), run.warnings());
-    SvgFontEvidence.compare(suite, official, ours, run, mode == RasterMode.MEASURE && FontMetricsMode.builtIn());
+    SvgFontEvidence.compare(run, mode == RasterMode.MEASURE
+        ? FontMetricsMode.corpusMeasurer() : FontMetricsMode.featureMeasurer());
     return run;
+  }
+
+  static List<String> regressions(SuiteRunner.Run run, Path baselineFile) throws IOException {
+    return SvgFontEvidence.regressions(run, baselineFile, FontMetricsMode.corpusMeasurer());
   }
 
   /** Command line: {@code SequenceSuite OUTDIR [features] [publisher] [corpus CORPUSDIR] [--no-raster]}. */

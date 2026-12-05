@@ -28,16 +28,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import javax.xml.parsers.ParserConfigurationException;
 import org.hl7.fhir.uml.conformance.compare.CaseResult;
 import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
-import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
+import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.text.FontEvidence;
 import org.hl7.fhir.uml.text.FontSpec;
-import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.hl7.fhir.uml.text.TextMeasurer;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -49,34 +51,85 @@ public final class SvgFontEvidence {
 
   public record Pair(String name, Path measured, Path expected) {}
 
-  public static void snapshots(Path oursRoot, List<Pair> differences) {
+  public static void snapshots(Path oursRoot, List<Pair> differences, TextMeasurer measurer) {
     if (!differences.isEmpty()) {
       String suite = oursRoot.getFileName().toString();
-      FontEvidence.suite(report -> report(report, "snapshot suite=" + suite, differences, new JdkTextMeasurer()));
+      FontEvidence.suite(report -> report(report, "snapshot suite=" + suite, differences, measurer));
     }
   }
 
-  public static void compare(String suite, Path official, Path ours, SuiteRunner.Run run, boolean builtIn) {
+  public static void compare(SuiteRunner.Run run, TextMeasurer measurer) {
     FontEvidence.comparison(report -> {
       List<Pair> images = new ArrayList<>();
       for (CaseResult result : run.results()) {
         for (CaseResult.Image image : result.images) {
-          if (image.t2 == null || image.t2.pass) {
-            continue;
+          if (image.t2 != null && !image.t2.pass) {
+            images.add(pair(run, result, image));
           }
-          Path casePath = official.resolve(result.id);
-          boolean feature = Files.isDirectory(casePath.resolve("official"));
-          Path expected = (feature ? casePath.resolve("official") : casePath).resolve(image.name);
-          Path rendered = ours.resolve(result.id);
-          Path measured = (feature ? rendered.resolve("ours") : rendered).resolve(image.name);
-          images.add(new Pair(result.id + "/" + image.name, measured, expected));
         }
       }
-      String hostId = Scorecard.hostId(run.scorecard().oracle);
-      String summary = "comparison suite=" + suite + " tier=T2"
-          + (hostId == null || hostId.isEmpty() ? "" : " scorecardHostId=" + hostId);
-      report(report, summary, images, builtIn ? BuiltInTextMeasurer.instance() : new JdkTextMeasurer());
+      report(report, "comparison suite=" + run.scorecard().suite + " tier=T2" + host(run), images, measurer);
     });
+  }
+
+  private static String host(SuiteRunner.Run run) {
+    String id = Scorecard.hostId(run.scorecard().oracle);
+    return id == null || id.isEmpty() ? "" : " scorecardHostId=" + id;
+  }
+
+  public static List<String> regressions(SuiteRunner.Run run, Path baseline, TextMeasurer measurer) throws IOException {
+    List<Scorecard.GeometryDrop> drops = new ArrayList<>();
+    List<String> regressions = run.scorecard().regressions(baseline, false, drops::add);
+    if (!drops.isEmpty()) {
+      FontEvidence.suite(report -> {
+        var diagnostics = ratchetImages(run, drops);
+        report.details("ratchet suite=" + run.scorecard().suite + host(run) + " droppedImages=" + diagnostics.size(),
+            () -> diagnostics.entrySet().stream()
+                .map(entry -> entry.getValue() + " " + describe(entry.getKey(), measurer)).iterator());
+      });
+    }
+    return regressions;
+  }
+
+  static Map<Pair, String> ratchetImages(SuiteRunner.Run run, List<Scorecard.GeometryDrop> drops) {
+    Map<Pair, String> diagnostics = new LinkedHashMap<>();
+    Map<String, CaseResult> cases = new LinkedHashMap<>();
+    run.results().forEach(result -> cases.put(result.id, result));
+    for (Scorecard.GeometryDrop drop : drops) {
+      CaseResult result = cases.get(drop.caseId());
+      if (result == null) {
+        continue;
+      }
+      for (int i = 0; i < result.images.size(); i++) {
+        CaseResult.Image image = result.images.get(i);
+        if (drop.tier() == 2) {
+          if (image.t2 == null || !image.t2.pass) {
+            diagnostics.putIfAbsent(pair(run, result, image), "tier=T2");
+          }
+          continue;
+        }
+        boolean selected = drop.imageName() != null ? drop.imageName().equals(image.name)
+            : drop.imageIndex() >= 0 ? drop.imageIndex() == i
+                : !result.t0() || !Double.isFinite(image.t3Score) || image.t3Score < drop.floor()
+                    || image.t3Score > 1;
+        if (selected) {
+          diagnostics.put(pair(run, result, image), "tier=T3 rasterScore="
+              + (Double.isFinite(image.t3Score) ? image.t3Score : "unavailable")
+              + " rawPassThreshold=" + drop.passThreshold() + " ratchetFloor=" + drop.floor()
+              + " baselineScore=" + (drop.baselineScore() == null ? "unrecorded" : drop.baselineScore()));
+        }
+      }
+    }
+    return diagnostics;
+  }
+
+  private static Pair pair(SuiteRunner.Run run, CaseResult result, CaseResult.Image image) {
+    Path casePath = run.officialRoot().resolve(result.id);
+    boolean feature = Files.isDirectory(casePath.resolve("official"));
+    Path expected = (feature ? casePath.resolve("official") : casePath).resolve(image.name);
+    Path rendered = run.oursRoot().resolve(result.id);
+    Path measured = (feature ? rendered.resolve("ours") : rendered).resolve(image.name);
+    return new Pair(result.id + "/" + image.name, measured, expected);
   }
 
   private static void report(FontEvidence.Report report, String summary, List<Pair> images, TextMeasurer measurer) {
@@ -98,7 +151,7 @@ public final class SvgFontEvidence {
       Element expected = SvgExtractor.parse(then).getDocumentElement();
       return id + " canvas measured " + attributes(actual, List.of("width", "height", "viewBox"))
           + " expected " + attributes(expected, List.of("width", "height", "viewBox"))
-          + " firstElement=" + firstElement(actual, expected) + " " + firstText(actual, expected, measurer);
+          + " firstElement=" + firstElement(actual, expected) + " " + firstText(actual, expected, measurer, referenceFontList(pair.expected()));
     } catch (IOException | SAXException | ParserConfigurationException | RuntimeException e) {
       return id + " unreadable=" + e.getClass().getSimpleName();
     }
@@ -143,7 +196,7 @@ public final class SvgFontEvidence {
     return names;
   }
 
-  private static String firstText(Element actual, Element expected, TextMeasurer measurer) {
+  private static String firstText(Element actual, Element expected, TextMeasurer measurer, String referenceHash) {
     NodeList a = actual.getElementsByTagName("text");
     NodeList b = expected.getElementsByTagName("text");
     List<String> geometry = List.of("x", "y", "textLength", "font-size");
@@ -152,27 +205,76 @@ public final class SvgFontEvidence {
       Element x = (Element) a.item(i);
       Element y = (Element) b.item(i);
       if (x == null) {
-        return "firstText=" + i + " measured=missing expected " + textAttributes(y, geometry);
+        return "firstText=" + i + " measured=missing expected " + textAttributes(y, geometry, referenceHash);
       }
       if (y == null || !x.getTextContent().equals(y.getTextContent()) || !differences(x, y).isEmpty()) {
-        return "firstText=" + i + " " + textComparison(x, y, geometry, measurer);
+        return "firstText=" + i + " " + textComparison(x, y, geometry, measurer, referenceHash);
       }
     }
-    return count == 0 ? "firstText=none"
-        : "firstText=unchanged " + textComparison((Element) a.item(0), (Element) b.item(0), geometry, measurer);
+    return count == 0 ? "firstText=none(reason: SVG has no text elements)"
+        : "firstText=unchanged " + textComparison((Element) a.item(0), (Element) b.item(0), geometry, measurer,
+            referenceHash);
   }
 
-  private static String textComparison(Element actual, Element expected, List<String> geometry, TextMeasurer measurer) {
+  private static String textComparison(Element actual, Element expected, List<String> geometry, TextMeasurer measurer,
+      String referenceHash) {
     FontSpec font = font(actual);
     String width = actual.hasAttribute("textLength") ? actual.getAttribute("textLength")
         : Double.toString(measurer.width(actual.getTextContent(), font)) + " (remeasured)";
     return FontEvidence.measurement(actual.getTextContent(), font, measurer, width) + " " + attributes(actual, geometry)
-        + " expected " + (expected == null ? "missing" : textAttributes(expected, geometry));
+        + " expected " + (expected == null ? "missing" : textAttributes(expected, geometry, referenceHash));
   }
 
-  private static String textAttributes(Element text, List<String> geometry) {
-    return "text=" + FontEvidence.quoted(text.getTextContent()) + " " + FontEvidence.font(font(text))
-        + " width=" + value(text, "textLength") + " height=unrecorded ascent=unrecorded " + attributes(text, geometry);
+  private static String textAttributes(Element text, List<String> geometry, String referenceHash) {
+    FontSpec font = font(text);
+    String width = text.hasAttribute("textLength")
+        ? "width=" + value(text, "textLength") + " expected(derived: SVG textLength)"
+        : "width=unavailable(reason: SVG omits textLength; glyph positions do not pin the advance)";
+    return "text=" + FontEvidence.quoted(text.getTextContent()) + " " + FontEvidence.font(font)
+        + " " + width + " " + referenceVertical(font, referenceHash) + " " + attributes(text, geometry);
+  }
+
+  private record ReferenceMetrics(double heightPerPx, double ascentPerPx, String source) {}
+
+  private static final String ACTIVITY_SPEC = "activity.md section 22.1";
+  private static final Map<String, ReferenceMetrics> REFERENCE = Map.of(
+      "sans-serif", new ReferenceMetrics(1.17775, 0.96683, ACTIVITY_SPEC),
+      "monospace", new ReferenceMetrics(15.133 / 13, 12.067 / 13, "decision 1395, Menlo logical monospace"),
+      "arial", new ReferenceMetrics(1.14993, 0.93800, ACTIVITY_SPEC),
+      "verdana", new ReferenceMetrics(1.21533, 1.00533, ACTIVITY_SPEC));
+
+  private static String referenceVertical(FontSpec font, String hash) {
+    if (!FontEvidence.isReferenceFontList(hash)) {
+      return absentVertical("oracle metadata lacks the documented reference font fingerprint");
+    }
+    String family = font.family().toLowerCase(Locale.ROOT);
+    ReferenceMetrics metrics = REFERENCE.get(family);
+    if (metrics == null || ((family.equals("arial") || family.equals("verdana")) && (font.bold() || font.italic()))) {
+      return absentVertical("no pinned nominal metrics for this font family/style");
+    }
+    if (family.equals("sans-serif") && font.size() == 14) {
+      return "height=16.488 expected(derived: defaults.md section 2) "
+          + "ascent=13.535 expected(derived: sequence participant baseline 20.535 minus 7 px padding)";
+    }
+    return String.format(Locale.ROOT, "height=%.3f expected(derived: %s) ascent=%.3f expected(derived: %s)",
+        font.size() * metrics.heightPerPx(), metrics.source(), font.size() * metrics.ascentPerPx(), metrics.source());
+  }
+
+  private static String absentVertical(String reason) {
+    return "height=unavailable(reason: " + reason + ") ascent=unavailable(reason: " + reason + ")";
+  }
+
+  private static String referenceFontList(Path svg) {
+    Path dir = svg.getParent();
+    if (dir.getFileName().toString().equals("ours")) {
+      dir = dir.resolveSibling("official");
+    }
+    try {
+      Object hash = Json.parseObject(Files.readString(dir.resolve("oracle.json"))).get("font_list_hash");
+      return hash instanceof String value ? value : "";
+    } catch (IOException | RuntimeException e) {
+      return "";
+    }
   }
 
   private static FontSpec font(Element text) {

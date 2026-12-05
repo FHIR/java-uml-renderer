@@ -60,9 +60,14 @@ final class FontMetricsMode {
     return builtIn() ? out.resolve(DIRECTORY) : out;
   }
 
+  /** Feature renders and their snapshots keep JDK metrics in both corpus modes. */
+  static TextMeasurer featureMeasurer() {
+    return new JdkTextMeasurer();
+  }
+
   /** The measurer of a corpus run that calls a family renderer directly. */
   static TextMeasurer corpusMeasurer() {
-    return builtIn() ? BuiltInTextMeasurer.instance() : new JdkTextMeasurer();
+    return builtIn() ? BuiltInTextMeasurer.instance() : featureMeasurer();
   }
 
   /** Prints the totals of a built-in corpus run; true when the caller skips its JDK-mode floors and ratchet. */

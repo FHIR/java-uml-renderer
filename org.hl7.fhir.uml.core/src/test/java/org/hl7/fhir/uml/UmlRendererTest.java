@@ -39,6 +39,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -257,6 +258,9 @@ class UmlRendererTest {
     assertEquals(before, System.getProperties());
   }
 
+  private record ParallelMismatch(int source, FontEvidence.Sample<RenderResult> worker,
+      List<String> workerMeasurements) {}
+
   @Test
   @Timeout(120)
   void parallelRendersAreDeterministic() throws Exception {
@@ -264,27 +268,34 @@ class UmlRendererTest {
         uml("participant X\nactor Y\nX -> Y : m\nactivate Y\nY -> Y : self\ndeactivate Y\nnote over X, Y : n"),
         uml("title T\nloop 3 times\nA -> B\nalt ok\nB -> C\nelse bad\nB -> A\nend\nend\nnewpage\nC -> A"),
         uml("A -> B\nbad ->->") };
-    List<RenderResult> expected = new ArrayList<>();
+    List<FontEvidence.Sample<RenderResult>> expected = new ArrayList<>();
     for (String s : sources) {
-      expected.add(render(s));
+      expected.add(FontEvidence.sample(() -> render(s)));
     }
     ExecutorService pool = Executors.newFixedThreadPool(8);
     try {
-      List<Future<Boolean>> fs = new ArrayList<>();
+      List<Future<ParallelMismatch>> fs = new ArrayList<>();
       for (int t = 0; t < 64; t++) {
         final int k = t;
         fs.add(pool.submit(() -> {
           for (int n = 0; n < 5; n++) {
             int idx = (k + n) % sources.length;
-            if (!render(sources[idx]).equals(expected.get(idx))) {
-              return false;
+            var actual = FontEvidence.sample(() -> render(sources[idx]));
+            if (!actual.result().equals(expected.get(idx).result())) {
+              return new ParallelMismatch(idx, actual, actual.measurementsAgainst(expected.get(idx), false));
             }
           }
-          return true;
+          return null;
         }));
       }
-      for (Future<Boolean> f : fs) {
-        assertTrue(f.get(), "a parallel render differed from the single-threaded one");
+      for (Future<ParallelMismatch> f : fs) {
+        ParallelMismatch mismatch = f.get();
+        if (mismatch != null) {
+          mismatch.workerMeasurements().forEach(line -> FontEvidence.comparedMeasurement("side=worker " + line));
+          expected.get(mismatch.source()).measurementsAgainst(mismatch.worker(), true)
+              .forEach(line -> FontEvidence.comparedMeasurement("side=reference " + line));
+        }
+        assertTrue(mismatch == null, "a parallel render differed from the single-threaded one");
       }
     } finally {
       pool.shutdownNow();

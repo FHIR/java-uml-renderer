@@ -124,7 +124,7 @@ class ObjectSuiteTest {
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     // an object file must not drop below its own baseline entry; files the baseline does not hold yet are not checked
-    List<String> regressions = run.scorecard().regressions(baselineFile, false).stream()
+    List<String> regressions = SequenceSuite.regressions(run, baselineFile).stream()
         .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }

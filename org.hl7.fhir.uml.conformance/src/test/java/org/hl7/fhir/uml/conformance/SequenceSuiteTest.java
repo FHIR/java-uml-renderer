@@ -111,7 +111,7 @@ class SequenceSuiteTest {
     }
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    List<String> regressions = run.scorecard().regressions(baselineFile, false);
+    List<String> regressions = SequenceSuite.regressions(run, baselineFile);
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

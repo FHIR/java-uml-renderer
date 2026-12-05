@@ -57,7 +57,7 @@ public final class ThemeSuite {
     for (String c : IMPLEMENTED) {
       problems.addAll(SequenceSuite.snapshots(themesRoot.resolve(c), oursRoot.resolve(c), approve, differences));
     }
-    SvgFontEvidence.snapshots(oursRoot, differences);
+    SvgFontEvidence.snapshots(oursRoot, differences, FontMetricsMode.featureMeasurer());
     return problems;
   }
 

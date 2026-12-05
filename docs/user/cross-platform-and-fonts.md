@@ -136,7 +136,7 @@ comparable with PlantUML.
 
 ## Evidence
 
-For a repository test run, search the Maven or CI log for `FONT-EVIDENCE`. Failing font-dependent tests
+For a repository test run, search the Maven or CI log for `FONT-EVIDENCE ` anywhere on a line. Failing font-dependent tests
 record the host fingerprints and the measured values alongside their asserted geometry or stored SVG values.
 Each affected module writes details under `target/font-evidence/`. See
 [decision 1419](../decisions/1419-font-dependent-test-evidence.md) for the log format.

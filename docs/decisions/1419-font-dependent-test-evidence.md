@@ -6,8 +6,10 @@ floors, snapshots, skip rules and reactor failure policy keep their existing val
 
 ## Read the CI log
 
-Search for `^FONT-EVIDENCE ` (for a downloaded log, `rg '^FONT-EVIDENCE ' verify-linux.log`). Each record carries
-`test=Class#method`. The first record names the failure type and the evidence file. The `host` record has the OS
+Search for `FONT-EVIDENCE ` anywhere on a line (for a downloaded log, `rg 'FONT-EVIDENCE ' verify-linux.log`).
+GitHub Actions adds timestamps before the message. Each record carries `test=Class#method` and parameterized or
+dynamic records carry the invocation index. The first record names the failure type and the evidence file. The
+`host` record appears once per mode per test JVM, followed by `hostRef` on later failures. It has the OS
 name and version, architecture, Java vendor and runtime version, JDK font family and measurement fingerprints,
 metrics mode and fingerprint, locale, time zone, and the corpus-format `id`. The id uses the same code as the
 corpus scorecard, with the pinned feature reference's oracle version, OS and font-list hash for ordinary test
@@ -23,7 +25,8 @@ runs. A measured corpus comparison includes its scorecard's actual id as `scorec
   The full file lists every differing image. Each detail includes measured and stored canvas geometry, the first
   differing SVG element, and the first differing text run's font, positions and text width. When the SVG omits
   `textLength`, the measured side can report a fresh measurement with the run's font mode, marked `(remeasured)`.
-  The stored side shows `unrecorded` for fields absent from SVG, including line height and ascent.
+  The stored side labels each derived value with its source and gives a reason for each quantity the
+  SVG and reference font data leave undetermined.
 - A T2 floor failure prints the measured count and expected floor when the assertion has one. The comparator
   lists the images with failed T2 results, pairing their measured geometry with the stored official geometry.
   This includes any cases already allowed by the floor, so the list is evidence to inspect when locating the drop.
@@ -100,3 +103,84 @@ FONT-EVIDENCE test=TextSuiteTest#featureProbeSnapshotsMatch image="STY-01-colour
 The Linux and Windows owner runs remain the cross-platform gate. Keep the present Linux failure behavior until
 that work. The test-support sources are in `tools/java-test-support/`. The renderer feature grid and behavior
 specifications have no new rendering behavior to record.
+
+## Review fixes
+
+- The parallel determinism test samples the single-threaded render and each worker render separately. The worker
+  returns the failing source index and its measurement sample to the assertion. The console prioritizes mismatched
+  widths and labels the two sides `side=worker` and `side=reference`. Other tests can use the same explicit sample
+  wrapper for asynchronous renders. Dynamic tests get their own capture through JUnit's dynamic invocation interceptor.
+  The current source/preprocessing factory and the synthetic common-layout factory have no JDK measurement to report.
+- The expected width comes from the stored text run's `textLength`. For the documented macOS oracle font-list
+  fingerprint, expected nominal line height and ascent come from the SansSerif observations in
+  [defaults](../spec/defaults.md), [sequence](../spec/sequence.md) and [activity](../spec/activity.md) §22.1,
+  the logical Menlo measurements in [1395](1395-font-metrics-design.md), or the plain Arial and Verdana ratios in
+  activity §22.1. These are nominal per-face metrics. SVG baseline position and enclosing box dimensions are
+  logged separately. Feature snapshots use the same JDK metrics mode as their render even when the corpus-only
+  built-in option is set. Corpus comparisons use the selected run's measurer.
+- The scorecard emits diagnostics from the comparable T2/T3 drops it already reports. A T3 row includes the
+  current score, raw pass threshold, applicable near-miss floor and stored baseline score. It can report a T3
+  drop with passing T2. The original host matching, ratchet rules and returned failure messages govern the tests.
+- Console and artifact output are independent. A blocked or failed artifact produces a short diagnostic and
+  the console still shows the bounded evidence. Host probe failures likewise produce a diagnostic and preserve
+  the measurements and original test failure. The tests exercise a blocked path, a host initialization error,
+  detail limits, passing and aborted invocations, preservation of the original throwable, SVG fragment matching,
+  and numerical floors.
+
+### Owner decision needed
+
+- SVG text without `textLength`, including single-glyph labels, leaves the exact expected advance underdetermined.
+  Position and nominal font size alone leave multiple possible advances.
+- SVG text using families or styles outside the recorded reference metrics (including custom fonts and styled
+  Arial/Verdana), or SVG with missing or different oracle font metadata, leaves the original nominal line box
+  and ascent undetermined. Mixed inline runs, font fallback and icon/sprite rows can have a layout line box that
+  differs from the nominal metrics. Outlined letters and embedded symbols with no `text` element have no
+  recoverable text metrics from SVG geometry alone.
+
+For these constructs, the proposed follow-up is to capture a font- and host-specific sidecar when the owners
+next generate or approve reference cases. It would preserve the run advance, line box, ascent, and the mapping
+from SVG elements to measured runs. The current report gives a reason for each unavailable value.
+
+### Review validation
+
+The review used the same macOS/JDK/Maven setup and no corpus or oracle run. Plain verification covers
+1,160 core tests (17 skipped), 7 CLI tests, and 142 conformance tests (12 skipped), with zero
+`FONT-EVIDENCE` lines. Review adds five core tests and two conformance tests.
+
+The full scratch perturbation uses the original 1.0288 width and 0.98842 vertical factors and
+`-Dmaven.test.failure.ignore=true` so it reaches both test modules. The enabled and disabled runs returned
+the same 89 failure summaries, matching the pre-extension baseline after normalizing source line numbers.
+The enabled run logged 89 evidence blocks, 5,482 snapshot differences, and 51 console image details. Its
+conformance file contains 5,491 image details, including the 9 T2 comparisons. The disabled run emitted zero
+evidence lines. The console receipts are `review-final-scale.log` and `review-no-extension.log` (with
+`-Djunit.jupiter.extensions.autodetection.enabled=false`). The worker-only
+scratch probe adds 80 px to `hello` on the pool threads. `worker-before.log` shows the previous 30.8115234375 px
+reference mislabeled as measured. `worker-after.log` shows both sides and the same failed assertion.
+`t3-dynamic-final.log` covers a synthetic same-host T3-only drop and a deliberately failing JUnit dynamic test.
+The normal verification receipt is `uml-font-review-final-verify.log`.
+
+Selected console lines, with ellipses omitting part of an individual image record:
+
+```text
+FONT-EVIDENCE test=TextBlockLayoutTest#singleLineMatchesHeadGeometry layout text="Alice" family="sans-serif" style=plain size=14.0 expected width=32.724 height=16.488 ascent=13.535
+FONT-EVIDENCE test=TextBlockLayoutTest#singleLineMatchesHeadGeometry text="Alice" family="sans-serif" style=plain size=14.0 measured width=33.666073437499996 height=16.297346953125 ascent=13.378419140624999
+FONT-EVIDENCE test=TextSuiteTest#everyDrawnBlockStaysAboveItsFloor invocation="#1" T2 expectedMinimum=189 measured=188
+FONT-EVIDENCE test=TextSuiteTest#everyDrawnBlockStaysAboveItsFloor invocation="#1" image="TXT-08-legend-table-families__m-sequence-note-plain/m-sequence-note-plain.svg" … measured width=33.666 height=16.297346953125 ascent=13.378419140624999 … width="32.724" expected(derived: SVG textLength) height=16.488 expected(derived: defaults.md section 2) ascent=13.535 expected(derived: sequence participant baseline 20.535 minus 7 px padding) …
+FONT-EVIDENCE test=TextSuiteTest#featureProbeSnapshotsMatch invocation="#1" snapshot suite=ours-features-text differingImages=223
+FONT-EVIDENCE test=TextSuiteTest#featureProbeSnapshotsMatch invocation="#1" image="STY-01-colours-archimate-names/a-class-skinparam-names.svg" canvas measured width="207px" height="270px" … expected width="206px" height="270px" … measured width=20.707 height=13.96915453125 ascent=11.46721640625 … width="20.127" expected(derived: SVG textLength) height=14.133 expected(derived: activity.md section 22.1) ascent=11.602 expected(derived: activity.md section 22.1) …
+FONT-EVIDENCE test=UmlRendererTest#parallelRendersAreDeterministic side=worker text="hello" family="sans-serif" style=plain size=13.0 measured width=110.8115234375 height=15.310546875 ascent=12.568359375
+FONT-EVIDENCE test=UmlRendererTest#parallelRendersAreDeterministic side=reference text="hello" family="sans-serif" style=plain size=13.0 expected width=30.8115234375 height=15.310546875 ascent=12.568359375
+FONT-EVIDENCE test=SvgFontEvidenceTest#reportsTheT3RatchetDropEvenWhenT2PassesAndOmitsRetainedImages tier=T3 rasterScore=0.88 rawPassThreshold=0.9 ratchetFloor=0.965 baselineScore=0.97 image="dropped/a.svg" …
+FONT-EVIDENCE test=FontEvidenceTest#dynamicProbe invocation="#1" asserted expected="100.0" measured="30.38623046875"
+```
+
+### Final docs pass
+
+- In `AGENTS.md`, add a layout row for `tools/java-test-support/` for the shared `HostIdentity` and JUnit
+  diagnostics. Refresh the plain verification counts (this branch measures core 1,160/17 skipped, CLI 7,
+  conformance 142/12 skipped).
+- In `docs/handover/code-map.md` near line 251, identify `HostIdentity` as shared source under
+  `tools/java-test-support/src/main/java/` compiled into conformance. The module-local comparator directory
+  has 9 Java files and 2,411 lines (10 and 2,596 including the shared `HostIdentity`). Near line 259, add the
+  shared Java test-support directory (2 Java files, 641 lines, and 2 JUnit resources), and qualify the
+  outside-reactor/Python-only heading. Remeasure these counts after integration.

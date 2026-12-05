@@ -30,28 +30,41 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import org.hl7.fhir.uml.conformance.compare.HostIdentity;
 import org.hl7.fhir.uml.data.DataValue;
 import org.hl7.fhir.uml.data.JsonReader;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+import org.junit.jupiter.api.extension.InvocationInterceptor;
+import org.junit.platform.engine.UniqueId;
 import org.opentest4j.AssertionFailedError;
 import org.opentest4j.TestAbortedException;
 
 /** Failure-only reporting in the test worker, while Surefire can still capture the test's console output. */
-public final class FontEvidence implements BeforeEachCallback, AfterEachCallback {
+public final class FontEvidence implements BeforeEachCallback, AfterEachCallback, InvocationInterceptor {
   private static final int SAMPLE_LIMIT = 12;
   private static final int DETAIL_LIMIT = 3;
   private static final String PREFIX = "FONT-EVIDENCE ";
-  private static final Path DIRECTORY = Path.of("target", "font-evidence");
-  private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(FontEvidence.class);
-  private static Path file;
+  private static final Output DEFAULT_OUTPUT = new Output(Path.of("target", "font-evidence"), Host::describe);
+  private final Output output;
+
+  public FontEvidence() {
+    output = DEFAULT_OUTPUT;
+  }
+
+  FontEvidence(Path directory, Function<Boolean, String> hostProbe) {
+    output = new Output(directory, hostProbe);
+  }
 
   private record Key(String text, FontSpec font, boolean builtIn) {}
 
@@ -86,16 +99,84 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
 
   @Override
   public void beforeEach(ExtensionContext context) {
-    Capture capture = new Capture();
-    context.getStore(NAMESPACE).put(Capture.class, capture);
-    MeasurementObserver.CURRENT.set(capture);
+    MeasurementObserver.CURRENT.set(new Capture());
   }
 
   @Override
   public void afterEach(ExtensionContext context) {
+    MeasurementObserver observer = MeasurementObserver.CURRENT.get();
     MeasurementObserver.CURRENT.remove();
-    context.getExecutionException().filter(failure -> !(failure instanceof TestAbortedException))
-        .ifPresent(failure -> reportFailure(context, failure));
+    if (observer instanceof Capture capture) {
+      context.getExecutionException().ifPresent(failure -> reportFailure(context, capture, failure));
+    }
+  }
+
+  @Override
+  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext dynamic,
+      ExtensionContext context) throws Throwable {
+    Capture capture = new Capture();
+    MeasurementObserver previous = MeasurementObserver.CURRENT.get();
+    MeasurementObserver.CURRENT.set(capture);
+    try {
+      invocation.proceed();
+    } catch (Throwable failure) {
+      restore(previous);
+      reportFailure(context, capture, failure);
+      throw failure;
+    } finally {
+      restore(previous);
+    }
+  }
+
+  private static void restore(MeasurementObserver previous) {
+    if (previous == null) {
+      MeasurementObserver.CURRENT.remove();
+    } else {
+      MeasurementObserver.CURRENT.set(previous);
+    }
+  }
+
+  /** Take a bounded sample on the thread that performs an explicitly submitted rendering. */
+  public static <T> Sample<T> sample(Supplier<T> render) {
+    Capture capture = new Capture();
+    MeasurementObserver previous = MeasurementObserver.CURRENT.get();
+    MeasurementObserver.CURRENT.set(capture);
+    try {
+      return new Sample<>(render.get(), capture);
+    } finally {
+      restore(previous);
+    }
+  }
+
+  public static final class Sample<T> {
+    private final T result;
+    private final Capture capture;
+
+    private Sample(T result, Capture capture) {
+      this.result = result;
+      this.capture = capture;
+    }
+
+    public T result() {
+      return result;
+    }
+
+    /** Format on the rendering thread, before returning the diagnostic to the assertion. */
+    public List<String> measurementsAgainst(Sample<?> other, boolean expected) {
+      try {
+        return capture.widths.entrySet().stream()
+            .sorted(Comparator.comparing(entry -> sameWidth(entry, other)))
+            .limit(SAMPLE_LIMIT / 2)
+            .map(entry -> reading(entry.getKey(), entry.getValue(), expected)).toList();
+      } catch (Throwable problem) {
+        return List.of(diagnostic("sample", problem));
+      }
+    }
+
+    private static boolean sameWidth(Map.Entry<Key, Reading> entry, Sample<?> other) {
+      Reading match = other.capture.widths.get(entry.getKey());
+      return match != null && Double.compare(entry.getValue().width(), match.width()) == 0;
+    }
   }
 
   /** Supplies an expectation at a site where JUnit only sees a boolean or an aggregate. */
@@ -134,64 +215,131 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     return measured >= expected;
   }
 
-  private static void reportFailure(ExtensionContext context, Throwable failure) {
-    Capture capture = context.getStore(NAMESPACE).remove(Capture.class, Capture.class);
-    if (capture == null || (capture.widths.isEmpty() && capture.vertical.isEmpty()
-        && capture.suites.isEmpty() && capture.comparisons.isEmpty() && capture.expectations.isEmpty())) {
+  private void reportFailure(ExtensionContext context, Capture capture, Throwable failure) {
+    if (failure instanceof TestAbortedException || (capture.widths.isEmpty() && capture.vertical.isEmpty()
+        && capture.suites.isEmpty() && capture.comparisons.isEmpty() && capture.expectations.isEmpty()
+        && capture.comparedMeasurements.isEmpty())) {
       return;
     }
-    String test = context.getRequiredTestClass().getSimpleName() + "#" + context.getRequiredTestMethod().getName();
+    String test = "unknown";
     try {
-      write(test, capture, failure);
-    } catch (IOException | RuntimeException e) {
-      System.out.println(PREFIX + "test=" + test + " diagnosticError=" + e.getClass().getSimpleName());
+      test = testLabel(context);
+      output.write(test, capture, failure);
+    } catch (Throwable problem) {
+      System.out.println(PREFIX + "test=" + test + " " + diagnostic("report", problem));
     }
   }
 
-  private static synchronized void write(String test, Capture capture, Throwable failure) throws IOException {
-    if (file == null) {
-      Files.createDirectories(DIRECTORY);
-      file = Files.createTempFile(DIRECTORY, "run-", ".log");
+  private static String testLabel(ExtensionContext context) {
+    UniqueId id = UniqueId.parse(context.getUniqueId());
+    String name = context.getTestClass().map(Class::getSimpleName).orElseGet(() -> {
+      // Jupiter's dynamic leaf context omits the method and class; the factory's descriptor is in its id.
+      String qualified = id.getSegments().stream()
+          .filter(segment -> segment.getType().equals("class") || segment.getType().equals("nested-class"))
+          .map(UniqueId.Segment::getValue).reduce((first, last) -> last).orElse("unknown");
+      return qualified.substring(qualified.lastIndexOf('.') + 1);
+    });
+    String method = context.getTestMethod().map(java.lang.reflect.Method::getName).orElseGet(() ->
+        id.getSegments().stream().filter(segment -> segment.getType().equals("test-factory"))
+            .map(segment -> segment.getValue().split("\\(", 2)[0]).findFirst().orElse("dynamic"));
+    var invocation = id.getLastSegment();
+    return name + "#" + method
+        + (invocation.getType().equals("test-template-invocation") || invocation.getType().equals("dynamic-test")
+            ? " invocation=" + quoted(invocation.getValue()) : "");
+  }
+
+  private static String diagnostic(String stage, Throwable problem) {
+    if (problem instanceof VirtualMachineError fatal) {
+      throw fatal;
     }
-    try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(file, StandardOpenOption.APPEND))) {
-      Report report = new Report(test, writer);
-      report.line("failure=" + failure.getClass().getSimpleName() + " evidence=" + file);
-      boolean builtin = capture.widths.keySet().stream().anyMatch(Key::builtIn)
-          || capture.vertical.keySet().stream().anyMatch(Key::builtIn);
-      boolean jdk = capture.widths.keySet().stream().anyMatch(key -> !key.builtIn())
-          || capture.vertical.keySet().stream().anyMatch(key -> !key.builtIn());
-      if (jdk || !builtin) {
-        report.line(JdkHost.DESCRIPTION);
+    return "diagnosticError=" + problem.getClass().getSimpleName() + " stage=" + stage;
+  }
+
+  private static String reading(Key key, Reading value, boolean expected) {
+    return measurement(key.text(), key.font(), value.measurer(),
+        key.text() == null ? "unasserted" : Double.toString(value.width()), expected ? "expected" : "measured");
+  }
+
+  private static final class Output {
+    final Path directory;
+    final Function<Boolean, String> hostProbe;
+    final Map<Boolean, String> hostReferences = new LinkedHashMap<>();
+    Path file;
+
+    Output(Path directory, Function<Boolean, String> hostProbe) {
+      this.directory = directory;
+      this.hostProbe = hostProbe;
+    }
+
+    synchronized void write(String test, Capture capture, Throwable failure) {
+      PrintWriter writer = null;
+      String fileStatus;
+      try {
+        if (file == null) {
+          Files.createDirectories(directory);
+          file = Files.createTempFile(directory, "run-", ".log");
+        }
+        writer = new PrintWriter(Files.newBufferedWriter(file, StandardOpenOption.APPEND));
+        fileStatus = "evidence=" + file;
+      } catch (Throwable problem) {
+        fileStatus = "evidence=unavailable " + diagnostic("file-open", problem);
       }
-      if (builtin) {
-        report.line(BuiltInHost.DESCRIPTION);
-      }
-      if (failure instanceof AssertionFailedError assertion && assertion.isExpectedDefined()
-          && assertion.isActualDefined() && (assertion.getExpected().getValue() instanceof Number
-              || assertion.getExpected().getStringRepresentation().matches("[0-9]+x[0-9]+"))) {
-        report.line("asserted expected=" + quoted(assertion.getExpected().getStringRepresentation())
-            + " measured=" + quoted(assertion.getActual().getStringRepresentation()));
-      }
-      for (String expectation : capture.expectations) {
-        report.line(expectation);
-      }
-      for (String comparison : capture.comparedMeasurements) {
-        report.line(comparison);
-      }
-      for (Consumer<Report> suite : capture.suites.isEmpty() ? capture.comparisons : capture.suites) {
-        suite.accept(report);
-      }
-      if (!report.hasDetails() && capture.comparedMeasurements.isEmpty()) {
-        Map<Key, Reading> readings = capture.widths.isEmpty() ? capture.vertical : capture.widths;
-        for (var entry : readings.entrySet()) {
-          Key key = entry.getKey();
-          Reading value = entry.getValue();
-          report.line(measurement(key.text(), key.font(), value.measurer(),
-              key.text() == null ? "unasserted" : Double.toString(value.width())));
+      try (PrintWriter close = writer) {
+        Report report = new Report(test, writer);
+        report.line("failure=" + failure.getClass().getSimpleName() + " " + fileStatus);
+        boolean builtin = capture.widths.keySet().stream().anyMatch(Key::builtIn)
+            || capture.vertical.keySet().stream().anyMatch(Key::builtIn);
+        boolean jdk = capture.widths.keySet().stream().anyMatch(key -> !key.builtIn())
+            || capture.vertical.keySet().stream().anyMatch(key -> !key.builtIn());
+        if (jdk || !builtin) {
+          host(report, false);
+        }
+        if (builtin) {
+          host(report, true);
+        }
+        if (failure instanceof AssertionFailedError assertion && assertion.isExpectedDefined()
+            && assertion.isActualDefined() && (assertion.getExpected().getValue() instanceof Number
+                || assertion.getExpected().getStringRepresentation().matches("[0-9]+x[0-9]+"))) {
+          report.line("asserted expected=" + quoted(assertion.getExpected().getStringRepresentation())
+              + " measured=" + quoted(assertion.getActual().getStringRepresentation()));
+        }
+        capture.expectations.forEach(report::line);
+        capture.comparedMeasurements.forEach(report::line);
+        for (Consumer<Report> suite : capture.suites.isEmpty() ? capture.comparisons : capture.suites) {
+          try {
+            suite.accept(report);
+          } catch (Throwable problem) {
+            report.line(diagnostic("suite", problem));
+          }
+        }
+        if (!report.hasDetails && capture.comparedMeasurements.isEmpty()) {
+          Map<Key, Reading> readings = capture.widths.isEmpty() ? capture.vertical : capture.widths;
+          for (var entry : readings.entrySet()) {
+            try {
+              report.line(reading(entry.getKey(), entry.getValue(), false));
+            } catch (Throwable problem) {
+              report.line(diagnostic("measurement", problem));
+            }
+          }
+        }
+        if (writer != null && writer.checkError()) {
+          report.console("evidence=incomplete diagnosticError=IOException stage=file-write");
         }
       }
-      if (writer.checkError()) {
-        throw new IOException("font evidence write failed");
+    }
+
+    private void host(Report report, boolean builtin) {
+      String ref = hostReferences.get(builtin);
+      if (ref != null) {
+        report.line(ref);
+        return;
+      }
+      try {
+        String description = hostProbe.apply(builtin);
+        report.line(description);
+        hostReferences.put(builtin, description.split(" ", 3)[1].replace("id=", "hostRef="));
+      } catch (Throwable problem) {
+        report.line(diagnostic("host", problem));
       }
     }
   }
@@ -207,25 +355,33 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
       this.writer = writer;
     }
 
-    private void line(String value) {
-      writer.println(prefix + value);
+    private void console(String value) {
       System.out.println(prefix + value);
+    }
+
+    private void file(String value) {
+      if (writer != null) {
+        writer.println(prefix + value);
+      }
+    }
+
+    private void line(String value) {
+      file(value);
+      console(value);
     }
 
     public void details(String summary, Iterable<String> values) {
       line(summary);
+      var entries = values.iterator();
       int count = 0;
-      for (String value : values) {
-        writer.println(prefix + value);
+      while ((writer != null || count < DETAIL_LIMIT) && entries.hasNext()) {
+        String value = entries.next();
+        file(value);
         if (count++ < DETAIL_LIMIT) {
-          System.out.println(prefix + value);
+          console(value);
         }
       }
       hasDetails |= count > 0;
-    }
-
-    private boolean hasDetails() {
-      return hasDetails;
     }
   }
 
@@ -235,8 +391,12 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
   }
 
   public static String measurement(String text, FontSpec font, TextMeasurer measurer, String width) {
+    return measurement(text, font, measurer, width, "measured");
+  }
+
+  private static String measurement(String text, FontSpec font, TextMeasurer measurer, String width, String side) {
     return "text=" + (text == null ? "unasserted" : quoted(text)) + " " + font(font)
-        + " measured width=" + width + " height=" + measurer.lineHeight(font) + " ascent=" + measurer.ascent(font);
+        + " " + side + " width=" + width + " height=" + measurer.lineHeight(font) + " ascent=" + measurer.ascent(font);
   }
 
   /** Keep a record on one bounded line, even for markup, control characters or a source with long labels. */
@@ -246,12 +406,9 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
         .replaceAll("[\\p{Cs}]", "\uFFFD").replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]", " ") + (end < value.length() ? "…" : "") + "\"";
   }
 
-  private static final class JdkHost {
-    static final String DESCRIPTION = Host.describe(false);
-  }
-
-  private static final class BuiltInHost {
-    static final String DESCRIPTION = Host.describe(true);
+  /** Whether a stored SVG carries the reference font environment used by the nominal metric spec. */
+  public static boolean isReferenceFontList(String hash) {
+    return !hash.isEmpty() && hash.equals(Host.field("font_list_hash"));
   }
 
   private static final class Host {
