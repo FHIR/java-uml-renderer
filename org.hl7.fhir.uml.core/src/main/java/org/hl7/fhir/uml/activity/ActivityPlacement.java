@@ -72,7 +72,12 @@ final class ActivityPlacement {
     /** The 2 px solid end piece of a fork bar, and the bar drawn between its two end pieces (not solid). */
     BAR_END, BAR,
     /** A split line: solid in y only, not part of the canvas (22.3). */
-    SPLIT_LINE
+    SPLIT_LINE,
+    /**
+     * A partition (22.6): its left and right lines (solid in x only), its top and bottom lines (solid in y only),
+     * its tab band with the title (solid in both), and the frame drawn between its lines (not solid).
+     */
+    FRAME_V, FRAME_H, TAB, FRAME
   }
 
   /** One solid item in nominal, then compressed, then page coordinates. */
@@ -109,18 +114,26 @@ final class ActivityPlacement {
     /** A fork bar's end pieces: the bar is drawn from the first's left to the second's right. */
     Prim barFrom;
     Prim barTo;
+    /** A partition frame: its node and its four lines. */
+    Node.Partition part;
+    Prim fl;
+    Prim fr;
+    Prim ft;
+    Prim fb;
 
     boolean solidX() {
-      return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE;
+      return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE && kind != Kind.FRAME_H
+          && kind != Kind.FRAME;
     }
 
     boolean solidY() {
-      return kind != Kind.BAR;
+      return kind != Kind.BAR && kind != Kind.FRAME_V && kind != Kind.FRAME;
     }
 
     /** Furniture that never sets a margin or the canvas. */
     boolean furniture() {
-      return kind == Kind.HEAD || kind == Kind.JOIN_LINE || kind == Kind.BAR || kind == Kind.SPLIT_LINE;
+      return kind == Kind.HEAD || kind == Kind.JOIN_LINE || kind == Kind.BAR || kind == Kind.SPLIT_LINE
+          || kind == Kind.FRAME || kind == Kind.TAB;
     }
 
     boolean circle() {
@@ -187,6 +200,9 @@ final class ActivityPlacement {
     if (s.kids.isEmpty()) {
       throw new Unsupported("empty diagram");
     }
+    if (s.kids.get(0) instanceof PartBlk pb) {
+      pb.firstInDiagram = true;
+    }
     s.measure();
     return s;
   }
@@ -222,7 +238,12 @@ final class ActivityPlacement {
       // ACT-12-notes/f, where a note on start sets the top)
       double eff = p.kind == Kind.LABEL || p.circle() ? p.x + 1 : p.marginHex ? p.x - 9
           : p.kind == Kind.NOTE ? p.x + p.dx + 1 : p.x;
-      left = Math.min(left, eff);
+      if (p.kind != Kind.FRAME_H) {
+        left = Math.min(left, eff);
+      }
+      if (p.kind == Kind.FRAME_V) {
+        continue;
+      }
       if (p.kind != Kind.LABEL) {
         down = Math.max(down, p.kind == Kind.NOTE ? 15 - (p.y + p.dy) : (p.circle() ? 15 : 16) - p.y);
       }
@@ -260,17 +281,18 @@ final class ActivityPlacement {
         case ACTION -> right = Math.max(right, p.x + p.w);
         case LABEL -> right = Math.max(right, p.x + p.w + 1);
         case NOTE -> right = Math.max(right, p.x + p.dx + p.nw + 1);
-        case HEX, DIAMOND, SWITCH_JOIN, START, STOP, BAR_END -> right = Math.max(right, p.x + p.w);
+        case HEX, DIAMOND, SWITCH_JOIN, START, STOP, BAR_END, FRAME_V -> right = Math.max(right, p.x + p.w);
         default -> {
         }
       }
       if (p.kind == Kind.NOTE) {
         // a note reaches 1 further right and down than its box (ACT-12-notes/g: a note on the last stop)
         bottom = Math.max(bottom, p.y + p.dy + p.nh + 1);
-      } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD && p.kind != Kind.BAR && p.kind != Kind.SPLIT_LINE) {
+      } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD && p.kind != Kind.BAR && p.kind != Kind.SPLIT_LINE
+          && p.kind != Kind.FRAME_V && p.kind != Kind.FRAME && p.kind != Kind.TAB) {
         bottom = Math.max(bottom, p.y + p.h);
       }
-      if (p.solidX()) {
+      if (p.solidX() && p.kind != Kind.FRAME_H) {
         minX = Math.min(minX, p.x);
       }
     }
@@ -286,6 +308,7 @@ final class ActivityPlacement {
       case DIAMOND -> lay.emitDiamond(p.x + 12, p.y + 12);
       case SWITCH_JOIN -> lay.emitSwitchJoin(p.x + 12, p.y + 12);
       case LABEL -> lay.drawLabel(p.text, p.x, p.y + p.baseline);
+      case FRAME -> lay.emitPartitionFrame(p.part, p.fl.x, p.ft.y, p.fr.x + p.fr.w - p.fl.x, p.fb.y - p.ft.y);
       case BAR -> lay.emitBar(p.barFrom.x, p.barFrom.y, p.barTo.x + p.barTo.w - p.barFrom.x);
       case NOTE -> lay.drawNote(p.note, p.text, p.x + p.dx, p.y + p.dy, p.nw, p.nh, p.y + p.dy + p.nh / 2, p.left,
           !p.note.floating());
@@ -712,7 +735,8 @@ final class ActivityPlacement {
         k.measure();
         // after a closed child the next item is 10 below its last drawn item, whatever trail it carries (22.2)
         Blk prev = i == 0 ? null : kids.get(i - 1);
-        double gap = prev == null || k.nothing() ? 0 : prev.open ? GAP_OPEN : GAP_CLOSED - prev.trail;
+        double gap = prev == null || k.nothing() ? 0 : k instanceof PartBlk pb ? GAP_CLOSED + pb.drop
+            : prev.open ? GAP_OPEN : GAP_CLOSED - prev.trail;
         tops[i] = y + gap;
         y = tops[i] + k.h;
         el = Math.max(el, k.el);
@@ -773,6 +797,8 @@ final class ActivityPlacement {
         b = new ForkBlk(f);
       } else if (n instanceof Node.Repeat r) {
         b = new RepeatBlk(r);
+      } else if (n instanceof Node.Partition pt) {
+        b = new PartBlk(pt);
       } else {
         throw new Unsupported(n.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT));
       }
@@ -1603,6 +1629,90 @@ final class ActivityPlacement {
         lay.edgeLine(x, yf, mx(fr), yf, Node.EdgeStyle.PLAIN);
         lay.head(mx(fr), yf, -1, 0);
       });
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------- partition
+
+  /**
+   * A {@code partition} frame (22.6): the title band {@code LH(14) + 3} high, the content 17 below it (10 when the
+   * partition opens the diagram), the frame 10 beyond the content's true extents or half the title width + 10 each
+   * side, and 12 below the content.
+   */
+  private final class PartBlk extends Blk {
+    final Node.Partition p;
+    final Seq body;
+    boolean firstInDiagram;
+    /** The 0.453 a title-wide frame sits lower. */
+    double drop;
+    TextLayout title;
+    double tab;
+    double contentTop;
+    double left;
+    double right;
+
+    PartBlk(Node.Partition p) {
+      this.p = p;
+      if (!p.kind().equals("partition") || p.title() == null || p.title().isEmpty()) {
+        throw new Unsupported("group, package, rectangle, card or an untitled partition");
+      }
+      body = seq(p.body(), false);
+    }
+
+    @Override
+    void measure() {
+      body.measure();
+      title = lay.partitionTitle(p);
+      tab = title.height() + 3;
+      // the frame is the content's true extent + 10 each side; a wider title widens both sides by the same amount
+      // (22.6 for symmetric content; corpus fhir-registry-protocols-ig workflow: content wider on the right only)
+      double tl = body.trueL() + 10;
+      double tr = body.trueR() + 10;
+      double extra = Math.max(0, title.width() + 20 - tl - tr);
+      left = -(tl + extra / 2);
+      right = tr + extra / 2;
+      // a frame whose title is wider than its content sits 0.453 lower than the 10 below the previous element
+      // (observed on ACT-09-placement-partition p3, p4 "Two", q1 to q4 and ACT-09-partition-group b, j; not
+      // explained, decision 1383)
+      drop = extra > 1e-9 ? 0.453 : 0;
+      // an empty partition is its title band and 12 below it (ACT-09-partition-group/j); a partition is 10 below
+      // whatever precedes it, the tab included
+      Blk first = body.empty() ? null : body.kids.get(0);
+      contentTop = first == null ? tab
+          : tab + (first instanceof PartBlk pb ? GAP_CLOSED + pb.drop : firstInDiagram ? 10 : 17);
+      h = contentTop + body.h + 12;
+      entry = contentTop + body.entry;
+      exit = contentTop + body.exit;
+      open = body.open;
+      trail = 0;
+      el = -left;
+      er = right;
+    }
+
+    @Override
+    double trueL() {
+      return -left;
+    }
+
+    @Override
+    double trueR() {
+      return right;
+    }
+
+    @Override
+    void placeAt(double ax, double top) {
+      Prim frame = add(new Prim(Kind.FRAME, ax + left, top, right - left, h));
+      frame.part = p;
+      // like a fork bar, a side line is solid only over 2 px at the frame's edge (ACT-09-partition-group/h: 12 right of
+      // the else action, not 10)
+      frame.fl = add(new Prim(Kind.FRAME_V, ax + left, top, 2, h));
+      frame.fr = add(new Prim(Kind.FRAME_V, ax + right - 2, top, 2, h));
+      frame.ft = add(new Prim(Kind.FRAME_H, ax + left, top, right - left, 0));
+      frame.fb = add(new Prim(Kind.FRAME_H, ax + left, top + h, right - left, 0));
+      // the title is solid in x to the end of its text (left + 3 + textW), so with the 2 px side piece a title-wide
+      // frame loses 5 on its right when nothing covers it (22.6: q1 to q3 are textW + 15 wide)
+      add(new Prim(Kind.TAB, ax + left, top, title.width() + 3, tab));
+      body.place(ax, top + contentTop);
     }
   }
 }

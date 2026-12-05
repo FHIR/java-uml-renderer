@@ -105,6 +105,8 @@ class ActivityPlacementTest {
     assertNull(gap("start\nrepeat\nrepeat while\nstop"));
     // spec 22.8: the deprecation banner of a colour prefix is page furniture, not a row of the model
     assertNull(gap("start\n#pink:A;\nstop"));
+    // spec 22.6: titled partitions, empty or nested
+    assertNull(gap("start\npartition P {\n:A;\n}\npartition Q {\n}\nstop"));
   }
 
   @Test
@@ -117,7 +119,7 @@ class ActivityPlacementTest {
     assertEquals("end merge or a labelled end fork", gap("start\nfork\n:A;\nfork again\n:B;\nend merge\nstop"));
     assertEquals("fork in a fork lane",
         gap("start\nfork\nfork\n:A;\nfork again\n:B;\nend fork\nfork again\n:C;\nend fork\nstop"));
-    assertEquals("partition", gap("start\npartition P {\n:A;\n}\nstop"));
+    assertEquals("group, package, rectangle, card or an untitled partition", gap("start\ngroup G {\n:A;\n}\nstop"));
     assertEquals("lane", gap("|L1|\nstart\n:A;\n|L2|\nstop"));
     assertEquals("labelled or hidden arrow", gap("start\n-> go;\n:A;"));
     assertEquals("multi-line condition", gap("start\nswitch (C\\nD?)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));

@@ -3051,6 +3051,34 @@ final class ActivityLayout {
     bound(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   }
 
+  /** The title of a partition laid out in the partition font (spec activity 22.6). */
+  TextLayout partitionTitle(Node.Partition p) {
+    return block(p.title(), partLook.font(), Align.LEFT);
+  }
+
+  /**
+   * A tabbed partition frame for the placement pass (spec activity 22.6): the rectangle, the tab drawn to
+   * {@code left + textW + 10} with its folded corner, and the title at {@code (left + 3, top + 1)}.
+   */
+  void emitPartitionFrame(Node.Partition p, double left, double top, double w, double h) {
+    TextLayout tl = partitionTitle(p);
+    Paint fill = partFill;
+    if (p.color() != null) {
+      Paint c = ActStyle.fromSource(p.color().split(";")[0]);
+      if (c != null) {
+        fill = c;
+      }
+    }
+    Stroke stroke = Stroke.of(partLine, 1.5);
+    shapes.add(Rect.of(left, top, w, h, fill, stroke));
+    double tab = tl.height() + 3;
+    double tr = left + tl.width() + 10;
+    shapes.add(new PathShape(new PathData().moveTo(tr, top).lineTo(tr, top + tab - 10).lineTo(tr - 10, top + tab)
+        .lineTo(left, top + tab), Paint.NONE, stroke));
+    shapes.addAll(TextDrawing.draw(tl, left + 3, top + 1, partLook.fill(), m));
+    bound(left, top, left + w, top + h);
+  }
+
   /** A fork bar: a rounded 6 px bar from {@code x} to {@code x + w} (the placement pass, spec activity 22.3). */
   void emitBar(double x, double y, double w) {
     shapes.add(Rect.rounded(x, y, w, 6, 2.5, 2.5, barPaint, Stroke.of(barPaint, 1)));
