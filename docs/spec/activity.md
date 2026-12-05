@@ -39,7 +39,7 @@ Related: [defaults.md](defaults.md) (palette, fonts, text widths), [oracle-svg-s
 ### 1.1 What makes the diagram an activity diagram
 
 A block holding `start`, `stop`, `end`, `:text;`, `if (..) then`, `while`, `repeat`, `fork`, `split`, `switch`, swimlane `|x|`, `partition`
-and similar statements is an activity diagram (corpus: `@startuml`). A diagram of only `:A;` lines is an activity diagram (ACT-01/a).
+and similar statements is an activity diagram (corpus: `@startuml`). A diagram of only `:A;` lines is an activity diagram (ACT-01/a), and so is one of bullet lines `* a` / `** b` (section 21).
 `#pink;line:red:A;` is read as a sequence/other statement and fails with `Syntax Error?` (ACT-01/r, s).
 
 ### 1.2 Errors the oracle reports
@@ -123,6 +123,8 @@ taller; not fitted). `skinparam conditionStyle diamond` gives a 24 x 24 diamond 
 
 ### 4.2 Two branches (`then` and `else`, both non empty) - fitted on ACT-03/a, f, g, i, k, l, o, t
 
+The placement model of section 20 supersedes the distances below; they are what it produces for flat branches.
+
 - Branch lanes are the two columns of the content of each branch. Their lane centres are `c1` and `c2`. The condition hexagon and the join diamond are
   centred on `(c1 + c2) / 2`. The edge into the hexagon is the normal 20 long one from the previous element.
 - `c2 - c1 = max(hexagonWidth + 20, w1/2 + w2/2 + 20)` where `w1`, `w2` are the lane widths (widest element in each branch, e.g. 50.68 and 205.953 in ACT-03/f:
@@ -146,6 +148,8 @@ taller; not fitted). `skinparam conditionStyle diamond` gives a 24 x 24 diamond 
 - Fits (exact): ACT-03/a canvas 141 x 215; ACT-03/f 312 x 269; ACT-03/g 145 x 323; ACT-03/i 279 x 215.
 
 ### 4.3 `if` without `else` (ACT-03/b, q) and with `elseif` (ACT-03/c, o)
+
+Superseded by 20.5 and 20.7. The numbers below are observations the model reproduces.
 
 - `if (Cond?) then (yes) :A; endif` (ACT-03/b): the `then` branch runs **straight down** from the hexagon's bottom centre; its label `yes` is at (x + 4, line start + 10.635) to the
   right of that edge; the first branch element is 24.478 below the hexagon (103.478 vs hexagon bottom 79). The `else` path is a line from the right tip `+12` right, down to
@@ -437,14 +441,22 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 | `activity/ACT-14-label-goto` | a-g | ACT-14 |
 | `activity/ACT-15-style-skinparam` | a-x | ACT-15 |
 | `activity/ACT-16-title-links-creole` | a-p | ACT-16 |
+| `activity/ACT-01-bullet-actions` | 13 named images (section 21) | ACT-01 |
+| `activity/ACT-03-placement-ifelse` | 15 named images (20.4, 20.9, 20.11 A) | ACT-03 |
+| `activity/ACT-03-placement-nested` | 20 named images (20.4, 20.5) | ACT-03 |
+| `activity/ACT-03-placement-vertical` | 21 named images (20.3, 20.6) | ACT-03 |
+| `activity/ACT-03-placement-beside` | 13 named images (20.5) | ACT-03 |
+| `activity/ACT-03-placement-elseif` | 14 named images (20.7, 20.11 C) | ACT-03 |
+| `activity/ACT-12-placement-notes` | 5 named images (20.8) | ACT-12 |
 
 ## 18. Not measured or not understood
 
-- The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d: the outer lane distance is 98.046, 12.4 more than the formula gives, unexplained) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
-- Vertical branch geometry for `if` without `else`: the first branch element is 24.478 (label `yes`) or 32.955 (when elseif exists) below the hexagon and the formulas are only fitted on those probes.
+- Section 20 (decision 1372) now covers the canvas width (except a diagram of one action alone, still 1 px narrower than 20.10 gives), nested `if`, `if` without `else`, empty branches and `elseif` chains; the rest of this item is kept for history.
+  The width rule of the canvas (`W`); one action alone is 1 px narrower than the same diagram with an edge. Exact positions of nested `if` (ACT-03/d: the outer lane distance is 98.046, 12.4 more than the formula gives, unexplained) and of `if` with an empty `then` (ACT-03/j); how branch widths propagate through three or more nesting levels. These matter: 25 corpus files use `if`/`else`; the ACT-03 numbers are fitted for the plain two-branch case only.
+- (Covered by 20.5 and 20.7.) Vertical branch geometry for `if` without `else`: the first branch element is 24.478 (label `yes`) or 32.955 (when elseif exists) below the hexagon and the formulas are only fitted on those probes.
 - `while`: the position of the element after the loop (exit lane) is read from three probes; `repeat while` without a condition; the exit label `not (no)`.
 - `switch` (section 5): why the lead and the label baseline change with the case count and label height; four or more cases.
-- Two-lane (28) versus three-lane (10) spacing in `fork` and `split`.
+- Two-lane (28) versus three-lane (10) spacing in `fork` and `split` (still open, 20.14).
 - Swimlane content centring (+0.2 to +0.6) and the right padding of a lane (4.0 to 5.5); swimlane plus `partition`, plus notes (ACT-08/f is fitted, section 9).
 - Swimlane plus `fork` is fitted on one probe only (ACT-08/o, decision 0362): the fork bar holds the branches that
   start in the fork's lane, the join bar is drawn in the lane current at `end fork` and holds the branches that end
@@ -484,6 +496,9 @@ Measured on the probes cited; every number is exact to 0.001 on them.
 Probe cases: `THM-03-activity-plain-margins` (`pl-a` to `pl-e`), `ACT-03-elseif-lane-grid` (`grid-xxxx`, 54 of the 81 combinations
 measured), `ACT-03-elseif-lane-distance` (`chain-a` to `chain-h`, `three-y1` to `three-y13`), `ACT-03-nested-if-lanes`
 (`if-then-nNN`, `if-else-a` to `if-else-j`). All numbers exact to 0.05 unless a tolerance is stated.
+
+**Superseded by section 20 (decision 1372)** for the lane distances, the exceptions, the pass-one else axis and the nested pull/clamp: the
+placement model reproduces all of these probes (20.12). The plain-theme margins stay valid and are part of 20.10.
 
 ### Plain theme: smaller page margin
 
@@ -568,6 +583,9 @@ A 118.27 (86.2 wide), B 196.39, hexagon 157.33, start 93.74. Not fitted; a strai
 
 ## 19. Round 11: what the activity probes showed and what stays open (decision 1351)
 
+**Superseded by section 20 (decision 1372)** for 19.1, 19.2 and 19.4: the placement model reproduces `ACT-03-elseif-three-else` and
+`ACT-03-nested-if-else-rows`, and the +15 row gap is a nominal 35 kept open by the other branch. 19.3 and 19.5 stay open (20.14).
+
 Spec session on the oracle. Activity stands at 25 of 42 (T2, rule-based family). The aim was to turn the open causes of 16d and decision 1344 into rules. **No new rule is pinned in this
 round**; four causes now have probe data that bounds them, and none of the 17 failing files is expected to move on the data below. The numbers are stored (`official/`) so the next
 attempt can start from them. Honest reading (D15): the four causes behave like a global placement (a lane position depends on widths that are not neighbours), not like a local gap rule.
@@ -645,3 +663,311 @@ than ours (`D?` 228.4 against 213.4) when **both** branches hold a nested `if` a
 19.5 lane shift and no vertical gap, `v-c` and `v-d` (a nested `if` in the else branch only) have an 11.5 lane shift and our existing +15 matches. So the +15 depends on both branches
 holding an `if` and on the action count, and the lane shift on the then branch's inner extent: two parameters that the probes do not separate. `ACT-03-elseif-three-else` (12 of 18
 images pass), `ACT-04-switch-in-if-gap` (2 of 9) and `ACT-08-split-lanes-in-branches` (0 of 5) stay as 19.1, 19.3 and 19.5 describe them. No corpus activity file moves (25 of 42).
+
+## 20. Placement model (decision 1372)
+
+Spec session of 2026-12-04 on the pinned oracle. This section replaces the local gap rules of 4.2, 4.3, 16a (decisions), 16d and 19 for
+every construct it covers. Where an older statement disagrees, this section wins; the older numbers stay as observations because they are
+what the model produces on those probes. Probe cases: `ACT-03-placement-ifelse`, `-nested`, `-vertical`, `-beside`, `-elseif`,
+`ACT-12-placement-notes` (index in section 17). The model also reproduces the stored probes of earlier rounds that were recorded as not
+derivable (20.12).
+
+### 20.1 The idea and the order of evaluation
+
+The new-syntax activity layout does not use the graph engine: dot and smetana give the same output. Every position follows from four steps,
+always in this order:
+
+1. **Nominal layout.** A recursive box model. Each block (an element, a sequence, a decision, a switch) is laid out in local coordinates
+   with its axis at x = 0 and its top at y = 0. It reports its height `h`, whether it is *open* (the flow continues below it) or *closed*,
+   and two padded extents `EL` (left of the axis) and `ER` (right of the axis). A parent places its children using only their `h`, `EL`, `ER` and open flag.
+   Nominal vertical gaps are larger than the drawn ones (35, not 20), and nominal lane distances can be larger than the drawn ones.
+2. **Global horizontal compression.** All *solid* items of the whole diagram (20.9) are projected onto the x axis. Wherever the projection has
+   a gap wider than **10**, the gap shrinks to 10, and every item that starts at or right of the gap moves left by the excess.
+3. **Global vertical compression.** The same on the y axis with **20**: every gap wider than 20 in the y projection of all solid items
+   shrinks to 20, and everything below it moves up by the excess.
+4. **Translation and canvas.** The result is moved so that the leftmost item sits on the left margin and the first item on the top margin (20.10);
+   the canvas follows from the extents.
+
+Compression is what made the old local rules look irregular. For example, an element is 20 below the previous one only when nothing in another branch
+overlaps that gap in y. Inside a branch whose sibling branch has an element spanning the gap, the drawn gap stays at the nominal 35 (20.11, example B).
+Likewise a lane is drawn closer than its nominal distance whenever the x gap between the columns is empty over the whole height of the diagram.
+Because compression works on the whole diagram, a long action far above a decision can stop the decision's lanes from being drawn in (20.11, example A).
+
+Notation: `textW(s)` is the measured width of `s` (defaults.md; condition text and branch labels at 11 px, action text at 12 px, note text at 13 px).
+`hexHalf` is half the drawn hexagon width.
+
+### 20.2 Elements
+
+| element | drawn box (local, axis 0, top 0) | h | EL = ER | open |
+|-|-|-|-|-|
+| action | `w = max line textW + 20`, `x = -w/2`; text at `x + 10`, first baseline `21.602`, further lines `+ 14.133` | `14.133 lines + 20` | `max(w/2, 15)` | yes |
+| `start` | circle r 10 | 20 | 15 | yes |
+| `stop` | rings r 11 | 22 | 15 | no |
+| `end` | crossed circle r 10 | 20 | 15 | no |
+| `detach`, `kill` | nothing | 0 | 0 | no |
+| hexagon | `w = max(textW(cond) + 24, 48)`; empty condition: `w = 24`, spaced as 30 in an elseif chain; text centred (`x = -textW/2`), baseline `16.157` | 24 | (part of its decision) | - |
+| join diamond | 24 x 24 centred on the axis | 24 | - | - |
+
+A branch label is a solid item 11 px high in the projections. Horizontally it spans its text (`[x, x + textW]`). Vertically it spans `[baseline - 9.68, baseline + 1.5]`.
+
+### 20.3 Sequence
+
+Children are stacked on the common axis. The gap after a child is **35** if the child is open and **10** if it is closed. A sequence's `EL` and `ER`
+are the maxima over its children, its height is the sum, it is open when its last child is open, and it is empty when it has no child. These are nominal values: 35 becomes the familiar 20 after
+vertical compression whenever nothing else spans the gap.
+
+### 20.4 `if` / `else` with two normal branches
+
+Let `T` and `E` be the laid-out branch sequences, `hw` the hexagon width and `hh = hw/2`. The rule applies when neither branch is empty and neither branch is
+*only* closers (20.5).
+
+```
+D       = max(hw + 20, ER(T) + 20 + EL(E))       lane distance
+c1, c2  = -D/2, +D/2                             branch axes; hexagon centred on 0, top 0
+T, E    top at 34  (hexagon bottom + 10)
+labels  then label right-aligned at the left tip (x = -hh - textW), else label at the right tip (x = hh); both baselines 9.68
+join    both branches open:  diamond top = max(bottom T, bottom E) + 6; h = diamond bottom; open
+        exactly one closed:  no diamond; h = max(bottom T, bottom E) + 6; open
+        both closed:         no diamond; h = max(bottom T, bottom E); closed
+EL      = max(D/2 + EL(T) + 10, hh + textW(then label))
+ER      = max(D/2 + ER(E) + 10, hh + textW(else label))
+```
+
+The "+ 10" in `EL`/`ER` is the only padding an `if` adds around its branches. A nested `if` therefore pushes its neighbour lane exactly `10` further
+than its own widest element. In `ACT-03-placement-nested`, `else-if-a12` and `then-if-b16` show the inner label term taking over from the
+branch term.
+
+### 20.5 One branch straight down: `if` without `else`, an empty branch, a branch that only ends
+
+**Straight down.** Applies when the `else` is missing or empty (the then branch goes down), when the `then` is empty (the else branch goes down
+and the then label moves to the right tip, as in 16a), and when one branch consists only of closers (`stop`, `end`, `detach`, `kill`). In that
+last case the other branch goes down.
+
+- The down branch starts at y = `24 + 24` (no label) or `24 + 24.478` (with a label); its label is at `x = 4`, baseline `24 + 10.635`. Free gaps then compress
+  (24 to 20); the drawn 24.478 of ACT-03/b is the case where the label blocks it.
+- The decision hexagon of a straight-down `if` reserves **9** left of its left tip for the page margin (only matters when it is the leftmost item,
+  20.10).
+
+**Without a beside branch** (missing or empty else):
+
+```
+else line  x = max(hh + 12, rightmost drawn x in the down branch + 10)       (not solid)
+diamond    top = bottom of down branch + 24 (nominal), when the down branch is open; h = diamond bottom
+           down branch closed: h = bottom + 20 (not measured)
+EL         = max(hh, EL(down) + 10)
+ER         = max(hh + 12, ER(down) + 22, 4 + textW(down label))
+```
+
+**Closed branch drawn beside** (a branch that is only `stop`/`end`/`detach`/`kill`):
+
+```
+gap        = max(22, textW(beside label) + 11)
+ring       stop: circle r 11 with left x = hh + gap, top 1;  end: r 10, top 2 (vertically centred on the hexagon)
+arrowhead  10 long, ending at the ring (solid)
+label      the beside branch's label at the tip (x = hh), baseline 9.68
+h          = bottom of down branch + (4 when this if is the last element of an enclosing branch, else the same 24 / 24.478 as the top offset)
+EL         = max(hh, EL(down) + 10)
+ER         = max(hh + gap + 34, ER(down) + gap + 44)
+open       = down branch open
+```
+
+At top level the gap compresses from 22 to 20 (the ring is then 20 from the tip). `ACT-03-placement-beside` covers labels from 1 to 10
+characters (`label-*`), condition widths (`ext-*`), two in a row (`two-in-a-row`) and a beside `if` as the last element of a branch (`in-branch`, `nested-last`).
+A branch that ends in `detach` **after** other elements is also drawn beside the decision, vertically centred on it (16a; corpus `davinci`). Its
+horizontal offset is not covered here (20.14).
+
+### 20.6 Vertical compression and blocking (worked through in `ACT-03-placement-vertical`)
+
+The 35 / 10 nominal gaps and the 24 / 24.478 decision offsets combine with step 3. Element pairs drawn 20 apart are pairs whose nominal 35 gap
+had nothing else in it. Pairs drawn further apart (35, or anything between) have a gap that is partly covered by a sibling branch's element. Examples from the case:
+
+- `rows-3` (then: a three-line action and `A2`; else: `B`, `B2`, `B3`): `A2` is 35 below the three-line action, because `B2` covers that gap in y;
+  `B2` and `B3` are 35 apart because `A2` covers theirs. No y gap exceeds 20, so nothing moves.
+- `blocked-seq`, `blocked-beside`, `blocked-noelse`, `blocked-ifelse`, `blocked-one-closed`: a tall action in the other branch keeps every
+  nominal gap of the observed branch visible (35 after an element, 24 / 24.478 below a straight-down hexagon, the one-closed `+ 6`), which is how
+  the nominal values above were measured.
+- `one-closed`, `both-closed`: after a decision with one closed branch the next element is drawn 20 below the lower branch end (nominal 6 + 35,
+  compressed); with both closed the decision is closed and the next element follows 10 below.
+
+### 20.7 `elseif` chains
+
+For each condition branch `i` (hexagon width `hw_i`, branch sequence `B_i`, label `l_i`):
+
+```
+sh_i    = max(hw_i, 30) / 2
+colL_i  = max(sh_i, EL(B_i))
+colR_i  = max(sh_i, ER(B_i), textW(l_i))
+x_1     = 0;  x_(i+1) = x_i + colR_i + 20 + colL_(i+1)       hexagons side by side, each on its column axis
+then top  = 24 + 20 (unlabelled) or 24 + 32.955 (labelled), measured from the hexagon top
+labels  at x_i + 4, baseline 24 + 10.635
+else    column axis xe = x_last + colR_last + 20 + EL(Else); right = xe + ER(Else); else label at the last right tip, baseline 9.68
+        else top = 24 + 23 (no then label in the chain) or 24 + 29.477 (any then label), minus (first element height - 34.133) / 2
+no else a virtual column: xe = x_last + colR_last + 35, right = xe + 15
+axis    = (x_1 - colL_1 + right) / 2          all hexagons are shifted so that this is 0
+join    a horizontal line at max(branch bottoms) + 20, from x_1 to xe (solid in y only); h = that line
+EL, ER  = axis distances to the row's left and right edges + 10 (assumed; no probe isolates it)
+```
+
+The arrowheads between neighbouring hexagons are solid, which keeps their 20 gaps from compressing. The first hexagon reserves the same 9 page margin
+as a straight-down decision. Example C (20.11) works one chain through. This reproduces all 54 measured cases of `ACT-03-elseif-lane-grid`, the 20 of
+`ACT-03-elseif-lane-distance` and the 18 of `ACT-03-elseif-three-else`. The "+10 on lane 3" and the "pass-one else axis" of 16d and 19.1 come from
+`colR` taking the then label and from the virtual else column.
+
+### 20.8 `switch` and notes inside the model
+
+**switch** (geometry of section 5, placed in the model):
+
+```
+case lanes   packed: line_1 = 0; line_(i+1) = line_i + max(ER(B_i), textW(label_i)) + 20 + EL(B_(i+1))
+axis         middle of [line_1 - EL(B_1), line_n + max(ER(B_n), textW(label_n))]; hexagon centred on it
+             with 2 or more cases, the first and last lanes are at least hh + 15 from the axis
+lane top     24 + lead + 12.955 (label lines of that case), lead = max(30 (2 cases) | 22.955 (3 or more), 8.865 + 12.955 x max label lines)
+label        at the lane axis; baseline 24 + 21.455 (24 + 16.112 with 3 or more cases whose labels are all one line) + 12.955 per further line
+diamond      top = max lane bottom + 10 (2 cases) or 20 (3 or more)
+EL, ER       = the outer lane extents, no extra padding
+```
+
+Compression then draws the outer lanes in toward the hexagon tips, which is the "10 from the tip" of section 5.
+
+**Notes.** A note keeps the geometry of section 11 relative to its element. In the model a right note adds `20 + noteW` to its element's `ER`,
+where `noteW = textW at 13 px + 21`; a left note adds the same to `EL`. Notes are solid in both projections. These two rules were hand-checked on
+`ACT-12-placement-notes` `then-right-blocked` and `then-right-free`. The prototype of 20.12 does not place notes, so the case is stored but not
+verified end to end (20.14).
+
+### 20.9 The solid set
+
+Solid in **both** projections: action boxes, start/stop/end circles, hexagons, join diamonds, branch labels, notes, the arrowheads between
+elseif hexagons and the arrowhead before a beside ring. Solid in **y only**: the join line of an elseif chain. **Not solid**: edges, the else line of a
+straight-down `if`, and text, which moves with its box. An item moves when its own start coordinate (left x, or top y) is at or after the gap. A label's
+vertical start is its `baseline - 9.68`.
+
+### 20.10 Translation, margins and canvas
+
+- Left: `x0` makes the smallest *effective left* equal to **16**. The effective left is the box left for actions and diamonds,
+  `x + 1` for labels and circles (they reach 15), and `left tip - 9` for a straight-down or first-elseif hexagon (hexagon at x = 25 when it is leftmost).
+- Top: the first item's top is 15 for a circle and 16 for anything else. A title or other page furniture above the flow follows section 16; it
+  shifts the whole block and is already right in our output.
+- Canvas: `W = floor(R + 20)` where `R` is the maximum over action boxes of `max(x + w, centre + 15)`, hexagons and diamonds `x + w`, labels `x + w + 1`,
+  circles `x + w`, and the else line of a straight-down `if` `x + 15`. `H = floor(B + 19) + 1` where `B` is the lowest bottom of boxes, hexagons, diamonds,
+  circles and the elseif join line.
+- `!theme plain`: margins 11 and 10 instead of 16 and 15, canvas 5 smaller in both directions, action line height 14.584 and first baseline 22.064,
+  hexagon baseline 16.375, label baseline 9.69 (16d).
+
+### 20.11 Worked examples
+
+**A. `ACT-03-placement-ifelse/then-24`** (`start`, `if (C?) then (yes)`, then: a 24-letter action, else (no): `:B;`, `stop`).
+
+- Nominal: `hw = 48` (`C?` is 12.251, so the 48 minimum applies), `ER(T) = 218.703/2 = 109.352`, `EL(E) = max(26.902/2, 15) = 15`.
+  So `D = max(68, 109.352 + 20 + 15) = 144.352`, `c1 = -72.176` and `c2 = 72.176`. The then box spans -181.527 to 37.176 and the else box 58.725 to 85.627.
+  Label `yes` spans -41.483 to -24 and `no` spans 24 to 37.583. The hexagon is at y 55 (35 below the start circle), the branches at 89, the diamond at 129.133 and the stop ring at 188.133.
+- x compression: the projection has one gap wider than 10, from the end of `no` (37.583) to the else box (58.725). It is 21.142 wide, so everything from 58.725 on
+  moves 11.142 left.
+- y compression: start circle bottom 20 to label top 55 (64.68 - 9.68): 35, so 15 is cut. Diamond bottom 153.133 to the ring at 188.133: 35, so 15 is cut.
+- Translation: then box left -181.527 goes to 16, so `x0 = 197.527`. Drawn values: `B` box at 58.725 - 11.142 + 197.527 = 245.110 (text 255.110, oracle 255.111),
+  hexagon at 173.527 (oracle polygon 173.527, 55), ring centre y 184.133.
+- Canvas: `R = B centre + 15 = 273.561`, so `W = 293`. `B = 195.133`, so `H = 215`. The oracle canvas is 293 x 215.
+
+**B. `ACT-03-placement-vertical/rows-3`** (see 20.6): every gap in the y projection is 6 to 7, so nothing is cut. The drawn gap between
+the three-line action and `A2` is the nominal 35, and the canvas is 139 x 353 as in the oracle.
+
+**C. `ACT-03-placement-elseif/label-1`** (an 800 px action above `if (C1?) then (yyyyyyyyyy) :A; elseif (C2?) then :B; else :E;`):
+
+- `sh = 24` for both hexagons. Column 1: `colL = 24`, `colR = max(24, 15, 57.471) = 57.471`. Column 2: `colL = colR = 24`.
+  So `x_2 = 57.471 + 20 + 24 = 101.471`, `xe = 101.471 + 24 + 20 + 15 = 160.471`, `right = 175.471`, and the axis is `(-24 + 175.471)/2 = 75.736`.
+- Tops: `A` 24 + 32.955 below the hexagon top (labelled), `B` 24 + 20, `E` 24 + 29.477 (the chain has a label).
+- The wide action above covers the whole row in x, so no x gap opens. Drawn: hexagons at 326.624 and 428.095, `A` text 346.485, `B` 448.644, `E` 507.843
+  (oracle 346.484, 448.644, 507.843). Canvas 856 x 282 in both.
+
+### 20.12 Verification
+
+A scratch prototype implemented 20.1 to 20.10 for actions, start, stop, end, detach, `if`/`elseif`/`else` and `switch`, reading text widths from the
+stored SVG so that only placement was tested. It compared every text position against the oracle with the T2 tolerance (2 px) and found:
+
+| probe case | modelled | exact | not exact |
+|-|-|-|-|
+| `ACT-03-placement-ifelse`, `-nested`, `-vertical`, `-beside`, `-elseif` | 83 | 83 | - |
+| `ACT-03-elseif-lane-grid` (16d) | 54 | 54 | - |
+| `ACT-03-elseif-lane-distance` (16d) | 20 | 20 | - |
+| `ACT-03-elseif-three-else` (19.1) | 18 | 18 | - |
+| `ACT-03-nested-if-lanes` (16d) | 19 | 19 | - |
+| `ACT-03-nested-if-else-rows` (19.2) | 17 | 17 | - |
+| `ACT-03-if` | 20 | 18 | `h` (`is (yes) then` not parsed by the prototype), `m` (two-line condition) |
+| `ACT-04-switch` | 9 | 7 | `e`, `j` (a single case) |
+| `ACT-04-switch-in-if-gap` (19.3) | 9 | 0 | all; see 20.14 |
+| `ACT-12-placement-notes` | 5 | 1 | notes are not in the prototype |
+
+Of the 2 006 compared texts in the `ACT-03` rows above, 1 714 are within 0.01 of the oracle, 62 within 0.5, and 230 more than 0.5 off (all under 2).
+Every deviation over 0.5 that was inspected (in `-vertical`, `-elseif-lane-grid`, `-nested-if-lanes`, `-nested-if-else-rows`) traces back to one-character texts. The oracle writes no `textLength` for them, so the prototype estimated
+their widths. An implementation with real font metrics should not see these. In `ACT-04-switch` (`c`: three cases, one with an empty label) a residual of up to
+1.9 is in the model itself (20.14). The label top `baseline - 9.68` replaced an earlier `- 10`, which was 0.32 off in `ACT-03-placement-ifelse/then-24`.
+
+### 20.13 The 17 failing rule-based corpus files
+
+Activity stands at 25 of 42 at T2. For each failing file: the rules it needs, and whether the model predicts it. "Predicted" means the prototype reproduced every text
+within 2 px and the canvas within 2 %. Six files are predicted and two more were checked by hand. The other nine need constructs outside the model.
+
+| # | file | needs | verdict |
+|-|-|-|-|
+| 1 | `HL7/cgm flow` | partitions, `split`, 10 notes, `scale 500 width` | not predicted (partitions, split, notes) |
+| 2 | `davinci-epdx member-match-consent-decision-flow` | note left of `start`, `label`, a branch ending in `detach` after an action (beside), a switch in the else branch, missing `endif`, `#color:` prefix | not predicted, hand-checked: the closed then branch (action + `stop`) is exact at x 26. With the note on `start` dropped from the input, the oracle's hexagons are 10 right of the model, which is the note's extent. With `label` removed, the inner `if` is 35 lower in the oracle than in the model, so `label` costs one uncompressed 35 row. The detached action sits 222 right of its decision tip (20.14). |
+| 3 | `davinci-epdx pdex/single-member-match-consent-decision-flow` | as 2 | not predicted, hand-checked as 2 (hexagon offset 13.8) |
+| 4 | `fhir-patient-correction workflow-basic` | fork, repeat, while, switch, detach, `Padding` block | not predicted |
+| 5 | `fhir-subscription-backport-ig workflow-overview` | swimlanes inside `split`, kill, hidden arrows, `Padding` | not predicted |
+| 6 | `fhir-us-ndh Condition-flow-Patient` | nested `if`/`else`, one-closed branches, beside `stop` | **predicted** (30 of 30 texts exact; canvas H 742 against 738, within 2 %) |
+| 7 | `ELGA UC_eMed_01_01_plancheck` | Arial 14 px, two-line hexagons, an empty then branch, a right note, title | not predicted (multi-line hexagon, 14 px metrics, notes) |
+| 8 | `testMermaid flowchart-debugging` | `!theme plain`, nested `if` in an else, `end` | **predicted** (26 of 26; canvas 629 x 743 exact with the plain rule; one x cut of 30) |
+| 9 | `interop-ig-portabilite sf-activity` | swimlanes | not predicted |
+| 10 | `gravitate-health 3-way-focusing` | `elseif` chain with two `elseif` | **predicted** (12 of 12; canvas 923 x 243 exact) |
+| 11 | `smart-trust dsa_breach` | title, `elseif ()` with an empty condition, `stop` | **predicted** (18 of 18; canvas 596 x 610 exact) |
+| 12 | `kerndatensatzmodul-proms MII-PRO-Terminologie-Entscheidungsbaum` | `!theme plain`, 15 notes with Creole lists, two-line conditions and labels, font size 10, title, `scale` | not predicted |
+| 13 | `nw-gmsa routing-mdm-t02` | title, nested `if`, a switch with a two-line case label in a then branch | **predicted** (19 of 19; canvas 704 x 625 exact) |
+| 14 | `nw-gmsa routing-oru-r01` | as 13, three cases | **predicted** (19 of 19; one action 1.9 off, canvas 870 x 513 exact) |
+| 15-17 | `tewhatuora fhir-sdhr` (three files) | fork, repeat, while, detach, `#Color:` prefix, title, `defaultFontSize 16`, `scale` | not predicted |
+
+If the model is implemented as written, activity should reach **31 of 42**. The 95 % target needs 40 of 42, so at least nine of the eleven remaining files would
+also have to pass. Those need notes, fork/split, repeat/while, swimlanes, partitions, multi-line conditions and non-12 px metrics inside the model.
+
+### 20.14 Not explained
+
+| construct | what is missing | files |
+|-|-|-|
+| notes in the model | only the extent and solidity rules are stated; the prototype differs on 4 of 5 `ACT-12-placement-notes` images; a tall note's row effect (11) is not combined with compression | 1, 2, 3, 7, 12, 4, 5 |
+| fork / split | lane distances 28 (two small lanes) and 10 (three lanes, or a wide lane) do not follow from 20.4 or compression | 1, 4, 5, 15-17 |
+| repeat / while | the 16a rules are observed (drawn) values; their nominal values under compression are not established | 4, 15-17 |
+| swimlanes, partitions | not expressed in the model | 1, 5, 9 |
+| multi-line conditions and labels; 10, 14 and 16 px fonts | hexagon height and baselines, label lead | 7, 12, 15-17 |
+| a branch ending in `detach` after actions, drawn beside | horizontal offset (222 from the tip in `davinci`, kept open by the switch below) | 2, 3 |
+| `label` | appears to take one nominal 35 row (one file) | 2, 3 |
+| switch in a branch with short labels | `ACT-04-switch-in-if-gap`: lanes at `hh + 20` from the switch axis, not `hh + 15`; a vertically blocked switch (`stswitch` probe) has case tops at hexagon bottom + 47.91 and its diamond 110 below the lanes | - (19.3) |
+| switch with one case | the case lane goes to the right (`ACT-04-switch/e`, `j`) | - |
+| a wide action above a switch | 1.9 left of the switch axis | 14 (within tolerance) |
+| switch label baseline | 1 lower for a one-line label when another label has two lines | 14 (within tolerance) |
+| canvas height after closed branches | 4 more than the oracle | 6 (within 2 %) |
+| elseif chain as a child | `EL`/`ER` padding `+10` assumed | - |
+| straight-down branch that is closed | height `+ 20` assumed | - |
+| `#Color:` prefix row | +15 before such an action (16d) | 15-17 |
+| canvas of a single action | 1 px narrower than 20.10 (ACT-01/a 64 against 65) | - |
+
+### 20.15 What this supersedes
+
+- 4.2: `c2 - c1 = max(hw + 20, w1/2 + w2/2 + 20)` is 20.4 for two flat branches; the "20 apart" rows of section 2 are the compressed 35.
+- 4.3, 18 (nested `if`, `if` without `else` offsets), 16a "Decisions" (5 + 15 below a one-closed decision is the nominal `+ 6` then 35, compressed to 20 in all; the 25.747
+  offset of a detached branch with actions is **not** explained, 20.14), 16d (the lane distance formula and its exceptions, the "pass-one else axis", the `if-then-nNN` pull and clamp),
+  19.1, 19.2 and 19.4 (the +15 row gap is a nominal 35 kept open by the other branch). All of these numbers are what the model produces on those probes.
+- Not superseded: 19.3 (switch in a branch) and 19.5 (swimlanes in split).
+
+## 21. Bullet actions (decision 1372)
+
+Case `ACT-01-bullet-actions` (13 images, all rendered by the oracle).
+
+- In an activity `@startuml` block a line whose first non-blank character is `*` is an **action**. Its text is the line with leading blanks and the **first** `*` removed, then leading
+  blanks removed: `* a` is the action `a`, `*a` is the same, and an indented `  ** b` is the same as `** b`.
+- The remaining text is Creole (creole-tables.md, lists): `** b` is an action holding a level 1 bullet item `b`, `*** c` a level 2 item `c`.
+  In the box, a level 1 item draws `ellipse` r 2.5 `fill #000` centred at (box x + 15.5, box top + 16.633), with text at box x + 22. The box is `textW + 32` wide:
+  `b` is 39.553, against 26.627 for `a`. A level 2 item draws `rect` 3.5 x 3.5 `fill #000` at (box x + 19, box top + 14.132), with text at box x + 26 and a box `textW + 36` wide.
+  Height, baseline and rounding are those of any one-line action.
+- Bullet actions are ordinary actions in the flow: 20 apart, centred on the lane, mixed freely with `:x;`, `start`, `stop` and `title`
+  (`start-stop`, `after-action`, `before-action`, `title`). Canvas: `one-two` 75 x 124, `three-levels` 78 x 178, `two-only` 75 x 70.
+- `# a` / `## b` are not actions: the oracle reports `Syntax Error?`, and so do we.
+- Today we reject every bullet block with `Syntax Error?`. That is the COM-14 `mind-zero-width` / `mind-one-width` T0 failure of decision 1364. Those two
+  probes add `scale 0 width` and `scale 1 width` to `one-two`; scale.md covers the scaling.
