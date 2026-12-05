@@ -870,6 +870,38 @@ class OtherHost(HostRun):
         self.assertEqual(1, code, out)
         self.assertIn("%s.json: T3 pass threshold differs from baseline" % LINUX, out)
 
+    def test_a_threshold_mismatch_with_a_per_host_baseline_is_a_finding_not_a_crash(self):
+        # decision 1410 (the Java ratchet crashed on this combination): committed 0.91, run and per-host 0.90
+        target = self.target
+        os.makedirs(target)
+        raster = dict(RASTER, os="Linux", arch="amd64", fontListHash="linux")
+        card = {"oracle": dict(self.run_, t3Host=raster), "tolerances": {"t3Pass": 0.90},
+                "cases": {"x": case(), "y": case(t2=False, t3=False)}}
+        with open(os.path.join(target, "scorecard-corpus.json"), "w", encoding="utf-8") as fh:
+            json.dump(card, fh)
+        os.makedirs(self.hosts)
+        with open(os.path.join(self.hosts, LINUX + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(dict(card, oracle=dict(self.run_, t3Host=raster)), fh)
+        with open(self.baseline, encoding="utf-8") as fh:
+            committed = json.load(fh)
+        for primary, per_host, expected in [(0.91, 0.90, "corpus: T3 pass threshold differs from baseline"),
+                                            (0.90, 0.91, "%s.json: T3 pass threshold differs from baseline" % LINUX)]:
+            with self.subTest(primary=primary, per_host=per_host):
+                with open(self.baseline, "w", encoding="utf-8") as fh:
+                    json.dump(dict(committed, tolerances={"t3Pass": primary}), fh)
+                with open(os.path.join(self.hosts, LINUX + ".json"), "w", encoding="utf-8") as fh:
+                    json.dump(dict(card, oracle=dict(self.run_, t3Host=raster), tolerances={"t3Pass": per_host}), fh)
+                with mock.patch.multiple(m, BASELINE=self.baseline, HOSTS=self.hosts), \
+                        mock.patch.object(m, "oracle_ok_files", return_value={}), \
+                        mock.patch.object(m, "entry_lines", return_value=[]), \
+                        mock.patch.object(sys, "argv", ["merge_scorecards.py", "--target", target]), \
+                        contextlib.redirect_stdout(io.StringIO()) as out:
+                    with self.assertRaises(SystemExit) as exit_:
+                        m.main()
+                self.assertEqual(1, exit_.exception.code, out.getvalue())
+                self.assertTrue(any(line.startswith("FAIL ") and line.endswith(expected)
+                                    for line in out.getvalue().splitlines()), out.getvalue())
+
     def test_a_built_in_run_is_a_diagnostic_never_ratcheted_or_approved(self):
         # decisions 1396 and 1397: --target .../built-in-font-metrics checks coverage only
         builtin = dict(self.run_, host={"id": "macosx-aarch64-00000000000b", "fontMetrics": "builtin"})

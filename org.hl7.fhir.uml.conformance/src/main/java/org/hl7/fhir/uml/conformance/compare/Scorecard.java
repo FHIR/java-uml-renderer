@@ -268,14 +268,14 @@ public final class Scorecard {
 
   public List<String> regressions(Scorecard baseline, boolean complete, double threshold) {
     if (threshold != t3Pass) {
-      return List.of(suite + ": T3 pass threshold differs from run");
+      return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from run"));
     }
     return regressions(baseline, complete, threshold, ALL_TIERS);
   }
 
   private List<String> regressions(Scorecard baseline, boolean complete, double t3Pass, List<Integer> tiers) {
     if (t3Pass != baseline.t3Pass) {
-      return List.of(suite + ": T3 pass threshold differs from baseline");
+      return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
     }
     List<String> out = new ArrayList<>();
     boolean sameHost = sameHost(baseline.oracle, oracle);
@@ -408,14 +408,18 @@ public final class Scorecard {
    * The ratchet against the committed corpus baseline file and, on another host, the per-host baseline next to it
    * ({@code hosts/<host id>.json}, decision 1397): T0 and T1 against the committed baseline always; T2 and T3 against
    * the committed baseline on its own host, else against the per-host baseline when one is committed, else not at
-   * all ("no baseline for this host" is printed).
+   * all ("no baseline for this host" is printed). A T3 pass threshold that differs from the committed baseline's is
+   * the only finding, on every host (decision 1410).
    */
   public List<String> regressions(Path baselineFile, boolean complete) throws IOException {
     Scorecard primary = read(baselineFile);
+    if (t3Pass != primary.t3Pass) {
+      return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
+    }
     if (sameHost(primary.oracle, oracle)) {
       return regressions(primary, complete);
     }
-    List<String> out = regressions(primary, complete, t3Pass, List.of(0, 1));
+    List<String> out = new ArrayList<>(regressions(primary, complete, t3Pass, List.of(0, 1)));
     Path perHost = hostBaseline(baselineFile);
     if (perHost != null && Files.isRegularFile(perHost)) {
       Scorecard host = read(perHost);

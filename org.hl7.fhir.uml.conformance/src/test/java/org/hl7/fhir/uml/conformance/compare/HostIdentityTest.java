@@ -146,6 +146,40 @@ class HostIdentityTest {
     assertFalse(Scorecard.sameHost(legacy, run));
   }
 
+  private static Scorecard thresholdCard(Map<String, Object> oracle, double t3Pass) {
+    Scorecard s = new Scorecard("corpus", oracle, t3Pass);
+    s.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true)));
+    return s;
+  }
+
+  private static Tolerances tolerances(Path dir, double t3Pass) throws Exception {
+    Files.createDirectories(dir);
+    Path properties = dir.resolve("tolerances-" + t3Pass + ".properties");
+    Files.writeString(properties, "t3Pass=" + t3Pass + "\n");
+    return Tolerances.load(properties);
+  }
+
+  @Test
+  void aThresholdMismatchOnAnotherHostIsOneFindingNeverACrash() throws Exception {
+    // decision 1410: the primary threshold check used to return an immutable list the per-host path added to
+    String linux = "linux-amd64-00000000000a";
+    for (double[] t : new double[][] {{0.91, 0.90, 0.90}, {0.90, 0.91, 0.91}, {0.90, 0.90, 0.91}}) {
+      Path dir = tmp.resolve("thresholds-" + t[0] + "-" + t[1] + "-" + t[2]);
+      Path baseline = dir.resolve("scorecard.json");
+      thresholdCard(oracle("macosx-aarch64-000000000001"), t[0]).write(baseline, tolerances(dir, t[0]));
+      Scorecard run = thresholdCard(oracle(linux), t[1]);
+      thresholdCard(oracle(linux), t[2]).write(run.hostBaseline(baseline), tolerances(dir, t[2]));
+      List<String> found = run.regressions(baseline, false);
+      assertEquals(List.of("corpus: T3 pass threshold differs from baseline"), found, java.util.Arrays.toString(t));
+      found.add("still mutable");
+      // on the committed baseline's own host the same single finding
+      if (t[0] != t[1]) {
+        assertEquals(List.of("corpus: T3 pass threshold differs from baseline"),
+            thresholdCard(oracle("macosx-aarch64-000000000001"), t[1]).regressions(baseline, false));
+      }
+    }
+  }
+
   @Test
   void onAnotherHostT0AndT1AreHeldAndT2AndT3UseThePerHostBaseline() throws Exception {
     Path baseline = tmp.resolve("baseline/scorecard.json");
