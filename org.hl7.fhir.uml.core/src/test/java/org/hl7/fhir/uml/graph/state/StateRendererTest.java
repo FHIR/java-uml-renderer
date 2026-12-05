@@ -102,6 +102,14 @@ class StateRendererTest {
     assertTrue(textX(s, "f1") < textX(s, "f2"), s);
   }
 
+  @Test
+  void depthFirstStateOrderKeepsTheCompositeBranchBesideTheLongEdge() {
+    String s = svg("[*] -> Pa", "Pa --> Pb", "Pa --> [*]", "Pb --> Box", "Pb --> [*]",
+        "state Box {", "[*] --> in1", "in1 --> in2", "}", "Box --> [*]");
+    assertTrue(textX(s, "Box") < textX(s, "Pb"), s);
+    assertTrue(textX(s, "Pb") < textX(s, "Pa"), s);
+  }
+
   private static double textX(String svg, String text) {
     var m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
     assertTrue(m.find(), svg);

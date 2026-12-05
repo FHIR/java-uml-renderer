@@ -169,6 +169,7 @@ final class LevelLayout {
   boolean[] solo;
   boolean[] junction;
   boolean[] compositeState;
+  boolean depthFirstOrder;
 
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
@@ -703,6 +704,9 @@ final class LevelLayout {
         cmax = Math.max(cmax, rank[c.get(k)] + span[c.get(k)] - 1);
       }
       Layers g = new Layers(2 * cmax + 1);
+      if (depthFirstOrder) {
+        g.compositeLinks = new java.util.BitSet();
+      }
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         vertexOfItem[i] = g.add(2 * rank[i], i, leftExt(i), rightExt(i));
@@ -799,6 +803,10 @@ final class LevelLayout {
           int v = g.add(layer, -1, le0, re0);
           if (layer == labelLayer) {
             labelVertex[e] = v;
+          }
+          if (depthFirstOrder && d == 1 && (isCluster[lower]
+              || (compositeState != null && compositeState[lower]))) {
+            g.compositeLinks.set(v);
           }
           if (layer % 2 == 0) {
             double slot = layer == labelLayer ? Math.round(le.labelH + p.labelGapExtra) : 1;

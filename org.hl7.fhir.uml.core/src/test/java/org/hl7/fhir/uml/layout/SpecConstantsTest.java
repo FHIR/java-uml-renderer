@@ -98,7 +98,7 @@ class SpecConstantsTest {
         .edge(EdgeSpec.of("ab", "A", "B"))
         .edge(EdgeSpec.of("bc", "B", "C"))
         .edge(EdgeSpec.of("ac", "A", "C").withMinLength(2).withLabel(new Size(30, 15.311)))
-        .build(), LayoutOptions.defaults().forStateDiagram().withLabelledRankGaps());
+        .build(), LayoutOptions.defaults().forStateDiagram(true).withLabelledRankGaps());
     assertEquals(r.nodes().get("B").centerY(), r.edges().get("ac").label().centerY(), 0.5);
   }
 

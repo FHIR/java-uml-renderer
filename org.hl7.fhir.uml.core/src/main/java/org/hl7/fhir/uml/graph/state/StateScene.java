@@ -453,8 +453,8 @@ final class StateScene {
         s.composite(), s.region(), s.dividers(), s.implicit(), s.source());
   }
 
-  private LayoutOptions options() {
-    LayoutOptions opt = LayoutOptions.defaults().forStateDiagram().withLabelledRankGaps().withDirection(ltr ? Direction.LEFT_TO_RIGHT
+  private LayoutOptions options(boolean topLevel) {
+    LayoutOptions opt = LayoutOptions.defaults().forStateDiagram(topLevel).withLabelledRankGaps().withDirection(ltr ? Direction.LEFT_TO_RIGHT
         : Direction.TOP_TO_BOTTOM).withUnlinkedRanked(true).withLongestPair(true);
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
     if (nodesep >= 1) {
@@ -744,7 +744,9 @@ final class StateScene {
         members.add(s);
       }
     }
-    members.sort((a, b) -> Integer.compare(num.get("s:" + a.id()), num.get("s:" + b.id())));
+    if (!container.isEmpty()) {
+      members.sort((a, b) -> Integer.compare(num.get("s:" + a.id()), num.get("s:" + b.id())));
+    }
     // C1 / O2: reverse each composite's members while preserving the top-level order and SVG node IDs.
     Set<String> rankedComposites = new HashSet<>();
     for (State s : members) {
@@ -836,7 +838,7 @@ final class StateScene {
     }
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
-    LayoutResult lr = new LayeredLayoutEngine().layout(graph, options());
+    LayoutResult lr = new LayeredLayoutEngine().layout(graph, options(container.isEmpty()));
     if (lr.degraded()) {
       problems.add("the layout time budget ran out; a simpler layout was used");
     }

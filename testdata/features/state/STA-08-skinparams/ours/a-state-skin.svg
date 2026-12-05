@@ -2,29 +2,29 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="B" id="ent0001" data-source-line="13">
-<rect x="6" y="12" width="50" height="50" fill="#FFC0CB" style="stroke:#F00;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="6" y1="40.844" x2="56" y2="40.844" style="stroke:#F00;stroke-width:0.5;"/>
-<text x="26.398" y="32.469" fill="#800080" font-size="16">B</text>
+<rect x="74" y="12" width="50" height="50" fill="#FFC0CB" style="stroke:#F00;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="74" y1="40.844" x2="124" y2="40.844" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="94.398" y="32.469" fill="#800080" font-size="16">B</text>
 </g>
 <g class="start_entity" data-qualified-name=".start." id="ent0002" data-source-line="11">
-<ellipse cx="99" cy="35" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="31" cy="35" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 </g>
 <g class="entity" data-qualified-name="A" id="ent0003" data-source-line="11">
-<rect x="74" y="98" width="50" height="50" fill="#FED" style="stroke:#F00;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="74" y1="126.844" x2="124" y2="126.844" style="stroke:#F00;stroke-width:0.5;"/>
-<text x="93.48" y="118.469" fill="#800080" font-size="16">A</text>
+<rect x="6" y="98" width="50" height="50" fill="#FED" style="stroke:#F00;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="6" y1="126.844" x2="56" y2="126.844" style="stroke:#F00;stroke-width:0.5;"/>
+<text x="25.48" y="118.469" fill="#800080" font-size="16">A</text>
 </g>
 <g class="end_entity" data-qualified-name=".end." id="ent0005" data-source-line="12">
-<ellipse cx="99" cy="195" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="99" cy="195" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="31" cy="195" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="31" cy="195" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk4">
-<polygon points="99,98,95,89,99,93,103,89,99,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M99,49 C99,54.167,99,72.667,99,80 C99,87.333,99,90.833,99,93" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="31,98,27,89,31,93,35,89,31,98" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M31,49 C31,54.167,31,72.667,31,80 C31,87.333,31,90.833,31,93" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0005" data-link-type="dependency" id="lnk6">
-<polygon points="99,184,95,175,99,179,103,175,99,184" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M99,148 C99,151,99,160.833,99,166 C99,171.167,99,176.833,99,179" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="31,184,27,175,31,179,35,175,31,184" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M31,148 C31,151,31,160.833,31,166 C31,171.167,31,176.833,31,179" fill="none" style="stroke:#181818;stroke-width:1;"/>
 </g>
 </g>
 </svg>

@@ -38,6 +38,7 @@ import java.util.List;
 final class Layers {
 
   final int layerCount;
+  java.util.BitSet compositeLinks;
   private final IntList layerOf = new IntList();
   private final IntList itemOf = new IntList();
   private final IntList unitOf = new IntList();
