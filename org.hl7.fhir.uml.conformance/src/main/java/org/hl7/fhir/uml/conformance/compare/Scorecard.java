@@ -242,7 +242,6 @@ public final class Scorecard {
   }
 
   public List<String> regressions(Scorecard baseline, boolean complete, double t3Pass) {
-    double t3Floor = BigDecimal.valueOf(t3Pass).subtract(T3_RATCHET_EPSILON).doubleValue();
     List<String> out = new ArrayList<>();
     Object baselineHost = baseline.oracle.get("t3Host");
     Object runHost = oracle.get("t3Host");
@@ -266,8 +265,8 @@ public final class Scorecard {
           continue;
         }
         boolean passes = Boolean.TRUE.equals(now.get(k));
-        if (i == 3) {
-          passes = !skippedT3(now) && (passes || retainsT3(now, t3Floor));
+        if (i == 3 && Boolean.TRUE.equals(e.getValue().get(k))) {
+          passes = retainsT3(e.getValue(), now, t3Pass);
         }
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !passes) {
           String drop = e.getKey() + ": dropped " + k.toUpperCase();
@@ -286,10 +285,20 @@ public final class Scorecard {
     return Boolean.TRUE.equals(record.get("t3Skipped")) || "skipped".equals(record.get("t3Status"));
   }
 
-  private static boolean retainsT3(Map<String, Object> record, double floor) {
-    if (!Boolean.TRUE.equals(record.get("t0"))) {
+  private static boolean retainsT3(Map<String, Object> baseline, Map<String, Object> record, double threshold) {
+    if (!Boolean.TRUE.equals(record.get("t0")) || skippedT3(record)) {
       return false;
     }
+    // Legacy records and image-free cases may have a pass without a numeric score.
+    if (!baseline.containsKey("t3Score") && Boolean.TRUE.equals(record.get("t3"))) {
+      return true;
+    }
+    double anchor = threshold;
+    if (baseline.get("t3Score") instanceof Number score && score.doubleValue() >= threshold
+        && score.doubleValue() <= 1) {
+      anchor = score.doubleValue();
+    }
+    double floor = BigDecimal.valueOf(anchor).subtract(T3_RATCHET_EPSILON).doubleValue();
     if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
       return images.stream().allMatch(image -> measuredAtLeast((Map<?, ?>) image, floor));
     }

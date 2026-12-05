@@ -36,11 +36,12 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
     position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
     image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet. A measured T3
-    baseline pass can fall up to 0.001 below the pass threshold for ratchet purposes (decision 1398).
+    baseline pass can fall at most 0.001 below its stored score and 0.001 below the pass threshold.
+    A retained near-miss remains a raw failure. --approve requires --force to record it (decision 1399).
   * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
     The report shows both hosts and flags T3 drops without failing on them. T0 through T2 and coverage still apply.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
-    --force overrides comparable ratchet drops only (the same change must then say why).
+    --force overrides ratchet drops and retained near-misses (the same change must then say why).
 
 Standard library only. Never runs the oracle.
 """
@@ -62,7 +63,10 @@ TIERS = ("t0", "t1", "t2", "t3")
 T3_RATCHET_EPSILON = Decimal("0.001")
 
 
-def t3_floor(threshold):
+def t3_floor(baseline, threshold):
+    score = baseline.get("t3Score")
+    if type(score) in (int, float) and threshold <= score <= 1:
+        threshold = score
     return float(Decimal(str(threshold)) - T3_RATCHET_EPSILON)
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
@@ -480,7 +484,6 @@ def matched_images(old, new):
 def family_ratchet(base_cases, cases, threshold=0.90):
     """Ratchet image passes within each case and file passes by family and type."""
     regressions = []
-    floor = t3_floor(threshold)
     t3_cases = dict(cases)
     for key in sorted(base_cases.keys() & cases.keys()):
         old, new = base_cases[key], cases[key]
@@ -490,9 +493,10 @@ def family_ratchet(base_cases, cases, threshold=0.90):
                 if not old["t0"] or not tier_passes(before, tier):
                     continue
                 passes = new["t0"] and tier_passes(after, tier)
-                if tier == "t3" and not passes and new["t0"] and measured_at_least(after, floor):
-                    passes = True
-                    if (before.get("family"), before.get("diagramType")) == (
+                if tier == "t3":
+                    raw_pass = passes
+                    passes = new["t0"] and retains_t3(before, after, threshold)
+                    if passes and not raw_pass and (before.get("family"), before.get("diagramType")) == (
                             after.get("family"), after.get("diagramType")):
                         retained.add(new_pos)
                 if not passes:
@@ -527,21 +531,41 @@ def measured_at_least(image, floor):
     return image.get("t3Status") == "scored" and type(score) in (int, float) and floor <= score <= 1
 
 
+def retains_t3(old, new, threshold):
+    # Legacy and image-free passes may have no score. Preserve their boolean ratchet.
+    if "t3Score" not in old and tier_passes(new, "t3"):
+        return True
+    floor = t3_floor(old, threshold)
+    return all(measured_at_least(im, floor) for im in (new.get("perImage") or [new]))
+
+
+def retained_near_misses(base_cases, cases, threshold):
+    for key in sorted(base_cases.keys() & cases.keys()):
+        old, new = base_cases[key], cases[key]
+        if not new["t0"]:
+            continue
+        records = [(key, old, new)]
+        if old.get("perImage") or new.get("perImage"):
+            records.extend((f"{key}#{before.get('name') or pos}", before, after)
+                           for pos, _, before, after in matched_images(old, new))
+        for label, before, after in records:
+            if tier_passes(before, "t3") and not tier_passes(after, "t3") and retains_t3(before, after, threshold):
+                yield f"RETAINED-NEAR-MISS {label}: T3 {before.get('t3Score', 'unknown')} -> {after.get('t3Score')}"
+
+
 def case_ratchet(old_cases, cases, threshold=0.90):
     regressions = []
-    floor = t3_floor(threshold)
     for key, old in old_cases.items():
         new = cases.get(key)
         if new is None:
             regressions.append("missing from this run: " + key)
             continue
         for tier in TIERS:
-            if not tier_passes(old, tier) or tier_passes(new, tier):
+            if not tier_passes(old, tier):
                 continue
-            if tier == "t3" and new.get("t0") and all(
-                    measured_at_least(im, floor) for im in (new.get("perImage") or [new])):
-                continue
-            regressions.append("%s dropped %s" % (key, tier.upper()))
+            passes = new["t0"] and retains_t3(old, new, threshold) if tier == "t3" else tier_passes(new, tier)
+            if not passes:
+                regressions.append("%s dropped %s" % (key, tier.upper()))
     return regressions
 
 
@@ -627,7 +651,7 @@ def oracle_ok_files():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--approve", action="store_true", help="rewrite the baseline from the union")
-    ap.add_argument("--force", action="store_true", help="with --approve: write although the ratchet fails")
+    ap.add_argument("--force", action="store_true", help="with --approve: record ratchet drops or retained T3 near-misses")
     ap.add_argument("--allow-t3-host-change", action="store_true",
                     help="with --approve: replace the T3 baseline on a different raster host")
     ap.add_argument("--target", default=TARGET, help="directory holding the per-suite scorecards")
@@ -674,6 +698,9 @@ def main():
     tier_report({k: c for k, c in cases.items() if c["rendered"]}, tiered, "tiers, files that produced an image")
     family_t2(cases, tiered)
     report_t3(cases)
+    near_misses = list(retained_near_misses(base["cases"], cases, threshold))
+    for near_miss in near_misses:
+        print(near_miss)
     for p in problems + ratchet:
         print("FAIL " + p)
     if args.approve:
@@ -682,6 +709,8 @@ def main():
             sys.exit("T3 baseline uses a different or unknown host; approval requires --allow-t3-host-change")
         if ratchet and not args.force:
             sys.exit("ratchet fails; not writing the baseline (--force to override)")
+        if near_misses and not args.force:
+            sys.exit("retained T3 near-misses would erase baseline passes; approval requires --force")
         if problems:
             sys.exit("coverage problems; not writing the baseline")
         out = dict(base)

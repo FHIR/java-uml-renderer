@@ -90,6 +90,7 @@ class ScorecardAndCliTest {
   void t3RatchetToleratesNearMissesButStillReportsOtherDrops() {
     Scorecard baseline = card("a", new boolean[] {true, true, true, true});
     Scorecard run = card("a", new boolean[] {true, true, false, false});
+    baseline.cases.get("a").put("t3Score", 0.9);
     Map<String, Object> now = run.cases.get("a");
     now.put("t3Status", "scored");
     now.put("t3Score", 0.899);
@@ -102,6 +103,32 @@ class ScorecardAndCliTest {
     now.put("t3Status", "scored");
     now.put("t0", false);
     assertTrue(run.regressions(baseline, false).contains("a: dropped T3"));
+  }
+
+  @Test
+  void t3RatchetRejectsDropsBelowTheStoredPassMinusEpsilon() throws Exception {
+    Scorecard baseline = card("a", new boolean[] {true, true, true, true});
+    Scorecard run = card("a", new boolean[] {true, true, true, false});
+    Map<String, Object> before = baseline.cases.get("a");
+    Map<String, Object> now = run.cases.get("a");
+    now.put("t3Status", "scored");
+    before.put("t3Score", 0.91);
+    now.put("t3Score", 0.8999);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    Path path = tmp.resolve("explicitly-replaced.json");
+    run.write(path, Tolerances.defaults());
+    now.put("t3Score", 0.2);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    assertEquals(List.of(), run.regressions(Scorecard.read(path), false));
+
+    before.put("t3Score", 0.99);
+    now.put("t3Score", 0.8995);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3", true);
+    now.put("t3Score", 0.9889);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3Score", 0.989);
+    assertEquals(List.of(), run.regressions(baseline, false));
   }
 
   @Test

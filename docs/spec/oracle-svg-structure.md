@@ -108,7 +108,9 @@ Batik renders the original SVGs at a shared scale, downsampling only if the long
 1000 pixels. It aligns the rasters at their top-left corners. T3 takes the lowest of three scores:
 ink placement (the harmonic mean of ink precision and recall within two pixels), canvas dimensions
 (the smaller-to-larger ratio on each axis after allowing two pixels), and colour (local foreground
-matches and resolved background colour). Pixel-identical canvases score 1. A score of 0.90 or above
+matches and resolved background colour). If the resolved backgrounds disagree, the comparison uses
+one shared background when the same exact colour makes up more than half of each raster's border.
+Pixel-identical canvases score 1. A score of 0.90 or above
 passes. A Batik error records the affected side and fails T3 without a score for that image. See
 [plan §5](../plan.md#5-what-match-means), [decision 1393](../decisions/1393-t3-canvas-and-colour.md)
-and [decision 1398](../decisions/1398-t3-metric-review-fixes.md).
+and [decision 1399](../decisions/1399-t3-ratchet-and-background-fixes.md).
