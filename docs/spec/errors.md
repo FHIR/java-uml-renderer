@@ -314,3 +314,9 @@ Our parsers: the class and object blocks drop `scale abc` and `scale 0` silently
 `scale abc`, bare `scale`, `scale 2 x` and `scale 0` are errors at the statement line in every family (class and object included), `scale -3` is a link (section 10). The feature
 cases `ERR-*` and `PRE-*` with an oracle report the oracle's first error line in all but ten: `ERR-12-kind-board`, `-chart`, `-def`, `-ebnf`, `-git`, `-hcl`, `-project`, `-wire` (unsupported diagram kinds draw
 nothing in ours), `ERR-12-kind-dot-body-error` (oracle line 2, ours the start line, accepted since decision 1353) and `ERR-07-c4-include-only` (the C4 library is out of scope, decision 1300).
+
+Deadlines (decision [1374](../decisions/1374-review-fixes-round-d.md)): a legacy activity reads the clock at layout entry, after its ranks and before
+it returns, so it reports "layout budget exceeded" rather than an image finished after its deadline. A block the activity parser rejects and the
+class fallback takes runs within the block's one absolute deadline: the class parse polls it, every later step gets only the time left, and a
+fallback that passes the deadline, or has none left to start, ends with "The layout time budget was exceeded" (with the activity's parse errors
+when it did not start).

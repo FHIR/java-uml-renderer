@@ -72,6 +72,7 @@ natural pass.
 
 1. **The vertex reservation is conservative (S1)**: near the cap, a long edge may go DIRECT although the columns would have left
    room. Exact accounting needs the ancestors' spans before the inner levels are laid out. Not needed by any input seen.
+   (Corrected by [1374](1374-review-fixes-round-d.md) F1: the reservation also missed siblings; all columns are now committed first.)
 2. **A styled fitting form has no measured unit (S5)**: unit 1, reported. A styling-independent unit for these needs the natural
    size, which only the renderer knows. Making our renderer report the factor it applied (an API or result-metadata change) would
    anchor both sides through the stroke ratio. That is an owner decision; it was not done.

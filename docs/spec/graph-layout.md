@@ -1271,6 +1271,11 @@ The crossing tie-break within a rank (O), notes in clusters (`ansforge/prescript
 - **Vertex budget.** The 400,000 vertices a layout may add beyond its items now count the column vertices of clusters over several ranks as well as edge dummies. A long edge the
   budget cannot hold is drawn DIRECT (degraded, as before); a cluster column it cannot hold ends the layout with the grid fallback, issue "layout simplified: size cap reached".
   A level laid out a second time (`placeCluster`, the parent's bands) gets the budget its first run started with, so both runs build the same chains.
+  Decision [1374](../decisions/1374-review-fixes-round-d.md) F1: a rank pre-pass finds every level's bands, and so every cluster column of the
+  natural pass, before any long edge takes vertices; all columns are committed first (a column set that cannot fit ends the layout at once with
+  the size-cap issue), and a long edge draws only on the budget less the columns still to be built. Siblings no longer depend on their order.
+- **Routing after the deadline (decision 1374 F3).** The routing loop polls the deadline; once it has passed, the remaining edges are straight
+  lines between the centres of their ends, as in the grid fallback, and the layout is degraded.
 - **Reversed constraints and member offsets.** A constraint `tail -> head` of length `base + offset` (the offset being the member rank of the tail minus that of the head, 20.2)
   that the cycle-breaking search reverses keeps the members' distance: `head -> tail` of `base - offset`.
 - **Legacy activity (20.2).** A self arrow is no rank constraint; the rank model and the grid placement run inside the render's layout budget.
