@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** The state renderer through the public API: numbering, markers and the rules of decision 0910. */
@@ -81,7 +82,7 @@ class StateRendererTest {
   @Test
   void hiddenEmptyDescriptionSizesAndLeftAlignsTheNameBlock() {
     String s = svg("hide empty description", "state \"Two\\nlines here\" as A");
-    assertTrue(s.contains("width=\"76.165\" height=\"42.977\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "width=\"76.165\" height=\"42.977\""), s);
     assertEquals(2, s.split("<text x=\"11\"", -1).length - 1, s);
   }
 
@@ -96,7 +97,7 @@ class StateRendererTest {
   @Test
   void compositeSelfLoopLabelStartsTwentyUnitsAfterTheRoundedSlot() {
     String s = svg("state Box {", "state \"A wider inner state\" as w", "[*] --> w", "w --> w : again", "}");
-    assertTrue(s.contains("<text x=\"180\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<text x=\"180\""), s);
     assertTrue(s.contains("width=\"248px\""), s);
   }
 

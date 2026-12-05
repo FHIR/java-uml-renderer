@@ -47,7 +47,8 @@ import org.hl7.fhir.uml.conformance.compare.CaseComparator.RasterMode;
 public final class SuiteRunner {
 
   /** Outcome of a whole run. */
-  public record Run(Scorecard scorecard, List<CaseResult> results, List<String> warnings) {}
+  public record Run(Scorecard scorecard, List<CaseResult> results, List<String> warnings,
+      Path officialRoot, Path oursRoot) {}
 
   private final Tolerances tol;
   private final RasterMode raster;
@@ -222,7 +223,7 @@ public final class SuiteRunner {
       for (CaseResult r : results) {
         sc.add(r);
       }
-      return new Run(sc, results, warnings);
+      return new Run(sc, results, warnings, officialRoot, oursRoot);
     } finally {
       pool.shutdown();
     }

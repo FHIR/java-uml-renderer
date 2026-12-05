@@ -23,6 +23,14 @@
   </dependencies>
 
   <build>
+    <testResources>
+      <testResource>
+        <directory>src/test/resources</directory>
+      </testResource>
+      <testResource>
+        <directory>../tools/java-test-support/src/test/resources</directory>
+      </testResource>
+    </testResources>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
@@ -43,6 +51,22 @@
       </resource>
     </resources>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-testCompile</id>
+            <configuration>
+              <compileSourceRoots>
+                <compileSourceRoot>${project.build.testSourceDirectory}</compileSourceRoot>
+                <compileSourceRoot>${project.basedir}/../tools/java-test-support/src/test/java</compileSourceRoot>
+                <compileSourceRoot>${project.basedir}/../tools/java-test-support/src/main/java</compileSourceRoot>
+              </compileSourceRoots>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>

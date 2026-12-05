@@ -31,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -83,7 +84,7 @@ class ClassSuiteTest {
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
     assertTrue(total(run, "t0") >= t0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= t1, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= t2, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), t2), "T2 " + run.scorecard().totals());
   }
 
   @Test
@@ -102,12 +103,12 @@ class ClassSuiteTest {
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= CORPUS_T1, "T1 " + run.scorecard().totals());
     if (SequenceSuite.corpusT2FloorsApply(run)) {
-      assertTrue(total(run, "t2") >= CORPUS_T2, "T2 " + run.scorecard().totals());
+      assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), CORPUS_T2), "T2 " + run.scorecard().totals());
     }
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     // a class file must not drop below its own baseline entry; files the baseline does not hold yet are not checked
-    List<String> regressions = run.scorecard().regressions(baselineFile, false).stream()
+    List<String> regressions = SequenceSuite.regressions(run, baselineFile).stream()
         .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }

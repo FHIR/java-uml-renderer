@@ -31,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -76,7 +77,7 @@ class StateSuiteTest {
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
     assertTrue(total(run, "t0") >= 8, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 8, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 8, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 8), "T2 " + run.scorecard().totals());
   }
 
   @Test
@@ -95,7 +96,7 @@ class StateSuiteTest {
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= CORPUS_T1, "T1 " + run.scorecard().totals());
     if (SequenceSuite.corpusT2FloorsApply(run)) {
-      assertTrue(total(run, "t2") >= CORPUS_T2, "T2 " + run.scorecard().totals());
+      assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), CORPUS_T2), "T2 " + run.scorecard().totals());
     }
   }
 }

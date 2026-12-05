@@ -42,13 +42,19 @@ class TextBlockLayoutTest {
   @Test
   void singleLineMatchesHeadGeometry() {
     // spec 4.1: text width + 14 = head width; line height 16.488; baseline 13.535 below the top
-    TextLayout t = layout("Alice", Align.CENTER);
-    assertEquals(32.724, t.width(), 0.001);
-    assertEquals(16.488, t.height(), 0.001);
+    String label = "Alice";
+    double width = 32.724;
+    double height = 16.488;
+    double ascent = 13.535;
+    TextLayout t = layout(label, Align.CENTER);
+    FontEvidence.expectation("layout text=" + FontEvidence.quoted(label) + " " + FontEvidence.font(f14)
+        + " expected width=" + width + " height=" + height + " ascent=" + ascent);
+    assertEquals(width, t.width(), 0.001);
+    assertEquals(height, t.height(), 0.001);
     TextLayout.Text r = t.texts().get(0);
     assertEquals(0, r.x(), 1e-9);
-    assertEquals(13.535, r.baseline(), 0.001);
-    assertEquals(32.724, r.width(), 0.001);
+    assertEquals(ascent, r.baseline(), 0.001);
+    assertEquals(width, r.width(), 0.001);
   }
 
   @Test

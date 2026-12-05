@@ -42,6 +42,7 @@ import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleResolver;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -121,7 +122,7 @@ class ActivityPlacementTest {
   void aBranchOfOneActionAndDetachIsDrawnBesideTheDecision() {
     // spec 23.3, ACT-11-placement-detach-beside/else-short: canvas 269 x 253
     String s = svg("start\nif (Matched?) then (Yes)\n:A;\nelse (nothing)\n:BBBBBBBBBB;\ndetach\nendif\n:Z;\nstop");
-    assertTrue(s.contains("width=\"269px\" height=\"253px\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "width=\"269px\" height=\"253px\""), s);
     assertEquals(170.207, text(s, "BBBBBBBBBB")[0], 0.002);
     assertEquals(71.535, text(s, "BBBBBBBBBB")[1], 0.002);
     assertEquals(98.817, text(s, "nothing")[0], 0.002);
@@ -168,7 +169,7 @@ class ActivityPlacementTest {
   void workedExampleAThen24() {
     // spec 20.11 A, ACT-03-placement-ifelse/then-24: one x cut of 11.142, canvas 293 x 215
     String s = svg("start\nif (C?) then (yes)\n:AAAAAAAAAAAAAAAAAAAAAAAA;\nelse (no)\n:B;\nendif\nstop");
-    assertTrue(s.contains("width=\"293px\" height=\"215px\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "width=\"293px\" height=\"215px\""), s);
     assertEquals(255.111, text(s, "B")[0], 0.002);
     assertEquals(26, text(s, "AAAAAAAAAAAAAAAAAAAAAAAA")[0], 0.001);
     assertTrue(s.contains("<polygon points=\"185.527,55,209.527,55,221.527,67,209.527,79,185.527,79,173.527,67"), s);
@@ -179,7 +180,7 @@ class ActivityPlacementTest {
   void workedExampleBRowsKeepTheirNominalGaps() {
     // spec 20.11 B, ACT-03-placement-vertical/rows-3: no y gap is wider than 20, canvas 139 x 353
     String s = svg("start\nif (C?) then\n:A1\nA1\nA1;\n:A2;\nelse\n:B;\n:B2;\n:B3;\nendif\nstop");
-    assertTrue(s.contains("width=\"139px\" height=\"353px\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "width=\"139px\" height=\"353px\""), s);
   }
 
   @Test
@@ -187,7 +188,7 @@ class ActivityPlacementTest {
     // ACT-03-placement-beside/then-stop: the ring 28.483 (label 17.483 + 11) right of the tip
     String s = svg("start\nif (C?) then (yes)\nstop\nelse (no)\n:B;\nendif\n:Z;");
     assertTrue(s.contains("width=\"143px\" height=\"211px\""), s);
-    assertTrue(s.contains("<ellipse cx=\"112.483\" cy=\"67\" rx=\"11\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<ellipse cx=\"112.483\" cy=\"67\" rx=\"11\""), s);
     assertEquals(45.373, text(s, "Z")[0], 0.001);
     assertEquals(179.212, text(s, "Z")[1], 0.002);
   }

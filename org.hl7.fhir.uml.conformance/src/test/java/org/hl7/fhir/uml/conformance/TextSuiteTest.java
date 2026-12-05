@@ -31,6 +31,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -132,7 +133,7 @@ class TextSuiteTest {
     System.out.println("TEXT blocks: " + run.scorecard().totals());
     assertTrue(total(run, "t0") >= t0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= t1, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= t2, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), t2), "T2 " + run.scorecard().totals());
   }
 
   @ParameterizedTest
@@ -154,6 +155,6 @@ class TextSuiteTest {
     // the snapshots may be approved after a change; the score of the probes still may not fall (decision 1317)
     assertTrue(total(run, "t0") >= t0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= t1, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= t2, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), t2), "T2 " + run.scorecard().totals());
   }
 }

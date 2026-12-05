@@ -29,6 +29,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.conformance.svg.SvgFontEvidence;
 
 /**
  * Renders the theme probes (testdata/features/themes: one case per family, each holding the same diagram under the
@@ -51,10 +52,12 @@ public final class ThemeSuite {
   /** The {@code ours/} snapshots of the implemented cases (or, with approve, rewrites them); returns the differences. */
   public static List<String> snapshots(Path themesRoot, Path out, boolean approve) throws IOException {
     List<String> problems = new ArrayList<>();
+    List<SvgFontEvidence.Pair> differences = new ArrayList<>();
+    Path oursRoot = out.resolve("ours-features-themes");
     for (String c : IMPLEMENTED) {
-      problems.addAll(SequenceSuite.snapshots(themesRoot.resolve(c), out.resolve("ours-features-themes").resolve(c),
-          approve));
+      problems.addAll(SequenceSuite.snapshots(themesRoot.resolve(c), oursRoot.resolve(c), approve, differences));
     }
+    SvgFontEvidence.snapshots(oursRoot, differences, FontMetricsMode.featureMeasurer());
     return problems;
   }
 

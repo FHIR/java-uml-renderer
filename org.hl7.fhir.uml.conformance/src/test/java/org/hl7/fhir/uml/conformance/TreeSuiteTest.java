@@ -31,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -72,7 +73,7 @@ class TreeSuiteTest {
     SuiteRunner.Run run = featureRun("mindmap");
     assertTrue(total(run, "t0") >= 10, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 6, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 6, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 6), "T2 " + run.scorecard().totals());
   }
 
   @Test
@@ -80,7 +81,7 @@ class TreeSuiteTest {
     SuiteRunner.Run run = featureRun("wbs");
     assertTrue(total(run, "t0") >= 1, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 1, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 1, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 1), "T2 " + run.scorecard().totals());
   }
 
   @Test
@@ -100,7 +101,7 @@ class TreeSuiteTest {
     assertTrue(total(run, "t0") >= 92, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 92, "T1 " + run.scorecard().totals());
     if (SequenceSuite.corpusT2FloorsApply(run)) {
-      assertTrue(total(run, "t2") >= 91, "T2 " + run.scorecard().totals());
+      assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 91), "T2 " + run.scorecard().totals());
     }
   }
 }

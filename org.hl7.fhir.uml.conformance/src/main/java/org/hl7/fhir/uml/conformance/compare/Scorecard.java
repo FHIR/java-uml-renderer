@@ -34,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.Objects;
 import java.util.TreeMap;
 
@@ -49,6 +50,10 @@ public final class Scorecard {
   public final Map<String, Object> oracle;
   public final Map<String, Map<String, Object>> cases = new TreeMap<>();
   private final double t3Pass;
+
+  /** A comparable T2 or T3 drop, with the baseline row and threshold that decided it. */
+  public record GeometryDrop(String caseId, int tier, String imageName, int imageIndex,
+      Object baselineScore, double passThreshold, double floor) {}
 
   public Scorecard(String suite, Map<String, Object> oracle) {
     this(suite, oracle, Tolerances.defaults().t3Pass());
@@ -270,10 +275,11 @@ public final class Scorecard {
     if (threshold != t3Pass) {
       return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from run"));
     }
-    return regressions(baseline, complete, threshold, ALL_TIERS);
+    return regressions(baseline, complete, threshold, ALL_TIERS, drop -> {});
   }
 
-  private List<String> regressions(Scorecard baseline, boolean complete, double t3Pass, List<Integer> tiers) {
+  private List<String> regressions(Scorecard baseline, boolean complete, double t3Pass, List<Integer> tiers,
+      Consumer<GeometryDrop> evidence) {
     if (t3Pass != baseline.t3Pass) {
       return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
     }
@@ -312,10 +318,14 @@ public final class Scorecard {
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !passes) {
           String drop = e.getKey() + ": dropped " + k.toUpperCase(Locale.ROOT);
           reportDrop(out, drop, i < 2 || i == 2 && sameHost || i == 3 && comparable);
+          if (i == 2 && sameHost || i == 3 && comparable) {
+            evidence.accept(new GeometryDrop(e.getKey(), i, null, -1, e.getValue().get("t3Score"),
+                t3Pass, i == 3 ? t3Floor(e.getValue(), t3Pass) : Double.NaN));
+          }
         }
       }
       if (tiers.contains(3) && Boolean.TRUE.equals(e.getValue().get("t0"))) {
-        checkT3Images(out, e.getKey(), e.getValue(), now, t3Pass, comparable);
+        checkT3Images(out, e.getKey(), e.getValue(), now, t3Pass, comparable, evidence);
       }
     }
     return out;
@@ -330,7 +340,7 @@ public final class Scorecard {
   }
 
   private static void checkT3Images(List<String> out, String key, Map<?, ?> baseline, Map<?, ?> record,
-      double threshold, boolean comparable) {
+      double threshold, boolean comparable, Consumer<GeometryDrop> evidence) {
     List<?> before = imageRecords(baseline);
     List<?> after = imageRecords(record);
     // The case check already covers a singleton. Multi-image files also protect each matched pass.
@@ -356,6 +366,10 @@ public final class Scorecard {
           || !retainsT3(oldImage, newImage, threshold))) {
         reportDrop(out, key + ": dropped T3 on image " + (matchByName ? name : i + " (matched by position)"),
             comparable);
+        if (comparable) {
+          evidence.accept(new GeometryDrop(key, 3, matchByName ? (String) name : null, i,
+              oldImage.get("t3Score"), threshold, t3Floor(oldImage, threshold)));
+        }
       }
     }
   }
@@ -387,16 +401,20 @@ public final class Scorecard {
     if (skippedT3(record)) {
       return false;
     }
+    double floor = t3Floor(baseline, threshold);
+    if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
+      return images.stream().allMatch(image -> measuredAtLeast((Map<?, ?>) image, floor));
+    }
+    return measuredAtLeast(record, floor);
+  }
+
+  private static double t3Floor(Map<?, ?> baseline, double threshold) {
     double anchor = threshold;
     if (baseline.get("t3Score") instanceof Number score && score.doubleValue() >= threshold
         && score.doubleValue() <= 1) {
       anchor = score.doubleValue();
     }
-    double floor = BigDecimal.valueOf(anchor).subtract(T3_RATCHET_EPSILON).doubleValue();
-    if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
-      return images.stream().allMatch(image -> measuredAtLeast((Map<?, ?>) image, floor));
-    }
-    return measuredAtLeast(record, floor);
+    return BigDecimal.valueOf(anchor).subtract(T3_RATCHET_EPSILON).doubleValue();
   }
 
   private static boolean measuredAtLeast(Map<?, ?> image, double floor) {
@@ -412,18 +430,23 @@ public final class Scorecard {
    * threshold that differs from the committed baseline's is the only finding, on every host.
    */
   public List<String> regressions(Path baselineFile, boolean complete) throws IOException {
+    return regressions(baselineFile, complete, drop -> {});
+  }
+
+  public List<String> regressions(Path baselineFile, boolean complete, Consumer<GeometryDrop> evidence)
+      throws IOException {
     Scorecard primary = read(baselineFile);
     if (t3Pass != primary.t3Pass) {
       return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
     }
     if (sameHost(primary.oracle, oracle)) {
-      return regressions(primary, complete);
+      return regressions(primary, complete, t3Pass, ALL_TIERS, evidence);
     }
-    List<String> out = new ArrayList<>(regressions(primary, complete, t3Pass, List.of(0, 1)));
+    List<String> out = new ArrayList<>(regressions(primary, complete, t3Pass, List.of(0, 1), evidence));
     Path perHost = hostBaseline(baselineFile);
     if (perHost != null && Files.isRegularFile(perHost)) {
       Scorecard host = read(perHost);
-      out.addAll(regressions(host, false, t3Pass, List.of(2, 3)));
+      out.addAll(regressions(host, false, t3Pass, List.of(2, 3), evidence));
     } else {
       System.out.println("NO-BASELINE-FOR-HOST " + hostId(oracle) + ": T2 and T3 are reported, not ratcheted"
           + " (no hosts/" + hostId(oracle) + ".json; decisions 1397, 1410)");

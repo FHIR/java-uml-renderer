@@ -32,6 +32,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -89,7 +90,7 @@ class SequenceSuiteTest {
     assertSnapshots(root, ours);
     assertTrue(total(run, "t0") >= 116, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 114, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 108, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 108), "T2 " + run.scorecard().totals());
     assertEquals(true, run.scorecard().cases.get("SEQ-10-outgoing-bare").get("t2"));
     assertEquals(true, run.scorecard().cases.get("SEQ-24-divider-theme-plain").get("t2"));
     assertEquals(true, run.scorecard().cases.get("SEQ-40-parallel-shift").get("t2"));
@@ -110,7 +111,7 @@ class SequenceSuiteTest {
     }
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    List<String> regressions = run.scorecard().regressions(baselineFile, false);
+    List<String> regressions = SequenceSuite.regressions(run, baselineFile);
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

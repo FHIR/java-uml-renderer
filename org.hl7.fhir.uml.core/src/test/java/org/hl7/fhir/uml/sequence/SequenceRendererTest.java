@@ -33,6 +33,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 class SequenceRendererTest {
@@ -232,7 +233,7 @@ class SequenceRendererTest {
   void aReversedSelfMessageIsDrawnLeftOfTheLifeline() {
     // evidence: SEQ-08/f (lifeline 104.425: loop 62.425 to 103.425, tip at 102.425, label right edge at x - 7)
     String s = svg("A <- A : reversed self\nA -> B");
-    assertTrue(s.contains("x1=\"62.425\" y1=\"70.799\" x2=\"103.425\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "x1=\"62.425\" y1=\"70.799\" x2=\"103.425\""), s);
     assertTrue(s.contains("points=\"92.425,79.799,102.425,83.799"), s);
     assertTrue(s.contains("<text x=\"17\" y=\"66.057\""), s);
   }
@@ -313,7 +314,7 @@ class SequenceRendererTest {
   void aBoxStartsAtSixteenCentresItsHeadsAndPutsTheTitleAtTheTop() {
     // evidence: SEQ-27/a (box 16, 106.198 wide, heads at 41.243 and 74.902, title baseline 23.568, C at 138.198)
     String s = svg("box \"Group One\"\nparticipant A\nparticipant B\nend box\nparticipant C\nA -> C : x");
-    assertTrue(s.contains("<rect x=\"16\" y=\"11\" width=\"106.198\" height=\"135.598\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<rect x=\"16\" y=\"11\" width=\"106.198\" height=\"135.598\""), s);
     assertTrue(s.contains("<rect x=\"41.243\" y=\"30.311\""), s);
     assertTrue(s.contains("<rect x=\"138.198\" y=\"30.311\""), s);
     assertTrue(s.contains("y=\"23.568\""), s);
@@ -346,14 +347,14 @@ class SequenceRendererTest {
   void aTopLegendSitsSeventeenBelowTheTitleBand() {
     // evidence: corpus medcomdk/ehmiTransitionsModel k4 (one-line title, legend rect at y 54.488)
     String s = svg("title T\nlegend top\nx\nendlegend\nA -> B : m");
-    assertTrue(s.contains("<rect x=\"") && s.contains("y=\"54.488\""), s);
+    assertTrue(s.contains("<rect x=\"") && FontGeometryEvidence.contains(s, "y=\"54.488\""), s);
   }
 
   @Test
   void aCaptionAfterADatabaseTailCountsTheCylinderAsTwentyHigh() {
     // evidence: corpus HL7/smp-ig uc2-seq (caption baseline 98.51 below the lifeline end, cylinder tail of 2 lines)
     String s = svg("database \"A\\nB\" as D\nD -> D : x\ncaption cap");
-    assertTrue(s.contains("y=\"247.822\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "y=\"247.822\""), s);
   }
 
   @Test
@@ -362,7 +363,7 @@ class SequenceRendererTest {
     // baseline 2 and shaft 4 further down, rows 4 further apart)
     String plain = svg("participant A\nparticipant B\nA -> B : x\nB -> A : y");
     String padded = svg("skinparam Padding 2\nparticipant A\nparticipant B\nA -> B : x\nB -> A : y");
-    assertTrue(padded.contains("height=\"34.488\""), padded);
+    assertTrue(FontGeometryEvidence.contains(padded, "height=\"34.488\""), padded);
     assertEquals(height(plain) + 4 + 4 + 4 + 4, height(padded), 1.0);
   }
 

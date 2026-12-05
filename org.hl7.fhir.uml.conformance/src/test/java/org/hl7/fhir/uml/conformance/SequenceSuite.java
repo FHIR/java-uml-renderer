@@ -39,6 +39,7 @@ import org.hl7.fhir.uml.conformance.compare.DigestManifest;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.conformance.report.HtmlReport;
+import org.hl7.fhir.uml.conformance.svg.SvgFontEvidence;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.ParseResult;
@@ -190,6 +191,14 @@ public final class SequenceSuite {
    * Only the images are kept, not {@code result.json}.
    */
   public static List<String> snapshots(Path suiteRoot, Path oursRoot, boolean approve) throws IOException {
+    List<SvgFontEvidence.Pair> differences = new ArrayList<>();
+    List<String> problems = snapshots(suiteRoot, oursRoot, approve, differences);
+    SvgFontEvidence.snapshots(oursRoot, differences, FontMetricsMode.featureMeasurer());
+    return problems;
+  }
+
+  static List<String> snapshots(Path suiteRoot, Path oursRoot, boolean approve, List<SvgFontEvidence.Pair> differences)
+      throws IOException {
     List<String> problems = new ArrayList<>();
     List<Path> cases;
     try (Stream<Path> s = Files.walk(suiteRoot)) {
@@ -220,6 +229,11 @@ public final class SequenceSuite {
         }
         names.removeIf(n -> java.util.Objects.equals(now.get(n), then.get(n)));
         problems.add(rel + ": " + names);
+        Path casePath = rel.toString().isEmpty() ? suiteRoot.getFileName() : rel;
+        for (String name : names) {
+          differences.add(new SvgFontEvidence.Pair(casePath.resolve(name).toString().replace('\\', '/'),
+              fresh.resolve(name), kept.resolve(name)));
+        }
       }
     }
     return problems;
@@ -376,7 +390,13 @@ public final class SequenceSuite {
           List.copyOf(run.scorecard().cases.keySet()));
     }
     HtmlReport.write(out.resolve("report-" + suite), suite, run.scorecard(), run.results(), run.warnings());
+    SvgFontEvidence.compare(run, mode == RasterMode.MEASURE
+        ? FontMetricsMode.corpusMeasurer() : FontMetricsMode.featureMeasurer());
     return run;
+  }
+
+  static List<String> regressions(SuiteRunner.Run run, Path baselineFile) throws IOException {
+    return SvgFontEvidence.regressions(run, baselineFile, FontMetricsMode.corpusMeasurer());
   }
 
   /** Command line: {@code SequenceSuite OUTDIR [features] [publisher] [corpus CORPUSDIR] [--no-raster]}. */

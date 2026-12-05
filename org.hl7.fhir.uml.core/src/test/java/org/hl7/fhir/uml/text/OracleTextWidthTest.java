@@ -102,6 +102,10 @@ class OracleTextWidthTest {
         double actual = measurer.width(content, font);
         checked++;
         if (Math.abs(expected - actual) > TOLERANCE) {
+          if (failures.size() < 12) {
+            FontEvidence.comparedMeasurement(FontEvidence.measurement(content, font, measurer, Double.toString(actual))
+                + " expected width=" + expected);
+          }
           failures.add(svg.getParent().getParent().getFileName() + "/" + svg.getFileName()
               + " '" + content + "' " + font + " expected " + expected + " got " + actual);
         }

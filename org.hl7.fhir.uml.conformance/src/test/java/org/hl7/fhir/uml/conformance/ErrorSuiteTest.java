@@ -200,7 +200,7 @@ class ErrorSuiteTest {
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    List<String> regressions = run.scorecard().regressions(baselineFile, false).stream()
+    List<String> regressions = SequenceSuite.regressions(run, baselineFile).stream()
         .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }

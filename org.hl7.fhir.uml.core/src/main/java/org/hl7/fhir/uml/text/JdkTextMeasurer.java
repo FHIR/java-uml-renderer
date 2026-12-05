@@ -57,6 +57,10 @@ public final class JdkTextMeasurer implements TextMeasurer {
 
   @Override
   public double width(String text, FontSpec font) {
+    return MeasurementObserver.width(this, text, font, measureWidth(text, font));
+  }
+
+  private double measureWidth(String text, FontSpec font) {
     if (text.isEmpty()) {
       return 0;
     }
@@ -65,7 +69,7 @@ public final class JdkTextMeasurer implements TextMeasurer {
     // taken out of the string.
     int lone = loneSurrogates(text);
     if (lone > 0) {
-      return lone * font.size() + width(withoutLoneSurrogates(text), font);
+      return lone * font.size() + measureWidth(withoutLoneSurrogates(text), font);
     }
     String measured = withoutZeroWidth(text);
     if (measured.isEmpty()) {
@@ -174,12 +178,12 @@ public final class JdkTextMeasurer implements TextMeasurer {
 
   @Override
   public double lineHeight(FontSpec font) {
-    return metrics(font)[0];
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.HEIGHT, metrics(font)[0]);
   }
 
   @Override
   public double ascent(FontSpec font) {
-    return metrics(font)[1];
+    return MeasurementObserver.vertical(this, font, MeasurementObserver.Metric.ASCENT, metrics(font)[1]);
   }
 
   @Override
