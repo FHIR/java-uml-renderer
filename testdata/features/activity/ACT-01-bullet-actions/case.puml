@@ -1,0 +1,69 @@
+' Activity bullet syntax, decision 1372: in a @startuml block a line starting with * is an action
+' whose text is the line minus one leading *; the remaining stars become a Creole bullet (spec activity 21).
+@startuml one-two
+* a
+** b
+@enduml
+
+@startuml one
+* a
+@enduml
+
+@startuml one-one
+* a
+* b
+@enduml
+
+@startuml three-levels
+* a
+** b
+*** c
+@enduml
+
+@startuml two-only
+** b
+@enduml
+
+@startuml back-to-one
+* a
+** b
+* c
+@enduml
+
+@startuml title
+title T
+* a
+** b
+@enduml
+
+@startuml long-text
+* first item
+** second item
+@enduml
+
+@startuml no-space
+*a
+**b
+@enduml
+
+@startuml start-stop
+start
+* a
+** b
+stop
+@enduml
+
+@startuml after-action
+:x;
+* a
+@enduml
+
+@startuml before-action
+* a
+:x;
+@enduml
+
+@startuml indented
+* a
+  ** b
+@enduml

@@ -1,0 +1,252 @@
+' Placement model, decision 1372: extents of nested decisions, if without else, compression across levels (spec activity 20.3-20.5).
+@startuml then-if
+start
+if (C?) then
+if (D?) then
+:A;
+else
+:B;
+endif
+else
+:C;
+endif
+stop
+@enduml
+
+@startuml else-if
+start
+if (C?) then
+:C;
+else
+if (D?) then
+:A;
+else
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml both-if
+start
+if (C?) then
+if (D?) then
+:A;
+else
+:B;
+endif
+else
+if (E?) then
+:F;
+else
+:G;
+endif
+endif
+stop
+@enduml
+
+@startuml then-if-wide-a
+start
+if (C?) then
+if (D?) then
+:AAAAAAAAAAAA;
+else
+:B;
+endif
+else
+:C;
+endif
+stop
+@enduml
+
+@startuml then-if-wide-b
+start
+if (C?) then
+if (D?) then
+:A;
+else
+:BBBBBBBBBBBB;
+endif
+else
+:C;
+endif
+stop
+@enduml
+
+@startuml else-if-a5
+start
+if (C?) then
+:C;
+else
+if (D?) then
+:AAAAA;
+else
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml else-if-a12
+start
+if (C?) then
+:C;
+else
+if (D?) then
+:AAAAAAAAAAAA;
+else
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml else-if-b12
+start
+if (C?) then
+:C;
+else
+if (D?) then
+:A;
+else
+:BBBBBBBBBBBB;
+endif
+endif
+stop
+@enduml
+
+@startuml then-if-b16
+start
+if (C?) then
+if (D?) then
+:A;
+else
+:BBBBBBBBBBBBBBBB;
+endif
+else
+:C;
+endif
+stop
+@enduml
+
+@startuml else-if-blocked
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:C;
+else
+if (D?) then
+:AAAAAAAAAAAA;
+else
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse
+start
+if (C?) then
+:A;
+endif
+@enduml
+
+@startuml noelse-wide
+start
+if (C?) then
+:AAAAAAAAAA;
+endif
+:B;
+@enduml
+
+@startuml noelse-a5
+start
+if (C?) then
+:AAAAA;
+endif
+stop
+@enduml
+
+@startuml noelse-a6
+start
+if (C?) then
+:AAAAAA;
+endif
+stop
+@enduml
+
+@startuml noelse-in-else-wide
+start
+if (C?) then
+:A;
+else
+if (D?) then
+:BBBBBBBBBBBBBBBBBBBB;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse-in-then
+start
+if (C?) then
+if (D?) then
+:B;
+endif
+else
+:A;
+endif
+stop
+@enduml
+
+@startuml noelse-then-a6
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (D?) then
+:AAAAAA;
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml noelse-then-c8
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (DDDDDDDD?) then
+:A;
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml noelse-else-a12
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:B;
+else
+if (D?) then
+:AAAAAAAAAAAA;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse-else-wide-then
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:BBBBBBBBBBBBBBBBBB;
+else
+if (D?) then
+:A;
+endif
+endif
+stop
+@enduml

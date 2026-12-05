@@ -1,0 +1,501 @@
+' Placement model, decision 1372: nominal 35 gaps and global vertical compression to 20; sibling branches block it (spec activity 20.6).
+@startuml rows-1
+start
+if (C?) then
+:A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml rows-2
+start
+if (C?) then
+:A
+A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml rows-3
+start
+if (C?) then
+:A
+A
+A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml rows-5
+start
+if (C?) then
+:A
+A
+A
+A
+A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml rows-6
+start
+if (C?) then
+:A
+A
+A
+A
+A
+A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml rows-7
+start
+if (C?) then
+:A
+A
+A
+A
+A
+A
+A;
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml if-after-two
+start
+if (C?) then
+:A;
+if (D?) then
+:P;
+else
+:Q;
+endif
+else
+:B;
+:B2;
+if (D?) then
+:P;
+else
+:Q;
+endif
+endif
+stop
+@enduml
+
+@startuml if-after-one
+start
+if (C?) then
+:A;
+if (D?) then
+:P;
+else
+:Q;
+endif
+else
+:B;
+if (D?) then
+:P;
+else
+:Q;
+endif
+endif
+stop
+@enduml
+
+@startuml action-in-if-span
+start
+if (C?) then
+:A;
+if (D?) then
+:P;
+else
+:Q;
+endif
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml
+
+@startuml both-bumped
+start
+if (C?) then
+:A;
+if (D?) then
+:P;
+else
+:Q;
+endif
+:A2;
+else
+:B;
+:B2;
+if (D?) then
+:P;
+else
+:Q;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse-first
+start
+if (C?) then
+:A;
+else
+if (D?) then
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse-second
+start
+if (C?) then
+:A;
+else
+:X;
+if (D?) then
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml noelse-first-label
+start
+if (C?) then
+:A;
+else
+if (D?) then (lab)
+:B;
+endif
+endif
+stop
+@enduml
+
+@startuml blocked-seq
+start
+if (C?) then
+:X;
+:A;
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml blocked-beside
+start
+if (C?) then
+:X;
+if (D?) then 
+:A;
+else 
+stop
+endif
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml blocked-beside-label
+start
+if (C?) then
+:X;
+if (D?) then (yes)
+:A;
+else 
+stop
+endif
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml blocked-noelse
+start
+if (C?) then
+:X;
+if (D?) then
+:A;
+endif
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml blocked-ifelse
+start
+if (C?) then
+:X;
+if (D?) then
+:A;
+else
+:B;
+endif
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml blocked-one-closed
+start
+if (C?) then
+:X;
+if (D?) then
+:A;
+stop
+else
+:B;
+endif
+:Z;
+else
+:Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q
+Q;
+endif
+stop
+@enduml
+
+@startuml one-closed
+start
+if (C?) then (yes)
+:A;
+else (no)
+:B;
+stop
+endif
+:Z;
+@enduml
+
+@startuml both-closed
+start
+if (C?) then (yes)
+:A;
+stop
+else (no)
+:B;
+stop
+endif
+:Z;
+@enduml

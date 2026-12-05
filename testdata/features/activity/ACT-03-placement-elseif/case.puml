@@ -1,0 +1,179 @@
+' Placement model, decision 1372: elseif chain columns, else column, axis at the middle of the row (spec activity 20.7).
+@startuml base
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml wide-first
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:AAAAAAAAAAAA;
+elseif (C2?) then
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml wide-second
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:BBBBBBBBBBBB;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml wide-else
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+else
+:EEEEEEEEEEEE;
+endif
+stop
+@enduml
+
+@startuml wide-cond-1
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (CCCCCCCCCC?) then
+:A;
+elseif (C2?) then
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml label-1
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then (yyyyyyyyyy)
+:A;
+elseif (C2?) then
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml label-2
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then (yyyyyyyyyy)
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml else-label
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+else (nnnnnnnnnn)
+:E;
+endif
+stop
+@enduml
+
+@startuml no-else
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+endif
+stop
+@enduml
+
+@startuml no-else-wide
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:BBBBBBBBBBBB;
+endif
+stop
+@enduml
+
+@startuml three
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+elseif (C3?) then
+:D;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml free
+start
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml free-three
+start
+if (C1?) then
+:A;
+elseif (C2?) then
+:B;
+elseif (C3?) then
+:D;
+else
+:E;
+endif
+stop
+@enduml
+
+@startuml labels
+start
+if (C?) then (yes)
+:A;
+elseif (D?) then (y)
+:B;
+else (no)
+:E;
+endif
+:Z;
+@enduml

@@ -1,0 +1,153 @@
+' Placement model, decision 1372: if/else lane distance, midpoint axis, global horizontal compression (spec activity 20.2-20.4).
+@startuml small
+start
+if (C?) then (yes)
+:A;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml then-6
+start
+if (C?) then (yes)
+:AAAAAA;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml then-16
+start
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAA;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml then-20
+start
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAAAAAA;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml then-24
+start
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAAAAAAAAAA;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml else-8
+start
+if (C?) then (yes)
+:A;
+else (no)
+:BBBBBBBB;
+endif
+stop
+@enduml
+
+@startuml else-24
+start
+if (C?) then (yes)
+:A;
+else (no)
+:BBBBBBBBBBBBBBBBBBBBBBBB;
+endif
+stop
+@enduml
+
+@startuml both-8
+start
+if (C?) then (yes)
+:AAAAAAAA;
+else (no)
+:BBBBBBBB;
+endif
+stop
+@enduml
+
+@startuml then-label-8
+start
+if (C?) then (yyyyyyyy)
+:A;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml else-label-12
+start
+if (C?) then (yes)
+:A;
+else (nnnnnnnnnnnn)
+:B;
+endif
+stop
+@enduml
+
+@startuml cond-16
+start
+if (CCCCCCCCCCCCCCCC) then (yes)
+:A;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml blocked-above
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAAAAAA;
+else (no)
+:B;
+endif
+stop
+@enduml
+
+@startuml blocked-below
+start
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAAAAAA;
+else (no)
+:B;
+endif
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+stop
+@enduml
+
+@startuml else-label-overlap
+start
+if (C?) then (yes)
+:AAAAAAAAAAAAAAAAAAAA;
+else (nnnnnnnnnn)
+:B;
+endif
+stop
+@enduml
+
+@startuml nominal-wide
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:AAAAAAAAAAAAAAAAAAAA;
+else
+:B;
+endif
+stop
+@enduml

@@ -1,0 +1,85 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "0506f9dca679fd3af0563df0850fb1cb97ff262ade4f4603bc1d1d254bad4dc4",
+  "expanded_sha256": "ac5ec3a267b7da900481c55178248c29d5cb8037e976864bc207da777569b815",
+  "status": "ok",
+  "images": [
+    {
+      "name": "after-action.svg",
+      "bytes": 1039,
+      "sha256": "cfe1786d0c0c17e747464fe521c60f454605de4be1c72873ebfa0a71f3597499"
+    },
+    {
+      "name": "back-to-one.svg",
+      "bytes": 1580,
+      "sha256": "10e6a28ed32341acde6e41b6eebfe789fd22cfa736f7398d7c95f98f7d1f5d5d"
+    },
+    {
+      "name": "before-action.svg",
+      "bytes": 1039,
+      "sha256": "acad54e428dd64a50fe0adc04a72db4bf45fe52f193e1cc0b620a5f5620015a4"
+    },
+    {
+      "name": "indented.svg",
+      "bytes": 1107,
+      "sha256": "4edb8bf5ae3134a4d2c1f075c409b5daa565d611fb087102efe95d5bb4f5cbbd"
+    },
+    {
+      "name": "long-text.svg",
+      "bytes": 1170,
+      "sha256": "746c543859c12d0143c3e200d94e9a844473ed13845cf03acd16ab15bc89afe6"
+    },
+    {
+      "name": "no-space.svg",
+      "bytes": 1107,
+      "sha256": "4edb8bf5ae3134a4d2c1f075c409b5daa565d611fb087102efe95d5bb4f5cbbd"
+    },
+    {
+      "name": "one-one.svg",
+      "bytes": 1045,
+      "sha256": "f27653ff8e23e14428b4a6d93984a54091e2883f6c592da5f72a54ac184afa46"
+    },
+    {
+      "name": "one-two.svg",
+      "bytes": 1107,
+      "sha256": "4edb8bf5ae3134a4d2c1f075c409b5daa565d611fb087102efe95d5bb4f5cbbd"
+    },
+    {
+      "name": "one.svg",
+      "bytes": 577,
+      "sha256": "9e3ac4a40bf26521c1f9df95f74e5f9ef4b02445e785308f73a82b18b823ee15"
+    },
+    {
+      "name": "start-stop.svg",
+      "bytes": 1917,
+      "sha256": "f78bf90004535c609621ef8b26d529ac6730f866a109642e2d00dd1957a16ae4"
+    },
+    {
+      "name": "three-levels.svg",
+      "bytes": 1643,
+      "sha256": "b6f5666bd63db875035e94783d8230ddf78113bb6272158c12fe1b1004e94f62"
+    },
+    {
+      "name": "title.svg",
+      "bytes": 1240,
+      "sha256": "221e35a1a989bb581476b95f88428afc11865809f848fcf75a8eb33dd49376ca"
+    },
+    {
+      "name": "two-only.svg",
+      "bytes": 639,
+      "sha256": "8f7cf69e6745e805dc39adaf5560d6f9ffeaf2020b2752c26080c3cb3c1906b3"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

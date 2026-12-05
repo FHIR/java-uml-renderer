@@ -1,0 +1,67 @@
+' Placement model, decision 1372: a note widens its element extent and takes part in compression (spec activity 20.8).
+@startuml then-right-blocked
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:A;
+note right: NNNNNN
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml then-right-free
+start
+if (C?) then
+:A;
+note right: NNNNNN
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml else-left-blocked
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:A;
+else
+:B;
+note left: NNNNNN
+endif
+stop
+@enduml
+
+@startuml else-right-blocked
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+:A;
+else
+:B;
+note right: NNNNNN
+endif
+stop
+@enduml
+
+@startuml tall-note-rows
+start
+if (C?) then
+:A;
+note right
+N
+N
+N
+N
+N
+end note
+:A2;
+else
+:B;
+:B2;
+:B3;
+endif
+stop
+@enduml

@@ -1,0 +1,169 @@
+' Placement model, decision 1372: a branch that is only stop/end drawn beside the decision (spec activity 20.5).
+@startuml else-stop
+start
+if (C?) then (yes)
+:A;
+else (no)
+stop
+endif
+:Z;
+@enduml
+
+@startuml then-stop
+start
+if (C?) then (yes)
+stop
+else (no)
+:B;
+endif
+:Z;
+@enduml
+
+@startuml no-label
+start
+if (D?) then
+:B;
+else
+stop
+endif
+stop
+@enduml
+
+@startuml nested-last
+start
+if (C?) then
+:A;
+else
+if (D?) then
+:B;
+else
+stop
+endif
+endif
+stop
+@enduml
+
+@startuml label-1
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (D?) then
+:A;
+else (n)
+stop
+endif
+stop
+@enduml
+
+@startuml label-3
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (D?) then
+:A;
+else (nnn)
+stop
+endif
+stop
+@enduml
+
+@startuml label-10
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (D?) then
+:A;
+else (nnnnnnnnnn)
+stop
+endif
+stop
+@enduml
+
+@startuml ext-c1-a1
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (D?) then
+:A;
+else 
+stop
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml ext-c1-a12-label
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (D?) then
+:AAAAAAAAAAAA;
+else (nnnnnnnnnn)
+stop
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml ext-c8-a1
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (DDDDDDDD?) then
+:A;
+else 
+stop
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml ext-c16-a12
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+if (C?) then
+if (DDDDDDDDDDDDDDDD?) then
+:AAAAAAAAAAAA;
+else 
+stop
+endif
+else
+:B;
+endif
+stop
+@enduml
+
+@startuml two-in-a-row
+start
+if (D?) then (yes)
+:A;
+else (no)
+stop
+endif
+if (E?) then (yes)
+:B;
+else (no)
+stop
+endif
+:Z;
+stop
+@enduml
+
+@startuml in-branch
+start
+if (C?) then
+:X;
+if (D?) then (yes)
+:A;
+else (no)
+stop
+endif
+:Z;
+else
+:Q;
+endif
+stop
+@enduml
