@@ -130,7 +130,8 @@ final class LegacyActivity {
   /**
    * The legacy layout within {@code budget} (the render's remaining layout time, null for no limit): the rank model
    * gets what is left, and the box measurement, the grid placement, the label gaps and the drawing poll the clock,
-   * throwing {@link ActivityLayout.Timeout} (decisions 1367, 1369 S7).
+   * throwing {@link ActivityLayout.Timeout} (decisions 1367, 1369 S7); the clock is also read at once at entry, after
+   * the ranks and before returning, so a short diagram never returns after its deadline (decision 1374 F2).
    */
   static ActivityLayout.Result layout(List<Link> links, ActStyle style, TextMeasurer m, java.time.Duration budget) {
     long start = System.nanoTime();
@@ -141,6 +142,7 @@ final class LegacyActivity {
       nanos = Long.MAX_VALUE / 4;
     }
     Clock clock = new Clock(start + nanos);
+    clock.check(); // a forced check at entry: a budget already spent stops here (decision 1374 F2)
     ActStyle.Look look = style.look("activity", 12);
     FontSpec labelFont = look.font().withSize(11);
     Map<String, Box> boxes = new LinkedHashMap<>();
@@ -219,6 +221,7 @@ final class LegacyActivity {
       }
       counter++;
     }
+    clock.check(); // a short diagram polls fewer than 256 times: never return an image after the deadline
     return new ActivityLayout.Result(els, maxX, maxY, 6);
   }
 
@@ -226,7 +229,7 @@ final class LegacyActivity {
     return TextBlockLayout.layout(CreoleParser.parseLabel(l.label()), m, LayoutOptions.of(font, Align.LEFT));
   }
 
-  /** The end of the layout budget, read every few polls. */
+  /** The end of the layout budget, read every few polls ({@link #poll}) or at once ({@link #check}). */
   private static final class Clock {
     final long end;
     int polls;
@@ -237,6 +240,13 @@ final class LegacyActivity {
 
     void poll() {
       if ((++polls & 255) == 0 && System.nanoTime() - end > 0) {
+        throw new ActivityLayout.Timeout();
+      }
+    }
+
+    /** Reads the clock now, whatever the poll count (layout entry, after the ranks, before returning). */
+    void check() {
+      if (System.nanoTime() - end > 0) {
         throw new ActivityLayout.Timeout();
       }
     }
@@ -305,6 +315,7 @@ final class LegacyActivity {
     }
     int[] rank = org.hl7.fhir.uml.layout.LinkRanks.rank(order.size(), java.util.Arrays.copyOf(tail, k),
         java.util.Arrays.copyOf(head, k), java.util.Arrays.copyOf(len, k), clock.left());
+    clock.check(); // the ranking degrades rather than fail when its time runs out: the layout stops here
     Map<Long, Box> placed = new LinkedHashMap<>();
     for (int i = 0; i < order.size(); i++) {
       clock.poll();

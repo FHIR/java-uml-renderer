@@ -197,7 +197,52 @@ class ReviewFixes1367Test {
     // the activity renderer alone: the grid placement of 40,000 boxes in one row polls the render's clock
     org.hl7.fhir.uml.activity.ActivityRenderer.Result r = within(8,
         () -> org.hl7.fhir.uml.activity.ActivityRenderer.render(pre, lim));
-    assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("budget")), r.issues().toString());
+    // decision 1374 F2: the layout's own timeout stops the run (not an earlier exit that also says "budget"): the
+    // renderer reports it as a timeout, with the layout's message, after the parse succeeded
+    assertTrue(r.timedOut(), r.issues().toString());
+    assertTrue(r.issues().stream().anyMatch(i -> i.message().equals("layout budget exceeded")), r.issues().toString());
+    assertTrue(org.hl7.fhir.uml.activity.ActivityParser.parse(pre, lim).outcome()
+        == org.hl7.fhir.uml.activity.ActivityParser.Outcome.ACTIVITY, "the parse itself fits the budget");
+  }
+
+  /**
+   * Decision 1374 F2: a short legacy activity with a slow text measurer polls the clock fewer than 256 times; the
+   * layout still checks the deadline after the ranks and before it returns, so it reports the timeout instead of an
+   * image drawn after the deadline.
+   */
+  @Test
+  void aShortLegacyActivityChecksItsDeadlineBeforeReturning() {
+    Limits lim = Limits.defaults().withLayoutBudget(java.time.Duration.ofMillis(100));
+    String src = "@startuml\n\"A\" -right-> \"B\"\n@enduml\n";
+    org.hl7.fhir.uml.source.BlockSplitter.Result split = org.hl7.fhir.uml.source.BlockSplitter.split("s.puml", src, lim);
+    org.hl7.fhir.uml.preproc.PreprocessResult pre = new org.hl7.fhir.uml.preproc.Preprocessor("s.puml",
+        IncludeResolver.none(), lim).preprocess(split.blocks().get(0));
+    org.hl7.fhir.uml.text.TextMeasurer jdk = new org.hl7.fhir.uml.text.JdkTextMeasurer();
+    org.hl7.fhir.uml.text.TextMeasurer slow = new org.hl7.fhir.uml.text.TextMeasurer() {
+      @Override
+      public double width(String text, org.hl7.fhir.uml.text.FontSpec font) {
+        try {
+          Thread.sleep(80);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+        return jdk.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(org.hl7.fhir.uml.text.FontSpec font) {
+        return jdk.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(org.hl7.fhir.uml.text.FontSpec font) {
+        return jdk.ascent(font);
+      }
+    };
+    org.hl7.fhir.uml.activity.ActivityRenderer.Result r = org.hl7.fhir.uml.activity.ActivityRenderer.render(pre, lim,
+        slow);
+    assertTrue(r.timedOut(), "an image came back after the deadline: " + r.issues());
+    assertTrue(r.pages().isEmpty());
   }
 
   /**
