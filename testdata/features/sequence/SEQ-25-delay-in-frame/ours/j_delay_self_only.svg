@@ -79,7 +79,7 @@
 <text x="98.799" y="66.057" fill="#000" font-size="13" textLength="28.85">start</text>
 </g>
 <path d="M189.84,82.799 L243.415,82.799 L243.415,90.109 L233.415,100.109 L189.84,100.109 L189.84,82.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="189.84" y="82.799" width="103.654" height="139.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="189.84" y="82.799" width="95.654" height="139.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="204.84" y="96.369" fill="#000" font-size="13" font-weight="700">g</text>
 <g class="message" data-entity-1="part3" data-entity-2="part3" id="msg2" data-source-line="7">
 <line x1="227.494" y1="131.42" x2="269.494" y2="131.42" style="stroke:#181818;stroke-width:1;"/>

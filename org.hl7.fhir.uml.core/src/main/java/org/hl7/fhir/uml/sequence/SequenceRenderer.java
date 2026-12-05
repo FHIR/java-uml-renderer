@@ -39,6 +39,7 @@ import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.SkinparamStore;
+import org.hl7.fhir.uml.style.StyleBlockReader;
 import org.hl7.fhir.uml.style.StyleResolver;
 import org.hl7.fhir.uml.style.Theme;
 import org.hl7.fhir.uml.style.Themes;
@@ -120,7 +121,18 @@ public final class SequenceRenderer {
       reader.finish();
       common.finish();
       StyleResolver style = StyleResolver.withDefaults(null, sp);
-      SeqStyle seq = new SeqStyle(style);
+      StyleBlockReader styleBlocks = new StyleBlockReader();
+      for (Directive directive : d.directives()) {
+        if (directive.keyword().equals("style")) {
+          styleBlocks.accept(0, "<style>");
+          for (String line : directive.body()) {
+            styleBlocks.accept(0, line);
+          }
+          styleBlocks.accept(0, "</style>");
+        }
+      }
+      styleBlocks.finish();
+      SeqStyle seq = new SeqStyle(style, styleBlocks.sheet());
       SeqText text = new SeqText(measurer);
       CommonCommands commands = common.build().withThemeScale(theme);
       CommonSettings settings = CommonSettings.from(style);

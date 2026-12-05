@@ -28,7 +28,7 @@
 <path d="M15,54.488 L15,109.488 L93,109.488 L93,64.488 L83,54.488 L15,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M83,54.488 L83,64.488 L93,64.488 L83,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="21" y="72.056" fill="#000" font-size="13" textLength="52.286">first line</text>
-<text x="21" y="87.367" fill="#000" font-size="13" textLength="24.68">      </text>
+<text x="21" y="87.367" fill="#000" font-size="13"> </text>
 <text x="21" y="102.677" fill="#000" font-size="13" textLength="57.129">third line</text>
 </g>
 </g>

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:369px;height:226px;background:#FFF;" width="369px" height="226px" viewBox="0 0 369 226" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="16" y="11" width="302.716" height="200.219" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="163.023" y="23.568" fill="#000" font-size="13" font-weight="700">X</text>
+<rect x="16" y="11" width="302.08" height="200.219" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="162.704" y="23.568" fill="#000" font-size="13" font-weight="700">X</text>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>
 <title>A</title>

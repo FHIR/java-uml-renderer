@@ -89,6 +89,8 @@ final class SequenceLayout {
   private double wrapWidth;
   private boolean responseBelow;
   private String align;
+  private boolean defaultCenter;
+  private String noteAlignment;
 
   // ---- walk state
   private double cur;
@@ -175,6 +177,9 @@ final class SequenceLayout {
     double y;
     double h;
     double tw;
+    double extraWidth;
+    double shadow;
+    double textInset;
     TextLayout text;
     int afterSelfLoop;
     Placed.Message selfMsg;
@@ -305,7 +310,11 @@ final class SequenceLayout {
     Selector sel = st.plain();
     msgFont = st.look("arrow", sel, 13, false).font();
     noteFont = st.look("note", sel, 13, false).font();
-    noteTextLeft = "left".equalsIgnoreCase(st.string("notetextalignment", sel));
+    String defaultAlignment = SeqStyle.lower(st.string("defaulttextalignment", sel));
+    defaultCenter = defaultAlignment.equals("center");
+    String specificNoteAlignment = st.string("notetextalignment", sel);
+    noteTextLeft = "left".equalsIgnoreCase(specificNoteAlignment);
+    noteAlignment = specificNoteAlignment == null ? defaultAlignment : SeqStyle.lower(specificNoteAlignment);
     // the tab text reads GroupHeaderFont*, the secondary label and the else text GroupFont* (decision 0070)
     groupFont = st.look("groupheader", sel, 13, true).font();
     groupSmallFont = st.look("group", sel, 11, true).font();
@@ -784,7 +793,7 @@ final class SequenceLayout {
     java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
     pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
     TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont,
-        "center".equals(align) ? Align.CENTER : Align.LEFT,
+        "center".equals(align) || defaultCenter && !pm.self ? Align.CENTER : Align.LEFT,
         wrapWidth) : null;
     double numW = 0;
     if (number != null) {
@@ -1005,7 +1014,7 @@ final class SequenceLayout {
 
   /** The height of a note in a row, which is centred on the row's shaft: its text plus 10. */
   private static double rowNoteHeight(NoteSpec ns) {
-    return ns.text.height() + 10;
+    return ns.text.height() + 10 + ns.shadow;
   }
 
   /**
@@ -1040,7 +1049,7 @@ final class SequenceLayout {
         for (Placed.Message m : rowMsgs) {
           int lo = Math.min(m.fromIndex < 0 ? n : m.fromIndex, m.toIndex < 0 ? n : m.toIndex);
           if (lo > ns.i1 && lo < n) {
-            constraints.add(new Constraint(ns.i1, lo, 5 + ns.w + 6));
+            constraints.add(new Constraint(ns.i1, lo, 5 + ns.w + ns.shadow + 6));
             ns.rowClear = true;
           }
         }
@@ -1485,8 +1494,17 @@ final class SequenceLayout {
     }
     raw = String.join("\n", noteLines);
     FontSpec f = it.stereotype() == null ? noteFont : st.look("note", st.selector(it.stereotype()), 13, false).font();
-    TextLayout lay = tx.block(raw, f, Align.LEFT, 0);
+    String styleAlignment = st.noteAlignment(it.stereotype());
+    String textAlign = styleAlignment == null ? noteAlignment : styleAlignment;
+    Align noteAlign = switch (textAlign) {
+      case "center" -> Align.CENTER;
+      case "right" -> Align.RIGHT;
+      default -> Align.LEFT;
+    };
+    TextLayout lay = tx.block(raw, f, noteAlign, 0);
     ns.text = lay;
+    ns.shadow = st.bool("noteshadowing", st.selector(it.stereotype()), false) ? 3 : 0;
+    ns.tw = lay.width();
     double th = lay.height();
     double w;
     double h;
@@ -1502,16 +1520,18 @@ final class SequenceLayout {
       }
       default -> {
         // Padding N widens and lengthens a note by 2N and moves its text N right and down (decision 0130)
-        w = Math.ceil(lay.width() + 20) + 2 * pad;
+        double alignmentWidth = noteAlignment.equals("center") ? 9 : 0;
+        ns.extraWidth = alignmentWidth + 2 * pad;
+        ns.textInset = alignmentWidth + (noteAlignment.equals("right") ? 4 : 0) + pad;
+        w = Math.ceil(lay.width() + 20) + ns.extraWidth;
         h = Math.floor(th + 10) + 2 * pad;
       }
     }
     ns.w = w;
     ns.h = h;
-    ns.tw = lay.width();
     // a short form rnote leaves 2 less than a note (gh-dicom-2: 23.311 high, the next row follows 2 sooner)
     double spacing = th + (it.kind() == Item.NoteKind.RNOTE && it.shortForm() && !ns.asNote ? 8 : 10
-        + (it.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+        + (it.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)) + ns.shadow;
     boolean sameRow = it.shortForm() && lastMessage != null && !Double.isNaN(lastMsgY) || it.sameRow();
     if (it.shortForm() && lastMessage != null && lastMessage.self) {
       ns.afterSelfLoop = 1;
@@ -1593,13 +1613,13 @@ final class SequenceLayout {
       noteFrameIndices(frame, ns.i1, ns.i2);
     }
     // horizontal constraints
-    double wExact = ns.tw + 20 + ((it.kind() == Item.NoteKind.NOTE || ns.asNote) ? 2 * pad : 0);
+    double wExact = noteFootprint(ns);
     switch (it.position()) {
       case LEFT -> ns.leftNeed = ns.bound != null ? 0 : ns.leftMin + wExact + 6;
       case OVER -> {
         if (ns.i1 == ns.i2) {
           // a note over one participant that does not fit moves every lifeline right (decision 1323)
-          ns.leftNeed = ns.leftMin + ns.tw / 2 + 10.5;
+          ns.leftNeed = ns.leftMin + textNeed(ns) / 2;
         } else {
           // centre between the two: left edge at midpoint - wExact/2 - 0.5
           constraints.add(new Constraint(ns.i1, ns.i2, 0));
@@ -1650,7 +1670,7 @@ final class SequenceLayout {
     double extra = 0;
     for (NoteSpec ns : noteSpecs) {
       if (ns.bound != null && ns.item.position() == Item.NotePosition.LEFT) {
-        double w = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        double w = noteFootprint(ns);
         extra = Math.max(extra, 18 + w + 6 - ns.bound.x1);
       }
     }
@@ -1720,6 +1740,9 @@ final class SequenceLayout {
     }
     double headBottom = f.tabHeight - 2 * pad; // the taller tab is only drawn: it does not push the rows
     if (f.label != null) {
+      if (g.kind() == Item.GroupKind.GROUP) {
+        f.labelPadding = 2 * pad;
+      }
       // the secondary label hangs 2.31 below the frame top and pushes the rows when it is taller than the tab: a
       // 14 px label by 1.098 (ELGA, decision 0100), a second 11 px line by 10.91 (decision 1323)
       double labelH = f.label.layout().height();
@@ -1736,6 +1759,9 @@ final class SequenceLayout {
         // line height 16.409; 18 and 24 px by the same rule; spec sequence 19.9)
         headBottom += tx.lineHeight(groupSmallFont) - 15.311;
       }
+    }
+    if (f.labelPadding > 0) {
+      headBottom = Math.max(headBottom, GROUP_LABEL_TOP + f.label.layout().height() + f.labelPadding);
     }
     cur = top + headBottom + 2;
     boolean first = true;
@@ -1788,7 +1814,7 @@ final class SequenceLayout {
       if (parent == null && f.maxIndex + 1 < n && singleLaneNote(f) == null) {
         // a wide tab and label keep the next lifeline 9 clear of the frame (corpus pharm-supply usecase-3)
         constraints.add(new Constraint(f.minIndex, f.maxIndex + 1,
-            f.tabWidth + 9 + (f.label == null ? 0 : f.label.layout().width() + 15)));
+            f.tabWidth + 9 + (f.label == null ? 0 : f.label.layout().width() + 15 + f.labelPadding)));
       }
     }
     out.order.add(f);
@@ -2046,7 +2072,7 @@ final class SequenceLayout {
             start = Math.max(start, 7 + 5 * ns.selfMsg.srcLevel + ns.selfMsg.labelWidth + 12);
           }
         }
-        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + tail);
+        gap[ns.i1] = Math.max(gap[ns.i1], start + ns.w + ns.shadow + tail);
       }
     }
     // a note left of the first participant of a box lies inside the box, which starts 6 after the previous head: the
@@ -2054,7 +2080,7 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       if (ns.item.position() == Item.NotePosition.LEFT && ns.i1 >= 1 && parts.get(ns.i1).boxIndex() >= 0
           && parts.get(ns.i1 - 1).boxIndex() != parts.get(ns.i1).boxIndex()) {
-        double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        double wExact = noteFootprint(ns);
         // when the lane before is inside a box of its own, this box starts 12 after that one (16 after its head) instead
         // of 6 after a plain head: the note starts 10 further right (corpus RIVO-Noord NutsXzorgviewer, decision 1344)
         double prevBox = parts.get(ns.i1 - 1).boxIndex() >= 0
@@ -2076,7 +2102,7 @@ final class SequenceLayout {
           // a box that starts at the next lane keeps its title surplus on that side of the head (decision 1344)
           double nextExtra = extraAtFirst()[last + 1];
           cs.add(new Constraint(ns.i1, last + 1,
-              start + ns.w + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2 + 2 * boxPad + nextExtra / 2));
+              start + ns.w + ns.shadow + BOX_NOTE_RIGHT + 16 + out.heads.get(last + 1).width / 2 + 2 * boxPad + nextExtra / 2));
         }
       }
     }
@@ -2171,7 +2197,7 @@ final class SequenceLayout {
         }
         if (ns.frame != null && ns.i1 > 0 && ns.i1 == ns.i2 && ns.frame.minIndex == ns.i1
             && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
-          double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+          double wExact = noteFootprint(ns);
           double left = ns.item.position() == Item.NotePosition.LEFT ? x[ns.i1] - 6 - wExact : x[ns.i1] - wExact / 2 - 0.5;
           double bound = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1);
           int prevBox = boxBefore(ns.frame.minIndex);
@@ -2188,7 +2214,7 @@ final class SequenceLayout {
       // a note over lanes beside a box (spec 19.5): relative to the head before it, and the lane after the box clears it
       for (NoteSpec ns : noteSpecs) {
         if (ns.item.position() == Item.NotePosition.LEFT && ns.boxRel) {
-          double left = x[ns.i1] - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+          double left = x[ns.i1] - 6 - (noteFootprint(ns));
           double deficit = x[ns.i1 - 1] + out.heads.get(ns.i1 - 1).width / 2 + 25.0 - left;
           if (deficit > 0.0005) {
             minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
@@ -2201,8 +2227,8 @@ final class SequenceLayout {
         }
         boolean multi = multiLane(ns);
         double left = multi ? x[ns.i1] / 2 + x[ns.i2] / 2 - multiWidth(ns, x[ns.i1], x[ns.i2]) / 2
-            : x[ns.i1] - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)) / 2 - 0.5;
-        double right = left + (multi ? Math.max(multiWidth(ns, x[ns.i1], x[ns.i2]), 0) : ns.w);
+            : x[ns.i1] - (noteFootprint(ns)) / 2 - 0.5;
+        double right = left + (multi ? Math.max(multiWidth(ns, x[ns.i1], x[ns.i2]), 0) : ns.w + ns.shadow);
         if (ns.boxRel && !startsBox(ns)) {
           int cb = parts.get(ns.i1).boxIndex();
           int pb = parts.get(ns.i1 - 1).boxIndex();
@@ -2316,7 +2342,7 @@ final class SequenceLayout {
   private static double frameHeaderWidth(Placed.Frame f) {
     double width = f.tabWidth + 16;
     if (f.label != null) {
-      width = Math.max(width, f.tabWidth + 15 + f.label.layout().width() + 16);
+      width = Math.max(width, f.tabWidth + 15 + f.label.layout().width() + f.labelPadding + 16);
     }
     for (Placed.Block b : f.elseTexts) {
       if (b != null) {
@@ -2633,7 +2659,7 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       Placed.Note pn = placeNote(ns);
       out.notes.add(pn);
-      double right = pn.x() + pn.width();
+      double right = pn.x() + pn.width() + ns.shadow;
       if (ns.bound != null) {
         continue; // placed beside its frame below
       }
@@ -2641,7 +2667,7 @@ final class SequenceLayout {
       if (ns.item.position() == Item.NotePosition.RIGHT) {
         // the canvas ends 16 past the note's exact width (not the width the shape is drawn with, which is rounded up),
         // 25.2 past one that follows a frame (the oracle's margin lies in (15.915, 16.17]; spec 21.6)
-        double exact = pn.x() + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+        double exact = pn.x() + noteFootprint(ns);
         maxX = Math.max(maxX, Math.min(right, exact) + 6);
       }
     }
@@ -2675,7 +2701,7 @@ final class SequenceLayout {
           // a note after a closing end sits 5 right of the frame, or ends 6 left of it; an enclosing frame measures it
           boolean right = ns.item.position() == Item.NotePosition.RIGHT;
           ns.fixedX = right ? f.x2 + 5
-              : f.x1 - 6 - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0));
+              : f.x1 - 6 - (noteFootprint(ns));
         }
       }
     }
@@ -2715,7 +2741,7 @@ final class SequenceLayout {
     placeBoxes();
     for (Placed.BoxFrame bf : out.boxes) {
       maxX = Math.max(maxX, bf.x2Heads + 6);
-      tailBottom = Math.max(tailBottom, bf.y2 + 3);
+      tailBottom = Math.max(tailBottom, bf.y2 + (out.footbox ? 3 : 4));
     }
     // a bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply usecase-3 and 8,
     // RAD.IRA step5); alone it is 22 right of its lifeline (SEQ-04/k)
@@ -2854,9 +2880,8 @@ final class SequenceLayout {
             bf.x2 = Math.max(bf.x2, out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT);
           }
         } else if (ns.i1 == last && rightBoxNote(ns)) {
-          double noteEdge = out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT;
+          double noteEdge = out.notes.get(k).x() + noteFootprint(ns) + BOX_NOTE_RIGHT;
           bf.x2 = Math.max(bf.x2, noteEdge);
-          bf.x2Heads = Math.max(bf.x2Heads, noteEdge);
         }
       }
       bf.x1 = leftEdge;
@@ -3019,9 +3044,18 @@ final class SequenceLayout {
         }
       } else if (o instanceof NoteSpec ns && multiLane(ns)) {
         // a note over several lanes gives the note's interval and the heads' (spec 19.3 rule 1)
-        double[] iv = multiInterval(ns, out.heads.get(ns.i1).x, out.heads.get(ns.i2).x);
-        leftTerm = Math.min(leftTerm, iv[0]);
-        rightTerm = Math.max(rightTerm, iv[1]);
+        Placed.Head first = out.heads.get(ns.i1);
+        Placed.Head last = out.heads.get(ns.i2);
+        if (ns.i2 == ns.i1 + 1 && headsDriven(ns) && f.contents.stream().anyMatch(item -> item instanceof Placed.Message m
+            && Math.min(m.fromIndex, m.toIndex) == ns.i1 && Math.max(m.fromIndex, m.toIndex) == ns.i2
+            && m.labelWidth + 24 > (first.width + last.width) / 2 + 10)) {
+          leftTerm = Math.min(leftTerm, first.left - 16);
+          rightTerm = Math.max(rightTerm, last.left + last.width + 16);
+        } else {
+          double[] iv = multiInterval(ns, first.x, last.x);
+          leftTerm = Math.min(leftTerm, iv[0]);
+          rightTerm = Math.max(rightTerm, iv[1]);
+        }
         any = true;
       } else if (o instanceof NoteSpec ns) {
         leftTerm = Math.min(leftTerm, noteFrameX(ns) - 21);
@@ -3031,7 +3065,7 @@ final class SequenceLayout {
         }
         // the frame ends 36 past the note's text end, i.e. 42 past the note's left edge, whatever lies beside the note
         // (SEQ-19-group-note-right-extent a to l; decision 1335)
-        rightTerm = Math.max(rightTerm, noteFrameX(ns) + ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)
+        rightTerm = Math.max(rightTerm, noteFrameX(ns) + noteFootprint(ns)
             + (ns.afterSelfLoop == 1 ? 15 + 7 * ns.level : 22));
         any = true;
       } else if (o instanceof Placed.Ref r) {
@@ -3097,7 +3131,7 @@ final class SequenceLayout {
       }
     }
     if (f.label != null) {
-      f.x2 = Math.max(f.x2, f.x1 + f.tabWidth + 15 + f.label.layout().width() + 16);
+      f.x2 = Math.max(f.x2, f.x1 + f.tabWidth + 15 + f.label.layout().width() + f.labelPadding + 16);
     }
     for (int i = 0; i < f.elseTexts.size(); i++) {
       Placed.Block b = f.elseTexts.get(i);
@@ -3121,8 +3155,7 @@ final class SequenceLayout {
       mx = Math.max(mx, m.labelX + m.labelWidth);
     }
     if (m.self && !m.reversed) {
-      Placed.Head h = out.heads.get(m.fromIndex);
-      mx = Math.max(mx, Math.max(m.loopOut + 8, m.labelX + m.labelWidth + (m.inFrame ? 0 : 7)));
+      mx = Math.max(mx, Math.max(m.loopOut + (canvas ? 8 : 0), m.labelX + m.labelWidth + (m.inFrame ? 0 : 7)));
     }
     return mx;
   }
@@ -3325,18 +3358,15 @@ final class SequenceLayout {
     } else {
       x = lx + 17 + 5 * levL;
     }
-    boolean aligned = false;
     switch (align) {
       case "center" -> {
         double cl = lx + 5 * levL;
         double cr = levR > 0 ? rx - 5 + 5 * (levR - 1) : rx;
         x = (cl + cr) / 2 - w / 2;
-        aligned = true;
       }
       case "right" -> {
         if (!m.incoming && !m.outgoing) {
           x = rx - (ltr ? 17 : 7) - w;
-          aligned = true;
         }
       }
       case "direction" -> {
@@ -3346,11 +3376,13 @@ final class SequenceLayout {
             // under skinparam Padding the right-aligned number clears the bar edge and 4N more (decision 0100)
             x -= 5 * levR + 4 * pad;
           }
-          aligned = true;
-        }
+          }
       }
       default -> {
       }
+    }
+    if (defaultCenter && align.equals("left") && m.fromIndex >= 0 && m.toIndex >= 0) {
+      x = (lx + rx - w) / 2;
     }
     m.labelWidth = w;
     if (m.number != null) {
@@ -3422,7 +3454,7 @@ final class SequenceLayout {
     }
     Placed.Head h1 = out.heads.get(ns.i1);
     Placed.Head h2 = out.heads.get(ns.i2);
-    double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+    double wExact = noteFootprint(ns);
     switch (ns.item.position()) {
       case LEFT:
         return h1.x - 6 - wExact - (ns.level > 0 ? 0 : 0);
@@ -3484,8 +3516,12 @@ final class SequenceLayout {
   }
 
   /** The width a note over several lanes needs for its text alone (spec 19.2: the text plus 21). */
+  private static double noteFootprint(NoteSpec ns) {
+    return ns.tw + 20 + ns.extraWidth + ns.shadow;
+  }
+
   private double textNeed(NoteSpec ns) {
-    return ns.tw + 21 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
+    return noteFootprint(ns) + 1;
   }
 
   /** The heads-driven width of a note over lanes {@code i1} to {@code i2} when those lanes sit at {@code xa}, {@code xb}. */
@@ -3512,7 +3548,7 @@ final class SequenceLayout {
     Placed.Head hb = out.heads.get(ns.i2);
     double wh = headsWidth(ns, xa, xb);
     double wt = textNeed(ns);
-    boolean heads = !ns.reversed && wh > wt + 0.5;
+    boolean heads = headsDriven(ns, xa, xb);
     double nw = ns.reversed ? wt : Math.max(wh, wt);
     double np = heads ? 16 - 5 * (ns.i2 - ns.i1 - 1) : 21;
     double mid = (xa + xb) / 2;
@@ -3575,11 +3611,11 @@ final class SequenceLayout {
     }
     String shape = ns.asNote ? "note"
         : ns.item.kind() == Item.NoteKind.HNOTE ? "hnote" : ns.item.kind() == Item.NoteKind.RNOTE ? "rnote" : "note";
-    double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
+    double textX = x + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + ns.textInset);
     if (wide > 0 && !noteTextLeft) {
       // a box widened by the heads keeps its text where the box of the text's own width would be (decision 0120)
-      double narrow = ns.tw + 20 + (shape.equals("note") ? 2 * pad : 0);
-      textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - narrow / 2 - 0.5 + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + pad);
+      double narrow = noteFootprint(ns);
+      textX = (out.heads.get(ns.i1).x + out.heads.get(ns.i2).x) / 2 - narrow / 2 - 0.5 + (shape.equals("hnote") ? 12 : shape.equals("rnote") ? 4 : 6 + ns.textInset);
     }
     double textY = ns.y + (shape.equals("note") ? 5 + pad : 4);
     out.noteSeq.put(ns.item, ns.seq);
@@ -3639,13 +3675,16 @@ final class SequenceLayout {
       while (k < l.length() && (l.charAt(k) == ' ' || l.charAt(k) == '\t')) {
         k++;
       }
-      String rest = l.isBlank() ? l : l.substring(Math.min(cut, k));
+      String rest = l.substring(Math.min(cut, k));
       int ws = 0;
       while (ws < rest.length() && (rest.charAt(ws) == ' ' || rest.charAt(ws) == '\t')) {
         ws++;
       }
       if (n > 0) {
         sb.append('\n');
+      }
+      if (!rest.isEmpty() && rest.chars().allMatch(c -> c == '\t')) {
+        sb.append(SeqText.NOTE_TABS);
       }
       sb.append(rest.substring(0, ws).replace("\t", "        ")).append(rest.substring(ws));
     }

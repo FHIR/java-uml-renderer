@@ -1,34 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:200px;height:167px;background:#FFF;" width="200px" height="167px" viewBox="0 0 200 167" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:167px;height:167px;background:#FFF;" width="167px" height="167px" viewBox="0 0 167 167" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
 <g>
 <title>A</title>
-<rect x="136.219" y="41.488" width="8" height="83.931" fill="#000" fill-opacity="0"/>
-<line x1="139.719" y1="41.488" x2="139.719" y2="125.419" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="103.313" y="41.488" width="8" height="83.931" fill="#000" fill-opacity="0"/>
+<line x1="106.813" y1="41.488" x2="106.813" y2="125.419" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="1">
-<rect x="127.889" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="134.889" y="30.535" fill="#000" font-size="14">A</text>
+<rect x="94.983" y="10" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="101.983" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="1">
-<rect x="127.889" y="125.419" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="134.889" y="145.955" fill="#000" font-size="14">A</text>
+<rect x="94.983" y="125.419" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="101.983" y="145.955" fill="#000" font-size="14">A</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="2">
-<line x1="139.719" y1="70.799" x2="181.719" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<line x1="181.719" y1="70.799" x2="181.719" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
-<line x1="140.719" y1="83.799" x2="181.719" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="150.719,79.799,140.719,83.799,150.719,87.799,146.719,83.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<text x="146.719" y="66.057" fill="#000" font-size="13">x</text>
+<line x1="106.813" y1="70.799" x2="148.813" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="148.813" y1="70.799" x2="148.813" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
+<line x1="107.813" y1="83.799" x2="148.813" y2="83.799" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="117.813,79.799,107.813,83.799,117.813,87.799,113.813,83.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="113.813" y="66.057" fill="#000" font-size="13">x</text>
 </g>
 <g>
 <title></title>
-<path d="M15,54.488 L15,109.488 L134,109.488 L134,64.488 L124,54.488 L15,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M124,54.488 L124,64.488 L134,64.488 L124,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M15,54.488 L15,109.488 L101,109.488 L101,64.488 L91,54.488 L15,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M91,54.488 L91,64.488 L101,64.488 L91,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="21" y="72.056" fill="#000" font-size="13" textLength="52.286">first line</text>
-<text x="21" y="87.367" fill="#000" font-size="13" textLength="98.719">                        </text>
 <text x="21" y="102.677" fill="#000" font-size="13" textLength="57.129">third line</text>
 </g>
 </g>

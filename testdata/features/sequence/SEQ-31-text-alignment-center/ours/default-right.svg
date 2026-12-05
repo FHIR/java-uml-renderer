@@ -35,8 +35,8 @@
 <title></title>
 <path d="M72.119,54.488 L72.119,94.488 L220.119,94.488 L220.119,64.488 L210.119,54.488 L72.119,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M210.119,54.488 L210.119,64.488 L220.119,64.488 L210.119,54.488" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="78.119" y="72.057" fill="#000" font-size="13" textLength="127.912">First line of the note</text>
-<text x="78.119" y="87.367" fill="#000" font-size="13" textLength="32.862">short</text>
+<text x="82.119" y="72.057" fill="#000" font-size="13" textLength="127.912">First line of the note</text>
+<text x="177.169" y="87.367" fill="#000" font-size="13" textLength="32.862">short</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="8">
 <polygon points="170.711,117.42,180.711,121.42,170.711,125.42,174.711,121.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
@@ -47,7 +47,7 @@
 <title></title>
 <path d="M15,134.42 L15,159.42 L177,159.42 L177,144.42 L167,134.42 L15,134.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
 <path d="M167,134.42 L167,144.42 L177,144.42 L167,134.42" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="21" y="151.988" fill="#000" font-size="13" textLength="141.711">Another note line here</text>
+<text x="25" y="151.988" fill="#000" font-size="13" textLength="141.711">Another note line here</text>
 </g>
 </g>
 </svg>

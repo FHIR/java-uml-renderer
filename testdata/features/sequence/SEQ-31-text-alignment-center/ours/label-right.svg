@@ -49,7 +49,7 @@
 <g class="message" data-entity-1="part1" data-entity-2="part3" id="msg1" data-source-line="5">
 <polygon points="243.683,66.799,253.683,70.799,243.683,74.799,247.683,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="21.83" y1="70.799" x2="249.683" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.83" y="66.057" fill="#000" font-size="13" textLength="209.854">a label in the middle of two lanes</text>
+<text x="33.83" y="66.057" fill="#000" font-size="13" textLength="209.854">a label in the middle of two lanes</text>
 </g>
 </g>
 </svg>

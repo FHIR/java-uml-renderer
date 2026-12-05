@@ -50,7 +50,7 @@
 <line x1="237.683" y1="65.799" x2="247.683" y2="75.799" style="stroke:#181818;stroke-width:2;"/>
 <line x1="237.683" y1="75.799" x2="247.683" y2="65.799" style="stroke:#181818;stroke-width:2;"/>
 <line x1="21.83" y1="70.799" x2="242.683" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
-<text x="28.83" y="66.057" fill="#000" font-size="13" textLength="209.854">a label in the middle of two lanes</text>
+<text x="33.83" y="66.057" fill="#000" font-size="13" textLength="209.854">a label in the middle of two lanes</text>
 </g>
 </g>
 </svg>

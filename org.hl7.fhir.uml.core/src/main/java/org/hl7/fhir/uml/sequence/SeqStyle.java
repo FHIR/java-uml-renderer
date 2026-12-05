@@ -27,12 +27,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.ResolvedFont;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.style.StyleResolver;
+import org.hl7.fhir.uml.style.StyleSheet;
 import org.hl7.fhir.uml.text.FontSpec;
 
 /**
@@ -46,10 +48,22 @@ final class SeqStyle {
   }
 
   private final StyleResolver r;
+  private final StyleSheet sheet;
   private final Selector base = Selector.of("sequence");
 
   SeqStyle(StyleResolver resolver) {
+    this(resolver, StyleSheet.EMPTY);
+  }
+
+  SeqStyle(StyleResolver resolver, StyleSheet sheet) {
     this.r = resolver;
+    this.sheet = sheet;
+  }
+
+  String noteAlignment(String stereotype) {
+    Set<String> classes = stereotype == null ? Set.of() : Set.of(lower(stereotype));
+    return sheet.get(new StyleSheet.Query("sequencediagram", List.of("note"), classes, -1), "horizontalalignment")
+        .map(SeqStyle::lower).orElse(null);
   }
 
   StyleResolver resolver() {

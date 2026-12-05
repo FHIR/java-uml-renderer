@@ -847,6 +847,9 @@ final class SequenceDrawing {
       }
     }
     for (Element e : TextDrawing.draw(n.text().layout(), n.textX(), n.textY(), look.fill(), m, fill, false, 0, 0.5)) {
+      if (e instanceof TextRun t && t.text().startsWith(SeqText.NOTE_TABS)) {
+        continue;
+      }
       kids.add(e instanceof TextRun t && t.text().equals(SeqText.NOTE_BLANK)
           ? new TextRun(t.x(), t.y(), "\u00A0", t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
               t.decoration(), Double.NaN)

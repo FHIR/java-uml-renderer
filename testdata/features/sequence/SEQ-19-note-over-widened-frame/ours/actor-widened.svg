@@ -53,9 +53,9 @@
 <line x1="21.382" y1="115.799" x2="351.153" y2="115.799" style="stroke:#181818;stroke-width:1;"/>
 <text x="28.382" y="111.057" fill="#000" font-size="13" textLength="311.771">a very long label that pushes the lane to the right</text>
 </g>
-<path d="M298.15,127.799 L352.843,127.799 L352.843,135.109 L342.843,145.109 L298.15,145.109 L298.15,127.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="298.15" y="127.799" width="475.063" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
-<text x="313.15" y="141.369" fill="#000" font-size="13" font-weight="700">G</text>
+<path d="M327.653,127.799 L382.346,127.799 L382.346,135.109 L372.346,145.109 L327.653,145.109 L327.653,127.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="327.653" y="127.799" width="445.56" height="91.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="342.653" y="141.369" fill="#000" font-size="13" font-weight="700">G</text>
 <g class="message" data-entity-1="part2" data-entity-2="part3" id="msg2" data-source-line="6">
 <polygon points="662.707,172.42,672.707,176.42,662.707,180.42,666.707,176.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="357.153" y1="176.42" x2="668.707" y2="176.42" style="stroke:#181818;stroke-width:1;"/>

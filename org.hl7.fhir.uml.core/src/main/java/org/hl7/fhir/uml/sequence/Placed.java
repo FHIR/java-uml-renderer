@@ -171,6 +171,7 @@ final class Placed {
     double y2;
     double tabWidth;
     double tabHeight;
+    double labelPadding;
     Block tabText;
     Block label;
     final List<double[]> elseLines = new ArrayList<>();

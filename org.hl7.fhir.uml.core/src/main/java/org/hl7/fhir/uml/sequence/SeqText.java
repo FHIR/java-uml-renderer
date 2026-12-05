@@ -60,6 +60,8 @@ final class SeqText {
 
   /** Stand-in for an empty line of a note; drawn as one non-breaking space without a text length. */
   static final String NOTE_BLANK = "\u2063";
+  /** A tabs-only note row reserves its text width but draws no text. */
+  static final String NOTE_TABS = "\u2063\u2063";
 
   /** Inline-only layout (labels). */
   TextLayout label(String raw, FontSpec font, Align align, double wrap) {
