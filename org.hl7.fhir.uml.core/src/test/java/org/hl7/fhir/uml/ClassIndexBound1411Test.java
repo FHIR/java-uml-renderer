@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
@@ -34,7 +35,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Decision 1411: the class and object parsers bound the parts of their ids before indexing them, and poll the deadline
- * inside one long id.
+ * inside one long id; a class size-limit failure is not hidden behind a description diagram's error.
  */
 class ClassIndexBound1411Test {
 
@@ -117,6 +118,34 @@ class ClassIndexBound1411Test {
       assertTrue(r.images().isEmpty(), "an image came back");
       assertEquals(List.of(Issue.error("f.puml", 1, "The layout time budget was exceeded")), r.issues(), keyword);
     }
+  }
+
+  /**
+   * A block the description parser rejects (its last line) and the class parser reads up to its name limit (the
+   * interfaces in a long package): the class parser's size-limit failure is reported, at its line, instead of the
+   * description's {@code Syntax Error?} at line 11 (decision 1406 open point 3, decided by 1411).
+   */
+  @Test
+  void aClassLimitFailureIsNotHiddenByADescriptionError() {
+    StringBuilder b = new StringBuilder("package \"" + "p".repeat(90) + "\" {\n");
+    for (int i = 0; i < 7; i++) {
+      b.append("interface C").append(i).append('\n');
+    }
+    b.append("}\nrectangle {{ nonsense\n");
+    RenderResult r = render(b.toString(), Limits.defaults().withMaxExpandedChars(512));
+    assertTrue(r.images().isEmpty(), "an image came back");
+    assertEquals(List.of(Issue.error("f.puml", 7, "The names in the diagram add up to more than 512 characters")),
+        r.issues());
+  }
+
+  /** The description's error still wins over a class syntax error, as before. */
+  @Test
+  void aDescriptionErrorStillWinsOverAClassSyntaxError() {
+    RenderResult r = render("interface C0\ninterface C1\nrectangle {{ nonsense\n", Limits.defaults());
+    assertTrue(r.images().isEmpty());
+    assertEquals(1, r.issues().size());
+    assertEquals("Syntax Error?", r.issues().get(0).message());
+    assertFalse(r.issues().get(0).message().contains("names"));
   }
 
   /** The parts limit survives the activity fallback too (a class body holding {@code |x|}). */

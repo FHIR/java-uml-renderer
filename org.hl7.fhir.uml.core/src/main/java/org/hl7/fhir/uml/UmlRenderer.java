@@ -413,7 +413,8 @@ public final class UmlRenderer {
    * which also accepts some of their syntax; the oracle draws what both accept as a description diagram. Returns true
    * when the block is a description diagram: its image, or its parse error, is then added. The class parse that decides
    * an erroneous block polls the block's deadline {@code end}; one that ends at or after it is the budget error
-   * (decision 1406).
+   * (decision 1406). A size limit the class parse passed is reported instead of the description's error (decision
+   * 1411).
    */
   private boolean descriptionBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
@@ -435,7 +436,8 @@ public final class UmlRenderer {
         if (c.outcome() == ClassParseResult.Outcome.CLASS) {
           return false;
         }
-        issues.addAll(d.issues());
+        // a size limit the class parser passed is not hidden behind the description's error (decisions 1406, 1411)
+        issues.addAll(c.limitExceeded() ? c.issues() : d.issues());
       }
       default -> {
         return false;
