@@ -1007,6 +1007,24 @@ class UnionHost(unittest.TestCase):
             _, _, errors = m.load_union(d, 0.9)
             self.assertTrue(any("host identity differs" in e for e in errors), errors)
 
+    def test_union_target_is_a_literal_directory(self):
+        names = [("bundle [Windows]", "bundle W")]
+        if os.name != "nt":
+            names += [("star *", "star sibling"), ("question ?", "question x")]
+        with tempfile.TemporaryDirectory() as root:
+            for name, sibling_name in names:
+                target = Path(root, name)
+                target.mkdir()
+                self.write(target, "wanted", {"id": LINUX})
+                for with_sibling in (False, True):
+                    if with_sibling:
+                        sibling = Path(root, sibling_name)
+                        sibling.mkdir()
+                        self.write(sibling, "unwanted", {"id": "wrong-host"})
+                    with self.subTest(name=name, with_sibling=with_sibling):
+                        cases, run, errors = m.load_union(target, 0.9)
+                        self.assertEqual(({"wanted"}, LINUX, []), (set(cases), run["host"]["id"], errors))
+
     def test_host_ids_that_are_no_safe_file_names_have_no_host_baseline(self):
         self.assertIsNone(m.host_baseline_path("../../x"))
         self.assertIsNone(m.host_baseline_path(None))

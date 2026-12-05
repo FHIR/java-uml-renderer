@@ -219,7 +219,7 @@ def read_json(path):
 def load_union(target, threshold):
     """(cases, run oracle block, errors). The run block holds the T3 raster host (`t3Host`), the host identity
     (`host`, decision 1397) and the oracle `version` and `fontListHash`; every suite must agree on all of them."""
-    files = sorted(glob.glob(os.path.join(target, "scorecard-corpus*.json")))
+    files = sorted(glob.glob(os.path.join(glob.escape(target), "scorecard-corpus*.json")))
     if not files:
         sys.exit("no scorecard-corpus*.json in %s: run the unit tests with UML_CORPUS_DIR set first" % target)
     cases, owner, errors = {}, {}, []

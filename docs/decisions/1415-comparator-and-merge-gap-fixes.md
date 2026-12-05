@@ -103,3 +103,40 @@ python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-me
 ```
 
 The Linux and Windows runs remain the owner action under 1397.
+
+## Review fixes
+
+This round supersedes the T0 inventory exemption in the original comparison rules above. When the expected
+case passes T0, each host's digest manifest must contain every expected name, including for a result that fails
+T0. The comparator refuses missing digest evidence with the suite, case and image. For a T0 pass the existing
+exact count and name checks still apply. For a T0 failure the host's scorecard can describe a different oracle
+inventory, and the manifest can contain additional renderer outputs. Those extra hashes are validated and
+participate in the byte comparison. With complete evidence, a T0 failure against an expected pass produces
+`FAIL`, even if both hosts report the failure. An expected image-free case needs only a valid digest entry.
+If the expected case itself fails T0, it supplies no required image inventory and the regular cross-host
+T0 and byte comparisons apply.
+
+Both tools escape the directory part of each evidence glob, leaving the filename patterns active. This
+preserves literal bundle paths, including names with brackets on Windows and names with asterisks or question
+marks where the filesystem allows them. It applies to comparison scorecards, bundled or separately supplied
+manifests, and merge targets. The comparator also prints one notice for an explicit expected-cases override
+outside the gate. The JSON report keeps `expectedCases.applied` false there.
+
+Verification used Python 3.14.3 and macOS arm64. The regressions reproduced the review findings on `e83cc2c4`.
+Removing each change in a temporary copy independently failed its regression test. The six mutations removed
+T0-failure manifest completeness, the failure verdict for a complete T0 regression, each of the three literal
+path escapes, and the notice for an unused override.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 61 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 87 tests.
+- `python3 tools/oracle/test_oracle_common.py` passed 3 tests.
+- `cd tools/review && python3 -m unittest` passed 39 tests.
+- `./mvnw verify` passed with JDK 21.0.6 and Maven 3.9.11. Core reported 1,154 tests with 17 skipped,
+  CLI reported 7 tests, and conformance reported 138 tests with 12 skipped. The worktree had no corpus.
+
+The four real-bundle comparisons above passed again from temporary directories with bracketed names, each with
+1,699 cases and 1,681 identical digests. In the synthetic built-in pair, changing both copies of the guidance
+sequence case to T0 failure with the digests present produced `FAIL` with 1,681 images compared. Removing
+`sequence.svg` from both manifests then produced `REFUSED` and named the same missing image on both sides.
+The built-in comparisons used synthetic host ids on copies of the macOS bytes. The real Linux and Windows
+runs remain with the owners. Review-fix logs are under `target/decision-1415/review-fixes/`.

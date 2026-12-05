@@ -47,14 +47,16 @@ difference comes from the oracle's output, else from our measurement). The last 
                     corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain at least one
                     scored case, which may have zero images. Both sides must contain every case in the committed
                     baseline scorecard (or the scorecard given by --expected-cases) and agree on the case keys in
-                    each suite. Where both the expected case and the result pass T0, the result must match the
-                    expected image count and names. The comparison lists individual images that differ or occur
-                    on one side only.
+                    each suite. When the expected case passes T0, both manifests must contain every expected
+                    image. A result that passes T0 must match the expected image count and names exactly.
+                    A result that fails T0 against an expected pass may have additional digests. With complete
+                    evidence it fails the gate even when both hosts record the failure. Incomplete evidence
+                    results in REFUSED.
                     For a merged scorecard, the manifests supply suite membership.
 
 The JSON report records the verdict, the expected-case scorecard's source and path, and whether the gate
 applied it. The expected scorecard is read only for the distinct-host built-in gate, which also reports its
-SHA-256 and key count when available.
+SHA-256 and key count when available. An unused explicit override is announced in the console.
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
 import argparse
@@ -168,7 +170,7 @@ def suite_of(path, prefix):
 def load_manifests(directory):
     """{suite: manifest} of the `digests-<suite>.json` files in a directory (empty when it holds none)."""
     manifests = {}
-    for path in sorted(glob.glob(os.path.join(directory, "digests-corpus*.json"))):
+    for path in sorted(glob.glob(os.path.join(glob.escape(directory), "digests-corpus*.json"))):
         doc = read_json(path)
         if doc.get("hostId") is not None and not isinstance(doc["hostId"], str):
             raise ValueError("%s: hostId must be a string" % path)
@@ -194,7 +196,7 @@ def load_side(path, digests_dir=None):
     if os.path.isdir(path):
         if digests_dir is not None:
             raise ValueError("%s: a digest override requires a merged scorecard file" % path)
-        files = sorted(glob.glob(os.path.join(path, "scorecard-corpus*.json")))
+        files = sorted(glob.glob(os.path.join(glob.escape(path), "scorecard-corpus*.json")))
         if not files:
             raise ValueError("%s holds no scorecard-corpus*.json" % path)
         cards = {suite_of(f, "scorecard-"): load_scorecard(f) for f in files}
@@ -251,14 +253,17 @@ def record_problem(record):
     return None
 
 
-def coverage_problems(key, record, digests):
+def coverage_problems(key, record, digests, expected_images=None):
     """The digest coverage problems of one case."""
     if not isinstance(digests, dict):
         return ["%s: the digest entry is not an object" % key]
     out = ["%s#%s: no SHA-256 digest" % (key, name) for name, v in sorted(digests.items())
            if not isinstance(v, str) or not SHA256_HEX.fullmatch(v)]
-    # T0 failures can have different oracle and renderer image inventories.
     if not record["t0"]:
+        # The host's oracle and renderer may disagree, but the gate still needs the expected bytes.
+        if expected_images is not None:
+            out += ["%s#%s: expected image missing from digests" % (key, n)
+                    for n in sorted(expected_images - digests.keys())]
         return out
     if len(digests) != record["images"]:
         out.append("%s: %d digests for %d images" % (key, len(digests), record["images"]))
@@ -355,7 +360,8 @@ def evidence_problems(side, expected_cases):
         for key in sorted(cases.keys() & images.keys()):
             if (suite, key) not in invalid:
                 label = "%s: %s" % (manifest_owners.get(key, suite), key)
-                out += coverage_problems(label, cases[key], images[key])
+                expected_images = expected_cases.get(key) if expected_cases is not None else None
+                out += coverage_problems(label, cases[key], images[key], expected_images)
     return out
 
 
@@ -449,7 +455,7 @@ def describe_host(side):
         json.dumps(t3, sort_keys=True), side.oracle.get("version"), side.oracle.get("fontListHash"))
 
 
-def compare(a, b, limit=40):
+def compare(a, b, limit=40, expected_cases=None):
     """Print comparison details and return (exit status, report dict, verdict line) for validated evidence."""
     mode = a.mode
     builtin = mode == "builtin"
@@ -475,6 +481,14 @@ def compare(a, b, limit=40):
     fmt = lambda d: "%s%s: %s A %s, B %s" % (d[0], "#" + d[1] if d[1] else "", d[2].upper(), word(d[3]), word(d[4]))
     t01 = tier_differences(a, b, ("t0", "t1"))
     show("T0/T1 differences (must be none)", t01, limit, fmt)
+    expected_t0_failures = [
+        (key, a.cases[key]["t0"], b.cases[key]["t0"])
+        for key, names in sorted((expected_cases or {}).items())
+        if names is not None and not (a.cases[key]["t0"] and b.cases[key]["t0"])
+    ]
+    if expected_t0_failures:
+        show("T0 failures against expected passes", expected_t0_failures, limit,
+             lambda d: "%s: T0 expected pass, A %s, B %s" % (d[0], word(d[1]), word(d[2])))
 
     t2_differences = tier_differences(a, b, ("t2",))
     t2 = [d for d in t2_differences if d[1] is None]
@@ -509,6 +523,8 @@ def compare(a, b, limit=40):
     reasons = []
     if t01:
         reasons.append("%d T0/T1 differences" % len(t01))
+    if expected_t0_failures:
+        reasons.append("%d cases failed T0 against an expected pass" % len(expected_t0_failures))
     if only_a or only_b:
         reasons.append("%d cases scored on one side only" % (len(only_a) + len(only_b)))
     if raw is not None:
@@ -529,6 +545,7 @@ def compare(a, b, limit=40):
         "b": {"label": b.label, "hostId": b.host_id, "fontMetrics": b.mode},
         "casesBoth": len(a.cases.keys() & b.cases.keys()), "casesOnlyA": only_a, "casesOnlyB": only_b,
         "t0t1": [list(d) for d in t01], "t2": [list(d) for d in t2], "t2Images": [list(d) for d in t2_images],
+        "expectedT0Failures": [list(d) for d in expected_t0_failures],
         "t3": [list(d) for d in t3], "t3Images": [list(d) for d in t3_images],
         "t2OursDiffer": t2_ours, "t2OursIdentical": t2_oracle,
         "bytes": None if raw is None else {"compared": raw[0], "differ": [list(d) for d in raw[1]],
@@ -571,7 +588,7 @@ def compare_evidence(a, b, limit, expected_cases):
             verdict = "VERDICT: REFUSED - %d WP-7.4 cross-host suite inventory mismatches" % len(cross_host)
             report = {"fontMetrics": a.mode, "refused": dict(problems, crossHost=cross_host), "imagesCompared": 0}
             return 2, report, verdict
-    return compare(a, b, limit)
+    return compare(a, b, limit, expected_cases)
 
 
 def compare_inputs(args, metadata):
@@ -593,6 +610,9 @@ def compare_inputs(args, metadata):
         else:
             mode = a.mode
             if mode != "builtin" or a.host_id == b.host_id:
+                if args.expected_cases is not None:
+                    print("Expected-cases override %s is not applied outside built-in comparisons between distinct hosts"
+                          % metadata["path"])
                 return compare_evidence(a, b, args.list, None)
             try:
                 expected_cases = load_expected_cases(metadata)
