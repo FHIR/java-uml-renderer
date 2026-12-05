@@ -210,7 +210,7 @@ final class LegacyActivity {
       for (String n : new String[] {l.from(), l.to()}) {
         Box nb = boxes.get(n);
         if (nb.uid == null) {
-          nb.uid = String.format("ent%04d", counter++);
+          nb.uid = String.format(java.util.Locale.ROOT, "ent%04d", counter++); // ASCII digits in every locale
         }
       }
       List<Element> parts = new ArrayList<>();

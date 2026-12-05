@@ -1,0 +1,366 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml.text;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.Deflater;
+import org.hl7.fhir.uml.draw.PathData;
+import org.junit.jupiter.api.Test;
+
+/** The built-in measurer and its resources (docs/spec/font-metrics.md sections 2 to 5). */
+class BuiltInTextMeasurerTest {
+
+  private static final BuiltInTextMeasurer M = BuiltInTextMeasurer.instance();
+  private static final double EPS = 1e-9;
+
+  private static FontSpec f(String family, double size, boolean bold, boolean italic) {
+    return new FontSpec(family, size, bold, italic);
+  }
+
+  private static double em(int units, double size) {
+    return (units * 10L / (10.0 * 2048)) * size;
+  }
+
+  @Test
+  void advancesForEveryFamilyAndStyle() {
+    // U+0041 'A' in design units of the pinned faces (all have 2048 units per em)
+    String[][] cases = {
+        {"sans-serif", "1401", "1585", "1401", "1585"},
+        {"monospace", "1233", "1233", "1233", "1233"},
+        {"Arial", "1366", "1479", "1366", "1479"},
+        {"serif", "1479", "1479", "1251", "1366"},
+        {"Courier New", "1229", "1229", "1229", "1229"},
+    };
+    for (String[] c : cases) {
+      for (int style = 0; style < 4; style++) {
+        FontSpec font = f(c[0], 13, (style & 1) != 0, (style & 2) != 0);
+        assertEquals(em(Integer.parseInt(c[1 + style]), 13), M.width("A", font), EPS, c[0] + " style " + style);
+      }
+    }
+    // spaces: default sans 651, mono 1233, Arial-like 569
+    assertEquals(em(651, 14), M.width(" ", FontSpec.of(14)), EPS);
+    assertEquals(em(1233, 14), M.width(" ", f("mono", 14, false, false)), EPS);
+    assertEquals(em(569, 14), M.width(" ", f("Helvetica", 14, false, false)), EPS);
+  }
+
+  @Test
+  void runsAreAdditiveAndComputedOnce() {
+    FontSpec font = FontSpec.of(14);
+    String s = "Alice";
+    long tenths = BuiltInTextMeasurer.designTenths(s, face(0, 0));
+    assertEquals((tenths / (10.0 * 2048)) * 14, M.width(s, font), 0);
+    double sum = 0;
+    for (char c : s.toCharArray()) {
+      sum += M.width(String.valueOf(c), font);
+    }
+    assertEquals(sum, M.width(s, font), 1e-9);
+    assertEquals(0, M.width("", font));
+  }
+
+  @Test
+  void familyNames() {
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("'Arial'"));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family(" \"ARIAL\" "));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("Helvetica Neue"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("\"Times New Roman\""));
+    assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family("\tcourier new\n"));
+    assertEquals(FontMetricsData.MONOSPACE, BuiltInTextMeasurer.family("Courier"));
+    assertEquals(FontMetricsData.MONOSPACE, BuiltInTextMeasurer.family("Menlo"));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family("Roboto, 'Helvetica', serif"));
+    assertEquals(FontMetricsData.SERIF, BuiltInTextMeasurer.family("Unknown,  \"serif\" "));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("Roboto Condensed"));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("Foo, Bar"));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(""));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("'"));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("İrial")); // not ASCII case folding
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family("'Arial\""));
+    assertEquals(M.width("Hello", f("arial", 12, false, false)), M.width("Hello", f("'Arial'", 12, false, false)));
+  }
+
+  @Test
+  void fixedRules() {
+    FontSpec font = FontSpec.of(10);
+    double space = em(651, 10);
+    double emWidth = 10;
+    assertEquals(8 * space, M.width(String.valueOf(TextMeasurer.TAB), font), EPS);
+    assertEquals(8 * space, M.width("\t", font), EPS);
+    for (int cp : new int[] {0x00AD, 0x034F, 0x180E, 0x200B, 0x200F, 0x202A, 0x2060, 0x2069, 0x20E3, 0xFE00, 0xFEFF,
+        0xE0100, 0x0000, 0x001F, 0x007F, 0x0085, 0x009F}) {
+      assertEquals(0, M.width(new String(Character.toChars(cp)), font), "U+" + Integer.toHexString(cp));
+    }
+    assertEquals(emWidth / 2, M.width(" ", font), EPS);
+    assertEquals(emWidth, M.width(" ", font), EPS);
+    assertEquals(emWidth / 5, M.width(" ", font), EPS);
+    assertEquals(emWidth, M.width("　", font), EPS);
+    assertEquals(M.width("ab", font) + emWidth, M.width("a b", font), EPS);
+    // U+00A0 looks up its own advance
+    assertEquals(em(face(0, 0).advance(0xA0), 10), M.width(" ", font), EPS);
+    // CJK, an unmapped emoji (one pair, one em) and lone surrogates: one em each
+    assertEquals(emWidth, M.width("中", font), EPS);
+    assertTrue(face(0, 0).advance(0x1F9FF) < 0);
+    assertEquals(emWidth, M.width("🧿", font), EPS);
+    assertEquals(emWidth, M.width("\uDC00", font), EPS);
+    assertEquals(emWidth + M.width("a", font), M.width("\uD800a", font), EPS);
+    assertEquals(2 * emWidth, M.width("\uDC00\uD800", font), EPS); // a reversed pair is two lone surrogates
+    // a mapped combining mark keeps its table advance; an unmapped one in a combining block is zero
+    assertEquals(em(face(0, 0).advance(0x0301), 10), M.width("́", font), EPS);
+    FontMetricsData.Face mono = face(4, 0);
+    int unmappedMark = -1;
+    for (int cp = 0x1AB0; cp <= 0x1AFF && unmappedMark < 0; cp++) {
+      if (mono.advance(cp) < 0) {
+        unmappedMark = cp;
+      }
+    }
+    assertTrue(unmappedMark > 0);
+    assertEquals(0, M.width(new String(Character.toChars(unmappedMark)), f("Courier New", 10, false, false)));
+    // zero-advance rules apply even where a face maps the scalar
+    assertTrue(face(0, 0).advance(0x00AD) >= 0);
+  }
+
+  @Test
+  void sizes() {
+    assertEquals(em(1401, 13.5), M.width("A", FontSpec.of(13.5)), EPS);
+    assertEquals(em(1401, FontSpec.MAX_SIZE), M.width("A", FontSpec.of(1e9)), EPS);
+  }
+
+  @Test
+  void verticalMetrics() {
+    FontSpec sans = FontSpec.of(13);
+    assertEquals(1901.0 / 2048 * 13, M.ascent(sans), EPS);
+    assertEquals(483.0 / 2048 * 13, M.descent(sans), EPS);
+    assertEquals((1901.0 + 483) / 2048 * 13, M.lineHeight(sans), EPS);
+    FontSpec arial = f("Arial", 13, true, true);
+    assertEquals(1854.0 / 2048 * 13, M.ascent(arial), EPS);
+    assertEquals(434.0 / 2048 * 13, M.descent(arial), EPS, "descent excludes the line gap");
+    assertEquals((1854.0 + 434 + 67) / 2048 * 13, M.lineHeight(arial), EPS);
+    assertEquals(M.ascent(sans), M.ascent("中文 text", sans));
+  }
+
+  @Test
+  void outlines() {
+    assertTrue(BuiltInTextMeasurer.outlinable("C"));
+    assertTrue(BuiltInTextMeasurer.outlinable("a b"));
+    assertFalse(BuiltInTextMeasurer.outlinable("é"));
+    assertFalse(BuiltInTextMeasurer.outlinable("a\tb"));
+    assertFalse(BuiltInTextMeasurer.outlinable("x".repeat(65)));
+    assertTrue(BuiltInTextMeasurer.outlinable("x".repeat(64)));
+    assertNull(M.outline("", true, 17, 0, 0));
+    assertNull(M.outline("   ", true, 17, 0, 0));
+    assertThrows(IllegalArgumentException.class, () -> M.outline("é", true, 17, 0, 0));
+    for (String s : new String[] {"C", "I", "AB", " x ", "(Long)"}) {
+      PathData d = M.outline(s, s.length() == 1, 17, 50, 40);
+      double[] box = box(d);
+      assertEquals(50, (box[0] + box[2]) / 2, 0.0011, s);
+      assertEquals(40, (box[1] + box[3]) / 2, 0.0011, s);
+      long moves = d.commands().stream().filter(c -> c.letter() == 'M').count();
+      long closes = d.commands().stream().filter(c -> c.letter() == 'Z').count();
+      assertEquals(moves, closes, "every contour is closed");
+    }
+    // bold "C" at 17 px: its glyph box from the table, scaled, centred
+    FontMetricsData.Glyph c = data().outline(1, 'C');
+    double[] box = box(M.outline("C", true, 17, 0, 0));
+    assertEquals((c.xMax - c.xMin) * 17 / 4096.0, box[2] - box[0], 0.002);
+    assertEquals((c.yMax - c.yMin) * 17 / 4096.0, box[3] - box[1], 0.002);
+    // y is flipped: the top of the letter has the smallest y
+    assertTrue(box[1] < 0 && box[3] > 0);
+  }
+
+  private static double[] box(PathData d) {
+    double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+    for (PathData.Command c : d.commands()) {
+      double[] a = c.args();
+      for (int i = 0; i + 1 < a.length; i += 2) {
+        b[0] = Math.min(b[0], a[i]);
+        b[1] = Math.min(b[1], a[i + 1]);
+        b[2] = Math.max(b[2], a[i]);
+        b[3] = Math.max(b[3], a[i + 1]);
+      }
+    }
+    return b;
+  }
+
+  @Test
+  void threadSafeAndShared() throws Exception {
+    Random rnd = new Random(1395);
+    List<String> texts = new ArrayList<>();
+    for (int i = 0; i < 400; i++) {
+      StringBuilder sb = new StringBuilder();
+      for (int k = rnd.nextInt(30); k > 0; k--) {
+        sb.appendCodePoint(rnd.nextInt(4) == 0 ? rnd.nextInt(0x30000) : 0x20 + rnd.nextInt(0x5F));
+      }
+      texts.add(sb.toString());
+    }
+    String[] families = {"sans-serif", "monospace", "Arial", "serif", "Courier New", "x"};
+    double[] expected = new double[texts.size()];
+    for (int i = 0; i < texts.size(); i++) {
+      expected[i] = M.width(texts.get(i), f(families[i % 6], 11 + i % 5, i % 2 == 0, i % 3 == 0));
+    }
+    ExecutorService pool = Executors.newFixedThreadPool(8);
+    try {
+      List<Future<Boolean>> results = new ArrayList<>();
+      for (int t = 0; t < 8; t++) {
+        results.add(pool.submit(() -> {
+          BuiltInTextMeasurer m = BuiltInTextMeasurer.instance();
+          for (int i = 0; i < texts.size(); i++) {
+            if (m.width(texts.get(i), f(families[i % 6], 11 + i % 5, i % 2 == 0, i % 3 == 0)) != expected[i]) {
+              return false;
+            }
+          }
+          return true;
+        }));
+      }
+      for (Future<Boolean> r : results) {
+        assertTrue(r.get(1, TimeUnit.MINUTES));
+      }
+    } finally {
+      pool.shutdownNow();
+    }
+    assertSame(M, BuiltInTextMeasurer.instance());
+  }
+
+  @Test
+  void decodedDataIsImmutable() {
+    for (Class<?> c : new Class<?>[] {BuiltInTextMeasurer.class, FontMetricsData.class, FontMetricsData.Face.class,
+        FontMetricsData.Glyph.class}) {
+      for (Field fl : c.getDeclaredFields()) {
+        int mod = fl.getModifiers();
+        boolean lazyHolder = c == BuiltInTextMeasurer.class && Modifier.isVolatile(mod) && Modifier.isPrivate(mod);
+        assertTrue(Modifier.isFinal(mod) || lazyHolder, c.getSimpleName() + "." + fl.getName());
+        if (fl.getType().isArray()) {
+          assertTrue(Modifier.isPrivate(mod), "arrays stay private: " + c.getSimpleName() + "." + fl.getName());
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------ resources
+
+  @Test
+  void resourcesMatchTheLockFilesAndSizeBudget() throws Exception {
+    byte[] adv = resource(FontMetricsData.ADVANCES);
+    byte[] out = resource(FontMetricsData.OUTLINES);
+    assertTrue(adv.length + out.length <= 512 * 1024, "uncompressed " + (adv.length + out.length));
+    assertTrue(deflated(adv) + deflated(out) <= 192 * 1024, "compressed " + (deflated(adv) + deflated(out)));
+    Path lock = Path.of("..", "tools", "stdlib", "lock", "fontmetrics-dejavu.lock.json");
+    String lockText = Files.readString(lock, StandardCharsets.UTF_8);
+    assertTrue(lockText.contains("\"" + sha(adv) + "\""), "advances.bin hash is in the lock");
+    assertTrue(lockText.contains("\"" + sha(out) + "\""), "spot-outlines.tsv hash is in the lock");
+  }
+
+  @Test
+  void invalidResourcesAreRejected() throws Exception {
+    byte[] adv = resource(FontMetricsData.ADVANCES);
+    byte[] out = resource(FontMetricsData.OUTLINES);
+    FontMetricsData.parse(adv, out);
+    assertInvalid(set(adv, 0, (byte) 'X'), out);
+    assertInvalid(set(adv, 5, (byte) 2), out); // version
+    assertInvalid(set(adv, 7, (byte) 19), out); // face count
+    assertInvalid(set(adv, 8, (byte) 1), out); // first face is not family 0
+    assertInvalid(java.util.Arrays.copyOf(adv, adv.length + 1), out); // trailing byte
+    assertInvalid(java.util.Arrays.copyOf(adv, adv.length - 1), out); // truncated
+    // rows out of order: swap the first two scalars of face 0
+    byte[] swapped = adv.clone();
+    ByteBuffer b = ByteBuffer.wrap(swapped);
+    int first = b.getInt(22);
+    int second = b.getInt(28);
+    b.putInt(22, second).putInt(28, first);
+    assertInvalid(swapped, out);
+    String tsv = new String(out, StandardCharsets.US_ASCII);
+    assertInvalid(adv, tsv.replace("glyph outlines v1", "glyph outlines v2").getBytes(StandardCharsets.US_ASCII));
+    assertInvalid(adv, tsv.substring(0, tsv.lastIndexOf('\n', tsv.length() - 2) + 1).getBytes(StandardCharsets.US_ASCII));
+    assertInvalid(adv, tsv.replaceFirst(" Z\n", "\n").getBytes(StandardCharsets.US_ASCII));
+    assertInvalid(adv, tsv.replaceFirst(" L ", " C ").getBytes(StandardCharsets.US_ASCII));
+    assertInvalid(adv, tsv.replaceFirst("\t33\t", "\t34\t").getBytes(StandardCharsets.US_ASCII));
+    assertInvalid(adv, tsv.replace("\n", "\r\n").getBytes(StandardCharsets.US_ASCII));
+  }
+
+  private static void assertInvalid(byte[] adv, byte[] out) {
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, out));
+  }
+
+  private static byte[] set(byte[] data, int at, byte v) {
+    byte[] c = data.clone();
+    c[at] = v;
+    return c;
+  }
+
+  private static FontMetricsData data() {
+    return FontMetricsData.parse(resource(FontMetricsData.ADVANCES), resource(FontMetricsData.OUTLINES));
+  }
+
+  private static FontMetricsData.Face face(int family, int style) {
+    return data().face(family, style);
+  }
+
+  static byte[] resource(String name) {
+    try (InputStream in = FontMetricsData.class.getResourceAsStream(name)) {
+      ByteArrayOutputStream b = new ByteArrayOutputStream();
+      in.transferTo(b);
+      return b.toByteArray();
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static int deflated(byte[] data) {
+    Deflater d = new Deflater(Deflater.DEFAULT_COMPRESSION, true);
+    d.setInput(data);
+    d.finish();
+    byte[] buf = new byte[65536];
+    int n = 0;
+    while (!d.finished()) {
+      n += d.deflate(buf);
+    }
+    d.end();
+    return n;
+  }
+
+  private static String sha(byte[] data) throws Exception {
+    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
+  }
+}

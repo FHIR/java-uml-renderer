@@ -37,7 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Text drawn as a filled vector outline centred on a point, the way the reference output draws the letter of a class
  * header's circle (C, I, A, E, a custom spot letter: bold 17, class.md section 1) and the name of an activity connector
  * ({@code (A)}: plain 14, activity.md section 13). The outline comes from the JDK's sans-serif face, so its exact points
- * are machine dependent; only its presence and colour are part of the content comparison.
+ * are machine dependent; only its presence and colour are part of the content comparison. Drawing code reaches it only
+ * through {@code furniture.TextDrawing.centredGlyph}, which uses the bundled outlines instead for a request with
+ * built-in font metrics (docs/spec/font-metrics.md section 4).
  */
 public final class GlyphOutline {
 

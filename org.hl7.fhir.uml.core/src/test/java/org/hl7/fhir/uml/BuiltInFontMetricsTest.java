@@ -1,0 +1,251 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.TextMeasurer;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The opt-in built-in font metrics through the public API (WP-7.4, docs/spec/font-metrics.md sections 1 and 6): the
+ * request flag, measurer precedence, mixed-mode concurrency, repeatable bytes, the pinned digests of the samples, the
+ * same bytes in forked JVMs with other locales and time zones, and a {@code java.base}-only JVM, which fails on any
+ * {@code java.awt} use.
+ */
+class BuiltInFontMetricsTest {
+
+  /**
+   * The built-in digests of {@link BuiltInSamples}, the same on every host and JDK. A deliberate rendering change
+   * updates them: run this test and copy the reported map.
+   */
+  static final Map<String, String> PINNED = pinned();
+
+  private static Map<String, String> pinned() {
+    Map<String, String> m = new TreeMap<>();
+    m.put("activity.puml/activity.svg",
+        "3a0653caad95024e70deec9bd0bc7d02c884bed9935844c09264bbc0f6355af7");
+    m.put("class.puml/class.svg",
+        "d508eaad482877c6e45f8d2672e83d81dd7bdff0c4f0abb7c8cefc4fa0583315");
+    m.put("data.json/data.svg",
+        "0321c5e8d6d9efd7f46588072cde0367a8690f17f97c0224dc0b75c4f445e517");
+    m.put("data.yaml/data.svg",
+        "dc760a4fde9d16684eeb65525e9747e1577ebc0ac9d88cebc189336d2d7c4b2c");
+    m.put("description.puml/description.svg",
+        "983cf69a4d83badbdf3d1e03fd9cb5d3d243718815827e7032a4de2f4081a165");
+    m.put("legacyactivity.puml/legacyactivity.svg",
+        "b1c7cdc123e6e28200a6b7c5cdd392def5087c98cd360428d591bfedd8e92fb7");
+    m.put("mindmap.puml/mindmap.svg",
+        "e038b0d34299a002af93217c36b133d51a6694546d07bf54caebfd9e1a73ab67");
+    m.put("multi.puml/first.svg",
+        "8f22d8d073f8e4900bdb6923721125148925b0456c6d071f280b225fd74d9d8b");
+    m.put("multi.puml/second.svg",
+        "8f31fb837b0f0d2326f1524e84fbcd32f570d45b5c3bab5a3ddaa74f21625161");
+    m.put("object.puml/object.svg",
+        "b2f97d898c2c27bbdd3d4e434a7c985278ed722cef9c24e6247d9f1e8d7d05af");
+    m.put("oldactivity.puml/oldactivity.svg",
+        "2c6fb863eb2d77985b5f64ea14c45079fe98a473b11eb4ac4fc3c0b4753defc1");
+    m.put("sequence.puml/sequence.svg",
+        "7fbebbc7f4245b9474bd22b52ba65247e94bc5711d06b637091db95bca039da2");
+    m.put("sequence.puml/sequence_001.svg",
+        "3124edfc176050b3d9862c9bbd7cabca4b85929a449ebfa3decb91faf05f3f35");
+    m.put("state.puml/state.svg",
+        "996ba9804ce8d856997de6b8575ac395cbedc2088fe9d40759f034f9f88bb953");
+    m.put("wbs.puml/wbs.svg",
+        "f41a8f7c9a8a3060f76d405bc8757f06701d71de89d335862148720620315ad2");
+    for (String name : BuiltInSamples.SOURCES.keySet()) {
+      m.put(name + "/#issues", "[]");
+    }
+    return m;
+  }
+
+  @Test
+  void requestFlagDefaultsToOffAndSurvivesEveryCopy() {
+    RenderRequest r = RenderRequest.of("x");
+    assertFalse(r.builtInFontMetrics());
+    RenderRequest on = r.builtInFontMetrics(true);
+    assertTrue(on.builtInFontMetrics());
+    assertFalse(r.builtInFontMetrics(), "immutable");
+    IncludeResolver res = IncludeResolver.none();
+    Clock c = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC);
+    RenderRequest all = on.sourceName("a.puml").includeResolver(res).limits(Limits.defaults()).clock(c);
+    assertTrue(all.builtInFontMetrics());
+    RenderRequest off = all.builtInFontMetrics(false);
+    assertFalse(off.builtInFontMetrics());
+    assertEquals("a.puml", off.sourceName());
+    assertSame(res, off.includeResolver());
+    assertSame(c, off.clock());
+    assertEquals(Limits.defaults().layoutBudget(), off.limits().layoutBudget());
+    assertEquals("x", off.source());
+  }
+
+  @Test
+  void builtInRendersEveryFamilyRepeatably() {
+    UmlRenderer renderer = UmlRenderer.builder().build();
+    Map<String, String> first = BuiltInSamples.digests(renderer, true);
+    assertEquals(first, BuiltInSamples.digests(renderer, true));
+    assertEquals(first, BuiltInSamples.digests(UmlRenderer.builder().build(), true), "a second renderer");
+    for (String name : BuiltInSamples.SOURCES.keySet()) {
+      assertTrue(first.keySet().stream().anyMatch(k -> k.startsWith(name + "/") && k.endsWith(".svg")),
+          name + " has an image: " + first.get(name + "/#issues"));
+      assertFalse(first.get(name + "/#issues").contains("ERROR"), name + ": " + first.get(name + "/#issues"));
+    }
+    assertTrue(first.containsKey("sequence.puml/sequence_001.svg"), "the newpage block has two images: " + first);
+    assertEquals(PINNED, first, "pinned built-in digests (update PINNED after a deliberate rendering change)");
+  }
+
+  @Test
+  void builtInDiffersFromTheConfiguredMeasurerAndLeavesItUntouched() {
+    AtomicInteger calls = new AtomicInteger();
+    TextMeasurer counting = new FixedMeasurer(calls);
+    UmlRenderer renderer = UmlRenderer.builder().textMeasurer(counting).build();
+    Map<String, String> builtIn = BuiltInSamples.digests(renderer, true);
+    assertEquals(0, calls.get(), "a built-in request never asks the builder's measurer");
+    assertEquals(PINNED.isEmpty() ? builtIn : PINNED, builtIn, "the builder's measurer does not change built-in output");
+    Map<String, String> custom = BuiltInSamples.digests(renderer, false);
+    assertTrue(calls.get() > 0, "a normal request uses the builder's measurer");
+    assertNotEquals(builtIn, custom);
+  }
+
+  @Test
+  void simultaneousMixedModeRequestsMatchSequentialOnes() throws Exception {
+    UmlRenderer renderer = UmlRenderer.builder().build();
+    Map<String, String> builtIn = BuiltInSamples.digests(renderer, true);
+    Map<String, String> jdk = BuiltInSamples.digests(renderer, false);
+    ExecutorService pool = Executors.newFixedThreadPool(8);
+    try {
+      List<Future<Boolean>> results = new ArrayList<>();
+      for (int i = 0; i < 16; i++) {
+        boolean on = i % 2 == 0;
+        results.add(pool.submit(() -> BuiltInSamples.digests(renderer, on).equals(on ? builtIn : jdk)));
+      }
+      for (Future<Boolean> f : results) {
+        assertTrue(f.get(5, TimeUnit.MINUTES));
+      }
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void forkedJvmsWithOtherLocalesAndTimeZonesGiveTheSameBytes() throws Exception {
+    Map<String, String> expected = BuiltInSamples.digests(UmlRenderer.builder().build(), true);
+    List<List<String>> settings = List.of(
+        List.of("-Duser.language=de", "-Duser.country=DE", "-Duser.timezone=America/Los_Angeles"),
+        List.of("-Duser.language=tr", "-Duser.country=TR", "-Duser.timezone=Asia/Kolkata"),
+        List.of("-Duser.language=th", "-Duser.country=TH", "-Duser.variant=TH", "-Duser.timezone=Pacific/Kiritimati"),
+        List.of("-Duser.language=ar", "-Duser.country=SA", "-Duser.timezone=Asia/Riyadh"),
+        List.of("-Duser.language=ja", "-Duser.country=JP", "-Dfile.encoding=ISO-8859-1"));
+    for (List<String> s : settings) {
+      assertEquals(expected, fork(s), String.valueOf(s));
+    }
+  }
+
+  @Test
+  void javaBaseOnlyJvmGivesTheSameBytes() throws Exception {
+    // without java.desktop any java.awt use is a linkage error, which the renderer reports as an internal error
+    Map<String, String> expected = BuiltInSamples.digests(UmlRenderer.builder().build(), true);
+    assertEquals(expected, fork(List.of("--limit-modules", "java.base")));
+  }
+
+  /** Runs {@link BuiltInSamples#main} in a new JVM with these options and returns its digests. */
+  private static Map<String, String> fork(List<String> options) throws Exception {
+    String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    String cp = location(UmlRenderer.class) + java.io.File.pathSeparator + location(BuiltInSamples.class);
+    List<String> cmd = new ArrayList<>();
+    cmd.add(javaBin);
+    cmd.addAll(options);
+    cmd.addAll(List.of("-cp", cp, BuiltInSamples.class.getName()));
+    Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+    byte[] out;
+    try (InputStream in = p.getInputStream()) {
+      out = readAll(in);
+    }
+    assertTrue(p.waitFor(5, TimeUnit.MINUTES), "forked JVM timed out");
+    String text = new String(out, StandardCharsets.UTF_8);
+    assertEquals(0, p.exitValue(), text);
+    Map<String, String> m = new LinkedHashMap<>();
+    for (String line : text.split("\n")) {
+      int tab = line.indexOf('\t');
+      if (tab > 0) {
+        m.put(line.substring(0, tab), line.substring(tab + 1));
+      }
+    }
+    return new TreeMap<>(m);
+  }
+
+  private static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream b = new ByteArrayOutputStream();
+    in.transferTo(b);
+    return b.toByteArray();
+  }
+
+  private static String location(Class<?> c) throws Exception {
+    return Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
+  }
+
+  /** A deterministic measurer that counts its uses: every character is 0.6 em wide. */
+  private record FixedMeasurer(AtomicInteger calls) implements TextMeasurer {
+    @Override
+    public double width(String text, FontSpec font) {
+      calls.incrementAndGet();
+      return text.codePointCount(0, text.length()) * 0.6 * font.size();
+    }
+
+    @Override
+    public double lineHeight(FontSpec font) {
+      calls.incrementAndGet();
+      return 1.2 * font.size();
+    }
+
+    @Override
+    public double ascent(FontSpec font) {
+      calls.incrementAndGet();
+      return 0.9 * font.size();
+    }
+  }
+}
