@@ -1,43 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:349px;height:167px;background:#FFF;" width="349px" height="167px" viewBox="0 0 349 167" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:372px;height:167px;background:#FFF;" width="372px" height="167px" viewBox="0 0 372 167" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="130.475" y="11" width="39.869" height="141.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="142.475" y="23.568" fill="#000" font-size="13" textLength="15.869" font-weight="700">Bx</text>
+<rect x="16" y="11" width="176.914" height="141.598" fill="#DDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="96.523" y="23.568" fill="#000" font-size="13" textLength="15.869" font-weight="700">Bx</text>
 <g class="participant-lifeline" data-qualified-name="E" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
 <g>
 <title>E</title>
-<rect x="146.91" y="61.799" width="8" height="53.311" fill="#000" fill-opacity="0"/>
-<line x1="150.41" y1="61.799" x2="150.41" y2="115.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="169.48" y="61.799" width="8" height="53.311" fill="#000" fill-opacity="0"/>
+<line x1="172.98" y1="61.799" x2="172.98" y2="115.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant-lifeline" data-qualified-name="G" data-entity-uid="part2" id="part2-lifeline" data-source-line="4">
 <g>
 <title>G</title>
-<rect x="194.903" y="61.799" width="8" height="53.311" fill="#000" fill-opacity="0"/>
-<line x1="198.403" y1="61.799" x2="198.403" y2="115.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="217.473" y="61.799" width="8" height="53.311" fill="#000" fill-opacity="0"/>
+<line x1="220.973" y1="61.799" x2="220.973" y2="115.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant participant-head" data-qualified-name="E" data-entity-uid="part1" id="part1-head" data-source-line="2">
-<rect x="139.616" y="30.311" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="146.616" y="50.846" fill="#000" font-size="14">E</text>
+<rect x="162.186" y="30.311" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="169.186" y="50.846" fill="#000" font-size="14">E</text>
 </g>
 <g class="participant participant-head" data-qualified-name="G" data-entity-uid="part2" id="part2-head" data-source-line="4">
-<rect x="186.344" y="30.311" width="24.117" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="193.344" y="50.846" fill="#000" font-size="14">G</text>
+<rect x="208.914" y="30.311" width="24.117" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="215.914" y="50.846" fill="#000" font-size="14">G</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="E" data-entity-uid="part1" id="part1-tail" data-source-line="2">
-<rect x="139.616" y="115.109" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="146.616" y="135.645" fill="#000" font-size="14">E</text>
+<rect x="162.186" y="115.109" width="21.588" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="169.186" y="135.645" fill="#000" font-size="14">E</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="G" data-entity-uid="part2" id="part2-tail" data-source-line="4">
-<rect x="186.344" y="115.109" width="24.117" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="193.344" y="135.645" fill="#000" font-size="14">G</text>
+<rect x="208.914" y="115.109" width="24.117" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="215.914" y="135.645" fill="#000" font-size="14">G</text>
 </g>
 <g>
 <title></title>
-<path d="M15,74.799 L15,99.799 L333,99.799 L333,84.799 L323,74.799 L15,74.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M323,74.799 L323,84.799 L333,84.799 L323,74.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="21" y="92.367" fill="#000" font-size="13" textLength="297.813">a note text that is wider than the lanes it spans</text>
+<path d="M37.57,74.799 L37.57,99.799 L355.57,99.799 L355.57,84.799 L345.57,74.799 L37.57,74.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M345.57,74.799 L345.57,84.799 L355.57,84.799 L345.57,74.799" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="43.57" y="92.367" fill="#000" font-size="13" textLength="297.813">a note text that is wider than the lanes it spans</text>
 </g>
 </g>
 </svg>

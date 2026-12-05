@@ -1770,7 +1770,7 @@ final class SequenceLayout {
     if (n > 0) {
       // frame must start at x >= 13: terms (k, c)
       frameTerms(f, 0);
-      if (parent == null && f.maxIndex + 1 < n) {
+      if (parent == null && f.maxIndex + 1 < n && singleLaneNote(f) == null) {
         // a wide tab and label keep the next lifeline 9 clear of the frame (corpus pharm-supply usecase-3)
         constraints.add(new Constraint(f.minIndex, f.maxIndex + 1,
             f.tabWidth + 9 + (f.label == null ? 0 : f.label.layout().width() + 15)));
@@ -2012,6 +2012,8 @@ final class SequenceLayout {
       minX[0] = Math.max(minX[0], 13 + 16 + 19 * dividerDepth + out.heads.get(0).width / 2);
     }
     boxPadding(gap);
+    List<Constraint> cs = new ArrayList<>(constraints);
+    addBoxNoteConstraints(gap, cs);
     // a note right of the right-most participant a frame touches keeps the next lifeline outside the frame, which
     // ends 21 beyond the note (corpus davinci-epdx; decision 0070)
     for (NoteSpec ns : noteSpecs) {
@@ -2045,7 +2047,6 @@ final class SequenceLayout {
         gap[ns.i1 - 1] = Math.max(gap[ns.i1 - 1], out.heads.get(ns.i1 - 1).width / 2 + 15 + 6 + prevBox + wExact);
       }
     }
-    List<Constraint> cs = new ArrayList<>(constraints);
     // a note right of a lane inside a box widens the box to 9.75 past the note, and the lane after the box clears the
     // box by 16 (SEQ-27-box-lane-extent e, k; decision 1335)
     for (NoteSpec ns : noteSpecs) {
@@ -2088,19 +2089,10 @@ final class SequenceLayout {
     // a frame wider than its lifelines (a long tab label or else text) keeps the next lifeline 9 outside its right
     // edge; each enclosing frame ending at the same lifeline adds 25 (corpus uzinfocom referral-sequence)
     for (Placed.Frame f : out.frames) {
-      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate) {
+      if (f.maxIndex < 0 || f.maxIndex + 1 >= n || f.minIndex == Integer.MAX_VALUE || f.degenerate || singleLaneNote(f) != null) {
         continue;
       }
-      double w = f.tabWidth + 16;
-      if (f.label != null) {
-        w = Math.max(w, f.tabWidth + 15 + f.label.layout().width() + 16);
-      }
-      for (int i = 0; i < f.elseTexts.size(); i++) {
-        Placed.Block b = f.elseTexts.get(i);
-        if (b != null) {
-          w = Math.max(w, 5 + b.layout().width() + 16);
-        }
-      }
+      double w = frameHeaderWidth(f);
       int k = 0;
       for (Placed.Frame a = f.parent; a != null && a.maxIndex == f.maxIndex; a = a.parent) {
         k++;
@@ -2156,7 +2148,12 @@ final class SequenceLayout {
             && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
           double wExact = ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0);
           double left = ns.item.position() == Item.NotePosition.LEFT ? x[ns.i1] - 6 - wExact : x[ns.i1] - wExact / 2 - 0.5;
-          double deficit = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1) - (left - 21);
+          double bound = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1);
+          int prevBox = boxBefore(ns.frame.minIndex);
+          if (prevBox >= 0) {
+            bound = Math.max(bound, x[ns.i1 - 1] + boxRightOffset(prevBox));
+          }
+          double deficit = bound - (left - 21);
           if (deficit > 0.0005) {
             minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
             changed = true;
@@ -2181,7 +2178,7 @@ final class SequenceLayout {
         double left = multi ? x[ns.i1] / 2 + x[ns.i2] / 2 - multiWidth(ns, x[ns.i1], x[ns.i2]) / 2
             : x[ns.i1] - (ns.tw + 20 + (ns.item.kind() == Item.NoteKind.NOTE || ns.asNote ? 2 * pad : 0)) / 2 - 0.5;
         double right = left + (multi ? Math.max(multiWidth(ns, x[ns.i1], x[ns.i2]), 0) : ns.w);
-        if (ns.boxRel) { // only set outside frames
+        if (ns.boxRel && !startsBox(ns)) {
           int cb = parts.get(ns.i1).boxIndex();
           int pb = parts.get(ns.i1 - 1).boxIndex();
           double gapLeft = cb < 0 ? 24.0 : pb < 0 ? (multi ? 20.0 : 15.0) : 26.1;
@@ -2192,7 +2189,8 @@ final class SequenceLayout {
           }
         }
         int bl = parts.get(ns.i2).boxIndex();
-        if (bl >= 0 && ns.i2 + 1 < n && parts.get(ns.i2 + 1).boxIndex() != bl) {
+        if (bl >= 0 && ns.i2 + 1 < n && parts.get(ns.i2 + 1).boxIndex() != bl
+            && !(multi && !ns.reversed && startsBox(ns))) {
           // the note over the last member of a box: the next lane's head clears it by 9.75 plus the note's padding
           double pad2 = multi ? (headsDriven(ns, x[ns.i1], x[ns.i2]) ? 16 - 5 * (ns.i2 - ns.i1 - 1) : 21) : 16;
           double deficit = right + BOX_NOTE_RIGHT + pad2 + out.heads.get(ns.i2 + 1).width / 2 - x[ns.i2 + 1];
@@ -2208,6 +2206,10 @@ final class SequenceLayout {
         if (ns.frame != null && ns.i1 == ns.i2 && ns.i1 + 1 < n && ns.frame.maxIndex == ns.i1
             && ns.item.position() == Item.NotePosition.OVER) {
           double right = x[ns.i1] + textNeed(ns) / 2 + 21;
+          if (singleLaneNote(ns.frame) == ns) {
+            double left = x[ns.i1] - textNeed(ns) / 2 - 21;
+            right = Math.max(x[ns.i1] + textNeed(ns) / 2 + 21.5, left + frameHeaderWidth(ns.frame));
+          }
           double deficit = right + 25 * outerEnds(ns.frame, ns.i1) + 9 - x[ns.i1 + 1];
           if (deficit > 0.0005) {
             minX[ns.i1 + 1] = Math.max(minX[ns.i1 + 1], x[ns.i1 + 1] + deficit);
@@ -2256,7 +2258,8 @@ final class SequenceLayout {
     // a note over several lanes (outside a frame, or in one from the first lane on) moves every lane right until the
     // note at its natural width reaches the centre bound (spec 19.3 rule 2, 19.4)
     for (NoteSpec ns : noteSpecs) {
-      if (multiLane(ns) && !ns.boxRel && (ns.frame == null || ns.i1 == 0)) {
+      if (multiLane(ns) && !ns.boxRel && !(startsBox(ns) && !ns.reversed && ns.frame == null)
+          && (ns.frame == null || ns.i1 == 0)) {
         shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
       }
     }
@@ -2270,6 +2273,111 @@ final class SequenceLayout {
       h.left = x[i] - h.width / 2;
     }
     placeEverything();
+  }
+
+  private static NoteSpec singleLaneNote(Placed.Frame f) {
+    if (f.contents.size() == 1 && f.contents.get(0) instanceof NoteSpec ns && ns.i1 == ns.i2 && ns.bound == null
+        && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
+      return ns;
+    }
+    return null;
+  }
+
+  private static double frameHeaderWidth(Placed.Frame f) {
+    double width = f.tabWidth + 16;
+    if (f.label != null) {
+      width = Math.max(width, f.tabWidth + 15 + f.label.layout().width() + 16);
+    }
+    for (Placed.Block b : f.elseTexts) {
+      if (b != null) {
+        width = Math.max(width, 5 + b.layout().width() + 16);
+      }
+    }
+    return width;
+  }
+
+  private boolean startsBox(NoteSpec ns) {
+    int box = parts.get(ns.i1).boxIndex();
+    return box >= 0 && firstOfBox(box) == ns.i1;
+  }
+
+  private int boxBefore(int lane) {
+    if (lane <= 0 || parts.get(lane).boxIndex() >= 0) {
+      return -1;
+    }
+    int box = parts.get(lane - 1).boxIndex();
+    while (box >= 0 && d.boxes().get(box).parent() >= 0) {
+      box = d.boxes().get(box).parent();
+    }
+    return box;
+  }
+
+  private double boxRightOffset(int bi) {
+    int last = lastOfBox(bi);
+    return Math.max(reversedBoxRight[bi], out.heads.get(last).width / 2 + 4 + boxExtra[bi] / 2);
+  }
+
+  private void addBoxNoteConstraints(double[] gap, List<Constraint> cs) {
+    int boxes = d.boxes().size();
+    reversedBoxRight = new double[boxes];
+    spanningBoxLeft = new double[boxes];
+    spanningBoxRight = new double[boxes];
+    double[] natural = new double[n];
+    for (int i = 1; i < n; i++) {
+      natural[i] = natural[i - 1] + gap[i - 1];
+    }
+    for (NoteSpec ns : noteSpecs) {
+      checkBudget();
+      int bi = parts.get(ns.i1).boxIndex();
+      if (bi < 0 || ns.item.position() != Item.NotePosition.OVER) {
+        continue;
+      }
+      int last = lastOfBox(bi);
+      if (ns.reversed && ns.i1 == last && ns.i2 > last) {
+        double offset = (out.heads.get(last).width + out.heads.get(ns.i2).width) / 4 + ns.tw / 2 + 19.5;
+        for (int i = last + 1; i < ns.i2; i++) {
+          offset += out.heads.get(i).width / 2;
+        }
+        reversedBoxRight[bi] = Math.max(reversedBoxRight[bi], offset);
+        double clearance = ns.i2 == last + 1 ? offset + 12 : 16 + out.heads.get(last + 1).width / 2;
+        cs.add(new Constraint(last, last + 1, offset + clearance));
+      } else if (!ns.reversed && startsBox(ns)) {
+        int first = ns.i1;
+        double leftOffset = first == 0 ? 16 + boxPad : out.heads.get(first - 1).width / 2 + 6;
+        if (first > 0 && parts.get(first - 1).boxIndex() >= 0) {
+          leftOffset += 10;
+        }
+        if (multiLane(ns) && (ns.frame == null || ns.i2 == last)) {
+          int intervening = ns.i2 - first;
+          boolean leaves = ns.i2 > last;
+          boolean endsInAnotherBox = leaves && parts.get(ns.i2).boxIndex() >= 0;
+          double margin = endsInAnotherBox ? 9 : 9 + 5 * intervening + (leaves ? 5 : 0);
+          if (leaves && !endsInAnotherBox && first == last) {
+            margin += 2.57;
+          }
+          double span = natural[ns.i2] - natural[first];
+          double width = multiWidth(ns, 0, span);
+          double need = leftOffset + margin + (width - span) / 2;
+          if (ns.frame == null) {
+            if (first == 0) {
+              minX[first] = Math.max(minX[first], need);
+            } else {
+              cs.add(new Constraint(first - 1, first, need));
+            }
+            spanningBoxLeft[bi] = leftOffset;
+          }
+          if (ns.i2 == last) {
+            double right = (width - span) / 2 + margin;
+            spanningBoxRight[bi] = Math.max(spanningBoxRight[bi], right);
+            if (last + 1 < n) {
+              cs.add(new Constraint(last, last + 1, right + 16 + out.heads.get(last + 1).width / 2 + 2 * boxPad));
+            }
+          }
+        } else if (!multiLane(ns) && first > 0) {
+          cs.add(new Constraint(first - 1, first, leftOffset + 9 + textNeed(ns) / 2));
+        }
+      }
+    }
   }
 
   /**
@@ -2294,6 +2402,9 @@ final class SequenceLayout {
    * keeps this around its own heads however far the inner boxes push them apart.
    */
   private double[] boxExtra = new double[0];
+  private double[] reversedBoxRight;
+  private double[] spanningBoxLeft;
+  private double[] spanningBoxRight;
 
   /** Per participant index, the largest title surplus of the boxes that start there; built once after boxPadding. */
   private double[] extraAtFirstCache;
@@ -2685,6 +2796,13 @@ final class SequenceLayout {
       // a note left of a member pulls the box's left edge to 9 before the note (corpus medcomdk k3), one right of a
       // member pushes the right edge to 9.75 after it (SEQ-27-box-lane-extent e, k)
       double leftEdge = bf.x1;
+      if (spanningBoxLeft[bi] > 0) {
+        double anchor = spanningBoxLeft[bi] + (first == 0 ? 0 : out.heads.get(first - 1).x);
+        double spanLeft = spanningBoxRight[bi] > 0 ? Math.max(anchor, h1.x - spanningBoxRight[bi]) : anchor;
+        leftEdge = Math.min(leftEdge, spanLeft);
+      }
+      bf.x2 = Math.max(bf.x2, h2.x + Math.max(reversedBoxRight[bi], spanningBoxRight[bi]));
+      bf.x2Heads = Math.max(bf.x2Heads, h2.x + reversedBoxRight[bi]);
       for (int k = 0; k < noteSpecs.size() && k < out.notes.size(); k++) {
         NoteSpec ns = noteSpecs.get(k);
         if (ns.i1 == first && ns.item.position() == Item.NotePosition.LEFT) {
@@ -2692,10 +2810,10 @@ final class SequenceLayout {
         } else if (ns.item.position() == Item.NotePosition.OVER && ns.i1 >= first && ns.i2 <= last) {
           // a note over members of the box lies inside it: the box starts 9 before the note, and ends 9.75 after one over
           // the last member (spec 19.5)
-          if (ns.i1 == first) {
+          if (ns.i1 == first && !(spanningBoxLeft[bi] > 0 && multiLane(ns))) {
             leftEdge = Math.min(leftEdge, out.notes.get(k).x() - 9);
           }
-          if (ns.i2 == last) {
+          if (ns.i2 == last && !(spanningBoxRight[bi] > 0 && ns.i1 == first && multiLane(ns))) {
             // the box does not widen the canvas: the note's own right edge does
             bf.x2 = Math.max(bf.x2, out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT);
           }

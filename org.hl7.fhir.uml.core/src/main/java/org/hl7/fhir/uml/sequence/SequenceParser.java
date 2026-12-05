@@ -699,6 +699,9 @@ public final class SequenceParser {
             parts.get(k).index = k;
           }
         }
+        if (pb.implicit && pb.boxIndex < 0 && !boxStack.isEmpty()) {
+          pb.boxIndex = boxStack.peek();
+        }
         return;
       }
       if (pb == null) {
