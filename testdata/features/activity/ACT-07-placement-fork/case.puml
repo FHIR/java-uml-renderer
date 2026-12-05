@@ -1,0 +1,848 @@
+@startuml f2
+start
+fork
+:A;
+fork again
+:B;
+end fork
+stop
+@enduml
+
+@startuml f2w
+start
+fork
+:AAAAAAAAAAAAAAAAAAAA;
+fork again
+:B;
+end fork
+stop
+@enduml
+
+@startuml f3
+start
+fork
+:A;
+fork again
+:B;
+fork again
+:C;
+end fork
+stop
+@enduml
+
+@startuml f4
+start
+fork
+:A;
+fork again
+:B;
+fork again
+:C;
+fork again
+:E;
+end fork
+stop
+@enduml
+
+@startuml f2ww
+start
+fork
+:AAAAAAAAAAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml f2m
+start
+fork
+:AAAAAA;
+fork again
+:BBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa03
+start
+fork
+:AAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa06
+start
+fork
+:AAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa09
+start
+fork
+:AAAAAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa12
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa15
+start
+fork
+:AAAAAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fa18
+start
+fork
+:AAAAAAAAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fb03
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBB;
+end fork
+stop
+@enduml
+
+@startuml fb06
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fb09
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fb12
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fb15
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml fb18
+start
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBBBBBBBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml b-ab
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+fork again
+:B;
+end fork
+stop
+@enduml
+
+@startuml b-a3b12
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:AAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+stop
+@enduml
+
+@startuml b-a12b3
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBB;
+end fork
+stop
+@enduml
+
+@startuml b-abc
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+fork again
+:B;
+fork again
+:C;
+end fork
+stop
+@enduml
+
+@startuml b-abce
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+fork again
+:B;
+fork again
+:C;
+fork again
+:E;
+end fork
+stop
+@enduml
+
+@startuml b-a
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+end fork
+stop
+@enduml
+
+@startuml b-ab2
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+:A2;
+fork again
+:B;
+end fork
+stop
+@enduml
+
+@startuml s-ab
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+split
+:A;
+split again
+:B;
+end split
+stop
+@enduml
+
+@startuml s-abc
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+split
+:A;
+split again
+:B;
+split again
+:C;
+end split
+stop
+@enduml
+
+@startuml u1
+start
+:X;
+fork
+:A;
+fork again
+:B;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml u2
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml u3
+:X;
+fork
+:A;
+fork again
+:B;
+end fork
+:Y;
+@enduml
+
+@startuml u4
+:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml u5
+fork
+:AAAAAAAAAAAA;
+fork again
+:BBB;
+end fork
+@enduml
+
+@startuml u6
+fork
+:AAA;
+fork again
+:BBBBBBBBBBBB;
+end fork
+@enduml
+
+@startuml x08
+:XXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x09
+:XXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x10
+:XXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x11
+:XXXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x12
+:XXXXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x13
+:XXXXXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml x14
+:XXXXXXXXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i0
+:XXXXXXXX;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i1
+:XXXXXXXXi;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i2
+:XXXXXXXXii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i3
+:XXXXXXXXiii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i4
+:XXXXXXXXiiii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i5
+:XXXXXXXXiiiii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i6
+:XXXXXXXXiiiiii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml i7
+:XXXXXXXXiiiiiii;
+fork
+:A;
+fork again
+:B;
+end fork
+@enduml
+
+@startuml fi1
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+fork again
+:E;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi1b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+fork again
+:E;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi2
+start
+:X;
+fork
+:E;
+fork again
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi2b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:E;
+fork again
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi3
+start
+:X;
+fork
+:A;
+stop
+fork again
+:B;
+stop
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi3b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+stop
+fork again
+:B;
+stop
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi4
+start
+:X;
+fork
+fork again
+:B;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi4b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+fork again
+:B;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi5
+start
+:X;
+fork
+:A;
+fork again
+:B;
+detach
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi5b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+fork again
+:B;
+detach
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi6
+start
+:X;
+fork
+:A;
+fork again
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi6b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+:A;
+fork again
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi7
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+fork again
+:E;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml fi7b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+fork again
+:E;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c1
+start
+:X;
+fork
+:A;
+stop
+fork again
+:B;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c2
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+fork again
+:E;
+:E2;
+:E3;
+:E4;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c3
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+fork again
+:E;
+detach
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c4
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+fork again
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c5
+start
+:X;
+fork
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+endif
+fork again
+:E;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c6
+start
+:X;
+fork
+:A;
+:A2;
+stop
+fork again
+:B;
+end fork
+:Y;
+stop
+@enduml
+
+@startuml c7
+start
+:X;
+fork
+:A;
+detach
+fork again
+:B;
+detach
+end fork
+:Y;
+stop
+@enduml
+
+@startuml t1
+start
+fork
+  if (P?) then (y)
+    :Alpha;
+    if (Q?) then (y)
+      :Beta;
+      stop
+    else (n)
+      :Gamma;
+      stop
+    endif
+  else (n)
+    :Delta;
+    stop
+  endif
+fork again
+  :One;
+  :Two;
+  :Three;
+fork again
+  :Four;
+end fork
+stop
+@enduml
+
+@startuml t2
+start
+fork
+  if (P?) then (y)
+    :Alpha;
+    if (Q?) then (y)
+      :Beta;
+      stop
+    else (n)
+      :Gamma;
+      stop
+    endif
+  else (n)
+    :Delta;
+    stop
+  endif
+fork again
+  :One;
+  :Two;
+  :Three;
+  :Five;
+  :Six;
+  :Seven;
+  :Eight;
+end fork
+stop
+@enduml

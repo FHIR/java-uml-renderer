@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:143px;height:712px;background:#FFF;" width="143px" height="712px" viewBox="0 0 143 712" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="69.588" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="55" width="107.176" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="28" y="81" width="27.588" height="585.313" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38" y="102.602" fill="#000" font-size="12">T</text>
+<text x="38" y="116.734" fill="#000" font-size="12">T</text>
+<text x="38" y="130.867" fill="#000" font-size="12">T</text>
+<text x="38" y="145" fill="#000" font-size="12">T</text>
+<text x="38" y="159.133" fill="#000" font-size="12">T</text>
+<text x="38" y="173.266" fill="#000" font-size="12">T</text>
+<text x="38" y="187.398" fill="#000" font-size="12">T</text>
+<text x="38" y="201.531" fill="#000" font-size="12">T</text>
+<text x="38" y="215.664" fill="#000" font-size="12">T</text>
+<text x="38" y="229.797" fill="#000" font-size="12">T</text>
+<text x="38" y="243.93" fill="#000" font-size="12">T</text>
+<text x="38" y="258.063" fill="#000" font-size="12">T</text>
+<text x="38" y="272.195" fill="#000" font-size="12">T</text>
+<text x="38" y="286.328" fill="#000" font-size="12">T</text>
+<text x="38" y="300.461" fill="#000" font-size="12">T</text>
+<text x="38" y="314.594" fill="#000" font-size="12">T</text>
+<text x="38" y="328.727" fill="#000" font-size="12">T</text>
+<text x="38" y="342.859" fill="#000" font-size="12">T</text>
+<text x="38" y="356.992" fill="#000" font-size="12">T</text>
+<text x="38" y="371.125" fill="#000" font-size="12">T</text>
+<text x="38" y="385.258" fill="#000" font-size="12">T</text>
+<text x="38" y="399.391" fill="#000" font-size="12">T</text>
+<text x="38" y="413.523" fill="#000" font-size="12">T</text>
+<text x="38" y="427.656" fill="#000" font-size="12">T</text>
+<text x="38" y="441.789" fill="#000" font-size="12">T</text>
+<text x="38" y="455.922" fill="#000" font-size="12">T</text>
+<text x="38" y="470.055" fill="#000" font-size="12">T</text>
+<text x="38" y="484.188" fill="#000" font-size="12">T</text>
+<text x="38" y="498.32" fill="#000" font-size="12">T</text>
+<text x="38" y="512.453" fill="#000" font-size="12">T</text>
+<text x="38" y="526.586" fill="#000" font-size="12">T</text>
+<text x="38" y="540.719" fill="#000" font-size="12">T</text>
+<text x="38" y="554.852" fill="#000" font-size="12">T</text>
+<text x="38" y="568.984" fill="#000" font-size="12">T</text>
+<text x="38" y="583.117" fill="#000" font-size="12">T</text>
+<text x="38" y="597.25" fill="#000" font-size="12">T</text>
+<text x="38" y="611.383" fill="#000" font-size="12">T</text>
+<text x="38" y="625.516" fill="#000" font-size="12">T</text>
+<text x="38" y="639.648" fill="#000" font-size="12">T</text>
+<text x="38" y="653.781" fill="#000" font-size="12">T</text>
+<rect x="84.15" y="322.023" width="26.463" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="94.15" y="343.625" fill="#000" font-size="12">S</text>
+<rect x="83.588" y="391.156" width="27.588" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="93.588" y="412.758" fill="#000" font-size="12">T</text>
+<rect x="16" y="686.313" width="107.176" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<line x1="69.588" y1="35" x2="69.588" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="65.588,45,69.588,55,73.588,45,69.588,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="41.794" y1="61" x2="41.794" y2="81" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="37.794,71,41.794,81,45.794,71,41.794,75" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="97.382" y1="61" x2="97.382" y2="322.023" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="93.382,312.023,97.382,322.023,101.382,312.023,97.382,316.023" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="97.382" y1="356.156" x2="97.382" y2="391.156" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="93.382,381.156,97.382,391.156,101.382,381.156,97.382,385.156" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="41.794" y1="666.313" x2="41.794" y2="686.313" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="37.794,676.313,41.794,686.313,45.794,676.313,41.794,680.313" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="97.382" y1="425.289" x2="97.382" y2="686.313" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="93.382,676.313,97.382,686.313,101.382,676.313,97.382,680.313" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

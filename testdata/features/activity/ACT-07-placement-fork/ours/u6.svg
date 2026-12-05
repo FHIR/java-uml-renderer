@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:235px;height:122px;background:#FFF;" width="235px" height="122px" viewBox="0 0 235 122" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="16" width="199.666" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="28" y="42" width="44.838" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38" y="63.602" fill="#000" font-size="12" textLength="24.838">AAA</text>
+<rect x="100.838" y="42" width="102.828" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="110.838" y="63.602" fill="#000" font-size="12" textLength="82.828">BBBBBBBBBBBB</text>
+<rect x="16" y="96.133" width="199.666" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<line x1="50.419" y1="22" x2="50.419" y2="42" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="46.419,32,50.419,42,54.419,32,50.419,36" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="152.252" y1="22" x2="152.252" y2="42" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="148.252,32,152.252,42,156.252,32,152.252,36" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="50.419" y1="76.133" x2="50.419" y2="96.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="46.419,86.133,50.419,96.133,54.419,86.133,50.419,90.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="152.252" y1="76.133" x2="152.252" y2="96.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="148.252,86.133,152.252,96.133,156.252,86.133,152.252,90.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

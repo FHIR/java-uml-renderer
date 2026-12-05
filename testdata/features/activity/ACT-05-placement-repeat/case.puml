@@ -1,0 +1,482 @@
+@startuml r1
+start
+repeat :A;
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r1b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r2
+start
+repeat
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r2b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r3
+start
+repeat :A;
+:B;
+repeat while (C?) is (yes) not (no)
+:Z;
+@enduml
+
+@startuml r3b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+repeat while (C?) is (yes) not (no)
+:Z;
+@enduml
+
+@startuml r4
+start
+repeat :A;
+:B;
+repeat while
+:Z;
+@enduml
+
+@startuml r4b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+repeat while
+:Z;
+@enduml
+
+@startuml r5
+start
+repeat :A;
+:BBBBBBBBBBBBBBBB;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r5b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:BBBBBBBBBBBBBBBB;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r6
+start
+repeat :AAAAAAAAAAAAAAAA;
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r6b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :AAAAAAAAAAAAAAAA;
+:B;
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r7
+start
+repeat :A;
+:B;
+:B2;
+repeat while (CCCCCCCCCCCCCCCC?)
+:Z;
+@enduml
+
+@startuml r7b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+:B2;
+repeat while (CCCCCCCCCCCCCCCC?)
+:Z;
+@enduml
+
+@startuml r8
+start
+repeat :A;
+if (D?) then (y)
+:E;
+else (n)
+:F;
+endif
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r8b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+if (D?) then (y)
+:E;
+else (n)
+:F;
+endif
+repeat while (C?)
+:Z;
+@enduml
+
+@startuml r9
+start
+repeat :A;
+if (D?) then (y)
+:E;
+stop
+else (n)
+:F;
+endif
+repeat while (C?)
+detach
+@enduml
+
+@startuml r9b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+if (D?) then (y)
+:E;
+stop
+else (n)
+:F;
+endif
+repeat while (C?)
+detach
+@enduml
+
+@startuml r10
+start
+repeat :A;
+:B;
+repeat while (C?)
+detach
+@enduml
+
+@startuml r10b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+repeat while (C?)
+detach
+@enduml
+
+@startuml r11
+start
+repeat :A;
+:B;
+repeat while (C1\nC2)
+:Z;
+@enduml
+
+@startuml r11b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+repeat :A;
+:B;
+repeat while (C1\nC2)
+:Z;
+@enduml
+
+@startuml n1
+start
+:X;
+fork
+if (C?) then (y)
+if (D?) then (y)
+:A;
+else (n)
+:B;
+endif
+else (n)
+:E;
+endif
+fork again
+:F;
+end fork
+:Y;
+@enduml
+
+@startuml n1b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+if (C?) then (y)
+if (D?) then (y)
+:A;
+else (n)
+:B;
+endif
+else (n)
+:E;
+endif
+fork again
+:F;
+end fork
+:Y;
+@enduml
+
+@startuml n2
+start
+:X;
+fork
+fork again
+if (C?) then (y)
+if (D?) then (y)
+:A;
+else (n)
+:B;
+endif
+else (n)
+:E;
+endif
+end fork
+:Y;
+@enduml
+
+@startuml n2b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+fork again
+if (C?) then (y)
+if (D?) then (y)
+:A;
+else (n)
+:B;
+endif
+else (n)
+:E;
+endif
+end fork
+:Y;
+@enduml
+
+@startuml n3
+start
+:X;
+fork
+fork again
+repeat :R;
+if (C?) then (y)
+:A;
+else (n)
+:E;
+endif
+repeat while (Q?)
+end fork
+:Y;
+@enduml
+
+@startuml n3b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+fork again
+repeat :R;
+if (C?) then (y)
+:A;
+else (n)
+:E;
+endif
+repeat while (Q?)
+end fork
+:Y;
+@enduml
+
+@startuml n4
+start
+:X;
+fork
+fork again
+repeat :R;
+:A;
+repeat while (Q?)
+end fork
+:Y;
+@enduml
+
+@startuml n4b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+fork again
+repeat :R;
+:A;
+repeat while (Q?)
+end fork
+:Y;
+@enduml
+
+@startuml n5
+start
+:X;
+fork
+fork again
+if (C?) then (y)
+:A;
+else (n)
+:E;
+endif
+end fork
+:Y;
+@enduml
+
+@startuml n5b
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+fork again
+if (C?) then (y)
+:A;
+else (n)
+:E;
+endif
+end fork
+:Y;
+@enduml
+
+@startuml v1
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+repeat :S;
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+repeat while (Q?)
+end fork
+@enduml
+
+@startuml v2
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+:S;
+if (C?) then (y)
+:A;
+else (n)
+:B;
+endif
+:Z;
+end fork
+@enduml
+
+@startuml v3
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+repeat :S;
+if (C1\nC2) then (y)
+:A;
+else (n)
+:B;
+endif
+repeat while (Q?)
+end fork
+@enduml
+
+@startuml v4
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+repeat :S;
+if (C?) then (y)
+if (D?) then (y)
+:A;
+stop
+else (n)
+:B;
+stop
+endif
+else (n)
+:E;
+endif
+repeat while (Q?)
+end fork
+@enduml
+
+@startuml v5
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+:S;
+:T;
+end fork
+@enduml
+
+@startuml v6
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+:S;
+if (C?) then
+:A;
+else
+:B;
+endif
+:Z;
+end fork
+@enduml
+
+@startuml v7
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+:S;
+if (C?) then (y)
+:A;
+stop
+else (n)
+:B;
+endif
+:Z;
+end fork
+@enduml
+
+@startuml v8
+start
+fork
+:T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+fork again
+repeat :S;
+:A;
+repeat while (Q?)
+end fork
+@enduml

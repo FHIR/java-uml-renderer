@@ -1,0 +1,263 @@
+@startuml m12
+
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml m10
+skinparam defaultFontSize 10
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml m14
+skinparam defaultFontSize 14
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml m16
+skinparam defaultFontSize 16
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml a14
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 14
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml p10
+!theme plain
+skinparam activity {
+ FontSize 10
+}
+skinparam note {
+ FontSize 9
+}
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml p12
+!theme plain
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml af14
+skinparam activity {
+ FontSize 14
+}
+start
+:Aa;
+:Aa\nBb;
+if (Cc?) then (yy)
+:Dd;
+else (nn)
+:Ee;
+endif
+if (Cc1\nCc2) then (yy1\nyy2)
+:Ff;
+else
+:Gg;
+endif
+:Hh;
+note right: Nn
+:Kk;
+note right
+N1
+N2
+end note
+stop
+@enduml
+
+@startuml c2
+start
+:Aa;
+if (Cc1\nCc2) then (yy)
+:Ff;
+else (nn)
+:Gg;
+endif
+stop
+@enduml
+
+@startuml l2
+start
+:Aa;
+if (Cc?) then (yy1\nyy2)
+:Ff;
+else (nn)
+:Gg;
+endif
+stop
+@enduml
+
+@startuml c3
+start
+:Aa;
+if (Cc1\nCc2\nCc3) then (yy)
+:Ff;
+else (nn)
+:Gg;
+endif
+stop
+@enduml
+
+@startuml l3
+start
+:Aa;
+if (Cc?) then (yy1\nyy2\nyy3)
+:Ff;
+else (nn)
+:Gg;
+endif
+stop
+@enduml
+
+@startuml e2
+start
+:Aa;
+if (Cc?) then (yy)
+:Ff;
+else (nn1\nnn2)
+:Gg;
+endif
+stop
+@enduml

@@ -1,0 +1,67 @@
+@startuml p1
+start
+partition Part {
+  :Inside;
+}
+stop
+@enduml
+
+@startuml p2
+partition First {
+  :Inside;
+  :Again;
+}
+stop
+@enduml
+
+@startuml p3
+start
+:Before;
+partition "A partition with a long title" {
+  :X;
+}
+:After;
+stop
+@enduml
+
+@startuml p4
+start
+partition Wide {
+  :A very wide action inside the frame;
+}
+partition Two {
+  :Y;
+}
+stop
+@enduml
+
+@startuml q1
+start
+partition "A partition with a long title" {
+  :X;
+}
+stop
+@enduml
+
+@startuml q2
+start
+partition "A partition with an even much longer title text" {
+  :Some action;
+}
+stop
+@enduml
+
+@startuml q3
+partition "A partition with a long title" {
+  :X;
+}
+@enduml
+
+@startuml q4
+start
+:A rather wide action above it all;
+partition "Long title of a partition" {
+  :X;
+}
+stop
+@enduml

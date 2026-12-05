@@ -1,0 +1,220 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e5ac715e2787064b41d48dfda2ab90d310219a17b7df60e6cb75886b76d396e3",
+  "expanded_sha256": "f943e4319dbbc0428c0f158d0a797c8f38e9adf7141bdeae18d5ba7b38a6af56",
+  "status": "ok",
+  "images": [
+    {
+      "name": "n1.svg",
+      "bytes": 7985,
+      "sha256": "9e0963ea1364e6f4fedde7dcc47f662990d15c34f9a85fb10a7950e7710a5687"
+    },
+    {
+      "name": "n1b.svg",
+      "bytes": 8246,
+      "sha256": "c8db258b796bf7a6bcebef81f26883003a7bb0fe8725011f5c3aeacaafe61544"
+    },
+    {
+      "name": "n2.svg",
+      "bytes": 7460,
+      "sha256": "6f3a574b85efc13ed4105c90eded4a02c1c41b3fbcc60817a3eca4cd8144ca5d"
+    },
+    {
+      "name": "n2b.svg",
+      "bytes": 7757,
+      "sha256": "3e824c78e25485c2da47eb4d8510116bb7bfa0ca5aa0003e706c49c9fbcb173c"
+    },
+    {
+      "name": "n3.svg",
+      "bytes": 6827,
+      "sha256": "cd9db179612d7cd004c064e40eb92fef60d4c5340933d25e92246a1ef8bbabc5"
+    },
+    {
+      "name": "n3b.svg",
+      "bytes": 7134,
+      "sha256": "f2cc4c54ee703b099d22e374c6dac7c5287c3a3a8cefd70f2b425dff804fd280"
+    },
+    {
+      "name": "n4.svg",
+      "bytes": 4351,
+      "sha256": "9535029be3b5d8ffd102fd7c6ef08b1f03bb97ab4c08b13d9c86bac29a69bc89"
+    },
+    {
+      "name": "n4b.svg",
+      "bytes": 4783,
+      "sha256": "a888e8b1914c386774917af4c5c566d3e864e63005ba68706364fda45f81d737"
+    },
+    {
+      "name": "n5.svg",
+      "bytes": 5140,
+      "sha256": "2408107acafb03c343fcabe6b8ada4844e15674de739ee125050041b39ee4141"
+    },
+    {
+      "name": "n5b.svg",
+      "bytes": 5408,
+      "sha256": "e32577e2eacdd1bc9d6a132b77a950589661e1756af418f120dffb37b6e2fa5d"
+    },
+    {
+      "name": "r1.svg",
+      "bytes": 2912,
+      "sha256": "3d9e1e039b90f3fa1f30602f615e7201801a795ec438ff86af8003ccaba2e8a7"
+    },
+    {
+      "name": "r10.svg",
+      "bytes": 2463,
+      "sha256": "0a699f14bae0268d94be7ed248f822e9a2d38e67b6c8b97973d7d58b3c96343a"
+    },
+    {
+      "name": "r10b.svg",
+      "bytes": 3232,
+      "sha256": "3ba95f34e7e3de61f60ad17c71e4becc6877913298fcf6af2db1cb4bc22ebdf2"
+    },
+    {
+      "name": "r11.svg",
+      "bytes": 2995,
+      "sha256": "1d22e1ffe90ef0f940759bb96492b2464c2903a0ddef155395887967d9212879"
+    },
+    {
+      "name": "r11b.svg",
+      "bytes": 3798,
+      "sha256": "f1076e00159c906736aaf319fd56a908cf6c91e5f5c6048f8821eba066eee044"
+    },
+    {
+      "name": "r1b.svg",
+      "bytes": 3709,
+      "sha256": "a1745e5291433e9c2a7cbe4a5e34a7dc0878288f6eafbc64214bd20f1b30685b"
+    },
+    {
+      "name": "r2.svg",
+      "bytes": 2791,
+      "sha256": "fe036a2277990aa02a0ab6e87d385aff4f32ad8e6307b5aac802d2742ed9171b"
+    },
+    {
+      "name": "r2b.svg",
+      "bytes": 3708,
+      "sha256": "34693fd051e7266bbf7498aee2b002f819c9ca5b4b0c36996476fa4e24d5fe16"
+    },
+    {
+      "name": "r3.svg",
+      "bytes": 3061,
+      "sha256": "e694febb09fc95ffbe5ac2335049b911a3fa2d3b62d0f3f1f213d911b3b2983a"
+    },
+    {
+      "name": "r3b.svg",
+      "bytes": 3886,
+      "sha256": "48edb47c1d1fd5c3dfe278bda6d524c845c0b304448b3e919626addf3f212dc9"
+    },
+    {
+      "name": "r4.svg",
+      "bytes": 2848,
+      "sha256": "646076d3939a337e6514d92088835a0df85c616259f79c9d54baa46cc9bfc754"
+    },
+    {
+      "name": "r4b.svg",
+      "bytes": 3623,
+      "sha256": "f0a1e26c2190977fb632df760e444c8d22aecde6c819b63a29e94e046435e0a4"
+    },
+    {
+      "name": "r5.svg",
+      "bytes": 3125,
+      "sha256": "7c9fcee8954145e287be7cbf6b5a4e877bdccce26b8fecdfd8b995378f39be00"
+    },
+    {
+      "name": "r5b.svg",
+      "bytes": 3746,
+      "sha256": "2061fc9d06a841bd48d82ddafea133bce9728ee6a36d93e58073ab6a38e2abb1"
+    },
+    {
+      "name": "r6.svg",
+      "bytes": 3129,
+      "sha256": "a54ba6cc36cded15a93d594387c203bb28dcaf1ee4e04614e584c25cbb9ce081"
+    },
+    {
+      "name": "r6b.svg",
+      "bytes": 3746,
+      "sha256": "4e5d664251c4bb3fe8b109310efb6ce18acd5311c81d08d1247f5dd9cdb6e324"
+    },
+    {
+      "name": "r7.svg",
+      "bytes": 3610,
+      "sha256": "8c21915979815182e6612ce2484cb8d07af6a5c169438d7e0745440af62abbbc"
+    },
+    {
+      "name": "r7b.svg",
+      "bytes": 4227,
+      "sha256": "fdccb600c4d72a52a414c60855f2390488c27ce93010f6720233ae94b6e3cb9a"
+    },
+    {
+      "name": "r8.svg",
+      "bytes": 5384,
+      "sha256": "4a74e997f71d9d5d5de810a8755181d2da4ced58ffc7b9313ef49dae996378f9"
+    },
+    {
+      "name": "r8b.svg",
+      "bytes": 6059,
+      "sha256": "e4a8c9f038255a906b168bd5258319a97bb988f9277885204a0a164ba05b023b"
+    },
+    {
+      "name": "r9.svg",
+      "bytes": 4642,
+      "sha256": "a038330029fdfba8cd58bfe481b74246f49fce6bb861d75f681875254d73d5d2"
+    },
+    {
+      "name": "r9b.svg",
+      "bytes": 5304,
+      "sha256": "a6ea4a9c9b6a1c0265abb29471d5780675915d1d5f4455b8fda72e5f114fa8d4"
+    },
+    {
+      "name": "v1.svg",
+      "bytes": 8809,
+      "sha256": "9f6745b119591c3390f33d3642cec377dcf30e7c8b2545ba522fbd020ddfac4c"
+    },
+    {
+      "name": "v2.svg",
+      "bytes": 8016,
+      "sha256": "6813a5ef69a5abc2f9ee6d454ca6a86b62c9d280001c5012ed31d55e36def478"
+    },
+    {
+      "name": "v3.svg",
+      "bytes": 8901,
+      "sha256": "fc16f4521094e4f15ff651df2997a8d45fec920ff26e5db34768ac82d47d75ef"
+    },
+    {
+      "name": "v4.svg",
+      "bytes": 10411,
+      "sha256": "7a4ec87bd7a235a8fdb2cfa17698c75448360f69a8ab0bb027926902782d7621"
+    },
+    {
+      "name": "v5.svg",
+      "bytes": 5215,
+      "sha256": "1ec04c3de6818c54c9ce639ae546c462895c3a03b3ad06bd29da14a2d7c09e10"
+    },
+    {
+      "name": "v6.svg",
+      "bytes": 7890,
+      "sha256": "a5a4bd692eae4c4a8b2c09d612f657a7d722dcf833bd09d28b90e39a1549c9ef"
+    },
+    {
+      "name": "v7.svg",
+      "bytes": 7736,
+      "sha256": "60ecaec83dc7b02f15c5f61fa728c52950db2794dc6d4cab731bea4cc7ab936b"
+    },
+    {
+      "name": "v8.svg",
+      "bytes": 6442,
+      "sha256": "4341f4d082d8e885a744873c066a160b27742eb71b942971990d403e0498f4b6"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.11
+}

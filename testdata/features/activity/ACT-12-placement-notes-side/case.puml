@@ -1,0 +1,65 @@
+@startuml nr
+start
+:Short;
+note right: Side
+:Next;
+stop
+@enduml
+
+@startuml nl
+start
+:Short;
+note left: Side
+:Next;
+stop
+@enduml
+
+@startuml nd
+start
+:Short;
+note: Side
+:Next;
+stop
+@enduml
+
+@startuml ntall
+start
+:Short;
+note right
+One
+Two
+Three
+Four
+end note
+:Next;
+stop
+@enduml
+
+@startuml nfl
+start
+:A rather wide action;
+:B;
+floating note right: Floats
+:C;
+stop
+@enduml
+
+@startuml nbr
+start
+if (C?) then (yes)
+  :Alpha;
+  note right: Beside the branch
+else (no)
+  :Beta;
+endif
+stop
+@enduml
+
+@startuml nwide
+start
+:A;
+note right: A much longer note text than the action
+:B;
+note left: Left one
+stop
+@enduml

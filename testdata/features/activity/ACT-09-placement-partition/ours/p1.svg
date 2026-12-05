@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:110px;height:189px;background:#FFF;" width="110px" height="189px" viewBox="0 0 110 189" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="53.364" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="45" width="74.729" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M52.435,45 L52.435,54.488 L42.435,64.488 L16,64.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="19" y="59.535" fill="#000" font-size="14" textLength="26.435">Part</text>
+<rect x="26" y="81.488" width="54.729" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36" y="103.09" fill="#000" font-size="12" textLength="34.729">Inside</text>
+<ellipse cx="53.364" cy="158.621" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="53.364" cy="158.621" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="53.364" y1="35" x2="53.364" y2="81.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.364,71.488,53.364,81.488,57.364,71.488,53.364,75.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="53.364" y1="115.621" x2="53.364" y2="147.621" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.364,137.621,53.364,147.621,57.364,137.621,53.364,141.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

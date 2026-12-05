@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:110px;height:207px;background:#FFF;" width="110px" height="207px" viewBox="0 0 110 207" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="16" y="16" width="74.729" height="129.754" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<path d="M55.654,16 L55.654,25.488 L45.654,35.488 L16,35.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="19" y="30.535" fill="#000" font-size="14" textLength="29.654">First</text>
+<rect x="26" y="45.488" width="54.729" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36" y="67.09" fill="#000" font-size="12" textLength="34.729">Inside</text>
+<rect x="26.712" y="99.621" width="53.305" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="36.712" y="121.223" fill="#000" font-size="12" textLength="33.305">Again</text>
+<ellipse cx="53.364" cy="176.754" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="53.364" cy="176.754" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="53.364" y1="79.621" x2="53.364" y2="99.621" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.364,89.621,53.364,99.621,57.364,89.621,53.364,93.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="53.364" y1="133.754" x2="53.364" y2="165.754" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="49.364,155.754,53.364,165.754,57.364,155.754,53.364,159.754" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>
