@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "f73199a7b8e95d24a2630a576ff076d4108dfe4867af3888ae0e95c1a770cd3c",
+  "expanded_sha256": "a619be87e8d64a2822afb5d4bd3488bb2d864f8a60fc823a5d16414a90d6673c",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-siblings-follow-creation.svg",
+      "bytes": 3011,
+      "sha256": "8efe7b91ce0d31c3b7cbe44a34f70ccbdce68a1145d327369555f0d95ccc37f8"
+    },
+    {
+      "name": "b-siblings-implicit-creation.svg",
+      "bytes": 3015,
+      "sha256": "c0826cd7ede65a44219e9d1caef1057ebf5ff2cad2dde085407e587cb04ee274"
+    },
+    {
+      "name": "c-long-edge-sink-created-first.svg",
+      "bytes": 4342,
+      "sha256": "ef1a8a7abc3efecbecd94182e1a8f5f4d48ca1b67e7bee1bd8eb3ac34c7629a3"
+    },
+    {
+      "name": "d-long-edge-sink-created-last.svg",
+      "bytes": 4346,
+      "sha256": "d832fdbd3b491d702ccfb1f10d1c6e7d5714770ba72e0a7d850ee988c29e5548"
+    },
+    {
+      "name": "e-composite-created-last.svg",
+      "bytes": 4240,
+      "sha256": "c2db7c06533ba95ab19dbc79bc62aeb61e758fdad30784c063082f6fa18b133f"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.13
+}

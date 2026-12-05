@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:292px;height:253px;background:#FFF;" width="292px" height="253px" viewBox="0 0 292 253" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="21.052" y="12" width="169.416" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26.052" y="35.964" fill="#000" font-size="12" textLength="159.416" font-family="Arial">No specimen received but ord</text>
+<rect x="28.052" y="77" width="156.086" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="33.052" y="100.964" fill="#000" font-size="12" textLength="146.086" font-family="Arial">Specimen received and ord</text>
+<g class="start_entity" data-qualified-name="s1" id="ent0003" data-source-line="143">
+<ellipse cx="104.052" cy="152" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<g class="start_entity" data-qualified-name="s2" id="ent0004" data-source-line="144">
+<ellipse cx="104.052" cy="217" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+</g>
+<rect x="236.052" y="132" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="257.05" y="155.964" fill="#000" font-size="12" font-family="Arial">A</text>
+<rect x="236.052" y="197" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="257.05" y="220.964" fill="#000" font-size="12" font-family="Arial">B</text>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk5">
+<polygon points="105.992,77,101.945,68.021,105.966,72,109.945,67.98,105.992,77" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M105.863,52 C105.897,58.667,105.932,65.333,105.966,72" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk6">
+<polygon points="106.06,142,102.067,132.997,106.064,137,110.067,133.003,106.06,142" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M106.079,117 C106.074,123.667,106.069,130.333,106.064,137" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0004" data-link-type="dependency" id="lnk7">
+<polygon points="106.052,207,102.052,198,106.052,202,110.052,198,106.052,207" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M106.052,162 C106.052,175.333,106.052,188.667,106.052,202" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0004" data-link-type="dependency" id="lnk8">
+<polygon points="94.052,217,85.052,221,89.052,217,85.052,213,94.052,217" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M21.052,32 C19.552,32,13.552,1.167,12.052,32 C10.552,62.833,-0.781,186.167,12.052,217 C24.885,247.833,76.219,217,89.052,217" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0009" data-link-type="dependency" id="lnk10">
+<polygon points="236.052,152,227.052,156,231.052,152,227.052,148,236.052,152" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M118.052,152 C133.92,152,194.427,152,213.26,152 C232.093,152,228.087,152,231.052,152" fill="none" style="stroke:#181818;stroke-width:1;"/>
+</g>
+<g class="link" data-entity-1="ent0004" data-entity-2="ent0011" data-link-type="dependency" id="lnk12">
+<polygon points="236.052,217,227.052,221,231.052,217,227.052,213,236.052,217" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M118.052,217 C133.92,217,194.427,217,213.26,217 C232.093,217,228.087,217,231.052,217" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="207.257" y="212.064" fill="#000" font-size="12" textLength="12.006" font-family="Arial">lbl</text>
+</g>
+</g>
+</svg>

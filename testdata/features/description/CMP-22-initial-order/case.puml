@@ -1,0 +1,79 @@
+@startuml a-antiparallel-forward-first
+rectangle A
+rectangle B
+A --> B : "fwd"
+B --> A : "back"
+@enduml
+@startuml b-antiparallel-back-declared-first
+rectangle A
+rectangle B
+B --> A : "back"
+A --> B : "fwd"
+@enduml
+@startuml c-antiparallel-unlabelled
+rectangle A
+rectangle B
+rectangle C
+B --> A
+A --> B
+A --> C
+@enduml
+@startuml d-antiparallel-lower-pair
+rectangle A
+rectangle B
+rectangle C
+A --> C : "a"
+C --> B : "b"
+B --> C : "c"
+@enduml
+@startuml e-long-edge-sink-created-last
+rectangle S
+rectangle X
+rectangle Y
+S --> X : "one"
+S --> Y : "two"
+X --> Y : "three"
+@enduml
+@startuml f-long-edge-sink-created-first
+rectangle S
+rectangle Y
+rectangle X
+S --> X : "one"
+S --> Y : "two"
+X --> Y : "three"
+@enduml
+@startuml g-long-edge-unlabelled-sink-first
+rectangle S
+rectangle Y
+rectangle X
+S --> X
+S --> Y
+X --> Y
+@enduml
+@startuml h-root-chain-before-later-roots
+rectangle S
+rectangle Y
+rectangle R
+rectangle X
+S --> X : "one"
+S --> Y : "two"
+X --> Y : "three"
+R --> Y : "four"
+@enduml
+@startuml i-siblings-follow-creation
+rectangle S
+rectangle X
+rectangle Z
+rectangle Y
+S --> Y
+S --> X
+S --> Z
+@enduml
+@startuml j-bidirectional-orders-like-plain
+rectangle S
+rectangle Y
+rectangle X
+S <--> X : "one"
+S --> Y : "two"
+X --> Y : "three"
+@enduml

@@ -1,0 +1,46 @@
+@startuml a-siblings-follow-creation
+state S
+state X
+state Z
+state Y
+S --> Y
+S --> X
+S --> Z
+@enduml
+@startuml b-siblings-implicit-creation
+state S
+S --> Y
+S --> X
+S --> Z
+@enduml
+@startuml c-long-edge-sink-created-first
+state Pa
+state Zed
+state Q
+Pa --> Pb
+Pb --> Q
+Pb --> Zed
+Q --> Qb
+Qb --> Zed
+@enduml
+@startuml d-long-edge-sink-created-last
+state Pa
+state Q
+state Zed
+Pa --> Pb
+Pb --> Zed
+Pb --> Q
+Q --> Qb
+Qb --> Zed
+@enduml
+@startuml e-composite-created-last
+state Pa
+state Q
+Pa --> Pb
+Pb --> Q
+Pb --> Box
+state Box {
+  [*] --> in1
+}
+@enduml
+@enduml

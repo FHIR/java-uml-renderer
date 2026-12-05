@@ -1,0 +1,95 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "62ccb13b97782bfd331c43e264f535dbd7e28d1d9f70f1fedd45a943cb674c84",
+  "expanded_sha256": "b64020673a5b40e6b861dc0050d861cf994e786e7f98417fb132026f79464aa3",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-two-top-notes-gather.svg",
+      "bytes": 4034,
+      "sha256": "70d1119c77a037e5479d217051cc4a26429e81d7481c802ae1cae2d89d3059be"
+    },
+    {
+      "name": "b-two-top-notes-declared-reversed.svg",
+      "bytes": 4040,
+      "sha256": "b825e31f7c9390254c7179e96d04d5016dc3774d8eec08130d0e73cd2bddd442"
+    },
+    {
+      "name": "c-notes-on-second-and-third.svg",
+      "bytes": 5252,
+      "sha256": "b85c840423fc773efae400fc465cf686024c3ee5c26bcfbb571fcc21a1477095"
+    },
+    {
+      "name": "d-four-notes-on-second-and-fourth.svg",
+      "bytes": 6437,
+      "sha256": "5da3c877728f9a6e5f5a82c82c38a4fcdf3856b51dda1a824da87038dc241d79"
+    },
+    {
+      "name": "e-three-notes-all.svg",
+      "bytes": 5833,
+      "sha256": "740df4345e99c0899a0ae5183d1e54432c156ae9f186f8555117d5156cfebcc8"
+    },
+    {
+      "name": "f-two-top-notes-labelled.svg",
+      "bytes": 4122,
+      "sha256": "842bc215ec8449acd687385df345dfbdfaa45c125386c0824bd4a67f88160922"
+    },
+    {
+      "name": "g-flat-detour-unlabelled.svg",
+      "bytes": 3569,
+      "sha256": "92cba5babd5a86e82c570e4a7ec18528e318880c45b78fc70845f6921e769f25"
+    },
+    {
+      "name": "h-flat-detour-tall-middle.svg",
+      "bytes": 3775,
+      "sha256": "f6726576532163e29dacac840c1aff79717abd83e6a039eb1b9c8bc1592ac92c"
+    },
+    {
+      "name": "i-flat-detour-labelled.svg",
+      "bytes": 3588,
+      "sha256": "f005306c8041a5d056e481448cd3a7b9af62af42529c677ef8baedb307b54737"
+    },
+    {
+      "name": "j-flat-detour-labelled-odd-ranksep.svg",
+      "bytes": 3661,
+      "sha256": "dfb13149e273e5aaa5b8a55b9aa2850c2d2c6a27c0a7d55d9d56a311565a3b40"
+    },
+    {
+      "name": "k-flat-detour-ranksep-20.svg",
+      "bytes": 3563,
+      "sha256": "4579a90fdf32a33adc015eb351fb4517f64f934eeb96dcfd29fc7a9ddd07b635"
+    },
+    {
+      "name": "l-wide-tail-labelled.svg",
+      "bytes": 4427,
+      "sha256": "b4904b6a0bd4906f9a3ea855fc4f871f76ae5ccfccabbb176cfc4c277b16080c"
+    },
+    {
+      "name": "m-wide-tail-unlabelled.svg",
+      "bytes": 4345,
+      "sha256": "ce63b346ab49eabe81d588ff4c2e0cd8dcf939690dc9e9f8ec3694de6a08d787"
+    },
+    {
+      "name": "n-start-notes-note-on-link.svg",
+      "bytes": 4610,
+      "sha256": "932bb400a14faa0ce8caf6ae4d6f3acd2e927379eea50555ca757317d3395a3c"
+    },
+    {
+      "name": "o-start-notes-unlabelled.svg",
+      "bytes": 4134,
+      "sha256": "c5f22e0540909d23d4ed68f8e956d2dc3e0ea979369002ce9f7fcd0d13984f7c"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.98
+}

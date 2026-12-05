@@ -1,0 +1,210 @@
+@startuml a-two-top-notes-gather
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+note top of s1 : first note\nline two
+note top of s2 : second note\nline two
+s1 -[hidden]> s2
+s1 --> A
+s2 --> B
+@enduml
+@startuml b-two-top-notes-declared-reversed
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+note top of s2 : second note\nline two
+note top of s1 : first note\nline two
+s1 -[hidden]> s2
+s1 --> A
+s2 --> B
+@enduml
+@startuml c-notes-on-second-and-third
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+state s3
+note top of s2 : note of s2\nline two
+note top of s3 : note of s3\nline two
+s1 -[hidden]> s2
+s2 -[hidden]> s3
+s1 --> T1
+s2 --> T2
+s3 --> T3
+@enduml
+@startuml d-four-notes-on-second-and-fourth
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+state s3
+state s4
+note top of s2 : note of s2\nline two
+note top of s4 : note of s4\nline two
+s1 -[hidden]> s2
+s2 -[hidden]> s3
+s3 -[hidden]> s4
+s1 --> T1
+s2 --> T2
+s3 --> T3
+s4 --> T4
+@enduml
+@startuml e-three-notes-all
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+state s3
+note top of s1 : n1\nline two
+note top of s2 : n2\nline two
+note top of s3 : n3\nline two
+s1 -[hidden]> s2
+s2 -[hidden]> s3
+s1 --> A
+s2 --> B
+s3 --> C
+@enduml
+@startuml f-two-top-notes-labelled
+left to right direction
+skinparam ranksep 30
+state s1
+state s2
+note top of s1 : first note\nline two
+note top of s2 : second note\nline two
+s1 -[hidden]> s2
+s1 --> A
+s2 --> B : lbl
+@enduml
+@startuml g-flat-detour-unlabelled
+left to right direction
+skinparam ranksep 30
+state a
+state b
+state c
+a -> b
+b -> c
+a -> c
+a --> T
+@enduml
+@startuml h-flat-detour-tall-middle
+left to right direction
+skinparam ranksep 30
+state a
+state "b\nline\nline\nline" as b
+state c
+a -> b
+b -> c
+a -> c
+a --> T
+@enduml
+@startuml i-flat-detour-labelled
+left to right direction
+skinparam ranksep 30
+state a
+state b
+state c
+a -> b
+b -> c
+a -> c
+a --> T : lbl
+@enduml
+@startuml j-flat-detour-labelled-odd-ranksep
+left to right direction
+skinparam ranksep 31
+state a
+state b
+state c
+a -> b
+b -> c
+a -> c
+a --> T : lbl
+@enduml
+@startuml k-flat-detour-ranksep-20
+left to right direction
+skinparam ranksep 20
+state a
+state b
+state c
+a -> b
+b -> c
+a -> c
+a --> T
+@enduml
+@startuml l-wide-tail-labelled
+left to right direction
+hide empty description
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ranksep 30
+skinparam nodesep 25
+state "No specimen received but ord" as X
+state "Specimen received and ord" as Y
+state s1 <<start>>
+state s2 <<start>>
+X -> Y
+Y -> s1
+s1 -> s2
+X -> s2
+s1 --> A
+s2 --> B : lbl
+@enduml
+@startuml m-wide-tail-unlabelled
+left to right direction
+hide empty description
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ranksep 30
+skinparam nodesep 25
+state "No specimen received but ord" as X
+state "Specimen received and ord" as Y
+state s1 <<start>>
+state s2 <<start>>
+X -> Y
+Y -> s1
+s1 -> s2
+X -> s2
+s1 --> A
+s2 --> B
+@enduml
+@startuml n-start-notes-note-on-link
+left to right direction
+hide empty description
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ranksep 30
+skinparam nodesep 25
+state s1 <<start>>
+state s2 <<start>>
+note top of s1 : Specimen received\nand order known
+note top of s2 : No specimen received\nbut order known
+state "Check" as check
+state "Appoint" as appoint
+s1 -[hidden]> s2
+s1 --> check
+s2 --> appoint
+check --> done
+note on link
+  a note
+  on link
+end note
+@enduml
+@startuml o-start-notes-unlabelled
+left to right direction
+hide empty description
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ranksep 30
+skinparam nodesep 25
+state s1 <<start>>
+state s2 <<start>>
+note top of s1 : Specimen received\nand order known
+note top of s2 : No specimen received\nbut order known
+state "Check" as check
+state "Appoint" as appoint
+s1 -[hidden]> s2
+s1 --> check
+s2 --> appoint
+check --> done
+@enduml

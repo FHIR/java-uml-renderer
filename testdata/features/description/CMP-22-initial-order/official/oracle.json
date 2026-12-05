@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e782d0b235b39f430637d7b4ee7a40d9bd2c726f0ce341a40603266a08f6608f",
+  "expanded_sha256": "02b9703b500a21a4c9cdde32af4dd5f81298db65c2d1ab6fb0c3a0317e88916b",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-antiparallel-forward-first.svg",
+      "bytes": 2110,
+      "sha256": "654e8c0c20e9c74c809c96142daf01369a5150d9e442a178d35c0f8978feec0b"
+    },
+    {
+      "name": "b-antiparallel-back-declared-first.svg",
+      "bytes": 2121,
+      "sha256": "74b3672a6946c93424710822a83bf7c7a6fdd609d295730536254719ac9485b5"
+    },
+    {
+      "name": "c-antiparallel-unlabelled.svg",
+      "bytes": 2473,
+      "sha256": "9c393a229bd1a1437de67580661f866ea6d1ace6151597aa46a46b4e5d7957d7"
+    },
+    {
+      "name": "d-antiparallel-lower-pair.svg",
+      "bytes": 2778,
+      "sha256": "c80e9d84dbba852a66cef30d1f05f1bd34ae2e08dac8830b19fb736fc5ee140e"
+    },
+    {
+      "name": "e-long-edge-sink-created-last.svg",
+      "bytes": 2902,
+      "sha256": "848099854085a3dedba3aad394f68639d08178d0943c88d6792693a5a245615d"
+    },
+    {
+      "name": "f-long-edge-sink-created-first.svg",
+      "bytes": 2836,
+      "sha256": "c74ce2b0263fccf73f5a2d5592f8d14a897d2d0dbf378599218fd9db09a74a19"
+    },
+    {
+      "name": "g-long-edge-unlabelled-sink-first.svg",
+      "bytes": 2568,
+      "sha256": "d752120b3a1defe53734285938893a207537018e62d5b3b371bae42afc183609"
+    },
+    {
+      "name": "h-root-chain-before-later-roots.svg",
+      "bytes": 3703,
+      "sha256": "5e68b20c826b11e5a846f199a3e107e9d32004755ff7a21ce3b8059c994e4e58"
+    },
+    {
+      "name": "i-siblings-follow-creation.svg",
+      "bytes": 2755,
+      "sha256": "c1eaa7c853454e082dfc7c4308fd1a1914773125166fc6d1b8be453289c49442"
+    },
+    {
+      "name": "j-bidirectional-orders-like-plain.svg",
+      "bytes": 3021,
+      "sha256": "e96b698103ae2f42d1b6c6672338e80f202a59269025cf165a63126dc86e204e"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.03
+}

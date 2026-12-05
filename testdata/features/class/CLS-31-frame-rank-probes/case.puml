@@ -1,0 +1,117 @@
+@startuml a-nested-down-and-up
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up-- p
+@enduml
+@startuml b-sibling-down-and-up
+frame F {
+  class x1
+  class x2
+  class x3
+}
+frame G {
+  class p
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up-- p
+@enduml
+@startuml c-sibling-three-links
+frame F {
+  class x1
+  class x2
+  class x3
+}
+frame G {
+  class p
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml d-nested-three-links-reversed-statements
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x3 --> p
+x2 -up-- p
+x1 -[hidden]down- p
+@enduml
+@startuml e-nested-three-links-up-first
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x2 -up-- p
+x1 -[hidden]down- p
+x3 --> p
+@enduml
+@startuml f-nested-three-links-visible-down
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -down- p
+x2 -up-- p
+x3 --> p
+@enduml
+@startuml g-nested-three-links-short-up
+frame F {
+  class x1
+  class x2
+  class x3
+  frame G {
+    class p
+  }
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x1 -[hidden]down- p
+x2 -up- p
+x3 --> p
+@enduml
+@startuml h-sibling-up-and-down
+frame F {
+  class x1
+  class x2
+  class x3
+}
+frame G {
+  class p
+}
+x1 -[hidden]right- x2
+x2 -[hidden]down- x3
+x2 -up-- p
+x3 --> p
+@enduml

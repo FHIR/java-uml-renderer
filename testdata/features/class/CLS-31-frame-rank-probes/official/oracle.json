@@ -1,0 +1,60 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "61212fb7ef3f690be28723fa17c103584615403a2f7346a2b66aa3cc20213b37",
+  "expanded_sha256": "fa9326b12114ec2a151e00461968bb02fd46480b747f5d274659ecb0ddd1f9ac",
+  "status": "ok",
+  "images": [
+    {
+      "name": "a-nested-down-and-up.svg",
+      "bytes": 5888,
+      "sha256": "b7d937c50cba76856b87e30d902635aa7c8eb00b931b5664803ee04c78c3d586"
+    },
+    {
+      "name": "b-sibling-down-and-up.svg",
+      "bytes": 5966,
+      "sha256": "83a94f020ee4b1cb1515dbc45f25e9e4b0aeb1a6f677d9b9145695bbab6c667d"
+    },
+    {
+      "name": "c-sibling-three-links.svg",
+      "bytes": 6387,
+      "sha256": "e044c4d53277d71e90e9e22bf97cab74f8cd076ceac19fa68e375a3112f91213"
+    },
+    {
+      "name": "d-nested-three-links-reversed-statements.svg",
+      "bytes": 6355,
+      "sha256": "b34d3d56a8ac4069ea4b7b4a9ea2b6f832bd9b931705f5ba78eb078f25e6c6ea"
+    },
+    {
+      "name": "e-nested-three-links-up-first.svg",
+      "bytes": 6356,
+      "sha256": "32d8f4750a9831a57c5a65c9f8df42ae8ff87ec33a283138c8cb0de68ba24af8"
+    },
+    {
+      "name": "f-nested-three-links-visible-down.svg",
+      "bytes": 6570,
+      "sha256": "6f2761aae87557630737f6e2dafd7b5221ee7c14acdeb81fc82a4e1f4099835e"
+    },
+    {
+      "name": "g-nested-three-links-short-up.svg",
+      "bytes": 6356,
+      "sha256": "376b991a63727841d57628fbe9c93bbb641ff9c16d96699f22114516b12f5e4f"
+    },
+    {
+      "name": "h-sibling-up-and-down.svg",
+      "bytes": 6433,
+      "sha256": "752e76eb2d7e10d93ba85ecb806052109cdadf90c9a59e88ed1dd45455d9ceb3"
+    }
+  ],
+  "errors": [],
+  "seconds": 1.03
+}

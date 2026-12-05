@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:58px;height:247px;background:#FFF;" width="58px" height="247px" viewBox="0 0 58 247" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="entity" data-qualified-name="A" id="ent0001" data-source-line="21">
+<rect x="6" y="12" width="29.659" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="35.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="entity" data-qualified-name="B" id="ent0002" data-source-line="22">
+<rect x="7" y="194" width="28.053" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="217.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="entity" data-qualified-name="C" id="ent0003" data-source-line="23">
+<rect x="6" y="103" width="29.687" height="36.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="16" y="126.535" fill="#000" font-size="14">C</text>
+</g>
+<g class="link" data-entity-1="ent0001" data-entity-2="ent0003" data-link-type="dependency" id="lnk4">
+<polygon points="20.979,103,17.045,93.971,21.016,98,25.045,94.03,20.979,103" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M20.97,48.488 C21.005,53.031,21.173,67.492,21.181,75.744 C21.188,83.996,21.043,94.291,21.016,98" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="23.181" y="80.657" fill="#000" font-size="13">a</text>
+</g>
+<g class="link" data-entity-1="ent0003" data-entity-2="ent0002" data-link-type="dependency" id="lnk5">
+<polygon points="16.581,194,10.564,186.203,15.397,189.142,18.336,184.309,16.581,194" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M16.471,139.488 C15.383,144.031,10.119,158.468,9.94,166.744 C9.76,175.02,14.488,185.409,15.397,189.142" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="11.94" y="171.657" fill="#000" font-size="13">b</text>
+</g>
+<g class="link" data-entity-1="ent0002" data-entity-2="ent0003" data-link-type="dependency" id="lnk6">
+<polygon points="25.486,139.488,31.582,147.224,26.719,144.334,23.829,149.197,25.486,139.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M25.596,194 C26.733,189.457,32.234,175.022,32.422,166.744 C32.609,158.466,27.669,148.069,26.719,144.334" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="34.422" y="171.657" fill="#000" font-size="13">c</text>
+</g>
+</g>
+</svg>
