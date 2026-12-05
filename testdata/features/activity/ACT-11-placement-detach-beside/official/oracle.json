@@ -1,0 +1,65 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "69decdf30f59f96299284768cded129feaec635dd5a35c98ce8c3be58dafd65d",
+  "expanded_sha256": "5f009acae53ce5ce54691faf1cfe40de55b380ad63a6dcdb6150669c40b657ba",
+  "status": "ok",
+  "images": [
+    {
+      "name": "blocked-no-label.svg",
+      "bytes": 3096,
+      "sha256": "a06cfc429b3e496bacc7023b81ae55f55bc593fb3ffc46ba33aeba4af75249ec"
+    },
+    {
+      "name": "blocked.svg",
+      "bytes": 3189,
+      "sha256": "ca593aca475cf4d286c974056d3c0c60a2463badcfbe65ae83295621e82af929"
+    },
+    {
+      "name": "else-long.svg",
+      "bytes": 3050,
+      "sha256": "279511d1f27138fe5fcb8916818a1f5dd848bc279a4bcd549afb0c0cf50b30a5"
+    },
+    {
+      "name": "else-short.svg",
+      "bytes": 3038,
+      "sha256": "aa8410aeca95024509d19daaca18f6b2137b6f3685754b7f1c1fc0adf870abf4"
+    },
+    {
+      "name": "fork-lane-down-wide.svg",
+      "bytes": 4928,
+      "sha256": "9a48ff5a34b01601f5b26f6083e72ee3366d8f1f7d2238e1354e51a9c6757c96"
+    },
+    {
+      "name": "fork-lane-hexagon-wide.svg",
+      "bytes": 4876,
+      "sha256": "58ad047c20b36d09bcee15b3fd671b300bedc1761fd29c82c2d6066d18404c4a"
+    },
+    {
+      "name": "padding.svg",
+      "bytes": 3189,
+      "sha256": "348437a4965081db8b8cc31bfbff4f09d8cad8f87d50a0cc5416b117cd3e26f0"
+    },
+    {
+      "name": "stop-not-beside.svg",
+      "bytes": 3854,
+      "sha256": "af9c78aab9a3096363cb9606cc31e65c1a1d03d31841cc8d2d14787ee30f70db"
+    },
+    {
+      "name": "two-actions-not-beside.svg",
+      "bytes": 3880,
+      "sha256": "aeac66860492725658d4a2dc4b0e58160bd3ad826637ef302be085352321a217"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

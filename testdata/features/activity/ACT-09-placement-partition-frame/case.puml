@@ -1,0 +1,74 @@
+' Placement round 3, decision 1382: partition frame width, title mode and content mode, solid bands (spec activity 23.1).
+@startuml title-mode
+start
+partition "Learn Submission Preferences" {
+if (Use?) then (yes)
+:Extract submission preferences;
+else (no)
+:B;
+endif
+}
+stop
+@enduml
+
+@startuml content-mode
+start
+partition T {
+if (Use?) then (yes)
+:Extract submission preferences;
+else (no)
+:B;
+endif
+}
+stop
+@enduml
+
+@startuml content-short-title
+partition "ii" {
+if (Use?) then (yes)
+:Extract submission preferences and more;
+else (no)
+:B;
+endif
+}
+@enduml
+
+@startuml title-wide
+partition "WWWWWWWWWWWWWWWWWWWWWWWWW" {
+if (Use?) then (yes)
+:A;
+else (no)
+:BBBBBBBBBBBBBBBBBBB;
+endif
+}
+@enduml
+
+@startuml threshold-below
+partition "WWWWWWWWWW" {
+if (Use?) then (yes)
+:AAf;
+else (no)
+:B;
+endif
+}
+@enduml
+
+@startuml threshold-above
+partition "WWWWWWWWWW" {
+if (Use?) then (yes)
+:AAn;
+else (no)
+:B;
+endif
+}
+@enduml
+
+@startuml tab-overhang
+partition "WWWWWWWWWW" {
+if (Use?) then (yes)
+:AAA;
+else (no)
+:B;
+endif
+}
+@enduml

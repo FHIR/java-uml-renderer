@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:138px;height:236px;background:#FFF;" width="138px" height="236px" viewBox="0 0 138 236" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<rect x="90.471" y="16" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="100.471" y="37.602" fill="#000" font-size="12">A</text>
+<rect x="91.16" y="93.998" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="101.16" y="115.6" fill="#000" font-size="12">B</text>
+<path d="M15,60.133 L15,161.996 L71.16,161.996 L71.16,115.064 L91.16,111.064 L71.16,107.064 L71.16,70.133 L61.16,60.133 L15,60.133" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M61.16,60.133 L61.16,70.133 L71.16,70.133 L61.16,60.133" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="77.701" fill="#000" font-size="13" textLength="35.16">line 0</text>
+<text x="21" y="93.012" fill="#000" font-size="13" textLength="35.16">line 1</text>
+<text x="21" y="108.322" fill="#000" font-size="13" textLength="35.16">line 2</text>
+<text x="21" y="123.633" fill="#000" font-size="13" textLength="35.16">line 3</text>
+<text x="21" y="138.943" fill="#000" font-size="13" textLength="35.16">line 4</text>
+<text x="21" y="154.254" fill="#000" font-size="13" textLength="35.16">line 5</text>
+<rect x="90.459" y="181.996" width="28.303" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="100.459" y="203.598" fill="#000" font-size="12">C</text>
+<line x1="104.611" y1="50.133" x2="104.611" y2="93.998" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="100.611,83.998,104.611,93.998,108.611,83.998,104.611,87.998" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="104.611" y1="128.131" x2="104.611" y2="181.996" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="100.611,171.996,104.611,181.996,108.611,171.996,104.611,175.996" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

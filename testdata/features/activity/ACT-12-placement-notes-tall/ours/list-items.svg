@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:240px;height:178px;background:#FFF;" width="240px" height="178px" viewBox="0 0 240 178" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="45.764" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="63.555" width="59.527" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26" y="85.156" fill="#000" font-size="12" textLength="39.527">Decide</text>
+<path d="M95.527,45 L95.527,76.621 L75.527,80.621 L95.527,84.621 L95.527,116.242 A0,0,0,0,0,95.527,116.242 L219.236,116.242 A0,0,0,0,0,219.236,116.242 L219.236,55 L209.236,45 L95.527,45" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M209.236,45 L209.236,55 L219.236,55 L209.236,45" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="101.527" y="62.568" fill="#000" font-size="13" textLength="53.695">Options:</text>
+<text x="113.527" y="77.879" fill="#000" font-size="13" textLength="69.831">first choice</text>
+<text x="117.527" y="93.189" fill="#000" font-size="13" textLength="86.709">nested choice</text>
+<text x="113.527" y="108.5" fill="#000" font-size="13" textLength="89.248">second choice</text>
+<ellipse cx="107.027" cy="73.121" rx="2.5" ry="2.5" fill="#000"/>
+<rect x="110.527" y="85.929" width="3.5" height="3.5" fill="#000"/>
+<ellipse cx="107.027" cy="103.742" rx="2.5" ry="2.5" fill="#000"/>
+<ellipse cx="45.764" cy="147.242" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="45.764" cy="147.242" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="45.764" y1="35" x2="45.764" y2="63.555" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="41.764,53.555,45.764,63.555,49.764,53.555,45.764,57.555" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="45.764" y1="97.688" x2="45.764" y2="136.242" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="41.764,126.242,45.764,136.242,49.764,126.242,45.764,130.242" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

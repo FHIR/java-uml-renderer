@@ -1,0 +1,59 @@
+' Placement round 3, decision 1382: labelled edges within a lane and between lanes (spec activity 23.6).
+@startuml no-lanes
+start
+:A;
+-> lab;
+:B;
+stop
+@enduml
+
+@startuml in-lane
+|X|
+start
+:A;
+-> lab;
+:B;
+stop
+@enduml
+
+@startuml inter-lane-12
+skinparam defaultFontSize 12
+|X|
+start
+:A;
+-> lab;
+|Y|
+:B;
+stop
+@enduml
+
+@startuml inter-lane-12-three
+skinparam defaultFontSize 12
+|X|
+start
+:A;
+-> lab\nlab\nlab;
+|Y|
+:B;
+stop
+@enduml
+
+@startuml inter-lane-16-two
+skinparam defaultFontSize 16
+|X|
+start
+:A;
+-> lab\nlab;
+|Y|
+:B;
+stop
+@enduml
+
+@startuml in-flow-12-two
+skinparam defaultFontSize 12
+start
+:A;
+-> lab\nlab;
+:B;
+stop
+@enduml

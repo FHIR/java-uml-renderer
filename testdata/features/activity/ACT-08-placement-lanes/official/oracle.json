@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c13d1d3eddd253599dc64069d45a7c7b513ecd7d0bec59e0076e1d50de31d7ce",
+  "expanded_sha256": "b209cd86dc82920e90c7d82012ba23561b136ac8a07fb62642f1cbf229d2ea7a",
+  "status": "ok",
+  "images": [
+    {
+      "name": "banner.svg",
+      "bytes": 2808,
+      "sha256": "4c0961f1812781d8d94c31795b42cbdc493a0698786ab71007a865e4285ec8ac"
+    },
+    {
+      "name": "header-14.svg",
+      "bytes": 2549,
+      "sha256": "73c5d84a151f2e6f9dc20045d86d13033f5d08a99b6fda81af61e9a6ead5d621"
+    },
+    {
+      "name": "header-three-lines.svg",
+      "bytes": 2724,
+      "sha256": "5f9878dbb83ad216742371bd984584c164668539ff6b66588dba2b0248a6bb4c"
+    },
+    {
+      "name": "split-padding.svg",
+      "bytes": 1441,
+      "sha256": "4067605cf7481fb8117d4ef46f478f9e76fee03f0d663de67e13c4a03e625cb2"
+    },
+    {
+      "name": "split-three.svg",
+      "bytes": 1878,
+      "sha256": "a89f8e552ba95c9767a66d9e569502175984e1b365a43ca930c5163e5e6e3b38"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}

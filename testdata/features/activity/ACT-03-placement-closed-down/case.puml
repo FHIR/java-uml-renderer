@@ -1,0 +1,35 @@
+' Placement round 3, decision 1382: a straight-down branch that ends closed (corrects decision 1377; spec activity 23.8).
+@startuml then-stop
+start
+if (C?) then (y)
+  :A;
+  stop
+endif
+:Z;
+stop
+@enduml
+
+@startuml then-stop-empty-else
+start
+if (C?) then (y)
+  :A;
+  stop
+else (n)
+endif
+:Z;
+stop
+@enduml
+
+@startuml blocked
+start
+if (P?) then (p)
+  if (C?) then (y)
+    :A;
+    stop
+  endif
+  :Z;
+else (q)
+  :T\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT\nT;
+endif
+stop
+@enduml

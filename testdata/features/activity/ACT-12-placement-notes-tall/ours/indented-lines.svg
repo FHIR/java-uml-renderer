@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:243px;height:232px;background:#FFF;" width="243px" height="232px" viewBox="0 0 243 232" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="191.862" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="159.86" y="63.555" width="64.004" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="169.86" y="85.156" fill="#000" font-size="12" textLength="44.004">Prepare</text>
+<path d="M15,45 L15,116.242 L139.86,116.242 L139.86,84.621 L159.86,80.621 L139.86,76.621 L139.86,55 L129.86,45 L15,45" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M129.86,45 L129.86,55 L139.86,55 L129.86,45" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="21" y="62.568" fill="#000" font-size="13" textLength="33.916">Steps</text>
+<text x="21" y="77.879" fill="#000" font-size="13" textLength="103.86">1. fetch the data</text>
+<text x="21" y="93.189" fill="#000" font-size="13" textLength="93.977">then validate it</text>
+<text x="21" y="108.5" fill="#000" font-size="13" textLength="61.217">2. store it</text>
+<rect x="166.616" y="136.242" width="50.492" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="176.616" y="157.844" fill="#000" font-size="12" textLength="30.492">Done</text>
+<ellipse cx="191.862" cy="201.375" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="191.862" cy="201.375" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="191.862" y1="35" x2="191.862" y2="63.555" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="187.862,53.555,191.862,63.555,195.862,53.555,191.862,57.555" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="191.862" y1="97.688" x2="191.862" y2="136.242" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="187.862,126.242,191.862,136.242,195.862,126.242,191.862,130.242" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="191.862" y1="170.375" x2="191.862" y2="190.375" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="187.862,180.375,191.862,190.375,195.862,180.375,191.862,184.375" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+' Placement round 3, decision 1382: a label is an empty element of height 0; a missing endif (spec activity 23.4).
+@startuml label-first-in-branch
+start
+if (C?) then (no)
+  :X;
+  stop
+else (yes)
+label here
+:B;
+endif
+:Z;
+stop
+@enduml
+
+@startuml missing-endif
+start
+if (C?) then (no)
+  :X;
+  stop
+else (yes)
+:B;
+@enduml

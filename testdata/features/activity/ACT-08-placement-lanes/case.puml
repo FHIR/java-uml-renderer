@@ -1,0 +1,72 @@
+' Placement round 3, decision 1382: swimlane header band, lanes opened inside split branches, notice banner (spec activity 23.7).
+@startuml header-14
+skinparam defaultFontSize 14
+|X|
+start
+:A;
+|Y|
+:B;
+stop
+@enduml
+
+@startuml header-three-lines
+skinparam defaultFontSize 12
+|X\nsecond\nthird|
+start
+:A;
+|Y|
+:B;
+stop
+@enduml
+
+@startuml split-three
+split
+  |One|
+  -[hidden]->
+  :Alpha action;
+  kill
+split again
+  |Two|
+  -[hidden]->
+  :Beta;
+  kill
+split again
+  |Three|
+  -[hidden]->
+  :Gamma action text;
+  kill
+end split
+@enduml
+
+@startuml split-padding
+skinparam Padding 2
+split
+  |One|
+  -[hidden]->
+  :Alpha action;
+  kill
+split again
+  |Two|
+  -[hidden]->
+  :Beta;
+  kill
+end split
+@enduml
+
+@startuml banner
+skinparam Padding 2
+skinparam ParticipantPadding 50
+skinparam LifelineStrategy solid
+split
+  |Left|
+  -[hidden]->
+  :First step;
+  :Second step;
+  kill
+split again
+  |Right|
+  -[hidden]->
+  :Other step;
+  kill
+end split
+@enduml

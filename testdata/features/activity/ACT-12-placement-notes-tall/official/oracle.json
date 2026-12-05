@@ -1,0 +1,55 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "91e90e046f04ad7c6a0a5ded2503b63daf00fdda80f710757f2c37dd4704e328",
+  "expanded_sha256": "e4c644c13762ebf84ca6448de215407e19dbcdf06fa210e96bf1dda1bdba102f",
+  "status": "ok",
+  "images": [
+    {
+      "name": "indented-lines.svg",
+      "bytes": 2691,
+      "sha256": "50a004f36bb4b510e86d6c9feaeebf2af289e64c19da8bb45332db3a9e2b7db4"
+    },
+    {
+      "name": "list-items.svg",
+      "bytes": 2390,
+      "sha256": "e285d5435601a1c239f7252d0ffe98b78ed93030d5da1acdc1b2075edd276e8b"
+    },
+    {
+      "name": "tall-left.svg",
+      "bytes": 2169,
+      "sha256": "056e2129d5aecccd85dbfd21004c9e8ca44c5c08d6411fcea41a6d50342a6515"
+    },
+    {
+      "name": "tall-right.svg",
+      "bytes": 2195,
+      "sha256": "35e25062ec4f8c99969d0e6e8ebf180587431aef6c059b76fb0897c5e745f47e"
+    },
+    {
+      "name": "taller-left.svg",
+      "bytes": 2423,
+      "sha256": "ca60f1b0a7e42343919a1c1a589a1e192d2b1fe9cf8da92b7b6028fef2a22d9f"
+    },
+    {
+      "name": "taller-right.svg",
+      "bytes": 2461,
+      "sha256": "6104721095d197d12ce75c6ffd85342da0584992da4a90652471041048d4dac8"
+    },
+    {
+      "name": "trailing-blanks.svg",
+      "bytes": 2429,
+      "sha256": "14c50c7f8ee3e412e0f57e2a7029764f61e225b43e800dfc36b501c0283109f2"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.89
+}

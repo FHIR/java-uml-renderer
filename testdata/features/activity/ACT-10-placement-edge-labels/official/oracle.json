@@ -1,0 +1,50 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9783d76ca6d8b20bd0f0f3a1cd072c5f9462d73c0e81b386a2b7a43c78b8e1c8",
+  "expanded_sha256": "79a73c4e6b590f527b5a91d9f20716fb1935f33001e73e04bb47d8a2fd1d0780",
+  "status": "ok",
+  "images": [
+    {
+      "name": "in-flow-12-two.svg",
+      "bytes": 1999,
+      "sha256": "bee737fe2b8d34b7cb0c4303b9bc5706af4121155d703c285b9ebba7a1e80441"
+    },
+    {
+      "name": "in-lane.svg",
+      "bytes": 1919,
+      "sha256": "85166108f52223d6d7e4de6e77cc15dc25bab212ab78d4414d2666333585e82e"
+    },
+    {
+      "name": "inter-lane-12-three.svg",
+      "bytes": 2814,
+      "sha256": "a96c4411b782ac3199d5135bc2e964c8b736167598bf7866d2b9f588e3e2a082"
+    },
+    {
+      "name": "inter-lane-12.svg",
+      "bytes": 2644,
+      "sha256": "827bd9ea9a4128f0b1272b93c182da09f5edef668525d8947ebc9b58b20d0a58"
+    },
+    {
+      "name": "inter-lane-16-two.svg",
+      "bytes": 2736,
+      "sha256": "1ce69548a7cadc74935c51036fca1ffdea2ff314c6499c14cd5fc3871a2d8098"
+    },
+    {
+      "name": "no-lanes.svg",
+      "bytes": 1919,
+      "sha256": "85166108f52223d6d7e4de6e77cc15dc25bab212ab78d4414d2666333585e82e"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

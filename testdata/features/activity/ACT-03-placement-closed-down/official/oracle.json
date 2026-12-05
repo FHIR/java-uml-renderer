@@ -1,0 +1,35 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "57c08b4f58f4a186e554d6e616b2caab1b2c46eb0cd3deebe371f50f266271ab",
+  "expanded_sha256": "6129bb5ef170179b3b0cc159ae3001a3015b0c8329330071cf0dcb43820e70c7",
+  "status": "ok",
+  "images": [
+    {
+      "name": "blocked.svg",
+      "bytes": 7075,
+      "sha256": "0e4e22752f041e982a2888f7e91bba4e4b91f8e65996d30938967c3f39db1b7a"
+    },
+    {
+      "name": "then-stop-empty-else.svg",
+      "bytes": 3233,
+      "sha256": "cdd20c32d6ded39ff233cd2de50e116a563278e93df0bbaa391e06091bafca7b"
+    },
+    {
+      "name": "then-stop.svg",
+      "bytes": 3175,
+      "sha256": "73e94bdb656c60c0a668f4e8ac412dc0352b4ade38dcf5937e1684d6d6d21a48"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.88
+}

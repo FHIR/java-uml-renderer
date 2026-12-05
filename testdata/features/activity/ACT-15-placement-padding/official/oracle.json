@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e778655b6a32eb4f4843bd2bca42fb8781b8067ea81853d6cfc8c87458823442",
+  "expanded_sha256": "1ede747f843f859e01f90d9002b077777eeb1716a2e2054e907154d7855a43c7",
+  "status": "ok",
+  "images": [
+    {
+      "name": "actions.svg",
+      "bytes": 2017,
+      "sha256": "3276986bdfa03e4b60cb93fd3b1bcbe8bd6a9826ab5beb86f7f937cc99a7c809"
+    },
+    {
+      "name": "center-aligned.svg",
+      "bytes": 2132,
+      "sha256": "575b7e5036299e7333c81dfed47135c3ac2683ff13b7ab1c385f86097e5b07e8"
+    },
+    {
+      "name": "center-padding.svg",
+      "bytes": 4415,
+      "sha256": "1649073640ad5637c6b11ad254e28d80f196986d036a483781429ece96ff81c9"
+    },
+    {
+      "name": "decision-labels.svg",
+      "bytes": 3714,
+      "sha256": "c92accce6babe3219cd59f3989c5de77f4bb27456a72ef027c276b9ae5e7dc0f"
+    },
+    {
+      "name": "down-label.svg",
+      "bytes": 3095,
+      "sha256": "7ca768bdc09cc18de4a0b6f0f4c3ba344fc444b7fc8263ca7836fccfc82a639f"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.91
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:151px;height:227px;background:#FFF;" width="151px" height="227px" viewBox="0 0 151 227" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<ellipse cx="73.577" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="16" y="55" width="115.154" height="38.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="28" y="78.602" fill="#000" font-size="12" textLength="91.154">Receive request</text>
+<rect x="26.225" y="113.133" width="94.705" height="52.266" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38.225" y="136.734" fill="#000" font-size="12" textLength="58.014">Check the</text>
+<text x="38.225" y="150.867" fill="#000" font-size="12" textLength="70.705">request text</text>
+<ellipse cx="73.577" cy="196.398" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="73.577" cy="196.398" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="73.577" y1="35" x2="73.577" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="69.577,45,73.577,55,77.577,45,73.577,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="73.577" y1="93.133" x2="73.577" y2="113.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="69.577,103.133,73.577,113.133,77.577,103.133,73.577,107.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="73.577" y1="165.398" x2="73.577" y2="185.398" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="69.577,175.398,73.577,185.398,77.577,175.398,73.577,179.398" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+</g>
+</svg>

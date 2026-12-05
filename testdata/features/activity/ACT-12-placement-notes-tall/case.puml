@@ -1,0 +1,85 @@
+' Placement round 3, decision 1382: tall notes push the next action, trailing blanks, list items and indentation in note width (spec activity 23.2).
+@startuml tall-right
+:A;
+:B;
+note right
+line 0
+line 1
+line 2
+end note
+:C;
+@enduml
+
+@startuml tall-left
+:A;
+:B;
+note left
+line 0
+line 1
+line 2
+end note
+:C;
+@enduml
+
+@startuml taller-right
+:A;
+:B;
+note right
+line 0
+line 1
+line 2
+line 3
+line 4
+line 5
+end note
+:C;
+@enduml
+
+@startuml taller-left
+:A;
+:B;
+note left
+line 0
+line 1
+line 2
+line 3
+line 4
+line 5
+end note
+:C;
+@enduml
+
+@startuml trailing-blanks
+start
+:Check the record;
+note right
+Short line        
+end note
+:Next;
+stop
+@enduml
+
+@startuml list-items
+start
+:Decide;
+note right
+Options:
+* first choice
+** nested choice
+* second choice
+end note
+stop
+@enduml
+
+@startuml indented-lines
+start
+:Prepare;
+note left
+Steps
+1. fetch the data
+   then validate it
+2. store it
+end note
+:Done;
+stop
+@enduml

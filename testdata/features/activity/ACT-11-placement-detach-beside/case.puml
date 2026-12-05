@@ -1,0 +1,118 @@
+' Placement round 3, decision 1382: a branch of one action and detach drawn beside the decision (spec activity 23.3).
+@startuml else-short
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBB;
+  detach
+endif
+:Z;
+stop
+@enduml
+
+@startuml else-long
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBBBBBBBBBBBB;
+  detach
+endif
+:Z;
+stop
+@enduml
+
+@startuml blocked
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBB;
+  detach
+endif
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+stop
+@enduml
+
+@startuml blocked-no-label
+start
+if (Matched?) then (Yes)
+  :A;
+else
+  :BBBBB;
+  detach
+endif
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+stop
+@enduml
+
+@startuml padding
+skinparam Padding 2
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBB;
+  detach
+endif
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+stop
+@enduml
+
+@startuml fork-lane-down-wide
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+  if (V?) then (yes)
+    :AAAAAAAA;
+  else (no)
+    :RRRRRR;
+    detach
+  endif
+fork again
+  :Other;
+end fork
+stop
+@enduml
+
+@startuml fork-lane-hexagon-wide
+start
+:WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW;
+fork
+  if (Valid request?) then (yes)
+    :A;
+  else (no)
+    :R;
+    detach
+  endif
+fork again
+  :Other;
+end fork
+stop
+@enduml
+
+@startuml two-actions-not-beside
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBB;
+  :CC;
+  detach
+endif
+:Z;
+stop
+@enduml
+
+@startuml stop-not-beside
+start
+if (Matched?) then (Yes)
+  :A;
+else (nothing)
+  :BBBBBBBBBB;
+  stop
+endif
+:Z;
+stop
+@enduml

@@ -1,0 +1,53 @@
+' Placement round 3, decision 1382: skinparam Padding and DefaultTextAlignment center in activity placement (spec activity 23.5).
+@startuml actions
+skinparam Padding 2
+start
+:Receive request;
+:Check the
+request text;
+stop
+@enduml
+
+@startuml decision-labels
+skinparam Padding 2
+start
+if (Request is valid) is (yes) then
+  :Accept;
+else (no)
+  :Reject;
+endif
+stop
+@enduml
+
+@startuml down-label
+skinparam Padding 2
+start
+if (Done?) then (yes)
+  :Finish;
+endif
+stop
+@enduml
+
+@startuml center-aligned
+skinparam DefaultTextAlignment center
+start
+:Patient or representative
+finds an issue;
+:Short
+much longer second line;
+stop
+@enduml
+
+@startuml center-padding
+skinparam DefaultTextAlignment center
+skinparam Padding 2
+start
+:One
+two three four;
+if (Is it\ncomplete?) then (yes)
+  :A;
+else (no)
+  :B;
+endif
+stop
+@enduml
