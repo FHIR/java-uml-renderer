@@ -1,0 +1,180 @@
+# Built-in font metrics (WP-7.4)
+
+Contract revision 1, 2026-12-05. [D7](../plan.md#12-open-decisions) and
+[decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
+generation across hosts. The existing JDK mode remains the default for oracle conformance. This specification covers
+SVG generation. Viewers still resolve the SVG's font names and shape and rasterise ordinary text on their own systems.
+
+## 1. Request API and rendering
+
+```java
+RenderResult result = UmlRenderer.builder().build().render(
+    RenderRequest.of(source).builtInFontMetrics(true));
+```
+
+`RenderRequest.builtInFontMetrics(boolean)` returns an immutable copy and the overload without arguments returns
+the current flag. New requests start with `false`. The other request copy methods preserve the flag, and this setter
+preserves their values. A request with `false` uses the renderer's configured `TextMeasurer`. A request with `true`
+selects the built-in measurer for all blocks, including blocks reached through includes. A caller can
+reuse the same renderer for simultaneous requests with different settings. The built-in choice takes precedence over
+a custom builder measurer for that request only.
+
+Select one measurer inside `UmlRenderer.render`'s error boundary and pass it through the existing render dispatch
+to activity, sequence, class and object, description, state, old activity, tree, data, furniture and banner paths.
+Direct family entry points that construct a JDK measurer keep their current default. The built-in implementation
+uses read-only classpath resources and implements `TextMeasurer`. If a required resource is absent, invalid or
+incompatible, report an internal render error through the existing boundary. Initialise the default JDK measurer
+only on the JDK path, including when building a renderer before issuing its first built-in request. Source
+directives and CLI flags do not select this mode.
+
+The selected tables affect advance, baseline and layout. Use the existing SVG family, size, weight, italic, links,
+decoration, text escaping and run segmentation. In particular, the measurement alias does not become a new SVG
+font name and no font or web font reference is embedded.
+
+## 2. Face selection
+
+The source data is DejaVu Fonts 2.37 and Liberation Fonts 2.1.5. Select by the existing `FontSpec` bold and
+italic booleans independently, including bold italic. Use the static regular, bold, oblique and bold-oblique
+DejaVu files, and the static regular, bold, italic and bold-italic Liberation files.
+
+| Measurement family | Recognised names | Source face |
+|---|---|---|
+| Default sans | `sans-serif`, `sansserif`, `sans`, `DejaVu Sans` | DejaVu Sans |
+| Generic monospace | `monospace`, `monospaced`, `mono`, `Courier`, `Menlo`, `DejaVu Sans Mono` | DejaVu Sans Mono |
+| Arial-like sans | `Arial`, `Helvetica`, `Helvetica Neue`, `Liberation Sans` | Liberation Sans |
+| Generic serif | `serif`, `Times`, `Times New Roman`, `Liberation Serif` | Liberation Serif |
+| Courier New | `Courier New`, `Liberation Mono` | Liberation Mono |
+
+Trim ASCII whitespace and match names without ASCII case distinctions. Remove an outer matching single or double
+quote pair when it encloses the entire value. For the simple comma-separated family spelling found in the corpus,
+take the first recognised token, trimming it and removing one matching quote pair per token as needed. Empty names,
+unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
+implementation does not need a general CSS family parser.
+
+## 3. Advance width and vertical metrics
+
+Decode Java strings in code-point order. Look up Unicode scalar values in the selected face's Unicode cmap and use
+the corresponding unsigned `hmtx` advance in that face's `head.unitsPerEm`. For glyph indices beyond the long-metric
+records use the final long-metric advance, as specified by OpenType. A cmap glyph ID of zero means absent. Retain
+covered zero-advance entries. The run width is additive, with no contextual shaping, kerning, ligatures, bidi
+reordering, hinting or normalisation. Positive finite font sizes use `FontSpec`'s existing clamp. Empty runs have
+width zero.
+
+Apply these rules in order before the ordinary width lookup.
+
+1. `TextMeasurer.TAB` (U+E000) and a raw U+0009 each advance eight times the selected face's U+0020. This is
+   a fixed advance. Existing rich text splitting still controls where a tab is drawn or omitted.
+2. U+00AD, U+034F, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2069, U+20E3, U+FE00–U+FE0F,
+   U+FEFF and U+E0100–U+E01EF have zero advance. U+0000–U+001F and U+007F–U+009F also have zero advance
+   after the tab rule. These rules affect the measurement only.
+3. U+2002 and U+2003 advance 1/2 and 1 em respectively, U+2009 advances 1/5 em, and U+3000 advances 1 em.
+   Apply these values inside mixed runs as well. Other spaces, including U+00A0, look up their own advances.
+4. A covered scalar uses its table entry. An uncovered scalar in U+0300–U+036F, U+1AB0–U+1AFF,
+   U+1DC0–U+1DFF, U+20D0–U+20FF or U+FE20–U+FE2F has zero advance. This fixed rule covers the standard
+   combining mark blocks without a host Unicode category query. Other uncovered scalars and lone UTF-16
+   surrogates advance 1 em each. A valid surrogate pair counts once. No other family or host font is consulted.
+
+The tables give broad Latin, Greek and Cyrillic coverage and face-dependent coverage for punctuation, symbols and
+some other scripts. Unmapped ideographs and kana therefore get full-em advances. Hangul, Arabic, Indic scripts,
+missing combining marks outside the listed blocks and emoji sequences can have different advances from the JDK
+mode. An unsupported supplementary scalar gets the same fallback as an unsupported BMP scalar. The glyphs
+and spacing a viewer displays can differ even when two SVG files are identical.
+
+Sum all advances as a `long` in tenths of font design units. Quantities of 1/2, 1/5 and 1 em are integral on
+that grid. Compute `(total / (10.0 * unitsPerEm)) * size` once per run. Ascent, descent and line height come from
+the same face's `hhea`. Scale `ascent`, `-descender`, and `ascent - descender + max(0, lineGap)`,
+respectively, by dividing by units per em and multiplying by size. Descent excludes line gap. Text and script
+do not change these vertical metrics. Downstream SVG formatting retains the writer's existing three-decimal
+rounding. Do not round individual advances, full run widths or line metrics before layout.
+
+## 4. Glyphs drawn as paths
+
+The production font calls are in `JdkTextMeasurer` and `draw/GlyphOutline`. The latter currently supplies class
+and object stereotype spot letters through `EntityBox`, and activity connector names through `ActivityLayout`.
+Both drawing paths already hold the selected measurer. Add a centred-glyph method to
+`furniture/TextDrawing` that dispatches on the built-in measurer in one place and keeps the existing JDK outline
+and paint behavior for the other measurers. In built-in mode, use the following rules.
+
+- The built-in resource carries static DejaVu Sans regular and bold outlines for U+0021–U+007E. U+0020 has
+  advance and no contour. Keep filled, stroke-free outlines for printable ASCII spot letters (bold 17 px)
+  and connector names (plain 14 px), with the existing positions and paints.
+- Place glyphs along an unkerned pen with the corresponding table advance. Centre the union of the translated
+  nonempty glyph bounds on the circle centre, invert the font's y axis, scale by the requested size and feed the
+  display list as one compound path. Preserve contour winding and close each contour. Emit nothing for an empty
+  name or one with only spaces. Use the existing SVG number formatting.
+- For a name containing any other code point or more than 64 code points, use a single ordinary centred
+  `TextRun` for the entire name. The run starts at `cx - width / 2` with a baseline at
+  `cy + (ascent - descent) / 2`. Use the existing text output and normal built-in width even if the glyph
+  is unavailable locally. No outline request in this mode reaches AWT. This fallback can change the
+  primitive observed by T1 for an unusual spot letter or connector.
+
+Other text sizing already carries the supplied measurer, including furniture and the display-list
+`draw/TextMeasure` adapter. Test-only rasterisers and font fingerprints may continue to use AWT.
+
+## 5. Generated resources and provenance
+
+Ship data in `org/hl7/fhir/uml/text/fontmetrics/` under core resources. Use two resources.
+
+- `advances.bin` uses big-endian integers. Header is four ASCII bytes `UFMT`, a u16 format version (1),
+  and a u16 face count (20). Each face record contains u8 family ID (0–4 in the order in §2), u8 style
+  bitmask (bold = 1, italic = 2), u16 units per em, s16 ascent, s16 descender, s16 line gap, and u32 row
+  count. Each row is a u32 scalar and u16 advance. Sort faces by family ID then style, and rows by
+  increasing scalar. Store arrays with binary lookup or an equivalent immutable representation.
+- `spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
+  `style<TAB>scalar<TAB>xMin<TAB>yMin<TAB>xMax<TAB>yMax<TAB>path` sorted by style (0 then 1) and
+  scalar. Scalars are decimal. Bounds and path coordinates are integers in half-design-unit increments
+  (multiply original font coordinates by two). The path uses uppercase absolute M/L/Q/Z commands
+  and decimal integers with ASCII single spaces between tokens. Keep font-space y-up coordinates in the file.
+  Bounds come from the original `glyf` point box. No hint programs or original font names are included.
+- Enforce a maximum of 512 KiB for the uncompressed resources combined, and 192 KiB for their compressed
+  entries in the core jar, excluding notices. The measured cmap counts total about 62,000 rows before
+  removing non-scalars, about 365 KiB for advances. Keep the limits bounded in the generator and reject
+  invalid input lengths, counts, ordering and incomplete faces during resource loading. Reuse the same
+  decoded immutable resources across requests, with no per-string cache.
+
+Implement `tools/stdlib/gen_fontmetrics.py` using Python 3 standard library and the shared stdlib hashing and
+canonical lock formatting. Accept explicit paths to the two verified upstream release archives, using
+`--dejavu-archive` and `--liberation-archive`. Run offline in both modes. Read named tar entries in memory,
+verify archive and licence SHA-256 values before extraction, and read only the required font tables from the
+allowlisted static TTF members. Read OpenType `cmap` formats 4 and 12 from the first available Unicode subtable
+among (platform, encoding) pairs (3,10), (0,4), (3,1) and (0,3), in that order. The TTF glyph 0 and any surrogate mapping
+are excluded. For the outlines read `loca` and simple `glyf` contours, including repeated flags and implied
+on-curve midpoints. The 94 glyphs of each pinned face were checked to be simple glyphs. Reject unsupported
+formats, point sequences or mismatched pins. The table formats are described in Microsoft's
+[OpenType specification](https://learn.microsoft.com/en-us/typography/opentype/spec/).
+
+Use `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json` with upstream URL, tag,
+commit, release archive URL and hash, licence path and hash, each used TTF member and hash, generated row counts
+and output hashes. Write only the two resources and lock files. `--check` recomputes their bytes and compares
+them with disk without writes or downloads. Use LF, fixed ordering, UTF-8 and no timestamps. Add the full
+upstream notices as specified by [decision 1395](../decisions/1395-font-metrics-design.md) in that same change.
+
+## 6. Verification and conformance
+
+- Check exact advances for each style and family, quoted names and lists, unknown names, empty text, tabs,
+  combining and zero-width cases, CJK, emoji, lone surrogates, fractional and clamped sizes, and the separate
+  ascent/descent/line-height formulas. Check resource validity, generator repeatability and jar size, spot and
+  connector paints and centring, fallback text, builder-measurer precedence and simultaneous mixed-mode requests.
+- Check SVGs from the normal library API using repository-owned sources and includes. Cover every family the
+  dispatcher emits, including mixed blocks and multiple pages, linked and wrapped labels, a table, a sprite,
+  custom font names, non-Latin text, geometry near formatting boundaries, an include and `%date()`. Pin
+  source name, source and include bytes, resolver identities, fixed UTC instant, limits, renderer revision and
+  generated resource hashes. Use generous time/work budgets for byte comparisons. Environment-induced
+  timeout or resource exhaustion can affect whether an SVG is produced.
+- Compare ordered image filenames and SHA-256 of `RenderedImage.bytes()` over raw UTF-8 bytes, including
+  line endings, across independent macOS arm64, Linux and Windows JDK 17 processes with differing font sets.
+  Record OS, architecture, JDK and input identities. Also compare in separately launched processes with a
+  differing locale and timezone, including a locale with non-ASCII decimal digits. Include a forked
+  `--limit-modules java.base` smoke test for representative built-in renders, including the two outline sites,
+  to catch accidental `java.desktop` dependencies. Resolve reproducible ordering, locale or geometry drift
+  before closing the gate. In particular, audit `Math` transcendental/hypot calls in geometry and sprite
+  transforms for platform variation and `LegacyActivity`'s default-locale ID formatting.
+- Add a conformance test hook with `-Dconformance.builtInFontMetrics=true` plus `UML_CORPUS_DIR`.
+  Run the existing corpus discovery, comparison and T3 measurement with the same stored oracle, applying
+  the request option wherever the suite uses `UmlRenderer`. Generalise direct family helpers to take
+  `TextMeasurer` and select the same `text.BuiltInTextMeasurer` for paths such as Sequence and Data.
+  Score the same cases with the same tolerances and capture T0–T3, T3 host identity and per-image scores/errors. Verify mode
+  coverage for every scored family and no missing or multiply owned oracle case. Keep output under
+  `target/conformance/built-in-font-metrics/` so the default scorecard merger never sees it. Use this
+  run to measure differences and retain corpus T3 coverage checks. Evaluate default-mode floors, snapshots
+  and the committed ratchet with JDK measurements. The WP-7.4 release gate is the byte comparison above.
