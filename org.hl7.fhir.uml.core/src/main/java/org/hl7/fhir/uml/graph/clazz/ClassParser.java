@@ -107,6 +107,20 @@ public final class ClassParser {
   }
 
   /**
+   * Parses a preprocessed block until {@code deadline} ({@link System#nanoTime()} scale): the parse polls it at every
+   * statement and, once it has passed, ends with the error "The layout time budget was exceeded" (decision 1374 F3).
+   */
+  public static ClassParseResult parse(PreprocessResult pre, Limits limits, long deadline) {
+    String file = pre.block().file() == null ? "" : pre.block().file();
+    try {
+      return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
+    } catch (TimedOut t) {
+      return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
+          List.of(Issue.error(file, 0, "The layout time budget was exceeded")));
+    }
+  }
+
+  /**
    * Parses preprocessed lines.
    *
    * @param lines       the lines with their origins
@@ -116,7 +130,15 @@ public final class ClassParser {
    */
   public static ClassParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
       Limits limits) {
+    return parse(lines, diagramFile, pragmas, limits, NO_DEADLINE);
+  }
+
+  private static final long NO_DEADLINE = Long.MIN_VALUE;
+
+  private static ClassParseResult parse(List<SourceLine> lines, String diagramFile, Map<String, String> pragmas,
+      Limits limits, long deadline) {
     Run run = new Run(lines, pragmas, limits == null ? Limits.defaults() : limits);
+    run.deadline = deadline;
     String file = diagramFile == null ? "" : diagramFile;
     try {
       ClassDiagram d = run.run();
@@ -142,11 +164,22 @@ public final class ClassParser {
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
       return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    } catch (TimedOut t) {
+      throw t;
     } catch (RuntimeException | StackOverflowError e) {
       SourceLine at = run.current;
       String msg = "Internal error while reading the diagram";
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, msg) : Issue.error(file, 0, msg);
       return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+    }
+  }
+
+  /** Stops a parse whose deadline has passed. */
+  private static final class TimedOut extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    TimedOut() {
+      super("The layout time budget was exceeded", null, false, false);
     }
   }
 
@@ -250,6 +283,9 @@ public final class ClassParser {
     boolean scaleLinkFirst;
     int statements;
 
+    /** The end of the parse ({@link System#nanoTime()} scale), or {@link #NO_DEADLINE}. */
+    long deadline = NO_DEADLINE;
+
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
       this.lines = lines == null ? List.of() : lines;
       this.pragmas = pragmas == null ? Map.of() : pragmas;
@@ -259,6 +295,9 @@ public final class ClassParser {
     /** Returns the diagram, or null when the block is another kind. */
     ClassDiagram run() {
       while (i < lines.size()) {
+        if (deadline != NO_DEADLINE && System.nanoTime() - deadline > 0) {
+          throw new TimedOut();
+        }
         SourceLine sl = lines.get(i++);
         current = sl;
         String t = sl.text().strip();

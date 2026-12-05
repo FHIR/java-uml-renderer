@@ -269,8 +269,13 @@ public final class UmlRenderer {
     // one deadline for the block: a layout that ran out of time is reported, not retried as a class diagram, and the
     // class fallback of a rejected activity gets only what is left (decision 1369 S7)
     if (ar.outcome() == ActivityParser.Outcome.ERROR && !ar.timedOut()) {
-      long rest = lim.layoutBudget().toNanos() - (System.nanoTime() - start);
-      if (rest > 0 && classOverride(pr, lim.withLayoutBudget(Duration.ofNanos(rest)), block, name, images, issues)) {
+      // one absolute deadline for the block, read again at every step of the fallback (decision 1374 F3)
+      long end = start + Math.min(lim.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+      if (System.nanoTime() - end >= 0) {
+        issues.addAll(skippedFallbackIssues(ar.issues(), block.file(), block.startLine()));
+        return;
+      }
+      if (classOverride(pr, lim, end, block, name, images, issues)) {
         return;
       }
     }
@@ -391,7 +396,12 @@ public final class UmlRenderer {
    */
   private boolean classBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
       List<RenderedImage> images, List<Issue> issues, boolean needClassSyntax) {
-    ClassParseResult c = ClassParser.parse(pr, lim);
+    return classDrawn(ClassParser.parse(pr, lim), pr, lim, block, name, images, issues, needClassSyntax);
+  }
+
+  /** {@link #classBlock} for a block the class parser has already read. */
+  private boolean classDrawn(ClassParseResult c, PreprocessResult pr, Limits lim, SourceBlock block,
+      ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues, boolean needClassSyntax) {
     switch (c.outcome()) {
       case CLASS -> {
         if (needClassSyntax && !c.diagram().orElseThrow().classSyntax()) {
@@ -492,20 +502,64 @@ public final class UmlRenderer {
    * A block the activity parser rejected that is a class diagram by its own syntax (a legend table read as swimlanes,
    * for example) is drawn as the class diagram the oracle draws.
    */
-  private boolean classOverride(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
-      List<RenderedImage> images, List<Issue> issues) {
-    ClassParseResult c = ClassParser.parse(pr, lim);
+  private boolean classOverride(PreprocessResult pr, Limits lim, long end, SourceBlock block,
+      ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
+    // the fallback runs within the block's one absolute deadline (decision 1374 F3): every step gets the time left
+    // until `end`, the class parser polls it, and a drawing finished after it is not returned
+    Limits now = until(lim, end);
+    if (now == null) {
+      return budgetExceeded(block, issues);
+    }
+    ClassParseResult c = ClassParser.parse(pr, now, end);
+    if ((now = until(lim, end)) == null) {
+      return budgetExceeded(block, issues);
+    }
     if (c.outcome() != ClassParseResult.Outcome.CLASS) {
       return false;
     }
+    List<RenderedImage> drawnImages = new ArrayList<>();
+    List<Issue> drawnIssues = new ArrayList<>();
+    boolean drawn;
     // what the description parser claims is drawn as a description diagram, as the oracle does
-    if (DescriptionParser.parse(pr, lim).outcome() == DescriptionParseResult.Outcome.DESCRIPTION) {
-      return descriptionBlock(pr, lim, block, name, images, issues);
+    if (DescriptionParser.parse(pr, now).outcome() == DescriptionParseResult.Outcome.DESCRIPTION) {
+      if ((now = until(lim, end)) == null) {
+        return budgetExceeded(block, issues);
+      }
+      drawn = descriptionBlock(pr, now, block, name, drawnImages, drawnIssues);
+    } else if ((now = until(lim, end)) == null) {
+      return budgetExceeded(block, issues);
+    } else if (!c.diagram().orElseThrow().classSyntax()) {
+      drawn = noteOnly(c) && classDrawn(c, pr, now, block, name, drawnImages, drawnIssues, false);
+    } else {
+      drawn = classDrawn(c, pr, now, block, name, drawnImages, drawnIssues, true);
     }
-    if (!c.diagram().orElseThrow().classSyntax()) {
-      return noteOnly(c) && classBlock(pr, lim, block, name, images, issues, false);
+    if (until(lim, end) == null) {
+      return budgetExceeded(block, issues);
     }
-    return classBlock(pr, lim, block, name, images, issues, true);
+    images.addAll(drawnImages);
+    issues.addAll(drawnIssues);
+    return drawn;
+  }
+
+  /** {@code lim} with the time left until {@code end} ({@link System#nanoTime()} scale), or null when none is left. */
+  private static Limits until(Limits lim, long end) {
+    long left = end - System.nanoTime();
+    return left <= 0 ? null : lim.withLayoutBudget(Duration.ofNanos(left));
+  }
+
+  private static boolean budgetExceeded(SourceBlock block, List<Issue> issues) {
+    issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+    return true;
+  }
+
+  /**
+   * The issues of a rejected activity whose class fallback was skipped because the block had no time left: its own
+   * parse errors and the budget error (decision 1374 F3).
+   */
+  static List<Issue> skippedFallbackIssues(List<Issue> activityIssues, String file, int line) {
+    List<Issue> out = new ArrayList<>(activityIssues);
+    out.add(Issue.error(file, line, "The layout time budget was exceeded"));
+    return out;
   }
 
   private static String internal(Throwable t) {

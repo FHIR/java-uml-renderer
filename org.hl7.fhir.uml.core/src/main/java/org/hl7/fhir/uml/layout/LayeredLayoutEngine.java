@@ -509,7 +509,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       ink.build();
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
       for (int i = 0; i < m; i++) {
-        routes.put(es.get(i).id(), route(i, obstacles, ink));
+        // the routing polls the deadline: once it has passed, the remaining edges are straight lines between the box
+        // centres, as in the grid fallback, and the result is degraded (decision 1374 F3)
+        routes.put(es.get(i).id(), deadline.expired() ? quickRoute(i) : route(i, obstacles, ink));
       }
       if (deadline.expiredNow()) {
         degraded = true;
@@ -660,6 +662,20 @@ public final class LayeredLayoutEngine implements LayoutEngine {
 
     NodeShape shape(int e) {
       return e < nn ? graph.nodes().get(e).shape() : NodeShape.RECTANGLE;
+    }
+
+    /** An edge routed after the deadline: a straight line between the centres of its ends (hidden stays hidden). */
+    EdgeRoute quickRoute(int i) {
+      degraded = true;
+      EdgeSpec spec = graph.edges().get(i);
+      if (spec.hidden()) {
+        return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
+      }
+      Box ba = box(index.get(spec.from()));
+      Box bb = box(index.get(spec.to()));
+      Coord p = new Coord(ba.centerX(), ba.centerY());
+      Coord q = new Coord(bb.centerX(), bb.centerY());
+      return new EdgeRoute(spec.id(), false, Geometry.straight(List.of(p, q)), p, q, null, null, null);
     }
 
     EdgeRoute route(int i, Obstacles obstacles, Obstacles ink) {

@@ -615,4 +615,33 @@ class LayoutPropertiesTest {
       assertEquals(2, r.clusters().size(), r.issues().toString());
     }
   }
+
+  /**
+   * Decision 1374 F3: the routing loop polls the deadline. With a budget spent before routing starts, every edge is a
+   * straight line between the centres of its ends (as in the grid fallback) instead of a full route with repairs.
+   */
+  @Test
+  void routingStopsOnTheDeadline() {
+    LayoutGraph.Builder b = LayoutGraph.builder();
+    for (int i = 0; i < 300; i++) {
+      b.node("N" + i, 40, 30);
+    }
+    for (int i = 0; i + 1 < 300; i++) {
+      b.edge(EdgeSpec.of("e" + i, "N" + i, "N" + (i + 1)));
+    }
+    LayoutResult r = new LayeredLayoutEngine().layout(b.build(),
+        LayoutOptions.defaults().withBudget(Duration.ofNanos(1)));
+    assertTrue(r.degraded());
+    if (r.issues().stream().anyMatch(s -> s.contains("placed in a grid"))) {
+      fail("the layout itself gave up: " + r.issues());
+    }
+    for (int i = 0; i + 1 < 300; i++) {
+      Box a = r.nodes().get("N" + i);
+      Box c = r.nodes().get("N" + (i + 1));
+      EdgeRoute e = r.edges().get("e" + i);
+      assertEquals(a.centerX(), e.tailPoint().x(), 1e-9, "e" + i);
+      assertEquals(a.centerY(), e.tailPoint().y(), 1e-9, "e" + i);
+      assertEquals(c.centerY(), e.headPoint().y(), 1e-9, "e" + i);
+    }
+  }
 }
