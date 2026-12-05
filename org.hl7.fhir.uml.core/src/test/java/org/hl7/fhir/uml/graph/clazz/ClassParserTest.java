@@ -712,12 +712,23 @@ class ClassParserTest {
   /**
    * Every id holds the id of its package, so a package name of 200,000 characters with 2,000 classes in it made 400 MB of
    * ids (and, indexed, much more). The ids count against the expanded text limit: the parse stops at the class that
-   * passes it, with an error at that line.
+   * passes it, with an error at that line. A dotted name of the same length stops earlier, at the parts bound
+   * (decision 1411): 100,001 parts per id, so the package and four classes fit.
    */
   @Test
   void aLongPackageNameWithManyClassesStopsAtTheNameLimit() {
+    List<String> dottedLines = new ArrayList<>();
+    dottedLines.add("package \"" + dotted(200_000) + "\" {");
+    for (int i = 0; i < 2_000; i++) {
+      dottedLines.add("class C" + i);
+    }
+    dottedLines.add("}");
+    ClassParseResult d = runWith(Limits.defaults(), dottedLines);
+    assertEquals(List.of(org.hl7.fhir.uml.Issue.error("d.puml", 6,
+        "The names in the diagram have more than 524288 dot-separated parts")), d.issues());
+    assertTrue(d.limitExceeded());
     List<String> ls = new ArrayList<>();
-    ls.add("package \"" + dotted(200_000) + "\" {");
+    ls.add("package \"" + "x".repeat(200_000) + "\" {");
     for (int i = 0; i < 2_000; i++) {
       ls.add("class C" + i);
     }
