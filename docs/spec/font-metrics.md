@@ -209,6 +209,9 @@ clarifications of the text above.
 - **Outlines (section 4).** `furniture.TextDrawing.centredGlyph` is the only caller of `draw.GlyphOutline`. Outline
   coordinates are rounded to three decimals, as the JDK outline path does. The fallback text run uses the default
   family (no `font-family` attribute), the requested size and weight, and the built-in width as its `textLength`.
+  An activity connector whose name is drawn as that text run takes half the run's width on each side when it is wider
+  than the connector's radius 10, in its own size, its column and its notes' placement, so the label stays centred on
+  the connector and inside the canvas (decision 1402). Outlined names and every other measurer keep the radius 10.
 - **Platform drift (section 6).** The forked-JVM locale test reproduced one drift: legacy activity element IDs
   (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
   formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`

@@ -192,6 +192,38 @@ class BuiltInFontMetricsTest {
     assertEquals(expected, fork(List.of("--limit-modules", "java.base")));
   }
 
+  @Test
+  void activityConnectorFallbackLabelsStayInsideTheCanvas() {
+    // decision 1402: a connector name drawn as built-in text (not printable ASCII) is wider than the connector; the
+    // layout reserves its width, so the run neither starts left of the viewBox nor ends right of it, and stays centred
+    UmlRenderer renderer = UmlRenderer.builder().build();
+    String[] bodies = {"start\n(中文中文)", "start\n(中文中文)\nstop", "(中文中文)\nstop", ":x;\n(中文中文)",
+        "!theme plain\nstart\n(中文中文)", "start\n(中文中文中文中文中文)\n:abc;",
+        "start\nif (a) then\n(中文中文中文中文中文中文)\nelse\n:b;\nendif\nstop", "start\n(中文中文中文)\nnote right: n\nstop"};
+    java.util.regex.Pattern view = java.util.regex.Pattern.compile("viewBox=\"0 0 ([0-9.]+) ([0-9.]+)\"");
+    java.util.regex.Pattern text = java.util.regex.Pattern.compile(
+        "<text x=\"([-0-9.]+)\" y=\"[-0-9.]+\" fill=\"#000\" font-size=\"14\" textLength=\"([0-9.]+)\">([^<]+)</text>");
+    java.util.regex.Pattern disc = java.util.regex.Pattern.compile(
+        "<ellipse cx=\"([-0-9.]+)\" cy=\"[-0-9.]+\" rx=\"10\" ry=\"10\" fill=\"[^\"]+\" style=\"stroke:[^;]+;stroke-width:0.5;");
+    for (String body : bodies) {
+      RenderResult r = renderer.render(RenderRequest.of("@startuml\n" + body + "\n@enduml\n").builtInFontMetrics(true));
+      assertEquals(1, r.images().size(), body + ": " + r.issues());
+      String svg = new String(r.images().get(0).bytes(), StandardCharsets.UTF_8);
+      java.util.regex.Matcher v = view.matcher(svg);
+      assertTrue(v.find(), body);
+      double width = Double.parseDouble(v.group(1));
+      java.util.regex.Matcher t = text.matcher(svg);
+      java.util.regex.Matcher d = disc.matcher(svg);
+      assertTrue(t.find(), body + ": " + svg);
+      assertTrue(d.find(), body + ": " + svg);
+      double x = Double.parseDouble(t.group(1));
+      double len = Double.parseDouble(t.group(2));
+      assertTrue(x >= 0, body + ": label starts at " + x);
+      assertTrue(x + len <= width, body + ": label ends at " + (x + len) + " in a canvas " + width + " wide");
+      assertEquals(Double.parseDouble(d.group(1)), x + len / 2, 0.002, body + ": centred on the connector");
+    }
+  }
+
   /** Runs {@link BuiltInSamples#main} in a new JVM with these options and returns its digests. */
   private static Map<String, String> fork(List<String> options) throws Exception {
     String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();

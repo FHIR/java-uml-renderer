@@ -78,6 +78,17 @@ public final class TextDrawing {
     return List.of(new TextRun(cx - width / 2, baseline, text, null, size, fill, bold, false, Decoration.NONE, width));
   }
 
+  /**
+   * The width of the centred text run {@link #centredGlyph} draws for these arguments in place of an outline, so a
+   * caller can keep it inside the canvas (decision 1402); 0 when it draws an outline or nothing.
+   */
+  public static double centredGlyphTextWidth(String text, boolean bold, float size, TextMeasurer measurer) {
+    if (!(measurer instanceof BuiltInTextMeasurer builtIn) || BuiltInTextMeasurer.outlinable(text)) {
+      return 0;
+    }
+    return builtIn.width(text, new FontSpec(FontSpec.DEFAULT_FAMILY, size, bold, false));
+  }
+
   /** The elements with the text inside every link drawn in {@code colour} ({@code skinparam hyperlinkColor}). */
   public static List<Element> withLinkColour(List<Element> in, Paint colour) {
     List<Element> out = new ArrayList<>(in.size());

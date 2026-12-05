@@ -910,7 +910,8 @@ final class ActivityLayout {
     double col = 0;
     for (Item it : out) {
       col = Math.max(col, it.node instanceof Node.Action a ? actionBox(a).w / 2
-          : it.node instanceof Node.Stop sp ? stopR(sp) : it.node instanceof Node.Start || it.node instanceof Node.Connector ? 10 : 0);
+          : it.node instanceof Node.Stop sp ? stopR(sp) : it.node instanceof Node.Start ? 10
+          : it.node instanceof Node.Connector cn ? connectorHalf(cn) : 0);
     }
     for (Item it : out) {
       it.col = col;
@@ -1190,8 +1191,8 @@ final class ActivityLayout {
     if (n instanceof Node.Stop sp) {
       return new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false);
     }
-    if (n instanceof Node.Connector) {
-      return new Size(10, 10, 20, true);
+    if (n instanceof Node.Connector c) {
+      return new Size(connectorHalf(c), connectorHalf(c), 20, true);
     }
     if (n instanceof Node.Action a) {
       Box b = actionBox(a);
@@ -1228,7 +1229,7 @@ final class ActivityLayout {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, actionFill, Stroke.of(actionLine, 0.5)));
       // the oracle draws the name as a vector outline (plain 14, cap height 10.117), not as text (ACT-14/c, f)
       shapes.addAll(TextDrawing.centredGlyph(c.name(), false, 14f, ax, y + 10, m, Paint.BLACK, Stroke.of(Paint.NONE, 0)));
-      bound(ax - 10, y, ax + 10, y + 20);
+      bound(ax - connectorHalf(c), y, ax + connectorHalf(c), y + 20);
     } else if (n instanceof Node.Action a) {
       emitAction(a, ax, y);
     } else if (n instanceof Node.If x) {
@@ -1245,6 +1246,15 @@ final class ActivityLayout {
       emitPartition(p, ax, y);
     }
     emitNotes(it, ax, y, s);
+  }
+
+  /**
+   * Half the width a connector takes: its radius 10, or half the built-in centred text run that replaces a name the
+   * bundled outlines cannot draw when that is wider, so the label stays centred on the connector and inside the canvas
+   * (decision 1402). Always 10 with any other measurer.
+   */
+  private double connectorHalf(Node.Connector c) {
+    return Math.max(10, TextDrawing.centredGlyphTextWidth(c.name(), false, 14f, m) / 2);
   }
 
   /** The start disc: radius 10, its top at {@code y}. */
@@ -1567,7 +1577,9 @@ final class ActivityLayout {
     if (!it.notes.isEmpty() && (it.node instanceof Node.Action || it.node instanceof Node.Start
         || it.node instanceof Node.Stop || it.node instanceof Node.Connector)) {
       Size own = it.node instanceof Node.Action a ? new Size(actionBox(a).w / 2, actionBox(a).w / 2, actionBox(a).h, true)
-          : it.node instanceof Node.Stop sp ? new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false) : new Size(10, 10, 20, true);
+          : it.node instanceof Node.Stop sp ? new Size(stopR(sp), stopR(sp), 2 * stopR(sp), false)
+          : it.node instanceof Node.Connector cn ? new Size(connectorHalf(cn), connectorHalf(cn), 20, true)
+          : new Size(10, 10, 20, true);
       for (String side : List.of("left", "right")) {
         Stack stk = stack(it, side);
         if (stk != null) {
@@ -1609,7 +1621,8 @@ final class ActivityLayout {
         || it.node instanceof Node.Connector)) {
       return;
     }
-    double hl = it.node instanceof Node.Action a ? actionBox(a).w / 2 : it.node instanceof Node.Stop sp ? stopR(sp) : 10;
+    double hl = it.node instanceof Node.Action a ? actionBox(a).w / 2 : it.node instanceof Node.Stop sp ? stopR(sp)
+        : it.node instanceof Node.Connector cn ? connectorHalf(cn) : 10;
     double cy = y + s.h() / 2;
     double rightUsed = 0;
     double leftUsed = 0;
