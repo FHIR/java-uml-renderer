@@ -39,3 +39,39 @@ The package regression and the Python regressions for the review findings failed
   `target/decision-1413/`, with per-test reports under each module's `target/surefire-reports/`.
 
 The Linux and Windows corpus runs remain with the owners under decision 1397.
+
+## Second review round
+
+Every required suite in a built-in comparison across distinct host ids must provide at least one scored case
+and one digest image on each side. The two sides must agree on each suite's case keys and total digest image
+count. The verdict names suites with missing or mismatched evidence and exits 2. A same-host built-in comparison
+of a subset of suites can pass as a determinism check.
+
+`merge_scorecards.py` writes a flat case map and drops suite ownership from the merged scorecard. For that
+input, the comparator derives suite ownership from the supplied digest manifests, which must cover the merged
+cases exactly and assign each case to one suite. For directories, exact coverage is checked per suite against
+its scorecard. Both input forms reject a non-object digest entry even if the case fails T0.
+
+Only `jdk` and `builtin` are valid font metrics modes. Mode refusals print the verdict on stdout and record
+the reason and zero compared images in the requested JSON report.
+
+The class parser preserves every typed size-limit error it reaches, including name character and parts budgets,
+element counts, and nesting depth. This applies before class evidence and after an initial link-scale command.
+An activity diagram with four nested packages can therefore report the class parser's element or depth limit
+at the fourth package. The regression test checks both errors and the absence of an SVG. The parser behavior
+is the same as in the first round.
+
+Verification on 2026-12-05 used macOS arm64, JDK 21.0.6, Maven 3.9.11, JUnit 5.11.4 and Python 3.14.3.
+The second-round changes are `e0a04f39` and `40d4ccd8`, based on `b8ef7450`. The Python tests reproduced
+the behavioral defects against the base revision.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 33 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 82 tests.
+- `./mvnw verify -pl org.hl7.fhir.uml.core -Dtest='ClassIndexBound1411Test,ClassParserTest' -Dsurefire.failIfNoSpecifiedTests=false`
+  passed 52 tests.
+- `./mvnw verify` passed all four reactor entries. Core reported 1,154 tests with 17 skipped, CLI reported 7 tests,
+  and conformance reported 138 tests with 12 skipped. The checkout had no corpus.
+- A read-only comparison of the existing JDK corpus bundle against itself passed with 1,699 cases and 1,681
+  identical SVGs.
+
+Logs are under `target/decision-1413-round2/`.
