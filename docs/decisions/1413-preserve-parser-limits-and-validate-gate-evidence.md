@@ -156,3 +156,30 @@ Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `f8642674
   gate with the same totals. The real cross-host corpus runs remain with the owners.
 
 The reports and test evidence are under `scratch/1205-02/`.
+
+## Known residual gaps after the fifth review round
+
+The review loop on `tools/corpus/compare_hosts.py` stopped after five rounds. The remaining findings harden a
+gate that nobody has yet run on a second host. The fifth-round reviewers (Sol 6.2 and Opus 5.5, independent
+passes) reported the following, and they were deliberately not fixed. The owners or a later round decide.
+
+1. Sol, important, pre-existing: both result bundles can omit the same expected image, with its scorecard
+   record and digest manifest entry missing on both sides, and still meet WP-7.4. The baseline completeness check
+   compares case keys only (`compare_hosts.py`, near line 294). A fix would compare each case's image count and
+   names against the committed baseline.
+2. Sol, important, pre-existing: `--digests-a` and `--digests-b` can silently replace digest manifests that a
+   result directory already holds (near line 198). A fix would refuse when both a directory manifest and an
+   override exist, or apply the override only to merged-scorecard input. The CLI help describes the option for
+   scorecard files only.
+3. Sol, pre-existing: contradictory tier evidence is accepted. An aggregate T1 flipped on both sides while the
+   per-image T1 stays unchanged passes (near line 233).
+4. Sol, pre-existing: `load_union` in `merge_scorecards.py` accepts duplicate JSON keys (near line 208). The real
+   scorecard writer cannot produce them.
+5. Opus, nits: two validation branches (`compare_hosts.py`, near lines 221 and 237) have no test that fails
+   without them. The default expected-cases file is handled inconsistently: nesting that is too deep refuses
+   `jdk` and same-host comparisons that do not use the file, while a duplicate key in it does not.
+
+No finding overlaps between the two reviewers beyond item 5. Opus found no gate bypass. At `HEAD` the real `jdk`
+self-comparison, the comparison against the committed baseline with `--digests-a`, and a simulated built-in pair
+(copies of the bundle with two host ids) each pass with 1,699 cases and 1,681 digests. The owner question is item
+18 of [1409](1409-m7-hardening-round-status.md#owner-decisions-needed).

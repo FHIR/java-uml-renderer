@@ -183,6 +183,18 @@ First-parent merges on dev from `231caa53` (decision 1392) to `809f314c`:
 17. Resolve the image-name clash (needs a spec session), confirm D10 (Salt, C4 and URL includes as losses), decide
     where the guide is published, and whether plan §10's definition of done should require updating `docs/user/`.
 
+**Cross-host comparator** (decision 1413)
+
+18. Fix the residual gaps the fifth review round of `tools/corpus/compare_hosts.py` left open before the owners run
+    the Linux and Windows corpus gate (item 4)? They are listed in
+    [1413](1413-preserve-parser-limits-and-validate-gate-evidence.md#known-residual-gaps-after-the-fifth-review-round):
+    (1) both bundles can omit the same expected image and still meet WP-7.4, because the baseline completeness check
+       compares case keys only; (2) `--digests-a`/`--digests-b` can silently replace digest manifests already in a
+       result directory, and the help describes the option for scorecard files only; (3) contradictory tier
+       evidence (aggregate T1 flipped on both sides, per-image T1 unchanged) is accepted; (4) `merge_scorecards.py`
+       `load_union` accepts duplicate JSON keys, which the real writer cannot produce; (5) two validation branches
+       have no test that fails without them, and the default expected-cases file is handled inconsistently.
+
 **Deferred gate reviews** (D16): the M5 stratified visual review and the M3/M4 reviews in
 `testdata/corpus/baseline/review/` remain with the owners.
 
