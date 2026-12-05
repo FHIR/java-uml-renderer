@@ -281,28 +281,47 @@ class BuiltInTextMeasurerTest {
   // ------------------------------------------------------------------------------------------------ resources
 
   @Test
-  void resourcesMatchTheLockFilesAndSizeBudget() throws Exception {
-    byte[] adv = resource(FontMetricsData.ADVANCES);
+  void resourcesMatchTheirOwnLockFilesAndSizeBudget() throws Exception {
+    byte[] adv1 = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
     byte[] out = resource(FontMetricsData.OUTLINES);
-    assertTrue(adv.length + out.length <= 512 * 1024, "uncompressed " + (adv.length + out.length));
-    assertTrue(deflated(adv) + deflated(out) <= 192 * 1024, "compressed " + (deflated(adv) + deflated(out)));
-    Path lock = Path.of("..", "tools", "stdlib", "lock", "fontmetrics-dejavu.lock.json");
-    String lockText = Files.readString(lock, StandardCharsets.UTF_8);
-    assertTrue(lockText.contains("\"" + sha(adv) + "\""), "advances.bin hash is in the lock");
-    assertTrue(lockText.contains("\"" + sha(out) + "\""), "spot-outlines.tsv hash is in the lock");
+    int total = adv1.length + adv2.length + out.length;
+    int packed = deflated(adv1) + deflated(adv2) + deflated(out);
+    assertTrue(total <= 512 * 1024, "uncompressed " + total);
+    assertTrue(packed <= 192 * 1024, "compressed " + packed);
+    // decision 1402: each resource is derived from one upstream and its hash is recorded in that upstream's lock only
+    String first = lock("fontmetrics-dejavu.lock.json");
+    String second = lock("fontmetrics-liberation.lock.json");
+    for (byte[] own : List.of(adv1, out)) {
+      assertTrue(first.contains("\"" + sha(own) + "\""), "set-1 hash is in its own lock");
+      assertFalse(second.contains("\"" + sha(own) + "\""), "set-1 hash is not in the other lock");
+    }
+    assertTrue(second.contains("\"" + sha(adv2) + "\""), "set-2 hash is in its own lock");
+    assertFalse(first.contains("\"" + sha(adv2) + "\""), "set-2 hash is not in the other lock");
+    assertTrue(first.contains("/fontmetrics/set-1/advances.bin\"") && first.contains("/fontmetrics/set-1/spot-outlines.tsv\""));
+    assertTrue(second.contains("/fontmetrics/set-2/advances.bin\"") && !second.contains("/set-1/"));
+  }
+
+  private static String lock(String name) throws IOException {
+    return Files.readString(Path.of("..", "tools", "stdlib", "lock", name), StandardCharsets.UTF_8);
   }
 
   @Test
   void invalidResourcesAreRejected() throws Exception {
-    byte[] adv = resource(FontMetricsData.ADVANCES);
+    byte[] adv = resource(FontMetricsData.ADVANCES_1);
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
     byte[] out = resource(FontMetricsData.OUTLINES);
-    FontMetricsData.parse(adv, out);
+    FontMetricsData.parse(adv, adv2, out);
     assertInvalid(set(adv, 0, (byte) 'X'), out);
     assertInvalid(set(adv, 5, (byte) 2), out); // version
     assertInvalid(set(adv, 7, (byte) 19), out); // face count
     assertInvalid(set(adv, 8, (byte) 1), out); // first face is not family 0
     assertInvalid(java.util.Arrays.copyOf(adv, adv.length + 1), out); // trailing byte
     assertInvalid(java.util.Arrays.copyOf(adv, adv.length - 1), out); // truncated
+    // the two sets swapped, or one set twice
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv2, adv, out));
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, adv, out));
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, set(adv2, 8, (byte) 0), out));
     // rows out of order: swap the first two scalars of face 0
     byte[] swapped = adv.clone();
     ByteBuffer b = ByteBuffer.wrap(swapped);
@@ -320,7 +339,8 @@ class BuiltInTextMeasurerTest {
   }
 
   private static void assertInvalid(byte[] adv, byte[] out) {
-    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, out));
+    byte[] adv2 = resource(FontMetricsData.ADVANCES_2);
+    assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(adv, adv2, out));
   }
 
   private static byte[] set(byte[] data, int at, byte v) {
@@ -330,7 +350,8 @@ class BuiltInTextMeasurerTest {
   }
 
   private static FontMetricsData data() {
-    return FontMetricsData.parse(resource(FontMetricsData.ADVANCES), resource(FontMetricsData.OUTLINES));
+    return FontMetricsData.parse(resource(FontMetricsData.ADVANCES_1), resource(FontMetricsData.ADVANCES_2),
+        resource(FontMetricsData.OUTLINES));
   }
 
   private static FontMetricsData.Face face(int family, int style) {

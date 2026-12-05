@@ -113,14 +113,19 @@ Other text sizing already carries the supplied measurer, including furniture and
 
 ## 5. Generated resources and provenance
 
-Ship data in `org/hl7/fhir/uml/text/fontmetrics/` under core resources. Use two resources.
+Ship data in `org/hl7/fhir/uml/text/fontmetrics/` under core resources, in one directory per upstream so that
+each file is derived from exactly one upstream and is under exactly one licence (decision 1402). Use three resources:
+`set-1/advances.bin` (DejaVu, families 0 and 1), `set-1/spot-outlines.tsv` (DejaVu) and `set-2/advances.bin`
+(Liberation, families 2 to 4). Directory and file names are neutral and carry no font or reserved names.
 
-- `advances.bin` uses big-endian integers. Header is four ASCII bytes `UFMT`, a u16 format version (1),
-  and a u16 face count (20). Each face record contains u8 family ID (0–4 in the order in §2), u8 style
-  bitmask (bold = 1, italic = 2), u16 units per em, s16 ascent, s16 descender, s16 line gap, and u32 row
-  count. Each row is a u32 scalar and u16 advance. Sort faces by family ID then style, and rows by
-  increasing scalar. Store arrays with binary lookup or an equivalent immutable representation.
-- `spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
+- Each `advances.bin` uses big-endian integers. Header is four ASCII bytes `UFMT`, a u16 format version (1),
+  and a u16 face count (8 in `set-1`, 12 in `set-2`). Each face record contains u8 family ID (0–4 in the order
+  in §2; `set-1` holds 0 and 1, `set-2` holds 2 to 4), u8 style bitmask (bold = 1, italic = 2), u16 units per
+  em, s16 ascent, s16 descender, s16 line gap, and u32 row count. Each row is a u32 scalar and u16 advance. Sort
+  faces by family ID then style, with four styles of each family and no gap, and rows by increasing scalar. Store
+  arrays with binary lookup or an equivalent immutable representation. The loader rejects a file whose faces are
+  not exactly its set's families.
+- `set-1/spot-outlines.tsv` starts with `# java-uml-renderer glyph outlines v1`, then rows of
   `style<TAB>scalar<TAB>xMin<TAB>yMin<TAB>xMax<TAB>yMax<TAB>path` sorted by style (0 then 1) and
   scalar. Scalars are decimal. Bounds and path coordinates are integers in half-design-unit increments
   (multiply original font coordinates by two). The path uses uppercase absolute M/L/Q/Z commands
@@ -145,7 +150,8 @@ formats, point sequences or mismatched pins. The table formats are described in 
 
 Use `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json` with upstream URL, tag,
 commit, release archive URL and hash, licence path and hash, each used TTF member and hash, generated row counts
-and output hashes. Write only the two resources and lock files. `--check` recomputes their bytes and compares
+and the hashes of that upstream's own resources (`set-1/` and `set-2/` respectively). Write only the three resources
+and two lock files, and remove the retired single-file layout, which `--check` reports. `--check` recomputes their bytes and compares
 them with disk without writes or downloads. Use LF, fixed ordering, UTF-8 and no timestamps. Add the full
 upstream notices as specified by [decision 1395](../decisions/1395-font-metrics-design.md) in that same change.
 

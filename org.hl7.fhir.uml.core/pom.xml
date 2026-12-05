@@ -27,7 +27,8 @@
       <resource>
         <directory>src/main/resources</directory>
       </resource>
-      <!-- the attribution for every bundled third-party work ships in the jar (decision 1300 item 5) -->
+      <!-- the attribution for every bundled third-party work ships in the jar (decision 1300 item 5); it names the
+           licence of each bundled resource that is not MIT, such as the font metrics data (decision 1402) -->
       <resource>
         <directory>${project.basedir}/..</directory>
         <includes>
