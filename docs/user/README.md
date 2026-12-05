@@ -1,0 +1,241 @@
+# java-uml-renderer: user guide
+
+java-uml-renderer turns PlantUML-syntax diagram source into SVG, in pure Java, with no dependency beyond the JDK.
+It exists so that the FHIR IG publisher and `org.hl7.fhir.core` can render the diagrams FHIR implementation guides
+contain without bundling PlantUML. It is a clean-room implementation: its target is the output that PlantUML
+1.2026.1 or later produces (the *oracle*), measured on a corpus of 1,730 diagram files from 232 FHIR IG
+repositories, and it covers what that corpus uses rather than every feature PlantUML has.
+
+This guide is for two readers:
+
+- **IG authors** who write diagrams that the publisher renders. Start with the syntax page for your diagram type and
+  read [Known differences](differences.md).
+- **Developers** who embed the library or run its command line. Start with the [quick start](#quick-start-java-api)
+  below and the [error model](error-model.md).
+
+> Integration into the IG publisher and `org.hl7.fhir.core` has not happened yet (it waits for the owners to review
+> the results with the other committers). Until it does, the publisher still renders with PlantUML; this guide
+> describes the library as it stands in this repository.
+
+## Contents
+
+| Page | What it covers |
+|-|-|
+| [Sequence diagrams](syntax-sequence.md) | Participants, messages, activations, groups, notes, numbering, boxes |
+| [Class and object diagrams](syntax-class-object.md) | Classes, members, relations, packages, notes, objects and maps |
+| [Description diagrams](syntax-description.md) | Component, deployment and use case diagrams |
+| [State diagrams](syntax-state.md) | States, composite states, pseudo states, concurrent regions |
+| [Activity diagrams](syntax-activity.md) | The current syntax (`start`, `:action;`) and the legacy `(*)` syntax |
+| [Mindmaps](syntax-mindmap.md) | `@startmindmap` |
+| [Work breakdown structures](syntax-wbs.md) | `@startwbs` |
+| [JSON and YAML](syntax-json-yaml.md) | `@startjson`, `@startyaml` |
+| [Text and Creole](text-and-creole.md) | Inline formatting, line breaks, lists, tables, links, escapes |
+| [Styling](styling.md) | `skinparam`, `<style>` blocks, themes, colours, gradients |
+| [Preprocessor](preprocessor.md) | Variables, conditionals, procedures, `!include`, `!pragma`, `%date()` |
+| [Icons, sprites and libraries](icons-and-libraries.md) | Open Iconic, sprites, the ArchiMate and Material libraries |
+| [Pages and file names](pages-and-file-names.md) | Several blocks per file, `newpage`, output names |
+| [Non-Latin text](non-latin-text.md) | CJK, Cyrillic, Arabic, Hebrew and other scripts |
+| [Error model](error-model.md) | Issues, errors and warnings, line numbers, limits, the layout time budget |
+| [Known differences](differences.md) | What differs from PlantUML's output, what is guaranteed, how it is measured |
+| [Accepted losses](accepted-losses.md) | Diagrams that are deliberately not rendered, and what to do instead |
+| [Cross-platform output and fonts](cross-platform-and-fonts.md) | Why text measurement depends on the host, and the built-in font metrics |
+| [Reporting a problem](reporting-problems.md) | What to send when a diagram renders wrongly, with a template |
+
+## Scope
+
+**Rendered.** Every diagram type the corpus uses:
+
+| Block | Diagram types |
+|-|-|
+| `@startuml` ... `@enduml` | sequence, class, object, component, deployment, use case, state, activity (current and legacy syntax) |
+| `@startmindmap` ... `@endmindmap` | mindmap |
+| `@startwbs` ... `@endwbs` | work breakdown structure |
+| `@startjson` ... `@endjson`, `@startyaml` ... `@endyaml` | JSON and YAML data |
+
+Inside `@startuml` the diagram type is not declared; the renderer works it out from the statements, the way PlantUML
+does. The [syntax pages](#contents) list what each type accepts.
+
+**Not rendered.** Salt (`@startsalt`), Gantt, timing, network, EBNF, regex, Ditaa, chronology, Chen ER, git, board,
+files, math and LaTeX diagrams; emoji, LaTeX and AsciiMath in text; the C4, AWS and other standard libraries apart from
+ArchiMate and Material; `!include` of a URL; any output format other than SVG. Each of these produces an error issue
+and no image, never a crash or a partial drawing. [Accepted losses](accepted-losses.md) gives the exact messages and
+workarounds.
+
+## Quick start: Java API
+
+The library is the module `org.hl7.fhir.uml.core` (Maven group `org.hl7.fhir.uml`, version `0.1.0-SNAPSHOT`, Java 17,
+no runtime dependencies). The public API is in the package `org.hl7.fhir.uml`:
+
+| Type | Role |
+|-|-|
+| `UmlRenderer` | Renders source text. Immutable and thread-safe: build one and share it. `render` never throws for any input. |
+| `UmlRenderer.Builder` | Sets the include resolver, the limits, the text measurer and the clock that `%date()` reads. |
+| `RenderRequest` | One source text and its name, plus optional per-request resolver, limits, clock and built-in font metrics. Immutable; each setter returns a copy. |
+| `RenderResult` | The images (in source order) and the issues (in the order found). `hasErrors()` is true if any issue is an error. |
+| `RenderedImage` | One SVG document: `name()` (the file name to write), `svg()` and `bytes()` (UTF-8). |
+| `Issue` | One problem: `severity()` (`ERROR` or `WARNING`), `file()`, `line()` (1-based, 0 if unknown) and `message()`. |
+| `IncludeResolver` | Your code that answers `!include`: `found(name, text)`, `notFound()` or `refused(reason)`. |
+| `Limits` | Bounds on input size, expanded lines, include depth, elements, nesting, macro work, output size and layout time. |
+| `Version` | `Version.get()` returns the library version string. |
+
+A complete program (it compiles and runs as shown against the core jar):
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Map;
+import org.hl7.fhir.uml.IncludeResolver;
+import org.hl7.fhir.uml.Issue;
+import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.RenderRequest;
+import org.hl7.fhir.uml.RenderResult;
+import org.hl7.fhir.uml.RenderedImage;
+import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.Version;
+
+public class QuickStart {
+  public static void main(String[] args) throws Exception {
+    // Shared include files, keyed by the path written after !include.
+    Map<String, String> files = Map.of(
+        "style.iuml", "skinparam shadowing false\n");
+
+    IncludeResolver resolver = (includingFile, target) -> {
+      String text = files.get(target);
+      return text == null ? IncludeResolver.Result.notFound()
+                          : IncludeResolver.Result.found(target, text);
+    };
+
+    UmlRenderer renderer = UmlRenderer.builder()
+        .includeResolver(resolver)
+        .limits(Limits.defaults().withLayoutBudget(Duration.ofSeconds(10)))
+        .build();
+
+    String source = String.join("\n",
+        "@startuml",
+        "!include style.iuml",
+        "Patient -> Portal : sign in",
+        "@enduml");
+
+    RenderResult result = renderer.render(RenderRequest.of(source)
+        .sourceName("login.plantuml")
+        .builtInFontMetrics(true)
+        .clock(Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)));
+
+    for (RenderedImage image : result.images()) {
+      Files.write(Path.of(image.name()), image.bytes());
+      System.out.println("wrote " + image.name());
+    }
+    for (Issue issue : result.issues()) {
+      System.out.println(issue);
+    }
+    System.out.println("library " + Version.get() + ", errors: " + result.hasErrors());
+  }
+}
+```
+
+It prints `wrote login.svg` and `library 0.1.0-SNAPSHOT, errors: false`.
+
+Points to know:
+
+- **Source text, not bytes.** `RenderRequest.of` takes a decoded `String`. To decode file bytes the way the CLI does
+  (UTF-8, byte-order mark dropped, malformed bytes replaced rather than rejected), use
+  `org.hl7.fhir.uml.source.SourceText.decode(byte[])`.
+- **The source name matters.** It names the images (`login.plantuml` gives `login.svg`), appears in every issue, and is
+  passed to your resolver as the including file. The default is `diagram.puml`. See
+  [Pages and file names](pages-and-file-names.md).
+- **A source can give images and errors at once.** Each `@start...` block is rendered on its own; a block with an error
+  produces no image, and the other blocks are still drawn. Check `issues()` even when `images()` is not empty.
+- **Per-request settings** replace the renderer's: `includeResolver`, `limits`, `clock` and `builtInFontMetrics`. The
+  renderer's own settings stay untouched, so one renderer can serve requests with different settings at the same time.
+- **`builtInFontMetrics(true)`** measures text with tables bundled in the jar instead of the host's fonts, so the same
+  request gives byte-identical SVG on any machine. It is off by default because the default (JDK) measurement is the one
+  that matches PlantUML's output most closely. See [Cross-platform output and fonts](cross-platform-and-fonts.md).
+- **`clock`** is what `%date()` prints. It is read once per render and formatted in UTC. Pass a fixed clock for
+  reproducible output (see [Preprocessor](preprocessor.md#the-date-built-in)).
+- `Builder.textMeasurer(...)` replaces the default JDK text measurement with your own implementation of
+  `org.hl7.fhir.uml.text.TextMeasurer`; it must be deterministic and thread-safe. A request with built-in font metrics
+  ignores it.
+
+## Quick start: command line
+
+The module `org.hl7.fhir.uml.cli` is a thin runner over the library. Build both jars with the Maven wrapper from the
+repository root (Java 17 or later):
+
+```sh
+./mvnw -q -DskipTests -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.cli -am package
+```
+
+The CLI jar has no `Main-Class` entry and is not a fat jar, so put both jars on the class path:
+
+```sh
+CP=org.hl7.fhir.uml.core/target/org.hl7.fhir.uml.core-0.1.0-SNAPSHOT.jar:org.hl7.fhir.uml.cli/target/org.hl7.fhir.uml.cli-0.1.0-SNAPSHOT.jar
+java -cp "$CP" org.hl7.fhir.uml.cli.Main render input/images-source/flow.plantuml -o out
+java -cp "$CP" org.hl7.fhir.uml.cli.Main --version     # prints: java-uml-renderer 0.1.0-SNAPSHOT
+```
+
+| Command | Effect |
+|-|-|
+| `render <file...> [-o dir]` | Renders every block of each file to SVG files in `dir` (`--output` is the long form; default the current directory, created if missing). |
+| `--version` or `version` | Prints `java-uml-renderer <version>`. |
+| `-h`, `--help` or `help` | Prints the usage. |
+
+- Issues go to standard error, one per line, as `file:line: error: message` or `file:line: warning: message` (the
+  `:line` part is left out when the line is not known).
+- Exit status: `0` when every file rendered without an error, `1` when any issue is an error or a file could not be
+  read or written, `2` for a usage error (no arguments, an unknown command or option, `-o` without a directory).
+- `!include` is resolved relative to the including file and confined to the folder of the file named on the command
+  line: a target outside it is refused with
+  `Cannot include <target>: the file is outside the folder of the diagram`. Symbolic links are followed before that
+  check.
+- The CLI always uses the default text measurement, the default limits and the system clock. It has no options for
+  built-in font metrics, limits or a fixed date; use the Java API for those.
+
+## Security stance
+
+The library treats every diagram as untrusted input:
+
+- **No I/O from diagram content.** The library opens no file, makes no network connection, starts no process and
+  reads or sets no system property. Every `!include` goes to the `IncludeResolver` you supply, so you decide what is
+  reachable; the default resolver finds nothing. A URL include (`!include https://...`, `!includeurl`) is refused
+  before your resolver is asked.
+- **Bounded work.** `Limits` caps the source size, the expanded size, include depth, element count, nesting depth,
+  macro depth and steps, output size and layout time. Exceeding a cap is an error issue and no image, never an
+  exception or an unbounded computation. Defaults and messages are in the [error model](error-model.md#limits).
+- **Never throws, never prints.** `render` returns a result for any input; an unexpected internal failure (including
+  a stack overflow or out-of-memory condition inside the render) becomes an error issue starting `Internal error:`.
+  Nothing is written to standard output or standard error.
+- **SVG only, safe to inline.** The output is SVG 1.1 in UTF-8 with no DOCTYPE, no script and no reference to an
+  external resource (no linked font, stylesheet or image); diagram links are `<a>` elements. Text is escaped. A link whose scheme is not allowed (for example `javascript:`) is written with an empty
+  `href` and the original target kept only as the tooltip. Icons are embedded as `<image>` elements with
+  `data:image/svg+xml;base64,...` URIs; a downstream HTML sanitiser that strips `<image>` elements or `data:` URIs would
+  drop the icons but keep boxes and text (see [Known differences](differences.md#output-structure-consumers-should-know)).
+- **Thread safety.** A built `UmlRenderer` is immutable; the only static state is caches of bundled resources and a
+  per-render sprite scope that is cleared before `render` returns.
+
+## Determinism
+
+With the same request, the same library version and the same text measurement, the output is byte-for-byte the
+same: numbers are formatted in a fixed way and element order and ids do not depend on timing or hash order.
+Two inputs can change the bytes between runs or machines:
+
+- **The clock**, through `%date()`. Pass a fixed `Clock` to make it stable.
+- **The host's fonts**, in the default mode. Text widths come from the JDK's font machinery, which depends on the fonts
+  installed and on the operating system, and every position that follows from a text width follows suit. Turn on
+  `builtInFontMetrics(true)` for output that does not depend on the host's fonts (verified so far on one host; the
+  comparison across operating systems is pending). See
+  [Cross-platform output and fonts](cross-platform-and-fonts.md).
+
+The layout time budget is wall-clock time, so a slow machine can reach it where a fast one does not. A class or object
+diagram then gives an error rather than another layout; a description, state or legacy activity diagram falls back to
+a simpler layout with a warning, so its drawing can differ ([error model](error-model.md#the-layout-time-budget)). No
+corpus diagram comes near the default budget.
+
+## Where this guide comes from
+
+Every statement here was taken from this repository's code, behaviour specifications (`docs/spec/`), feature grid
+([features.md](../features.md)) and decision records (`docs/decisions/`), and every diagram example was rendered with the
+library before it was written down. [Decision 1401](../decisions/1401-user-documentation.md) records how.
