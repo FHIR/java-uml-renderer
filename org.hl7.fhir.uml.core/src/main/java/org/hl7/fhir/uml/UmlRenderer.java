@@ -26,7 +26,12 @@ package org.hl7.fhir.uml;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import org.hl7.fhir.uml.activity.ActivityParser;
 import org.hl7.fhir.uml.activity.ActivityRenderer;
@@ -175,7 +180,7 @@ public final class UmlRenderer {
   /** Renders every diagram block of the request's source. Never throws for any input. */
   public RenderResult render(RenderRequest request) {
     Objects.requireNonNull(request, "request");
-    List<RenderedImage> images = new ArrayList<>();
+    Map<String, BlockImage> images = new LinkedHashMap<>();
     List<Issue> issues = new ArrayList<>();
     String name = request.sourceName();
     try {
@@ -189,24 +194,52 @@ public final class UmlRenderer {
     } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
       issues.add(Issue.error(name, 0, internal(t)));
     }
-    return new RenderResult(images, issues);
+    return new RenderResult(images.values().stream().map(BlockImage::image).toList(), issues);
+  }
+
+  private record BlockImage(RenderedImage image, int startLine) {
   }
 
   private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now,
-      List<RenderedImage> images, List<Issue> issues) {
+      Map<String, BlockImage> images, List<Issue> issues) {
     long start = System.nanoTime();
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    Map<String, LinkedHashSet<String>> spellings = new HashMap<>();
+    List<RenderedImage> blockImages = new ArrayList<>();
     Preprocessor pre = new Preprocessor(name, resolver, lim, start, now);
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
       try {
-        renderBlock(block, names.get(b), pre, lim, start, images, issues);
+        renderBlock(block, blockName, pre, lim, start, blockImages, issues);
       } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
         issues.add(Issue.error(name, block.startLine(), internal(t)));
       }
+      names.advance(blockName, blockImages.size());
+      for (RenderedImage image : blockImages) {
+        keepImage(block, image, images, spellings, issues);
+      }
+      blockImages.clear();
     }
+  }
+
+  private static void keepImage(SourceBlock block, RenderedImage image, Map<String, BlockImage> images,
+      Map<String, LinkedHashSet<String>> spellings, List<Issue> issues) {
+    String name = image.name();
+    BlockImage previous = images.remove(name);
+    LinkedHashSet<String> matchingSpellings = spellings.computeIfAbsent(name.toLowerCase(Locale.ROOT),
+        key -> new LinkedHashSet<>());
+    if (previous != null) {
+      issues.add(Issue.warning(block.file(), block.startLine(), "The image name \"" + name
+          + "\" is used again; the image from the block at line " + previous.startLine() + " is replaced"));
+      matchingSpellings.remove(name);
+    } else if (!matchingSpellings.isEmpty()) {
+      issues.add(Issue.warning(block.file(), block.startLine(), "The image names \"" + matchingSpellings.iterator().next()
+          + "\" and \"" + name + "\" differ only in case; on a case-insensitive file system one replaces the other"));
+    }
+    matchingSpellings.add(name);
+    images.put(name, new BlockImage(image, block.startLine()));
   }
 
   private void renderBlock(SourceBlock block, ImageNames.BlockName name, Preprocessor pre, Limits lim, long start,

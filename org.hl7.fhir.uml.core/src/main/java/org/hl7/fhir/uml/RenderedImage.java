@@ -30,7 +30,8 @@ import java.util.Objects;
  * One rendered image. Mirrors the publisher's {@code ImageSourceRenderer.RenderedImage} (name and content) without
  * the {@code File}, which the caller already knows from the request.
  *
- * @param name the file name to write, for example {@code sequence.svg} or {@code flow_001.svg}
+ * @param name the file name to write, for example {@code sequence.svg} or {@code flow_001.svg}. Names are
+ *             case-sensitive and unique within a {@link UmlRenderer} result.
  * @param svg  the SVG document
  */
 public record RenderedImage(String name, String svg) {

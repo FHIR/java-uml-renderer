@@ -129,13 +129,15 @@ class DescriptionCasesTest {
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
     Preprocessor pre = new Preprocessor(name, new DirectoryResolver(root), limits);
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
+      // These parser probes have no block after a multipage block.
+      names.advance(blockName, 0);
       if (!block.kind().equals("uml")) {
         continue;
       }
-      String image = names.get(b).fileName(0);
+      String image = blockName.fileName(0);
       boolean oracleOk = e.imageNames().contains(image);
       if (!oracleOk && e.errorMessages().stream().anyMatch(m -> m.contains("Cannot open URL"))) {
         continue;

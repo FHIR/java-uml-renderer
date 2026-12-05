@@ -130,12 +130,15 @@ class FeatureCaseTest {
     String text = SourceText.decode(Files.readAllBytes(dir.resolve(FILE)));
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(FILE, text, limits);
-    List<ImageNames.BlockName> names = ImageNames.assign(FILE, split.blocks());
+    ImageNames.Counter names = new ImageNames.Counter(FILE);
     Preprocessor pre = new Preprocessor(FILE, new DirectoryResolver(dir), limits);
     List<String> out = new ArrayList<>();
-    for (int b = 0; b < split.blocks().size(); b++) {
-      out.add(blockHeader(split.blocks().get(b), names.get(b)));
-      PreprocessResult r = pre.preprocess(split.blocks().get(b));
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
+      // These stage fixtures have no block after a multipage block.
+      names.advance(blockName, 0);
+      out.add(blockHeader(block, blockName));
+      PreprocessResult r = pre.preprocess(block);
       for (SourceLine l : r.lines()) {
         out.add("out " + l.file() + ":" + l.line() + " | " + l.text());
       }
@@ -162,9 +165,12 @@ class FeatureCaseTest {
     List<String> out = new ArrayList<>();
     BlockSplitter.Result split = BlockSplitter.split(FILE, text, Limits.defaults());
     split.issues().forEach(i -> out.add(issue(i)));
-    List<ImageNames.BlockName> names = ImageNames.assign(FILE, split.blocks());
-    for (int b = 0; b < split.blocks().size(); b++) {
-      out.add(blockHeader(split.blocks().get(b), names.get(b)));
+    ImageNames.Counter names = new ImageNames.Counter(FILE);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
+      // These stage fixtures have no block after a multipage block.
+      names.advance(blockName, 0);
+      out.add(blockHeader(block, blockName));
     }
     return out;
   }

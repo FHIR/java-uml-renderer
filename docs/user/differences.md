@@ -7,9 +7,10 @@ the publisher switches renderers.
 
 ## In short
 
-- **The same diagrams render, the same diagrams fail.** Where PlantUML draws an image, this renderer draws one with
-  the same file name; where PlantUML reports an error, this renderer reports one on the same line. The exceptions
-  are the [accepted losses](accepted-losses.md) (Salt, C4, URL includes).
+- **The conformance suites match PlantUML's outcomes and file names on the scored corpus.** Eight scored sequence
+  sources, including `actor-sequence.plantuml`, render through the direct sequence suite while the public renderer
+  reports a syntax error. See the [accepted losses](accepted-losses.md) and the [image-name differences](#image-names)
+  for other differences.
 - **The same content.** Every text run, link, element, connection, colour and font style is there.
 - **Rule-based diagrams look the same.** Sequence, current-syntax activity, mindmap, WBS, JSON and YAML diagrams are
   laid out by fixed rules, and the renderer reproduces them: element order, positions within 2 px and canvas size
@@ -19,6 +20,21 @@ the publisher switches renderers.
   ranks, directions, containment and hints, but their order within a row and the routes of edges can differ.
 - **Text width depends on the machine** in the default mode, exactly as in PlantUML. An opt-in mode makes it
   identical everywhere at some cost in fidelity ([Fonts](#fonts)).
+
+## Image names
+
+- **Directories in names.** PlantUML can write `a/x.svg` and `b/x.svg` into different folders. This renderer
+  takes the last segment of each name, so both give `x.svg` and the later image wins with a warning. A folder-only
+  name uses the shared unnamed counter. PlantUML uses the stem within the requested folder and advances the
+  shared counter by the number of additional pages.
+- **Case-only clashes.** The library keeps both images and warns. On a case-insensitive file system, writing
+  both leaves the last image's content. Exact repeats within one source keep the last image, as PlantUML does,
+  and the library reports a warning for each replacement.
+- **Clashes across CLI inputs.** For an exact repeat, the last file on the command line wins and the CLI warns.
+  PlantUML's default parallel processing can leave either file's image. Its `--threads 1` setting also keeps the
+  last file's image.
+
+See [Blocks, pages and output file names](pages-and-file-names.md) for the naming and warning rules.
 
 ## How the gap is measured
 

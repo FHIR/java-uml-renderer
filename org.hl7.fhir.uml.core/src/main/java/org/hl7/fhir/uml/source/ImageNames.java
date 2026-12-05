@@ -23,26 +23,17 @@
  */
 package org.hl7.fhir.uml.source;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**
- * Output file names, by the rule the publisher has always used (it is what the PlantUML command line gave the
- * templates): the name after {@code @startuml} if there is one, otherwise the source file's name without its
- * extension; the second and later unnamed images of one source get {@code _001}, {@code _002}, ... A name is only
- * ever a file name: directories in it are dropped and a trailing {@code .svg} or {@code .png} is ignored.
+ * Output file names follow the command line's image-count rule. Unnamed blocks share the source stem and a
+ * counter. Named blocks start their own numbering at zero and advance the shared counter by their extra pages.
+ * Directory segments and trailing {@code .svg} or {@code .png} are stripped from declared names.
  */
 public final class ImageNames {
 
-  /**
-   * The names for the images of one block.
-   *
-   * @param base       the name without {@code .svg} and without a counter
-   * @param firstIndex the counter of the block's first image: 0 for a named block, otherwise the number of unnamed
-   *                   blocks before it
-   */
-  public record BlockName(String base, int firstIndex) {
+  /** The base name, first image number and whether the block has a usable declared name. */
+  public record BlockName(String base, int firstIndex, boolean named) {
 
     /** The file name of the block's {@code i}-th image (0-based; blocks with {@code newpage} have several). */
     public String fileName(int i) {
@@ -53,21 +44,26 @@ public final class ImageNames {
   private ImageNames() {
   }
 
-  /** The names for every block of a source, in order. */
-  public static List<BlockName> assign(String sourceFile, List<SourceBlock> blocks) {
-    String stem = stem(sourceFile);
-    List<BlockName> out = new ArrayList<>();
-    int unnamed = 0;
-    for (SourceBlock b : blocks) {
-      String declared = fromDeclared(b.declaredName());
-      if (declared != null) {
-        out.add(new BlockName(declared, 0));
-      } else {
-        out.add(new BlockName(stem, unnamed));
-        unnamed++;
-      }
+  /** The shared image counter for one source. Call {@link #advance} after processing each complete block. */
+  public static final class Counter {
+
+    private final String stem;
+    private int unnamed;
+
+    public Counter(String sourceFile) {
+      stem = stem(sourceFile);
     }
-    return out;
+
+    /** The name and first image number for the next block, before its image count is known. */
+    public BlockName next(SourceBlock block) {
+      String declared = fromDeclared(block.declaredName());
+      return declared == null ? new BlockName(stem, unnamed, false) : new BlockName(declared, 0, true);
+    }
+
+    /** Count the block's images before resolving clashes. A block with no images still counts as one. */
+    public void advance(BlockName block, int imagesProduced) {
+      unnamed += Math.max(1, imagesProduced) - (block.named() ? 1 : 0);
+    }
   }
 
   /** {@code base.svg} for counter 0, otherwise {@code base_NNN.svg}. */

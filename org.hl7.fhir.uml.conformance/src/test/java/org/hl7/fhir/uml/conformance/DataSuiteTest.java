@@ -32,7 +32,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Renders the JSON and YAML suites with the real renderer and runs the comparator over them. The probes
@@ -64,6 +68,60 @@ class DataSuiteTest {
     List<String> problems = SequenceSuite.snapshots(suiteRoot, oursRoot, approve);
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+  }
+
+  @Test
+  void skippedDataBlocksEachCountAsOneImage(@TempDir Path dir) throws IOException {
+    Path source = Files.writeString(dir.resolve("case.puml"), """
+        @startjson
+        {"first": 1}
+        @endjson
+        @startuml
+        A -> B
+        @enduml
+        @startjson
+        !include missing.puml
+        @endjson
+        @startjson
+        {"explode": 2}
+        @endjson
+        @startjson
+        {"last": 3}
+        @endjson
+        """);
+    Path out = dir.resolve("out");
+    var delegate = new JdkTextMeasurer();
+    TextMeasurer measurer = new TextMeasurer() {
+      @Override
+      public double width(String text, FontSpec font) {
+        if (text.contains("explode")) {
+          throw new IllegalStateException("test data layout failure");
+        }
+        return delegate.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(FontSpec font) {
+        return delegate.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(FontSpec font) {
+        return delegate.ascent(font);
+      }
+    };
+    assertEquals(2, DataSuite.renderSource(source, "case.puml", dir, out, measurer));
+
+    try (var files = Files.list(out)) {
+      assertEquals(List.of("case.svg", "case_004.svg", "result.json"),
+          files.map(path -> path.getFileName().toString()).sorted().toList());
+    }
+    var result = Json.parseObject(Files.readString(out.resolve("result.json")));
+    assertEquals("error", result.get("status"));
+    String notes = result.get("notes").toString();
+    for (String expected : List.of("not a data diagram", "missing.puml", "test data layout failure")) {
+      assertTrue(notes.contains(expected), notes);
+    }
   }
 
   @Test

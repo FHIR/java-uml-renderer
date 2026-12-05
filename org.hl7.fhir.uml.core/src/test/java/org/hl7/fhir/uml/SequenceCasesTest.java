@@ -89,24 +89,27 @@ class SequenceCasesTest {
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
     Preprocessor pre = new Preprocessor(name, new DirectoryResolver(root), limits);
-    List<ImageNames.BlockName> names = ImageNames.assign(name, split.blocks());
-    for (int b = 0; b < split.blocks().size(); b++) {
-      SourceBlock block = split.blocks().get(b);
-      String image = names.get(b).fileName(0);
+    ImageNames.Counter names = new ImageNames.Counter(name);
+    for (SourceBlock block : split.blocks()) {
+      ImageNames.BlockName blockName = names.next(block);
+      String image = blockName.fileName(0);
       String id = label + "/" + image.replaceAll("\\.svg$", "");
       boolean oracleOk = e.imageNames().contains(image);
       if (!oracleOk && e.errorMessages().stream().anyMatch(m -> m.contains("Cannot load theme"))) {
         // themes are resolved by the style stage, not here
+        names.advance(blockName, 0);
         t.themeSkipped++;
         continue;
       }
       PreprocessResult pr = pre.preprocess(block);
       if (pr.hasErrors()) {
+        names.advance(blockName, 0);
         t.preprocSkipped++;
         continue;
       }
       t.blocks++;
       ParseResult r = SequenceParser.parse(pr, limits);
+      names.advance(blockName, r.diagram().map(d -> d.pageCount()).orElse(0));
       switch (r.outcome()) {
       case SEQUENCE -> {
         if (oracleOk) {

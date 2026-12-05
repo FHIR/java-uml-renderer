@@ -35,6 +35,7 @@ import java.util.Optional;
 
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
+import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceText;
 import org.junit.jupiter.api.Test;
 
@@ -64,9 +65,12 @@ class CorpusSourceTest {
       String file = e.source().getFileName().toString();
       BlockSplitter.Result r = BlockSplitter.split(file, text, Limits.defaults());
       List<String> got = new ArrayList<>();
-      List<ImageNames.BlockName> names = ImageNames.assign(file, r.blocks());
-      for (ImageNames.BlockName n : names) {
-        got.add(n.fileName(0));
+      ImageNames.Counter names = new ImageNames.Counter(file);
+      for (SourceBlock block : r.blocks()) {
+        ImageNames.BlockName name = names.next(block);
+        // This source-stage check skips files with newpage.
+        names.advance(name, 0);
+        got.add(name.fileName(0));
       }
       List<String> want = e.imageNames().stream().sorted().toList();
       if (!got.stream().sorted().toList().equals(want)) {

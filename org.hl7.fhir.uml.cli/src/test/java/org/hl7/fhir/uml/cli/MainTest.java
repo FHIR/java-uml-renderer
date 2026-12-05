@@ -28,11 +28,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -72,6 +75,135 @@ class MainTest {
     assertEquals("", r.err());
     assertTrue(Files.readString(out.resolve("flow.svg")).contains("<svg"));
     assertTrue(Files.exists(out.resolve("flow_001.svg")));
+  }
+
+  @Test
+  void laterFileReplacesAnExactNameAndWarns(@TempDir Path dir) throws IOException {
+    Path first = dir.resolve("first.puml");
+    Path last = dir.resolve("last.puml");
+    Files.writeString(first, "@startuml same\nA -> B : first image\n@enduml\n");
+    Files.writeString(last, "@startuml same\nA -> B : last image\n@enduml\n");
+    Outcome r = run("render", first.toString(), last.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(last + ": warning: same.svg replaces the image of the same name from " + first
+        + System.lineSeparator(), r.err());
+    assertTrue(Files.readString(dir.resolve("same.svg")).contains("last image"));
+    assertEquals("", run("render", last.toString(), "-o", dir.toString()).err());
+  }
+
+  @Test
+  void caseOnlyNamesAcrossFilesWarn(@TempDir Path dir) throws IOException {
+    Path first = dir.resolve("first.puml");
+    Path last = dir.resolve("last.puml");
+    Files.writeString(first, "@startuml Flow\nA -> B : first image\n@enduml\n");
+    Files.writeString(last, "@startuml flow\nA -> B : last image\n@enduml\n");
+    Outcome r = run("render", first.toString(), last.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(last + ": warning: flow.svg and Flow.svg from " + first
+        + " differ only in case; on a case-insensitive file system the later replaces the earlier"
+        + System.lineSeparator(), r.err());
+    assertTrue(Files.readString(dir.resolve("flow.svg")).contains("last image"));
+  }
+
+  @Test
+  void caseOnlyNamesInOneFileOnlyPrintTheLibraryWarning(@TempDir Path dir) throws IOException {
+    Path source = dir.resolve("source.puml");
+    Files.writeString(source, "@startuml Flow\nA -> B\n@enduml\n@startuml flow\nB -> A\n@enduml\n");
+    Outcome r = run("render", source.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(source + ":4: warning: The image names \"Flow.svg\" and \"flow.svg\" differ only in case;"
+        + " on a case-insensitive file system one replaces the other" + System.lineSeparator(), r.err());
+  }
+
+  @Test
+  void twoSpellingsInOneLaterSourceBothWarnAboutTheEarlierSource(@TempDir Path dir) throws IOException {
+    Path first = input(dir, "first.puml", "x");
+    Path later = input(dir, "later.puml", "X", "x");
+    Outcome r = run("render", first.toString(), later.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(List.of(caseWarning(later, "X.svg", first, "x.svg"), exactWarning(later, "x.svg", first),
+        later + ":4: warning: The image names \"X.svg\" and \"x.svg\" differ only in case;"
+            + " on a case-insensitive file system one replaces the other"), r.err().lines().toList());
+  }
+
+  @Test
+  void exactSpellingTakesPrecedenceOverAMoreRecentCaseMatch(@TempDir Path dir) throws IOException {
+    Path first = input(dir, "first.puml", "Flow");
+    Path second = input(dir, "second.puml", "flow");
+    Path third = input(dir, "third.puml", "Flow");
+    Outcome r = run("render", first.toString(), second.toString(), third.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(List.of(caseWarning(second, "flow.svg", first, "Flow.svg"),
+        exactWarning(third, "Flow.svg", first)), r.err().lines().toList());
+  }
+
+  @Test
+  void caseWarningNamesTheEarliestMatchingSpellingFromAnotherSource(@TempDir Path dir) throws IOException {
+    Path first = input(dir, "first.puml", "Flow");
+    Path second = input(dir, "second.puml", "flow");
+    Path third = input(dir, "third.puml", "FLOW");
+    Outcome r = run("render", first.toString(), second.toString(), third.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(List.of(caseWarning(second, "flow.svg", first, "Flow.svg"),
+        caseWarning(third, "FLOW.svg", first, "Flow.svg")), r.err().lines().toList());
+  }
+
+  @Test
+  void equivalentArgumentPathsIdentifyTheSameSourceAndDiagnosticsKeepTheirSpelling(@TempDir Path dir)
+      throws IOException {
+    Path first = input(dir, "first.puml", "same");
+    String alias = dir + File.separator + "." + File.separator.repeat(2) + "first.puml";
+    Path later = input(dir, "later.puml", "same");
+    Outcome r = run("render", first.toString(), alias, later.toString(), "-o", dir.toString());
+    assertEquals(0, r.status());
+    assertEquals(List.of(later + ": warning: same.svg replaces the image of the same name from " + alias),
+        r.err().lines().toList());
+  }
+
+  @Test
+  void aFailedWriteDoesNotWarnThatItReplacedAnImage(@TempDir Path dir) throws IOException {
+    Path first = input(dir, "first.puml", "same", "same");
+    Path second = input(dir, "second.puml", "same");
+    Path output = dir.resolve("same.svg");
+    ByteArrayOutputStream diagnostics = new ByteArrayOutputStream();
+    try (PrintStream err = new PrintStream(diagnostics, true, StandardCharsets.UTF_8) {
+      @Override
+      public void println(String line) {
+        super.println(line);
+        if (line.startsWith(first + ":4: warning:")) {
+          // The first write has finished by the time the renderer's warning is printed.
+          try {
+            Files.delete(output);
+            Files.createDirectory(output);
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        }
+      }
+    }) {
+      assertEquals(1, Main.run(new String[] {"render", first.toString(), second.toString(), "-o", dir.toString()},
+          err, err));
+    }
+    List<String> lines = diagnostics.toString(StandardCharsets.UTF_8).lines().toList();
+    assertEquals(2, lines.size(), lines.toString());
+    assertTrue(lines.get(1).startsWith(second + ": error: cannot write same.svg:"), lines.toString());
+  }
+
+  private static Path input(Path dir, String file, String... names) throws IOException {
+    StringBuilder source = new StringBuilder();
+    for (String name : names) {
+      source.append("@startuml ").append(name).append("\nA -> B\n@enduml\n");
+    }
+    return Files.writeString(dir.resolve(file), source);
+  }
+
+  private static String exactWarning(Path file, String name, Path earlier) {
+    return file + ": warning: " + name + " replaces the image of the same name from " + earlier;
+  }
+
+  private static String caseWarning(Path file, String name, Path earlier, String earlierName) {
+    return file + ": warning: " + name + " and " + earlierName + " from " + earlier
+        + " differ only in case; on a case-insensitive file system the later replaces the earlier";
   }
 
   @Test

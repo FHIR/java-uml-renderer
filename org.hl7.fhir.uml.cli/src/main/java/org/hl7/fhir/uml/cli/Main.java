@@ -29,7 +29,11 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
@@ -78,7 +82,7 @@ public final class Main {
       err.println(USAGE);
       return 2;
     }
-    List<Path> files = new ArrayList<>();
+    List<InputFile> files = new ArrayList<>();
     Path outDir = Path.of(".");
     for (int i = 1; i < args.length; i++) {
       String a = args[i];
@@ -92,7 +96,7 @@ public final class Main {
         err.println("Unknown option '" + a + "'");
         return 2;
       } else {
-        files.add(Path.of(a));
+        files.add(new InputFile(a, Path.of(a)));
       }
     }
     if (files.isEmpty()) {
@@ -117,7 +121,13 @@ public final class Main {
     }
   }
 
-  private static int render(List<Path> files, Path outDir, PrintStream err) {
+  private record InputFile(String argument, Path path) {
+  }
+
+  private record WrittenImage(String name, String argument, Path source) {
+  }
+
+  private static int render(List<InputFile> files, Path outDir, PrintStream err) {
     int status = 0;
     try {
       Files.createDirectories(outDir);
@@ -125,28 +135,43 @@ public final class Main {
       err.println("Cannot create " + outDir + ": " + e.getMessage());
       return 1;
     }
-    for (Path file : files) {
+    Map<String, LinkedHashMap<String, WrittenImage>> written = new HashMap<>();
+    for (InputFile input : files) {
+      Path file = input.path();
+      String argument = input.argument();
       String text;
       try {
         text = SourceText.decode(Files.readAllBytes(file));
       } catch (IOException e) {
-        err.println(file + ": error: cannot read the file: " + e.getMessage());
+        err.println(argument + ": error: cannot read the file: " + e.getMessage());
         status = 1;
         continue;
       }
-      Path root = file.toAbsolutePath().normalize().getParent();
+      Path source = file.toAbsolutePath().normalize();
+      Path root = source.getParent();
       String name = file.getFileName().toString();
       UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
       RenderResult result = renderer.render(RenderRequest.of(text).sourceName(name));
       for (RenderedImage image : result.images()) {
         String problem = write(outDir, image.name(), image.bytes());
         if (problem != null) {
-          err.println(file + ": error: cannot write " + image.name() + ": " + problem);
+          err.println(argument + ": error: cannot write " + image.name() + ": " + problem);
           status = 1;
+          continue;
         }
+        String key = image.name().toLowerCase(Locale.ROOT);
+        Map<String, WrittenImage> spellings = written.computeIfAbsent(key, ignored -> new LinkedHashMap<>());
+        WrittenImage earlier = previousWrite(spellings, image.name(), source);
+        if (earlier != null) {
+          Issue warning = Issue.warning(argument, 0, replacementWarning(image.name(), earlier));
+          err.println(format(argument, name, warning));
+        }
+        // Keep the latest write for each exact spelling, in write order.
+        spellings.remove(image.name());
+        spellings.put(image.name(), new WrittenImage(image.name(), argument, source));
       }
       for (Issue issue : result.issues()) {
-        err.println(format(file, name, issue));
+        err.println(format(argument, name, issue));
         if (issue.isError()) {
           status = 1;
         }
@@ -155,8 +180,29 @@ public final class Main {
     return status;
   }
 
-  private static String format(Path file, String name, Issue i) {
-    String where = i.file().isEmpty() || i.file().equals(name) ? file.toString() : i.file();
+  private static WrittenImage previousWrite(Map<String, WrittenImage> spellings, String name, Path source) {
+    WrittenImage exact = spellings.get(name);
+    if (exact != null && !exact.source().equals(source)) {
+      return exact;
+    }
+    for (WrittenImage earlier : spellings.values()) {
+      if (!earlier.source().equals(source)) {
+        return earlier;
+      }
+    }
+    return null;
+  }
+
+  private static String replacementWarning(String name, WrittenImage earlier) {
+    if (name.equals(earlier.name())) {
+      return name + " replaces the image of the same name from " + earlier.argument();
+    }
+    return name + " and " + earlier.name() + " from " + earlier.argument()
+        + " differ only in case; on a case-insensitive file system the later replaces the earlier";
+  }
+
+  private static String format(String argument, String name, Issue i) {
+    String where = i.file().isEmpty() || i.file().equals(name) ? argument : i.file();
     return where + (i.line() > 0 ? ":" + i.line() : "") + ": "
         + (i.isError() ? "error" : "warning") + ": " + i.message();
   }

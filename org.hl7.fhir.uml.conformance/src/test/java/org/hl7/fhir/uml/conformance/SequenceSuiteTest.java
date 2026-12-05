@@ -32,8 +32,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.sequence.SequenceRenderer;
 import org.hl7.fhir.uml.text.FontEvidence;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Renders the sequence suites with the real renderer and runs the comparator over them. The publisher suite must stay
@@ -63,6 +66,53 @@ class SequenceSuiteTest {
     List<String> problems = SequenceSuite.snapshots(suiteRoot, oursRoot, approve);
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+  }
+
+  @Test
+  void skippedSequenceBlocksEachCountAsOneImage(@TempDir Path dir) throws IOException {
+    Path source = Files.writeString(dir.resolve("case.puml"), """
+        @startuml
+        A -> B
+        newpage
+        B -> A
+        @enduml
+        @startuml
+        class Entity
+        @enduml
+        @startuml
+        !include missing.puml
+        @enduml
+        @startuml
+        A -> B : renderer throws
+        @enduml
+        @startuml
+        A -> B
+        nonsense ->->
+        @enduml
+        @startuml
+        A -> B : last
+        @enduml
+        """);
+    Path out = dir.resolve("out");
+    var measurer = new JdkTextMeasurer();
+    int count = SequenceSuite.renderSource(source, "case.puml", dir, out, (pre, limits) -> {
+      if (pre.lines().stream().anyMatch(line -> line.text().equals("A -> B : renderer throws"))) {
+        throw new IllegalStateException("test render failure");
+      }
+      return SequenceRenderer.render(pre, limits, measurer);
+    });
+
+    assertEquals(3, count);
+    try (var files = Files.list(out)) {
+      assertEquals(List.of("case.svg", "case_001.svg", "case_006.svg", "result.json"),
+          files.map(path -> path.getFileName().toString()).sorted().toList());
+    }
+    var result = Json.parseObject(Files.readString(out.resolve("result.json")));
+    assertEquals("error", result.get("status"));
+    String notes = result.get("notes").toString();
+    for (String expected : List.of("not a sequence diagram", "missing.puml", "test render failure", "Syntax Error?")) {
+      assertTrue(notes.contains(expected), notes);
+    }
   }
 
   @Test

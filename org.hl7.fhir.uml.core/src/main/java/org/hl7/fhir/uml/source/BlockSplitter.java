@@ -125,11 +125,11 @@ public final class BlockSplitter {
       return null;
     }
     String kind = t.substring(6, i).toLowerCase(Locale.ROOT);
-    String rest = t.substring(i).trim();
-    if (rest.startsWith("(")) {
-      int close = rest.indexOf(')');
-      rest = close < 0 ? "" : rest.substring(close + 1).trim();
+    // Anything attached to the keyword is part of the start token.
+    while (i < t.length() && t.charAt(i) != ' ' && t.charAt(i) != '\t') {
+      i++;
     }
+    String rest = t.substring(i).trim();
     if (rest.length() >= 2 && rest.startsWith("\"") && rest.endsWith("\"")) {
       rest = rest.substring(1, rest.length() - 1).trim();
     }
