@@ -1,0 +1,34 @@
+@startuml note-in-frame
+box Bx
+participant "A member name" as A
+end box
+participant B
+participant "Last lane" as C
+loop x
+note over B
+mmmmm
+end note
+end
+@enduml
+
+@startuml message-in-frame
+box Bx
+participant "A member name" as A
+end box
+participant B
+participant "Last lane" as C
+loop x
+B -> C: y
+end
+@enduml
+
+@startuml no-box
+participant "A member name" as A
+participant B
+participant "Last lane" as C
+loop x
+note over B
+mmmmm
+end note
+end
+@enduml

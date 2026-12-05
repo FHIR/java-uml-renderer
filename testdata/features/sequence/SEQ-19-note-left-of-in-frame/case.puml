@@ -1,0 +1,74 @@
+@startuml unframed
+participant A
+participant B
+participant C
+participant D
+B -> D: x
+note left of C
+a note left of the third lane, rather wide
+end note
+@enduml
+
+@startuml framed
+participant A
+participant B
+participant C
+participant D
+loop L
+B -> D: x
+note left of C
+a note left of the third lane, rather wide
+end note
+end
+@enduml
+
+@startuml framed-size
+participant A
+participant B
+participant C
+participant D
+loop L
+B -> D: x
+note left of C
+<size 16>a note left of the third lane
+end note
+end
+@enduml
+
+@startuml framed-nested-after
+participant A
+participant B
+participant C
+participant D
+loop L
+B -> D: x
+note left of C
+a note left of the third lane, rather wide
+end note
+loop M
+B -> D: y
+end
+end
+@enduml
+
+@startuml note-only
+participant A
+participant B
+participant C
+participant D
+note left of C
+a note left of the third lane, rather wide
+end note
+@enduml
+
+@startuml framed-note-only
+participant A
+participant B
+participant C
+participant D
+loop L
+note left of C
+a note left of the third lane, rather wide
+end note
+end
+@enduml

@@ -1,0 +1,135 @@
+@startuml default-center
+skinparam DefaultTextAlignment center
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml note-center
+skinparam NoteTextAlignment center
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml default-right
+skinparam DefaultTextAlignment right
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml center-font-20
+skinparam DefaultTextAlignment center
+skinparam defaultFontSize 20
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml style-center
+<style>
+note {
+HorizontalAlignment center
+}
+</style>
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml plain
+participant A
+participant B
+note over A
+First line of the note
+short
+end note
+A -> B: m
+note left of B
+Another note line here
+end note
+@enduml
+
+@startuml label-right
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+A -> C: a label in the middle of two lanes
+@enduml
+
+@startuml label-left
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+C --> A: a label in the middle
+@enduml
+
+@startuml label-two-lines
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+A -> C: first line\na second line that is wider
+@enduml
+
+@startuml label-two-lines-left
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+C --> A: first line\na second line that is wider
+@enduml
+
+@startuml label-self
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+A -> A: self label here
+@enduml
+
+@startuml label-cross
+skinparam DefaultTextAlignment center
+participant A
+participant B
+participant "C with a long name" as C
+A ->x C: a label in the middle of two lanes
+@enduml

@@ -1,0 +1,214 @@
+@startuml one-lane
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml two-members
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, F: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml three-members
+box Bx
+participant E
+participant F
+participant Q
+end box
+participant G
+note over E, Q: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml member-and-outside
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, G: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml member-and-two-outside
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, H: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml single-member-outside
+box Bx
+participant E
+end box
+participant G
+note over E, G: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml single-member-two-outside
+box Bx
+participant E
+end box
+participant G
+participant H
+note over E, H: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml second-member
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over F: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml lane-before-two-members
+participant P
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, F: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml lane-before-member-outside
+participant P
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, G: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml heads-driven
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+note over E, F: short
+@enduml
+
+@startuml natural-anchor
+participant P
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+E -> E: a long self message label that widens the gap
+note over E, F: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml natural-anchor-left-edge
+box Bx
+participant E
+participant F
+end box
+participant G
+participant H
+E -> E: a long self message label that widens the gap
+note over E, F: a note text that is wider than the lanes it spans
+@enduml
+
+@startuml reversed-10
+box Bx
+participant "A member name" as A
+end box
+participant M
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-20
+box Bx
+participant "A member name" as A
+end box
+participant M
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-40
+box Bx
+participant "A member name" as A
+end box
+participant M
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-no-middle
+box Bx
+participant "A member name" as A
+end box
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-two-middle
+box Bx
+participant "A member name" as A
+end box
+participant M
+participant N
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-lane-before
+participant P
+box Bx
+participant "A member name" as A
+end box
+participant M
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmm
+end note
+@enduml
+
+@startuml reversed-no-box
+participant "A member name" as A
+participant M
+participant "Last lane" as Z
+A -> Z: x
+note over Z, A
+mmmmmmmmmmmmmmmmmmmm
+end note
+@enduml

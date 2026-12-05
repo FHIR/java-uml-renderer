@@ -1,0 +1,91 @@
+@startuml right-after-last-frame
+participant A
+participant B
+loop x
+A -> B: m
+end
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml left-after-last-frame
+participant A
+participant B
+loop x
+A -> B: m
+end
+note left: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml right-no-footbox
+hide footbox
+participant A
+participant B
+loop x
+A -> B: m
+end
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml right-of-message
+participant A
+participant B
+A -> B: m
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml right-inside-frame
+participant A
+participant B
+loop x
+A -> B: m
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+end
+@enduml
+
+@startuml right-bound-inner-frame
+participant A
+participant B
+loop o
+loop x
+A -> B: m
+end
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+end
+@enduml
+
+@startuml right-then-message
+participant A
+participant B
+loop x
+A -> B: m
+end
+note right: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+A -> B: n
+@enduml
+
+@startuml over-after-frame
+participant A
+participant B
+loop x
+A -> B: m
+end
+note over A: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml right-of-after-frame
+participant A
+participant B
+loop x
+A -> B: m
+end
+note right of B: line 1\nline 2\nline 3\nline 4\nline 5\nline 6
+@enduml
+
+@startuml short-after-frame
+participant A
+participant B
+loop x
+A -> B: m
+end
+note right: short
+@enduml

@@ -1,0 +1,53 @@
+@startuml self-in-frame
+participant "First\nlane" as P
+participant "Middle\nlane" as Q
+participant "Third\nlane" as R
+group Outer
+Q -> Q: a self message \nwith two lines
+end
+@enduml
+
+@startuml self-then-delay-frame
+participant "First\nlane" as P
+participant "Middle\nlane" as Q
+participant "Third\nlane" as R
+group Outer
+Q -> Q: a self message \nwith two lines
+group Inner
+...
+end
+end
+@enduml
+
+@startuml self-then-empty-frame
+participant "First\nlane" as P
+participant "Middle\nlane" as Q
+participant "Third\nlane" as R
+group Outer
+Q -> Q: a self message \nwith two lines
+group Inner
+end
+end
+@enduml
+
+@startuml self-then-message-frame
+participant "First\nlane" as P
+participant "Middle\nlane" as Q
+participant "Third\nlane" as R
+group Outer
+Q -> Q: a self message \nwith two lines
+group Inner
+P -> Q: x
+end
+end
+@enduml
+
+@startuml self-and-delay
+participant "First\nlane" as P
+participant "Middle\nlane" as Q
+participant "Third\nlane" as R
+group Outer
+Q -> Q: a self message \nwith two lines
+...
+end
+@enduml

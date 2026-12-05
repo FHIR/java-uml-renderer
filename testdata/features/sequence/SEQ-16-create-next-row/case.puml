@@ -1,0 +1,37 @@
+@startuml two-line-head
+participant A
+participant "Created\nlane" as B
+A -> B ** : start
+A -> B: next
+@enduml
+
+@startuml create-keyword
+participant A
+participant "Created\nlane" as B
+create B
+A -> B : start
+A -> B: next
+@enduml
+
+@startuml one-line-head
+participant A
+participant B
+A -> B ** : start
+A -> B: next
+@enduml
+
+@startuml three-line-head
+participant A
+participant "Created\nlane\nthird" as B
+A -> B ** : start
+A -> B: next
+@enduml
+
+@startuml then-activate
+participant A
+participant "Created\nlane" as B
+A -> B ** : start
+activate A
+activate B
+A -> B: next
+@enduml

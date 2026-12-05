@@ -1,0 +1,35 @@
+@startuml inner-first
+participant A
+participant B
+participant C
+participant D
+C -> A: a fairly wide label spanning
+B -> D: a label that is very much wider than the other label for sure
+@enduml
+
+@startuml outer-first
+participant A
+participant B
+participant C
+participant D
+B -> D: a label that is very much wider than the other label for sure
+C -> A: a fairly wide label spanning
+@enduml
+
+@startuml right-inner-first
+participant A
+participant B
+participant C
+participant D
+A -> C: a fairly wide label spanning
+B -> D: a label that is very much wider than the other label for sure
+@enduml
+
+@startuml right-outer-first
+participant A
+participant B
+participant C
+participant D
+B -> D: a label that is very much wider than the other label for sure
+A -> C: a fairly wide label spanning
+@enduml

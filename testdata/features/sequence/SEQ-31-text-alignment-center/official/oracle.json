@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "bf7e422a0a91526695c2042d22e9c50ac4277c4d6ed473aa1f43df6c4eea30e1",
+  "expanded_sha256": "f148bb162d68a6d22db71c18c73ed8ab4c8c4d4f8048b5876ad2cc719d4a040c",
+  "status": "ok",
+  "images": [
+    {
+      "name": "center-font-20.svg",
+      "bytes": 3710,
+      "sha256": "2157a0383ad7405a1d77cb8055521b505927c885d032162aa0db869393608f10"
+    },
+    {
+      "name": "default-center.svg",
+      "bytes": 3680,
+      "sha256": "eaf3a12c57e079922b2f23d0409853336d670f09dad0342f4835a06e9ce5fbc9"
+    },
+    {
+      "name": "default-right.svg",
+      "bytes": 3687,
+      "sha256": "b619ed2f0014ca1bd7b3cf8fdf4463ee92ab0f31dd0436b84017e6f2f77bab69"
+    },
+    {
+      "name": "label-cross.svg",
+      "bytes": 3989,
+      "sha256": "d5f89cc0a4196f2bc99ede3e6e0366e01e43735220413f594f15c77402f3e8c7"
+    },
+    {
+      "name": "label-left.svg",
+      "bytes": 3966,
+      "sha256": "a5fe4d11100bbf4578502b397c65d7de018d37af016baf774a442fef16064730"
+    },
+    {
+      "name": "label-right.svg",
+      "bytes": 3963,
+      "sha256": "f02e3a85606361eb90be8fa7ae1946b00a66ceb6aa76bff736d85e5b751f0cc4"
+    },
+    {
+      "name": "label-self.svg",
+      "bytes": 4140,
+      "sha256": "7f240b551bfbce07e4709ed2a827aee4946ea65c722e202c355f877388ad9468"
+    },
+    {
+      "name": "label-two-lines-left.svg",
+      "bytes": 4072,
+      "sha256": "e2340878a17c7d3d7ac2eaaffdaebb643ea5405764ff79969eecdc5e21486c15"
+    },
+    {
+      "name": "label-two-lines.svg",
+      "bytes": 4055,
+      "sha256": "eefbc669dbcf6f9abea39e2ea900fc3591ede03e4f300c7590a55a34bbcf399e"
+    },
+    {
+      "name": "note-center.svg",
+      "bytes": 3687,
+      "sha256": "ef37334840bde90cabd3e40d61e06ab5bb2a20dd5748f4f73e36ffdc94a58def"
+    },
+    {
+      "name": "plain.svg",
+      "bytes": 3686,
+      "sha256": "796f3f6ad8e743fc6468d22ff2bcf3dd0e88b15c2f4808276914766bda9d2053"
+    },
+    {
+      "name": "style-center.svg",
+      "bytes": 3687,
+      "sha256": "ab8f1447de484fdf121614b1f63b675e8037b273bcd68069753b4d4c039c0180"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.87
+}

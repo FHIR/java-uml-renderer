@@ -1,0 +1,70 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "8224d47cdf707c29d6a01dc4d9cbb5a2578da1c7cb02d963d0a2eb10155684a5",
+  "expanded_sha256": "cd0b3a3472a2db840e9842e9d5cfc05484875e260a387ad0c777928b2442626f",
+  "status": "ok",
+  "images": [
+    {
+      "name": "left-after-last-frame.svg",
+      "bytes": 4155,
+      "sha256": "1d1b1d556347f0be5db0b25e2114a90d763217382a2bc7b4c2a0c67ed6309a4d"
+    },
+    {
+      "name": "over-after-frame.svg",
+      "bytes": 4157,
+      "sha256": "9459ccccf114788a0ec041510e467ff91cc32b7fe22fbf81c5a9d4050f294845"
+    },
+    {
+      "name": "right-after-last-frame.svg",
+      "bytes": 4181,
+      "sha256": "70334938b0e6459d0fccfcc50f94c3a0d2aaacd800d435fae6c99e7d845bffc6"
+    },
+    {
+      "name": "right-bound-inner-frame.svg",
+      "bytes": 4756,
+      "sha256": "37cb5da4e1d4c2b98765e32738bec05ef1b9ee6fb5e94e3b5d5820ececccf10a"
+    },
+    {
+      "name": "right-inside-frame.svg",
+      "bytes": 4190,
+      "sha256": "2cb25fe54fea66be488fa1b3bad85c3f4e5ae8ac598fd9f12aa0d39277cb3c1e"
+    },
+    {
+      "name": "right-no-footbox.svg",
+      "bytes": 3534,
+      "sha256": "3a9da78012c9daabedaf94bd0945bbc517a478511ce11d5670e87e2d90922e8b"
+    },
+    {
+      "name": "right-of-after-frame.svg",
+      "bytes": 4195,
+      "sha256": "5731127f67bf84dd2de576f09ffd1cf4228a8c290851a6d4060d6b5f0ffccdcf"
+    },
+    {
+      "name": "right-of-message.svg",
+      "bytes": 3626,
+      "sha256": "7e100bd75d0788c12f4edf29b361230ee74afa3345a5ea9020a9d1c4e1a93b78"
+    },
+    {
+      "name": "right-then-message.svg",
+      "bytes": 4609,
+      "sha256": "b6171071b5d9b0dc15eecb6eb90056fc9ae8a77ae02f157a1eb0af5f7c2307ae"
+    },
+    {
+      "name": "short-after-frame.svg",
+      "bytes": 3748,
+      "sha256": "9572692084b24776d904fe81836a3337351340b36d20f31c6cffd5ec90311e84"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.87
+}

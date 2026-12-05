@@ -1,0 +1,34 @@
+@startuml parallel
+participant S
+participant E
+participant I
+participant F
+?-> E : ""first""
+& ?-> I : ""second""
+& ?-> F : ""third-label""
+@enduml
+
+@startuml sequential
+participant S
+participant E
+participant I
+participant F
+?-> E : ""first""
+?-> I : ""second""
+?-> F : ""third-label""
+@enduml
+
+@startuml single
+participant S
+participant E
+participant F
+?-> F : an incoming label
+@enduml
+
+@startuml parallel-two
+participant S
+participant E
+participant F
+?-> E : first
+& ?-> F : next
+@enduml

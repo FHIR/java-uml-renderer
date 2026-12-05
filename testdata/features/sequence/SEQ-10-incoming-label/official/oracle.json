@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9c0838b47a120de5377a5d6520f3e443d3c65abff0c3bad1f490b66dc228314a",
+  "expanded_sha256": "ff970beb8e3c1dfa2bbdc921fe6c0fad915e09bdca6162be9a02f503e9734b14",
+  "status": "ok",
+  "images": [
+    {
+      "name": "parallel-two.svg",
+      "bytes": 4283,
+      "sha256": "2122cbebb3a078b82e0f5c17b82f6e3dfccab7bdcf85640a8dcc5e1b6c389c08"
+    },
+    {
+      "name": "parallel.svg",
+      "bytes": 5816,
+      "sha256": "28de952312d0d49a7b30c2b92d372ef6d4ef0d17dbc0cd05e081d6fcf52fbb38"
+    },
+    {
+      "name": "sequential.svg",
+      "bytes": 5836,
+      "sha256": "a3d645b2378dc96bf89e622585722d3c302c03802ef53487d74cea64dc4e1d7c"
+    },
+    {
+      "name": "single.svg",
+      "bytes": 3843,
+      "sha256": "7740fbc1d6e8a1ab1a484ce220696387237afb360935f955c3fbc3a8d206a8e3"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.85
+}

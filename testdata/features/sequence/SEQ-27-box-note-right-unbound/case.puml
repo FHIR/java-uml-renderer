@@ -1,0 +1,62 @@
+@startuml box-note-right
+box X
+participant A
+participant B
+end box
+participant C
+A -> B: m
+note right
+  a note to the right of the message
+end note
+C -> A: x
+@enduml
+
+@startuml box-note-right-of
+box X
+participant A
+participant B
+end box
+participant C
+A -> B: m
+note right of B
+  a note to the right of the message
+end note
+C -> A: x
+@enduml
+
+@startuml no-box-note-right
+participant A
+participant B
+participant C
+A -> B: m
+note right
+  a note to the right of the message
+end note
+C -> A: x
+@enduml
+
+@startuml no-box-note-right-of
+participant A
+participant B
+participant C
+A -> B: m
+note right of B
+  a note to the right of the message
+end note
+C -> A: x
+@enduml
+
+@startuml box-note-right-destroy
+box X
+participant A
+participant B
+end box
+participant C
+participant D
+A -> B: m
+note right
+  a note to the right of the message
+end note
+destroy C
+C -> A: x
+@enduml

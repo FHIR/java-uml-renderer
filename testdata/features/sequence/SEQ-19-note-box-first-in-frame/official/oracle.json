@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "3e81d8ba140841095cb094617c4d9e9c935e01068e1c57fcf1859a8b703ba111",
+  "expanded_sha256": "d67004ff232f12cc2249db56b7352f4d45d98e5f348cd94d4357e8a259bac0b6",
+  "status": "ok",
+  "images": [
+    {
+      "name": "frame-no-box.svg",
+      "bytes": 6866,
+      "sha256": "f703179e1cd6af13743760378630e3d733ccafd566fce0eaf5cb227428751cbd"
+    },
+    {
+      "name": "frame-with-message.svg",
+      "bytes": 6977,
+      "sha256": "ca776d016f3ea570c35cdc86b8cd56dce03dd954b06f59196212203c8eb4ce66"
+    },
+    {
+      "name": "one-frame.svg",
+      "bytes": 6978,
+      "sha256": "2b4716921c2f0f32139840ef8e77e734f112846cbe2c57f3bd4dbe9d4e859a93"
+    },
+    {
+      "name": "two-frames.svg",
+      "bytes": 7576,
+      "sha256": "710986509653cb919e76bf2346c97f5a465b7a56e39e8d67e531855f2721516a"
+    },
+    {
+      "name": "unframed.svg",
+      "bytes": 6366,
+      "sha256": "cadf97ab4ccc813a05cd77ac10992d4e7368edd8ab2d3f6c19e042bf85e4b280"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.86
+}

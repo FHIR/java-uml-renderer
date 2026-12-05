@@ -1,0 +1,51 @@
+@startuml actor-widened
+participant X
+actor "Ab" as A
+participant "B long participant title" as B
+X -> A: a very long label that pushes the lane to the right
+group G
+A -> B: a long label between the two lanes for spacing
+note over A, B
+  a short note
+end note
+end
+@enduml
+
+@startuml actor-two-line-widened
+participant X
+actor "Ab\n(a second, longer line)" as A
+participant "B long participant title" as B
+X -> A: a very long label that pushes the lane to the right
+group G
+A -> B: a long label between the two lanes for spacing and more more more
+note over A, B
+  a short note
+end note
+end
+@enduml
+
+@startuml participant-widened
+participant X
+participant "Ab" as A
+participant "B long participant title" as B
+X -> A: a very long label that pushes the lane to the right
+group G
+A -> B: a long label between the two lanes for spacing
+note over A, B
+  a short note
+end note
+end
+@enduml
+
+@startuml natural
+participant X
+actor "Ab\n(a second, longer line)" as A
+participant "B long participant title" as B
+X -> A: a very long label that pushes the lane to the right
+group G
+A -> B: m
+note over A, B
+  a short note
+end note
+end
+@enduml

@@ -1,0 +1,40 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "e5e6de584bdb4db1f9c1f0fd9cf1a05d522d692c9ddb8d972ecbf8acc8757534",
+  "expanded_sha256": "cca7b336fa72b5f471ce053b75a714a91fe95f532d7259a6bb0a10ceb588acbd",
+  "status": "ok",
+  "images": [
+    {
+      "name": "over-plain.svg",
+      "bytes": 3194,
+      "sha256": "01e872e03316c834f61a0c345855ce4e5b251bc0869fe8d8007bbe9069edec71"
+    },
+    {
+      "name": "over-shadow.svg",
+      "bytes": 3593,
+      "sha256": "ffabaf8199b17706f5a8e08195a9dbbc2f32f6b1356594e01fb8c31719ad3ed4"
+    },
+    {
+      "name": "right-shadow.svg",
+      "bytes": 4098,
+      "sha256": "279c5c6b1c8901c9b6b3ad93a55ec6ca6fe0cc8a612bfca60f1f35e465d2c339"
+    },
+    {
+      "name": "three-shadow.svg",
+      "bytes": 4792,
+      "sha256": "d475a8774336c274477a41c1ebfb6277a11d9b8db452eb835e914a16537d1e93"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.84
+}

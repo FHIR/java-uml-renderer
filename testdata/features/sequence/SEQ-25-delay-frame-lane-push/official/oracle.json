@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "9ec9a36430c97d4e37b76c646ecc25b81f3c60f086723d82013958f876ebb6ec",
+  "expanded_sha256": "46efb82b64acc131bd706cc81e39fdd2db01b9a2f7f580631f5c2012ea126917",
+  "status": "ok",
+  "images": [
+    {
+      "name": "self-and-delay.svg",
+      "bytes": 6369,
+      "sha256": "29783f2b314496b2553eab0e450afe20007642a95e619617f491510dc9d5e630"
+    },
+    {
+      "name": "self-in-frame.svg",
+      "bytes": 5316,
+      "sha256": "f30edc646b5c813582b551352f9abc1a92a20298d3bc649796bcd72a9ef74d77"
+    },
+    {
+      "name": "self-then-delay-frame.svg",
+      "bytes": 6863,
+      "sha256": "f4e16ac261d355727157fe738aba64ade3ec6b8b33224f4ffb1192b19fc48725"
+    },
+    {
+      "name": "self-then-empty-frame.svg",
+      "bytes": 5773,
+      "sha256": "b4677218749fba049e61a8bf5080c85b3e559b8e76835a63d82c12bb9e91ac27"
+    },
+    {
+      "name": "self-then-message-frame.svg",
+      "bytes": 6207,
+      "sha256": "30427af88dd818b6c1a82a3bfb1ac67d21452e70c37c33b262fb7ee57968a765"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.87
+}

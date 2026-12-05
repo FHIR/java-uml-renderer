@@ -1,0 +1,48 @@
+@startuml box-note-right
+participant A
+box X
+participant B
+end box
+note right of B
+a right note beside the last lane
+end note
+B -> A: m
+@enduml
+
+@startuml box-only
+participant A
+box X
+participant B
+end box
+B -> A: m
+@enduml
+
+@startuml box-note-right-no-footbox
+hide footbox
+participant A
+box X
+participant B
+end box
+note right of B
+a right note beside the last lane
+end note
+B -> A: m
+@enduml
+
+@startuml no-box-note-right
+participant A
+participant B
+note right of B
+a right note beside the last lane
+end note
+B -> A: m
+@enduml
+
+@startuml box-only-no-footbox
+hide footbox
+participant A
+box X
+participant B
+end box
+B -> A: m
+@enduml

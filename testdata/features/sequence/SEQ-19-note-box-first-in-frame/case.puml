@@ -1,0 +1,64 @@
+@startuml unframed
+participant "First\n lane" as P
+box #lightCyan
+participant "Box\n member" as Q
+participant "Second\n member" as R
+endbox
+participant "After\n box" as S
+note over Q: a note over the first box member \nwith a second line
+Q -> R: x
+@enduml
+
+@startuml one-frame
+participant "First\n lane" as P
+box #lightCyan
+participant "Box\n member" as Q
+participant "Second\n member" as R
+endbox
+participant "After\n box" as S
+loop L
+note over Q: a note over the first box member \nwith a second line
+end
+Q -> R: x
+@enduml
+
+@startuml two-frames
+participant "First\n lane" as P
+box #lightCyan
+participant "Box\n member" as Q
+participant "Second\n member" as R
+endbox
+participant "After\n box" as S
+loop L
+loop M
+note over Q: a note over the first box member \nwith a second line
+end
+end
+Q -> R: x
+@enduml
+
+@startuml frame-with-message
+participant "First\n lane" as P
+box #lightCyan
+participant "Box\n member" as Q
+participant "Second\n member" as R
+endbox
+participant "After\n box" as S
+loop L
+note over Q: a note over the first box member \nwith a second line
+Q -> R: x
+end
+@enduml
+
+@startuml frame-no-box
+participant "First\n lane" as P
+
+participant "Box\n member" as Q
+participant "Second\n member" as R
+
+participant "After\n box" as S
+loop L
+note over Q: a note over the first box member \nwith a second line
+end
+Q -> R: x
+@enduml

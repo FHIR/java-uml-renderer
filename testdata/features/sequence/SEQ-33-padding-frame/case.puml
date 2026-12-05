@@ -1,0 +1,144 @@
+@startuml note-in-frame-0
+participant A
+participant B
+group G
+note over A
+A text driven note line
+end note
+A -> B: m
+end
+@enduml
+
+@startuml note-in-frame-2
+skinparam Padding 2
+participant A
+participant B
+group G
+note over A
+A text driven note line
+end note
+A -> B: m
+end
+@enduml
+
+@startuml note-in-frame-5
+skinparam Padding 5
+participant A
+participant B
+group G
+note over A
+A text driven note line
+end note
+A -> B: m
+end
+@enduml
+
+@startuml comment-header-0
+skinparam Padding 0
+participant A
+participant B
+A -> B: a
+group Title [a bracket comment]
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml plain-header-0
+skinparam Padding 0
+participant A
+participant B
+A -> B: a
+group Title
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml comment-header-1
+skinparam Padding 1
+participant A
+participant B
+A -> B: a
+group Title [a bracket comment]
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml plain-header-1
+skinparam Padding 1
+participant A
+participant B
+A -> B: a
+group Title
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml comment-header-2
+skinparam Padding 2
+participant A
+participant B
+A -> B: a
+group Title [a bracket comment]
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml plain-header-2
+skinparam Padding 2
+participant A
+participant B
+A -> B: a
+group Title
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml comment-header-4
+skinparam Padding 4
+participant A
+participant B
+A -> B: a
+group Title [a bracket comment]
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml plain-header-4
+skinparam Padding 4
+participant A
+participant B
+A -> B: a
+group Title
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml comment-header-6
+skinparam Padding 6
+participant A
+participant B
+A -> B: a
+group Title [a bracket comment]
+A -> B: m
+end
+A -> B: z
+@enduml
+
+@startuml plain-header-6
+skinparam Padding 6
+participant A
+participant B
+A -> B: a
+group Title
+A -> B: m
+end
+A -> B: z
+@enduml

@@ -1,0 +1,186 @@
+@startuml right-depth-1
+participant A
+participant B
+participant C
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+A -> C: after
+@enduml
+
+@startuml right-depth-2
+participant A
+participant B
+participant C
+group O
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+A -> C: after
+@enduml
+
+@startuml right-depth-2-row-after
+participant A
+participant B
+participant C
+group O
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+A -> B: z
+end
+A -> C: after
+@enduml
+
+@startuml right-depth-3
+participant A
+participant B
+participant C
+group O
+group M
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+end
+A -> C: after
+@enduml
+
+@startuml right-middle-of-3
+participant A
+participant B
+participant C
+group O
+group M
+group I
+A -> B: m
+end
+end
+note right
+bound note text
+end note
+end
+A -> C: after
+@enduml
+
+@startuml right-depth-4
+participant A
+participant B
+participant C
+group O
+group M
+group N
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+end
+end
+A -> C: after
+@enduml
+
+@startuml right-label-widened
+participant A
+participant B
+participant C
+group O
+A -> B: first
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+A -> C: after
+@enduml
+
+@startuml right-long-head
+participant A
+participant B
+participant "C long head name" as C
+group O
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+A -> C: after
+@enduml
+
+@startuml right-no-lane-after
+participant A
+participant B
+group O
+group I
+A -> B: m
+end
+note right
+bound note text
+end note
+end
+
+@enduml
+
+@startuml left-depth-1
+participant A
+participant B
+participant C
+group I
+B -> C: m
+end
+note left
+bound note text
+end note
+A -> C: after
+@enduml
+
+@startuml left-depth-2
+participant A
+participant B
+participant C
+group O
+group I
+B -> C: m
+end
+note left
+bound note text
+end note
+end
+A -> C: after
+@enduml
+
+@startuml left-depth-3
+participant A
+participant B
+participant C
+group O
+group M
+group I
+B -> C: m
+end
+note left
+bound note text
+end note
+end
+end
+A -> C: after
+@enduml

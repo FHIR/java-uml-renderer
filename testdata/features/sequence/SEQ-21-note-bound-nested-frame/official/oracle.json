@@ -1,0 +1,80 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "233e25d7b5831bb39a1fd15b655b7774804115242501163420140f48ca76b54f",
+  "expanded_sha256": "e0c9e9695db8fea46cadfa087b8f4b42cb5ce9268845034dd436e74349d5832e",
+  "status": "ok",
+  "images": [
+    {
+      "name": "left-depth-1.svg",
+      "bytes": 5125,
+      "sha256": "c85c52e9dd8f845abe3ab10affd37fc5f29b0faa4d9c8916b2bd0d9c8f75874b"
+    },
+    {
+      "name": "left-depth-2.svg",
+      "bytes": 5558,
+      "sha256": "9f0067bbdaf20db9f0305040f75ba552bfc02f6034b835bde75a37cf773b3678"
+    },
+    {
+      "name": "left-depth-3.svg",
+      "bytes": 6010,
+      "sha256": "020ad2be4ecec25584fb1b5fcb1d44af714d007d6f42ff2295f07a8ffcd309c6"
+    },
+    {
+      "name": "right-depth-1.svg",
+      "bytes": 5057,
+      "sha256": "3dabc8119601db6d50369f1b453facb6f7f579211caae34e1d063dbe128fb433"
+    },
+    {
+      "name": "right-depth-2-row-after.svg",
+      "bytes": 5941,
+      "sha256": "94ebac298f28013984ca648f8d6ecd0cc0bcb7e972313b5491dc29bae6ede41b"
+    },
+    {
+      "name": "right-depth-2.svg",
+      "bytes": 5508,
+      "sha256": "d8c0c5975b74b60a98fe1a2e8abeb0ab8626665d369f33a71242fe0bcc8aa0f9"
+    },
+    {
+      "name": "right-depth-3.svg",
+      "bytes": 5965,
+      "sha256": "a32932b9826fc5b6690946beec484a9871f368862f59f599e0b38fa839a20ae3"
+    },
+    {
+      "name": "right-depth-4.svg",
+      "bytes": 6406,
+      "sha256": "174a8e9b6a86cb79edb836c93af7de89fdbeac605fd2dad107af50d6cf72ea11"
+    },
+    {
+      "name": "right-label-widened.svg",
+      "bytes": 5987,
+      "sha256": "1bd3c0d2ea0c0695ae81e2a103cb1e96b2d1b88590fd663f7ed8c263d19a9c74"
+    },
+    {
+      "name": "right-long-head.svg",
+      "bytes": 5608,
+      "sha256": "77b1386c11a1e8bfdfc80dd195bebd4177c78ebe03842bd057bbedd49a46499f"
+    },
+    {
+      "name": "right-middle-of-3.svg",
+      "bytes": 5957,
+      "sha256": "57f98c31848f70e2b59acf3a83adfe81af2637b01c1e08345773cfd2d56cc5e1"
+    },
+    {
+      "name": "right-no-lane-after.svg",
+      "bytes": 4064,
+      "sha256": "699a1867d20c6b7c256522181cb7bf65739ac40aef5437c255076e6d16fd71f6"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.91
+}

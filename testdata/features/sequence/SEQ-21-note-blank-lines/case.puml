@@ -1,0 +1,79 @@
+@startuml tab-indent-blank-tabs
+participant A
+A -> A: x
+note left
+			first line
+			
+			third line
+end note
+@enduml
+
+@startuml space-indent-blank-spaces
+participant A
+A -> A: x
+note left
+      first line
+      
+      third line
+end note
+@enduml
+
+@startuml blank-shorter-than-indent
+participant A
+A -> A: x
+note left
+			first line
+	
+			third line
+end note
+@enduml
+
+@startuml no-indent-blank-tabs
+participant A
+A -> A: x
+note left
+first line
+			
+third line
+end note
+@enduml
+
+@startuml blank-tabs-longer
+participant A
+A -> A: x
+note left
+	first line
+			
+	third line
+end note
+@enduml
+
+@startuml blank-spaces-longer
+participant A
+A -> A: x
+note left
+  first line
+      
+  third line
+end note
+@enduml
+
+@startuml no-indent-blank-spaces
+participant A
+A -> A: x
+note left
+first line
+      
+third line
+end note
+@enduml
+
+@startuml empty-line
+participant A
+A -> A: x
+note left
+first line
+
+third line
+end note
+@enduml

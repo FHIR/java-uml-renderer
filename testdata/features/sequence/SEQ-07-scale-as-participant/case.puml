@@ -1,0 +1,35 @@
+@startuml arrow-then-activate
+scale -> Bob
+activate Bob
+@enduml
+
+@startuml dashed-then-activate
+scale --> Bob
+activate Bob
+@enduml
+
+@startuml coloured-then-activate
+scale -[#red]> Bob
+activate Bob
+@enduml
+
+@startuml arrow-alone
+scale -> Bob
+@enduml
+
+@startuml arrow-label
+scale -> Bob : hello
+@enduml
+
+@startuml dashed-alone
+scale --> Bob
+@enduml
+
+@startuml coloured-alone
+scale -[#red]> Bob
+@enduml
+
+@startuml then-message
+scale -> Bob
+Bob -> Alice : x
+@enduml

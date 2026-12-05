@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:264px;height:259px;background:#FFF;" width="264px" height="259px" viewBox="0 0 264 259" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>A</title>
+<rect x="25.5" y="45.488" width="8" height="167.242" fill="#000" fill-opacity="0"/>
+<line x1="29" y1="45.488" x2="29" y2="212.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="B" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>B</title>
+<rect x="65.637" y="45.488" width="8" height="167.242" fill="#000" fill-opacity="0"/>
+<line x1="69.137" y1="45.488" x2="69.137" y2="212.73" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="A" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="15.17" y="10" width="27.659" height="34.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="24.17" y="32.535" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-head" data-qualified-name="B" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="56.11" y="10" width="26.053" height="34.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="65.11" y="32.535" fill="#000" font-size="14">B</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="15.17" y="212.73" width="27.659" height="34.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="24.17" y="235.266" fill="#000" font-size="14">A</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="B" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="56.11" y="212.73" width="26.053" height="34.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="65.11" y="235.266" fill="#000" font-size="14">B</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="4">
+<polygon points="57.137,74.799,67.137,78.799,57.137,82.799,61.137,78.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="29" y1="78.799" x2="63.137" y2="78.799" style="stroke:#181818;stroke-width:1;"/>
+<text x="38" y="72.057" fill="#000" font-size="13">a</text>
+</g>
+<path d="M13,90.799 L96.595,90.799 L96.595,102.109 L86.595,112.109 L13,112.109 L13,90.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="13" y="90.799" width="231.282" height="64.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<text x="30" y="106.369" fill="#000" font-size="13" textLength="30.31" font-weight="700">Title</text>
+<text x="113.595" y="105.429" fill="#000" font-size="11" textLength="116.687" font-weight="700">[a bracket comment]</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="6">
+<polygon points="57.137,143.42,67.137,147.42,57.137,151.42,61.137,147.42" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="29" y1="147.42" x2="63.137" y2="147.42" style="stroke:#181818;stroke-width:1;"/>
+<text x="38" y="140.678" fill="#000" font-size="13">m</text>
+</g>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg3" data-source-line="8">
+<polygon points="57.137,190.73,67.137,194.73,57.137,198.73,61.137,194.73" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="29" y1="194.73" x2="63.137" y2="194.73" style="stroke:#181818;stroke-width:1;"/>
+<text x="38" y="187.988" fill="#000" font-size="13">z</text>
+</g>
+</g>
+</svg>

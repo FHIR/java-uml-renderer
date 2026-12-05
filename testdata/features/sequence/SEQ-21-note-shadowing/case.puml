@@ -1,0 +1,47 @@
+@startuml over-plain
+participant A
+participant B
+note over A
+  a note over the first lane
+end note
+A -> B: m
+@enduml
+
+@startuml over-shadow
+skinparam note {
+  Shadowing true
+}
+participant A
+participant B
+note over A
+  a note over the first lane
+end note
+A -> B: m
+@enduml
+
+@startuml right-shadow
+skinparam note {
+  Shadowing true
+}
+participant A
+participant B
+A -> B: m
+note right of B
+  two lines
+  of note text
+end note
+A -> B: n
+@enduml
+
+@startuml three-shadow
+skinparam note {
+  Shadowing true
+}
+participant A
+participant B
+note over A: one
+A -> B: m
+note over B: two
+B -> A: n
+note over A: three
+@enduml
