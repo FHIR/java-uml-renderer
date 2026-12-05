@@ -35,7 +35,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.apache.batik.Version;
 import org.apache.batik.anim.dom.SAXSVGDocumentFactory;
 import org.apache.batik.bridge.UserAgent;
@@ -51,6 +53,7 @@ import org.hl7.fhir.uml.conformance.svg.SvgModel;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.Text;
 
 /** Tier T3: rasterises two SVGs, scores their similarity and draws the side-by-side picture. */
@@ -69,6 +72,7 @@ public final class Raster {
   private static final int INK_DISTANCE = 60;
   private static final int COLOUR_DISTANCE = 24;
   private static final int SIZE_SLACK_PX = 2;
+  private static final Pattern CSS_FONT_FACE = Pattern.compile("@font-face\\b", Pattern.CASE_INSENSITIVE);
 
   private Raster() {}
 
@@ -213,16 +217,7 @@ public final class Raster {
 
     @Override
     protected void transcode(Document document, String uri, TranscoderOutput output) throws TranscoderException {
-      // Batik can position the visible glyphs differently when a textLength label ends in a
-      // zero-width space. For T3, remove that trailing break opportunity from plain text runs.
-      var labels = document.getElementsByTagNameNS(SVGConstants.SVG_NAMESPACE_URI, "text");
-      for (int i = 0; i < labels.getLength(); i++) {
-        Element label = (Element) labels.item(i);
-        if (label.hasAttribute("textLength") && label.getFirstChild() instanceof Text text
-            && text == label.getLastChild() && text.getData().endsWith("\u200B")) {
-          text.setData(text.getData().replaceFirst("\u200B+$", ""));
-        }
-      }
+      normalizeTextLengthLabels(document);
       super.transcode(document, uri, output);
     }
 
@@ -241,6 +236,93 @@ public final class Raster {
     @Override
     public void writeImage(BufferedImage img, TranscoderOutput output) {
       this.image = img;
+    }
+  }
+
+  // Batik can lay out visible glyphs differently when a textLength label ends in a break
+  // opportunity. An embedded font or alternate glyph can make that character visible.
+  static void normalizeTextLengthLabels(Document document) {
+    String svg = SVGConstants.SVG_NAMESPACE_URI;
+    var labels = document.getElementsByTagNameNS(svg, "text");
+    if (labels.getLength() == 0 || hasGlyphDefinitions(document)) {
+      return;
+    }
+    for (int i = 0; i < labels.getLength(); i++) {
+      Element label = (Element) labels.item(i);
+      if (label.hasAttribute("textLength")) {
+        stripTrailingBreaks(label);
+        flattenPlainLabel(label);
+      }
+    }
+  }
+
+  private static boolean hasGlyphDefinitions(Document document) {
+    String svg = SVGConstants.SVG_NAMESPACE_URI;
+    for (String name : List.of("font", "font-face", "glyph", "missing-glyph", "altGlyph", "altGlyphDef")) {
+      if (document.getElementsByTagNameNS(svg, name).getLength() > 0) {
+        return true;
+      }
+    }
+    var styles = document.getElementsByTagNameNS(svg, "style");
+    for (int i = 0; i < styles.getLength(); i++) {
+      if (CSS_FONT_FACE.matcher(styles.item(i).getTextContent()).find()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Walk the label suffix in rendering order, preserving whitespace and styled runs. */
+  private static boolean stripTrailingBreaks(Element label) {
+    for (Node child = label.getLastChild(); child != null; child = child.getPreviousSibling()) {
+      if (child instanceof Text text) {
+        String data = text.getData();
+        int start = data.length();
+        while (start > 0 && " \t\r\n\u200B".indexOf(data.charAt(start - 1)) >= 0) {
+          start--;
+        }
+        String suffix = data.substring(start);
+        if (suffix.indexOf('\u200B') >= 0) {
+          text.setData(data.substring(0, start) + suffix.replace("\u200B", ""));
+        }
+        if (start > 0) {
+          return false;
+        }
+      } else if (child instanceof Element element) {
+        if (!SVGConstants.SVG_NAMESPACE_URI.equals(element.getNamespaceURI())) {
+          return false;
+        }
+        switch (element.getLocalName()) {
+          case "title", "desc", "metadata" -> { }
+          case "a", "tspan", "textPath" -> {
+            if (!stripTrailingBreaks(element)) {
+              return false;
+            }
+          }
+          default -> {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+
+  private static void flattenPlainLabel(Element label) {
+    int textNodes = 0;
+    boolean hasCdata = false;
+    for (Node child = label.getFirstChild(); child != null; child = child.getNextSibling()) {
+      switch (child.getNodeType()) {
+        case Node.TEXT_NODE -> textNodes++;
+        case Node.CDATA_SECTION_NODE -> hasCdata = true;
+        case Node.COMMENT_NODE, Node.PROCESSING_INSTRUCTION_NODE -> { }
+        default -> {
+          return;
+        }
+      }
+    }
+    if (hasCdata || textNodes > 1) {
+      label.setTextContent(label.getTextContent());
     }
   }
 

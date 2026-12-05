@@ -196,7 +196,7 @@ public final class SuiteRunner {
         host.put("secondsPerImage", Raster.SECONDS_PER_IMAGE);
         oracle.put("t3Host", host);
       }
-      Scorecard sc = new Scorecard(suite, oracle);
+      Scorecard sc = new Scorecard(suite, oracle, tol.t3Pass());
       for (CaseResult r : results) {
         sc.add(r);
       }

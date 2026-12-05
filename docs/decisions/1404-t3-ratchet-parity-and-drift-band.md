@@ -19,10 +19,10 @@ the images were matched by position. Named matches still use names.
 At the corpus threshold of 0.90, a below-threshold measurement retains
 an existing pass if it reaches the greater of 0.895 and the stored
 score minus 0.005. For a legacy pass without a valid stored score, the
-floor is 0.895. This allows the observed 0.0030 drift with 0.0020
-margin while bounding both the decline from the stored score and the
-distance below the threshold. A new pass still needs 0.90. A retained
-near-miss is a raw failure and approving it still requires an explicit
+floor is 0.895. The band covers possible drift in other text while the
+underlying layout state remains unidentified (decision 1408).
+A new pass still needs 0.90. A retained near-miss is a raw failure and
+approving it still requires an explicit
 `--retire-near-miss` for each reported key under decision 1403.
 
 Nineteen passing baseline images have scores in [0.9000, 0.9050), where
@@ -109,4 +109,5 @@ single stable change from the committed baseline was
 both sides discarded the trailing break opportunity. The baseline
 records that measured score.
 
-Logs and score comparisons are in `target/t3-1404/`.
+[Decision 1408](1408-t3-raster-normalisation-and-threshold-binding.md#trace-evidence)
+records the trace evidence and its relationship to the drift band.

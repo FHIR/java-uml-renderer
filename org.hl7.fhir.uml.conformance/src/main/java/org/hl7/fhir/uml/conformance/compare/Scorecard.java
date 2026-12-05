@@ -51,7 +51,10 @@ public final class Scorecard {
     this(suite, oracle, Tolerances.defaults().t3Pass());
   }
 
-  private Scorecard(String suite, Map<String, Object> oracle, double t3Pass) {
+  public Scorecard(String suite, Map<String, Object> oracle, double t3Pass) {
+    if (!Double.isFinite(t3Pass)) {
+      throw new IllegalArgumentException("T3 pass threshold must be finite");
+    }
     this.suite = suite;
     this.oracle = oracle;
     this.t3Pass = t3Pass;
@@ -190,6 +193,9 @@ public final class Scorecard {
   }
 
   public Map<String, Object> toJson(Tolerances tol) {
+    if (tol.t3Pass() != t3Pass) {
+      throw new IllegalArgumentException("T3 pass threshold differs from scorecard");
+    }
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("schema", SCHEMA);
     m.put("suite", suite);
@@ -200,11 +206,11 @@ public final class Scorecard {
     t.put("orderPx", tol.orderPx());
     t.put("areaMin", tol.areaMin());
     t.put("areaMax", tol.areaMax());
-    t.put("t3Pass", BigDecimal.valueOf(tol.t3Pass()));
+    t.put("t3Pass", BigDecimal.valueOf(t3Pass));
     m.put("tolerances", t);
     m.put("totals", totals());
     // Round down to keep scores on the original side of both thresholds after serialization.
-    int decimals = Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(tol.t3Pass()).scale());
+    int decimals = Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(t3Pass).scale());
     Map<String, Object> storedCases = new LinkedHashMap<>();
     cases.forEach((key, record) -> storedCases.put(key, quantizeT3(record, decimals)));
     m.put("cases", storedCases);
@@ -230,12 +236,12 @@ public final class Scorecard {
   @SuppressWarnings("unchecked")
   public static Scorecard read(Path file) throws IOException {
     Map<String, Object> m = org.hl7.fhir.uml.conformance.Json.parseObject(Files.readString(file));
-    double threshold = Tolerances.defaults().t3Pass();
-    if (m.get("tolerances") instanceof Map<?, ?> tolerances && tolerances.get("t3Pass") instanceof Number saved) {
-      threshold = saved.doubleValue();
+    if (!(m.get("tolerances") instanceof Map<?, ?> tolerances)
+        || !(tolerances.get("t3Pass") instanceof Number saved) || !Double.isFinite(saved.doubleValue())) {
+      throw new IOException(file + ": tolerances.t3Pass must be a finite number");
     }
     Scorecard s = new Scorecard(String.valueOf(m.get("suite")), (Map<String, Object>) m.getOrDefault("oracle", Map.of()),
-        threshold);
+        saved.doubleValue());
     Map<String, Object> cs = (Map<String, Object>) m.getOrDefault("cases", Map.of());
     for (Map.Entry<String, Object> e : cs.entrySet()) {
       s.cases.put(e.getKey(), (Map<String, Object>) e.getValue());
@@ -252,7 +258,10 @@ public final class Scorecard {
     return regressions(baseline, complete, t3Pass);
   }
 
-  public List<String> regressions(Scorecard baseline, boolean complete, double t3Pass) {
+  public List<String> regressions(Scorecard baseline, boolean complete, double threshold) {
+    if (threshold != t3Pass) {
+      return List.of(suite + ": T3 pass threshold differs from run");
+    }
     if (t3Pass != baseline.t3Pass) {
       return List.of(suite + ": T3 pass threshold differs from baseline");
     }
