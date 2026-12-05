@@ -138,7 +138,7 @@ class ReviewFixes1367Test {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("y2=\"([-0-9.]+)\" style=\"stroke:#181818;stroke-width:0.5;"
         + "stroke-dasharray:5,5;").matcher(s);
     assertTrue(m.find(), s);
-    assertTrue(Double.parseDouble(m.group(1)) > bottom, "lifeline below the note: " + m.group(1) + " vs " + bottom);
+    assertEquals(bottom + 10, Double.parseDouble(m.group(1)), 0.01);
     java.util.regex.Matcher h = java.util.regex.Pattern.compile("height=\"([0-9]+)px\"").matcher(s);
     assertTrue(h.find());
     assertTrue(Integer.parseInt(h.group(1)) > bottom);

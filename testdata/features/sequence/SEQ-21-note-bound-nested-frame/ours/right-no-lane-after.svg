@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:268px;height:221px;background:#FFF;" width="268px" height="221px" viewBox="0 0 268 221" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:277px;height:221px;background:#FFF;" width="277px" height="221px" viewBox="0 0 277 221" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
@@ -32,7 +32,7 @@
 <text x="80.11" y="199.955" fill="#000" font-size="14">B</text>
 </g>
 <path d="M13,53.488 L68.702,53.488 L68.702,60.799 L58.702,70.799 L13,70.799 L13,53.488" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
-<rect x="13" y="53.488" width="235.947" height="101.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="13" y="53.488" width="244.947" height="101.932" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="28" y="67.058" fill="#000" font-size="13" font-weight="700">O</text>
 <path d="M32,84.799 L81.31,84.799 L81.31,92.109 L71.31,102.109 L32,102.109 L32,84.799" fill="#EEE" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="32" y="84.799" width="68.137" height="56.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>

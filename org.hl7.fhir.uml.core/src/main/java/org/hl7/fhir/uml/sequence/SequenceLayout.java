@@ -142,6 +142,7 @@ final class SequenceLayout {
   private boolean hasIncoming;
   private final List<Placed.Note> pendingNotes = new ArrayList<>();
   private final List<NoteSpec> noteSpecs = new ArrayList<>();
+  private final Map<Placed.Frame, NoteSpec> boundNotes = new java.util.IdentityHashMap<>();
   private final List<DividerSpec> dividerSpecs = new ArrayList<>();
   private double bottomExtra;
   private int pageLimit;
@@ -1476,6 +1477,7 @@ final class SequenceLayout {
     if (it.shortForm() && lastEndedFrame != null
         && (it.position() == Item.NotePosition.LEFT || it.position() == Item.NotePosition.RIGHT)) {
       ns.bound = lastEndedFrame;
+      boundNotes.put(ns.bound, ns);
     }
     lastEndedFrame = null;
     // the oracle drops the white space before each line of a note and keeps it after (evidence: tab-indented notes in the corpus)
@@ -1631,15 +1633,14 @@ final class SequenceLayout {
     }
     lastBottom = Math.max(lastBottom, yTop + spacing);
     if (ns.bound != null) {
-      boundNoteBottom = Math.max(boundNoteBottom, yTop + spacing);
+      boundNoteBottom = Math.max(boundNoteBottom, yTop + ns.h + ns.shadow);
     }
   }
 
   private double lastNoteTop = Double.NaN;
   /**
    * The lowest bottom of a note bound to a frame (it moves nothing below it). One taller than what follows its frame
-   * keeps the lifelines running 15 past it, as after a plain note, so it is never cut off; no probe shows the oracle
-   * for that case (decision 1367, a spec request).
+   * keeps the lifelines running 10 past its drawn bottom (spec 23.20).
    */
   private double boundNoteBottom = Double.NEGATIVE_INFINITY;
   /** How far the whole diagram moved right so that a bound {@code note left:} fits ({@link #boundNoteShift}). */
@@ -1662,16 +1663,13 @@ final class SequenceLayout {
       h.x = x[i] + shift;
       h.left = h.x - h.width / 2;
     }
-    List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
-    byDepth.sort((p, q) -> Integer.compare(q.level, p.level));
-    for (Placed.Frame f : byDepth) {
-      frameExtent(f);
-    }
+    measureFrameMessages();
+    measureFrames();
     double extra = 0;
     for (NoteSpec ns : noteSpecs) {
       if (ns.bound != null && ns.item.position() == Item.NotePosition.LEFT) {
         double w = noteFootprint(ns);
-        extra = Math.max(extra, 18 + w + 6 - ns.bound.x1);
+        extra = Math.max(extra, 18 + 19 * ns.bound.level + w + 6 - ns.bound.x1);
       }
     }
     return extra;
@@ -1809,8 +1807,6 @@ final class SequenceLayout {
       }
     }
     if (n > 0) {
-      // frame must start at x >= 13: terms (k, c)
-      frameTerms(f, 0);
       if (parent == null && f.maxIndex + 1 < n && singleLaneNote(f) == null) {
         // a wide tab and label keep the next lifeline 9 clear of the frame (corpus pharm-supply usecase-3)
         constraints.add(new Constraint(f.minIndex, f.maxIndex + 1,
@@ -1839,15 +1835,9 @@ final class SequenceLayout {
     return tx.label(wrapped, groupSmallFont, Align.LEFT, 0);
   }
 
-  private void frameTerms(Placed.Frame f, int levelsBelow) {
-    // only called for top-level frames' terms; deeper terms are accumulated recursively
-    if (f.parent != null) {
-      return;
-    }
-    collectTerms(f, 0);
-  }
-
-  private void collectTerms(Placed.Frame f, int extra) {
+  private void collectTerms(Placed.Frame f, int extra, boolean insideLeftBoundFrame) {
+    NoteSpec bound = boundNotes.get(f);
+    insideLeftBoundFrame |= bound != null && bound.item.position() == Item.NotePosition.LEFT;
     int direct = Integer.MAX_VALUE;
     boolean directBar = false;
     for (Object o : f.contents) {
@@ -1879,7 +1869,7 @@ final class SequenceLayout {
     }
     if (direct != Integer.MAX_VALUE) {
       // a frame that reaches a divider is anchored at the first lane instead (decision 1344, solveAndPlace)
-      if (dividerReach(f) < 0) {
+      if (!insideLeftBoundFrame && dividerReach(f) < 0) {
         minX[direct] = Math.max(minX[direct], 13 + 16 + extra + (directBar ? 5 : 0));
       }
     }
@@ -1889,7 +1879,7 @@ final class SequenceLayout {
       minX[0] = Math.max(minX[0], 13 + extra + out.heads.get(0).width / 2);
     }
     for (Placed.Frame c : f.children) {
-      collectTerms(c, extra + 19);
+      collectTerms(c, extra + 19, insideLeftBoundFrame);
     }
   }
 
@@ -2045,6 +2035,7 @@ final class SequenceLayout {
     for (Placed.Frame f : out.frames) {
       if (f.parent == null) {
         dividerDepth = Math.max(dividerDepth, dividerReach(f));
+        collectTerms(f, 0, false);
       }
     }
     if (n > 0 && dividerDepth >= 0 && parts.get(0).boxIndex() < 0) {
@@ -2059,7 +2050,7 @@ final class SequenceLayout {
     // ends 21 beyond the note (corpus davinci-epdx; decision 0070)
     for (NoteSpec ns : noteSpecs) {
       checkBudget();
-      if (ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
+      if (ns.bound == null && ns.item.position() == Item.NotePosition.RIGHT && ns.i1 + 1 < n && ns.frame != null
           && ns.frame.maxIndex <= ns.i1) {
         double start = ns.level > 0 ? 5 * ns.level + 5 : 5;
         // each enclosing frame ends 25 further right and keeps the next lifeline outside it (spec 19.3 rule 4)
@@ -2195,7 +2186,7 @@ final class SequenceLayout {
           }
           continue;
         }
-        if (ns.frame != null && ns.i1 > 0 && ns.i1 == ns.i2 && ns.frame.minIndex == ns.i1
+        if (ns.bound == null && ns.frame != null && ns.i1 > 0 && ns.i1 == ns.i2 && ns.frame.minIndex == ns.i1
             && (ns.item.position() == Item.NotePosition.LEFT || ns.item.position() == Item.NotePosition.OVER)) {
           double wExact = noteFootprint(ns);
           double left = ns.item.position() == Item.NotePosition.LEFT ? x[ns.i1] - 6 - wExact : x[ns.i1] - wExact / 2 - 0.5;
@@ -2314,6 +2305,7 @@ final class SequenceLayout {
         shift = Math.max(shift, naturalCentreBound(ns) - (x[ns.i1] + x[ns.i2]) / 2);
       }
     }
+    pushAfterBoundNotes(x, shift, gap, endingAt);
     boundShift = 0;
     boundShift = boundNoteShift(x, shift);
     shift += boundShift;
@@ -2324,6 +2316,102 @@ final class SequenceLayout {
       h.left = x[i] - h.width / 2;
     }
     placeEverything();
+  }
+
+  private void pushAfterBoundNotes(double[] x, double shift, double[] gap, List<List<Constraint>> endingAt) {
+    List<NoteSpec> nested = new ArrayList<>();
+    for (NoteSpec ns : noteSpecs) {
+      if (ns.bound != null && ns.bound.parent != null && ns.item.position() == Item.NotePosition.RIGHT) {
+        nested.add(ns);
+      }
+    }
+    nested.sort((a, b) -> Integer.compare(a.bound.maxIndex, b.bound.maxIndex));
+    for (NoteSpec ns : nested) {
+      checkBudget();
+      Placed.Frame outer = ns.bound.parent;
+      while (outer.parent != null && outer.parent.maxIndex == outer.maxIndex) {
+        outer = outer.parent;
+      }
+      int next = outer.maxIndex + 1;
+      if (next >= n) {
+        continue;
+      }
+      double right = simpleFrameRight(ns.bound, x, gap);
+      double need;
+      if (Double.isNaN(right)) {
+        // A contained note or self message contributes an actual item edge, not just the lane span.
+        for (int i = 0; i < n; i++) {
+          Placed.Head h = out.heads.get(i);
+          h.x = x[i] + shift;
+          h.left = h.x - h.width / 2;
+        }
+        measureFrameMessages();
+        measureFrames();
+        need = outer.x2 - shift + 9;
+      } else {
+        need = right + 5 + noteFootprint(ns) + 31 + 25 * (ns.bound.level - outer.level - 1) + 6.173;
+      }
+      if (need > x[next]) {
+        x[next] = need;
+        for (int i = next + 1; i < n; i++) {
+          x[i] = Math.max(x[i], x[i - 1] + gap[i - 1]);
+          if (floorX != null && i < floorX.length) {
+            x[i] = Math.max(x[i], x[i - 1] + floorX[i]);
+          }
+          for (Constraint c : endingAt.get(i)) {
+            x[i] = Math.max(x[i], x[c.lo] + c.dist);
+          }
+        }
+      }
+    }
+  }
+
+  /** A frame around one pair of lanes keeps its own label requirements on the natural pair spacing. */
+  private static double simpleFrameRight(Placed.Frame f, double[] x, double[] gap) {
+    if (f.minIndex + 1 != f.maxIndex) {
+      return Double.NaN;
+    }
+    double left = x[f.minIndex] - 16;
+    double right = left + frameHeaderWidth(f);
+    for (Object item : f.contents) {
+      if (item instanceof Placed.Frame child) {
+        right = Math.max(right, simpleFrameRight(child, x, gap) + 25);
+      } else if (item instanceof Placed.Message m && !m.self && m.fromIndex >= 0 && m.toIndex >= 0) {
+        right = Math.max(right, x[f.minIndex] + Math.max(gap[f.minIndex], m.labelWidth + 24) + 16);
+      } else {
+        return Double.NaN;
+      }
+    }
+    return right;
+  }
+
+  private void measureFrameMessages() {
+    Map<Integer, Double> tips = new HashMap<>();
+    for (Placed.Message m : allMessages) {
+      checkBudget();
+      if (m.frame == null) {
+        continue;
+      }
+      Tip left = m.leftTip;
+      Tip right = m.rightTip;
+      placeMessage(m, tips);
+      // The final placement still expects these to be in source-to-target order.
+      m.leftTip = left;
+      m.rightTip = right;
+    }
+  }
+
+  private void measureFrames() {
+    for (int i = out.frames.size() - 1; i >= 0; i--) {
+      checkBudget();
+      Placed.Frame f = out.frames.get(i);
+      frameExtent(f);
+      NoteSpec ns = boundNotes.get(f);
+      if (ns != null) {
+        ns.fixedX = ns.item.position() == Item.NotePosition.RIGHT
+            ? f.x2 + 5 : f.x1 - 6 - noteFootprint(ns);
+      }
+    }
   }
 
   private static boolean framedLeftOf(NoteSpec ns) {
@@ -2609,7 +2697,7 @@ final class SequenceLayout {
     for (Placed.Frame f : out.frames) {
       lifeEnd = Math.max(lifeEnd, cur + 18);
     }
-    lifeEnd = Math.max(lifeEnd, boundNoteBottom - 3 + 18);
+    lifeEnd = Math.max(lifeEnd, boundNoteBottom + 10);
     for (Placed.Head h : out.heads) {
       if (h.participant.created() && !Double.isNaN(h.top) && !h.destroyed) {
         // the lifelines run 11 below the bottom of a created head, which can be lower than the last message
@@ -2690,20 +2778,9 @@ final class SequenceLayout {
         maxX = Math.max(maxX, r.x2 + 9);
       }
     }
-    // frames: x extents, outermost last so children are known first
-    List<Placed.Frame> byDepth = new ArrayList<>(out.frames);
-    byDepth.sort((p, q) -> Integer.compare(q.level, p.level));
-    for (Placed.Frame f : byDepth) {
-      frameExtent(f);
+    measureFrames();
+    for (Placed.Frame f : out.frames) {
       maxX = Math.max(maxX, f.x2 + 9);
-      for (NoteSpec ns : noteSpecs) {
-        if (ns.bound == f) {
-          // a note after a closing end sits 5 right of the frame, or ends 6 left of it; an enclosing frame measures it
-          boolean right = ns.item.position() == Item.NotePosition.RIGHT;
-          ns.fixedX = right ? f.x2 + 5
-              : f.x1 - 6 - (noteFootprint(ns));
-        }
-      }
     }
     for (int k = 0; k < noteSpecs.size(); k++) {
       NoteSpec ns = noteSpecs.get(k);
@@ -3041,6 +3118,15 @@ final class SequenceLayout {
           // a bar of the participant opened inside the frame moves the right end of its bar-less self labels 5
           // (corpus fhircast ContentExchangeBasic, fhir-patient-correction use-case-4)
           rightTerm = Math.max(rightTerm, m.labelX + m.labelWidth + 21 + pad);
+        }
+      } else if (o instanceof NoteSpec ns && ns.bound != null) {
+        if (!Double.isNaN(ns.fixedX)) {
+          if (ns.item.position() == Item.NotePosition.RIGHT) {
+            rightTerm = Math.max(rightTerm, ns.fixedX + noteFootprint(ns) + 31);
+          } else {
+            leftTerm = Math.min(leftTerm, ns.fixedX - 24);
+          }
+          any = true;
         }
       } else if (o instanceof NoteSpec ns && multiLane(ns)) {
         // a note over several lanes gives the note's interval and the heads' (spec 19.3 rule 1)
