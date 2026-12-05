@@ -1,0 +1,40 @@
+{
+  "archive": {
+    "sha256": "fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7",
+    "url": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2"
+  },
+  "commit": "0eda8a319c08835009849583cd090bb5b141ce25",
+  "generator": "tools/stdlib/gen_fontmetrics.py",
+  "license": {
+    "file": "dejavu-fonts-ttf-2.37/LICENSE",
+    "name": "Bitstream Vera and Arev font licences; DejaVu changes in the public domain",
+    "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+  },
+  "members": {
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-Bold.ttf": "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-BoldOblique.ttf": "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-Oblique.ttf": "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono-Bold.ttf": "bce60f1b4421acd9ea51ba6623d7024ecbe6817a953e3654df62a5e6bdf8f769",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono-BoldOblique.ttf": "91713a71d550bba22c2a6b2bb2a9ad8f9a159e12e4e9f0a5b2677998ba21213e",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono-Oblique.ttf": "742097840c541870e8d6dc5c9b37bb1ceeea6c0dedd1d475faf903ef9df734b0",
+    "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
+  },
+  "outline_rows": 188,
+  "outputs": {
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/advances.bin": "1e20e0c688fbfc9252f2825114d9b3badd48104aeffd3457b8b261ebede71500",
+    "org.hl7.fhir.uml.core/src/main/resources/org/hl7/fhir/uml/text/fontmetrics/spot-outlines.tsv": "bf50640f98c35d03f58cff541c7f65c035f29ba39e24280580b1fad57df88c1b"
+  },
+  "rows": {
+    "0/0 DejaVuSans.ttf": 5918,
+    "0/1 DejaVuSans-Bold.ttf": 5898,
+    "0/2 DejaVuSans-Oblique.ttf": 5283,
+    "0/3 DejaVuSans-BoldOblique.ttf": 5341,
+    "1/0 DejaVuSansMono.ttf": 3322,
+    "1/1 DejaVuSansMono-Bold.ttf": 3261,
+    "1/2 DejaVuSansMono-Oblique.ttf": 2683,
+    "1/3 DejaVuSansMono-BoldOblique.ttf": 2683
+  },
+  "tag": "version_2_37",
+  "upstream": "https://github.com/dejavu-fonts/dejavu-fonts"
+}
