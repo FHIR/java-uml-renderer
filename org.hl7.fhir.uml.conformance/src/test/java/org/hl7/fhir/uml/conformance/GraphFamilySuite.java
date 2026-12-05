@@ -133,7 +133,7 @@ public final class GraphFamilySuite {
         files = s.toList();
       }
       for (Path f : files) {
-        Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
+        SequenceSuite.linkOrCopy(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
         ClassSuite.renderSource(source, key, src, ours.resolve(key), renderer, FontMetricsMode.builtIn());

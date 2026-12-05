@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.junit.jupiter.api.Test;
 
@@ -101,7 +100,7 @@ class ActivitySuiteTest {
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
     // the committed baseline holds the sequence files only; an activity file must not drop below its own entry
-    List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false).stream()
+    List<String> regressions = run.scorecard().regressions(baselineFile, false).stream()
         .filter(r -> !r.contains("missing")).toList();
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }

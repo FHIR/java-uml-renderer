@@ -31,7 +31,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.junit.jupiter.api.Test;
 
@@ -111,7 +110,7 @@ class SequenceSuiteTest {
     }
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");
-    List<String> regressions = run.scorecard().regressions(Scorecard.read(baselineFile), false);
+    List<String> regressions = run.scorecard().regressions(baselineFile, false);
     assertTrue(regressions.isEmpty(), "regressions: " + regressions);
   }
 }

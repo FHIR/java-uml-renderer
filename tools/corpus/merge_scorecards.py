@@ -8,6 +8,7 @@ of those files. This tool builds the union, so the baseline is reproducible from
 
     python3 tools/corpus/merge_scorecards.py             # check: coverage, double counting, ratchet (read-only)
     python3 tools/corpus/merge_scorecards.py --approve   # rewrite the baseline from the union
+    python3 tools/corpus/merge_scorecards.py --approve-host  # on another host: write its per-host baseline
 
 Checks (exit status 1 when any fails; nothing is written unless --approve):
   * a corpus file in two suites is an error (double counting);
@@ -40,9 +41,26 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     its stored score and 0.005 below the pass threshold. A retained near-miss remains a raw failure. Approval
     requires --retire-near-miss KEY for each such case or image (decisions 1403 and 1404).
   * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
-    The report shows both hosts and flags T3 drops without failing on them. T0 through T2 and coverage still apply.
+    The report shows both hosts and flags T3 drops without failing on them.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
     --force overrides ratchet drops (the same change must then say why).
+  * host-aware T2 and T3 (decision 1397). Each run records its host (`oracle.host`: OS, architecture, JDK, the font
+    environment the JDK measures with, the oracle that made the official output) under an id. On the committed
+    baseline's own host everything above applies unchanged, including the T3 near-miss band and --retire-near-miss.
+    On another host:
+      - T0 and T1 must be identical to the committed baseline, case by case and image by image (a gain fails too:
+        approve it on the baseline's host first); the same cases must be scored;
+      - T2 and T3 are ratcheted against `testdata/corpus/baseline/hosts/<host id>.json` when it exists, with the same
+        rules as on the baseline's host (near-miss band, retained near-misses reported, family rows, its own T3 pass
+        threshold must equal the committed one), else they are reported as "no baseline for this host" and do not
+        fail;
+      - stale or rule-based T2/T3 exceptions are reported, not failed (they were judged on the baseline's host);
+      - a candidate per-host baseline is written to `<target>/host-baseline-<host id>.json` for the owner to review;
+        --approve-host writes it to `testdata/corpus/baseline/hosts/<host id>.json` (T0/T1 identity and coverage must
+        hold; --force overrides a T2/T3 drop against an existing per-host baseline; a retained near-miss against it
+        needs --retire-near-miss and is recorded under its `retiredNearMisses`).
+    A baseline without a host id (before its first approval under decision 1397) is on the run's host when the T3
+    raster host, the oracle version and the oracle font fingerprint all match.
 
 Standard library only. Never runs the oracle.
 """
@@ -60,6 +78,8 @@ CORPUS = os.path.join(ROOT, "testdata", "corpus")
 BASELINE = os.path.join(CORPUS, "baseline", "scorecard.json")
 EXCEPTIONS = os.path.join(CORPUS, "baseline", "exceptions.md")
 TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conformance")
+HOSTS = os.path.join(CORPUS, "baseline", "hosts")
+HOST_ID = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}$")
 TIERS = ("t0", "t1", "t2", "t3")
 T3_RATCHET_EPSILON = Decimal("0.005")
 
@@ -104,16 +124,56 @@ def comparable_t3_hosts(baseline, run):
     return all(baseline.get(k) and baseline[k] == run.get(k) for k in T3_HOST_FIELDS)
 
 
+def host_id(oracle):
+    """The host id an `oracle` block records (decision 1397), or None."""
+    h = (oracle or {}).get("host")
+    return h.get("id") if isinstance(h, dict) and isinstance(h.get("id"), str) else None
+
+
+def same_host(baseline, run):
+    """Whether the run is on the host a baseline was recorded on (decision 1397; Scorecard.sameHost in Java). Host
+    ids decide when both have one; a baseline without one is on the run's host when the T3 raster host (decision
+    1391), the oracle version and the oracle font fingerprint match; two blocks with no host information at all are
+    on the same host."""
+    a, b = host_id(baseline), host_id(run)
+    if a is not None and b is not None:
+        return a == b
+    if a is not None:
+        return False
+    bt, rt = (baseline or {}).get("t3Host"), (run or {}).get("t3Host")
+    if not bt and not rt and not (baseline or {}).get("host") and not (run or {}).get("host"):
+        return True
+    return (comparable_t3_hosts(bt or {}, rt or {}) and baseline.get("version") == run.get("version")
+            and baseline.get("fontListHash") == run.get("fontListHash"))
+
+
+def host_label(oracle):
+    return host_id(oracle) or "legacy (raster %s, oracle %s, oracle fonts %s)" % (
+        json.dumps((oracle or {}).get("t3Host"), sort_keys=True), (oracle or {}).get("version"),
+        (oracle or {}).get("fontListHash"))
+
+
 def load_union(target, threshold):
+    """(cases, run oracle block, errors). The run block holds the T3 raster host (`t3Host`), the host identity
+    (`host`, decision 1397) and the oracle `version` and `fontListHash`; every suite must agree on all of them."""
     files = sorted(glob.glob(os.path.join(target, "scorecard-corpus*.json")))
     if not files:
         sys.exit("no scorecard-corpus*.json in %s: run the unit tests with UML_CORPUS_DIR set first" % target)
     cases, owner, errors = {}, {}, []
     host = None
+    run = {}
     for f in files:
         name = os.path.basename(f)[len("scorecard-"):-len(".json")]
         with open(f, encoding="utf-8") as fh:
             card = json.load(fh)
+        for k in ("host", "version", "fontListHash"):
+            v = card.get("oracle", {}).get(k)
+            if k not in run:
+                run[k] = v
+            elif run[k] != v and v and run[k] and k != "host":
+                run[k] = ",".join(sorted(set(run[k].split(",")) | set(v.split(","))))
+            elif run[k] != v and k == "host":
+                errors.append(name + ": host identity differs between suites (decision 1397)")
         suite_host = card.get("oracle", {}).get("t3Host")
         required = (*T3_HOST_FIELDS, "secondsPerImage")
         if not isinstance(suite_host, dict) or not all(suite_host.get(k) for k in required):
@@ -129,7 +189,8 @@ def load_union(target, threshold):
                 errors.append("double counted: %s (in %s and %s)" % (key, owner[key], name))
             cases[key] = case
             owner[key] = name
-    return cases, host, errors
+    run["t3Host"] = host
+    return cases, run, errors
 
 
 def totals(cases):
@@ -362,9 +423,10 @@ def t2_accepted(case, cause):
     return all(f == "GRAPH" for f, _, ok in units(None, case) if not ok)
 
 
-def check_tier_exceptions(cases, tiered):
+def check_tier_exceptions(cases, tiered, info=None):
     """Problems of the per-tier entries against the union: not in the corpus, not scored, listed tier passes, a T2
-    exception with no failing graph image."""
+    exception with no failing graph image. With `info` (a list; another host than the baseline's, decision 1397) the
+    T2 and T3 findings are appended there instead: those exceptions were judged on the baseline's host."""
     problems = []
     manifest = manifest_keys() if os.path.isfile(os.path.join(CORPUS, "manifest.csv")) else None
     for key, tiers in sorted(tiered.items()):
@@ -376,11 +438,12 @@ def check_tier_exceptions(cases, tiered):
             problems.append("exception for a file that is not in the scorecard: " + key)
             continue
         for t in tiers:
+            out = info if info is not None and t in ("t2", "t3") else problems
             if case[t]:
-                problems.append("stale exception: %s passes %s" % (key, t.upper()))
+                out.append("stale exception: %s passes %s" % (key, t.upper()))
             elif t == "t2" and not any(f == "GRAPH" and not ok for f, _, ok in units(key, case)):
-                problems.append("T2 exception for %s, whose T2 failure is rule-based (graph T2 only, decisions 1348, "
-                                "1366)" % key)
+                out.append("T2 exception for %s, whose T2 failure is rule-based (graph T2 only, decisions 1348, "
+                           "1366)" % key)
     return problems
 
 
@@ -572,6 +635,83 @@ def case_ratchet(old_cases, cases, threshold=0.90):
     return regressions
 
 
+def identity_differences(base_cases, cases):
+    """T0 and T1 differences from the committed baseline, on another host (decision 1397): they must be identical
+    everywhere, so a gain is a difference too. Per case, and per named image of a multi-image case; a case missing
+    from either side is a difference."""
+    out = []
+    word = {True: "passes", False: "fails"}
+    for key in sorted(base_cases.keys() | cases.keys()):
+        old, new = base_cases.get(key), cases.get(key)
+        if new is None:
+            out.append("missing from this run: " + key)
+            continue
+        if old is None:
+            out.append("%s: not in the committed baseline (approve it on the baseline's host first)" % key)
+            continue
+        for t in ("t0", "t1"):
+            if bool(old.get(t)) != bool(new.get(t)):
+                out.append("%s: %s %s here, %s in the committed baseline" % (
+                    key, t.upper(), word[bool(new.get(t))], word[bool(old.get(t))]))
+        if old.get("perImage") and new.get("perImage"):
+            for _, _, before, after, _ in matched_images(old, new):
+                if bool(before.get("t1")) != bool(after.get("t1")):
+                    out.append("%s#%s: T1 %s here, %s in the committed baseline" % (
+                        key, before.get("name", "?"), word[bool(after.get("t1"))], word[bool(before.get("t1"))]))
+    return out
+
+
+T23 = re.compile(r"(?:^T[23] | dropped T[23]$)")
+T3 = re.compile(r"(?:^T3 | dropped T3$)")
+
+
+def host_baseline_path(hid):
+    if not hid or not HOST_ID.match(hid):
+        return None
+    return os.path.join(HOSTS, hid + ".json")
+
+
+def host_baseline(base, cases, run, previous=None, retired=()):
+    """The per-host baseline document of this run (decision 1397): the union with the run's host identity, the T3
+    raster host and the oracle facts, under the committed baseline's tolerances. The near-misses an earlier approval
+    retired against the per-host baseline (`previous`) are kept, and `retired` ones are appended (decision 1404)."""
+    doc = {
+        "schema": base.get("schema", 1),
+        "suite": "corpus",
+        "oracle": {**{k: v for k, v in base.get("oracle", {}).items() if k not in ("t3Host", "host")},
+                   "version": run.get("version"), "fontListHash": run.get("fontListHash"),
+                   "t3Host": run.get("t3Host"), "host": run.get("host")},
+        "tolerances": base["tolerances"],
+        "totals": totals(cases),
+        "cases": {key: {k: v for k, v in case.items() if k != "review"} for key, case in sorted(cases.items())},
+    }
+    kept = [*(previous or {}).get("retiredNearMisses", []), *retired]
+    if kept:
+        doc["retiredNearMisses"] = kept
+    return doc
+
+
+def near_miss_refusal(near_misses, requested):
+    """Why an approval must stop over the retained T3 near-misses (decisions 1403, 1404), or None: every retained
+    near-miss needs its --retire-near-miss key, and every key must name one of them."""
+    keys = {miss["key"] for miss in near_misses}
+    unknown = set(requested) - keys
+    if unknown:
+        return "--retire-near-miss keys do not match this run: " + ", ".join(sorted(unknown))
+    missing = keys - set(requested)
+    if missing:
+        return "retained T3 near-misses require --retire-near-miss for: " + ", ".join(sorted(missing))
+    return None
+
+
+def write_json(path, doc):
+    """Writes a scorecard as the committed baseline is written: sorted keys, two-space indent, LF line ends on every
+    host (a text-mode write on Windows would turn every line end into CRLF)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False))
+
+
 def check_t3_coverage(cases, oracle_ok, threshold):
     """Require one consistent score or explicit failure per stored oracle image in a scored file."""
     problems = []
@@ -654,31 +794,79 @@ def oracle_ok_files():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--approve", action="store_true", help="rewrite the baseline from the union")
-    ap.add_argument("--force", action="store_true", help="with --approve: record ratchet drops")
+    ap.add_argument("--approve-host", action="store_true",
+                    help="on another host than the baseline's: write testdata/corpus/baseline/hosts/<host id>.json")
+    ap.add_argument("--force", action="store_true", help="with --approve or --approve-host: record ratchet drops")
     ap.add_argument("--retire-near-miss", action="append", default=[], metavar="KEY",
-                    help="with --approve: retire a reported T3 case or image pass (repeat for each key)")
+                    help="with --approve or --approve-host: retire a reported T3 case or image pass (repeat per key)")
     ap.add_argument("--allow-t3-host-change", action="store_true",
                     help="with --approve: replace the T3 baseline on a different raster host")
     ap.add_argument("--target", default=TARGET, help="directory holding the per-suite scorecards")
     args = ap.parse_args()
-    if args.retire_near_miss and not args.approve:
-        ap.error("--retire-near-miss requires --approve")
+    if args.retire_near_miss and not (args.approve or args.approve_host):
+        ap.error("--retire-near-miss requires --approve or --approve-host")
 
     with open(BASELINE, encoding="utf-8") as fh:
         base = json.load(fh)
     threshold = base["tolerances"]["t3Pass"]
-    cases, host, problems = load_union(args.target, threshold)
-    base_host = base.get("oracle", {}).get("t3Host")
-    comparable = comparable_t3_hosts(base_host or {}, host or {})
-    ratchet = case_ratchet(base["cases"], cases, threshold) + family_ratchet(base["cases"], cases, threshold)
-    if not comparable:
-        print("T3 NON-COMPARABLE — raster host differs or is unknown")
-        print("  baseline host: %s" % json.dumps(base_host, sort_keys=True))
-        print("  run host:      %s" % json.dumps(host, sort_keys=True))
-        for difference in ratchet:
-            if re.search(r"(?:^T3 | dropped T3$)", difference):
-                print("NON-COMPARABLE " + difference)
-        ratchet = [r for r in ratchet if not re.search(r"(?:^T3 | dropped T3$)", r)]
+    cases, run, problems = load_union(args.target, threshold)
+    host = run.get("t3Host")
+    base_oracle = base.get("oracle", {})
+    home = same_host(base_oracle, run)
+    hid = host_id(run)
+    base_host = base_oracle.get("t3Host")
+    comparable = home and comparable_t3_hosts(base_host or {}, host or {})
+    infos = []
+    host_file, host_doc = None, None
+    near_misses = []
+    if home or args.allow_t3_host_change:
+        ratchet = case_ratchet(base["cases"], cases, threshold) + family_ratchet(base["cases"], cases, threshold)
+        if not comparable:
+            print("T3 NON-COMPARABLE — raster host differs or is unknown")
+            print("  baseline host: %s" % json.dumps(base_host, sort_keys=True))
+            print("  run host:      %s" % json.dumps(host, sort_keys=True))
+            for difference in ratchet:
+                if T3.search(difference):
+                    print("NON-COMPARABLE " + difference)
+            ratchet = [r for r in ratchet if not T3.search(r)]
+        else:
+            near_misses = list(retained_near_misses(base["cases"], cases, threshold))
+        if not home:
+            print("HOST: another host than the baseline's; --allow-t3-host-change compares every tier with it")
+    else:
+        print("HOST: this run is on %s; the committed baseline was recorded on %s (decision 1397)" % (
+            hid or "an unidentified host", host_label(base_oracle)))
+        print("  T0 and T1 are compared with the committed baseline and must be identical")
+        ratchet = identity_differences(base["cases"], cases)
+        host_file = host_baseline_path(hid)
+        if hid is None:
+            problems.append("the run records no host identity (decision 1397): rebuild and rerun the corpus suites")
+        elif host_file is None:
+            problems.append("unsafe host id: %r" % hid)
+        if host_file and os.path.isfile(host_file):
+            with open(host_file, encoding="utf-8") as fh:
+                host_doc = json.load(fh)
+            hb_oracle = host_doc.get("oracle", {})
+            if host_id(hb_oracle) != hid:
+                problems.append("%s records host %s" % (os.path.relpath(host_file, ROOT), host_id(hb_oracle)))
+            print("  T2 and T3 are compared with %s" % os.path.relpath(host_file, ROOT))
+            if host_doc.get("tolerances", {}).get("t3Pass") != threshold:
+                # the same protection as a suite whose threshold differs from the committed baseline's (1403)
+                problems.append("%s: T3 pass threshold differs from baseline" % os.path.relpath(host_file, ROOT))
+            t3_ok = comparable_t3_hosts(hb_oracle.get("t3Host") or {}, host or {})
+            drops = [r for r in case_ratchet(host_doc["cases"], cases, threshold)
+                     + family_ratchet(host_doc["cases"], cases, threshold) if T23.search(r)]
+            if not t3_ok:
+                print("T3 NON-COMPARABLE — raster host differs from the per-host baseline's")
+                for d in drops:
+                    if T3.search(d):
+                        print("NON-COMPARABLE " + d)
+                drops = [d for d in drops if not T3.search(d)]
+            else:
+                near_misses = list(retained_near_misses(host_doc["cases"], cases, threshold))
+            ratchet += drops
+        else:
+            print("T2/T3: no baseline for this host %s — reported, not ratcheted" % hid)
     removed, added = image_inventory_changes(base["cases"], cases)
     ratchet += removed
     for addition in added:
@@ -691,12 +879,14 @@ def main():
     uncovered = [k for k in oracle_ok if k not in cases and k not in allowed]
     problems += ["not scored and not an exception: " + k for k in uncovered]
     problems += grammar
-    problems += check_tier_exceptions(cases, tiered)
+    problems += check_tier_exceptions(cases, tiered, None if home else infos)
     problems += check_file_level(file_level, manifest)
 
     print("union: %s" % totals(cases))
     print("union, files that produced an image only: %s" % rendered_tiers(cases))
     print("baseline header: %s ; baseline cases: %s" % (base["totals"], totals(base["cases"])))
+    if host_doc is not None:
+        print("per-host baseline: %s" % totals(host_doc["cases"]))
     named = {k for k in allowed if manifest is None or k in manifest}
     partial = sum(1 for t in tiered.values() for c in t.values() if is_partial(c))
     print("exceptions listed: %d corpus files (%d file-level only, %d per-tier entries covering %d tiers, %d partial)" % (
@@ -705,25 +895,44 @@ def main():
     tier_report({k: c for k, c in cases.items() if c["rendered"]}, tiered, "tiers, files that produced an image")
     family_t2(cases, tiered)
     report_t3(cases)
-    near_misses = list(retained_near_misses(base["cases"], cases, threshold)) if comparable else []
+    near_miss_source = "" if host_doc is None else " (per-host baseline)"
     for miss in near_misses:
-        print("RETAINED-NEAR-MISS {key}: T3 {oldScore} -> {newScore}".format(**miss))
+        print(("RETAINED-NEAR-MISS {key}: T3 {oldScore} -> {newScore}" + near_miss_source).format(**miss))
+    for i in infos:
+        print("INFO host-dependent exception check (judged on the baseline's host): " + i)
     for p in problems + ratchet:
         print("FAIL " + p)
+    if not home and not args.allow_t3_host_change and hid and host_file:
+        candidate = os.path.join(args.target, "host-baseline-%s.json" % hid)
+        write_json(candidate, host_baseline(base, cases, run, host_doc))
+        print("candidate per-host baseline written: %s" % candidate)
+    if args.approve_host:
+        if home:
+            sys.exit("this run is on the committed baseline's host; use --approve")
+        if not host_file:
+            sys.exit("no usable host id; not writing a per-host baseline")
+        t01 = [r for r in ratchet if not T23.search(r)]
+        if t01:
+            sys.exit("T0/T1 differ from the committed baseline; not writing the per-host baseline")
+        if ratchet and not args.force:
+            sys.exit("T2/T3 ratchet fails against the per-host baseline; not writing it (--force to override)")
+        refusal = near_miss_refusal(near_misses, args.retire_near_miss)
+        if refusal:
+            sys.exit(refusal)
+        if problems:
+            sys.exit("coverage problems; not writing the per-host baseline")
+        write_json(host_file, host_baseline(base, cases, run, host_doc, near_misses))
+        print("per-host baseline written: %s" % os.path.relpath(host_file, ROOT))
+        return
     if args.approve:
         if not comparable and not args.allow_t3_host_change and (base_host or any(
                 c.get("t3Status") in ("scored", "raster-error") for c in base["cases"].values())):
             sys.exit("T3 baseline uses a different or unknown host; approval requires --allow-t3-host-change")
         if ratchet and not args.force:
             sys.exit("ratchet fails; not writing the baseline (--force to override)")
-        requested = set(args.retire_near_miss)
-        near_miss_keys = {miss["key"] for miss in near_misses}
-        unknown = requested - near_miss_keys
-        if unknown:
-            sys.exit("--retire-near-miss keys do not match this run: " + ", ".join(sorted(unknown)))
-        missing = near_miss_keys - requested
-        if missing:
-            sys.exit("retained T3 near-misses require --retire-near-miss for: " + ", ".join(sorted(missing)))
+        refusal = near_miss_refusal(near_misses, args.retire_near_miss)
+        if refusal:
+            sys.exit(refusal)
         if problems:
             sys.exit("coverage problems; not writing the baseline")
         out = dict(base)
@@ -734,8 +943,9 @@ def main():
                         for key, case in sorted(cases.items())}
         out["totals"] = totals(cases)
         out["oracle"] = {**base["oracle"], "t3Host": host}
-        with open(BASELINE, "w", encoding="utf-8") as fh:
-            fh.write(json.dumps(out, indent=2, sort_keys=True, ensure_ascii=False))
+        if run.get("host"):
+            out["oracle"]["host"] = run["host"]
+        write_json(BASELINE, out)  # LF line ends on every host (decision 1397)
         print("baseline written: %s" % out["totals"])
         return
     sys.exit(1 if problems or ratchet else 0)

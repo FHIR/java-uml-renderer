@@ -24,12 +24,10 @@
 
 package org.hl7.fhir.uml.conformance.compare;
 
-import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -125,6 +123,9 @@ public final class SuiteRunner {
     Set<String> versions = new TreeSet<>();
     Set<String> fonts = new TreeSet<>();
     Set<String> engines = new TreeSet<>();
+    Set<String> oracleOs = new TreeSet<>();
+    Set<String> oracleOsDetail = new TreeSet<>();
+    Set<String> oracleJava = new TreeSet<>();
     if (duplicates > 0) {
       warnings.add(duplicates + " duplicate sources skipped (scored under the file they duplicate)");
     }
@@ -172,6 +173,14 @@ public final class SuiteRunner {
         if (m.get("layout_engine") != null) {
           engines.add(String.valueOf(m.get("layout_engine")));
         }
+        if (m.get("os") != null) {
+          String os = String.valueOf(m.get("os"));
+          oracleOsDetail.add(os);
+          oracleOs.add(os.split(" ", 2)[0]);
+        }
+        if (m.get("java") != null) {
+          oracleJava.add(String.valueOf(m.get("java")));
+        }
       }
       Map<String, Object> oracle = new LinkedHashMap<>();
       oracle.put("version", String.join(",", versions));
@@ -190,11 +199,12 @@ public final class SuiteRunner {
         host.put("osVersion", System.getProperty("os.version"));
         host.put("arch", System.getProperty("os.arch"));
         host.put("javaVersion", System.getProperty("java.runtime.version"));
-        host.put("fontListHash", java.util.UUID.nameUUIDFromBytes(String.join("\n", Arrays.stream(
-            GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(java.util.Locale.ROOT))
-            .sorted().toList()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());
+        host.put("fontListHash", HostIdentity.fontFamiliesHash());
         host.put("secondsPerImage", Raster.SECONDS_PER_IMAGE);
         oracle.put("t3Host", host);
+        // the identity T2 and T3 are ratcheted under (decision 1397)
+        oracle.put("host", HostIdentity.describe(String.join(",", versions), String.join(",", oracleOs),
+            String.join(",", oracleOsDetail), String.join(",", oracleJava), String.join(",", fonts)));
       }
       Scorecard sc = new Scorecard(suite, oracle);
       for (CaseResult r : results) {

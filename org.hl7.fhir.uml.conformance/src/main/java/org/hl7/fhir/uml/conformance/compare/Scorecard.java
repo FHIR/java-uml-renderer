@@ -32,7 +32,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /** Per-case tier results of one run, and the ratchet against a committed baseline. */
@@ -41,6 +43,7 @@ public final class Scorecard {
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
   private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.005");
+  private static final List<Integer> ALL_TIERS = List.of(0, 1, 2, 3);
 
   public final String suite;
   public final Map<String, Object> oracle;
@@ -247,20 +250,35 @@ public final class Scorecard {
    * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
    * in the baseline but absent from this run counts as a regression only when {@code complete} is true
    * (the run covered the whole suite). Measured T3 passes allow small raster variation.
+   *
+   * <p>T0 and T1 do not depend on the host and are always compared. T2 and T3 are compared only when the baseline
+   * was recorded on the same host ({@link #sameHost}, decision 1397), T3 also only on a comparable raster host
+   * (decision 1391); otherwise their drops are printed as {@code NON-COMPARABLE} and not returned. A T3 pass
+   * threshold that differs from the baseline's is a regression on every host.
    */
   public List<String> regressions(Scorecard baseline, boolean complete) {
     return regressions(baseline, complete, t3Pass);
   }
 
   public List<String> regressions(Scorecard baseline, boolean complete, double t3Pass) {
+    return regressions(baseline, complete, t3Pass, ALL_TIERS);
+  }
+
+  private List<String> regressions(Scorecard baseline, boolean complete, double t3Pass, List<Integer> tiers) {
     if (t3Pass != baseline.t3Pass) {
       return List.of(suite + ": T3 pass threshold differs from baseline");
     }
     List<String> out = new ArrayList<>();
+    boolean sameHost = sameHost(baseline.oracle, oracle);
     Object baselineHost = baseline.oracle.get("t3Host");
     Object runHost = oracle.get("t3Host");
-    boolean comparable = baselineHost == null && runHost == null || comparableT3Hosts(baselineHost, runHost);
-    if (!comparable) {
+    boolean comparable = sameHost
+        && (baselineHost == null && runHost == null || comparableT3Hosts(baselineHost, runHost));
+    if (!sameHost && tiers.contains(2)) {
+      System.out.println("T2 NON-COMPARABLE — host differs (decision 1397)"
+          + "\n  baseline host: " + hostLabel(baseline.oracle) + "\n  run host:      " + hostLabel(oracle));
+    }
+    if (!comparable && tiers.contains(3)) {
       System.out.println("T3 NON-COMPARABLE — raster host differs or is unknown"
           + "\n  baseline host: " + baselineHost + "\n  run host:      " + runHost);
     }
@@ -272,7 +290,7 @@ public final class Scorecard {
         }
         continue;
       }
-      for (int i = 0; i < 4; i++) {
+      for (int i : tiers) {
         String k = "t" + i;
         // The pre-measurement corpus baseline gave every skipped image a placeholder T3 pass.
         if (i == 3 && skippedT3(e.getValue())) {
@@ -283,11 +301,11 @@ public final class Scorecard {
           passes = Boolean.TRUE.equals(now.get("t0")) && retainsT3(e.getValue(), now, t3Pass);
         }
         if (Boolean.TRUE.equals(e.getValue().get(k)) && !passes) {
-          String drop = e.getKey() + ": dropped " + k.toUpperCase();
-          reportDrop(out, drop, i != 3 || comparable);
+          String drop = e.getKey() + ": dropped " + k.toUpperCase(Locale.ROOT);
+          reportDrop(out, drop, i < 2 || i == 2 && sameHost || i == 3 && comparable);
         }
       }
-      if (Boolean.TRUE.equals(e.getValue().get("t0"))) {
+      if (tiers.contains(3) && Boolean.TRUE.equals(e.getValue().get("t0"))) {
         checkT3Images(out, e.getKey(), e.getValue(), now, t3Pass, comparable);
       }
     }
@@ -375,6 +393,78 @@ public final class Scorecard {
   private static boolean measuredAtLeast(Map<?, ?> image, double floor) {
     return "scored".equals(image.get("t3Status")) && image.get("t3Score") instanceof Number score
         && score.doubleValue() >= floor && score.doubleValue() <= 1;
+  }
+
+  /**
+   * The ratchet against the committed corpus baseline file and, on another host, the per-host baseline next to it
+   * ({@code hosts/<host id>.json}, decision 1397): T0 and T1 against the committed baseline always; T2 and T3 against
+   * the committed baseline on its own host, else against the per-host baseline when one is committed, else not at
+   * all ("no baseline for this host" is printed).
+   */
+  public List<String> regressions(Path baselineFile, boolean complete) throws IOException {
+    Scorecard primary = read(baselineFile);
+    if (sameHost(primary.oracle, oracle)) {
+      return regressions(primary, complete);
+    }
+    List<String> out = regressions(primary, complete, t3Pass, List.of(0, 1));
+    Path perHost = hostBaseline(baselineFile);
+    if (perHost != null && Files.isRegularFile(perHost)) {
+      Scorecard host = read(perHost);
+      out.addAll(regressions(host, false, t3Pass, List.of(2, 3)));
+    } else {
+      System.out.println("T2/T3: no baseline for this host " + hostId(oracle) + " (decision 1397)");
+    }
+    return out;
+  }
+
+  /** Where the per-host baseline of this run's host lives, next to the committed baseline; null without a host id. */
+  public Path hostBaseline(Path baselineFile) {
+    String id = hostId(oracle);
+    if (id == null || !id.matches("[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}")) {
+      return null;
+    }
+    return baselineFile.toAbsolutePath().getParent().resolve("hosts").resolve(id + ".json");
+  }
+
+  /** Whether this run is on the host the committed baseline file was recorded on (corpus floors apply there). */
+  public boolean sameHostAs(Path baselineFile) throws IOException {
+    return !Files.isRegularFile(baselineFile) || sameHost(read(baselineFile).oracle, oracle);
+  }
+
+  /** The host id recorded in an {@code oracle} block, or null. */
+  @SuppressWarnings("unchecked")
+  public static String hostId(Map<String, Object> oracle) {
+    return oracle.get("host") instanceof Map<?, ?> h && h.get("id") instanceof String id ? id : null;
+  }
+
+  private static String hostLabel(Map<String, Object> oracle) {
+    String id = hostId(oracle);
+    return id != null ? id : "legacy " + oracle.get("t3Host") + ", oracle " + oracle.get("version") + " fonts "
+        + oracle.get("fontListHash");
+  }
+
+  /**
+   * Whether two scorecards were recorded on the same host (decision 1397). When both carry a host block with an id,
+   * the ids decide. A scorecard without one (the baseline before its first approval under decision 1397) is compared
+   * the legacy way: the same T3 raster host (decision 1391) and the same oracle version and font fingerprint. Two
+   * scorecards with no host information at all (feature suites) are on the same host.
+   */
+  public static boolean sameHost(Map<String, Object> baseline, Map<String, Object> run) {
+    String a = hostId(baseline);
+    String b = hostId(run);
+    if (a != null && b != null) {
+      return a.equals(b);
+    }
+    if (a != null) {
+      return false;
+    }
+    Object bt = baseline.get("t3Host");
+    Object rt = run.get("t3Host");
+    if (bt == null && rt == null && baseline.get("host") == null && run.get("host") == null) {
+      return true;
+    }
+    return comparableT3Hosts(bt, rt) && Objects.equals(baseline.get("version"), run.get("version"))
+        && Objects.equals(baseline.get("fontListHash"), run.get("fontListHash"));
   }
 
   private static boolean comparableT3Hosts(Object baseline, Object run) {
