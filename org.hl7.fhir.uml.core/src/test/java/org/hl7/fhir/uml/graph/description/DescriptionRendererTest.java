@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph.description;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.regex.Pattern;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
@@ -66,5 +67,22 @@ class DescriptionRendererTest {
     assertTrue(!outside.contains("data-qualified-name=\"P.GMN"), outside);
     String inside = svg("package P {", "  component A", "  note left of A", "    text", "  end note", "}");
     assertTrue(inside.contains("data-qualified-name=\"P.GMN"), inside);
+  }
+
+  @Test
+  void aRepairedRouteCanStayWithinTheWidthReservedForTheNodes() {
+    // Reduced from the fan-out shape in the stored gfe_coordination case (decision 1379).
+    String s = svg("left to right direction", "scale 256 width", "agent requestBundle",
+        "Base <|-- Derived", "requestBundle --> pctpractitioner: uses role",
+        "requestBundle --> uscorepractitionerrole: uses role",
+        "requestBundle --> pctmedicationrequest: provides information",
+        "requestBundle --> pctdevicerequest: provides information",
+        "requestBundle --> nutritionOrder: provides information",
+        "requestBundle --> visionprescription: provides information",
+        "requestBundle --> documentreference: returns document");
+    var rootWidth = Pattern.compile("^<svg[^>]* width=\"([\\d.]+)px\"").matcher(s);
+    assertTrue(rootWidth.find(), s);
+    double width = Double.parseDouble(rootWidth.group(1));
+    assertTrue(width >= 256 && width < 258, "scaled width was " + width);
   }
 }

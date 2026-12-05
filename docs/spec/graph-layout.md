@@ -352,6 +352,13 @@ for parity; it can stay a later option. This applies only to the Smetana configu
   a loop are placed as usual (LAY-12/n).
 - A hidden link is not drawn (section 5).
 
+Implementation update ([decision 1379](../decisions/1379-width-fit-layout-fixes.md)). A repaired
+detour may push its cubic controls past the node- and cluster-determined width. The renderer tries its
+visibility route in that case and replaces an already clear detour only if the replacement fits
+within the box width budget after clipping and smoothing. The full rendered control polygon still
+contributes to the natural extent. In the stored `gfe_coordination` drawing, routes nest inside the
+rightmost node's width and the node sets the scale factor (scale.md §13).
+
 ## 12. Notes as attached nodes (LAY-14, CLS-21)
 
 - `note left/right/top/bottom of X` is a node. Left and right: on the same rank as X, **nodesep (18) away** from X's

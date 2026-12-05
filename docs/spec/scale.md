@@ -287,7 +287,7 @@ The layout works with whole-number node boxes: a node `i` of drawn width `w_i` a
 |---|---|---|
 | node (and note) box | `left + round(w) + 15` | 33 of 33 probe blocks; 184 of 199 class images (92 %, the rest in 10.3) |
 | link label | **text left + `textLength` + 7** (not rounded) | `label-*`: 133.049, 222.088, 301.097 exactly; a label wider than the node sets `X`, a fraction survives |
-| path (the whole `C` control polygon, not the curve) | **largest control point `x` + 5** | corpus `sample` (state): `X` 546.719 = 541.719 + 5 exactly; `microbiology-workflow`: 1328.425 = 1323.425 + 5 (a polyline corner); IDEA4RC: a control point 1321.791 gives 1326.79, canvas 1327 |
+| path (the whole `C` control polygon, not the curve) | **largest control point `x` + 5** | corpus `sample` (state): `X` 546.719 = 541.719 + 5 exactly; IDEA4RC: a control point 1321.791 gives 1326.79, canvas 1327 |
 | package / folder cluster (class, description) | `cluster right + 7` | `pkg-single`: cluster 14..146, `X` 153, canvas 154; corpus `profile-layers` 339 + 7 = 346 |
 | state composite | `right + 15` (a node-like box, left at 6) **unless a link crosses its border vertically**, then `right + 7`, the box is drawn 8 further in (x 14) and the canvas is `X + 6` (3.3) | `st-inner-link` 174 + 15 = 189; `st-cross-in` 96 + 7 = 103; `order-statuses` 356 + 7 = 363 |
 | legacy activity partition | `right + 19` | `flow`: 704.422 + 19 = 723.422 (one file, not generalised) |
@@ -321,10 +321,10 @@ the oracle takes 5, adds a margin of 16.4 below a note where the oracle's note s
 | `flow` | 723.421 = partition right 704.422 + 19 | ours canvas 700 (24 narrower: activity layout) | 719.0 to 725.4 | **no**: activity layout width, rule irrelevant |
 | `sample` | 546.719 = path control point 541.719 + 5 | 518 (node 424, label 508.5, path 497.5) | 543.7 to 547.2 | **no**: rank order (State1, State2 right of the composite), layout |
 | `order-statuses` | 363.000 = cluster 356 + 7 (vertical crossing, canvas 369) | cluster 481, 488 | 362.9 to 364.4 | **no**: arrangement, 126 px |
-| `microbiology-workflow` | 1328.425 = polyline 1323.425 + 5 | 1336.1 (rightmost corner 1331.055 + 5; written canvas 1348 because ours adds about 17) | 1328.3 to 1333.3 | **no**, 2.8 px over: the corner is 7.6 px further right in ours (layout); the 5 instead of ours 17 is worth 12 px and is necessary |
+| `microbiology-workflow` | 1328.425 = right note outline 1323.425 + 5 (§13) | 1336.1 (rightmost corner 1331.055 + 5; written canvas 1348 because ours adds about 17) | 1328.3 to 1333.3 | **no**, 2.8 px over: the corner is 7.6 px further right in ours (layout); the 5 instead of ours 17 is worth 12 px and is necessary |
 | `concept-mappings` | 1046.004 | 730, unscaled | 1045.2 to 1051.6 | **no**: link-label nodes far narrower in ours (layout); the oracle's own node term is not derived for this file (10.3) |
 | `2023genderharmony` | `Y` 501.555 = note bottom 486.107 + 15.448 | ours `Y` 502.5 (note bottom 486.107 + 16.39) | 500.6 to 502.0 (501.96 from the title) | **plausible yes**: a 15 margin below the note's slot gives 501.1, inside the window; arithmetic on the official layout, not run |
-| `gfe_coordination` | 1131.000 = node 1115.637 -> 1116 + 15 | 1135.6 (a control point at 1130.641 + 5; nodes 1132) | 1124.4 to 1132.9 | **no**, 2.7 px over: ours routes a curve out to x 1130.6 where the oracle's edges stay below 976 (routing); with margin 5 instead of 8 it is 1135.6 |
+| `gfe_coordination` | 1131.000 = node 1115.637 -> 1116 + 15 | 1135.6 (a control point at 1130.641 + 5; nodes 1132) | 1124.4 to 1132.9 | **no**, 2.7 px over: ours routes a curve out to x 1130.6 where the oracle's edges stay below 976 (routing); with margin 5 instead of 8 it is 1135.6. Routing fixed in §13 |
 | `fhir-sdhr-resource-model` | about 1239 (`max 340`, `dpi 300`) | about 1279 | derived 1239 | **no**: the arrangement differs |
 
 **Ranked by files gained: X1 + X2 on their own gain 0 of the 8 and at most 1 (`2023genderharmony`).** They remove sub-pixel noise (ours is 0 to 1 px wide on every
@@ -374,3 +374,18 @@ COM-09 as `st-cross-*`).
 - **Family dispatch (decision [1367](../decisions/1367-review-fixes-core.md)).** Only a first line whose minus sign is followed by a name (`scale -3`, `scale - 3`, the probed forms)
   turns a block into a class or description diagram before the family parsers run. `scale -> Bob`, `scale --> Bob`, `scale -[#red]> Bob` are left to the family parsers: a
   message in a sequence block, an arrow from `scale` in a class block, as before. Not probed: spec request 2 of 1367.
+
+## 13. Width set by a repaired route (decision [1379](../decisions/1379-width-fit-layout-fixes.md))
+
+The full control polygon remains a width term (+5, §10.2). In the stored `gfe_coordination` SVG
+the rightmost node's rounded slot, plus 15, sets the width of 1131. Our previous detours to
+`uscorepractitionerrole` reached x 1150.5 in their controls and made the width about 1155.5.
+The router now tries an alternate obstacle-clear path when a repaired route would grow the
+width already reserved by the node and cluster boxes. The same control-point rule then gives
+a width of 1132 from the rightmost node. The scale factor still uses the largest extent.
+
+For `microbiology-workflow`, the polygon at x 1323.4 belongs to the note to the right of
+`orgProps1` (source line 74). The ordinary state note probes predict a greater margin than
+the observed 5 and do not explain the placement of that last rank. For `concept-mappings`
+the measured text widths already agree. Link label placements differ and the drawn rightmost
+rectangle ends about 4 px inside the fit extent. Decision 1379 records the remaining probes.

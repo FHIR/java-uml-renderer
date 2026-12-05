@@ -42,6 +42,10 @@ import java.util.Set;
  */
 public final class LayeredLayoutEngine implements LayoutEngine {
 
+  private static final double NATURAL_NODE_MARGIN = 15;
+  private static final double NATURAL_CLUSTER_MARGIN = 7;
+  private static final double NATURAL_PATH_MARGIN = 5;
+
   @Override
   public LayoutResult layout(LayoutGraph graph, LayoutOptions options) {
     LayoutOptions opts = options == null ? LayoutOptions.defaults() : options;
@@ -507,11 +511,18 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       obstacles.build();
       ink.build();
+      // A repaired path can fit inside the natural width already reserved for the boxes. Compare in the drawing's
+      // x axis, before the common translation in finish. The path contributes 5 beyond its greatest control point.
+      double boxRight = Double.NEGATIVE_INFINITY;
+      for (int i = 0; i < nn + nc; i++) {
+        boxRight = Math.max(boxRight, naturalBoxRight(orient(box(i)), i >= nn));
+      }
+      double pathRight = boxRight - NATURAL_PATH_MARGIN;
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
       for (int i = 0; i < m; i++) {
         // the routing polls the deadline: once it has passed, the remaining edges are straight lines between the box
         // centres, as in the grid fallback, and the result is degraded (decision 1374 F3)
-        routes.put(es.get(i).id(), deadline.expired() ? quickRoute(i) : route(i, obstacles, ink));
+        routes.put(es.get(i).id(), deadline.expired() ? quickRoute(i) : route(i, obstacles, ink, pathRight));
       }
       if (deadline.expiredNow()) {
         degraded = true;
@@ -678,7 +689,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return new EdgeRoute(spec.id(), false, Geometry.straight(List.of(p, q)), p, q, null, null, null);
     }
 
-    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink) {
+    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink, double right) {
       EdgeSpec spec = graph.edges().get(i);
       if (spec.hidden()) {
         return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
@@ -718,27 +729,30 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       pts.add(end);
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
+      int originalPointCount = pts.size();
       repair(pts, obstacles, a, b);
+      boolean detoured = pts.size() > originalPointCount;
       clipEnds(pts, ba, bb, shape(a), shape(b), startOnBox, endOnBox);
-      if (startOnBox && endOnBox && !deadline.expired() && crossesAny(pts, ink, a, b)) {
-        // the detours of repair did not clear the drawn boxes (a note with its pointer): shortest way around them
-        List<Coord> alt = visibilityRoute(ba, bb, ink, a, b);
-        if (alt != null) {
-          pts.clear();
-          pts.addAll(alt);
-          clipEnds(pts, ba, bb, shape(a), shape(b), true, true);
+      boolean canReroute = startOnBox && endOnBox && !deadline.expired();
+      boolean crosses = canReroute && crossesAny(pts, ink, a, b);
+      List<Coord> path = crosses ? null : drawRoute(pts, spec, ink, a, b);
+      if (canReroute && (crosses || (detoured && exceedsRight(path, right)))) {
+        // If a detour still crosses ink, or grows the body's width, look for a shorter route around nearby boxes.
+        List<Coord> alternate = visibilityRoute(ba, bb, ink, a, b);
+        if (alternate != null) {
+          clipEnds(alternate, ba, bb, shape(a), shape(b), true, true);
+          List<Coord> candidate = drawRoute(alternate, spec, ink, a, b);
+          if (crosses || !exceedsRight(candidate, right)) {
+            pts = alternate;
+            path = candidate;
+          }
         }
+      }
+      if (path == null) {
+        path = drawRoute(pts, spec, ink, a, b);
       }
       Coord tailPt = pts.get(0);
       Coord headPt = pts.get(pts.size() - 1);
-      List<Coord> drawn = new ArrayList<>(pts);
-      drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
-      drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
-          spec.headInset()));
-      List<Coord> path = Geometry.smooth(drawn);
-      if (ink.hitsSampled(Geometry.sample(path, 8), a, b)) {
-        path = Geometry.straight(drawn);
-      }
       Box label = null;
       if (lab != null && lab.width() > 0 && lab.height() > 0) {
         if (gm != null && gm.label != null) {
@@ -753,6 +767,22 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       tl = avoidNodesEnd(tl, ink, spec.tailLabel(), pts.get(0), pts.get(1), side);
       hl = avoidNodesEnd(hl, ink, spec.headLabel(), pts.get(pts.size() - 1), pts.get(pts.size() - 2), side);
       return new EdgeRoute(spec.id(), false, path, tailPt, headPt, label, tl, hl);
+    }
+
+    private boolean exceedsRight(List<Coord> path, double right) {
+      return path.stream().anyMatch(p -> (ltr ? p.y() : p.x()) > right);
+    }
+
+    private List<Coord> drawRoute(List<Coord> pts, EdgeSpec spec, Obstacles ink, int a, int b) {
+      List<Coord> drawn = new ArrayList<>(pts);
+      drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
+      drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
+          spec.headInset()));
+      List<Coord> path = Geometry.smooth(drawn);
+      if (ink.hitsSampled(Geometry.sample(path, 8), a, b)) {
+        path = Geometry.straight(drawn);
+      }
+      return path;
     }
 
     /** True when element {@code e} lies (at any depth) inside cluster element {@code c}. */
@@ -1100,6 +1130,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return label;
     }
 
+    private static double naturalBoxRight(Box box, boolean cluster) {
+      return cluster ? box.right() + NATURAL_CLUSTER_MARGIN : box.x() + Math.rint(box.width()) + NATURAL_NODE_MARGIN;
+    }
+
     /** Transposes back for left-to-right, applies margins and builds the result. */
     LayoutResult finish(Map<String, EdgeRoute> routes) {
       Map<String, Box> nodes = new LinkedHashMap<>();
@@ -1172,8 +1206,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         fn.put(en.getKey(), b);
         maxX = Math.max(maxX, b.right() + opts.nodeMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.nodeMargin(3));
-        natX = Math.max(natX, b.x() + Math.rint(b.width()) + 15);
-        natY = Math.max(natY, b.y() + Math.rint(b.height()) + 15);
+        natX = Math.max(natX, naturalBoxRight(b, false));
+        natY = Math.max(natY, b.y() + Math.rint(b.height()) + NATURAL_NODE_MARGIN);
       }
       Map<String, Box> fc = new LinkedHashMap<>();
       for (Map.Entry<String, Box> en : clusters.entrySet()) {
@@ -1181,7 +1215,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         fc.put(en.getKey(), b);
         maxX = Math.max(maxX, b.right() + opts.clusterMargin(2));
         maxY = Math.max(maxY, b.bottom() + opts.clusterMargin(3));
-        natX = Math.max(natX, b.right() + 7);
+        natX = Math.max(natX, naturalBoxRight(b, true));
         natY = Math.max(natY, b.bottom() + opts.clusterMargin(3));
       }
       Map<String, EdgeRoute> fe = new LinkedHashMap<>();
@@ -1199,7 +1233,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           maxY = Math.max(maxY, r.path().get(k).y() + opts.nodeMargin(3));
         }
         for (int k = 0; k < r.path().size(); k++) {
-          natX = Math.max(natX, r.path().get(k).x() + 5);
+          natX = Math.max(natX, r.path().get(k).x() + NATURAL_PATH_MARGIN);
           natY = Math.max(natY, r.path().get(k).y() + opts.nodeMargin(3));
         }
         double[] ink = r.sampled(8);
