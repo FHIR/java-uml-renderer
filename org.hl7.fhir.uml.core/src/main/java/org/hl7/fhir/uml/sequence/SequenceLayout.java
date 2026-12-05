@@ -833,6 +833,16 @@ final class SequenceLayout {
     }
     boolean parallel = pm.item != null && pm.item.parallel() && lastMessage != null && !Double.isNaN(lastMsgY)
         && !pm.below && !below && rowOpen;
+    double rowStart = cur;
+    if (!parallel && lastMessage != null && lastMessage.createdTarget) {
+      Placed.Head created = out.heads.get(lastMessage.toIndex);
+      double clearance = Math.max(0, created.top + created.height + 22.311 - y);
+      rowStart += clearance;
+      y += clearance;
+      if (createPendingIdx >= 0 && b == createPendingIdx) {
+        out.heads.get(b).top += clearance;
+      }
+    }
     pm.rowM = y;
     if (parallel) {
       // '&' shares the row of the previous message; the row is as tall as its tallest member (decision 1323)
@@ -847,7 +857,7 @@ final class SequenceLayout {
       rowMsgs.clear();
       rowNotes.clear();
       rowMsgs.add(pm);
-      rowCur0 = cur;
+      rowCur0 = rowStart;
       pm.rowM = y;
       rowOpen = true;
     } else {
@@ -1276,6 +1286,9 @@ final class SequenceLayout {
           int lo = Math.min(i, lastMessage.fromIndex);
           int hi = Math.max(i, lastMessage.fromIndex);
           lastMessage.dstLevel = stacks.get(i).size();
+          if (lastMessage.createdTarget) {
+            out.heads.get(i).createdHeadShift = lastMessage.fromIndex < i ? -5 : 5;
+          }
           constraints.add(new Constraint(lo, hi, lastMessage.labelWidth + 24 + dstGap(lastMessage)
               + (lastMessage.fromIndex > i && lastMessage.srcLevel > 0 ? 5 : 0)
               + (lastMessage.labelWidth > 0 ? (lastMessage.number != null ? 4 : 2) * pad * (hi - lo > 1 ? 2 : 1) : 0)));
@@ -2052,7 +2065,7 @@ final class SequenceLayout {
     for (NoteSpec ns : noteSpecs) {
       checkBudget();
       int bi = parts.get(ns.i1).boxIndex();
-      if (ns.item.position() == Item.NotePosition.RIGHT && bi >= 0) {
+      if (rightBoxNote(ns) && bi >= 0) {
         int last = lastOfBox(bi);
         // only a note beside the last member counts (a note right of the first of two members leaves the box alone,
         // corpus davinci-epdx burdenReduction)
@@ -2299,6 +2312,10 @@ final class SequenceLayout {
   private boolean startsBox(NoteSpec ns) {
     int box = parts.get(ns.i1).boxIndex();
     return box >= 0 && firstOfBox(box) == ns.i1;
+  }
+
+  private static boolean rightBoxNote(NoteSpec ns) {
+    return ns.item.position() == Item.NotePosition.RIGHT && !ns.item.participants().isEmpty();
   }
 
   private int boxBefore(int lane) {
@@ -2716,7 +2733,9 @@ final class SequenceLayout {
     // delays cut lifelines
     for (Placed.Delay dl : out.delays) {
       for (Placed.Head h : out.heads) {
-        h.cuts.add(new double[] {dl.y1, dl.y2});
+        if (dl.y1 < h.lifeEnd && dl.y2 > h.lifeStart) {
+          h.cuts.add(new double[] {Math.max(dl.y1, h.lifeStart), Math.min(dl.y2, h.lifeEnd)});
+        }
       }
     }
   }
@@ -2817,7 +2836,7 @@ final class SequenceLayout {
             // the box does not widen the canvas: the note's own right edge does
             bf.x2 = Math.max(bf.x2, out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT);
           }
-        } else if (ns.i1 == last && ns.item.position() == Item.NotePosition.RIGHT) {
+        } else if (ns.i1 == last && rightBoxNote(ns)) {
           double noteEdge = out.notes.get(k).x() + out.notes.get(k).width() + BOX_NOTE_RIGHT;
           bf.x2 = Math.max(bf.x2, noteEdge);
           bf.x2Heads = Math.max(bf.x2Heads, noteEdge);
@@ -3394,6 +3413,9 @@ final class SequenceLayout {
         }
         if (ns.afterSelfLoop == 1) {
           base = h1.x + 55;
+          if (ns.selfMsg != null && ns.selfMsg.rightTip.marker() == Tip.Marker.CROSS) {
+            base += 5 * ns.selfMsg.srcLevel;
+          }
           if (ns.selfMsg != null && ns.selfMsg.labelWidth > 0) {
             // a long label pushes the note: it starts 12 after the label (evidence: corpus notes after self messages)
             base = Math.max(base, ns.selfMsg.labelX + ns.selfMsg.labelWidth + 12);

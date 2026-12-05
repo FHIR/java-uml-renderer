@@ -420,8 +420,9 @@ final class SequenceDrawing {
     double thick = st.number(kindName + "borderthickness", sel, 0.5);
     Stroke stroke = Stroke.of(border, thick);
     double top = tail ? h.tailTop : h.top;
-    double left = h.left;
-    double cx = h.x;
+    double shift = tail ? 0 : h.createdHeadShift;
+    double left = h.left + shift;
+    double cx = h.x + shift;
     double w = h.width;
     double th = h.name.height();
     double tw = h.nameWidth;

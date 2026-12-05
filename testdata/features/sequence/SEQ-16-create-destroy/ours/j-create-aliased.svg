@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:145px;height:160px;background:#FFF;" width="145px" height="160px" viewBox="0 0 145 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:145px;height:162px;background:#FFF;" width="145px" height="162px" viewBox="0 0 145 162" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="L" data-entity-uid="part1" id="part1-lifeline" data-source-line="1">
 <g>
 <title>Long Name</title>
-<rect x="51.928" y="49.488" width="8" height="68.622" fill="#000" fill-opacity="0"/>
-<line x1="55.428" y1="49.488" x2="55.428" y2="118.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="51.928" y="49.488" width="8" height="70.799" fill="#000" fill-opacity="0"/>
+<line x1="55.428" y1="49.488" x2="55.428" y2="120.287" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant-lifeline" data-qualified-name="A" data-entity-uid="part2" id="part2-lifeline" data-source-line="2">
 <g>
 <title>A</title>
-<rect x="119.186" y="41.488" width="8" height="76.621" fill="#000" fill-opacity="0"/>
-<line x1="122.686" y1="41.488" x2="122.686" y2="118.109" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+<rect x="119.186" y="41.488" width="8" height="78.799" fill="#000" fill-opacity="0"/>
+<line x1="122.686" y1="41.488" x2="122.686" y2="120.287" style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
 </g>
 </g>
 <g class="participant participant-head" data-qualified-name="A" data-entity-uid="part2" id="part2-head" data-source-line="2">
@@ -20,12 +20,12 @@
 <text x="117.856" y="30.535" fill="#000" font-size="14">A</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="L" data-entity-uid="part1" id="part1-tail" data-source-line="1">
-<rect x="10" y="118.109" width="90.856" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="17" y="138.645" fill="#000" font-size="14" textLength="76.856">Long Name</text>
+<rect x="10" y="120.287" width="90.856" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="17" y="140.822" fill="#000" font-size="14" textLength="76.856">Long Name</text>
 </g>
 <g class="participant participant-tail" data-qualified-name="A" data-entity-uid="part2" id="part2-tail" data-source-line="2">
-<rect x="110.856" y="118.109" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<text x="117.856" y="138.645" fill="#000" font-size="14">A</text>
+<rect x="110.856" y="120.287" width="23.659" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<text x="117.856" y="140.822" fill="#000" font-size="14">A</text>
 </g>
 <g class="participant participant-head" data-qualified-name="L" data-entity-uid="part1" id="part1-head" data-source-line="1">
 <rect x="10" y="49.488" width="90.856" height="30.488" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -37,9 +37,9 @@
 <text x="72.428" y="66.057" fill="#000" font-size="13" textLength="34.157">make</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg2" data-source-line="3">
-<polygon points="110.686,96.109,120.686,100.109,110.686,104.109,114.686,100.109" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="55.428" y1="100.109" x2="116.686" y2="100.109" style="stroke:#181818;stroke-width:1;"/>
-<text x="62.428" y="95.367" fill="#000" font-size="13" textLength="31.478">done</text>
+<polygon points="110.686,98.287,120.686,102.287,110.686,106.287,114.686,102.287" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="55.428" y1="102.287" x2="116.686" y2="102.287" style="stroke:#181818;stroke-width:1;"/>
+<text x="62.428" y="97.545" fill="#000" font-size="13" textLength="31.478">done</text>
 </g>
 </g>
 </svg>

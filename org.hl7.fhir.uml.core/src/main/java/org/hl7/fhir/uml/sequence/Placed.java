@@ -54,6 +54,8 @@ final class Placed {
     double x;
     /** Where the lifeline starts and ends. */
     double lifeStart;
+    /** A creation at the start of an activation places its head at the leading edge of the bar. */
+    double createdHeadShift;
     double lifeEnd;
     /** Top of the tail. */
     double tailTop;
