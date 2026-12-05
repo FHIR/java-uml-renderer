@@ -400,6 +400,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       params = new LevelLayout.Params();
       params.nodeSep = opts.nodeSep();
       params.rankSep = Math.max(opts.rankSep(), 8);
+      params.labelled = opts.labelledRankGaps() && es.stream().anyMatch(e -> !e.hidden() && (e.label() != null || e.noteLabel()));
       params.labelSide = ltr ? -1 : 1;
       params.reverseComponents = ltr;
       params.unlinkedRanked = opts.unlinkedRanked();

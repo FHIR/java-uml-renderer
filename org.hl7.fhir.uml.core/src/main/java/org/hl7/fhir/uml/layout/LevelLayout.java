@@ -119,7 +119,7 @@ final class LevelLayout {
     int labelSide = 1;
     double clusterRankGap = 8;
     double dummySep = 12.3;
-    double labelGapFloor = 16;
+    boolean labelled;
     double labelGapExtra = 3.7;
     double flatLabelExtra = 4.2;
     double arcStep = 13;
@@ -929,16 +929,19 @@ final class LevelLayout {
       }
     }
     double[] gapAfter = new double[Math.max(0, ranks - 1)];
+    double rankGap = p.labelled ? 2 * Math.ceil(p.rankSep / 2) : p.rankSep;
     for (int r = 0; r + 1 < ranks; r++) {
       double gap;
       if (gapLabel[r] > 0) {
         // the label's room is between the boxes of two clusters, so their padding adds to it
-        gap = Math.max(p.rankSep, p.labelGapFloor) + p.labelGapExtra + gapLabel[r]
-            + Math.max(0, Double.isInfinite(maxPadB[r]) ? 0 : maxPadB[r])
+        double labelledGap = p.labelled ? rankGap + Math.round(p.labelGapExtra + gapLabel[r])
+            : Math.max(p.rankSep, 16) + p.labelGapExtra + gapLabel[r];
+        gap = labelledGap + Math.max(0, Double.isInfinite(maxPadB[r]) ? 0 : maxPadB[r])
             + Math.max(0, Double.isInfinite(maxPadA[r + 1]) ? 0 : maxPadA[r + 1]);
       } else {
-        gap = Double.isInfinite(minSb[r]) || Double.isInfinite(minSa[r + 1]) ? p.rankSep
-            : p.rankSep - minSb[r] - minSa[r + 1];
+        double emptyGap = rankGap + (p.labelled ? 1 : 0);
+        gap = Double.isInfinite(minSb[r]) || Double.isInfinite(minSa[r + 1]) ? emptyGap
+            : emptyGap - minSb[r] - minSa[r + 1];
         if (!Double.isInfinite(maxPadB[r]) && !Double.isInfinite(maxPadA[r + 1])) {
           gap = Math.max(gap, Math.min(p.clusterRankGap, p.rankSep) + maxPadB[r] + maxPadA[r + 1]);
         }
