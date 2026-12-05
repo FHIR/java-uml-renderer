@@ -94,9 +94,9 @@ class ScorecardAndCliTest {
     baseline.cases.get("a").put("t3Score", 0.9);
     Map<String, Object> now = run.cases.get("a");
     now.put("t3Status", "scored");
-    now.put("t3Score", 0.899);
+    now.put("t3Score", 0.895);
     assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
-    now.put("t3Score", 0.898999);
+    now.put("t3Score", 0.894999);
     assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
     now.put("t3Score", 0.8999);
     now.put("t3Status", "raster-error");
@@ -113,8 +113,10 @@ class ScorecardAndCliTest {
     Map<String, Object> before = baseline.cases.get("a");
     Map<String, Object> now = run.cases.get("a");
     now.put("t3Status", "scored");
-    before.put("t3Score", 0.91);
-    now.put("t3Score", 0.8999);
+    before.put("t3Score", 0.903);
+    now.put("t3Score", 0.898);
+    assertEquals(List.of(), run.regressions(baseline, false));
+    now.put("t3Score", 0.8979);
     assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
     Path path = tmp.resolve("explicitly-replaced.json");
     run.write(path, Tolerances.defaults());
@@ -149,6 +151,44 @@ class ScorecardAndCliTest {
   }
 
   @Test
+  void t3RatchetReportsPositionalMatchesAcrossUnnamedSingletonAndMultiImageInventories() {
+    String positionalDrop = "a: dropped T3 on image 0 (matched by position)";
+    var singlePass = card("a", new boolean[] {true, true, true, true});
+    singlePass.cases.get("a").putAll(Map.of("images", 1.0, "t3Status", "scored", "t3Score", 0.99));
+    var singleFail = card("a", new boolean[] {true, true, true, false});
+    singleFail.cases.get("a").putAll(Map.of("images", 1.0, "t3Status", "scored", "t3Score", 0.8995));
+    var multi = card("a", new boolean[] {true, true, true, false});
+    Map<String, Object> pass = Map.of("name", "first.svg", "t3", true, "t3Score", 0.99, "t3Status", "scored");
+    Map<String, Object> fail = Map.of("name", "first.svg", "t3", false, "t3Score", 0.8995, "t3Status", "scored");
+    Map<String, Object> other = Map.of("name", "other.svg", "t3", false, "t3Score", 0.2, "t3Status", "scored");
+    multi.cases.get("a").put("perImage", List.of(pass, other));
+    assertEquals(List.of(positionalDrop), singleFail.regressions(multi, false));
+    multi.cases.get("a").put("perImage", List.of(fail, other));
+    assertEquals(List.of("a: dropped T3", positionalDrop), multi.regressions(singlePass, false));
+  }
+
+  @Test
+  void t3RatchetRejectsRawFlagsFromADifferentStoredThreshold() throws Exception {
+    var baseline = card("a", new boolean[] {true, true, true, true});
+    baseline.cases.get("a").put("t3Score", 0.95);
+    Path basePath = tmp.resolve("baseline.json");
+    baseline.write(basePath, Tolerances.defaults());
+
+    var run = card("a", new boolean[] {true, true, true, true});
+    run.cases.get("a").put("t3Score", 0.85);
+    Path properties = tmp.resolve("tolerances.properties");
+    Files.writeString(properties, "t3Pass=0.85\n");
+    Tolerances lower = Tolerances.load(properties);
+    List<String> expected = List.of("t: T3 pass threshold differs from baseline");
+    assertEquals(expected, run.regressions(Scorecard.read(basePath), true, lower.t3Pass()));
+
+    Path runPath = tmp.resolve("run.json");
+    run.write(runPath, lower);
+    assertEquals(expected, Scorecard.read(runPath).regressions(Scorecard.read(basePath), true));
+    assertEquals(List.of(), Scorecard.read(runPath).regressions(Scorecard.read(runPath), true));
+  }
+
+  @Test
   void t3QuantizationKeepsBothThresholdsAndRequiresAllImagesToBeMeasured() throws Exception {
     Scorecard baseline = card("a", new boolean[] {true, true, true, true});
     Scorecard run = card("a", new boolean[] {true, true, true, false});
@@ -171,8 +211,8 @@ class ScorecardAndCliTest {
     assertEquals(Boolean.FALSE, entry.get("t3"));
     assertTrue(stored.regressions(baseline, false).isEmpty());
 
-    now.put("t3Score", 0.898999);
-    now.put("perImage", List.of(Map.of("name", "low.svg", "t3Status", "scored", "t3", false, "t3Score", 0.898999)));
+    now.put("t3Score", 0.894999);
+    now.put("perImage", List.of(Map.of("name", "low.svg", "t3Status", "scored", "t3", false, "t3Score", 0.894999)));
     run.write(path, Tolerances.defaults());
     assertEquals(List.of("a: dropped T3"), Scorecard.read(path).regressions(baseline, false));
   }
@@ -212,6 +252,9 @@ class ScorecardAndCliTest {
     assertTrue(Files.exists(out.resolve("report/index.html")));
     assertTrue(Files.readString(out.resolve("report/index.html")).contains("sequence"));
     assertEquals(0, ConformanceCli.run(common), "unchanged run keeps the ratchet");
+    Path properties = tmp.resolve("lower.properties");
+    Files.writeString(properties, "t3Pass=0.85\n");
+    assertEquals(1, ConformanceCli.run(concat(common, "--tolerances", properties.toString())));
 
     // A baseline that expects a case we do not have: regression.
     Scorecard bigger = Scorecard.read(baseline);

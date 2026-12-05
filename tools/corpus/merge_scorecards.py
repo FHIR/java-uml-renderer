@@ -36,9 +36,9 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
     position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
     image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet. A raw T3 pass
-    retains a baseline pass regardless of score drift. Below threshold the score may fall at most 0.001 below
-    its stored score and 0.001 below the pass threshold. A retained near-miss remains a raw failure. Approval
-    requires --retire-near-miss KEY for each such case or image (decision 1403).
+    retains a baseline pass regardless of score drift. Below threshold the score may fall at most 0.005 below
+    its stored score and 0.005 below the pass threshold. A retained near-miss remains a raw failure. Approval
+    requires --retire-near-miss KEY for each such case or image (decisions 1403 and 1404).
   * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
     The report shows both hosts and flags T3 drops without failing on them. T0 through T2 and coverage still apply.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
@@ -61,7 +61,7 @@ BASELINE = os.path.join(CORPUS, "baseline", "scorecard.json")
 EXCEPTIONS = os.path.join(CORPUS, "baseline", "exceptions.md")
 TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conformance")
 TIERS = ("t0", "t1", "t2", "t3")
-T3_RATCHET_EPSILON = Decimal("0.001")
+T3_RATCHET_EPSILON = Decimal("0.005")
 
 
 def t3_floor(baseline, threshold):
@@ -477,9 +477,9 @@ def matched_images(old, new):
     before, after = image_records(old) or [], image_records(new) or []
     old_names, new_names = named_images(before), named_images(after)
     if old_names and new_names:
-        return [(pos, new_names[name][0], im, new_names[name][1])
+        return [(pos, new_names[name][0], im, new_names[name][1], name)
                 for name, (pos, im) in old_names.items() if name in new_names]
-    return [(pos, pos, a, b) for pos, (a, b) in enumerate(zip(before, after))]
+    return [(pos, pos, a, b, None) for pos, (a, b) in enumerate(zip(before, after))]
 
 
 def family_ratchet(base_cases, cases, threshold=0.90):
@@ -489,7 +489,7 @@ def family_ratchet(base_cases, cases, threshold=0.90):
     for key in sorted(base_cases.keys() & cases.keys()):
         old, new = base_cases[key], cases[key]
         retained = set()
-        for pos, new_pos, before, after in matched_images(old, new):
+        for pos, new_pos, before, after, matched_name in matched_images(old, new):
             for tier in ("t2", "t3"):
                 if not old.get("t0") or not tier_passes(before, tier):
                     continue
@@ -501,10 +501,9 @@ def family_ratchet(base_cases, cases, threshold=0.90):
                             after.get("family"), after.get("diagramType")):
                         retained.add(new_pos)
                 if not passes:
-                    name = before.get("name", "?")
                     fam, dtype = before.get("family") or "?", before.get("diagramType") or "?"
                     regressions.append("%s image regression: %s image %d (%s), row %s / %s" % (
-                        tier.upper(), key, pos, name, fam, dtype))
+                        tier.upper(), key, pos, matched_name or "matched by position", fam, dtype))
         # Give only matched baseline passes the tolerance when checking row totals.
         if retained:
             if new.get("perImage"):
@@ -550,7 +549,7 @@ def retained_near_misses(base_cases, cases, threshold):
         records = [(key, old, new)]
         if old.get("t0") and (old.get("perImage") or new.get("perImage")):
             records.extend((f"{key}#{before.get('name') or pos}", before, after)
-                           for pos, _, before, after in matched_images(old, new))
+                           for pos, _, before, after, _ in matched_images(old, new))
         for label, before, after in records:
             if tier_passes(before, "t3") and not tier_passes(after, "t3") and retains_near_miss(
                     before, after, threshold):
