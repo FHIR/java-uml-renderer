@@ -1,0 +1,15 @@
+@startuml(id=foo)
+a -> b : m1p1
+@enduml
+@startuml (id=bar)
+a -> b : m2p1
+@enduml
+@startuml(id=foo) named
+a -> b : m3p1
+@enduml
+@startuml(id=x)named2
+a -> b : m4p1
+@enduml
+@startuml
+a -> b : m5p1
+@enduml

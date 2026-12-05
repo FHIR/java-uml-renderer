@@ -1,0 +1,24 @@
+@startuml-dash
+a -> b : m1p1
+@enduml
+@startuml_us
+a -> b : m2p1
+@enduml
+@startuml:colon
+a -> b : m3p1
+@enduml
+@startuml"q"
+a -> b : m4p1
+@enduml
+@startuml(foo)
+a -> b : m5p1
+@enduml
+@startuml	tabbed
+a -> b : m6p1
+@enduml
+@startuml(id=foo) "quoted name"
+a -> b : m7p1
+@enduml
+@startuml
+a -> b : m8p1
+@enduml
