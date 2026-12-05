@@ -107,6 +107,25 @@ class ActivityPlacementTest {
     assertNull(gap("start\n#pink:A;\nstop"));
     // spec 22.6: titled partitions, empty or nested
     assertNull(gap("start\npartition P {\n:A;\n}\npartition Q {\n}\nstop"));
+    // round 3 (spec 23.3-23.5, decision 1385): one action and detach beside the decision, labels, a missing endif,
+    // skinparam Padding and centred text
+    assertNull(gap("start\nif (C?) then (yes)\n:A;\nelse (no)\n:B;\ndetach\nendif\n:Z;\nstop"));
+    assertNull(gap("start\nif (C?) then\n:A;\ndetach\nelse\n:B;\nendif"));
+    assertNull(gap("start\nif (C?) then (no)\n:X;\nstop\nelse (yes)\nlabel here\n:B;\nendif\n:Z;\nstop"));
+    assertNull(gap("start\nif (C?) then (no)\n:X;\nstop\nelse (yes)\n:B;"));
+    assertNull(gap("skinparam Padding 2\nstart\nif (C?) then (yes)\n:A;\nendif\nstop"));
+    assertNull(gap("skinparam DefaultTextAlignment center\nstart\n:One\ntwo three;\nstop"));
+  }
+
+  @Test
+  void aBranchOfOneActionAndDetachIsDrawnBesideTheDecision() {
+    // spec 23.3, ACT-11-placement-detach-beside/else-short: canvas 269 x 253
+    String s = svg("start\nif (Matched?) then (Yes)\n:A;\nelse (nothing)\n:BBBBBBBBBB;\ndetach\nendif\n:Z;\nstop");
+    assertTrue(s.contains("width=\"269px\" height=\"253px\""), s);
+    assertEquals(170.207, text(s, "BBBBBBBBBB")[0], 0.002);
+    assertEquals(71.535, text(s, "BBBBBBBBBB")[1], 0.002);
+    assertEquals(98.817, text(s, "nothing")[0], 0.002);
+    assertEquals(179.212, text(s, "Z")[1], 0.002);
   }
 
   @Test
@@ -124,9 +143,9 @@ class ActivityPlacementTest {
     assertEquals("labelled or hidden arrow", gap("start\n-> go;\n:A;"));
     assertEquals("multi-line condition", gap("start\nswitch (C\\nD?)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
     assertEquals("switch with fewer than two cases", gap("start\nswitch (S)\ncase (a)\n:A;\nendswitch"));
-    assertEquals("branch ending in detach after other elements",
-        gap("start\nif (C?) then\n:A;\ndetach\nelse\n:B;\nendif"));
-    assertEquals("hline, shadowing or padding", gap("skinparam conditionEndStyle hline\nstart\n:A;"));
+    assertEquals("both branches ending in detach after other elements",
+        gap("start\nif (C?) then\n:A;\ndetach\nelse\n:B;\ndetach\nendif"));
+    assertEquals("hline, shadowing or a condition style", gap("skinparam conditionEndStyle hline\nstart\n:A;"));
     assertEquals("elseif or switch with a label font other than 11 px",
         gap("skinparam defaultFontSize 14\nstart\nswitch (S)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
   }

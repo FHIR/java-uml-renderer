@@ -216,7 +216,7 @@ final class ActivityPlacement {
       throw new Unsupported("legacy syntax");
     }
     if (lay.placementQuirks()) {
-      throw new Unsupported("hline, shadowing or padding");
+      throw new Unsupported("hline, shadowing or a condition style");
     }
     Seq s = seq(d.body(), false);
     if (s.kids.isEmpty()) {
