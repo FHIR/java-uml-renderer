@@ -265,14 +265,7 @@ public final class CaseComparator {
         BufferedImage a = Raster.render(offSvg, off, scale);
         BufferedImage b = Raster.render(oursSvg, ours, scale);
         Raster.Score s = Raster.similarity(a, b);
-        im.t3Score = s.similarity();
-        im.t3.metric("similarity", Math.round(s.similarity() * 10000) / 10000.0)
-            .metric("precision", Math.round(s.precision() * 10000) / 10000.0)
-            .metric("recall", Math.round(s.recall() * 10000) / 10000.0)
-            .metric("scale", Math.round(scale * 1000) / 1000.0);
-        if (s.similarity() < tol.t3Pass()) {
-          im.t3.fail(String.format(java.util.Locale.ROOT, "similarity %.3f below %.2f", s.similarity(), tol.t3Pass()));
-        }
+        recordT3(im, a, b, scale, s);
         if (diffDir != null && (all || s.similarity() < 0.9999)) {
           Path png = diffDir.resolve(stem(name) + ".compare.png");
           Files.createDirectories(diffDir);
@@ -298,19 +291,25 @@ public final class CaseComparator {
     if (a == null || b == null) {
       return timeouts;
     }
-    int width = Math.max(a.getWidth(), b.getWidth());
-    int height = Math.max(a.getHeight(), b.getHeight());
-    Raster.Score score = Raster.similarity(a, b);
-    im.t3Score = score.similarity();
     im.t3.metric("oracleBackground", String.format("#%06x", a.background & 0xffffff))
-        .metric("oursBackground", String.format("#%06x", b.background & 0xffffff))
-        .metric("similarity", score.similarity()).metric("precision", score.precision())
+        .metric("oursBackground", String.format("#%06x", b.background & 0xffffff));
+    recordT3(im, a, b, scale, Raster.similarity(a, b));
+    return timeouts;
+  }
+
+  private void recordT3(CaseResult.Image im, BufferedImage official, BufferedImage ours, double scale,
+      Raster.Score score) {
+    im.t3Score = score.similarity();
+    im.t3.metric("similarity", score.similarity())
+        .metric("inkSimilarity", score.inkSimilarity()).metric("canvasSimilarity", score.canvasSimilarity())
+        .metric("colourSimilarity", score.colourSimilarity()).metric("precision", score.precision())
         .metric("recall", score.recall()).metric("scale", scale)
-        .metric("width", width).metric("height", height);
+        .metric("width", score.w()).metric("height", score.h())
+        .metric("oracleWidth", official.getWidth()).metric("oracleHeight", official.getHeight())
+        .metric("oursWidth", ours.getWidth()).metric("oursHeight", ours.getHeight());
     if (score.similarity() < tol.t3Pass()) {
       im.t3.fail(String.format(java.util.Locale.ROOT, "similarity %.3f below %.2f", score.similarity(), tol.t3Pass()));
     }
-    return timeouts;
   }
 
   private static Raster.Canvas measureSide(TierResult tier, String side, Path svg, SvgModel model, double scale,

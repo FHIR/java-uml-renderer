@@ -60,6 +60,8 @@ public final class Raster {
 
   private static final int DILATE = 2;
   private static final int INK_DISTANCE = 60;
+  private static final int COLOUR_DISTANCE = 24;
+  private static final double SIZE_SLACK_PX = 2;
 
   private Raster() {}
 
@@ -226,18 +228,20 @@ public final class Raster {
   }
 
   /** Outcome of the similarity measure. */
-  public record Score(double similarity, double precision, double recall, boolean[] officialInk, boolean[] oursInk, int w, int h) {}
+  public record Score(double similarity, double inkSimilarity, double canvasSimilarity, double colourSimilarity,
+                      double precision, double recall, boolean[] officialInk, boolean[] oursInk, int w, int h) {}
 
   /**
-   * Similarity of two rasters: images are padded top-left to a common size, "ink" is every pixel that
-   * differs clearly from the image's own background, and the score is the F-measure of ink matched
-   * within a {@value #DILATE} px neighbourhood. 1.0 means the ink masks agree within that neighbourhood.
+   * Similarity of two rasters: the lowest of ink, canvas size and colour similarity. The rasters
+   * are aligned at their top-left corners for ink and colour matching.
    */
   public static Score similarity(BufferedImage official, BufferedImage ours) {
     int w = Math.max(official.getWidth(), ours.getWidth());
     int h = Math.max(official.getHeight(), ours.getHeight());
-    boolean[] a = ink(official, w, h);
-    boolean[] b = ink(ours, w, h);
+    boolean[] a = new boolean[w * h];
+    boolean[] b = new boolean[w * h];
+    int[] coloursA = foreground(official, w, h, a);
+    int[] coloursB = foreground(ours, w, h, b);
     boolean[] da = dilate(a, w, h);
     boolean[] db = dilate(b, w, h);
     long ia = 0;
@@ -258,29 +262,96 @@ public final class Raster {
         }
       }
     }
-    if (ia == 0 && ib == 0) {
-      return new Score(1.0, 1.0, 1.0, a, b, w, h);
-    }
-    double precision = ib == 0 ? 0 : mb / (double) ib;
-    double recall = ia == 0 ? 0 : ma / (double) ia;
-    double f = precision + recall == 0 ? 0 : 2 * precision * recall / (precision + recall);
-    return new Score(f, precision, recall, a, b, w, h);
+    boolean noInk = ia == 0 && ib == 0;
+    double precision = noInk ? 1 : ib == 0 ? 0 : mb / (double) ib;
+    double recall = noInk ? 1 : ia == 0 ? 0 : ma / (double) ia;
+    double ink = precision + recall == 0 ? 0 : 2 * precision * recall / (precision + recall);
+    double canvas = Math.min(sizeSimilarity(official.getWidth(), ours.getWidth()),
+        sizeSimilarity(official.getHeight(), ours.getHeight()));
+    double colour = Math.min(foregroundSimilarity(coloursA, coloursB, w, h),
+        (255 - maxChannelDistance(background(official), background(ours))) / 255.0);
+    return new Score(Math.min(ink, Math.min(canvas, colour)), ink, canvas, colour, precision, recall, a, b, w, h);
   }
 
-  private static boolean[] ink(BufferedImage img, int w, int h) {
-    boolean[] out = new boolean[w * h];
-    int bg = img instanceof Canvas canvas ? canvas.background : Color.WHITE.getRGB();
-    int br = (bg >> 16) & 255;
-    int bgc = (bg >> 8) & 255;
-    int bb = bg & 255;
+  private static double sizeSimilarity(int a, int b) {
+    return Math.min(1, (Math.min(a, b) + SIZE_SLACK_PX) / Math.max(a, b));
+  }
+
+  private static int background(BufferedImage img) {
+    return img instanceof Canvas canvas ? canvas.background : Color.WHITE.getRGB();
+  }
+
+  private static int[] foreground(BufferedImage img, int w, int h, boolean[] ink) {
+    int[] pixels = new int[w * h];
+    int bg = background(img);
     for (int y = 0; y < img.getHeight(); y++) {
       for (int x = 0; x < img.getWidth(); x++) {
-        int p = img.getRGB(x, y);
-        int d = Math.abs(((p >> 16) & 255) - br) + Math.abs(((p >> 8) & 255) - bgc) + Math.abs((p & 255) - bb);
-        out[y * w + x] = d > INK_DISTANCE;
+        int pixel = img.getRGB(x, y);
+        int distance = rgbDistance(pixel, bg);
+        int i = y * w + x;
+        ink[i] = distance > INK_DISTANCE;
+        if (distance > COLOUR_DISTANCE) {
+          // The opaque high byte distinguishes black from empty positions in the padded raster.
+          pixels[i] = pixel | 0xff000000;
+        }
       }
     }
-    return out;
+    return pixels;
+  }
+
+  private static double foregroundSimilarity(int[] a, int[] b, int w, int h) {
+    int samples = 0;
+    int matched = 0;
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        int i = y * w + x;
+        if (a[i] != 0) {
+          samples++;
+          if (hasMatchingColour(a[i], b, w, h, x, y)) {
+            matched++;
+          }
+        }
+        if (b[i] != 0) {
+          samples++;
+          if (hasMatchingColour(b[i], a, w, h, x, y)) {
+            matched++;
+          }
+        }
+      }
+    }
+    return samples == 0 ? 1 : matched / (double) samples;
+  }
+
+  private static boolean hasMatchingColour(int pixel, int[] other, int w, int h, int x, int y) {
+    if (coloursMatch(pixel, other[y * w + x])) {
+      return true;
+    }
+    int left = Math.max(0, x - DILATE);
+    int right = Math.min(w - 1, x + DILATE);
+    for (int row = Math.max(0, y - DILATE); row <= Math.min(h - 1, y + DILATE); row++) {
+      for (int col = left; col <= right; col++) {
+        if (coloursMatch(pixel, other[row * w + col])) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private static boolean coloursMatch(int pixel, int candidate) {
+    return candidate != 0 && rgbDistance(pixel, candidate) <= COLOUR_DISTANCE;
+  }
+
+  private static int rgbDistance(int a, int b) {
+    return channelDistance(a, b, 16) + channelDistance(a, b, 8) + channelDistance(a, b, 0);
+  }
+
+  private static int maxChannelDistance(int a, int b) {
+    return Math.max(channelDistance(a, b, 16), Math.max(channelDistance(a, b, 8), channelDistance(a, b, 0)));
+  }
+
+  private static int channelDistance(int a, int b, int shift) {
+    return Math.abs(((a >> shift) & 255) - ((b >> shift) & 255));
   }
 
   private static boolean[] dilate(boolean[] in, int w, int h) {

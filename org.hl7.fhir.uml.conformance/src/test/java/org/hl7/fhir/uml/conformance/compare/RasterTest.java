@@ -207,11 +207,64 @@ class RasterTest {
   }
 
   @Test
-  void unchangedInkMaskDocumentsCanvasColourAndPaleFillLimits() throws Exception {
+  void identicalRastersReachOneInEachComponent() throws Exception {
     BufferedImage original = render(100, "", INK.formatted("black"));
-    assertEquals(1.0, Raster.similarity(original, render(200, "", INK.formatted("black"))).similarity());
-    assertEquals(1.0, Raster.similarity(original, render(100, "", INK.formatted("red"))).similarity());
-    assertEquals(1.0, Raster.similarity(original, render(100, "", INK.formatted("black")
-        + "<rect x='10' y='10' width='10' height='10' fill='#f0f0f0'/>")).similarity());
+    Raster.Score same = Raster.similarity(original, render(100, "", INK.formatted("black")));
+    assertEquals(1.0, same.similarity());
+    assertEquals(1.0, same.inkSimilarity());
+    assertEquals(1.0, same.canvasSimilarity());
+    assertEquals(1.0, same.colourSimilarity());
+  }
+
+  @Test
+  void extraBlankSpaceChangesOnlyTheCanvasScore() throws Exception {
+    BufferedImage original = render(100, "", INK.formatted("black"));
+    Raster.Score larger = Raster.similarity(original, render(200, "", INK.formatted("black")));
+    assertEquals(1.0, larger.inkSimilarity());
+    assertEquals(1.0, larger.colourSimilarity());
+    assertEquals(0.51, larger.canvasSimilarity());
+    assertEquals(larger.canvasSimilarity(), larger.similarity());
+  }
+
+  @Test
+  void canvasAllowanceAndPassThresholdApplyToEitherAxis() {
+    BufferedImage original = new BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB);
+    assertEquals(1.0, Raster.similarity(original, new BufferedImage(98, 100, original.getType())).similarity());
+    assertEquals(Tolerances.defaults().t3Pass(),
+        Raster.similarity(original, new BufferedImage(88, 100, original.getType())).similarity());
+    assertEquals(0.89, Raster.similarity(new BufferedImage(100, 87, original.getType()), original).similarity());
+  }
+
+  @Test
+  void recolouringAndPaleFillAreVisibleWithAnIdenticalInkMask() throws Exception {
+    BufferedImage original = render(100, "", INK.formatted("black"));
+    Raster.Score red = Raster.similarity(original, render(100, "", INK.formatted("red")));
+    assertEquals(1.0, red.inkSimilarity());
+    assertEquals(1.0, red.canvasSimilarity());
+    assertEquals(0.0, red.similarity());
+    Raster.Score pale = Raster.similarity(original, render(100, "", INK.formatted("black")
+        + "<rect x='10' y='10' width='10' height='10' fill='#f0f0f0'/>"));
+    assertEquals(1.0, pale.inkSimilarity());
+    assertEquals(800.0 / 900, pale.colourSimilarity());
+    assertEquals(pale.colourSimilarity(), pale.similarity());
+  }
+
+  @Test
+  void foregroundColourToleranceIsInclusiveWithinTheSpatialNeighbourhood() throws Exception {
+    BufferedImage original = render(100, "", INK.formatted("black"));
+    BufferedImage inTolerance = render(100, "",
+        "<rect x='42' y='40' width='20' height='20' fill='#180000'/>");
+    assertEquals(1.0, Raster.similarity(original, inTolerance).similarity());
+    assertEquals(0.0, Raster.similarity(original, render(100, "", INK.formatted("#190000"))).similarity());
+  }
+
+  @Test
+  void blankCanvasesStillCompareBackgroundColour() throws Exception {
+    BufferedImage white = render(100, "", "");
+    Raster.Score near = Raster.similarity(white, render(100, "style='background: #e6ffff'", ""));
+    Raster.Score far = Raster.similarity(white, render(100, "style='background: #e5ffff'", ""));
+    assertEquals(1.0, far.inkSimilarity());
+    assertTrue(near.similarity() >= Tolerances.defaults().t3Pass());
+    assertTrue(far.similarity() < Tolerances.defaults().t3Pass());
   }
 }

@@ -205,7 +205,7 @@ Because corpus official output is produced locally, two machines can disagree (P
 | **T0 Outcome** | Do we succeed where the oracle succeeds and report an error where it reports one? Same number of images, same file names? | `result.json` vs `oracle.json` | Hard gate, all families |
 | **T1 Content** | Is everything there? Same text runs, same links (target, tooltip), same elements and connections, same colours and font styles. | Both SVGs are reduced to a normalised model ([§7.3](#73-comparator)) and compared as sets | Hard gate, all families |
 | **T2 Geometry** | Is it laid out the same? | See below | Hard gate, bar depends on family |
-| **T3 Appearance** | Does it look the same to a person? | Rasterise both, compute a similarity score, show side by side in the report | Measured and ratcheted. Release review is human. |
+| **T3 Appearance** | Does it look the same to a person? | Compare ink placement, canvas dimensions and colour on the rasters. Show both renders side by side. | Measured and ratcheted. Release review is human. |
 
 **T2 by layout family**
 
@@ -226,9 +226,10 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
   a pass. Exceptions are per file and tier; rule-based failures are not exceptions; a file that fails a tier for an accepted
   cause and another one is a *partial* exception and counts as failing (decision 1368). The family is read per image.
 - T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery. The corpus
-  suites record Batik similarity or an explicit raster failure for each image. Scores of at least 0.90 pass.
+  suites record Batik similarity or an explicit raster failure for each image. An image passes the tracked metric when
+  each of its ink, canvas and colour similarities reaches 0.90.
   The T3 ratchet protects measured passes per file and family row. The release review remains human
-  ([decision 1371](decisions/1371-t3-rasterisation.md)).
+  ([decision 1393](decisions/1393-t3-canvas-and-colour.md)).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -397,9 +398,11 @@ The jar is used as a black box: run it, read its output. Nothing in this tool or
 3. **Compare.** Apply tiers T0–T2 for the file's layout family; rasterise both for T3.
 4. **Report.** Write `diff.json`, the side-by-side PNG, the scorecard, and the HTML gallery.
 
-Apache Batik 1.19 rasterises SVG only on the conformance test classpath. Corpus T3 pads the two rasters
-to one pixel size on a shared scale and records ink-match similarity, sided raster errors and the raster host
-([decision 1371](decisions/1371-t3-rasterisation.md)).
+Apache Batik 1.19 rasterises SVG only on the conformance test classpath. T3 renders at a shared scale,
+at most 1× with the longest side capped at 1000 px. It compares the measured width and height before
+padding and aligns the raster origins for ink and colour matching. The scorecard records the minimum
+of the component scores, sided raster errors and the raster host. Per-image diagnostics record the
+components and both raster sizes ([decision 1393](decisions/1393-t3-canvas-and-colour.md)).
 
 ### 7.4 Commands
 
