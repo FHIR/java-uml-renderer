@@ -15,9 +15,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_hosts as c  # noqa: E402
 
 
-def case(t0=True, t1=True, t2=True, t3=True, **extra):
-    return dict({"rendered": True, "family": "RULE", "diagramType": "SEQUENCE", "t0": t0, "t1": t1, "t2": t2,
-                 "t3": t3}, **extra)
+def case(t0=True, t1=True, t2=True, t3=True, name="A.svg", **extra):
+    """A single-image case record as a corpus scorecard stores it (`images` and `name` are its image inventory)."""
+    return dict({"rendered": True, "family": "RULE", "diagramType": "SEQUENCE", "images": 1, "name": name, "t0": t0,
+                 "t1": t1, "t2": t2, "t3": t3}, **extra)
+
+
+def multi(*names):
+    return case(name=None, images=len(names), perImage=[{"name": n, "t1": True, "t2": True, "t3": True}
+                                                        for n in names])
+
+
+def sha(n):
+    """A fabricated SHA-256 digest."""
+    return "%064x" % n
 
 
 class Hosts(unittest.TestCase):
@@ -33,7 +44,8 @@ class Hosts(unittest.TestCase):
         keys = sorted(cases)
         for n in range(suites):
             part = {k: cases[k] for k in keys[n::suites]}
-            card = {"oracle": {"host": {"id": host_id, "fontMetrics": mode, "os": name}}, "cases": part}
+            card = {"suite": "corpus-%d" % n, "oracle": {"host": {"id": host_id, "fontMetrics": mode, "os": name}},
+                    "cases": part}
             with open(os.path.join(d, "scorecard-corpus-%d.json" % n), "w", encoding="utf-8") as fh:
                 json.dump(card, fh)
             if digests is not None:
@@ -50,45 +62,47 @@ class Hosts(unittest.TestCase):
         return code, out.getvalue()
 
     def test_identical_results_pass(self):
-        cases = {"r/a.puml": case(), "r/b.puml": case(t2=False)}
-        digests = {"r/a.puml": {"A.svg": "11"}, "r/b.puml": {"B.svg": "22"}}
+        cases = {"r/a.puml": case(), "r/b.puml": case(t2=False, name="B.svg")}
+        digests = {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"B.svg": sha(2)}}
         a = self.side("mac", "macosx-aarch64-000000000001", cases, digests, suites=2)
         b = self.side("linux", "linux-amd64-000000000002", cases, digests)
         code, out = self.run_main(a, b)
         self.assertEqual(0, code, out)
         self.assertIn("VERDICT: PASS — T0/T1 identical on 2 cases; T2 differs in 0 files", out)
-        self.assertIn("0 of 2 images differ in bytes", out)
+        self.assertIn("2 images compared, 0 differ in bytes", out)
 
     def test_a_t1_difference_fails_and_is_listed_by_case_and_image(self):
-        multi = case(perImage=[{"name": "x.svg", "t1": True, "t2": True, "t3": True},
-                               {"name": "y.svg", "t1": True, "t2": True, "t3": True}])
-        changed = json.loads(json.dumps(multi))
+        two = multi("x.svg", "y.svg")
+        changed = json.loads(json.dumps(two))
         changed["perImage"][1]["t1"] = False
         changed["t1"] = False
-        a = self.side("mac", "m-a-000000000001", {"r/a.puml": multi, "r/b.puml": case()})
-        b = self.side("win", "w-a-000000000002", {"r/a.puml": changed, "r/b.puml": case(t0=False)})
+        digests = {"r/a.puml": {"x.svg": sha(1), "y.svg": sha(2)}, "r/b.puml": {"A.svg": sha(3)}}
+        a = self.side("mac", "m-a-000000000001", {"r/a.puml": two, "r/b.puml": case()}, digests)
+        b = self.side("win", "w-a-000000000002", {"r/a.puml": changed, "r/b.puml": case(t0=False)}, digests)
         code, out = self.run_main(a, b)
-        self.assertEqual(1, code)
+        self.assertEqual(1, code, out)
         self.assertIn("r/a.puml: T1 A pass, B fail", out)
         self.assertIn("r/a.puml#y.svg: T1 A pass, B fail", out)
         self.assertIn("r/b.puml: T0 A pass, B fail", out)
-        self.assertIn("VERDICT: FAIL — 3 T0/T1 differences", out)
+        self.assertIn("VERDICT: FAIL — 3 images compared; 3 T0/T1 differences", out)
 
     def test_a_case_on_one_side_only_fails(self):
-        a = self.side("mac", "m-a-000000000001", {"r/a.puml": case(), "r/b.puml": case()})
-        b = self.side("linux", "l-a-000000000002", {"r/a.puml": case()})
+        a = self.side("mac", "m-a-000000000001", {"r/a.puml": case(), "r/b.puml": case()},
+                      {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"A.svg": sha(2)}})
+        b = self.side("linux", "l-a-000000000002", {"r/a.puml": case()}, {"r/a.puml": {"A.svg": sha(1)}})
         code, out = self.run_main(a, b)
-        self.assertEqual(1, code)
+        self.assertEqual(1, code, out)
         self.assertIn("cases scored on A only: 1", out)
         self.assertIn("r/b.puml", out)
 
     def test_t2_and_t3_differences_are_listed_with_their_origin_and_pass(self):
-        a_cases = {"r/a.puml": case(), "r/b.puml": case(), "r/c.puml": case()}
-        b_cases = {"r/a.puml": case(t2=False), "r/b.puml": case(t2=False, t3=False), "r/c.puml": case()}
+        a_cases = {"r/a.puml": case(), "r/b.puml": case(name="B.svg"), "r/c.puml": case(name="C.svg")}
+        b_cases = {"r/a.puml": case(t2=False), "r/b.puml": case(t2=False, t3=False, name="B.svg"),
+                   "r/c.puml": case(name="C.svg")}
         a = self.side("mac", "m-a-000000000001", a_cases,
-                      {"r/a.puml": {"A.svg": "1"}, "r/b.puml": {"B.svg": "2"}, "r/c.puml": {"C.svg": "3"}})
+                      {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"B.svg": sha(2)}, "r/c.puml": {"C.svg": sha(3)}})
         b = self.side("linux", "l-a-000000000002", b_cases,
-                      {"r/a.puml": {"A.svg": "1"}, "r/b.puml": {"B.svg": "9"}, "r/c.puml": {"C.svg": "8"}})
+                      {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"B.svg": sha(9)}, "r/c.puml": {"C.svg": sha(8)}})
         report = os.path.join(self.tmp.name, "report.json")
         code, out = self.run_main(a, b, "--json", report)
         self.assertEqual(0, code, out)
@@ -96,87 +110,194 @@ class Hosts(unittest.TestCase):
         self.assertIn("r/b.puml: T2 A pass, B fail  [our SVGs differ: our text measurement differs]", out)
         self.assertIn("T3 differences by file: 1", out)
         self.assertIn("r/b.puml: T3 A pass, B fail", out)
-        self.assertIn("2 of 3 images differ in bytes (expected with jdk font metrics on two font environments)", out)
+        self.assertIn("3 images compared, 2 differ in bytes (expected with jdk font metrics on two font environments)",
+                      out)
         self.assertIn("T2 differs in 2 files (1 where our SVGs differ, 1 where they are identical), T3 in 1 files",
                       out)
         with open(report, encoding="utf-8") as fh:
             doc = json.load(fh)
         self.assertEqual([["r/b.puml", "B.svg"], ["r/c.puml", "C.svg"]], doc["bytes"]["differ"])
         self.assertEqual([], doc["failures"])
+        self.assertEqual(3, doc["imagesCompared"])
 
     def test_byte_differences_fail_on_the_same_host(self):
         cases = {"r/a.puml": case()}
-        a = self.side("run1", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}})
-        b = self.side("run2", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "2"}})
+        a = self.side("run1", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": sha(1)}})
+        b = self.side("run2", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": sha(2)}})
         code, out = self.run_main(a, b)
-        self.assertEqual(1, code)
+        self.assertEqual(1, code, out)
         self.assertIn("same host id", out)
-        self.assertIn("1 images differ in bytes under the same host", out)
+        self.assertIn("VERDICT: FAIL — 1 images compared; 1 images differ in bytes under the same host", out)
 
     def test_byte_differences_fail_under_built_in_metrics_on_any_two_hosts(self):
-        cases = {"r/a.puml": case()}
-        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
-        b = self.side("win", "w-a-000000000002", cases, {"r/a.puml": {"A.svg": "2", "extra.svg": "3"}},
-                      mode="builtin")
+        a = self.side("mac", "m-a-000000000001", {"r/a.puml": case(), "r/b.puml": case(t0=False)},
+                      {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {}}, mode="builtin")
+        # a T0 failure on B: our images were not paired with the oracle's, so they are compared as they are
+        b = self.side("win", "w-a-000000000002", {"r/a.puml": case(), "r/b.puml": case(t0=False)},
+                      {"r/a.puml": {"A.svg": sha(2)}, "r/b.puml": {"extra.svg": sha(3)}}, mode="builtin")
         code, out = self.run_main(a, b)
-        self.assertEqual(1, code)
+        self.assertEqual(1, code, out)
         self.assertIn("mode builtin: our output must be byte-identical on every host", out)
         self.assertIn("2 images differ in bytes under font metrics builtin", out)
         self.assertIn("images on one side only: 1", out)
 
     def test_identical_built_in_digests_on_two_hosts_meet_the_cross_host_gate(self):
-        cases = {"r/a.puml": case(), "r/b.puml": case(t2=False)}
-        digests = {"r/a.puml": {"A.svg": "1"}, "r/b.puml": {"B.svg": "2"}}
+        cases = {"r/a.puml": case(), "r/b.puml": case(t2=False, name="B.svg")}
+        digests = {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"B.svg": sha(2)}}
         a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin", suites=2)
         b = self.side("linux", "l-a-000000000002", cases, digests, mode="builtin")
         report = os.path.join(self.tmp.name, "report.json")
         code, out = self.run_main(a, b, "--json", report)
         self.assertEqual(0, code, out)
-        self.assertIn("font metrics builtin: all 2 images byte-identical across hosts (WP-7.4 cross-host gate met)",
-                      out)
+        self.assertIn("font metrics builtin: all 2 images compared are byte-identical across hosts "
+                      "(WP-7.4 cross-host gate met)", out)
         with open(report, encoding="utf-8") as fh:
             self.assertEqual("builtin", json.load(fh)["fontMetrics"])
 
-    def test_built_in_metrics_without_digests_fail(self):
+    def assertRefused(self, code, out, *phrases):
+        self.assertEqual(2, code, out)
+        self.assertIn("VERDICT: REFUSED", out)
+        self.assertNotIn("VERDICT: PASS", out)
+        self.assertNotIn("cross-host gate met", out)
+        for phrase in phrases:
+            self.assertIn(phrase, out)
+
+    def test_evidence_is_refused_without_digests_in_both_modes(self):
         cases = {"r/a.puml": case()}
-        a = self.side("mac", "m-a-000000000001", cases, None, mode="builtin")
-        b = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
+        for mode in ("builtin", "jdk"):
+            with self.subTest(mode=mode):
+                a = self.side("mac-" + mode, "m-a-000000000001", cases, None, mode=mode)
+                b = self.side("lin-" + mode, "l-a-000000000002", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode=mode)
+                self.assertRefused(*self.run_main(a, b), "no digests-corpus*.json", "1 problems on A, 0 on B")
+
+    def test_empty_digest_manifests_are_refused_in_both_modes(self):
+        # decision 1410: two scorecards with a rendered image and empty manifests used to meet the gate
+        cases = {"r/a.puml": case()}
+        for mode in ("builtin", "jdk"):
+            with self.subTest(mode=mode):
+                a = self.side("mac-" + mode, "m-a-000000000001", cases, {}, mode=mode)
+                b = self.side("lin-" + mode, "l-a-000000000002", cases, {}, mode=mode)
+                self.assertRefused(*self.run_main(a, b), "r/a.puml#A.svg: rendered image without a digest")
+                os.remove(os.path.join(a, "digests-corpus-0.json"))
+                with open(os.path.join(a, "digests-corpus-0.json"), "w", encoding="utf-8") as fh:
+                    json.dump({"schema": 1, "suite": "corpus-0", "algorithm": "sha256", "fontMetrics": mode,
+                               "hostId": "m-a-000000000001", "images": {}}, fh)
+                self.assertRefused(*self.run_main(a, b), "r/a.puml: scored, no digest entry")
+
+    def test_partial_manifests_are_refused(self):
+        cases = {"r/a.puml": multi("x.svg", "y.svg"), "r/b.puml": case(name="B.svg"), "r/c.puml": case(name="C.svg")}
+        full = {"r/a.puml": {"x.svg": sha(1), "y.svg": sha(2)}, "r/b.puml": {"B.svg": sha(3)},
+                "r/c.puml": {"C.svg": sha(4)}}
+        a = self.side("mac", "m-a-000000000001", cases, full, mode="builtin", suites=2)
+        partial = {"r/a.puml": {"x.svg": sha(1)}, "r/b.puml": {"B.svg": sha(3)}, "r/c.puml": {"C.svg": ""}}
+        b = self.side("lin", "l-a-000000000002", cases, partial, mode="builtin")
+        self.assertRefused(*self.run_main(a, b), "r/a.puml#y.svg: rendered image without a digest",
+                           "r/c.puml#C.svg: no SHA-256 digest", "0 problems on A, 2 on B")
+        # a suite whose manifest is missing
+        os.remove(os.path.join(a, "digests-corpus-1.json"))
+        b2 = self.side("lin2", "l-a-000000000002", cases, full, mode="builtin")
+        self.assertRefused(*self.run_main(a, b2), "scorecard-corpus-1.json has no digests-corpus-1.json")
+
+    def test_extra_keys_are_refused(self):
+        cases = {"r/a.puml": case()}
+        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode="builtin")
+        extra_image = self.side("lin", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": sha(1), "Z.svg": sha(9)}},
+                                mode="builtin")
+        self.assertRefused(*self.run_main(a, extra_image), "r/a.puml#Z.svg: digest of an image the scorecard does not "
+                                                           "name")
+        extra_case = self.side("lin2", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode="builtin")
+        path = os.path.join(extra_case, "digests-corpus-0.json")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["images"]["r/other.puml"] = {"O.svg": sha(5)}
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+        self.assertRefused(*self.run_main(a, extra_case), "r/other.puml: digest entry, not scored")
+        with open(os.path.join(extra_case, "digests-corpus-9.json"), "w", encoding="utf-8") as fh:
+            json.dump(dict(doc, suite="corpus-9", images={}), fh)
+        self.assertRefused(*self.run_main(a, extra_case), "digests-corpus-9.json has no scorecard-corpus-9.json")
+
+    def rewrite_manifest(self, directory, **changes):
+        path = os.path.join(directory, "digests-corpus-0.json")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc.update(changes)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+
+    def test_manifests_of_another_suite_host_or_mode_are_refused(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
+        for n, (change, phrase) in enumerate([
+                ({"suite": "corpus-class"}, "digests-corpus-0.json records suite 'corpus-class'"),
+                ({"hostId": "l-a-00000000000f"}, "digests-corpus-0.json records host l-a-00000000000f, the scorecards "
+                                                 "l-a-000000000002"),
+                ({"algorithm": "md5"}, "unknown digest algorithm 'md5'")]):
+            with self.subTest(change=change):
+                b = self.side("lin%d" % n, "l-a-000000000002", cases, digests, mode="builtin")
+                self.rewrite_manifest(b, **change)
+                self.assertRefused(*self.run_main(a, b), phrase)
+        # a manifest of another mode than its scorecards: the modes of the side disagree
+        b = self.side("lin-mode", "l-a-000000000002", cases, digests, mode="builtin")
+        self.rewrite_manifest(b, fontMetrics="jdk")
         code, out = self.run_main(a, b)
-        self.assertEqual(1, code)
-        self.assertIn("built-in font metrics need digests-corpus*.json on both sides", out)
+        self.assertEqual(2, code, out)
+        self.assertIn("font metrics modes differ (A builtin, B builtin,jdk)", out)
+
+    def test_built_in_evidence_needs_a_host_id(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
+        b = self.side("lin", None, cases, digests, mode="builtin")
+        self.assertRefused(*self.run_main(a, b), "built-in evidence must name its host")
+
+    def test_zero_images_compared_is_refused_in_both_modes(self):
+        cases = {"r/a.puml": case(rendered=False, images=0, name=None)}
+        for mode in ("builtin", "jdk"):
+            with self.subTest(mode=mode):
+                a = self.side("mac-" + mode, "m-a-000000000001", cases, {"r/a.puml": {}}, mode=mode)
+                b = self.side("lin-" + mode, "l-a-000000000002", cases, {"r/a.puml": {}}, mode=mode)
+                code, out = self.run_main(a, b)
+                self.assertRefused(code, out, "VERDICT: REFUSED — 0 images compared")
 
     def test_jdk_byte_differences_between_hosts_are_expected(self):
         cases = {"r/a.puml": case()}
-        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}})
-        b = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": "2"}})
+        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": sha(1)}})
+        b = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": sha(2)}})
         code, out = self.run_main(a, b)
         self.assertEqual(0, code, out)
         self.assertIn("mode jdk: our output depends on the host's fonts", out)
-        self.assertIn("1 of 1 images differ in bytes (expected with jdk font metrics", out)
+        self.assertIn("1 images compared, 1 differ in bytes (expected with jdk font metrics", out)
 
     def test_two_modes_are_unusable_input(self):
         cases = {"r/a.puml": case()}
-        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}}, mode="builtin")
-        b = self.side("lin", "l-a-000000000003", cases, {"r/a.puml": {"A.svg": "1"}}, mode="jdk")
+        a = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode="builtin")
+        b = self.side("lin", "l-a-000000000003", cases, {"r/a.puml": {"A.svg": sha(1)}}, mode="jdk")
         code, out = self.run_main(a, b)
         self.assertEqual(2, code, out)
         self.assertIn("font metrics modes differ (A builtin, B jdk)", out)
         self.assertIn("built-in-font-metrics/", out)
 
     def test_a_merged_scorecard_file_with_separate_digests(self):
-        cases = {"r/a.puml": case()}
-        mac = self.side("mac", "m-a-000000000001", cases, {"r/a.puml": {"A.svg": "1"}})
+        cases = {"r/a.puml": case(), "r/b.puml": case(name="B.svg")}
+        digests = {"r/a.puml": {"A.svg": sha(1)}, "r/b.puml": {"B.svg": sha(2)}}
+        mac = self.side("mac", "m-a-000000000001", cases, digests, suites=2)
         merged = os.path.join(self.tmp.name, "scorecard.json")
         with open(merged, "w", encoding="utf-8") as fh:
-            json.dump({"oracle": {"t3Host": {"os": "Mac OS X"}, "version": "1.2026.10"}, "cases": cases}, fh)
-        lin = self.side("linux", "l-a-000000000002", cases, {"r/a.puml": {"A.svg": "1"}})
+            json.dump({"suite": "corpus", "oracle": {"t3Host": {"os": "Mac OS X"}, "version": "1.2026.10"},
+                       "cases": cases}, fh)
+        lin = self.side("linux", "l-a-000000000002", cases, digests)
         code, out = self.run_main(merged, lin)
-        self.assertEqual(0, code, out)
-        self.assertIn("no host id (legacy scorecard)", out)
-        self.assertIn("bytes: not compared", out)
+        self.assertRefused(code, out, "no digests-corpus*.json (name their directory with --digests-a / --digests-b)")
         code, out = self.run_main(merged, lin, "--digests-a", mac)
         self.assertEqual(0, code, out)
-        self.assertIn("1 images compared, 1 identical", out)
+        self.assertIn("no host id (legacy scorecard)", out)
+        self.assertIn("2 images compared, 2 identical", out)
+        # the manifests together must cover the merged file's cases exactly
+        part = self.side("part", "m-a-000000000001", {"r/a.puml": cases["r/a.puml"]}, digests)
+        code, out = self.run_main(merged, lin, "--digests-a", part)
+        self.assertRefused(code, out, "r/b.puml: scored, no digest entry")
 
     def test_unusable_input(self):
         code, out = self.run_main(os.path.join(self.tmp.name, "nope"), self.tmp.name)

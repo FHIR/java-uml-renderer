@@ -42,14 +42,15 @@ import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * The identity of the host a corpus run was made on (decision 1397): the operating system and architecture, the JDK,
- * the font environment the JDK measures text with, and the oracle that made the official output. T2 and T3 depend on
- * all of them, T0 and T1 on none; the ratchet compares T2 and T3 only against a baseline recorded for the same
- * {@code id}.
+ * the font environment the JDK measures text with, and the oracle that made the official output. T0 and T1 depend on
+ * none of them; the ratchet compares T2 only against a baseline recorded for the same {@code id}, and T3 also only on
+ * the same raster host (decision 1391).
  *
- * <p>The id is {@code <os>-<arch>-<12 hex digits>}: a readable prefix and the start of a SHA-256 over the identity
- * fields ({@link #ID_FIELDS}), one {@code key=value} line each. The OS version and the JDK vendor are recorded but not
- * part of the id: an update that leaves the font metrics alone is the same host; one that changes them changes
- * {@code fontMetricsHash}.
+ * <p>The id is {@code <os>-<arch>-<12 hex digits>}: a readable prefix and the start of a SHA-256 over the T2
+ * determinants ({@link #ID_FIELDS}), one {@code key=value} line each: what decides how text is measured and laid out
+ * (decision 1410). The OS version, the JDK version and the JDK vendor are recorded but not part of the id: an OS or
+ * JDK update that leaves the font metrics alone is the same host; one that changes them changes
+ * {@code fontMetricsHash} or {@code fontFamiliesHash}. The T3 raster host still compares those versions.
  */
 public final class HostIdentity {
 
@@ -62,9 +63,17 @@ public final class HostIdentity {
    */
   public static final String FONT_METRICS_BUILTIN = "builtin";
 
-  /** The fields the id is computed from, in this order. */
-  public static final List<String> ID_FIELDS = List.of("os", "arch", "javaVersion", "fontFamiliesHash", "fontMetrics",
+  /**
+   * The T2 determinants, the fields the id is computed from, in this order (decision 1410): the OS name and
+   * architecture, the JDK's font families and font metrics fingerprint, the font metrics mode, and the oracle's
+   * version, OS name and fonts.
+   */
+  public static final List<String> ID_FIELDS = List.of("os", "arch", "fontFamiliesHash", "fontMetrics",
       "fontMetricsHash", "oracleVersion", "oracleOs", "oracleFontListHash");
+
+  /** Recorded host fields that are not T2 determinants (the T3 raster host compares the versions, decision 1391). */
+  public static final List<String> RECORDED_FIELDS = List.of("osVersion", "javaVendor", "javaVersion",
+      "oracleOsDetail", "oracleJava");
 
   /** Probe text: Latin letters in both cases, digits, punctuation, accented letters and a few common symbols. */
   static final String PROBE = "The quick brown fox jumps over the lazy dog. 0123456789 THE QUICK BROWN FOX "

@@ -42,7 +42,7 @@ Every measured corpus scorecard records `oracle.host` (class `HostIdentity` in t
 |-|-|-|
 | `os`, `arch` | `os.name`, `os.arch` | yes |
 | `osVersion`, `javaVendor` | `os.version`, `java.vendor` | no |
-| `javaVersion` | `java.runtime.version` | yes |
+| `javaVersion` | `java.runtime.version` | no (yes before [1410](1410-host-ratchet-and-gate-evidence-fixes.md)) |
 | `fontFamiliesHash` | the JDK's installed font families (the T3 `fontListHash` of 1371) | yes |
 | `fontMetrics` | the text measurement of the run: `jdk` by default, `builtin` in the corpus report mode of 1396 | yes |
 | `fontMetricsHash` | SHA-256 over the width of a probe string and the line height, ascent and descent that the run's measurer reports for sans-serif, serif and monospace, plain, bold and italic, at 13 and 14 px: `JdkTextMeasurer` for `jdk`, `BuiltInTextMeasurer` for `builtin` (pinned as `d44db347…` in `HostIdentityTest`, the same on every host) | yes |
@@ -50,10 +50,13 @@ Every measured corpus scorecard records `oracle.host` (class `HostIdentity` in t
 | `oracleOsDetail`, `oracleJava` | the same, with release and machine | no |
 
 The id is `<os>-<arch>-<12 hex>`, for example `macosx-aarch64-…`: a readable prefix and the start of a SHA-256 over
-the identity fields, one `key=value` line each. An OS or JDK-vendor update that leaves the font metrics alone keeps
-the id; one that changes them changes `fontMetricsHash`. Because `fontMetrics` is an id field, a built-in run never
+the identity fields, one `key=value` line each. **Corrected by [1410](1410-host-ratchet-and-gate-evidence-fixes.md):** as first merged, `javaVersion` was an
+id field, so any JDK version change (a patch update such as 21.0.6 to 21.0.7 too) changed the id; this record said
+that an OS or JDK-vendor update keeps it. Since 1410 the id fields are the T2 determinants only, the fields marked yes
+above, so an OS or JDK update that leaves the font metrics and font families alone keeps the id; one that changes
+them changes `fontMetricsHash` or `fontFamiliesHash`. Because `fontMetrics` is an id field, a built-in run never
 shares an id, and so never a baseline, with a JDK run on the same machine. The T3 raster-host check of 1391 still
-applies on top, so T3 stays comparable only on the same OS version and Batik version.
+applies on top, so T3 stays comparable only on the same OS version, JDK version and Batik version.
 
 ### Ratchet
 
@@ -68,7 +71,9 @@ applies on top, so T3 stays comparable only on the same OS version and Batik ver
 
 - **The committed baseline's own host is unchanged.** The committed `scorecard.json` has no host id yet. A baseline
   without one is on the run's host when the T3 raster host, the oracle version and the oracle font fingerprint all
-  match. That holds on the documented macOS host, so every tier, including the T3 rules of 1403 and 1404, is
+  match (**corrected by [1410](1410-host-ratchet-and-gate-evidence-fixes.md):** that made a routine OS or JDK update on the baseline's machine another host, and
+  T2 report-only; since 1410 the OS name, architecture and JDK font families of the raster host, the oracle facts and
+  a JDK-measured run decide the T2 host, and the full raster host only T3). That holds on the documented macOS host, so every tier, including the T3 rules of 1403 and 1404, is
   ratcheted exactly as on dev. The next same-host `--approve` writes `oracle.host`, and from then on the ids decide.
   This change did not approve the baseline: no baseline field had to change.
 - **The T3 pass threshold is checked on every host.** A suite or a `hosts/<id>.json` stored under another
@@ -80,7 +85,8 @@ applies on top, so T3 stays comparable only on the same OS version and Batik ver
   - ratchets T2 and T3 against `testdata/corpus/baseline/hosts/<host id>.json` when it exists, with the rules of the
     baseline's host: T3 near-miss band, retained near-misses reported with `(per-host baseline)`, image and
     family-row ratchets, and the T3 raster-host check against the raster host stored in that file. Otherwise it
-    prints `T2/T3: no baseline for this host <id>` and does not fail on them.
+    prints `NO-BASELINE-FOR-HOST <id>` and the T2 determinants that differ from the baseline's host (since [1410](1410-host-ratchet-and-gate-evidence-fixes.md);
+    first `T2/T3: no baseline for this host <id>`) and does not fail on them: the exit status stays 0.
   - reports stale or rule-based T2/T3 exceptions as `INFO`, because they were judged on the baseline's host.
   - always writes the candidate `<target>/host-baseline-<host id>.json` for the owner to review, keeping the
     `retiredNearMisses` of an existing `hosts/<id>.json`. `--approve-host` writes it to
@@ -120,9 +126,13 @@ applies on top, so T3 stays comparable only on the same OS version and Batik ver
 | Mode | `VERDICT: FAIL` when | Byte differences between two hosts |
 |-|-|-|
 | `jdk` | T0/T1 differ; the scored cases differ; two runs with the same host id differ in bytes (output must be deterministic) | expected (the fonts differ), reported, not failed |
-| `builtin` | T0/T1 differ; the scored cases differ; a side has no digests; any image differs in bytes or exists on one side only, on any two hosts | none allowed: a PASS between two hosts prints `WP-7.4 cross-host gate met` |
+| `builtin` | T0/T1 differ; the scored cases differ; any image differs in bytes or exists on one side only, on any two hosts | none allowed: a PASS between two hosts prints `WP-7.4 cross-host gate met` |
 
-  Exit status is 0 for PASS, 1 for FAIL and 2 for unusable input. **The cross-host gate of WP-7.4 is a `builtin`
+  Exit status is 0 for PASS, 1 for FAIL and 2 for unusable input. **Amended by [1410](1410-host-ratchet-and-gate-evidence-fixes.md):** as first merged, two
+  sides with empty digest manifests met the gate with zero images compared. Since 1410 the digest manifests of each
+  side must cover its scorecards exactly (same suite, host id and mode; every image of every case), in both modes;
+  otherwise, or when zero images are compared, the verdict is `VERDICT: REFUSED` with exit status 2, and every
+  verdict names the number of images compared. **The cross-host gate of WP-7.4 is a `builtin`
   PASS between the macOS run and each of the Linux and Windows runs.**
 
 ## Host-dependence audit
@@ -316,7 +326,11 @@ python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-me
   defect: the built-in path read something from the host (flag F is the first suspect). T0/T1 differences fail here
   too.
 - `merge-<os>.log` on that machine shows the default run's checks. `HOST:` names the host. FAIL lines are T0/T1
-  differences and coverage problems only. `no baseline for this host` is expected on a first run.
+  differences and coverage problems only. `NO-BASELINE-FOR-HOST` (with the determinants that differ, decision 1410)
+  is expected on a first run.
+- **`VERDICT: REFUSED`** (exit status 2, decision 1410): a result folder's digest manifests are missing, incomplete
+  or from another suite, host or mode, or no image was compared. Bring back the whole folder, scorecards and
+  `digests-corpus*.json` of the same run, and compare again.
 - After review, commit each `host-baseline-<id>.json` of a **default** run as
   `testdata/corpus/baseline/hosts/<id>.json`, or run `merge_scorecards.py --approve-host` on that machine. Later
   runs on that host then ratchet T2 and T3 with the near-miss rules. Built-in runs are never approved. Record the
@@ -327,8 +341,9 @@ python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-me
 All runs used the documented host: macOS 27.2.1 on aarch64, Microsoft JDK 21.0.6+7-LTS, Maven 3.9.11 with a
 Java 17 release target, and Python 3.14.3, on this branch (dev `fdb61920` plus the four port commits). The corpus was
 the main checkout's fetched corpus, read-only; `merge_scorecards.py` read its `official/` through a temporary symbolic
-link that was removed afterwards. The default-mode host id is `macosx-aarch64-abc4615234bc` (font metrics fingerprint
-`7a515ffc…`, unchanged from the first implementation); the built-in mode's is `macosx-aarch64-40a8a899106d`
+link that was removed afterwards. The default-mode host id was `macosx-aarch64-abc4615234bc` (font metrics fingerprint
+`7a515ffc…`, unchanged from the first implementation; `macosx-aarch64-bb6b15a7138c` since 1410 dropped `javaVersion`
+from the id); the built-in mode's was `macosx-aarch64-40a8a899106d` (`macosx-aarch64-8cfb4f415e6e` since 1410)
 (`d44db347…`).
 
 - **Plain `./mvnw verify`** succeeds: core 1,121 tests (17 skipped), CLI 6, conformance 129 (12 skipped).
