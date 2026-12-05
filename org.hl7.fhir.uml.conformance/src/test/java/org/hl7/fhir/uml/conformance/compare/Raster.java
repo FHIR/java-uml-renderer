@@ -33,6 +33,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import org.apache.batik.Version;
 import org.apache.batik.anim.dom.SAXSVGDocumentFactory;
 import org.apache.batik.bridge.UserAgent;
@@ -61,7 +62,7 @@ public final class Raster {
   private static final int DILATE = 2;
   private static final int INK_DISTANCE = 60;
   private static final int COLOUR_DISTANCE = 24;
-  private static final double SIZE_SLACK_PX = 2;
+  private static final int SIZE_SLACK_PX = 2;
 
   private Raster() {}
 
@@ -233,15 +234,24 @@ public final class Raster {
 
   /**
    * Similarity of two rasters: the lowest of ink, canvas size and colour similarity. The rasters
-   * are aligned at their top-left corners for ink and colour matching.
+   * are aligned at their top-left corners for ink and colour matching. Transparent input pixels
+   * are composited over white, the default background for images supplied by callers.
    */
   public static Score similarity(BufferedImage official, BufferedImage ours) {
     int w = Math.max(official.getWidth(), ours.getWidth());
     int h = Math.max(official.getHeight(), ours.getHeight());
-    boolean[] a = new boolean[w * h];
-    boolean[] b = new boolean[w * h];
-    int[] coloursA = foreground(official, w, h, a);
-    int[] coloursB = foreground(ours, w, h, b);
+    int[] pixelsA = opaquePixels(official, w, h);
+    int[] pixelsB = opaquePixels(ours, w, h);
+    int bgA = background(official);
+    int bgB = background(ours);
+    // Background heuristics can classify the same visible pixels differently.
+    if (official.getWidth() == ours.getWidth() && official.getHeight() == ours.getHeight()
+        && Arrays.equals(pixelsA, pixelsB)) {
+      boolean[] ink = inkMask(pixelsA, bgA == bgB ? bgA : Color.WHITE.getRGB());
+      return new Score(1, 1, 1, 1, 1, 1, ink, ink.clone(), w, h);
+    }
+    boolean[] a = inkMask(pixelsA, bgA);
+    boolean[] b = inkMask(pixelsB, bgB);
     boolean[] da = dilate(a, w, h);
     boolean[] db = dilate(b, w, h);
     long ia = 0;
@@ -265,53 +275,70 @@ public final class Raster {
     boolean noInk = ia == 0 && ib == 0;
     double precision = noInk ? 1 : ib == 0 ? 0 : mb / (double) ib;
     double recall = noInk ? 1 : ia == 0 ? 0 : ma / (double) ia;
-    double ink = precision + recall == 0 ? 0 : 2 * precision * recall / (precision + recall);
+    // Use the integer counts to avoid rounding precision and recall before taking their harmonic mean.
+    long matched = ma * ib + mb * ia;
+    double ink = noInk ? 1 : matched == 0 ? 0 : (2 * ma * mb) / (double) matched;
     double canvas = Math.min(sizeSimilarity(official.getWidth(), ours.getWidth()),
         sizeSimilarity(official.getHeight(), ours.getHeight()));
-    double colour = Math.min(foregroundSimilarity(coloursA, coloursB, w, h),
-        (255 - maxChannelDistance(background(official), background(ours))) / 255.0);
+    double colour = Math.min(foregroundSimilarity(pixelsA, pixelsB, bgA, bgB, w, h),
+        (255 - maxChannelDistance(bgA, bgB)) / 255.0);
     return new Score(Math.min(ink, Math.min(canvas, colour)), ink, canvas, colour, precision, recall, a, b, w, h);
   }
 
   private static double sizeSimilarity(int a, int b) {
-    return Math.min(1, (Math.min(a, b) + SIZE_SLACK_PX) / Math.max(a, b));
+    return Math.min(1, (Math.min(a, b) + (double) SIZE_SLACK_PX) / Math.max(a, b));
   }
 
   private static int background(BufferedImage img) {
     return img instanceof Canvas canvas ? canvas.background : Color.WHITE.getRGB();
   }
 
-  private static int[] foreground(BufferedImage img, int w, int h, boolean[] ink) {
+  private static int[] opaquePixels(BufferedImage img, int w, int h) {
     int[] pixels = new int[w * h];
-    int bg = background(img);
-    for (int y = 0; y < img.getHeight(); y++) {
-      for (int x = 0; x < img.getWidth(); x++) {
-        int pixel = img.getRGB(x, y);
-        int distance = rgbDistance(pixel, bg);
-        int i = y * w + x;
-        ink[i] = distance > INK_DISTANCE;
-        if (distance > COLOUR_DISTANCE) {
-          // The opaque high byte distinguishes black from empty positions in the padded raster.
-          pixels[i] = pixel | 0xff000000;
+    img.getRGB(0, 0, img.getWidth(), img.getHeight(), pixels, 0, w);
+    if (img.getColorModel().hasAlpha()) {
+      for (int y = 0; y < img.getHeight(); y++) {
+        for (int x = 0; x < img.getWidth(); x++) {
+          int i = y * w + x;
+          int pixel = pixels[i];
+          int alpha = pixel >>> 24;
+          if (alpha != 255) {
+            pixels[i] = 0xff000000 | whiteComposite(pixel, alpha, 16) << 16
+                | whiteComposite(pixel, alpha, 8) << 8 | whiteComposite(pixel, alpha, 0);
+          }
         }
       }
     }
+    // The opaque high byte distinguishes actual pixels (including black) from padding.
     return pixels;
   }
 
-  private static double foregroundSimilarity(int[] a, int[] b, int w, int h) {
-    int samples = 0;
-    int matched = 0;
+  private static int whiteComposite(int pixel, int alpha, int shift) {
+    int channel = (pixel >>> shift) & 255;
+    return 255 - ((255 - channel) * alpha + 127) / 255;
+  }
+
+  private static boolean[] inkMask(int[] pixels, int background) {
+    boolean[] ink = new boolean[pixels.length];
+    for (int i = 0; i < pixels.length; i++) {
+      ink[i] = pixels[i] != 0 && rgbDistance(pixels[i], background) > INK_DISTANCE;
+    }
+    return ink;
+  }
+
+  private static double foregroundSimilarity(int[] a, int[] b, int bgA, int bgB, int w, int h) {
+    long samples = 0;
+    long matched = 0;
     for (int y = 0; y < h; y++) {
       for (int x = 0; x < w; x++) {
         int i = y * w + x;
-        if (a[i] != 0) {
+        if (a[i] != 0 && rgbDistance(a[i], bgA) > COLOUR_DISTANCE) {
           samples++;
           if (hasMatchingColour(a[i], b, w, h, x, y)) {
             matched++;
           }
         }
-        if (b[i] != 0) {
+        if (b[i] != 0 && rgbDistance(b[i], bgB) > COLOUR_DISTANCE) {
           samples++;
           if (hasMatchingColour(b[i], a, w, h, x, y)) {
             matched++;

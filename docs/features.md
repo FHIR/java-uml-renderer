@@ -31,9 +31,9 @@ Activity (new syntax) corpus after [decision 1377](decisions/1377-activity-place
 Exceptions and review lists ([decision 1366](decisions/1366-exceptions-and-review-samples.md), 2026-12-04): the graph files that still fail T2 are listed with their cause in `testdata/corpus/baseline/exceptions.md`. Corrected by [decision 1368](decisions/1368-review-fixes-tooling.md) (families per image, partial exceptions): graph T2 716 pass + 42 accepted of 758; whole corpus T2 1620 raw, 97.77 % without the accepted files; T1 1692 (99.59 %), with the `%date` file a partial exception (it also fails on `scale N width` font sizes) and so failing, plus six other failing `scale N width` files; rule-based T2 864 of 901, 37 failing, no exceptions. The gate review lists (M3 and M4 samples, every exception, the M1 and M2 failing files with causes) are in `testdata/corpus/baseline/review/`.
 
 Corpus appearance measurement is **Done** ([decision 1371](decisions/1371-t3-rasterisation.md)).
-Test-only Batik records a T3 outcome for all 1,658 rendered corpus cases. At the 0.90 threshold, 1,148 pass
-(69.24%). Graph cases pass 272 of 758 and rule-based cases pass 877 of 901. One image fails
-rasterisation on both sides. The measured scorecard and T3 review lists are current.
+Test-only Batik records a T3 outcome for all 1,658 rendered corpus cases. At the 0.90 threshold, 973 pass
+(58.69%). Graph cases pass 193 of 758 and rule-based cases pass 781 of 901. One image fails rasterisation
+on both sides. See the measured scorecard and [decision 1398](decisions/1398-t3-metric-review-fixes.md).
 
 Everything is `Not started` as of 2026-12-02, except the STY and TXT rows marked `In progress` (WP-1.3, WP-1.4: library code and hand-written cases done; official output pending a spec session). The SEQ-01 to SEQ-40 rows are `In progress` as of WP-1.10: the parser and model agree with the oracle on every probe and corpus sequence file ([decision 0014](decisions/0014-sequence-parser-and-model.md)), and layout, drawing and the `SequenceRenderer` facade are built ([decision 0015](decisions/0015-sequence-layout-and-drawing.md)); the publisher suite passes T0 to T2 and the corpus sequence files are scored in `testdata/corpus/baseline/scorecard.json` ([decision 0016](decisions/0016-sequence-fit-and-gaps.md)).
 

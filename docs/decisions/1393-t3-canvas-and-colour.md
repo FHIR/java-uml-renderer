@@ -49,7 +49,7 @@ and error on the documented host. Both metrics use macOS 27.2.1 aarch64, Microso
 | Layout family / comparator type | Rendered files | T3 passes before | T3 passes after | Mean image score before | Mean image score after |
 |-|-:|-:|-:|-:|-:|
 | **All rendered files** | **1658** | **1171** | **969** | **0.86672** | **0.81141** |
-| **Graph** | **758** | **271** | **193** | **0.70496** | **0.62522** |
+| **Graph** | **758** | **271** | **193** | **0.70496** | **0.62521** |
 | Class and object | 484 | 203 | 151 | 0.74024 | 0.65735 |
 | Description | 248 | 66 | 41 | 0.65810 | 0.58477 |
 | State | 15 | 2 | 1 | 0.49836 | 0.43347 |
@@ -60,7 +60,7 @@ and error on the documented host. Both metrics use macOS 27.2.1 aarch64, Microso
 | JSON | 4 | 4 | 3 | 0.97920 | 0.94974 |
 | Mindmap | 91 | 91 | 91 | 1.00000 | 1.00000 |
 | WBS | 1 | 1 | 1 | 1.00000 | 1.00000 |
-| YAML | 1 | 1 | 1 | 0.98617 | 0.96625 |
+| YAML | 1 | 1 | 1 | 0.98617 | 0.96624 |
 
 Row passes are by file. A mixed-family file appears in both family rows, and all-file
 counts include it once. The means use each scored image in the respective row. There
@@ -87,8 +87,9 @@ same-host approval uses `merge_scorecards.py --approve --force` for this metric 
 The final passing corpus run was recorded with a second `--approve` and reproduced
 all pass counts. Two graph scores differed between the new-metric runs by less than
 0.00002 (`forms-vol06-structure-uz.svg` and `RelResource2.svg`). In 12 repeated strict
-comparisons per pair using the fixed SVGs from the final run, each score was exactly
-repeatable. Both scores stayed below threshold in both corpus runs.
+sequential in-process comparisons per pair using the fixed SVGs from the final run,
+each score was exactly repeatable. Both scores stayed below threshold in both corpus
+runs. [Decision 1398](1398-t3-metric-review-fixes.md) records the follow-up.
 
 Suggested status wording: T3 measures ink, canvas size and colour for every corpus
 image with a raster or explicit raster error. The comparable-host ratchet now tracks

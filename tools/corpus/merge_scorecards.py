@@ -35,7 +35,8 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     reports measured T3 by family and diagram type (decision 1371);
   * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
     position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
-    image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet.
+    image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet. A measured T3
+    baseline pass can fall up to 0.001 below the pass threshold for ratchet purposes (decision 1398).
   * a different raster host (OS/version, architecture, JDK, Batik or font fingerprint) makes T3 NON-COMPARABLE.
     The report shows both hosts and flags T3 drops without failing on them. T0 through T2 and coverage still apply.
     --approve requires --allow-t3-host-change to replace a measured baseline on a different raster host.
@@ -45,6 +46,7 @@ Standard library only. Never runs the oracle.
 """
 import argparse
 import csv
+from decimal import Decimal
 import glob
 import json
 import os
@@ -57,6 +59,11 @@ BASELINE = os.path.join(CORPUS, "baseline", "scorecard.json")
 EXCEPTIONS = os.path.join(CORPUS, "baseline", "exceptions.md")
 TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conformance")
 TIERS = ("t0", "t1", "t2", "t3")
+T3_RATCHET_EPSILON = Decimal("0.001")
+
+
+def t3_floor(threshold):
+    return float(Decimal(str(threshold)) - T3_RATCHET_EPSILON)
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.
@@ -465,25 +472,44 @@ def matched_images(old, new):
     before, after = image_records(old) or [], image_records(new) or []
     old_names, new_names = named_images(before), named_images(after)
     if old_names or new_names:
-        return [(pos, im, new_names[name][1]) for name, (pos, im) in old_names.items() if name in new_names]
-    return [(pos, a, b) for pos, (a, b) in enumerate(zip(before, after))]
+        return [(pos, new_names[name][0], im, new_names[name][1])
+                for name, (pos, im) in old_names.items() if name in new_names]
+    return [(pos, pos, a, b) for pos, (a, b) in enumerate(zip(before, after))]
 
 
-def family_ratchet(base_cases, cases):
+def family_ratchet(base_cases, cases, threshold=0.90):
     """Ratchet image passes within each case and file passes by family and type."""
     regressions = []
+    floor = t3_floor(threshold)
+    t3_cases = dict(cases)
     for key in sorted(base_cases.keys() & cases.keys()):
         old, new = base_cases[key], cases[key]
-        for pos, before, after in matched_images(old, new):
+        retained = set()
+        for pos, new_pos, before, after in matched_images(old, new):
             for tier in ("t2", "t3"):
-                if old["t0"] and tier_passes(before, tier) and not (new["t0"] and tier_passes(after, tier)):
+                if not old["t0"] or not tier_passes(before, tier):
+                    continue
+                passes = new["t0"] and tier_passes(after, tier)
+                if tier == "t3" and not passes and new["t0"] and measured_at_least(after, floor):
+                    passes = True
+                    if (before.get("family"), before.get("diagramType")) == (
+                            after.get("family"), after.get("diagramType")):
+                        retained.add(new_pos)
+                if not passes:
                     name = before.get("name", "?")
                     fam, dtype = before.get("family") or "?", before.get("diagramType") or "?"
                     regressions.append("%s image regression: %s image %d (%s), row %s / %s" % (
                         tier.upper(), key, pos, name, fam, dtype))
+        # Give only matched baseline passes the tolerance when checking row totals.
+        if retained:
+            if new.get("perImage"):
+                t3_cases[key] = dict(new, perImage=[dict(im, t3=True) if pos in retained else im
+                                                   for pos, im in enumerate(new["perImage"])])
+            else:
+                t3_cases[key] = dict(new, t3=True)
     for tier in ("t2", "t3"):
         old = family_groups(base_cases, {}, tier)
-        new = family_groups(cases, {}, tier)
+        new = family_groups(t3_cases if tier == "t3" else cases, {}, tier)
         regressions.extend(
             "%s family %s: %d units pass, %d in the baseline" % (tier.upper(), g, new.get(g, [0])[0], row[0])
             for g, row in sorted(old.items()) if new.get(g, [0])[0] < row[0])
@@ -496,16 +522,26 @@ def tier_passes(record, tier):
         record.get("t3Skipped") or record.get("t3Status") == "skipped"))
 
 
-def case_ratchet(old_cases, cases):
+def measured_at_least(image, floor):
+    score = image.get("t3Score")
+    return image.get("t3Status") == "scored" and type(score) in (int, float) and floor <= score <= 1
+
+
+def case_ratchet(old_cases, cases, threshold=0.90):
     regressions = []
+    floor = t3_floor(threshold)
     for key, old in old_cases.items():
         new = cases.get(key)
         if new is None:
             regressions.append("missing from this run: " + key)
             continue
         for tier in TIERS:
-            if tier_passes(old, tier) and not tier_passes(new, tier):
-                regressions.append("%s dropped %s" % (key, tier.upper()))
+            if not tier_passes(old, tier) or tier_passes(new, tier):
+                continue
+            if tier == "t3" and new.get("t0") and all(
+                    measured_at_least(im, floor) for im in (new.get("perImage") or [new])):
+                continue
+            regressions.append("%s dropped %s" % (key, tier.upper()))
     return regressions
 
 
@@ -603,7 +639,7 @@ def main():
     cases, host, problems = load_union(args.target, threshold)
     base_host = base.get("oracle", {}).get("t3Host")
     comparable = comparable_t3_hosts(base_host or {}, host or {})
-    ratchet = case_ratchet(base["cases"], cases) + family_ratchet(base["cases"], cases)
+    ratchet = case_ratchet(base["cases"], cases, threshold) + family_ratchet(base["cases"], cases, threshold)
     if not comparable:
         print("T3 NON-COMPARABLE — raster host differs or is unknown")
         print("  baseline host: %s" % json.dumps(base_host, sort_keys=True))

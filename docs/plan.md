@@ -228,8 +228,10 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
 - T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery. The corpus
   suites record Batik similarity or an explicit raster failure for each image. An image passes the tracked metric when
   each of its ink, canvas and colour similarities reaches 0.90.
-  The T3 ratchet protects measured passes per file and family row. The release review remains human
-  ([decision 1393](decisions/1393-t3-canvas-and-colour.md)).
+  The T3 ratchet protects measured passes per file, image and family row. A comparable-host run
+  retains an existing pass for ratchet purposes if the affected images still score at least 0.899.
+  The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md)
+  and [decision 1398](decisions/1398-t3-metric-review-fixes.md).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 

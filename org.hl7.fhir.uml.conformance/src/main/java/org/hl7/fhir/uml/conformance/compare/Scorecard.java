@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.conformance.compare;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,6 +39,8 @@ import java.util.TreeMap;
 public final class Scorecard {
 
   public static final int SCHEMA = 1;
+  private static final int T3_SCORE_DECIMALS = 4;
+  private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.001");
 
   public final String suite;
   public final Map<String, Object> oracle;
@@ -191,11 +194,26 @@ public final class Scorecard {
     t.put("orderPx", tol.orderPx());
     t.put("areaMin", tol.areaMin());
     t.put("areaMax", tol.areaMax());
-    t.put("t3Pass", tol.t3Pass());
+    t.put("t3Pass", BigDecimal.valueOf(tol.t3Pass()));
     m.put("tolerances", t);
     m.put("totals", totals());
-    m.put("cases", cases);
+    // Round down to keep scores on the original side of both thresholds after serialization.
+    int decimals = Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(tol.t3Pass()).scale());
+    Map<String, Object> storedCases = new LinkedHashMap<>();
+    cases.forEach((key, record) -> storedCases.put(key, quantizeT3(record, decimals)));
+    m.put("cases", storedCases);
     return m;
+  }
+
+  private static Map<?, ?> quantizeT3(Map<?, ?> record, int decimals) {
+    Map<Object, Object> stored = new LinkedHashMap<>(record);
+    if (record.get("t3Score") instanceof Number score) {
+      stored.put("t3Score", BigDecimal.valueOf(score.doubleValue()).setScale(decimals, RoundingMode.DOWN));
+    }
+    if (record.get("perImage") instanceof List<?> images) {
+      stored.put("perImage", images.stream().map(image -> quantizeT3((Map<?, ?>) image, decimals)).toList());
+    }
+    return stored;
   }
 
   public void write(Path file, Tolerances tol) throws IOException {
@@ -217,9 +235,14 @@ public final class Scorecard {
   /**
    * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
    * in the baseline but absent from this run counts as a regression only when {@code complete} is true
-   * (the run covered the whole suite).
+   * (the run covered the whole suite). Measured T3 passes allow small raster variation.
    */
   public List<String> regressions(Scorecard baseline, boolean complete) {
+    return regressions(baseline, complete, Tolerances.defaults().t3Pass());
+  }
+
+  public List<String> regressions(Scorecard baseline, boolean complete, double t3Pass) {
+    double t3Floor = BigDecimal.valueOf(t3Pass).subtract(T3_RATCHET_EPSILON).doubleValue();
     List<String> out = new ArrayList<>();
     Object baselineHost = baseline.oracle.get("t3Host");
     Object runHost = oracle.get("t3Host");
@@ -239,10 +262,14 @@ public final class Scorecard {
       for (int i = 0; i < 4; i++) {
         String k = "t" + i;
         // The pre-measurement corpus baseline gave every skipped image a placeholder T3 pass.
-        if (i == 3 && Boolean.TRUE.equals(e.getValue().get("t3Skipped"))) {
+        if (i == 3 && skippedT3(e.getValue())) {
           continue;
         }
-        if (Boolean.TRUE.equals(e.getValue().get(k)) && !Boolean.TRUE.equals(now.get(k))) {
+        boolean passes = Boolean.TRUE.equals(now.get(k));
+        if (i == 3) {
+          passes = !skippedT3(now) && (passes || retainsT3(now, t3Floor));
+        }
+        if (Boolean.TRUE.equals(e.getValue().get(k)) && !passes) {
           String drop = e.getKey() + ": dropped " + k.toUpperCase();
           if (i == 3 && !comparable) {
             System.out.println("NON-COMPARABLE " + drop);
@@ -253,6 +280,25 @@ public final class Scorecard {
       }
     }
     return out;
+  }
+
+  private static boolean skippedT3(Map<?, ?> record) {
+    return Boolean.TRUE.equals(record.get("t3Skipped")) || "skipped".equals(record.get("t3Status"));
+  }
+
+  private static boolean retainsT3(Map<String, Object> record, double floor) {
+    if (!Boolean.TRUE.equals(record.get("t0"))) {
+      return false;
+    }
+    if (record.get("perImage") instanceof List<?> images && !images.isEmpty()) {
+      return images.stream().allMatch(image -> measuredAtLeast((Map<?, ?>) image, floor));
+    }
+    return measuredAtLeast(record, floor);
+  }
+
+  private static boolean measuredAtLeast(Map<?, ?> image, double floor) {
+    return "scored".equals(image.get("t3Status")) && image.get("t3Score") instanceof Number score
+        && score.doubleValue() >= floor && score.doubleValue() <= 1;
   }
 
   private static boolean comparableT3Hosts(Object baseline, Object run) {

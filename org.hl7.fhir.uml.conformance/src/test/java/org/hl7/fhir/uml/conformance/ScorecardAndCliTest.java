@@ -32,6 +32,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.hl7.fhir.uml.conformance.compare.Scorecard;
+import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -83,6 +84,53 @@ class ScorecardAndCliTest {
     assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
     foreignHost.put("fontListHash", "first");
     assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+  }
+
+  @Test
+  void t3RatchetToleratesNearMissesButStillReportsOtherDrops() {
+    Scorecard baseline = card("a", new boolean[] {true, true, true, true});
+    Scorecard run = card("a", new boolean[] {true, true, false, false});
+    Map<String, Object> now = run.cases.get("a");
+    now.put("t3Status", "scored");
+    now.put("t3Score", 0.899);
+    assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
+    now.put("t3Score", 0.898999);
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3Score", 0.8999);
+    now.put("t3Status", "raster-error");
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3Status", "scored");
+    now.put("t0", false);
+    assertTrue(run.regressions(baseline, false).contains("a: dropped T3"));
+  }
+
+  @Test
+  void t3QuantizationKeepsBothThresholdsAndRequiresAllImagesToBeMeasured() throws Exception {
+    Scorecard baseline = card("a", new boolean[] {true, true, true, true});
+    Scorecard run = card("a", new boolean[] {true, true, true, false});
+    Map<String, Object> now = run.cases.get("a");
+    Map<String, Object> near = Map.of("name", "near.svg", "t3Status", "scored", "t3", false, "t3Score", 0.899999);
+    Map<String, Object> error = Map.of("name", "error.svg", "t3Status", "raster-error", "t3", false);
+    now.put("t3Score", 0.899999);
+    now.put("perImage", List.of(near, error));
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+
+    Path path = tmp.resolve("quantized.json");
+    now.put("perImage", List.of(near, Map.of("name", "pass.svg", "t3Status", "scored", "t3", true, "t3Score", 0.900049)));
+    run.write(path, Tolerances.defaults());
+    Scorecard stored = Scorecard.read(path);
+    Map<String, Object> entry = stored.cases.get("a");
+    assertEquals(0.8999, entry.get("t3Score"));
+    List<?> images = (List<?>) entry.get("perImage");
+    assertEquals(0.8999, ((Map<?, ?>) images.get(0)).get("t3Score"));
+    assertEquals(0.9, ((Map<?, ?>) images.get(1)).get("t3Score"));
+    assertEquals(Boolean.FALSE, entry.get("t3"));
+    assertTrue(stored.regressions(baseline, false).isEmpty());
+
+    now.put("t3Score", 0.898999);
+    now.put("perImage", List.of(Map.of("name", "low.svg", "t3Status", "scored", "t3", false, "t3Score", 0.898999)));
+    run.write(path, Tolerances.defaults());
+    assertEquals(List.of("a: dropped T3"), Scorecard.read(path).regressions(baseline, false));
   }
 
   @Test

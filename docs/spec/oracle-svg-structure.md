@@ -105,8 +105,10 @@ Contents of a group, by kind:
 ## Corpus appearance comparison
 
 Batik renders the original SVGs at a shared scale, downsampling only if the longest side exceeds
-1000 pixels. The two top-left-aligned rasters are padded to a common canvas. Ink is the set of pixels
-whose RGB distance from their own top-left background pixel is more than 60, using the sum of the
-channel differences. The similarity is the harmonic mean of ink precision and recall within a
-two-pixel square neighbourhood. A score of 0.90 or above passes. A Batik error records the affected
-side and fails T3 without a similarity for that image. [Decision 1371](../decisions/1371-t3-rasterisation.md).
+1000 pixels. It aligns the rasters at their top-left corners. T3 takes the lowest of three scores:
+ink placement (the harmonic mean of ink precision and recall within two pixels), canvas dimensions
+(the smaller-to-larger ratio on each axis after allowing two pixels), and colour (local foreground
+matches and resolved background colour). Pixel-identical canvases score 1. A score of 0.90 or above
+passes. A Batik error records the affected side and fails T3 without a score for that image. See
+[plan §5](../plan.md#5-what-match-means), [decision 1393](../decisions/1393-t3-canvas-and-colour.md)
+and [decision 1398](../decisions/1398-t3-metric-review-fixes.md).
