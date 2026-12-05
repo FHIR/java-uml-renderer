@@ -1,29 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:175px;height:175px;background:#FFF;" width="175px" height="175px" viewBox="0 0 175 175" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:164px;height:175px;background:#FFF;" width="164px" height="175px" viewBox="0 0 164 175" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="16" y="16" width="136.314" height="139.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+<rect x="16" y="16" width="128.766" height="139.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <path d="M145.766,16 L145.766,25.488 L135.766,35.488 L16,35.488" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <text x="19" y="30.535" fill="#000" font-size="14" textLength="119.766">WWWWWWWWWW</text>
-<polygon points="82.589,45.488,106.589,45.488,118.589,57.488,106.589,69.488,82.589,69.488,70.589,57.488,82.589,45.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<text x="82.59" y="61.646" fill="#000" font-size="11" textLength="23.998">Use?</text>
-<text x="53.106" y="55.168" fill="#000" font-size="11" textLength="17.483">yes</text>
-<text x="118.589" y="55.168" fill="#000" font-size="11" textLength="13.583">no</text>
-<rect x="38.586" y="79.488" width="44.006" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="48.586" y="101.09" fill="#000" font-size="12" textLength="24.006">AAn</text>
-<rect x="115.138" y="79.488" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="125.138" y="101.09" fill="#000" font-size="12">B</text>
-<polygon points="94.589,119.621,106.589,131.621,94.589,143.621,82.589,131.621,94.589,119.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="70.589" y1="57.488" x2="60.589" y2="57.488" style="stroke:#181818;stroke-width:1;"/>
-<line x1="60.589" y1="57.488" x2="60.589" y2="79.488" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="56.589,69.488,60.589,79.488,64.589,69.488,60.589,73.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="118.589" y1="57.488" x2="128.589" y2="57.488" style="stroke:#181818;stroke-width:1;"/>
-<line x1="128.589" y1="57.488" x2="128.589" y2="79.488" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="124.589,69.488,128.589,79.488,132.589,69.488,128.589,73.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="60.589" y1="113.621" x2="60.589" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
-<line x1="60.589" y1="131.621" x2="82.589" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="72.589,127.621,82.589,131.621,72.589,135.621,76.589,131.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="128.589" y1="113.621" x2="128.589" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
-<line x1="128.589" y1="131.621" x2="106.589" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="116.589,127.621,106.589,131.621,116.589,135.621,112.589,131.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<polygon points="72.003,45.488,96.003,45.488,108.003,57.488,96.003,69.488,72.003,69.488,60.003,57.488,72.003,45.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<text x="72.004" y="61.646" fill="#000" font-size="11" textLength="23.998">Use?</text>
+<text x="42.52" y="55.168" fill="#000" font-size="11" textLength="17.483">yes</text>
+<text x="108.003" y="55.168" fill="#000" font-size="11" textLength="13.583">no</text>
+<rect x="28" y="79.488" width="44.006" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="38" y="101.09" fill="#000" font-size="12" textLength="24.006">AAn</text>
+<rect x="104.552" y="79.488" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="114.552" y="101.09" fill="#000" font-size="12">B</text>
+<polygon points="84.003,119.621,96.003,131.621,84.003,143.621,72.003,131.621,84.003,119.621" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="60.003" y1="57.488" x2="50.003" y2="57.488" style="stroke:#181818;stroke-width:1;"/>
+<line x1="50.003" y1="57.488" x2="50.003" y2="79.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="46.003,69.488,50.003,79.488,54.003,69.488,50.003,73.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="108.003" y1="57.488" x2="118.003" y2="57.488" style="stroke:#181818;stroke-width:1;"/>
+<line x1="118.003" y1="57.488" x2="118.003" y2="79.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="114.003,69.488,118.003,79.488,122.003,69.488,118.003,73.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="50.003" y1="113.621" x2="50.003" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
+<line x1="50.003" y1="131.621" x2="72.003" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="62.003,127.621,72.003,131.621,62.003,135.621,66.003,131.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="118.003" y1="113.621" x2="118.003" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
+<line x1="118.003" y1="131.621" x2="96.003" y2="131.621" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="106.003,127.621,96.003,131.621,106.003,135.621,102.003,131.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>
