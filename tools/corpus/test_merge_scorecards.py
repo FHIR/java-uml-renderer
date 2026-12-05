@@ -693,15 +693,27 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             self.assertEqual(sorted(cases), ["r/a.puml"])
             self.assertTrue(cases["r/a.puml"]["t2"])
 
-    def test_union_rejects_a_run_with_a_lower_t3_pass_threshold(self):
-        measured = dict(case(), images=1, t3Status="scored", t3Score=0.85)
-        card = self.card({"r/a.puml": measured})
-        card["tolerances"]["t3Pass"] = 0.85
+    def test_union_threshold_binding_agrees_with_the_java_scorecard_fixtures(self):
+        fixture = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "test", "resources",
+                               "t3-threshold-scorecards.json")
+        with open(fixture, encoding="utf-8") as f:
+            data = json.load(f)
+        card = data["scorecard"]
+        thresholds = data["tolerances"]
+        result = card["cases"]["a"]
+        run_score = result["t3Score"]
         with tempfile.TemporaryDirectory() as target:
-            with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
-                json.dump(card, f)
-            _, _, errors = m.load_union(target, 0.9)
-            self.assertEqual(["corpus-class: T3 pass threshold differs from baseline"], errors)
+            for name, tolerances in thresholds.items():
+                with self.subTest(name=name):
+                    card["tolerances"] = tolerances
+                    result["t3Score"] = data["baselineScore"] if name == "default" else run_score
+                    with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
+                        json.dump(card, f)
+                    _, _, errors = m.load_union(target, thresholds["default"]["t3Pass"])
+                    expected = [] if name == "default" else ["corpus-class: T3 pass threshold differs from baseline"]
+                    self.assertEqual(expected, errors)
+                    if name == "lower":
+                        self.assertEqual([], m.load_union(target, tolerances["t3Pass"])[2])
 
 if __name__ == "__main__":
     unittest.main()

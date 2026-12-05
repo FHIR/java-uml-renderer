@@ -1,0 +1,28 @@
+{
+  "scorecard": {
+    "suite": "corpus-class",
+    "oracle": {
+      "t3Host": {
+        "batikVersion": "1.19",
+        "os": "macOS",
+        "osVersion": "1",
+        "arch": "aarch64",
+        "javaVersion": "21",
+        "fontListHash": "fixture",
+        "secondsPerImage": 10
+      }
+    },
+    "cases": {
+      "a": {"t0": true, "t1": true, "t2": true, "t3": true, "images": 1, "t3Status": "scored", "t3Score": 0.85}
+    }
+  },
+  "baselineScore": 0.95,
+  "tolerances": {
+    "default": {"t3Pass": 0.90},
+    "lower": {"t3Pass": 0.85},
+    "missing": {},
+    "string": {"t3Pass": "0.90"},
+    "null": {"t3Pass": null},
+    "boolean": {"t3Pass": true}
+  }
+}

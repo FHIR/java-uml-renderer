@@ -25,8 +25,10 @@
 package org.hl7.fhir.uml.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -171,21 +173,55 @@ class ScorecardAndCliTest {
   void t3RatchetRejectsRawFlagsFromADifferentStoredThreshold() throws Exception {
     var baseline = card("a", new boolean[] {true, true, true, true});
     baseline.cases.get("a").put("t3Score", 0.95);
-    Path basePath = tmp.resolve("baseline.json");
-    baseline.write(basePath, Tolerances.defaults());
-
-    var run = card("a", new boolean[] {true, true, true, true});
-    run.cases.get("a").put("t3Score", 0.85);
     Path properties = tmp.resolve("tolerances.properties");
     Files.writeString(properties, "t3Pass=0.85\n");
     Tolerances lower = Tolerances.load(properties);
-    List<String> expected = List.of("t: T3 pass threshold differs from baseline");
-    assertEquals(expected, run.regressions(Scorecard.read(basePath), true, lower.t3Pass()));
+    var run = new Scorecard("t", Map.of(), lower.t3Pass());
+    run.cases.put("a", Map.of("t0", true, "t1", true, "t2", true, "t3", true, "t3Score", 0.85));
+    assertEquals(List.of("t: T3 pass threshold differs from baseline"), run.regressions(baseline, true));
+    assertEquals(List.of("t: T3 pass threshold differs from run"), run.regressions(baseline, true, 0.90));
+    assertThrows(IllegalArgumentException.class, () -> run.toJson(Tolerances.defaults()));
 
     Path runPath = tmp.resolve("run.json");
     run.write(runPath, lower);
-    assertEquals(expected, Scorecard.read(runPath).regressions(Scorecard.read(basePath), true));
-    assertEquals(List.of(), Scorecard.read(runPath).regressions(Scorecard.read(runPath), true));
+    assertEquals(List.of(), Scorecard.read(runPath).regressions(run, true));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void t3ThresholdBindingAgreesWithThePythonMergeFixtures() throws Exception {
+    Path fixture = Path.of(getClass().getResource("/t3-threshold-scorecards.json").toURI());
+    var data = Json.parseObject(Files.readString(fixture));
+    var thresholds = (Map<String, Object>) data.get("tolerances");
+    var card = new LinkedHashMap<>((Map<String, Object>) data.get("scorecard"));
+    var cases = (Map<String, Map<String, Object>>) card.get("cases");
+    var result = cases.get("a");
+    Object runScore = result.get("t3Score");
+    Path path = tmp.resolve("scorecard-corpus-class.json");
+    card.put("tolerances", thresholds.get("default"));
+    result.put("t3Score", data.get("baselineScore"));
+    Files.writeString(path, Json.write(card));
+    Scorecard baseline = Scorecard.read(path);
+    for (var entry : thresholds.entrySet()) {
+      card.put("tolerances", entry.getValue());
+      result.put("t3Score", entry.getKey().equals("default") ? data.get("baselineScore") : runScore);
+      Files.writeString(path, Json.write(card));
+      switch (entry.getKey()) {
+        case "default" -> assertEquals(List.of(), Scorecard.read(path).regressions(baseline, true));
+        case "lower" -> {
+          Scorecard run = Scorecard.read(path);
+          assertEquals(List.of("corpus-class: T3 pass threshold differs from baseline"),
+              run.regressions(baseline, true));
+          assertEquals(List.of("corpus-class: T3 pass threshold differs from run"),
+              run.regressions(baseline, true, 0.90));
+          assertEquals(List.of(), run.regressions(run, true));
+        }
+        default -> {
+          var failure = assertThrows(IOException.class, () -> Scorecard.read(path), entry.getKey());
+          assertTrue(failure.getMessage().contains("tolerances.t3Pass"));
+        }
+      }
+    }
   }
 
   @Test
@@ -255,6 +291,10 @@ class ScorecardAndCliTest {
     Path properties = tmp.resolve("lower.properties");
     Files.writeString(properties, "t3Pass=0.85\n");
     assertEquals(1, ConformanceCli.run(concat(common, "--tolerances", properties.toString())));
+    String[] custom = concat(common, "--baseline", tmp.resolve("custom-baseline.json").toString(),
+        "--tolerances", properties.toString());
+    assertEquals(0, ConformanceCli.run(concat(custom, "--approve")));
+    assertEquals(0, ConformanceCli.run(custom));
 
     // A baseline that expects a case we do not have: regression.
     Scorecard bigger = Scorecard.read(baseline);
