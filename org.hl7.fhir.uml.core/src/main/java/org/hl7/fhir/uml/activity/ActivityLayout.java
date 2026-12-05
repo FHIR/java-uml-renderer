@@ -1085,6 +1085,47 @@ final class ActivityLayout {
     return st;
   }
 
+  /** Line height and ascent of the branch label font (spec 22.1: {@code LH(fl)}, {@code asc(fl)}). */
+  double labelLineHeight() {
+    return m.lineHeight(condLook.font());
+  }
+
+  double labelAscent() {
+    return m.ascent(condLook.font());
+  }
+
+  /** The laid-out text of a note (spec 22.1: note text {@code fn}, box {@code textW + 21} by {@code LH n + 10}). */
+  TextLayout noteText(Node.Note note) {
+    // a blank line of a note block is a line holding one no-break space, as in class and sequence notes (corpus
+    // medizininformatik-initiative MII-PRO-Terminologie-Entscheidungsbaum: one NBSP text, no textLength)
+    String text = note.text();
+    if (text.contains("\n")) {
+      text = java.util.Arrays.stream(text.split("\n", -1)).map(l -> l.isBlank() ? "\u00A0" : l)
+          .collect(java.util.stream.Collectors.joining("\n"));
+    }
+    return block(text, noteLook.font(), Align.LEFT);
+  }
+
+  /**
+   * How much wider than its drawn text a note is: trailing blanks of a multi-line note's lines count for its width
+   * (corpus HL7/cgm flow: eight trailing blanks make the note 32.9 wider). Zero when no line ends in a blank.
+   */
+  double noteTrailing(Node.Note note, double textW) {
+    if (note.padded() == null || note.padded().equals(note.text())) {
+      return 0;
+    }
+    double w = 0;
+    for (String line : note.padded().split("\n", -1)) {
+      String core = line.stripTrailing();
+      if (core.length() == line.length()) {
+        continue;
+      }
+      double blanks = m.width(line.substring(core.length()).replace('\t', ' '), noteLook.font());
+      w = Math.max(w, block(core, noteLook.font(), Align.LEFT).width() + blanks);
+    }
+    return Math.max(0, w - textW);
+  }
+
   /** Font sizes of action text, branch labels and condition text (12, 11 and 11 by default). */
   double[] fontSizes() {
     return new double[] {actionLook.font().size(), condLook.font().size(), hexLook.font().size()};
@@ -1336,39 +1377,9 @@ final class ActivityLayout {
         }
         tail = false;
       }
-      Paint fill = noteFill;
-      if (note.color() != null) {
-        Paint p = ActStyle.fromSource(note.color());
-        if (p != null) {
-          fill = p;
-        }
-      }
-      Stroke stroke = Stroke.of(noteLine, 0.5);
-      PathData p = new PathData();
-      double bottom = top + h;
-      if (!left) {
-        p.moveTo(x, top);
-        if (!tail) {
-          p.lineTo(x, bottom).lineTo(x + w, bottom);
-        } else {
-          p.lineTo(x, cy - 4).lineTo(x - 20, cy).lineTo(x, cy + 4).lineTo(x, bottom).arcTo(0, 0, 0, false, false, x, bottom)
-              .lineTo(x + w, bottom).arcTo(0, 0, 0, false, false, x + w, bottom);
-        }
-        p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
-      } else {
-        p.moveTo(x, top).lineTo(x, bottom).lineTo(x + w, bottom);
-        if (tail) {
-          double up = Math.max(cy - 4, top + 10);
-          p.lineTo(x + w, up + 8).lineTo(x + w + 20, cy).lineTo(x + w, up);
-        }
-        p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
-      }
-      shapes.add(new PathShape(p, fill, stroke));
-      shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
-          .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
-      shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
+      drawNote(note, tl, x, top, w, h, cy, left, tail);
       // the canvas reaches 20 beyond a note's right edge (19 beyond other shapes), 30 beyond a stack (ACT-12/m)
-      bound(x, top, x + w + 1 + (stk != null && !left ? STACK_OFF : 0), bottom);
+      bound(x, top, x + w + 1 + (stk != null && !left ? STACK_OFF : 0), top + h);
       if (stk == null) {
         if (left) {
           leftUsed += w + 10;
@@ -1377,6 +1388,45 @@ final class ActivityLayout {
         }
       }
     }
+  }
+
+  /**
+   * Draws one note: its folded box at {@code (x, top)}, {@code w} by {@code h}, with a pointer towards {@code cy} on
+   * the element side when {@code tail}, and its text.
+   */
+  void drawNote(Node.Note note, TextLayout tl, double x, double top, double w, double h, double cy, boolean left,
+      boolean tail) {
+    Paint fill = noteFill;
+    if (note.color() != null) {
+      Paint p = ActStyle.fromSource(note.color());
+      if (p != null) {
+        fill = p;
+      }
+    }
+    Stroke stroke = Stroke.of(noteLine, 0.5);
+    PathData p = new PathData();
+    double bottom = top + h;
+    if (!left) {
+      p.moveTo(x, top);
+      if (!tail) {
+        p.lineTo(x, bottom).lineTo(x + w, bottom);
+      } else {
+        p.lineTo(x, cy - 4).lineTo(x - 20, cy).lineTo(x, cy + 4).lineTo(x, bottom).arcTo(0, 0, 0, false, false, x, bottom)
+            .lineTo(x + w, bottom).arcTo(0, 0, 0, false, false, x + w, bottom);
+      }
+      p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
+    } else {
+      p.moveTo(x, top).lineTo(x, bottom).lineTo(x + w, bottom);
+      if (tail) {
+        double up = Math.max(cy - 4, top + 10);
+        p.lineTo(x + w, up + 8).lineTo(x + w + 20, cy).lineTo(x + w, up);
+      }
+      p.lineTo(x + w, top + 10).lineTo(x + w - 10, top).lineTo(x, top);
+    }
+    shapes.add(new PathShape(p, fill, stroke));
+    shapes.add(new PathShape(new PathData().moveTo(x + w - 10, top).lineTo(x + w - 10, top + 10)
+        .lineTo(x + w, top + 10).lineTo(x + w - 10, top), fill, stroke));
+    shapes.addAll(TextDrawing.draw(tl, x + 6, top + 5, noteLook.fill(), m));
   }
 
   /** Stacked notes start 10 beside the element, keep 20 between them, and 10 above and below the stack (ACT-12/m). */
@@ -3028,7 +3078,41 @@ final class ActivityLayout {
     bound(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   }
 
-  private void edgeLineW(double x1, double y1, double x2, double y2, double w) {
+  /** The title of a partition laid out in the partition font (spec activity 22.6). */
+  TextLayout partitionTitle(Node.Partition p) {
+    return block(p.title(), partLook.font(), Align.LEFT);
+  }
+
+  /**
+   * A tabbed partition frame for the placement pass (spec activity 22.6): the rectangle, the tab drawn to
+   * {@code left + textW + 10} with its folded corner, and the title at {@code (left + 3, top + 1)}.
+   */
+  void emitPartitionFrame(Node.Partition p, double left, double top, double w, double h) {
+    TextLayout tl = partitionTitle(p);
+    Paint fill = partFill;
+    if (p.color() != null) {
+      Paint c = ActStyle.fromSource(p.color().split(";")[0]);
+      if (c != null) {
+        fill = c;
+      }
+    }
+    Stroke stroke = Stroke.of(partLine, 1.5);
+    shapes.add(Rect.of(left, top, w, h, fill, stroke));
+    double tab = tl.height() + 3;
+    double tr = left + tl.width() + 10;
+    shapes.add(new PathShape(new PathData().moveTo(tr, top).lineTo(tr, top + tab - 10).lineTo(tr - 10, top + tab)
+        .lineTo(left, top + tab), Paint.NONE, stroke));
+    shapes.addAll(TextDrawing.draw(tl, left + 3, top + 1, partLook.fill(), m));
+    bound(left, top, left + w, top + h);
+  }
+
+  /** A fork bar: a rounded 6 px bar from {@code x} to {@code x + w} (the placement pass, spec activity 22.3). */
+  void emitBar(double x, double y, double w) {
+    shapes.add(Rect.rounded(x, y, w, 6, 2.5, 2.5, barPaint, Stroke.of(barPaint, 1)));
+    bound(x, y, x + w, y + 6);
+  }
+
+  void edgeLineW(double x1, double y1, double x2, double y2, double w) {
     edges.add(new Line(x1, y1, x2, y2, Stroke.of(arrowPaint, w)));
     bound(Math.min(x1, x2), y1, Math.max(x1, x2), y2);
   }
@@ -3065,7 +3149,7 @@ final class ActivityLayout {
     head(tipX, joinY, tipX >= laneX ? 1 : -1, 0);
   }
 
-  private void head(double x, double y, int dx, int dy) {
+  void head(double x, double y, int dx, int dy) {
     headStyled(x, y, dx, dy, Node.EdgeStyle.PLAIN);
   }
 

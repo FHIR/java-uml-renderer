@@ -9,9 +9,9 @@
 <text x="36" y="103.09" fill="#000" font-size="12">A</text>
 <ellipse cx="40.14" cy="146.621" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="40.14" cy="146.621" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="40.14" y1="35" x2="40.14" y2="81.488" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="36.14,71.488,40.14,81.488,44.14,71.488,40.14,75.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="40.14" y1="115.621" x2="40.14" y2="135.621" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="36.14,125.621,40.14,135.621,44.14,125.621,40.14,129.621" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="40.14" y1="35" x2="40.14" y2="81.488" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="36.14,71.488,40.14,81.488,44.14,71.488,40.14,75.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

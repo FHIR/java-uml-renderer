@@ -110,11 +110,14 @@ class ActivityRound3Test {
   }
 
   @Test
-  void aFloatingNoteSitsRightOfTheWidestActionOfItsColumn() {
+  void aFloatingNoteStaysTwentyFromItsOwnActionUnderAWiderOne() {
+    // spec activity 22.5, ACT-12-placement-notes-side/nfl: the wider action above covers the gap, so it keeps its 20
     String s = svg("start\n:A very wide action here;\n:Hi;\nfloating note right: n\nstop");
-    double wide = first(s, "<rect x=\"[0-9.]+\" y=\"[0-9.]+\" width=\"([0-9.]+)\"");
+    Matcher m = Pattern.compile("<rect x=\"([0-9.]+)\" y=\"[0-9.]+\" width=\"([0-9.]+)\"").matcher(s);
+    assertTrue(m.find() && m.find(), s);
+    double hiRight = Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2));
     double noteX = first(s, "<path d=\"M([0-9.]+),");
-    assertEquals(16 + wide + 10, noteX, 0.01, s);
+    assertEquals(hiRight + 20, noteX, 0.01, s);
   }
 
   @Test

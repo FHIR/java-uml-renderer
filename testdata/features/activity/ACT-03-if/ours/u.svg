@@ -15,8 +15,6 @@
 <polygon points="68.519,150.774,80.519,162.774,68.519,174.774,56.519,162.774,68.519,150.774" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <ellipse cx="68.519" cy="205.774" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="68.519" cy="205.774" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="68.519" y1="56.641" x2="68.519" y2="76.641" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="64.519,66.641,68.519,76.641,72.519,66.641,68.519,70.641" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="40.14" y1="88.641" x2="30.14" y2="88.641" style="stroke:#181818;stroke-width:1;"/>
 <line x1="30.14" y1="88.641" x2="30.14" y2="110.641" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="26.14,100.641,30.14,110.641,34.14,100.641,30.14,104.641" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
@@ -29,6 +27,8 @@
 <line x1="106.898" y1="144.774" x2="106.898" y2="162.774" style="stroke:#181818;stroke-width:1;"/>
 <line x1="106.898" y1="162.774" x2="80.519" y2="162.774" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="90.519,158.774,80.519,162.774,90.519,166.774,86.519,162.774" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="68.519" y1="56.641" x2="68.519" y2="76.641" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="64.519,66.641,68.519,76.641,72.519,66.641,68.519,70.641" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="68.519" y1="174.774" x2="68.519" y2="194.774" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="64.519,184.774,68.519,194.774,72.519,184.774,68.519,188.774" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>

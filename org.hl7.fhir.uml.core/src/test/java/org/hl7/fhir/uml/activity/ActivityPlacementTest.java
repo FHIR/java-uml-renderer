@@ -94,23 +94,41 @@ class ActivityPlacementTest {
     assertNull(gap("start\nswitch (S)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch\nstop"));
     assertNull(gap("start\n:A;\ndetach\n:B;\nend"));
     assertNull(gap("!theme plain\nstart\n:A;\n-[#red]->\n:B;"));
+    // round 2 (spec 22.1, 22.5): other font sizes, multi-line conditions and labels, one note per element
+    assertNull(gap("skinparam defaultFontSize 14\nstart\nif (C\\nD?) then (y\\nz)\n:A;\nelse\n:B;\nendif"));
+    assertNull(gap("start\n:A;\nnote right: n\n:B;\nfloating note left: m\nstop"));
+    // spec 22.2, 22.3: closed decisions in fork lanes, fork and split with empty lanes
+    assertNull(gap("start\nfork\nif (C?) then\n:A;\nstop\nelse\n:B;\nstop\nendif\nfork again\nend fork\nstop"));
+    assertNull(gap("start\nsplit\n:A;\nsplit again\n:B;\nend split\nstop"));
+    // spec 22.4: repeat with an action or a diamond first, with or without a condition or a body
+    assertNull(gap("start\nrepeat :A;\n:B;\nrepeat while (C?) is (y) not (n)\nstop"));
+    assertNull(gap("start\nrepeat\nrepeat while\nstop"));
+    // spec 22.8: the deprecation banner of a colour prefix is page furniture, not a row of the model
+    assertNull(gap("start\n#pink:A;\nstop"));
+    // spec 22.6: titled partitions, empty or nested
+    assertNull(gap("start\npartition P {\n:A;\n}\npartition Q {\n}\nstop"));
   }
 
   @Test
   void everyOtherConstructKeepsTheStructuredLayout() {
-    assertEquals("note", gap("start\n:A;\nnote right: n\nstop"));
+    assertEquals("note on a block, before any element, or a second note on one element",
+        gap("start\n:A;\nnote left: n\nnote right: m\nstop"));
     assertEquals("while", gap("start\nwhile (C?)\n:A;\nendwhile\nstop"));
-    assertEquals("repeat", gap("start\nrepeat\n:A;\nrepeat while (C?)\nstop"));
-    assertEquals("fork", gap("start\nfork\n:A;\nfork again\n:B;\nend fork\nstop"));
-    assertEquals("partition", gap("start\npartition P {\n:A;\n}\nstop"));
+    assertEquals("repeat with a backward action",
+        gap("start\nrepeat\n:A;\nbackward :B;\nrepeat while (C?)\nstop"));
+    assertEquals("end merge or a labelled end fork", gap("start\nfork\n:A;\nfork again\n:B;\nend merge\nstop"));
+    assertEquals("fork in a fork lane",
+        gap("start\nfork\nfork\n:A;\nfork again\n:B;\nend fork\nfork again\n:C;\nend fork\nstop"));
+    assertEquals("group, package, rectangle, card or an untitled partition", gap("start\ngroup G {\n:A;\n}\nstop"));
     assertEquals("lane", gap("|L1|\nstart\n:A;\n|L2|\nstop"));
     assertEquals("labelled or hidden arrow", gap("start\n-> go;\n:A;"));
-    assertEquals("multi-line condition", gap("start\nif (C\\nD?) then\n:A;\nelse\n:B;\nendif"));
+    assertEquals("multi-line condition", gap("start\nswitch (C\\nD?)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
     assertEquals("switch with fewer than two cases", gap("start\nswitch (S)\ncase (a)\n:A;\nendswitch"));
     assertEquals("branch ending in detach after other elements",
         gap("start\nif (C?) then\n:A;\ndetach\nelse\n:B;\nendif"));
     assertEquals("hline, shadowing or padding", gap("skinparam conditionEndStyle hline\nstart\n:A;"));
-    assertEquals("font size", gap("skinparam defaultFontSize 14\nstart\n:A;"));
+    assertEquals("elseif or switch with a label font other than 11 px",
+        gap("skinparam defaultFontSize 14\nstart\nswitch (S)\ncase (a)\n:A;\ncase (b)\n:B;\nendswitch"));
   }
 
   @Test
@@ -153,6 +171,25 @@ class ActivityPlacementTest {
     assertTrue(s.contains("<ellipse cx=\"112.483\" cy=\"67\" rx=\"11\""), s);
     assertEquals(45.373, text(s, "Z")[0], 0.001);
     assertEquals(179.212, text(s, "Z")[1], 0.002);
+  }
+
+  @Test
+  void trailingBlanksOfAMultiLineNoteWidenItWithoutBeingDrawn() {
+    // corpus HL7/cgm flow: a note line ending in eight blanks makes the note (and here the canvas) wider
+    String plain = svg("start\n:A;\nnote right\nlong line\nx\nend note\nstop");
+    String padded = svg("start\n:A;\nnote right\nlong line        \nx\nend note\nstop");
+    Matcher a = Pattern.compile("width=\"([0-9]+)px\"").matcher(plain);
+    Matcher b = Pattern.compile("width=\"([0-9]+)px\"").matcher(padded);
+    assertTrue(a.find() && b.find());
+    assertTrue(Integer.parseInt(b.group(1)) > Integer.parseInt(a.group(1)) + 20, plain + "\n" + padded);
+    assertTrue(padded.contains(">long line<"), padded);
+  }
+
+  @Test
+  void aBlankNoteLineIsOneNoBreakSpaceWithoutALength() {
+    // corpus MII-PRO-Terminologie-Entscheidungsbaum: the blank line between two parts of a note
+    String s = svg("start\n:A;\nnote right\n  first\n  \n  second\nend note\nstop");
+    assertTrue(Pattern.compile("<text (?![^>]*textLength)[^>]*>\u00A0</text>").matcher(s).find(), s);
   }
 
   @Test
