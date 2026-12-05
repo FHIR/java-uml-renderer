@@ -12,6 +12,14 @@
     {"threshold": 0.85, "stored": 0.85, "score": 0.8499, "retained": true},
     {"threshold": 0.85, "stored": 0.85, "score": 0.8498, "retained": false},
     {"threshold": 0.90005, "stored": 0.90005, "score": 0.90004, "retained": true},
-    {"threshold": 0.90005, "stored": 0.90005, "score": 0.90003, "retained": false}
+    {"threshold": 0.90005, "stored": 0.90005, "score": 0.90003, "retained": false},
+    {"threshold": 0.90, "stored": 0.90, "score": 0.8999, "retained": true},
+    {"threshold": 0.905, "stored": 0.905, "score": 0.9049, "retained": true},
+    {"threshold": 0.905, "stored": 0.905, "score": 0.9048, "retained": false},
+    {"threshold": 1.0E-4, "stored": 1.0E-4, "score": 8.0E-5, "retained": true},
+    {"threshold": 0.0001, "stored": 0.0002, "score": 0.00009, "retained": false},
+    {"threshold": 0.0001, "stored": 0.0002, "score": 0.0001, "retained": true},
+    {"threshold": 1E-5, "stored": 1E-5, "score": 0.0, "retained": true},
+    {"threshold": 1E-5, "stored": 2E-5, "score": 9E-6, "retained": false}
   ]
 }

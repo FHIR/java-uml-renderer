@@ -126,13 +126,21 @@ T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-meas
 ## How the maintainers' results record the machine
 
 The conformance results in this documentation were measured on one machine, and they depend on it in the default
-mode. The committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) therefore records the platform it was
-measured on (decision 1421): the operating system name and version, the processor architecture, the Java vendor and
-version, the version of PlantUML that made the reference output and a fingerprint of the fonts it saw, and a host id
-computed from the parts that decide text measurement. Results from another machine are compared with a baseline
+mode. Once re-approved, the committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) records the platform
+it was measured on (decision 1421): the operating system name and version, the processor architecture, the Java vendor
+and version, the version of PlantUML that made the reference output and a fingerprint of the fonts it saw, and a host
+id computed from the parts that decide text measurement. Until then it carries no host id; it is still read, is
+matched by the older rule, and the comparison tool says so. Results from another machine are compared with a baseline
 recorded for that machine's host id, never with the main one (decision 1397). The platform information names no user,
-home directory or machine. A baseline approved before this was recorded carries no host id; it is still read and is
-matched by the older rule, and the comparison tool says so.
+home directory or machine.
+
+The appearance score (T3) is compared only on the same raster host: the same operating system and version,
+architecture, Java version and vendor, Batik version and installed font families. Its tolerance is one stored decimal
+(decision 1422), because repeated runs on one machine give identical scores. What the raster host does not record is
+the system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
+corpus check fails with `dropped T3` on that host's own baseline while our SVG digests are unchanged. That signature
+means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review, or
+widen the tolerance for it as decision 1422 describes.
 
 ## Which mode to use
 

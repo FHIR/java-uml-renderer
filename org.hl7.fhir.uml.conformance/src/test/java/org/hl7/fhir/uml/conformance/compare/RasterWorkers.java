@@ -35,6 +35,8 @@ import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.Semaphore;
@@ -49,23 +51,31 @@ final class RasterWorkers implements AutoCloseable {
   private final Semaphore slots;
   private final Duration timeout;
   private final List<String> command;
+  private final Map<String, String> environment;
 
   RasterWorkers(int threads) {
     this(Math.min(threads, 8), Duration.ofSeconds(Raster.SECONDS_PER_IMAGE), javaCommand(RasterWorkers.class));
   }
 
   RasterWorkers(int threads, Duration timeout, List<String> command) {
+    this(threads, timeout, command, Map.of());
+  }
+
+  /** As above, with variables added to the worker's inherited environment (tests: {@code _JAVA_OPTIONS}). */
+  RasterWorkers(int threads, Duration timeout, List<String> command, Map<String, String> environment) {
     slots = new Semaphore(threads, true);
     this.timeout = timeout;
     this.command = command;
+    this.environment = Map.copyOf(environment);
     watchdog.setRemoveOnCancelPolicy(true);
   }
 
   /**
-   * The worker JVM's command. It pins the default locale to {@code en-US}, the documented raster host's (decision
-   * 1422): with a Turkish default locale Batik and AWT drew italic Arial labels differently, which moved ten corpus T3
-   * scores by up to 0.0005 with both SVGs byte-identical. Options on the command line override
-   * {@code JAVA_TOOL_OPTIONS}, so an inherited locale cannot reach the raster.
+   * The worker JVM's command. It names the {@code en-US} locale, the documented raster host's (decision 1422): with a
+   * Turkish default locale Batik and AWT drew italic Arial labels differently, which moved ten corpus T3 scores by up
+   * to 0.0005 with both SVGs byte-identical. These options override {@code JAVA_TOOL_OPTIONS} but not
+   * {@code _JAVA_OPTIONS}, which HotSpot applies after the command line, so {@link #main} pins the locale again
+   * ({@link #pinLocale}) before AWT or Batik starts.
    */
   static List<String> javaCommand(Class<?> main) {
     String cp = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
@@ -91,7 +101,9 @@ final class RasterWorkers implements AutoCloseable {
     try {
       worker = idle.poll();
       if (worker == null) {
-        worker = new Worker(new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT).start());
+        ProcessBuilder launch = new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT);
+        launch.environment().putAll(environment);
+        worker = new Worker(launch.start());
       }
       Raster.Canvas raster = request(worker, svg, Math.max(1, model.width * scale), Math.max(1, model.height * scale));
       idle.add(worker);
@@ -193,7 +205,25 @@ final class RasterWorkers implements AutoCloseable {
   }
 
   // Worker protocol: request path and pixel size, then success and RGB bytes or an error string.
+  /**
+   * Pins the worker's locale to {@code en-US} in every category and in the {@code user.*} properties the JDK's font
+   * configuration reads when AWT starts, whatever options the JVM was given (decision 1422). Must run before the
+   * first AWT or Batik class is used.
+   */
+  static void pinLocale() {
+    for (String category : List.of("", ".format", ".display")) {
+      System.setProperty("user.language" + category, "en");
+      System.setProperty("user.country" + category, "US");
+      System.setProperty("user.variant" + category, "");
+      System.setProperty("user.script" + category, "");
+    }
+    Locale.setDefault(Locale.US);
+    Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+    Locale.setDefault(Locale.Category.DISPLAY, Locale.US);
+  }
+
   public static void main(String[] args) throws IOException {
+    pinLocale();
     var in = new DataInputStream(new BufferedInputStream(System.in));
     var out = new DataOutputStream(new BufferedOutputStream(System.out));
     System.setOut(System.err);

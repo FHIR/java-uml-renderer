@@ -170,6 +170,9 @@ class ScorecardAndCliTest {
     }
     assertEquals(new java.math.BigDecimal("0.0001"), Scorecard.t3Band(0.90));
     assertEquals(new java.math.BigDecimal("0.00001"), Scorecard.t3Band(0.90005));
+    // trailing zeros do not count: 1.0E-4 is four decimals, as in the merge (review of decision 1422)
+    assertEquals(0, new java.math.BigDecimal("0.0001").compareTo(Scorecard.t3Band(1.0E-4)));
+    assertEquals(0, new java.math.BigDecimal("0.00001").compareTo(Scorecard.t3Band(1E-5)));
   }
 
   @Test

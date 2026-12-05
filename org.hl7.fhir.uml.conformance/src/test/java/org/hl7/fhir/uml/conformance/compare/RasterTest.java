@@ -43,6 +43,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -158,16 +159,26 @@ class RasterTest {
         <rect width="320" height="310" fill="#ffffff"/>%s</svg>
         """.formatted(labels));
     var model = SvgExtractor.extract(path);
-    List<String> turkish = new ArrayList<>(RasterWorkers.javaCommand(RasterWorkers.class));
-    turkish.addAll(1, List.of("-Duser.language=tr", "-Duser.country=TR"));
     BufferedImage plain;
-    BufferedImage localised;
     try (var workers = new RasterWorkers(1)) {
       plain = workers.measure(path, model, 1);
     }
-    try (var workers = new RasterWorkers(1, Duration.ofSeconds(Raster.SECONDS_PER_IMAGE), turkish)) {
-      localised = workers.measure(path, model, 1);
+    // ahead of the worker's own options (as JAVA_TOOL_OPTIONS is), and after them (_JAVA_OPTIONS, review of 1422)
+    List<String> turkish = new ArrayList<>(RasterWorkers.javaCommand(RasterWorkers.class));
+    turkish.addAll(1, List.of("-Duser.language=tr", "-Duser.country=TR"));
+    String tr = "-Duser.language=tr -Duser.country=TR -Duser.language.format=tr -Duser.country.format=TR";
+    Duration timeout = Duration.ofSeconds(Raster.SECONDS_PER_IMAGE);
+    List<String> plainCommand = RasterWorkers.javaCommand(RasterWorkers.class);
+    for (var workers : List.of(new RasterWorkers(1, timeout, turkish),
+        new RasterWorkers(1, timeout, plainCommand, Map.of("JAVA_TOOL_OPTIONS", tr)),
+        new RasterWorkers(1, timeout, plainCommand, Map.of("_JAVA_OPTIONS", tr)))) {
+      try (workers) {
+        assertSamePixels(plain, workers.measure(path, model, 1));
+      }
     }
+  }
+
+  private static void assertSamePixels(BufferedImage plain, BufferedImage localised) {
     assertEquals(plain.getWidth(), localised.getWidth());
     assertEquals(plain.getHeight(), localised.getHeight());
     int w = plain.getWidth();

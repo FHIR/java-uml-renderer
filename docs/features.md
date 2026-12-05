@@ -37,9 +37,9 @@ on both sides. See the measured scorecard and [decision 1398](decisions/1398-t3-
 The image score is the lowest of ink, canvas size and colour ([decision 1393](decisions/1393-t3-canvas-and-colour.md)); it
 replaced the ink-only score, under which 1,212 of 1,699 cases passed. All cases: 1,014 of 1,699. T3 is a tracked ratchet,
 not a gate (owner decision [1392](decisions/1392-owner-answers-after-m5-round-3.md) §2): a baseline pass is kept by a
-score of at least the greater of 0.895 and the stored score minus 0.005, reported as a retained near-miss, and the
+score of at least the stored score minus one stored decimal (0.0001 at 0.90), reported as a retained near-miss, and the
 ratchet is bound to the scorecard's threshold ([1403](decisions/1403-t3-ratchet-semantics.md),
-[1404](decisions/1404-t3-ratchet-parity-and-drift-band.md), [1408](decisions/1408-t3-raster-normalisation-and-threshold-binding.md)).
+[1408](decisions/1408-t3-raster-normalisation-and-threshold-binding.md), [1422](decisions/1422-t3-near-miss-band.md)).
 
 M7 hardening round, 2026-12-05 ([decision 1409](decisions/1409-m7-hardening-round-status.md)): class and object
 layout-budget errors (SEC-02), opt-in built-in font metrics (TXT-01), a host-aware ratchet with per-image output

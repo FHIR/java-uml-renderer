@@ -82,10 +82,28 @@ baseline was not touched (`cmp` before and after).
 The same three steps on a fresh corpus run of this branch (the first T3 run of
 [decision 1422](1422-t3-near-miss-band.md)) gave the same result.
 
+## Review fixes
+
+- **Malformed metadata could bypass the home-path check.** An optional field such as `oracleOsDetail` given as an
+  object holding `C:\Users\...` was written unchanged. Approval now requires the optional fields to be strings or
+  null, requires the T3 raster host to hold exactly its six string fields and a numeric `secondsPerImage`
+  (`raster_problems`), and scans every string of both blocks, nested objects and lists included, for home-directory
+  paths (`/Users/`, `/home/`, `\Users\`, a leading `~` or the user's own home).
+- **The Java privacy test failed for legitimate user names** (`darwin` against the fixture's oracle OS, `ubuntu`
+  against an Ubuntu JDK vendor). It now checks provenance instead of text: each field equals a named system property,
+  a sentinel passed to `describe`, or a hash of the documented format, plus the home-directory check. Ordinary name
+  collisions stay warnings, as in Python.
+- **The machine name's first label** (`box-7` of `box-7.example.net`) is a warning marker too, beside the full name.
+- **Parity of the field lists:** `test_platform_field_lists_agree_with_the_java_host_identity` reads
+  `HostIdentity.java` and `Scorecard.java` and compares `ID_FIELDS`, `RECORDED_FIELDS`, `PLATFORM_FIELDS`,
+  `T3_HOST_FIELDS` and `LEGACY_T2_HOST_FIELDS` with the merge's lists.
+- **The Java note prints once** per baseline file and JVM.
+- `docs/user/cross-platform-and-fonts.md` says the committed baseline records the platform once re-approved.
+
 ## Follow-ups for the final docs pass
 
 - `docs/handover/code-map.md` (if it lists `HostIdentity` or `merge_scorecards.py` checks): `PLATFORM_FIELDS`, the
   approval refusal and the `BASELINE-WITHOUT-PLATFORM` note.
 - AGENTS.md, Test section: after the integration approval the committed baseline carries `oracle.host`; the sentence
   "a baseline without one is matched the legacy way" then describes only older files.
-- `docs/features.md` / `docs/roadmap.md` WP-7.3 status: the committed baseline records the platform once re-approved.
+- `docs/roadmap.md` WP-7.3 status: the committed baseline records the platform once re-approved.

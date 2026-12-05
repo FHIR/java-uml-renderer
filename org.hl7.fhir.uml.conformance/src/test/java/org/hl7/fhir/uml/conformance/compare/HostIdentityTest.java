@@ -39,7 +39,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -110,8 +109,11 @@ class HostIdentityTest {
 
   @Test
   void theHostBlockCarriesTheFullPlatformAndNothingUserSpecific() {
-    // decisions 1414 item 6 and 1421: OS name and version, architecture, Java vendor and version, oracle, host id
-    Map<String, Object> h = HostIdentity.describe("1.2026.10", "Darwin", "Darwin 27.2.0 (arm64)", "21.0.6", "fonts");
+    // decisions 1414 item 6 and 1421: OS name and version, architecture, Java vendor and version, oracle, host id.
+    // Provenance, not text matching (review of 1422): each value is a named system property, a hash, or one of the
+    // sentinels passed in, so no value can come from the user name, home directory or machine name.
+    Map<String, Object> h = HostIdentity.describe("sentinel-oracle-version", "sentinel-oracle-os",
+        "sentinel-oracle-os-detail", "sentinel-oracle-java", "sentinel-oracle-fonts");
     List<String> written = new ArrayList<>(List.of("id"));
     written.addAll(HostIdentity.ID_FIELDS);
     written.addAll(HostIdentity.RECORDED_FIELDS);
@@ -120,17 +122,26 @@ class HostIdentityTest {
     for (String field : HostIdentity.PLATFORM_FIELDS) {
       assertTrue(h.get(field) instanceof String value && !value.isBlank(), field);
     }
-    assertEquals(System.getProperty("os.version"), h.get("osVersion"));
-    assertEquals(System.getProperty("java.vendor"), h.get("javaVendor"));
-    assertEquals(System.getProperty("java.runtime.version"), h.get("javaVersion"));
+    Map<String, Object> expected = new LinkedHashMap<>();
+    expected.put("os", System.getProperty("os.name"));
+    expected.put("osVersion", System.getProperty("os.version"));
+    expected.put("arch", System.getProperty("os.arch"));
+    expected.put("javaVendor", System.getProperty("java.vendor"));
+    expected.put("javaVersion", System.getProperty("java.runtime.version"));
+    expected.put("fontMetrics", "jdk");
+    expected.put("oracleVersion", "sentinel-oracle-version");
+    expected.put("oracleOs", "sentinel-oracle-os");
+    expected.put("oracleOsDetail", "sentinel-oracle-os-detail");
+    expected.put("oracleJava", "sentinel-oracle-java");
+    expected.put("oracleFontListHash", "sentinel-oracle-fonts");
+    expected.forEach((field, value) -> assertEquals(value, h.get(field), field));
+    assertTrue(((String) h.get("fontFamiliesHash")).matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
+    assertTrue(((String) h.get("fontMetricsHash")).matches("[0-9a-f]{64}"));
+    assertEquals(HostIdentity.id(h), h.get("id"));
+    // and no value holds the home directory (the property values above cannot, unless the JVM was started oddly)
     String home = System.getProperty("user.home");
-    String user = System.getProperty("user.name");
-    Pattern userWord = Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(user) + "(?![A-Za-z0-9])",
-        Pattern.CASE_INSENSITIVE);
     for (Map.Entry<String, Object> e : h.entrySet()) {
-      String value = String.valueOf(e.getValue());
-      assertFalse(home.length() > 1 && value.contains(home), e.getKey() + " names the home directory");
-      assertFalse(user.length() >= 3 && userWord.matcher(value).find(), e.getKey() + " names the user");
+      assertFalse(home.length() > 1 && String.valueOf(e.getValue()).contains(home), e.getKey());
     }
   }
 
@@ -155,12 +166,43 @@ class HostIdentityTest {
       System.setOut(original);
     }
     assertTrue(printed.toString(StandardCharsets.UTF_8).contains("BASELINE-WITHOUT-PLATFORM"), printed::toString);
+    // once per run: a second suite against the same baseline file prints nothing more
+    ByteArrayOutputStream again = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(again, true, StandardCharsets.UTF_8));
+    try {
+      card(run, true, true, true).regressions(legacyFile, false);
+    } finally {
+      System.setOut(original);
+    }
+    assertFalse(again.toString(StandardCharsets.UTF_8).contains("BASELINE-WITHOUT-PLATFORM"), again::toString);
     // approved with the platform: the id decides, before the raster host and the oracle facts
     assertEquals(null, Scorecard.legacyBaselineNote(run));
     Map<String, Object> sameFactsOtherId = new LinkedHashMap<>(run);
     sameFactsOtherId.put("host", Map.of("id", "macosx-aarch64-000000000009"));
     assertTrue(Scorecard.sameHost(legacy, sameFactsOtherId), "legacy: the raster host and oracle decide");
     assertFalse(Scorecard.sameHost(run, sameFactsOtherId), "with platform information the id decides");
+  }
+
+  @Test
+  void aJavaVendorChangeIsAnotherRasterHostOnlyWhenBothSidesRecordThePlatform() throws Exception {
+    // review of 1422: the same JDK version string from another vendor makes T3 non-comparable; T2 stays ratcheted
+    Map<String, Object> raster = raster("21.0.6+7-LTS", "27.2.1", "1.19", "families");
+    Map<String, Object> before = runOracle(raster, macHost("21.0.6+7-LTS", "metrics"));
+    Map<String, Object> vendor = macHost("21.0.6+7-LTS", "metrics");
+    vendor.put("javaVendor", "Another vendor");
+    Map<String, Object> after = runOracle(raster, vendor);
+    assertTrue(Scorecard.sameHost(before, after), "the vendor is no T2 determinant");
+    Path baseline = tmp.resolve("vendor/scorecard.json");
+    card(before, true, true, true).write(baseline, Tolerances.defaults());
+    assertEquals(List.of("a: dropped T2"), card(after, true, false, false).regressions(baseline, false));
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"),
+        card(runOracle(raster, macHost("21.0.6+7-LTS", "metrics")), true, false, false).regressions(baseline, false));
+    assertTrue(Scorecard.hostDifferences(before, after)
+        .contains("raster host (T3 only) differs: javaVendor: baseline Eclipse Adoptium, run Another vendor"));
+    // a legacy baseline records no vendor: it stays comparable on its raster host
+    Path legacy = tmp.resolve("vendor-legacy/scorecard.json");
+    card(legacyBaselineOracle(), true, true, true).write(legacy, Tolerances.defaults());
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), card(after, true, false, false).regressions(legacy, false));
   }
 
   @Test

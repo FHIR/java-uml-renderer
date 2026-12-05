@@ -112,10 +112,62 @@ Under the Turkish locale two core tests fail on their own formatting, not on ren
 `FeatureCaseTest` line 173 and `RichTextDump` line 48 lower-case enum names with `toLowerCase()` instead of
 `toLowerCase(Locale.ROOT)` (the dump read `issue warnıng` for `issue warning`). The rendered SVGs were byte-identical in that run.
 
+## Review fixes
+
+Two independent reviews found no output change on this host: all 1,722 T3 records still equal the committed baseline.
+Fixed after review:
+
+- **`_JAVA_OPTIONS` restored the locale drift.** HotSpot applies `_JAVA_OPTIONS` after the command line, so the
+  command-line pin did not hold against it (5,950 of 99,200 pixels on the test fixture again). The worker now pins the
+  locale at entry, before AWT or Batik starts (`RasterWorkers.pinLocale`): `Locale.setDefault(Locale.US)` for the
+  default, format and display categories, and the `user.language`, `user.country`, `user.variant` and `user.script`
+  properties with their `.format` and `.display` variants, which the JDK's font configuration reads when AWT starts.
+  The command-line options stay. The test now runs the worker three ways: with the Turkish locale ahead of its options,
+  in `JAVA_TOOL_OPTIONS`, and in `_JAVA_OPTIONS`. `RasterWorkers` takes extra environment variables for that.
+- **Java and Python derived different bands at some thresholds.** Java read the scale of `BigDecimal.valueOf(1.0E-4)`
+  (`1.0E-4`, five places) and Python the exponent of `Decimal("0.0001")` (four). Both now ignore trailing zeros
+  (`stripTrailingZeros`, `Decimal.normalize`). The shared fixture gained thresholds 0.90 written as `0.90`, 0.905,
+  `1.0E-4`, 0.0001 and `1E-5`. Stored scores use the same places, so a threshold like `1.0E-4` now stores four.
+- **A JDK vendor change kept the raster host.** `javaVendor` was recorded but not compared, so a JDK of another
+  vendor with the same version string would have been ratcheted with the one-decimal band. T3 is now non-comparable
+  when both sides carry `oracle.host` and their `javaVendor` differs (`Scorecard.comparableRaster`,
+  `merge_scorecards.comparable_raster`); the report and `hostDifferences` name the two vendors. A legacy baseline
+  records no vendor and stays comparable on its raster host, so the committed baseline is unaffected until it is
+  re-approved.
+- **The legacy-baseline note** of [1421](1421-platform-information-in-the-baseline.md) prints once per baseline file
+  and JVM, not once per suite.
+
+**The preview raster path is not pinned.** Feature suites and `ConformanceCli` render previews in the test JVM
+(`Raster.render`), whose locale is the build's. Those images are not part of the corpus scorecards or their ratchet.
+Pinning the test JVM's locale would change what the core and feature tests run under, so it is left alone.
+
+## Reopening the band (font rasteriser updates)
+
+The raster host records the OS and its version, the architecture, the JDK version and vendor, Batik and the JDK's
+font families. It does not record the system's font rasteriser. On Linux a FreeType, hinting or anti-aliasing package
+update can change how the same fonts are drawn without changing any of those fields. With a one-decimal band, a later
+run on that host then fails.
+
+- **Failure signature:** `dropped T3` (per-host ratchet, `(per-host baseline)` on any near-miss line) on a host
+  whose `compare_hosts.py` between the old and the new run shows T0/T1 identical and **0 images differing in bytes**.
+  Unchanged SVG digests with moved T3 scores mean the rasteriser changed, not the renderer.
+- **Escape hatch that exists today:** after that check, `merge_scorecards.py --approve-host --force` rewrites that
+  host's `hosts/<id>.json`, and the owners review and commit it with the reason. On the committed baseline's host the
+  same is `--approve --force`.
+- **Widening the band**, if the owners prefer: change `Scorecard.t3Band` (Java) and `t3_band`
+  (`tools/corpus/merge_scorecards.py`) together, update `org.hl7.fhir.uml.conformance/src/test/resources/t3-near-miss-band.json`
+  and the band tests, and record the new evidence. A per-host band would need a new field read by both tools; it
+  is not built.
+
+## Owner decision possible
+
+- **A raster fingerprint in the raster host.** The worker could rasterise a fixed probe SVG (text in the logical
+  fonts, italic and bold, at a few sizes) and record a hash of the pixels in `t3Host`. A rasteriser update would
+  then make T3 `NON-COMPARABLE` on its own instead of failing the ratchet. Not built here: it changes the raster host
+  of every baseline and so needs a re-approval on each host.
+
 ## Follow-ups for the final docs pass
 
-- `docs/features.md` (T3 row, line 40) still quotes "the greater of 0.895 and the stored score minus 0.005": replace
-  with one stored decimal (0.0001 at 0.90), decision 1422.
 - `docs/decisions/1409-m7-hardening-round-status.md` question 7 and its status row: answered by 1414 item 7 and
   implemented here.
 - AGENTS.md mentions "the same T3 near-miss rules"; no number is quoted there, so no change is needed unless the
