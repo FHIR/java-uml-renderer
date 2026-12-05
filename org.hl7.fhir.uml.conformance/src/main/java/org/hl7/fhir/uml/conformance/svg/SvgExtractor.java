@@ -64,14 +64,7 @@ public final class SvgExtractor {
 
   public static SvgModel extract(InputStream in) throws IOException {
     try {
-      DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
-      f.setNamespaceAware(true);
-      f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-      f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-      f.setXIncludeAware(false);
-      f.setExpandEntityReferences(false);
-      DocumentBuilder b = f.newDocumentBuilder();
-      Document doc = b.parse(in);
+      Document doc = parse(in);
       SvgExtractor x = new SvgExtractor();
       x.run(doc);
       return x.model;
@@ -80,6 +73,18 @@ public final class SvgExtractor {
     } catch (Exception e) {
       throw new IOException("Cannot parse SVG: " + e.getMessage(), e);
     }
+  }
+
+  static Document parse(InputStream in) throws IOException, org.xml.sax.SAXException,
+      javax.xml.parsers.ParserConfigurationException {
+    DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+    f.setNamespaceAware(true);
+    f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+    f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+    f.setXIncludeAware(false);
+    f.setExpandEntityReferences(false);
+    DocumentBuilder b = f.newDocumentBuilder();
+    return b.parse(in);
   }
 
   private void run(Document doc) {

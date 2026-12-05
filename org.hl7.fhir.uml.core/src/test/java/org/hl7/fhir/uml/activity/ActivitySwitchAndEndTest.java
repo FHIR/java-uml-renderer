@@ -32,6 +32,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** The crossed {@code end} symbol and the switch lanes, labels and join (decision 0350; ACT-02, ACT-04). */
@@ -58,7 +59,7 @@ class ActivitySwitchAndEndTest {
   @Test
   void endDrawsACrossedCircleAndStopARing() {
     String end = svg("start\n:A;\nend");
-    assertTrue(end.contains("<ellipse cx=\"30.14\" cy=\"119.133\" rx=\"10\" ry=\"10\" fill=\"none\""), end);
+    assertTrue(FontGeometryEvidence.contains(end, "<ellipse cx=\"30.14\" cy=\"119.133\" rx=\"10\" ry=\"10\" fill=\"none\""), end);
     assertTrue(end.contains("stroke-width:1.5;"), end);
     assertTrue(end.contains("<line x1=\"23.952\" y1=\"112.946\" x2=\"36.327\" y2=\"125.32\""), end);
     assertTrue(end.contains("<line x1=\"36.327\" y1=\"112.946\" x2=\"23.952\" y2=\"125.32\""), end);
@@ -72,7 +73,7 @@ class ActivitySwitchAndEndTest {
   void anElementAfterAnEndFollowsTenBelowWithoutAnEdge() {
     String s = svg("start\n:A;\nend\nstop");
     // crossed circle 109.133 to 129.133, stop ring centred 21 lower (ACT-02/i)
-    assertTrue(s.contains("<ellipse cx=\"30.14\" cy=\"150.133\" rx=\"11\" ry=\"11\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<ellipse cx=\"30.14\" cy=\"150.133\" rx=\"11\" ry=\"11\""), s);
     assertFalse(s.contains("y1=\"129.133\""), s);
   }
 
@@ -94,7 +95,7 @@ class ActivitySwitchAndEndTest {
   void aMiddleCaseEntersTheTopOfTheJoin() {
     String s = svg(THREE);
     // ACT-04/a: down 5, across to the axis, down into the diamond's top; the outer cases enter the side tips
-    assertTrue(s.contains("<line x1=\"78.628\" y1=\"149.043\" x2=\"78.628\" y2=\"154.043\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<line x1=\"78.628\" y1=\"149.043\" x2=\"78.628\" y2=\"154.043\""), s);
     assertTrue(s.contains("<line x1=\"78.628\" y1=\"154.043\" x2=\"85.575\" y2=\"154.043\""), s);
     assertTrue(s.contains("<line x1=\"85.575\" y1=\"154.043\" x2=\"85.575\" y2=\"169.043\""), s);
     assertTrue(s.contains("<polygon points=\"81.575,159.043,85.575,169.043,89.575,159.043,85.575,163.043\""), s);
@@ -106,7 +107,7 @@ class ActivitySwitchAndEndTest {
   void twoCasesStandFifteenBeyondTheHexagonTips() {
     String s = svg("start\nswitch (Test?)\ncase (one)\n:A;\ncase (two)\n:B;\nendswitch\nstop");
     // ACT-04/b
-    assertTrue(s.contains("<line x1=\"45.14\" y1=\"67\" x2=\"30.14\" y2=\"67\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<line x1=\"45.14\" y1=\"67\" x2=\"30.14\" y2=\"67\""), s);
     assertTrue(s.contains("<line x1=\"96.586\" y1=\"67\" x2=\"111.586\" y2=\"67\""), s);
     assertEquals(111.586, text(s, "two")[0], 0.001);
     assertEquals(100.455, text(s, "two")[1], 0.001);
@@ -117,7 +118,7 @@ class ActivitySwitchAndEndTest {
   void anUnlabelledCaseStartsOneLabelLineHigher() {
     String s = svg("start\nswitch (Test?)\ncase (one)\n:A;\ncase (two)\n:B;\ncase ()\n:Z;\nendswitch\nstop");
     // ACT-04/c
-    assertTrue(s.contains("<rect x=\"118.675\" y=\"101.955\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<rect x=\"118.675\" y=\"101.955\""), s);
     assertTrue(s.contains("<rect x=\"69.852\" y=\"114.91\""), s);
     assertEquals(82.952, text(s, "two")[0], 0.001);
   }

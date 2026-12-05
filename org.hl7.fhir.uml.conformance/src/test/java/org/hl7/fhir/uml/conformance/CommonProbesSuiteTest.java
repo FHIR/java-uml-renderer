@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -81,6 +82,6 @@ class CommonProbesSuiteTest {
     // CMP-09-port-label-side-lr (the label sides match, the rank gaps to the ports and the cluster heights do not)
     assertTrue(total(run, "t0") >= 23, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 19, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 16, "T2 " + run.scorecard().totals());
+    assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 16), "T2 " + run.scorecard().totals());
   }
 }

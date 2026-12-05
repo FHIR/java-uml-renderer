@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** Bullet actions: a line starting with {@code *} is an action (spec activity 21, decision 1377; ACT-01-bullet-actions). */
@@ -53,7 +54,7 @@ class ActivityBulletTest {
     String s = svg("* a\n** b");
     assertTrue(s.contains("data-diagram-type=\"ACTIVITY\""), s);
     // one-two: the plain action a, then b as a level 1 bullet item (box textW + 32, dot 15.5 right of the box)
-    assertTrue(s.contains("<rect x=\"22.463\" y=\"16\" width=\"26.627\" height=\"34.133\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<rect x=\"22.463\" y=\"16\" width=\"26.627\" height=\"34.133\""), s);
     assertTrue(s.contains("<rect x=\"16\" y=\"70.133\" width=\"39.553\" height=\"34.133\""), s);
     // the oracle's dot is at 86.766; the shared Creole bullet sits 0.002 higher
     assertTrue(s.contains("<ellipse cx=\"31.5\" cy=\"86.764\" rx=\"2.5\" ry=\"2.5\""), s);

@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** Behaviour added in burn-down round 3, lane H (decision 0090). Numbers are from the stored oracle probes. */
@@ -60,7 +61,7 @@ class SequenceRound3Test {
 
   private static double num(String svg, String regex) {
     Matcher m = Pattern.compile(regex).matcher(svg);
-    assertTrue(m.find(), regex);
+    assertTrue(FontGeometryEvidence.matched(m.find(), svg, regex), regex);
     return Double.parseDouble(m.group(1));
   }
 
@@ -136,21 +137,22 @@ class SequenceRound3Test {
   @Test
   void aSelfMessageLostCrossSitsTenRightOfTheTip() {
     String s = svg("A ->x A : lost");
-    assertTrue(s.contains("<line x1=\"27.83\" y1=\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<line x1=\"27.83\" y1=\""), s);
   }
 
   @Test
   void aCreateShortcutLowersTheTargetHead() {
     String s = svg("A -> B ** : make\nB -> A : back");
     // B's head starts under the first heads, at the message row: 49.488
-    assertTrue(s.contains("y=\"49.488\""), "created head");
+    assertTrue(FontGeometryEvidence.contains(s, "y=\"49.488\""), "created head");
   }
 
   @Test
   void anchorArrowsAreDrawnBeforeAndAfterTheBody() {
     String s = svg("!pragma teoz true\n{a} A -> B : first\nB -> A : mid\n{b} A -> B : last\n{a} <-> {b} : gap");
     assertEquals(2, count(s, ">gap</text>"));
-    assertTrue(Pattern.compile("<line x1=\"([\\d.]+)\" y1=\"72.799\" x2=\"\\1\" y2=\"127.42\"").matcher(s).find(), s);
+    String anchored = "<line x1=\"([\\d.]+)\" y1=\"72.799\" x2=\"\\1\" y2=\"127.42\"";
+    assertTrue(FontGeometryEvidence.matched(Pattern.compile(anchored).matcher(s).find(), s, anchored), s);
   }
 
   @Test
@@ -158,13 +160,13 @@ class SequenceRound3Test {
     List<String> p = pages("A -> B ++ : one\nnewpage\nB --> A -- : two");
     assertEquals(2, p.size());
     // page two: B's bar from the lifeline top (41.488) down to the message
-    assertTrue(p.get(1).contains("<rect x=\"69.125\" y=\"41.488\" width=\"10\" height=\"42.311\""), p.get(1));
+    assertTrue(FontGeometryEvidence.contains(p.get(1), "<rect x=\"69.125\" y=\"41.488\" width=\"10\" height=\"42.311\""), p.get(1));
   }
 
   @Test
   void aHeaderAloneLeavesTheHeadsTwelveAndABitBelowTheTop() {
     String s = svg("header H\nA -> B : one");
-    assertTrue(s.contains("<rect x=\"10\" y=\"22.777\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "<rect x=\"10\" y=\"22.777\""), s);
   }
 
   @Test

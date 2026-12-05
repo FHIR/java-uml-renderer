@@ -30,6 +30,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** Loop, partition and decision geometry fitted from the activity probes (decision 0310). */
@@ -135,7 +136,7 @@ class ActivityLoopGeometryTest {
   void aDetachedBranchSitsBesideTheDecision() {
     String s = svg("start\nif (C?) then (y)\n:A;\ndetach\nelse (n)\n:B;\nendif\n:After;\nstop");
     size(s, 147, 253);
-    assertTrue(s.contains("y=\"49.934\""), s);
+    assertTrue(FontGeometryEvidence.contains(s, "y=\"49.934\""), s);
     size(svg("start\nif (C?) then (y)\n:A;\nkill\nelse (n)\n:B;\nendif\n:After;\nstop"), 147, 253);
   }
 

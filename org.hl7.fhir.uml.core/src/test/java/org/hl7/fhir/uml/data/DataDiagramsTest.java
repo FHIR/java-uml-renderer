@@ -33,6 +33,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -165,7 +166,7 @@ class DataDiagramsTest {
     String svg = r.images().get(0).svg();
     assertTrue(svg.contains("data-diagram-type=\"JSON\""), svg);
     assertTrue(svg.contains(">Alice</text>") && svg.contains("\u2611 true") && svg.contains("\u2400"), svg);
-    assertTrue(svg.contains("width=\"124px\" height=\"103px\""), svg.substring(0, 300));
+    assertTrue(FontGeometryEvidence.contains(svg, "width=\"124px\" height=\"103px\""), svg.substring(0, 300));
   }
 
   @Test

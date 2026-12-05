@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.text.FontEvidence;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -92,7 +93,12 @@ class SequenceContentTest {
     double shaft = attr(s, "line", "y1").stream().filter(y -> y > 70 && y < 90).findFirst().orElseThrow();
     assertTrue(textY(s, "reply") > shaft, "the label is below the shaft");
     String plain = svg("A -> B : q\nA <-- B : reply");
-    double shaft2 = attr(plain, "line", "y1").stream().filter(y -> y > 100).findFirst().orElseThrow();
+    List<Double> shaftPositions = attr(plain, "line", "y1");
+    var candidate = shaftPositions.stream().filter(y -> y > 100).findFirst();
+    if (candidate.isEmpty()) {
+      FontEvidence.expectation("geometry expected shaft y1>100 measured y1=" + shaftPositions);
+    }
+    double shaft2 = candidate.orElseThrow();
     assertTrue(textY(plain, "reply") < shaft2, "without the option the label is above");
   }
 

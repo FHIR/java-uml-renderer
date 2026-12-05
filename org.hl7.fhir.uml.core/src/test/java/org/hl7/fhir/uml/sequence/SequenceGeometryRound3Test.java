@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.source.BlockSplitter;
+import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
 /** Geometry fits of burn-down round 3, lane G (decision 0083): relative checks on the layout rules. */
@@ -69,8 +70,9 @@ class SequenceGeometryRound3Test {
   }
 
   private static double dividerWidth(String svg) {
-    Matcher m = Pattern.compile("<rect [^>]*? width=\"([-0-9.]+)\" height=\"23.311\"[^>]*stroke-width:2").matcher(svg);
-    assertTrue(m.find());
+    String regex = "<rect [^>]*? width=\"([-0-9.]+)\" height=\"23.311\"[^>]*stroke-width:2";
+    Matcher m = Pattern.compile(regex).matcher(svg);
+    assertTrue(FontGeometryEvidence.matched(m.find(), svg, regex));
     return Double.parseDouble(m.group(1));
   }
 
