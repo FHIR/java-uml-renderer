@@ -1026,6 +1026,39 @@ class BuiltInFontMetricsReport(unittest.TestCase):
             self.assertEqual(sorted(cases), ["r/a.puml"])
             self.assertTrue(cases["r/a.puml"]["t2"])
 
+    def test_deep_json_in_each_merge_input_exits_with_a_diagnostic(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            script = root / "tools" / "corpus" / "merge_scorecards.py"
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(m.__file__, script)
+            corpus = root / "testdata" / "corpus"
+            baseline = corpus / "baseline" / "scorecard.json"
+            per_host = baseline.parent / "hosts" / ("%s.json" % LINUX)
+            per_host.parent.mkdir(parents=True)
+            (corpus / "manifest.csv").write_text("repo,path,duplicate_of\nr,a.puml,\n", encoding="utf-8")
+            oracle = corpus / "official" / "r" / "a.puml" / "oracle.json"
+            oracle.parent.mkdir(parents=True)
+            oracle.write_text('{"status": "ok", "images": []}', encoding="utf-8")
+            suite = root / "run" / "scorecard-corpus.json"
+            suite.parent.mkdir()
+            card = self.card({"r/a.puml": case()})
+            card["oracle"]["host"] = {"id": "macosx-aarch64-000000000001"}
+            baseline.write_text(json.dumps(card), encoding="utf-8")
+            card["oracle"]["host"]["id"] = LINUX
+            for path in (suite, per_host):
+                path.write_text(json.dumps(card), encoding="utf-8")
+            for path in (baseline, suite, per_host, oracle):
+                with self.subTest(path=path):
+                    original = path.read_bytes()
+                    path.write_text('{"cases":' + "[" * 200_000 + "0" + "]" * 200_000 + "}", encoding="utf-8")
+                    cli = subprocess.run([sys.executable, str(script), "--target", str(suite.parent)],
+                                         capture_output=True, text=True)
+                    path.write_bytes(original)
+                    self.assertEqual(1, cli.returncode, cli.stdout + cli.stderr)
+                    self.assertIn("could not load JSON from %s" % path, cli.stderr)
+                    self.assertNotIn("Traceback", cli.stderr)
+
     def test_builtin_diagnostic_prints_under_cp932(self):
         with tempfile.TemporaryDirectory() as target:
             card = self.card({"r/a.puml": case()})

@@ -127,3 +127,32 @@ Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `7439481d
   The simulation checked the comparison logic. The Linux and Windows corpus runs remain with the owners.
 
 The reports and test evidence are under `scratch/1205-01/`.
+
+## Fifth review round
+
+Both input forms validate the case image inventory. `Scorecard.java` stores a single image's name and tiers on
+the case record. Multiple images require one uniquely named `perImage` record per declared image, each with
+explicit T1, T2 and T3 booleans. Raster errors still carry the T3 boolean. The raster score and related outcome
+details remain optional. For a T0 pass, digest names and counts must match the validated inventory. On a T0
+failure the scorecard can describe a different set of oracle images from the renderer's output, so the manifest
+must still contain the case and every supplied digest must be valid. Refusals for incomplete image evidence
+identify the suite and case.
+
+The comparator refuses duplicate JSON keys that could overwrite case, tier or digest evidence. It reports
+image-level T3 differences in the text and under `t3Images` in JSON, even when the case-level outcomes agree.
+The JSON field `expectedCases.applied` records whether the gate checked the supplied case keys. Both PASS and
+FAIL verdicts name an override when the gate applied it. JSON loading errors caused by excessive nesting produce
+a refusal with a fresh JSON report in the comparator and a controlled error in the merger.
+
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64, based on `f8642674`.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 50 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 85 tests.
+- Twenty-three targeted reversions in scratch copies triggered regression failures, including independent
+  reversions for each image tier and for case-level T2 and T3.
+- The existing JDK bundle passed both its read-only self-comparison and the comparison against the committed
+  baseline with that bundle's digest manifests. Each compared 1,699 cases and 1,681 identical SVG digests.
+- Copies of the same bundle marked as built-in with synthetic Linux and Windows host ids met the cross-host
+  gate with the same totals. The real cross-host corpus runs remain with the owners.
+
+The reports and test evidence are under `scratch/1205-02/`.
