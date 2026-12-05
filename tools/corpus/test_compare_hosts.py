@@ -4,6 +4,7 @@
     python3 tools/corpus/test_compare_hosts.py
 """
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -196,6 +198,10 @@ class Hosts(unittest.TestCase):
             doc = json.load(fh)
             self.assertEqual("builtin", doc["fontMetrics"])
             self.assertEqual(27, doc["casesBoth"])
+            self.assertEqual(self.expected_metadata(self.expected_cases, 27, "default-baseline"),
+                             doc["expectedCases"])
+        self.assertIn("expected cases from default-baseline %s (27 keys, SHA-256 %s)" % (
+            self.expected_cases, doc["expectedCases"]["sha256"]), out)
         merged = self.merged_scorecard(cases, "m-a-000000000001")
         code, out, err = self.run_main(merged, b, "--digests-a", a)
         self.assertEqual(0, code, out)
@@ -266,6 +272,76 @@ class Hosts(unittest.TestCase):
         self.assertEqual(1, code, out + err)
         self.assertIn("r/09.puml: T0 A fail, B pass", out)
 
+    def test_the_cross_host_gate_refuses_incomplete_or_invalid_case_records(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        key = "r/09.puml"
+        complete = case(t0=False, t1=False, rendered=False, images=0, name=None)
+        for side in (a, b):
+            self.rewrite_json(side, "digests-corpus-tree.json", images={key: {}})
+        for record, field in (({}, "t0"), (None, "object"), (dict(complete, t0=0), "t0"),
+                              (dict(complete, t1="false"), "t1"),
+                              ({k: v for k, v in complete.items() if k != "t1"}, "t1"),
+                              ({k: v for k, v in complete.items() if k != "images"}, "images")):
+            with self.subTest(record=record):
+                for side in (a, b):
+                    self.rewrite_json(side, "scorecard-corpus-tree.json", cases={key: record})
+                merged = self.merged_scorecard({**cases, key: record}, "mac-id")
+                for result in (self.run_main(a, b), self.run_main(merged, b, "--digests-a", a)):
+                    self.assertRefused(*result, "corpus-tree: %s" % key, field, "1 problems on A, 1 on B")
+
+    def test_directory_scorecard_suite_must_match_the_filename_and_manifest(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        for declared in ("corpus-state", None):
+            with self.subTest(declared=declared):
+                self.rewrite_json(a, "scorecard-corpus-tree.json", suite=declared)
+                self.assertRefused(*self.run_main(a, b), "scorecard-corpus-tree.json records suite %r" % declared)
+
+    def expected_metadata(self, path, count, source):
+        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest() if os.path.isfile(path) else None
+        return {"path": os.path.abspath(path), "sha256": digest, "count": count, "source": source}
+
+    def test_a_reduced_override_is_disclosed_on_pass_and_fail(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        Path(self.expected_cases).write_text(json.dumps({"cases": {**cases, "omitted.puml": {}}}), encoding="utf-8")
+        self.assertRefused(*self.run_main(a, b), "missing 1 expected cases")
+        override = Path(self.tmp.name, "override.json")
+        override.write_text(json.dumps({"cases": {"r/00.puml": {}}}), encoding="utf-8")
+        report = Path(self.tmp.name, "report.json")
+        for status in (0, 1):
+            with self.subTest(status=status):
+                if status == 1:
+                    self.rewrite_json(b, "digests-corpus-tree.json", images={"r/09.puml": {"A.svg": sha(99)}})
+                code, out, err = self.run_main(a, b, "--expected-cases", str(override), "--json", str(report))
+                self.assertEqual(status, code, out + err)
+                doc = c.read_json(report)
+                self.assertEqual("FAIL" if status else "PASS", doc["verdict"])
+                self.assertEqual(self.expected_metadata(override, 1, "override"), doc["expectedCases"])
+                if status == 0:
+                    self.assertIn("expected cases from override %s (1 key," % override, out.splitlines()[-1])
+
+    def test_missing_unreadable_and_empty_overrides_are_refused(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "mac-id", cases, digests, mode="builtin")
+        b = self.side("linux", "linux-id", cases, digests, mode="builtin")
+        empty = Path(self.tmp.name, "empty.json")
+        empty.touch()
+        no_cases = Path(self.tmp.name, "no-cases.json")
+        no_cases.write_text('{"cases": {}}', encoding="utf-8")
+        report = Path(self.tmp.name, "report.json")
+        for override, count in ((Path(self.tmp.name, "missing.json"), None), (Path(a), None),
+                                (empty, None), (no_cases, 0)):
+            with self.subTest(override=override):
+                self.assertRefused(*self.run_main(a, b, "--expected-cases", str(override), "--json", str(report)),
+                                   "could not load expected cases", str(override))
+                self.assertEqual(self.expected_metadata(override, count, "override"),
+                                 c.read_json(report)["expectedCases"])
+
     def test_the_cross_host_gate_refuses_cases_omitted_from_both_bundles(self):
         cases, digests = gate_results()
         a = self.side("mac", "mac-id", cases, digests, mode="builtin")
@@ -284,6 +360,7 @@ class Hosts(unittest.TestCase):
         with open(report, encoding="utf-8") as fh:
             doc = json.load(fh)
         self.assertEqual(0, doc["imagesCompared"])
+        self.assertEqual(self.expected_metadata(expected, 17, "override"), doc["expectedCases"])
         for side in ("a", "b"):
             self.assertIn("missing 7 expected cases", doc["refused"][side][0])
             self.assertNotIn("r/omitted-05.puml", doc["refused"][side][0])
@@ -522,6 +599,36 @@ class Hosts(unittest.TestCase):
                 with open(report, encoding="utf-8") as fh:
                     self.assertEqual(0, json.load(fh)["imagesCompared"])
 
+    def test_ascii_stdout_escapes_host_labels_and_json_precedes_the_verdict(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        a = self.side("hôte", "mac-id", cases, digests)
+        b = self.side("win", "win-id", cases, digests)
+        report = os.path.join(self.tmp.name, "report.json")
+        # Observe the complete report at the call to print, before stdout can buffer the verdict.
+        script = """
+import builtins, json, runpy, sys
+from pathlib import Path
+sys.argv = sys.argv[1:]
+sys.path.insert(0, str(Path(sys.argv[0]).parent))
+original_print = builtins.print
+def checked_print(*args, **kwargs):
+    if args and args[0].startswith("VERDICT:"):
+        report = json.loads(Path(sys.argv[-1]).read_text(encoding="utf-8"))
+        assert report["verdict"] == "PASS"
+        assert report["imagesCompared"] == 1
+    original_print(*args, **kwargs)
+builtins.print = checked_print
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        cli = subprocess.run([sys.executable, "-c", script, c.__file__, a, b, "--json", report],
+                             capture_output=True, encoding="ascii",
+                             env={**os.environ, "PYTHONIOENCODING": "ascii:strict"})
+        self.assertEqual(0, cli.returncode, cli.stdout + cli.stderr)
+        self.assertIn("VERDICT: PASS", cli.stdout)
+        self.assertIn(r"h\xf4te", cli.stdout)
+        self.assertEqual(a, c.read_json(report)["a"]["label"])
+
     def test_unknown_font_metrics_modes_are_refused_even_when_they_match(self):
         cases = {"r/a.puml": case()}
         for n, mode in enumerate(("built-in", "", 1, False, [])):
@@ -551,14 +658,26 @@ class Hosts(unittest.TestCase):
         self.assertRefused(code, out, err, "r/b.puml: scored, no digest entry")
 
     def test_unusable_input(self):
-        code, out, err = self.run_main(os.path.join(self.tmp.name, "nope"), self.tmp.name)
-        self.assertEqual(2, code)
-        self.assertEqual("", out)
-        self.assertIn("no such file or directory", err)
-        code, out, err = self.run_main(self.tmp.name, self.tmp.name)
-        self.assertEqual(2, code)
-        self.assertEqual("", out)
-        self.assertIn("holds no scorecard-corpus", err)
+        a = self.side("mac", "mac-id", {"r/a.puml": case()}, {"r/a.puml": {"A.svg": sha(1)}})
+        report = os.path.join(self.tmp.name, "report.json")
+        malformed = Path(self.tmp.name, "malformed.json")
+        malformed.write_text("{", encoding="utf-8")
+        wrong_shape = Path(self.tmp.name, "wrong-shape.json")
+        wrong_shape.write_text('{"cases": null}', encoding="utf-8")
+        for invalid, phrase in ((os.path.join(self.tmp.name, "nope"), "no such file or directory"),
+                                (self.tmp.name, "holds no scorecard-corpus"),
+                                (str(malformed), "could not load"),
+                                (str(wrong_shape), "cases object")):
+            with self.subTest(invalid=invalid):
+                code, out, err = self.run_main(a, a, "--json", report)
+                self.assertEqual(0, code, out + err)
+                self.assertRefused(*self.run_main(invalid, a, "--json", report), phrase)
+                doc = c.read_json(report)
+                self.assertEqual("REFUSED", doc["verdict"])
+                self.assertIn(phrase, doc["refused"][0])
+                self.assertEqual(0, doc["imagesCompared"])
+                self.assertEqual(self.expected_metadata(self.expected_cases, 10, "default-baseline"),
+                                 doc["expectedCases"])
 
     def test_legacy_skipped_t3_is_no_pass(self):
         self.assertFalse(c.passes(case(t3Skipped=True), "t3"))
