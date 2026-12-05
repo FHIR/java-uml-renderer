@@ -181,20 +181,69 @@ java -cp "$CP" org.hl7.fhir.uml.cli.Main --version     # prints: java-uml-render
 
 | Command | Effect |
 |-|-|
-| `render <file...> [-o dir]` | Renders every block of each file to SVG files in `dir` (`--output` is the long form; default the current directory, created if missing). |
+| `render [options] <file...>` | Renders every block of each file to SVG files. |
 | `--version` or `version` | Prints `java-uml-renderer <version>`. |
-| `-h`, `--help` or `help` | Prints the usage. |
+| `-h`, `--help` or `help` | Prints the usage, with every option and the default of every limit. |
+
+The options of `render` may come anywhere after `render`, before or after the files, and apply to every file. A
+repeated option keeps its last value. Without them each file is rendered with the library's default request, as
+before these options existed.
+
+| Option | Effect |
+|-|-|
+| `-o <dir>`, `--output <dir>` | Writes the SVG files to `dir` (default the current directory, created if missing). |
+| `--built-in-font-metrics` | Measures text with the bundled font tables instead of the host's fonts: the request's `builtInFontMetrics(true)`. Off by default. See [Cross-platform output and fonts](cross-platform-and-fonts.md). |
+| `--clock <instant>` | Fixes the instant `%date()` prints: the request's `clock(Clock.fixed(instant, UTC))`. The value is an ISO-8601 instant in the years 1583 to 9999, such as `2026-01-01T00:00:00Z`; an offset is allowed (`2026-01-01T01:00:00+01:00` is the same instant) and the date is still shown in UTC. Default: the system clock. |
+| `--max-source-chars <n>` | `Limits.maxSourceChars` |
+| `--max-expanded-lines <n>` | `Limits.maxExpandedLines` |
+| `--max-expanded-chars <n>` | `Limits.maxExpandedChars` |
+| `--max-id-chars <n>` | `Limits.maxIdChars` |
+| `--max-include-depth <n>` | `Limits.maxIncludeDepth` |
+| `--max-elements <n>` | `Limits.maxElements` |
+| `--max-nesting-depth <n>` | `Limits.maxNestingDepth` |
+| `--max-macro-depth <n>` | `Limits.maxMacroDepth` |
+| `--max-macro-steps <n>` | `Limits.maxMacroSteps` |
+| `--max-output-chars <n>` | `Limits.maxOutputChars` |
+| `--layout-budget <duration>` | `Limits.layoutBudget` |
+
+Each limit option changes that one setting of `Limits.defaults()` and keeps the others; the
+[error model](error-model.md#limits) gives the defaults, the error each limit gives, and the diagram types that
+do not read a limit or draw an image over it (a JSON or YAML block over `--max-elements`, for example, is drawn as
+`Your data does not sound like JSON data`, with no error). The values:
+
+- `<n>`: decimal digits only, for a number from 1 to 2,147,483,647. Leading zeros are allowed (`0010` is 10); a
+  sign, a separator, a decimal point or an exponent is not.
+- `<duration>`: either decimal digits (leading zeros allowed) followed by `ms`, `s` or `m` (`500ms`, `10s`, `2m`),
+  or any text `java.time.Duration.parse` accepts, which is an ISO-8601 duration such as `PT1M30S`, `PT0.25S`,
+  `PT2H` or `P1D`, upper or lower case, optionally signed (`+PT1S`). The resulting duration must be positive. Only
+  size refuses a positive value: digits past 9,223,372,036,854,775,807, or a duration too large for a
+  `java.time.Duration` (about 292 billion years). Any other one is accepted, and the library treats a budget too
+  long to count in nanoseconds as about 73 years.
+- `<instant>`: an ISO-8601 instant that `java.time.Instant.parse` accepts, in the years 1583 to 9999 (from
+  `1583-01-01T00:00:00Z` to `9999-12-31T23:59:59.999999999Z`). `%date()` formats with a calendar that is Julian
+  before October 1582 and leaves the call as text for instants it cannot hold, so the CLI refuses instants outside
+  that range rather than print a date that differs from the instant given.
+
+```sh
+java -cp "$CP" org.hl7.fhir.uml.cli.Main render flow.plantuml -o out \
+    --built-in-font-metrics --clock 2026-01-01T00:00:00Z --layout-budget 10s --max-elements 5000
+```
 
 - Issues go to standard error, one per line, as `file:line: error: message` or `file:line: warning: message` (the
   `:line` part is left out when the line is not known).
-- Exit status: `0` when every file rendered without an error, `1` when any issue is an error or a file could not be
-  read or written, `2` for a usage error (no arguments, an unknown command or option, `-o` without a directory).
+- Exit status: `0` when every file rendered without an error, `1` when any issue is an error (an exceeded limit
+  usually is; the [error model](error-model.md#limits) lists the cases that draw an image instead) or a file could
+  not be read or written, `2` for a usage error: no arguments, an unknown command
+  or option, an option without its value, or a value the option does not accept. A usage error renders nothing and
+  names the option and the value, for example `--max-id-chars needs a positive whole number up to 2147483647, not '0'` or
+  `--clock needs an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z, not '2026-01-01'`.
 - `!include` is resolved relative to the including file and confined to the folder of the file named on the command
   line: a target outside it is refused with
   `Cannot include <target>: the file is outside the folder of the diagram`. Symbolic links are followed before that
   check.
-- The CLI always uses the default text measurement, the default limits and the system clock. It has no options for
-  built-in font metrics, limits or a fixed date; use the Java API for those.
+- The text measurer and the include resolver are not options: the CLI uses the default (JDK) measurement unless
+  `--built-in-font-metrics` is given, and always its own folder resolver. Use the Java API for a custom
+  `TextMeasurer` or `IncludeResolver`.
 
 ## Security stance
 
@@ -224,10 +273,10 @@ With the same request, the same library version and the same text measurement, t
 same: numbers are formatted in a fixed way and element order and ids do not depend on timing or hash order.
 Two inputs can change the bytes between runs or machines:
 
-- **The clock**, through `%date()`. Pass a fixed `Clock` to make it stable.
+- **The clock**, through `%date()`. Pass a fixed `Clock` (CLI: `--clock`) to make it stable.
 - **The host's fonts**, in the default mode. Text widths come from the JDK's font machinery, which depends on the fonts
   installed and on the operating system, and every position that follows from a text width follows suit. Turn on
-  `builtInFontMetrics(true)` for output that does not depend on the host's fonts (verified so far on one host; the
+  `builtInFontMetrics(true)` (CLI: `--built-in-font-metrics`) for output that does not depend on the host's fonts (verified so far on one host; the
   comparison across operating systems is pending). See
   [Cross-platform output and fonts](cross-platform-and-fonts.md).
 

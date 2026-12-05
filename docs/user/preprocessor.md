@@ -167,7 +167,8 @@ A -> B : hello
 The date comes from the renderer's clock, not from the machine's local time zone: the instant is read once when the
 render starts and formatted in UTC. The default clock is the system clock, so the output changes from day to day.
 Callers that need reproducible output pass a fixed clock with `UmlRenderer.Builder.clock(...)` or
-`RenderRequest.clock(...)`; the CLI always uses the system clock. PlantUML prints the day it ran, so a diagram that
+`RenderRequest.clock(...)`; the CLI uses the system clock unless `--clock <instant>` fixes it (for example
+`--clock 2026-01-01T00:00:00Z`). PlantUML prints the day it ran, so a diagram that
 shows `%date()` can only match PlantUML's output on that day.
 
 ## Not supported, and what happens

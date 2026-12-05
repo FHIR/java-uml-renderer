@@ -38,8 +38,8 @@ RenderResult result = UmlRenderer.builder().build()
 - The option is per request; one renderer can serve requests with and without it at the same time. It applies to
   every block of the source and to included files, and takes precedence over a custom `TextMeasurer` on the builder
   for that request.
-- It is `false` by default. There is no source directive for it and no CLI flag: it is chosen by the program that
-  calls the library.
+- It is `false` by default. There is no source directive for it: it is chosen by the program that calls the
+  library. The CLI sets it with `--built-in-font-metrics` ([command line](README.md#quick-start-command-line)).
 - In this mode the renderer does not use the JDK's font or graphics classes at all, so it also works on a JVM that
   has only the `java.base` module.
 
@@ -70,7 +70,7 @@ the design goal, not a measured result. The same comparison would show a last-bi
 functions above.
 
 `%date()` still prints the clock. Pass a fixed `Clock` (`UmlRenderer.builder().clock(...)` or
-`RenderRequest.clock(...)`) as well if your diagrams use it.
+`RenderRequest.clock(...)`, or the CLI's `--clock <instant>`) as well if your diagrams use it.
 
 ### What it measures with
 

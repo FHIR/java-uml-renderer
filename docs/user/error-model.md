@@ -100,9 +100,12 @@ PlantUML and this renderer draw a warning *banner inside the image* instead of a
 
 ## Limits
 
-`Limits` bounds the work done for untrusted input. Exceeding a limit is an error and no image. Set limits on the
+`Limits` bounds the work done for untrusted input. Exceeding a limit is usually an error and no image; the
+exceptions are in the table and the list after it. Set limits on the
 builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.limits(...)`); change one value with the
-`with...` methods, for example `Limits.defaults().withLayoutBudget(Duration.ofSeconds(10))`.
+`with...` methods, for example `Limits.defaults().withLayoutBudget(Duration.ofSeconds(10))`. The CLI has one option per
+limit, named after it (`--max-id-chars <n>`, `--layout-budget <duration>`, ...; see the
+[command line](README.md#quick-start-command-line)).
 
 | Limit | Default | Message when exceeded |
 |-|-|-|
@@ -111,16 +114,29 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
 | `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
-| `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
-| `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
+| `maxElements`: participants, classes, messages and the like | 20,000 | `The diagram has more than N elements`, `Too many elements in the diagram (limit N)` or `Too many elements (limit N)`, depending on the diagram type the block is read as (with the limit at 1, `A -> B` gives the first). JSON and YAML: no error, see below |
+| `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)`. Not read by mindmap, WBS, JSON and YAML blocks |
 | `maxMacroDepth`: nested procedure and function calls | 64 | `Macros are nested more than N deep (<name>)` |
 | `maxMacroSteps`: preprocessor work for the whole source | 1,000,000 | `The macros ran for more than N steps` |
-| `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)` |
-| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below) |
+| `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)`. Not read by activity (current syntax), mindmap, WBS, JSON and YAML blocks |
+| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below). JSON and YAML blocks are drawn even when it is used up |
 
 Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, `maxIdChars` and
 `maxMacroSteps` messages are quoted from the code (the names limit: decisions 1400 and 1411; its own field since
 decision 1416, before which it shared `maxExpandedChars`). A single line longer than 65,536 characters after substitution is also an error.
+
+JSON and YAML blocks treat two limits differently from the other diagram types (observed with the CLI's limit
+options, decision 1423):
+
+- **`maxElements`.** The reader stops at the limit, and the block is drawn as a diagram that says
+  `Your data does not sound like JSON data` (or `YAML data`), with no issue, as for data it cannot read. The render
+  ends without an error (CLI exit status 0). If the drawing itself would need more boxes than the limit, the block
+  is the error `The diagram has too many elements` (no line number) and has no image.
+- **`layoutBudget`.** The block is drawn whatever is left of the budget; a layout step that runs out is simplified,
+  not an error ([below](#the-layout-time-budget)).
+
+The rows above also say which limits a diagram type does not read: such a block is drawn whatever the limit is set
+to.
 
 ## The layout time budget
 
