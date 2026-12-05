@@ -76,6 +76,22 @@ class ClassIndexBound1411Test {
     }
   }
 
+  @Test
+  void nestedActivityPackagesPreserveTheElementAndDepthLimits() {
+    String activity = "package A {\npackage B {\npackage C {\npackage D {\nstart\n:Work;\nstop\n}\n}\n}\n}\n";
+    Limits defaults = Limits.defaults();
+    assertEquals(1, render(activity, defaults).images().size());
+
+    RenderResult elements = render(activity, defaults.withMaxElements(3));
+    assertTrue(elements.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 5, "The diagram has more than 3 elements")), elements.issues());
+
+    RenderResult depth = render(activity, defaults.withMaxNestingDepth(3));
+    assertTrue(depth.images().isEmpty());
+    assertEquals(List.of(Issue.error("f.puml", 5, "The diagram is nested too deeply (more than 3 levels)")),
+        depth.issues());
+  }
+
   private static void assertPartsBounded(String keyword) {
     Limits lim = Limits.defaults().withMaxExpandedChars(800);
     String first = "set separator none\n" + keyword + " \"" + parts(99) + "\"\n";

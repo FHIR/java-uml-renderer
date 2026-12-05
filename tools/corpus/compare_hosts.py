@@ -17,8 +17,8 @@ fonts. Each side is the result of one corpus run (`UML_CORPUS_DIR=... ./mvnw ver
 Font metrics modes. Each side is either a default run (`fontMetrics: jdk`: text measured with the JDK's font system,
 `target/conformance/`) or the opt-in built-in metrics corpus report (`fontMetrics: builtin`: run with
 `-Dconformance.builtInFontMetrics=true`, decisions 1396 and 1402, which writes to
-`target/conformance/built-in-font-metrics/`). Both sides must have the same mode; comparing a jdk run with a builtin
-run is unusable input (exit status 2).
+`target/conformance/built-in-font-metrics/`). Both sides must have the same known mode. An unknown mode or a
+comparison of different modes is refused (exit status 2).
 
 Digest evidence (decisions 1410 and 1413). Before any verdict, each side's digest manifests are checked against its
 scorecards: one `digests-<suite>.json` per `scorecard-<suite>.json` (a merged file: the manifests together cover its
@@ -41,7 +41,9 @@ images whose bytes differ. The last line is the verdict, by mode:
                     side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
                     hosts is the WP-7.4 cross-host gate and requires all ten suites on both sides:
                     corpus, corpus-activity, corpus-class, corpus-data, corpus-description, corpus-errors,
-                    corpus-object, corpus-oldactivity, corpus-state and corpus-tree.
+                    corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain cases and
+                    digest images. Both sides must agree on each suite's case keys and digest image count. For a
+                    merged scorecard, the manifests supply suite membership.
 
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
@@ -78,15 +80,16 @@ class Side:
             self.cases.update(card.get("cases", {}))
         self.oracle = next(iter(cards.values())).get("oracle", {}) or {}
         self.manifests = manifests
-        if manifests:
-            self.digests = {}
-            for doc in manifests.values():
-                for key, per in (doc.get("images") or {}).items():
-                    self.digests.setdefault(key, {}).update(
-                        {name: digest.lower() if isinstance(digest, str) else digest for name, digest in per.items()}
-                        if isinstance(per, dict) else {})
-        else:
-            self.digests = None
+        self.images_by_suite = {suite: doc["images"] for suite, doc in manifests.items()
+                                if isinstance(doc.get("images"), dict)}
+        self.digests = {} if manifests else None
+        for images in self.images_by_suite.values():
+            for key, per in images.items():
+                # Preserve malformed entries so merged scorecards get the same validation as directories.
+                self.digests[key] = {name: digest.lower() if isinstance(digest, str) else digest
+                                     for name, digest in per.items()} if isinstance(per, dict) else per
+        self.font_modes = [scorecard_host(card).get("fontMetrics", "jdk") for card in cards.values()]
+        self.font_modes.extend(doc.get("fontMetrics", "jdk") for doc in manifests.values())
 
     @property
     def host(self):
@@ -103,10 +106,8 @@ class Side:
 
     @property
     def mode(self):
-        """The modes from all scorecards and digest manifests. A legacy scorecard defaults to `jdk`."""
-        modes = {doc.get("fontMetrics") or "jdk" for doc in (self.manifests or {}).values()}
-        modes.update(scorecard_host(card).get("fontMetrics") or "jdk" for card in self.cards.values())
-        return ",".join(sorted(modes))
+        """The modes from all scorecards and digest manifests, once validated."""
+        return ",".join(sorted(set(self.font_modes)))
 
 
 def read_json(path):
@@ -214,12 +215,19 @@ def evidence_problems(side, require_gate_suites):
             out.append("%s records font metrics %s, the scorecards %s" % (name, doc.get("fontMetrics") or "jdk", mode))
         if hid and doc.get("hostId") != hid:
             out.append("%s records host %s, the scorecards %s" % (name, doc.get("hostId"), hid))
-        if not isinstance(doc.get("images"), dict):
+        if suite not in side.images_by_suite:
             out.append("%s has no images object" % name)
+        elif require_gate_suites and suite in GATE_SUITES:
+            images = side.images_by_suite[suite]
+            # Exact coverage below ensures that these digest keys represent the scored cases.
+            if not images:
+                out.append("WP-7.4 cross-host gate: %s has no cases in its digest manifest" % suite)
+            elif not any(isinstance(per, dict) and per for per in images.values()):
+                out.append("WP-7.4 cross-host gate: %s has no digest images" % suite)
     if side.merged:
         owner = {}
-        for suite, doc in sorted(side.manifests.items()):
-            for key in doc.get("images") or {}:
+        for suite, images in sorted(side.images_by_suite.items()):
+            for key in images:
                 if key in owner:
                     out.append("%s: in digests-%s.json and digests-%s.json" % (key, owner[key], suite))
                 owner[key] = suite
@@ -229,14 +237,28 @@ def evidence_problems(side, require_gate_suites):
             out.append("scorecard-%s.json has no digests-%s.json" % (suite, suite))
         for suite in sorted(side.manifests.keys() - side.cards.keys()):
             out.append("digests-%s.json has no scorecard-%s.json" % (suite, suite))
-        pairs = [(side.cards[s].get("cases", {}), side.manifests[s].get("images") or {})
-                 for s in sorted(side.cards.keys() & side.manifests.keys())
-                 if isinstance(side.manifests[s].get("images"), dict)]
+        pairs = [(side.cards[s].get("cases", {}), side.images_by_suite[s])
+                 for s in sorted(side.cards.keys() & side.images_by_suite.keys())]
     for cases, images in pairs:
         out += ["%s: scored, no digest entry" % k for k in sorted(cases.keys() - images.keys())]
         out += ["%s: digest entry, not scored" % k for k in sorted(images.keys() - cases.keys())]
         for key in sorted(cases.keys() & images.keys()):
             out += coverage_problems(key, cases[key], images[key])
+    return out
+
+
+def gate_suite_problems(a, b):
+    """Compare suite inventories after validating each side's digest coverage."""
+    out = []
+    for suite in sorted(a.images_by_suite.keys() | b.images_by_suite.keys()):
+        images_a = a.images_by_suite.get(suite, {})
+        images_b = b.images_by_suite.get(suite, {})
+        if images_a.keys() != images_b.keys():
+            out.append("%s case keys differ (A %d, B %d cases)" % (suite, len(images_a), len(images_b)))
+        count_a = sum(map(len, images_a.values()))
+        count_b = sum(map(len, images_b.values()))
+        if count_a != count_b:
+            out.append("%s digest image counts differ (A %d, B %d)" % (suite, count_a, count_b))
     return out
 
 
@@ -421,6 +443,25 @@ def compare(a, b, limit=40):
     return 0, report
 
 
+def compare_evidence(a, b, limit):
+    require_gate_suites = a.mode == "builtin" and a.host_id != b.host_id
+    problems = {"a": evidence_problems(a, require_gate_suites), "b": evidence_problems(b, require_gate_suites)}
+    if problems["a"] or problems["b"]:
+        for side, label in ((a, "A"), (b, "B")):
+            show("evidence problems on %s (%s)" % (label, side.label), problems[label.lower()], limit)
+        print("VERDICT: REFUSED — incomplete or mismatched corpus evidence (%d problems on A, %d on B): every "
+              "rendered image of every scored case needs a digest from the same suite, host and font metrics mode" % (
+                  len(problems["a"]), len(problems["b"])))
+        return 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}
+    if require_gate_suites:
+        cross_host = gate_suite_problems(a, b)
+        if cross_host:
+            show("WP-7.4 cross-host suite inventory mismatches", cross_host, limit)
+            print("VERDICT: REFUSED — %d WP-7.4 cross-host suite inventory mismatches" % len(cross_host))
+            return 2, {"fontMetrics": a.mode, "refused": dict(problems, crossHost=cross_host), "imagesCompared": 0}
+    return compare(a, b, limit)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("a", help="host A: a result directory or a merged scorecard file")
@@ -436,23 +477,20 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print("compare_hosts: %s" % e, file=sys.stderr)
         return 2
-    if a.mode != b.mode or "," in a.mode:
-        print("VERDICT: REFUSED — the font metrics modes differ (A %s, B %s): compare a default run "
-              "(target/conformance/) with a default run, and a built-in run (target/conformance/built-in-font-metrics/) "
-              "with a built-in run" % (a.mode, b.mode), file=sys.stderr)
-        return 2
-    require_gate_suites = a.mode == "builtin" and a.host_id != b.host_id
-    problems = {"a": evidence_problems(a, require_gate_suites), "b": evidence_problems(b, require_gate_suites)}
-    if problems["a"] or problems["b"]:
-        for side, label in (("a", "A"), ("b", "B")):
-            show("evidence problems on %s (%s)" % (label, (a if side == "a" else b).label), problems[side],
-                 args.list)
-        print("VERDICT: REFUSED — incomplete or mismatched corpus evidence (%d problems on A, %d on B): every "
-              "rendered image of every scored case needs a digest from the same suite, host and font metrics mode" % (
-                  len(problems["a"]), len(problems["b"])))
-        status, report = 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}
+    unknown = sorted({repr(mode) for mode in a.font_modes + b.font_modes if mode not in ("jdk", "builtin")})
+    if unknown:
+        reason = "unknown font metrics mode: %s (expected jdk or builtin)" % ", ".join(unknown)
+    elif a.mode != b.mode or "," in a.mode:
+        reason = ("the font metrics modes differ (A %s, B %s): compare a default run "
+                  "(target/conformance/) with a default run, and a built-in run (target/conformance/built-in-font-metrics/) "
+                  "with a built-in run" % (a.mode, b.mode))
     else:
-        status, report = compare(a, b, args.list)
+        reason = None
+    if reason:
+        print("VERDICT: REFUSED — " + reason)
+        status, report = 2, {"fontMetrics": None, "refused": [reason], "imagesCompared": 0}
+    else:
+        status, report = compare_evidence(a, b, args.list)
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(report, fh, indent=2, sort_keys=True)
