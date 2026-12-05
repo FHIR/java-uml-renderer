@@ -86,9 +86,9 @@ The library keeps images whose names differ only in case and warns at the later 
 retained image with a case-insensitive match. The CLI writes both. On a case-insensitive file system the later
 write replaces the earlier one. Exact repeats and case-only clashes leave the render status unchanged.
 
-The CLI processes files in argument order. It warns when a name matches one written earlier from another source,
-either exactly or ignoring case, and names both sources. A later file replaces the earlier file's image for an exact
-match. The CLI reports same-source warnings from the renderer and keeps the same exit status it would have without
+The CLI processes files in argument order. After a successful write, it warns if that name was written earlier
+from another source, either exactly or ignoring case, and names both sources. An exact match takes precedence
+and replaces the earlier file's image. The CLI reports same-source warnings from the renderer and keeps the same exit status it would have without
 the warnings. See [Known differences](differences.md#image-names) for PlantUML's behaviour.
 
 ## Evidence

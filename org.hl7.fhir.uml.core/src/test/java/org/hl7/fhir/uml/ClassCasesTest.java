@@ -103,6 +103,7 @@ class ClassCasesTest {
     ImageNames.Counter names = new ImageNames.Counter(name);
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
+      // These parser probes have no block after a multipage block.
       names.advance(blockName, 0);
       String image = blockName.fileName(0);
       String id = label + "/" + image.replaceAll("\\.svg$", "");
@@ -238,6 +239,7 @@ class ClassCasesTest {
       ImageNames.Counter names = new ImageNames.Counter(name);
       for (SourceBlock block : split.blocks()) {
         ImageNames.BlockName blockName = names.next(block);
+        // These parser probes have no block after a multipage block.
         names.advance(blockName, 0);
         String image = blockName.fileName(0);
         if (!e.imageNames().contains(image)) {

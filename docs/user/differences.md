@@ -7,8 +7,10 @@ the publisher switches renderers.
 
 ## In short
 
-- **Outcomes and names follow PlantUML for the scored corpus.** See the [accepted losses](accepted-losses.md)
-  (Salt, C4, URL includes) and the [image-name differences](#image-names) for behavior outside that comparison.
+- **The conformance suites match PlantUML's outcomes and file names on the scored corpus.** Eight scored sequence
+  sources, including `actor-sequence.plantuml`, render through the direct sequence suite while the public renderer
+  reports a syntax error. See the [accepted losses](accepted-losses.md) and the [image-name differences](#image-names)
+  for other differences.
 - **The same content.** Every text run, link, element, connection, colour and font style is there.
 - **Rule-based diagrams look the same.** Sequence, current-syntax activity, mindmap, WBS, JSON and YAML diagrams are
   laid out by fixed rules, and the renderer reproduces them: element order, positions within 2 px and canvas size

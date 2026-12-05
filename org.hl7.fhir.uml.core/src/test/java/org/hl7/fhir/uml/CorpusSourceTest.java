@@ -68,6 +68,7 @@ class CorpusSourceTest {
       ImageNames.Counter names = new ImageNames.Counter(file);
       for (SourceBlock block : r.blocks()) {
         ImageNames.BlockName name = names.next(block);
+        // This source-stage check skips files with newpage.
         names.advance(name, 0);
         got.add(name.fileName(0));
       }

@@ -30,6 +30,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
@@ -75,6 +76,12 @@ public final class SequenceSuite {
   /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
   static int renderSource(Path source, String name, Path includeRoot, Path oursDir, TextMeasurer measurer)
       throws IOException {
+    return renderSource(source, name, includeRoot, oursDir, (pre, limits) ->
+        SequenceRenderer.render(pre, limits, measurer));
+  }
+
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir,
+      BiFunction<PreprocessResult, Limits, SequenceRenderer.Result> renderBlock) throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
     Limits limits = Limits.defaults();
@@ -98,7 +105,7 @@ public final class SequenceSuite {
       }
       SequenceRenderer.Result r;
       try {
-        r = SequenceRenderer.render(pr, limits, measurer);
+        r = renderBlock.apply(pr, limits);
       } catch (RuntimeException e) {
         error = true;
         notes.add("exception " + e);

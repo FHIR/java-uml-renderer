@@ -132,6 +132,7 @@ class DescriptionCasesTest {
     ImageNames.Counter names = new ImageNames.Counter(name);
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
+      // These parser probes have no block after a multipage block.
       names.advance(blockName, 0);
       if (!block.kind().equals("uml")) {
         continue;

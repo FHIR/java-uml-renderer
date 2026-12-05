@@ -12,8 +12,8 @@ Date 2026-12-05. Implements the library and CLI contract in [spec/image-names.md
   and skips. The sequence and data conformance paths use the same counter and record the surviving file names.
 - `UmlRenderer` keeps the last image of each exact name at that image's position in source order. It uses the
   producing blocks' start lines for the warnings. The case-only warning names the first surviving spelling.
-  The CLI remembers the most recent successful write for each lower-case name and warns on matches from another
-  source. It writes images in argument order.
+  The CLI tracks successful writes by name and warns on matches from another source. It writes images in
+  argument order.
 - The errors spec pointed to the old naming rule in decision 0007, and the sequence spec gave the named block's
   suffixes as the general rule. Both now point to the shared naming spec.
 - The five owner confirmations in decision 1417 remain open. They cover CLI precedence across inputs,
@@ -48,3 +48,23 @@ The corpus and SVG digests are checked by the integration run. This package uses
   plan's decisions table during the final docs pass. The user guide already records it.
 - Keep the class `newpage` difference, the oracle runner's duplicate base-name reporting, the Linux case-only
   observation and the publisher integration notes from decision 1417 as follow-ups.
+
+## Review fixes
+
+- The CLI now retains the latest successful write of every exact spelling. It prefers an exact match from another
+  source and otherwise names the earliest retained case-only match from another source. It compares normalised
+  absolute paths and preserves the original argument spelling in messages. Replacement warnings follow successful
+  writes. Five CLI tests reproduce the previous diagnostics and check the corrected behaviour.
+- Conformance tests check that skipping another diagram kind, a preprocessing error, a sequence-rendering exception
+  or a renderer error consumes one number for each unnamed block. The parser and source probes document why they can
+  use a count of zero today.
+- The naming spec now states that the warning names include `.svg` and describes CLI matching after a write succeeds.
+  The user guide attributes the corpus comparison to the conformance suites. A read-only dispatch probe checked all
+  761 scored sequence sources from the committed baseline through `UmlRenderer` and ran the eight errors through
+  `SequenceSuite.renderSource`. Each direct render succeeded and wrote one image. The public renderer reported
+  `Syntax Error?` for `actor-sequence.plantuml` at line 12.
+
+Review verification used base `f58f3716` on the same macOS arm64, JDK 21.0.6 and Maven 3.9.11 toolchain.
+The full `./mvnw verify` passed with 1,164 core tests (17 skipped), 15 CLI tests and 142 conformance tests
+(12 skipped). The error suite remained at 109 of 119 at T0, and all 16 naming cases passed T0 and T1.
+No feature snapshots changed.

@@ -227,7 +227,7 @@ once the block's image count is known.
 ### 4.4 Clashes inside one source
 
 After numbering, the images are taken in source order (block, then page). Each is compared with the images kept so
-far, and gets **at most one** warning:
+far, and gets **at most one** warning. The names in warning messages are the full file names, including `.svg`.
 
 - **Same name** (exact, case-sensitive): the earlier image is **removed** from the result and the later one is kept,
   in its own position. This matches the oracle's last-writer-wins file set and content. A **warning** is added, at the
@@ -265,16 +265,16 @@ files is a race (section 2.6), so there is no oracle behaviour to copy. The CLI 
 image replaces an earlier one of the same name. That is deterministic and equals the oracle with `--threads 1`. It
 adds warnings:
 
-- The CLI keeps, for the current run, every image name it has written, with the file it came from, from the same
-  file and from earlier files alike.
-- Before writing an image, it looks the name up ignoring case (Locale.ROOT). If the earlier image came from
-  **another file**, it prints one warning and then writes as today:
+- The CLI keeps the latest successful write for each exact spelling in the current run, in write order, and groups
+  spellings by their lower-case name (Locale.ROOT). It compares sources by normalised absolute path and uses the
+  original argument spelling in diagnostics.
+- After a successful write, the CLI checks the earlier writes in that group for one from another source. It prefers
+  the exact spelling. Otherwise, it uses the earliest retained write from another source with a spelling that
+  differs only in case. It prints at most one warning:
   - exact name: `<file>: warning: <name> replaces the image of the same name from <earlier file>`;
   - case only: `<file>: warning: <name> and <earlier name> from <earlier file> differ only in case; on a case-insensitive file system the later replaces the earlier`.
-- If the earlier image came from the **same file**, the CLI adds nothing. An exact repeat cannot happen (4.4 removed
-  it), and a case-only one has already been reported by the library's warning, which the CLI prints like every
-  issue. The CLI writes both images. On a file system that ignores case, the later one's content replaces the
-  earlier one's on disk.
+- The library reports same-source clashes. The CLI writes both case-only spellings. On a case-insensitive file
+  system the later one's content replaces the earlier one's on disk.
 
 A warning does not change the exit code. Files that existed before the run are overwritten as today.
 

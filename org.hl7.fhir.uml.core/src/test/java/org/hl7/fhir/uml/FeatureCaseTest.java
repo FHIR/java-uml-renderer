@@ -135,6 +135,7 @@ class FeatureCaseTest {
     List<String> out = new ArrayList<>();
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
+      // These stage fixtures have no block after a multipage block.
       names.advance(blockName, 0);
       out.add(blockHeader(block, blockName));
       PreprocessResult r = pre.preprocess(block);
@@ -167,6 +168,7 @@ class FeatureCaseTest {
     ImageNames.Counter names = new ImageNames.Counter(FILE);
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
+      // These stage fixtures have no block after a multipage block.
       names.advance(blockName, 0);
       out.add(blockHeader(block, blockName));
     }
