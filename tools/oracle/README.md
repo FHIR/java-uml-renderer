@@ -48,3 +48,11 @@ expansion), `status` (`ok`, `error`, `timeout`, `duplicate`, `no-diagram`: no co
 
 A diagram with an error in any block gets `status: error`; blocks that did render keep their SVG.
 Error images are never written.
+
+## Windows
+
+The runner is a Python script without an extension: run it as `py -3 tools\oracle\run corpus`. Set
+`PLANTUML_JAR` to the jar (`$env:PLANTUML_JAR = "C:\tools\plantuml.jar"`) rather than relying on a `plantuml.cmd`
+shim. A file that exceeds the timeout is killed with its process tree (`taskkill /T /F`), as the process group is
+on POSIX (decision 1397). Clone to a short path such as `C:\jur`: the deepest `official/` paths are about 230
+characters below the repository root.

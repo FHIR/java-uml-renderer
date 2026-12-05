@@ -49,19 +49,40 @@ def oracle_env():
     return env
 
 
+def group_options():
+    """Popen options that put the child in a group of its own, so a timeout can kill everything it started (the
+    `plantuml` launcher script and its JVM): a new session on POSIX, a new process group on Windows."""
+    if os.name == "nt":
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+    return {"start_new_session": True}
+
+
+def kill_group(p):
+    """Kill a child started with group_options() and everything below it. Windows has neither os.killpg nor
+    SIGKILL; `taskkill /T /F` ends the process tree there (decision 1397)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL)
+        try:
+            p.kill()
+        except OSError:
+            pass
+        return
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
 def run_process(cmd, timeout, cwd=None):
     """Run cmd; returns (returncode, stdout, stderr, timed_out). Kills the whole process group."""
     p = subprocess.Popen(cmd, cwd=cwd, env=oracle_env(), stdin=subprocess.DEVNULL,
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         start_new_session=True)
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, **group_options())
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace"), False
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        kill_group(p)
         out, err = p.communicate()
         return None, out.decode("utf-8", "replace"), err.decode("utf-8", "replace"), True
 
