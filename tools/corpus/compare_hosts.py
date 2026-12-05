@@ -17,8 +17,8 @@ fonts. Each side is the result of one corpus run (`UML_CORPUS_DIR=... ./mvnw ver
 Font metrics modes. Each side is either a default run (`fontMetrics: jdk`: text measured with the JDK's font system,
 `target/conformance/`) or the opt-in built-in metrics corpus report (`fontMetrics: builtin`: run with
 `-Dconformance.builtInFontMetrics=true`, decisions 1396 and 1402, which writes to
-`target/conformance/built-in-font-metrics/`). Both sides must have the same known mode. An unknown mode or a
-comparison of different modes is refused (exit status 2).
+`target/conformance/built-in-font-metrics/`). Absent or null `fontMetrics` means `jdk`. Both sides must have the same
+known mode. An unknown mode or a comparison of different modes is refused (exit status 2).
 
 Digest evidence (decisions 1410 and 1413). Before any verdict, each side's digest manifests are checked against its
 scorecards: one `digests-<suite>.json` per `scorecard-<suite>.json` (a merged file: the manifests together cover its
@@ -41,9 +41,11 @@ images whose bytes differ. The last line is the verdict, by mode:
                     side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
                     hosts is the WP-7.4 cross-host gate and requires all ten suites on both sides:
                     corpus, corpus-activity, corpus-class, corpus-data, corpus-description, corpus-errors,
-                    corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain cases and
-                    digest images. Both sides must agree on each suite's case keys and digest image count. For a
-                    merged scorecard, the manifests supply suite membership.
+                    corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain at least one
+                    scored case, which may have zero images. Both sides must contain every case in the committed
+                    baseline scorecard (or the scorecard given by --expected-cases) and agree on the case keys in
+                    each suite. The comparison lists individual images that differ or occur on one side only.
+                    For a merged scorecard, the manifests supply suite membership.
 
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
 """
@@ -54,17 +56,25 @@ import os
 import re
 import sys
 
+from corpus_common import CORPUS
+
 # The sequence suite writes "corpus". Keep this list in step with the corpus runners and decisions 1397/1410.
 GATE_SUITES = frozenset({
     "corpus", "corpus-activity", "corpus-class", "corpus-data", "corpus-description", "corpus-errors",
     "corpus-object", "corpus-oldactivity", "corpus-state", "corpus-tree",
 })
+EXPECTED_CASES = os.path.join(CORPUS, "baseline", "scorecard.json")
 SHA256_HEX = re.compile(r"[0-9a-fA-F]{64}")
 
 
 def scorecard_host(card):
     host = (card.get("oracle") or {}).get("host")
     return host if isinstance(host, dict) else {}
+
+
+def font_mode(record):
+    mode = record.get("fontMetrics")
+    return "jdk" if mode is None else mode
 
 
 class Side:
@@ -88,8 +98,8 @@ class Side:
                 # Preserve malformed entries so merged scorecards get the same validation as directories.
                 self.digests[key] = {name: digest.lower() if isinstance(digest, str) else digest
                                      for name, digest in per.items()} if isinstance(per, dict) else per
-        self.font_modes = [scorecard_host(card).get("fontMetrics", "jdk") for card in cards.values()]
-        self.font_modes.extend(doc.get("fontMetrics", "jdk") for doc in manifests.values())
+        self.font_modes = [font_mode(scorecard_host(card)) for card in cards.values()]
+        self.font_modes.extend(font_mode(doc) for doc in manifests.values())
 
     @property
     def host(self):
@@ -113,6 +123,14 @@ class Side:
 def read_json(path):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def load_expected_cases(path):
+    card = read_json(path)
+    cases = card.get("cases") if isinstance(card, dict) else None
+    if not isinstance(cases, dict) or not cases:
+        raise ValueError("%s must contain a non-empty cases object" % path)
+    return cases.keys()
 
 
 def suite_of(path, prefix):
@@ -174,33 +192,37 @@ def coverage_problems(key, record, digests):
     return out
 
 
-def evidence_problems(side, require_gate_suites):
-    """Why a side's digest manifests are no complete evidence for its scorecards (decision 1410); empty when they
-    are."""
+def evidence_problems(side, expected_cases):
+    """Find incomplete or inconsistent digest evidence and, when requested, missing gate cases or suites."""
     out = []
     owners = {}
     ids = set()
     for suite, card in side.cards.items():
-        host = scorecard_host(card)
-        ids.add(host.get("id"))
-        if host.get("id") and not host.get("fontMetrics"):
-            out.append("scorecard-%s.json records no font metrics mode" % suite)
+        ids.add(scorecard_host(card).get("id"))
         for key in card.get("cases", {}):
             if key in owners:
                 out.append("%s: in scorecard-%s.json and scorecard-%s.json" % (key, owners[key], suite))
             owners[key] = suite
     if len(ids) > 1:
         out.append("the scorecards record several host ids: %s" % ", ".join(sorted(map(str, ids))))
-    if require_gate_suites:
+    if expected_cases is not None:
         suites = side.manifests if side.merged else side.cards
         missing = GATE_SUITES - suites.keys()
         if missing:
             out.append("WP-7.4 cross-host gate: missing suites: %s" % ", ".join(sorted(missing)))
+        for suite in sorted(GATE_SUITES & suites.keys()):
+            cases = side.images_by_suite.get(suite) if side.merged else side.cards[suite].get("cases", {})
+            if cases == {}:
+                out.append("WP-7.4 cross-host gate: %s has no cases" % suite)
+        missing_cases = sorted(expected_cases - side.cases.keys())
+        if missing_cases:
+            out.append("WP-7.4 cross-host gate: missing %d expected cases: %s%s" % (
+                len(missing_cases), ", ".join(missing_cases[:5]), ", ..." if len(missing_cases) > 5 else ""))
     if not side.manifests:
         hint = " (name their directory with --digests-a / --digests-b)" if side.merged else ""
         return out + ["no digests-corpus*.json%s" % hint]
     hid = side.host.get("id")
-    mode = side.host.get("fontMetrics") or "jdk"
+    mode = font_mode(side.host)
     if not hid and mode == "builtin":
         out.append("the scorecards record no host id: built-in evidence must name its host")
     if not hid and len({doc.get("hostId") for doc in side.manifests.values()}) > 1:
@@ -211,19 +233,13 @@ def evidence_problems(side, require_gate_suites):
             out.append("%s: unknown digest algorithm %r" % (name, doc.get("algorithm")))
         if doc.get("suite") != suite:
             out.append("%s records suite %r" % (name, doc.get("suite")))
-        if (doc.get("fontMetrics") or "jdk") != mode:
-            out.append("%s records font metrics %s, the scorecards %s" % (name, doc.get("fontMetrics") or "jdk", mode))
+        doc_mode = font_mode(doc)
+        if doc_mode != mode:
+            out.append("%s records font metrics %s, the scorecards %s" % (name, doc_mode, mode))
         if hid and doc.get("hostId") != hid:
             out.append("%s records host %s, the scorecards %s" % (name, doc.get("hostId"), hid))
         if suite not in side.images_by_suite:
             out.append("%s has no images object" % name)
-        elif require_gate_suites and suite in GATE_SUITES:
-            images = side.images_by_suite[suite]
-            # Exact coverage below ensures that these digest keys represent the scored cases.
-            if not images:
-                out.append("WP-7.4 cross-host gate: %s has no cases in its digest manifest" % suite)
-            elif not any(isinstance(per, dict) and per for per in images.values()):
-                out.append("WP-7.4 cross-host gate: %s has no digest images" % suite)
     if side.merged:
         owner = {}
         for suite, images in sorted(side.images_by_suite.items()):
@@ -255,10 +271,6 @@ def gate_suite_problems(a, b):
         images_b = b.images_by_suite.get(suite, {})
         if images_a.keys() != images_b.keys():
             out.append("%s case keys differ (A %d, B %d cases)" % (suite, len(images_a), len(images_b)))
-        count_a = sum(map(len, images_a.values()))
-        count_b = sum(map(len, images_b.values()))
-        if count_a != count_b:
-            out.append("%s digest image counts differ (A %d, B %d)" % (suite, count_a, count_b))
     return out
 
 
@@ -339,8 +351,7 @@ def describe_host(side):
 
 
 def compare(a, b, limit=40):
-    """Prints the report; returns (exit status, report dict): 0 PASS, 1 FAIL, 2 REFUSED (no image compared). The
-    digest evidence of both sides was checked first (evidence_problems)."""
+    """Print comparison details and return (exit status, report dict, verdict line) for validated evidence."""
     mode = a.mode
     builtin = mode == "builtin"
     print("A: %s" % a.label)
@@ -425,11 +436,9 @@ def compare(a, b, limit=40):
     if compared == 0:
         # complete evidence of nothing is no evidence: never a gate (decision 1410)
         report["refused"] = ["0 images compared"]
-        print("VERDICT: REFUSED — 0 images compared: no byte evidence for a verdict")
-        return 2, report
+        return 2, report, "VERDICT: REFUSED - 0 images compared: no byte evidence for a verdict"
     if reasons:
-        print("VERDICT: FAIL — %d images compared; %s" % (compared, "; ".join(reasons)))
-        return 1, report
+        return 1, report, "VERDICT: FAIL - %d images compared; %s" % (compared, "; ".join(reasons))
     if builtin:
         tail = "font metrics builtin: all %d images compared are byte-identical%s" % (
             compared, "" if same_host else " across hosts (WP-7.4 cross-host gate met)")
@@ -437,28 +446,33 @@ def compare(a, b, limit=40):
         tail = "%d images compared, %d differ in bytes%s" % (
             compared, len(raw[1]), " (expected with jdk font metrics on two font environments)"
             if raw[1] and not same_host else "")
-    print("VERDICT: PASS — T0/T1 identical on %d cases; T2 differs in %d files (%d where our SVGs differ, %d where "
-          "they are identical), T3 in %d files; %s" % (
-              report["casesBoth"], len(t2), t2_ours, t2_oracle, len(t3), tail))
-    return 0, report
+    verdict = ("VERDICT: PASS - T0/T1 identical on %d cases; T2 differs in %d files (%d where our SVGs differ, %d where "
+               "they are identical), T3 in %d files; %s" % (
+                   report["casesBoth"], len(t2), t2_ours, t2_oracle, len(t3), tail))
+    return 0, report, verdict
 
 
-def compare_evidence(a, b, limit):
-    require_gate_suites = a.mode == "builtin" and a.host_id != b.host_id
-    problems = {"a": evidence_problems(a, require_gate_suites), "b": evidence_problems(b, require_gate_suites)}
+def compare_evidence(a, b, limit, expected_cases_path):
+    require_gate = a.mode == "builtin" and a.host_id != b.host_id
+    try:
+        expected_cases = load_expected_cases(expected_cases_path) if require_gate else None
+    except (OSError, ValueError) as e:
+        reason = "WP-7.4 cross-host gate: could not load expected cases: %s" % e
+        return 2, {"fontMetrics": a.mode, "refused": [reason], "imagesCompared": 0}, "VERDICT: REFUSED - " + reason
+    problems = {"a": evidence_problems(a, expected_cases), "b": evidence_problems(b, expected_cases)}
     if problems["a"] or problems["b"]:
         for side, label in ((a, "A"), (b, "B")):
             show("evidence problems on %s (%s)" % (label, side.label), problems[label.lower()], limit)
-        print("VERDICT: REFUSED — incomplete or mismatched corpus evidence (%d problems on A, %d on B): every "
-              "rendered image of every scored case needs a digest from the same suite, host and font metrics mode" % (
-                  len(problems["a"]), len(problems["b"])))
-        return 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}
-    if require_gate_suites:
+        verdict = "VERDICT: REFUSED - incomplete or mismatched corpus evidence (%d problems on A, %d on B)" % (
+            len(problems["a"]), len(problems["b"]))
+        return 2, {"fontMetrics": a.mode, "refused": problems, "imagesCompared": 0}, verdict
+    if require_gate:
         cross_host = gate_suite_problems(a, b)
         if cross_host:
             show("WP-7.4 cross-host suite inventory mismatches", cross_host, limit)
-            print("VERDICT: REFUSED — %d WP-7.4 cross-host suite inventory mismatches" % len(cross_host))
-            return 2, {"fontMetrics": a.mode, "refused": dict(problems, crossHost=cross_host), "imagesCompared": 0}
+            verdict = "VERDICT: REFUSED - %d WP-7.4 cross-host suite inventory mismatches" % len(cross_host)
+            report = {"fontMetrics": a.mode, "refused": dict(problems, crossHost=cross_host), "imagesCompared": 0}
+            return 2, report, verdict
     return compare(a, b, limit)
 
 
@@ -468,6 +482,8 @@ def main(argv=None):
     ap.add_argument("b", help="host B: a result directory or a merged scorecard file")
     ap.add_argument("--digests-a", help="directory with host A's digests-corpus*.json (when A is a file)")
     ap.add_argument("--digests-b", help="directory with host B's digests-corpus*.json (when B is a file)")
+    ap.add_argument("--expected-cases", default=EXPECTED_CASES, metavar="PATH",
+                    help="scorecard listing the required WP-7.4 case keys (default: committed baseline)")
     ap.add_argument("--list", type=int, default=40, help="list at most N entries per section (default 40)")
     ap.add_argument("--json", help="also write the report as JSON to this file")
     args = ap.parse_args(argv)
@@ -487,15 +503,18 @@ def main(argv=None):
     else:
         reason = None
     if reason:
-        print("VERDICT: REFUSED — " + reason)
+        verdict = "VERDICT: REFUSED - " + reason
         status, report = 2, {"fontMetrics": None, "refused": [reason], "imagesCompared": 0}
     else:
-        status, report = compare_evidence(a, b, args.list)
+        status, report, verdict = compare_evidence(a, b, args.list, args.expected_cases)
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(report, fh, indent=2, sort_keys=True)
+    print(verdict)
     return status
 
 
 if __name__ == "__main__":
+    # Corpus keys and host labels can contain characters unavailable in the terminal's encoding.
+    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())
