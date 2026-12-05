@@ -1945,3 +1945,14 @@ whose label centre or canvas moves.
 | 1 | R-DIVBAR (24.6) | `medcomdk` sequence image | small: bar from 10 to `W - 10` in every theme, label box centred, label-driven canvas `box + 44` |
 | 2 | R-PAR, R-PARCHAIN (24.2 - 24.4) | `payload-comparison` | medium: one extra solve; restrict to lane-to-lane messages with overlapping spans and distinct sources, so the chains, fan-outs and self messages of the passing corpus files stay as they are |
 | 3 | R-BARE (24.5) | none | small |
+
+### 24.11 Round 13 implementation (decision 1388)
+
+- All 21 parallel probes match the stored lifeline coordinates to the displayed precision. The lane solver omits
+  each eligible group's message constraints when it measures that group's reference lane. It carries reversed
+  chain bounds by target lane. The final solve combines these bounds with the other lane and note constraints.
+- A labelled bare arrow reserves at least 15 px from the label's right edge to the tip. It still reaches the
+  existing right edge when other content sets a wider canvas, as in `payload-comparison` and the pharm-supply
+  diagrams. A bare arrow from an activated lane retains its label's offset from the active bar.
+- The divider bar follows the unrounded body width before titles and other furniture position the body. Plain-theme
+  dividers honour `roundCorner`. Unthemed divider corners keep their existing rendering for the passing corpus.
