@@ -731,4 +731,34 @@ class ClassParserTest {
         "The names in the diagram add up to more than 4194304 characters")), r.issues());
     assertTrue(mb < 1_000, "allocated " + mb + " MB");
   }
+
+  // ---------------------------------------------------------------------- decision 1406: lookups copy no group id
+
+  /**
+   * 2,000 links between two classes in a package of a 20,000-character name. Each reference was looked up as
+   * {@code prefix(group) + name}, a copy of the package's id per lookup (464 MB allocated, quadratic in the links); the
+   * id index finds it by group and name (about 6 MB, the parse included).
+   */
+  @Test
+  void referencesInALongPackageDoNotCopyItsName() {
+    List<String> ls = new ArrayList<>();
+    String p = "x".repeat(20_000);
+    ls.add("package \"" + p + "\" {");
+    ls.add("class A");
+    ls.add("class B");
+    for (int i = 0; i < 2_000; i++) {
+      ls.add("A --> B");
+    }
+    ls.add("}");
+    long a0 = allocated();
+    ClassParseResult r = runWith(Limits.defaults(), ls);
+    long mb = a0 < 0 ? -1 : (allocated() - a0) >> 20;
+    assertEquals(ClassParseResult.Outcome.CLASS, r.outcome(), r.issues().toString());
+    ClassDiagram d = r.diagram().orElseThrow();
+    assertEquals(2, d.entities().size());
+    assertEquals(2_000, d.relations().size());
+    assertEquals(p + ".A", d.relations().get(1_999).left());
+    assertEquals(p + ".B", d.relations().get(1_999).right());
+    assertTrue(mb < 60, "allocated " + mb + " MB");
+  }
 }

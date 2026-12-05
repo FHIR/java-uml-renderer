@@ -855,7 +855,7 @@ final class ClassScene {
         if (!portIds.contains(id) || side == 1 && r.left().equals(r.right())) {
           continue;
         }
-        Integer num = numbers.get(numberKey(other));
+        Integer num = endNumber(other);
         if (num != null) {
           double[] sc = sums.computeIfAbsent(id, x -> new double[2]);
           sc[0] += num;
@@ -1121,6 +1121,7 @@ final class ClassScene {
     out.addAll(loose);
     // links
     for (String key : drawn) {
+      checkTime();
       Relation r = relByKey.get(key);
       EdgeRoute route = lr.edges().get("r" + key);
       if (route == null || route.hidden() || route.path().isEmpty()) {
@@ -1192,17 +1193,18 @@ final class ClassScene {
     }
     // the relations of each pair of classes (either direction), in written order: each association class looks only at
     // the relations of its own pair, and the answer is kept, not recomputed per association (decision 1345)
-    Map<String, List<Integer>> byPair = new HashMap<>();
-    for (int i = 0; i < d.relations().size(); i++) {
+    Map<Pair, List<Integer>> byPair = new HashMap<>();
+    for (int i = 0; d.associations().size() > 0 && i < d.relations().size(); i++) {
+      checkTime();
       Relation r = d.relations().get(i);
-      byPair.computeIfAbsent(pairKey(r.left(), r.right()), k -> new ArrayList<>()).add(i);
+      byPair.computeIfAbsent(new Pair(r.left(), r.right()), k -> new ArrayList<>()).add(i);
     }
     Map<Integer, Integer> out = new HashMap<>();
     Set<Integer> hanging = new HashSet<>();
     for (int j = 0; j < d.associations().size(); j++) {
       checkTime();
       Association as = d.associations().get(j);
-      List<Integer> candidates = byPair.get(pairKey(as.left(), as.right()));
+      List<Integer> candidates = byPair.get(new Pair(as.left(), as.right()));
       if (candidates == null) {
         continue;
       }
@@ -1234,9 +1236,31 @@ final class ClassScene {
     return assocHanging.contains(j);
   }
 
-  /** One key for a pair of classes, whichever end is written first. */
-  private static String pairKey(String a, String b) {
-    return a.compareTo(b) <= 0 ? a + "\u0000" + b : b + "\u0000" + a;
+  /**
+   * One key for a pair of classes, whichever end is written first. No text is built per relation (decision 1406: the
+   * ids of classes in a package of a long name are long, and a joined key copied them for every link).
+   */
+  private record Pair(String a, String b) implements Comparable<Pair> {
+    @Override
+    public boolean equals(Object o) {
+      return o instanceof Pair p && (a.equals(p.a) && b.equals(p.b) || a.equals(p.b) && b.equals(p.a));
+    }
+
+    @Override
+    public int hashCode() {
+      return a.hashCode() + b.hashCode();
+    }
+
+    /** The order of the pairs' (smaller, larger) ends, consistent with {@link #equals}; for colliding hashes only. */
+    @Override
+    public int compareTo(Pair p) {
+      String lo = a.compareTo(b) <= 0 ? a : b;
+      String hi = lo == a ? b : a;
+      String plo = p.a.compareTo(p.b) <= 0 ? p.a : p.b;
+      String phi = plo == p.a ? p.b : p.a;
+      int c = lo.compareTo(plo);
+      return c != 0 ? c : hi.compareTo(phi);
+    }
   }
 
   /** A one-dash link (or a left/right hint) keeps its ends on one rank. */
@@ -1350,8 +1374,8 @@ final class ClassScene {
   }
 
   private org.hl7.fhir.uml.draw.Group link(Relation r, String i, EdgeRoute route, NoteBox note) {
-    String e1 = ent(numbers.get(numberKey(r.left())));
-    String e2 = ent(numbers.get(numberKey(r.right())));
+    String e1 = ent(endNumber(r.left()));
+    String e2 = ent(endNumber(r.right()));
     Markers mk = (inverted(r) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
         .id("lnk" + numbers.get("r:" + i));
     String type = objects && r.generated() ? "dependency" : LinkDrawing.linkType(r.leftEnd(), r.rightEnd());
@@ -1411,6 +1435,23 @@ final class ClassScene {
     els.addAll(inverted(r) ? tail : head);
     els.addAll(inverted(r) ? head : tail);
     return new org.hl7.fhir.uml.draw.Group(mk, null, els);
+  }
+
+  /** The creation numbers of link ends by id, each looked up once (see {@link #endNumber}). */
+  private final Map<String, Integer> endNumbers = new HashMap<>();
+
+  /**
+   * The creation number of the entity, note or group {@code id} at a link end, or null. Kept per id: the key of
+   * {@link #numbers} is built from the id, and the ids of a package of a long name are long, so building it for every
+   * link copied them each time (decision 1406). Read only after {@link #number()}.
+   */
+  private Integer endNumber(String id) {
+    if (endNumbers.containsKey(id)) {
+      return endNumbers.get(id);
+    }
+    Integer n = numbers.get(numberKey(id));
+    endNumbers.put(id, n);
+    return n;
   }
 
   private String numberKey(String id) {

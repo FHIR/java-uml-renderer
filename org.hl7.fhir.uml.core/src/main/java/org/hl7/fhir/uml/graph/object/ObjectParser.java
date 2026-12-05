@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.graph.DottedTails;
+import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.GraphFail;
 import org.hl7.fhir.uml.graph.GraphNote;
 import org.hl7.fhir.uml.graph.LineCursor;
@@ -221,10 +222,14 @@ public final class ObjectParser {
     private final Map<String, NB> nodes = new LinkedHashMap<>();
     /** The first node id, in declaration order, under each of its dotted tails (decisions 1394, 1400). */
     private final DottedTails nodeTails = DottedTails.firstOnly();
+    /** The node ids by group and name, so a lookup does not copy the group's id (decision 1406). */
+    private final QualifiedIds nodeIds = new QualifiedIds();
     /** Changed only through {@link #putGroup}; groups are never removed. */
     private final Map<String, Group> groups = new LinkedHashMap<>();
     /** The group ids under each dotted tail: a tail names a group when only one id has it (decisions 1394, 1400). */
     private final DottedTails groupTails = DottedTails.firstOnly();
+    /** The group ids by parent and name (decision 1406). */
+    private final QualifiedIds groupIds = new QualifiedIds();
     private final List<ObjectRelation> relations = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<HideShow> visibility = new ArrayList<>();
@@ -437,6 +442,26 @@ public final class ObjectParser {
       return q;
     }
 
+    /** The node whose id is {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private NB nodeAt(String g, String name) {
+      String id = nodeIds.find(g, name);
+      return id == null ? null : nodes.get(id);
+    }
+
+    /** The id of the group {@code prefix(g) + name}, or null; the id is not built (decision 1406). */
+    private String groupAt(String g, String name) {
+      return groupIds.find(g, name);
+    }
+
+    /** {@code prefix(g) + name}: the id of the group or node that has it, so nothing is copied, else a new string. */
+    private String qualified(String g, String name) {
+      String id = groupIds.find(g, name);
+      if (id == null) {
+        id = nodeIds.find(g, name);
+      }
+      return id != null ? id : prefix(g) + name;
+    }
+
     /**
      * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
      * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
@@ -455,6 +480,7 @@ public final class ObjectParser {
       if (nodes.put(e.id, e) == null) {
         countName(e.id);
         nodeTails.add(e.id);
+        nodeIds.add(e.id, e.group);
       }
     }
 
@@ -463,6 +489,7 @@ public final class ObjectParser {
       if (groups.put(g.id(), g) == null) {
         countName(g.id());
         groupTails.add(g.id());
+        groupIds.add(g.id(), g.parent());
       }
     }
 
@@ -470,7 +497,7 @@ public final class ObjectParser {
     private NB find(String name) {
       String g = currentGroup();
       while (true) {
-        NB e = nodes.get(prefix(g) + name);
+        NB e = nodeAt(g, name);
         if (e != null) {
           return e;
         }
@@ -517,8 +544,9 @@ public final class ObjectParser {
     private String findGroup(String name) {
       String g = currentGroup();
       while (true) {
-        if (groups.containsKey(prefix(g) + name)) {
-          return prefix(g) + name;
+        String gid = groupAt(g, name);
+        if (gid != null) {
+          return gid;
         }
         if (g.isEmpty()) {
           break;
@@ -553,7 +581,7 @@ public final class ObjectParser {
         }
       }
       NB e = new NB();
-      e.id = prefix(g) + name;
+      e.id = qualified(g, name);
       e.display = display.equals(local) ? name : display;
       e.group = g;
       e.source = current;
@@ -574,18 +602,15 @@ public final class ObjectParser {
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
-        String gg = g;
-        for (int k = 0; k < parts.length - 1; k++) {
-          gg = prefix(gg) + parts[k];
-        }
-        return nodes.get(prefix(gg) + parts[parts.length - 1]);
+        return nodeAt(g, QualifiedIds.joined(g, parts));
       }
-      return nodes.get(prefix(g) + local);
+      return nodeAt(g, local);
     }
 
     private String ensureGroup(String parent, String name) {
-      String id = prefix(parent) + name;
-      if (!groups.containsKey(id)) {
+      String id = groupAt(parent, name);
+      if (id == null) {
+        id = qualified(parent, name);
         putGroup(new Group(id, name, GroupKind.PACKAGE, parent, List.of(), "", null, true, true, current));
       }
       return id;
@@ -957,7 +982,7 @@ public final class ObjectParser {
       if (d.alias != null && d.aliasQuoted && !d.nameQuoted) {
         local = d.name;
       }
-      String id = prefix(parent) + local;
+      String id = qualified(parent, local);
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
         String[] parts = local.split(Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
@@ -969,7 +994,7 @@ public final class ObjectParser {
         }
         parent = g;
         local = parts[parts.length - 1];
-        id = prefix(parent) + local;
+        id = qualified(parent, local);
       }
       GroupKind kind = switch (word) {
         case "namespace" -> GroupKind.NAMESPACE;
@@ -1146,7 +1171,8 @@ public final class ObjectParser {
       if (e != null) {
         return e.id;
       }
-      Group g = groups.get(prefix(currentGroup()) + ref);
+      String gid = groupAt(currentGroup(), ref);
+      Group g = gid == null ? null : groups.get(gid);
       if (g == null) {
         g = groups.get(ref);
       }
