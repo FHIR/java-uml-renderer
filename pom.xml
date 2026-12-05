@@ -13,17 +13,39 @@
   <description>Clean-room Java renderer for the PlantUML diagrams used in FHIR implementation guides.</description>
 
   <!--
-    The project's own code is MIT. The core jar also bundles third-party data under their own licences, each listed
-    with its verbatim licence text in META-INF/THIRD-PARTY-NOTICES.md (THIRD-PARTY-NOTICES.md at the repository root),
-    including the built-in font metrics: org/hl7/fhir/uml/text/fontmetrics/set-1/ (Bitstream Vera and Arev font
-    licences) and org/hl7/fhir/uml/text/fontmetrics/set-2/ (SIL Open Font License 1.1). They are not listed as
-    further <license> entries because several entries read as a choice of licence for the whole artifact
-    (decision 1402).
+    The project's own code is MIT. The core jar also bundles third-party data under its own licences, so every licence
+    that applies to some part of the shipped artifacts is listed below (decision 1418, after owner answer 11 of decision
+    1414; this replaces the single-entry choice of decision 1402). The entries are cumulative, each covering the parts
+    its comment names, not a choice among licences. Each bundled work, its upstream pin and its verbatim licence text are
+    in META-INF/THIRD-PARTY-NOTICES.md (THIRD-PARTY-NOTICES.md at the repository root). The modules inherit this list.
   -->
   <licenses>
+    <!-- the project's own code and data; also Archimate-PlantUML (library files and sprites), Open Iconic (icons) and
+         the community Material Design Icons (Templarian/MaterialDesign-SVG v2.1.19) -->
     <license>
-      <name>MIT License</name>
+      <name>MIT</name>
       <url>https://opensource.org/licenses/MIT</url>
+      <comments>The project's own code and data; bundled Archimate-PlantUML, Open Iconic and community Material Design Icons data</comments>
+    </license>
+    <!-- Material Design Icons (google/material-design-icons): the drawings with source google in
+         org/hl7/fhir/uml/text/material/icons.tsv -->
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+      <comments>Bundled Google Material Design Icons drawings (org/hl7/fhir/uml/text/material/icons.tsv, source google)</comments>
+    </license>
+    <!-- DejaVu Fonts 2.37 derived font metrics: org/hl7/fhir/uml/text/fontmetrics/set-1/ (Bitstream Vera and Arev font
+         licences; DejaVu changes in the public domain), linked to the upstream LICENSE that holds all three -->
+    <license>
+      <name>Bitstream-Vera</name>
+      <url>https://github.com/dejavu-fonts/dejavu-fonts/blob/version_2_37/LICENSE</url>
+      <comments>Bundled DejaVu Fonts 2.37 derived metrics (org/hl7/fhir/uml/text/fontmetrics/set-1/), under the Bitstream Vera and Arev font licences; DejaVu changes are in the public domain</comments>
+    </license>
+    <!-- Liberation Fonts 2.1.5 derived font metrics: org/hl7/fhir/uml/text/fontmetrics/set-2/ -->
+    <license>
+      <name>OFL-1.1</name>
+      <url>https://opensource.org/licenses/OFL-1.1</url>
+      <comments>Bundled Liberation Fonts 2.1.5 derived metrics (org/hl7/fhir/uml/text/fontmetrics/set-2/)</comments>
     </license>
   </licenses>
 
