@@ -318,6 +318,8 @@ public final class ActivityParser {
     private int elements;
     boolean legacy;
     private boolean plain;
+    /** Set when the frames still open at the end of the source are closed. */
+    private boolean atEnd;
     private final List<LegacyActivity.Link> links = new ArrayList<>();
 
     Run(List<SourceLine> lines, Map<String, String> pragmas, Limits limits) {
@@ -349,6 +351,7 @@ public final class ActivityParser {
         }
         statement(t, sl);
       }
+      atEnd = true;
       while (stack.size() > 1) {
         close();
       }
@@ -978,7 +981,7 @@ public final class ActivityParser {
       if (f instanceof IfFrame x) {
         List<Node.Branch> bs = new ArrayList<>(x.done);
         bs.add(branch(x.hasElse ? null : x.condition, x.label, x.items));
-        return new Node.If(bs, x.hasElse, x.source);
+        return new Node.If(bs, x.hasElse, x.source, atEnd);
       }
       if (f instanceof WhileFrame x) {
         return new Node.While(x.condition, x.label, null, x.items, x.backward, x.source);

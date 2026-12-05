@@ -155,6 +155,8 @@ final class ActivityPlacement {
   private final List<Runnable> edges = new ArrayList<>();
   private Axis xs;
   private Axis ys;
+  /** The lowest point an edge-only join reaches on the page, for the canvas. */
+  private double edgeBottom = -Double.MAX_VALUE;
   private double tx;
   private double ty;
 
@@ -302,6 +304,8 @@ final class ActivityPlacement {
         minX = Math.min(minX, p.x);
       }
     }
+    // a join drawn by an edge alone (a missing endif) reaches 1 below its line (23.4: missing-endif 192)
+    bottom = Math.max(bottom, edgeBottom);
     return new ActivityLayout.Result(drawn, right, bottom, minX);
   }
 
@@ -667,6 +671,39 @@ final class ActivityPlacement {
     }
   }
 
+  /**
+   * A {@code label}: an open element of size 0 that takes part in the sequence like any other (35 before the next
+   * element), drawn as nothing and solid in neither projection, so its rows compress unless something beside them
+   * holds them open (23.4: label-first-in-branch keeps 35 beside the other branch; ACT-14-label-goto/e, two labels
+   * between start and stop, keeps 20); the edges run through it.
+   */
+  private final class Mark extends Blk {
+    @Override
+    void measure() {
+      h = 0;
+      el = 0;
+      er = 0;
+      entry = 0;
+      exit = 0;
+      open = true;
+    }
+
+    @Override
+    void placeAt(double ax, double top) {
+      // nothing is drawn and nothing is solid
+    }
+
+    @Override
+    double trueL() {
+      return 0;
+    }
+
+    @Override
+    double trueR() {
+      return 0;
+    }
+  }
+
   /** Children stacked on one axis, 35 apart after an open child and 10 after a closed one (20.3). */
   private final class Seq extends Blk {
     final List<Blk> kids = new ArrayList<>();
@@ -749,25 +786,39 @@ final class ActivityPlacement {
         er = Math.max(er, k.er);
       }
       h = y;
-      // the edge to what follows leaves where the last child lets it (a beside decision: its down branch's end)
-      exit = kids.isEmpty() ? 0 : tops[kids.size() - 1] + kids.get(kids.size() - 1).exit;
-      entry = kids.isEmpty() ? 0 : kids.get(0).entry;
+      // the edge to what follows leaves where the last child lets it (a beside decision: its down branch's end); edges
+      // run through a label, so the entry is the first other child's and the exit the last other child's (23.4)
+      int fi = 0;
+      while (fi < kids.size() - 1 && kids.get(fi) instanceof Mark) {
+        fi++;
+      }
+      int li = kids.size() - 1;
+      while (li > 0 && kids.get(li) instanceof Mark) {
+        li--;
+      }
+      exit = kids.isEmpty() ? 0 : tops[li] + kids.get(li).exit;
+      entry = kids.isEmpty() ? 0 : tops[fi] + kids.get(fi).entry;
       trail = kids.isEmpty() ? 0 : kids.get(kids.size() - 1).trail;
       open = kids.isEmpty() || kids.get(kids.size() - 1).open;
     }
 
     @Override
     void placeAt(double ax, double top) {
+      int last = -1;
       for (int i = 0; i < kids.size(); i++) {
         Blk k = kids.get(i);
         k.place(ax, top + tops[i]);
-        if (i > 0 && kids.get(i - 1).open && !k.nothing()) {
-          Blk p = kids.get(i - 1);
-          double y1 = top + tops[i - 1] + p.exit;
+        if (k instanceof Mark) {
+          continue;
+        }
+        if (last >= 0 && kids.get(last).open && !k.nothing()) {
+          Blk p = kids.get(last);
+          double y1 = top + tops[last] + p.exit;
           double y2 = top + tops[i] + k.entry;
           Node.EdgeStyle es = ins.get(i);
           edges.add(() -> lay.edgeDown(mx(ax), my(y1), my(y2), es));
         }
+        last = i;
       }
     }
   }
@@ -793,7 +844,10 @@ final class ActivityPlacement {
         continue;
       }
       Blk b;
-      if (n instanceof Node.Action || n instanceof Node.Start || n instanceof Node.Stop || n instanceof Node.Detach) {
+      if (n instanceof Node.Label) {
+        b = new Mark();
+      } else if (n instanceof Node.Action || n instanceof Node.Start || n instanceof Node.Stop
+          || n instanceof Node.Detach) {
         b = new Leaf(n);
       } else if (n instanceof Node.If x) {
         b = ifBlock(x);
@@ -864,7 +918,9 @@ final class ActivityPlacement {
     if (t.onlyClosers()) {
       return new Beside(hx, e, l1, t, l0);
     }
-    return new Two(hx, t, e, l0, l1);
+    Two two = new Two(hx, t, e, l0, l1);
+    two.unclosed = n.unclosed();
+    return two;
   }
 
   // ------------------------------------------------------------------------------------------------- if / else
@@ -878,6 +934,8 @@ final class ActivityPlacement {
     final String l1;
     double d;
     double diamondTop = -1;
+    /** Still open at {@code @enduml}: with one branch closed, the open one ends 48 below its end (23.4). */
+    boolean unclosed;
 
     Two(ActivityLayout.Hex hx, Seq t, Seq e, String l0, String l1) {
       this.hx = hx;
@@ -938,6 +996,16 @@ final class ActivityPlacement {
         double dc = top + diamondTop + 12;
         edges.add(() -> lay.edgeElbowJoin(mx(c1), my(bt), my(dc), mx(ax - 12)));
         edges.add(() -> lay.edgeElbowJoin(mx(c2), my(be), my(dc), mx(ax + 12)));
+      } else if (open && unclosed) {
+        // a missing endif: the open branch runs on 48 below its end and turns to the axis; nothing follows (23.4)
+        double c = t.open ? c1 : c2;
+        double from = t.open ? bt : be;
+        edges.add(() -> {
+          double jy = my(from) + 48;
+          lay.edgeLine(mx(c), my(from), mx(c), jy, Node.EdgeStyle.PLAIN);
+          lay.edgeLine(mx(c), jy, mx(ax), jy, Node.EdgeStyle.PLAIN);
+          edgeBottom = Math.max(edgeBottom, jy + 1);
+        });
       } else if (open) {
         double c = t.open ? c1 : c2;
         double from = t.open ? bt : be;

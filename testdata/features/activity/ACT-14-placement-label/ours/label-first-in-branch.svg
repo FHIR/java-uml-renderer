@@ -16,18 +16,18 @@
 <text x="60.129" y="221.734" fill="#000" font-size="12">Z</text>
 <ellipse cx="63.756" cy="265.266" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="63.756" cy="265.266" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="63.756" y1="35" x2="63.756" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="59.756,45,63.756,55,67.756,45,63.756,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="29.756" y1="123.133" x2="29.756" y2="158.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="25.756,148.133,29.756,158.133,33.756,148.133,29.756,152.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="39.756" y1="67" x2="29.756" y2="67" style="stroke:#181818;stroke-width:1;"/>
 <line x1="29.756" y1="67" x2="29.756" y2="89" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="25.756,79,29.756,89,33.756,79,29.756,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="87.756" y1="67" x2="97.756" y2="67" style="stroke:#181818;stroke-width:1;"/>
-<line x1="97.756" y1="67" x2="97.756" y2="89" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="93.756,79,97.756,89,101.756,79,97.756,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="97.756" y1="67" x2="97.756" y2="124" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="93.756,114,97.756,124,101.756,114,97.756,118" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="97.756" y1="158.133" x2="97.756" y2="185.133" style="stroke:#181818;stroke-width:1;"/>
 <line x1="97.756" y1="185.133" x2="63.756" y2="185.133" style="stroke:#181818;stroke-width:1;"/>
+<line x1="63.756" y1="35" x2="63.756" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="59.756,45,63.756,55,67.756,45,63.756,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="63.756" y1="185.133" x2="63.756" y2="200.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="59.756,190.133,63.756,200.133,67.756,190.133,63.756,194.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="63.756" y1="234.266" x2="63.756" y2="254.266" style="stroke:#181818;stroke-width:1;"/>

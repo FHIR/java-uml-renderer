@@ -97,9 +97,12 @@ public sealed interface Node {
 
   /**
    * {@code if}/{@code elseif}/{@code else}: the first branch has the {@code if} condition; {@code hasElse} says whether
-   * the last branch is an {@code else}.
+   * the last branch is an {@code else}. {@code unclosed}: still open at {@code @enduml} (no {@code endif}; spec 23.4).
    */
-  record If(List<Branch> branches, boolean hasElse, SourceLine source) implements Node {
+  record If(List<Branch> branches, boolean hasElse, SourceLine source, boolean unclosed) implements Node {
+    If(List<Branch> branches, boolean hasElse, SourceLine source) {
+      this(branches, hasElse, source, false);
+    }
   }
 
   /** {@code while (cond) is (label)} ... {@code endwhile (exit)}. */
