@@ -27,7 +27,8 @@ Direct family entry points that construct a JDK measurer keep their current defa
 uses read-only classpath resources and implements `TextMeasurer`. If a required resource is absent, invalid or
 incompatible, report an internal render error through the existing boundary. Initialise the default JDK measurer
 only on the JDK path, including when building a renderer before issuing its first built-in request. Source
-directives and CLI flags do not select this mode.
+directives do not select this mode. The CLI's `--built-in-font-metrics` sets the request option for every file it
+renders (decision 1423).
 
 The selected tables affect advance, baseline and layout. Use the existing SVG family, size, weight, italic, links,
 decoration, text escaping and run segmentation. In particular, the measurement alias does not become a new SVG

@@ -102,7 +102,9 @@ PlantUML and this renderer draw a warning *banner inside the image* instead of a
 
 `Limits` bounds the work done for untrusted input. Exceeding a limit is an error and no image. Set limits on the
 builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.limits(...)`); change one value with the
-`with...` methods, for example `Limits.defaults().withLayoutBudget(Duration.ofSeconds(10))`.
+`with...` methods, for example `Limits.defaults().withLayoutBudget(Duration.ofSeconds(10))`. The CLI has one option per
+limit, named after it (`--max-id-chars <n>`, `--layout-budget <duration>`, ...; see the
+[command line](README.md#quick-start-command-line)).
 
 | Limit | Default | Message when exceeded |
 |-|-|-|
@@ -111,7 +113,7 @@ builder (`UmlRenderer.builder().limits(...)`) or per request (`RenderRequest.lim
 | `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
 | `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
-| `maxElements`: participants, classes, messages and the like | 20,000 | `Too many elements (limit N)` |
+| `maxElements`: participants, classes, messages and the like | 20,000 | `The diagram has more than N elements`, `Too many elements in the diagram (limit N)` or `Too many elements (limit N)`, depending on the diagram type the block is read as (with the limit at 1, `A -> B` gives the first) |
 | `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)` |
 | `maxMacroDepth`: nested procedure and function calls | 64 | `Macros are nested more than N deep (<name>)` |
 | `maxMacroSteps`: preprocessor work for the whole source | 1,000,000 | `The macros ran for more than N steps` |
