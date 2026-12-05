@@ -464,12 +464,90 @@ class T3RatchetTolerance(unittest.TestCase):
         self.assertEqual([], m.check_t3_coverage(new_cases, {"x": ["diagram.svg"]}, 0.90))
         self.assertEqual(0, m.totals(new_cases)["t3"])
         self.assertEqual(0, m.family_groups(new_cases, {}, "t3")["GRAPH"][0])
+        self.assertEqual(["RETAINED-NEAR-MISS x: T3 0.9 -> 0.899"],
+                         list(m.retained_near_misses(old_cases, new_cases, 0.90)))
 
         for changed in (dict(new, t3Score=0.8989), dict(new, t3Status="raster-error"), dict(new, t0=False)):
             with self.subTest(changed=changed):
                 self.assertIn("x dropped T3", m.case_ratchet(old_cases, {"x": changed}))
                 self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(old_cases, {"x": changed})))
                 self.assertTrue(any(p.startswith("T3 family") for p in m.family_ratchet(old_cases, {"x": changed})))
+
+    def test_distance_from_stored_pass_is_checked_at_case_and_image_level(self):
+        record = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.99)
+        base = {"x": record}
+        for score in (0.8995, 0.91, 0.9889):
+            with self.subTest(score=score):
+                new = {"x": dict(record, t3=score >= 0.9, t3Score=score)}
+                self.assertEqual(["x dropped T3"], m.case_ratchet(base, new))
+                self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(base, new)))
+        boundary = {"x": dict(record, t3Score=0.989)}
+        self.assertEqual([], m.case_ratchet(base, boundary))
+        self.assertEqual([], m.family_ratchet(base, boundary))
+
+    def test_retained_image_near_miss_is_reported_inside_an_already_failing_file(self):
+        base = mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)])
+        base.update(t3=False, t3Score=0.2)
+        before_pass, before_fail = base["perImage"]
+        before_pass.update(t3Status="scored", t3Score=0.9)
+        before_fail.update(t3=False, t3Status="scored", t3Score=0.2)
+        new = dict(base, perImage=[dict(before_pass, t3=False, t3Score=0.8999), before_fail])
+        self.assertEqual([], m.family_ratchet({"x": base}, {"x": new}))
+        self.assertEqual(["RETAINED-NEAR-MISS x#0.svg: T3 0.9 -> 0.8999"],
+                         list(m.retained_near_misses({"x": base}, {"x": new}, 0.9)))
+
+    def test_approval_requires_force_to_erase_either_a_regression_or_retained_near_miss(self):
+        host = dict.fromkeys(m.T3_HOST_FIELDS, "same-host")
+        high = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.91)
+        old = {"oracle": {"t3Host": host}, "cases": {f"x/{n}": high for n in range(100)}, "totals": {},
+               "tolerances": {"t3Pass": 0.9}}
+        old["cases"]["x/near"] = dict(high, t3Score=0.9)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "baseline.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(old, fh)
+
+            def run(score, *args, rejection=None):
+                cases = {key: dict(value, t3=False, t3Score=score) for key, value in old["cases"].items()}
+                with mock.patch.object(m, "BASELINE", path), \
+                        mock.patch.object(m, "load_union", return_value=(cases, host, [])), \
+                        mock.patch.object(m, "oracle_ok_files", return_value={key: ["diagram.svg"] for key in cases}), \
+                        mock.patch.object(m, "entry_lines", return_value=[]), \
+                        mock.patch.object(sys, "argv", ["merge_scorecards.py", "--approve", *args]), \
+                        contextlib.redirect_stdout(io.StringIO()) as out:
+                    if rejection:
+                        with self.assertRaises(SystemExit) as exc:
+                            m.main()
+                        self.assertIn(rejection, exc.exception.code)
+                    else:
+                        m.main()
+                return out.getvalue()
+
+            out = run(0.8999, rejection="ratchet fails")
+            self.assertEqual(100, out.count("dropped T3"))
+            self.assertIn("RETAINED-NEAR-MISS x/near: T3 0.9 -> 0.8999", out)
+            self.assertIn("FAIL x/0 dropped T3", run(0.2, rejection="ratchet fails"))
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(old, json.load(fh))
+
+            def approve_and_read(score, *args):
+                self.assertIn("baseline written", run(score, *args))
+                with open(path, encoding="utf-8") as fh:
+                    stored = json.load(fh)["cases"]["x/0"]
+                self.assertEqual((False, score), (stored["t3"], stored["t3Score"]))
+
+            approve_and_read(0.8999, "--force")
+            approve_and_read(0.2)
+
+            # Isolate the retained near-miss, which has no underlying ratchet failure.
+            old["cases"] = {"x/0": dict(high, t3Score=0.9)}
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(old, fh)
+            self.assertIn("RETAINED-NEAR-MISS x/0: T3 0.9 -> 0.8999",
+                          run(0.8999, rejection="approval requires --force"))
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(old, json.load(fh))
+            approve_and_read(0.8999, "--force")
 
     def test_reordered_images_receive_tolerance_only_for_matched_passes(self):
         base = mixed([("GRAPH", "CLASS", True), ("RULE", "SEQUENCE", True)])

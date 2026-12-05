@@ -228,10 +228,11 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
 - T3: a human has reviewed a stratified sample (at least 15 per diagram type and every exception) in the gallery. The corpus
   suites record Batik similarity or an explicit raster failure for each image. An image passes the tracked metric when
   each of its ink, canvas and colour similarities reaches 0.90.
-  The T3 ratchet protects measured passes per file, image and family row. A comparable-host run
-  retains an existing pass for ratchet purposes if the affected images still score at least 0.899.
+  The T3 ratchet protects measured passes per file, image and family row. On comparable hosts,
+  the new score must reach the greater of 0.899 and the stored baseline score minus 0.001.
+  A retained score below 0.90 remains a raw failure. Recording it with `--approve` requires `--force`.
   The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md)
-  and [decision 1398](decisions/1398-t3-metric-review-fixes.md).
+  and [decision 1399](decisions/1399-t3-ratchet-and-background-fixes.md).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -405,6 +406,13 @@ at most 1× with the longest side capped at 1000 px. It compares the measured wi
 padding and aligns the raster origins for ink and colour matching. The scorecard records the minimum
 of the component scores, sided raster errors and the raster host. Per-image diagnostics record the
 components and both raster sizes ([decision 1393](decisions/1393-t3-canvas-and-colour.md)).
+When the resolved backgrounds disagree and the same RGB colour has a strict majority on both
+raster borders, both masks and the colour comparison use that shared background.
+The scorecard stores scores rounded down to four decimal places. The merge check prints
+`RETAINED-NEAR-MISS` with the old and new scores when a raw failure still retains a baseline pass
+under the ratchet in §5. Ordinary approval refuses to overwrite that pass. `--approve --force`
+records the raw failure and removes its protection in subsequent runs.
+[Decision 1399](decisions/1399-t3-ratchet-and-background-fixes.md).
 
 ### 7.4 Commands
 

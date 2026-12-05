@@ -34,6 +34,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import org.apache.batik.Version;
 import org.apache.batik.anim.dom.SAXSVGDocumentFactory;
 import org.apache.batik.bridge.UserAgent;
@@ -244,7 +246,15 @@ public final class Raster {
     int[] pixelsB = opaquePixels(ours, w, h);
     int bgA = background(official);
     int bgB = background(ours);
-    // Background heuristics can classify the same visible pixels differently.
+    // A tiled canvas fill can evade SVG background detection. Require agreement from both borders
+    // before replacing the declared colours, so a real canvas recolouring still affects the score.
+    if (bgA != bgB) {
+      int border = majorityBorder(pixelsA, w, official.getWidth(), official.getHeight());
+      if (border != 0 && border == majorityBorder(pixelsB, w, ours.getWidth(), ours.getHeight())) {
+        bgA = border;
+        bgB = border;
+      }
+    }
     if (official.getWidth() == ours.getWidth() && official.getHeight() == ours.getHeight()
         && Arrays.equals(pixelsA, pixelsB)) {
       boolean[] ink = inkMask(pixelsA, bgA == bgB ? bgA : Color.WHITE.getRGB());
@@ -291,6 +301,21 @@ public final class Raster {
 
   private static int background(BufferedImage img) {
     return img instanceof Canvas canvas ? canvas.background : Color.WHITE.getRGB();
+  }
+
+  private static int majorityBorder(int[] pixels, int stride, int width, int height) {
+    Map<Integer, Integer> counts = new HashMap<>();
+    int borderSize = width == 1 || height == 1 ? width * height : 2 * (width + height - 2);
+    for (int y = 0; y < height; y++) {
+      int step = y == 0 || y == height - 1 ? 1 : Math.max(1, width - 1);
+      for (int x = 0; x < width; x += step) {
+        int pixel = pixels[y * stride + x];
+        if (counts.merge(pixel, 1, Integer::sum) > borderSize / 2) {
+          return pixel;
+        }
+      }
+    }
+    return 0;
   }
 
   private static int[] opaquePixels(BufferedImage img, int w, int h) {

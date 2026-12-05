@@ -230,6 +230,34 @@ class RasterTest {
   }
 
   @Test
+  void oneDifferingPixelHasTheSameScoreWithSingleOrSplitCanvasPaint() throws Exception {
+    for (String colour : List.of("#c0c0c0", "#202020")) {
+      String fill = "<rect width='100' height='100' fill='%s'/>".formatted(colour);
+      String ink = INK.formatted("white");
+      String stray = "<rect width='1' height='1' fill='red'/>";
+      var single = (Raster.Canvas) render(100, "", fill + ink);
+      double expected = Raster.similarity(single, render(100, "", fill + ink + stray)).similarity();
+      assertEquals(800.0 / 801, expected, 1e-12);
+      for (String split : List.of("""
+          <rect width='50' height='100' fill='%1$s'/>
+          <rect x='50' width='50' height='100' fill='%1$s'/>
+          """, """
+          <rect width='100' height='50' fill='%1$s'/>
+          <rect y='50' width='100' height='50' fill='%1$s'/>
+          """)) {
+        var tiled = (Raster.Canvas) render(100, "", split.formatted(colour) + ink + stray);
+        assertEquals(0xffffffff, tiled.background);
+        Raster.Score score = Raster.similarity(single, tiled);
+        assertEquals(expected, score.similarity());
+        assertEquals(expected, Raster.similarity(tiled, single).similarity());
+        assertFalse(score.officialInk()[0]);
+        assertTrue(score.oursInk()[0]);
+        assertFalse(score.oursInk()[1]);
+      }
+    }
+  }
+
+  @Test
   void exactInkBoundaryPassesWithDifferentPrecisionAndRecall() throws Exception {
     String shared = "<rect x='10' y='10' width='8' height='8'/>";
     BufferedImage official = render(100, "", shared

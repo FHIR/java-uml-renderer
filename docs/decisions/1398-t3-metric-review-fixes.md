@@ -9,7 +9,7 @@ stored official SVGs.
 | An exact ink score of 0.90 could round below the threshold. | Evaluate the harmonic mean from integer counts with one final division. Canvas and colour already use single ratios. Tests cover all three exact boundaries. |
 | The documented pass count and historical means were stale. | Update the features index, SVG spec and build count. Amend decision 1393 to show the committed graph mean of 0.62521 and YAML mean of 0.96624, and specify that its repeatability probe ran sequentially in one process. |
 | Run-to-run drift could flip a baseline pass. | On comparable hosts, the Java case ratchet and Python case, image and family ratchets allow a measured baseline pass down to 0.899. |
-| Colour matches could disappear at the sample cutoff. | Keep the foreground sample cutoff at an RGB channel distance of 24. Match each sample against any actual pixel in the other raster within two pixels on each axis and at RGB channel distance at most 24. Test local fills, full-canvas paint, recolouring and the spatial limit. |
+| Colour matches could disappear at the sample cutoff. | Keep the foreground sample cutoff at a sum of absolute RGB channel differences of 24. Match each sample against any actual pixel in the other raster within two pixels on each axis and with a sum of absolute RGB channel differences at most 24. Test local fills, full-canvas paint, recolouring and the spatial limit. |
 | Transparent input to the similarity API was treated as black ink. | Composite alpha over white before classifying pixels. |
 
 The ink mask still uses a distance greater than 60 from the resolved background in both
