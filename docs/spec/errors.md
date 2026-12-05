@@ -342,6 +342,11 @@ The ids of a class or object diagram count against the expanded text limit (`Lim
 default; decision [1400](../decisions/1400-class-budget-review-fixes.md)): every id holds the ids of its packages, so a long
 package name with many elements in it would otherwise make the ids grow with the square of the text. The element whose id
 passes the limit is an error at its line, "The names in the diagram add up to more than 4194304 characters", and the block has
-no image. No corpus file comes near it. A size limit the class parser passes (this one, the element limit or the nesting
-limit) is reported at its line on the class fallback too: the activity parser's error for the same block does not replace it
-(decision [1406](../decisions/1406-class-budget-review-fixes-3.md)).
+no image. No corpus file comes near it. Their dot-separated parts are bounded too (decision
+[1411](../decisions/1411-class-index-bound-and-description-limit.md)): `a.b.C` has three parts, `a..b` three and `.` two, and
+the ids of one diagram may have `maxExpandedChars / 8` parts in all (524288 by default), because the parsers' indexes keep an
+entry for each part. The element whose id passes it is an error at its line, "The names in the diagram have more than 524288
+dot-separated parts", and the block has no image. The characters are checked first. A size limit the class parser passes
+(these two, the element limit or the nesting limit) is reported at its line on the class fallback too: the activity parser's
+error for the same block does not replace it (decision [1406](../decisions/1406-class-budget-review-fixes-3.md)), and
+neither does the description parser's error for a block that both reject (decision 1411).

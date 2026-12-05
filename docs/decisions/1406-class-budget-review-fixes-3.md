@@ -193,4 +193,5 @@ or when a `Gate` measurer is reached. The budget is 60 s, so real time never dec
    different value.
 3. **A class limit failure inside `descriptionBlock`.** When the description parser errs and the class parser fails on a
    size limit, the description error is still reported. Whether the limit should win there too (as on the activity fallback)
-   is open. No corpus file is near any limit.
+   is open. No corpus file is near any limit. **Decided** by decision
+   [1411](1411-class-index-bound-and-description-limit.md): the class parser's size-limit failure wins.

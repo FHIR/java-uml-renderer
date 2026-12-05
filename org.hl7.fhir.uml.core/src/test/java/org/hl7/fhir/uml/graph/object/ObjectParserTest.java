@@ -348,11 +348,22 @@ class ObjectParserTest {
     assertTrue(mb < 1_000, "allocated " + mb + " MB");
   }
 
-  /** Object ids count against the expanded text limit too: a long package name with many objects in it stops there. */
+  /**
+   * Object ids count against the expanded text limit too: a long package name with many objects in it stops there. A
+   * dotted name of the same length stops at the parts bound (decision 1411), at the fifth object.
+   */
   @Test
   void aLongPackageNameWithManyObjectsStopsAtTheNameLimit() {
+    List<String> dottedLines = new ArrayList<>();
+    dottedLines.add("package \"" + dotted(200_000) + "\" {");
+    for (int i = 0; i < 2_000; i++) {
+      dottedLines.add("object C" + i);
+    }
+    dottedLines.add("}");
+    assertEquals(List.of(org.hl7.fhir.uml.Issue.error("d.puml", 6,
+        "The names in the diagram have more than 524288 dot-separated parts")), parseAll(dottedLines).issues());
     List<String> ls = new ArrayList<>();
-    ls.add("package \"" + dotted(200_000) + "\" {");
+    ls.add("package \"" + "x".repeat(200_000) + "\" {");
     for (int i = 0; i < 2_000; i++) {
       ls.add("object C" + i);
     }

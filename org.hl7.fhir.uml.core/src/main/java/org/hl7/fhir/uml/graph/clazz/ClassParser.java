@@ -39,6 +39,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.graph.DottedTails;
+import org.hl7.fhir.uml.graph.NameBudget;
 import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
@@ -307,8 +308,8 @@ public final class ClassParser {
     private String separator = ".";
     private String lastEntity = "";
     private int elements;
-    /** The characters of every id added, counted against the expanded text limit (decision 1400). */
-    private long nameChars;
+    /** The characters and parts of every id added (decisions 1400, 1411). */
+    private final NameBudget names;
     private SourceLine newpageLine;
     private boolean hideBeforeDeclaration;
     /** The first statement was the link {@code scale - 3}; {@code statements} counts the statements read so far. */
@@ -322,14 +323,20 @@ public final class ClassParser {
       this.lines = lines == null ? List.of() : lines;
       this.pragmas = pragmas == null ? Map.of() : pragmas;
       this.limits = limits;
+      this.names = new NameBudget(limits);
+    }
+
+    /** Ends the parse when its deadline has passed. */
+    private void poll() {
+      if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
+        throw new TimedOut();
+      }
     }
 
     /** Returns the diagram, or null when the block is another kind. */
     ClassDiagram run() {
       while (i < lines.size()) {
-        if (deadline != NO_DEADLINE && LayoutClock.passed(deadline)) {
-          throw new TimedOut();
-        }
+        poll();
         SourceLine sl = lines.get(i++);
         current = sl;
         String t = sl.text().strip();
@@ -743,15 +750,13 @@ public final class ClassParser {
     }
 
     /**
-     * Counts the characters of a new id against {@link Limits#maxExpandedChars()} (decision 1400): an id holds the ids
-     * of its packages, so a long package name with many elements in it would otherwise make the ids, and their index,
-     * grow with the square of the text.
+     * Counts a new id's characters and parts against the {@link NameBudget} before it is indexed (decisions 1400,
+     * 1411): passing it is a size-limit failure at the element's line.
      */
     private void countName(String id) {
-      nameChars += id.length();
-      if (nameChars > limits.maxExpandedChars()) {
-        throw Fail.limit("The names in the diagram add up to more than " + limits.maxExpandedChars()
-            + " characters", current);
+      String over = names.add(id);
+      if (over != null) {
+        throw Fail.limit(over, current);
       }
     }
 
@@ -759,7 +764,7 @@ public final class ClassParser {
     private void putEntity(EB e) {
       if (entities.put(e.id, e) == null) {
         countName(e.id);
-        entityTails.add(e.id);
+        entityTails.add(e.id, this::poll);
         entityIds.add(e.id, e.group);
       }
     }
@@ -781,7 +786,7 @@ public final class ClassParser {
     private void putGroup(Group g) {
       if (groups.put(g.id(), g) == null) {
         countName(g.id());
-        groupTails.add(g.id());
+        groupTails.add(g.id(), this::poll);
         groupIds.add(g.id(), g.parent());
       }
     }
