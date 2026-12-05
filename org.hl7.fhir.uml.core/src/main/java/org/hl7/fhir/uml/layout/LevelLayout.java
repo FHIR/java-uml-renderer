@@ -120,6 +120,7 @@ final class LevelLayout {
     double clusterRankGap = 8;
     double dummySep = 12.3;
     boolean labelled;
+    boolean stateLayout;
     double labelGapExtra = 3.7;
     double flatLabelExtra = 4.2;
     double arcStep = 13;
@@ -776,7 +777,11 @@ final class LevelLayout {
         }
         p.dummyBudget[0] -= dummies;
         geom[e].kind = LAYERED;
-        int labelLayer = le.hasLabel() ? 2 * rU + 1 + 2 * ((edgeSpan - 1) / 2) : -1;
+        // A detached state composite counts as one rank. Its box already spans the expanded body.
+        int labelLayer = -1;
+        if (le.hasLabel()) {
+          labelLayer = 2 * rU + (p.stateLayout ? edgeSpan : 1 + 2 * ((edgeSpan - 1) / 2));
+        }
         int[] ch = new int[dummies + 2];
         ch[0] = vtx(chainV, vertexOfItem, upper, upperOff);
         int prev = ch[0];
@@ -796,7 +801,8 @@ final class LevelLayout {
             labelVertex[e] = v;
           }
           if (layer % 2 == 0) {
-            bandH[layer / 2] = Math.max(bandH[layer / 2], 1);
+            double slot = layer == labelLayer ? Math.round(le.labelH + p.labelGapExtra) : 1;
+            bandH[layer / 2] = Math.max(bandH[layer / 2], slot);
             bandHasAny[layer / 2] = true;
             bandHasPlain[layer / 2] = true;
             bandHasDummy[layer / 2] = true;

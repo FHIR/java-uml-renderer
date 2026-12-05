@@ -454,7 +454,7 @@ final class StateScene {
   }
 
   private LayoutOptions options() {
-    LayoutOptions opt = LayoutOptions.defaults().withLabelledRankGaps().withDirection(ltr ? Direction.LEFT_TO_RIGHT
+    LayoutOptions opt = LayoutOptions.defaults().forStateDiagram().withLabelledRankGaps().withDirection(ltr ? Direction.LEFT_TO_RIGHT
         : Direction.TOP_TO_BOTTOM).withUnlinkedRanked(true).withLongestPair(true);
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
     if (nodesep >= 1) {
