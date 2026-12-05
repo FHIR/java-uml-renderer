@@ -38,7 +38,10 @@ import java.util.List;
 final class Layers {
 
   final int layerCount;
-  java.util.BitSet compositeLinks;
+  boolean depthFirstOrder;
+  /** The first dummy carries its edge's final target for the initial depth-first walk. */
+  record Branch(int target, boolean reversed, boolean composite, boolean longEdge) {}
+  final java.util.Map<Integer, Branch> branches = new java.util.HashMap<>();
   private final IntList layerOf = new IntList();
   private final IntList itemOf = new IntList();
   private final IntList unitOf = new IntList();

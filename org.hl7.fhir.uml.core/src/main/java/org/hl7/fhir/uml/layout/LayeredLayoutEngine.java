@@ -573,7 +573,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             attachX(pe.eu(), pe.iu()), attachX(pe.ev(), pe.iv())));
       }
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
-      lv.depthFirstOrder = l == root && opts.stateTopLevel();
+      lv.depthFirstOrder = opts.stateLayout() ? l == root && opts.stateTopLevel() : opts.labelledRankGaps();
       lv.solo = new boolean[items.length];
       for (int k = 0; k < items.length; k++) {
         if (items[k] < nn) {
