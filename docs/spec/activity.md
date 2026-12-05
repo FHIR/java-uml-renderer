@@ -780,7 +780,7 @@ open       = down branch open
 At top level the gap compresses from 22 to 20 (the ring is then 20 from the tip). `ACT-03-placement-beside` covers labels from 1 to 10
 characters (`label-*`), condition widths (`ext-*`), two in a row (`two-in-a-row`) and a beside `if` as the last element of a branch (`in-branch`, `nested-last`).
 A branch that ends in `detach` **after** other elements is also drawn beside the decision, vertically centred on it (16a; corpus `davinci`). Its
-horizontal offset is not covered here (20.14).
+horizontal offset is not covered here (20.14). **Resolved, 23.3.**
 
 ### 20.6 Vertical compression and blocking (worked through in `ACT-03-placement-vertical`)
 
@@ -1190,11 +1190,11 @@ every action's centre (ACT-01/b 65). The repeat return line of 22.4 and the else
 | partitions | **resolved** for frames, titles and notes inside (22.6); a `split` inside a partition (corpus `cgm`) is not reproduced |
 | swimlanes | open: not modelled; the current implementation already passes the four `ch-vacd` files, keep its rules |
 | multi-line conditions and labels; 10, 14, 16 px | **resolved**, 22.1 |
-| a branch ending in `detach` after actions, drawn beside | open (`davinci`, 2 files) |
-| `label` | open; `goto` that ends a flow is section 13 |
+| a branch ending in `detach` after actions, drawn beside | open (`davinci`, 2 files). **Resolved, 23.3** |
+| `label` | open; `goto` that ends a flow is section 13. **Resolved, 23.4** |
 | switch in a branch with short labels; switch with one case | open (unchanged) |
 | canvas height after closed branches | **resolved**, 22.2 (nested beside decisions) |
-| elseif chain as a child; straight-down closed branch | unchanged (assumed values; no corpus file depends on them) |
+| elseif chain as a child; straight-down closed branch | unchanged (assumed values; no corpus file depends on them). Straight-down closed branch **corrected, 23.8** |
 | `#Color:` prefix row (+15) | **not a rule**: the three `fhir-sdhr` files are reproduced without it; the extra space is the nominal 35 held open by the other lane |
 | canvas of a single action | **resolved**, 22.7 |
 
@@ -1235,17 +1235,17 @@ those needs a construct this round could not pin.
 
 | construct | what is missing | files |
 |-|-|-|
-| swimlanes in the model | lane widths, header heights (two-line headers), lanes inside `split`; the existing implementation passes the `ch-vacd` files with its own rules | 5, 9 |
-| `skinparam Padding` | only the action box (22.9 row 5) observed; its effect on gaps is not | 4, 5 |
+| swimlanes in the model | lane widths, header heights (two-line headers), lanes inside `split`; the existing implementation passes the `ch-vacd` files with its own rules. **Resolved, 23.7** (header band, lanes in `split`) | 5, 9 |
+| `skinparam Padding` | only the action box (22.9 row 5) observed; its effect on gaps is not. **Resolved, 23.5** | 4, 5 |
 | `while` | not probed in this round | (`overview-visit` passes today) |
-| `label` / `goto` mid-flow | `label` seems to cost one nominal 35 row (one file) | 2, 3 |
-| a branch ending in `detach` after actions, drawn beside | horizontal offset | 2, 3 |
-| a note on `start` | the hexagons below are 10 right of the model; not isolated | 2, 3 |
-| notes beside an elseif chain; Creole lists and emoji in notes | the chain's columns are far too wide in the model | 12 |
-| `split` inside a partition with notes | heights 21 too large | 1 |
+| `label` / `goto` mid-flow | `label` seems to cost one nominal 35 row (one file). **Resolved for `label`, 23.4** | 2, 3 |
+| a branch ending in `detach` after actions, drawn beside | horizontal offset. **Resolved, 23.3** | 2, 3 |
+| a note on `start` | the hexagons below are 10 right of the model; not isolated. **Resolved, 23.2** (tall notes) | 2, 3 |
+| notes beside an elseif chain; Creole lists and emoji in notes | the chain's columns are far too wide in the model. **Resolved, 23.2** | 12 |
+| `split` inside a partition with notes | heights 21 too large. **Resolved, 23.1 and 23.9** (the 21 was the `scale`) | 1 |
 | a note taller than its action as the first or last element of a frame | 16a observes the frame; the prototype does not combine it with 22.5 / 22.6 (the three `CancerJourneyData` files pass today on the structured layout) | - |
 | three nested closed decisions whose innermost is a beside decision | the shorter fork lane's centring is 10.24 off; the bars and canvas are right (scratch probe `t3`, not stored) | - |
-| arrow labels on edges inside the model | section 12 gives the drawn length; the nominal value is not established | 4 |
+| arrow labels on edges inside the model | section 12 gives the drawn length; the nominal value is not established. **Resolved, 23.6** (free gaps) | 4 |
 | `end merge`, `end fork {and}`, a fork nested in a fork lane, `backward`, `break` | not fitted (ACT-07/c, g, h, n; ACT-05/d, k, m) | 4 (nested lanes) |
 
 ### 22.11 Verification
@@ -1266,3 +1266,262 @@ The scratch prototype of 20.12 was extended with 22.1 to 22.7 (still reading tex
 
 The prototype does not model swimlanes, while, goto, arrow labels or stereotype shapes. Its numbers on `ACT-06`, `ACT-08`, `ACT-10`, `ACT-13`, `ACT-14`, `ACT-16` mean nothing and are not
 listed.
+
+## 23. Placement model, round 3 (decision 1382)
+
+Spec session of 2026-12-04 on the pinned oracle (1.2026.10). This section pins the rules the seven activity corpus files still unexplained after section 22
+need (22.9 rows 1 to 5, 9 and 12), and checks two assumptions of decision 1377. It keeps the four steps of 20.1: nominal layout, x compression (10),
+y compression (20), translation and canvas. As in section 22, every rule gives the **nominal** values and says which items are **solid**. Where a statement
+of sections 9, 11, 12, 20 or 22 disagrees, this section wins.
+
+New probe cases (each image's `official/` output is stored; `ours/` holds today's rendering from the committed renderer, ac24d0f2):
+
+| case | images | rules |
+|-|-|-|
+| `ACT-09-placement-partition-frame` | 7 | 23.1 |
+| `ACT-12-placement-notes-tall` | 7 | 23.2 |
+| `ACT-11-placement-detach-beside` | 9 | 23.3 |
+| `ACT-14-placement-label` | 2 | 23.4 |
+| `ACT-15-placement-padding` | 5 | 23.5 |
+| `ACT-10-placement-edge-labels` | 6 | 23.6 |
+| `ACT-08-placement-lanes` | 5 | 23.7 |
+| `ACT-03-placement-closed-down` | 3 | 23.8 |
+
+In the formulas below, `tw` is the drawn width of a text (its `textLength`), `hh` the half width of a hexagon, `TL` / `TR` the true extents of a block (22.3),
+`EL` / `ER` its padded extents (20.2), `LH`, `asc` the metrics of 22.1 and `desc(f) = LH(f) - asc(f)` (0.21092 f for sans-serif).
+
+### 23.1 Partition frames (corrects 22.6)
+
+22.6 centres the frame on the axis and makes the title solid to `textW + 5`. Both are approximations that only hold when the content is symmetric. The exact rule:
+
+```
+frame     w = max(TL + TR + 20, tw + 20)                    (TL, TR: the content's true extents; tw: the title, 14 px)
+          centred on (TR - TL) / 2, the middle of the content's extent (not on the axis)
+title     x = frame left + 3; baseline as 22.6. It moves with the frame left under compression
+tab       drawn to frame left + tw + 10 (unchanged), even when that is beyond a compressed frame's right line;
+          the tab's right end counts for the canvas
+```
+
+**Solid set (replaces the 22.6 paragraph).**
+
+- The frame's left line is solid in x over `[left, left + 2]`, its right line over `[right - 2, right]`. Top, bottom and tab band stay solid in y as in 22.6.
+- **Title mode**, when `tw + 5 > TL + TR`: the title is solid in x over `[left, left + tw + 3]`.
+- **Content mode**, otherwise: only a 1 px piece `[left + tw + 3, left + tw + 4]` is solid. It keeps the frame's left part from compressing past the title.
+- The switch lies between `tw + 4.98` and `tw + 5.24` (`threshold-below`, `threshold-above`; the scratch g series narrowed it to that interval).
+
+Consequences:
+
+- Content-driven: an `if` inside compresses to **12** from the frame line (the 2 px band + 10), unless the 1 px title piece sits in that gap. An action's own nominal 10 stays 10.
+- Title-driven: the frame is drawn `tw + 15` wide. The 20 compresses by 5 against the right band, which is 22.6's "5 off-centre".
+
+Worked examples (`ACT-09-placement-partition-frame`):
+
+- `title-wide`: `tw` 299.414. The frame is 314.414 wide (`tw + 15`). The two branches are centred under the content middle, not under the title.
+- `tab-overhang`: `tw` 119.766 in content mode. The frame compresses to 127.870 but the tab still ends at `16 + 119.766 + 10 = 145.766`. Canvas `floor(145.766 + 20) = 166`.
+- `threshold-below` (`AAf`, title mode): frame 134.766 = `tw + 15`. `threshold-above` (`AAn`, content 3 px wider, content mode): frame 127.766, the left branch box 12 from the frame.
+- `content-mode` (`T`) against `title-mode` (a 202.576 title): the same content. In content mode the left box sits 20 from the frame; the 1 px title piece blocks the compression.
+
+### 23.2 Notes: trailing blanks, list items, indentation, tall notes (extends 22.5)
+
+```
+width     every line's width includes its trailing blanks (a blank is 3.797 fn / 12, or 0.3516 fn in the plain theme);
+          the note body is still max line width + 21
+list      a line "* text" is drawn with a bullet and its text indented by 12; "** text" by 16 (filled square bullet);
+          the indent counts for the width
+indent    any other line keeps its leading blanks as an x offset (n blanks x blank width), and they count for the width
+emoji     a one-character emoji run has the width of its glyph advance (reproduced in MII from the stored SVG)
+```
+
+`trailing-blanks`: "Short line" plus 8 blanks at 13 px gives a body of `60.176 + 8 x 4.113 + 21 = 114.082`. `list-items`: "first choice" starts at note left + 6 + 12,
+"nested choice" at + 6 + 16. `indented-lines`: the continuation line keeps its three leading blanks.
+
+**Tall notes (corrects the last sentence of 22.5).** The part of an attached note that rises above its element is solid in y **except its top 10 px**. The note
+is solid in y from `min(element top, note top + 10)` to its bottom. Let `e = (note h - element h) / 2` be how far it rises. After the 20 compression:
+
+```
+element top  = previous element bottom + max(20, e + 10)
+note top     = previous element bottom + 10          when e >= 10
+```
+
+`tall-right`, `tall-left` (three-line note on `B`) and `taller-*` (six lines) follow this exactly. A note on `start` is the same rule with the circle as the element. It is what
+moved the `davinci` hexagons (22.10).
+
+### 23.3 A branch of one action and `detach` drawn beside the decision (resolves 20.5's open offset)
+
+**When.** One branch is exactly one action followed by `detach` or `kill`, and the other branch is open (or missing). In that case the one-action branch is drawn beside
+the decision and the other goes straight down.
+
+- Two actions before `detach` (`two-actions-not-beside`) is a normal two-branch `if` (20.4). So is an action followed by `stop` (`stop-not-beside`).
+- If both branches end in `detach`, neither is beside (`ACT-11-detach-kill/f`).
+
+```
+down branch   as 20.5 straight down: top = H + 24 (no label) or 24.478 (label) + P;  its label at x = 4 + P, baseline H + asc(fl) + P
+side label    at the tip (x = hh + P), baseline as a tip label (22.1)
+box           left = hh + max(lw + 2P + w/2, w)      (lw: side label width; w: box width; P: 23.5)
+              vertically centred on the hexagon
+arrowhead     10 long ending at the box left (solid)
+join          none: no diamond, no else line (the branch ends at the box)
+h             = down bottom + (top - H) when the down branch is open, else down bottom
+EL            = max(hh, EL(down) + 10)
+ER            = (box left - hh) + w + max(hh + 12, ER(down) + 22)        (+1 to the first term when hh = 24, the minimum hexagon)
+TL, TR        = EL, ER
+```
+
+**Solid set.** The box is solid in x over its width. In y it is solid only from the hexagon top down, so its upper part, which sticks out above the hexagon, blocks nothing. The arrowhead is solid.
+Unblocked, the gap from the side label's end (or the tip) to the arrowhead compresses to 10.
+
+Worked examples (`ACT-11-placement-detach-beside`):
+
+- `else-short`: hexagon 73.817 (hh 36.909), label "nothing" 41.390, box 89.023. The arrowhead starts at the label end + 10 = 150.207; box left 160.207.
+- `blocked`: a wide action below holds the gap open. Box left = tip + `max(41.390 + 44.512, 89.023)` = tip + 89.023, so 562.557.
+- `fork-lane-down-wide`, `fork-lane-hexagon-wide`: inside a fork lane the `ER` decides the lane width. With a narrow down branch the lane ends at box right + 13 (hh 24) or + 12 (any wider hexagon). With a down action wider than the hexagon it ends at `box right - hh + ER(down) + 22`.
+  These two images pinned the 20.51 px axis offset of `workflow-basic`.
+
+### 23.4 `label`, and a missing `endif`
+
+```
+label        an element of width 0 and height 0, open; it takes part in the sequence like any element
+             (35 before the next element, compressing as usual)
+```
+
+As the first element of a branch it holds a nominal 35 row, so the branch content lands lower than the other branch's (`label-first-in-branch`, the lower `B`).
+`goto` is unchanged (section 13).
+
+**Missing `endif`.** An `if` still open at `@enduml` is closed there. The open branch's line runs down to that branch's bottom + 48 and turns to the axis. No diamond is drawn and nothing follows it.
+The canvas is one more than usual: `H = floor(join y + 20) + 1` (`missing-endif`: join 171.133, H 192). Both `davinci` files end this way.
+
+### 23.5 `skinparam Padding` and `DefaultTextAlignment center`
+
+`skinparam Padding P` (0 by default) adds space inside every text-carrying element and shifts some offsets. The full list, all observed at P = 2:
+
+```
+action        w = tw + 20 + 2P,  h = n LH + 20 + 2P,  text at x + 10 + P, baselines + P
+hexagon       w = max(tw + 24 + 2P, 48)      h = max(24, n LH(fc) + 2P)
+tip labels    at -(hh + P) / hh + P, baseline - P
+down branch   top + P (20.5 and 23.3); down label x = 4 + P, baseline + P
+two-branch if the join diamond 2P lower: dy = max(tb, eb) + 6 + 2P (20.4)
+beside box    label term lw + 2P (23.3)
+lane header   band height + 2P, title baseline + P; band top 16 (23.7)
+```
+
+`DefaultTextAlignment center` centres each line of an action in its box (`x = box left + 10 + P + (widest - tw)/2`) and each line of a multi-line hexagon on the axis.
+The default left-aligned block of 22.1 then does not apply.
+
+`ACT-15-placement-padding`: `actions`, `decision-labels`, `down-label`, `center-aligned`, `center-padding` (two-line hexagon 29.910 = `2 x 12.955 + 4`).
+
+### 23.6 Arrow labels (`-> text;`)
+
+Section 12 gives the drawn edge. In the model a labelled edge is a taller gap. `f` is the label size `fl` (11, or `defaultFontSize`) and `n` its line count.
+
+**In the flow** (both elements in the same lane, or no lanes):
+
+```
+gap        = n LH(f) + desc(f) + 26            (drawn gap in a free column, in place of the compressed 20)
+baseline   first line at source bottom + LH(f) + 8.5, then + LH(f) per line
+x          source axis + 4
+```
+
+Both forms were measured with nothing beside the edge; how they combine with blocking is not probed.
+
+`no-lanes`: `12.955 + 2.320 + 26 = 41.275`, baseline 89.133 + 21.455 = 110.588. `in-flow-12-two`: 56.797. A diagram with a single swimlane is drawn without lanes (`in-lane` is
+identical to `no-lanes`).
+
+**Between lanes** (the target is in another lane):
+
+```
+gap        = 30.25 - desc(f) + 0.75 n LH(f)
+baseline   first line at source bottom + 8.75 + asc(f) - 0.25 n LH(f), then + LH(f) per line
+x          source axis + 4                     (not the target axis; the elbow's height does not matter for T2)
+```
+
+`inter-lane-12`: 38.318, baseline 126.115. `inter-lane-12-three`: 59.517. `inter-lane-16-two`: 55.140, baselines 134.359 and 153.203.
+
+### 23.7 Swimlanes: header band, lanes opened inside `split`, banner
+
+These rules sit on top of section 9 and the current implementation, which already passes the four `ch-vacd` files.
+
+```
+band top     13.5 + desc(fsw)    (fsw: the lane title size, 18 by default, defaultFontSize when set; 16.031 at 12, 16.453 at 14, 17.297 at 18)
+             16 when Padding is set (observed at 2, no banner); banner bottom + 8 below a notice banner
+band height  n LH(fsw) + 2P      (n: lines of the tallest title, `\n` separated)
+title        first baseline band top + asc(fsw) + P, then + LH(fsw); x as section 9
+first element  start circle at band bottom + 15
+```
+
+`header-three-lines`: band 42.398 = `3 x 14.133`, baselines 27.633, 41.766, 55.898.
+
+**Lanes opened inside `split` branches** (each branch opens its own lane with `|Name|` and ends in `kill`; corpus `workflow-overview`):
+
+```
+split line   y = band bottom + 5, drawn from the first lane's axis to the first lane's content right + 10 (a phantom axis)
+branch top   split line + 15, or + 5 when the branch starts with a hidden arrow
+first lane   width 6 + content + 15; its title does not widen it
+other lanes  width 6 + content + 4, content centred in [left + 6, right - 4]; a title wider than that sets the width (+1 observed)
+branches     vertically centred against the tallest one (as fork lanes, 22.3)
+bottom       lane lines end at the last element's bottom + 20
+```
+
+`split-three`: lanes 113.721 (`6 + 92.721 + 15`), 54.703, 140.496. `split-padding`: band 25.199 at top 16, title baseline 35.402. `banner`: band top 95.844 = banner bottom 87.844 + 8.
+
+**Notice banner.** The deprecation notice (20.12 page furniture) keeps a line's leading blanks as an x offset: two blanks of 10 px monospace are 12.041
+(`banner`: "Padding 50" at 32.041). The banner's rectangle right + 18 can set the canvas width (`banner` 414).
+
+### 23.8 A straight-down branch that ends closed (corrects decision 1377's assumption)
+
+1377 assumed this case by analogy with 20.5 and gave it a join diamond with the else line returning 20 below. Observed:
+
+```
+no join diamond                                            (1377: confirmed)
+free     closer top = last element bottom + 28.434 (27.434 for `end`);  else line joins 22 below the closer bottom;  next element 20 below that
+blocked  35, 30.478 and 35 for the same three gaps
+else line  x = max(hh + 12, ...) as 20.5
+```
+
+`then-stop` and `then-stop-empty-else`: A bottom 137.611, stop top 166.044, return line 210.044, `Z` 230.044. `blocked`: 35 / 30.478 / 35.
+These constants are measured, not derived; the free values are not a plain compression of the blocked ones. No corpus file depends on them.
+
+### 23.9 The seven files
+
+"Predicted" has the meaning of 22.9 (the T2 rule on the scratch prototype, text widths from the stored SVG). "Hand-verified" means the y and x chain of every text was computed from
+23.6 and 23.7 by hand against the stored output, because the prototype does not model lanes or arrow labels.
+
+| # | file | rules | verdict |
+|-|-|-|-|
+| 1 | `HL7/cgm flow` | 23.1, 23.2 (trailing blanks) | **predicted**: 34 of 34 texts, canvas exact. The 21 px error of 22.9 was an artefact of `scale 500 width`; unscaled, the heights match |
+| 2 | `davinci-epdx member-match-consent-decision-flow` | 23.2 (tall note on `start`, indentation), 23.3, 23.4 | **predicted**: 25 of 25, canvas 728 against 729 |
+| 3 | `davinci-epdx pdex/single-member-match-...` | as 2 | **predicted**: 22 of 22 |
+| 4 | `fhir-patient-correction workflow-basic` | 23.3 in a fork lane, 23.5 | **predicted**: 55 of 55, canvas 1100 x 655 against 654 |
+| 5 | `fhir-subscription-backport-ig workflow-overview` | 23.5, 23.7 | **hand-verified**: every text position; canvas 414 from the banner |
+| 9 | `interop-ig-portabilite sf-activity` | 23.6 (between lanes), 23.7 (header band), 22.1 tip labels | **hand-verified**: the y chain of all 15 texts; canvas 973 against the formula's 974. The current build already gets x right. It needs three y fixes: the band top, the inter-lane label gap and label x, and branch tops at hexagon bottom + 10 (it uses + 20) |
+| 12 | `kerndatensatzmodul-proms MII-PRO-Terminologie-Entscheidungsbaum` | 23.2 (list items, emoji, plain-theme blank) | **predicted**: 111 of 111, canvas 3510 x 569 against 3511 x 569. The current build already places the notes; it fails on two-line tip labels (22.1) |
+
+**All seven are covered.** The prototype predicts five and the other two are hand-verified. With section 22 (35 of 42 projected) this gives a projected **42 of 42** activity files at T2,
+and 40 of 42 (95 %) even if two of the seven slip. The prototype count over the 42 files rises from 22 (22.11) to **32**. The ten others use swimlanes, while, goto or stereotype shapes,
+which it does not model and the implementation already handles (two of the seven, `sf-activity` and `workflow-overview`, are among them).
+
+### 23.10 Still not explained
+
+| construct | what is missing | files |
+|-|-|-|
+| `ER` of a beside box: the `+1` at the minimum hexagon (hh 24) | measured, not derived | - |
+| canvas width of lanes opened in `split` | `split-three` ends 28.08 beyond the last lane, `split-padding` 30.576; the header band is 1.848 / 3.847 wider than the lanes | - (`workflow-overview` takes its width from the banner) |
+| straight-down closed branch | the constants of 23.8 are measured, not derived | - |
+| an empty `repeat while` | draws no diamond; reproduced in `workflow-basic` without a rule of its own | 4 |
+| arrow labels on an empty else branch and after `endif` (only one label drawn) | observed once in `workflow-basic` (baseline 16.456 below the branch end); not isolated | 4 |
+| `switch` in a branch with short labels (`ACT-04-switch-in-if-gap`), switch with one case | not probed in this round (stall rule) | - |
+| `while`, `end merge`, `end fork {and}`, nested forks, `backward`, `break` | unchanged from 22.10 | - |
+
+### 23.11 Verification
+
+The scratch prototype of 22.11 was extended with 23.1 to 23.5 (lanes, arrow labels and 23.8 are not in it). Results with the T2 rule:
+
+| cases | images | predicted |
+|-|-|-|
+| new: `ACT-09-placement-partition-frame`, `ACT-12-placement-notes-tall`, `ACT-11-placement-detach-beside`, `ACT-15-placement-padding` | 28 | 28 |
+| new: `ACT-14-placement-label` | 2 | 1 (`missing-endif`: texts exact unscaled, the prototype's canvas lacks 23.4's join; 185 against 192) |
+| new: `ACT-10-placement-edge-labels`, `ACT-08-placement-lanes`, `ACT-03-placement-closed-down` | 14 | not modelled; every image checked by hand against 23.6 to 23.8 |
+| every older activity case | - | unchanged or better: `ACT-11-detach-kill` 9 of 9 (was 7; `c`, `d` are 23.3), `ACT-03-if` 19 of 20 (was 18) |
+| corpus, the 42 rule-based activity files | 42 | 32 (was 22) |
+
+The prototype's comparison aligns on the first text before scaling. That can hide a constant offset at the top of a diagram, so the implementation gate is the stored
+official output of the cases above, not the prototype.
