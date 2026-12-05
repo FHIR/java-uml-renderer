@@ -15,8 +15,8 @@ failing, except where noted.
 
 ## Result
 
-`./mvnw verify` and the corpus run: see the last section. No corpus file comes near the new name limit or any of the budget
-paths, so no tier moves.
+`./mvnw verify` and the corpus run pass, and all 1699 corpus cases match the baseline field by field, T3 scores included
+(see Verification). No corpus file comes near the new name limit or any of the budget paths.
 
 ## 1. The tail index is a segment trie
 
@@ -160,8 +160,14 @@ unchanged and the spec now says so. `issuesFromBeforeTheRendererStayWithTheBudge
 
 ## Verification
 
-See the report of this session: focused tests, `./mvnw verify`, `UML_CORPUS_DIR=<main checkout>/testdata/corpus ./mvnw verify`
-and `python3 tools/corpus/merge_scorecards.py` (no `--approve`).
+- `./mvnw verify`: `BUILD SUCCESS`. Core has 1095 tests (17 skipped), cli 5, conformance 107 (12 skipped).
+- `UML_CORPUS_DIR=<main checkout>/testdata/corpus ./mvnw verify`: `BUILD SUCCESS`. Core has 1095 tests (1 skipped), cli 5,
+  conformance 107 (1 skipped).
+- `python3 tools/corpus/merge_scorecards.py` (no `--approve`, run against the main checkout's corpus): exit 0. All 1699 cases
+  match the committed baseline field by field (`rendered`, `images`, T0 to T3, `t3Score`, `t3Status`). T0 1699, T1 1696, T2 1658
+  + 40 accepted, T3 1014 of 1699 (the decision 1398 metric). Family rows are unchanged.
+- The first commit (the trie alone) was also built and tested on its own (`ClassParserTest`, `ObjectParserTest`,
+  `ClassLayoutBudgetTest`).
 
 ## Open points
 
