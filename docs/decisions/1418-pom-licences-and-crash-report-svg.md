@@ -39,8 +39,8 @@ short XML comment and a `<comments>` element, which reaches the published metada
 (14,540 bytes). It held a JDK index-out-of-bounds message, runtime and environment details, a contact address, an
 embedded raster image and 38 stack frames, most of them naming the reference tool's internal packages and classes.
 
-**How the case uses it.** The comparator reads only the file list of `official/` and the `status` of `oracle.json`
-here. Our renderer reports the error `A switch needs at least one case` and draws no image
+**How the case uses it.** The comparator reads the file list of `official/`, the `status` and the first reported error
+line of `oracle.json` here; it never opens the crash page. Our renderer reports the error `A switch needs at least one case` and draws no image
 ([decision 0360](0360-activity-loop-edges-and-empty-switch.md), spec/activity.md section 1.2). ACT-04 is therefore
 missing image `i` and fails every tier, as `ActivitySuiteTest`'s floors already allow. No comparator code reads the
 content of this page. For the case to stay as it was, the file must exist. Its content does not matter.
@@ -104,3 +104,11 @@ Run on 2026-12-05 on macOS arm64 with JDK 21, Maven 3.9.11 via the wrapper, no c
   `ParentPomLicencesTest` and `CommittedOracleOutputTest`.
 - The oracle runner documentation (or `tools/oracle/run`) could note that a re-run of ACT-04 restores the crash page,
   which must then be reduced again (section 2, caveat).
+
+## Review follow-up
+
+Both review passes found no blocker. The orchestrator made three small changes: `CommittedOracleOutputTest` also
+fails when an official image or its `oracle.json` contains the reference tool's package prefix (assembled in the test
+so the file names no internal class); `ParentPomLicencesTest` reads only the `<license>` elements under
+`/project/licenses`; and the paragraph above now says the comparator also reads the first reported error line. The
+handover documents named under "Follow-ups for the final docs pass" are updated in the final docs package.

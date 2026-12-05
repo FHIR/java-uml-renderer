@@ -31,7 +31,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -44,6 +43,9 @@ class CommittedOracleOutputTest {
 
   /** A stack frame as a crash report prints it: a qualified method followed by {@code (Name.java:123)}. */
   private static final Pattern FRAME = Pattern.compile("[A-Za-z_$][\\w$]*(?:[./][\\w$]+)+\\(\\w+\\.java:\\d+\\)");
+
+  /** The reference tool's package prefix, assembled so this file itself names no internal class. */
+  private static final String TOOL_PREFIX = "net.sourceforge." + "plantuml";
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -71,13 +73,18 @@ class CommittedOracleOutputTest {
       }
       for (Path svg : svgs) {
         images++;
-        Matcher m = FRAME.matcher(Files.readString(svg, StandardCharsets.ISO_8859_1));
-        if (m.find()) {
+        String text = Files.readString(svg, StandardCharsets.ISO_8859_1);
+        if (FRAME.matcher(text).find() || text.contains(TOOL_PREFIX)) {
           found.add(root.relativize(svg).toString());
+        }
+        Path meta = svg.getParent().resolve("oracle.json");
+        if (Files.isRegularFile(meta) && Files.readString(meta, StandardCharsets.UTF_8).contains(TOOL_PREFIX)
+            && !found.contains(root.relativize(meta).toString())) {
+          found.add(root.relativize(meta).toString());
         }
       }
     }
     assertTrue(images > 1000, "official images found: " + images);
-    assertTrue(found.isEmpty(), "official images holding stack frames: " + found);
+    assertTrue(found.isEmpty(), "official output holding stack frames or the reference tool's package name: " + found);
   }
 }

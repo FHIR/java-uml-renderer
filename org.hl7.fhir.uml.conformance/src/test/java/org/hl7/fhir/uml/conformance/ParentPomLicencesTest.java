@@ -56,7 +56,8 @@ class ParentPomLicencesTest {
     DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
     f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
     Document pom = f.newDocumentBuilder().parse(repoRoot().resolve("pom.xml").toFile());
-    NodeList licences = pom.getDocumentElement().getElementsByTagName("license");
+    Element licensesElement = (Element) pom.getDocumentElement().getElementsByTagName("licenses").item(0);
+    NodeList licences = licensesElement.getElementsByTagName("license");
     List<String> names = new ArrayList<>();
     for (int i = 0; i < licences.getLength(); i++) {
       Element l = (Element) licences.item(i);
