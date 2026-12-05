@@ -56,6 +56,8 @@ final class ActivityPlacement {
   static final double LABEL_LINE = 12.955;
   static final double HEX_H = 24;
   static final double HEX_MIN = 48;
+  /** How much lower a decision opening the diagram's first partition starts than an action would (23.1). */
+  static final double FIRST_HEX_DROP = 1.776;
 
   /** Why a diagram is left to the structured layout. */
   static final class Unsupported extends RuntimeException {
@@ -120,6 +122,8 @@ final class ActivityPlacement {
     Prim fr;
     Prim ft;
     Prim fb;
+    /** A partition frame: how far right of its left line the title tab ends (23.1). */
+    double tabW;
 
     boolean solidX() {
       return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE && kind != Kind.FRAME_H
@@ -282,6 +286,8 @@ final class ActivityPlacement {
         case LABEL -> right = Math.max(right, p.x + p.w + 1);
         case NOTE -> right = Math.max(right, p.x + p.dx + p.nw + 1);
         case HEX, DIAMOND, SWITCH_JOIN, START, STOP, BAR_END, FRAME_V -> right = Math.max(right, p.x + p.w);
+        // the tab may end beyond a compressed frame's right line; it reaches 1 further (23.1: tab-overhang 166)
+        case FRAME -> right = Math.max(right, p.fl.x + p.tabW + 1);
         default -> {
         }
       }
@@ -1676,13 +1682,19 @@ final class ActivityPlacement {
       // a frame whose title is wider than its content sits 0.453 lower than the 10 below the previous element
       // (observed on ACT-09-placement-partition p3, p4 "Two", q1 to q4 and ACT-09-partition-group b, j; not
       // explained, decision 1383)
-      titleWide = extra > 1e-9;
-      drop = titleWide ? 0.453 : 0;
+      // title mode (23.1): the title is solid over its text once it is 5 short of the content's true width
+      titleWide = title.width() + 5 > body.trueL() + body.trueR() + 1e-9;
+      drop = extra > 1e-9 ? 0.453 : 0;
       // an empty partition is its title band and 12 below it (ACT-09-partition-group/j); a partition is 10 below
       // whatever precedes it, the tab included
       Blk first = body.empty() ? null : body.kids.get(0);
+      // a decision that opens the first partition of the diagram starts 1.776 lower than an action or a start
+      // (ACT-09-placement-partition-frame: all five images opening with an if; observed, not explained)
+      boolean hexFirst = first instanceof Two || first instanceof Down || first instanceof Beside
+          || first instanceof Chain || first instanceof SwitchBlk;
       contentTop = first == null ? tab
-          : tab + (first instanceof PartBlk pb ? GAP_CLOSED + pb.drop : firstInDiagram ? 10 : 17);
+          : tab + (first instanceof PartBlk pb ? GAP_CLOSED + pb.drop
+              : firstInDiagram ? 10 + (hexFirst ? FIRST_HEX_DROP : 0) : 17);
       h = contentTop + body.h + 12;
       entry = contentTop + body.entry;
       exit = contentTop + body.exit;
@@ -1706,6 +1718,7 @@ final class ActivityPlacement {
     void placeAt(double ax, double top) {
       Prim frame = add(new Prim(Kind.FRAME, ax + left, top, right - left, h));
       frame.part = p;
+      frame.tabW = title.width() + 10;
       // like a fork bar, a side line is solid only over 2 px at the frame's edge (ACT-09-partition-group/h: 12 right of
       // the else action, not 10)
       frame.fl = add(new Prim(Kind.FRAME_V, ax + left, top, 2, h));
@@ -1720,7 +1733,7 @@ final class ActivityPlacement {
       if (titleWide) {
         add(new Prim(Kind.TAB, ax + left, top, title.width() + 3, tab));
       } else {
-        add(new Prim(Kind.TAB, ax + left + title.width() + 3, top, 2, tab));
+        add(new Prim(Kind.TAB, ax + left + title.width() + 3, top, 1, tab));
       }
       body.place(ax, top + contentTop);
     }
