@@ -537,7 +537,6 @@ public final class Preprocessor {
               ? defineParams(sl, rest, name.length()) : List.of();
           List<String> body = new ArrayList<>();
           boolean closed = false;
-          long bodyChars = 0;
           while (i < lines.size()) {
             String raw = lines.get(i++).text();
             tick();
@@ -546,12 +545,10 @@ public final class Preprocessor {
               closed = true;
               break;
             }
+            // the body's size is bounded by the source limits and charged above; what a call produces is held to
+            // the line limit while it is built (applyDefine), so a long template that its arguments shrink, or one
+            // never called, is accepted (decision 1369 S2)
             body.add(raw);
-            // the body is one statement: it is held to the statement limit as it is read
-            bodyChars += raw.length() + 1L;
-            if (bodyChars > MAX_LINE_CHARS) {
-              throw fail(sl, "The statement is longer than " + MAX_LINE_CHARS + " characters");
-            }
           }
           if (!closed) {
             throw fail(sl, "!definelong " + name + " is never closed with !enddefinelong");
@@ -740,16 +737,17 @@ public final class Preprocessor {
 
     /**
      * The body of a function-like definition with the arguments put in for the parameters (whole words only). The
-     * result is bounded while it is built: as soon as it would pass {@code limit} characters the expansion stops with
-     * the same error the finished line would give, so a short body repeating a long argument never builds more than
-     * {@code limit} plus one argument.
+     * result, not the template, is bounded, and while it is built: as soon as it would pass {@code limit} characters
+     * (the room the line has left) the expansion stops with the same error the finished line would give, so a short
+     * body repeating a long argument never builds more than {@code limit} plus one argument, and a template longer
+     * than the room whose parameters shrink it still expands (decision 1369 S2).
      */
     private String applyDefine(SourceLine at, FnDefine fn, List<String> args, long limit) {
       String body = fn.body();
-      if (body.length() > limit) {
-        throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
-      }
       if (fn.params().isEmpty()) {
+        if (body.length() > limit) {
+          throw fail(at, "A definition expands to more than " + MAX_LINE_CHARS + " characters");
+        }
         return body;
       }
       charge(body.length());

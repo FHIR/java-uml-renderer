@@ -572,13 +572,33 @@ class MacroTest {
   void aDefinelongBodyIsBoundedAsItIsReadAndAsItIsExpanded() {
     String line = "y".repeat(1_000);
     String longBody = (line + "\n").repeat(70);
-    assertTrue(error(run("!definelong L()\n" + longBody + "!enddefinelong")).contains("statement is longer"));
+    // decision 1369 S2: the limit is on what a call produces, not on the template; an unused long body is accepted
+    assertEquals(List.of("A"), texts(run("!definelong L()\n" + longBody + "!enddefinelong\nA")));
+    assertTrue(error(run("!definelong L()\n" + longBody + "!enddefinelong\nL()")).contains("expands to more than 65536"));
     String body = ("a " + "a ".repeat(400) + "\n").repeat(40);
     long before = allocated();
     PreprocessResult r = run("!definelong G(a)\n" + body + "!enddefinelong\nG(" + "z".repeat(20_000) + ")");
     long used = allocated() - before;
     assertTrue(error(r).contains("expands to more than 65536"), error(r));
     assertTrue(before < 0 || used < 64L << 20, "allocated " + used);
+  }
+
+  /** Decision 1369 S2: the result of a substitution is bounded, not its template against the room left up front. */
+  @Test
+  void aTemplateLongerThanTheRoomLeftExpandsWhenItsResultFits() {
+    String prefix = "y".repeat(65_530) + " ";
+    PreprocessResult r = run("!define F(parameter) parameter\n" + prefix + "F(x)");
+    assertEquals(List.of(prefix + "x"), texts(r), error(r));
+    // the same call with a result over the limit is refused
+    assertTrue(error(run("!define F(parameter) parameter\n" + prefix + "F(xxxxxx)")).contains("expands to more than 65536"));
+    // a !definelong template over the limit whose parameter shrinks it below the limit
+    String p = "pppppppppp";
+    String body = ((p + " ").repeat(90).strip() + "\n").repeat(70);
+    assertTrue(body.length() > 65_536);
+    PreprocessResult d = run("!definelong S(" + p + ")\n" + body + "!enddefinelong\nS(x)");
+    List<String> lines = texts(d);
+    assertEquals(70, lines.size(), error(d));
+    assertEquals(("x ").repeat(90).strip(), lines.get(0));
   }
 
   @Test
