@@ -2012,7 +2012,6 @@ final class SequenceLayout {
       minX[0] = Math.max(minX[0], 13 + 16 + 19 * dividerDepth + out.heads.get(0).width / 2);
     }
     boxPadding(gap);
-    // adjacent constraints first, then wider spans
     // a note right of the right-most participant a frame touches keeps the next lifeline outside the frame, which
     // ends 21 beyond the note (corpus davinci-epdx; decision 0070)
     for (NoteSpec ns : noteSpecs) {
@@ -2108,17 +2107,15 @@ final class SequenceLayout {
       }
       cs.add(new Constraint(f.minIndex, f.maxIndex + 1, w - 16 + 25 * k + 9));
     }
-    cs.sort((p, q) -> Integer.compare(p.hi - p.lo, q.hi - q.lo));
+    // Keep each span tied to its own start lane. Distributing it over adjacent gaps would make a later
+    // increase inside the span move its end even when the full span is already wide enough (spec 23.2).
+    List<List<Constraint>> endingAt = new ArrayList<>(n);
+    for (int i = 0; i < n; i++) {
+      endingAt.add(new ArrayList<>());
+    }
     for (Constraint c : cs) {
-      if (c.hi <= c.lo || c.hi >= n || c.lo < 0) {
-        continue;
-      }
-      double sum = 0;
-      for (int i = c.lo; i < c.hi; i++) {
-        sum += gap[i];
-      }
-      if (sum < c.dist) {
-        gap[c.hi - 1] += c.dist - sum;
+      if (c.lo >= 0 && c.lo < c.hi && c.hi < n) {
+        endingAt.get(c.hi).add(c);
       }
     }
     // pairwise note needs (over two participants)
@@ -2145,6 +2142,9 @@ final class SequenceLayout {
           fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
         }
         x[i] = Math.max(Math.max(base, minX[i]), fl);
+        for (Constraint c : endingAt.get(i)) {
+          x[i] = Math.max(x[i], x[c.lo] + c.dist);
+        }
         // a 'note left:' written without 'of' never pushes a lane right of an earlier one: it moves the whole diagram
         // (the leftNeed shift below; spec 21.6)
       }
