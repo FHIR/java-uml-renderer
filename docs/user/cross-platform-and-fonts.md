@@ -1,0 +1,130 @@
+# Cross-platform output and fonts
+
+The same diagram can produce slightly different SVG on two machines. This page explains why, what stays the same,
+and how to get identical output everywhere when you need it.
+
+## Why output depends on the machine
+
+Almost every position in a diagram follows from the width of some text: a box is as wide as its label, a participant
+is placed after the one before it, a canvas is as large as what it holds. By default the renderer measures text the
+way PlantUML does, with the JDK's font machinery and the fonts installed on the host (plan D7). That is what lets it
+match PlantUML's output on the same machine. It also means:
+
+- A different operating system, a different set of installed fonts or a different JDK version can measure the same
+  label a fraction of a pixel wider or narrower.
+- Every position that depends on that width moves with it, so the SVG bytes differ, even though the content (the text,
+  links, elements and connections) is the same.
+- Scripts the requested font does not cover are measured with whatever font the JDK falls back to on that host, which
+  differs most between systems ([Non-Latin text](non-latin-text.md)).
+
+PlantUML behaves the same way, which is why a diagram's appearance in an IG can already change between a
+contributor's laptop and the build server. The renderer does not add new variation in this mode; it inherits the
+host's.
+
+What never depends on the host: which images are produced and their names, the issues reported, the text and the links
+in the SVG, the element order and ids, and the formatting of numbers. Only measured sizes and the positions that follow
+from them change.
+
+## Built-in font metrics: identical output everywhere
+
+Set the request option to measure with tables bundled in the library instead of the host's fonts (decisions 1395 and
+1396):
+
+```java
+RenderResult result = UmlRenderer.builder().build()
+    .render(RenderRequest.of(source).builtInFontMetrics(true));
+```
+
+- The option is per request; one renderer can serve requests with and without it at the same time. It applies to
+  every block of the source and to included files, and takes precedence over a custom `TextMeasurer` on the builder
+  for that request.
+- It is `false` by default. There is no source directive for it and no CLI flag: it is chosen by the program that
+  calls the library.
+- In this mode the renderer does not use the JDK's font or graphics classes at all, so it also works on a JVM that
+  has only the `java.base` module.
+
+### What it guarantees
+
+For the same request and library version, the SVG is byte-for-byte the same:
+
+- from run to run;
+- under any default locale (verified with German, Turkish, Thai with Thai digits, Arabic with Arabic-Indic digits and
+  Japanese with a non-UTF-8 default encoding) and any default time zone (four were checked);
+- on a JVM with only `java.base`;
+- across concurrent requests on one renderer.
+
+Those checks were made on one host. Whether the bytes are also identical on **Linux and Windows** is the subject of
+[decision 1397](../decisions/1397-cross-platform-readiness.md), which is **pending**: the comparison across operating
+systems is readiness-blocked until the owners run it there. Until then, cross-host identity is the design goal, not a
+measured result. A few geometry calculations use JDK maths functions that could in principle differ in the last bit
+between processors; that audit is part of the same pending work.
+
+`%date()` still prints the clock. Pass a fixed `Clock` (`UmlRenderer.builder().clock(...)` or
+`RenderRequest.clock(...)`) as well if your diagrams use it.
+
+### What it measures with
+
+The tables are derived from two open font families, DejaVu 2.37 and Liberation 2.1.5. The font a diagram asks for
+picks the table:
+
+| Font name in the diagram | Measured as |
+|-|-|
+| `sans-serif` (the default), `sans`, `DejaVu Sans` | DejaVu Sans |
+| `monospace`, `mono`, `Courier`, `Menlo`, `DejaVu Sans Mono` | DejaVu Sans Mono |
+| `Arial`, `Helvetica`, `Helvetica Neue`, `Liberation Sans` | Liberation Sans |
+| `serif`, `Times`, `Times New Roman`, `Liberation Serif` | Liberation Serif |
+| `Courier New`, `Liberation Mono` | Liberation Mono |
+| Any other name | DejaVu Sans |
+
+Names are matched without regard to case and quotes. Bold and italic have their own tables. Widths are added character
+by character: there is no kerning, no ligatures and no shaping. A character the tables do not cover is one em wide
+(right for most Chinese and Japanese characters), and a combining mark from the standard combining blocks is zero
+wide.
+
+The SVG is unchanged in every other respect. It still names the font the diagram asked for, not DejaVu or Liberation,
+and embeds no font. A viewer draws the text with its own fonts, so text can be drawn a little wider or narrower than
+the space laid out for it; each text element carries the measured width as `textLength`, which keeps it in its box.
+The one visible change is in the small letters drawn inside class stereotype circles and activity connectors: they are
+drawn from outlines bundled with the tables.
+
+### What it costs
+
+The built-in tables are not the fonts PlantUML measured with, so output moves away from PlantUML's. The maintainers
+rendered the whole corpus both ways on the same host (decision 1396):
+
+| Files (of 1,699) | Default mode | Built-in metrics |
+|-|-:|-:|
+| T0, outcome | 1,699 | 1,699 |
+| T1, content | 1,696 | 1,634 |
+| T2, geometry | 1,658 | 836 |
+| T3, appearance | 1,010 | 175 |
+| Mean appearance score | 0.809 | 0.652 |
+
+- **Graph diagrams** (class, object, component, state and the like) keep their geometry result (T2 718 against 717 of
+  758): their layout is checked on constraints, which do not depend on exact widths.
+- **Rule-based diagrams** (sequence, activity, mindmap, JSON and YAML) almost all lose T2 (900 against 79 of 901),
+  because that tier compares positions to within 2 px and any change in a text width moves them. The pictures are not
+  broken; they are spaced slightly differently.
+- **T1 loses 62 files.** T1 compares font sizes and line breaks as well as text, and in some diagrams those follow
+  from measured widths (a diagram scaled to a maximum width, for example). The decision does not break the 62 down.
+
+T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-measured).
+
+## Which mode to use
+
+| You need | Use |
+|-|-|
+| Output as close as possible to what PlantUML produced on the same machine | The default |
+| The same bytes on every developer machine and build server (reproducible builds, golden-file tests, caching by digest) | `builtInFontMetrics(true)` |
+| A JVM without the `java.desktop` module, or a headless container with no fonts installed | `builtInFontMetrics(true)` |
+
+The conformance results in this documentation are for the default mode, and that mode is what the maintainers keep
+comparable with PlantUML.
+
+## Evidence
+
+Work package 7.4 and D7 in [plan.md](../plan.md);
+[spec/font-metrics.md](../spec/font-metrics.md) sections 1 to 4 and 6;
+[decision 1395](../decisions/1395-font-metrics-design.md), [decision 1396](../decisions/1396-font-metrics-implementation.md)
+(implementation, verification and the corpus comparison); decision 1397 (pending, not yet in the repository);
+`THIRD-PARTY-NOTICES.md` (DejaVu and Liberation attribution).
