@@ -40,11 +40,17 @@ import java.util.Map;
  *
  * <p>An ordered index keeps every id of a tail in the order added and can remove them; a first-only index keeps the first
  * id of each tail and whether there were several, and cannot remove.
+ *
+ * <p>The index does not bound itself: each dot of an added id costs at most one node and one membership, and the
+ * parsers count every id's parts against {@link NameBudget} before adding it (decision 1411). {@link #entries()} counts
+ * what was allocated.
  */
 public final class DottedTails {
 
   private final boolean ordered;
   private final Node root = new Node("", 0, 0);
+  /** Nodes created and memberships added so far; removals do not lower it. */
+  private long entries;
 
   private DottedTails(boolean ordered) {
     this.ordered = ordered;
@@ -62,13 +68,42 @@ public final class DottedTails {
 
   /** Indexes {@code id} under each of its tails, after the ids already there. The caller adds an id once. */
   public void add(String id) {
+    add(id, () -> { });
+  }
+
+  /**
+   * {@link #add(String)}, running {@code poll} after every {@value #POLL_EVERY} tails, so a caller with a deadline can
+   * stop inside one long id (by throwing from {@code poll}; the index is then unusable, as the parse that owns it ends).
+   */
+  public void add(String id, Runnable poll) {
     Node n = root;
     int end = id.length();
+    int k = 0;
     for (int p = id.lastIndexOf('.'); p >= 0; p = id.lastIndexOf('.', p - 1)) {
-      n = n.child(new Node(id, p + 1, end), true);
-      n.add(id, ordered);
+      if (++k % POLL_EVERY == 0) {
+        poll.run();
+      }
+      Node probe = new Node(id, p + 1, end);
+      n = n.child(probe, true);
+      if (n == probe) {
+        entries++;
+      }
+      if (n.add(id, ordered)) {
+        entries++;
+      }
       end = p;
     }
+  }
+
+  /** How many tails {@link #add(String, Runnable)} indexes between two polls. */
+  static final int POLL_EVERY = 4096;
+
+  /**
+   * The nodes created and the memberships added so far (a first-only index adds a membership only for the first id of
+   * a tail). Removing an id does not lower it. At most two for each dot of the ids added.
+   */
+  public long entries() {
+    return entries;
   }
 
   /** Takes {@code id} out of each of its tails (an ordered index only); the next id of a tail becomes its first. */
@@ -176,12 +211,14 @@ public final class DottedTails {
       return probe;
     }
 
+    /** Adds {@code id} to the tail's ids; true when it took a new membership. */
     @SuppressWarnings("unchecked")
-    void add(String id, boolean ordered) {
+    boolean add(String id, boolean ordered) {
       if (ids == null) {
         ids = id;
       } else if (!ordered) {
         several = true;
+        return false;
       } else if (ids instanceof String s) {
         LinkedHashSet<String> set = new LinkedHashSet<>();
         set.add(s);
@@ -190,6 +227,7 @@ public final class DottedTails {
       } else {
         ((LinkedHashSet<String>) ids).add(id);
       }
+      return true;
     }
 
     void remove(String id) {
