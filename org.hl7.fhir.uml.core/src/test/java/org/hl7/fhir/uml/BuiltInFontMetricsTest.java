@@ -202,7 +202,11 @@ class BuiltInFontMetricsTest {
     UmlRenderer renderer = UmlRenderer.builder().build();
     String[] bodies = {"start\n(中文中文)", "start\n(中文中文)\nstop", "(中文中文)\nstop", ":x;\n(中文中文)",
         "!theme plain\nstart\n(中文中文)", "start\n(中文中文中文中文中文)\n:abc;",
-        "start\nif (a) then\n(中文中文中文中文中文中文)\nelse\n:b;\nendif\nstop", "start\n(中文中文中文)\nnote right: n\nstop"};
+        "start\nif (a) then\n(中文中文中文中文中文中文)\nelse\n:b;\nendif\nstop", "start\n(中文中文中文)\nnote right: n\nstop",
+        // decision 1405: a switch case drawn in another lane than the one its column was sized in
+        "|A|\nswitch (s)\ncase (1)\n:x;\ncase (2)\n|B|\n(中文中文)\nendswitch"};
+    java.util.regex.Pattern border = java.util.regex.Pattern.compile(
+        "<line x1=\"([0-9.]+)\" y1=\"[0-9.]+\" x2=\"\\1\" y2=\"[0-9.]+\" style=\"stroke:#000;stroke-width:1.5;\"/>");
     java.util.regex.Pattern view = java.util.regex.Pattern.compile("viewBox=\"0 0 ([0-9.]+) ([0-9.]+)\"");
     java.util.regex.Pattern text = java.util.regex.Pattern.compile(
         "<text x=\"([-0-9.]+)\" y=\"[-0-9.]+\" fill=\"#000\" font-size=\"14\" textLength=\"([0-9.]+)\">([^<]+)</text>");
@@ -224,6 +228,17 @@ class BuiltInFontMetricsTest {
       assertTrue(x >= 0, body + ": label starts at " + x);
       assertTrue(x + len <= width, body + ": label ends at " + (x + len) + " in a canvas " + width + " wide");
       assertEquals(Double.parseDouble(d.group(1)), x + len / 2, 0.002, body + ": centred on the connector");
+      if (body.startsWith("|")) {
+        // the run lies between two lane borders
+        List<Double> lines = new ArrayList<>();
+        java.util.regex.Matcher b = border.matcher(svg);
+        while (b.find()) {
+          lines.add(Double.parseDouble(b.group(1)));
+        }
+        assertTrue(lines.size() >= 3, body + ": " + svg);
+        assertTrue(lines.stream().anyMatch(l -> l <= x) && lines.stream().anyMatch(l -> l >= x + len)
+            && lines.stream().noneMatch(l -> l > x && l < x + len), body + ": label crosses a lane border " + lines);
+      }
     }
   }
 

@@ -1,9 +1,9 @@
 # Built-in font metrics (WP-7.4)
 
-Contract revision 2, 2026-12-05; section 7 records the implementation (decisions 1396 and 1402). [D7](../plan.md#12-open-decisions) and
+Contract revision 3, 2026-12-05; section 7 records the implementation (decisions 1396, 1402 and 1405). [D7](../plan.md#12-open-decisions) and
 [decision 1395](../decisions/1395-font-metrics-design.md) define an opt-in measurement mode for byte-identical SVG
-generation across hosts. The mode makes text measurement host-independent. Byte identity of the whole SVG also needs a
-fixed clock, the same resolver inputs and limits, and the same JDK Unicode character data (section 7, known limits).
+generation across hosts. The mode guarantees host-independent font measurement. Byte identity of the whole SVG is
+verified for the tested configurations only; section 7 lists them and the known limits (decision 1405).
 The existing JDK mode remains the default for oracle conformance. This specification covers
 SVG generation. Viewers still resolve the SVG's font names and shape and rasterise ordinary text on their own systems.
 
@@ -47,11 +47,13 @@ DejaVu files, and the static regular, bold, italic and bold-italic Liberation fi
 | Generic serif | `serif`, `Times`, `Times New Roman`, `Liberation Serif` | Liberation Serif |
 | Courier New | `Courier New`, `Liberation Mono` | Liberation Mono |
 
-Trim ASCII whitespace and match names without ASCII case distinctions. Split the value at commas and scan the tokens
-in order: trim each token, remove one matching single or double quote pair that encloses the whole token, trim again,
-and take the first recognised token, so `"Foo", "Arial"` is Arial. A value without commas is one token. When no token
-is recognised and one matching quote pair encloses the entire value (a quoted list such as `'Arial, serif'`), scan
-the tokens inside it the same way. Empty names, unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
+A value longer than 1,024 UTF-16 code units uses default sans and is not read. Otherwise trim ASCII whitespace and
+match names without ASCII case distinctions. To scan a list, split it at commas and take the tokens in order: trim
+each token, remove one matching single or double quote pair that encloses the whole token, trim again, and take the
+first recognised token. A value without commas is one token. When one matching quote pair encloses the entire value (a
+quoted list such as `'Arial, serif, Unknown'`), scan the list inside it first, so that list is Arial. When that finds
+nothing, or no pair encloses the value, scan the whole value, so `"Foo", "Arial"` is Arial. Empty names,
+unrecognised lists, and other names use default sans. This is a measurement mapping for the listed names. The
 implementation does not need a general CSS family parser.
 
 ## 3. Advance width and vertical metrics
@@ -201,30 +203,45 @@ clarifications of the text above.
 - **Family names (section 2).** After removing an enclosing quote pair, the value is trimmed of ASCII whitespace again,
   so `' Arial '` is Arial. The lowercase comparison folds only `A`–`Z`. Decision 1402 fixed lists of quoted names
   (`"Arial", "serif"` was measured with the default sans because the first and last quotes were removed as a pair
-  before splitting): quotes are now removed per token, and the scan works on index ranges of the name without
-  allocating, once per measurement, in time linear in the name's length.
+  before splitting): quotes are now removed per token. Decision 1405 restored the original meaning of a wholly quoted
+  list. Decision 1402 scanned its outer tokens first, so `'Arial, serif, Unknown'` became `serif`. Now every value the
+  original scan recognised keeps its family, and a test compares the two scans. The scan works on index ranges of the
+  name without allocating. Because the value is at most 1,024 characters, a measurement reads a bounded number of
+  characters whatever the name holds. Without that cap, 400 measurements with a one-million-character family took
+  3.7 s.
 - **Outline resource (section 5).** A contour whose last point is on curve ends with an explicit `L` back to its start
   before `Z`; the drawn shape is the same. The generator measures the compressed limit with zlib's default level, the
-  level a jar entry uses; a core test measures the classpath resources the same way.
+  level a jar entry uses. Python's `zlib.compress` adds a 6-byte header and checksum per file, giving 126,517 bytes.
+  A core test measures raw deflate data with Java's `Deflater`, as a jar entry stores it, giving 126,499 bytes.
+- **Packaging (section 5, decision 1405).** Maven's resources step never deletes old output, so a build over a
+  `target/` directory made before decision 1402 still holds the retired `fontmetrics/advances.bin`, which mixed both
+  licences, and `fontmetrics/spot-outlines.tsv`. The core POM excludes both paths from the jar. A core test fails on
+  any file under `fontmetrics/` other than the three resources, and a CLI test checks the packaged core jar.
 - **Outlines (section 4).** `furniture.TextDrawing.centredGlyph` is the only caller of `draw.GlyphOutline`. Outline
   coordinates are rounded to three decimals, as the JDK outline path does. The fallback text run uses the default
   family (no `font-family` attribute), the requested size and weight, and the built-in width as its `textLength`.
   An activity connector whose name is drawn as that text run takes half the run's width on each side when it is wider
   than the connector's radius 10, in its own size, its column and its notes' placement, so the label stays centred on
   the connector and inside the canvas (decision 1402). Outlined names and every other measurer keep the radius 10.
+  Swimlane sizing places a branch's elements by their measured columns, which do not always match where they are drawn
+  (a `switch` case in another lane). When such a run leaves its lane, the diagram is laid out once more with that lane
+  wide enough to hold it (decision 1405).
 - **Platform drift (section 6).** The forked-JVM locale test reproduced one drift: legacy activity element IDs
   (`ent0001`) were formatted with the default locale and came out in Thai digits under `th_TH_TH`. They are now
   formatted with `Locale.ROOT`, which changes nothing in an ASCII-digit locale. The audit of `Math.sin`, `cos`, `tan`
-  and `atan2` (6 call sites; `Math.hypot` delegates to `StrictMath`) is left to the cross-host gate.
-- **Known limits of byte identity (decision 1402).** The built-in tables make font measurement independent of the host
-  and JDK. Other inputs are still the JDK's own. The preprocessor's `%upper` and `%lower` and the parsers' letter,
+  and `atan2` (7 calls, counted again in decision 1405; `Math.hypot` delegates to `StrictMath`) is left to the cross-host gate.
+- **Known limits of byte identity (decisions 1402 and 1405).** The built-in tables make font measurement independent
+  of the host and JDK, and that is the only guarantee. Other inputs are still the JDK's own. The preprocessor's `%upper` and `%lower` and the parsers' letter,
   digit and whitespace classes (`\p{L}`, `\p{N}`, `Character.isLetterOrDigit`, `Character.isWhitespace`) use the
   running JDK's Unicode tables. JDK 17 has Unicode 13 and JDK 21 has Unicode 15, so a character assigned or given a
   case mapping in between can render differently. For example, with a fixed clock `%upper` in a title left U+10597
   unchanged on JDK 17.0.5 and produced U+10570 on JDK 21.0.6. The reproducibility tested here is: one JDK, separately
   launched JVMs with other locales, time zones and file encodings, a `java.base`-only JVM, a fixed clock and the same
-  resolver inputs. Cross-JDK byte identity holds for input whose characters have the same Unicode properties in both
-  JDKs. The preprocessor's behaviour is unchanged.
+  resolver inputs and limits. Seven calls to `Math.sin`, `cos`, `tan` and `atan2`, in sprite transforms and arrow
+  heads, may differ in the last bit between hosts. They are not yet audited, and the cross-host gate is open. The layout budget is wall-clock time,
+  so equal limits can still end one run in a timeout and not another. Whole-SVG byte identity across hosts or JDKs is
+  therefore described as verified for the tested configurations, not promised. The preprocessor's behaviour is
+  unchanged.
 - **Corpus report mode (section 6).** Every conformance corpus run honours `-Dconformance.builtInFontMetrics=true`:
   the suites that render through `UmlRenderer` set the request option, the sequence and data suites pass
   `BuiltInTextMeasurer.instance()` to the family renderer. Work files and scorecards go to

@@ -27,8 +27,8 @@ import org.hl7.fhir.uml.draw.PathData;
 
 /**
  * {@link TextMeasurer} backed by bundled font tables instead of the host's fonts, so text measurement is the same on
- * every host and JDK (WP-7.4, decision 1395, docs/spec/font-metrics.md); the conditions for byte-identical SVG are
- * listed on {@code RenderRequest.builtInFontMetrics(boolean)}. It is selected per request with
+ * every host and JDK (WP-7.4, decision 1395, docs/spec/font-metrics.md). That is all it guarantees; what whole-SVG
+ * byte identity is verified for, and its known limits, are listed on {@code RenderRequest.builtInFontMetrics(boolean)}. It is selected per request with
  * {@code RenderRequest.builtInFontMetrics(true)}. Widths are additive sums of table advances with fixed rules for tabs,
  * invisible characters, a few spaces and unmapped scalars; there is no shaping, kerning or fallback to another face.
  * It never touches {@code java.awt}, also for the outlines of class spot letters and activity connector names
@@ -192,17 +192,25 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
   }
 
   /**
-   * The measurement family of a family name (spec section 2, decision 1402). The value is trimmed of ASCII whitespace
-   * and split at commas; each token is trimmed, loses one matching pair of single or double quotes around all of it,
-   * is trimmed again and is matched without ASCII case. The first recognised token wins, so {@code "Foo", "Arial"} is
-   * Arial. When no token is recognised and one matching quote pair encloses the whole value (a quoted list such as
-   * {@code 'Arial, serif'}), the same scan runs inside it. Anything else is the default sans.
-   *
-   * <p>The scan works on index ranges of the given string and allocates nothing, so it costs no garbage per
-   * measurement whatever the (untrusted) name holds; its time is linear in the name's length.
+   * The longest family value that is scanned, in UTF-16 code units; a longer value is the default sans without being
+   * read (spec section 2, decision 1405). It bounds the work per measurement whatever the (untrusted) name holds.
    */
-  static int family(String name) {
-    if (name == null || name.equals(FontSpec.DEFAULT_FAMILY)) {
+  static final int MAX_FAMILY_CHARS = 1024;
+
+  /**
+   * The measurement family of a family name (spec section 2, decisions 1402 and 1405). A value longer than
+   * {@link #MAX_FAMILY_CHARS} is the default sans. Otherwise the value is trimmed of ASCII whitespace; when one matching
+   * pair of single or double quotes encloses all of it (a quoted list such as {@code 'Arial, serif, Unknown'}), the
+   * tokens inside it are scanned first, so such a list keeps the meaning it had before decision 1402. Scanning splits at
+   * commas; each token is trimmed, loses one matching quote pair around all of it, is trimmed again and is matched
+   * without ASCII case; the first recognised token wins. When that finds nothing, the tokens of the whole value are
+   * scanned the same way, so {@code "Foo", "Arial"} is Arial. Anything else is the default sans.
+   *
+   * <p>The scan works on index ranges of the given value and allocates nothing; it reads each of at most
+   * {@link #MAX_FAMILY_CHARS} characters a bounded number of times.
+   */
+  static int family(CharSequence name) {
+    if (name == null || name.length() > MAX_FAMILY_CHARS || FontSpec.DEFAULT_FAMILY.contentEquals(name)) {
       return FontMetricsData.DEFAULT_SANS;
     }
     int a = 0;
@@ -213,15 +221,18 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
     while (b > a && asciiSpace(name.charAt(b - 1))) {
       b--;
     }
-    int known = list(name, a, b);
-    if (known < 0 && b - a >= 2 && quote(name.charAt(a)) && name.charAt(b - 1) == name.charAt(a)) {
+    int known = -1;
+    if (b - a >= 2 && quote(name.charAt(a)) && name.charAt(b - 1) == name.charAt(a)) {
       known = list(name, a + 1, b - 1);
+    }
+    if (known < 0) {
+      known = list(name, a, b);
     }
     return known < 0 ? FontMetricsData.DEFAULT_SANS : known;
   }
 
   /** The first recognised comma-separated token of {@code s[from, to)}, or -1. */
-  private static int list(String s, int from, int to) {
+  private static int list(CharSequence s, int from, int to) {
     int start = from;
     for (int i = from; i <= to; i++) {
       if (i == to || s.charAt(i) == ',') {
@@ -236,7 +247,7 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
   }
 
   /** The family of one token {@code s[from, to)}: trimmed, one enclosing quote pair removed, trimmed again; or -1. */
-  private static int token(String s, int from, int to) {
+  private static int token(CharSequence s, int from, int to) {
     int a = from;
     int b = to;
     while (a < b && asciiSpace(s.charAt(a))) {
@@ -282,7 +293,7 @@ public final class BuiltInTextMeasurer implements TextMeasurer {
   };
 
   /** True when {@code s[from, to)} equals the lower-case {@code lower}, folding only {@code A}-{@code Z}. */
-  private static boolean asciiEqualsIgnoreCase(String s, int from, int to, String lower) {
+  private static boolean asciiEqualsIgnoreCase(CharSequence s, int from, int to, String lower) {
     if (to - from != lower.length()) {
       return false;
     }

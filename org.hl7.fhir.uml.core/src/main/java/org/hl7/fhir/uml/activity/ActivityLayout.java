@@ -148,9 +148,14 @@ final class ActivityLayout {
   }
 
   ActivityLayout(ActStyle style, TextMeasurer measurer, Duration budget) {
+    this(style, measurer, System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos()));
+  }
+
+  /** A layout that ends at the given {@code System.nanoTime()} deadline (the swimlane re-layout keeps its caller's). */
+  private ActivityLayout(ActStyle style, TextMeasurer measurer, long deadline) {
     this.st = style;
     this.m = measurer;
-    this.deadline = System.nanoTime() + (budget == null ? Long.MAX_VALUE / 4 : budget.toNanos());
+    this.deadline = deadline;
     actionLook = st.look("activity", 12);
     condLook = new ActStyle.Look(actionLook.font().withSize(
         positive(st.userNumber("defaultfontsize", null, 11), 11)),
@@ -250,6 +255,13 @@ final class ActivityLayout {
   private int curLane = -1;
   /** For a lane without an element on its own axis: branch column offset (x1000) to position relative to the axis. */
   private final Map<Integer, java.util.TreeMap<Long, Double>> laneColPos = new java.util.HashMap<>();
+  /**
+   * The built-in text runs drawn in place of connector names, wider than the connector, each as {lane, left and right
+   * relative to the lane's axis}; only the built-in measurer draws them (decision 1405).
+   */
+  private final List<double[]> laneFallbackLabels = new ArrayList<>();
+  /** Per lane, extents relative to its axis that the lane must also hold, from an earlier pass; null on a first pass. */
+  private double[][] laneExtraExtents;
 
   /**
    * Where an element of a flow whose axis is {@code ax} (in the coordinates of the context lane) is drawn: in its own
@@ -531,6 +543,11 @@ final class ActivityLayout {
         lo[k] = 0;
         hi[k] = 0;
       }
+      if (laneExtraExtents != null && laneExtraExtents[k] != null) {
+        lo[k] = Math.min(lo[k], laneExtraExtents[k][0]);
+        hi[k] = Math.max(hi[k], laneExtraExtents[k][1]);
+        content[k] = hi[k] - lo[k];
+      }
     }
     FontSpec tf = st.look("swimlanetitle", 18).font();
     Paint titleFill = st.paint("swimlanetitlefontcolor", Paint.BLACK);
@@ -563,6 +580,10 @@ final class ActivityLayout {
     double top = bandTop + titleH + 5;
     ctxLane = flow.isEmpty() ? 0 : laneIndex(flow.get(0).node);
     emitFlow(flow, laneAxis[ctxLane], top, true);
+    Result wider = widenLanesForFallbackLabels(d, offsetY, n, left, width);
+    if (wider != null) {
+      return wider;
+    }
     double bottom = Math.max(maxY, top);
     Paint lineColor = st.paint("swimlanebordercolor", Paint.BLACK);
     double bw = st.number("swimlaneborderthickness", 1.5);
@@ -593,6 +614,35 @@ final class ActivityLayout {
     List<Element> all = new ArrayList<>(shapes);
     all.addAll(edges);
     return new Result(all, x + 8.8, bottom + 1, 20);
+  }
+
+  /**
+   * The layout again with wider lanes when a built-in text run drawn in place of a connector name left its lane, or
+   * null when every such run fits (decision 1405). The lane sizing places a branch's elements by the measured columns,
+   * which do not always match where they are drawn (a {@code switch} case in another lane), so the runs are known only
+   * after drawing. Each relative extent stays the same in a second pass, which therefore holds every run; there is at
+   * most one. Only the built-in measurer draws such runs, so other measurers never get here.
+   */
+  private Result widenLanesForFallbackLabels(ActivityDiagram d, double offsetY, int n, double[] left, double[] width) {
+    if (laneExtraExtents != null || laneFallbackLabels.isEmpty()) {
+      return null;
+    }
+    double[][] extra = new double[n][];
+    boolean outside = false;
+    for (double[] label : laneFallbackLabels) {
+      int k = (int) label[0];
+      double l = laneAxis[k] + label[1];
+      double r = laneAxis[k] + label[2];
+      outside |= l < left[k] - 0.0001 || r > left[k] + width[k] + 0.0001;
+      extra[k] = extra[k] == null ? new double[] {label[1], label[2]}
+          : new double[] {Math.min(extra[k][0], label[1]), Math.max(extra[k][1], label[2])};
+    }
+    if (!outside) {
+      return null;
+    }
+    ActivityLayout again = new ActivityLayout(st, m, deadline);
+    again.laneExtraExtents = extra;
+    return again.layout(d, offsetY);
   }
 
   /**
@@ -1229,7 +1279,14 @@ final class ActivityLayout {
       shapes.add(new Ellipse(ax, y + 10, 10, 10, actionFill, Stroke.of(actionLine, 0.5)));
       // the oracle draws the name as a vector outline (plain 14, cap height 10.117), not as text (ACT-14/c, f)
       shapes.addAll(TextDrawing.centredGlyph(c.name(), false, 14f, ax, y + 10, m, Paint.BLACK, Stroke.of(Paint.NONE, 0)));
-      bound(ax - connectorHalf(c), y, ax + connectorHalf(c), y + 20);
+      double half = connectorHalf(c);
+      bound(ax - half, y, ax + half, y + 20);
+      if (laneMode && half > 10) {
+        int k = laneIndex(c);
+        if (k < laneAxis.length) {
+          laneFallbackLabels.add(new double[] {k, ax - half - laneAxis[k], ax + half - laneAxis[k]});
+        }
+      }
     } else if (n instanceof Node.Action a) {
       emitAction(a, ax, y);
     } else if (n instanceof Node.If x) {

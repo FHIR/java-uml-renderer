@@ -95,13 +95,16 @@ public final class RenderRequest {
    * the renderer was built with; with {@code false}, the default, the renderer's own measurer is used. The SVG keeps
    * the font names the diagram asks for: a viewer still draws ordinary text with its own fonts.
    *
-   * <p>Equal requests give byte-identical SVG when they also have a fixed {@link #clock(Clock) clock}, the same include
-   * resolver inputs and limits, and run on JDKs with the same Unicode character data. That last condition is a known
-   * limit across JDK feature releases: the preprocessor's {@code %upper} and {@code %lower} and the parsers' letter,
-   * digit and whitespace classes use the running JDK's Unicode tables, so a character that one JDK's Unicode version
-   * assigns and another's does not (for example U+10597, cased only from Unicode 14, which JDK 21 has and JDK 17 does
-   * not) can give different output. This is tested across locales, time zones and a {@code java.base}-only JVM on one
-   * JDK (decision 1402).
+   * <p>What this guarantees is host-independent font measurement: every text width, line height, ascent and descent
+   * comes from the bundled tables. Byte identity of the whole SVG is not guaranteed; it is verified for the tested
+   * configurations: separately launched JVMs of one JDK with other locales, time zones and file encodings, and a
+   * {@code java.base}-only JVM, each with a fixed {@link #clock(Clock) clock} and the same include resolver inputs and
+   * limits (decisions 1402 and 1405). Other inputs remain the running JDK's own. The preprocessor's {@code %upper} and
+   * {@code %lower} and the parsers' letter, digit and whitespace classes use its Unicode tables, so a character that one
+   * JDK's Unicode version assigns and another's does not (for example U+10597, cased only from Unicode 14, which JDK 21
+   * has and JDK 17 does not) can give different output. A few drawing paths use {@code Math.sin}, {@code cos},
+   * {@code tan} and {@code atan2}, which may differ in the last bit between hosts and are not yet audited. The layout
+   * budget of the {@link Limits} is wall-clock time, so equal limits can still end one run in a timeout and not another.
    */
   public RenderRequest builtInFontMetrics(boolean enabled) {
     return new RenderRequest(source, sourceName, includeResolver, limits, clock, enabled);

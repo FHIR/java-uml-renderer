@@ -127,8 +127,11 @@ python3 tools/stdlib/gen_fontmetrics.py --check --dejavu-archive ... --liberatio
   Together 20 faces and 62,210 rows of advance widths and `hhea` vertical metrics, big-endian, format in the spec.
   Neutral directory names and numeric family IDs; no font names, hinting programs or font files. A run removes the
   retired single-file layout (`fontmetrics/advances.bin`, `fontmetrics/spot-outlines.tsv`), which `--check` reports.
-  Size limits are enforced over the three resources: 512 KiB uncompressed and 192 KiB deflated (currently 428,275 and
-  126,517 bytes).
+  Size limits are enforced over the three resources: 512 KiB uncompressed and 192 KiB deflated, currently 428,275 bytes
+  uncompressed. The generator measures the compressed size with Python's `zlib.compress` at the default level:
+  126,517 bytes, which includes each file's 2-byte zlib header and 4-byte checksum. The core test
+  `BuiltInTextMeasurerTest` measures raw deflate data with Java's `Deflater` at the same level, as a jar entry stores
+  it: 126,499 bytes, the figure in decision 1402. The 18 bytes between them are those three headers and checksums.
 - **Lock files:** `lock/fontmetrics-dejavu.lock.json` and `lock/fontmetrics-liberation.lock.json`: upstream URL, tag,
   commit, archive URL and SHA-256, licence member and SHA-256, the SHA-256 of each font member read, the row count of
   each face, and the SHA-256 of that upstream's own resources only (`set-1/` and `set-2/` respectively).

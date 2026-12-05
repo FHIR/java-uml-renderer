@@ -124,6 +124,12 @@ final class FontMetricsData {
     return new IllegalStateException("invalid built-in font metrics resource: " + what);
   }
 
+  /** A scalar as at least four upper-case hex digits, as in {@code U+007E}. */
+  static String hex4(int cp) {
+    String h = Integer.toHexString(cp).toUpperCase(java.util.Locale.ROOT);
+    return h.length() >= 4 ? h : "0000".substring(h.length()) + h;
+  }
+
   /** Decodes one advances resource holding {@code families} families from {@code firstFamily} into {@code faces}. */
   private static void parseAdvances(byte[] data, int firstFamily, int families, Face[] faces) {
     if (data.length > MAX_BYTES || data.length < 8) {
@@ -182,7 +188,7 @@ final class FontMetricsData {
         // the outline faces: every printable ASCII letter needs an advance, or the outline pen would walk backwards
         for (int c = ' '; c <= LAST_OUTLINE; c++) {
           if (face.advance(c) < 0) {
-            throw invalid("face " + family + "/" + style + " does not map U+00" + Integer.toHexString(c));
+            throw invalid("face " + family + "/" + style + " does not map U+" + hex4(c));
           }
         }
       }

@@ -145,9 +145,157 @@ class BuiltInTextMeasurerTest {
     FontSpec list = f("\"Arial\", \"serif\"", 13, false, false);
     assertEquals(M.width("Hello", f("Arial", 13, false, false)), M.width("Hello", list), 0);
     assertEquals(29.62451171875, M.width("Hello", list), 0); // 29.625 in the SVG
-    // a long untrusted list is scanned in order, the first recognised token winning
-    String longList = "x,".repeat(100_000) + "'courier new', serif";
+    // a list up to the scanned length is scanned in order, the first recognised token winning
+    String longList = "x,".repeat((BuiltInTextMeasurer.MAX_FAMILY_CHARS - 20) / 2) + "'courier new', serif";
+    assertTrue(longList.length() <= BuiltInTextMeasurer.MAX_FAMILY_CHARS);
     assertEquals(FontMetricsData.COURIER_NEW, BuiltInTextMeasurer.family(longList));
+  }
+
+  @Test
+  void quotedListsKeepTheirMeaningFromBeforeDecision1402() {
+    // decision 1405: every input the original scan recognised keeps its family; the per-token quotes of decision 1402
+    // only add recognitions where the original scan fell back to the default sans
+    String[][] cases = {
+        {"'Arial, serif, Unknown'", "ARIAL_LIKE"}, {"\"Arial, serif, Unknown\"", "ARIAL_LIKE"},
+        {"'Unknown, serif, Arial'", "SERIF"}, {"'Arial, serif'", "ARIAL_LIKE"}, {" ' Arial , mono ' ", "ARIAL_LIKE"},
+        {"\"Arial\", \"serif\"", "ARIAL_LIKE"}, {"\"Foo\", \"Arial\"", "ARIAL_LIKE"}, {"\"'Arial'\"", "ARIAL_LIKE"},
+        {"'\"Times\", Arial'", "SERIF"}, {"'Arial'", "ARIAL_LIKE"}, {"Arial, serif", "ARIAL_LIKE"},
+        {"Unknown, serif, Arial", "SERIF"}, {"\"Foo, 'serif'\"", "SERIF"}, {"\"Arial, 'serif\"", "ARIAL_LIKE"},
+        {"'Arial", "DEFAULT_SANS"}, {"Arial'", "DEFAULT_SANS"}, {"'Arial\"", "DEFAULT_SANS"},
+        {"'Arial, serif", "SERIF"}, {"Arial, serif'", "ARIAL_LIKE"}, {"\"Arial', serif", "SERIF"},
+        {"'Arial\", serif", "SERIF"}, {"\"Arial', 'Helvetica\"", "DEFAULT_SANS"}, {"\"Foo, Bar\"", "DEFAULT_SANS"},
+        {"''", "DEFAULT_SANS"}, {"'", "DEFAULT_SANS"}, {",", "DEFAULT_SANS"}, {"", "DEFAULT_SANS"},
+        {"sans-serif", "DEFAULT_SANS"}, {"'monospace, Arial'", "MONOSPACE"},
+    };
+    for (String[] c : cases) {
+      int expected = familyIndex(c[1]);
+      int now = BuiltInTextMeasurer.family(c[0]);
+      assertEquals(expected, now, c[0]);
+      int before = originalFamily(c[0]);
+      if (before >= 0) {
+        assertEquals(before, now, c[0] + ": recognised before decision 1402");
+      }
+    }
+  }
+
+  private static int familyIndex(String name) {
+    switch (name) {
+      case "DEFAULT_SANS":
+        return FontMetricsData.DEFAULT_SANS;
+      case "MONOSPACE":
+        return FontMetricsData.MONOSPACE;
+      case "ARIAL_LIKE":
+        return FontMetricsData.ARIAL_LIKE;
+      case "SERIF":
+        return FontMetricsData.SERIF;
+      case "COURIER_NEW":
+        return FontMetricsData.COURIER_NEW;
+      default:
+        throw new IllegalArgumentException(name);
+    }
+  }
+
+  /**
+   * The family scan of decision 1396, as a reference: trim, remove one quote pair around the whole value, then take the
+   * whole value or the first recognised comma-separated token (each trimmed and unquoted); -1 when nothing is
+   * recognised.
+   */
+  private static int originalFamily(String name) {
+    String v = originalUnquote(name.strip());
+    int known = originalKnown(v);
+    if (known < 0 && v.indexOf(',') >= 0) {
+      for (String token : v.split(",", -1)) {
+        known = originalKnown(originalUnquote(token.strip()));
+        if (known >= 0) {
+          break;
+        }
+      }
+    }
+    return known;
+  }
+
+  private static String originalUnquote(String s) {
+    if (s.length() >= 2 && (s.charAt(0) == '"' || s.charAt(0) == '\'') && s.charAt(s.length() - 1) == s.charAt(0)) {
+      return s.substring(1, s.length() - 1).strip();
+    }
+    return s;
+  }
+
+  /** The names of spec section 2 and their families, as the original scan matched them (lower case). */
+  private static int originalKnown(String s) {
+    switch (s.toLowerCase(java.util.Locale.ROOT)) {
+      case "sans-serif": case "sansserif": case "sans": case "dejavu sans":
+        return FontMetricsData.DEFAULT_SANS;
+      case "monospace": case "monospaced": case "mono": case "courier": case "menlo": case "dejavu sans mono":
+        return FontMetricsData.MONOSPACE;
+      case "arial": case "helvetica": case "helvetica neue": case "liberation sans":
+        return FontMetricsData.ARIAL_LIKE;
+      case "serif": case "times": case "times new roman": case "liberation serif":
+        return FontMetricsData.SERIF;
+      case "courier new": case "liberation mono":
+        return FontMetricsData.COURIER_NEW;
+      default:
+        return -1;
+    }
+  }
+
+  @Test
+  void familyScanIsBoundedWhateverTheValueHolds() {
+    // decision 1405: a value longer than the scanned length is the default sans without a character being read, and a
+    // value up to it is read a bounded number of times per character, so a measurement costs the same whatever the
+    // (untrusted) name holds; counted reads, not wall clock
+    int cap = BuiltInTextMeasurer.MAX_FAMILY_CHARS;
+    CountingChars huge = new CountingChars("Arial," + "x".repeat(1_000_000));
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(huge));
+    assertEquals(0, huge.reads);
+    CountingChars over = new CountingChars("Arial," + "x".repeat(cap - 5));
+    assertEquals(cap + 1, over.length());
+    assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(over));
+    assertEquals(0, over.reads);
+    CountingChars at = new CountingChars("Arial," + "x".repeat(cap - 6));
+    assertEquals(FontMetricsData.ARIAL_LIKE, BuiltInTextMeasurer.family(at));
+    // the worst cases read every character of both scans: a quoted list of short unrecognised tokens
+    for (String worst : new String[] {"'" + "x,".repeat((cap - 2) / 2) + "'", "'" + " ".repeat(cap - 2) + "'",
+        "'" + "\"x\",".repeat((cap - 2) / 4) + "'"}) {
+      CountingChars w = new CountingChars(worst);
+      assertTrue(w.length() <= cap);
+      assertEquals(FontMetricsData.DEFAULT_SANS, BuiltInTextMeasurer.family(w));
+      assertTrue(w.reads <= 8L * cap, worst.substring(0, 8) + ": " + w.reads + " reads");
+    }
+    // a long family on a measurement is the default sans, never an error
+    FontSpec long1 = f("Arial," + "x".repeat(1_000_000), 13, false, false);
+    assertEquals(M.width("Hello", FontSpec.of(13)), M.width("Hello", long1), 0);
+  }
+
+  /** A character sequence that counts its {@code charAt} reads. */
+  private static final class CountingChars implements CharSequence {
+    private final String s;
+    long reads;
+
+    CountingChars(String s) {
+      this.s = s;
+    }
+
+    @Override
+    public int length() {
+      return s.length();
+    }
+
+    @Override
+    public char charAt(int index) {
+      reads++;
+      return s.charAt(index);
+    }
+
+    @Override
+    public CharSequence subSequence(int start, int end) {
+      throw new UnsupportedOperationException("the scan must not copy");
+    }
+
+    @Override
+    public String toString() {
+      throw new UnsupportedOperationException("the scan must not copy");
+    }
   }
 
   @Test
@@ -382,6 +530,12 @@ class BuiltInTextMeasurerTest {
         assertEquals(-1, FontMetricsData.parse(corrupt, adv2, out).face(0, face).advance('A'));
       }
     }
+    // the scalar is named in upper-case hex
+    byte[] noTilde = withoutScalar(adv, 0, '~');
+    IllegalStateException e = assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(noTilde, adv2, out));
+    assertTrue(e.getMessage().contains("does not map U+007E"), e.getMessage());
+    assertEquals("0041", FontMetricsData.hex4('A'));
+    assertEquals("10597", FontMetricsData.hex4(0x10597));
   }
 
   /** The advances resource with one row of one face (in file order) removed and that face's row count reduced. */
