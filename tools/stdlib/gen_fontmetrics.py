@@ -529,7 +529,7 @@ def main(argv=None):
     if args.check:
         stale = [C.rel_to_root(path) for path, data in sorted(out.items())
                  if not os.path.isfile(path) or C.read_bytes(path) != data]
-        stale += ["%s (retired, remove it)" % C.rel_to_root(path) for path in RETIRED_PATHS if os.path.exists(path)]
+        stale += ["%s (retired, remove it)" % C.rel_to_root(path) for path in RETIRED_PATHS if os.path.isfile(path)]
         if stale:
             raise C.StdlibError("out of date (rerun without --check): " + ", ".join(stale))
         print("ok: archives at pins %s and %s; resources and locks match" % (DEJAVU["tag"], LIBERATION["tag"]))

@@ -530,6 +530,12 @@ class BuiltInTextMeasurerTest {
         assertEquals(-1, FontMetricsData.parse(corrupt, adv2, out).face(0, face).advance('A'));
       }
     }
+    // the scalar is named in upper-case hex
+    byte[] noTilde = withoutScalar(adv, 0, '~');
+    IllegalStateException e = assertThrows(IllegalStateException.class, () -> FontMetricsData.parse(noTilde, adv2, out));
+    assertTrue(e.getMessage().contains("does not map U+007E"), e.getMessage());
+    assertEquals("0041", FontMetricsData.hex4('A'));
+    assertEquals("10597", FontMetricsData.hex4(0x10597));
   }
 
   /** The advances resource with one row of one face (in file order) removed and that face's row count reduced. */
