@@ -124,6 +124,13 @@ final class ActivityPlacement {
     Prim fb;
     /** A partition frame: how far right of its left line the title tab ends (23.1). */
     double tabW;
+    /**
+     * An item that is not solid in y but keeps its distance {@code anchorOff} below {@code anchor} (a beside box whose
+     * part above the hexagon blocks nothing, 23.3).
+     */
+    Prim anchor;
+    double anchorOff;
+    boolean ghostY;
 
     boolean solidX() {
       return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE && kind != Kind.FRAME_H
@@ -131,7 +138,7 @@ final class ActivityPlacement {
     }
 
     boolean solidY() {
-      return kind != Kind.BAR && kind != Kind.FRAME_V && kind != Kind.FRAME;
+      return kind != Kind.BAR && kind != Kind.FRAME_V && kind != Kind.FRAME && !ghostY;
     }
 
     /** Furniture that never sets a margin or the canvas. */
@@ -232,6 +239,11 @@ final class ActivityPlacement {
       p.x = p.solidX() ? xs.map(p.x) : p.x;
       p.y = p.solidY() ? ys.map(p.y) : p.y;
     }
+    for (Prim p : prims) {
+      if (p.anchor != null) {
+        p.y = p.anchor.y + p.anchorOff;
+      }
+    }
     // step 4: translation to the margins (20.10)
     double shift = plain ? ActivityLayout.PLAIN_SHIFT : 0;
     double left = Double.MAX_VALUE;
@@ -260,7 +272,7 @@ final class ActivityPlacement {
       if (p.solidX()) {
         p.x += tx;
       }
-      if (p.solidY()) {
+      if (p.solidY() || p.anchor != null) {
         p.y += ty;
       }
     }
@@ -766,6 +778,12 @@ final class ActivityPlacement {
       return kids.size() >= 2 && kids.get(kids.size() - 1).nothing();
     }
 
+    /** Exactly one action (without a note) followed by detach or kill (23.3). */
+    boolean oneActionDetached() {
+      return kids.size() == 2 && kids.get(0) instanceof Leaf l && l.kind == Kind.ACTION && l.note == null
+          && kids.get(1).nothing();
+    }
+
     @Override
     void measure() {
       tops = new double[kids.size()];
@@ -872,6 +890,40 @@ final class ActivityPlacement {
     return s;
   }
 
+  /** Whether a flow ends closed (stop, end, detach, kill, or a decision or switch all of whose branches close). */
+  private static boolean closes(List<Node> nodes) {
+    for (int i = nodes.size() - 1; i >= 0; i--) {
+      Node n = nodes.get(i);
+      if (n instanceof Node.Arrow || n instanceof Node.Note || n instanceof Node.Label) {
+        continue;
+      }
+      if (n instanceof Node.Stop || n instanceof Node.Detach) {
+        return true;
+      }
+      if (n instanceof Node.If x) {
+        if (!x.hasElse()) {
+          return false;
+        }
+        for (Node.Branch b : x.branches()) {
+          if (!closes(b.body())) {
+            return false;
+          }
+        }
+        return true;
+      }
+      if (n instanceof Node.Switch sw) {
+        for (Node.Case c : sw.cases()) {
+          if (!closes(c.body())) {
+            return false;
+          }
+        }
+        return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
   private Blk ifBlock(Node.If n) {
     List<Node.Branch> bs = n.branches();
     if (bs.size() > 2 || bs.size() == 2 && !n.hasElse()) {
@@ -891,8 +943,15 @@ final class ActivityPlacement {
     if (t.empty() && e.empty()) {
       throw new Unsupported("if with two empty branches");
     }
-    if (t.endsDetached() || e.endsDetached()) {
-      throw new Unsupported("branch ending in detach after other elements");
+    // a branch of one action and detach (or kill) beside an open one is drawn beside the decision (23.3)
+    if (e.oneActionDetached() && !t.empty() && !closes(bs.get(0).body())) {
+      return new DetachBeside(hx, t, l0, e, l1);
+    }
+    if (t.oneActionDetached() && !e.empty() && !closes(bs.get(1).body())) {
+      return new DetachBeside(hx, e, l1, t, l0);
+    }
+    if (t.endsDetached() && e.endsDetached()) {
+      throw new Unsupported("both branches ending in detach after other elements");
     }
     if (e.empty()) {
       if (l1 != null && !l1.isEmpty()) {
@@ -1163,6 +1222,82 @@ final class ActivityPlacement {
       Node.EdgeStyle es = b.firstStyle();
       edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
       edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + hx.h / 2), mx(rl)));
+    }
+  }
+
+  /**
+   * A branch of exactly one action and {@code detach} / {@code kill} drawn beside the decision, the other branch straight
+   * down (23.3): the box is centred on the hexagon, {@code max(lw + w/2, w)} right of the tip, solid in x and in y only
+   * from the hexagon top down; there is no join.
+   */
+  private final class DetachBeside extends Blk {
+    final ActivityLayout.Hex hx;
+    final Seq b;
+    final String downLabel;
+    final Leaf box;
+    final String sideLabel;
+    double top0;
+    double off;
+
+    DetachBeside(ActivityLayout.Hex hx, Seq b, String downLabel, Seq side, String sideLabel) {
+      this.hx = hx;
+      this.b = b;
+      this.downLabel = downLabel;
+      this.sideLabel = sideLabel;
+      this.box = (Leaf) side.kids.get(0);
+    }
+
+    @Override
+    void measure() {
+      b.measure();
+      box.measure();
+      double hh = hx.w / 2;
+      top0 = downTop(hx, downLabel);
+      off = Math.max(tw(sideLabel) + box.w / 2, box.w);
+      double bottom = top0 + b.h;
+      h = b.open ? bottom + top0 - hx.h : bottom;
+      exit = top0 + b.exit;
+      open = b.open;
+      trail = b.open ? 0 : b.trail;
+      el = Math.max(hh, b.el + 10);
+      // measured in fork lanes (ACT-11-placement-detach-beside/fork-lane-*); 1 more at the minimum hexagon (23.10)
+      er = off + box.w + Math.max(hh + 12, b.er + 22) + (Math.abs(hh - HEX_MIN / 2) < 1e-9 ? 1 : 0);
+      entry = 0;
+      riseFor(hx.h, sideLabel);
+    }
+
+    @Override
+    double trueL() {
+      return el;
+    }
+
+    @Override
+    double trueR() {
+      return er;
+    }
+
+    @Override
+    void placeAt(double ax, double top) {
+      double hh = hx.w / 2;
+      Prim hp = add(new Prim(Kind.HEX, ax - hh, top, hx.w, hx.h));
+      hp.hex = hx;
+      hp.marginHex = true;
+      label(downLabel, ax + 4, top + hx.h + ascL, false);
+      tipLabel(sideLabel, ax + hh, top, hx.h, false);
+      double bl = ax + hh + off;
+      double bt = top + (hx.h - box.own) / 2;
+      // the box is solid in x over its width and in y only below the hexagon top (23.3)
+      Prim solid = add(new Prim(Kind.HEAD, bl, top, box.w, Math.max(bt + box.own - top, 0)));
+      Prim bp = add(new Prim(Kind.ACTION, bl, bt, box.w, box.own));
+      bp.action = (Node.Action) box.node;
+      bp.ghostY = true;
+      bp.anchor = solid;
+      bp.anchorOff = bt - top;
+      add(new Prim(Kind.HEAD, bl - 10, top + hx.h / 2 - 4, 10, 8));
+      b.place(ax, top + top0);
+      Node.EdgeStyle es = b.firstStyle();
+      edges.add(() -> lay.edgeDown(mx(ax), my(top + hx.h), my(top + top0 + b.entry), es));
+      edges.add(() -> lay.edgeHoriz(mx(ax + hh), my(top + hx.h / 2), mx(bl)));
     }
   }
 
