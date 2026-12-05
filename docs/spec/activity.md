@@ -57,6 +57,12 @@ Not errors (they render): a missing `endif` at the end of the diagram (ACT-03/r,
 empty `while`, `repeat` or `case` (ACT-04/j; ACT-05/l; ACT-06/i); a goto to an unknown label (ACT-14/d); a second `label` with the same name
 (ACT-14/e); an unknown stereotype `<<unknown>>` (ACT-13/q).
 
+**Our resource limits** (not oracle behaviour; input is untrusted): more than `maxNestingDepth` open frames of any kind (`if`, `switch`, `while`,
+`repeat`, `fork`, `split`, `partition`, `group`, `package`, `rectangle`, `card`) is the error `The diagram is nested too deeply (more than N levels)` at
+the line that opens the deepest one; more than `maxElements` elements (every statement node, every closed frame, the first action of a `repeat` and a
+`backward` action) is `Too many elements in the diagram (limit N)`. A layout that ends after its budget is `layout budget exceeded`, never a late
+image (decision 1390).
+
 ### 1.3 Colour prefix syntax is ignored with a banner
 
 `#pink:A;`, `#FF0000:C;`, `#lightblue/pink:A;`, `#lightblue|pink:A;` and even `#nosuchcolor:A;` draw the action **uncoloured** (`#F1F1F1`, stroke `#181818`)
@@ -1385,6 +1391,8 @@ label        an element of width 0 and height 0, open; it takes part in the sequ
 ```
 
 As the first element of a branch it holds a nominal 35 row, so the branch content lands lower than the other branch's (`label-first-in-branch`, the lower `B`).
+A label draws nothing and the edges run through it, so an arrow statement before it (`-[#red]->`, `-> text;`) styles and labels the edge into the next
+drawable element, however many labels stand between (decision 1390).
 `goto` is unchanged (section 13).
 
 **Missing `endif`.** An `if` still open at `@enduml` is closed there. The open branch's line runs down to that branch's bottom + 48 and turns to the axis. No diamond is drawn and nothing follows it.

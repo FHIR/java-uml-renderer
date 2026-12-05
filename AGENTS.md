@@ -24,8 +24,10 @@ output (the "oracle") is the target, but its source code is forbidden
 input (see [Architectural invariants](#architectural-invariants)). Scope is
 set by corpus evidence: features nobody uses are not built.
 
-Status (2026-12-03): M0–M4 implemented (gate reviews deferred by the owners,
-D16); M5 long tail in progress, driving to the plan §5 release bar (D15).
+Status (2026-12-04): M0–M4 implemented (gate reviews deferred by the owners,
+D16); M5 long tail in progress, driving to the plan §5 release bar (D15):
+the rule-based activity (42 of 42) and sequence (762 of 762) corpus files
+pass T2, and T3 is measured for every corpus image (decision 1371).
 Integration into `org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope**
 here until the owners socialise a complete pass (D14). See
 `docs/decisions/1300-standard-library-icons-and-scope.md` and
@@ -117,8 +119,14 @@ Scoped to a single module (add `-am` if it depends on another module):
 Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 `org.hl7.fhir.uml.cli`, `org.hl7.fhir.uml.conformance`.
 
-The expected baseline is `BUILD SUCCESS` for all four reactor entries, with
-2 tests passing (`VersionTest`, `MainTest`). If you see anything
+The expected baseline is `BUILD SUCCESS` for all four reactor entries
+(`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
+`org.hl7.fhir.uml.conformance`). Without the corpus, `./mvnw verify` prints
+1067 tests in `core` (17 skipped), 5 in `cli` and 86 in `conformance`
+(12 skipped), all passing; the skipped ones are the corpus tests, which run
+when `UML_CORPUS_DIR` is set (then 1 skipped in `core` and 1 in
+`conformance`). Counts as of decision 1390; they grow with each work
+package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
 a regression.
