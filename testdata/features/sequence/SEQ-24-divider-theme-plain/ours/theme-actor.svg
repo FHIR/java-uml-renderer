@@ -48,9 +48,9 @@
 <rect x="188.627" y="184.613" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
 <text x="193.627" y="203.688" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
 </g>
-<rect x="20" y="116.914" width="210.49" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="116.914" x2="230.49" y2="116.914" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="119.914" x2="230.49" y2="119.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="10" y="116.914" width="230.49" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="10" y1="116.914" x2="240.49" y2="116.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="119.914" x2="240.49" y2="119.914" style="stroke:#000;stroke-width:0.5;"/>
 <rect x="85.173" y="106.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
 <text x="91.173" y="123.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
 <g class="message" data-entity-1="part2" data-entity-2="part3" id="msg1" data-source-line="6">

@@ -31,10 +31,10 @@
 <rect x="117.721" y="144.613" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="4" ry="4"/>
 <text x="122.721" y="163.688" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
 </g>
-<rect x="20" y="76.914" width="139.583" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="76.914" x2="159.583" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="79.914" x2="159.583" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
-<rect x="49.72" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<rect x="10" y="76.914" width="159.583" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;" rx="4" ry="4"/>
+<line x1="10" y1="76.914" x2="169.583" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="79.914" x2="169.583" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="49.72" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="4" ry="4"/>
 <text x="55.72" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="6">
 <polygon points="126.652,117.613,136.652,121.613,126.652,125.613,130.652,121.613" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>

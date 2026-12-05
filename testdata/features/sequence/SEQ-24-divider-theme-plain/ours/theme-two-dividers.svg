@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:326px;height:232px;background:#FFF;" width="326px" height="232px" viewBox="0 0 326 232" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:316px;height:232px;background:#FFF;" width="316px" height="232px" viewBox="0 0 316 232" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="Alpha" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
@@ -31,20 +31,20 @@
 <rect x="99.402" y="188.413" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
 <text x="104.402" y="207.488" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
 </g>
-<rect x="20" y="76.914" width="295.239" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="76.914" x2="315.239" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="79.914" x2="315.239" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
-<rect x="127.548" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
-<text x="133.548" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
+<rect x="10" y="76.914" width="295.239" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="10" y1="76.914" x2="305.239" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="79.914" x2="305.239" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="117.548" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<text x="123.548" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
 <g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="5">
 <polygon points="108.333,117.613,118.333,121.613,108.333,125.613,112.333,121.613" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="44.701" y1="121.613" x2="114.333" y2="121.613" style="stroke:#000;stroke-width:1;"/>
 <text x="51.701" y="116.871" fill="#000" font-size="13" textLength="11.794" font-family="Verdana">hi</text>
 </g>
-<rect x="20" y="150.513" width="295.239" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="150.513" x2="315.239" y2="150.513" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="153.513" x2="315.239" y2="153.513" style="stroke:#000;stroke-width:0.5;"/>
-<rect x="32" y="139.613" width="271.239" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
-<text x="38" y="156.683" fill="#000" font-size="13" textLength="252.954" font-weight="700" font-family="Verdana">Part two with a much longer name</text>
+<rect x="10" y="150.513" width="295.239" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="10" y1="150.513" x2="305.239" y2="150.513" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="153.513" x2="305.239" y2="153.513" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="22" y="139.613" width="271.239" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<text x="28" y="156.683" fill="#000" font-size="13" textLength="252.954" font-weight="700" font-family="Verdana">Part two with a much longer name</text>
 </g>
 </svg>

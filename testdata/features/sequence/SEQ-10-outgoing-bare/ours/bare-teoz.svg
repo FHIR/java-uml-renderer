@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:126px;height:160px;background:#FFF;" width="126px" height="160px" viewBox="0 0 126 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:170px;height:160px;background:#FFF;" width="170px" height="160px" viewBox="0 0 170 160" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="participant-lifeline" data-qualified-name="Alpha" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
@@ -32,8 +32,8 @@
 <text x="79.938" y="138.645" fill="#000" font-size="14" textLength="28.82">Beta</text>
 </g>
 <g class="message" data-entity-1="part1" data-entity-2="part1" id="msg1" data-source-line="4">
-<polygon points="103.758,66.799,113.758,70.799,103.758,74.799,107.758,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="36.469" y1="70.799" x2="109.758" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="147.651,66.799,157.651,70.799,147.651,74.799,151.651,70.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="36.469" y1="70.799" x2="153.651" y2="70.799" style="stroke:#181818;stroke-width:1;"/>
 <text x="43.469" y="66.057" fill="#000" font-size="13" textLength="99.182">outgoing words</text>
 </g>
 <g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="5">

@@ -222,7 +222,6 @@ final class Placed {
     int sourceLine;
     /** Position in the walk over the items, the order the reference output writes elements in. */
     int seq;
-    double boxX;
   }
 
   /** A teoz anchor arrow: a vertical double arrow between two anchored messages, label to its right. */

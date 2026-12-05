@@ -88,10 +88,12 @@ class SequenceSuiteTest {
     SequenceSuite.renderCases(root, ours);
     SuiteRunner.Run run = SequenceSuite.compare("features-sequence", root, ours, OUT, false);
     assertSnapshots(root, ours);
-    // Round 12 (decision 1378): all 18 new case folders pass. The earlier 99 folders keep their floors of 95 / 94 / 87.
-    assertTrue(total(run, "t0") >= 113, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 112, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 105, "T2 " + run.scorecard().totals());
+    assertTrue(total(run, "t0") >= 116, "T0 " + run.scorecard().totals());
+    assertTrue(total(run, "t1") >= 114, "T1 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 108, "T2 " + run.scorecard().totals());
+    assertEquals(true, run.scorecard().cases.get("SEQ-10-outgoing-bare").get("t2"));
+    assertEquals(true, run.scorecard().cases.get("SEQ-24-divider-theme-plain").get("t2"));
+    assertEquals(true, run.scorecard().cases.get("SEQ-40-parallel-shift").get("t2"));
   }
 
   @Test

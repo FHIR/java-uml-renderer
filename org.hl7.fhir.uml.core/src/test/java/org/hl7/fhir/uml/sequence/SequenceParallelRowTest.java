@@ -74,6 +74,27 @@ class SequenceParallelRowTest {
     return Double.parseDouble(m.group(1));
   }
 
+  private static double lifeline(String svg, int participant) {
+    return number(svg, "(?s)id=\"part" + participant + "-lifeline\"[^>]*>.*?<line x1=\"([0-9.]+)\"");
+  }
+
+  @Test
+  void nestedParallelMessageStartsAtTheOuterArrowsNaturalEnd() {
+    String heads = "participant Aa\nparticipant Bb\nparticipant Cc\nparticipant Dd\n";
+    String natural = svg(heads + "Aa -> Dd");
+    String parallel = svg(heads + "Aa -> Dd\n& Bb -> Cc : a wide second label");
+    assertEquals(lifeline(natural, 1), lifeline(parallel, 1), 0.001);
+    assertEquals(lifeline(natural, 4), lifeline(parallel, 2), 0.001);
+  }
+
+  @Test
+  void laterReverseParallelGroupBuildsOnTheEarlierBound() {
+    String s = svg("skinparam Padding 2\nparticipant Aa\nparticipant Bb\nparticipant Cc\nparticipant Dd"
+        + "\nBb --> Aa : a label here\n& Cc --> Aa\n& Dd --> Aa"
+        + "\nBb -> Aa : a label here\n& Cc -> Aa");
+    assertEquals(355.889, lifeline(s, 1), 0.001);
+  }
+
   @Test
   void aBarOpenedByAnEarlierMemberStartsAtTheMovedShaft() {
     String svg = svg("A -> B ++ : first\n& A -> C : second\\nline\nC -> B : follow");

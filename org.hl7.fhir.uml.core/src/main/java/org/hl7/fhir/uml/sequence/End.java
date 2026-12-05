@@ -33,6 +33,8 @@ public enum End {
   RIGHT_BORDER,
   /** An incoming arrow whose starting point has no participant: {@code ?-> A}. */
   INCOMING,
-  /** Nothing named: {@code A ->} and {@code A ->?} (a short stub). */
+  /** An explicit short outgoing arrow: {@code A ->?}. */
+  LOST,
+  /** Nothing named: {@code A ->}. */
   UNSPECIFIED
 }

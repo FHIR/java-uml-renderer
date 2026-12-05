@@ -31,11 +31,11 @@
 <rect x="99.402" y="190.413" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
 <text x="104.402" y="209.488" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
 </g>
-<rect x="20" y="76.914" width="145.697" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
-<line x1="20" y1="76.914" x2="165.697" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
-<line x1="20" y1="79.914" x2="165.697" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
-<rect x="52.777" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
-<text x="58.777" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
+<rect x="10" y="76.914" width="155.697" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="10" y1="76.914" x2="165.697" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="10" y1="79.914" x2="165.697" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="47.777" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<text x="53.777" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
 <rect x="28.701" y="103.814" width="127.996" height="57.599" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
 <path d="M28.701,103.814 L92.75,103.814 L92.75,111.613 L82.75,121.613 L28.701,121.613 L28.701,103.814" fill="#FFF" style="stroke:#000;stroke-width:1.5;"/>
 <rect x="28.701" y="103.814" width="127.996" height="57.599" fill="none" style="stroke:#000;stroke-width:1;"/>

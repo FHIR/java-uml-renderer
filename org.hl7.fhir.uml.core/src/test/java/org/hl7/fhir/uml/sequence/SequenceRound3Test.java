@@ -100,6 +100,25 @@ class SequenceRound3Test {
   }
 
   @Test
+  void plainThemeKeepsTheDividerAtTheOuterMargin() {
+    String s = svg("!theme plain\nskinparam roundCorner 8\nparticipant Alpha\nparticipant Beta"
+        + "\n== Part one ==\nAlpha -> Beta : hello there");
+    assertEquals(180, width(s));
+    assertTrue(s.matches("(?s).*<rect x=\"10\"[^>]*width=\"159\\.583\" height=\"3\"[^>]*rx=\"4\" ry=\"4\"/>.*"));
+  }
+
+  @Test
+  void aLabelledBareArrowReservesTheSameRoomAsABracketArrow() {
+    String heads = "participant Alpha\nparticipant Beta\n";
+    String bare = svg(heads + "Alpha -> : outgoing words\nBeta -> Alpha : back");
+    String bracket = svg(heads + "Alpha ->] : outgoing words\nBeta -> Alpha : back");
+    String end = "(?s)id=\"msg1\"[^>]*>.*?<line[^>]*x2=\"([0-9.]+)\"";
+    assertEquals(153.651, num(bare, end), 0.001);
+    assertEquals(num(bracket, end), num(bare, end), 0.001);
+    assertEquals(170, width(bare));
+  }
+
+  @Test
   void threeEqualsMakeAHeading() {
     String s = svg("A -> B : x\n=== triple ===\nB -> A : y");
     assertTrue(s.contains("font-size=\"17\""), "the divider text is a 17 px heading");

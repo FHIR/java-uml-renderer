@@ -163,7 +163,10 @@ final class SequenceLayout {
     }
   }
 
-  private record Constraint(int lo, int hi, double dist) {
+  private record Constraint(int lo, int hi, double dist, Placed.Message message) {
+    Constraint(int lo, int hi, double dist) {
+      this(lo, hi, dist, null);
+    }
   }
 
   /** A lifecycle statement inside a frame: the participant takes part in the frame's extent. */
@@ -860,6 +863,12 @@ final class SequenceLayout {
     if (parallel) {
       // '&' shares the row of the previous message; the row is as tall as its tallest member (decision 1323)
       pm.rowM = rowCur0 + 14 + labelH + 2 * pad;
+      if (rowMsgs.size() == 1) {
+        parallelRows.add(new ArrayList<>(rowMsgs));
+      }
+      if (!rowMsgs.isEmpty()) {
+        parallelRows.get(parallelRows.size() - 1).add(pm);
+      }
       rowMsgs.add(pm);
       relayoutRow();
       y = pm.y;
@@ -1013,6 +1022,7 @@ final class SequenceLayout {
   // ---- rows of '&' members (decision 1323)
 
   private final List<Placed.Message> rowMsgs = new ArrayList<>();
+  private final List<List<Placed.Message>> parallelRows = new ArrayList<>();
   private final List<NoteSpec> rowNotes = new ArrayList<>();
   /** What each message did to bars, heads and crosses, redone when a taller member of its row moves its shaft. */
   private final java.util.Map<Placed.Message, List<Runnable>> rowEffects = new java.util.IdentityHashMap<>();
@@ -1121,9 +1131,9 @@ final class SequenceLayout {
       if (parts.get(hi).created() && b == hi) {
         // the label clears the created head's half width, however many participants the message skips (decision 1323)
         need += out.heads.get(hi).width / 2;
-        constraints.add(new Constraint(lo, hi, need));
+        constraints.add(new Constraint(lo, hi, need, pm));
       } else if (need > 0) {
-        constraints.add(new Constraint(lo, hi, need));
+        constraints.add(new Constraint(lo, hi, need, pm));
       }
     } else if (a >= 0 && a == b) {
       // self message: next lifeline is at least x0 + 50 or label end + 7 away
@@ -2157,8 +2167,118 @@ final class SequenceLayout {
         minX[i] -= shiftX;
       }
     }
+    applyParallelBounds(gap, endingAt);
+    double[] x = solveLaneBounds(gap, endingAt, minX, Set.of());
+    resolveNoteShift(x, gap, endingAt);
+    placeEverything();
+  }
+
+  /**
+   * Fix the bounds from overlapping parallel messages before solving the final layout (spec 24.2).
+   * The planning pass for a multi-page diagram has already incorporated them into its shared page floor.
+   */
+  private void applyParallelBounds(double[] gap, List<List<Constraint>> endingAt) {
+    if (floorX != null || parallelRows.isEmpty()) {
+      return;
+    }
+    double[] bounds = new double[n];
+    Map<Integer, Double> chainBounds = new HashMap<>();
+    for (List<Placed.Message> row : parallelRows) {
+      checkBudget();
+      Placed.Message nearest = nearestReverseSource(row);
+      if (nearest != null) {
+        double[] base = solveLaneBounds(gap, endingAt, minX.clone(), Set.copyOf(row));
+        int target = nearest.toIndex;
+        double bound = parallelReference(row, base, nearest.fromIndex);
+        double preceding = parallelRequirement(nearest);
+        Double earlier = chainBounds.get(target);
+        if (earlier != null) {
+          bound = Math.max(bound, earlier + preceding);
+        }
+        for (int i = 1; i < row.size() - 1; i++) {
+          preceding += parallelRequirement(row.get(i));
+          bound += preceding;
+        }
+        chainBounds.put(target, bound);
+        bounds[target] = Math.max(bounds[target], bound);
+        continue;
+      }
+      if (row.size() != 2) {
+        continue;
+      }
+      Placed.Message first = row.get(0);
+      Placed.Message second = row.get(1);
+      if (!betweenLanes(first) || !betweenLanes(second) || first.fromIndex == second.fromIndex
+          || Math.max(leftLane(first), leftLane(second)) >= Math.min(rightLane(first), rightLane(second))) {
+        continue;
+      }
+      double[] base = solveLaneBounds(gap, endingAt, minX.clone(), Set.copyOf(row));
+      Placed.Message outer = rightLane(first) - leftLane(first) >= rightLane(second) - leftLane(second) ? first : second;
+      Placed.Message inner = outer == first ? second : first;
+      boolean pointsRight = outer.fromIndex < outer.toIndex;
+      int lane = leftLane(pointsRight ? inner : outer);
+      int reference = rightLane(pointsRight ? outer : inner);
+      bounds[lane] = Math.max(bounds[lane], parallelReference(row, base, reference));
+    }
+    for (int i = 0; i < n; i++) {
+      minX[i] = Math.max(minX[i], bounds[i]);
+    }
+  }
+
+  /** For two reversed messages the source order is immaterial. Longer chains are specified nearest first. */
+  private static Placed.Message nearestReverseSource(List<Placed.Message> row) {
+    Placed.Message first = row.get(0);
+    int target = first.toIndex;
+    int previous = target;
+    for (Placed.Message m : row) {
+      if (!betweenLanes(m) || m.toIndex != target || m.fromIndex <= target
+          || (row.size() > 2 && m.fromIndex <= previous)) {
+        return null;
+      }
+      previous = m.fromIndex;
+    }
+    if (row.size() == 2) {
+      Placed.Message second = row.get(1);
+      if (first.fromIndex == second.fromIndex) {
+        return null;
+      }
+      return first.fromIndex < second.fromIndex ? first : second;
+    }
+    return first;
+  }
+
+  private static boolean betweenLanes(Placed.Message m) {
+    return m.fromIndex >= 0 && m.toIndex >= 0 && !m.self && !m.hidden;
+  }
+
+  private static int leftLane(Placed.Message m) {
+    return Math.min(m.fromIndex, m.toIndex);
+  }
+
+  private static int rightLane(Placed.Message m) {
+    return Math.max(m.fromIndex, m.toIndex);
+  }
+
+  /** The other rows set the natural lanes; this row contributes its own width only at the reference lane. */
+  private double parallelReference(List<Placed.Message> row, double[] base, int reference) {
+    double x = base[reference];
+    for (Placed.Message m : row) {
+      if (rightLane(m) == reference) {
+        x = Math.max(x, base[leftLane(m)] + parallelRequirement(m));
+      }
+    }
+    return x;
+  }
+
+  private double parallelRequirement(Placed.Message m) {
+    return m.labelWidth + 24 + (m.labelWidth > 0 ? 2 * pad : 0);
+  }
+
+  private double[] solveLaneBounds(double[] gap, List<List<Constraint>> endingAt, double[] minimums,
+      Set<Placed.Message> excluded) {
     double[] x = new double[n];
     for (int round = 0; round < 6; round++) {
+      checkBudget();
       for (int i = 0; i < n; i++) {
         double base = i == 0 ? MARGIN + out.heads.get(0).width / 2 - (out.heads.get(0).flat ? shiftX : 0)
             : x[i - 1] + gap[i - 1];
@@ -2166,9 +2286,11 @@ final class SequenceLayout {
         if (floorX != null && i < floorX.length) {
           fl = i == 0 ? floorX[0] : x[i - 1] + floorX[i];
         }
-        x[i] = Math.max(Math.max(base, minX[i]), fl);
+        x[i] = Math.max(Math.max(base, minimums[i]), fl);
         for (Constraint c : endingAt.get(i)) {
-          x[i] = Math.max(x[i], x[c.lo] + c.dist);
+          if (c.message == null || !excluded.contains(c.message)) {
+            x[i] = Math.max(x[i], x[c.lo] + c.dist);
+          }
         }
         // a 'note left:' written without 'of' never pushes a lane right of an earlier one: it moves the whole diagram
         // (the leftNeed shift below; spec 21.6)
@@ -2182,7 +2304,7 @@ final class SequenceLayout {
           double bound = x[prev] + 30 + 25 * outerStarts(ns.frame, ns.frame.minIndex);
           double deficit = bound - (x[ns.i1] - 6 - (textNeed(ns) - 1));
           if (deficit > 0.0005) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            minimums[ns.i1] = Math.max(minimums[ns.i1], x[ns.i1] + deficit);
             changed = true;
           }
           continue;
@@ -2198,7 +2320,7 @@ final class SequenceLayout {
           }
           double deficit = bound - (left - 21);
           if (deficit > 0.0005) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            minimums[ns.i1] = Math.max(minimums[ns.i1], x[ns.i1] + deficit);
             changed = true;
           }
         }
@@ -2209,7 +2331,7 @@ final class SequenceLayout {
           double left = x[ns.i1] - 6 - (noteFootprint(ns));
           double deficit = x[ns.i1 - 1] + out.heads.get(ns.i1 - 1).width / 2 + 25.0 - left;
           if (deficit > 0.0005) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            minimums[ns.i1] = Math.max(minimums[ns.i1], x[ns.i1] + deficit);
             changed = true;
           }
           continue;
@@ -2227,7 +2349,7 @@ final class SequenceLayout {
           double gapLeft = cb < 0 ? 24.0 : pb < 0 ? (multi ? 20.0 : 15.0) : 26.1;
           double deficit = x[ns.i1 - 1] + out.heads.get(ns.i1 - 1).width / 2 + gapLeft - left;
           if (deficit > 0.0005) {
-            minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+            minimums[ns.i1] = Math.max(minimums[ns.i1], x[ns.i1] + deficit);
             changed = true;
           }
         }
@@ -2238,7 +2360,7 @@ final class SequenceLayout {
           double pad2 = multi ? (headsDriven(ns, x[ns.i1], x[ns.i2]) ? 16 - 5 * (ns.i2 - ns.i1 - 1) : 21) : 16;
           double deficit = right + BOX_NOTE_RIGHT + pad2 + out.heads.get(ns.i2 + 1).width / 2 - x[ns.i2 + 1];
           if (deficit > 0.0005) {
-            minX[ns.i2 + 1] = Math.max(minX[ns.i2 + 1], x[ns.i2 + 1] + deficit);
+            minimums[ns.i2 + 1] = Math.max(minimums[ns.i2 + 1], x[ns.i2 + 1] + deficit);
             changed = true;
           }
         }
@@ -2255,7 +2377,7 @@ final class SequenceLayout {
           }
           double deficit = right + 25 * outerEnds(ns.frame, ns.i1) + 9 - x[ns.i1 + 1];
           if (deficit > 0.0005) {
-            minX[ns.i1 + 1] = Math.max(minX[ns.i1 + 1], x[ns.i1 + 1] + deficit);
+            minimums[ns.i1 + 1] = Math.max(minimums[ns.i1 + 1], x[ns.i1 + 1] + deficit);
             changed = true;
           }
         }
@@ -2268,14 +2390,14 @@ final class SequenceLayout {
           if (ns.i1 > 0 && ns.frame.minIndex == ns.i1) {
             double deficit = x[ns.i1 - 1] + 9 + 25 * outerStarts(ns.frame, ns.i1) - iv[0];
             if (deficit > 0.0005) {
-              minX[ns.i1] = Math.max(minX[ns.i1], x[ns.i1] + deficit);
+              minimums[ns.i1] = Math.max(minimums[ns.i1], x[ns.i1] + deficit);
               changed = true;
             }
           }
           if (ns.i2 + 1 < n && ns.frame.maxIndex == ns.i2) {
             double deficit = iv[1] + 25 * outerEnds(ns.frame, ns.i2) + 9 - x[ns.i2 + 1];
             if (deficit > 0.0005) {
-              minX[ns.i2 + 1] = Math.max(minX[ns.i2 + 1], x[ns.i2 + 1] + deficit);
+              minimums[ns.i2 + 1] = Math.max(minimums[ns.i2 + 1], x[ns.i2 + 1] + deficit);
               changed = true;
             }
           }
@@ -2285,6 +2407,10 @@ final class SequenceLayout {
         break;
       }
     }
+    return x;
+  }
+
+  private void resolveNoteShift(double[] x, double[] gap, List<List<Constraint>> endingAt) {
     // a note left of a lifeline that does not fit moves every lifeline right, not only the one it belongs to
     // (corpus gravitate-health e2e-pipeline; decision 0120)
     double shift = 0;
@@ -2316,7 +2442,6 @@ final class SequenceLayout {
       h.x = x[i];
       h.left = x[i] - h.width / 2;
     }
-    placeEverything();
   }
 
   private void pushAfterBoundNotes(double[] x, double shift, double[] gap, List<List<Constraint>> endingAt) {
@@ -2754,6 +2879,9 @@ final class SequenceLayout {
       placeMessage(m, outTip);
       if (!m.stub || m.fromIndex < 0) {
         maxX = Math.max(maxX, messageMaxX(m, true));
+      } else if (labelledBareOutgoing(m) && !Double.isNaN(m.tipRight)) {
+        // Leave 15 from the label to the tip and 2 from the tip to the content edge (spec 24.5).
+        maxX = Math.max(maxX, m.labelX + m.labelWidth + 15 + 2);
       }
     }
     // notes
@@ -2814,18 +2942,17 @@ final class SequenceLayout {
       }
     }
     double right = Math.max(maxX, 0);
+    double themeExtraWidth = st.number("themeextrawidth", st.plain(), 0);
     for (Placed.Divider dv : out.dividers) {
       if (dv.text != null) {
-        right = Math.max(right, MARGIN + dv.boxWidth + 24); // 12 clear on each side (SEQ-24/a, c)
+        // The final canvas gives the label 12 to each bar end and 10 beyond each end (spec 24.6).
+        right = Math.max(right, MARGIN + dv.boxWidth + 24 - themeExtraWidth);
       }
     }
     for (Placed.Delay dl : out.delays) {
       right = Math.max(right, dl.textWidth + 2 * MARGIN);
     }
     maxX = Math.max(maxX, right);
-    for (Placed.Divider dv : out.dividers) {
-      dv.boxX = MARGIN + (maxX - MARGIN - dv.boxWidth) / 2;
-    }
     // boxes
     out.lifeEnd = lifeEnd;
     placeBoxes();
@@ -2833,8 +2960,8 @@ final class SequenceLayout {
       maxX = Math.max(maxX, bf.x2Heads + 6);
       tailBottom = Math.max(tailBottom, bf.y2 + (out.footbox ? 3 : 4));
     }
-    // a bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply usecase-3 and 8,
-    // RAD.IRA step5); alone it is 22 right of its lifeline (SEQ-04/k)
+    // A bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply and RAD.IRA).
+    // A label can widen that extent (spec 24.5); an unlabelled arrow alone is 22 right of its lifeline (SEQ-04/k).
     double stubBase = maxX;
     for (Placed.Message m : out.messages) {
       if (m.stub && m.fromIndex >= 0 && !Double.isNaN(m.tipRight)) {
@@ -3236,6 +3363,10 @@ final class SequenceLayout {
   }
 
   // ---- messages geometry
+
+  private static boolean labelledBareOutgoing(Placed.Message m) {
+    return m.fromIndex >= 0 && m.item.toEnd() == End.UNSPECIFIED && m.label != null;
+  }
 
   private double messageMaxX(Placed.Message m, boolean canvas) {
     if (m.stub && m.item != null && m.fromIndex >= 0) {
