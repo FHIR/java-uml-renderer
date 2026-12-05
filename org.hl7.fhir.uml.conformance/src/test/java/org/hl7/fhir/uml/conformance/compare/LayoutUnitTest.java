@@ -114,20 +114,71 @@ class LayoutUnitTest {
     assertEquals(0.5, LayoutUnit.of(half, h), 1e-9);
   }
 
-  /** A fitting form reads the factor from the edges' stroke width (default 1), not from the fonts. */
-  @Test
-  void aFittingFormReadsTheEdgeStroke() throws Exception {
-    String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" data-diagram-type=\"CLASS\" width=\"200px\" height=\"100px\""
-        + " viewBox=\"0 0 200 100\"><g>" + entity("ent0001", "A", 10, 10, 3.0) + entity("ent0002", "B", 60, 10, 3.0)
+  /** A drawing {@code w} wide with two boxes and one link whose shaft has stroke width {@code stroke}. */
+  private SvgModel linked(double w, double stroke) throws Exception {
+    String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" data-diagram-type=\"CLASS\" width=\"" + w + "px\""
+        + " height=\"100px\" viewBox=\"0 0 " + (int) w + " 100\"><g>" + entity("ent0001", "A", 10, 10, 3.0)
+        + entity("ent0002", "B", 60, 10, 3.0)
         + "<g class=\"link\" data-entity-1=\"ent0001\" data-entity-2=\"ent0002\" id=\"lnk3\">"
-        + "<path d=\"M40,17 L60,17\" fill=\"none\" style=\"stroke:#181818;stroke-width:0.828;\"/>"
+        + "<path d=\"M40,17 L60,17\" fill=\"none\" style=\"stroke:#181818;stroke-width:" + stroke + ";\"/>"
         + "<polygon points=\"60,17,56,15,56,19,60,17\" style=\"stroke:#181818;stroke-width:0.414;\"/></g></g></svg>";
     Path f = Files.createTempFile(tmp, "fit", ".svg");
     Files.writeString(f, svg);
-    SvgModel m = SvgExtractor.extract(f);
-    assertEquals(0.828, LayoutUnit.of(m, LayoutUnit.scan("scale max 1100 width\n")), 1e-9);
+    return SvgExtractor.extract(f);
+  }
+
+  /**
+   * Decision 1369 S5: a fitting form is read from a drawing's strokes only when the source declares nothing that can
+   * restyle them. A {@code max} drawing under its target was not reduced (unit 1, times dpi / 96); with nothing exact
+   * and a styled source the unit is 1 and the basis says so.
+   */
+  @Test
+  void aFittingFormIsExactOrOne() throws Exception {
+    LayoutUnit.Hints max = LayoutUnit.scan("scale max 1100 width\n");
+    assertEquals(new LayoutUnit.Fit(true, 1100, Double.NaN), max.fit());
+    assertEquals(new LayoutUnit.Fit(false, 300, 200), LayoutUnit.scan("scale 300*200\n").fit());
+    assertEquals(new LayoutUnit.Fit(false, Double.NaN, 320), LayoutUnit.scan("scale 320 height\n").fit());
+    // reduced (as wide as the target), no link styling: the default stroke 1 times the factor
+    double[] u = LayoutUnit.units(linked(1100.476, 0.828), linked(1101.6, 0.817), max);
+    assertEquals(0.828, u[0], 1e-9);
+    assertEquals(0.817, u[1], 1e-9);
+    assertEquals("the default link stroke (the source declares no link styling)", LayoutUnit.basis(u[2]));
+    // the same with anything that can restyle a link stroke: not read, unit 1
+    for (String style : new String[] {"skinparam ArrowThickness 2", "skinparam BorderThickness 1", "A -[bold]-> B",
+        "A -[thickness=3]-> B", "!theme toy", "!include common.iuml", "<style>"}) {
+      LayoutUnit.Hints styled = LayoutUnit.scan(style + "\nscale max 1100 width\n");
+      u = LayoutUnit.units(linked(1100.476, 0.828), linked(1101.6, 0.817), styled);
+      assertEquals(1, u[0], 1e-9, style);
+      assertEquals(1, u[1], 1e-9, style);
+      assertEquals("unknown for a fitting form: unit 1", LayoutUnit.basis(u[2]), style);
+    }
+    // below the target: exactly 1; with dpi 192, exactly 2
+    assertEquals(1, LayoutUnit.of(linked(730, 1), max), 1e-9);
+    assertEquals(2, LayoutUnit.of(linked(1460, 2), LayoutUnit.scan("skinparam dpi 192\nscale max 1100 width\n")), 1e-9);
+    // not a max form: never exact; unstyled, the stroke; styled, 1
+    assertEquals(0.5, LayoutUnit.of(linked(200, 0.5), LayoutUnit.scan("scale 600 width\n")), 1e-9);
+    assertEquals(1, LayoutUnit.of(linked(200, 0.5), LayoutUnit.scan("!theme toy\nscale 600 width\n")), 1e-9);
     // no edge to read: unit 1
     assertEquals(1, LayoutUnit.of(pair(9, 7), LayoutUnit.scan("scale 600 width\n")), 1e-9);
+  }
+
+  /**
+   * Decision 1369 S5 (the review's case): {@code skinparam ArrowThickness 2} under a fitting form that halves the
+   * official drawing gives shafts of width 1 there, which the stroke reading took for unit 1. Our drawing is below the
+   * target, so its unit is exactly 1 with shafts of width 2; the official unit is 1 x 1 / 2 = 0.5, whatever thickness
+   * the source sets.
+   */
+  @Test
+  void arrowThicknessUnderHalfScaleIsNotReadAsUnitOne() throws Exception {
+    LayoutUnit.Hints h = LayoutUnit.scan("skinparam ArrowThickness 2\nscale max 300 width\nA -> B\n");
+    SvgModel off = linked(300.5, 1.0);
+    SvgModel ours = linked(280, 2.0);
+    double[] u = LayoutUnit.units(off, ours, h);
+    assertEquals(0.5, u[0], 1e-9);
+    assertEquals(1, u[1], 1e-9);
+    assertEquals("one exact, the other by the ratio of the link strokes", LayoutUnit.basis(u[2]));
+    TierResult r = new ModelComparator(Tolerances.defaults()).geometry(Family.GRAPH, off, ours, Boolean.FALSE, h);
+    assertEquals("0.500", r.metrics.get("layoutUnitOfficial"));
   }
 
   /**

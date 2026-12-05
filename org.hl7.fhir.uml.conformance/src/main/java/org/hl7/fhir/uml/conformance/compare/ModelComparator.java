@@ -375,8 +375,9 @@ public final class ModelComparator {
     // answer 1348 section 5); only a diagram that declares none gets it from the geometry of the official links.
     GraphDrawing gOff = GraphDrawing.fromSvg(off);
     GraphDrawing gOurs = GraphDrawing.fromSvg(ours);
-    gOff.unit = LayoutUnit.of(off, units);
-    gOurs.unit = LayoutUnit.of(ours, units);
+    double[] u = LayoutUnit.units(off, ours, units);
+    gOff.unit = u[0];
+    gOurs.unit = u[1];
     if (units != null) {
       gOff.gapFloor = units.gapFloor();
       gOurs.gapFloor = units.gapFloor();
@@ -385,7 +386,8 @@ public final class ModelComparator {
       }
     }
     if (units != null && units.scaled()) {
-      r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit));
+      r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit))
+          .metric("layoutUnitBasis", LayoutUnit.basis(u[2]));
     }
     boolean ltr = declaredLtr != null ? declaredLtr : GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
     r.metric("rankAxis", (ltr ? "left to right" : "top to bottom") + (declaredLtr != null ? " (declared)" : " (inferred)"));
