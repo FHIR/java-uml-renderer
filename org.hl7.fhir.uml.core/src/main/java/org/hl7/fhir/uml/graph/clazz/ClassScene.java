@@ -97,13 +97,25 @@ final class ClassScene {
   }
 
   /**
-   * Throws {@link BudgetExceeded} when the budget is spent, reading the clock now: after the layout and once the image is
-   * written, so a drawing finished after the deadline is the budget error and not an image (decision 1394).
+   * Throws {@link BudgetExceeded} when the budget is spent, reading the clock now: after the layout, so a layout that ran
+   * out of time is the budget error and not a simplified drawing (decision 1394). The renderer reads the deadline again
+   * before it returns anything.
    */
   void checkDeadline() {
-    if (System.nanoTime() - deadline > 0) {
+    if (passed(deadline)) {
       throw new BudgetExceeded();
     }
+  }
+
+  /** The deadline of {@code limits}' layout budget counted from now ({@link System#nanoTime()} scale). */
+  static long deadlineFrom(Limits limits) {
+    long budget = limits == null ? Long.MAX_VALUE / 4 : Math.min(limits.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+    return System.nanoTime() + budget;
+  }
+
+  /** True when {@code deadline} ({@link System#nanoTime()} scale) has passed. */
+  static boolean passed(long deadline) {
+    return System.nanoTime() - deadline > 0;
   }
 
   /** Throws {@link BudgetExceeded} when the budget is spent; the clock is read every few calls. */
@@ -130,13 +142,20 @@ final class ClassScene {
 
   /** {@code objects}: the diagram came from the object parser, so object and map boxes follow the object spec. */
   ClassScene(ClassDiagram d, ClassLook look, TextMeasurer m, Limits limits, boolean objects) {
+    this(d, look, m, limits, objects, deadlineFrom(limits));
+  }
+
+  /**
+   * {@code deadline}: when the layout budget runs out ({@link System#nanoTime()} scale), the block's one absolute deadline
+   * handed down from the renderer, so the time before the scene counts against it (decision 1400).
+   */
+  ClassScene(ClassDiagram d, ClassLook look, TextMeasurer m, Limits limits, boolean objects, long deadline) {
     this.objects = objects;
     this.d = d;
     this.look = look;
     this.m = m;
     this.limits = limits;
-    long budget = limits == null ? Long.MAX_VALUE / 4 : Math.min(limits.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
-    this.deadline = System.nanoTime() + budget;
+    this.deadline = deadline;
     for (Entity e : d.entities()) {
       entities.put(e.id(), e);
     }

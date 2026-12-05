@@ -258,9 +258,12 @@ public final class UmlRenderer {
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
+    // the block's one absolute deadline: the class and object renderers and the class fallback all end at it, so the
+    // time spent before a renderer starts counts against the budget (decisions 1374 F3, 1400)
+    long end = start + Math.min(lim.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
     if (startsWithScaleLink(pr)
         && (descriptionBlock(pr, blockLimits, block, name, images, issues)
-            || classBlock(pr, blockLimits, block, name, images, issues, false))) {
+            || classBlock(pr, blockLimits, end, block, name, images, issues, false))) {
       // "scale -3" is the link "scale - 3": the oracle reads the block as a class or description diagram from its
       // first line on, so a state, activity or sequence statement after it is the error (spec scale.md 11)
       return;
@@ -269,8 +272,7 @@ public final class UmlRenderer {
     // one deadline for the block: a layout that ran out of time is reported, not retried as a class diagram, and the
     // class fallback of a rejected activity gets only what is left (decision 1369 S7)
     if (ar.outcome() == ActivityParser.Outcome.ERROR && !ar.timedOut()) {
-      // one absolute deadline for the block, read again at every step of the fallback (decision 1374 F3)
-      long end = start + Math.min(lim.layoutBudget().toNanos(), Long.MAX_VALUE / 4);
+      // the block's absolute deadline, read again at every step of the fallback (decision 1374 F3)
       if (System.nanoTime() - end >= 0) {
         issues.addAll(skippedFallbackIssues(ar.issues(), block.file(), block.startLine()));
         return;
@@ -296,16 +298,16 @@ public final class UmlRenderer {
       }
       case ERROR -> {
         if (!descriptionBlock(pr, blockLimits, block, name, images, issues)
-            && !classBlock(pr, blockLimits, block, name, images, issues, true)
+            && !classBlock(pr, blockLimits, end, block, name, images, issues, true)
             && !graphBlock(pr, blockLimits, block, name, images, issues)
-            && !noteOnlyBlock(pr, blockLimits, block, name, images, issues)) {
+            && !noteOnlyBlock(pr, blockLimits, end, block, name, images, issues)) {
           issues.addAll(r.issues());
         }
       }
       case NOT_SEQUENCE -> {
         issues.addAll(r.issues());
         if (descriptionBlock(pr, blockLimits, block, name, images, issues)
-            || classBlock(pr, blockLimits, block, name, images, issues, false)
+            || classBlock(pr, blockLimits, end, block, name, images, issues, false)
             || graphBlock(pr, blockLimits, block, name, images, issues)) {
           return;
         }
@@ -394,13 +396,16 @@ public final class UmlRenderer {
    * Offers the block to the class parser (decision 0601) and draws a class diagram (decision 0700). Returns true when
    * the block is a class diagram: its image, or its parse error, is then added.
    */
-  private boolean classBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+  private boolean classBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block, ImageNames.BlockName name,
       List<RenderedImage> images, List<Issue> issues, boolean needClassSyntax) {
-    return classDrawn(ClassParser.parse(pr, lim), pr, lim, block, name, images, issues, needClassSyntax);
+    return classDrawn(ClassParser.parse(pr, lim), pr, lim, end, block, name, images, issues, needClassSyntax);
   }
 
-  /** {@link #classBlock} for a block the class parser has already read. */
-  private boolean classDrawn(ClassParseResult c, PreprocessResult pr, Limits lim, SourceBlock block,
+  /**
+   * {@link #classBlock} for a block the class parser has already read; the drawing ends at {@code end}, the block's
+   * absolute deadline ({@link System#nanoTime()} scale).
+   */
+  private boolean classDrawn(ClassParseResult c, PreprocessResult pr, Limits lim, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues, boolean needClassSyntax) {
     switch (c.outcome()) {
       case CLASS -> {
@@ -408,7 +413,7 @@ public final class UmlRenderer {
           return false;
         }
         issues.addAll(c.issues());
-        ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), pr, lim, measurer);
+        ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), pr, lim, measurer, end);
         issues.addAll(r.issues());
         if (!r.hasErrors()) {
           images.add(new RenderedImage(name.fileName(0), r.svg()));
@@ -416,7 +421,7 @@ public final class UmlRenderer {
       }
       case ERROR -> issues.addAll(c.issues());
       default -> {
-        return objectBlock(pr, lim, block, name, images, issues);
+        return objectBlock(pr, lim, end, block, name, images, issues);
       }
     }
     return true;
@@ -426,9 +431,9 @@ public final class UmlRenderer {
    * A diagram of nothing but floating notes is a class diagram, which the sequence parser rejects at its first
    * {@code note as} (decision 1314: the OpenIconic note probes). Returns true when drawn as one.
    */
-  private boolean noteOnlyBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
-      List<RenderedImage> images, List<Issue> issues) {
-    return noteOnly(ClassParser.parse(pr, lim)) && classBlock(pr, lim, block, name, images, issues, false);
+  private boolean noteOnlyBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block,
+      ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {
+    return noteOnly(ClassParser.parse(pr, lim)) && classBlock(pr, lim, end, block, name, images, issues, false);
   }
 
   private static boolean noteOnly(ClassParseResult c) {
@@ -443,13 +448,13 @@ public final class UmlRenderer {
    * Object diagrams (the class parser leaves them: decision 1000) are drawn by the object renderer (decision 1010).
    * Returns true when the block is one, with its image or its parse error added.
    */
-  private boolean objectBlock(PreprocessResult pr, Limits lim, SourceBlock block, ImageNames.BlockName name,
+  private boolean objectBlock(PreprocessResult pr, Limits lim, long end, SourceBlock block, ImageNames.BlockName name,
       List<RenderedImage> images, List<Issue> issues) {
     ObjectParseResult o = ObjectParser.parse(pr, lim);
     switch (o.outcome()) {
       case OBJECT -> {
         issues.addAll(o.issues());
-        ClassRenderer.Result r = ObjectRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer);
+        ClassRenderer.Result r = ObjectRenderer.render(o.diagram().orElseThrow(), pr, lim, measurer, end);
         issues.addAll(r.issues());
         if (!r.hasErrors()) {
           images.add(new RenderedImage(name.fileName(0), r.svg()));
@@ -529,9 +534,9 @@ public final class UmlRenderer {
     } else if ((now = until(lim, end)) == null) {
       return budgetExceeded(block, issues);
     } else if (!c.diagram().orElseThrow().classSyntax()) {
-      drawn = noteOnly(c) && classDrawn(c, pr, now, block, name, drawnImages, drawnIssues, false);
+      drawn = noteOnly(c) && classDrawn(c, pr, now, end, block, name, drawnImages, drawnIssues, false);
     } else {
-      drawn = classDrawn(c, pr, now, block, name, drawnImages, drawnIssues, true);
+      drawn = classDrawn(c, pr, now, end, block, name, drawnImages, drawnIssues, true);
     }
     if (until(lim, end) == null) {
       return budgetExceeded(block, issues);

@@ -76,23 +76,39 @@ public final class ClassRenderer {
     return render(d, pre, limits, new JdkTextMeasurer());
   }
 
-  /** Renders a parsed class diagram of the preprocessed block {@code pre}. */
+  /** Renders a parsed class diagram of the preprocessed block {@code pre}; the layout budget counts from now. */
   public static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
-    return render(d, pre, limits, measurer, false);
+    return render(d, pre, limits, measurer, false, ClassScene.deadlineFrom(limits));
+  }
+
+  /**
+   * Renders a parsed class diagram of the preprocessed block {@code pre} within the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale; decision 1400): past it the result is the budget error and no image.
+   */
+  public static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer,
+      long deadline) {
+    return render(d, pre, limits, measurer, false, deadline);
   }
 
   /**
    * Renders a diagram the object parser read, converted to the class model (decision 1010): object and map boxes
-   * follow the object spec instead of the class one.
+   * follow the object spec instead of the class one. The layout budget counts from now.
    */
   public static Result renderObjects(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer) {
-    return render(d, pre, limits, measurer, true);
+    return render(d, pre, limits, measurer, true, ClassScene.deadlineFrom(limits));
+  }
+
+  /** {@link #renderObjects(ClassDiagram, PreprocessResult, Limits, TextMeasurer)} within an absolute deadline. */
+  public static Result renderObjects(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer,
+      long deadline) {
+    return render(d, pre, limits, measurer, true, deadline);
   }
 
   private static Result render(ClassDiagram d, PreprocessResult pre, Limits limits, TextMeasurer measurer,
-      boolean objects) {
+      boolean objects, long deadline) {
     List<Issue> issues = new ArrayList<>();
     String file = pre == null || pre.block() == null ? "" : pre.block().file();
+    int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
     try {
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
@@ -113,7 +129,7 @@ public final class ClassRenderer {
       double wrap = style.number("wrapwidth", org.hl7.fhir.uml.style.Selector.NONE).orElse(0);
       // text is wrapped and written word by word under skinparam wrapWidth (defaults.md 10)
       ClassScene scene = org.hl7.fhir.uml.text.WrapContext.with(wrap,
-          () -> new ClassScene(d, look, measurer, limits, objects));
+          () -> new ClassScene(d, look, measurer, limits, objects, deadline));
       Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       if (sp.get("handwritten").isPresent()) {
         body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
@@ -124,8 +140,10 @@ public final class ClassRenderer {
           FurnitureMetrics.GRAPH);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
-      // an image finished after the deadline is not returned (decision 1394)
-      scene.checkDeadline();
+      // nothing finished after the deadline is returned, an image or the size error (decisions 1394, 1400)
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       if (limits != null && doc.text().length() > limits.maxOutputChars()) {
         issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
             + " characters)"));
@@ -133,14 +151,24 @@ public final class ClassRenderer {
       }
       return new Result(doc.text(), issues);
     } catch (ClassScene.BudgetExceeded e) {
-      // the budget error alone, at the block's first line as on the class fallback: the drawing's warnings go with the
-      // drawing (decision 1394)
-      int line = pre == null || pre.block() == null ? 0 : pre.block().startLine();
-      return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+      return budgetExceeded(file, line);
     } catch (RuntimeException | StackOverflowError e) {
+      // a failure once the deadline has passed (a text measurer giving up, say) is the budget error, as on the class
+      // fallback, whose check after the drawing drops it (decision 1400)
+      if (ClassScene.passed(deadline)) {
+        return budgetExceeded(file, line);
+      }
       issues.add(Issue.error(file, 0, "internal error while drawing the class diagram: " + e));
       return new Result("", issues);
     }
+  }
+
+  /**
+   * The budget error alone, at the block's first line as on the class fallback: the drawing's warnings go with the
+   * drawing (decision 1394).
+   */
+  private static Result budgetExceeded(String file, int line) {
+    return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
   }
 
   /** Banner line height: one 10 px monospace line. */
