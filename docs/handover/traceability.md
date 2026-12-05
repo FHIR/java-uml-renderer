@@ -1,6 +1,6 @@
 # Feature traceability
 
-Part of the [hand-over package](README.md). Describes the repository at commit `25412c5654d12558566eb0f136aed51cec7c33ff`; refresh it with the package (see [README.md](README.md#keeping-the-package-current)).
+Part of the [hand-over package](README.md). Describes the repository at commit `809f314c695e84c4e0120feda4416da02e9840d6`; refresh it with the package (see [README.md](README.md#keeping-the-package-current)).
 
 Every feature ID of [docs/features.md](../features.md) is mapped to the behaviour spec that describes it, the feature cases that exercise it, the tests that run or name it, the main code that implements it, the decision records that shaped it and its corpus evidence. The detail is in one page per section of the feature grid; this page explains how the mapping was made, what each column means, how complete it is, and lists every ID.
 
@@ -11,7 +11,7 @@ Every feature ID of [docs/features.md](../features.md) is mapped to the behaviou
 - [3. Text and Creole](traceability/03-text-and-creole.md) (20 IDs)
 - [4. Colour and styling](traceability/04-colour-and-styling.md) (15 IDs)
 - [5. Common diagram furniture](traceability/05-common-diagram-furniture.md) (12 IDs)
-- [6. Sequence diagrams — 785 files, 139 repos (M1)](traceability/06-sequence-diagrams.md) (44 IDs)
+- [6. Sequence diagrams — 785 files, 139 repos (M1)](traceability/06-sequence-diagrams.md) (41 IDs)
 - [7. Class diagrams — 372 files, 74 repos (M3)](traceability/07-class-diagrams.md) (29 IDs)
 - [8. Object diagrams — 94 files, 18 repos (M3)](traceability/08-object-diagrams.md) (5 IDs)
 - [9. Component, deployment and use-case diagrams — 283 files (M4)](traceability/09-component-deployment-and-use-case-diagrams.md) (17 IDs)
@@ -42,18 +42,18 @@ Every link in the package was checked to resolve to an existing file, every `#L`
 
 ## Coverage
 
-Of **271** feature IDs:
+Of **268** feature IDs (the feature grid had 271 rows until [decision 1409](../decisions/1409-m7-hardening-round-status.md) merged the duplicate rows of SEQ-12, SEQ-13 and SEQ-24):
 
-- spec: 201 (74 %) have at least one spec section that names them; the other 70 are covered at area level only (sections 1 to 5, 15 and 16, whose behaviour was specified in decision records and `docs/spec/defaults.md` before per-ID spec sections were written);
-- feature cases: 232 (86 %) have their own case folder; 233 including cases of another name;
-- tests: 124 (46 %) are named in test source; 233 (86 %) have cases run by a test class; 245 (90 %) have one or the other;
-- main code: 266 (98 %) have a code location (266 cited or curated, 0 by keyword search only).
+- spec: 198 (74 %) have at least one spec section that names them; the other 70 are covered at area level only (sections 1 to 5, 15 and 16, whose behaviour was specified in decision records and `docs/spec/defaults.md` before per-ID spec sections were written);
+- feature cases: 229 (85 %) have their own case folder; 230 including cases of another name;
+- tests: 123 (46 %) are named in test source; 230 (86 %) have cases run by a test class; 242 (90 %) have one or the other;
+- main code: 263 (98 %) have a code location (263 cited or curated, 0 by keyword search only).
 
 **No code** (nothing implements the feature): SRC-10, TXT-17, TXT-20, COM-12, OUT-09. TXT-20 and OUT-09 are `Won't do`; TXT-17 and COM-12 are `Not started`; SRC-10 (which file extensions the publisher renders) belongs to the publisher integration (M6), out of scope here (D14).
 
 **No test** (no feature case and no test that names the ID): SRC-09, SRC-10, SRC-11, TXT-11, TXT-16, TXT-17, TXT-20, STY-02, STY-03, STY-06, STY-10, STY-11, STY-12, STY-14, STY-15, COM-11, COM-12, CLS-13, CLS-14, CLS-15, CLS-22, CLS-26, JSN-03, LAY-15, OUT-08, OUT-09. Several of these are still exercised indirectly by corpus files and by cases filed under another ID (for example STY-02 gradients appear in theme probes, CLS-13/CLS-14 hints in the layout cases); they have no case of their own. SRC-10 is publisher integration (M6, out of scope, D14).
 
-**Weak traceability.** Besides the lists above: IDs whose Status is `Not started` while code exists (the Status column lags for SRC-09, SRC-11, STY-14 and STY-15, which are handled by the dispatch in `UmlRenderer`, the description parser, `HideShow` and the stereotype code respectively; the Status column is maintained by the orchestrator and was not changed here); the case folder `testdata/features/data/JSN-01-nested-chain-plateau` is not run by any test class found (the other JSON cases live in `testdata/features/json/` and are run by `DataSuiteTest`); the publisher suite (`testdata/publisher/example-scenario/`, 12 cases run by `SequenceSuiteTest` and `SequenceCasesTest`) is not tagged with feature IDs and traces to the sequence section as a whole.
+**Weak traceability.** Besides the lists above: IDs whose code exists but whose only evidence is indirect (SRC-09, SRC-11, TXT-11, TXT-16, STY-02, STY-03, STY-06, STY-11, STY-12, STY-14, STY-15 and COM-10 were `Not started` in the Status column until [decision 1409](../decisions/1409-m7-hardening-round-status.md) verified them and moved them to `In progress`; most still have no case of their own); the case folder `testdata/features/data/JSN-01-nested-chain-plateau` is not run by any test class found (the other JSON cases live in `testdata/features/json/` and are run by `DataSuiteTest`); the publisher suite (`testdata/publisher/example-scenario/`, 12 cases run by `SequenceSuiteTest` and `SequenceCasesTest`) is not tagged with feature IDs and traces to the sequence section as a whole.
 
 ## All IDs
 
@@ -69,9 +69,9 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | SRC-06 | [§1](traceability/01-source-handling.md) | Done | ✓ | 2 | cases | yes |  |
 | SRC-07 | [§1](traceability/01-source-handling.md) | Done | a | 1 | cases | yes |  |
 | SRC-08 | [§1](traceability/01-source-handling.md) | Done | a | 1 | named | yes |  |
-| SRC-09 | [§1](traceability/01-source-handling.md) | Not started | a | 0 | — | yes | no test |
+| SRC-09 | [§1](traceability/01-source-handling.md) | In progress (implemented: `UmlRenderer` … | a | 0 | — | yes | no test |
 | SRC-10 | [§1](traceability/01-source-handling.md) | Not started | a | 0 | — | — | no code no test |
-| SRC-11 | [§1](traceability/01-source-handling.md) | Not started | a | 0 | — | yes | no test |
+| SRC-11 | [§1](traceability/01-source-handling.md) | In progress (implemented on the class … | a | 0 | — | yes | no test |
 | PRE-01 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |
 | PRE-02 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |
 | PRE-03 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |
@@ -85,7 +85,7 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | PRE-11 | [§2](traceability/02-preprocessor.md) | `archimate` done (decision 1324: the … | ✓ | 31 | named | yes |  |
 | PRE-12 | [§2](traceability/02-preprocessor.md) | Done for the subset the libraries need … | ✓ | 12 | named | yes |  |
 | PRE-13 | [§2](traceability/02-preprocessor.md) | Done | ✓ | 1 | cases | yes |  |
-| TXT-01 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | a | 1 | named | yes |  |
+| TXT-01 | [§3](traceability/03-text-and-creole.md) | Done (`TextMeasurer`: `JdkTextMeasurer` … | a | 1 | named | yes |  |
 | TXT-02 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | a | 1 | cases | yes |  |
 | TXT-03 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | a | 1 | cases | yes |  |
 | TXT-04 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | a | 1 | cases | yes |  |
@@ -95,31 +95,31 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | TXT-08 | [§3](traceability/03-text-and-creole.md) | Done for legends and notes (decision … | ✓ | 6 | named | yes |  |
 | TXT-09 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | ✓ | 2 | named | yes |  |
 | TXT-10 | [§3](traceability/03-text-and-creole.md) | In progress (legend rules done … | a | 1 | cases | yes |  |
-| TXT-11 | [§3](traceability/03-text-and-creole.md) | Not started | a | 0 | — | yes | no test |
+| TXT-11 | [§3](traceability/03-text-and-creole.md) | In progress (implemented: `\|_` tree … | a | 0 | — | yes | no test |
 | TXT-12 | [§3](traceability/03-text-and-creole.md) | In progress (library done in WP-1.4 … | a | 1 | cases | yes |  |
 | TXT-13 | [§3](traceability/03-text-and-creole.md) | Implemented (spec/text-nonlatin.md … | ✓ | 26 | named | yes |  |
 | TXT-14 | [§3](traceability/03-text-and-creole.md) | Built in every family (decision 1314 … | ✓ | 14 | named | yes |  |
 | TXT-15 | [§3](traceability/03-text-and-creole.md) | Built in every family (decision 1315 … | ✓ | 10 | named | yes |  |
-| TXT-16 | [§3](traceability/03-text-and-creole.md) | Not started | a | 0 | — | yes | no test |
+| TXT-16 | [§3](traceability/03-text-and-creole.md) | In progress (no file or URL is ever … | a | 0 | — | yes | no test |
 | TXT-17 | [§3](traceability/03-text-and-creole.md) | Not started | a | 0 | — | — | no code no test |
 | TXT-18 | [§3](traceability/03-text-and-creole.md) | Done in the graph families … | ✓ | 2 | named | yes |  |
 | TXT-19 | [§3](traceability/03-text-and-creole.md) | Done: one pair of quotes round a … | ✓ | 2 | named | yes |  |
 | TXT-20 | [§3](traceability/03-text-and-creole.md) | Won't do | a | 0 | — | — | no code no test |
 | STY-01 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | ✓ | 2 | named | yes |  |
-| STY-02 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
-| STY-03 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
+| STY-02 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented: `Fill` parses … | a | 0 | — | yes | no test |
+| STY-03 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented in the graph … | a | 0 | — | yes | no test |
 | STY-04 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
 | STY-05 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
-| STY-06 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
+| STY-06 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented … | a | 0 | — | yes | no test |
 | STY-07 | [§4](traceability/04-colour-and-styling.md) | In progress (WP-2.2 to 2.4, decision … | ✓ | 2 | named | yes |  |
 | STY-08 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
 | STY-09 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
 | STY-10 | [§4](traceability/04-colour-and-styling.md) | In progress (the sequence parameters … | a | 0 | — | yes | no test |
-| STY-11 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
-| STY-12 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
+| STY-11 | [§4](traceability/04-colour-and-styling.md) | In progress (class diagrams only … | a | 0 | — | yes | no test |
+| STY-12 | [§4](traceability/04-colour-and-styling.md) | In progress (class, object and … | a | 0 | — | yes | no test |
 | STY-13 | [§4](traceability/04-colour-and-styling.md) | In progress (library done in WP-1.3 … | a | 1 | named | yes |  |
-| STY-14 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
-| STY-15 | [§4](traceability/04-colour-and-styling.md) | Not started | a | 0 | — | yes | no test |
+| STY-14 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented in every … | a | 0 | — | yes | no test |
+| STY-15 | [§4](traceability/04-colour-and-styling.md) | In progress (implemented: `Stereotype` … | a | 0 | — | yes | no test |
 | COM-01 | [§5](traceability/05-common-diagram-furniture.md) | Done (WP-1.6: parsed and placed … | a | 1 | named | yes |  |
 | COM-02 | [§5](traceability/05-common-diagram-furniture.md) | Done (WP-1.6; sequence and class … | a | 1 | named | yes |  |
 | COM-03 | [§5](traceability/05-common-diagram-furniture.md) | Done (WP-1.6; DEF-08 a, c) | a | 1 | named | yes |  |
@@ -129,7 +129,7 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | COM-07 | [§5](traceability/05-common-diagram-furniture.md) | Done (WP-1.6; corpus hrefs) | a | 1 | named | yes |  |
 | COM-08 | [§5](traceability/05-common-diagram-furniture.md) | Done (WP-1.6; transparent and default … | a | 1 | named | yes |  |
 | COM-09 | [§5](traceability/05-common-diagram-furniture.md) | Done for sequence (multiplies `scale` … | ✓ | 1 | named | yes |  |
-| COM-10 | [§5](traceability/05-common-diagram-furniture.md) | Not started | ✓ | 1 | named | yes |  |
+| COM-10 | [§5](traceability/05-common-diagram-furniture.md) | In progress (implemented in every graph … | ✓ | 1 | named | yes |  |
 | COM-11 | [§5](traceability/05-common-diagram-furniture.md) | Not started: no family draws the frame … | a | 0 | — | yes | no test |
 | COM-12 | [§5](traceability/05-common-diagram-furniture.md) | Not started | a | 0 | — | — | no code no test |
 | SEQ-01 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
@@ -145,8 +145,6 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | SEQ-11 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | named | yes |  |
 | SEQ-12 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 2 | cases | yes |  |
 | SEQ-13 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
-| SEQ-12 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 2 | cases | yes |  |
-| SEQ-13 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
 | SEQ-14 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
 | SEQ-15 | [§6](traceability/06-sequence-diagrams.md) | In progress (call stack and open heads … | ✓ | 1 | cases | yes |  |
 | SEQ-16 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 6 | cases | yes |  |
@@ -157,7 +155,6 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | SEQ-21 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 9 | cases | yes |  |
 | SEQ-22 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
 | SEQ-23 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
-| SEQ-24 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 3 | named | yes |  |
 | SEQ-24 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 3 | named | yes |  |
 | SEQ-25 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 3 | named | yes |  |
 | SEQ-26 | [§6](traceability/06-sequence-diagrams.md) | In progress (renderer built in WP-1.10 … | ✓ | 1 | cases | yes |  |
@@ -308,11 +305,11 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | OUT-04 | [§15](traceability/15-svg-output.md) | Done (WP-1.5: display list + writer … | a | 1 | named | yes |  |
 | OUT-05 | [§15](traceability/15-svg-output.md) | Done (WP-1.5: display list + writer … | a | 1 | named | yes |  |
 | OUT-06 | [§15](traceability/15-svg-output.md) | Done (WP-1.5: display list + writer … | a | 1 | named | yes |  |
-| OUT-07 | [§15](traceability/15-svg-output.md) | Not started | a | 0 | cases | yes |  |
+| OUT-07 | [§15](traceability/15-svg-output.md) | In progress (the writer emits … | a | 0 | cases | yes |  |
 | OUT-08 | [§15](traceability/15-svg-output.md) | Partly (WP-1.5: `Markers` in the … | a | 0 | — | yes | no test |
 | OUT-09 | [§15](traceability/15-svg-output.md) | Won't do | a | 0 | — | — | no code no test |
 | API-01 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: no runtime dependencies … | a | 0 | named | yes |  |
-| API-02 | [§16](traceability/16-library-api-errors-and-security.md) | Done for sequence diagrams (WP-1.11 … | a | 0 | named | yes |  |
+| API-02 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: `UmlRenderer.render` … | a | 0 | named | yes |  |
 | API-03 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: wired through the … | a | 0 | named | yes |  |
 | API-04 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: `JdkTextMeasurer` no … | a | 0 | named | yes |  |
 | API-05 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: stdout/stderr capture … | a | 0 | named | yes |  |
@@ -329,6 +326,6 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | ERR-11 | [§16](traceability/16-library-api-errors-and-security.md) | Done (decision 1332); cases `ERR-11-*` | ✓ | 4 | cases | yes |  |
 | ERR-12 | [§16](traceability/16-library-api-errors-and-security.md) | Spec done, 18 cases `ERR-12-*` … | ✓ | 18 | named | yes |  |
 | SEC-01 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: URL include tests; the … | a | 0 | named | yes |  |
-| SEC-02 | [§16](traceability/16-library-api-errors-and-security.md) | Done for sequence diagrams (WP-1.11 … | a | 0 | named | yes |  |
+| SEC-02 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.11: whole-source layout … | a | 0 | named | yes |  |
 | SEC-03 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.5: display list + writer … | ✓ | 1 | named | yes |  |
 | SEC-04 | [§16](traceability/16-library-api-errors-and-security.md) | Done (WP-1.5: display list + writer … | a | 1 | named | yes |  |

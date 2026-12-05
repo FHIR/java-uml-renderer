@@ -1,6 +1,7 @@
 # Clean-room disclosures and provenance
 
-Part of the [hand-over package](README.md). Base commit `25412c5654d12558566eb0f136aed51cec7c33ff`.
+Part of the [hand-over package](README.md). Base commit `809f314c695e84c4e0120feda4416da02e9840d6` (refreshed from `25412c56` by
+[decision 1409](../decisions/1409-m7-hardening-round-status.md); the disclosures are unchanged by the refresh).
 
 This page lists every clean-room disclosure and provenance statement found in the repository, each with a pointer and
 a plain-language summary of what may need the owners' attention. "Disclosure" here means a place where the record says
@@ -35,7 +36,7 @@ items are therefore expected on the owners' list; they are described here so the
 
 ### 1.1 The `@start<kind>` list (decision 1336)
 
-- **Where:** `UmlRenderer.KNOWN_KINDS` in [UmlRenderer.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java#L265);
+- **Where:** `UmlRenderer.KNOWN_KINDS` in [UmlRenderer.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java#L266);
   per-entry sources in [spec/errors.md, "Provenance of the kind list"](../spec/errors.md#provenance-of-the-kind-list);
   record [1336](../decisions/1336-start-kind-provenance.md); fix round [1337](../decisions/1337-round-3-review-fixes.md);
   cases `testdata/features/errors/ERR-12-*` (18).
@@ -203,6 +204,16 @@ from the reactor ([0001](../decisions/0001-build-scaffold.md)).
   that do not mention the oracle. No implementation record was found that says the oracle was run. Where an
   implementation round needed new evidence it wrote probe *requests* for a spec session instead (for example
   [1379](../decisions/1379-width-fit-layout-fixes.md) answered by [1381](../decisions/1381-width-fit-spec-probes.md)).
+- **Records added or revised after the first edition** (refresh, decision 1409):
+  [1400](../decisions/1400-class-budget-review-fixes.md) and [1406](../decisions/1406-class-budget-review-fixes-3.md)
+  state that the oracle was not run; [1397](../decisions/1397-cross-platform-readiness.md),
+  [1403](../decisions/1403-t3-ratchet-semantics.md), [1404](../decisions/1404-t3-ratchet-parity-and-drift-band.md) and
+  [1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md) are tooling records that work from the
+  stored official output and record no oracle run. Decision 1397 changed the oracle runner itself (a Windows-safe
+  timeout in `tools/oracle/oracle_common.py`) without running it, and its owner action asks the owners, not an agent,
+  to run PlantUML 1.2026.10 on Linux and Windows. Decision 1408's raster normalisation (removing a trailing U+200B
+  before Batik draws a label with `textLength`) works around a Batik behaviour seen in our own rasters; it does not
+  reproduce anything of the reference tool.
 
 **Edge cases recorded in the specs.**
 

@@ -1,6 +1,6 @@
 # Traceability 11: Activity diagrams, new syntax — 50 files, 29 repos (M2)
 
-Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §11](../../../docs/features.md). Base commit `25412c5654d1`.
+Part of the [hand-over package](../README.md); method and legend in [traceability.md](../traceability.md). Feature rows: [docs/features.md §11](../../../docs/features.md). Base commit `809f314c695e`.
 
 Main code of this area (entry points; every row below names its specific locations):
 

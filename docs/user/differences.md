@@ -149,7 +149,8 @@ Graph T2 is almost unaffected (718 against 717 of 758), because constraints do n
 Rule-based T2 drops from 900 to 79 of 901, because it compares positions within 2 px and any width change moves
 them. Use the default for parity with PlantUML and the built-in mode for reproducible builds;
 [Cross-platform output and fonts](cross-platform-and-fonts.md) has the details. (The T3 figures here count all 1,699
-cases from that measurement run; the baseline table above counts the 1,658 files with an image.)
+cases from that measurement run; the baseline table above counts the 1,658 files with an image. A rerun after the
+T3 ratchet changes gave 1,014 and 177; the other tiers were unchanged, [decision 1397](../decisions/1397-cross-platform-readiness.md).)
 
 ## Styling and theme gaps
 
@@ -157,8 +158,9 @@ cases from that measurement run; the baseline table above counts the 1,658 files
   `lifeLine`, `group`, `arrow`, `note` and the page furniture ([Styling](styling.md#style-blocks)). Use `skinparam`.
 - **Themes** are complete for sequence, activity and mindmap diagrams and partial for description and state diagrams;
   the legend frame under `plain` and the order of `<style>` against `skinparam` inside a theme are open.
-- **Settings not built** (`skinparam monochrome`, `handwritten`, `<img>`, `<sub>`, `<sup>`, emoji shortcodes) are
-  ignored or shown as text, without a warning; see the syntax pages.
+- **Settings not built** (`skinparam monochrome` beyond the class spot, `handwritten` lines, `<sub>`, `<sup>`, emoji
+  shortcodes) are ignored or shown as text, without a warning; `<img>` draws the placeholder `(Cannot decode)`; see the
+  syntax pages.
 - **`%date()`** prints the renderer's clock in UTC, so it matches PlantUML's output only on the day PlantUML ran.
 
 ## Open causes the maintainers stopped on

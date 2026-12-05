@@ -230,7 +230,7 @@ Two inputs can change the bytes between runs or machines:
   [Cross-platform output and fonts](cross-platform-and-fonts.md).
 
 The layout time budget is wall-clock time, so a slow machine can reach it where a fast one does not. A class or object
-diagram then gives an error rather than another layout; a description, state or legacy activity diagram falls back to
+diagram then gives an error rather than another layout, wherever the deadline passes; a description, state or legacy activity diagram falls back to
 a simpler layout with a warning, so its drawing can differ ([error model](error-model.md#the-layout-time-budget)). No
 corpus diagram comes near the default budget.
 

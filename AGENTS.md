@@ -24,12 +24,15 @@ output (the "oracle") is the target, but its source code is forbidden
 input (see [Architectural invariants](#architectural-invariants)). Scope is
 set by corpus evidence: features nobody uses are not built.
 
-Status (2026-12-04): M0–M4 implemented (gate reviews deferred by the owners,
-D16); M5 long tail in progress, driving to the plan §5 release bar (D15):
-the rule-based activity (42 of 42) and sequence (762 of 762) corpus files
-pass T2, and T3 is measured for every corpus image (decision 1371).
+Status (2026-12-05): M0–M4 implemented (gate reviews deferred by the owners,
+D16); M5 at the plan §5 release bar except the owners' visual review of a
+stratified sample (D15); the M7 hardening round is done except the
+owner-blocked items: the Linux and Windows corpus runs (WP-7.3 and the
+WP-7.4 cross-host gate, decision 1397), the owners' clean-room analysis of
+the hand-over package (WP-7.5, `docs/handover/`) and the release (WP-7.7).
 Integration into `org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope**
 here until the owners socialise a complete pass (D14). See
+`docs/decisions/1409-m7-hardening-round-status.md`,
 `docs/decisions/1300-standard-library-icons-and-scope.md` and
 `docs/roadmap.md`.
 
@@ -41,8 +44,10 @@ here until the owners socialise a complete pass (D14). See
 |-|-|
 | `docs/plan.md`, `docs/features.md`, `docs/roadmap.md` | Plan, feature grid with evidence, milestones and gates |
 | `docs/survey/` | Usage survey of PlantUML in FHIR IG repositories |
-| `docs/spec/` *(planned)* | Behaviour specs, one per area, written in the spec step |
-| `docs/decisions/` *(planned)* | One short record per design decision |
+| `docs/spec/` | Behaviour specs, one per area, written in the spec step |
+| `docs/decisions/` | One short record per design decision |
+| `docs/user/` | User documentation: supported syntax, known differences, how to report a problem (WP-7.6, decision 1401) |
+| `docs/handover/` | Hand-over package for the owners' clean-room analysis: disclosures, code map, traceability, licences (WP-7.5, decision 1407) |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
 | `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
@@ -122,10 +127,10 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). Without the corpus, `./mvnw verify` prints
-1067 tests in `core` (17 skipped), 5 in `cli` and 107 in `conformance`
+1135 tests in `core` (17 skipped), 7 in `cli` and 134 in `conformance`
 (12 skipped), all passing; the skipped ones are the corpus tests, which run
 when `UML_CORPUS_DIR` is set (then 1 skipped in `core` and 1 in
-`conformance`). Counts as of decision 1398; they grow with each work
+`conformance`). Counts as of decision 1409; they grow with each work
 package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
@@ -220,7 +225,8 @@ adds missing headers. See `docs/decisions/0001-build-scaffold.md`.
 
 ## Run
 
-Nothing to run yet. A thin CLI (`org.hl7.fhir.uml.cli`) is planned.
+The thin CLI (`org.hl7.fhir.uml.cli`) renders files; how to build and run
+it is in `docs/user/README.md`.
 
 ---
 
