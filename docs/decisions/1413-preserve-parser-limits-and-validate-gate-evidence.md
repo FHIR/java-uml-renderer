@@ -12,8 +12,8 @@ directly through `GraphFail`. The description parser indexes only the last segme
 The review of [1410](1410-host-ratchet-and-gate-evidence-fixes.md) found that comparison could discard a duplicate
 case, overlook a scorecard's font metrics mode, or accept a placeholder as a SHA-256 digest. The tool now refuses
 duplicate cases within a side, inconsistent modes across scorecards and manifests, and digests outside the
-64-hex-character SHA-256 format. Hexadecimal case has no effect on byte comparison. A scorecard with a host id
-must record its mode. A legacy scorecard still defaults to JDK mode.
+64-hex-character SHA-256 format. Hexadecimal case has no effect on byte comparison. The third review round below
+defines how a missing mode is handled.
 
 Every WP-7.4 comparison needs all ten suites named in [decision 1397](1397-cross-platform-readiness.md).
 For directories, each needs a scorecard and its matching manifest. For a merged scorecard, the separate
@@ -42,10 +42,9 @@ The Linux and Windows corpus runs remain with the owners under decision 1397.
 
 ## Second review round
 
-Every required suite in a built-in comparison across distinct host ids must provide at least one scored case
-and one digest image on each side. The two sides must agree on each suite's case keys and total digest image
-count. The verdict names suites with missing or mismatched evidence and exits 2. A same-host built-in comparison
-of a subset of suites can pass as a determinism check.
+The second round added per-suite inventory checks for a built-in comparison across distinct host ids. The third
+round below defines the current checks. A same-host built-in comparison of a subset of suites can pass as a
+determinism check.
 
 `merge_scorecards.py` writes a flat case map and drops suite ownership from the merged scorecard. For that
 input, the comparator derives suite ownership from the supplied digest manifests, which must cover the merged
@@ -75,3 +74,32 @@ the behavioral defects against the base revision.
   identical SVGs.
 
 Logs are under `target/decision-1413-round2/`.
+
+## Third review round
+
+The WP-7.4 gate requires at least one scored case in each of its ten suites. Each case needs a digest manifest
+entry. A T0 pass needs exact image coverage, including an empty entry for a case with zero images. This allows
+the 18 image-free cases in `corpus-errors`. A suite whose cases all fail T0 can satisfy the suite requirement
+through valid manifest entries. Differing T0 outcomes still fail the comparison, and the gate refuses any pair
+with zero images compared across the bundle.
+
+Both sides must include every case key in `testdata/corpus/baseline/scorecard.json`. The tool resolves that path
+from the repository root and accepts a replacement scorecard with `--expected-cases PATH`. A refusal reports
+how many expected keys are missing from each side with omissions and lists up to five of those keys per side.
+Different case keys in a suite still result in `REFUSED` (exit 2). With complete matching suite inventories,
+the byte comparison reports each extra or different image as a comparison difference and returns `FAIL` (exit 1)
+when at least one image was compared.
+
+Absent or null `fontMetrics` defaults to `jdk` for every scorecard and manifest, including records with a host
+id. Both corpus tools use ASCII punctuation in their diagnostics and escape characters unavailable in stdout's
+encoding. The comparator writes the requested JSON report before printing the verdict.
+
+Verification on 2026-12-05 used Python 3.14.3 on macOS arm64. The implementation is `6632c830`, based on
+`71850dbd`. The regression tests reproduced the review findings against the base revision.
+
+- `python3 tools/corpus/test_compare_hosts.py` passed 36 tests.
+- `python3 tools/corpus/test_merge_scorecards.py` passed 83 tests.
+- The existing JDK bundle passed a read-only self-comparison with 1,699 cases and 1,681 identical SVGs.
+- Two copies of that bundle with built-in mode and distinct synthetic host ids passed the gate with the same
+  case and SVG totals. The base revision refused the pair because `corpus-errors` had zero digest images.
+  This simulation verifies the gate logic. The Linux and Windows corpus runs remain with the owners.
