@@ -77,6 +77,14 @@ class StateRendererTest {
   }
 
   @Test
+  void leftToRightForkStartsItsSlotAndCentresOnTheFan() {
+    String s = svg("left to right direction", "skinparam ranksep 30", "state fork <<fork>>",
+        "state B", "state C", "fork --> B", "fork --> C");
+    assertTrue(s.contains("<rect x=\"6\" y=\"31\" width=\"8\" height=\"80\""), s);
+    assertTrue(s.contains("<rect x=\"52\" y=\"12\" width=\"50\" height=\"50\""), s);
+  }
+
+  @Test
   void forkAndJoinAreDrawnWithoutAGroup() {
     String s = svg("state f <<fork>>", "state A", "f --> A");
     assertFalse(s.contains("data-qualified-name=\"f\""), s);

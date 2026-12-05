@@ -29,5 +29,7 @@ public enum NodeShape {
   ELLIPSE,
   DIAMOND,
   /** A port: the box is wider than the square that edges end on, a 12 x 12 square centred in it. */
-  PORT
+  PORT,
+  /** A left-to-right fork or join, centred across the branches. */
+  JUNCTION_BAR
 }

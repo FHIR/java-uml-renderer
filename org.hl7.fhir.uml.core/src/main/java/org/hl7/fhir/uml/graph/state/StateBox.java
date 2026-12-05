@@ -154,9 +154,9 @@ final class StateBox {
         name = null;
         desc = null;
         header = 0;
-        width = ltr ? SHIELD : BAR_LONG;
+        width = ltr ? 2 * BAR_SHORT : BAR_LONG;
         height = ltr ? BAR_LONG : SHIELD;
-        shape = NodeShape.RECTANGLE;
+        shape = ltr ? NodeShape.JUNCTION_BAR : NodeShape.RECTANGLE;
       }
       case HISTORY, DEEP_HISTORY -> {
         name = text(s.name(), pf, Align.CENTER, false);
@@ -283,7 +283,7 @@ final class StateBox {
         Paint fill = c == null ? Paint.of("#555") : c;
         double bw = ltr ? BAR_SHORT : BAR_LONG;
         double bh = ltr ? BAR_LONG : BAR_SHORT;
-        return List.of(Rect.of(x + (w - bw) / 2, y + (ltr ? (h - bh) / 2 : 0), bw, bh, fill, Stroke.of(Paint.NONE, 0)));
+        return List.of(Rect.of(ltr ? x : x + (w - bw) / 2, y, bw, bh, fill, Stroke.of(Paint.NONE, 0)));
       }
       case HISTORY, DEEP_HISTORY -> {
         double cx = x + w / 2;

@@ -36,6 +36,10 @@ final class Geometry {
    * centre itself, the bottom middle is returned.
    */
   static Coord clip(Box b, NodeShape shape, double tx, double ty) {
+    if (shape == NodeShape.JUNCTION_BAR) {
+      // LTR is transposed here: the ink uses the first half of the rank-axis slot.
+      b = new Box(b.x(), b.y(), b.width(), b.height() / 2);
+    }
     double cx = b.centerX();
     double cy = b.centerY();
     double dx = tx - cx;

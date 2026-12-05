@@ -560,7 +560,16 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
       lv.solo = new boolean[items.length];
       for (int k = 0; k < items.length; k++) {
-        lv.solo[k] = items[k] < nn && graph.nodes().get(items[k]).solo();
+        if (items[k] < nn) {
+          NodeSpec node = graph.nodes().get(items[k]);
+          lv.solo[k] = node.solo();
+          if (node.shape() == NodeShape.JUNCTION_BAR) {
+            if (lv.junction == null) {
+              lv.junction = new boolean[items.length];
+            }
+            lv.junction[k] = true;
+          }
+        }
       }
       lv.child = new LevelLayout[items.length];
       lv.inkTop = new double[items.length];

@@ -166,6 +166,7 @@ final class LevelLayout {
 
   /** Items that are not cells of a grid of unlinked items although they are plain nodes (braced empty containers). */
   boolean[] solo;
+  boolean[] junction;
 
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
@@ -826,6 +827,9 @@ final class LevelLayout {
       };
       double[] xs = Positioning.run(g, gap, deadline);
       straightenColumns(g, xs, chainV, c, gap);
+      if (junction != null) {
+        centreJunctions(g, xs, c, vertexOfItem, gap);
+      }
       double cw = 0;
       for (int v = 0; v < g.size(); v++) {
         cw = Math.max(cw, xs[v] + g.rightExt[v]);
@@ -1141,6 +1145,46 @@ final class LevelLayout {
     for (int i = 0; i < n; i++) {
       boxTop[i] -= sy;
       boxBottom[i] -= sy;
+    }
+  }
+
+  /** Centre a fork or join across its fan, within the space left by its neighbours on the rank (width-fit.md F1). */
+  private void centreJunctions(Layers g, double[] xs, IntList items, int[] vertexOfItem, Positioning.Separation sep) {
+    for (int k = 0; k < items.size(); k++) {
+      int item = items.get(k);
+      if (!junction[item]) {
+        continue;
+      }
+      int v = vertexOfItem[item];
+      boolean down = g.downs[v].length >= g.ups[v].length;
+      int[] fan = down ? g.downs[v] : g.ups[v];
+      if (fan.length < 2) {
+        continue;
+      }
+      double first = Double.POSITIVE_INFINITY;
+      double last = Double.NEGATIVE_INFINITY;
+      for (int branch : fan) {
+        int end = branch;
+        while (g.owner(end) < 0) {
+          int[] next = down ? g.downs[end] : g.ups[end];
+          if (next.length != 1 || deadline.expired()) {
+            break;
+          }
+          end = next[0];
+        }
+        first = Math.min(first, xs[end]);
+        last = Math.max(last, xs[end]);
+      }
+      int[] row = g.order[g.layer[v]];
+      int at = g.pos[v];
+      int left = at == 0 ? -1 : row[at - 1];
+      int right = at + 1 == row.length ? -1 : row[at + 1];
+      double lo = left < 0 ? g.leftExt[v] : xs[left] + g.rightExt[left] + sep.gap(left, v) + g.leftExt[v];
+      double hi = right < 0 ? Double.POSITIVE_INFINITY
+          : xs[right] - g.leftExt[right] - sep.gap(v, right) - g.rightExt[v];
+      if (lo <= hi) {
+        xs[v] = Math.max(lo, Math.min(hi, (first + last) / 2));
+      }
     }
   }
 
