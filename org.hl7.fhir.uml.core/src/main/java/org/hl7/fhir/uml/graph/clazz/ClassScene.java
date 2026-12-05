@@ -624,6 +624,9 @@ final class ClassScene {
     problems.addAll(graph.issues());
     LayoutOptions opt = LayoutOptions.defaults()
         .withDirection(d.leftToRight() ? Direction.LEFT_TO_RIGHT : Direction.TOP_TO_BOTTOM);
+    if (!objects) {
+      opt = opt.withLabelledRankGaps();
+    }
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
     if (nodesep >= 1) {
       opt = opt.withNodeSep(nodesep);

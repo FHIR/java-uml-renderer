@@ -389,3 +389,11 @@ For `microbiology-workflow`, the polygon at x 1323.4 belongs to the note to the 
 the observed 5 and do not explain the placement of that last rank. For `concept-mappings`
 the measured text widths already agree. Link label placements differ and the drawn rightmost
 rectangle ends about 4 px inside the fit extent. Decision 1379 records the remaining probes.
+
+## 14. Width-fit rank and route updates (decision 1384)
+
+[Width-fit.md](width-fit.md) measures the named rank and extent rules. The ranked composite row
+in `order-statuses` now fits within its nested body's width, and its T1 comparison passes.
+A left detour contributes its true extremum to the left extent. In the measured note case, a
+shift of `s` leaves `max(15 − s, 5)` to the right of the rightmost drawn extent.
+[Decision 1384](../decisions/1384-width-fit-rules-implementation.md) records the remaining fit widths.

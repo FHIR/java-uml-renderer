@@ -81,6 +81,36 @@ class SpecConstantsTest {
   }
 
   @Test
+  void oddRankSepRoundsUpInBothLabelledAndEmptyGaps() {
+    LayoutResult r = run(ab().node("C", WA, 48)
+        .edge(EdgeSpec.of("labelled", "A", "B").withLabel(new Size(30, 15.311)))
+        .edge(EdgeSpec.of("empty", "B", "C")).build(), LayoutOptions.defaults().withLabelledRankGaps().withRankSep(25));
+    Box a = r.nodes().get("A");
+    Box b = r.nodes().get("B");
+    Box c = r.nodes().get("C");
+    assertEquals(45, b.y() - a.bottom());
+    assertEquals(27, c.y() - b.bottom());
+  }
+
+  @Test
+  void stateLabelAcrossTwoRanksSharesItsMiddleRankWithTheNode() {
+    LayoutResult r = run(ab().node("C", WA, 48)
+        .edge(EdgeSpec.of("ab", "A", "B"))
+        .edge(EdgeSpec.of("bc", "B", "C"))
+        .edge(EdgeSpec.of("ac", "A", "C").withMinLength(2).withLabel(new Size(30, 15.311)))
+        .build(), LayoutOptions.defaults().forStateDiagram(true).withLabelledRankGaps());
+    assertEquals(r.nodes().get("B").centerY(), r.edges().get("ac").label().centerY(), 0.5);
+  }
+
+  @Test
+  void cubicExtentUsesTheCurveInsteadOfItsControlPolygon() {
+    var path = java.util.List.of(new Coord(12.898, 80), new Coord(3.701, 96.244),
+        new Coord(3.701, 105.756), new Coord(12.898, 122));
+    assertEquals(6, Geometry.xExtreme(path, false, false), 0.001);
+    assertEquals(12.898, Geometry.xExtreme(path, false, true), 0.001);
+  }
+
+  @Test
   void labelWidensRankGap() { // LAY-06/b: gap 55 for one 15.311 line
     LayoutResult r = run(ab().edge(EdgeSpec.of("e", "A", "B").withLabel(new Size(30, 15.311))).build());
     double gap = r.nodes().get("B").y() - r.nodes().get("A").bottom();

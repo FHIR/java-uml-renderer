@@ -36,6 +36,10 @@ final class Geometry {
    * centre itself, the bottom middle is returned.
    */
   static Coord clip(Box b, NodeShape shape, double tx, double ty) {
+    if (shape == NodeShape.JUNCTION_BAR) {
+      // LTR is transposed here: the ink uses the first half of the rank-axis slot.
+      b = new Box(b.x(), b.y(), b.width(), b.height() / 2);
+    }
     double cx = b.centerX();
     double cy = b.centerY();
     double dx = tx - cx;
@@ -65,6 +69,50 @@ final class Geometry {
       }
     }
     return new Coord(cx + t * dx, cy + t * dy);
+  }
+
+  /** Extremum on the drawing's horizontal axis, evaluated at cubic endpoints and derivative roots. */
+  static double xExtreme(List<Coord> path, boolean transposed, boolean right) {
+    double sign = right ? -1 : 1;
+    double best = Double.POSITIVE_INFINITY;
+    for (int k = 0; k + 3 < path.size(); k += 3) {
+      double p0 = sign * horizontal(path.get(k), transposed);
+      double p1 = sign * horizontal(path.get(k + 1), transposed);
+      double p2 = sign * horizontal(path.get(k + 2), transposed);
+      double p3 = sign * horizontal(path.get(k + 3), transposed);
+      best = Math.min(best, Math.min(p0, p3));
+      if (p1 >= best && p2 >= best) {
+        continue; // the control hull cannot extend beyond the best value
+      }
+      double a = p3 - 3 * p2 + 3 * p1 - p0;
+      double b = 2 * (p2 - 2 * p1 + p0);
+      double c = p1 - p0;
+      if (Math.abs(a) < 1e-9) {
+        if (Math.abs(b) >= 1e-9) {
+          best = cubicAtRoot(best, p0, p1, p2, p3, -c / b);
+        }
+      } else {
+        double disc = b * b - 4 * a * c;
+        if (disc >= 0) {
+          double root = Math.sqrt(disc);
+          best = cubicAtRoot(best, p0, p1, p2, p3, (-b + root) / (2 * a));
+          best = cubicAtRoot(best, p0, p1, p2, p3, (-b - root) / (2 * a));
+        }
+      }
+    }
+    return sign * best;
+  }
+
+  private static double horizontal(Coord p, boolean transposed) {
+    return transposed ? p.y() : p.x();
+  }
+
+  private static double cubicAtRoot(double best, double p0, double p1, double p2, double p3, double t) {
+    if (t <= 0 || t >= 1) {
+      return best;
+    }
+    double u = 1 - t;
+    return Math.min(best, u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3);
   }
 
   /** True when the segment passes through the interior of the box (Liang-Barsky). */

@@ -419,7 +419,11 @@ A link is `g class="link"` with `data-entity-1`, `data-entity-2` (entity ids), `
 - A **link to a container** `X --> R` (R a cluster) ends on the cluster border and is a normal link (CMP-11/a, b, f, i: `data-entity-2` is the cluster's entity id; the cluster also gets an `ent` id).
   A link from inside to outside crosses the cluster border without any marker (CMP-11/c, h). Labels crossing the border sit on the link (CMP-11/g).
 
-### 7.4 Rank constants observed (not rules; the layout spec owns them)
+### 7.4 Observed rank spacing
+
+The labelled rank grid follows [width-fit G1](width-fit.md#3-g1-rank-gaps-in-a-labelled-diagram). The stored
+midpoint-label probes specify [L1](width-fit.md#6-l1-the-rank-of-a-label-node). The description renderer retains
+its prior slot placement pending resolution of the T2 regression in [decision 1384](../decisions/1384-width-fit-rules-implementation.md).
 
 Top to bottom, no label, nodes 36.488 high: node top to node top 72 (gap 35.512). Flat (same rank) siblings: gap about 17.95-18.4 between boxes (0.25 inch). With `skinparam ranksep 100` the pitch is 136 and
 with `nodesep 100` the gap 100 (CMP-17/l). Left to right: gap 36.34 between boxes without label (CMP-12/a: A x2 35.659, B x 72).

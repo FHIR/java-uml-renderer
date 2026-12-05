@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.graph.state;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,6 +57,7 @@ import org.hl7.fhir.uml.layout.LayeredLayoutEngine;
 import org.hl7.fhir.uml.layout.LayoutGraph;
 import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
+import org.hl7.fhir.uml.layout.NodeShape;
 import org.hl7.fhir.uml.layout.NodeSpec;
 import org.hl7.fhir.uml.layout.NoteSpec;
 import org.hl7.fhir.uml.layout.Side;
@@ -92,6 +94,7 @@ final class StateScene {
   private final Set<String> clusters = new HashSet<>();
   private final Set<String> groups = new HashSet<>();
   private final List<Transition> transitions = new ArrayList<>();
+  private final Set<String> linkedStates = new HashSet<>();
   private final List<Integer> transitionOrder = new ArrayList<>();
 
   StateScene(StateDiagram d, GraphLook look, TextMeasurer m, Limits limits) {
@@ -114,6 +117,8 @@ final class StateScene {
     for (Transition t : d.transitions()) {
       transitions.add(new Transition(canon(t.from()), canon(t.to()), t.arrow(), t.label(), t.colour(), t.parent(),
           t.source()));
+      linkedStates.add(canon(t.from()));
+      linkedStates.add(canon(t.to()));
     }
   }
 
@@ -448,8 +453,8 @@ final class StateScene {
         s.composite(), s.region(), s.dividers(), s.implicit(), s.source());
   }
 
-  private LayoutOptions options() {
-    LayoutOptions opt = LayoutOptions.defaults().withDirection(ltr ? Direction.LEFT_TO_RIGHT
+  private LayoutOptions options(boolean topLevel) {
+    LayoutOptions opt = LayoutOptions.defaults().forStateDiagram(topLevel).withLabelledRankGaps().withDirection(ltr ? Direction.LEFT_TO_RIGHT
         : Direction.TOP_TO_BOTTOM).withUnlinkedRanked(true).withLongestPair(true);
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
     if (nodesep >= 1) {
@@ -659,7 +664,7 @@ final class StateScene {
 
   /** One region of a container laid out on its own. */
   private record Region(LayoutResult lr, double minX, double minY, double maxX, double maxY,
-      List<Integer> transitions, List<State> members) {
+      Map<Integer, EdgeRoute> routes, List<State> members) {
     double width() {
       return Math.max(0, maxX - minX);
     }
@@ -739,7 +744,28 @@ final class StateScene {
         members.add(s);
       }
     }
-    members.sort((a, b) -> Integer.compare(num.get("s:" + a.id()), num.get("s:" + b.id())));
+    if (!container.isEmpty()) {
+      members.sort((a, b) -> Integer.compare(num.get("s:" + a.id()), num.get("s:" + b.id())));
+    }
+    // C1 / O2: reverse each composite's members while preserving the top-level order and SVG node IDs.
+    Set<String> rankedComposites = new HashSet<>();
+    for (State s : members) {
+      if (composites.contains(s.parent()) && linkedStates.contains(s.id())) {
+        rankedComposites.add(s.parent());
+      }
+    }
+    Map<String, ArrayDeque<State>> nested = new HashMap<>();
+    for (State s : members) {
+      if (rankedComposites.contains(s.parent())) {
+        nested.computeIfAbsent(s.parent(), key -> new ArrayDeque<>()).addFirst(s);
+      }
+    }
+    for (int i = 0; i < members.size(); i++) {
+      ArrayDeque<State> siblings = nested.get(members.get(i).parent());
+      if (siblings != null) {
+        members.set(i, siblings.removeFirst());
+      }
+    }
     Set<String> ids = new HashSet<>();
     for (State s : members) {
       ids.add(s.id());
@@ -760,7 +786,8 @@ final class StateScene {
         w = lv.width;
         h = lv.height;
       }
-      gb.node(new NodeSpec("s:" + s.id(), w, h, sb.shape, parent));
+      NodeShape shape = composites.contains(s.id()) ? NodeShape.COMPOSITE_STATE : sb.shape;
+      gb.node(new NodeSpec("s:" + s.id(), w, h, shape, parent));
     }
     List<Integer> noteIdx = new ArrayList<>();
     for (int i = 0; i < d.notes().size(); i++) {
@@ -789,14 +816,20 @@ final class StateScene {
       noteIdx.add(i);
     }
     List<Integer> trs = new ArrayList<>();
+    Set<Integer> linkNoteTransitions = new HashSet<>();
     for (int i = 0; i < transitions.size(); i++) {
       Transition t = transitions.get(i);
       if (!ids.contains(t.from()) || !ids.contains(t.to())) {
         continue;
       }
-      gb.edge(edge(i, t, "s:" + t.from(), "s:" + t.to(), linkNote(i)));
+      NoteBox linkNote = linkNote(i);
+      gb.edge(edge(i, t, "s:" + t.from(), "s:" + t.to(), linkNote));
+      if (linkNote != null) {
+        linkNoteTransitions.add(i);
+      }
       trs.add(i);
     }
+    tieExternalStartTargets(gb, trs);
     for (int i : noteIdx) {
       StateNote sn = d.notes().get(i);
       if (!sn.targetId().isEmpty() && ids.contains(canon(sn.targetId()))) {
@@ -805,12 +838,19 @@ final class StateScene {
     }
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
-    LayoutResult lr = new LayeredLayoutEngine().layout(graph, options());
+    LayoutResult lr = new LayeredLayoutEngine().layout(graph, options(container.isEmpty()));
     if (lr.degraded()) {
       problems.add("the layout time budget ran out; a simpler layout was used");
     }
+    Map<Integer, EdgeRoute> routes = new LinkedHashMap<>();
+    for (int ti : trs) {
+      EdgeRoute route = lr.edges().get("t" + ti);
+      if (route != null && !route.hidden()) {
+        routes.put(ti, route);
+      }
+    }
     if (container.isEmpty()) {
-      return new Region(lr, 0, 0, lr.width(), lr.height(), trs, members);
+      return new Region(lr, 0, 0, lr.width(), lr.height(), routes, members);
     }
     double minX = Double.MAX_VALUE;
     double minY = Double.MAX_VALUE;
@@ -824,24 +864,68 @@ final class StateScene {
       maxX = Math.max(maxX, b.right());
       maxY = Math.max(maxY, b.bottom());
     }
-    for (EdgeRoute r : lr.edges().values()) {
+    boolean alignLoopLabels = !ltr && byId.get(container).dividers().isEmpty();
+    Map<String, Integer> loopCounts = new HashMap<>();
+    for (Map.Entry<Integer, EdgeRoute> entry : routes.entrySet()) {
+      EdgeRoute r = entry.getValue();
+      Transition t = transitions.get(entry.getKey());
+      Box label = r.label();
+      Box node = alignLoopLabels && t.from().equals(t.to()) ? lr.nodes().get("s:" + t.from()) : null;
+      boolean slotLabel = false;
+      if (node != null) {
+        int loop = loopCounts.merge(t.from(), 1, Integer::sum) - 1;
+        if (label != null && !linkNoteTransitions.contains(entry.getKey())) {
+          double x = node.x() + Math.rint(node.width()) + 20 + 8 * loop;
+          label = new Box(x, label.y(), label.width(), label.height());
+          entry.setValue(new EdgeRoute(r.id(), false, r.path(), r.tailPoint(), r.headPoint(), label,
+              r.tailLabel(), r.headLabel()));
+          slotLabel = true;
+        }
+      }
       for (Coord c : r.path()) {
         minX = Math.min(minX, c.x());
         maxX = Math.max(maxX, c.x());
         minY = Math.min(minY, c.y());
         maxY = Math.max(maxY, c.y());
       }
-      if (r.label() != null) {
-        minX = Math.min(minX, r.label().x());
-        maxX = Math.max(maxX, r.label().right());
-        minY = Math.min(minY, r.label().y());
-        maxY = Math.max(maxY, r.label().bottom());
+      if (label != null) {
+        minX = Math.min(minX, label.x());
+        // The frame adds 19 to its rightmost content. A loop label requires 17 of that padding.
+        maxX = Math.max(maxX, label.right() - (slotLabel ? 2 : 0));
+        minY = Math.min(minY, label.y());
+        maxY = Math.max(maxY, label.bottom());
       }
     }
     if (minX == Double.MAX_VALUE) {
-      return new Region(lr, 0, 0, 0, 0, trs, members);
+      return new Region(lr, 0, 0, 0, 0, routes, members);
     }
-    return new Region(lr, minX, minY, maxX, maxY, trs, members);
+    return new Region(lr, minX, minY, maxX, maxY, routes, members);
+  }
+
+  /**
+   * Two equal-length descending links from the same external start give the sibling targets a common row.
+   * Preserve their normal order on that row. The original links still cross the frame and are routed individually.
+   */
+  private void tieExternalStartTargets(LayoutGraph.Builder graph, List<Integer> transitionIds) {
+    record Branch(String from, String parent, int length) {}
+    Map<Branch, String> first = new HashMap<>();
+    for (int i : transitionIds) {
+      Transition t = transitions.get(i);
+      State from = byId.get(t.from());
+      State to = byId.get(t.to());
+      Hint direction = hint(t);
+      if (from.kind() != State.StateKind.START || from.parent().equals(to.parent())
+          || !clusters.contains(to.parent()) || t.arrow().hidden()
+          || (direction != Hint.DOWN && (direction != Hint.NONE || t.arrow().length() < 2))) {
+        continue;
+      }
+      Branch branch = new Branch(from.id(), to.parent(), Math.max(1, t.arrow().length() - 1));
+      String peer = first.putIfAbsent(branch, to.id());
+      if (peer != null && !peer.equals(to.id())) {
+        graph.edge(EdgeSpec.of("start-row:" + i, "s:" + peer, "s:" + to.id())
+            .withHint(Hint.SAME_RANK).withHidden(true));
+      }
+    }
   }
 
   private String noteOwner(StateNote sn) {
@@ -935,9 +1019,10 @@ final class StateScene {
           items.add(noteItem(idx, b, r.lr, ax, ay));
         }
       }
-      for (int ti : r.transitions) {
-        EdgeRoute route = r.lr.edges().get("t" + ti);
-        if (route == null || route.hidden() || route.path().isEmpty()) {
+      for (Map.Entry<Integer, EdgeRoute> entry : r.routes.entrySet()) {
+        int ti = entry.getKey();
+        EdgeRoute route = entry.getValue();
+        if (route.path().isEmpty()) {
           continue;
         }
         links.add(new Item(0, num.get("t:" + ti), List.of(link(ti, transitions.get(ti), shift(route, ax, ay),

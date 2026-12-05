@@ -119,7 +119,8 @@ final class LevelLayout {
     int labelSide = 1;
     double clusterRankGap = 8;
     double dummySep = 12.3;
-    double labelGapFloor = 16;
+    boolean labelled;
+    boolean stateLayout;
     double labelGapExtra = 3.7;
     double flatLabelExtra = 4.2;
     double arcStep = 13;
@@ -166,6 +167,9 @@ final class LevelLayout {
 
   /** Items that are not cells of a grid of unlinked items although they are plain nodes (braced empty containers). */
   boolean[] solo;
+  boolean[] junction;
+  boolean[] compositeState;
+  boolean depthFirstOrder;
 
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
@@ -336,7 +340,8 @@ final class LevelLayout {
         continue;
       }
       Hint hint = le.hint;
-      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || (hint == Hint.NONE && le.minLength == 0);
+      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || hint == Hint.SAME_RANK
+          || (hint == Hint.NONE && le.minLength == 0);
       int tail;
       int head;
       int len;
@@ -390,7 +395,7 @@ final class LevelLayout {
         }
         // order insertion: the first flat edge of the pair says which side the items sit on. A plain flat edge between
         // two clusters does not order them: clusters stay in creation order (graph-layout.md 19.2, R-C3)
-        if (!(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
+        if (hint != Hint.SAME_RANK && !(isCluster[le.u] && isCluster[le.v] && hint == Hint.NONE)) {
           pairInsert.putIfAbsent(key,
               new int[] {le.u, le.v, hint == Hint.LEFT ? 1 : 0, hint == Hint.NONE ? 1 : 0, le.offU, le.offV});
         }
@@ -699,6 +704,9 @@ final class LevelLayout {
         cmax = Math.max(cmax, rank[c.get(k)] + span[c.get(k)] - 1);
       }
       Layers g = new Layers(2 * cmax + 1);
+      if (depthFirstOrder) {
+        g.compositeLinks = new java.util.BitSet();
+      }
       for (int k = 0; k < c.size(); k++) {
         int i = c.get(k);
         vertexOfItem[i] = g.add(2 * rank[i], i, leftExt(i), rightExt(i));
@@ -740,6 +748,7 @@ final class LevelLayout {
           }
         }
       }
+      boolean[] startRows = null;
       for (int e = 0; e < edges.size(); e++) {
         LevelEdge le = edges.get(e);
         if (le.u == le.v || compIndexOf(comp, compIndex, le.u) != ci) {
@@ -748,6 +757,12 @@ final class LevelLayout {
         int ru = rank[le.u] + le.offU;
         int rv = rank[le.v] + le.offV;
         if (ru == rv) {
+          if (compositeState != null && le.hint == Hint.SAME_RANK) {
+            if (startRows == null) {
+              startRows = new boolean[cmax + 1];
+            }
+            startRows[ru] = true;
+          }
           continue; // flat, handled after ordering
         }
         int upper = ru < rv ? le.u : le.v;
@@ -766,7 +781,11 @@ final class LevelLayout {
         }
         p.dummyBudget[0] -= dummies;
         geom[e].kind = LAYERED;
-        int labelLayer = le.hasLabel() ? 2 * rU + 1 + 2 * ((edgeSpan - 1) / 2) : -1;
+        // A detached state composite counts as one rank. Its box already spans the expanded body.
+        int labelLayer = -1;
+        if (le.hasLabel()) {
+          labelLayer = 2 * rU + (p.stateLayout ? edgeSpan : 1 + 2 * ((edgeSpan - 1) / 2));
+        }
         int[] ch = new int[dummies + 2];
         ch[0] = vtx(chainV, vertexOfItem, upper, upperOff);
         int prev = ch[0];
@@ -785,8 +804,13 @@ final class LevelLayout {
           if (layer == labelLayer) {
             labelVertex[e] = v;
           }
+          if (depthFirstOrder && d == 1 && (isCluster[lower]
+              || (compositeState != null && compositeState[lower]))) {
+            g.compositeLinks.set(v);
+          }
           if (layer % 2 == 0) {
-            bandH[layer / 2] = Math.max(bandH[layer / 2], 1);
+            double slot = layer == labelLayer ? Math.round(le.labelH + p.labelGapExtra) : 1;
+            bandH[layer / 2] = Math.max(bandH[layer / 2], slot);
             bandHasAny[layer / 2] = true;
             bandHasPlain[layer / 2] = true;
             bandHasDummy[layer / 2] = true;
@@ -826,6 +850,12 @@ final class LevelLayout {
       };
       double[] xs = Positioning.run(g, gap, deadline);
       straightenColumns(g, xs, chainV, c, gap);
+      if (startRows != null) {
+        centreStartRows(g, xs, startRows);
+      }
+      if (junction != null) {
+        centreJunctions(g, xs, c, vertexOfItem, gap);
+      }
       double cw = 0;
       for (int v = 0; v < g.size(); v++) {
         cw = Math.max(cw, xs[v] + g.rightExt[v]);
@@ -929,16 +959,19 @@ final class LevelLayout {
       }
     }
     double[] gapAfter = new double[Math.max(0, ranks - 1)];
+    double rankGap = p.labelled ? 2 * Math.ceil(p.rankSep / 2) : p.rankSep;
     for (int r = 0; r + 1 < ranks; r++) {
       double gap;
       if (gapLabel[r] > 0) {
         // the label's room is between the boxes of two clusters, so their padding adds to it
-        gap = Math.max(p.rankSep, p.labelGapFloor) + p.labelGapExtra + gapLabel[r]
-            + Math.max(0, Double.isInfinite(maxPadB[r]) ? 0 : maxPadB[r])
+        double labelledGap = p.labelled ? rankGap + Math.round(p.labelGapExtra + gapLabel[r])
+            : Math.max(p.rankSep, 16) + p.labelGapExtra + gapLabel[r];
+        gap = labelledGap + Math.max(0, Double.isInfinite(maxPadB[r]) ? 0 : maxPadB[r])
             + Math.max(0, Double.isInfinite(maxPadA[r + 1]) ? 0 : maxPadA[r + 1]);
       } else {
-        gap = Double.isInfinite(minSb[r]) || Double.isInfinite(minSa[r + 1]) ? p.rankSep
-            : p.rankSep - minSb[r] - minSa[r + 1];
+        double emptyGap = rankGap + (p.labelled ? 1 : 0);
+        gap = Double.isInfinite(minSb[r]) || Double.isInfinite(minSa[r + 1]) ? emptyGap
+            : emptyGap - minSb[r] - minSa[r + 1];
         if (!Double.isInfinite(maxPadB[r]) && !Double.isInfinite(maxPadA[r + 1])) {
           gap = Math.max(gap, Math.min(p.clusterRankGap, p.rankSep) + maxPadB[r] + maxPadA[r + 1]);
         }
@@ -1138,6 +1171,70 @@ final class LevelLayout {
     for (int i = 0; i < n; i++) {
       boxTop[i] -= sy;
       boxBottom[i] -= sy;
+    }
+  }
+
+  /** Centre an external start's target row over the following nested composite (width-fit.md O2). */
+  private void centreStartRows(Layers g, double[] xs, boolean[] startRows) {
+    int nested = -1;
+    for (int r = startRows.length - 1; r >= 0; r--) {
+      int[] row = g.order[2 * r];
+      if (startRows[r] && nested >= 0 && row.length > 0
+          && Arrays.stream(row).noneMatch(v -> g.owner(v) >= 0 && isCluster[g.owner(v)])) {
+        int left = row[0];
+        int right = row[row.length - 1];
+        double centre = (xs[left] - g.leftExt[left] + xs[right] + g.rightExt[right]) / 2;
+        double shift = xs[nested] - centre;
+        double width = xs[right] + g.rightExt[right] - xs[left] + g.leftExt[left];
+        if (width <= g.leftExt[nested] + g.rightExt[nested]) {
+          for (int v : row) {
+            xs[v] += shift;
+          }
+        }
+      }
+      if (row.length == 1 && !g.dummy(row[0]) && compositeState[g.item[row[0]]]) {
+        nested = row[0];
+      }
+    }
+  }
+
+  /** Centre a fork or join across its fan, within the space left by its neighbours on the rank (width-fit.md F1). */
+  private void centreJunctions(Layers g, double[] xs, IntList items, int[] vertexOfItem, Positioning.Separation sep) {
+    for (int k = 0; k < items.size(); k++) {
+      int item = items.get(k);
+      if (!junction[item]) {
+        continue;
+      }
+      int v = vertexOfItem[item];
+      boolean down = g.downs[v].length >= g.ups[v].length;
+      int[] fan = down ? g.downs[v] : g.ups[v];
+      if (fan.length < 2) {
+        continue;
+      }
+      double first = Double.POSITIVE_INFINITY;
+      double last = Double.NEGATIVE_INFINITY;
+      for (int branch : fan) {
+        int end = branch;
+        while (g.owner(end) < 0) {
+          int[] next = down ? g.downs[end] : g.ups[end];
+          if (next.length != 1 || deadline.expired()) {
+            break;
+          }
+          end = next[0];
+        }
+        first = Math.min(first, xs[end]);
+        last = Math.max(last, xs[end]);
+      }
+      int[] row = g.order[g.layer[v]];
+      int at = g.pos[v];
+      int left = at == 0 ? -1 : row[at - 1];
+      int right = at + 1 == row.length ? -1 : row[at + 1];
+      double lo = left < 0 ? g.leftExt[v] : xs[left] + g.rightExt[left] + sep.gap(left, v) + g.leftExt[v];
+      double hi = right < 0 ? Double.POSITIVE_INFINITY
+          : xs[right] - g.leftExt[right] - sep.gap(v, right) - g.rightExt[v];
+      if (lo <= hi) {
+        xs[v] = Math.max(lo, Math.min(hi, (first + last) / 2));
+      }
     }
   }
 

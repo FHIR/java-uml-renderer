@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:508px;height:68px;background:#FFF;" width="508px" height="68px" viewBox="0 0 508 68" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:474px;height:88px;background:#FFF;" width="474px" height="88px" viewBox="0 0 474 88" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<rect x="6" y="12" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="26.17" y="37.291" fill="#000" font-size="14">A</text>
-<rect x="74" y="12" width="74.476" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="84" y="37.291" fill="#000" font-size="14" textLength="54.476">Medium</text>
-<rect x="166.476" y="12" width="175.183" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="176.476" y="37.291" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
-<rect x="359.658" y="12" width="55.137" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="373.107" y="29.047" fill="#000" font-size="14" textLength="28.239">Two</text>
-<text x="369.658" y="45.535" fill="#000" font-size="14" textLength="35.137">Lines</text>
-<rect x="432.795" y="12" width="58.869" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="442.795" y="20.803" fill="#000" font-size="14" textLength="38.869">Three</text>
-<text x="444.535" y="37.291" fill="#000" font-size="14" textLength="35.39">short</text>
-<text x="446.37" y="53.779" fill="#000" font-size="14" textLength="31.719">lines</text>
+<rect x="6" y="22" width="50" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="26.17" y="47.291" fill="#000" font-size="14">A</text>
+<rect x="74" y="22" width="64.476" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="79" y="47.291" fill="#000" font-size="14" textLength="54.476">Medium</text>
+<rect x="156.476" y="22" width="165.183" height="40" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="161.476" y="47.291" fill="#000" font-size="14" textLength="155.183">Longer label right here</text>
+<rect x="339.658" y="20" width="50" height="42.977" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="347.09" y="38.535" fill="#000" font-size="14" textLength="28.239">Two</text>
+<text x="347.09" y="55.023" fill="#000" font-size="14" textLength="35.137">Lines</text>
+<rect x="407.658" y="12" width="50" height="59.465" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="413.224" y="30.535" fill="#000" font-size="14" textLength="38.869">Three</text>
+<text x="413.224" y="47.023" fill="#000" font-size="14" textLength="35.39">short</text>
+<text x="413.224" y="63.512" fill="#000" font-size="14" textLength="31.719">lines</text>
 </g>
 </svg>

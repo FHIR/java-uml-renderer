@@ -103,7 +103,9 @@ final class StateBox {
     FontSpec pf = look.font("state", List.of(), 14);
     switch (s.kind()) {
       case STATE, SDL -> {
-        name = text(s.name(), f, Align.CENTER, false);
+        boolean empty = s.kind() == State.StateKind.STATE && hideEmpty && s.description().isEmpty()
+            && !composite && !s.composite();
+        name = text(s.name(), f, empty ? Align.LEFT : Align.CENTER, false);
         desc = s.description().isEmpty() ? null : text(String.join("\n", s.description()), f, Align.LEFT, true);
         header = name.height() + 10;
         double tw = Math.max(name.width(), desc == null ? 0 : desc.width());
@@ -114,8 +116,9 @@ final class StateBox {
           h = name.height() + 20;
         } else if (composite) {
           h = header;
-        } else if (hideEmpty && desc == null && !s.composite()) {
-          h = 40;
+        } else if (empty) {
+          w = Math.max(50, name.width() + 10);
+          h = Math.max(40, name.height() + 10);
         } else {
           h = Math.max(50, header + (desc == null ? 0 : desc.height()) + 10);
         }
@@ -151,9 +154,9 @@ final class StateBox {
         name = null;
         desc = null;
         header = 0;
-        width = ltr ? SHIELD : BAR_LONG;
+        width = ltr ? 2 * BAR_SHORT : BAR_LONG;
         height = ltr ? BAR_LONG : SHIELD;
-        shape = NodeShape.RECTANGLE;
+        shape = ltr ? NodeShape.JUNCTION_BAR : NodeShape.RECTANGLE;
       }
       case HISTORY, DEEP_HISTORY -> {
         name = text(s.name(), pf, Align.CENTER, false);
@@ -280,7 +283,7 @@ final class StateBox {
         Paint fill = c == null ? Paint.of("#555") : c;
         double bw = ltr ? BAR_SHORT : BAR_LONG;
         double bh = ltr ? BAR_LONG : BAR_SHORT;
-        return List.of(Rect.of(x + (w - bw) / 2, y + (ltr ? (h - bh) / 2 : 0), bw, bh, fill, Stroke.of(Paint.NONE, 0)));
+        return List.of(Rect.of(ltr ? x : x + (w - bw) / 2, y, bw, bh, fill, Stroke.of(Paint.NONE, 0)));
       }
       case HISTORY, DEEP_HISTORY -> {
         double cx = x + w / 2;

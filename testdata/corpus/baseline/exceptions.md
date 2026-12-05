@@ -115,7 +115,6 @@ other invariant is broken. The order within a rank is the crossing tie-break, wh
 - `medizininformatik-initiative/kerndatensatzmodul-proms/input/Images/MII-PRO-Terminologie-Vergleichsmatrix.plantuml` — T2: the pointer of the note top of calculatable_pattern crosses loinc_pattern (I6, I8, I9) because ours puts calculatable left of variant where the oracle has it in the middle: order inside a rank — decision 1365 item (b), docs/spec/graph-layout.md section 20.4 (round 3A)
 - `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml` — T2: undeclared main direction read left to right where the oracle draws top to bottom, and the wide note GMN45 over nodes and a foreign cluster (I6, I7, I8, I9): direction and order, partial — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
 - `hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml` — T2: state notes overlap each other (I6 twice) and an edge crosses one (I8): the notes' slots within their ranks; T1 fails apart from this on the scale N width font sizes (not an exception) — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
-- `uzinfocom-org/digital-health-ig/input/images-source/referral-states.plantuml` — T2: the note bottom of active lies between completed and revoked on the rank below, and an edge crosses it (I8): order inside a rank — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
 
 #### R, A, C, I9: the other five files
 

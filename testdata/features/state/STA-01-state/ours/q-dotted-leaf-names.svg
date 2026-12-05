@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="STATE" style="width:141px;height:236px;background:#FFF;" width="141px" height="236px" viewBox="0 0 141 236" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<g class="cluster" data-qualified-name="A.b" id="ent0002" data-source-line="97">
-<path d="M42.5,42.012 L99.5,42.012 A12.5,12.5,0,0,1,112,54.512 L112,63.5 L30,63.5 L30,54.512 A12.5,12.5,0,0,1,42.5,42.012" fill="#F1F1F1"/>
-<rect x="30" y="42.012" width="82" height="104" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<line x1="30" y1="63.5" x2="112" y2="63.5" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="66.594" y="55.547" fill="#000" font-size="14">b</text>
-</g>
 <g class="cluster" data-qualified-name="A" id="ent0003" data-source-line="97">
 <path d="M26.5,4.023 L115.5,4.023 A12.5,12.5,0,0,1,128,16.523 L128,25.512 L14,25.512 L14,16.523 A12.5,12.5,0,0,1,26.5,4.023" fill="#F1F1F1"/>
 <rect x="14" y="4.023" width="114" height="158" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <line x1="14" y1="25.512" x2="128" y2="25.512" style="stroke:#181818;stroke-width:0.5;"/>
 <text x="66.17" y="17.559" fill="#000" font-size="14">A</text>
+</g>
+<g class="cluster" data-qualified-name="A.b" id="ent0002" data-source-line="97">
+<path d="M42.5,42.012 L99.5,42.012 A12.5,12.5,0,0,1,112,54.512 L112,63.5 L30,63.5 L30,54.512 A12.5,12.5,0,0,1,42.5,42.012" fill="#F1F1F1"/>
+<rect x="30" y="42.012" width="82" height="104" fill="none" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<line x1="30" y1="63.5" x2="112" y2="63.5" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="66.594" y="55.547" fill="#000" font-size="14">b</text>
 </g>
 <g class="entity" data-qualified-name="aq" id="ent0004" data-source-line="98">
 <rect x="46" y="170" width="50" height="50" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>

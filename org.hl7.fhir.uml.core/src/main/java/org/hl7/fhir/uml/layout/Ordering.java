@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.layout;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -61,7 +62,8 @@ final class Ordering {
     for (int l = 0; l < g.layerCount; l++) {
       unitOrder.add(new IntList());
     }
-    double[] key = new double[n];
+    boolean depthFirst = g.compositeLinks != null;
+    double[] key = depthFirst ? depthFirstKeys() : new double[n];
     List<List<Integer>> byLayer = new ArrayList<>();
     for (int l = 0; l < g.layerCount; l++) {
       byLayer.add(new ArrayList<>());
@@ -73,12 +75,14 @@ final class Ordering {
     double[] ukey = unitKeys();
     for (int l = 0; l < g.layerCount; l++) {
       List<Integer> vs = byLayer.get(l);
-      for (int v : vs) {
-        if (!g.dummy(v)) {
-          key[v] = g.item[v];
-        } else if (g.ups[v].length > 0) {
-          int up = g.ups[v][0];
-          key[v] = g.dummy(up) ? key[up] : key[up] + 0.25;
+      if (!depthFirst) {
+        for (int v : vs) {
+          if (!g.dummy(v)) {
+            key[v] = g.item[v];
+          } else if (g.ups[v].length > 0) {
+            int up = g.ups[v][0];
+            key[v] = g.dummy(up) ? key[up] : key[up] + 0.25;
+          }
         }
       }
       List<Integer> us = new ArrayList<>();
@@ -101,9 +105,40 @@ final class Ordering {
     apply();
     // the odd layers follow from the real ones, so the initial order starts without crossings that only the dummy
     // order would cause
-    for (int l = 1; l < g.layerCount; l += 2) {
-      deriveOdd(l);
+    if (!depthFirst) {
+      for (int l = 1; l < g.layerCount; l += 2) {
+        deriveOdd(l);
+      }
     }
+  }
+
+  /** O1: creation-order roots, statement-order edges, with composite targets first. */
+  private double[] depthFirstKeys() {
+    double[] keys = new double[g.size()];
+    Arrays.fill(keys, -1);
+    int next = 0;
+    ArrayDeque<Integer> stack = new ArrayDeque<>();
+    for (int root = 0; root < keys.length; root++) {
+      stack.push(root);
+      while (!stack.isEmpty()) {
+        int v = stack.pop();
+        if (keys[v] >= 0) {
+          continue;
+        }
+        keys[v] = next++;
+        int[] children = g.downs[v];
+        // The stack reverses each list and consumes the composite targets first.
+        for (int pass = 0; pass < 2; pass++) {
+          for (int j = children.length - 1; j >= 0; j--) {
+            int child = children[j];
+            if (keys[child] < 0 && g.compositeLinks.get(child) == (pass == 1)) {
+              stack.push(child);
+            }
+          }
+        }
+      }
+    }
+    return keys;
   }
 
   private double[] unitKeyBuffer;

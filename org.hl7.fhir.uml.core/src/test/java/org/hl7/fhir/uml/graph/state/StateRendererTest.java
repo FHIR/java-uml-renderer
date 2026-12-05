@@ -70,6 +70,65 @@ class StateRendererTest {
   }
 
   @Test
+  void hiddenEmptyDescriptionSizesAndLeftAlignsTheNameBlock() {
+    String s = svg("hide empty description", "state \"Two\\nlines here\" as A");
+    assertTrue(s.contains("width=\"76.165\" height=\"42.977\""), s);
+    assertEquals(2, s.split("<text x=\"11\"", -1).length - 1, s);
+  }
+
+  @Test
+  void leftToRightForkStartsItsSlotAndCentresOnTheFan() {
+    String s = svg("left to right direction", "skinparam ranksep 30", "state fork <<fork>>",
+        "state B", "state C", "fork --> B", "fork --> C");
+    assertTrue(s.contains("<rect x=\"6\" y=\"31\" width=\"8\" height=\"80\""), s);
+    assertTrue(s.contains("<rect x=\"52\" y=\"12\" width=\"50\" height=\"50\""), s);
+  }
+
+  @Test
+  void compositeSelfLoopLabelStartsTwentyUnitsAfterTheRoundedSlot() {
+    String s = svg("state Box {", "state \"A wider inner state\" as w", "[*] --> w", "w --> w : again", "}");
+    assertTrue(s.contains("<text x=\"180\""), s);
+    assertTrue(s.contains("width=\"248px\""), s);
+  }
+
+  @Test
+  void externalStartSharesACompositeRowWithoutOverridingSiblingOrder() {
+    String s = svg("state Outer {", "state act", "state hold", "state fin {",
+        "state f1", "state f2", "state f3", "}", "state err", "state mid", "state unk", "}",
+        "[*] -d-> mid", "[*] -d-> unk", "mid --> act", "mid -r-> err",
+        "act -r-> hold", "act --> fin", "fin --> [*]");
+    assertTrue(textX(s, "unk") < textX(s, "mid"), s);
+    assertTrue(textX(s, "mid") < textX(s, "err"), s);
+    assertTrue(textX(s, "f1") < textX(s, "f2"), s);
+  }
+
+  @Test
+  void depthFirstStateOrderKeepsTheCompositeBranchBesideTheLongEdge() {
+    String s = svg("[*] -> Pa", "Pa --> Pb", "Pa --> [*]", "Pb --> Box", "Pb --> [*]",
+        "state Box {", "[*] --> in1", "in1 --> in2", "}", "Box --> [*]");
+    assertTrue(textX(s, "Box") < textX(s, "Pb"), s);
+    assertTrue(textX(s, "Pb") < textX(s, "Pa"), s);
+  }
+
+  @Test
+  void hiddenAndVisibleNoteDetoursSetTheSameLeftMargin() {
+    String visible = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -> s2", "s1 --> A", "s2 --> B", "note top of s2 : a note above the second\\nwith two lines");
+    String hidden = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -[hidden]> s2", "s1 --> A", "s2 --> B", "note top of s2 : a note above the second\\nwith two lines");
+    String unshifted = svg("left to right direction", "skinparam ranksep 30", "state s1", "state s2",
+        "s1 -[hidden]> s2", "s1 --> A", "s2 --> B", "note top of s1 : a note above the second\\nwith two lines");
+    assertEquals(textX(visible, "s1"), textX(hidden, "s1"), 0.001);
+    assertTrue(textX(hidden, "s1") > textX(unshifted, "s1") + 1, hidden);
+  }
+
+  private static double textX(String svg, String text) {
+    var m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
+    assertTrue(m.find(), svg);
+    return Double.parseDouble(m.group(1));
+  }
+
+  @Test
   void forkAndJoinAreDrawnWithoutAGroup() {
     String s = svg("state f <<fork>>", "state A", "f --> A");
     assertFalse(s.contains("data-qualified-name=\"f\""), s);
