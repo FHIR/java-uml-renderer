@@ -1,0 +1,45 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "c52e6b3adff113a30f70eb8946faaa72028e3db9ee575be234d23e3aea797c2e",
+  "expanded_sha256": "a4b3d88464589c7b53ee5b1208c959a2d26abc4f48ae2effb06c79d97f87656d",
+  "status": "ok",
+  "images": [
+    {
+      "name": "bare-dashed.svg",
+      "bytes": 3457,
+      "sha256": "c133b8a2f2f6d3517c4ce9c675d91ea129ca77cbbabd64130876a88773fc6212"
+    },
+    {
+      "name": "bare-no-label.svg",
+      "bytes": 3325,
+      "sha256": "d58e806ee36e1ec16828b7f5d11c6e42b710032e8d41d040a5600afb576873a5"
+    },
+    {
+      "name": "bare-teoz.svg",
+      "bytes": 3426,
+      "sha256": "768f7a035260bedb18d60e0f568261d6dfa451f91967539933b1a566efec52b2"
+    },
+    {
+      "name": "bare.svg",
+      "bytes": 3418,
+      "sha256": "ae848b39b8c72ab72d2dbbe30743fa1507bc77ca2dcf6af49fe02cbbdd0d330d"
+    },
+    {
+      "name": "bracket.svg",
+      "bytes": 3420,
+      "sha256": "ce8eeb04c75eda79617f556f1a189969bc2e9bb519658c442629fb2641be8b71"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.85
+}

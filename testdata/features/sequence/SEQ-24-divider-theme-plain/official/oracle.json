@@ -1,0 +1,75 @@
+{
+  "artifact": "plantuml",
+  "version": "1.2026.10",
+  "command": "/opt/homebrew/bin/plantuml",
+  "os": "Darwin 27.2.0 (arm64)",
+  "java": "21.0.6",
+  "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+  "font_count": 1447,
+  "layout_engine": "smetana",
+  "security_profile": "SANDBOX",
+  "schema": 1,
+  "source": "case.puml",
+  "source_sha256": "572da2f7e165cb2c8a96abce0d5bd1ccd141e08356abdfb77d75753fc972f96c",
+  "expanded_sha256": "fee036f2205d6b4674d7aa99877cf873b09c655a412950bec033fa53ee489c21",
+  "status": "ok",
+  "images": [
+    {
+      "name": "plain-wide-label.svg",
+      "bytes": 3022,
+      "sha256": "7909a351f33e84f3dafcd1dd0c483c498977c78fb6f05a800c2b0990668f750c"
+    },
+    {
+      "name": "plain.svg",
+      "bytes": 3464,
+      "sha256": "9ae99869b9a958382c00d345478d53da25ad9a3e2cc2fbafbb186f896e4069dd"
+    },
+    {
+      "name": "theme-actor.svg",
+      "bytes": 4943,
+      "sha256": "39f1842b07d19df91140b93293e121119e98628d60c25a6f5425608eb8b3db86"
+    },
+    {
+      "name": "theme-alt.svg",
+      "bytes": 4289,
+      "sha256": "9624fb051433246f74535e34e526bbfc993f202f1f101e4a3eb3a34a7aadc8d6"
+    },
+    {
+      "name": "theme-note.svg",
+      "bytes": 3496,
+      "sha256": "285150313cdc29da4481e6c1cf687f12d448412cc7413060c2c4e76d2126f3b4"
+    },
+    {
+      "name": "theme-round.svg",
+      "bytes": 3574,
+      "sha256": "d07b65ec8e8b0c84b19b463e5abdf4edacb95f245d8e7a480f81d84bf4f2de64"
+    },
+    {
+      "name": "theme-self.svg",
+      "bytes": 3774,
+      "sha256": "9cd08dbbb34393c31ac81d36902143970582b47ab0c835cb9e8fcd06c09fc16d"
+    },
+    {
+      "name": "theme-title.svg",
+      "bytes": 3795,
+      "sha256": "d55b239606c0fb7103dad879884880418ec68828e3bc8554c36e68b9c615321c"
+    },
+    {
+      "name": "theme-two-dividers.svg",
+      "bytes": 4098,
+      "sha256": "d5c7d346eb4565fc5b008c9f697dec951285f0be6b3011a2c84bdf092bffb42a"
+    },
+    {
+      "name": "theme-wide-label.svg",
+      "bytes": 3103,
+      "sha256": "a209d5015739a7fac57d770753483419022d1fc0a2a647cd397010d952a129e6"
+    },
+    {
+      "name": "theme.svg",
+      "bytes": 3559,
+      "sha256": "b270a05f7de77c29e2eea58c02dee1bec159e4dd6864eebf57a15065a27a6b5b"
+    }
+  ],
+  "errors": [],
+  "seconds": 0.92
+}

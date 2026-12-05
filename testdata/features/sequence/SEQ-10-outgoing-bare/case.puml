@@ -1,0 +1,35 @@
+@startuml bare
+participant Alpha
+participant Beta
+Alpha -> : outgoing words
+Beta -> Alpha : back
+@enduml
+
+@startuml bracket
+participant Alpha
+participant Beta
+Alpha ->] : outgoing words
+Beta -> Alpha : back
+@enduml
+
+@startuml bare-teoz
+!pragma teoz true
+participant Alpha
+participant Beta
+Alpha -> : outgoing words
+Beta -> Alpha : back
+@enduml
+
+@startuml bare-no-label
+participant Alpha
+participant Beta
+Alpha ->
+Beta -> Alpha : back
+@enduml
+
+@startuml bare-dashed
+participant Alpha
+participant Beta
+Alpha --> : a dashed outgoing label
+Beta -> Alpha : back
+@enduml

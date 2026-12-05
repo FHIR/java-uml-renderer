@@ -1766,3 +1766,182 @@ Both surveillance workflow files and both `data-element-submission` copies now p
 `payload-comparison` and the three incoming arrows all match the stored horizontal spans. Every lane is 438.734 px
 left of the stored output. A separate spec probe is needed to identify the source of that horizontal translation
 under `teoz`.
+
+## 24. Round 13: the two sequence T2 leftovers after round 12 (decision 1386)
+
+Spec session on the oracle (`plantuml` 1.2026.10, `!pragma layout smetana`, SANDBOX), no build run. After decision 1378
+the corpus has two sequence images that miss T2: `payload-comparison` (all lanes 438.734 px left of the stored output)
+and the sequence image of a mixed file under `medcomdk` (three divider labels 5 px off). Both were reproduced with a
+CLI jar built from `HEAD` (5cbf8a0e) with plain `javac`, reduced against the oracle with purpose-written probes, and
+the resulting rules were checked by hand against the stored official SVG. The probes are stored as feature cases
+(24.8); every number below is from their official output unless it names a corpus file.
+
+Notation as in 23: `x_P` is the lifeline x of lane `P`. For a message `m`, `req(m)` is the horizontal room its label
+asks for between its two lifelines: `w + 24` for a label of width `w` (the `7 + w + 17` of 23.17), `24` for a message
+without a label or with an empty one (`A -> B :`). Horizontal `skinparam Padding p` adds `2p` to the `req` of a
+labelled message only (an unlabelled one stays 24).
+
+### 24.1 The two files
+
+| corpus image | cause | rule | prediction checked on the stored file | status |
+|-|-|-|-|-|
+| `HL7/fhir-subscription-backport-ig/.../payload-comparison.plantuml` | two `&` groups of reversed messages that all point at the first lane `S` | 24.3, 24.4 | `x_S = 531.235` (stored 531.234), every other lane keeps its gap to `S` | covered |
+| `medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-use-cases-claude.puml`, image `FHIR_Henvisning_Use_Cases` | `!theme plain`: the divider bar starts at x = 10, not at the theme's content margin 20 | 24.6 | bars `10 .. 1033.069`, label boxes centred on them: `443.165`, `444.082`, `410.922` (ours +5) | covered |
+
+The comparator run on our current output (the conformance `ModelComparator`, compiled from `HEAD` into the scratch
+slot) lists exactly these items: 53 position and 17 order violations in `payload-comparison` (all from the uniform
+shift), and `t|Sektion 1 · Henviser`, `t|Sektion 2 · Visitator`, `t|Sektion 3 · Udvekslingsdialog` off by 5.0 in the
+`medcomdk` image. Neither the outgoing arrow, the incoming chain, the `ParticipantPadding` warning banner nor the
+closing note row of `payload-comparison` moves `S`: removing each one alone leaves the oracle's `x_S` unchanged (the
+incoming chain only sets the gaps right of `E`, 23.17; the banner, the note row and the outgoing arrow only change the
+canvas height).
+
+### 24.2 Two overlapping messages joined by `&` (R-PAR; SEQ-40-parallel-shift)
+
+Two lane-to-lane messages on one `&` row whose spans overlap by more than a point push lanes apart, even though both
+arrows still sit on the same row. Let `x°(P)` be the x of lane `P` solved with every requirement of the diagram
+**except** those of the other messages of the same `&` group, raised by the `req` of each group message whose right
+lane is `P`. Call the message with the longer lane span the outer one, the other the inner one. Then:
+
+- the outer message points right (its tip is its right lane): the inner message's left lane gets the lower bound
+  `x ≥ x°(right lane of the outer)`;
+- the outer message points left (its tip is its left lane): the outer message's left lane gets the lower bound
+  `x ≥ x°(right lane of the inner)`.
+
+In words: the inner message is moved past the outer message's tip, in the outer message's direction. The bound is a
+fixed number taken from the first solve; the lanes are then solved again with it, so every lane at or right of the
+bounded lane moves by the same amount and lanes left of it stay. Lanes `Aa Bb Cc Dd` (natural x 25.695, 66.823,
+107.684, 149.761):
+
+| image | messages | bound | official |
+|-|-|-|-|
+| `rev-two` | `Bb --> Aa : w` & `Cc --> Aa :` | `x_Aa ≥ x°(Bb) = 25.695 + 97.398` | `Aa` 123.093 |
+| `rev-two-swapped` | `Cc --> Aa` & `Bb --> Aa` | `x_Aa ≥ x°(Bb) = 66.823` (the nearer source, whatever the order) | 66.823 |
+| `fwd-same-target` | `Aa -> Cc` & `Bb -> Cc : w2` | `x_Bb ≥ x°(Cc) = 66.823 + 147.602` | `Bb` 214.424, `Aa` stays |
+| `fwd-nested` | `Aa -> Dd` & `Bb -> Cc : w2` | `x_Bb ≥ x°(Dd) = 149.761` (the label of `Bb -> Cc` is not in `x°(Dd)`) | `Bb` 149.761 |
+| `rev-nested` | `Dd -> Aa : w1` & `Cc -> Bb` | `x_Aa ≥ x°(Cc) = 107.684` | `Aa` 107.684 |
+| `rev-then-fwd` | `Bb -> Aa` & `Aa -> Cc : w2` | `x_Aa ≥ x°(Cc) = 25.695 + 147.602` | 173.297 |
+| `fwd-then-rev` | `Aa -> Bb : w1` & `Cc -> Aa` | `x_Aa ≥ x°(Bb) = 25.695 + 128.184` | 153.879 |
+| `rev-prior-row` | an earlier row `Aa -> Bb` with a wide label, then `Bb --> Aa` & `Cc --> Aa` | `x°(Bb)` includes the other row: 253.525 | 253.525 |
+
+No bound when the two messages share their source (`fan-out` `Aa -> Bb` & `Aa -> Cc`; `fan-in-reversed-source`
+`Cc -> Aa` & `Cc -> Bb`), when they only touch (`chain` `Aa -> Bb` & `Bb -> Cc`) or when they are disjoint in either
+order (`disjoint-swapped`): ours already matches those four. Rows of `&` notes (19.8) and `?->` chains (23.17) are not
+messages between two lanes and never give a bound. The `!pragma teoz true` line makes no difference (scratch probes with
+and without it give the same lanes; of the stored images only `rev-padding` carries it).
+
+### 24.3 Three or more reversed messages into one lane, and later groups (R-PARCHAIN; SEQ-40-parallel-shift)
+
+A group `m1 & m2 & ... & mn` of messages that all end at the same lane `T` and start at lanes right of it, written
+nearest source first, gives a running bound `K` on `x_T`:
+
+1. the second message: `K = x°(source of m1)` (24.2);
+2. each further message `mk` (`k ≥ 3`): `K = K + req(m1) + ... + req(m(k-1))`;
+3. the first link of a later such group in the same diagram, also after rows in between: `K = max(K + req(m1),
+   x°(source of m1))`, then step 2 inside that group.
+
+The final `K` is the lower bound of `x_T`; the lanes are solved again with it (24.2). It is a cumulative quantity, not
+a lane position: with four unlabelled messages the increments are 48 and 72.
+
+| image | group(s) | `K` | official `x_Aa` |
+|-|-|-|-|
+| `rev-three-first` | `Bb --> Aa : w` & `Cc --> Aa :` & `Dd --> Aa :` | `123.093 + 97.398 + 24` | 244.491 |
+| `rev-three-mid` | label on the second | `66.823 + 24 + 97.398` | 188.221 |
+| `rev-three-labels` | `w` on the first, a wider `w'` (`req` 202.471) on the second | `123.093 + 97.398 + 202.471` | 422.962 |
+| `rev-four` | four unlabelled, sources `Bb Cc Dd Ee` | `66.823 + 48 + 72` | 186.823 |
+| `rev-two-groups` | `Bb --> Aa` & `Cc --> Aa`, twice | `max(66.823 + 24, 66.823)` | 90.823 |
+| `rev-groups-apart` | the same with `Aa -> Dd` between the groups | as `rev-two-groups` | 90.823 |
+| `rev-groups-differ` | then `Cc --> Aa` & `Dd --> Aa` | `max(66.823 + 24, x°(Cc) = 107.684)` | 107.684 |
+| `rev-group-labels` | the second group's first message carries `w` | `x°(Bb) = 123.093` (the other group's label counts), then `max(123.093 + 97.398, 123.093)` | 220.491 |
+
+The label of the third message (`three-rev-last-wide` in the scratch probes) enters only `x°`, never `K`.
+
+### 24.4 Padding (SEQ-40-parallel-shift `rev-padding`)
+
+`skinparam Padding 2`, `!pragma teoz true`, a three-message group and a two-message group, labels `w` on the first
+message of each: natural `x_Aa = 27.695`, `req(w) = 97.398 + 4 = 101.398`, unlabelled `req = 24`:
+`K = 129.093`, then `129.093 + 101.398 + 24 = 254.491`, then `max(254.491 + 101.398, 129.093) = 355.889` (official
+355.889). Scratch probes with `Padding 0` and `5` give 341.889 and 376.889 the same way.
+
+**Corpus check, `payload-comparison`.** `x°` from the first solve: `x_S = 57.476`, `x_E = 57.476 + 170.486 = 227.962`
+(the `S --> E : Return FHIR Resources` label, `142.486 + 24 + 4`). First group `E --> S : HTTP 200: OK & I --> S: &
+F --> S:`: `K = 227.962`, then `+ (88.766 + 28) + 24 = 368.728`. Second group `E -> S: Fetch FHIR Resources & I -> S:`:
+`K = max(368.728 + 134.507 + 28, 227.962) = 531.235`. Stored `x_S = 531.234`; `x_E = x_S + 170.486 = 701.72` as
+stored. The group `S --> E & S --> I` shares its source and gives no bound; the closing `note over S` row is an
+absolute clamp (`x_S ≥ 92.5`) that `K` already exceeds (in a reduction without the first group the oracle gives
+`x_S = K = 161.853` against a note clamp of 76.339: the larger wins). The canvas and the outgoing `S -> :` arrow follow
+the lanes.
+
+### 24.5 A bare outgoing message (R-BARE; SEQ-10-outgoing-bare)
+
+`A -> : label` (no target, no `]`) is laid out exactly like `A ->] : label`: the label starts at `x_A + 7`, the shaft
+ends at `label right + 11` (tip `+ 15`) and reserves that room, the canvas grows with it (`bare` and `bracket`: shaft 36.469 .. 153.651, canvas 170; same
+for a dashed arrow, `bare-dashed`: shaft to 206.527, canvas 223; with the pragma, `bare-teoz`). Ours draws the bare
+form short (to 109.758, canvas 126) and only the bracket form long. Without a label the bare form already
+matches (`bare-no-label`; the bracket form without a label was not probed). Ours' `bracket` canvas is 168 against 170: a 2 px canvas difference inside T2, not studied.
+No corpus file fails on this; `payload-comparison` uses the bare form, and ours already reaches the right edge there
+because the canvas is wider than the arrow.
+
+### 24.6 The divider bar under `!theme plain` (R-DIVBAR; SEQ-24-divider-theme-plain)
+
+A divider bar (`== text ==`) spans `[10, W - 10]`, where `W` is the exact (unrounded) canvas width, and its label box is
+centred on the bar. This holds with and without `!theme plain`. The theme moves the content (heads, frames, notes) 10
+further in on each side (`W = content right + 20`, ours already does this), but the bar keeps the outer margin 10.
+Ours starts the bar at the content margin 20 under the theme and ends it at the content's right edge or at `W - 10`
+depending on the element that ends the row:
+
+| image | official bar | ours | label box x |
+|-|-|-|-|
+| `plain` | 10 .. 149.539 (`W` 159.539) | same | same |
+| `theme`, `theme-title`, `theme-round`, `theme-actor` (heads end the row) | `10 .. W - 10` | `20 .. W - 20` | same centre, T2 passes |
+| `theme-self` (self-message label ends the row) | 10 .. 304.654 | 20 .. 304.654 | 117.176 (ours 122.255) |
+| `theme-note` (a right note) | 10 .. 290.626 | 20 .. 290.833 | 110.163 (ours 115.345) |
+| `theme-alt` (an `alt` frame) | 10 .. 165.697 | 20 .. 165.697 | 47.698 (ours 52.777) |
+| `theme-wide-label`, `theme-two-dividers` (a divider label ends the row) | `10 .. 10 + box + 24`, `W = box + 44`: canvas 348, 316 | `20 .. 20 + box + 24`: canvas 358, 326 | 22 (ours 32) |
+| `plain-wide-label` | 10 .. 314.411, canvas 325 | same | same |
+
+`roundCorner 8` gives the bar and the label box `rx = ry = 4` (`theme-round`; ours draws them square; T1 does not see
+it). Under the theme the label box is `text + 18.443` wide against `text + 18.285` without it (0.158, both
+`theme-*` images and the `medcomdk` file with its own font show no larger difference); not explained, inside tolerance.
+
+Corpus: `medcomdk` image `FHIR_Henvisning_Use_Cases`: `W = 1043.069` (canvas 1044), bars `10 .. 1033.069`, label box
+centres `521.535`: `443.165 + 156.74 / 2`, as stored. Ours draws `20 .. 1033.069` and centres on 526.535.
+
+### 24.7 Order of evaluation
+
+1. Solve the lanes as today (23.23), and keep that solve as `x°` (24.2), with each `&` group's own messages left out.
+2. Walk the `&` groups in source order, computing the bounds of 24.2 and the running `K` of 24.3.
+3. Solve again with the bounds as lower limits on their lanes; absolute clamps (note margins, 19.6) combine by `max`.
+4. Dividers (24.6) and the canvas follow the final lanes.
+
+### 24.8 Case index
+
+| case | probes | section |
+|-|-|-|
+| `SEQ-40-parallel-shift` | 21 images: two-message overlaps of every kind, three and four reversed messages, several groups, `Padding 2`, the four no-bound patterns | 24.2, 24.3, 24.4 |
+| `SEQ-10-outgoing-bare` | `A -> :` against `A ->] :`, dashed, with the pragma, without a label | 24.5 |
+| `SEQ-24-divider-theme-plain` | dividers with and without `!theme plain`, ended by heads, a self label, a note, a frame, the divider label | 24.6 |
+
+Each case stores official output and an `ours/` snapshot from the CLI jar built from `HEAD` 5cbf8a0e (the jar
+reproduced 63 existing snapshots byte for byte first, in `SEQ-10-incoming-label`, `SEQ-21-note-blank-lines`,
+`SEQ-24-dividers`, `SEQ-40-parallel-rows`, `THM-01-sequence` and `JSN-01-json`). Currently failing T2: 17 of the 21
+`SEQ-40` images (all but the four no-bound ones), `bare`, `bare-teoz`, `bare-dashed`, and the five divider images
+whose label centre or canvas moves.
+
+### 24.9 Open at the end of the spec session
+
+1. A three-or-more group of reversed messages written farthest source first (24.3 is measured nearest first; the two
+   message case does not depend on the order, `rev-two-swapped`).
+2. Whether `K` carries across a group of another kind (24.2 patterns) or only across reversed same-target groups.
+3. Groups of three or more that mix the 24.2 patterns (for example two overlapping forward messages and one reversed).
+4. A self message inside an overlapping `&` group (the corpus `nl-generic-functions-ig` files have self messages in
+   chains, which pass today and must keep passing).
+5. The 0.158 wider divider label box under `!theme plain` (24.6) and the 2 px `->]` canvas (24.5).
+
+### 24.10 Implementation order
+
+| # | rule | corpus | effort |
+|-|-|-|-|
+| 1 | R-DIVBAR (24.6) | `medcomdk` sequence image | small: bar from 10 to `W - 10` in every theme, label box centred, label-driven canvas `box + 44` |
+| 2 | R-PAR, R-PARCHAIN (24.2 - 24.4) | `payload-comparison` | medium: one extra solve; restrict to lane-to-lane messages with overlapping spans and distinct sources, so the chains, fan-outs and self messages of the passing corpus files stay as they are |
+| 3 | R-BARE (24.5) | none | small |

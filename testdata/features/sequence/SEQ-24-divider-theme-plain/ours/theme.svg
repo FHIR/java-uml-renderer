@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="SEQUENCE" style="width:180px;height:188px;background:#FFF;" width="180px" height="188px" viewBox="0 0 180 188" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<defs/>
+<g font-family="sans-serif" lengthAdjust="spacing">
+<g class="participant-lifeline" data-qualified-name="Alpha" data-entity-uid="part1" id="part1-lifeline" data-source-line="2">
+<g>
+<title>Alpha</title>
+<rect x="41.201" y="48.015" width="8" height="91.599" fill="#000" fill-opacity="0"/>
+<line x1="44.701" y1="48.015" x2="44.701" y2="139.613" style="stroke:#000;stroke-width:1;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant-lifeline" data-qualified-name="Beta" data-entity-uid="part2" id="part2-lifeline" data-source-line="3">
+<g>
+<title>Beta</title>
+<rect x="135.152" y="48.015" width="8" height="91.599" fill="#000" fill-opacity="0"/>
+<line x1="138.652" y1="48.015" x2="138.652" y2="139.613" style="stroke:#000;stroke-width:1;stroke-dasharray:5,5;"/>
+</g>
+</g>
+<g class="participant participant-head" data-qualified-name="Alpha" data-entity-uid="part1" id="part1-head" data-source-line="2">
+<rect x="20" y="15" width="49.402" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="25" y="34.075" fill="#000" font-size="14" textLength="39.402" font-family="Verdana">Alpha</text>
+</g>
+<g class="participant participant-head" data-qualified-name="Beta" data-entity-uid="part2" id="part2-head" data-source-line="3">
+<rect x="117.721" y="15" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="122.721" y="34.075" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Alpha" data-entity-uid="part1" id="part1-tail" data-source-line="2">
+<rect x="20" y="144.613" width="49.402" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="25" y="163.688" fill="#000" font-size="14" textLength="39.402" font-family="Verdana">Alpha</text>
+</g>
+<g class="participant participant-tail" data-qualified-name="Beta" data-entity-uid="part2" id="part2-tail" data-source-line="3">
+<rect x="117.721" y="144.613" width="41.862" height="27.015" fill="#FFF" style="stroke:#000;stroke-width:1;" rx="2.5" ry="2.5"/>
+<text x="122.721" y="163.688" fill="#000" font-size="14" textLength="31.862" font-family="Verdana">Beta</text>
+</g>
+<rect x="20" y="76.914" width="139.583" height="3" fill="#FFF" style="stroke:#FFF;stroke-width:1;"/>
+<line x1="20" y1="76.914" x2="159.583" y2="76.914" style="stroke:#000;stroke-width:0.5;"/>
+<line x1="20" y1="79.914" x2="159.583" y2="79.914" style="stroke:#000;stroke-width:0.5;"/>
+<rect x="49.72" y="66.015" width="80.143" height="23.799" fill="#FFF" style="stroke:#000;stroke-width:1;"/>
+<text x="55.72" y="83.084" fill="#000" font-size="13" textLength="61.858" font-weight="700" font-family="Verdana">Part one</text>
+<g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="5">
+<polygon points="126.652,117.613,136.652,121.613,126.652,125.613,130.652,121.613" fill="#000" style="stroke:#000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.701" y1="121.613" x2="132.652" y2="121.613" style="stroke:#000;stroke-width:1;"/>
+<text x="51.701" y="116.871" fill="#000" font-size="13" textLength="69.951" font-family="Verdana">hello there</text>
+</g>
+</g>
+</svg>

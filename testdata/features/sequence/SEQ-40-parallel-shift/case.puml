@@ -1,0 +1,209 @@
+@startuml rev-two
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa : a label here
+& Cc --> Aa :
+@enduml
+
+@startuml rev-two-swapped
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Cc --> Aa
+& Bb --> Aa
+@enduml
+
+@startuml rev-three-first
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa : a label here
+& Cc --> Aa :
+& Dd --> Aa :
+@enduml
+
+@startuml rev-three-mid
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa
+& Cc --> Aa : a label here
+& Dd --> Aa
+@enduml
+
+@startuml rev-three-labels
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa : a label here
+& Cc --> Aa : a far wider label for this one
+& Dd --> Aa
+@enduml
+
+@startuml rev-four
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+participant Ee
+Bb --> Aa
+& Cc --> Aa
+& Dd --> Aa
+& Ee --> Aa
+@enduml
+
+@startuml rev-two-groups
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa
+& Cc --> Aa
+Bb --> Aa
+& Cc --> Aa
+@enduml
+
+@startuml rev-groups-differ
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa
+& Cc --> Aa
+Cc --> Aa
+& Dd --> Aa
+@enduml
+
+@startuml rev-group-labels
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa
+& Cc --> Aa
+Bb --> Aa : a label here
+& Cc --> Aa
+@enduml
+
+@startuml rev-prior-row
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Bb : a much wider label than the rest
+Bb --> Aa
+& Cc --> Aa
+@enduml
+
+@startuml rev-padding
+!pragma teoz true
+skinparam Padding 2
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa : a label here
+& Cc --> Aa :
+& Dd --> Aa :
+Bb -> Aa : a label here
+& Cc -> Aa :
+@enduml
+
+@startuml fan-out
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Bb : first label
+& Aa -> Cc : second
+@enduml
+
+@startuml fan-in-reversed-source
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Cc -> Aa : first label
+& Cc -> Bb : second
+@enduml
+
+@startuml chain
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Bb : first label
+& Bb -> Cc : second
+@enduml
+
+@startuml disjoint-swapped
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Cc -> Dd : first label
+& Aa -> Bb : second
+@enduml
+
+@startuml fwd-same-target
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Cc
+& Bb -> Cc : a wide second label
+@enduml
+
+@startuml fwd-nested
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Dd
+& Bb -> Cc : a wide second label
+@enduml
+
+@startuml rev-nested
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Dd -> Aa : a wide first label
+& Cc -> Bb
+@enduml
+
+@startuml rev-then-fwd
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb -> Aa
+& Aa -> Cc : a wide second label
+@enduml
+
+@startuml fwd-then-rev
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Aa -> Bb : a wide first label
+& Cc -> Aa
+@enduml
+
+@startuml rev-groups-apart
+participant Aa
+participant Bb
+participant Cc
+participant Dd
+Bb --> Aa
+& Cc --> Aa
+Aa -> Dd
+Bb --> Aa
+& Cc --> Aa
+@enduml

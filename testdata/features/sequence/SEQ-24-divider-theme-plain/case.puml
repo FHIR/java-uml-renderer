@@ -1,0 +1,89 @@
+@startuml plain
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hello there
+@enduml
+
+@startuml theme
+!theme plain
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hello there
+@enduml
+
+@startuml theme-title
+!theme plain
+title A Wide Title For The Page
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hello there
+@enduml
+
+@startuml theme-round
+!theme plain
+skinparam roundCorner 8
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hello there
+@enduml
+
+@startuml theme-actor
+!theme plain
+actor Gamma
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hello there
+@enduml
+
+@startuml theme-self
+!theme plain
+participant Alpha
+participant Beta
+== Part one ==
+Beta -> Beta : a fairly long self label text
+@enduml
+
+@startuml theme-note
+!theme plain
+participant Alpha
+participant Beta
+== Part one ==
+note right of Beta : a note that sticks out
+@enduml
+
+@startuml theme-wide-label
+!theme plain
+participant Alpha
+participant Beta
+== A divider label far wider than the lanes ==
+@enduml
+
+@startuml plain-wide-label
+participant Alpha
+participant Beta
+== A divider label far wider than the lanes ==
+@enduml
+
+@startuml theme-two-dividers
+!theme plain
+participant Alpha
+participant Beta
+== Part one ==
+Alpha -> Beta : hi
+== Part two with a much longer name ==
+@enduml
+
+@startuml theme-alt
+!theme plain
+participant Alpha
+participant Beta
+== Part one ==
+alt yes
+Alpha -> Beta : hi
+end
+@enduml
