@@ -397,3 +397,13 @@ in `order-statuses` now fits within its nested body's width, and its T1 comparis
 A left detour contributes its true extremum to the left extent. In the measured note case, a
 shift of `s` leaves `max(15 − s, 5)` to the right of the rightmost drawn extent.
 [Decision 1384](../decisions/1384-width-fit-rules-implementation.md) records the remaining fit widths.
+
+## 15. First-rank state detours (decision 1389)
+
+For a flat edge spanning the first rank in a left-to-right state graph, the detour's joints lie
+outside the column by half the rank gap, or half the rounded half-gap when the graph has labels.
+A hidden top-note attachment can also set the left extent. The detour fit and the state-note margin
+give a natural width of about 1329.2 in `microbiology-workflow` against about 1328.4 in the stored
+output. All text passes the existing T1 comparison. The file's remaining T1 differences were the
+generated note names, which now follow the observed numbering
+([decision 1389](../decisions/1389-width-fit-rules-implementation-2.md)).

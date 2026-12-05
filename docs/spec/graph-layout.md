@@ -1296,3 +1296,9 @@ The class and description midpoint trial is recorded with its two T2 regressions
 leftmost point on the routed cubic and includes a hidden detour in left-to-right state diagrams with notes.
 The width after translation uses the measured state-note margin rule. The description margin and
 nested-frame ranking remain open.
+
+[Decision 1389](../decisions/1389-width-fit-rules-implementation-2.md) implements N1 and D2 in left-to-right
+state layouts. A first-rank flat edge that spans intervening slots uses the rank-gap joint offset and
+the S2 cubic fit in its measured corridor. Hidden state note attachments in that corridor contribute
+to D1. The broad O3, shared L1 and general spline trials lost corpus tiers. The remaining placement
+and frame-ranking questions are in [width-fit.md section 24](width-fit.md#24-implementation-and-validation).

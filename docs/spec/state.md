@@ -212,8 +212,11 @@ about 6, STA-05 about 4, STA-06 none). Priorities follow: STA-01 to STA-03 first
   on one rank, centred over the following nested composite (STA-09/g–j).
 - In a single-region composite, a top-to-bottom self-loop label starts 20 units after the rounded state slot
   and the frame leaves 17 to the right of that label (STA-09/m).
-- Initial top-level order follows a depth-first walk with creation-order roots, statement-order edges and
-  priority for composite targets. Crossing reduction follows that initial order (STA-09/a–f).
+- The stored top-level probes establish target creation order in the initial depth-first walk (O3 in
+  [width-fit.md section 17](width-fit.md#17-o3-the-initial-order-replaces-o1s-statement-order)).
+  The renderer still seeds the walk in statement order with priority for composite targets. The O3 trial
+  dropped T2 on a state diagram with antiparallel transitions and an attached note
+  ([decision 1389](../decisions/1389-width-fit-rules-implementation-2.md)).
 
 ### 6.4 Dotted names in transitions
 
@@ -259,6 +262,14 @@ h, i, k, l: note body 18.5 right of the state, top and bottom notes at the rank 
 it at x 99 for a cluster ending at 81). State diagrams' states are not nodes for the comparator's node-gap check, so the
 tip offset of 17.4 does not matter there. A floating note with `..` in a state diagram is a syntax error in the oracle
 (LAY-29 block j was dropped).
+
+**Update (decision 1389).** In left-to-right diagrams, the top notes of a flat chain gather before its
+first noted member, with the note of the last noted member outermost (STA-11/a–f).
+When an attachment spans intervening first-rank slots, its hidden detour contributes to the width
+([width-fit.md sections 15–16](width-fit.md#15-n1-top-notes-in-a-left-to-right-flat-chain)).
+Explicit start and end declarations are numbered with other declarations (STA-05/g). Attached note
+entities are numbered after transitions, in note order (STA-11), and a link note consumes no entity
+number (STA-10/k).
 
 ## 9. Styling (STA-08)
 
