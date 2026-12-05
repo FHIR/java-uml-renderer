@@ -189,7 +189,7 @@ final class MessageSyntax {
       right = new Endpoint(End.RIGHT_BORDER, null, false);
       p++;
     } else if (p < n && s.charAt(p) == '?') {
-      right = new Endpoint(End.UNSPECIFIED, null, false);
+      right = new Endpoint(End.LOST, null, false);
       p++;
     } else {
       int q = skipWs(s, p);

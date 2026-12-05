@@ -688,13 +688,16 @@ final class SequenceDrawing {
     Markers mk = mk("message", m.sourceLine);
     if (m.idFrom != null || m.idTo != null) {
       // An unspecified endpoint or a numbered border arrow names its one participant at both ends.
-      boolean bare = m.item != null && (m.item.toEnd() == End.UNSPECIFIED || m.item.fromEnd() == End.UNSPECIFIED
-          || m.item.fromEnd() == End.INCOMING || m.item.toEnd() == End.INCOMING);
+      boolean bare = m.item != null && (namesBothEnds(m.item.toEnd()) || namesBothEnds(m.item.fromEnd()));
       boolean both = (m.number != null || p.responseBelow || bare) && (m.idFrom == null || m.idTo == null);
       mk.ends(both && m.idFrom == null ? m.idTo : m.idFrom, both && m.idTo == null ? m.idFrom : m.idTo);
     }
     mk.id("msg" + (number));
     out.add(new Group(mk, null, kids));
+  }
+
+  private static boolean namesBothEnds(End end) {
+    return end == End.UNSPECIFIED || end == End.INCOMING || end == End.LOST;
   }
 
   private boolean responseBelowLabel(Placed.Message m) {

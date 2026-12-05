@@ -2879,6 +2879,9 @@ final class SequenceLayout {
       placeMessage(m, outTip);
       if (!m.stub || m.fromIndex < 0) {
         maxX = Math.max(maxX, messageMaxX(m, true));
+      } else if (labelledBareOutgoing(m) && !Double.isNaN(m.tipRight)) {
+        // Leave 15 from the label to the tip and 2 from the tip to the content edge (spec 24.5).
+        maxX = Math.max(maxX, m.labelX + m.labelWidth + 15 + 2);
       }
     }
     // notes
@@ -2957,8 +2960,8 @@ final class SequenceLayout {
       maxX = Math.max(maxX, bf.x2Heads + 6);
       tailBottom = Math.max(tailBottom, bf.y2 + (out.footbox ? 3 : 4));
     }
-    // a bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply usecase-3 and 8,
-    // RAD.IRA step5); alone it is 22 right of its lifeline (SEQ-04/k)
+    // A bare 'A ->' runs to the right edge of everything else, 2 short of it (corpus pharm-supply and RAD.IRA).
+    // A label can widen that extent (spec 24.5); an unlabelled arrow alone is 22 right of its lifeline (SEQ-04/k).
     double stubBase = maxX;
     for (Placed.Message m : out.messages) {
       if (m.stub && m.fromIndex >= 0 && !Double.isNaN(m.tipRight)) {
@@ -3360,6 +3363,10 @@ final class SequenceLayout {
   }
 
   // ---- messages geometry
+
+  private static boolean labelledBareOutgoing(Placed.Message m) {
+    return m.fromIndex >= 0 && m.item.toEnd() == End.UNSPECIFIED && m.label != null;
+  }
 
   private double messageMaxX(Placed.Message m, boolean canvas) {
     if (m.stub && m.item != null && m.fromIndex >= 0) {

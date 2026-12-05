@@ -90,7 +90,8 @@ class SequenceSuiteTest {
     assertSnapshots(root, ours);
     assertTrue(total(run, "t0") >= 116, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= 114, "T1 " + run.scorecard().totals());
-    assertTrue(total(run, "t2") >= 107, "T2 " + run.scorecard().totals());
+    assertTrue(total(run, "t2") >= 108, "T2 " + run.scorecard().totals());
+    assertEquals(true, run.scorecard().cases.get("SEQ-10-outgoing-bare").get("t2"));
     assertEquals(true, run.scorecard().cases.get("SEQ-24-divider-theme-plain").get("t2"));
     assertEquals(true, run.scorecard().cases.get("SEQ-40-parallel-shift").get("t2"));
   }

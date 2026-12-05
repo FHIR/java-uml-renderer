@@ -142,7 +142,7 @@ class SequenceParserTest {
     assertNull(msg(d, 1).from());
     assertEquals(End.RIGHT_BORDER, msg(d, 2).toEnd());
     assertEquals(End.UNSPECIFIED, msg(d, 3).toEnd());
-    assertEquals(End.UNSPECIFIED, msg(d, 4).toEnd());
+    assertEquals(End.LOST, msg(d, 4).toEnd());
     assertEquals("out", msg(d, 2).label());
   }
 
