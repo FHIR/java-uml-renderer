@@ -41,7 +41,7 @@
 <g class="link" data-entity-1="ent0003" data-entity-2="ent0004" data-link-type="dependency" id="lnk6">
 <polygon points="100.968,200,96.916,191.023,100.939,195,104.916,190.977,100.968,200" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <path d="M100.778,60 C100.792,64.583,100.848,74.333,100.862,87.5 C100.876,100.667,100.862,123.333,100.862,139 C100.862,154.667,100.849,172.167,100.862,181.5 C100.875,190.833,100.926,192.75,100.939,195" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<text x="102.862" y="92.413" fill="#000" font-size="13" textLength="32.862">short</text>
+<text x="102.862" y="143.913" fill="#000" font-size="13" textLength="32.862">short</text>
 </g>
 </g>
 </svg>

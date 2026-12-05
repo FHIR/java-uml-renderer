@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:126px;height:233px;background:#FFF;" width="126px" height="233px" viewBox="0 0 126 233" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:126px;height:199px;background:#FFF;" width="126px" height="199px" viewBox="0 0 126 199" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="42">
@@ -10,19 +10,19 @@
 <line x1="7" y1="52" x2="46.659" y2="52" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="entity" data-qualified-name="B" id="ent0002" data-source-line="43">
-<rect x="7" y="169" width="40.053" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<ellipse cx="22" cy="185" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
-<path d="M27.325,190.653 Q25.54,191.45,23.067,191.45 Q20.045,191.45,18.36,189.748 Q16.675,188.046,16.675,185 Q16.675,181.896,18.373,180.223 Q20.07,178.55,23.216,178.55 Q25.225,178.55,27.209,179.023 L27.209,181.024 Q24.959,180.235,23.44,180.235 Q21.498,180.235,20.444,181.468 Q19.389,182.701,19.389,184.967 Q19.389,187.191,20.522,188.437 Q21.656,189.682,23.673,189.682 Q25.482,189.682,27.325,188.769 Z" fill="#000"/>
-<text x="36" y="190.291" fill="#000" font-size="14">B</text>
-<line x1="8" y1="201" x2="46.053" y2="201" style="stroke:#181818;stroke-width:0.5;"/>
-<line x1="8" y1="209" x2="46.053" y2="209" style="stroke:#181818;stroke-width:0.5;"/>
+<rect x="7" y="135" width="40.053" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+<ellipse cx="22" cy="151" rx="11" ry="11" fill="#ADD1B2" style="stroke:#181818;stroke-width:1;"/>
+<path d="M27.325,156.653 Q25.54,157.45,23.067,157.45 Q20.045,157.45,18.36,155.748 Q16.675,154.046,16.675,151 Q16.675,147.896,18.373,146.223 Q20.07,144.55,23.216,144.55 Q25.225,144.55,27.209,145.023 L27.209,147.024 Q24.959,146.235,23.44,146.235 Q21.498,146.235,20.444,147.468 Q19.389,148.701,19.389,150.967 Q19.389,153.191,20.522,154.437 Q21.656,155.682,23.673,155.682 Q25.482,155.682,27.325,154.769 Z" fill="#000"/>
+<text x="36" y="156.291" fill="#000" font-size="14">B</text>
+<line x1="8" y1="167" x2="46.053" y2="167" style="stroke:#181818;stroke-width:0.5;"/>
+<line x1="8" y1="175" x2="46.053" y2="175" style="stroke:#181818;stroke-width:0.5;"/>
 </g>
 <g class="link" data-entity-1="ent0001" data-entity-2="ent0002" data-link-type="dependency" id="lnk3">
-<polygon points="27.011,169,23.006,160.002,27.008,164,31.006,159.998,27.011,169" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<path d="M26.898,60 C26.915,65.917,26.983,83.583,27,95.5 C27.017,107.417,27,122.333,27,131.5 C27,140.667,26.999,145.083,27,150.5 C27.001,155.917,27.007,161.75,27.008,164" fill="none" style="stroke:#181818;stroke-width:1;"/>
-<path d="M32,83 L32,108 L120,108 L120,93 L110,83 L32,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<path d="M110,83 L110,93 L120,93 L110,83" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="38" y="100.568" fill="#000" font-size="13" textLength="67.634">on the link</text>
+<polygon points="27.008,135,23.001,126.003,27.004,130,31.001,125.997,27.008,135" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<path d="M26.95,60 C26.958,61.667,26.992,63.75,27,70 C27.008,76.25,27,88.333,27,97.5 C27,106.667,26.999,119.583,27,125 C27.001,130.417,27.003,129.167,27.004,130" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<path d="M32,85 L32,110 L120,110 L120,95 L110,85 L32,85" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<path d="M110,85 L110,95 L120,95 L110,85" fill="#FEFFDD" style="stroke:#181818;stroke-width:0.5;"/>
+<text x="38" y="102.568" fill="#000" font-size="13" textLength="67.634">on the link</text>
 </g>
 </g>
 </svg>

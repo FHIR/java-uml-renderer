@@ -776,7 +776,13 @@ final class LevelLayout {
         }
         p.dummyBudget[0] -= dummies;
         geom[e].kind = LAYERED;
-        int labelLayer = le.hasLabel() ? 2 * rU + 1 + 2 * ((edgeSpan - 1) / 2) : -1;
+        // L1: label vertices follow the exact midpoint on the doubled rank grid.
+        // A detached state composite is already an item on one rank; the midpoint of that rank is
+        // the middle of the slot reserved for its expanded body.
+        int labelLayer = -1;
+        if (le.hasLabel()) {
+          labelLayer = 2 * rU + (p.labelled ? edgeSpan : 1 + 2 * ((edgeSpan - 1) / 2));
+        }
         int[] ch = new int[dummies + 2];
         ch[0] = vtx(chainV, vertexOfItem, upper, upperOff);
         int prev = ch[0];
@@ -796,7 +802,8 @@ final class LevelLayout {
             labelVertex[e] = v;
           }
           if (layer % 2 == 0) {
-            bandH[layer / 2] = Math.max(bandH[layer / 2], 1);
+            double slot = layer == labelLayer ? Math.round(le.labelH + p.labelGapExtra) : 1;
+            bandH[layer / 2] = Math.max(bandH[layer / 2], slot);
             bandHasAny[layer / 2] = true;
             bandHasPlain[layer / 2] = true;
             bandHasDummy[layer / 2] = true;
