@@ -21,7 +21,9 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
     file, `section n` a heading of it). A T2 exception needs a failing graph image: rule-based failures are not
     exceptions (decisions 1348, 1366). An entry whose cause holds `(partial: also fails for <cause>)` is a partial
     exception: the file also fails the tier for a cause that is not accepted, so it is counted as failing (decision
-    1368). Accepted failures are reported apart from failing ones, and the per-tier counts are printed raw and with the
+    1368); the marker belongs to the cause (in the references it is an error), and the flag parse_entry reads is the
+    one both tools use (decision 1374). A tier-like token after files and any dash makes the entry per-tier: if it
+    then breaks the grammar it is an error, never a file-level waiver; `docs/` references stay inside docs/. Accepted failures are reported apart from failing ones, and the per-tier counts are printed raw and with the
     accepted files left out of the denominator;
   * file-level entries: every backticked span that is a path (holds a `/`, is no URL, does not start with `!`, `%` or
     `@`) must be a file of the manifest; other backticked words are not files and are not counted;
@@ -54,21 +56,27 @@ TIERS = ("t0", "t1", "t2", "t3")
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.
-# The first backticked span is the file; an entry that names files and then a tier-like token but does not match is
-# an error, never a file-level waiver; any other entry is file-level (every backticked path in it is a file the
-# scorecard need not hold). Decision 1369 S4.
+# The first backticked span is the file; an entry that names files and then a tier-like token (after any dash-like
+# separator: hyphen, en dash, em dash) but does not match is an error, never a file-level waiver; any other entry is
+# file-level (every backticked path in it is a file the scorecard need not hold). Decisions 1369 S4, 1374 F4.
 TIER_ENTRY = re.compile(
     r"^-\s+`(?P<file>[^`]+)`\s+(?:—|--?)\s+(?P<tiers>[Tt][0-3](?:\s*[,/]\s*[Tt][0-3])*)\s*:\s*(?P<rest>.*)$")
-# What looks like a per-tier entry: backticked files, an optional separator, then T and a digit (`T22:`, `t4:`, `T2 x`,
-# two files sharing `T2:`).
-TIER_LIKE = re.compile(r"^-\s+`[^`]+`(?:\s*(?:,|and|&)\s*`[^`]+`)*\s*(?:(?:—|--?)\s*)?[Tt]\d")
+# What looks like a per-tier entry: backticked files (joined by `,`, `and`, `&` or nothing), an optional dash-like
+# separator (an en dash too, which the grammar does not accept), then T and a digit (`T22:`, `t4:`, `T2 x`, two files
+# sharing `T2:`, `– T2:`).
+TIER_LIKE = re.compile(r"^-\s+`[^`]+`(?:\s*(?:,|and|&)?\s*`[^`]+`)*\s*(?:(?:—|–|--?)\s*)?[Tt]\d")
 # One reference of the reference part: `decision NNNN` (exactly four digits) with optional qualifiers (`item 5`,
-# `item (a)`, `section 2`, `owner decision 1`), or a repository file `docs/...` (an optional `#anchor`) with optional
-# `section n` / `sections n and m`; either may end in one parenthetical remark.
+# `item (a)`, `section 2`, `sections 2, 3`, `owner decision 1`), or a repository file `docs/...` (an optional `#anchor`)
+# with optional `section n` / `sections n, m and k`; section numbers are whole (`2`, `19.3`, never `.`); either may end
+# in one parenthetical remark (decision 1374 F5).
+SECTION_NUMS = r"\d+(?:\.\d+)*(?:\s*(?:,|and)\s*\d+(?:\.\d+)*)*"
 REF_ITEM = re.compile(
-    r"^(?:decision\s+(?P<num>\d{4})(?![\d\w])(?:\s+(?:item|section|owner decision)\s+[\w().]+)*"
-    r"|(?P<path>docs/[\w./-]+)(?:#[\w.-]+)?(?:\s+sections?\s+(?P<sections>[\d.]+(?:\s*(?:,|and)\s*[\d.]+)*))?)"
+    r"^(?:decision\s+(?P<num>\d{4})(?![\d\w])(?:\s+(?:item|owner decision)\s+[\w().]+|\s+sections?\s+"
+    + SECTION_NUMS + r")*"
+    r"|(?P<path>docs/[\w./-]+)(?:#[\w.-]+)?(?:\s+sections?\s+(?P<sections>" + SECTION_NUMS + r"))?)"
     r"(?:\s+\([^)]*\))?$", re.I)
+# A section list still open at a comma: the comma continues it when a number follows (`sections 2, 3`).
+SECTION_LIST_OPEN = re.compile(r"\bsections?\s+" + SECTION_NUMS + r"\s*$", re.I)
 PARTIAL = re.compile(r"\(partial:\s*also fails for\s+[^)\s][^)]*\)", re.I)
 PARTIAL_LIKE = re.compile(r"\(\s*partial\b", re.I)
 SEPARATOR = re.compile(r"\s+(?:—|--?)\s+")
@@ -153,12 +161,15 @@ def is_path(span):
 
 
 def split_references(refs):
-    """The items of a reference part: split at commas and semicolons outside parentheses."""
+    """The items of a reference part: split at commas and semicolons outside parentheses, except a comma that continues
+    a section list (`sections 2, 3`: a number follows; decision 1374 F5)."""
     out, depth, cur = [], 0, ""
-    for ch in refs:
+    for i, ch in enumerate(refs):
         depth += ch == "("
         depth -= ch == ")"
-        if ch in ",;" and depth == 0:
+        if ch == "," and depth == 0 and SECTION_LIST_OPEN.search(cur) and re.match(r"\s*\d", refs[i + 1:]):
+            cur += ch
+        elif ch in ",;" and depth == 0:
             out.append(cur.strip())
             cur = ""
         else:
@@ -169,8 +180,9 @@ def split_references(refs):
 
 def reference_problems(refs, docs=None):
     """The problems of a reference part (decision 1369 S4): every item must be a reference (REF_ITEM); `decision NNNN`
-    needs docs/decisions/NNNN-*.md; a `docs/...` path must be an existing file of the repository; a `section n` must be
-    a heading of it. An empty list means the part is well formed and resolves."""
+    needs docs/decisions/NNNN-*.md; a `docs/...` path must be an existing file inside docs/ (no `..`, no absolute
+    path, no symlink out of docs/; decision 1374 F5); a `section n` must be a heading of it. An empty list means the
+    part is well formed and resolves."""
     docs = docs or DOCS
     out = []
     for ref in split_references(refs):
@@ -183,7 +195,13 @@ def reference_problems(refs, docs=None):
                 out.append("decision %s does not exist" % m.group("num"))
             continue
         path = m.group("path")
-        f = os.path.join(docs, path[len("docs/"):])
+        rel = path[len("docs/"):]
+        root = os.path.realpath(docs)
+        f = os.path.join(docs, rel)
+        if rel.startswith("/") or ".." in rel.split("/") or \
+                os.path.commonpath([os.path.realpath(f), root]) != root:
+            out.append("%s leaves docs/" % path)
+            continue
         if not os.path.isfile(f):
             out.append("%s does not exist" % path)
             continue
@@ -220,6 +238,9 @@ def parse_entry(line, docs=None):
     cause, refs = rest_sp[:seps[-1].start()].strip(), rest_sp[seps[-1].end():].strip()
     if not re.search(r"\w", cause) or REF_ITEM.match(cause):
         return ("error", "exception without a cause (cause, then a separator, then the reference): " + line[:120])
+    if PARTIAL_LIKE.search(refs):
+        # one place for the marker, so both tools read one flag (decision 1374 F5)
+        return ("error", "%s: a partial marker belongs to the cause, before the last separator" % key)
     problems = reference_problems(refs, docs) if refs else ["no reference after the last separator"]
     if problems:
         return ("error", "%s: %s" % (key, "; ".join(problems)))
@@ -228,7 +249,17 @@ def parse_entry(line, docs=None):
         return ("error", "%s: a partial marker must read (partial: also fails for <cause>)" % key)
     if len(set(tiers)) != len(tiers):
         return ("error", "%s lists a tier twice" % key)
-    return ("tier", key, tiers, rest, partial)
+    return ("tier", key, tiers, Waiver(rest, partial), partial)
+
+
+class Waiver(str):
+    """The text of a per-tier entry after its tiers, carrying the entry's partial flag as parse_entry read it, so the
+    counts here and the review viewer use one flag (decision 1374 F5)."""
+
+    def __new__(cls, text, partial):
+        w = super().__new__(cls, text)
+        w.partial = bool(partial)
+        return w
 
 
 def parse_exceptions(lines, docs=None):
@@ -252,8 +283,14 @@ def parse_exceptions(lines, docs=None):
 
 
 def is_partial(cause):
-    """A partial exception (decision 1368): the cause says the file also fails the tier for a cause not accepted."""
-    return bool(PARTIAL.search(cause or ""))
+    """A partial exception (decision 1368): the cause says the file also fails the tier for a cause not accepted. A
+    parsed entry carries the flag parse_entry read (Waiver); for plain text the marker counts only in the cause, the
+    part before the last separator, as parse_entry reads it (decision 1374 F5)."""
+    if isinstance(cause, Waiver):
+        return cause.partial
+    text = " " + (cause or "")
+    seps = list(SEPARATOR.finditer(text))
+    return bool(PARTIAL.search(text[:seps[-1].start()] if seps else text))
 
 
 def exception_keys():

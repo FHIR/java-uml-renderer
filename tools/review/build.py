@@ -74,10 +74,11 @@ def load_tiers():
 # --- exceptions ------------------------------------------------------------------------------------------
 # The grammar is the one of tools/corpus/merge_scorecards.py (`entry_lines`, `parse_entry`; decision 1369 S4): the
 # viewer and the coverage check accept exactly the same per-tier entries, tier tokens case-insensitive, references
-# resolved. An entry that looks tiered but fails the grammar excuses nothing here either. Accepted shapes:
+# resolved, one partial flag. An entry that looks tiered but fails the grammar excuses nothing here either, and the files
+# of a file-level entry are the shared parser's path list (decision 1374 F4). Accepted shapes:
 #   - `repo/path` — reason                              file-level (every tier)
 #   - `repo/path` — T1: cause — decision 13xx           per tier; `T1, T2:` / `T1/T2:` for several
-# An entry that starts with prose and merely names files (`- URL includes ...: `a`, `b``) applies to each file
+# An entry that starts with prose and merely names files (`- URL includes ...: `a`, `b``) applies to each path
 # named in backticks, as a file-level exception with the whole text as its reason.
 
 sys.path.insert(0, str(ROOT / "tools" / "corpus"))
@@ -110,13 +111,8 @@ def parse_exceptions(text):
             continue
         body = line[2:].strip()
         m = _LEADING_PATHS.match(body)
-        if m:
-            paths = re.findall(r"`([^`]+)`", m.group(1))
-            reason = m.group(2)
-        else:
-            paths = re.findall(r"`([^`]+)`", body)
-            reason = body.replace("`", "")
-        for path in paths:
+        reason = m.group(2) if m else body.replace("`", "")
+        for path in e[1]:
             out.setdefault(path, []).append({"t": [], "r": _cut(reason)})
     return out
 
@@ -211,6 +207,7 @@ class Builder:
         """One pair. `image` is empty for a case with no SVG on either side (an error case): it still gets an item, so
         a scored failure without images is in the failing selection."""
         tier = image_tiers(tier, image)
+        exc = self.exceptions.get(cid, []) if suite == "corpus" else []
         ref = Path(os.path.relpath(src_path, ROOT)).as_posix() + ("#" + image if image else "")
         if self.wanted is not None:
             keys = list_keys(ref) | {cid, cid + "#" + image}
@@ -224,7 +221,7 @@ class Builder:
             "image": image,
             "ref": ref,
             "fail": failing_tiers(tier),
-            "exc": self.exceptions.get(cid, []) if suite == "corpus" else [],
+            "exc": exc,
             "off": self.rel(official) if official else None,
             "ours": self.rel(ours) if ours else None,
             "src": self.source(src_path),

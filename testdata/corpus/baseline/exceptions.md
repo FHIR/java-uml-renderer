@@ -31,7 +31,12 @@ case-insensitive (`t2:` is `T2:`); the cause is everything before the **last** s
 references, separated by commas (`decision NNNN` with exactly four digits, optionally `item n` / `section n`; or an existing file
 `docs/...`, an optional `#anchor`, optionally `section n` / `sections n and m`; either may end in one parenthetical remark); a
 partial marker must name its other cause; and an entry that names files and then a tier-like token but breaks the grammar (two files
-sharing a tier list, no separator, `T4:`) is an error, never a file-level entry. A T2 entry needs a failing **graph** image: the owners authorised graph T2 exceptions only (decision
+sharing a tier list, no separator, `T4:`) is an error, never a file-level entry. Decision 1374 tightens it: a tier-like token
+counts after any dash (hyphen, en dash or em dash) and after files written side by side, so `` `a/x` – T2:`` (an en dash) or
+`` `a/x` `a/y` — T2:`` is an error; a `docs/` reference must stay inside `docs/` (no `..`, no absolute path, no symlink out of it);
+section numbers are whole numbers (`2`, `19.3`; `section .` is an error) and a list reads `sections 2, 3` or `sections 2 and 3`;
+the partial marker belongs to the cause (after the last separator it is an error) and both tools read the one flag the grammar
+sets; the viewer marks a file-level entry for exactly the paths the check reads. A T2 entry needs a failing **graph** image: the owners authorised graph T2 exceptions only (decision
 1348), and the tool reads the family of each image of a multi-image file. In a file-level entry every backticked span that is a
 path (it holds a `/`, is no URL and does not start with `!`, `%` or `@`) must be a file of `manifest.csv`; other backticked words
 (`@startsalt`) are not files. It prints the tier counts raw, with the accepted failures counted apart from the failing ones, and as

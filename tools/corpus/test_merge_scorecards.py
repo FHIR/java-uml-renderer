@@ -308,5 +308,83 @@ class Decision1369Accounting(unittest.TestCase):
         self.assertIn("T2 family GRAPH / CLASS: 0 units pass, 1 in the baseline", problems)
 
 
+
+class Decision1374Grammar(unittest.TestCase):
+    """Decision 1374 F4, F5: malformed tier entries are errors in both tools, references resolve inside docs/, the
+    partial flag is one flag read by both tools."""
+
+    def parse(self, text):
+        return ParseExceptions.parse(self, text)
+
+    def assert_error(self, text, needle):
+        fl, tiered, errors = self.parse(text)
+        self.assertEqual((set(), {}), (fl, tiered), text)
+        self.assertTrue(any(needle in e for e in errors), (text, errors))
+        self.assertEqual({}, self.viewer(text), text)
+
+    def viewer(self, text):
+        sys.path.insert(0, os.path.join(m.ROOT, "tools", "review"))
+        import build
+        return build.parse_exceptions(text)
+
+    def test_an_en_dash_before_a_tier_is_an_error_not_a_waiver(self):
+        self.assert_error("- `a/x.puml` \u2013 T2: cause \u2014 decision 1365\n", "malformed tier list")
+        self.assert_error("- `a/x.puml` \u2013 t2: cause \u2014 decision 1365\n", "malformed tier list")
+
+    def test_adjacent_paths_before_a_tier_are_an_error(self):
+        self.assert_error("- `a/x.puml` `a/y.puml` \u2014 T2: cause \u2014 decision 1365\n", "malformed tier list")
+
+    def test_the_viewer_takes_the_shared_path_list(self):
+        text = "- `a/x.puml` \u2014 out of scope (`@startsalt`, `!include x/y`)\n"
+        fl, _, errors = self.parse(text)
+        self.assertEqual(([], {"a/x.puml"}), (errors, fl))
+        self.assertEqual(["a/x.puml"], sorted(self.viewer(text)))
+        # a backticked word that is no path is no file in either tool
+        text = "- `a/x.puml`, `word` \u2014 out of scope\n"
+        self.assertEqual({"a/x.puml"}, self.parse(text)[0])
+        self.assertEqual(["a/x.puml"], sorted(self.viewer(text)))
+
+    def test_docs_references_stay_inside_docs(self):
+        self.assert_error("- `a/x.puml` \u2014 T2: cause \u2014 docs/../pom.xml\n", "docs")
+        self.assert_error("- `a/x.puml` \u2014 T2: cause \u2014 docs/spec/../../pom.xml\n", "docs")
+        with tempfile.TemporaryDirectory() as d:
+            outside = os.path.join(d, "outside.md")
+            with open(outside, "w", encoding="utf-8") as fh:
+                fh.write("# 1 x\n")
+            docs = os.path.join(d, "docs")
+            os.makedirs(os.path.join(docs, "spec"))
+            os.symlink(outside, os.path.join(docs, "spec", "link.md"))
+            e = m.parse_entry("- `a/x.puml` \u2014 T2: cause \u2014 docs/spec/link.md\n", docs)
+            self.assertEqual("error", e[0], e)
+
+    def test_section_numbers_are_whole_and_lists_are_kept_together(self):
+        self.assert_error("- `a/x.puml` \u2014 T2: cause \u2014 docs/spec/scale.md section .\n", "not a reference")
+        for refs in ("docs/spec/scale.md section 2", "docs/spec/scale.md sections 2, 3",
+                     "docs/spec/scale.md sections 2 and 3", "docs/spec/scale.md sections 2, 3.1 and 4",
+                     "decision 1365, docs/spec/scale.md sections 2, 3", "docs/spec/scale.md sections 2, 3, decision 1365"):
+            text = "- `a/x.puml` \u2014 T2: cause \u2014 %s\n" % refs
+            _, tiered, errors = self.parse(text)
+            self.assertEqual(([], {"t2"}), (errors, set(tiered.get("a/x.puml", {}))), refs)
+            self.assertEqual([2], self.viewer(text)["a/x.puml"][0]["t"], refs)
+        self.assert_error("- `a/x.puml` \u2014 T2: cause \u2014 docs/spec/scale.md sections 2, 99\n", "no section 99")
+
+    def test_a_partial_marker_in_the_references_is_an_error_in_both_tools(self):
+        self.assert_error("- `HL7/a/b.plantuml` \u2014 T2: label placement differs \u2014 decision 1348 "
+                          "(partial: also fails for edge order)\n", "partial marker")
+
+    def test_both_tools_read_one_partial_flag(self):
+        text = ("- `a/p.puml` \u2014 T2: order (partial: also fails for labels) \u2014 decision 1365\n"
+                "- `a/f.puml` \u2014 T2: order \u2014 decision 1365 (round 3A)\n")
+        _, tiered, errors = self.parse(text)
+        self.assertEqual([], errors)
+        cases = {"a/p.puml": case(t2=False), "a/f.puml": case(t2=False)}
+        self.assertEqual((0, 1, 1, 1), m.tier_counts(cases, tiered)["t2"])
+        g = m.family_groups(cases, tiered)
+        self.assertEqual([0, 1, 1, 2], g["GRAPH"])
+        v = self.viewer(text)
+        self.assertEqual((True, False), (bool(v["a/p.puml"][0].get("p")), bool(v["a/f.puml"][0].get("p"))))
+        self.assertEqual((True, False), (tiered["a/p.puml"]["t2"].partial, tiered["a/f.puml"]["t2"].partial))
+
+
 if __name__ == "__main__":
     unittest.main()
