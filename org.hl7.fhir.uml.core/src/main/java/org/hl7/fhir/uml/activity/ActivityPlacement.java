@@ -68,7 +68,11 @@ final class ActivityPlacement {
 
   /** The kinds of solid item; {@link #JOIN_LINE} is solid in y only, {@link #HEAD} is drawn with its edge. */
   enum Kind {
-    ACTION, START, STOP, HEX, DIAMOND, SWITCH_JOIN, LABEL, HEAD, JOIN_LINE, NOTE
+    ACTION, START, STOP, HEX, DIAMOND, SWITCH_JOIN, LABEL, HEAD, JOIN_LINE, NOTE,
+    /** The 2 px solid end piece of a fork bar, and the bar drawn between its two end pieces (not solid). */
+    BAR_END, BAR,
+    /** A split line: solid in y only, not part of the canvas (22.3). */
+    SPLIT_LINE
   }
 
   /** One solid item in nominal, then compressed, then page coordinates. */
@@ -102,8 +106,21 @@ final class ActivityPlacement {
       this.h = h;
     }
 
+    /** A fork bar's end pieces: the bar is drawn from the first's left to the second's right. */
+    Prim barFrom;
+    Prim barTo;
+
     boolean solidX() {
-      return kind != Kind.JOIN_LINE;
+      return kind != Kind.JOIN_LINE && kind != Kind.BAR && kind != Kind.SPLIT_LINE;
+    }
+
+    boolean solidY() {
+      return kind != Kind.BAR;
+    }
+
+    /** Furniture that never sets a margin or the canvas. */
+    boolean furniture() {
+      return kind == Kind.HEAD || kind == Kind.JOIN_LINE || kind == Kind.BAR || kind == Kind.SPLIT_LINE;
     }
 
     boolean circle() {
@@ -186,20 +203,22 @@ final class ActivityPlacement {
       if (p.solidX()) {
         sx.add(new double[] {p.x, p.x + p.w});
       }
-      sy.add(new double[] {p.y, p.y + p.h});
+      if (p.solidY()) {
+        sy.add(new double[] {p.y, p.y + p.h});
+      }
     }
     xs = Axis.of(sx, X_LIMIT);
     ys = Axis.of(sy, Y_LIMIT);
     for (Prim p : prims) {
       p.x = p.solidX() ? xs.map(p.x) : p.x;
-      p.y = ys.map(p.y);
+      p.y = p.solidY() ? ys.map(p.y) : p.y;
     }
     // step 4: translation to the margins (20.10)
     double shift = plain ? ActivityLayout.PLAIN_SHIFT : 0;
     double left = Double.MAX_VALUE;
     double down = -Double.MAX_VALUE;
     for (Prim p : prims) {
-      if (p.kind == Kind.HEAD || p.kind == Kind.JOIN_LINE) {
+      if (p.furniture()) {
         continue;
       }
       // labels, circles and notes reach 15, everything else 16 (20.10; a note: ACT-12-placement-notes-side/nl,
@@ -217,7 +236,9 @@ final class ActivityPlacement {
       if (p.solidX()) {
         p.x += tx;
       }
-      p.y += ty;
+      if (p.solidY()) {
+        p.y += ty;
+      }
     }
     for (Prim p : prims) {
       draw(p);
@@ -242,14 +263,14 @@ final class ActivityPlacement {
         case ACTION -> right = Math.max(right, p.x + p.w);
         case LABEL -> right = Math.max(right, p.x + p.w + 1);
         case NOTE -> right = Math.max(right, p.x + p.dx + p.nw + 1);
-        case HEX, DIAMOND, SWITCH_JOIN, START, STOP -> right = Math.max(right, p.x + p.w);
+        case HEX, DIAMOND, SWITCH_JOIN, START, STOP, BAR_END -> right = Math.max(right, p.x + p.w);
         default -> {
         }
       }
       if (p.kind == Kind.NOTE) {
         // a note reaches 1 further right and down than its box (ACT-12-notes/g: a note on the last stop)
         bottom = Math.max(bottom, p.y + p.dy + p.nh + 1);
-      } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD) {
+      } else if (p.kind != Kind.LABEL && p.kind != Kind.HEAD && p.kind != Kind.BAR && p.kind != Kind.SPLIT_LINE) {
         bottom = Math.max(bottom, p.y + p.h);
       }
       if (p.solidX()) {
@@ -268,6 +289,7 @@ final class ActivityPlacement {
       case DIAMOND -> lay.emitDiamond(p.x + 12, p.y + 12);
       case SWITCH_JOIN -> lay.emitSwitchJoin(p.x + 12, p.y + 12);
       case LABEL -> lay.drawLabel(p.text, p.x, p.y + p.baseline);
+      case BAR -> lay.emitBar(p.barFrom.x, p.barFrom.y, p.barTo.x + p.barTo.w - p.barFrom.x);
       case NOTE -> lay.drawNote(p.note, p.text, p.x + p.dx, p.y + p.dy, p.nw, p.nh, p.y + p.dy + p.nh / 2, p.left,
           !p.note.floating());
       default -> {
@@ -445,6 +467,8 @@ final class ActivityPlacement {
 
     /** How far a tip label of several lines rises above the hexagon top (22.1); the block starts there. */
     double rise;
+    /** The part of {@code h} below the last drawn item: 6 per both-closed decision, a beside decision's 4 (22.2). */
+    double trail;
 
     final void place(double ax, double top) {
       from = prims.size();
@@ -473,6 +497,15 @@ final class ActivityPlacement {
 
     boolean nothing() {
       return false;
+    }
+
+    /** The true (drawn) half-widths a fork lane packs with: the padded extents unless the block says otherwise (22.3). */
+    double trueL() {
+      return el;
+    }
+
+    double trueR() {
+      return er;
     }
 
     /** The rightmost drawn x of this block's items on the page (after compression and translation). */
@@ -524,6 +557,16 @@ final class ActivityPlacement {
         open = false;
       }
       own = h;
+    }
+
+    @Override
+    double trueL() {
+      return kind == null ? 0 : note != null && noteLeft() ? w / 2 + 20 + nw : w / 2;
+    }
+
+    @Override
+    double trueR() {
+      return kind == null ? 0 : note != null && !noteLeft() ? w / 2 + 20 + nw : w / 2;
     }
 
     /** A note drawn without a side is a left note (22.5). */
@@ -637,6 +680,24 @@ final class ActivityPlacement {
       return r;
     }
 
+    @Override
+    double trueL() {
+      double r = 0;
+      for (Blk b : kids) {
+        r = Math.max(r, b.trueL());
+      }
+      return r;
+    }
+
+    @Override
+    double trueR() {
+      double r = 0;
+      for (Blk b : kids) {
+        r = Math.max(r, b.trueR());
+      }
+      return r;
+    }
+
     /** Ends in detach or kill after other elements. */
     boolean endsDetached() {
       return kids.size() >= 2 && kids.get(kids.size() - 1).nothing();
@@ -652,7 +713,9 @@ final class ActivityPlacement {
         lay.tick();
         Blk k = kids.get(i);
         k.measure();
-        double gap = i == 0 || k.nothing() ? 0 : kids.get(i - 1).open ? GAP_OPEN : GAP_CLOSED;
+        // after a closed child the next item is 10 below its last drawn item, whatever trail it carries (22.2)
+        Blk prev = i == 0 ? null : kids.get(i - 1);
+        double gap = prev == null || k.nothing() ? 0 : prev.open ? GAP_OPEN : GAP_CLOSED - prev.trail;
         tops[i] = y + gap;
         y = tops[i] + k.h;
         el = Math.max(el, k.el);
@@ -662,6 +725,7 @@ final class ActivityPlacement {
       // the edge to what follows leaves where the last child lets it (a beside decision: its down branch's end)
       exit = kids.isEmpty() ? 0 : tops[kids.size() - 1] + kids.get(kids.size() - 1).exit;
       entry = kids.isEmpty() ? 0 : kids.get(0).entry;
+      trail = kids.isEmpty() ? 0 : kids.get(kids.size() - 1).trail;
       open = kids.isEmpty() || kids.get(kids.size() - 1).open;
     }
 
@@ -708,6 +772,8 @@ final class ActivityPlacement {
         b = ifBlock(x);
       } else if (n instanceof Node.Switch sw) {
         b = new SwitchBlk(sw);
+      } else if (n instanceof Node.Fork f) {
+        b = new ForkBlk(f);
       } else {
         throw new Unsupported(n.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT));
       }
@@ -803,7 +869,9 @@ final class ActivityPlacement {
       } else if (t.open || e.open) {
         h = mb + 6;
       } else {
-        h = mb;
+        // both closed: 6 of trailing space below the lower branch end, accumulating through nested ones (22.2)
+        h = mb + 6;
+        trail = 6 + (t.h >= e.h ? t.trail : e.trail);
         open = false;
       }
       // with one branch closed the open one bends to the axis 5 below the lower end (ACT-03-placement-vertical/
@@ -962,10 +1030,14 @@ final class ActivityPlacement {
       top0 = downTop(hx, downLabel);
       gap = Math.max(22, sideLabel == null || sideLabel.isEmpty() ? 0 : tw(sideLabel) + 11);
       double bottom = top0 + b.h;
-      // as the last element of a branch the decision reserves 4 below its down branch, once: a down branch that
-      // itself ends in such a decision has reserved it already (Condition-flow-Patient: the join is 10 below)
-      boolean reserved = !b.kids.isEmpty() && b.kids.get(b.kids.size() - 1) instanceof Beside in && in.lastInBranch;
-      h = bottom + (lastInBranch ? (reserved ? 0 : 4) : top0 - hx.h);
+      // as the last element of a branch the decision reserves max(4, t) below its down branch's last drawn item,
+      // where t is that branch's own trail, so nested beside decisions do not add 4 twice (22.2, 1377 C5)
+      if (lastInBranch) {
+        trail = Math.max(4, b.trail);
+        h = bottom - b.trail + trail;
+      } else {
+        h = bottom + top0 - hx.h;
+      }
       exit = top0 + b.exit;
       open = b.open;
       el = Math.max(hh, b.el + 10);
@@ -1287,6 +1359,129 @@ final class ActivityPlacement {
           double tipX = i == 0 ? ax - 12 : ax + 12;
           edges.add(() -> lay.edgeElbowJoin(mx(a), my(from), my(jc), mx(tipX)));
         }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------- fork / split
+
+  /**
+   * {@code fork} and {@code split} (22.3): lanes packed by their true extents 28 apart with 14 outer margins, the
+   * diagram axis at the bar centre, lanes 20 below the top bar and centred vertically, the bottom bar 20 below the
+   * lowest lane end (10 when every lane is closed). Only 2 px at each bar end is solid.
+   */
+  private final class ForkBlk extends Blk {
+    final boolean split;
+    final List<Seq> lanes = new ArrayList<>();
+    double[] axes;
+    double[] tops;
+    double barH;
+    double bottomBar;
+    double right;
+
+    ForkBlk(Node.Fork n) {
+      split = n.split();
+      if (!n.end().equals("fork") && !n.end().equals("split")) {
+        throw new Unsupported("end merge or a labelled end fork");
+      }
+      for (List<Node> b : n.branches()) {
+        Seq s = seq(b, true);
+        for (Blk k : s.kids) {
+          if (k instanceof ForkBlk) {
+            throw new Unsupported("fork in a fork lane");
+          }
+        }
+        lanes.add(s);
+      }
+    }
+
+    @Override
+    void measure() {
+      int k = lanes.size();
+      axes = new double[k];
+      tops = new double[k];
+      double x = 14;
+      double hl = 0;
+      boolean anyOpen = false;
+      for (int i = 0; i < k; i++) {
+        Seq b = lanes.get(i);
+        b.measure();
+        if (b.empty()) {
+          axes[i] = x;
+          x += 28;
+          anyOpen = true;
+        } else {
+          axes[i] = x + b.trueL();
+          x = axes[i] + b.trueR() + 28;
+          anyOpen |= b.open;
+        }
+        hl = Math.max(hl, b.h);
+      }
+      right = x - 28 + 14;
+      for (int i = 0; i < k; i++) {
+        axes[i] -= right / 2;
+      }
+      barH = split ? 0 : 6;
+      double top = barH + 20;
+      double low = 0;
+      for (int i = 0; i < k; i++) {
+        Seq b = lanes.get(i);
+        tops[i] = top + (hl - b.h) / 2;
+        low = Math.max(low, (hl - b.h) / 2 + b.h - b.trail);
+      }
+      bottomBar = top + low + (anyOpen ? 20 : 10);
+      h = bottomBar + barH;
+      // a split's edges leave its 1.5 px line from below
+      exit = split ? bottomBar + 1.5 : h;
+      open = true;
+      el = right / 2;
+      er = right / 2;
+    }
+
+    private void bar(double ax, double y) {
+      double l = ax - right / 2;
+      if (split) {
+        add(new Prim(Kind.SPLIT_LINE, l, y, right, 0));
+        return;
+      }
+      Prim a = add(new Prim(Kind.BAR_END, l, y, 2, barH));
+      Prim b = add(new Prim(Kind.BAR_END, l + right - 2, y, 2, barH));
+      Prim bar = add(new Prim(Kind.BAR, l, y, right, barH));
+      bar.barFrom = a;
+      bar.barTo = b;
+    }
+
+    @Override
+    void placeAt(double ax, double top) {
+      int k = lanes.size();
+      bar(ax, top);
+      double under = top + (split ? 1.5 : barH);
+      double bb = top + bottomBar;
+      for (int i = 0; i < k; i++) {
+        Seq b = lanes.get(i);
+        double a = ax + axes[i];
+        if (b.empty()) {
+          add(new Prim(Kind.HEAD, a - 4, bb - 10, 8, 10));
+          edges.add(() -> lay.edgeDown(mx(a), my(under), my(bb), Node.EdgeStyle.PLAIN));
+          continue;
+        }
+        double lt = top + tops[i];
+        b.place(a, lt);
+        Node.EdgeStyle es = b.firstStyle();
+        edges.add(() -> lay.edgeDown(mx(a), my(under), my(lt + b.entry), es));
+        if (b.open) {
+          double from = lt + b.exit;
+          edges.add(() -> lay.edgeDown(mx(a), my(from), my(bb), Node.EdgeStyle.PLAIN));
+        }
+      }
+      bar(ax, bb);
+      if (split) {
+        double a0 = ax + axes[0];
+        double a1 = ax + axes[k - 1];
+        edges.add(() -> {
+          lay.edgeLineW(mx(a0), my(top), mx(a1), my(top), 1.5);
+          lay.edgeLineW(mx(a0), my(bb), mx(a1), my(bb), 1.5);
+        });
       }
     }
   }

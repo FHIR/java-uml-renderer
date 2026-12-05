@@ -3051,7 +3051,13 @@ final class ActivityLayout {
     bound(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   }
 
-  private void edgeLineW(double x1, double y1, double x2, double y2, double w) {
+  /** A fork bar: a rounded 6 px bar from {@code x} to {@code x + w} (the placement pass, spec activity 22.3). */
+  void emitBar(double x, double y, double w) {
+    shapes.add(Rect.rounded(x, y, w, 6, 2.5, 2.5, barPaint, Stroke.of(barPaint, 1)));
+    bound(x, y, x + w, y + 6);
+  }
+
+  void edgeLineW(double x1, double y1, double x2, double y2, double w) {
     edges.add(new Line(x1, y1, x2, y2, Stroke.of(arrowPaint, w)));
     bound(Math.min(x1, x2), y1, Math.max(x1, x2), y2);
   }

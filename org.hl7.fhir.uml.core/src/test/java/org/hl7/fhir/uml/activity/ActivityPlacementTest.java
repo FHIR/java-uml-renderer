@@ -97,6 +97,9 @@ class ActivityPlacementTest {
     // round 2 (spec 22.1, 22.5): other font sizes, multi-line conditions and labels, one note per element
     assertNull(gap("skinparam defaultFontSize 14\nstart\nif (C\\nD?) then (y\\nz)\n:A;\nelse\n:B;\nendif"));
     assertNull(gap("start\n:A;\nnote right: n\n:B;\nfloating note left: m\nstop"));
+    // spec 22.2, 22.3: closed decisions in fork lanes, fork and split with empty lanes
+    assertNull(gap("start\nfork\nif (C?) then\n:A;\nstop\nelse\n:B;\nstop\nendif\nfork again\nend fork\nstop"));
+    assertNull(gap("start\nsplit\n:A;\nsplit again\n:B;\nend split\nstop"));
   }
 
   @Test
@@ -105,7 +108,9 @@ class ActivityPlacementTest {
         gap("start\n:A;\nnote left: n\nnote right: m\nstop"));
     assertEquals("while", gap("start\nwhile (C?)\n:A;\nendwhile\nstop"));
     assertEquals("repeat", gap("start\nrepeat\n:A;\nrepeat while (C?)\nstop"));
-    assertEquals("fork", gap("start\nfork\n:A;\nfork again\n:B;\nend fork\nstop"));
+    assertEquals("end merge or a labelled end fork", gap("start\nfork\n:A;\nfork again\n:B;\nend merge\nstop"));
+    assertEquals("fork in a fork lane",
+        gap("start\nfork\nfork\n:A;\nfork again\n:B;\nend fork\nfork again\n:C;\nend fork\nstop"));
     assertEquals("partition", gap("start\npartition P {\n:A;\n}\nstop"));
     assertEquals("lane", gap("|L1|\nstart\n:A;\n|L2|\nstop"));
     assertEquals("labelled or hidden arrow", gap("start\n-> go;\n:A;"));

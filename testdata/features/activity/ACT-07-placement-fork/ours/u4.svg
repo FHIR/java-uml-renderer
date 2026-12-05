@@ -3,21 +3,21 @@
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="16" y="16" width="748.637" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26" y="37.602" fill="#000" font-size="12" textLength="728.637">XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</text>
-<rect x="336.728" y="70.133" width="107.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="334.728" y="70.133" width="111.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
 <rect x="348.728" y="96.133" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="358.728" y="117.734" fill="#000" font-size="12">A</text>
 <rect x="405.007" y="96.133" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="415.007" y="117.734" fill="#000" font-size="12">B</text>
-<rect x="336.728" y="150.266" width="107.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
-<line x1="390.318" y1="50.133" x2="390.318" y2="70.133" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="386.318,60.133,390.318,70.133,394.318,60.133,390.318,64.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<rect x="334.728" y="150.266" width="111.182" height="6" fill="#555" style="stroke:#555;stroke-width:1;" rx="2.5" ry="2.5"/>
 <line x1="362.867" y1="76.133" x2="362.867" y2="96.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="358.867,86.133,362.867,96.133,366.867,86.133,362.867,90.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="418.458" y1="76.133" x2="418.458" y2="96.133" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="414.458,86.133,418.458,96.133,422.458,86.133,418.458,90.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="362.867" y1="130.266" x2="362.867" y2="150.266" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="358.867,140.266,362.867,150.266,366.867,140.266,362.867,144.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="418.458" y1="76.133" x2="418.458" y2="96.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="414.458,86.133,418.458,96.133,422.458,86.133,418.458,90.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="418.458" y1="130.266" x2="418.458" y2="150.266" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="414.458,140.266,418.458,150.266,422.458,140.266,418.458,144.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="390.318" y1="50.133" x2="390.318" y2="70.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="386.318,60.133,390.318,70.133,394.318,60.133,390.318,64.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>
