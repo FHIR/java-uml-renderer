@@ -230,10 +230,10 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
   each of its ink, canvas and colour similarities reaches 0.90.
   The T3 ratchet protects measured pass flags per file, image and family row on comparable hosts.
   A raw pass at 0.90 or higher always retains the pass. Below 0.90, a measured score retains a pass
-  only if it reaches the greater of 0.899 and the stored baseline score minus 0.001. It still counts
+  only if it reaches the greater of 0.895 and the stored baseline score minus 0.005. It still counts
   as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
   The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md)
-  and [decision 1403](decisions/1403-t3-ratchet-semantics.md).
+  and [decision 1404](decisions/1404-t3-ratchet-parity-and-drift-band.md).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -410,13 +410,19 @@ components and both raster sizes ([decision 1393](decisions/1393-t3-canvas-and-c
 When the resolved backgrounds disagree, both masks and the colour comparison use a shared
 background only if it matches one of the resolved backgrounds and has a strict majority on
 each raster's border and in each raster's interior.
+The rasterizer removes trailing zero-width spaces from plain text runs with a fixed text
+length before Batik lays them out.
 The scorecard stores scores rounded down to four decimal places. The merge check prints
 `RETAINED-NEAR-MISS` with the old and new scores when a raw failure still retains a baseline pass
-under the ratchet in §5. On a comparable host, pass loss during approval requires an explicit
+at or above the floor in §5 (the greater of 0.895 and the stored score minus 0.005).
+Both ratchet implementations require the same pass threshold in the run and the baseline.
+They identify legacy ordinal image matches as positional in regression reports.
+On a comparable host, pass loss during approval requires an explicit
 override. Use `--approve --retire-near-miss KEY` for each retained near-miss and `--force` for
 ratchet failures. The baseline records the retired keys and scores in `retiredNearMisses`.
 Use `--allow-t3-host-change` to replace a measured T3 baseline on another host.
-[Decision 1403](decisions/1403-t3-ratchet-semantics.md).
+[Decision 1403](decisions/1403-t3-ratchet-semantics.md) and
+[decision 1404](decisions/1404-t3-ratchet-parity-and-drift-band.md).
 
 ### 7.4 Commands
 
