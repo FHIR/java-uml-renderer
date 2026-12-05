@@ -100,6 +100,9 @@ class ActivityPlacementTest {
     // spec 22.2, 22.3: closed decisions in fork lanes, fork and split with empty lanes
     assertNull(gap("start\nfork\nif (C?) then\n:A;\nstop\nelse\n:B;\nstop\nendif\nfork again\nend fork\nstop"));
     assertNull(gap("start\nsplit\n:A;\nsplit again\n:B;\nend split\nstop"));
+    // spec 22.4: repeat with an action or a diamond first, with or without a condition or a body
+    assertNull(gap("start\nrepeat :A;\n:B;\nrepeat while (C?) is (y) not (n)\nstop"));
+    assertNull(gap("start\nrepeat\nrepeat while\nstop"));
   }
 
   @Test
@@ -107,7 +110,8 @@ class ActivityPlacementTest {
     assertEquals("note on a block, before any element, or a second note on one element",
         gap("start\n:A;\nnote left: n\nnote right: m\nstop"));
     assertEquals("while", gap("start\nwhile (C?)\n:A;\nendwhile\nstop"));
-    assertEquals("repeat", gap("start\nrepeat\n:A;\nrepeat while (C?)\nstop"));
+    assertEquals("repeat with a backward action",
+        gap("start\nrepeat\n:A;\nbackward :B;\nrepeat while (C?)\nstop"));
     assertEquals("end merge or a labelled end fork", gap("start\nfork\n:A;\nfork again\n:B;\nend merge\nstop"));
     assertEquals("fork in a fork lane",
         gap("start\nfork\nfork\n:A;\nfork again\n:B;\nend fork\nfork again\n:C;\nend fork\nstop"));

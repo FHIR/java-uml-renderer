@@ -10,8 +10,6 @@
 <text x="86.109" y="179.423" fill="#000" font-size="11" textLength="12.251">C?</text>
 <rect x="78.607" y="207.266" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="88.607" y="228.867" fill="#000" font-size="12">Z</text>
-<line x1="92.234" y1="35" x2="92.234" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="88.234,45,92.234,55,96.234,45,92.234,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="92.234" y1="89.133" x2="92.234" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="88.234,99.133,92.234,109.133,96.234,99.133,92.234,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="92.234" y1="143.266" x2="92.234" y2="163.266" style="stroke:#181818;stroke-width:1;"/>
@@ -21,6 +19,8 @@
 <polygon points="176.469,133.666,180.469,123.666,184.469,133.666,180.469,129.666" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="180.469" y1="72.066" x2="168.469" y2="72.066" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="178.469,68.066,168.469,72.066,178.469,76.066,174.469,72.066" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="92.234" y1="35" x2="92.234" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="88.234,45,92.234,55,96.234,45,92.234,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="92.234" y1="187.266" x2="92.234" y2="207.266" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="88.234,197.266,92.234,207.266,96.234,197.266,92.234,201.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>

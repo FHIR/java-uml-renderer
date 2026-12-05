@@ -774,6 +774,8 @@ final class ActivityPlacement {
         b = new SwitchBlk(sw);
       } else if (n instanceof Node.Fork f) {
         b = new ForkBlk(f);
+      } else if (n instanceof Node.Repeat r) {
+        b = new RepeatBlk(r);
       } else {
         throw new Unsupported(n.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT));
       }
@@ -1483,6 +1485,127 @@ final class ActivityPlacement {
           lay.edgeLineW(mx(a0), my(bb), mx(a1), my(bb), 1.5);
         });
       }
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------- repeat
+
+  /**
+   * {@code repeat} (22.4): the first element (the action of {@code repeat :x;} or a diamond), the body 48 below it,
+   * the condition 48 below an open body (10 below a closed one), and the return line {@code xb} right of the axis,
+   * which is not solid; the arrowhead into the first element is solid, the one on the return line only at its base.
+   */
+  private final class RepeatBlk extends Blk {
+    final Node.Repeat n;
+    final Leaf first;
+    final Seq body;
+    final ActivityLayout.Hex hx;
+    double fh;
+    double fRight;
+    double bodyTop;
+    double hexTop;
+    double hw;
+    double hexH;
+    double xb;
+
+    RepeatBlk(Node.Repeat n) {
+      this.n = n;
+      if (!n.backward().isEmpty()) {
+        throw new Unsupported("repeat with a backward action");
+      }
+      first = n.first() == null ? null : new Leaf(n.first());
+      body = seq(n.body(), true);
+      hx = n.hasCondition() && n.condition() != null && !n.condition().isEmpty() ? lay.hex(n, n.condition()) : null;
+    }
+
+    @Override
+    void measure() {
+      double fel;
+      if (first != null) {
+        first.measure();
+        fh = first.h;
+        fRight = first.w / 2;
+        fel = first.el;
+      } else {
+        fh = 24;
+        fRight = 12;
+        fel = 12;
+      }
+      body.measure();
+      hw = hx == null ? 24 : hx.w;
+      hexH = hx == null ? 24 : hx.h;
+      if (body.empty()) {
+        // an empty body counts as one of height 0: the condition is 48 + 48 below the first element, and both gaps
+        // compress around the return arrowhead's base (ACT-05-repeat/l: 40 from the diamond to the hexagon)
+        hexTop = fh + 96;
+      } else {
+        bodyTop = fh + 48;
+        hexTop = bodyTop + body.h + (body.open ? 48 : GAP_CLOSED - body.trail);
+      }
+      // the body counts with its drawn extent (ACT-05-placement-repeat/r4: 12 right of the first action)
+      xb = Math.max(Math.max(fRight, hw / 2), body.trueR()) + 12;
+      h = hexTop + hexH;
+      exit = h;
+      entry = first == null ? 0 : first.entry;
+      open = true;
+      el = Math.max(Math.max(fel, body.el), hw / 2);
+      er = xb + 12;
+    }
+
+    @Override
+    void placeAt(double ax, double top) {
+      double fMid;
+      double fBottom;
+      if (first != null) {
+        first.place(ax, top);
+        fMid = top + first.elemTop + first.own / 2;
+        fBottom = top + first.exit;
+      } else {
+        add(new Prim(Kind.DIAMOND, ax - 12, top, 24, 24));
+        fMid = top + 12;
+        fBottom = top + 24;
+      }
+      add(new Prim(Kind.HEAD, ax + fRight, fMid - 4, 10, 8));
+      double ht = top + hexTop;
+      if (!body.empty()) {
+        double bt = top + bodyTop;
+        body.place(ax, bt);
+        Node.EdgeStyle es = body.firstStyle();
+        edges.add(() -> lay.edgeDown(mx(ax), my(fBottom), my(bt + body.entry), es));
+        if (body.open) {
+          double from = bt + body.exit;
+          edges.add(() -> lay.edgeDown(mx(ax), my(from), my(ht), Node.EdgeStyle.PLAIN));
+        }
+      } else {
+        edges.add(() -> lay.edgeDown(mx(ax), my(fBottom), my(ht), Node.EdgeStyle.PLAIN));
+      }
+      Prim hp;
+      if (hx != null) {
+        hp = add(new Prim(Kind.HEX, ax - hw / 2, ht, hw, hexH));
+        hp.hex = hx;
+      } else {
+        hp = add(new Prim(Kind.DIAMOND, ax - 12, ht, 24, 24));
+      }
+      hp.marginHex = true;
+      tipLabel(n.label(), ax + hw / 2, ht, hexH, false);
+      label(n.exitLabel(), ax + 4, ht + hexH + ascL, false);
+      double hMid = ht + hexH / 2;
+      double mid = (fMid + hMid) / 2;
+      // the arrowhead on the return line is solid in x, and in y only at its base (22.4)
+      add(new Prim(Kind.HEAD, ax + xb - 4, mid + 10, 8, 0));
+      double tipX = ax + hw / 2;
+      double fr = ax + fRight;
+      double xr = ax + xb - 4;
+      edges.add(() -> {
+        double x = mx(xr) + 4;
+        double ym = my(hMid);
+        double yf = my(fMid);
+        lay.edgeLine(mx(tipX), ym, x, ym, Node.EdgeStyle.PLAIN);
+        lay.edgeLine(x, ym, x, yf, Node.EdgeStyle.PLAIN);
+        lay.head(x, (ym + yf) / 2, 0, -1);
+        lay.edgeLine(x, yf, mx(fr), yf, Node.EdgeStyle.PLAIN);
+        lay.head(mx(fr), yf, -1, 0);
+      });
     }
   }
 }

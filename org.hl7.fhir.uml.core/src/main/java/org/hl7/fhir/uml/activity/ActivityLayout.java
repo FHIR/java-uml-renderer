@@ -3094,7 +3094,7 @@ final class ActivityLayout {
     head(tipX, joinY, tipX >= laneX ? 1 : -1, 0);
   }
 
-  private void head(double x, double y, int dx, int dy) {
+  void head(double x, double y, int dx, int dy) {
     headStyled(x, y, dx, dy, Node.EdgeStyle.PLAIN);
   }
 

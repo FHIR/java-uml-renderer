@@ -14,8 +14,6 @@
 <text x="432.998" y="283" fill="#000" font-size="12">Z</text>
 <line x1="436.625" y1="35" x2="436.625" y2="55" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="432.625,45,436.625,55,440.625,45,436.625,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="436.625" y1="89.133" x2="436.625" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="432.625,99.133,436.625,109.133,440.625,99.133,436.625,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="436.625" y1="143.266" x2="436.625" y2="163.266" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="432.625,153.266,436.625,163.266,440.625,153.266,436.625,157.266" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="436.625" y1="197.398" x2="436.625" y2="217.398" style="stroke:#181818;stroke-width:1;"/>
@@ -25,6 +23,8 @@
 <polygon points="520.859,187.799,524.859,177.799,528.859,187.799,524.859,183.799" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="524.859" y1="126.199" x2="512.859" y2="126.199" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="522.859,122.199,512.859,126.199,522.859,130.199,518.859,126.199" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="436.625" y1="89.133" x2="436.625" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="432.625,99.133,436.625,109.133,440.625,99.133,436.625,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="436.625" y1="241.398" x2="436.625" y2="261.398" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="432.625,251.398,436.625,261.398,440.625,251.398,436.625,255.398" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
