@@ -53,6 +53,10 @@ body.fit .view { align-items: center; overflow: hidden; }
 .seg .n { opacity: .75; font-variant-numeric: tabular-nums; }
 .exc { margin: 0; font: 12px ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; }
 .exc b { color: var(--fg); }
+.review { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.review h2 { margin: 0 0 4px; font-size: 13px; }
+.review p { margin: 2px 0; overflow-wrap: anywhere; }
+.review ul { margin: 2px 0; padding-left: 22px; }
 .listname { color: var(--muted); }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg);
@@ -97,6 +101,7 @@ body.fit .view { align-items: center; overflow: hidden; }
   <div class="meta">
     <div class="refrow"><input id="ref" readonly aria-label="File reference"><button id="copy">Copy</button></div>
     <div class="badges" id="badges"></div>
+    <section class="review" id="review" hidden></section>
     <div id="exc"></div>
     <pre class="notes" id="notes"></pre>
   </div>
@@ -140,7 +145,10 @@ function writeHash(ref) {
   history.replaceState(null, '', '#' + parts.join('&'));
 }
 
-function store(k, v) { try { if (v === undefined) return localStorage.getItem('review.' + k); localStorage.setItem('review.' + k, v); } catch (e) { return null; } }
+function store(k, v) {
+  const key = ['review', DATA.review, k].filter(Boolean).join('.');
+  try { if (v === undefined) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) { return null; }
+}
 
 function fillSelect(sel, values) {
   [...new Set(values)].filter(Boolean).sort().forEach(v => { const o = document.createElement('option'); o.textContent = v; sel.appendChild(o); });
@@ -198,8 +206,58 @@ function side(el, link, path) {
   link.href = path; link.textContent = 'open';
 }
 
+function showReview(it) {
+  const panel = $('review');
+  panel.replaceChildren();
+  const direction = it?.direction, scale = it?.scale;
+  panel.hidden = !(direction || scale);
+  if (panel.hidden) return;
+  const append = (tag, text, parent = panel) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  };
+  const result = pass => pass ? 'PASS' : 'FAIL';
+  const rank = n => n ? 'FAIL (' + n + ')' : 'PASS';
+  if (direction) {
+    const d = direction;
+    append('h2', 'Rank axis');
+    const evidence = d.declaration || (
+      d.linkCount + ' links, horizontal span ' + d.horizontalSpan.toFixed(2) + ' px, vertical span ' +
+      d.verticalSpan.toFixed(2) + ' px. Bias ' + d.bias.toFixed(3) + ' (LR when above ' + d.threshold + ').'
+    );
+    append('p', d.axis + ' · ' + d.source.toUpperCase() + ' · ' + evidence);
+    append('p', 'Scored ' + d.axis + ' · T2 ' + result(d.t2UnderUsedAxis) + ' · same rank ' + rank(d.sameRankViolations));
+    append('p', 'Alternate ' + d.alternativeAxis + ' · T2 ' + result(d.t2UnderAlternative) +
+      ' · same rank ' + rank(d.sameRankViolationsUnderAlternative));
+  }
+  if (scale) {
+    append('h2', scale.directive + ' (' + scale.form + ')');
+    append('p', scale.diagnosis);
+    const summary = s => s.width + ' × ' + s.height + ' · viewBox ' + (s.viewBox || 'absent') +
+      ' · font sizes ' + s.fontSizes.join(', ') + ' px';
+    append('p', 'Oracle · ' + summary(scale.oracle));
+    append('p', 'Ours · ' + summary(scale.ours));
+    append('p', scale.layoutUnitBasis ? 'I10 layout units · oracle ' + scale.layoutUnitOfficial + ' · ours ' +
+      scale.layoutUnitOurs + ' · basis ' + scale.layoutUnitBasis : 'I10 layout unit · not applicable to rule-based activity');
+    if (scale.positionViolations != null) {
+      const percent = delta => (100 * delta).toFixed(2) + '%';
+      append('p', 'T2 · canvas width difference ' + percent(scale.canvasWidthDelta) + ' · height difference ' +
+        percent(scale.canvasHeightDelta) + ' · position violations ' + scale.positionViolations);
+    }
+    for (const [tier, issues] of [['T1', scale.t1Issues], ['T2', scale.t2Issues]]) {
+      if (!issues?.length) continue;
+      append('p', tier + ' first differences');
+      const list = append('ul', '');
+      issues.forEach(issue => append('li', issue, list));
+    }
+  }
+}
+
 function show() {
   const it = view[idx];
+  showReview(it);
   $('pos').textContent = view.length ? (idx + 1) + ' / ' + view.length : '0 / 0';
   $('pos').title = view.length + ' pairs in the current selection, of ' + items.length;
   if (!it) {
@@ -309,7 +367,8 @@ if (DATA.list) $('listname').textContent = 'list: ' + DATA.list;
   document.querySelectorAll('#f-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
   applyFilters(h.ref);
 }
-document.title = 'Render Review (' + items.length + ')';
+document.title = (DATA.review === 'direction' ? 'Direction review' : DATA.review === 'scale' ? 'Scale review' : 'Render Review') +
+  ' (' + items.length + ')';
 </script>
 </body>
 </html>

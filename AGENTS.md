@@ -42,7 +42,7 @@ here until the owners socialise a complete pass (D14). See
 | `docs/spec/` *(planned)* | Behaviour specs, one per area, written in the spec step |
 | `docs/decisions/` *(planned)* | One short record per design decision |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
-| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate review lists for the viewer, references only; decision 1366) |
+| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `corpus_common.py` (Python 3, stdlib only) |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor |

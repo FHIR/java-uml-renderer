@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write the review sample lists of testdata/corpus/baseline/review/ from the scorecard, the manifest and exceptions.md.
 
-Python 3, standard library only. Reads only committed files (no corpus content, never runs PlantUML), and the output
-is a function of those inputs: running it twice gives the same lists (decision 1366).
+Python 3, standard library only. Reads the committed baseline and local corpus scorecards (for direction).
+The lists are deterministic from these inputs. No corpus content is read and PlantUML is never run.
 
     python3 tools/review/make_sample.py            # rewrite the lists
     python3 tools/review/make_sample.py --check    # exit 1 if a committed list differs from what would be written
@@ -14,6 +14,8 @@ Lists (one viewer reference per line, `testdata/corpus/src/<repo>/<path>`; open 
                             per-tier entries and the file-level entries for files the oracle renders and we do not
   m1-failing-tN.txt         sequence files failing tier N (gate M1), one list per tier that has failures
   m2-failing-tN.txt         mindmap, activity, JSON, YAML and WBS files failing tier N (gate M2)
+  direction.txt             graph T2 axis changes and same-rank failures (requires fresh corpus scorecards)
+  scale.txt                 seven T1 width-fit failures identified by the owners
 
 Families are read per image (decision 1368): a file with a description image and a sequence image is in the component
 pool for the first and in the M1 list when the second fails. --out removes only `.txt` files that carry this tool's own
@@ -40,7 +42,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import parse_exceptions  # noqa: E402  (the viewer's own reader of exceptions.md)
+from build import CONF, REVIEW_HEADER, SCALE_CASES, parse_exceptions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "testdata" / "corpus"
@@ -201,6 +203,76 @@ def build_lists(cases, survey, exceptions, seed=SEED):
     return out
 
 
+def direction_outcomes(case):
+    """Graph-image T2 under the current axis, the opposite axis and the historical default-TB policy."""
+    graphs = [im for im in case.get("perImage") or [case] if im.get("family") == "GRAPH"]
+    review = case.get("review", {})
+    if case.get("perImage"):
+        directions = [review.get(im["name"], {}).get("direction") for im in graphs]
+    else:
+        directions = [diag["direction"] for diag in review.values() if "direction" in diag]
+    if len(directions) != len(graphs) or any(d is None for d in directions):
+        raise ValueError("missing graph direction diagnostics")
+    for im, d in zip(graphs, directions):
+        if im["t2"] != (case["t0"] and d["t2UnderUsedAxis"]):
+            raise ValueError("direction diagnostics disagree with T2")
+    used = case["t0"] and all(d["t2UnderUsedAxis"] for d in directions)
+    opposite = case["t0"] and all(d["t2UnderAlternative"] for d in directions)
+    default_tb = case["t0"] and all(
+        d["t2UnderAlternative"] if d["source"] == "inferred" and d["axis"] == "LR" else d["t2UnderUsedAxis"]
+        for d in directions
+    )
+    return used, opposite, default_tb, any(d["sameRankViolations"] for d in directions)
+
+
+def owner_lists(baseline, cases, exceptions):
+    """Use corpus-run diagnostics for direction and the committed T1 failures for the width-fit list."""
+    for cid, c in baseline.items():
+        if c["rendered"] and any(f == "GRAPH" for f, _, _ in units(c)):
+            current = cases.get(cid)
+            if not current or not current["rendered"] or not any(f == "GRAPH" for f, _, _ in units(current)):
+                raise ValueError("missing rendered graph case " + cid)
+    axis, default, rank = set(), set(), set()
+    gains, losses = 0, 0
+    for cid, c in cases.items():
+        if not c["rendered"] or not any(f == "GRAPH" for f, _, _ in units(c)):
+            continue
+        try:
+            used, opposite, default_tb, same_rank_bad = direction_outcomes(c)
+        except ValueError as e:
+            raise ValueError(cid + ": " + str(e)) from e
+        if used != opposite:
+            axis.add(cid)
+        if used != default_tb:
+            default.add(cid)
+            gains += default_tb
+            losses += used
+        if same_rank_bad:
+            rank.add(cid)
+    lines = HEADER + [REVIEW_HEADER + "direction",
+                      "# Owner review (decisions 1370 and 1375).",
+                      "# Opposite axis: %d changes. Undeclared means TB: %d gains, %d losses." % (
+                          len(axis), gains, losses),
+                      "# Same-rank failures under the scored axis: %d." % len(rank)]
+    lines += section("axis-sensitive or same-rank failure", sorted(axis | default | rank), cases, exceptions)
+    for cid in SCALE_CASES:
+        if baseline.get(cid, {}).get("t1") is not False:
+            raise ValueError("stale scale-width review entry: " + cid)
+    scale = HEADER + [REVIEW_HEADER + "scale", "# Owner review (decisions 1370 and 1375)."]
+    scale += section("width-fit T1 failures", SCALE_CASES, baseline, exceptions)
+    return {"direction.txt": "\n".join(lines) + "\n", "scale.txt": "\n".join(scale) + "\n"}
+
+
+def load_corpus_run():
+    cases = {}
+    for path in sorted(CONF.glob("scorecard-corpus*.json")):
+        current = json.loads(path.read_text(encoding="utf-8"))["cases"]
+        if cases.keys() & current.keys():
+            raise ValueError("duplicate corpus case in " + path.name)
+        cases.update(current)
+    return cases
+
+
 def load():
     cases = json.loads((CORPUS / "baseline" / "scorecard.json").read_text(encoding="utf-8"))["cases"]
     with open(CORPUS / "manifest.csv", encoding="utf-8", newline="") as fh:
@@ -230,7 +302,12 @@ def main():
     ap.add_argument("--check", action="store_true", help="compare with the committed lists, write nothing")
     ap.add_argument("--out", default=str(OUT), help="output folder (default testdata/corpus/baseline/review)")
     a = ap.parse_args()
-    lists = build_lists(*load())
+    baseline, survey, exceptions = load()
+    lists = build_lists(baseline, survey, exceptions)
+    try:
+        lists.update(owner_lists(baseline, load_corpus_run(), exceptions))
+    except (OSError, ValueError) as e:
+        sys.exit(str(e) + "; run the corpus suites first")
     out = Path(a.out)
     stale = stale_lists(out, lists)
     if a.check:

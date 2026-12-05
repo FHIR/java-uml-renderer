@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.hl7.fhir.uml.conformance.svg.SvgExtractor;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
 import org.junit.jupiter.api.Test;
@@ -203,6 +204,18 @@ class DeclaredDirectionTest {
     assertTrue(leftRight.issues.stream().anyMatch(s -> s.startsWith("same rank in official, not in ours")),
         leftRight.issues.toString());
     assertTrue(String.valueOf(leftRight.metrics.get("rankAxis")).contains("left to right (declared)"));
+    var evidence = (Map<?, ?>) inferred.metrics.get("direction");
+    assertEquals("inferred", evidence.get("source"));
+    assertEquals(1, evidence.get("linkCount"));
+    assertEquals(0.0, evidence.get("horizontalSpan"));
+    assertEquals("TB", evidence.get("axis"));
+    assertEquals("LR", evidence.get("alternativeAxis"));
+    assertEquals(leftRight.pass, evidence.get("t2UnderAlternative"));
+    assertEquals(1L, evidence.get("sameRankViolationsUnderAlternative"));
+    var declared = (Map<?, ?>) leftRight.metrics.get("direction");
+    assertEquals("left to right direction", declared.get("declaration"));
+    assertEquals(topDown.pass, declared.get("t2UnderAlternative"));
+    assertEquals(1, declared.get("sameRankViolations"));
   }
 
   /** With nothing declared the axis still comes from the links, as before. */

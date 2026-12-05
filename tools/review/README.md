@@ -84,17 +84,40 @@ open "file://$PWD/target/review/sample.html#filter=failing"
 `testdata/corpus/baseline/review/` holds the committed review lists of the gates (decision 1366): the M3 sample
 (30 class, 15 object), the M4 sample (30 survey-type component, all state), every exception once, and the failing
 files of M1 (sequence) and M2 (mindmap, activity, JSON, YAML, WBS) per tier, plus a Markdown summary of the M1/M2
-causes. `make_sample.py` regenerates the `.txt` lists from `scorecard.json`, `manifest.csv` and `exceptions.md`,
-deterministically (seed `1366`, stratified by failing and passing, spread over repositories; the rule is in its
-docstring and in that folder's `README.md`, which also lists the commands that open each list). Families are read per
+causes. The gate samples use `scorecard.json`, `manifest.csv` and `exceptions.md` (seed `1366`, stratified by result
+and spread over repositories). The direction list also uses the local corpus scorecards, so run the corpus suites
+before regenerating or checking the lists. The baseline review README gives the selection rules and commands. Families are read per
 image. With `--out` it removes only `.txt` files whose first line is its own header (files it wrote), never another file.
 
-```
+```sh
+UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify
 python3 tools/review/make_sample.py            # rewrite the lists
 python3 tools/review/make_sample.py --check    # exit 1 if a committed list is out of date
 python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/m3-sample.txt --out target/review/m3-sample.html
 open "file://$PWD/target/review/m3-sample.html"
 ```
+
+## Owner review of direction and width fitting
+
+Build both pages from the same corpus run. The list comment selects the review annotations, and each SVG pair
+comes from the suite that wrote its diagnostics.
+
+```sh
+UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify
+python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/direction.txt --out target/review/direction.html
+python3 tools/review/build.py --suite corpus --list testdata/corpus/baseline/review/scale.txt --out target/review/scale.html
+open "file://$PWD/target/review/direction.html"
+open "file://$PWD/target/review/scale.html"
+```
+
+On Linux, use `xdg-open`. The direction page shows the scored and opposite axes, both T2 and same-rank results,
+and the source declaration or the link geometry used for inference. The scale page shows the fit form, canvas,
+viewBox, font sizes, I10 units and their basis, and the first T1 and T2 differences. Both pages use the tier and
+exception badges and the exception reasons described above.
+
+The optional case `review` field in `org.hl7.fhir.uml.conformance/target/conformance/scorecard-corpus*.json`
+maps image names to diagnostics. Baseline approval omits this field. Decision 1375 records the measurements
+and the per-file scale diagnoses.
 
 ## Tests
 
@@ -103,5 +126,6 @@ cd tools/review && python3 -m unittest
 ```
 
 Covers the exception parser, the filter modes (also run against the viewer's JavaScript when `node` is installed),
-the list matching, and the sample selection of `make_sample.py` (synthetic data). It reads no corpus data and never
+the list matching, the sample selection of `make_sample.py`, and the direction and scale annotations (synthetic data).
+It reads no corpus data and never
 runs PlantUML.

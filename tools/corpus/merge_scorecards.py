@@ -591,7 +591,9 @@ def main():
         if problems:
             sys.exit("coverage problems; not writing the baseline")
         out = dict(base)
-        out["cases"] = dict(sorted(cases.items()))
+        # Review diagnostics describe the local run and are not part of the ratchet.
+        out["cases"] = {key: {k: v for k, v in case.items() if k != "review"}
+                        for key, case in sorted(cases.items())}
         out["totals"] = totals(cases)
         out["oracle"] = {**base["oracle"], "t3Host": host}
         with open(BASELINE, "w", encoding="utf-8") as fh:

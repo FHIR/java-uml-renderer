@@ -88,7 +88,39 @@ public final class Scorecard {
       m.put("t3Score", BigDecimal.valueOf(s));
     }
     m.put("level", r.level());
+    if (suite.startsWith("corpus")) {
+      Map<String, Object> review = new LinkedHashMap<>();
+      for (CaseResult.Image im : r.images) {
+        Map<String, Object> diagnostics = reviewDiagnostics(im);
+        if (!diagnostics.isEmpty()) {
+          review.put(im.name, diagnostics);
+        }
+      }
+      if (!review.isEmpty()) {
+        m.put("review", review);
+      }
+    }
     cases.put(r.id, m);
+  }
+
+  private static Map<String, Object> reviewDiagnostics(CaseResult.Image image) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    if (image.t2 != null && image.t2.metrics.containsKey("direction")) {
+      out.put("direction", image.t2.metrics.get("direction"));
+    }
+    if (image.t1 != null && !image.t1.pass) {
+      out.put("t1Issues", image.t1.issues.stream().limit(6).toList());
+      if (image.t2 != null) {
+        out.put("t2Issues", image.t2.issues.stream().limit(6).toList());
+        for (String key : List.of("layoutUnitOfficial", "layoutUnitOurs", "layoutUnitBasis",
+            "canvasWidthDelta", "canvasHeightDelta", "positionViolations")) {
+          if (image.t2.metrics.containsKey(key)) {
+            out.put(key, image.t2.metrics.get(key));
+          }
+        }
+      }
+    }
+    return out;
   }
 
   private static void putT3Outcome(Map<String, Object> out, CaseResult.Image image) {

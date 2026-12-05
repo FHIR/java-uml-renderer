@@ -27,6 +27,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTDATA = ROOT / "testdata"
@@ -34,6 +35,31 @@ CONF = ROOT / "org.hl7.fhir.uml.conformance" / "target" / "conformance"
 MAX_SOURCE = 400_000  # characters of source embedded per file
 EXCEPTIONS = TESTDATA / "corpus" / "baseline" / "exceptions.md"
 TIER_NAMES = ("t0", "t1", "t2", "t3")
+REVIEW_HEADER = "# Review page: "
+# Owner's seven width-fit cases (decision 1370 §4). See decision 1375 for the SVG evidence.
+SCALE_CASES = {
+    "HL7/cgm/input/images-source/flow.plantuml":
+        ("scale 500 width", "The partition is narrower in ours, which increases the fit factor. "
+                            "The canvas height and activity positions also differ."),
+    "TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml":
+        ("scale 600 width", "State1 shifts to the left of the composite and State2 straddles its right edge. "
+                            "The oracle puts both states to the right, where a curve sets the fit width."),
+    "IHE/pharm-mm/input/images-source/order-statuses.plantuml":
+        ("scale 600 width", "The composite and its adjacent rank set a much wider natural drawing in ours. "
+                            "The vertical border-crossing canvas adjustment cannot account for that gap."),
+    "hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml":
+        ("scale max 1100 width", "The rightmost state note sits farther out in natural coordinates. Note slots "
+                                 "also overlap, and a transition crosses a note."),
+    "hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml":
+        ("scale max 800 width", "The URL labels and the ranks of the opposing links occupy less width in ours, "
+                                "so our natural drawing stays below the fit cap."),
+    "HL7/davinci-pct/input/images-source/gfe_coordination.plantuml":
+        ("scale 1024 width", "An outward curve in ours extends farther right than the nodes. "
+                             "The oracle width is set by a node instead."),
+    "tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml":
+        ("scale max 340 width", "A different class arrangement increases the natural width before the dpi adjustment. "
+                                "The T1 clock exception covers the date alone."),
+}
 
 
 def read_json(p):
@@ -67,6 +93,9 @@ def load_tiers():
         group = "corpus" if suite.startswith("corpus") or f.parent.name == "baseline" else (
             "publisher" if suite == "publisher" else "features")
         for cid, rec in (d.get("cases") or {}).items():
+            if group == "corpus" and re.fullmatch(r"corpus(?:-[a-z]+)*", suite):
+                ours = "ours-activity-corpus" if suite == "corpus-activity" else "ours-" + suite
+                rec = dict(rec, oursRoot=ours)
             tiers[(group, cid)] = rec
     return tiers
 
@@ -178,16 +207,51 @@ def parse_list(text):
     return refs
 
 
+def review_page(text):
+    """The optional review-page marker travels with the list when it is renamed."""
+    for line in text.splitlines():
+        if line.startswith(REVIEW_HEADER):
+            kind = line[len(REVIEW_HEADER):]
+            if kind not in ("direction", "scale"):
+                raise ValueError("unknown review page " + kind)
+            return kind
+    return None
+
+
+def svg_dimensions(path):
+    root = ElementTree.parse(path).getroot()
+    return {
+        "width": root.get("width"),
+        "height": root.get("height"),
+        "viewBox": root.get("viewBox"),
+        "fontSizes": sorted({float(text.attrib["font-size"]) for text in root.iter("{http://www.w3.org/2000/svg}text")
+                             if "font-size" in text.attrib}),
+    }
+
+
+def scale_annotation(cid, diag, official, ours):
+    directive, diagnosis = SCALE_CASES[cid]
+    return {
+        "directive": directive,
+        "form": "capped width fit" if directive.startswith("scale max ") else "width fit",
+        "diagnosis": diagnosis,
+        "oracle": svg_dimensions(official),
+        "ours": svg_dimensions(ours),
+        **{key: value for key, value in diag.items() if key != "direction"},
+    }
+
+
 def list_keys(ref):
     """The strings a list entry can be matched against for one viewer item."""
     return {ref, ref.split("#", 1)[0]}
 
 
 class Builder:
-    def __init__(self, out_dir, wanted=None, exceptions=None):
+    def __init__(self, out_dir, wanted=None, exceptions=None, review=None):
         self.out_dir = out_dir
         self.wanted = wanted  # None, or the list of references (see parse_list)
         self.hit = set()
+        self.review = review
         self.exceptions = exceptions or {}
         self.items = []
         self.sources = []
@@ -216,8 +280,24 @@ class Builder:
             hits = [w for w in self.wanted if w in keys]
             if not hits:
                 return
+        annotation = {}
+        if self.review:
+            family = (tier or {}).get("family")
+            if self.review == "direction" and family != "GRAPH":
+                return
+            if not (official and ours):
+                raise ValueError("missing SVG pair for " + ref + "; run the corpus suites first")
+            diag = (tier or {}).get("review", {}).get(image, {})
+            if self.review == "direction" and "direction" in diag:
+                annotation["direction"] = diag["direction"]
+            elif self.review == "scale" and cid in SCALE_CASES and "t1Issues" in diag:
+                annotation["scale"] = scale_annotation(cid, diag, official, ours)
+            else:
+                raise ValueError("missing " + self.review + " diagnostics for " + ref + "; run the corpus suites first")
+        if self.wanted is not None:
             self.hit.update(hits)
         self.items.append({
+            **annotation,
             "suite": suite,
             "id": cid,
             "image": image,
@@ -284,9 +364,14 @@ def corpus_suite(b, tiers):
         meta = read_json(oj) or {}
         if meta.get("status") == "duplicate":
             continue
-        # newest ours folder that holds this case
-        cands = [r / cid for r in ours_roots if (r / cid).is_dir()]
-        ours_dir = max(cands, key=lambda p: p.stat().st_mtime) if cands else None
+        tier = tiers.get(("corpus", cid))
+        if b.review:
+            # Diagnostics and SVGs must come from the same suite.
+            owner = (tier or {}).get("oursRoot")
+            ours_dir = CONF / owner / cid if owner else None
+        else:
+            cands = [r / cid for r in ours_roots if (r / cid).is_dir()]
+            ours_dir = max(cands, key=lambda p: p.stat().st_mtime) if cands else None
         names = {p.name for p in d.glob("*.svg")}
         if ours_dir:
             names |= {p.name for p in ours_dir.glob("*.svg")}
@@ -298,7 +383,7 @@ def corpus_suite(b, tiers):
             off = d / n if n else None
             ours = ours_dir / n if ours_dir and n else None
             b.add("corpus", cid, src / cid, n, off if off and off.exists() else None,
-                  ours if ours and ours.exists() else None, tiers.get(("corpus", cid)), notes)
+                  ours if ours and ours.exists() else None, tier, notes)
 
 
 def main():
@@ -316,27 +401,33 @@ def main():
     else:
         page = out / "index.html"
     out.mkdir(parents=True, exist_ok=True)
-    wanted = None
+    wanted, review = None, None
     if a.list:
         try:
-            wanted = parse_list(Path(a.list).read_text(encoding="utf-8"))
-        except OSError as e:
+            text = Path(a.list).read_text(encoding="utf-8")
+            wanted, review = parse_list(text), review_page(text)
+        except (OSError, ValueError) as e:
             sys.exit("cannot read list: %s" % e)
         if not wanted:
             sys.exit("list %s holds no references" % a.list)
     tiers = load_tiers()
-    b = Builder(out, wanted, load_exceptions())
-    for s in suites:
-        if s == "corpus":
-            if (TESTDATA / "corpus" / "official").is_dir():
-                corpus_suite(b, tiers)
+    b = Builder(out, wanted, load_exceptions(), review)
+    try:
+        for s in suites:
+            if s == "corpus":
+                if (TESTDATA / "corpus" / "official").is_dir():
+                    corpus_suite(b, tiers)
+                else:
+                    print("warning: testdata/corpus/official not present; corpus skipped", file=sys.stderr)
             else:
-                print("warning: testdata/corpus/official not present; corpus skipped", file=sys.stderr)
-        else:
-            case_suite(b, s, TESTDATA / s, tiers)
+                case_suite(b, s, TESTDATA / s, tiers)
+    except (OSError, ValueError, ElementTree.ParseError) as e:
+        sys.exit(str(e))
     if wanted is not None:
         for w in wanted:
             if w not in b.hit:
+                if review:
+                    sys.exit("review list entry matches no annotated pair: " + w)
                 print("warning: list entry matches no pair: " + w, file=sys.stderr)
         order = {w: i for i, w in enumerate(wanted)}
         # keep the list's order (a sample may be ordered on purpose); stable within one entry
@@ -345,7 +436,7 @@ def main():
         if not b.items:
             sys.exit("no pair matches any entry of " + a.list)
     data = {"built": time.strftime("%Y-%m-%d %H:%M"), "items": b.items, "sources": b.sources,
-            "list": Path(a.list).name if a.list else None}
+            "list": Path(a.list).name if a.list else None, "review": review}
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     template = (Path(__file__).parent / "viewer.html").read_text(encoding="utf-8")
     page.write_text(template.replace("/*DATA*/null", blob), encoding="utf-8")

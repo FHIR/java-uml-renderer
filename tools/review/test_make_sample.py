@@ -102,6 +102,46 @@ class ListsTest(unittest.TestCase):
         self.assertEqual(self.lists, ms.build_lists(*corpus()))
 
 
+
+class OwnerListsTest(unittest.TestCase):
+    def test_inferred_change_declared_change_and_same_rank_appear_once(self):
+        cases = {cid: case("ACTIVITY", family="RULE", fail=("t1",)) for cid in ms.SCALE_CASES}
+        cases["o/r/gain.puml"] = self.graph(False, True, "inferred", "LR", 1)
+        cases["o/r/loss.puml"] = self.graph(True, False, "inferred", "LR", 0)
+        cases["o/r/declared.puml"] = self.graph(True, False, "declared", "LR", 0)
+        cases["o/r/rank.puml"] = self.graph(False, False, "inferred", "TB", 2)
+        cases["o/r/pass.puml"] = self.graph(True, True, "inferred", "TB", 0)
+        exc = {"o/r/rank.puml": [{"t": [2], "r": "order inside a rank"}]}
+        lists = ms.owner_lists(cases, cases, exc)
+        text = lists["direction.txt"]
+        self.assertIn("Opposite axis: 3 changes. Undeclared means TB: 1 gains, 1 losses.", text)
+        self.assertIn("Same-rank failures under the scored axis: 2.", text)
+        self.assertIn("rank.puml: fails T2, exception T2", text)
+        self.assertEqual(refs(text), [ms.ref("o/r/" + name) for name in
+                                     ("declared.puml", "gain.puml", "loss.puml", "rank.puml")])
+        self.assertEqual(refs(lists["scale.txt"]), [ms.ref(cid) for cid in ms.SCALE_CASES])
+        with self.assertRaisesRegex(ValueError, "missing graph direction diagnostics"):
+            cases["o/r/pass.puml"].pop("review")
+            ms.owner_lists(cases, cases, exc)
+
+    def test_direction_is_aggregated_over_graph_images(self):
+        graph = self.graph(False, True, "inferred", "LR", 1)
+        graph["perImage"] = [
+            {"name": "graph.svg", "family": "GRAPH", "t2": False},
+            {"name": "sequence.svg", "family": "RULE", "t2": False},
+        ]
+        self.assertEqual(ms.direction_outcomes(graph), (False, True, True, True))
+
+    @staticmethod
+    def graph(used, alternate, source, axis, rank):
+        c = case("CLASS", fail=() if used else ("t2",))
+        c["review"] = {"graph.svg": {"direction": {
+            "t2UnderUsedAxis": used, "t2UnderAlternative": alternate, "source": source, "axis": axis,
+            "sameRankViolations": rank,
+        }}}
+        return c
+
+
 class Decision1368(unittest.TestCase):
     def test_a_sequence_image_of_a_description_file_is_in_m1(self):
         cases, survey, exc = corpus()

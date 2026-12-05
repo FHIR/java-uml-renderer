@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.conformance.compare;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -389,17 +390,15 @@ public final class ModelComparator {
       r.metric("layoutUnitOfficial", LayoutUnit.describe(gOff.unit)).metric("layoutUnitOurs", LayoutUnit.describe(gOurs.unit))
           .metric("layoutUnitBasis", LayoutUnit.basis(u[2]));
     }
-    boolean ltr = declaredLtr != null ? declaredLtr : GraphInvariants.bias(gOff) > DIRECTION_MARGIN;
+    GraphInvariants.DirectionEvidence evidence = GraphInvariants.directionEvidence(gOff);
+    boolean ltr = declaredLtr != null ? declaredLtr : evidence.bias() > DIRECTION_MARGIN;
     r.metric("rankAxis", (ltr ? "left to right" : "top to bottom") + (declaredLtr != null ? " (declared)" : " (inferred)"));
     List<Constraint> constraints = rankConstraints(gOff, ltr);
     Set<String> offV = GraphInvariants.violations(gOff, constraints, ltr);
+    boolean commonChecksPass = r.pass;
     int newViolations = 0;
     int rankBad = 0;
-    for (String v : GraphInvariants.newViolations(gOff, gOurs, constraints, ltr)) {
-      // I1 (main direction) and I12 (canvas area) are the checks above
-      if (v.startsWith("I1 ") || v.startsWith("I12 ")) {
-        continue;
-      }
+    for (String v : layoutViolations(gOff, gOurs, constraints, ltr)) {
       if (v.startsWith("I3 ")) {
         rankBad++;
         r.fail("same rank in official, not in ours: " + v.substring("I3 same rank ".length()));
@@ -408,6 +407,26 @@ public final class ModelComparator {
       newViolations++;
       r.fail("invariant broken: " + v);
     }
+    List<String> alternative = layoutViolations(gOff, gOurs, rankConstraints(gOff, !ltr), !ltr);
+    Map<String, Object> direction = new LinkedHashMap<>();
+    direction.put("axis", ltr ? "LR" : "TB");
+    direction.put("source", declaredLtr != null ? "declared" : "inferred");
+    if (declaredLtr != null) {
+      direction.put("declaration", ltr ? "left to right direction" : "top to bottom direction");
+    } else {
+      direction.put("linkCount", evidence.links());
+      direction.put("horizontalSpan", evidence.horizontal());
+      direction.put("verticalSpan", evidence.vertical());
+      direction.put("bias", evidence.bias());
+      direction.put("threshold", DIRECTION_MARGIN);
+    }
+    direction.put("t2UnderUsedAxis", r.pass);
+    direction.put("sameRankViolations", rankBad);
+    direction.put("alternativeAxis", ltr ? "TB" : "LR");
+    direction.put("t2UnderAlternative", commonChecksPass && alternative.isEmpty());
+    direction.put("sameRankViolationsUnderAlternative", alternative.stream().filter(v -> v.startsWith("I3 ")).count());
+    r.metric("direction", direction);
+
     Map<String, SvgModel.Obj> oursNodes = nodesByName(ours);
     Map<String, SvgModel.Obj> offNodes = nodesByName(off);
     // informational: direction agreement of links
@@ -438,6 +457,13 @@ public final class ModelComparator {
       r.metric("note", "no entities in official");
     }
     return r;
+  }
+
+  private static List<String> layoutViolations(GraphDrawing off, GraphDrawing ours, List<Constraint> constraints,
+      boolean ltr) {
+    // I1 (main direction) and I12 (canvas area) are handled by the common checks.
+    return GraphInvariants.newViolations(off, ours, constraints, ltr).stream()
+        .filter(v -> !v.startsWith("I1 ") && !v.startsWith("I12 ")).toList();
   }
 
   private static String dir(Box a, Box b) {

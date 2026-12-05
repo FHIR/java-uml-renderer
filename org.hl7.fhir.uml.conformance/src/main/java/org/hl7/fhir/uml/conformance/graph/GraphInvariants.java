@@ -216,8 +216,15 @@ public final class GraphInvariants {
     return out;
   }
 
-  /** Horizontal over vertical extent of the links' end centres: above 1 reads left to right. */
-  public static double bias(GraphDrawing d) {
+  /** Total absolute centre-to-centre displacement over links with two known endpoints. */
+  public record DirectionEvidence(int links, double horizontal, double vertical) {
+    public double bias() {
+      return vertical == 0 ? (horizontal == 0 ? 1 : 100) : horizontal / vertical;
+    }
+  }
+
+  public static DirectionEvidence directionEvidence(GraphDrawing d) {
+    int links = 0;
     double sx = 0;
     double sy = 0;
     for (GraphDrawing.Link l : d.links) {
@@ -226,10 +233,16 @@ public final class GraphInvariants {
       if (a == null || b == null) {
         continue;
       }
+      links++;
       sx += Math.abs(a.cx() - b.cx());
       sy += Math.abs(a.cy() - b.cy());
     }
-    return sy == 0 ? (sx == 0 ? 1 : 100) : sx / sy;
+    return new DirectionEvidence(links, sx, sy);
+  }
+
+  /** Horizontal over vertical extent of the links' end centres. */
+  public static double bias(GraphDrawing d) {
+    return directionEvidence(d).bias();
   }
 
   private static double along(Box b, boolean ltr) {

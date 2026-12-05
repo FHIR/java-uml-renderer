@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -195,6 +196,51 @@ class Decision1374(unittest.TestCase):
         self.assertEqual([[2], [1, 2], []], [e["t"] for e in graph["exc"]])
         self.assertEqual([[1], []], [e["t"] for e in rule["exc"]])
         self.assertFalse(any(2 in e["t"] for e in rule["exc"]))
+
+class OwnerPagesTest(unittest.TestCase):
+    def test_direction_annotation_uses_the_image_and_keeps_its_exception(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cid = "test/repo/graph.puml"
+            src = build.TESTDATA / "corpus" / "src" / cid
+            svg = out / "graph.svg"
+            direction = {"axis": "LR", "source": "inferred", "t2UnderAlternative": True}
+            exc = {cid: [{"t": [2], "r": "order inside a rank"}]}
+            builder = build.Builder(out, [cid], exc, build.review_page("# Review page: direction"))
+            card = {"perImage": [{"name": "graph.svg", "family": "GRAPH", "t2": False},
+                                 {"name": "seq.svg", "family": "RULE", "t2": False}],
+                    "review": {"graph.svg": {"direction": direction}}}
+            builder.add("corpus", cid, src, "seq.svg", svg, svg, card, [])
+            builder.add("corpus", cid, src, "graph.svg", svg, svg, card, [])
+            self.assertEqual(len(builder.items), 1)
+            self.assertEqual(builder.items[0]["direction"], direction)
+            self.assertEqual(builder.items[0]["exc"], exc[cid])
+            self.assertEqual(builder.hit, {cid})
+            with self.assertRaisesRegex(ValueError, "missing direction diagnostics"):
+                builder.add("corpus", cid, src, "graph.svg", svg, svg, {"family": "GRAPH"}, [])
+
+    def test_scale_annotation_uses_each_svg_and_i10_diagnostics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cid = "hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml"
+            src = build.TESTDATA / "corpus" / "src" / cid
+            for name, size, font in (("official", 800, 10.707), ("ours", 730, 14)):
+                (out / name).write_text(
+                    f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}px" height="400px" '
+                    f'viewBox="0 0 {size} 400"><text font-size="{font}">A</text></svg>', encoding="utf-8")
+            builder = build.Builder(out, [cid], review="scale")
+            tier = {"t1": False, "review": {"graph.svg": {
+                "layoutUnitOfficial": 0.765, "layoutUnitOurs": 1, "layoutUnitBasis": "stroke ratio",
+                "t1Issues": ["text missing"],
+            }}}
+            builder.add("corpus", cid, src, "graph.svg", out / "official", out / "ours", tier, [])
+            diag = builder.items[0]["scale"]
+            self.assertEqual(diag["form"], "capped width fit")
+            self.assertEqual(diag["oracle"]["fontSizes"], [10.707])
+            self.assertEqual(diag["ours"]["viewBox"], "0 0 730 400")
+            self.assertEqual(diag["layoutUnitBasis"], "stroke ratio")
+            self.assertEqual(builder.items[0]["fail"], [1])
+
 
 if __name__ == "__main__":
     unittest.main()
