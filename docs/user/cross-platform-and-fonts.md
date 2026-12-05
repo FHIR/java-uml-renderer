@@ -123,6 +123,25 @@ validation) gave T3 1,014 in the default mode and 177 with built-in metrics; T0,
 
 T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-measured).
 
+## How the maintainers' results record the machine
+
+The conformance results in this documentation were measured on one machine, and they depend on it in the default
+mode. Once re-approved, the committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) records the platform
+it was measured on (decision 1421): the operating system name and version, the processor architecture, the Java vendor
+and version, the version of PlantUML that made the reference output and a fingerprint of the fonts it saw, and a host
+id computed from the parts that decide text measurement. Until then it carries no host id; it is still read, is
+matched by the older rule, and the comparison tool says so. Results from another machine are compared with a baseline
+recorded for that machine's host id, never with the main one (decision 1397). The platform information names no user,
+home directory or machine.
+
+The appearance score (T3) is compared only on the same raster host: the same operating system and version,
+architecture, Java version and vendor, Batik version and installed font families. Its tolerance is one stored decimal
+(decision 1422), because repeated runs on one machine give identical scores. What the raster host does not record is
+the system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
+corpus check fails with `dropped T3` on that host's own baseline while our SVG digests are unchanged. That signature
+means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review, or
+widen the tolerance for it as decision 1422 describes.
+
 ## Which mode to use
 
 | You need | Use |
@@ -146,4 +165,5 @@ Work package 7.4 and D7 in [plan.md](../plan.md);
 [decision 1395](../decisions/1395-font-metrics-design.md), [decision 1396](../decisions/1396-font-metrics-implementation.md)
 (implementation, verification and the corpus comparison);
 [decision 1397](../decisions/1397-cross-platform-readiness.md) (cross-platform readiness, readiness-blocked);
+[decision 1421](../decisions/1421-platform-information-in-the-baseline.md) (platform information in the baseline);
 `THIRD-PARTY-NOTICES.md` (DejaVu and Liberation attribution).

@@ -43,6 +43,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -138,6 +139,57 @@ class RasterTest {
       normalized.add(labels.item(i).getTextContent());
     }
     return normalized;
+  }
+
+  @Test
+  void theWorkerRastersAlikeWhateverTheDefaultLocaleOfItsJvm() throws Exception {
+    // decision 1422: a Turkish default locale moved ten corpus T3 scores (italic Arial labels) by up to 0.0005 while
+    // both SVGs stayed byte-identical. The worker pins its locale; a locale given before its own options, as
+    // JAVA_TOOL_OPTIONS is, must not change the raster.
+    Path path = tmp.resolve("italic.svg");
+    StringBuilder labels = new StringBuilder();
+    String[] families = {"Arial", "'Arial'", "sans-serif", "Helvetica"};
+    for (int i = 0; i < 16; i++) {
+      labels.append("<text x=\"4\" y=\"%d\" font-family=\"%s\" font-size=\"14\" font-style=\"%s\" font-weight=\"%s\">"
+          .formatted(18 + 18 * i, families[i % 4], i % 2 == 0 ? "italic" : "normal", i % 3 == 0 ? "700" : "400"))
+          .append("Interaction Information Item II ii 1-I</text>");
+    }
+    Files.writeString(path, """
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="310">
+        <rect width="320" height="310" fill="#ffffff"/>%s</svg>
+        """.formatted(labels));
+    var model = SvgExtractor.extract(path);
+    BufferedImage plain;
+    try (var workers = new RasterWorkers(1)) {
+      plain = workers.measure(path, model, 1);
+    }
+    // ahead of the worker's own options (as JAVA_TOOL_OPTIONS is), and after them (_JAVA_OPTIONS, review of 1422)
+    List<String> turkish = new ArrayList<>(RasterWorkers.javaCommand(RasterWorkers.class));
+    turkish.addAll(1, List.of("-Duser.language=tr", "-Duser.country=TR"));
+    String tr = "-Duser.language=tr -Duser.country=TR -Duser.language.format=tr -Duser.country.format=TR";
+    Duration timeout = Duration.ofSeconds(Raster.SECONDS_PER_IMAGE);
+    List<String> plainCommand = RasterWorkers.javaCommand(RasterWorkers.class);
+    for (var workers : List.of(new RasterWorkers(1, timeout, turkish),
+        new RasterWorkers(1, timeout, plainCommand, Map.of("JAVA_TOOL_OPTIONS", tr)),
+        new RasterWorkers(1, timeout, plainCommand, Map.of("_JAVA_OPTIONS", tr)))) {
+      try (workers) {
+        assertSamePixels(plain, workers.measure(path, model, 1));
+      }
+    }
+  }
+
+  private static void assertSamePixels(BufferedImage plain, BufferedImage localised) {
+    assertEquals(plain.getWidth(), localised.getWidth());
+    assertEquals(plain.getHeight(), localised.getHeight());
+    int w = plain.getWidth();
+    int h = plain.getHeight();
+    int[] a = plain.getRGB(0, 0, w, h, null, 0, w);
+    int[] b = localised.getRGB(0, 0, w, h, null, 0, w);
+    int changed = 0;
+    for (int i = 0; i < a.length; i++) {
+      changed += a[i] == b[i] ? 0 : 1;
+    }
+    assertEquals(0, changed, "pixels changed by the worker JVM's default locale");
   }
 
   @Test

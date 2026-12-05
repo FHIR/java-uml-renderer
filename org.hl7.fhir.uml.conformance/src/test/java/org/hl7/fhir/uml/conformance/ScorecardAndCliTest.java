@@ -97,9 +97,12 @@ class ScorecardAndCliTest {
     baseline.cases.get("a").put("t3Score", 0.9);
     Map<String, Object> now = run.cases.get("a");
     now.put("t3Status", "scored");
-    now.put("t3Score", 0.895);
+    now.put("t3Score", 0.8999);
     assertEquals(List.of("a: dropped T2"), run.regressions(baseline, false));
-    now.put("t3Score", 0.894999);
+    // one stored decimal below the stored score, no more (decision 1422)
+    now.put("t3Score", 0.89989);
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3Score", 0.895);
     assertEquals(List.of("a: dropped T2", "a: dropped T3"), run.regressions(baseline, false));
     now.put("t3Score", 0.8999);
     now.put("t3Status", "raster-error");
@@ -116,10 +119,16 @@ class ScorecardAndCliTest {
     Map<String, Object> before = baseline.cases.get("a");
     Map<String, Object> now = run.cases.get("a");
     now.put("t3Status", "scored");
+    before.put("t3Score", 0.9);
+    now.put("t3Score", 0.8999);
+    assertEquals(List.of(), run.regressions(baseline, false));
+    now.put("t3Score", 0.8998);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    // decision 1422: a pass stored above the threshold keeps no below-threshold score (0.898 was kept at 0.005)
     before.put("t3Score", 0.903);
     now.put("t3Score", 0.898);
-    assertEquals(List.of(), run.regressions(baseline, false));
-    now.put("t3Score", 0.8979);
+    assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
+    now.put("t3Score", 0.8999);
     assertEquals(List.of("a: dropped T3"), run.regressions(baseline, false));
     Path path = tmp.resolve("explicitly-replaced.json");
     run.write(path, Tolerances.defaults());
@@ -135,6 +144,35 @@ class ScorecardAndCliTest {
       now.put("t3Score", rawPass);
       assertEquals(List.of(), run.regressions(baseline, false));
     }
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void theNearMissBandIsOneStoredDecimalAndAgreesWithTheMerge() throws Exception {
+    // decision 1422; the same fixture drives tools/corpus/test_merge_scorecards.py
+    Path fixture = Path.of(getClass().getResource("/t3-near-miss-band.json").toURI());
+    for (Object entry : (List<Object>) Json.parseObject(Files.readString(fixture)).get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) entry;
+      double threshold = ((Number) c.get("threshold")).doubleValue();
+      Scorecard baseline = new Scorecard("corpus", Map.of(), threshold);
+      Map<String, Object> before = new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true));
+      if (c.get("stored") instanceof Number stored) {
+        before.put("t3Status", "scored");
+        before.put("t3Score", stored.doubleValue());
+      }
+      baseline.cases.put("a", before);
+      Scorecard run = new Scorecard("corpus", Map.of(), threshold);
+      double score = ((Number) c.get("score")).doubleValue();
+      run.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", score >= threshold,
+          "t3Status", "scored", "t3Score", score)));
+      assertEquals(Boolean.TRUE.equals(c.get("retained")) ? List.of() : List.of("a: dropped T3"),
+          run.regressions(baseline, false), c.toString());
+    }
+    assertEquals(new java.math.BigDecimal("0.0001"), Scorecard.t3Band(0.90));
+    assertEquals(new java.math.BigDecimal("0.00001"), Scorecard.t3Band(0.90005));
+    // trailing zeros do not count: 1.0E-4 is four decimals, as in the merge (review of decision 1422)
+    assertEquals(0, new java.math.BigDecimal("0.0001").compareTo(Scorecard.t3Band(1.0E-4)));
+    assertEquals(0, new java.math.BigDecimal("0.00001").compareTo(Scorecard.t3Band(1E-5)));
   }
 
   @Test

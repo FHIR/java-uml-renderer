@@ -75,6 +75,16 @@ public final class HostIdentity {
   public static final List<String> RECORDED_FIELDS = List.of("osVersion", "javaVendor", "javaVersion",
       "oracleOsDetail", "oracleJava");
 
+  /**
+   * The platform information an approved baseline must carry (decisions 1414 item 6, 1421): the id, the T2
+   * determinants, the OS version and the JDK vendor and version. {@code merge_scorecards.py} refuses to approve a run
+   * whose host block lacks one of them ({@code PLATFORM_FIELDS} there) or holds a field outside the id,
+   * {@link #ID_FIELDS} and {@link #RECORDED_FIELDS}. Nothing names the user or the machine: no user name, home
+   * directory or network name is read.
+   */
+  public static final List<String> PLATFORM_FIELDS = List.of("id", "os", "arch", "fontFamiliesHash", "fontMetrics",
+      "fontMetricsHash", "oracleVersion", "oracleOs", "oracleFontListHash", "osVersion", "javaVendor", "javaVersion");
+
   /** Probe text: Latin letters in both cases, digits, punctuation, accented letters and a few common symbols. */
   static final String PROBE = "The quick brown fox jumps over the lazy dog. 0123456789 THE QUICK BROWN FOX "
       + "(){}[]<>:;,.!?\"'-_=+*/\\|@#$%&~ ÄÖÜäöüßéèçñ €£«»–—…";

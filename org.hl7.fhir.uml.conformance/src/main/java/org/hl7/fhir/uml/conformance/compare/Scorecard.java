@@ -43,7 +43,7 @@ public final class Scorecard {
 
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
-  private static final BigDecimal T3_RATCHET_EPSILON = new BigDecimal("0.005");
+  private static final java.util.Set<Path> NOTED_BASELINES = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static final List<Integer> ALL_TIERS = List.of(0, 1, 2, 3);
 
   public final String suite;
@@ -218,11 +218,31 @@ public final class Scorecard {
     m.put("tolerances", t);
     m.put("totals", totals());
     // Round down to keep scores on the original side of both thresholds after serialization.
-    int decimals = Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(t3Pass).scale());
+    int decimals = t3Decimals(t3Pass);
     Map<String, Object> storedCases = new LinkedHashMap<>();
     cases.forEach((key, record) -> storedCases.put(key, quantizeT3(record, decimals)));
     m.put("cases", storedCases);
     return m;
+  }
+
+  /**
+   * The decimal places a T3 score is stored with under a pass threshold: four, or more if the threshold has more
+   * significant decimals. Trailing zeros do not count, so {@code 1.0E-4}, {@code 0.0001} and {@code 0.00010} give the
+   * same places as {@code t3_band} in {@code merge_scorecards.py} (review of decision 1422).
+   */
+  private static int t3Decimals(double threshold) {
+    return Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).stripTrailingZeros().scale());
+  }
+
+  /**
+   * The T3 near-miss band under a pass threshold (decision 1422): one unit in the last decimal place a score is
+   * stored with, 0.0001 at the corpus threshold of 0.90. Repeated corpus runs on the documented raster host
+   * reproduced every stored score exactly, so the band only absorbs a last-bit difference that moves a score across
+   * a stored decimal. Other hosts are compared with their own baselines. {@code t3_band} in
+   * {@code merge_scorecards.py}.
+   */
+  public static BigDecimal t3Band(double threshold) {
+    return BigDecimal.ONE.movePointLeft(t3Decimals(threshold));
   }
 
   private static Map<?, ?> quantizeT3(Map<?, ?> record, int decimals) {
@@ -260,7 +280,8 @@ public final class Scorecard {
   /**
    * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
    * in the baseline but absent from this run counts as a regression only when {@code complete} is true
-   * (the run covered the whole suite). Measured T3 passes allow small raster variation.
+   * (the run covered the whole suite). A measured T3 pass is kept by a score one stored decimal below the threshold
+   * or its stored score (decision 1422), reported as a retained near-miss by the merge.
    *
    * <p>T0 and T1 do not depend on the host and are always compared. T2 and T3 are compared only when the baseline
    * was recorded on the same host ({@link #sameHost}, decision 1397), T3 also only on a comparable raster host
@@ -288,14 +309,17 @@ public final class Scorecard {
     Object baselineHost = baseline.oracle.get("t3Host");
     Object runHost = oracle.get("t3Host");
     boolean comparable = sameHost
-        && (baselineHost == null && runHost == null || comparableT3Hosts(baselineHost, runHost));
+        && (baselineHost == null && runHost == null || comparableRaster(baseline.oracle, oracle));
     if (!sameHost && tiers.contains(2)) {
       System.out.println("T2 NON-COMPARABLE — host differs (decision 1397)"
           + "\n  baseline host: " + hostLabel(baseline.oracle) + "\n  run host:      " + hostLabel(oracle));
     }
     if (!comparable && tiers.contains(3)) {
+      List<Object> vendors = javaVendors(baseline.oracle, oracle);
       System.out.println("T3 NON-COMPARABLE — raster host differs or is unknown"
-          + "\n  baseline host: " + baselineHost + "\n  run host:      " + runHost);
+          + "\n  baseline host: " + baselineHost + "\n  run host:      " + runHost
+          + (vendors != null && !Objects.equals(vendors.get(0), vendors.get(1))
+              ? "\n  Java vendor:   baseline " + vendors.get(0) + ", run " + vendors.get(1) : ""));
     }
     for (Map.Entry<String, Map<String, Object>> e : baseline.cases.entrySet()) {
       Map<String, Object> now = cases.get(e.getKey());
@@ -414,7 +438,7 @@ public final class Scorecard {
         && score.doubleValue() <= 1) {
       anchor = score.doubleValue();
     }
-    return BigDecimal.valueOf(anchor).subtract(T3_RATCHET_EPSILON).doubleValue();
+    return BigDecimal.valueOf(anchor).subtract(t3Band(threshold)).doubleValue();
   }
 
   private static boolean measuredAtLeast(Map<?, ?> image, double floor) {
@@ -436,6 +460,10 @@ public final class Scorecard {
   public List<String> regressions(Path baselineFile, boolean complete, Consumer<GeometryDrop> evidence)
       throws IOException {
     Scorecard primary = read(baselineFile);
+    String note = legacyBaselineNote(primary.oracle);
+    if (note != null && jdkMetrics(oracle) && NOTED_BASELINES.add(baselineFile.toAbsolutePath().normalize())) {
+      System.out.println(note);  // once per baseline file and JVM, not once per suite (review of decision 1422)
+    }
     if (t3Pass != primary.t3Pass) {
       return new ArrayList<>(List.of(suite + ": T3 pass threshold differs from baseline"));
     }
@@ -455,6 +483,20 @@ public final class Scorecard {
       }
     }
     return out;
+  }
+
+  /**
+   * The line printed when the committed baseline records no platform information (decision 1421), or null: it was
+   * approved before decision 1397 and is matched the legacy way ({@link #sameHost}). The same line as
+   * {@code legacy_baseline_note} in {@code tools/corpus/merge_scorecards.py}.
+   */
+  public static String legacyBaselineNote(Map<String, Object> baselineOracle) {
+    if (hostId(baselineOracle) != null) {
+      return null;
+    }
+    return "BASELINE-WITHOUT-PLATFORM: the committed baseline records no host id or platform information; it is"
+        + " matched by its T3 raster host, oracle version and oracle fonts (decisions 1397, 1410). A same-host"
+        + " --approve records them (decision 1421)";
   }
 
   /** Where the per-host baseline of this run's host lives, next to the committed baseline; null without a host id. */
@@ -582,12 +624,38 @@ public final class Scorecard {
             + newRaster.get(key));
       }
     }
+    List<Object> vendors = javaVendors(baseline, run);
+    if (vendors != null && !Objects.equals(vendors.get(0), vendors.get(1))) {
+      out.add("raster host (T3 only) differs: javaVendor: baseline " + vendors.get(0) + ", run " + vendors.get(1));
+    }
     return out;
   }
 
   /** The T3 raster host fields (decision 1391): T3 is compared only when all of them are equal. */
   private static final List<String> T3_HOST_FIELDS =
       List.of("batikVersion", "os", "osVersion", "arch", "javaVersion", "fontListHash");
+
+  /**
+   * The (baseline, run) Java vendor when both oracle blocks carry a host block (decision 1397), else null: a legacy
+   * baseline records no vendor and stays comparable on its raster host (review of decision 1422).
+   */
+  private static List<Object> javaVendors(Map<String, Object> baseline, Map<String, Object> run) {
+    if (baseline.get("host") instanceof Map<?, ?> a && run.get("host") instanceof Map<?, ?> b) {
+      return java.util.Arrays.asList(a.get("javaVendor"), b.get("javaVendor"));
+    }
+    return null;
+  }
+
+  /**
+   * Whether T3 is comparable (decision 1391; {@code comparable_raster} in the merge): the same raster host fields
+   * and, when both sides record it, the same Java vendor. A JDK of another vendor with the same version string can
+   * rasterise differently enough to cross the one-decimal near-miss band (review of decision 1422).
+   */
+  private static boolean comparableRaster(Map<String, Object> baseline, Map<String, Object> run) {
+    List<Object> vendors = javaVendors(baseline, run);
+    return comparableT3Hosts(baseline.get("t3Host"), run.get("t3Host")) && (vendors == null
+        || vendors.get(0) instanceof String vendor && !vendor.isEmpty() && vendor.equals(vendors.get(1)));
+  }
 
   private static boolean comparableT3Hosts(Object baseline, Object run) {
     if (!(baseline instanceof Map<?, ?> oldHost) || !(run instanceof Map<?, ?> newHost)) {

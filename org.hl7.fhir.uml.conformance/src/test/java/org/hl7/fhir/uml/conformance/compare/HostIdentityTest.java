@@ -29,12 +29,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -101,6 +105,104 @@ class HostIdentityTest {
     assertEquals(HostIdentity.id(a), a.get("id"));
     assertEquals(64, ((String) a.get("fontMetricsHash")).length());
     assertEquals(HostIdentity.fontMetricsHash(new JdkTextMeasurer()), a.get("fontMetricsHash"));
+  }
+
+  @Test
+  void theHostBlockCarriesTheFullPlatformAndNothingUserSpecific() {
+    // decisions 1414 item 6 and 1421: OS name and version, architecture, Java vendor and version, oracle, host id.
+    // Provenance, not text matching (review of 1422): each value is a named system property, a hash, or one of the
+    // sentinels passed in, so no value can come from the user name, home directory or machine name.
+    Map<String, Object> h = HostIdentity.describe("sentinel-oracle-version", "sentinel-oracle-os",
+        "sentinel-oracle-os-detail", "sentinel-oracle-java", "sentinel-oracle-fonts");
+    List<String> written = new ArrayList<>(List.of("id"));
+    written.addAll(HostIdentity.ID_FIELDS);
+    written.addAll(HostIdentity.RECORDED_FIELDS);
+    assertEquals(Set.copyOf(written), h.keySet());
+    assertTrue(written.containsAll(HostIdentity.PLATFORM_FIELDS));
+    for (String field : HostIdentity.PLATFORM_FIELDS) {
+      assertTrue(h.get(field) instanceof String value && !value.isBlank(), field);
+    }
+    Map<String, Object> expected = new LinkedHashMap<>();
+    expected.put("os", System.getProperty("os.name"));
+    expected.put("osVersion", System.getProperty("os.version"));
+    expected.put("arch", System.getProperty("os.arch"));
+    expected.put("javaVendor", System.getProperty("java.vendor"));
+    expected.put("javaVersion", System.getProperty("java.runtime.version"));
+    expected.put("fontMetrics", "jdk");
+    expected.put("oracleVersion", "sentinel-oracle-version");
+    expected.put("oracleOs", "sentinel-oracle-os");
+    expected.put("oracleOsDetail", "sentinel-oracle-os-detail");
+    expected.put("oracleJava", "sentinel-oracle-java");
+    expected.put("oracleFontListHash", "sentinel-oracle-fonts");
+    expected.forEach((field, value) -> assertEquals(value, h.get(field), field));
+    assertTrue(((String) h.get("fontFamiliesHash")).matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
+    assertTrue(((String) h.get("fontMetricsHash")).matches("[0-9a-f]{64}"));
+    assertEquals(HostIdentity.id(h), h.get("id"));
+    // and no value holds the home directory (the property values above cannot, unless the JVM was started oddly)
+    String home = System.getProperty("user.home");
+    for (Map.Entry<String, Object> e : h.entrySet()) {
+      assertFalse(home.length() > 1 && String.valueOf(e.getValue()).contains(home), e.getKey());
+    }
+  }
+
+  @Test
+  void aBaselineWithoutPlatformInformationLoadsWithANoteAndOneWithItIsMatchedById() throws Exception {
+    // decision 1421: older baselines still load and are matched the legacy way, with a clear note
+    Map<String, Object> legacy = legacyBaselineOracle();
+    assertEquals("BASELINE-WITHOUT-PLATFORM: the committed baseline records no host id or platform information; it"
+        + " is matched by its T3 raster host, oracle version and oracle fonts (decisions 1397, 1410). A same-host"
+        + " --approve records them (decision 1421)", Scorecard.legacyBaselineNote(legacy));
+    Map<String, Object> host = macHost("21.0.6+7-LTS", "metrics");
+    Map<String, Object> run = runOracle(raster("21.0.6+7-LTS", "27.2.1", "1.19", "families"), host);
+    Path legacyFile = tmp.resolve("legacy/scorecard.json");
+    card(legacy, true, true, true).write(legacyFile, Tolerances.defaults());
+    PrintStream original = System.out;
+    ByteArrayOutputStream printed = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(printed, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(List.of("a: dropped T2", "a: dropped T3"),
+          card(run, true, false, false).regressions(legacyFile, false));
+    } finally {
+      System.setOut(original);
+    }
+    assertTrue(printed.toString(StandardCharsets.UTF_8).contains("BASELINE-WITHOUT-PLATFORM"), printed::toString);
+    // once per run: a second suite against the same baseline file prints nothing more
+    ByteArrayOutputStream again = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(again, true, StandardCharsets.UTF_8));
+    try {
+      card(run, true, true, true).regressions(legacyFile, false);
+    } finally {
+      System.setOut(original);
+    }
+    assertFalse(again.toString(StandardCharsets.UTF_8).contains("BASELINE-WITHOUT-PLATFORM"), again::toString);
+    // approved with the platform: the id decides, before the raster host and the oracle facts
+    assertEquals(null, Scorecard.legacyBaselineNote(run));
+    Map<String, Object> sameFactsOtherId = new LinkedHashMap<>(run);
+    sameFactsOtherId.put("host", Map.of("id", "macosx-aarch64-000000000009"));
+    assertTrue(Scorecard.sameHost(legacy, sameFactsOtherId), "legacy: the raster host and oracle decide");
+    assertFalse(Scorecard.sameHost(run, sameFactsOtherId), "with platform information the id decides");
+  }
+
+  @Test
+  void aJavaVendorChangeIsAnotherRasterHostOnlyWhenBothSidesRecordThePlatform() throws Exception {
+    // review of 1422: the same JDK version string from another vendor makes T3 non-comparable; T2 stays ratcheted
+    Map<String, Object> raster = raster("21.0.6+7-LTS", "27.2.1", "1.19", "families");
+    Map<String, Object> before = runOracle(raster, macHost("21.0.6+7-LTS", "metrics"));
+    Map<String, Object> vendor = macHost("21.0.6+7-LTS", "metrics");
+    vendor.put("javaVendor", "Another vendor");
+    Map<String, Object> after = runOracle(raster, vendor);
+    assertTrue(Scorecard.sameHost(before, after), "the vendor is no T2 determinant");
+    Path baseline = tmp.resolve("vendor/scorecard.json");
+    card(before, true, true, true).write(baseline, Tolerances.defaults());
+    assertEquals(List.of("a: dropped T2"), card(after, true, false, false).regressions(baseline, false));
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"),
+        card(runOracle(raster, macHost("21.0.6+7-LTS", "metrics")), true, false, false).regressions(baseline, false));
+    assertTrue(Scorecard.hostDifferences(before, after)
+        .contains("raster host (T3 only) differs: javaVendor: baseline Eclipse Adoptium, run Another vendor"));
+    // a legacy baseline records no vendor: it stays comparable on its raster host
+    Path legacy = tmp.resolve("vendor-legacy/scorecard.json");
+    card(legacyBaselineOracle(), true, true, true).write(legacy, Tolerances.defaults());
+    assertEquals(List.of("a: dropped T2", "a: dropped T3"), card(after, true, false, false).regressions(legacy, false));
   }
 
   @Test
@@ -326,10 +428,10 @@ class HostIdentityTest {
     scored(oracle("macosx-aarch64-000000000001"), 0.9).write(baseline, Tolerances.defaults());
     Scorecard near = scored(oracle("linux-amd64-00000000000a"), 0.8999);
     scored(oracle("linux-amd64-00000000000a"), 0.9).write(near.hostBaseline(baseline), Tolerances.defaults());
-    // within max(0.895, stored - 0.005) of the per-host baseline: retained (decisions 1403, 1404)
+    // one stored decimal below the per-host baseline's score: retained (decisions 1403, 1422)
     assertEquals(List.of(), near.regressions(baseline, false));
     assertEquals(List.of("a: dropped T3"),
-        scored(oracle("linux-amd64-00000000000a"), 0.8949).regressions(baseline, false));
+        scored(oracle("linux-amd64-00000000000a"), 0.8998).regressions(baseline, false));
     // a per-host baseline stored under another T3 pass threshold is refused, as the committed one is
     Path properties = tmp.resolve("tolerances.properties");
     Files.writeString(properties, "t3Pass=0.85\n");
@@ -341,7 +443,7 @@ class HostIdentityTest {
     // the same rules on the committed baseline's own host
     assertEquals(List.of(), scored(oracle("macosx-aarch64-000000000001"), 0.8999).regressions(baseline, false));
     assertEquals(List.of("a: dropped T3"),
-        scored(oracle("macosx-aarch64-000000000001"), 0.8949).regressions(baseline, false));
+        scored(oracle("macosx-aarch64-000000000001"), 0.8998).regressions(baseline, false));
   }
 
   @Test

@@ -7,11 +7,13 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -460,25 +462,46 @@ class FinalReviewImageRatchet(unittest.TestCase):
 class T3RatchetTolerance(unittest.TestCase):
     def test_near_miss_retains_baseline_pass_for_all_ratchets_but_is_still_a_raw_failure(self):
         base = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.9)
-        new = dict(base, t3=False, t3Score=0.895)
+        new = dict(base, t3=False, t3Score=0.8999)  # one stored decimal below (decision 1422)
         old_cases, new_cases = {"x": base}, {"x": new}
         self.assertEqual([], m.case_ratchet(old_cases, new_cases))
         self.assertEqual([], m.family_ratchet(old_cases, new_cases))
         self.assertEqual([], m.check_t3_coverage(new_cases, {"x": ["diagram.svg"]}, 0.90))
         self.assertEqual(0, m.totals(new_cases)["t3"])
         self.assertEqual(0, m.family_groups(new_cases, {}, "t3")["GRAPH"][0])
-        self.assertEqual([{"key": "x", "oldScore": 0.9, "newScore": 0.895}],
+        self.assertEqual([{"key": "x", "oldScore": 0.9, "newScore": 0.8999}],
                          list(m.retained_near_misses(old_cases, new_cases, 0.90)))
 
         legacy = dict(base)
         del legacy["name"]
         self.assertEqual([], m.family_ratchet({"x": legacy}, new_cases))
 
-        for changed in (dict(new, t3Score=0.8949), dict(new, t3Status="raster-error"), dict(new, t0=False)):
+        for changed in (dict(new, t3Score=0.8998), dict(new, t3Score=0.8949), dict(new, t3Status="raster-error"),
+                        dict(new, t0=False)):
             with self.subTest(changed=changed):
                 self.assertIn("x dropped T3", m.case_ratchet(old_cases, {"x": changed}))
                 self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(old_cases, {"x": changed})))
                 self.assertTrue(any(p.startswith("T3 family") for p in m.family_ratchet(old_cases, {"x": changed})))
+
+    def test_the_band_is_one_stored_decimal_and_agrees_with_the_java_scorecard(self):
+        # decision 1422; the same fixture drives ScorecardAndCliTest.theNearMissBandIsOneStoredDecimalAndAgreesWithTheMerge
+        fixture = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "test", "resources",
+                               "t3-near-miss-band.json")
+        with open(fixture, encoding="utf-8") as fh:
+            rows = json.load(fh)["cases"]
+        for row in rows:
+            with self.subTest(row=row):
+                threshold, score = row["threshold"], row["score"]
+                old = dict(case(), images=1)
+                if row["stored"] is not None:
+                    old.update(t3Status="scored", t3Score=row["stored"])
+                new = dict(case(t3=score >= threshold), images=1, t3Status="scored", t3Score=score)
+                self.assertEqual([] if row["retained"] else ["x dropped T3"],
+                                 m.case_ratchet({"x": old}, {"x": new}, threshold))
+        self.assertEqual(Decimal("0.0001"), m.t3_band(0.9))
+        self.assertEqual(Decimal("0.00001"), m.t3_band(0.90005))
+        self.assertEqual(Decimal("0.0001"), m.t3_band(1.0E-4))
+        self.assertEqual(Decimal("0.00001"), m.t3_band(1E-5))
 
     def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
         single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)
@@ -522,7 +545,7 @@ class T3RatchetTolerance(unittest.TestCase):
                          list(m.retained_near_misses({"x": base}, {"x": new}, 0.9)))
 
     def approval_fixture(self, old_cases):
-        host = dict.fromkeys(m.T3_HOST_FIELDS, "same-host")
+        host = dict(dict.fromkeys(m.T3_HOST_FIELDS, "same-host"), secondsPerImage=10)
         baseline = {"oracle": {"t3Host": host}, "cases": old_cases, "totals": {},
                     "tolerances": {"t3Pass": 0.9}}
         directory = tempfile.TemporaryDirectory()
@@ -533,8 +556,9 @@ class T3RatchetTolerance(unittest.TestCase):
 
         def run(cases, *args, rejection=None, run_host=host):
             inventory = {key: [im["name"] for im in m.image_records(record)] for key, record in cases.items()}
+            union = {"t3Host": run_host, "host": platform_block("macosx-aarch64-000000000001")}
             with mock.patch.object(m, "BASELINE", path), \
-                    mock.patch.object(m, "load_union", return_value=(cases, {"t3Host": run_host}, [])), \
+                    mock.patch.object(m, "load_union", return_value=(cases, union, [])), \
                     mock.patch.object(m, "oracle_ok_files", return_value=inventory), \
                     mock.patch.object(m, "entry_lines", return_value=[]), \
                     mock.patch.object(sys, "argv", ["merge_scorecards.py", "--approve", *args]), \
@@ -589,17 +613,21 @@ class T3RatchetTolerance(unittest.TestCase):
             return {"x/single": dict(single, t3=score >= 0.9, t3Score=score),
                     "x/multi": dict(multi, perImage=[bad, dict(good, t3=score >= 0.9, t3Score=score)])}
 
-        run(at_score(0.8991), rejection="ratchet fails")
+        run(at_score(0.8999), rejection="ratchet fails")
         for score in (0.9893, 0.9886, 0.95, 0.9047, 0.9001):
             stored, _ = run(at_score(score))
             self.assertTrue(stored["cases"]["x/single"]["t3"])
             self.assertTrue(stored["cases"]["x/multi"]["perImage"][1]["t3"])
-        near = at_score(0.8951)
+        # one stored decimal (decision 1422): from 0.9001 no score below 0.90 is retained, from 0.9000 only 0.8999
+        run(at_score(0.8999), rejection="ratchet fails")
+        stored, _ = run(at_score(0.9))
+        self.assertTrue(stored["cases"]["x/single"]["t3"])
+        near = at_score(0.8999)
         _, out = run(near, rejection="require --retire-near-miss")
-        self.assertIn("RETAINED-NEAR-MISS x/single: T3 0.9001 -> 0.8951", out)
-        self.assertIn("RETAINED-NEAR-MISS x/multi#0.svg: T3 0.9001 -> 0.8951", out)
+        self.assertIn("RETAINED-NEAR-MISS x/single: T3 0.9 -> 0.8999", out)
+        self.assertIn("RETAINED-NEAR-MISS x/multi#0.svg: T3 0.9 -> 0.8999", out)
         run(near, "--force", "--retire-near-miss", "x/single", rejection="x/multi#0.svg")
-        run(at_score(0.895), rejection="ratchet fails")
+        run(at_score(0.8998), rejection="ratchet fails")
         stored, _ = run(near, "--retire-near-miss", "x/single", "--retire-near-miss", "x/multi#0.svg")
         self.assertFalse(stored["cases"]["x/single"]["t3"])
         self.assertFalse(stored["cases"]["x/multi"]["perImage"][1]["t3"])
@@ -608,7 +636,7 @@ class T3RatchetTolerance(unittest.TestCase):
         before = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.9)
         run = self.approval_fixture({"x": before})
         new = {"x": dict(before, t3=False, t3Score=0.8995)}
-        host = dict.fromkeys(m.T3_HOST_FIELDS, "different-host")
+        host = dict(dict.fromkeys(m.T3_HOST_FIELDS, "different-host"), secondsPerImage=10)
         run(new, run_host=host, rejection="--allow-t3-host-change")
         stored, out = run(new, "--allow-t3-host-change", run_host=host)
         self.assertNotIn("RETAINED-NEAR-MISS", out)
@@ -620,8 +648,8 @@ class T3RatchetTolerance(unittest.TestCase):
         base["perImage"][1]["t3"] = base["t3"] = False
         before_pass, before_fail = base["perImage"]
         new = dict(base, perImage=[
-            dict(before_fail, t3Status="scored", t3Score=0.899, family="GRAPH", diagramType="CLASS"),
-            dict(before_pass, t3=False, t3Status="scored", t3Score=0.899)])
+            dict(before_fail, t3Status="scored", t3Score=0.8999, family="GRAPH", diagramType="CLASS"),
+            dict(before_pass, t3=False, t3Status="scored", t3Score=0.8999)])
         problems = m.family_ratchet({"x": base}, {"x": new})
         self.assertTrue(any(p.startswith("T3 family GRAPH") for p in problems), problems)
         self.assertFalse(any(p.startswith("T3 image") for p in problems), problems)
@@ -639,8 +667,17 @@ RASTER = dict(os="macOS", osVersion="1", arch="aarch64", javaVersion="21", fontL
               secondsPerImage=10)
 
 
+def platform_block(hid, t3=None, version="1.2026.10", fonts="oracle-fonts"):
+    """A complete host block as the conformance suites write it (decisions 1397, 1421), on the raster host t3."""
+    t3 = t3 or RASTER
+    return {"id": hid, "os": t3["os"], "osVersion": t3["osVersion"], "arch": t3["arch"], "javaVendor": "Vendor",
+            "javaVersion": t3["javaVersion"], "fontFamiliesHash": t3["fontListHash"], "fontMetrics": "jdk",
+            "fontMetricsHash": "metrics", "oracleVersion": version, "oracleOs": "Darwin",
+            "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": fonts}
+
+
 def run_block(hid, t3=None, version="1.2026.10", fonts="oracle-fonts"):
-    return {"t3Host": dict(t3 or RASTER), "host": {"id": hid, "fontMetrics": "jdk"} if hid else None,
+    return {"t3Host": dict(t3 or RASTER), "host": platform_block(hid, t3, version, fonts) if hid else None,
             "version": version, "fontListHash": fonts}
 
 
@@ -742,6 +779,147 @@ class LegacyBaselineHost(HostRun):
             written = json.load(fh)
         self.assertEqual("macosx-aarch64-000000000001", written["oracle"]["host"]["id"])
         self.assertEqual("1.2026.10", written["oracle"]["version"])
+
+    def test_approval_records_the_full_platform_and_the_next_check_matches_by_id(self):
+        # decision 1421: OS name and version, architecture, Java vendor and version, oracle version and fonts, host id
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        run = run_block("macosx-aarch64-000000000001")
+        code, out = self.main({"x": case()}, run)
+        self.assertEqual(0, code, out)
+        self.assertIn("BASELINE-WITHOUT-PLATFORM", out)
+        code, out = self.main({"x": case()}, run, "--approve")
+        self.assertIsNone(code, out)
+        with open(self.baseline, encoding="utf-8") as fh:
+            written = json.load(fh)["oracle"]
+        self.assertEqual(platform_block("macosx-aarch64-000000000001"), written["host"])
+        for field in m.PLATFORM_FIELDS:
+            self.assertTrue(written["host"][field], field)
+        self.assertEqual(("1.2026.10", "oracle-fonts", RASTER), (written["version"], written["fontListHash"],
+                                                                 written["t3Host"]))
+        code, out = self.main({"x": case()}, run)
+        self.assertEqual(0, code, out)
+        self.assertNotIn("BASELINE-WITHOUT-PLATFORM", out)
+        self.assertNotIn("HOST:", out)
+        # with the platform recorded, the id decides: the same raster host under another id is another host
+        code, out = self.main({"x": case()}, run_block("macosx-aarch64-000000000009"))
+        self.assertIn("HOST: this run is on macosx-aarch64-000000000009", out)
+
+    def test_approval_refuses_incomplete_or_user_specific_platform_information(self):
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        with open(self.baseline, encoding="utf-8") as fh:
+            before = fh.read()
+        home = os.path.expanduser("~")
+        variants = {
+            "osVersion": lambda h: h.pop("osVersion"),
+            "javaVendor": lambda h: h.update(javaVendor=""),
+            "not written by the conformance suites: userHome": lambda h: h.update(userHome="x"),
+            "oracleOsDetail holds a home directory path": lambda h: h.update(oracleOsDetail="Darwin " + home),
+            "javaVendor holds a home directory path": lambda h: h.update(javaVendor="/home/someone/jdk"),
+        }
+        for phrase, change in variants.items():
+            with self.subTest(phrase=phrase):
+                run = run_block("macosx-aarch64-000000000001")
+                change(run["host"])
+                code, _ = self.main({"x": case()}, run, "--approve")
+                self.assertIn("incomplete or unsafe platform information", code)
+                self.assertIn(phrase, code)
+                with open(self.baseline, encoding="utf-8") as fh:
+                    self.assertEqual(before, fh.read(), "nothing written")
+        legacy_run = run_block("macosx-aarch64-000000000001")
+        legacy_run["host"] = None
+        code, _ = self.main({"x": case()}, legacy_run, "--approve")
+        self.assertIn("records no platform information", code)
+        # review of 1422: malformed optional metadata, nested paths and a malformed raster host are refused too
+        malformed = {
+            "platform field not a string: oracleOsDetail": lambda o: o["host"].update(
+                oracleOsDetail={"path": "C:\\Users\\someone\\jdk"}),
+            "oracleOsDetail.path holds a home directory path": lambda o: o["host"].update(
+                oracleOsDetail={"path": "C:\\Users\\someone\\jdk"}),
+            "oracleJava[0] holds a home directory path": lambda o: o["host"].update(oracleJava=["/home/x/jdk"]),
+            "raster host field not written by the conformance suites: home": lambda o: o["t3Host"].update(
+                home="x"),
+            "raster host field missing or not a number: secondsPerImage": lambda o: o["t3Host"].update(
+                secondsPerImage="10"),
+        }
+        for phrase, change in malformed.items():
+            with self.subTest(phrase=phrase):
+                run = run_block("macosx-aarch64-000000000001")
+                change(run)
+                code, _ = self.main({"x": case()}, run, "--approve")
+                self.assertIn(phrase, code)
+                with open(self.baseline, encoding="utf-8") as fh:
+                    self.assertEqual(before, fh.read(), "nothing written")
+        raster_path = run_block("macosx-aarch64-000000000001")
+        raster_path["t3Host"]["osVersion"] = "~/x"
+        self.assertEqual(["t3Host.osVersion holds a home directory path; not recorded"],
+                         m.platform_problems(raster_path, "/Users/someone"))
+        self.assertEqual([], m.platform_problems(dict(run_block("macosx-aarch64-000000000001"),
+                                                      host=dict(platform_block("macosx-aarch64-000000000001"),
+                                                                oracleJava=None)), "/Users/someone"),
+                         "a null optional field is allowed")
+
+    def test_user_and_machine_names_are_warnings_and_match_whole_words(self):
+        oracle = {"host": platform_block("macosx-aarch64-000000000001"), "t3Host": dict(RASTER)}
+        self.assertEqual([], m.platform_problems(oracle, "/Users/someone"))
+        self.assertEqual([], m.platform_warnings(oracle, ["someone", "box-7", "Darwin2"]))
+        oracle["t3Host"]["osVersion"] = "1 (box-7.local)"
+        oracle["host"]["javaVendor"] = "Someone's build"
+        self.assertEqual(["javaVendor", "t3Host.osVersion"],
+                         [w.split()[2] for w in m.platform_warnings(oracle, ["box-7", "someone"])])
+        self.assertEqual([], m.platform_problems(oracle, "/Users/someone"), "names alone never refuse")
+        self.assertNotIn("localhost", m.user_markers())
+        with mock.patch.object(m.socket, "gethostname", return_value="box-7.example.net"), \
+                mock.patch.object(m.platform, "node", return_value="box-7.example.net"):
+            self.assertIn("box-7", m.user_markers(), "the first label of the host name warns too")
+            self.assertIn("box-7.example.net", m.user_markers())
+        # a machine named like its OS warns at approval and still writes the baseline
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": case()})
+        with mock.patch.object(m, "user_markers", return_value=["macOS"]):
+            code, out = self.main({"x": case()}, run_block("macosx-aarch64-000000000001"), "--approve")
+        self.assertIsNone(code, out)
+        self.assertIn("WARNING platform: os holds a word equal to the user or machine name", out)
+        self.assertIn("baseline written", out)
+
+    def test_a_java_vendor_change_is_another_raster_host_only_with_platform_on_both_sides(self):
+        # review of 1422: same version string, another vendor -> T3 NON-COMPARABLE; a legacy baseline is unaffected
+        record = dict(case(), name="d.svg", images=1, t3Status="scored", t3Score=0.95)
+        dropped = {"x": dict(case(t3=False), name="d.svg", images=1, t3Status="scored", t3Score=0.5)}
+        other = run_block("macosx-aarch64-000000000001")
+        other["host"]["javaVendor"] = "Another vendor"
+        self.write_baseline(dict(run_block("macosx-aarch64-000000000001"), host=platform_block(
+            "macosx-aarch64-000000000001")), {"x": record})
+        code, out = self.main(dropped, other)
+        self.assertEqual(0, code, out)
+        self.assertIn("NON-COMPARABLE x dropped T3", out)
+        self.assertIn("  Java vendor:   baseline Vendor, run Another vendor", out)
+        code, out = self.main(dropped, run_block("macosx-aarch64-000000000001"))
+        self.assertIn("FAIL x dropped T3", out, "the same vendor is comparable")
+        self.write_baseline({"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}, {"x": record})
+        code, out = self.main(dropped, other)
+        self.assertIn("FAIL x dropped T3", out, "a legacy baseline records no vendor and stays comparable")
+        self.assertEqual(["raster host (T3 only) differs: javaVendor: baseline Vendor, run Another vendor"],
+                         m.host_differences(run_block("macosx-aarch64-000000000001"), other))
+
+    def test_platform_field_lists_agree_with_the_java_host_identity(self):
+        # review of 1422: PLATFORM_FIELDS / HOST_FIELDS / T2_DETERMINANTS here, the same lists in HostIdentity.java,
+        # and T3_HOST_FIELDS in Scorecard.java
+        java = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "main", "java", "org", "hl7", "fhir",
+                            "uml", "conformance", "compare")
+
+        def java_list(file, name):
+            with open(os.path.join(java, file), encoding="utf-8") as fh:
+                text = fh.read()
+            found = re.search(r"\b%s\s*=\s*List\.of\(([^)]*)\)" % name, text)
+            self.assertIsNotNone(found, name)
+            return tuple(re.findall(r'"([^"]*)"', found.group(1)))
+
+        ids = java_list("HostIdentity.java", "ID_FIELDS")
+        recorded = java_list("HostIdentity.java", "RECORDED_FIELDS")
+        self.assertEqual(m.T2_DETERMINANTS, ids)
+        self.assertEqual(set(m.PLATFORM_FIELDS), set(java_list("HostIdentity.java", "PLATFORM_FIELDS")))
+        self.assertEqual(set(m.HOST_FIELDS), {"id", *ids, *recorded})
+        self.assertEqual(m.T3_HOST_FIELDS, java_list("Scorecard.java", "T3_HOST_FIELDS"))
+        self.assertEqual(m.LEGACY_T2_HOST_FIELDS, java_list("Scorecard.java", "LEGACY_T2_HOST_FIELDS"))
 
     def test_another_oracle_is_another_host(self):
         base = {"t3Host": RASTER, "version": "1.2026.10", "fontListHash": "oracle-fonts"}
@@ -861,6 +1039,18 @@ class OtherHost(HostRun):
         code, out = self.main({"x": case(t1=False, t2=False, t3=False), "y": case()}, self.run_, "--approve-host")
         self.assertIn("T0/T1 differ", code)
 
+    def test_approve_host_records_the_full_platform_and_refuses_an_incomplete_one(self):
+        cases = {"x": case(t2=False, t3=False), "y": case(t2=True, t3=True)}
+        incomplete = dict(self.run_, host=dict(self.run_["host"]))
+        del incomplete["host"]["javaVersion"]
+        code, _ = self.main(cases, incomplete, "--approve-host")
+        self.assertIn("platform field missing or empty: javaVersion", code)
+        self.assertFalse(os.path.exists(self.hosts))
+        code, out = self.main(cases, self.run_, "--approve-host")
+        self.assertIsNone(code, out)
+        with open(os.path.join(self.hosts, LINUX + ".json"), encoding="utf-8") as fh:
+            self.assertEqual(self.run_["host"], json.load(fh)["oracle"]["host"])
+
     def test_approve_host_is_refused_on_the_baselines_own_host(self):
         run = run_block("macosx-aarch64-000000000001")
         code, out = self.main({"x": case(), "y": case(t2=False, t3=False)}, run, "--approve-host")
@@ -881,7 +1071,7 @@ class OtherHost(HostRun):
         host_file = os.path.join(self.hosts, LINUX + ".json")
         with open(self.baseline, encoding="utf-8") as fh:
             committed = fh.read()
-        # within max(0.895, stored - 0.005): retained, a raw failure, reported
+        # within one stored decimal of the stored score (decision 1422): retained, a raw failure, reported
         code, out = self.main({"x": self.scored(0.8999), "y": y}, self.run_)
         self.assertEqual(0, code, out)
         self.assertIn("RETAINED-NEAR-MISS x: T3 0.9 -> 0.8999 (per-host baseline)", out)

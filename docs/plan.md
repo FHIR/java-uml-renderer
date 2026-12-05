@@ -146,7 +146,7 @@ testdata/
     │   ├── <image>.svg                               tools/oracle/run; a folder named after
     │   └── oracle.json                               the source file
     └── baseline/scorecard.json           committed. Last accepted result of our renderer, per
-                                          file and tier, and the oracle version it was scored against
+                                          file and tier, and the oracle and platform it was scored on
 
 tools/corpus/
 ├── fetch.py                          pull the files the manifest lists (exists)
@@ -230,10 +230,12 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
   each of its ink, canvas and colour similarities reaches 0.90.
   The T3 ratchet protects measured pass flags per file, image and family row on comparable hosts.
   A raw pass at 0.90 or higher always retains the pass. Below 0.90, a measured score retains a pass
-  only if it reaches the greater of 0.895 and the stored baseline score minus 0.005. It still counts
-  as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
-  The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md)
-  and [decision 1404](decisions/1404-t3-ratchet-parity-and-drift-band.md).
+  only if it reaches the stored baseline score (or 0.90 without one) minus one unit in the last stored
+  decimal place: 0.8999 for a pass stored at 0.9000, and no below-threshold score for one stored higher.
+  It still counts as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
+  The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md),
+  [decision 1404](decisions/1404-t3-ratchet-parity-and-drift-band.md) and
+  [decision 1422](decisions/1422-t3-near-miss-band.md) (the band, from repeated corpus runs).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -326,7 +328,7 @@ Every layout needs the width and height of text. The reference tool measures wit
 - `TextMeasurer` is an interface. The default implementation uses `java.awt.Font` in headless mode. This is JDK-only and gives the same numbers as the oracle when the same fonts are installed.
 - Fonts differ between machines, so positions differ between machines, for the oracle as much as for us. A conformance run therefore always compares oracle output and our output produced on the same machine, and `oracle.json` records the font fingerprint so a mismatch is detected rather than misread as a regression.
 - A second implementation with built-in metrics tables for a small set of fonts would make output identical on every platform. It is an option for M7 (decision D7), not needed for parity.
-- Each corpus scorecard records the host it was made on (OS and architecture, JDK, the installed font families, the font metrics mode, `jdk` or `builtin` for the opt-in corpus report, with a fingerprint of the metrics that mode reports for the logical fonts, and the oracle's version, OS and fonts) under a host id computed from what decides text measurement and layout: everything but the OS and JDK versions and the JDK vendor ([decision 1410](decisions/1410-host-ratchet-and-gate-evidence-fixes.md)). T2 and T3 are ratcheted only against a baseline recorded on the same host, T3 also only on the same raster host (OS, JDK and Batik versions included) (the committed baseline, or `testdata/corpus/baseline/hosts/<host id>.json` elsewhere), with the same T3 near-miss rules everywhere; T0 and T1 must be identical on every host. Each run also records the SHA-256 of every SVG it wrote, so two hosts' outputs can be compared byte for byte: differences are expected in `jdk` mode and must be none in `builtin` mode, which is the cross-host gate of WP-7.4 ([decision 1397](decisions/1397-cross-platform-readiness.md)).
+- Each corpus scorecard records the host it was made on (OS and architecture, JDK, the installed font families, the font metrics mode, `jdk` or `builtin` for the opt-in corpus report, with a fingerprint of the metrics that mode reports for the logical fonts, and the oracle's version, OS and fonts) under a host id computed from what decides text measurement and layout: everything but the OS and JDK versions and the JDK vendor ([decision 1410](decisions/1410-host-ratchet-and-gate-evidence-fixes.md)). T2 and T3 are ratcheted only against a baseline recorded on the same host, T3 also only on the same raster host (OS, JDK and Batik versions included) (the committed baseline, or `testdata/corpus/baseline/hosts/<host id>.json` elsewhere), with the same T3 near-miss rules everywhere; T0 and T1 must be identical on every host. Each run also records the SHA-256 of every SVG it wrote, so two hosts' outputs can be compared byte for byte: differences are expected in `jdk` mode and must be none in `builtin` mode, which is the cross-host gate of WP-7.4 ([decision 1397](decisions/1397-cross-platform-readiness.md)). A same-host `merge_scorecards.py --approve` writes the run's full platform information into the committed baseline (OS name and version, architecture, Java vendor and version, the oracle's version and fonts, and the host id), and `--approve-host` into a per-host baseline; both refuse a run whose platform information is incomplete or holds a home directory path. A baseline without it, approved before decision 1397, still loads and is matched by its raster host and oracle, with a `BASELINE-WITHOUT-PLATFORM` note ([decision 1421](decisions/1421-platform-information-in-the-baseline.md)).
 
 ### 6.5 Graph layout
 
@@ -415,7 +417,7 @@ The rasterizer removes trailing zero-width spaces from plain text runs with a fi
 length before Batik lays them out.
 The scorecard stores scores rounded down to four decimal places. The merge check prints
 `RETAINED-NEAR-MISS` with the old and new scores when a raw failure still retains a baseline pass
-at or above the floor in §5 (the greater of 0.895 and the stored score minus 0.005).
+at or above the floor in §5 (the stored score, or 0.90, minus one stored decimal; decision 1422).
 Both ratchet implementations require the same pass threshold in the run and the baseline.
 They identify legacy ordinal image matches as positional in regression reports.
 On a comparable host, pass loss during approval requires an explicit

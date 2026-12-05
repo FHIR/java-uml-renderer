@@ -75,6 +75,9 @@ applies on top, so T3 stays comparable only on the same OS version, JDK version 
   T2 report-only; since 1410 the OS name, architecture and JDK font families of the raster host, the oracle facts and
   a JDK-measured run decide the T2 host, and the full raster host only T3). That holds on the documented macOS host, so every tier, including the T3 rules of 1403 and 1404, is
   ratcheted exactly as on dev. The next same-host `--approve` writes `oracle.host`, and from then on the ids decide.
+  (**Amended by [1421](1421-platform-information-in-the-baseline.md):** approval now requires a complete platform
+  block and refuses one with a home directory path; a check against a baseline without one prints
+  `BASELINE-WITHOUT-PLATFORM`.)
   This change did not approve the baseline: no baseline field had to change.
 - **The T3 pass threshold is checked on every host.** A suite or a `hosts/<id>.json` stored under another
   `tolerances.t3Pass` than the committed baseline's is a failure (`T3 pass threshold differs from baseline`), in Java
