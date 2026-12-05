@@ -54,10 +54,16 @@ public final class TreeSuite {
   /** Renders every block of one source file and writes {@code *.svg} and {@code result.json} into oursDir. */
   static int renderSource(Path source, String name, Path includeRoot, Path oursDir, UmlRenderer renderer)
       throws IOException {
+    return renderSource(source, name, includeRoot, oursDir, renderer, false);
+  }
+
+  /** As above, with the request's built-in font metrics option (the corpus report mode, {@link FontMetricsMode}). */
+  static int renderSource(Path source, String name, Path includeRoot, Path oursDir, UmlRenderer renderer,
+      boolean builtInFontMetrics) throws IOException {
     Files.createDirectories(oursDir);
     String text = SourceText.decode(Files.readAllBytes(source));
-    RenderResult r = renderer.render(
-        RenderRequest.of(text).sourceName(name).includeResolver(SequenceSuite.resolver(includeRoot)));
+    RenderResult r = renderer.render(RenderRequest.of(text).sourceName(name)
+        .includeResolver(SequenceSuite.resolver(includeRoot)).builtInFontMetrics(builtInFontMetrics));
     List<String> notes = new ArrayList<>();
     for (Issue i : r.issues()) {
       if (i.isError()) {
@@ -146,7 +152,8 @@ public final class TreeSuite {
         Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
-        renderSource(source, rel.toString().replace('\\', '/'), src, ours.resolve(rel), renderer);
+        renderSource(source, rel.toString().replace('\\', '/'), src, ours.resolve(rel), renderer,
+            FontMetricsMode.builtIn());
       } catch (IOException | RuntimeException e) {
         Files.createDirectories(ours.resolve(rel));
       }

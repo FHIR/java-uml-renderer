@@ -110,7 +110,11 @@ class ObjectSuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    SuiteRunner.Run run = ObjectSuite.compareCorpus(corpus, OUT);
+    Path out = FontMetricsMode.corpusOut(OUT);
+    SuiteRunner.Run run = ObjectSuite.compareCorpus(corpus, out);
+    if (FontMetricsMode.reportOnly("OBJECT", run)) {
+      return;
+    }
     System.out.println("OBJECT corpus: " + run.scorecard().totals());
     assertTrue(total(run, "t0") >= CORPUS_T0, "T0 " + run.scorecard().totals());
     assertTrue(total(run, "t1") >= CORPUS_T1, "T1 " + run.scorecard().totals());

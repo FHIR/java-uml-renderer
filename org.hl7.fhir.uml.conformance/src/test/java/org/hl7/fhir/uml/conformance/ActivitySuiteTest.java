@@ -92,7 +92,11 @@ class ActivitySuiteTest {
     Path corpus = Path.of(env);
     assumeTrue(Files.isDirectory(corpus.resolve("official")) && Files.isDirectory(corpus.resolve("src")),
         "corpus not fetched");
-    SuiteRunner.Run run = ActivitySuite.compareCorpus(corpus, OUT);
+    Path out = FontMetricsMode.corpusOut(OUT);
+    SuiteRunner.Run run = ActivitySuite.compareCorpus(corpus, out);
+    if (FontMetricsMode.reportOnly("ACTIVITY", run)) {
+      return;
+    }
     System.out.println("ACTIVITY corpus: " + run.scorecard().totals());
     Path baselineFile = repoRoot().resolve("testdata/corpus/baseline/scorecard.json");
     assumeTrue(Files.isRegularFile(baselineFile), "no baseline committed");

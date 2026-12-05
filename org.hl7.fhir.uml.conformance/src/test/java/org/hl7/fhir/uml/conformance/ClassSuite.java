@@ -57,7 +57,13 @@ public final class ClassSuite {
    */
   static void renderSource(Path source, String name, Path includeRoot, Path oursDir, UmlRenderer renderer)
       throws IOException {
-    int n = TreeSuite.renderSource(source, name, includeRoot, oursDir, renderer);
+    renderSource(source, name, includeRoot, oursDir, renderer, false);
+  }
+
+  /** As above, with the request's built-in font metrics option (the corpus report mode, {@link FontMetricsMode}). */
+  static void renderSource(Path source, String name, Path includeRoot, Path oursDir, UmlRenderer renderer,
+      boolean builtInFontMetrics) throws IOException {
+    int n = TreeSuite.renderSource(source, name, includeRoot, oursDir, renderer, builtInFontMetrics);
     Path rj = oursDir.resolve("result.json");
     String json = Files.readString(rj, StandardCharsets.UTF_8);
     if (n == 0 && json.contains("\"status\": \"ok\"")) {
@@ -146,7 +152,7 @@ public final class ClassSuite {
         Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
-        renderSource(source, key, src, ours.resolve(key), renderer);
+        renderSource(source, key, src, ours.resolve(key), renderer, FontMetricsMode.builtIn());
       } catch (IOException | RuntimeException e) {
         Files.createDirectories(ours.resolve(key));
       }

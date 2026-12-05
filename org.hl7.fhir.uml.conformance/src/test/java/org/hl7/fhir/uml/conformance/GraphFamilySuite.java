@@ -134,7 +134,7 @@ public final class GraphFamilySuite {
         Files.createSymbolicLink(od.resolve(f.getFileName().toString()), f.toAbsolutePath());
       }
       try {
-        ClassSuite.renderSource(source, key, src, ours.resolve(key), renderer);
+        ClassSuite.renderSource(source, key, src, ours.resolve(key), renderer, FontMetricsMode.builtIn());
       } catch (IOException | RuntimeException e) {
         Files.createDirectories(ours.resolve(key));
       }
