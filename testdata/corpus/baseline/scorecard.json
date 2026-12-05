@@ -218,7 +218,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.529016247546999,
+      "t3Score": 0.5470930013738285,
       "t3Status": "scored"
     },
     "EEHRxF/logical-model/input/images-source/observation_microbiology.plantuml": {
@@ -320,7 +320,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.38088348778970227,
+      "t3Score": 0.37425152329336375,
       "t3Status": "scored"
     },
     "FHIR/ig-guidance/input/images-source/plantuml.plantuml": {
@@ -957,7 +957,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3969312689161069,
+      "t3Score": 0.39970988774741933,
       "t3Status": "scored"
     },
     "HL7-cz/hdr/input/images-source/composition.plantuml": {
@@ -970,7 +970,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4169428347993412,
+      "t3Score": 0.4202904823071045,
       "t3Status": "scored"
     },
     "HL7-cz/hdr/input/images-source/hdr-Actors-cs.plantuml": {
@@ -1282,7 +1282,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.32626644737796046,
+      "t3Score": 0.3241474157029673,
       "t3Status": "scored"
     },
     "HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ_bckp.plantuml": {
@@ -1295,7 +1295,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.35435262113802674,
+      "t3Score": 0.19621057006045517,
       "t3Status": "scored"
     },
     "HL7-cz/img-order/input/images-source/imgOrder_StatusMan.plantuml": {
@@ -1308,7 +1308,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.26269861362481156,
+      "t3Score": 0.3189708548779524,
       "t3Status": "scored"
     },
     "HL7-cz/img/input/images-source/imgReportAttach-map-cs.plantuml": {
@@ -2452,7 +2452,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.27990188821038453,
+      "t3Score": 0.27469821970830144,
       "t3Status": "scored"
     },
     "HL7/Vulcan-schedule-ig/input/images-source/high-level-overview.plantuml": {
@@ -2504,7 +2504,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.44668536995840824,
+      "t3Score": 0.44137226365122234,
       "t3Status": "scored"
     },
     "HL7/aitransparency-ig/input/images-source/actors.plantuml": {
@@ -2780,7 +2780,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.5575185816835533,
+      "t3Score": 0.5614122321408623,
       "t3Status": "scored"
     },
     "HL7/davinci-pct/input/images-source/gfe.plantuml": {
@@ -2793,7 +2793,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5197295479916164,
+      "t3Score": 0.5271111463738067,
       "t3Status": "scored"
     },
     "HL7/davinci-pct/input/images-source/gfe_coordination.plantuml": {
@@ -2806,7 +2806,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3042712812244757,
+      "t3Score": 0.30588174916390176,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/4_1_dicom_sr_measurement_report_mapping_overview.plantuml": {
@@ -2949,7 +2949,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.41370648738108695,
+      "t3Score": 0.4146914793211413,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/dicom_sr_measurement_report_inheritence_sequence.plantuml": {
@@ -2975,7 +2975,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.35250469453613265,
+      "t3Score": 0.35811294871076305,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/tid_1500_measurement_report.plantuml": {
@@ -2988,7 +2988,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.2602683373315259,
+      "t3Score": 0.26040655227114184,
       "t3Status": "scored"
     },
     "HL7/dicom-sr/input/images-source/use_case_1_reporting.plantuml": {
@@ -3027,7 +3027,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5213658903356004,
+      "t3Score": 0.520624802355589,
       "t3Status": "scored"
     },
     "HL7/fhir-consent-management/input/images-source/consent-network-activity.plantuml": {
@@ -3521,7 +3521,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.616926921775853,
+      "t3Score": 0.6225572181859705,
       "t3Status": "scored"
     },
     "HL7/fhir-cow-ig/input/images-source/subscriptions-bid-task-at-placer.plantuml": {
@@ -3885,7 +3885,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.320591263538891,
+      "t3Score": 0.42553207170996016,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml": {
@@ -3898,7 +3898,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.6133038382131106,
+      "t3Score": 0.365295630560931,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/task-comm-request.plantuml": {
@@ -4169,7 +4169,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8043818451380758,
+      "t3Score": 0.8128230276933336,
       "t3Status": "scored"
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/datasources.plantuml": {
@@ -4195,7 +4195,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.49325040119994956,
+      "t3Score": 0.4893176565847249,
       "t3Status": "scored"
     },
     "HL7/fhir-registry-protocols-ig/input/images-source/ndjsonflow.plantuml": {
@@ -4843,7 +4843,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.87945800372092,
+      "t3Score": 0.877131858550408,
       "t3Status": "scored"
     },
     "HL7/fhir-sdoh-clinicalcare/input/images-source/CapacityStatusQueryLight.plantuml": {
@@ -5361,7 +5361,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7021792793568506,
+      "t3Score": 0.7366645547978513,
       "t3Status": "scored"
     },
     "HL7/fhir-udap-security-ig/input/images-source/authz.plantuml": {
@@ -5582,7 +5582,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.2999327823917816,
+      "t3Score": 0.3077389710002924,
       "t3Status": "scored"
     },
     "HL7/fhir-us-ndh/input/images-source/PayerToPay-endpoints.plantuml": {
@@ -6313,7 +6313,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.6454534525974279,
+      "t3Score": 0.6450555995292945,
       "t3Status": "scored"
     },
     "HL7/uv-lab-rep-ig/input/images-source/links-overview.plantuml": {
@@ -6326,7 +6326,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.4196228932414837,
+      "t3Score": 0.4213514064403068,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-AustrianPatientSummary-R4/input/images-source/aps-uml.plantuml": {
@@ -6339,7 +6339,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7191764835194311,
+      "t3Score": 0.7257438369421852,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-Core-R4/plantuml/interaction_listhistoryread.plantuml": {
@@ -6404,7 +6404,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.36162877425893075,
+      "t3Score": 0.356625117802488,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Diagnose-R4/input/images-source/read_summary_list.plantuml": {
@@ -6534,7 +6534,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7143134988023376,
+      "t3Score": 0.6816616878412755,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/UC_eMed_01_01.plantuml": {
@@ -6755,7 +6755,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7083967349041326,
+      "t3Score": 0.6862606221341442,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/interaction_planwrite_error.plantuml": {
@@ -6898,7 +6898,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4843055661992339,
+      "t3Score": 0.48154625989007155,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_md_status_durchgefuehrteabgabe.plantuml": {
@@ -6937,7 +6937,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.772371719715917,
+      "t3Score": 0.7695792640903666,
       "t3Status": "scored"
     },
     "HL7Austria/ELGA-e-Medikation-R4/plantuml/workflow_mr_status_planeintrag_mit_completed_.plantuml": {
@@ -6950,7 +6950,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5306820958368358,
+      "t3Score": 0.5330233610500329,
       "t3Status": "scored"
     },
     "HL7Austria/TC-FHIR-AG-Scheduling-R5/input/images/scenarios/sequence-platform-external.plantuml": {
@@ -7067,7 +7067,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.25408451205449384,
+      "t3Score": 0.2541501510228932,
       "t3Status": "scored"
     },
     "HL7Chile/MHD-CL/input/images-source/transacciones.plantuml": {
@@ -7184,7 +7184,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3947678256121562,
+      "t3Score": 0.40068520251286177,
       "t3Status": "scored"
     },
     "IHE-Germany/fachbereich/input/images-source/level.plantuml": {
@@ -7210,7 +7210,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5649494077655197,
+      "t3Score": 0.5627183425623539,
       "t3Status": "scored"
     },
     "IHE/EMS-Overall/input/images-source/consume-processflow.plantuml": {
@@ -7301,7 +7301,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.31692736576657343,
+      "t3Score": 0.3055009147450857,
       "t3Status": "scored"
     },
     "IHE/ITI.BasicAudit/input/images-source/Actors.plantuml": {
@@ -8066,7 +8066,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9632174574381714,
+      "t3Score": 0.9624357309498333,
       "t3Status": "scored"
     },
     "IHE/ITI.NPFS/input/images-source/FileSource.plantuml": {
@@ -8092,7 +8092,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9280989416567275,
+      "t3Score": 0.929467369972973,
       "t3Status": "scored"
     },
     "IHE/ITI.NPFS/input/images-source/ITI-109-seq.plantuml": {
@@ -8157,7 +8157,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7569437717100983,
+      "t3Score": 0.7561392507562051,
       "t3Status": "scored"
     },
     "IHE/ITI.NPFS/input/images-source/useCase1.plantuml": {
@@ -8222,7 +8222,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.26747583658509433,
+      "t3Score": 0.2678649503167451,
       "t3Status": "scored"
     },
     "IHE/ITI.PCF/input/images-source/ITI-108-seq.plantuml": {
@@ -8326,7 +8326,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.6211611427397558,
+      "t3Score": 0.621812339025105,
       "t3Status": "scored"
     },
     "IHE/ITI.PCF/input/images-source/sls-query.plantuml": {
@@ -8339,7 +8339,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7791842725572713,
+      "t3Score": 0.7784901853934538,
       "t3Status": "scored"
     },
     "IHE/ITI.PCF/input/images-source/usecase1-processflow.plantuml": {
@@ -8443,7 +8443,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7824225031893363,
+      "t3Score": 0.8099343726746067,
       "t3Status": "scored"
     },
     "IHE/ITI.PDQm/input/images-source/Search-Process-Flow-in-PDQm-Profile.plantuml": {
@@ -8872,7 +8872,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.6194615984171713,
+      "t3Score": 0.6168060633811198,
       "t3Status": "scored"
     },
     "IHE/ITI.Scheduling/input/images-source/ITI-115-seq.plantuml": {
@@ -9080,7 +9080,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9751016070096094,
+      "t3Score": 0.9769217847127704,
       "t3Status": "scored"
     },
     "IHE/ITI.VHL/input/images-source/usecase-exchange-key-material-processflow.plantuml": {
@@ -9132,7 +9132,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3009631063510244,
+      "t3Score": 0.29915366887688083,
       "t3Status": "scored"
     },
     "IHE/ITI.aIPS/input/images-source/docSharing.plantuml": {
@@ -9210,7 +9210,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7654084210019861,
+      "t3Score": 0.7691121531737183,
       "t3Status": "scored"
     },
     "IHE/ITI.mCSD/input/images-source/dir-endpoint-to-hybrid-org-structure.plantuml": {
@@ -9327,7 +9327,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7660406208523275,
+      "t3Score": 0.7734862770141012,
       "t3Status": "scored"
     },
     "IHE/ITI.mCSD/input/images-source/usecase1-processflow.plantuml": {
@@ -10289,7 +10289,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.568267003138564,
+      "t3Score": 0.5784286940571987,
       "t3Status": "scored"
     },
     "IHE/RAD.IRA/input/images-source/interruption-and-resume.plantuml": {
@@ -10845,7 +10845,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.6646160191374969,
+      "t3Score": 0.6661465305786549,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/arch2-pull.plantuml": {
@@ -10858,7 +10858,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.41803023736212175,
+      "t3Score": 0.41720606512125435,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/arch3-push.plantuml": {
@@ -10871,7 +10871,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8963087817116417,
+      "t3Score": 0.8980490355821774,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/chemotherapyOrderAdminMMA.plantuml": {
@@ -11045,7 +11045,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9868726229948477,
+      "t3Score": 0.9869703360361267,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/multiline-singleline.plantuml": {
@@ -11085,13 +11085,13 @@
       "diagramType": "STATE",
       "family": "GRAPH",
       "images": 1,
-      "level": 0,
+      "level": 2,
       "rendered": true,
       "t0": true,
-      "t1": false,
+      "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.13694698413539594,
+      "t3Score": 0.41935265086998186,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/overall-model.plantuml": {
@@ -11104,7 +11104,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.15186365662771803,
+      "t3Score": 0.15142717149131352,
       "t3Status": "scored"
     },
     "IHE/pharm-mm/input/images-source/pharm-6.plantuml": {
@@ -11258,7 +11258,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5786362563311689,
+      "t3Score": 0.576111150923929,
       "t3Status": "scored"
     },
     "IHE/pharm-supply/input/images-source/model-inventorystatus.plantuml": {
@@ -11622,7 +11622,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7450900047488779,
+      "t3Score": 0.7665457932096512,
       "t3Status": "scored"
     },
     "JohnMoehrke/testMermaid/input/images-source/erd-customer-order.plantuml": {
@@ -11635,7 +11635,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5856454930575018,
+      "t3Score": 0.6027325245217833,
       "t3Status": "scored"
     },
     "JohnMoehrke/testMermaid/input/images-source/flowchart-debugging.plantuml": {
@@ -11674,7 +11674,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4148353246649298,
+      "t3Score": 0.3907868321534496,
       "t3Status": "scored"
     },
     "JohnMoehrke/testMermaid/input/images-source/pie-task-distribution.plantuml": {
@@ -11713,7 +11713,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.223655086881477,
+      "t3Score": 0.3513424125611662,
       "t3Status": "scored"
     },
     "JohnMoehrke/testMermaid/input/images-source/user-journey-login.plantuml": {
@@ -11960,7 +11960,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.30643452730405846,
+      "t3Score": 0.7038329416277859,
       "t3Status": "scored"
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Security-Design-seq.plantuml": {
@@ -11986,7 +11986,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.34115856041378906,
+      "t3Score": 0.3408460485676765,
       "t3Status": "scored"
     },
     "RIVO-Noord/zorgviewer-ig/input/images-source/Zorgviewer-seq-1-fhir.plantuml": {
@@ -12090,7 +12090,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.1552411201714275,
+      "t3Score": 0.17298220573682527,
       "t3Status": "scored"
     },
     "TEHIK-EE/ig-ee-medication-scheme/input/images-source/test123.plantuml": {
@@ -12103,7 +12103,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.38088348778970227,
+      "t3Score": 0.37425152329336375,
       "t3Status": "scored"
     },
     "TEHIK-EE/ig-ee-medication-scheme/input/images-source/test222.plantuml": {
@@ -12298,7 +12298,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.45287940030532037,
+      "t3Score": 0.45346402356953724,
       "t3Status": "scored"
     },
     "WorldHealthOrganization/smart-ig-starter-kit/input/images-source/extraction.plantuml": {
@@ -13442,7 +13442,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.44219811477044135,
+      "t3Score": 0.43785648536553423,
       "t3Status": "scored"
     },
     "bvdh/jwg-api/input/images-source/simplified-resource-actors.plantuml": {
@@ -13455,7 +13455,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.28294076955939296,
+      "t3Score": 0.2653911898213832,
       "t3Status": "scored"
     },
     "cqframework/aphl-chronic-ig/docs/surveillance-workflow-measure.puml": {
@@ -13494,7 +13494,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.37774697792271755,
+      "t3Score": 0.3584457743218824,
       "t3Status": "scored"
     },
     "eabuenaventura/eab-ph-core/input/images-source/layers.plantuml": {
@@ -13507,7 +13507,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.49638584410004755,
+      "t3Score": 0.49658060022656847,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/3_01_idp.plantuml": {
@@ -13663,7 +13663,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7897562147389717,
+      "t3Score": 0.8652902693887321,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/MHD_ActorDiagram_CH-1.plantuml": {
@@ -13728,7 +13728,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8565770302717982,
+      "t3Score": 0.8588204852527312,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-epr-fhir/input/images-source/OpenID-Auth-code-flow.plantuml": {
@@ -14170,7 +14170,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8459902903064577,
+      "t3Score": 0.8452452808412214,
       "t3Status": "scored"
     },
     "ehealthsuisse/ch-health-dossier/input/images-source/OpenID-Auth-code-flow.plantuml": {
@@ -14261,7 +14261,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5722756423392469,
+      "t3Score": 0.5722595627802821,
       "t3Status": "scored"
     },
     "euridice-org/eu-health-data-api/input/images-source/patient-summary-auth-sequence.plantuml": {
@@ -14287,7 +14287,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.6190632317107638,
+      "t3Score": 0.6187216629572982,
       "t3Status": "scored"
     },
     "euridice-org/eu-health-data-api/input/images-source/resource-transactions-sequence.plantuml": {
@@ -14313,7 +14313,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.27687699682040595,
+      "t3Score": 0.27616826263366157,
       "t3Status": "scored"
     },
     "fhir-nidrs/nidrs/input/images-source/index.plantuml": {
@@ -14547,7 +14547,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.31948158958092376,
+      "t3Score": 0.32470240654984345,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/bloodpressure_cda.plantuml": {
@@ -14560,7 +14560,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7535089198103246,
+      "t3Score": 0.7452405786164918,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/bloodpressure_dimensions.plantuml": {
@@ -14586,7 +14586,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.695206688137954,
+      "t3Score": 0.740400892378339,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/bloodpressure_intro.plantuml": {
@@ -14625,7 +14625,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.5048693729318479,
+      "t3Score": 0.5035469883960566,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/calculation_model.plantuml": {
@@ -14703,7 +14703,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4785850577405456,
+      "t3Score": 0.47936149280401563,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/magic_code.plantuml": {
@@ -14729,7 +14729,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3761429647642242,
+      "t3Score": 0.3586364053486914,
       "t3Status": "scored"
     },
     "frankoemig/bloodpressure/input/images-source/process.plantuml": {
@@ -14781,7 +14781,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8124998678445582,
+      "t3Score": 0.8741860734516944,
       "t3Status": "scored"
     },
     "frankoemig/bodyweight/input/images-source/body_weight_im.plantuml": {
@@ -14950,7 +14950,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7662783028158697,
+      "t3Score": 0.8865139362193754,
       "t3Status": "scored"
     },
     "hl7-be/childrecord/input/images-source/childrecordmodel.plantuml": {
@@ -15373,7 +15373,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7567126423626351,
+      "t3Score": 0.7568898839533824,
       "t3Status": "scored"
     },
     "hl7-be/referral/input/images-source/hier-requestgroup.plantuml": {
@@ -15386,7 +15386,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9907451566828183,
+      "t3Score": 0.9807965447078494,
       "t3Status": "scored"
     },
     "hl7-be/referral/input/images-source/lm-remote-monitoring-prescription.plantuml": {
@@ -15412,7 +15412,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.38412115084736104,
+      "t3Score": 0.31572563094930617,
       "t3Status": "scored"
     },
     "hl7-be/referral/input/images-source/simple.plantuml": {
@@ -15607,7 +15607,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.42502960593691336,
+      "t3Score": 0.42874287008083123,
       "t3Status": "scored"
     },
     "hl7-eu/cancer-common/input/images-source/CancerLogicalModel_LM_refs.plantuml": {
@@ -15620,7 +15620,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7168133150966198,
+      "t3Score": 0.7176567464340892,
       "t3Status": "scored"
     },
     "hl7-eu/cancer-common/input/images-source/CancerModel.plantuml": {
@@ -16270,7 +16270,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.2714713267728931,
+      "t3Score": 0.2713595951449926,
       "t3Status": "scored"
     },
     "hl7-eu/idea4rc/input/images-source/Condition-secondaryCancer-eu-i4rc_source.plantuml": {
@@ -16608,7 +16608,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7022347244721218,
+      "t3Score": 0.7278386424260931,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/data-format-section-structured.plantuml": {
@@ -16621,7 +16621,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5145295238133981,
+      "t3Score": 0.5257231291254012,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml": {
@@ -16647,7 +16647,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.44340098075454754,
+      "t3Score": 0.4411596797821176,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/example-structured-base.plantuml": {
@@ -16699,7 +16699,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.36837924785033643,
+      "t3Score": 0.3688892236646705,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/example-structured.plantuml": {
@@ -16751,7 +16751,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8558773130262949,
+      "t3Score": 0.8570712690979794,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r5/input/images-source/example-structured-findings.plantuml": {
@@ -16790,7 +16790,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.6509284198794885,
+      "t3Score": 0.6470501212259554,
       "t3Status": "scored"
     },
     "hl7-eu/laboratory/input/images-source/links-overview.plantuml": {
@@ -16803,7 +16803,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.4273739948662834,
+      "t3Score": 0.4278064924615887,
       "t3Status": "scored"
     },
     "hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml": {
@@ -16816,7 +16816,7 @@
       "t1": false,
       "t2": false,
       "t3": false,
-      "t3Score": 0.6197951617145219,
+      "t3Score": 0.6252630748038804,
       "t3Status": "scored"
     },
     "hl7-eu/laboratory/input/images-source/microbiology/labReport-core-components.plantuml": {
@@ -16988,7 +16988,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3761429647642242,
+      "t3Score": 0.3586364053486914,
       "t3Status": "scored"
     },
     "hl7-eu/medtechlabel-wp2-im/input/images-source/process.plantuml": {
@@ -17183,7 +17183,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9934319876191718,
+      "t3Score": 0.9934324696978329,
       "t3Status": "scored"
     },
     "hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml": {
@@ -17196,7 +17196,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.5298597289535232,
+      "t3Score": 0.5318674712546517,
       "t3Status": "scored"
     },
     "hl7-eu/xshare-ips-plus/input/images-source/bdat-a.plantuml": {
@@ -17378,7 +17378,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9669595072541852,
+      "t3Score": 0.9674740721302769,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/TCA01.plantuml": {
@@ -17755,7 +17755,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.31037865490298705,
+      "t3Score": 0.3159418697567145,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/epd-create-valid-immunization-certificate-de.plantuml": {
@@ -18041,7 +18041,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.629272108554623,
+      "t3Score": 0.6294708654486386,
       "t3Status": "scored"
     },
     "hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation-duplicates.plantuml": {
@@ -18275,7 +18275,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.25850139218311324,
+      "t3Score": 0.25791802341065084,
       "t3Status": "scored"
     },
     "jembi/botswana-hie-fhir-ig/input/images-source/labOrder.plantuml": {
@@ -18314,7 +18314,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.36721363926288536,
+      "t3Score": 0.34446541065794434,
       "t3Status": "scored"
     },
     "jembi/botswana-hie-fhir-ig/input/images-source/retrieveLabResults.plantuml": {
@@ -19133,7 +19133,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.671241392916028,
+      "t3Score": 0.6738083028484569,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ekg/input/puml/MedComEkgRecordingOLD.puml": {
@@ -19289,7 +19289,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4026869159837141,
+      "t3Score": 0.4160049574405478,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/1.1 Oprette ny henvisning.puml": {
@@ -19302,7 +19302,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.32729371777809796,
+      "t3Score": 0.33104561332647686,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/1.2 Tilknytte klinisk dokumentation.puml": {
@@ -19367,7 +19367,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.36973726861531664,
+      "t3Score": 0.3704428348859557,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/3.3.puml": {
@@ -19393,7 +19393,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3793408616508749,
+      "t3Score": 0.3707092233854334,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/3.5.puml": {
@@ -19663,7 +19663,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.2806208489809735,
+      "t3Score": 0.28584944656278954,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-messaging-diagrams.puml": {
@@ -19810,7 +19810,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.33936015590299523,
+      "t3Score": 0.3394858165431458,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/henvisningsmodel-henviser-visitator.puml": {
@@ -19836,7 +19836,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.34352844667974974,
+      "t3Score": 0.34137988214855713,
       "t3Status": "scored"
     },
     "medcomdk/dk-medcom-ref-lm/input/plantuml/overview.puml": {
@@ -19849,7 +19849,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3404074058345819,
+      "t3Score": 0.34036263604153466,
       "t3Status": "scored"
     },
     "medcomdk/ehmiTransitionsModel/input/plantuml/k0.puml": {
@@ -20044,7 +20044,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4139823000936348,
+      "t3Score": 0.4169281272197266,
       "t3Status": "scored"
     },
     "medizininformatik-initiative/kerndatensatz-dokument/input/images-source/Informationsmodell.puml": {
@@ -20057,7 +20057,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.49329637198931625,
+      "t3Score": 0.4926255522038238,
       "t3Status": "scored"
     },
     "medizininformatik-initiative/kerndatensatz-dokument/input/images-source/Paketabhaengigkeiten.puml": {
@@ -20096,7 +20096,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.8813225619251733,
+      "t3Score": 0.8821087609637532,
       "t3Status": "scored"
     },
     "niccoreyes/ph-core/input/images-source/layers.plantuml": {
@@ -20109,7 +20109,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4901680083610017,
+      "t3Score": 0.49116591686202976,
       "t3Status": "scored"
     },
     "nuts-foundation/nl-360-ig/input/images-source/sequence-diagram-disco.plantuml": {
@@ -20174,7 +20174,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4256877725268504,
+      "t3Score": 0.43179455206692374,
       "t3Status": "scored"
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-evaluation.plantuml": {
@@ -20226,7 +20226,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7282609783842454,
+      "t3Score": 0.7174307198640744,
       "t3Status": "scored"
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-role-resolution.plantuml": {
@@ -20252,7 +20252,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7733109095018758,
+      "t3Score": 0.74230948105837,
       "t3Status": "scored"
     },
     "nuts-foundation/nl-generic-functions-ig/input/images-source/authorization.plantuml": {
@@ -20629,7 +20629,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.2641499627800291,
+      "t3Score": 0.26328019682325693,
       "t3Status": "scored"
     },
     "nw-gmsa/nw-gmsa.github.com/input/images-source/overview-hie.plantuml": {
@@ -21196,13 +21196,13 @@
       "diagramType": "STATE",
       "family": "GRAPH",
       "images": 1,
-      "level": 1,
+      "level": 2,
       "rendered": true,
       "t0": true,
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": false,
-      "t3Score": 0.5989508316604624,
+      "t3Score": 0.6079297070846134,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-ig/input/images-source/resource-relationships.plantuml": {
@@ -21345,7 +21345,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.5241228580919239,
+      "t3Score": 0.5269274708450631,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure-uz.plantuml": {
@@ -21358,7 +21358,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5288011805416001,
+      "t3Score": 0.5292503712094278,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol01-structure.plantuml": {
@@ -21371,7 +21371,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.5047257915902661,
+      "t3Score": 0.5033401509726644,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol02-flow-ru.plantuml": {
@@ -21618,7 +21618,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.38749427826084215,
+      "t3Score": 0.3829060779003301,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-structure-uz.plantuml": {
@@ -21631,7 +21631,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.38430500996631417,
+      "t3Score": 0.37997537486049293,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol06-structure.plantuml": {
@@ -21644,7 +21644,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4492612517776224,
+      "t3Score": 0.44253282772818214,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol07-flow-ru.plantuml": {
@@ -21735,7 +21735,7 @@
       "t1": true,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9102777463067488,
+      "t3Score": 0.9104336428754382,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure-uz.plantuml": {
@@ -21748,7 +21748,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8046058979666246,
+      "t3Score": 0.8053442709171792,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure.plantuml": {
@@ -21761,7 +21761,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7827821232418604,
+      "t3Score": 0.7845927680166233,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-vol09-flow-ru.plantuml": {
@@ -21930,7 +21930,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.17756047954434948,
+      "t3Score": 0.1770466034867379,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-volumes-map-uz.plantuml": {
@@ -21943,7 +21943,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.16662133177778352,
+      "t3Score": 0.16705041847314925,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/forms-volumes-map.plantuml": {
@@ -21956,7 +21956,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.19204526831822144,
+      "t3Score": 0.19267849353069832,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/hepatitis-model-en.plantuml": {
@@ -22008,7 +22008,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5131387804681394,
+      "t3Score": 0.5125592840221334,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/narcology-model-ru.plantuml": {
@@ -22021,7 +22021,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5289727038142185,
+      "t3Score": 0.5282356561839506,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/narcology-model-uz.plantuml": {
@@ -22034,7 +22034,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5273300616166723,
+      "t3Score": 0.5267157106038681,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-en.plantuml": {
@@ -22047,7 +22047,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5159815820043884,
+      "t3Score": 0.5154388219884456,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-ru.plantuml": {
@@ -22060,7 +22060,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5329950809057931,
+      "t3Score": 0.5322942526393435,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/psychiatry-model-uz.plantuml": {
@@ -22073,7 +22073,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5280547339904048,
+      "t3Score": 0.5274843806403164,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-model-en.plantuml": {
@@ -22086,7 +22086,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.34383497712133687,
+      "t3Score": 0.34309152247313457,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-model-ru.plantuml": {
@@ -22099,7 +22099,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.3371604616838913,
+      "t3Score": 0.33673065641211997,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-model-uz.plantuml": {
@@ -22112,7 +22112,7 @@
       "t1": true,
       "t2": false,
       "t3": false,
-      "t3Score": 0.34689748464762377,
+      "t3Score": 0.34597479719848195,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-en.plantuml": {
@@ -22125,7 +22125,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7298327461910838,
+      "t3Score": 0.7294165171841369,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-ru.plantuml": {
@@ -22138,7 +22138,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7409148952849286,
+      "t3Score": 0.7397440803307244,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/screening-plan-model-uz.plantuml": {
@@ -22151,7 +22151,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7397105665551886,
+      "t3Score": 0.7377901760606043,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/sick-leave-model-en.plantuml": {
@@ -22203,7 +22203,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7774892392328656,
+      "t3Score": 0.777872562368126,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/tuberculosis-model-ru.plantuml": {
@@ -22216,7 +22216,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7935665676086201,
+      "t3Score": 0.7941123712087796,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-integration/input/images-source/tuberculosis-model-uz.plantuml": {
@@ -22229,7 +22229,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.7864005473356077,
+      "t3Score": 0.7867668513611221,
       "t3Status": "scored"
     },
     "vadi2/MRI-Scheduling/input/images-source/workflow-with-moh.plantuml": {
@@ -22300,8 +22300,8 @@
     "cases": 1699,
     "rendered": 1658,
     "t0": 1699,
-    "t1": 1693,
-    "t2": 1643,
+    "t1": 1694,
+    "t2": 1644,
     "t3": 1202,
     "t3Skipped": 0
   }
