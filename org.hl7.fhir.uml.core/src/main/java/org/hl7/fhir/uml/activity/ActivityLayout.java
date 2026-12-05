@@ -194,11 +194,16 @@ final class ActivityLayout {
 
   /** Lays the diagram out with the axis of the top flow at its natural place; offsetY shifts everything down. */
   Result layout(ActivityDiagram d, double offsetY) {
+    tick();
     // the placement model of spec 20 (decision 1377) draws every diagram it covers as a whole; the rest stays here
     Result placed = ActivityPlacement.place(this, d, offsetY);
-    if (placed != null) {
-      return placed;
-    }
+    Result r = placed != null ? placed : structured(d, offsetY);
+    // a layout that ends after its budget is the budget error, not an image (decision 1390 F2)
+    tick();
+    return r;
+  }
+
+  private Result structured(ActivityDiagram d, double offsetY) {
     markBranches(d.body());
     List<Item> flow = flow(d.body());
     laneDiagram = hasLane(d.body());

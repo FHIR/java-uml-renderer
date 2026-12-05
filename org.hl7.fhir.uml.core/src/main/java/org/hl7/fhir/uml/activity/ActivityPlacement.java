@@ -230,11 +230,16 @@ final class ActivityPlacement {
   }
 
   private ActivityLayout.Result run(Seq root, double offsetY) {
+    // the deadline is polled through every step and checked once more before returning, so a layout that ends after
+    // its budget is the budget error, not an image (decision 1390 F2; the measurer may be slow on any text)
+    lay.tick();
     root.place(0, 0);
+    lay.tick();
     // step 2 and 3: the global compressions
     List<double[]> sx = new ArrayList<>();
     List<double[]> sy = new ArrayList<>();
     for (Prim p : prims) {
+      lay.tick();
       if (p.solidX()) {
         sx.add(new double[] {p.x, p.x + p.w});
       }
@@ -243,8 +248,11 @@ final class ActivityPlacement {
       }
     }
     xs = Axis.of(sx, X_LIMIT);
+    lay.tick();
     ys = Axis.of(sy, Y_LIMIT);
+    lay.tick();
     for (Prim p : prims) {
+      lay.tick();
       p.x = p.solidX() ? xs.map(p.x) : p.x;
       p.y = p.solidY() ? ys.map(p.y) : p.y;
     }
@@ -286,6 +294,7 @@ final class ActivityPlacement {
       }
     }
     for (Prim p : prims) {
+      lay.tick();
       draw(p);
     }
     for (Runnable r : edges) {
@@ -327,6 +336,7 @@ final class ActivityPlacement {
     }
     // a join drawn by an edge alone (a missing endif) reaches 1 below its line (23.4: missing-endif 192)
     bottom = Math.max(bottom, edgeBottom);
+    lay.tick();
     return new ActivityLayout.Result(drawn, right, bottom, minX);
   }
 
@@ -848,6 +858,7 @@ final class ActivityPlacement {
     void placeAt(double ax, double top) {
       int last = -1;
       for (int i = 0; i < kids.size(); i++) {
+        lay.tick();
         Blk k = kids.get(i);
         k.place(ax, top + tops[i]);
         if (k instanceof Mark) {

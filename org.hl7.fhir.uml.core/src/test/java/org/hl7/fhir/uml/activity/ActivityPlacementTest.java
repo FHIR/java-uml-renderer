@@ -53,7 +53,7 @@ class ActivityPlacementTest {
   private static final UmlRenderer R = UmlRenderer.builder().build();
 
   /** The construct that keeps a diagram on the structured layout, or null when the model places it. */
-  private static String gap(String body) {
+  static String gap(String body) {
     List<SourceLine> lines = new ArrayList<>();
     int n = 1;
     for (String l : body.split("\n", -1)) {

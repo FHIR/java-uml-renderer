@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.activity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -108,5 +109,66 @@ class ReviewFixes1390Test {
     String plain = svg("start\n:A;\n-[hidden]->\ndetach\n:B;\nstop");
     String labelled = svg("start\n:A;\n-[hidden]->\nlabel L\ndetach\n:B;\nstop");
     assertEquals(strokes(plain), strokes(labelled));
+  }
+
+  // F2: the placement model checks its deadline before it returns an image
+
+  /** A measurer that takes {@code ms} on every width of a text holding {@code slowOn}. */
+  private static org.hl7.fhir.uml.text.TextMeasurer slowOn(String slowOn, long ms) {
+    org.hl7.fhir.uml.text.TextMeasurer jdk = new org.hl7.fhir.uml.text.JdkTextMeasurer();
+    return new org.hl7.fhir.uml.text.TextMeasurer() {
+      @Override
+      public double width(String text, org.hl7.fhir.uml.text.FontSpec font) {
+        if (text.contains(slowOn)) {
+          try {
+            Thread.sleep(ms);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
+        }
+        return jdk.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(org.hl7.fhir.uml.text.FontSpec font) {
+        return jdk.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(org.hl7.fhir.uml.text.FontSpec font) {
+        return jdk.ascent(font);
+      }
+    };
+  }
+
+  private static ActivityRenderer.Result renderWith(String src, Limits lim, org.hl7.fhir.uml.text.TextMeasurer m) {
+    org.hl7.fhir.uml.source.BlockSplitter.Result split = org.hl7.fhir.uml.source.BlockSplitter.split("s.puml", src, lim);
+    org.hl7.fhir.uml.preproc.PreprocessResult pre = new org.hl7.fhir.uml.preproc.Preprocessor("s.puml",
+        org.hl7.fhir.uml.IncludeResolver.none(), lim).preprocess(split.blocks().get(0));
+    return ActivityRenderer.render(pre, lim, m);
+  }
+
+  @Test
+  void anEdgelessPlacedDiagramChecksItsDeadlineBeforeReturning() {
+    String body = ":A;\nnote right: slow note";
+    assertNull(ActivityPlacementTest.gap(body), "the model places this diagram");
+    Limits lim = Limits.defaults().withLayoutBudget(java.time.Duration.ofMillis(80));
+    ActivityRenderer.Result r = renderWith("@startuml\n" + body + "\n@enduml\n", lim, slowOn("slow note", 150));
+    assertTrue(r.timedOut(), "an image came back after the deadline: " + r.issues());
+    assertTrue(r.pages().isEmpty());
+    // the same diagram with a fast measurer draws
+    ActivityRenderer.Result ok = renderWith("@startuml\n" + body + "\n@enduml\n", lim, slowOn("slow note", 0));
+    assertFalse(ok.timedOut(), ok.issues().toString());
+    assertEquals(1, ok.pages().size());
+  }
+
+  @Test
+  void theStructuredLayoutChecksItsDeadlineBeforeReturning() {
+    // a while loop keeps the diagram on the structured layout
+    String body = "while (c?)\n:A;\nnote right: slow note\nendwhile";
+    assertTrue(ActivityPlacementTest.gap(body) != null, "the structured layout draws this diagram");
+    Limits lim = Limits.defaults().withLayoutBudget(java.time.Duration.ofMillis(80));
+    ActivityRenderer.Result r = renderWith("@startuml\n" + body + "\n@enduml\n", lim, slowOn("slow note", 150));
+    assertTrue(r.timedOut(), "an image came back after the deadline: " + r.issues());
   }
 }
