@@ -877,48 +877,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
       drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
           spec.headInset()));
-      if (pts.size() > 2 && opts.labelledRankGaps()) {
-        List<Coord> fitted = fitAcrossRanks(pts, spec, ink, a, b);
-        if (fitted != null) {
-          return fitted;
-        }
-      }
       List<Coord> path = Geometry.smooth(drawn);
       if (ink.hitsSampled(Geometry.sample(path, 8), a, b)) {
         path = Geometry.straight(drawn);
       }
       return path;
-    }
-
-    private List<Coord> fitAcrossRanks(List<Coord> pts, EdgeSpec spec, Obstacles ink, int a, int b) {
-      Box tail = box(a);
-      Box head = box(b);
-      List<Coord> vertices = new ArrayList<>(pts.size());
-      vertices.add(new Coord(tail.centerX(), tail.centerY()));
-      for (int k = 1; k < pts.size() - 1; k++) {
-        Coord p = pts.get(k);
-        Coord prev = vertices.get(vertices.size() - 1);
-        Coord next = pts.get(k + 1);
-        double cross = (p.x() - prev.x()) * (next.y() - p.y()) - (p.y() - prev.y()) * (next.x() - p.x());
-        double dot = (p.x() - prev.x()) * (next.x() - p.x()) + (p.y() - prev.y()) * (next.y() - p.y());
-        if (Math.abs(cross) > 1e-7 || dot < 0) {
-          vertices.add(p);
-        }
-      }
-      vertices.add(new Coord(head.centerX(), head.centerY()));
-      List<Coord> fitted = Geometry.fitSegments(vertices, path -> !ink.hitsSampled(Geometry.sample(path, 12), a, b));
-      if (!Geometry.trimStart(fitted, p -> inShape(p, tail, shape(a)))
-          || !Geometry.trimEnd(fitted, p -> inShape(p, head, shape(b)))
-          || ink.hitsSampled(Geometry.sample(fitted, 12), a, b)) {
-        return null;
-      }
-      Coord start = fitted.get(0);
-      Coord end = fitted.get(fitted.size() - 1);
-      if (spec.tailInset() > 0 && !Geometry.trimStart(fitted, p -> distance(p, start) <= spec.tailInset())
-          || spec.headInset() > 0 && !Geometry.trimEnd(fitted, p -> distance(p, end) <= spec.headInset())) {
-        return null;
-      }
-      return fitted;
     }
 
     /** True when element {@code e} lies (at any depth) inside cluster element {@code c}. */

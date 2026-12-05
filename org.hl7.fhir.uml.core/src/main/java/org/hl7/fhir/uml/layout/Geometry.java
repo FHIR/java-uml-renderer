@@ -213,14 +213,6 @@ final class Geometry {
 
   /** Fits cubic arms to the polyline tangents and halves them until each segment fits its corridor (S2). */
   static List<Coord> fit(List<Coord> vertices, Predicate<List<Coord>> fits) {
-    return fit(vertices, fits, false);
-  }
-
-  static List<Coord> fitSegments(List<Coord> vertices, Predicate<List<Coord>> fits) {
-    return fit(vertices, fits, true);
-  }
-
-  private static List<Coord> fit(List<Coord> vertices, Predicate<List<Coord>> fits, boolean retainVertices) {
     List<Coord> tangents = new ArrayList<>(vertices.size());
     Coord zero = new Coord(0, 0);
     tangents.add(zero);
@@ -232,13 +224,7 @@ final class Geometry {
     tangents.add(zero);
     List<Coord> path = new ArrayList<>();
     path.add(vertices.get(0));
-    if (retainVertices) {
-      for (int k = 1; k < vertices.size(); k++) {
-        fit(vertices, tangents, k - 1, k, fits, path);
-      }
-    } else {
-      fit(vertices, tangents, 0, vertices.size() - 1, fits, path);
-    }
+    fit(vertices, tangents, 0, vertices.size() - 1, fits, path);
     return path;
   }
 
