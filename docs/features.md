@@ -26,6 +26,8 @@ Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each f
 
 Sequence corpus after round 6: T1 760, T2 679 of 761 ([decision 0140](decisions/0140-sequence-round-6.md)). After round 11 ([decision 1357](decisions/1357-sequence-activity-implementation.md)): T2 743 of 761 (rule-based family 864 of 900; 864 of 901 when families are read per image, [decision 1368](decisions/1368-review-fixes-tooling.md)).
 
+Activity (new syntax) corpus after [decision 1377](decisions/1377-activity-placement-implementation.md) (2026-12-04, placement model of spec activity 20 and bullet actions): T2 31 of 42 (was 25), activity T3 32 of 42 (was 28); whole corpus T2 1626 of 1699 (was 1620), rule-based family 870 of 901; no other family moved.
+
 Exceptions and review lists ([decision 1366](decisions/1366-exceptions-and-review-samples.md), 2026-12-04): the graph files that still fail T2 are listed with their cause in `testdata/corpus/baseline/exceptions.md`. Corrected by [decision 1368](decisions/1368-review-fixes-tooling.md) (families per image, partial exceptions): graph T2 716 pass + 42 accepted of 758; whole corpus T2 1620 raw, 97.77 % without the accepted files; T1 1692 (99.59 %), with the `%date` file a partial exception (it also fails on `scale N width` font sizes) and so failing, plus six other failing `scale N width` files; rule-based T2 864 of 901, 37 failing, no exceptions. The gate review lists (M3 and M4 samples, every exception, the M1 and M2 failing files with causes) are in `testdata/corpus/baseline/review/`.
 
 Corpus appearance measurement is **Done** ([decision 1371](decisions/1371-t3-rasterisation.md)).
@@ -297,10 +299,10 @@ One element model and one layout for all three: boxes of different shapes, neste
 
 | ID | Feature | Evidence | Why it is needed | Pri | Status |
 |---|---|---|---|---|---|
-| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | In progress |
+| ACT-01 | Actions `:text;` single and multi-line, coloured `#color:text;` | all; colour 13 | Core. | P0 | In progress (bullet actions `* a` / `** b`, spec activity 21: 13 of 13 probes, [decision 1377](decisions/1377-activity-placement-implementation.md); actions placed by the section 20 model when the diagram holds only its constructs) |
 | ACT-02 | `start`, `stop`, `end` | 35 / 18, 34 / 18 | Core. | P0 | In progress |
-| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | In progress (decisions 0330, 0340; nested then-branch else lane and `elseif` lane distances per [decision 1344](decisions/1344-rule-based-t2-implementation.md), spec activity 16d; nested `if` in an `else` branch not fitted) |
-| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | In progress |
+| ACT-03 | `if (…) then (yes) … else (no) … endif`, `elseif` | 25 / 16; `elseif` 2 | Half of activity files. | P0 | In progress (decisions 0330, 0340, 1344; **placement model of spec activity 20 built, [decision 1377](decisions/1377-activity-placement-implementation.md):** two branches, straight-down and beside branches, `elseif` chains; every `ACT-03-placement-*` probe and the earlier lane probes pass T2; diagrams with notes, loops, forks, swimlanes, partitions, labelled arrows or multi-line conditions keep the structured layout) |
+| ACT-04 | `switch` / `case` | 4 / 2 | — | P2 | In progress (two or more cases placed by the spec 20 model, lanes packed with each element's own half width: ACT-04 a to d, f to h exact, [decision 1377](decisions/1377-activity-placement-implementation.md); one case and a switch inside a branch, spec 19.3, open) |
 | ACT-05 | `repeat` … `repeat while`, `backward` | 6 / 3 | — | P2 | In progress |
 | ACT-06 | `while` … `endwhile` | 2 / 1 | — | P2 | In progress |
 | ACT-07 | `fork` / `fork again` / `end fork`; `split` | 5 / 2, 2 / 2 | — | P2 | In progress |

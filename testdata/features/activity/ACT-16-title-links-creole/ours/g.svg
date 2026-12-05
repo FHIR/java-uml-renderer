@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:94px;height:202px;background:#FFF;" width="94px" height="202px" viewBox="0 0 94 202" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<ellipse cx="45.016" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="30.876" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="40.876" y="76.602" fill="#000" font-size="12">A</text>
-<ellipse cx="45.016" cy="120.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="45.016" cy="120.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="45.016" y1="35" x2="45.016" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="41.016,45,45.016,55,49.016,45,45.016,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="45.016" y1="89.133" x2="45.016" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="41.016,99.133,45.016,109.133,49.016,99.133,45.016,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<ellipse cx="44.516" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<rect x="30.376" y="55" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="40.376" y="76.602" fill="#000" font-size="12">A</text>
+<ellipse cx="44.516" cy="120.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="44.516" cy="120.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<line x1="44.516" y1="35" x2="44.516" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="40.516,45,44.516,55,48.516,45,44.516,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="44.516" y1="89.133" x2="44.516" y2="109.133" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="40.516,99.133,44.516,109.133,48.516,99.133,44.516,103.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <g class="legend" data-source-line="39">
 <rect x="22" y="157" width="48.753" height="26.488" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
 <text x="27" y="175.535" fill="#000" font-size="14" textLength="38.753">L text</text>

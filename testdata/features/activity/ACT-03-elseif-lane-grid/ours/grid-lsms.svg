@@ -1,47 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:387px;height:228px;background:#FFF;" width="387px" height="228px" viewBox="0 0 387 228" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:388px;height:228px;background:#FFF;" width="388px" height="228px" viewBox="0 0 388 228" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<ellipse cx="199.72" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="199.802" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <polygon points="37,55,244.604,55,256.604,67,244.604,79,37,79,25,67,37,55" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="37" y="71.157" fill="#000" font-size="11" textLength="207.604">A really quite long condition text here?</text>
 <text x="144.802" y="89.635" fill="#000" font-size="11">a</text>
-<rect x="67.901" y="111.955" width="145.801" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="77.901" y="133.557" fill="#000" font-size="12" textLength="125.801">A medium action text</text>
 <polygon points="288.604,55,312.604,55,324.604,67,312.604,79,288.604,79,276.604,67,288.604,55" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="294.478" y="71.157" fill="#000" font-size="11" textLength="12.251">C?</text>
 <text x="304.604" y="89.635" fill="#000" font-size="11">b</text>
+<text x="324.604" y="64.68" fill="#000" font-size="11">c</text>
+<rect x="67.901" y="111.955" width="145.801" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="77.901" y="133.557" fill="#000" font-size="12" textLength="125.801">A medium action text</text>
 <rect x="286.464" y="111.955" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="296.464" y="133.557" fill="#000" font-size="12">A</text>
-<text x="324.604" y="64.68" fill="#000" font-size="11">c</text>
-<rect x="340.238" y="108.478" width="26.504" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="350.238" y="130.08" fill="#000" font-size="12">E</text>
-<ellipse cx="199.72" cy="197.088" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
-<ellipse cx="199.72" cy="197.088" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<line x1="199.72" y1="35" x2="199.72" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="195.72,45,199.72,55,203.72,45,199.72,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="199.72" y1="35" x2="199.72" y2="40" style="stroke:#181818;stroke-width:1;"/>
-<line x1="199.72" y1="40" x2="140.802" y2="40" style="stroke:#181818;stroke-width:1;"/>
-<line x1="140.802" y1="40" x2="140.802" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="136.802,45,140.802,55,144.802,45,140.802,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="140.802" y1="79" x2="140.802" y2="111.955" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="136.802,101.955,140.802,111.955,144.802,101.955,140.802,105.955" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="300.604" y1="79" x2="300.604" y2="111.955" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="296.604,101.955,300.604,111.955,304.604,101.955,300.604,105.955" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<rect x="340.238" y="108.477" width="26.504" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="350.238" y="130.079" fill="#000" font-size="12">E</text>
+<ellipse cx="199.802" cy="197.088" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
+<ellipse cx="199.802" cy="197.088" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <line x1="256.604" y1="67" x2="276.604" y2="67" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="266.604,63,276.604,67,266.604,71,270.604,67" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="324.604" y1="67" x2="353.49" y2="67" style="stroke:#181818;stroke-width:1;"/>
-<line x1="353.49" y1="67" x2="353.49" y2="108.478" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="349.49,98.478,353.49,108.478,357.49,98.478,353.49,102.478" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="140.802" y1="79" x2="140.802" y2="111.955" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="136.802,101.955,140.802,111.955,144.802,101.955,140.802,105.955" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="140.802" y1="146.088" x2="140.802" y2="166.088" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="136.802,156.088,140.802,166.088,144.802,156.088,140.802,160.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="300.604" y1="79" x2="300.604" y2="111.955" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="296.604,101.955,300.604,111.955,304.604,101.955,300.604,105.955" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="300.604" y1="146.088" x2="300.604" y2="166.088" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="296.604,156.088,300.604,166.088,304.604,156.088,300.604,160.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="353.49" y1="142.611" x2="353.49" y2="166.088" style="stroke:#181818;stroke-width:1;"/>
+<line x1="324.604" y1="67" x2="353.49" y2="67" style="stroke:#181818;stroke-width:1;"/>
+<line x1="353.49" y1="67" x2="353.49" y2="108.477" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="349.49,98.477,353.49,108.477,357.49,98.477,353.49,102.477" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="353.49" y1="142.61" x2="353.49" y2="166.088" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="349.49,156.088,353.49,166.088,357.49,156.088,353.49,160.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="140.802" y1="166.088" x2="353.49" y2="166.088" style="stroke:#181818;stroke-width:1;"/>
-<line x1="199.72" y1="166.088" x2="199.72" y2="186.088" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="195.72,176.088,199.72,186.088,203.72,176.088,199.72,180.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="199.72" y1="166.088" x2="199.72" y2="186.088" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="195.72,176.088,199.72,186.088,203.72,176.088,199.72,180.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="199.802" y1="35" x2="199.802" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="195.802,45,199.802,55,203.802,45,199.802,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="199.802" y1="166.088" x2="199.802" y2="186.088" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="195.802,176.088,199.802,186.088,203.802,176.088,199.802,180.088" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

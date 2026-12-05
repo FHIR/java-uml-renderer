@@ -141,7 +141,8 @@ class ActivityLoopGeometryTest {
 
   @Test
   void anElementAfterDetachIsTenBelow() {
-    size(svg("start\n:A;\ndetach\n:B;\nstop"), 64, 195);
+    // ACT-11/e: 65 x 195 (the placement model, decision 1377, gives the oracle's width; the old layout was 1 short)
+    size(svg("start\n:A;\ndetach\n:B;\nstop"), 65, 195);
   }
 
   @Test

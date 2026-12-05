@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:133px;height:239px;background:#FFF;" width="133px" height="239px" viewBox="0 0 133 239" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="ACTIVITY" style="width:133px;height:229px;background:#FFF;" width="133px" height="229px" viewBox="0 0 133 229" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <ellipse cx="64.14" cy="25" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
@@ -14,10 +14,8 @@
 <text x="94.688" y="110.602" fill="#000" font-size="12">B</text>
 <ellipse cx="98.14" cy="154.133" rx="11" ry="11" fill="none" style="stroke:#222;stroke-width:1;"/>
 <ellipse cx="98.14" cy="154.133" rx="6" ry="6" fill="#222" style="stroke:#222;stroke-width:1;"/>
-<rect x="50.513" y="185.133" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
-<text x="60.513" y="206.734" fill="#000" font-size="12">Z</text>
-<line x1="64.14" y1="35" x2="64.14" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="60.14,45,64.14,55,68.14,45,64.14,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<rect x="50.513" y="175.133" width="27.254" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
+<text x="60.513" y="196.734" fill="#000" font-size="12">Z</text>
 <line x1="30.14" y1="123.133" x2="30.14" y2="143.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="26.14,133.133,30.14,143.133,34.14,133.133,30.14,137.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="98.14" y1="123.133" x2="98.14" y2="143.133" style="stroke:#181818;stroke-width:1;"/>
@@ -28,5 +26,7 @@
 <line x1="88.14" y1="67" x2="98.14" y2="67" style="stroke:#181818;stroke-width:1;"/>
 <line x1="98.14" y1="67" x2="98.14" y2="89" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="94.14,79,98.14,89,102.14,79,98.14,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="64.14" y1="35" x2="64.14" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="60.14,45,64.14,55,68.14,45,64.14,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>

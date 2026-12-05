@@ -194,6 +194,11 @@ final class ActivityLayout {
 
   /** Lays the diagram out with the axis of the top flow at its natural place; offsetY shifts everything down. */
   Result layout(ActivityDiagram d, double offsetY) {
+    // the placement model of spec 20 (decision 1377) draws every diagram it covers as a whole; the rest stays here
+    Result placed = ActivityPlacement.place(this, d, offsetY);
+    if (placed != null) {
+      return placed;
+    }
     markBranches(d.body());
     List<Item> flow = flow(d.body());
     laneDiagram = hasLane(d.body());
@@ -573,7 +578,7 @@ final class ActivityLayout {
     return 16;
   }
 
-  private void tick() {
+  void tick() {
     if (System.nanoTime() > deadline) {
       throw new Timeout();
     }
@@ -1002,8 +1007,7 @@ final class ActivityLayout {
   private void emitItem(Item it, double ax, double y, Size s) {
     Node n = it.node;
     if (n instanceof Node.Start) {
-      shapes.add(shade(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1))));
-      shadeBound(ax - 10, y, ax + 10, y + 20);
+      emitStart(ax, y);
     } else if (n instanceof Node.Stop sp) {
       emitStop(sp, ax, y);
     } else if (n instanceof Node.Connector c) {
@@ -1032,12 +1036,18 @@ final class ActivityLayout {
     emitNotes(it, ax, y, s);
   }
 
+  /** The start disc: radius 10, its top at {@code y}. */
+  void emitStart(double ax, double y) {
+    shapes.add(shade(new Ellipse(ax, y + 10, 10, 10, startPaint, Stroke.of(ring, 1))));
+    shadeBound(ax - 10, y, ax + 10, y + 20);
+  }
+
   /** Radius of the end symbol: the {@code stop} ring is 11, the crossed {@code end} circle 10 (ACT-02/b, i). */
   private static double stopR(Node.Stop n) {
     return n.crossed() ? 10 : 11;
   }
 
-  private void emitStop(Node.Stop n, double ax, double y) {
+  void emitStop(Node.Stop n, double ax, double y) {
     if (n.crossed()) {
       // a circle (stroke 1.5) holding two diagonals (stroke 2.5) that end 1.25 inside it
       double d = 8.75 * Math.sqrt(0.5);
@@ -1060,9 +1070,45 @@ final class ActivityLayout {
     return TextBlockLayout.layout(CreoleParser.parse(raw == null ? "" : raw), m, LayoutOptions.of(font, align));
   }
 
-  private TextLayout label(String raw) {
+  TextLayout label(String raw) {
     return TextBlockLayout.layout(CreoleParser.parseLabel(raw == null ? "" : raw), m,
         LayoutOptions.of(condLook.font(), Align.LEFT));
+  }
+
+  /** Draws a laid-out branch label with its first baseline at {@code baseline}. */
+  void drawLabel(TextLayout tl, double x, double baseline) {
+    shapes.addAll(TextDrawing.draw(tl, x, baseline - m.ascent(condLook.font()), condLook.fill(), m));
+  }
+
+  /** The resolved style, for the placement pass (decision 1377). */
+  ActStyle style() {
+    return st;
+  }
+
+  /** Font sizes of action text, branch labels and condition text (12, 11 and 11 by default). */
+  double[] fontSizes() {
+    return new double[] {actionLook.font().size(), condLook.font().size(), hexLook.font().size()};
+  }
+
+  /**
+   * {@code conditionEndStyle hline}, {@code shadowing}, the style {@code Padding} and a {@code conditionStyle} other
+   * than {@code inside}: placements the model lacks.
+   */
+  boolean placementQuirks() {
+    String cs = st.string("conditionstyle");
+    return hline || shadow || st.number("padding", 0) != 0 || cs != null && !cs.strip().equalsIgnoreCase("inside");
+  }
+
+  /** The edges drawn so far (lines and arrowheads). */
+  List<Element> edgesDrawn() {
+    return List.copyOf(edges);
+  }
+
+  /** Everything drawn so far: shapes first, then edges (the oracle's order). */
+  List<Element> drawn() {
+    List<Element> all = new ArrayList<>(shapes);
+    all.addAll(edges);
+    return all;
   }
 
   private void label(String raw, double x, double y, Node.EdgeStyle es) {
@@ -1074,7 +1120,7 @@ final class ActivityLayout {
   // ------------------------------------------------------------------------------------------------- actions
 
   /** The box of an action: its text and the shape it is drawn as. */
-  private final class Box {
+  final class Box {
     final TextLayout text;
     final double w;
     final double h;
@@ -1090,7 +1136,7 @@ final class ActivityLayout {
 
   private final Map<Object, Box> boxes = new IdentityHashMap<>();
 
-  private Box actionBox(Node.Action a) {
+  Box actionBox(Node.Action a) {
     Box b = boxes.get(a);
     if (b != null) {
       return b;
@@ -1133,7 +1179,7 @@ final class ActivityLayout {
     }
   }
 
-  private void emitAction(Node.Action a, double ax, double y) {
+  void emitAction(Node.Action a, double ax, double y) {
     Box b = actionBox(a);
     double x = ax - b.w / 2;
     String ss = a.stereotype();
@@ -1359,7 +1405,7 @@ final class ActivityLayout {
   // ------------------------------------------------------------------------------------------------- if
 
   /** A condition hexagon: its text and size. */
-  private final class Hex {
+  final class Hex {
     final TextLayout text;
     final double w;
     final double h;
@@ -1378,11 +1424,11 @@ final class ActivityLayout {
 
   private final Map<Object, Hex> hexes = new IdentityHashMap<>();
 
-  private Hex hex(Object key, String cond) {
+  Hex hex(Object key, String cond) {
     return hexes.computeIfAbsent(key, k -> new Hex(cond));
   }
 
-  private void emitHex(Hex hx, double x, double y) {
+  void emitHex(Hex hx, double x, double y) {
     Stroke s = Stroke.of(diaLine, 0.5).mitred();
     double w = hx.w - 24;
     double h = hx.h;
@@ -1394,7 +1440,7 @@ final class ActivityLayout {
     bound(x, y, x + hx.w, y + h);
   }
 
-  private void emitDiamond(double cx, double cy) {
+  void emitDiamond(double cx, double cy) {
     Stroke s = Stroke.of(diaLine, 0.5).mitred();
     shapes.add(new Polygon(List.of(new Point(cx, cy - 12), new Point(cx + 12, cy), new Point(cx, cy + 12),
         new Point(cx - 12, cy), new Point(cx, cy - 12)), diaFill, s));
@@ -2763,11 +2809,7 @@ final class ActivityLayout {
       return;
     }
     double jc = joinTop + 12;
-    // the oracle writes the join as a hexagon of zero width: top and bottom points twice
-    shapes.add(new Polygon(List.of(new Point(ax, jc - 12), new Point(ax, jc - 12), new Point(ax + 12, jc),
-        new Point(ax, jc + 12), new Point(ax, jc + 12), new Point(ax - 12, jc), new Point(ax, jc - 12)), diaFill,
-        Stroke.of(diaLine, 0.5).mitred()));
-    bound(ax - 12, jc - 12, ax + 12, jc + 12);
+    emitSwitchJoin(ax, jc);
     for (int i = 0; i < k; i++) {
       if (!p.bs.get(i).open()) {
         continue;
@@ -2790,6 +2832,14 @@ final class ActivityLayout {
         edgeElbowJoin(a, from, jc, i == 0 ? ax - 12 : ax + 12);
       }
     }
+  }
+
+  /** The join of a switch: the oracle writes it as a hexagon of zero width, top and bottom points twice. */
+  void emitSwitchJoin(double ax, double jc) {
+    shapes.add(new Polygon(List.of(new Point(ax, jc - 12), new Point(ax, jc - 12), new Point(ax + 12, jc),
+        new Point(ax, jc + 12), new Point(ax, jc + 12), new Point(ax - 12, jc), new Point(ax, jc - 12)), diaFill,
+        Stroke.of(diaLine, 0.5).mitred()));
+    bound(ax - 12, jc - 12, ax + 12, jc + 12);
   }
 
   // ------------------------------------------------------------------------------------------------- partition
@@ -2973,7 +3023,7 @@ final class ActivityLayout {
     return edgeStroke(es).paint();
   }
 
-  private void edgeLine(double x1, double y1, double x2, double y2, Node.EdgeStyle es) {
+  void edgeLine(double x1, double y1, double x2, double y2, Node.EdgeStyle es) {
     edges.add(new Line(x1, y1, x2, y2, edgeStroke(es)));
     bound(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   }
@@ -2984,7 +3034,7 @@ final class ActivityLayout {
   }
 
   /** A vertical edge with an arrowhead at its lower end. */
-  private void edgeDown(double x, double y1, double y2, Node.EdgeStyle es) {
+  void edgeDown(double x, double y1, double y2, Node.EdgeStyle es) {
     if (es.hidden()) {
       return;
     }
@@ -2993,13 +3043,13 @@ final class ActivityLayout {
   }
 
   /** A horizontal edge from (x1, y) to (x2, y) with an arrowhead at x2. */
-  private void edgeHoriz(double x1, double y, double x2) {
+  void edgeHoriz(double x1, double y, double x2) {
     edgeLine(x1, y, x2, y, Node.EdgeStyle.PLAIN);
     head(x2, y, x2 >= x1 ? 1 : -1, 0);
   }
 
   /** From a hexagon tip horizontally to the lane, then down to the branch top, arrowhead down. */
-  private void edgeElbowH(double tipX, double tipY, double laneX, double top, Node.EdgeStyle es, boolean arrow) {
+  void edgeElbowH(double tipX, double tipY, double laneX, double top, Node.EdgeStyle es, boolean arrow) {
     if (es.hidden()) {
       return;
     }
@@ -3009,7 +3059,7 @@ final class ActivityLayout {
   }
 
   /** From a branch bottom straight down to the join level, then horizontally to the diamond's side tip. */
-  private void edgeElbowJoin(double laneX, double fromY, double joinY, double tipX) {
+  void edgeElbowJoin(double laneX, double fromY, double joinY, double tipX) {
     edgeLine(laneX, fromY, laneX, joinY, Node.EdgeStyle.PLAIN);
     edgeLine(laneX, joinY, tipX, joinY, Node.EdgeStyle.PLAIN);
     head(tipX, joinY, tipX >= laneX ? 1 : -1, 0);

@@ -11,8 +11,6 @@
 <rect x="93.447" y="89" width="26.902" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="103.447" y="110.602" fill="#000" font-size="12">B</text>
 <polygon points="68.519,129.133,80.519,141.133,68.519,153.133,56.519,141.133,68.519,129.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
-<line x1="68.519" y1="35" x2="68.519" y2="55" style="stroke:#181818;stroke-width:1;"/>
-<polygon points="64.519,45,68.519,55,72.519,45,68.519,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <line x1="40.14" y1="67" x2="30.14" y2="67" style="stroke:#181818;stroke-width:1;"/>
 <line x1="30.14" y1="67" x2="30.14" y2="89" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="26.14,79,30.14,89,34.14,79,30.14,83" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
@@ -25,5 +23,7 @@
 <line x1="106.898" y1="123.133" x2="106.898" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
 <line x1="106.898" y1="141.133" x2="80.519" y2="141.133" style="stroke:#181818;stroke-width:1;"/>
 <polygon points="90.519,137.133,80.519,141.133,90.519,145.133,86.519,141.133" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+<line x1="68.519" y1="35" x2="68.519" y2="55" style="stroke:#181818;stroke-width:1;"/>
+<polygon points="64.519,45,68.519,55,72.519,45,68.519,49" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 </g>
 </svg>
