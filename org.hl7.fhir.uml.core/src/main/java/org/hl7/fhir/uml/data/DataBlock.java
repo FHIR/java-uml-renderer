@@ -51,7 +51,7 @@ import org.hl7.fhir.uml.style.SkinparamStore;
 public record DataBlock(boolean yaml, DataValue value, List<List<String>> highlights, DataStyle style,
     SkinparamStore skinparams, CommonCommands commands) {
 
-  private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*#\\s*highlight\\s+(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*+#\\s*+highlight\\s++(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
 
   /** Reads a block or throws a data limit error. {@code yaml} says which language the body is. */

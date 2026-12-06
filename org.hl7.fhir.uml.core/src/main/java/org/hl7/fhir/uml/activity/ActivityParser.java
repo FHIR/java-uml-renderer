@@ -70,35 +70,35 @@ public final class ActivityParser {
   }
 
   private static final Pattern IF = Pattern.compile(
-      "^if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+      "^if\\s*+\\((.*?)\\)\\s*+(?:(?:is|equals)\\s*+\\((.*?)\\)\\s*+)?(?:then\\s*+(?:\\((.*)\\))?)?\\s*+$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern ELSEIF = Pattern.compile(
-      "^else\\s*if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+      "^else\\s*+if\\s*+\\((.*?)\\)\\s*+(?:(?:is|equals)\\s*+\\((.*?)\\)\\s*+)?(?:then\\s*+(?:\\((.*)\\))?)?\\s*+$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern ELSE = Pattern.compile("^else\\s*(?:\\((.*)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ENDIF = Pattern.compile("^end\\s*if$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ELSE = Pattern.compile("^else\\s*+(?:\\((.*)\\))?\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDIF = Pattern.compile("^end\\s*+if$", Pattern.CASE_INSENSITIVE);
   private static final Pattern WHILE = Pattern.compile(
-      "^while\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ENDWHILE = Pattern.compile("^end\\s*while\\s*(?:\\((.*)\\))?\\s*$",
+      "^while\\s*+\\((.*?)\\)\\s*+(?:(?:is|equals)\\s*+\\((.*?)\\))?\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDWHILE = Pattern.compile("^end\\s*+while\\s*+(?:\\((.*)\\))?\\s*+$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern REPEAT_WHILE = Pattern.compile(
-      "^repeat\\s*while\\s*(?:\\((.*?)\\))?\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*(?:not\\s*\\((.*?)\\))?\\s*$",
+      "^repeat\\s*+while\\s*+(?:\\((.*?)\\))?\\s*+(?:(?:is|equals)\\s*+\\((.*?)\\))?\\s*+(?:not\\s*+\\((.*?)\\))?\\s*+$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern SWITCH = Pattern.compile("^switch\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern CASE = Pattern.compile("^case\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern END_FORK = Pattern.compile("^end\\s*(fork|merge|split)\\s*(?:\\{(\\w+)\\})?\\s*$",
+  private static final Pattern SWITCH = Pattern.compile("^switch\\s*+\\((.*)\\)\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern CASE = Pattern.compile("^case\\s*+\\((.*)\\)\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern END_FORK = Pattern.compile("^end\\s*+(fork|merge|split)\\s*+(?:\\{(\\w+)\\})?\\s*+$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern PARTITION = Pattern.compile(
-      "^(partition|group|package|rectangle|card)\\b\\s*(.*?)\\s*(\\{)?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern LANE = Pattern.compile("^\\|(?:(#[^|]*)\\|)?\\s*([^|]*?)\\s*\\|$");
+      "^(partition|group|package|rectangle|card)\\b\\s*+((?:.*?(?<!\\s))??)\\s*+(\\{)?\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern LANE = Pattern.compile("^\\|(?:(#[^|]*+)\\|)?\\s*+((?:[^|]*?(?<!\\s))??)\\s*+\\|$");
   private static final Pattern NOTE = Pattern.compile("^(floating\\s++)?note\\s*+(left|right)?", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ARROW = Pattern.compile("^-+(?:\\[([^\\]]*)\\])?-*>(.*)$");
+  private static final Pattern ARROW = Pattern.compile("^-++(?:\\[([^\\]]*+)\\])?-*+>(.*)$");
   private static final Pattern DEPRECATED_COLOR = Pattern.compile("^#([^:;\\s]+)(:.*)$");
   private static final Pattern ACTOR_SHORTHAND = Pattern
       .compile("^:[^:;]+:/?(?:\\s+(?:as\\s|<<|#|[-.<*+^]).*)?$");
   private static final Pattern CONNECTOR = Pattern.compile("^\\(([^*()\\s][^()]*)\\)$");
   private static final Pattern STEREO = Pattern.compile("<<(.*?)>>");
-  private static final Pattern LANE_NUMERIC = Pattern.compile("^\\|+\\s*\\d*\\s*\\|+$");
+  private static final Pattern LANE_NUMERIC = Pattern.compile("^(?:\\|{2,}+|\\|++(?:\\s++\\d*+|\\d++)\\s*+\\|++)$");
 
   /** Bounds the recursive layout even if the caller raises the configured nesting limit. */
   public static final int MAX_DEPTH = 128;

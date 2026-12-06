@@ -44,14 +44,16 @@ import org.hl7.fhir.uml.model.CommonCommands.Visibility;
 public final class CommonCommandParser {
 
   private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:(?:\\s*:\\s*|\\s+)(.*?))?\\s*$", FLAGS);
-  private static final Pattern CAPTION = Pattern.compile("^\\s*caption(?:\\s+(.*?))?\\s*$", FLAGS);
+  // A payload ends before its trailing blanks. Only try a trailing blank run once, at its beginning.
+  private static final String TEXT = "((?:.*(?<!\\s))?)";
+  private static final Pattern TITLE = Pattern.compile("^\\s*+title(?:(?:\\s*+:\\s*+|\\s++)" + TEXT + ")?\\s*+$", FLAGS);
+  private static final Pattern CAPTION = Pattern.compile("^\\s*+caption(?:\\s++" + TEXT + ")?\\s*+$", FLAGS);
   private static final Pattern HEADER_FOOTER = Pattern
-      .compile("^\\s*(?:(left|right|center)\\s+)?(header|footer)(?:\\s+(.*?))?\\s*$", FLAGS);
+      .compile("^\\s*+(?:(left|right|center)\\s++)?(header|footer)(?:\\s++" + TEXT + ")?\\s*+$", FLAGS);
   private static final Pattern LEGEND = Pattern.compile(
-      "^\\s*legend(?:\\s+(top|bottom))?(?:\\s+(left|right|center))?\\s*$", FLAGS);
-  private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+(.*?)\\s*$", FLAGS);
-  private static final Pattern HIDE_SHOW = Pattern.compile("^\\s*(hide|show)\\s+(.+?)\\s*$", FLAGS);
+      "^\\s*+legend(?:\\s++(top|bottom))?(?:\\s++(left|right|center))?\\s*+$", FLAGS);
+  private static final Pattern SCALE = Pattern.compile("^\\s*+scale\\s++" + TEXT + "\\s*+$", FLAGS);
+  private static final Pattern HIDE_SHOW = Pattern.compile("^\\s*+(hide|show)\\s++" + TEXT + "\\s*+$", FLAGS);
   private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
   private static final Pattern SCALE_FORM = Pattern.compile(
       "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s+(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
@@ -115,8 +117,20 @@ public final class CommonCommandParser {
     }
     m = HIDE_SHOW.matcher(line);
     if (m.matches()) {
+      String target = m.group(2);
+      if (target.isEmpty()) {
+        // The old required payload could borrow one dot-matching blank after the required separator.
+        int first = m.end(1) + 1;
+        while (first < line.length() && (line.charAt(first) == '\r' || line.charAt(first) == '\n')) {
+          first++;
+        }
+        if (first == line.length()) {
+          return false;
+        }
+        target = " ";
+      }
       visibilities.add(new Visibility(m.group(1).equalsIgnoreCase("show"),
-          m.group(2).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
+          target.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
       return true;
     }
     return false;

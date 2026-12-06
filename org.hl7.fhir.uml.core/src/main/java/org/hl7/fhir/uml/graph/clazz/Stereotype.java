@@ -23,6 +23,8 @@
  */
 package org.hl7.fhir.uml.graph.clazz;
 
+import java.util.regex.Pattern;
+
 /**
  * One {@code <<...>>} on a declaration.
  *
@@ -31,6 +33,28 @@ package org.hl7.fhir.uml.graph.clazz;
  * @param spotColor the spot colour as written, or empty
  */
 public record Stereotype(String text, String spotChar, String spotColor) {
+
+  private static final Pattern SPOT = Pattern.compile(
+      "^\\((\\s*+)(?:([^,)]+?)(?<!\\s))?\\s*+,\\s*+((?:[^)]*?(?<!\\s))??)\\s*+\\)\\s*+(.*)$");
+
+  /** Reads the contents of a stereotype, with an optional custom spot before its text. */
+  public static Stereotype parse(String inner) {
+    String text = inner.strip();
+    var spot = SPOT.matcher(text);
+    if (!spot.matches()) {
+      return new Stereotype(text, "", "");
+    }
+    String letter = spot.group(2);
+    if (letter == null) {
+      String blanks = spot.group(1);
+      if (blanks.isEmpty()) {
+        return new Stereotype(text, "", "");
+      }
+      // The required spot field took one character even when it held only blanks.
+      letter = blanks.substring(blanks.length() - 1);
+    }
+    return new Stereotype(spot.group(4).strip(), letter, spot.group(3));
+  }
 
   public Stereotype {
     text = text == null ? "" : text;

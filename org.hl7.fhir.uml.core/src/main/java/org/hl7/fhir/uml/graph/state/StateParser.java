@@ -64,9 +64,9 @@ public final class StateParser {
   private static final String NAME_CHARS = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
   private static final Pattern NAME = Pattern.compile(NAME_CHARS);
-  private static final Pattern DECL = Pattern.compile("^state(?=[\\s\"])\\s*(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern DECL = Pattern.compile("^state(?=[\\s\"])\\s*+(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern DIVIDER = Pattern.compile("^(-{2,}|\\|{2,})$");
-  private static final Pattern DESCRIPTION_AT = Pattern.compile("^(" + NAME_CHARS + "|\"[^\"]+\")\\s*:\\s*(.*)$");
+  private static final Pattern DESCRIPTION_AT = Pattern.compile("^(" + NAME_CHARS + "|\"[^\"]+\")\\s*+:\\s*+(.*)$");
   private static final Pattern HISTORY = Pattern.compile("^\\[H(\\*)?\\]");
   private static final Set<String> SHARED_WORDS = Set.of("title", "header", "footer", "caption", "legend",
       "skinparam", "<style>", "sprite", "!theme", "hide", "show", "scale", "mainframe", "skin", "allowmixing",

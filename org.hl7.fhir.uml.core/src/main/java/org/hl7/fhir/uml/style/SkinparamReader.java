@@ -47,8 +47,10 @@ import java.util.regex.Pattern;
  */
 public final class SkinparamReader {
 
-  private static final Pattern STATEMENT = Pattern.compile("^\\s*skinparam\\s+(.*?)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern SCOPED = Pattern.compile("^(.*?)<<\\s*(.*?)\\s*>>$");
+  private static final Pattern STATEMENT = Pattern.compile("^\\s*+skinparam\\s++((?:.*(?<!\\s))?)\\s*+$",
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern SCOPED = Pattern.compile(
+      "^(?=[^\\x{85}\\x{2028}\\x{2029}]*>>\\z)(.*?)<<\\s*+((?:.*?(?<!\\s))??)\\s*+>>$");
 
   private static final Pattern NAME_ONLY = Pattern.compile("^skinparam\\s+[^\\s{}]+$", Pattern.CASE_INSENSITIVE);
 

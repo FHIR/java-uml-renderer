@@ -82,8 +82,8 @@ public final class ObjectParser {
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern OBJECT_START = Pattern.compile("^\\s*(?:object|map)\\s+\\S", Pattern.CASE_INSENSITIVE);
   private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
-  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
-  private static final Pattern ANCHOR = Pattern.compile("^(.*?)\\s*\\*(-+)>\\s*(\\S.*?)\\s*$");
+  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*+((?:.*?(?<!\\s))??)\\s*+\\1\\1$");
+  private static final Pattern ANCHOR = Pattern.compile("^((?:.*?(?<!\\s))??)\\s*+\\*(-++)>\\s*+(\\S.*(?<!\\s))\\s*+$");
   private static final Pattern DECL_KEYWORD = Pattern.compile("^(object|map|diamond|circle)(?=\\s|$)",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern URL_OF = Pattern.compile("^url\\s+of\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]$",
@@ -931,7 +931,7 @@ public final class ObjectParser {
           if (e < 0) {
             throw GraphFail.syntax(sl);
           }
-          d.stereotypes.add(stereotype(t.substring(p + 2, e)));
+          d.stereotypes.add(Stereotype.parse(t.substring(p + 2, e)));
           p = e + 2;
         } else if (c == '#') {
           int e = p;
@@ -971,15 +971,6 @@ public final class ObjectParser {
         }
       }
       return d;
-    }
-
-    private static Stereotype stereotype(String inner) {
-      String s = inner.strip();
-      Matcher m = Pattern.compile("^\\(\\s*([^,)]+?)\\s*,\\s*([^)]*?)\\s*\\)\\s*(.*)$").matcher(s);
-      if (m.matches()) {
-        return new Stereotype(m.group(3).strip(), m.group(1), m.group(2));
-      }
-      return new Stereotype(s, "", "");
     }
 
     /** A colour on an object or map: no inline {@code ;line:} style (the oracle's "No such color"), a known name. */

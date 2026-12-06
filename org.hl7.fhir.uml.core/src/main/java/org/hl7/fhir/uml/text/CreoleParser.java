@@ -78,8 +78,8 @@ public final class CreoleParser {
   private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
   /** Exactly four of one rule character (TXT-08-legend-table-mixed/g): longer or shorter runs are text. */
   private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3}\\s*$");
-  private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
-  private static final Pattern LIST = Pattern.compile("^\\s*([*#]+)\\s+(.*)$");
+  private static final Pattern TITLED_RULE = Pattern.compile("^\\s*+(==|\\.\\.|--|__)(\\s*+)(?:(.+?)(?<!\\s)\\s*+)?\\1\\s*+$");
+  private static final Pattern LIST = Pattern.compile("^\\s*+([*#]++)\\s++(.*)$");
   /** A single star with no space after it is a bullet too (corpus gh-dicom-2); doubled stars stay bold. */
   private static final Pattern LIST_TIGHT = Pattern.compile("^\\s*\\*([^\\s*].*)$");
   /** A row colour tag sits at the very start of the line (spec/creole-tables.md 3). */
@@ -217,8 +217,9 @@ public final class CreoleParser {
         }
         Matcher tm = TITLED_RULE.matcher(text);
         // a "title" made of the rule's own character is a run of it: "-----" is a struck "-"
-        if (tm.matches() && !tm.group(2).chars().allMatch(ch -> ch == tm.group(1).charAt(0))) {
-          out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(tm.group(2), 0)));
+        String title = tm.matches() ? ruleTitle(tm) : null;
+        if (title != null && !title.chars().allMatch(ch -> ch == tm.group(1).charAt(0))) {
+          out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(title, 0)));
           i++;
           continue;
         }
@@ -236,6 +237,21 @@ public final class CreoleParser {
       i++;
     }
     return new RichText(out);
+  }
+
+  private static String ruleTitle(Matcher rule) {
+    if (rule.group(3) != null) {
+      return rule.group(3);
+    }
+    // An all-blank title originally borrowed the last blank that could match dot.
+    String blanks = rule.group(2);
+    for (int i = blanks.length() - 1; i >= 0; i--) {
+      char c = blanks.charAt(i);
+      if (c != '\r' && c != '\n') {
+        return Character.toString(c);
+      }
+    }
+    return null;
   }
 
   /**

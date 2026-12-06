@@ -53,7 +53,7 @@ public final class Themes {
   /** The built-in theme names, in the order of the spec. */
   public static final List<String> NAMES = List.of("plain", "spacelab", "toy", "vibrant");
 
-  private static final Pattern LINE = Pattern.compile("^!theme\\s+(\\S+)(?:\\s+from\\s+(.*\\S))?.*$",
+  private static final Pattern LINE = Pattern.compile("^!theme\\s++(\\S++)(?:\\s++from\\s++(.*\\S))?.*$",
       Pattern.CASE_INSENSITIVE);
 
   private static final Map<String, Theme> CACHE = new ConcurrentHashMap<>();

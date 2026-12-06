@@ -113,6 +113,61 @@ Measured on the same host before and after the change:
 | Sequence group with a long blank run before the title | 15,438 | 0.468 |
 | Shared graph note with a long blank run after the inline colon | 9,256 | 1.683 |
 
+## Long-line parser audit
+
+The follow-up audit covered whitespace before a wildcard payload, lazy captures followed by trailing whitespace,
+and overlapping whitespace or arrow runs. It traced the sequence, class, object, description, state, current and
+legacy activity, data and tree readers through shared furniture, skinparam, theme and Creole parsing. Prefixes
+that end at a disjoint token consume their blanks possessively. A trimmed title tests trailing blanks only from
+the beginning of their run. The two formerly overlapping dash runs no longer give dashes back to each other.
+Captures that formerly borrowed a blank for a required title or spot keep that case.
+
+`LongParseLines1430Test` renders with default limits and a requested 1 MiB stack. It derives keywords from the
+production pattern fields, inline regex literals, literal guards and switch labels, with explicit prefixes for
+compound statements and note bodies. It checks blanks, dashes, colons, hashes, stars and equals near the line cap,
+with NEL, line separator, paragraph separator and carriage return. The matrix exercises 24 entry contexts,
+including unsupported salt dispatch and an aggregate Creole note with fifteen long lines. Each render must finish
+within 750 ms and avoid internal errors. The audit and matrix cover these forms and do not establish a time bound
+for every possible Java regex or future grammar change.
+
+A trial `CharSequence` that checked the clock every 256 character accesses preserved a normal capture and aborted
+the old sequence note regex at its deadline. The renderer does not install the wrapper. Java has no shared
+interception point for `Pattern.matcher` and regexes invoked through `String`. An opt-in wrapper would miss future
+plain calls, and a full migration would change deadline and exception routing across preprocessing, fallback,
+drawing and the data families. The existing phase and line polls remain in effect. The end-to-end matrix guards
+the audited forms.
+
+End-to-end measurements on macOS with the default limits and a requested 1 MiB stack.
+The baseline timing process was stopped when a case exceeded 30 seconds.
+
+| Input | Before (ms) | After (ms) |
+|-|-:|-:|
+| sequence note | 5133.666 | 24.643 |
+| sequence anchor | 7046.040 | 2.748 |
+| state declaration | 21744.067 | 13.446 |
+| state description | 22759.474 | 2.614 |
+| highlight | 11443.799 | 2.566 |
+| class association | 15778.279 | 3.532 |
+| class separator | 7555.846 | 59.717 |
+| object separator | 15685.108 | 12.719 |
+| activity if | 6062.506 | 5.066 |
+| activity else | 6238.184 | 0.876 |
+| activity repeat | >30000 | 0.597 |
+| activity partition | >30000 | 0.805 |
+| activity lane | >30000 | 0.549 |
+| activity arrow | 4172.428 | 0.543 |
+| legacy arrow | 9188.203 | 8.295 |
+| scale | >30000 | 1.934 |
+| caption | >30000 | 0.841 |
+| header | >30000 | 0.610 |
+| hide show | >30000 | 0.621 |
+| skinparam | >30000 | 0.583 |
+| creole list | 5147.547 | 12.884 |
+| creole titled rule | 7495.897 | 4.673 |
+
+The fifteen-line note rendered in 78.267 ms. The capture comparison checked 1,176,000 generated inputs
+against the previous patterns and the former class and object stereotype rule with zero differences.
+
 ## Verification
 
 On macOS arm64 with JDK 21.0.6 and Maven 3.9.11, based on `2384496e`:
@@ -141,3 +196,8 @@ Generated comparisons matched the former graph note, activity note and sequence 
 `./mvnw verify -pl org.hl7.fhir.uml.core` passed with 1,265 tests (17 skipped). The full `./mvnw verify`
 passed with the same core counts, 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
 Feature snapshots passed without approval or changes.
+
+The long-line recheck on `9a942724` passed the focused 24-context sweep. Both the core module verify and full
+`./mvnw verify` passed with 1,289 core tests (17 skipped). The full reactor also passed 49 CLI tests
+(none skipped) and 155 conformance tests (12 skipped), including the unchanged feature snapshots without
+approval. The corpus was unavailable in the implementation worktree.

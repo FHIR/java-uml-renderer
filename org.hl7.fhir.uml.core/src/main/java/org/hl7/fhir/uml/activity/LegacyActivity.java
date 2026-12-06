@@ -62,8 +62,8 @@ final class LegacyActivity {
   }
 
   private static final String NAME = "(\"[^\"]+\"|[A-Za-z0-9_.]+)";
-  private static final Pattern LINK = Pattern.compile("^" + NAME + "\\s*(?:-+|\\.+)(?:\\[([^\\]]*)\\])?"
-      + "(left|right|up|down|[lrud])?(?:-+|\\.+)?>\\s*(?:\\[([^\\]]*)\\])?\\s*" + NAME + "$",
+  private static final Pattern LINK = Pattern.compile("^" + NAME + "\\s*+(?:-++|\\.++)(?:\\[([^\\]]*+)\\])?"
+      + "(left|right|up|down|[lrud])?(?:-++|\\.++)?>\\s*+(?:\\[([^\\]]*+)\\])?+\\s*+" + NAME + "$",
       Pattern.CASE_INSENSITIVE);
 
   private LegacyActivity() {

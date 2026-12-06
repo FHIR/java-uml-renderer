@@ -59,7 +59,8 @@ public final class SequenceParser {
 
   private static final Pattern GROUP = Pattern.compile("^(alt|opt|loop|group|par|break|critical)(#\\S++)?(?:\\s++(.*))?$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE = Pattern.compile("^(note|hnote|rnote)\\s+(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE = Pattern.compile("^(note|hnote|rnote)\\s++(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ANCHOR_LABEL = Pattern.compile("^\\{(\\w++)\\}\\s*+(.*)$");
   private static final Pattern END_BLOCK = Pattern.compile("^end\\s*(\\w+)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern AUTONUMBER_START = Pattern.compile("^\\d++(?:\\.\\d++)*+$");
   private static final Set<String> FOREIGN_KEYWORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
@@ -319,7 +320,7 @@ public final class SequenceParser {
       String anchor = null;
       String body = t;
       if (c == '{' || c == '&') {
-        Matcher m = Pattern.compile("^\\{(\\w+)\\}\\s*(.*)$").matcher(t);
+        Matcher m = ANCHOR_LABEL.matcher(t);
         if (m.matches()) {
           anchor = m.group(1);
           body = m.group(2);

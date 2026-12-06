@@ -70,7 +70,7 @@ public final class ClassParser {
   private static final Pattern NAME_AT = Pattern.compile(NAME);
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
-  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
+  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*+((?:.*?(?<!\\s))??)\\s*+\\1\\1$");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_OF = Pattern.compile(
       "^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
@@ -1145,7 +1145,7 @@ public final class ClassParser {
 
     private boolean tryAssociation(String t, SourceLine sl) {
       Matcher m = Pattern.compile("^\\(\\s*(" + "\"[^\"]*\"|" + NAME + ")\\s*,\\s*(" + "\"[^\"]*\"|" + NAME
-          + ")\\s*\\)\\s*(-+|\\.+)\\s*(" + "\"[^\"]*\"|" + NAME + ")\\s*(?::\\s*(.+))?$").matcher(t);
+          + ")\\s*+\\)\\s*+(-++|\\.++)\\s*+(" + "\"[^\"]*\"|" + NAME + ")\\s*+(?::\\s*+(.+))?$").matcher(t);
       if (!m.matches()) {
         return false;
       }
@@ -1281,7 +1281,7 @@ public final class ClassParser {
           if (e < 0) {
             throw syntax();
           }
-          d.stereotypes.add(stereotype(t.substring(p + 2, e)));
+          d.stereotypes.add(Stereotype.parse(t.substring(p + 2, e)));
           p = e + 2;
         } else if (c == '<' && d.generic.isEmpty()) {
           p = generic(t, p, d);
@@ -1373,15 +1373,6 @@ public final class ClassParser {
       }
       d.generic = t.substring(p + 1, e).strip();
       return e + 1;
-    }
-
-    private static Stereotype stereotype(String inner) {
-      String s = inner.strip();
-      Matcher m = Pattern.compile("^\\(\\s*([^,)]+?)\\s*,\\s*([^)]*?)\\s*\\)\\s*(.*)$").matcher(s);
-      if (m.matches()) {
-        return new Stereotype(m.group(3).strip(), m.group(1), m.group(2));
-      }
-      return new Stereotype(s, "", "");
     }
 
     private void checkColour(String spec) {
