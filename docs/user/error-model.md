@@ -109,7 +109,7 @@ limit, named after it (`--max-id-chars <n>`, `--layout-budget <duration>`, ...; 
 
 | Limit | Default | Message when exceeded |
 |-|-|-|
-| `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
+| `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` for the main source. `The included file <target> is longer than M characters` for an oversized include. |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
 | `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
 | `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |

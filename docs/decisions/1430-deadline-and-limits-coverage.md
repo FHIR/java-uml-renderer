@@ -175,14 +175,17 @@ A match can finish between samples. The single-character literal split uses the 
 Request setup starts outside the caller's scope, including a cold load of the built-in fonts from a render in an
 include resolver. The caller's scope resumes when the nested render returns. The shared source start, deadline and
 time-left calculations use `LayoutClock`, including when the resolver has advanced the clock before a nested render.
+Layout-engine deadlines and their sub-step allowances use the same clock.
 Source dispatch, ordinary block recognition, sprite collection and graph rendering share the source deadline.
 If it has expired at block entry, the renderer reports the budget error at the opening line. Theme recognition
 checks the clock before each reference in a block with a shared deadline. Tree rendering reports expiry at the
 opening line. Code outside regex matching checks time at its explicit phase and algorithm polls.
 
 Preprocessing shares the source deadline for ordinary blocks, and starts a separate deadline for each JSON or YAML
-block. The step limit and include history still span the source. Both the step clock and regex guard report macro
-expiry at the current source line during a call or include, and the block budget error at the opening line for
+block. The step limit and include history still span the source. An `!include_once` in a block skipped at entry
+leaves the history untouched. A later JSON or YAML block that names the same file can still include it.
+Both the step clock and regex guard report macro expiry at the current source line during a call or include, including
+argument scanning after recognition of a call. They report the block budget error at the opening line for
 top-level expiry. Warnings already collected stay. Activity and sequence check the block deadline before drawing.
 When a drawing poll detects expiry, activity reports its line-free error for a regex or layout timeout and
 sequence reports the budget error at the opening line. Sequence layout starts its own deadline after styling and
@@ -304,3 +307,12 @@ The focused run passed 155 core tests with none skipped. The core module verify 
 passed with 1,313 core tests (17 skipped). The full reactor also passed 49 CLI tests (none skipped) and 155
 conformance tests (12 skipped). Feature snapshots passed without approval or changes. The corpus was unavailable
 in the implementation worktree.
+
+The closing check based on `0b71acc8` forced expiry during argument scanning for a recognized procedure. The
+earlier revision reported a block timeout, and the revised code reported the macro timeout at the call line while
+preserving the preceding warning. The layout test advances the shared clock five seconds and checks both a
+one-second deadline and its sub-step allowances. A separate sample of 96 feature inputs matched SVG bytes and
+issues. The focused run passed 189 core tests with none skipped.
+The core module verify and full `./mvnw verify` passed with 1,315 core tests (17 skipped). The full reactor also
+passed 49 CLI tests (none skipped) and 155 conformance tests (12 skipped). Feature snapshots passed without
+approval or changes. The corpus was unavailable in the implementation worktree.

@@ -585,12 +585,11 @@ class GraphBudget1416Test {
   }
 
   /**
-   * A clock frozen at the deadline leaves the layout one nanosecond, not the default 30 s: the layouts of the three
-   * families run out at once and draw the simpler layout, with the warning (decision 1416, second review round).
-   * Before, the time left was zero, which the layout options read as no budget given.
+   * At the exact block deadline, the layout gets one nanosecond (decision 1416, second review round).
+   * With all checks on the same frozen clock, the layout does not spend that allowance.
    */
   @Test
-  void aFrozenClockAtTheDeadlineLeavesTheLayoutNoTime() {
+  void aFrozenClockAtTheDeadlineDoesNotSpendTheLayoutAllowance() {
     StringBuilder desc = new StringBuilder();
     StringBuilder state = new StringBuilder("[*] --> S0\n");
     StringBuilder legacy = new StringBuilder("(*) --> \"N0\"\n");
@@ -610,8 +609,7 @@ class GraphBudget1416Test {
         StateRenderer.render(st, null, lim, FIXED, frozen).issues(),
         OldActivityRenderer.render(o, null, lim, FIXED, frozen).issues()));
     for (List<Issue> issues : results) {
-      assertTrue(issues.stream().noneMatch(Issue::isError), issues.toString());
-      assertTrue(issues.stream().anyMatch(i -> i.message().contains("a simpler layout was used")), issues.toString());
+      assertEquals(List.of(), issues);
     }
   }
 

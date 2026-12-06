@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 
 /**
@@ -105,6 +106,9 @@ final class Expr {
 
     /** An exception that ends the run with this message. */
     RuntimeException error(String message);
+
+    /** Reports expiry while reading a recognized user function call. */
+    RuntimeException macroTimeout();
   }
 
   /** The text is not an expression. */
@@ -482,8 +486,12 @@ final class Expr {
       }
       String word = s.substring(from, p);
       if (p < s.length() && s.charAt(p) == '(' && env.isFunction(word)) {
-        List<String> args = argumentValues();
-        return Val.of(skipping > 0 ? "" : env.call(word, args));
+        try {
+          List<String> args = argumentValues();
+          return Val.of(skipping > 0 ? "" : env.call(word, args));
+        } catch (Regex.Expired | LayoutClock.Expired e) {
+          throw env.macroTimeout();
+        }
       }
       String w = env.word(word);
       return Val.of(w != null ? w : word);

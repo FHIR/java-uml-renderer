@@ -55,6 +55,30 @@ class LayoutClockTest {
     assertFalse(LayoutClock.passed(deadline));
   }
 
+  @Test
+  void layoutDeadlinesAndSlicesExpireOnTheInjectedClock() {
+    AtomicLong time = new AtomicLong();
+    LayoutClock.with(time::get, () -> {
+      Deadline oneSecond = new Deadline(Duration.ofSeconds(1));
+      Deadline cappedByParent = oneSecond.within(Duration.ofSeconds(10));
+      Deadline tenSeconds = new Deadline(Duration.ofSeconds(10));
+      Deadline oneSecondSlice = tenSeconds.within(Duration.ofSeconds(1));
+      assertFalse(oneSecond.expiredNow());
+      assertFalse(cappedByParent.expiredNow());
+      assertFalse(oneSecondSlice.expiredNow());
+
+      time.set(Duration.ofSeconds(5).toNanos());
+      assertTrue(oneSecond.expiredNow());
+      assertTrue(cappedByParent.expiredNow());
+      for (int i = 0; i < 63; i++) {
+        assertFalse(oneSecondSlice.expired());
+      }
+      assertTrue(oneSecondSlice.expired());
+      assertFalse(tenSeconds.expiredNow());
+      return null;
+    });
+  }
+
   /** Another thread, started inside {@code with}, reads the real clock. */
   @Test
   void aClockDoesNotLeakToAnotherThread() throws Exception {

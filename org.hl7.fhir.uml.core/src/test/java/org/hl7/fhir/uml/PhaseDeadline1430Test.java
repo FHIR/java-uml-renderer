@@ -209,6 +209,18 @@ class PhaseDeadline1430Test {
   }
 
   @Test
+  void expiryWhileFindingTheArgumentListEndReportsTheProcedureCallLine() {
+    // The emitted lines charge steps without reaching the next clock poll. The long argument crosses it.
+    String body = "!pragma unknown value\n!procedure bench($arg)\n!endprocedure\n"
+        + "note " + "x".repeat(60_000) + "\nnote " + "x".repeat(40_000)
+        + "\nbench(" + "a".repeat(40_000) + ")";
+    RenderResult r = expire(() -> inside("Preprocessor$Run", "matchParen"), request("uml", body));
+    assertTrue(r.images().isEmpty());
+    assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"),
+        Issue.error(FILE, 8, "The macros ran for longer than the time budget of PT1M")), r.issues());
+  }
+
+  @Test
   void topLevelPreprocessingExpiryReportsTheOpeningLineAndKeepsWarnings() {
     String body = "!pragma unknown value\n!procedure bench(" + "a".repeat(12_000)
         + ")\n!endprocedure\nclass A";

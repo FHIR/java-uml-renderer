@@ -369,8 +369,13 @@ public final class Preprocessor {
       }
     }
 
-    Stop macroTimeout() {
-      return fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
+    @Override
+    public Stop macroTimeout() {
+      return macroTimeout(current);
+    }
+
+    private Stop macroTimeout(SourceLine at) {
+      return fail(at, "The macros ran for longer than the time budget of " + limits.layoutBudget());
     }
 
     @Override
@@ -633,6 +638,7 @@ public final class Preprocessor {
       }
       Matcher m = Regex.on(CALL, lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
+      try {
         int open = m.end() - 1;
         int close = matchParen(lead, open);
         if (close >= 0) {
@@ -647,8 +653,11 @@ public final class Preprocessor {
             }
             grow(sl, after.length());
             out.set(out.size() - 1, last.withText(last.text() + after));
-          }
+            }
           return;
+          }
+      } catch (Regex.Expired | LayoutClock.Expired e) {
+        throw macroTimeout(sl);
         }
       }
       emitText(sl);
@@ -669,6 +678,14 @@ public final class Preprocessor {
       if (!m.find() || !materialIcons.contains(m.group(1).toLowerCase(Locale.ROOT))) {
         return false;
       }
+      try {
+        return expandMaterialCall(sl, lead, m);
+      } catch (Regex.Expired | LayoutClock.Expired e) {
+        throw macroTimeout(sl);
+      }
+    }
+
+    private boolean expandMaterialCall(SourceLine sl, String lead, Matcher m) {
       int open = m.end() - 1;
       int close = matchParen(lead, open);
       if (close < 0 || !lead.substring(close + 1).isBlank()) {
@@ -1215,8 +1232,8 @@ public final class Preprocessor {
                   value = applyDefine(at, fn, args, Math.max(0, room));
                   callEnd = close + 1;
                 }
-              } catch (LayoutClock.Expired e) {
-                throw macroTimeout();
+              } catch (Regex.Expired | LayoutClock.Expired e) {
+                throw macroTimeout(at);
               }
             }
             if (value != null) {
@@ -1287,15 +1304,21 @@ public final class Preprocessor {
             j++;
           }
           String w = s.substring(i, j);
-          int close = j < n && s.charAt(j) == '(' && functions.containsKey(w) ? matchParen(s, j) : -1;
-          if (close >= 0) {
-            append(at, sb, callFunction(at, w, argumentValues(s.substring(j + 1, close))));
-            i = close + 1;
-          } else {
-            String bv = bare ? frame.bare.get(w) : null;
-            append(at, sb, bv != null ? bv : w);
-            i = j;
+          if (j < n && s.charAt(j) == '(' && functions.containsKey(w)) {
+            try {
+              int close = matchParen(s, j);
+              if (close >= 0) {
+                append(at, sb, callFunction(at, w, argumentValues(s.substring(j + 1, close))));
+                i = close + 1;
+                continue;
+              }
+            } catch (Regex.Expired | LayoutClock.Expired e) {
+              throw macroTimeout(at);
+            }
           }
+          String bv = bare ? frame.bare.get(w) : null;
+          append(at, sb, bv != null ? bv : w);
+          i = j;
         } else {
           sb.append(c);
           i++;
