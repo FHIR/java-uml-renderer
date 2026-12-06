@@ -1,0 +1,6 @@
+@startuml ./x
+a -> b : m1p1
+@enduml
+@startuml x
+a -> b : m2p1
+@enduml

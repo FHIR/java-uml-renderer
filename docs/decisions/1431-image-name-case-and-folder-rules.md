@@ -157,6 +157,16 @@ intended, and both are warned. Host aliasing that the key does not capture is no
     same-byte swap without file keys, and `B` changing;
   - a symbolic link at the target, device names, and the name check with per-host expectations.
 
+## Oracle record (2026-12-06)
+
+A later spec session recorded the three error-suite cases with PlantUML 1.2026.10 on the macOS reference host (a
+volume that ignores case). Each output equals the prediction, so all three are kept: `SRC-12-case-only-names` gives
+`Flow.svg` holding the third block, `SRC-12-case-only-pages` gives `Flow.svg` (third block) and `Flow_001.svg` (the
+first block's second page), and `SRC-12-dot-folder-same-name` gives `x.svg` holding the second block. Today the two
+case-only cases fail T0 (ours ends with `flow.svg`) and the dot-folder case passes; the implementing package raises the
+`ErrorSuiteTest` floors to 122 cases and 112 at T0. Spec 8.6 gives the observed column. The addendum
+itself was still written without running the oracle.
+
 ## Follow-ups for the implementing package
 
 - In core: `ImageNames.fromDeclared` (the flat name), the name key and the clash step in `UmlRenderer`. Update the
