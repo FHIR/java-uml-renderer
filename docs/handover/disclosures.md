@@ -1,7 +1,10 @@
 # Clean-room disclosures and provenance
 
-Part of the [hand-over package](README.md). Base commit `5dc0b0dd79081a982572f50b536d2d4e7027a01a` (refreshed from `9d67f7c1` by
-[decision 1409](../decisions/1409-m7-hardening-round-status.md); the disclosures are unchanged by the refresh).
+Part of the [hand-over package](README.md). Base commit `f0d703f334ded415a276f2106b352b9cdbe064cd` (refreshed from `9d67f7c1` by
+[decision 1409](../decisions/1409-m7-hardening-round-status.md), with no change to the disclosures, and from `5dc0b0dd` by
+[decision 1426](../decisions/1426-owner-answers-pass-summary.md) for the owners' answers of
+[decision 1414](../decisions/1414-owner-answers-after-m7.md): error texts (§4), the drawn notices (§4), the crash
+report (§5), the class names (§1.3) and the kind and library lists (§1.1, §1.2)).
 
 This page lists every clean-room disclosure and provenance statement found in the repository, each with a pointer and
 a plain-language summary of what may need the owners' attention. "Disclosure" here means a place where the record says
@@ -37,7 +40,7 @@ class names were renamed afterwards, in decision 1425 (§1.3).
 
 ### 1.1 The `@start<kind>` list (decision 1336)
 
-- **Where:** `UmlRenderer.KNOWN_KINDS` in [UmlRenderer.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java#L266);
+- **Where:** `UmlRenderer.KNOWN_KINDS` in [UmlRenderer.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java#L300);
   per-entry sources in [spec/errors.md, "Provenance of the kind list"](../spec/errors.md#provenance-of-the-kind-list);
   record [1336](../decisions/1336-start-kind-provenance.md); fix round [1337](../decisions/1337-round-3-review-fixes.md);
   cases `testdata/features/errors/ERR-12-*` (18).
@@ -56,6 +59,8 @@ class names were renamed afterwards, in decision 1425 (§1.3).
   for a diagram kind we cannot draw), and dropping the seven probe-only entries would change only that line number.
   The thing to judge is whether a list that matches the reference tool's set of kinds closely is acceptable when every
   entry is individually sourced.
+- **Owner answer:** [decision 1414](../decisions/1414-owner-answers-after-m7.md) item 15 keeps the seven probe-only
+  entries as disclosed; nothing changed.
 
 ### 1.2 The `StandardLibrary` names
 
@@ -68,7 +73,8 @@ class names were renamed afterwards, in decision 1425 (§1.3).
   "unknown library"). It was checked against plantuml.com/stdlib on 2026-12-03 and cut down to the names the page text
   showed; several earlier names were dropped because the page text did not show them.
 - **Disclosed limit:** the record says the last three names of the page "were read from a model summary of its tail,
-  not the page text".
+  not the page text". [Decision 1414](../decisions/1414-owner-answers-after-m7.md) item 15 keeps these three names as
+  disclosed.
 - **Which names come from where:** none of these names is ours; they are the third-party libraries' own names as the
   documentation lists them. Of the libraries, only Archimate-PlantUML is read from its own upstream (allowed input 6)
   and bundled verbatim; `material` is regenerated from Google's and the community's SVG sets ([§2](#2-material-icons-decisions-1348-1349-1355-1370)).
@@ -155,7 +161,7 @@ class names were renamed afterwards, in decision 1425 (§1.3).
 | Test-only Batik | conformance `pom.xml`, `THIRD-PARTY-NOTICES.md` "Test-only SVG rasterisation", [1370](../decisions/1370-owner-answers-after-m5-round-2.md) item 1, [1371](../decisions/1371-t3-rasterisation.md) | Apache Batik and its dependencies rasterise SVG for the T3 tier at test scope only; not shipped. | — |
 | User documentation | [1401](../decisions/1401-user-documentation.md) "Clean room" | No PlantUML source, jar, issue, forum post or documentation page was opened and the oracle was not run; examples are new. | — |
 | Survey and corpus | [docs/survey/](../survey/), `testdata/corpus/manifest.csv`, [testdata/corpus/README.md](../../testdata/corpus/README.md) | Corpus files (third-party IG diagrams) are never committed; the manifest records each source repository's licence. Specs and decision records cite corpus file names and measurements, occasionally short source fragments. | See [licences.md](licences.md#open-questions). |
-| Committed oracle output | `testdata/features/**/official/`, `testdata/publisher/**/official/`, `org.hl7.fhir.uml.conformance/src/test/resources/fixtures/` | 5,780 oracle-generated SVG files and 614 `oracle.json` files are committed as the expected output of our own case sources. | Output of the reference tool stored in the repository; see [licences.md](licences.md#open-questions) and the next section. |
+| Committed oracle output | `testdata/features/**/official/`, `testdata/publisher/**/official/`, `org.hl7.fhir.uml.conformance/src/test/resources/fixtures/` | 5,835 oracle-generated SVG files (5,832 in feature and publisher cases, 3 conformance fixtures) and 634 `oracle.json` files are committed as the expected output of our own case sources (tracked files under an `official/` folder at the base commit; 52 SVG files and 16 `oracle.json` files came with the image-name cases of [1417](../decisions/1417-image-name-clash-spec.md)). The one crash report among them was reduced to its error status by [1418](../decisions/1418-pom-licences-and-crash-report-svg.md) (§5), and `CommittedOracleOutputTest` fails on a stack frame or the reference tool's package prefix in any of them. | Output of the reference tool stored in the repository; see [licences.md](licences.md#open-questions) and the next section. The licence questions are deferred to the owners' licence analysis ([1414](../decisions/1414-owner-answers-after-m7.md) item 16). |
 
 ## 4. Reference-tool output reproduced in code and data
 
@@ -165,7 +171,8 @@ tool's by design, so a reviewer should know them.
 
 | What | Where in code / data | Where the observation is recorded | Note |
 |-|-|-|-|
-| **Error message texts** | Strings such as `Syntax Error?`, `No such color`, `Use 'allowmixing' if you want to mix classes and other UML elements`, `After create command, you have to send a message to …`, `WBS diagram only accepts one root first declared.`, `Cannot find if`, `Bad indentation`, `Port can only be used inside an element and not at the root`, `Function not found …`, `No such element …`, `Not known: …` in the parsers (`graph/GraphFail`, `sequence/Fail`, `ClassParser`, `DescriptionParser`, `TreeParser`, `OldActivityParser`, `Preprocessor`, …) | Every one of these strings appears in a committed `testdata/features/<area>/<case>/official/oracle.json` (checked for this package); [spec/errors.md](../spec/errors.md) | **Inconsistent with the stated policy.** [spec/errors.md](../spec/errors.md) section 3 and decisions [1328](../decisions/1328-error-parity-spec.md) and [1332](../decisions/1332-error-parity-implementation.md) say "our messages say what is wrong in our own words"; messages are not scored. In practice about a dozen distinct oracle messages are reproduced verbatim, `Syntax Error?` in 29 places. The owners may want them reworded (no tier depends on the text). |
+| **Error message texts** | Short functional labels, kept: `Syntax Error?` (40 sites), `No such color` (8), `Cannot find if` (3), `Cannot find fork` (2), `Cannot create group` (2), `Missing starting box` (1), `Bad indentation` (4), `Bad tree structure` (3), `error42L` (1), `No class <id>` (4) and `Not known: <member>` (1), in the parsers (`graph/GraphFail`, `sequence/Fail`, `ClassParser`, `DescriptionParser`, `TreeParser`, `OldActivityParser`, …) | [decision 1424](../decisions/1424-diagnostic-wording.md) (the audit: 618 committed feature `oracle.json` files and the stored corpus results, the two tables of kept and replaced texts); [spec/errors.md](../spec/errors.md) | **Resolved by owner decision** ([1414](../decisions/1414-owner-answers-after-m7.md) item 12): short functional messages of about three words may equal the oracle's text, because authors and tooling match on them; longer messages are in our own words. Decision 1424 kept the 11 short labels above and reworded the 19 longer templates (27 sites) that equalled an oracle message, among them the former `Use 'allowmixing' …`, `After create command …`, `WBS diagram only accepts …`, `Port can only be used …`, `Function not found …` and `No such element …`. `ErrorSuiteTest#longerDiagnosticsUseOurOwnWording` fails when a message longer than three words, or any five-word run of one, equals a stored oracle error. |
+| **Warnings drawn as diagram text** | SVG text drawn by the renderers, not issue messages: the sequence `/` note-merge deprecation banner; the legacy activity colour notice (`#pink:A;`) and its multi-line form; `'skinparam ParticipantPadding' is ignored` with its style example; `'skinparam handwritten' is deprecated` with the `!option` form; `'end group' is deprecated`; the activity group's missing-`{` notice; `Your data does not sound like JSON data` / `YAML data` | [decision 1424](../decisions/1424-diagnostic-wording.md) "Drawn warning texts that match the oracle's SVG text" (feature evidence per text, for example SEQ-22-note-variants, ACT-01-actions, SEQ-33-padding, CLS-28-skinparam-class, ACT-09-partition-group, JSN-01-json) | **Open owner item.** The five reviewed banners, the activity opener and multi-line notices and the JSON/YAML notice equal text in stored official SVGs (the slash banner after the oracle's no-break spaces are read as spaces, a spacing difference the sequence ParticipantPadding banner shares; the ParticipantPadding wording also occurs in 35 stored corpus SVGs). They are drawn content, so T1 compares their words, and rewording them would change SVG bytes and possibly T1, layout and appearance. Decision 1424 left them intact and recommends keeping and disclosing them as compatibility content; the owners decide ([1426](../decisions/1426-owner-answers-pass-summary.md)). |
 | **`%version()`** | `Expr.ORACLE_VERSION = "1.2026.10"` ([Expr.java](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/preproc/Expr.java#L46)) | [spec/stdlib.md](../spec/stdlib.md) (built-ins), decision [1313](../decisions/1313-stdlib-spec.md) item 5 | The preprocessor reports the reference tool's version string, because library code tests it. |
 | **The kind list and library names** | see [§1.1](#11-the-startkind-list-decision-1336), [§1.2](#12-the-standardlibrary-names) | | |
 | **Built-in theme names and values** | `style/Themes`, `org/hl7/fhir/uml/style/themes/{plain,spacelab,toy,vibrant}.properties` | [spec/themes.md](../spec/themes.md): "Theme sources were never read; every value below was measured from the SVG" (probes THM-01 to THM-10 in `testdata/features/themes/`); decisions [1100](../decisions/1100-theme-mechanism.md), [1101](../decisions/1101-unknown-and-file-themes.md), [1102](../decisions/1102-theme-data-and-gaps.md) | The four names are the reference tool's theme names; the values are colours, fonts, strokes and a scale factor read from rendered output. Forbidden input 1 includes "its bundled themes"; the record says they were not read. |
@@ -223,17 +230,36 @@ from the reactor ([0001](../decisions/0001-build-scaffold.md)).
   to run PlantUML 1.2026.10 on Linux and Windows. Decision 1408's raster normalisation (removing a trailing U+200B
   before Batik draws a label with `textLength`) works around a Batik behaviour seen in our own rasters; it does not
   reproduce anything of the reference tool.
+- **Records of the owner answers pass** (refresh, decision 1426): [1417](../decisions/1417-image-name-clash-spec.md) is a
+  spec session that ran the oracle (PlantUML 1.2026.10) as a separate process on 66 probe inputs and read only its
+  written files, exit codes and `-stdrpt` output; it also read HL7's Apache-licensed `fhir-ig-publisher`
+  (`ImageSourceRenderer`) for the IG's naming code (allowed input 5). [1416](../decisions/1416-layout-budget-and-limits.md),
+  [1419](../decisions/1419-font-dependent-test-evidence.md) and [1423](../decisions/1423-cli-font-metrics-limits-clock-options.md)
+  state that the oracle was not run; [1420](../decisions/1420-implement-image-name-clash-handling.md) worked from the
+  spec and its stored official output only. [1424](../decisions/1424-diagnostic-wording.md) compared our messages with
+  the stored `oracle.json` error fields and stored corpus results, without running the oracle.
+  [1415](../decisions/1415-comparator-and-merge-gap-fixes.md), [1421](../decisions/1421-platform-information-in-the-baseline.md)
+  and [1422](../decisions/1422-t3-near-miss-band.md) are tooling records that ran our renderer and comparator only;
+  [1418](../decisions/1418-pom-licences-and-crash-report-svg.md) edited one stored oracle output (above) and
+  [1425](../decisions/1425-rename-path-and-sprite-reader-classes.md) renamed two classes.
 
 **Edge cases recorded in the specs.**
 
 - [spec/stdlib.md](../spec/stdlib.md) clean-room note: two probes made the oracle print diagnostics instead of an image;
   an unknown library printed a **Java stack trace** on stderr. The spec says nothing of their content is used.
-- One committed oracle output is a **crash report image**: `testdata/features/activity/ACT-04-switch/official/i.svg`
-  (a switch without a case) shows a Java stack trace with 28 frames naming the reference tool's internal classes, and
-  [spec/sequence.md](../spec/sequence.md) section 1.3 quotes a crash message. Implementation sessions read stored
-  output, so these internal names were visible to them. For this package the identifiers in those frames were compared
-  mechanically with every class and method name in our main code: the only shared word of more than three letters is
-  the generic `shape`. Owners may prefer to replace that file with the error status alone.
+- One committed oracle output was a **crash report image**: `testdata/features/activity/ACT-04-switch/official/i.svg`
+  (a switch without a case) showed a Java stack trace naming the reference tool's internal classes, and
+  [spec/sequence.md](../spec/sequence.md) section 1.3 quotes a one-line crash message (an error status naming a JDK
+  exception class, no frames). Until decision 1418, implementation sessions that read stored output could see those
+  internal names. For this package the identifiers in those frames were compared mechanically with every class and
+  method name in our main code: the only shared word of more than three letters is the generic `shape`. On the owners'
+  answer ([1414](../decisions/1414-owner-answers-after-m7.md) item 13), decision
+  [1418](../decisions/1418-pom-licences-and-crash-report-svg.md) replaced the file with a 742-byte SVG holding only the
+  error status (`An error has occurred`, `PlantUML (1.2026.10) has crashed.`); the case's tiers are unchanged because
+  the comparator reads only the file list, status and first error line. A sweep of every tracked SVG found no other
+  error or crash page with frames or internal names, and `CommittedOracleOutputTest` keeps it that way. The old file
+  remains in git history; a forced re-run of the oracle on ACT-04 would write it again and must be reduced the same
+  way.
 - [spec/text-nonlatin.md](../spec/text-nonlatin.md) and [spec/width-fit.md](../spec/width-fit.md) use some probes that were
   not committed (marked `scratch`; width-fit ran the oracle on scratch copies of five corpus files with the `scale`
   line removed). Their results are recorded, the probes are not.
@@ -264,7 +290,7 @@ By contrast, these parts implement public specifications or our own design and a
 escaping (XML 1.0), `svg/Numbers`, `svg/LinkPolicy` (our link sanitising), `style/NamedColors` (the W3C SVG/CSS colour
 keywords), `text/PathSegments` (SVG 1.1 path grammar), `data/JsonReader` and `YamlReader` (JSON and a YAML subset), the
 public API (`UmlRenderer`, `RenderRequest`, `Limits`, `IncludeResolver`, decision 0017), the limits and deadlines
-(decisions 1200, 1210, 1317, 1347), `text/BuiltInTextMeasurer` and `FontMetricsData` (decision 1395 and the font
+(decisions 1200, 1210, 1317, 1347, 1416), `text/BuiltInTextMeasurer` and `FontMetricsData` (decision 1395 and the font
 files), and the CLI.
 
 **Numeric constants measured from oracle output.** The specs record each measured number with the probe it was read
@@ -298,3 +324,5 @@ packages.
    all covered above).
 4. Checked mechanically that each reproduced error message occurs in a committed `oracle.json`, and compared the
    identifiers in the committed crash report with our class and method names ([§5](#5-the-oracle-execution-policy-and-how-it-was-followed)).
+5. Refresh of decision 1426: read decisions 1414 to 1425 in full (each one's follow-ups, owner decisions and owner
+   confirmations), and took the error-text and drawn-text inventories from decision 1424 rather than re-deriving them.

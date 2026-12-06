@@ -126,11 +126,12 @@ T0 to T3 are explained in [Known differences](differences.md#how-the-gap-is-meas
 ## How the maintainers' results record the machine
 
 The conformance results in this documentation were measured on one machine, and they depend on it in the default
-mode. Once re-approved, the committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) records the platform
-it was measured on (decision 1421): the operating system name and version, the processor architecture, the Java vendor
-and version, the version of PlantUML that made the reference output and a fingerprint of the fonts it saw, and a host
-id computed from the parts that decide text measurement. Until then it carries no host id; it is still read, is
-matched by the older rule, and the comparison tool says so. Results from another machine are compared with a baseline
+mode. The committed corpus baseline (`testdata/corpus/baseline/scorecard.json`) records the platform it was measured
+on (decision 1421; re-approved with it on 2026-12-05, with no change to any result): the operating system name and
+version (macOS 27.2.1), the processor architecture (aarch64), the Java vendor and version (Microsoft 21.0.6), the
+version of PlantUML that made the reference output (1.2026.10) and a fingerprint of the fonts it saw, and a host id
+computed from the parts that decide text measurement. An older baseline without a host id is still read and matched by
+the older rule, and the comparison tool says so. Results from another machine are compared with a baseline
 recorded for that machine's host id, never with the main one (decision 1397). The platform information names no user,
 home directory or machine.
 
