@@ -38,6 +38,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -169,7 +170,7 @@ public final class ActivityRenderer {
         for (int k = 0; k < lines.size(); k++) {
           // a line's leading blanks are an x offset, not text (spec 23.7: banner, "Padding 50" at 32.041)
           String l = lines.get(k);
-          String core = l.replaceFirst("^\u00A0+", "");
+          String core = Regex.replaceFirst(l, "^\u00A0+", "");
           double dx = core.length() == l.length() ? 0 : measurer.width(l.substring(0, l.length() - core.length()), mono);
           banner.add(new TextRun(20 + dx, ys.get(k), core, "monospace", 10, Paint.BLACK, false, false,
               org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(core, mono)));

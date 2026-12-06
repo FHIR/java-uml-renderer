@@ -58,6 +58,7 @@ import org.hl7.fhir.uml.layout.LayoutOptions;
 import org.hl7.fhir.uml.layout.LayoutResult;
 import org.hl7.fhir.uml.layout.NodeSpec;
 import org.hl7.fhir.uml.layout.NoteSpec;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.layout.Side;
 import org.hl7.fhir.uml.layout.Size;
 import org.hl7.fhir.uml.style.Selector;
@@ -394,7 +395,7 @@ final class ClassScene {
     List<Event> ev = new ArrayList<>();
     int s = 0;
     for (Group g : d.groups()) {
-      if (ANON_TAIL.matcher(g.id()).find()) {
+      if (Regex.on(ANON_TAIL, g.id()).find()) {
         // an unnamed container takes a hidden number first, and is named after it (..N, graph-layout.md 19.6)
         ev.add(new Event(line(g.source()), 0, s++, "h:" + g.id()));
       }
@@ -547,7 +548,7 @@ final class ClassScene {
             continue;
           }
           // an unnamed container has no title row: 16 above its content like on the other sides (CMP-20)
-          boolean untitled = ANON_TAIL.matcher(g.id()).find() && g.display().isBlank();
+          boolean untitled = Regex.on(ANON_TAIL, g.id()).find() && g.display().isBlank();
           gb.cluster(new ClusterSpec("g:" + g.id(), parent, untitled ? 16 : tab + 20.5, 16, 16, 16,
               untitled ? 0 : t.width() + 24, 0));
           if (topToBottomClass && g.kind() == GroupKind.PACKAGE) {
@@ -1476,15 +1477,15 @@ final class ClassScene {
   }
 
   /** An unnamed container's id segment as the parser writes it: {@code #k#}. */
-  private static final Pattern ANON_SEGMENT = Pattern.compile("#\\d+#");
-  private static final Pattern ANON_TAIL = Pattern.compile("#\\d+#$");
+  private static final Pattern ANON_SEGMENT = Regex.compile("#\\d+#");
+  private static final Pattern ANON_TAIL = Regex.compile("#\\d+#$");
 
   /**
    * The qualified name of an id: every unnamed container segment becomes {@code ..N}, N the hidden number taken just
    * before the container's own (nested: {@code ..1...4}), then {@link #qn}.
    */
   private String qname(String id) {
-    Matcher m = ANON_SEGMENT.matcher(id);
+    Matcher m = Regex.on(ANON_SEGMENT, id);
     StringBuilder b = new StringBuilder();
     int last = 0;
     while (m.find()) {

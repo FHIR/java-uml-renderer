@@ -39,6 +39,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -57,12 +58,12 @@ import org.hl7.fhir.uml.text.OpenIconic;
  */
 public final class SequenceParser {
 
-  private static final Pattern GROUP = Pattern.compile("^(alt|opt|loop|group|par|break|critical)(#\\S++)?(?:\\s++(.*))?$",
+  private static final Pattern GROUP = Regex.compile("^(alt|opt|loop|group|par|break|critical)(#\\S++)?(?:\\s++(.*))?$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE = Pattern.compile("^(note|hnote|rnote)\\s++(.*)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ANCHOR_LABEL = Pattern.compile("^\\{(\\w++)\\}\\s*+(.*)$");
-  private static final Pattern END_BLOCK = Pattern.compile("^end\\s*(\\w+)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern AUTONUMBER_START = Pattern.compile("^\\d++(?:\\.\\d++)*+$");
+  private static final Pattern NOTE = Regex.compile("^(note|hnote|rnote)\\s++(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ANCHOR_LABEL = Regex.compile("^\\{(\\w++)\\}\\s*+(.*)$");
+  private static final Pattern END_BLOCK = Regex.compile("^end\\s*(\\w+)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern AUTONUMBER_START = Regex.compile("^\\d++(?:\\.\\d++)*+$");
   private static final Set<String> FOREIGN_KEYWORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
       "state", "component", "node", "package", "rectangle", "usecase", "object", "artifact", "cloud", "folder", "frame",
       "storage", "agent", "card", "file", "hexagon", "label", "stack", "together", "namespace", "map", "json", "yaml",
@@ -320,7 +321,7 @@ public final class SequenceParser {
       String anchor = null;
       String body = t;
       if (c == '{' || c == '&') {
-        Matcher m = ANCHOR_LABEL.matcher(t);
+        Matcher m = Regex.on(ANCHOR_LABEL, t);
         if (m.matches()) {
           anchor = m.group(1);
           body = m.group(2);
@@ -406,7 +407,7 @@ public final class SequenceParser {
         // fall through to the group and shared statements
       }
       }
-      Matcher g = GROUP.matcher(t);
+      Matcher g = Regex.on(GROUP, t);
       if (g.matches()) {
         decide();
         group(g, sl);
@@ -424,7 +425,7 @@ public final class SequenceParser {
         directives.add(new Directive("theme", "", t.substring(6).strip(), List.of(), sl));
         return;
       }
-      if (t.toLowerCase(Locale.ROOT).matches("(left to right|top to bottom) direction")) {
+      if (Regex.matches(t.toLowerCase(Locale.ROOT), "(left to right|top to bottom) direction")) {
         directives.add(new Directive("direction", "", t, List.of(), sl));
         return;
       }
@@ -461,7 +462,7 @@ public final class SequenceParser {
       while (e < t.length() && !Character.isWhitespace(t.charAt(e))) {
         e++;
       }
-      return t.substring(p, e).matches("[ox]?(?:[-<>/\\\\?\\]]|\\[[^\\]]*+\\])++[ox]?");
+      return Regex.matches(t.substring(p, e), "[ox]?(?:[-<>/\\\\?\\]]|\\[[^\\]]*+\\])++[ox]?");
     }
 
     private static boolean looksLikeLink(String t) {
@@ -567,7 +568,7 @@ public final class SequenceParser {
       if (token == null || !token.startsWith("#") || token.length() < 2) {
         return false;
       }
-      for (String part : token.substring(1).split("[/|\\\\]", -1)) {
+      for (String part : Regex.split(token.substring(1), "[/|\\\\]", -1)) {
         if (Color.parse(part).isEmpty()) {
           return false;
         }
@@ -597,7 +598,7 @@ public final class SequenceParser {
 
     private List<String> readBlock(SourceLine start, String... words) {
       return readUntil(start, s -> {
-        String x = s.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        String x = Regex.replaceAll(s.strip().toLowerCase(Locale.ROOT), "\\s+", "");
         for (String w : words) {
           if (x.equals("end" + w)) {
             return true;
@@ -820,7 +821,7 @@ public final class SequenceParser {
           throw Fail.syntax();
         }
         String tok = s.substring(p).strip();
-        if (!tok.matches("#\\w+")) {
+        if (!Regex.matches(tok, "#\\w+")) {
           throw Fail.syntax();
         }
         color = colourOrFail(tok);
@@ -834,7 +835,7 @@ public final class SequenceParser {
     // ---------------------------------------------------------------------------------------------- messages
 
     private boolean anchorStatement(String t, SourceLine sl, boolean parallel) {
-      Matcher m = Pattern.compile("^\\{(\\w+)\\}\\s*<->\\s*\\{(\\w+)\\}\\s*(?::(.*))?$").matcher(t);
+      Matcher m = Regex.on(Regex.compile("^\\{(\\w+)\\}\\s*<->\\s*\\{(\\w+)\\}\\s*(?::(.*))?$"), t);
       if (!m.matches()) {
         return false;
       }
@@ -861,7 +862,7 @@ public final class SequenceParser {
           bold = true;
         } else if (lt.equals("hidden")) {
           hidden = true;
-        } else if (lt.equals("plain") || lt.matches("thickness=\\d+")) {
+        } else if (lt.equals("plain") || Regex.matches(lt, "thickness=\\d+")) {
           classSignal = true;
           if (decided) {
             throw Fail.of("No such color");
@@ -943,7 +944,7 @@ public final class SequenceParser {
     // ----------------------------------------------------------------------------------------------- notes, ref
 
     private void note(String t, SourceLine sl, boolean parallel, boolean slash) {
-      Matcher m = NOTE.matcher(t);
+      Matcher m = Regex.on(NOTE, t);
       if (!m.matches()) {
         throw Fail.syntax();
       }
@@ -1052,7 +1053,7 @@ public final class SequenceParser {
         }
         text = List.of(trimBlanks(s.substring(p + 1)));
       } else {
-        text = readUntil(sl, x -> x.strip().toLowerCase(Locale.ROOT).matches("end\\s*(ref)?"));
+        text = readUntil(sl, x -> Regex.matches(x.strip().toLowerCase(Locale.ROOT), "end\\s*(ref)?"));
       }
       append(new Item.Ref(names, text, sl));
     }
@@ -1067,7 +1068,7 @@ public final class SequenceParser {
 
     private void delay(String t, SourceLine sl) {
       String text;
-      if (t.matches("^\\.{3,}$")) {
+      if (Regex.matches(t, "^\\.{3,}$")) {
         text = null;
       } else if (t.length() >= 6 && t.endsWith("...")) {
         text = blankToNull(t.substring(3, t.length() - 3).strip());
@@ -1085,7 +1086,7 @@ public final class SequenceParser {
         append(new Item.Spacing(25, sl));
         return;
       }
-      Matcher m = Pattern.compile("^\\|\\|(\\d{1,6})\\|\\|$").matcher(t);
+      Matcher m = Regex.on(Regex.compile("^\\|\\|(\\d{1,6})\\|\\|$"), t);
       if (!m.matches()) {
         throw Fail.syntax();
       }
@@ -1119,10 +1120,10 @@ public final class SequenceParser {
     }
 
     private void end(String t, SourceLine sl) {
-      Matcher m = END_BLOCK.matcher(t);
+      Matcher m = Regex.on(END_BLOCK, t);
       boolean closesGroup = m.matches()
-          && m.group(1).toLowerCase(Locale.ROOT).matches("alt|opt|loop|group|par|break|critical");
-      if (!closesGroup && t.toLowerCase(Locale.ROOT).matches("end\\s*(alt|opt|loop|group|par|break|critical)\\s.*")) {
+          && Regex.matches(m.group(1).toLowerCase(Locale.ROOT), "alt|opt|loop|group|par|break|critical");
+      if (!closesGroup && Regex.matches(t.toLowerCase(Locale.ROOT), "end\\s*(alt|opt|loop|group|par|break|critical)\\s.*")) {
         closesGroup = true;
       }
       if (t.equalsIgnoreCase("end") || closesGroup) {
@@ -1237,7 +1238,7 @@ public final class SequenceParser {
           k = 1;
         } else if (w.equals("inc")) {
           mode = Item.AutoNumberMode.INC;
-          if (tok.size() != 2 || !tok.get(1).matches("[A-Za-z]")) {
+          if (tok.size() != 2 || !Regex.matches(tok.get(1), "[A-Za-z]")) {
             throw Fail.syntax();
           }
           level = tok.get(1).toUpperCase(Locale.ROOT);
@@ -1253,7 +1254,7 @@ public final class SequenceParser {
               throw Fail.syntax();
             }
             format = x.substring(1, x.length() - 1);
-          } else if (AUTONUMBER_START.matcher(x).matches() && x.length() < 40 && format == null && nums < 2) {
+          } else if (Regex.on(AUTONUMBER_START, x).matches() && x.length() < 40 && format == null && nums < 2) {
             if (mode == Item.AutoNumberMode.START && nums == 0) {
               start = x;
             } else {
@@ -1278,7 +1279,7 @@ public final class SequenceParser {
         throw Fail.syntax();
       }
       if (mode == Item.AutoNumberMode.START && start != null && !start.contains(".") && step == null
-          && tok.size() > 1 && tok.get(1).matches("\\d+")) {
+          && tok.size() > 1 && Regex.matches(tok.get(1), "\\d+")) {
         step = Integer.parseInt(tok.get(1));
       }
       append(new Item.AutoNumber(mode, start, step, format, level, sl));
@@ -1333,7 +1334,7 @@ public final class SequenceParser {
       case "title", "caption", "header", "footer" -> headerLike(lw, "", r, sl);
       case "legend" -> {
         String opt = r.toLowerCase(Locale.ROOT);
-        if (!opt.matches("((top|bottom)(\\s+(left|right|center))?|(left|right|center)(\\s+(top|bottom))?)?")) {
+        if (!Regex.matches(opt, "((top|bottom)(\\s+(left|right|center))?|(left|right|center)(\\s+(top|bottom))?)?")) {
           throw Fail.syntax();
         }
         List<String> body = readBlock(sl, "legend");

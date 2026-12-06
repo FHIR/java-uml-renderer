@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.source.SourceText;
@@ -85,16 +86,16 @@ import org.hl7.fhir.uml.source.SourceText;
  */
 public final class Preprocessor {
 
-  private static final Pattern ASSIGN = Pattern
+  private static final Pattern ASSIGN = Regex
       .compile("^\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(\\?=|=)\\s*(.*)$", Pattern.DOTALL);
-  private static final Pattern NAMED_ARG = Pattern
+  private static final Pattern NAMED_ARG = Regex
       .compile("^\\s*\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*=(?!=)\\s*(.*)$", Pattern.DOTALL);
-  private static final Pattern HEADER = Pattern
+  private static final Pattern HEADER = Regex
       .compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\((.*)\\)\\s*$", Pattern.DOTALL);
-  private static final Pattern CALL = Pattern.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
+  private static final Pattern CALL = Regex.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
   /** The macro of a material icon: {@code MA_} and the upper-case name, the parenthesis right after it. */
-  private static final Pattern MATERIAL_CALL = Pattern.compile("^MA_([A-Z0-9_]+)\\(");
-  private static final Pattern PARAM_NAME = Pattern.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
+  private static final Pattern MATERIAL_CALL = Regex.compile("^MA_([A-Z0-9_]+)\\(");
+  private static final Pattern PARAM_NAME = Regex.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final int MAX_SUBSTITUTION_PASSES = 10;
   private static final int MAX_LINE_CHARS = 65_536;
   /** One step is charged for this many characters copied or scanned. */
@@ -608,7 +609,7 @@ public final class Preprocessor {
       if (materialCommon && lead.startsWith("MA_") && materialCall(sl, lead)) {
         return;
       }
-      Matcher m = CALL.matcher(lead);
+      Matcher m = Regex.on(CALL, lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
         int open = m.end() - 1;
         int close = matchParen(lead, open);
@@ -642,7 +643,7 @@ public final class Preprocessor {
      * @return true when the line was a call and has been expanded
      */
     boolean materialCall(SourceLine sl, String lead) {
-      Matcher m = MATERIAL_CALL.matcher(lead);
+      Matcher m = Regex.on(MATERIAL_CALL, lead);
       if (!m.find() || !materialIcons.contains(m.group(1).toLowerCase(Locale.ROOT))) {
         return false;
       }
@@ -661,7 +662,7 @@ public final class Preprocessor {
         return false;
       }
       for (String a : args) {
-        if (NAMED_ARG.matcher(a).matches()) {
+        if (Regex.on(NAMED_ARG, a).matches()) {
           return false;
         }
       }
@@ -696,7 +697,7 @@ public final class Preprocessor {
       if (text.indexOf('\n') < 0) {
         emit(text.equals(sl.text()) ? sl : sl.withText(text));
       } else {
-        for (String part : text.split("\n", -1)) {
+        for (String part : Regex.split(text, "\n", -1)) {
           emit(sl.withText(part));
         }
       }
@@ -806,7 +807,7 @@ public final class Preprocessor {
 
     /** {@code $name = value}, {@code $name ?= value}; {@code global} for {@code !global}. */
     void assign(SourceLine sl, String text, boolean global) {
-      Matcher m = ASSIGN.matcher(text);
+      Matcher m = Regex.on(ASSIGN, text);
       if (!m.matches()) {
         throw fail(sl, "Cannot read the variable assignment: " + text);
       }
@@ -882,7 +883,7 @@ public final class Preprocessor {
       if (!active) {
         return i;
       }
-      Matcher h = HEADER.matcher(rest);
+      Matcher h = Regex.on(HEADER, rest);
       if (!h.matches()) {
         throw fail(sl, "Cannot read the header of !" + kind + ": " + rest);
       }
@@ -891,7 +892,7 @@ public final class Preprocessor {
       for (String raw : Expr.splitArgs(h.group(2))) {
         int eq = raw.indexOf('=');
         String name = (eq < 0 ? raw : raw.substring(0, eq)).strip();
-        Matcher pm = PARAM_NAME.matcher(name);
+        Matcher pm = Regex.on(PARAM_NAME, name);
         if (!pm.matches() || !seen.add(pm.group(1))) {
           throw fail(sl, "Cannot read the parameter \"" + name + "\" of " + h.group(1));
         }
@@ -966,7 +967,7 @@ public final class Preprocessor {
       String[] values = new String[params.size()];
       int pos = 0;
       for (String raw : args) {
-        Matcher named = evaluated ? null : NAMED_ARG.matcher(raw);
+        Matcher named = evaluated ? null : Regex.on(NAMED_ARG, raw);
         int index = -1;
         String text = raw;
         if (named != null && named.matches() && indexOf(params, named.group(1)) >= 0) {

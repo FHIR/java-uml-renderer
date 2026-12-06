@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.sequence;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * Recogniser for the message statement: {@code left arrow right [shortcuts] [: label]}. It only splits the text; the
@@ -143,7 +144,7 @@ final class MessageSyntax {
       if (q < 0) {
         return null;
       }
-      for (String part : s.substring(p + 1, q).split(",", -1)) {
+      for (String part : Regex.split(s.substring(p + 1, q), ",", -1)) {
         style.add(part.strip());
       }
       p = q + 1;

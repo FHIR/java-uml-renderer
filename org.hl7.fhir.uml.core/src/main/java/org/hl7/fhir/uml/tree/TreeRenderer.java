@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.model.CommonCommands;
@@ -148,7 +149,7 @@ public final class TreeRenderer {
     var pad = d.sheet().get(StyleSheet.Query.of(d.kind().wrapper(), "legend"), "padding");
     if (pad.isPresent()) {
       try {
-        double v = Double.parseDouble(pad.get().strip().split("\\s+")[0]);
+        double v = Double.parseDouble(Regex.split(pad.get().strip(), "\\s+")[0]);
         if (v >= 0 && v < 1000) {
           return FurnitureMetrics.TREE.withLegendPad(v);
         }

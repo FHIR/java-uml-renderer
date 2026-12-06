@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import org.hl7.fhir.uml.draw.Paint;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.Selector;
@@ -201,7 +202,7 @@ final class ActStyle {
       if (selector == null) {
         continue;
       }
-      String[] kv = l.split("\\s+", 2);
+      String[] kv = Regex.split(l, "\\s+", 2);
       if (kv.length < 2) {
         continue;
       }

@@ -25,11 +25,12 @@ package org.hl7.fhir.uml.source;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /** An optional colour token followed by optional colon-delimited inline text. */
 public record ColouredText(String extra, String text) {
-  private static final Pattern SPACED = Pattern.compile("\\s*+(?::\\s*+(.*))?$");
-  private static final Pattern ATTACHED = Pattern.compile("\\s*+(?::(.*))?$");
+  private static final Pattern SPACED = Regex.compile("\\s*+(?::\\s*+(.*))?$");
+  private static final Pattern ATTACHED = Regex.compile("\\s*+(?::(.*))?$");
 
   /** The graph note form requires a blank before a colour and strips blanks after the colon. */
   public static ColouredText separated(String line, int from) {
@@ -47,7 +48,7 @@ public record ColouredText(String extra, String text) {
     while (colour < length && blank(line.charAt(colour))) {
       colour++;
     }
-    Matcher end = tail.matcher(line);
+    Matcher end = Regex.on(tail, line);
     if (colour == length || line.charAt(colour) != '#' || separated && colour == from) {
       return end.region(from, length).matches() ? new ColouredText("", end.group(1)) : null;
     }

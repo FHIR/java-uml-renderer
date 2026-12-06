@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The bundled {@code jar:archimate/<name>} sprites (decision 1315): the 61 SVG sprites of the Archimate-PlantUML
@@ -55,7 +56,7 @@ final class SpriteLibrary {
             if (line.isEmpty() || line.charAt(0) == '#') {
               continue;
             }
-            String[] f = line.split("\t", 4);
+            String[] f = Regex.split(line, "\t", 4);
             if (f.length == 3 && f[0].equals("@alias")) {
               alias.put(f[1], f[2]);
             } else if (f.length == 4) {

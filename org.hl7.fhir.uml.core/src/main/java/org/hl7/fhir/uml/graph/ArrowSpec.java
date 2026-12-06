@@ -27,6 +27,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The arrow between two operands in state and legacy activity diagrams ({@code -->}, {@code ..>}, {@code <--},
@@ -53,7 +54,7 @@ public record ArrowSpec(boolean reversed, boolean dotted, int length, Optional<H
     UP, DOWN, LEFT, RIGHT
   }
 
-  private static final Pattern BODY = Pattern.compile(
+  private static final Pattern BODY = Regex.compile(
       "^(<)?([-.]*)(?:\\[([^\\]]*)\\])?(up|down|left|right|u|d|l|r)?(?:\\[([^\\]]*)\\])?([-.]*)(>)?$",
       Pattern.CASE_INSENSITIVE);
 
@@ -66,7 +67,7 @@ public record ArrowSpec(boolean reversed, boolean dotted, int length, Optional<H
     if (text == null || text.length() > 200) {
       return Optional.empty();
     }
-    Matcher m = BODY.matcher(text);
+    Matcher m = Regex.on(BODY, text);
     if (!m.matches()) {
       return Optional.empty();
     }
@@ -99,7 +100,7 @@ public record ArrowSpec(boolean reversed, boolean dotted, int length, Optional<H
     boolean dotStyle = false;
     boolean plain = false;
     String colour = "";
-    for (String tok : style.split("[,;]")) {
+    for (String tok : Regex.split(style, "[,;]")) {
       String k = tok.strip();
       String lk = k.toLowerCase(Locale.ROOT);
       if (k.startsWith("#")) {

@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
@@ -51,8 +52,8 @@ import org.hl7.fhir.uml.style.SkinparamStore;
 public record DataBlock(boolean yaml, DataValue value, List<List<String>> highlights, DataStyle style,
     SkinparamStore skinparams, CommonCommands commands) {
 
-  private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*+#\\s*+highlight\\s++(.*)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern HIGHLIGHT = Regex.compile("^\\s*+#\\s*+highlight\\s++(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern QUOTED_TITLE = Regex.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
 
   /** Reads a block or throws a data limit error. {@code yaml} says which language the body is. */
   static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
@@ -79,7 +80,7 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
         inStyle = true;
         continue;
       }
-      Matcher h = HIGHLIGHT.matcher(t);
+      Matcher h = Regex.on(HIGHLIGHT, t);
       if (h.matches()) {
         highlights.add(path(h.group(1)));
         continue;
@@ -88,7 +89,7 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
         continue;
       }
       if (reader.accept(sl.line(), t) || common.accept(sl.line(), t)) {
-        quotedTitle |= QUOTED_TITLE.matcher(t).matches();
+        quotedTitle |= Regex.on(QUOTED_TITLE, t).matches();
         continue;
       }
       data.add(t);

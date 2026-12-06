@@ -32,6 +32,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The rules of the {@code <style>} blocks of a diagram (docs/spec/style-blocks.md). A rule is a selector path
@@ -46,7 +47,7 @@ public final class StyleSheet {
   /** The sheet with no rules. */
   public static final StyleSheet EMPTY = new StyleSheet(List.of());
 
-  private static final Pattern DEPTH = Pattern.compile(":depth\\((\\d+)\\)");
+  private static final Pattern DEPTH = Regex.compile(":depth\\((\\d+)\\)");
 
   /**
    * One rule: {@code path} is the chain of selectors from the outermost block to the block holding
@@ -183,7 +184,7 @@ public final class StyleSheet {
   /** Whether one selector token (possibly {@code node.green:depth(1)}) matches the element. */
   static boolean matches(String selector, Query q) {
     String s = selector;
-    Matcher m = DEPTH.matcher(s);
+    Matcher m = Regex.on(DEPTH, s);
     boolean hadDepth = false;
     while (m.find()) {
       hadDepth = true;
@@ -191,8 +192,8 @@ public final class StyleSheet {
         return false;
       }
     }
-    s = DEPTH.matcher(s).replaceAll("");
-    String[] parts = s.split("(?=\\.)");
+    s = Regex.replaceAll(Regex.on(DEPTH, s), "");
+    String[] parts = Regex.split(s, "(?=\\.)");
     boolean any = false;
     for (String p : parts) {
       if (p.isEmpty()) {

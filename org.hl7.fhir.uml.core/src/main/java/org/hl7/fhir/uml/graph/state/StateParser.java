@@ -45,7 +45,9 @@ import org.hl7.fhir.uml.graph.LineCursor;
 import org.hl7.fhir.uml.graph.NoteReader;
 import org.hl7.fhir.uml.graph.SharedStatements;
 import org.hl7.fhir.uml.graph.state.State.StateKind;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.LineSyntax;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.text.OpenIconic;
 
@@ -63,11 +65,11 @@ public final class StateParser {
 
   private static final String NAME_CHARS = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
-  private static final Pattern NAME = Pattern.compile(NAME_CHARS);
-  private static final Pattern DECL = Pattern.compile("^state(?=[\\s\"])\\s*+(.*)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern DIVIDER = Pattern.compile("^(-{2,}|\\|{2,})$");
-  private static final Pattern DESCRIPTION_AT = Pattern.compile("^(" + NAME_CHARS + "|\"[^\"]+\")\\s*+:\\s*+(.*)$");
-  private static final Pattern HISTORY = Pattern.compile("^\\[H(\\*)?\\]");
+  private static final Pattern NAME = Regex.compile(NAME_CHARS);
+  private static final Pattern DECL = Regex.compile("^state(?=[\\s\"])\\s*+(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern DIVIDER = Regex.compile("^(-{2,}|\\|{2,})$");
+  private static final Pattern DESCRIPTION_AT = Regex.compile("^(" + NAME_CHARS + "|\"[^\"]+\")\\s*+:\\s*+(.*)$");
+  private static final Pattern HISTORY = Regex.compile("^\\[H(\\*)?\\]");
   private static final Set<String> SHARED_WORDS = Set.of("title", "header", "footer", "caption", "legend",
       "skinparam", "<style>", "sprite", "!theme", "hide", "show", "scale", "mainframe", "skin", "allowmixing",
       "allow_mixing", "left", "right", "center", "top");
@@ -226,7 +228,7 @@ public final class StateParser {
       for (SourceLine sl : lines) {
         String t = sl.text().strip();
         if (endsWith != null) {
-          if (t.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").equals(endsWith)) {
+          if (Regex.replaceAll(t.toLowerCase(Locale.ROOT), "\\s+", "").equals(endsWith)) {
             endsWith = null;
           }
           continue;
@@ -236,28 +238,35 @@ public final class StateParser {
           endsWith = "endlegend";
           continue;
         }
-        if (NoteReader.startsNote(t) && !t.contains(":") && !t.matches("(?i).*\"\\s+as\\s+.*")) {
+        if (NoteReader.startsNote(t) && !t.contains(":") && !Regex.matches(t, "(?i).*\"\\s+as\\s+.*")) {
           endsWith = "endnote";
           continue;
         }
-        Matcher d = DECL.matcher(t);
+        Matcher d = Regex.on(DECL, t);
         if (d.matches()) {
           evidence = true;
-          Matcher n = NAME.matcher(d.group(1));
+          Matcher n = Regex.on(NAME, d.group(1));
           if (n.lookingAt()) {
             addIntroduced(n.group());
           }
           continue;
         }
-        if (t.contains("[*]") || t.matches(".*\\[H\\*?\\].*") && t.matches(".*[-.]>.*|.*<[-.].*")) {
+        if (t.contains("[*]") || hasHistoryArrow(t)) {
           evidence = true;
         }
-        Matcher m = DESCRIPTION_AT.matcher(t);
-        if (m.matches() && !SHARED_WORDS.contains(t.toLowerCase(Locale.ROOT).split("[\\s:]")[0])) {
+        Matcher m = Regex.on(DESCRIPTION_AT, t);
+        if (m.matches() && !SHARED_WORDS.contains(Regex.split(t.toLowerCase(Locale.ROOT), "[\\s:]")[0])) {
           addIntroduced(m.group(1));
         }
       }
       return evidence;
+    }
+
+    private static boolean hasHistoryArrow(String t) {
+      if ((!t.contains("[H]") && !t.contains("[H*]")) || LineSyntax.firstLineEnd(t, 0) != t.length()) {
+        return false;
+      }
+      return t.contains("->") || t.contains(".>") || t.contains("<-") || t.contains("<.");
     }
 
     private void addIntroduced(String name) {
@@ -291,7 +300,7 @@ public final class StateParser {
         frames.poll(); // a closing brace with nothing open is ignored
         return;
       }
-      if (DIVIDER.matcher(t).matches()) {
+      if (Regex.on(DIVIDER, t).matches()) {
         Frame f = frames.peek();
         if (f == null) {
           throw GraphFail.syntax(sl);
@@ -300,7 +309,7 @@ public final class StateParser {
         regionOf.put(f.comp.id, f.comp.dividers.length());
         return;
       }
-      String first = t.toLowerCase(Locale.ROOT).split("[\\s:]", 2)[0];
+      String first = Regex.split(t.toLowerCase(Locale.ROOT), "[\\s:]", 2)[0];
       if (NoteReader.startsNote(t)) {
         GraphNote n = NoteReader.read(t, sl, cur);
         if (n == null) {
@@ -312,7 +321,7 @@ public final class StateParser {
       if (SHARED_WORDS.contains(first) && shared.accept(t, sl, cur)) {
         return;
       }
-      Matcher d = DECL.matcher(t);
+      Matcher d = Regex.on(DECL, t);
       if (d.matches()) {
         declaration(d.group(1).strip(), sl);
         return;
@@ -381,7 +390,7 @@ public final class StateParser {
     private SB create(String name) {
       String parent = scope();
       if (name.indexOf('.') > 0) {
-        String[] parts = name.split("\\.");
+        String[] parts = Regex.split(name, "\\.");
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth()
               + " levels)", cur.current());
@@ -434,7 +443,7 @@ public final class StateParser {
         }
         p = q + 1;
       } else {
-        Matcher m = NAME.matcher(rest);
+        Matcher m = Regex.on(NAME, rest);
         if (!m.lookingAt()) {
           throw GraphFail.syntax(sl);
         }
@@ -470,7 +479,7 @@ public final class StateParser {
             display = rest.substring(p + 1, q);
             p = q + 1;
           } else {
-            Matcher m = NAME.matcher(rest);
+            Matcher m = Regex.on(NAME, rest);
             m.region(p, rest.length());
             if (!m.lookingAt()) {
               throw GraphFail.syntax(sl);
@@ -597,7 +606,7 @@ public final class StateParser {
       if (t.startsWith("[*]", p)) {
         return new Op(Op.STAR, "[*]", false, false, p + 3);
       }
-      Matcher h = HISTORY.matcher(t.substring(p));
+      Matcher h = Regex.on(HISTORY, t.substring(p));
       if (h.find()) {
         return new Op(Op.HIST, h.group(), h.group(1) != null, true, p + h.end());
       }
@@ -608,13 +617,13 @@ public final class StateParser {
         }
         return new Op(Op.NAMED, t.substring(p + 1, q), false, false, q + 1);
       }
-      Matcher m = NAME.matcher(t);
+      Matcher m = Regex.on(NAME, t);
       m.region(p, t.length());
       if (!m.lookingAt()) {
         return null;
       }
       int e = m.end();
-      Matcher hs = HISTORY.matcher(t.substring(e));
+      Matcher hs = Regex.on(HISTORY, t.substring(e));
       if (hs.find()) {
         return new Op(Op.NAMED, m.group(), hs.group(1) != null, true, e + hs.end());
       }
@@ -717,7 +726,7 @@ public final class StateParser {
     }
 
     private boolean description(String t, SourceLine sl) {
-      Matcher m = DESCRIPTION_AT.matcher(t);
+      Matcher m = Regex.on(DESCRIPTION_AT, t);
       if (!m.matches()) {
         return false;
       }

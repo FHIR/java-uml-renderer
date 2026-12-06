@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.draw.Anchor;
 import org.hl7.fhir.uml.draw.Element;
 import org.hl7.fhir.uml.draw.Group;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * {@code skinparam topurl}: a prefix put in front of every relative link target. Applied to the
@@ -37,7 +38,7 @@ import org.hl7.fhir.uml.draw.Group;
  */
 public final class TopUrl {
 
-  private static final Pattern SCHEME = Pattern.compile("^[A-Za-z][A-Za-z0-9+.-]*:.*");
+  private static final Pattern SCHEME = Regex.compile("^[A-Za-z][A-Za-z0-9+.-]*:.*");
 
   private TopUrl() {}
 
@@ -64,7 +65,7 @@ public final class TopUrl {
 
   /** One target: prefixed when relative. */
   public static String target(String href, String prefix) {
-    if (href == null || href.isEmpty() || SCHEME.matcher(href).matches()
+    if (href == null || href.isEmpty() || Regex.on(SCHEME, href).matches()
         || href.startsWith("#") || href.startsWith("/") || href.startsWith("?")) {
       return href;
     }

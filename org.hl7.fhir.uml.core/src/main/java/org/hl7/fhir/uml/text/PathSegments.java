@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * SVG path data as absolute segments, shared by the Open Iconic icons and the sprites. Every segment is one of
@@ -38,7 +39,7 @@ import java.util.regex.Pattern;
 final class PathSegments {
 
   /** A number; possessive so that a failing context never re-scans a long digit run. */
-  private static final Pattern NUM = Pattern.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
+  private static final Pattern NUM = Regex.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
 
   /** One absolute segment: {@code M}, {@code L}, {@code C} or {@code A}, with its operands. */
   record Seg(char op, double[] a) {}
@@ -198,7 +199,7 @@ final class PathSegments {
 
   private static Double number(String d, int[] pos) {
     skipSep(d, pos);
-    Matcher m = NUM.matcher(d);
+    Matcher m = Regex.on(NUM, d);
     m.region(pos[0], d.length());
     if (!m.lookingAt()) {
       return null;

@@ -32,6 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
@@ -69,9 +70,9 @@ public final class TreeParser {
   static final String EMPTY_TEXT = " ";
 
   private static final Pattern NODE =
-      Pattern.compile("^(\\s*)([*+\\-]+)(_)?(?:\\[#([0-9A-Za-z]+)\\])?(_)?(:)?(.*)$", Pattern.DOTALL);
-  private static final Pattern SIDE = Pattern.compile("^(left|right)\\s+side$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern DIRECTION = Pattern
+      Regex.compile("^(\\s*)([*+\\-]+)(_)?(?:\\[#([0-9A-Za-z]+)\\])?(_)?(:)?(.*)$", Pattern.DOTALL);
+  private static final Pattern SIDE = Regex.compile("^(left|right)\\s+side$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern DIRECTION = Regex
       .compile("^(left to right|right to left|top to bottom|bottom to top)\\s+direction$", Pattern.CASE_INSENSITIVE);
 
   private TreeParser() {
@@ -182,7 +183,7 @@ public final class TreeParser {
       if (t.startsWith("!")) {
         return i;
       }
-      Matcher dir = DIRECTION.matcher(t);
+      Matcher dir = Regex.on(DIRECTION, t);
       if (dir.matches()) {
         direction = switch (dir.group(1).toLowerCase(Locale.ROOT)) {
           case "right to left" -> TreeDiagram.Direction.RIGHT_TO_LEFT;
@@ -195,7 +196,7 @@ public final class TreeParser {
         }
         return i;
       }
-      Matcher sd = SIDE.matcher(t);
+      Matcher sd = Regex.on(SIDE, t);
       if (sd.matches()) {
         if (kind == TreeDiagram.Kind.WBS) {
           throw new Fail("Syntax Error?", sl);
@@ -203,7 +204,7 @@ public final class TreeParser {
         currentSide = sd.group(1).equalsIgnoreCase("left") ? TreeNode.Side.LEFT : TreeNode.Side.RIGHT;
         return i;
       }
-      Matcher m = NODE.matcher(raw);
+      Matcher m = Regex.on(NODE, raw);
       if (!m.matches()) {
         throw new Fail("Syntax Error?", sl);
       }

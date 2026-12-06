@@ -35,6 +35,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -339,7 +340,7 @@ public final class SequenceRenderer {
         String opt = dv.option().strip();
         String vertical = "";
         String horizontal = "";
-        for (String w : opt.split("\\s+")) {
+        for (String w : Regex.split(opt, "\\s+")) {
           String x = w.toLowerCase(Locale.ROOT);
           if (x.equals("top") || x.equals("bottom")) {
             vertical = x;

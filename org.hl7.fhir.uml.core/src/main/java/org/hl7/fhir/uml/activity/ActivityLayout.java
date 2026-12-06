@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Shadowed;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -1384,7 +1385,7 @@ final class ActivityLayout {
     // medizininformatik-initiative MII-PRO-Terminologie-Entscheidungsbaum: one NBSP text, no textLength)
     String text = note.text();
     if (text.contains("\n")) {
-      text = java.util.Arrays.stream(text.split("\n", -1)).map(l -> l.isBlank() ? "\u00A0" : l)
+      text = java.util.Arrays.stream(Regex.split(text, "\n", -1)).map(l -> l.isBlank() ? "\u00A0" : l)
           .collect(java.util.stream.Collectors.joining("\n"));
     }
     TextLayout tl = block(text, noteLook.font(), Align.LEFT);
@@ -1419,7 +1420,7 @@ final class ActivityLayout {
     if (note.padded() == null || !note.padded().contains("\n")) {
       return null;
     }
-    String[] ls = note.padded().split("\n", -1);
+    String[] ls = Regex.split(note.padded(), "\n", -1);
     double[] lead = new double[ls.length];
     boolean any = false;
     for (int k = 0; k < ls.length; k++) {
@@ -1441,7 +1442,7 @@ final class ActivityLayout {
       return 0;
     }
     double w = 0;
-    for (String line : note.padded().split("\n", -1)) {
+    for (String line : Regex.split(note.padded(), "\n", -1)) {
       String core = line.stripTrailing();
       if (core.length() == line.length() || core.isEmpty()) {
         continue;
@@ -1560,7 +1561,7 @@ final class ActivityLayout {
     Paint line = st.classPaint("activitybordercolor", ss, actionLine);
     Paint text = st.classPaint("activityfontcolor", ss, actionLook.fill());
     if (ss != null && ss.strip().startsWith("#")) {
-      String[] parts = ss.strip().split(";");
+      String[] parts = Regex.split(ss.strip(), ";");
       Paint f = ActStyle.fromSource(parts[0].strip());
       if (f != null) {
         fill = f;
@@ -3366,7 +3367,7 @@ final class ActivityLayout {
     double top = y;
     Paint fill = partFill;
     if (p.color() != null) {
-      Paint c = ActStyle.fromSource(p.color().split(";")[0]);
+      Paint c = ActStyle.fromSource(Regex.split(p.color(), ";")[0]);
       if (c != null) {
         fill = c;
       }
@@ -3444,7 +3445,7 @@ final class ActivityLayout {
     TextLayout tl = partitionTitle(p);
     Paint fill = partFill;
     if (p.color() != null) {
-      Paint c = ActStyle.fromSource(p.color().split(";")[0]);
+      Paint c = ActStyle.fromSource(Regex.split(p.color(), ";")[0]);
       if (c != null) {
         fill = c;
       }

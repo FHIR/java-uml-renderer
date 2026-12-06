@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 
 /**
@@ -38,18 +39,18 @@ import org.hl7.fhir.uml.source.SourceLine;
 public final class NoteReader {
 
   private static final String KW = "^(?:floating\\s+)?(?:note|hnote|rnote)";
-  private static final Pattern OF = Pattern.compile(
+  private static final Pattern OF = Regex.compile(
       KW + "\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ON_LINK = Pattern.compile(
+  private static final Pattern ON_LINK = Regex.compile(
       KW + "(?:\\s+(left|right|top|bottom))?\\s+on\\s+link", Pattern.CASE_INSENSITIVE);
-  private static final Pattern SIDE = Pattern.compile(
+  private static final Pattern SIDE = Regex.compile(
       KW + "\\s+(left|right|top|bottom)", Pattern.CASE_INSENSITIVE);
-  private static final Pattern FLOAT_TEXT = Pattern.compile(
+  private static final Pattern FLOAT_TEXT = Regex.compile(
       KW + "\\s+\"([^\"]*)\"\\s+as\\s+(\\S+)(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern FLOAT_BLOCK = Pattern.compile(
+  private static final Pattern FLOAT_BLOCK = Regex.compile(
       KW + "\\s+as\\s+(\\S+)(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern STARTS_NOTE = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s.*)?$",
+  private static final Pattern END_NOTE = Regex.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern STARTS_NOTE = Regex.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s.*)?$",
       Pattern.CASE_INSENSITIVE);
 
   private NoteReader() {
@@ -57,7 +58,7 @@ public final class NoteReader {
 
   /** True when the statement starts with the note keyword (it may still be malformed). */
   public static boolean startsNote(String t) {
-    return STARTS_NOTE.matcher(t).matches();
+    return Regex.on(STARTS_NOTE, t).matches();
   }
 
   /**
@@ -67,34 +68,34 @@ public final class NoteReader {
    * @throws GraphFail when a block is not closed
    */
   public static GraphNote read(String t, SourceLine sl, LineCursor cur) {
-    Matcher m = OF.matcher(t);
+    Matcher m = Regex.on(OF, t);
     NoteHeader.Target target = m.lookingAt() ? NoteHeader.target(t, m.end(), false) : null;
     if (target != null) {
       return build(pos(m.group(1)), unquote(target.name()), false, "", target.tail().extras(), target.tail().text(),
           sl, cur);
     }
-    m = ON_LINK.matcher(t);
+    m = Regex.on(ON_LINK, t);
     NoteHeader.Tail tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
     if (tail != null) {
       return build(m.group(1) == null ? GraphNote.Position.NONE : pos(m.group(1)), "", true, "", tail.extras(),
           tail.text(), sl, cur);
     }
-    m = FLOAT_TEXT.matcher(t);
+    m = Regex.on(FLOAT_TEXT, t);
     if (m.matches()) {
       return new GraphNote(GraphNote.Position.NONE, "", false, m.group(2), m.group(3) == null ? "" : m.group(3), "",
           List.of(m.group(1)), sl);
     }
-    m = FLOAT_BLOCK.matcher(t);
+    m = Regex.on(FLOAT_BLOCK, t);
     if (m.matches()) {
       return new GraphNote(GraphNote.Position.NONE, "", false, m.group(1), m.group(2) == null ? "" : m.group(2), "",
           block(sl, cur), sl);
     }
-    m = SIDE.matcher(t);
+    m = Regex.on(SIDE, t);
     tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
     if (tail != null) {
       return build(pos(m.group(1)), "", false, "", tail.extras(), tail.text(), sl, cur);
     }
-    if (t.toLowerCase(Locale.ROOT).matches("^(?:floating\\s+)?(?:note|hnote|rnote)$")) {
+    if (Regex.matches(t.toLowerCase(Locale.ROOT), "^(?:floating\\s+)?(?:note|hnote|rnote)$")) {
       return new GraphNote(GraphNote.Position.NONE, "", false, "", "", "", block(sl, cur), sl);
     }
     return null;
@@ -104,7 +105,7 @@ public final class NoteReader {
       String text, SourceLine sl, LineCursor cur) {
     String colour = "";
     String url = "";
-    for (String tok : extra == null ? new String[0] : extra.strip().split("\\s+")) {
+    for (String tok : extra == null ? new String[0] : Regex.split(extra.strip(), "\\s+")) {
       if (tok.startsWith("#")) {
         colour = tok;
       } else if (tok.startsWith("[[")) {
@@ -119,7 +120,7 @@ public final class NoteReader {
     List<String> out = new ArrayList<>();
     while (cur.hasNext()) {
       SourceLine l = cur.take();
-      if (END_NOTE.matcher(l.text().strip()).matches()) {
+      if (Regex.on(END_NOTE, l.text().strip()).matches()) {
         return out;
       }
       out.add(l.text().strip());

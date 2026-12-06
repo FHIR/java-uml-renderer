@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.text;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 
 /**
@@ -40,7 +41,7 @@ public final class TextBlockLayout {
   private static final double MARKER_GAP = 3;
   private static final int MAX_LEVEL = 32;
   /** A single blank, or a run of non-blanks: the pieces word-by-word text is written in. */
-  private static final java.util.regex.Pattern WORD_PARTS = java.util.regex.Pattern.compile(" |[^ ]+");
+  private static final java.util.regex.Pattern WORD_PARTS = Regex.compile(" |[^ ]+");
 
   private final TextMeasurer measurer;
   private final LayoutOptions opt;
@@ -73,7 +74,7 @@ public final class TextBlockLayout {
         continue;
       }
       double x = t.x();
-      java.util.regex.Matcher mt = WORD_PARTS.matcher(s);
+      java.util.regex.Matcher mt = Regex.on(WORD_PARTS, s);
       while (mt.find()) {
         String w = mt.group();
         double wd = m.width(w, t.font());
@@ -549,7 +550,7 @@ public final class TextBlockLayout {
    * written at {@code at = {line x0, baseline}}.
    */
   private double tabbed(double x, Piece p, List<TextLayout.Text> out, double[] at) {
-    String[] parts = p.text().split(String.valueOf(TextMeasurer.TAB), -1);
+    String[] parts = Regex.split(p.text(), String.valueOf(TextMeasurer.TAB), -1);
     double stop = tabStop(p.font());
     for (int k = 0; k < parts.length; k++) {
       String part = parts[k];

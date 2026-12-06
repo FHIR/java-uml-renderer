@@ -47,6 +47,7 @@ import org.hl7.fhir.uml.graph.oldactivity.OldActivityDiagram.Kind;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityDiagram.Link;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityDiagram.Node;
 import org.hl7.fhir.uml.graph.oldactivity.OldActivityDiagram.Partition;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 
@@ -64,17 +65,17 @@ import org.hl7.fhir.uml.source.SourceLine;
  */
 public final class OldActivityParser {
 
-  private static final Pattern START_TOKEN = Pattern.compile("^\\(\\*(top)?\\)", Pattern.CASE_INSENSITIVE);
-  private static final Pattern BAR = Pattern.compile("^===(.+?)===");
-  private static final Pattern BARE = Pattern.compile("[\\p{L}\\p{M}\\p{N}_$]++(?:[.-][\\p{L}\\p{M}\\p{N}_$]++)*+");
-  private static final Pattern IF = Pattern.compile("^if\\s+\"([^\"]*)\"(?:\\s+as\\s+([\\p{L}\\p{N}_$]+))?\\s+then$",
+  private static final Pattern START_TOKEN = Regex.compile("^\\(\\*(top)?\\)", Pattern.CASE_INSENSITIVE);
+  private static final Pattern BAR = Regex.compile("^===(.+?)===");
+  private static final Pattern BARE = Regex.compile("[\\p{L}\\p{M}\\p{N}_$]++(?:[.-][\\p{L}\\p{M}\\p{N}_$]++)*+");
+  private static final Pattern IF = Regex.compile("^if\\s+\"([^\"]*)\"(?:\\s+as\\s+([\\p{L}\\p{N}_$]+))?\\s+then$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern ELSE = Pattern.compile("^else$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ENDIF = Pattern.compile("^end\\s*if$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern PARTITION = Pattern.compile(
+  private static final Pattern ELSE = Regex.compile("^else$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDIF = Regex.compile("^end\\s*if$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern PARTITION = Regex.compile(
       "^partition\\s+(?:\"([^\"]*)\"|([^\\s{#\"]+))(?:\\s+(#[^\\s{]+))?\\s*\\{$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern DECLARATION = Pattern.compile("^\"[^\"]*\"\\s+as\\s+\\S+$");
-  private static final Pattern ALIAS = Pattern.compile("^\\s+as\\s+([\\p{L}\\p{M}\\p{N}_$]+)");
+  private static final Pattern DECLARATION = Regex.compile("^\"[^\"]*\"\\s+as\\s+\\S+$");
+  private static final Pattern ALIAS = Regex.compile("^\\s+as\\s+([\\p{L}\\p{M}\\p{N}_$]+)");
   private static final java.util.Set<String> SHARED_WORDS = java.util.Set.of("title", "header", "footer", "caption",
       "legend", "skinparam", "<style>", "sprite", "!theme", "hide", "show", "scale", "mainframe", "skin", "left",
       "right", "center", "top");
@@ -166,11 +167,11 @@ public final class OldActivityParser {
     if (p >= t.length()) {
       return null;
     }
-    Matcher tok = START_TOKEN.matcher(t.substring(p));
+    Matcher tok = Regex.on(START_TOKEN, t.substring(p));
     if (tok.find()) {
       return new Op(Op.TOKEN, "(*)", "", "", tok.group(1) != null, p + tok.end());
     }
-    Matcher bar = BAR.matcher(t.substring(p));
+    Matcher bar = Regex.on(BAR, t.substring(p));
     if (bar.find()) {
       return new Op(Op.BAR, bar.group(1), "", "", false, p + bar.end());
     }
@@ -182,14 +183,14 @@ public final class OldActivityParser {
       String text = t.substring(p + 1, q);
       int e = q + 1;
       String alias = "";
-      Matcher a = ALIAS.matcher(t.substring(e));
+      Matcher a = Regex.on(ALIAS, t.substring(e));
       if (a.find()) {
         alias = a.group(1);
         e += a.end();
       }
       return new Op(Op.QUOTED, text, alias, "", false, e);
     }
-    Matcher m = BARE.matcher(t);
+    Matcher m = Regex.on(BARE, t);
     m.region(p, t.length());
     if (!m.lookingAt()) {
       return null;
@@ -331,7 +332,7 @@ public final class OldActivityParser {
       for (SourceLine sl : lines) {
         String t = sl.text().strip();
         if (endsWith != null) {
-          if (t.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").equals(endsWith)) {
+          if (Regex.replaceAll(t.toLowerCase(Locale.ROOT), "\\s+", "").equals(endsWith)) {
             endsWith = null;
           }
           continue;
@@ -341,11 +342,11 @@ public final class OldActivityParser {
           endsWith = "endlegend";
           continue;
         }
-        if (NoteReader.startsNote(t) && !t.contains(":") && !t.matches("(?i).*\"\\s+as\\s+.*")) {
+        if (NoteReader.startsNote(t) && !t.contains(":") && !Regex.matches(t, "(?i).*\"\\s+as\\s+.*")) {
           endsWith = "endnote";
           continue;
         }
-        if (IF.matcher(t).matches() || t.contains("(*)") || lw.contains("(*top)")) {
+        if (Regex.on(IF, t).matches() || t.contains("(*)") || lw.contains("(*top)")) {
           return true;
         }
         try {
@@ -392,7 +393,7 @@ public final class OldActivityParser {
         }
         return;
       }
-      String first = t.toLowerCase(Locale.ROOT).split("[\\s:]", 2)[0];
+      String first = Regex.split(t.toLowerCase(Locale.ROOT), "[\\s:]", 2)[0];
       if (NoteReader.startsNote(t)) {
         GraphNote n = NoteReader.read(t, sl, cur);
         if (n == null) {
@@ -409,17 +410,17 @@ public final class OldActivityParser {
       if (SHARED_WORDS.contains(first) && shared.accept(t, sl, cur)) {
         return;
       }
-      Matcher m = PARTITION.matcher(t);
+      Matcher m = Regex.on(PARTITION, t);
       if (m.matches()) {
         partitionStart(m);
         return;
       }
-      m = IF.matcher(t);
+      m = Regex.on(IF, t);
       if (m.matches()) {
         decision(m.group(1), m.group(2), sl);
         return;
       }
-      if (ELSE.matcher(t).matches()) {
+      if (Regex.on(ELSE, t).matches()) {
         IfFrame f = ifs.peek();
         if (f == null || f.hasElse) {
           throw GraphFail.syntax(sl);
@@ -430,7 +431,7 @@ public final class OldActivityParser {
         open = new ArrayList<>(List.of(f.decision));
         return;
       }
-      if (ENDIF.matcher(t).matches()) {
+      if (Regex.on(ENDIF, t).matches()) {
         IfFrame f = ifs.poll();
         if (f == null) {
           throw GraphFail.syntax(sl);
@@ -449,7 +450,7 @@ public final class OldActivityParser {
       }
       Parsed p = split(t, sl);
       if (p == null) {
-        if (DECLARATION.matcher(t).matches()) {
+        if (Regex.on(DECLARATION, t).matches()) {
           declaration = sl;
           return;
         }

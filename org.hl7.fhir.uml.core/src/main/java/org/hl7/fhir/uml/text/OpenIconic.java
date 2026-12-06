@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.draw.PathData;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The bundled Open Iconic icons used as {@code <&name>} in text (decision 1311, spec/openiconic.md). The resource
@@ -62,7 +63,7 @@ public final class OpenIconic {
           if (line.isEmpty() || line.charAt(0) == '#') {
             continue;
           }
-          String[] f = line.split("\t", 3);
+          String[] f = Regex.split(line, "\t", 3);
           if (f.length == 3) {
             out.put(f[0], f[2]);
           }
@@ -79,7 +80,7 @@ public final class OpenIconic {
   private OpenIconic() {}
 
   /** {@code <&name>} or {@code <&name*N>} as the text writes it (also {@link CreoleParser}'s token). */
-  static final Pattern TOKEN = Pattern.compile("<&([A-Za-z0-9_-]++)(?:\\*(\\d++\\.?+\\d*+|\\.\\d++))?+>");
+  static final Pattern TOKEN = Regex.compile("<&([A-Za-z0-9_-]++)(?:\\*(\\d++\\.?+\\d*+|\\.\\d++))?+>");
 
   /**
    * The index of the {@code >>} that closes a stereotype whose text starts at {@code from}, or -1. An icon token
@@ -89,7 +90,7 @@ public final class OpenIconic {
     int i = from;
     while (i < s.length()) {
       if (s.startsWith("<&", i)) {
-        Matcher m = TOKEN.matcher(s).region(i, s.length());
+        Matcher m = Regex.on(TOKEN, s).region(i, s.length());
         if (m.lookingAt()) {
           i = m.end();
           continue;

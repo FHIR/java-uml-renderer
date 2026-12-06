@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.style;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * Reads {@code <style> ... </style>} blocks one expanded line at a time (the family dispatcher offers every line here
@@ -154,13 +155,13 @@ public final class StyleBlockReader {
 
   private boolean open(int lineNo, String head) {
     List<String> selectors = new ArrayList<>();
-    for (String part : head.split(",")) {
+    for (String part : Regex.split(head, ",")) {
       String p = part.strip().toLowerCase(Locale.ROOT);
       if (p.isEmpty()) {
         continue;
       }
-      if (p.matches(".*\\s.*")) {
-        String first = p.split("\\s+")[0];
+      if (Regex.matches(p, ".*\\s.*")) {
+        String first = Regex.split(p, "\\s+")[0];
         errors.add(new StyleWarning(lineNo,
             "Place style property '" + first + "' inside a selector block"));
         return false;
@@ -205,7 +206,7 @@ public final class StyleBlockReader {
       return;
     }
     if (frames.isEmpty()) {
-      String name = text.split("[\\s:]")[0];
+      String name = Regex.split(text, "[\\s:]")[0];
       errors.add(new StyleWarning(lineNo,
           "Place style property '" + name + "' inside a selector block"));
       return;

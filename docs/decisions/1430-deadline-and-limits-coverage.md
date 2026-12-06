@@ -130,12 +130,7 @@ including unsupported salt dispatch and an aggregate Creole note with fifteen lo
 within 750 ms and avoid internal errors. The audit and matrix cover these forms and do not establish a time bound
 for every possible Java regex or future grammar change.
 
-A trial `CharSequence` that checked the clock every 256 character accesses preserved a normal capture and aborted
-the old sequence note regex at its deadline. The renderer does not install the wrapper. Java has no shared
-interception point for `Pattern.matcher` and regexes invoked through `String`. An opt-in wrapper would miss future
-plain calls, and a full migration would change deadline and exception routing across preprocessing, fallback,
-drawing and the data families. The existing phase and line polls remain in effect. The end-to-end matrix guards
-the audited forms.
+The initial trial of a clock-checking `CharSequence` led to the mandatory regex entry point described below.
 
 End-to-end measurements on macOS with the default limits and a requested 1 MiB stack.
 The baseline timing process was stopped when a case exceeded 30 seconds.
@@ -168,6 +163,47 @@ The baseline timing process was stopped when a case exceeded 30 seconds.
 The fifteen-line note rendered in 78.267 ms. The capture comparison checked 1,176,000 generated inputs
 against the previous patterns and the former class and object stereotype rule with zero differences.
 
+## Guarded regexes
+
+Core compiles and executes regular expressions through `Regex`. The source audit parses the Java syntax and
+rejects direct regex construction and matching, including the regex methods on `String` and method references.
+Outside a render scope the matcher receives its original input. Inside it, matchers share a counter and poll the
+deadline every 4,096 character reads, including reads from subsequences and replacement or split operations.
+The single-character literal split uses the JDK's linear fast path.
+
+The guard covers the facade's source phase, preprocessing, theme recognition, family probes, parsing and drawing.
+The block boundary translates regex expiry to the existing budget error and discards that block's images.
+JSON and YAML use a fresh regex allowance for each block. Theme recognition also checks the clock before parsing
+each theme reference. The existing polls still govern other work.
+
+The revised theme tail, three activity condition forms and `elseif`, dotted legacy arrow, map anchor and state
+history probes each process their candidate positions in linear time. Creole scans style tags only through the
+last possible close, tries each attribute-name run once, and reuses the next link opener and closer as it advances.
+The widened default-limit matrix samples punctuation and delimiter runs across 25 contexts, including a map body.
+Targeted cases assert captures, exact diagnostics or SVG text that requires reaching the intended paths. The regex
+guard stops further matching at the first sample after the active deadline.
+
+| Input | Before (ms) | After (ms) |
+|-|-:|-:|
+| Theme `from` tail | 8,971.056 | 8.589 |
+| Fifteen theme lines with a 100 ms budget | 1,023.222 | 5.050 |
+| Activity `if` | 2,029.335 | 6.977 |
+| Activity `while` | 3,335.590 | 1.591 |
+| Activity `repeat while` | 3,995.943 | 1.339 |
+| Legacy dotted name | 846.656 | 6.733 |
+| Map anchors | 9,278.018 | 10.341 |
+| State history evidence | 1,310.334 | 4.556 |
+| Creole `closeTags` directly | 1,184.644 | 1.606 |
+| Creole `closeTags` in a rendered class member | 1,855.524 | 31.827 |
+| Creole font attributes | 27,338.481 | 10.978 |
+| Creole link openers | 490.389 | 4.846 |
+
+One million generated comparisons matched the previous captures or output at the rewritten sites. A batch of 96
+feature inputs returned identical SVG bytes and issues. In nine alternating warm measurements of that batch,
+the median went from 88.51 ms to 89.62 ms. A second comparison used the revised code on both sides and disabled only
+the input wrapper in the control. The same 96 inputs matched byte for byte and the median went from 89.68 ms without
+the wrapper to 90.57 ms with it.
+
 ## Verification
 
 On macOS arm64 with JDK 21.0.6 and Maven 3.9.11, based on `2384496e`:
@@ -197,7 +233,13 @@ Generated comparisons matched the former graph note, activity note and sequence 
 passed with the same core counts, 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
 Feature snapshots passed without approval or changes.
 
-The long-line recheck on `9a942724` passed the focused 24-context sweep. Both the core module verify and full
+The long-line fixes based on `9a942724` passed the focused 24-context sweep. Both the core module verify and full
 `./mvnw verify` passed with 1,289 core tests (17 skipped). The full reactor also passed 49 CLI tests
 (none skipped) and 155 conformance tests (12 skipped), including the unchanged feature snapshots without
 approval. The corpus was unavailable in the implementation worktree.
+
+The regex guard and linear scans based on `9d335ed7` passed the focused command
+`./mvnw verify -pl org.hl7.fhir.uml.core -Dtest=RegexCoverageTest,GraphBudget1416Test,FeatureCaseTest,ConditionLineTest,LongParseLines1430Test`
+with 115 tests and none skipped. The core module verify and full `./mvnw verify` both passed with 1,299 core tests
+(17 skipped). The full reactor also passed 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
+Feature snapshots passed without approval or changes. The corpus was unavailable in the implementation worktree.

@@ -30,6 +30,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The bundled material icons behind {@code !include <material/name>} and the {@code ma_name} sprite (decisions 1348
@@ -60,7 +61,7 @@ public final class MaterialIcons {
           if (line.isEmpty() || line.charAt(0) == '#') {
             continue;
           }
-          String[] f = line.split("\t", 3);
+          String[] f = Regex.split(line, "\t", 3);
           if (f.length == 3) {
             out.put(f[0], new Icon(f[1], f[2]));
           }

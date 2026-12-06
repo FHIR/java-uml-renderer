@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * Reads {@code skinparam} statements, one source line at a time, into a {@link SkinparamStore}.
@@ -47,12 +48,12 @@ import java.util.regex.Pattern;
  */
 public final class SkinparamReader {
 
-  private static final Pattern STATEMENT = Pattern.compile("^\\s*+skinparam\\s++((?:.*(?<!\\s))?)\\s*+$",
+  private static final Pattern STATEMENT = Regex.compile("^\\s*+skinparam\\s++((?:.*(?<!\\s))?)\\s*+$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern SCOPED = Pattern.compile(
+  private static final Pattern SCOPED = Regex.compile(
       "^(?=[^\\x{85}\\x{2028}\\x{2029}]*>>\\z)(.*?)<<\\s*+((?:.*?(?<!\\s))??)\\s*+>>$");
 
-  private static final Pattern NAME_ONLY = Pattern.compile("^skinparam\\s+[^\\s{}]+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NAME_ONLY = Regex.compile("^skinparam\\s+[^\\s{}]+$", Pattern.CASE_INSENSITIVE);
 
   /**
    * True for a flat {@code skinparam} statement that names a parameter or a group and nothing else
@@ -62,7 +63,7 @@ public final class SkinparamReader {
    * @param statement the statement, one line
    */
   public static boolean isNameOnly(String statement) {
-    return NAME_ONLY.matcher(statement.strip()).matches();
+    return Regex.on(NAME_ONLY, statement.strip()).matches();
   }
 
   private final SkinparamStore target;
@@ -87,7 +88,7 @@ public final class SkinparamReader {
       acceptBlockLine(lineNo, line);
       return true;
     }
-    Matcher m = STATEMENT.matcher(line);
+    Matcher m = Regex.on(STATEMENT, line);
     if (!m.matches()) {
       return false;
     }
@@ -97,7 +98,7 @@ public final class SkinparamReader {
       inBlock = true;
       blockLine = lineNo;
       blockStereotype = null;
-      Matcher sc = SCOPED.matcher(header);
+      Matcher sc = Regex.on(SCOPED, header);
       if (sc.matches()) {
         blockGroup = sc.group(1).strip().toLowerCase(Locale.ROOT);
         blockStereotype = sc.group(2);
@@ -132,7 +133,7 @@ public final class SkinparamReader {
     String nameToken = sp < 0 ? text : text.substring(0, sp);
     String value = sp < 0 ? "" : text.substring(sp).strip();
     String stereotype = defaultStereotype;
-    Matcher sc = SCOPED.matcher(nameToken);
+    Matcher sc = Regex.on(SCOPED, nameToken);
     if (sc.matches()) {
       nameToken = sc.group(1);
       stereotype = sc.group(2);

@@ -29,6 +29,7 @@ import java.awt.font.LineMetrics;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * {@link TextMeasurer} backed by {@code java.awt.Font} in headless mode, with fractional metrics
@@ -85,7 +86,7 @@ public final class JdkTextMeasurer implements TextMeasurer {
     }
     if (text.indexOf(TAB) >= 0) {
       double w = 0;
-      for (String part : text.split(String.valueOf(TAB), -1)) {
+      for (String part : Regex.split(text, String.valueOf(TAB), -1)) {
         w += part.isEmpty() ? 0 : awt(font).getStringBounds(part, FRC).getWidth();
       }
       return w + TAB_SPACES * awt(font).getStringBounds(" ", FRC).getWidth()

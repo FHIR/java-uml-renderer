@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.draw.Polygon;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
@@ -62,7 +63,8 @@ final class LegacyActivity {
   }
 
   private static final String NAME = "(\"[^\"]+\"|[A-Za-z0-9_.]+)";
-  private static final Pattern LINK = Pattern.compile("^" + NAME + "\\s*+(?:-++|\\.++)(?:\\[([^\\]]*+)\\])?"
+  private static final Pattern LEFT = Regex.compile(NAME);
+  private static final Pattern LINK_TAIL = Regex.compile("\\s*+(?:-++|\\.++)(?:\\[([^\\]]*+)\\])?"
       + "(left|right|up|down|[lrud])?(?:-++|\\.++)?>\\s*+(?:\\[([^\\]]*+)\\])?+\\s*+" + NAME + "$",
       Pattern.CASE_INSENSITIVE);
 
@@ -71,22 +73,37 @@ final class LegacyActivity {
 
   /** The arrow on a line, or null when the line is not one. */
   static Link parse(SourceLine sl) {
-    Matcher m = LINK.matcher(sl.text().strip());
-    if (!m.matches()) {
+    String text = sl.text().strip();
+    if (text.indexOf('>') < 0) {
       return null;
     }
-    String style = m.group(2);
+    Matcher left = Regex.on(LEFT, text);
+    if (!left.lookingAt()) {
+      return null;
+    }
+    int end = left.end();
+    Matcher tail = Regex.on(LINK_TAIL, text);
+    if (!tail.region(end, text.length()).matches()) {
+      // Only a dot can belong to either a bare name or the arrow. Earlier dots in the same run
+      // reach the same tail, and any earlier run would leave a later dotted name in the arrow.
+      int dot = text.charAt(0) == '"' ? -1 : text.lastIndexOf('.', end - 1);
+      if (dot <= 0 || !tail.region(dot, text.length()).matches()) {
+        return null;
+      }
+      end = dot;
+    }
+    String style = tail.group(1);
     String color = null;
     if (style != null) {
-      for (String part : style.split(",")) {
+      for (String part : Regex.split(style, ",")) {
         String p = part.strip();
         if (p.startsWith("#")) {
           color = p;
         }
       }
     }
-    String d = m.group(3) == null ? "d" : m.group(3).toLowerCase(Locale.ROOT).substring(0, 1);
-    return new Link(unquote(m.group(1)), unquote(m.group(5)), m.group(4), color, d.charAt(0), sl);
+    String d = tail.group(2) == null ? "d" : tail.group(2).toLowerCase(Locale.ROOT).substring(0, 1);
+    return new Link(unquote(text.substring(0, end)), unquote(tail.group(4)), tail.group(3), color, d.charAt(0), sl);
   }
 
   /** True when some line is an arrow between two quoted names. */

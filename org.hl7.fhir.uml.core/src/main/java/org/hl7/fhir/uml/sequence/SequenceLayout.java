@@ -34,6 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -439,7 +440,7 @@ final class SequenceLayout {
       // a name written between double angle brackets is shown with guillemets (corpus)
       String shown = Guillemets.apply(text.toString());
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
-      shown = shown.replaceAll("(?<!\\\\n)(?<!\n)(?:\\\\n|\n)++(?=\\]\\])", "");
+      shown = Regex.replaceAll(shown, "(?<!\\\\n)(?<!\n)(?:\\\\n|\n)++(?=\\]\\])", "");
       // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)
       String dta = SeqStyle.lower(st.string("defaulttextalignment", sel));
       Align nameAlign = "left".equals(dta) ? Align.LEFT : "right".equals(dta) ? Align.RIGHT : Align.CENTER;
@@ -803,7 +804,7 @@ final class SequenceLayout {
   }
 
   /** {@code ..text..}: the text between two short dotted rules (corpus). */
-  private static final java.util.regex.Pattern DOTTED_RULE = java.util.regex.Pattern.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
+  private static final java.util.regex.Pattern DOTTED_RULE = Regex.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
   static final double RULE_ARM = 7;
 
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
@@ -812,7 +813,7 @@ final class SequenceLayout {
     // number
     String number = nextNumber();
     pm.number = number;
-    java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
+    java.util.regex.Matcher rule = labelled ? Regex.on(DOTTED_RULE, labelRaw.strip()) : null;
     pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
     TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont,
         "center".equals(align) || defaultCenter && !pm.self ? Align.CENTER : Align.LEFT,
@@ -1234,7 +1235,7 @@ final class SequenceLayout {
         long[] start = {1};
         if (an.start() != null) {
           try {
-            String[] parts = an.start().split("\\.");
+            String[] parts = Regex.split(an.start(), "\\.");
             start = new long[parts.length];
             for (int i = 0; i < parts.length; i++) {
               start[i] = Long.parseLong(parts[i]);
@@ -1269,7 +1270,7 @@ final class SequenceLayout {
     return formatNumber(v);
   }
 
-  private static final java.util.regex.Pattern FORMAT_COLOUR = java.util.regex.Pattern.compile(
+  private static final java.util.regex.Pattern FORMAT_COLOUR = Regex.compile(
       "<font\\s+color\\s*=\\s*[\"']?([^>\"'\\s]+)|<color[: ]\\s*([^>\\s]+)",
       java.util.regex.Pattern.CASE_INSENSITIVE);
 
@@ -1278,7 +1279,7 @@ final class SequenceLayout {
     if (numberFormat == null) {
       return null;
     }
-    java.util.regex.Matcher m = FORMAT_COLOUR.matcher(numberFormat);
+    java.util.regex.Matcher m = Regex.on(FORMAT_COLOUR, numberFormat);
     if (!m.find()) {
       return null;
     }
@@ -1289,7 +1290,7 @@ final class SequenceLayout {
     if (numberFormat == null) {
       return Long.toString(v);
     }
-    String f = numberFormat.replaceAll("<[^>]*>", "");
+    String f = Regex.replaceAll(numberFormat, "<[^>]*>", "");
     int s = -1;
     int e = -1;
     for (int i = 0; i < f.length(); i++) {
@@ -1532,7 +1533,7 @@ final class SequenceLayout {
     String raw = dedent(it.text());
     // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q); inside a table (rows on both
     // sides) it stays empty, and one after a last row is still a line of its own (corpus fhir-cow-ig ex4)
-    String[] noteLines = raw.split("\n", -1);
+    String[] noteLines = Regex.split(raw, "\n", -1);
     for (int li = 0; li < noteLines.length; li++) {
       if (noteLines[li].isEmpty()) {
         boolean inTable = li > 0 && li + 1 < noteLines.length && noteLines[li - 1].stripLeading().startsWith("|")

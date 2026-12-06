@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.graph;
 
 import java.util.List;
 import java.util.Locale;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 
 /**
@@ -57,6 +58,6 @@ public record HideShow(Action action, List<String> words, SourceLine source) {
 
   /** Builds the statement from the text after the keyword. */
   static HideShow of(Action action, String rest, SourceLine source) {
-    return new HideShow(action, List.of(rest.strip().toLowerCase(Locale.ROOT).split("\\s+")), source);
+    return new HideShow(action, List.of(Regex.split(rest.strip().toLowerCase(Locale.ROOT), "\\s+")), source);
   }
 }

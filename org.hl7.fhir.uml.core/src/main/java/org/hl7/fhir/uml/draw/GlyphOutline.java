@@ -32,6 +32,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * Text drawn as a filled vector outline centred on a point, the way the reference output draws the letter of a class
@@ -89,7 +90,7 @@ public final class GlyphOutline {
   private static List<double[]> compute(String text, boolean bold, float size) {
     try {
       // an unpaired surrogate costs the JDK about a millisecond to lay out (decision 1347)
-      text = text.replaceAll("[\\ud800-\\udbff](?![\\udc00-\\udfff])|(?<![\\ud800-\\udbff])[\\udc00-\\udfff]", "\ufffd");
+      text = Regex.replaceAll(text, "[\\ud800-\\udbff](?![\\udc00-\\udfff])|(?<![\\ud800-\\udbff])[\\udc00-\\udfff]", "\ufffd");
       Font f = new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, 1).deriveFont(size);
       GlyphVector gv = f.createGlyphVector(FRC, text);
       Shape s = gv.getOutline();

@@ -38,6 +38,8 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
+import org.hl7.fhir.uml.source.LineSyntax;
 
 /**
  * The built-in themes ({@code plain}, {@code spacelab}, {@code toy}, {@code vibrant}) and the {@code !theme} line.
@@ -53,8 +55,8 @@ public final class Themes {
   /** The built-in theme names, in the order of the spec. */
   public static final List<String> NAMES = List.of("plain", "spacelab", "toy", "vibrant");
 
-  private static final Pattern LINE = Pattern.compile("^!theme\\s++(\\S++)(?:\\s++from\\s++(.*\\S))?.*$",
-      Pattern.CASE_INSENSITIVE);
+  private static final Pattern NAME = Regex.compile("^!theme\\s++(\\S++)", Pattern.CASE_INSENSITIVE);
+  private static final Pattern FROM = Regex.compile("\\s++from\\s++", Pattern.CASE_INSENSITIVE);
 
   private static final Map<String, Theme> CACHE = new ConcurrentHashMap<>();
 
@@ -88,15 +90,32 @@ public final class Themes {
     if (!isThemeLine(t)) {
       t = "!theme " + t;
     }
-    Matcher m = LINE.matcher(t);
-    if (!m.matches()) {
+    Matcher m = Regex.on(NAME, t);
+    if (!m.lookingAt()) {
       return Optional.empty();
     }
+    int nameEnd = m.end();
     String name = m.group(1);
     if (name.length() > 1 && name.startsWith("\"") && name.endsWith("\"")) {
       name = name.substring(1, name.length() - 1);
     }
-    return Optional.of(new Ref(name, m.group(2)));
+    Matcher from = Regex.on(FROM, t).region(nameEnd, t.length());
+    if (from.lookingAt()) {
+      int start = from.end();
+      int end = LineSyntax.firstLineEnd(t, start);
+      if (end == t.length()) {
+        while (end > start && LineSyntax.blank(t.charAt(end - 1))) {
+          end--;
+        }
+        if (end > start) {
+          return Optional.of(new Ref(name, t.substring(start, end)));
+        }
+      } else if (!LineSyntax.blank(t.charAt(end)) && LineSyntax.firstLineEnd(t, end + 1) == t.length()) {
+        // A Unicode line terminator can match the last \S, but neither adjacent dot can cross it.
+        return Optional.of(new Ref(name, t.substring(start, end + 1)));
+      }
+    }
+    return LineSyntax.firstLineEnd(t, nameEnd) == t.length() ? Optional.of(new Ref(name, null)) : Optional.empty();
   }
 
   /** The built-in theme of that name (case-insensitive), if there is one. */

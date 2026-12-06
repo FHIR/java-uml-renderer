@@ -25,13 +25,14 @@ package org.hl7.fhir.uml.graph;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.ColouredText;
 
 /** Reads a graph note's target and the optional colours, links and inline text that follow it. */
 public final class NoteHeader {
-  private static final Pattern TARGET = Pattern.compile("\"[^\"]*\"|(?:[^\\s:#\"]++|::)++");
-  private static final Pattern WRAPPED = Pattern.compile("\\([^)]*\\)|\\[[^\\]]*\\]");
-  private static final Pattern END = Pattern.compile("\\s*+(?::\\s*+(.*))?$");
+  private static final Pattern TARGET = Regex.compile("\"[^\"]*\"|(?:[^\\s:#\"]++|::)++");
+  private static final Pattern WRAPPED = Regex.compile("\\([^)]*\\)|\\[[^\\]]*\\]");
+  private static final Pattern END = Regex.compile("\\s*+(?::\\s*+(.*))?$");
 
   private NoteHeader() {
   }
@@ -47,7 +48,7 @@ public final class NoteHeader {
   /** Reads a target after the note prefix. Description notes also accept parenthesized and bracketed targets. */
   public static Target target(String line, int from, boolean description) {
     if (description) {
-      Matcher wrapped = WRAPPED.matcher(line).region(from, line.length());
+      Matcher wrapped = Regex.on(WRAPPED, line).region(from, line.length());
       if (wrapped.lookingAt()) {
         Tail tail = singleColour(line, wrapped.end());
         if (tail != null) {
@@ -55,7 +56,7 @@ public final class NoteHeader {
         }
       }
     }
-    Matcher target = TARGET.matcher(line).region(from, line.length());
+    Matcher target = Regex.on(TARGET, line).region(from, line.length());
     if (!target.lookingAt()) {
       return null;
     }
@@ -80,7 +81,7 @@ public final class NoteHeader {
 
   /** The other graph families accept any number of colour and link tokens. */
   public static Tail tail(String line, int from) {
-    Matcher end = END.matcher(line).region(from, line.length());
+    Matcher end = Regex.on(END, line).region(from, line.length());
     if (end.matches()) {
       return new Tail("", end.group(1));
     }

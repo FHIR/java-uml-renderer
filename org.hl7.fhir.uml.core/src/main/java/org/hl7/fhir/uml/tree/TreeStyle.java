@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.SkinparamStore;
 import org.hl7.fhir.uml.style.StyleSheet;
@@ -242,7 +243,7 @@ final class TreeStyle {
    * dropped, as the reference output does (MM-09/u).
    */
   private static double[] box(String v, double[] dflt, boolean padding) {
-    String[] parts = v.strip().split("[\\s,]+");
+    String[] parts = Regex.split(v.strip(), "[\\s,]+");
     double[] nums = new double[parts.length];
     for (int i = 0; i < parts.length; i++) {
       try {

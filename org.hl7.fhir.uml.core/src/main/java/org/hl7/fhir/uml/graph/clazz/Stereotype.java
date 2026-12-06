@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.graph.clazz;
 
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * One {@code <<...>>} on a declaration.
@@ -34,13 +35,13 @@ import java.util.regex.Pattern;
  */
 public record Stereotype(String text, String spotChar, String spotColor) {
 
-  private static final Pattern SPOT = Pattern.compile(
+  private static final Pattern SPOT = Regex.compile(
       "^\\((\\s*+)(?:([^,)]+?)(?<!\\s))?\\s*+,\\s*+((?:[^)]*?(?<!\\s))??)\\s*+\\)\\s*+(.*)$");
 
   /** Reads the contents of a stereotype, with an optional custom spot before its text. */
   public static Stereotype parse(String inner) {
     String text = inner.strip();
-    var spot = SPOT.matcher(text);
+    var spot = Regex.on(SPOT, text);
     if (!spot.matches()) {
       return new Stereotype(text, "", "");
     }

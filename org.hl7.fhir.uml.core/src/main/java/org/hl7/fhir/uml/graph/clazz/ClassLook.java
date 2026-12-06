@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import org.hl7.fhir.uml.draw.Paint;
 import org.hl7.fhir.uml.draw.Stroke;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.ResolvedFont;
@@ -516,7 +517,7 @@ public final class ClassLook {
         border = s.substring(dd + 2);
         s = s.substring(0, dd);
       }
-      for (String part : s.split(";")) {
+      for (String part : Regex.split(s, ";")) {
         String p = part.strip();
         if (p.isEmpty()) {
           continue;

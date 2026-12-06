@@ -52,6 +52,7 @@ import org.hl7.fhir.uml.graph.state.StateParser;
 import org.hl7.fhir.uml.graph.state.StateRenderer;
 import org.hl7.fhir.uml.graph.clazz.ClassRenderer;
 import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.preproc.Preprocessor;
 import org.hl7.fhir.uml.sequence.ParseResult;
@@ -191,7 +192,12 @@ public final class UmlRenderer {
       // the request's measurer is chosen inside the error boundary: a bad built-in resource is an internal error
       TextMeasurer m = request.builtInFontMetrics() ? BuiltInTextMeasurer.instance() : configuredMeasurer();
       UmlRenderer target = m == measurer ? this : new UmlRenderer(this, m);
-      target.renderAll(request.source(), name, lim, resolver, c.instant(), images, issues);
+      java.time.Instant now = c.instant();
+      long start = System.nanoTime();
+      Regex.within(start + LayoutClock.nanos(lim.layoutBudget()),
+          () -> target.renderAll(request.source(), name, lim, resolver, now, start, images, issues));
+    } catch (Regex.Expired e) {
+      issues.add(Issue.error(name, 0, e.getMessage()));
     } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
       issues.add(Issue.error(name, 0, internal(t)));
     }
@@ -201,9 +207,8 @@ public final class UmlRenderer {
   private record BlockImage(RenderedImage image, int startLine) {
   }
 
-  private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now,
+  private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now, long start,
       Map<String, BlockImage> images, List<Issue> issues) {
-    long start = System.nanoTime();
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     ImageNames.Counter names = new ImageNames.Counter(name);
@@ -213,7 +218,13 @@ public final class UmlRenderer {
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
       try {
-        renderBlock(block, blockName, pre, lim, start, blockImages, issues);
+        // Data renderers have a separate allowance, as they do for their layout.
+        long budgetStart = block.kind().equals("json") || block.kind().equals("yaml") ? System.nanoTime() : start;
+        Regex.within(budgetStart + LayoutClock.nanos(lim.layoutBudget()),
+            () -> renderBlock(block, blockName, pre, lim, start, blockImages, issues));
+      } catch (Regex.Expired e) {
+        blockImages.clear();
+        budgetExceeded(block, issues);
       } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
         issues.add(Issue.error(name, block.startLine(), internal(t)));
       }
@@ -422,6 +433,7 @@ public final class UmlRenderer {
       if (!Themes.isThemeLine(sl.text())) {
         continue;
       }
+      Regex.checkDeadline();
       var ref = Themes.parse(sl.text());
       var problem = ref.flatMap(Themes::problem);
       if (problem.isPresent()) {
