@@ -638,26 +638,26 @@ public final class Preprocessor {
       }
       Matcher m = Regex.on(CALL, lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
-      try {
-        int open = m.end() - 1;
-        int close = matchParen(lead, open);
-        if (close >= 0) {
-          int before = out.size();
-          callProcedure(sl, m.group(1), Expr.splitArgs(lead.substring(open + 1, close)), depth);
-          String after = lead.substring(close + 1);
-          if (!after.isBlank() && out.size() > before) {
-            SourceLine last = out.get(out.size() - 1);
-            // the joined line must stay inside the limits: check before building it
-            if ((long) last.text().length() + after.length() > MAX_LINE_CHARS) {
-              throw fail(sl, "A line is longer than " + MAX_LINE_CHARS + " characters after substitution");
+        try {
+          int open = m.end() - 1;
+          int close = matchParen(lead, open);
+          if (close >= 0) {
+            int before = out.size();
+            callProcedure(sl, m.group(1), Expr.splitArgs(lead.substring(open + 1, close)), depth);
+            String after = lead.substring(close + 1);
+            if (!after.isBlank() && out.size() > before) {
+              SourceLine last = out.get(out.size() - 1);
+              // the joined line must stay inside the limits: check before building it
+              if ((long) last.text().length() + after.length() > MAX_LINE_CHARS) {
+                throw fail(sl, "A line is longer than " + MAX_LINE_CHARS + " characters after substitution");
+              }
+              grow(sl, after.length());
+              out.set(out.size() - 1, last.withText(last.text() + after));
             }
-            grow(sl, after.length());
-            out.set(out.size() - 1, last.withText(last.text() + after));
-            }
-          return;
+            return;
           }
-      } catch (Regex.Expired | LayoutClock.Expired e) {
-        throw macroTimeout(sl);
+        } catch (Regex.Expired | LayoutClock.Expired e) {
+          throw macroTimeout(sl);
         }
       }
       emitText(sl);

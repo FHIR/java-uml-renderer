@@ -27,6 +27,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * Output file names follow the command line's image-count rule. Unnamed blocks share the source stem and a
@@ -114,7 +115,7 @@ public final class ImageNames {
     if (s.isEmpty() || s.endsWith("/")) {
       return null;
     }
-    String[] segments = s.split("/", -1);
+    String[] segments = Regex.split(s, "/", -1);
     String file = segments[segments.length - 1];
     // the publisher's code strips only .svg, but the command line it stands in for (and so the stored oracle output)
     // also replaces .png, which one corpus file uses
