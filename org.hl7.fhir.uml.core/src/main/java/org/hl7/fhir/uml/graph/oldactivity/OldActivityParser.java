@@ -66,7 +66,7 @@ public final class OldActivityParser {
 
   private static final Pattern START_TOKEN = Pattern.compile("^\\(\\*(top)?\\)", Pattern.CASE_INSENSITIVE);
   private static final Pattern BAR = Pattern.compile("^===(.+?)===");
-  private static final Pattern BARE = Pattern.compile("[\\p{L}\\p{M}\\p{N}_$]+(?:[.-][\\p{L}\\p{M}\\p{N}_$]+)*");
+  private static final Pattern BARE = Pattern.compile("[\\p{L}\\p{M}\\p{N}_$]++(?:[.-][\\p{L}\\p{M}\\p{N}_$]++)*+");
   private static final Pattern IF = Pattern.compile("^if\\s+\"([^\"]*)\"(?:\\s+as\\s+([\\p{L}\\p{N}_$]+))?\\s+then$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern ELSE = Pattern.compile("^else$", Pattern.CASE_INSENSITIVE);

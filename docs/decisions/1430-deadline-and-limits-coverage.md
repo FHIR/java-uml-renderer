@@ -15,9 +15,10 @@ that start in time use the existing layout budgets for these two families.
 
 JSON and YAML count each source value once, including the root, every collection and every scalar. Mapping keys
 are labels. A value from a repeated YAML key counts even when a later value replaces it in the drawing.
-The readers stop at the first value over `maxElements`, even if syntax later in the input would be invalid.
-For example, `[1,2,3,]` reaches the limit with `--max-elements 2` before the reader sees the trailing comma.
-JSON checks a scalar's token boundary before counting it. The limit produces the error
+The value parsers stop at the first value over `maxElements` that they read. For example, `[1,2,3,]` reaches
+the limit with `--max-elements 2` before the JSON reader sees the trailing comma. JSON checks a scalar's token
+boundary before counting it. YAML first prepares the entire body, so a tab-indented line anywhere in it triggers
+the invalid-data banner before the value parser runs. The limit produces the error
 `The diagram has more than N elements` at the block's opening line, no image and CLI exit status 1.
 Invalid data within the resource limits still draws the invalid-data banner.
 
@@ -69,6 +70,25 @@ ceilings and checks the error one level higher. Sequence tests check a two-level
 fragment against the configured limit. JSON tests cover incomplete scalar tokens and the first over-limit value
 in an input with later invalid syntax.
 
+## Graph parser recheck
+
+The stack-safety audit covered the shared graph grammar and the class, object, description (including use case),
+state and legacy activity packages. Unbounded repetitions of qualified name parts, description decorations and
+arrow modifiers now use possessive quantifiers where the following grammar can consume no completed repetition.
+Class, object and state name patterns already used possessive repeats. Other graph repetitions are over individual
+characters or have fixed bounds. The description note's optional single colour and the shared floating note
+headers also have fixed bounds on the number of tokens.
+
+`NoteHeader` reads targets without recursive regex groups. A qualified target can still give back a `::`
+pair when the longest target leaves an invalid tail. For repeated graph note colours and links, the scanner
+resolves candidate suffixes once from right to left. It keeps the previous preference for greedy colour tokens
+and the earliest viable link close. A colour followed immediately by a colon can still end before inline text.
+
+The sequence link probe checks adjacent arrow characters in one pass. Tree stereotypes can end immediately before
+a final Java line terminator, including NEL, and colour validation runs before hierarchy validation.
+`GraphLineLimits1430Test` covers all ten reported regex sites with lines below the 65,536-character cap on the
+normal test stack, as well as note token boundaries and a long sequence arrow body with no endpoint.
+
 ## Verification
 
 On macOS arm64 with JDK 21.0.6 and Maven 3.9.11, based on `2384496e`:
@@ -83,3 +103,10 @@ The review regressions reproduced all three long-line failures with production c
 After the fixes, the focused run passed 145 core tests and 34 CLI tests. The full `./mvnw verify` passed with
 1,241 core tests (17 skipped), 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
 Feature snapshots again passed without approval or changes.
+
+The graph recheck reproduced all ten long-line graph failures on `aeddd3a2`. The focused command
+`./mvnw verify -pl org.hl7.fhir.uml.core -Dtest=GraphLineLimits1430Test,DiagramLimits1430Test` passed all
+49 tests after the fixes. A comparison against the previous note grammar matched targets and suffixes on
+100,000 generated short inputs. The full `./mvnw verify` passed with 1,257 core tests (17 skipped),
+49 CLI tests (none skipped) and 155 conformance tests (12 skipped). Feature snapshots passed without approval
+or changes. The corpus was unavailable in the implementation worktree.

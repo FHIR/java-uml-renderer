@@ -464,8 +464,19 @@ public final class SequenceParser {
     }
 
     private static boolean looksLikeLink(String t) {
-      return Pattern.compile("[-.=]+[>\\]\\\\/]|[<\\[\\\\/][-.=]+").matcher(t).find()
-          || t.startsWith("[*]") || t.startsWith("(") || t.startsWith(":");
+      if (t.startsWith("[*]") || t.startsWith("(") || t.startsWith(":")) {
+        return true;
+      }
+      // Either form only needs one body character adjacent to an endpoint for this probe.
+      for (int i = 1; i < t.length(); i++) {
+        char left = t.charAt(i - 1);
+        char right = t.charAt(i);
+        if ("-.=".indexOf(left) >= 0 && ">]\\/".indexOf(right) >= 0
+            || "<[\\/".indexOf(left) >= 0 && "-.=".indexOf(right) >= 0) {
+          return true;
+        }
+      }
+      return false;
     }
 
     private static String firstWord(String t) {

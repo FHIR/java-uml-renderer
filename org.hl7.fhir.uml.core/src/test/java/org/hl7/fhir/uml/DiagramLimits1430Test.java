@@ -130,6 +130,25 @@ class DiagramLimits1430Test {
   }
 
   @Test
+  void treeStereotypesCanEndBeforeANel() {
+    String body = "* root\n** leaf <<first>>";
+    for (String kind : List.of("mindmap", "wbs")) {
+      assertEquals(svg(render(kind, body, DEFAULTS)), svg(render(kind, body + '\u0085', DEFAULTS)));
+    }
+  }
+
+  @Test
+  void treeColourErrorsPrecedeHierarchyErrors() {
+    assertError(render("wbs", "* a\n*[#nope] b", DEFAULTS), 3, "No such color: nope");
+  }
+
+  @Test
+  void invalidYamlIndentationIsFoundBeforeTheValueLimit() {
+    String drawing = svg(render("yaml", "a: 1\nb: 2\n\tbad", DEFAULTS.withMaxElements(2))).replace('\u00A0', ' ');
+    assertTrue(drawing.contains("Your data does not sound like YAML data"));
+  }
+
+  @Test
   void dataHighlightPathsAreSafeWithManyEscapes() {
     String highlight = "#highlight \"" + "\\\\".repeat(32_500) + "\"\n";
     assertTrue(svg(render("json", highlight + "{\"a\": 1}", DEFAULTS)).contains(">a<"));

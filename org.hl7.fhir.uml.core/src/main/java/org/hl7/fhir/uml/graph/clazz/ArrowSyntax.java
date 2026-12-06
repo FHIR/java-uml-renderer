@@ -47,7 +47,7 @@ public final class ArrowSyntax {
   private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])(?=[-.\\[]|" + RIGHT
       + ")|\\(0\\)|0\\)|\\(0)";
   private static final Pattern ARROW = Pattern
-      .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + MOD + SEG + "?)*)(?<r>" + RIGHT + ")?");
+      .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + MOD + SEG + "?)*+)(?<r>" + RIGHT + ")?");
   private static final Pattern MOD_SPLIT = Pattern.compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+");
 
   private ArrowSyntax() {

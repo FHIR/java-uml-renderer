@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.NoteHeader;
 import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
@@ -58,16 +59,15 @@ import org.hl7.fhir.uml.text.OpenIconic;
 public final class DescriptionParser {
 
   private static final String NAME_CHAR = "[\\p{L}\\p{M}\\p{N}_$.]";
-  private static final Pattern NAME_AT = Pattern.compile(NAME_CHAR + "+(?:::" + NAME_CHAR + "+)*");
+  private static final Pattern NAME_AT = Pattern.compile(NAME_CHAR + "++(?:::" + NAME_CHAR + "++)*+");
   private static final Pattern BARE_ELEMENT = Pattern.compile(
-      "^(\"[^\"]+\"|[\\p{L}\\p{M}\\p{N}_]+)((?:\\s+<<[^<>]*>>)*(?:\\s+\\$[\\p{L}\\p{N}_]+)*(?:\\s+#\\S+)?)$");
+      "^(\"[^\"]+\"|[\\p{L}\\p{M}\\p{N}_]+)((?:\\s++<<[^<>]*+>>)*+(?:\\s++\\$[\\p{L}\\p{N}_]++)*+(?:\\s+#\\S+)?)$");
   private static final Pattern NAME_CHAR_RE = Pattern.compile("[\\p{L}\\p{N}_]");
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
   private static final String NOTE_EXTRA = "((?:\\s+#\\S+)?)";
-  private static final String NOTE_REF = "(\"[^\"]*\"|\\([^)]*\\)|\\[[^\\]]*\\]|(?:[^\\s:#\"]++|::)+)";
-  private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
-      + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_OF = Pattern.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
       + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)" + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$",
@@ -1097,7 +1097,7 @@ public final class DescriptionParser {
       String tail = rest.substring(first.end());
       String pre = "";
       // stereotypes may come before the alias: "Name" <<s>> as id (for archimate they must)
-      Matcher sm = Pattern.compile("^(?:\\s*<<[^>]*>>)+(?=\\s+as\\s)", Pattern.CASE_INSENSITIVE).matcher(tail);
+      Matcher sm = Pattern.compile("^(?:\\s*+<<[^>]*+>>)++(?=\\s+as\\s)", Pattern.CASE_INSENSITIVE).matcher(tail);
       if (sm.find()) {
         pre = sm.group();
         tail = tail.substring(sm.end());
@@ -1317,8 +1317,10 @@ public final class DescriptionParser {
 
     private boolean note(String t, SourceLine sl) {
       Matcher m = NOTE_OF.matcher(t);
-      if (m.matches()) {
-        addNote(m.group(1).toLowerCase(Locale.ROOT), target(m.group(2)), false, "", m.group(3), m.group(4), sl, -1);
+      NoteHeader.Target note = m.lookingAt() ? NoteHeader.target(t, m.end(), true) : null;
+      if (note != null) {
+        addNote(m.group(1).toLowerCase(Locale.ROOT), target(note.name()), false, "", note.tail().extras(),
+            note.tail().text(), sl, -1);
         return true;
       }
       m = NOTE_ON_LINK.matcher(t);

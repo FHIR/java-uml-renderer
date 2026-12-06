@@ -138,9 +138,10 @@ decision 1416, before which it shared `maxExpandedChars`). A single line longer 
   for JSON and 101 for YAML still apply if a caller raises the limit. The error points to the block's opening line.
 - **JSON and YAML element counts** include the root, each collection and each scalar value. Mapping keys are labels.
   A value assigned to a repeated YAML key still counts. Exceeding the limit produces an error and no image
-  (CLI exit status 1). The reader stops at the first over-limit value, so it can reach the limit before finding a
-  later syntax error. For example, `[1,2,3,]` with `--max-elements 2` produces the limit error. Invalid data within
-  the limits still draws the [invalid-data banner](syntax-json-yaml.md#data-that-is-not-understood).
+  (CLI exit status 1). The value parser stops at the first over-limit value it reads. For example, `[1,2,3,]`
+  with `--max-elements 2` produces the limit error before JSON reaches the trailing comma. YAML first prepares the
+  entire body, so a tab-indented line anywhere in it draws the [invalid-data banner](syntax-json-yaml.md#data-that-is-not-understood)
+  before any values are counted. Invalid data within the limits also draws that banner.
 
 Both `maxNestingDepth` and `maxOutputChars` apply to every supported diagram family. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).
 

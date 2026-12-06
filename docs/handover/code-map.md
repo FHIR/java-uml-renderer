@@ -172,7 +172,7 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   tidy trees after Buchheim, Jünger, Leipert (2002) per plan §6.5; limits in decision
   [1430](../decisions/1430-deadline-and-limits-coverage.md).
 
-### `.data` — JSON and YAML (10 files, 1,837 lines)
+### `.data` — JSON and YAML (10 files, 1,837 lines at the base commit)
 
 - **For:** `@startjson` / `@startyaml`: readers, the table-tree layout, `#highlight`, drawing. **Main classes:**
   `DataLayout`, `YamlReader`, `JsonReader`, `DataReadBudget` (checks `maxElements` and `maxNestingDepth` while
@@ -186,7 +186,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **For:** what the class, object, description, state and legacy-activity families share: arrow specs, notes, shared
   statements (`skinparam`, `hide`/`show`, `left to right direction`, …), drawing helpers, look. **Main classes:**
   `DottedTails`, `QualifiedIds` (the class and object parsers' id indexes, decisions 1400 and 1406), `NameBudget` (the
-  id limit `Limits.maxIdChars` and its parts bound, decisions 1411 and 1416), `GraphLook`, `SharedStatements`, `GraphFrame`, `NoteReader`, `ArrowSpec`, `GraphDraw`, `NoteShape`,
+  id limit `Limits.maxIdChars` and its parts bound, decisions 1411 and 1416), `GraphLook`, `SharedStatements`, `GraphFrame`,
+  `NoteReader`, `NoteHeader` (stack-safe note target and suffix parsing, decision 1430), `ArrowSpec`, `GraphDraw`, `NoteShape`,
   `DirectiveReplay`, `HideShow`, `GraphFail`.
 - **Drove it:** decisions [0811](../decisions/0811-description-dispatch-and-shared-drawing.md), [0912](../decisions/0912-shared-graph-drawing.md),
   [1011](../decisions/1011-graph-theme-hook.md).

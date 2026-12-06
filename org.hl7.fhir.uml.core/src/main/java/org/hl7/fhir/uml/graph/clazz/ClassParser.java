@@ -40,6 +40,7 @@ import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.graph.DottedTails;
 import org.hl7.fhir.uml.graph.NameBudget;
+import org.hl7.fhir.uml.graph.NoteHeader;
 import org.hl7.fhir.uml.graph.QualifiedIds;
 import org.hl7.fhir.uml.graph.clazz.Member.Visibility;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
@@ -71,13 +72,11 @@ public final class ClassParser {
   private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
   private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
-  private static final String NOTE_EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
-  private static final String NOTE_REF = "(\"[^\"]*\"|(?:[^\\s:#\"]++|::)+)";
-  private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
-      + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
-      + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)" + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$",
+  private static final Pattern NOTE_OF = Pattern.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_ON_LINK = Pattern.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_FLOAT_TEXT = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+\"([^\"]*)\"\\s+as\\s+(" + NAME
       + ")(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
@@ -1700,20 +1699,21 @@ public final class ClassParser {
 
     private boolean note(String t, SourceLine sl) {
       Matcher m = NOTE_OF.matcher(t);
-      if (m.matches()) {
+      NoteHeader.Target note = m.lookingAt() ? NoteHeader.target(t, m.end(), false) : null;
+      if (note != null) {
         decided = true;
-        String refText = unquote(m.group(2));
-        String target = noteTarget(refText, sl);
-        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), target, false, "", m.group(3), m.group(4),
-            sl);
+        String target = noteTarget(unquote(note.name()), sl);
+        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), target, false, "", note.tail().extras(),
+            note.tail().text(), sl);
         return true;
       }
       m = NOTE_ON_LINK.matcher(t);
-      if (m.matches()) {
+      NoteHeader.Tail tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
+      if (tail != null) {
         decided = true;
         Note.Placement pl = m.group(1) == null ? Note.Placement.NONE
             : Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT));
-        finishNote(pl, "", true, "", m.group(2), m.group(3), sl);
+        finishNote(pl, "", true, "", tail.extras(), tail.text(), sl);
         return true;
       }
       m = NOTE_FLOAT_TEXT.matcher(t);
@@ -1733,10 +1733,11 @@ public final class ClassParser {
         return true;
       }
       m = NOTE_LAST.matcher(t);
-      if (m.matches()) {
+      tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
+      if (tail != null) {
         decided = true;
-        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), lastEntity, false, "", m.group(2),
-            m.group(3), sl);
+        finishNote(Note.Placement.valueOf(m.group(1).toUpperCase(Locale.ROOT)), lastEntity, false, "", tail.extras(),
+            tail.text(), sl);
         return true;
       }
       return false;

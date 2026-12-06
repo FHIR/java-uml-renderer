@@ -244,10 +244,10 @@ public final class TreeParser {
       } else if (stars >= 2 && indentUsed) {
         throw new Fail("Bad indentation", sl);
       }
-      Position position = resolvePosition(sl, depth);
       if (colourWord != null && Color.parse("#" + colourWord).isEmpty()) {
         throw new Fail("No such color: " + colourWord, sl);
       }
+      Position position = resolvePosition(sl, depth);
       String colour = colourWord == null ? null : "#" + colourWord;
       // multi line body
       String text;
@@ -313,6 +313,13 @@ public final class TreeParser {
     private static int trailingStereotypes(String text, List<String> names) {
       int start = text.length();
       int end = start;
+      // A trailing line terminator was also an end position for the suffix regex's dollar anchor.
+      if (end > 0 && "\n\r\u0085\u2028\u2029".indexOf(text.charAt(end - 1)) >= 0) {
+        end--;
+        if (text.charAt(end) == '\n' && end > 0 && text.charAt(end - 1) == '\r') {
+          end--;
+        }
+      }
       while (end > 0) {
         // Preserve the ASCII whitespace accepted between tags in the written syntax.
         while (end > 0 && " \t\n\u000B\f\r".indexOf(text.charAt(end - 1)) >= 0) {

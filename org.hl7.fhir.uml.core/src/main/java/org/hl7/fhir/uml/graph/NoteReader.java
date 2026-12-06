@@ -37,15 +37,13 @@ import org.hl7.fhir.uml.source.SourceLine;
  */
 public final class NoteReader {
 
-  private static final String EXTRA = "((?:\\s+(?:#\\S+|\\[\\[.*?\\]\\]))*)";
-  private static final String REF = "(\"[^\"]*\"|(?:[^\\s:#\"]++|::)+)";
   private static final String KW = "^(?:floating\\s+)?(?:note|hnote|rnote)";
   private static final Pattern OF = Pattern.compile(
-      KW + "\\s+(left|right|top|bottom)\\s+of\\s+" + REF + EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+      KW + "\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
   private static final Pattern ON_LINK = Pattern.compile(
-      KW + "(?:\\s+(left|right|top|bottom))?\\s+on\\s+link" + EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+      KW + "(?:\\s+(left|right|top|bottom))?\\s+on\\s+link", Pattern.CASE_INSENSITIVE);
   private static final Pattern SIDE = Pattern.compile(
-      KW + "\\s+(left|right|top|bottom)" + EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
+      KW + "\\s+(left|right|top|bottom)", Pattern.CASE_INSENSITIVE);
   private static final Pattern FLOAT_TEXT = Pattern.compile(
       KW + "\\s+\"([^\"]*)\"\\s+as\\s+(\\S+)(?:\\s+(#\\S+))?$", Pattern.CASE_INSENSITIVE);
   private static final Pattern FLOAT_BLOCK = Pattern.compile(
@@ -70,13 +68,16 @@ public final class NoteReader {
    */
   public static GraphNote read(String t, SourceLine sl, LineCursor cur) {
     Matcher m = OF.matcher(t);
-    if (m.matches()) {
-      return build(pos(m.group(1)), unquote(m.group(2)), false, "", m.group(3), m.group(4), sl, cur);
+    NoteHeader.Target target = m.lookingAt() ? NoteHeader.target(t, m.end(), false) : null;
+    if (target != null) {
+      return build(pos(m.group(1)), unquote(target.name()), false, "", target.tail().extras(), target.tail().text(),
+          sl, cur);
     }
     m = ON_LINK.matcher(t);
-    if (m.matches()) {
-      return build(m.group(1) == null ? GraphNote.Position.NONE : pos(m.group(1)), "", true, "", m.group(2),
-          m.group(3), sl, cur);
+    NoteHeader.Tail tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
+    if (tail != null) {
+      return build(m.group(1) == null ? GraphNote.Position.NONE : pos(m.group(1)), "", true, "", tail.extras(),
+          tail.text(), sl, cur);
     }
     m = FLOAT_TEXT.matcher(t);
     if (m.matches()) {
@@ -89,8 +90,9 @@ public final class NoteReader {
           block(sl, cur), sl);
     }
     m = SIDE.matcher(t);
-    if (m.matches()) {
-      return build(pos(m.group(1)), "", false, "", m.group(2), m.group(3), sl, cur);
+    tail = m.lookingAt() ? NoteHeader.tail(t, m.end()) : null;
+    if (tail != null) {
+      return build(pos(m.group(1)), "", false, "", tail.extras(), tail.text(), sl, cur);
     }
     if (t.toLowerCase(Locale.ROOT).matches("^(?:floating\\s+)?(?:note|hnote|rnote)$")) {
       return new GraphNote(GraphNote.Position.NONE, "", false, "", "", "", block(sl, cur), sl);
