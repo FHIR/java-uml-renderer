@@ -345,22 +345,17 @@ class ScorecardAndCliTest {
     Path fixtures = tmp.resolve("suite");
     try (var walk = Files.walk(src)) {
       for (Path p : (Iterable<Path>) walk::iterator) {
-        Path rel = src.relativize(p);
-        if (Files.isDirectory(p) || !rel.toString().contains("official")) {
+        if (!Files.isRegularFile(p) || !p.getParent().getFileName().toString().equals("official")) {
           continue;
         }
-        for (String side : new String[] {"official", "ours"}) {
-          if (side.equals("ours") && p.getFileName().toString().equals("oracle.json")) {
-            // our renderer writes result.json instead
-            Path r = fixtures.resolve(rel.toString().replace("official/oracle.json", "ours/result.json"));
-            Files.createDirectories(r.getParent());
-            Files.copy(p, r);
-            continue;
-          }
-          Path to = fixtures.resolve(rel.toString().replace("official", side));
-          Files.createDirectories(to.getParent());
-          Files.copy(p, to);
-        }
+        Path fixture = fixtures.resolve(src.relativize(p.getParent().getParent()));
+        String name = p.getFileName().toString();
+        Path official = fixture.resolve("official");
+        Path ours = fixture.resolve("ours");
+        Files.createDirectories(official);
+        Files.createDirectories(ours);
+        Files.copy(p, official.resolve(name));
+        Files.copy(p, ours.resolve(name.equals("oracle.json") ? "result.json" : name));
       }
     }
     Path out = tmp.resolve("out");
