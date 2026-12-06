@@ -52,7 +52,8 @@ This applies to feature and publisher cases (committed) and to corpus output und
   elements from it too), so run *i* is the same element everywhere. The writer also mirrors the selection in Python
   (`svg_runs`, with expat). Like `SvgTextRuns`, it refuses a document type declaration at the parser level, so the
   literal in a comment or CDATA section is not one; an encoding expat does not know, or any other parse failure, makes
-  the SVG unreadable there, and its sidecar is re-measured rather than kept (it never raises). Adding prefixed SVG
+  the SVG unreadable there (it never raises); its sidecar is then re-measured rather than kept, unless the sidecar
+  already records that SVG as `unreadable`, which is consistent. Adding prefixed SVG
   elements left every committed sidecar byte-identical. Its font is the first
   `font-family` (sans-serif when absent), `font-size` with an optional `px` (13 when absent), bold for `bold`/`700`,
   and italic for `italic`. The writer refuses a run whose font cannot be read (next section). An SVG that is not well-formed

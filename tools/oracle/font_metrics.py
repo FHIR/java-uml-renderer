@@ -441,7 +441,8 @@ def svg_runs(path):
     `text` in the SVG namespace or in none, below the root, in document order; the text of all descendants). None when
     the SVG cannot be read here: not well-formed XML, a document type declaration (rejected by the parser, as
     SvgTextRuns does), or an encoding expat does not know. Needs no JDK and never raises. An SVG the JDK reads but
-    this does not makes a sidecar stale, so it is re-measured rather than kept."""
+    this does not makes a sidecar stale, so it is re-measured rather than kept, unless the sidecar already records
+    that SVG as unreadable."""
     try:
         with open(path, "rb") as f:
             data = f.read()
