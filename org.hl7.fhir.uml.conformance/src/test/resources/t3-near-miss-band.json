@@ -1,5 +1,5 @@
 {
-  "comment": "Decision 1428 (owner decision 1427 item 13): a baseline T3 pass is kept by a below-threshold score that reaches its stored score (or the threshold, without one) minus a fixed 0.001, at any threshold; anything lower is a drop. The anchor is rounded down to the stored-decimal grid (four places, or the threshold's own if more) before the band is subtracted, so a baseline stored with more decimals than a run writes (0.90015) anchors at 0.9001 and the live score at the floor (0.89915) and its written value (0.8991) are both retained. The floor is exact in decimal, so a score of exactly the floor is retained and the next double below it is not. Shared by ScorecardAndCliTest and tools/corpus/test_merge_scorecards.py.",
+  "comment": "Decision 1428 (owner decision 1427 item 13): a baseline T3 pass is kept by a below-threshold score that reaches its stored score (or the threshold, without one) minus a fixed 0.001, at any threshold; anything lower is a drop. The anchor is rounded down to the stored-decimal grid (four places, or the threshold's own if more) before the band is subtracted, so a baseline stored with more decimals than a run writes (0.90015) anchors at 0.9001 and a live 0.89915 and its written value 0.8991 (the floor) are both retained. The grid is capped at twelve places in both tools, so extreme thresholds (1E-28, 4.9E-324, 0.9000000000001) agree too. The floor is exact in decimal, so a score of exactly the floor is retained and the next double below it is not. Shared by ScorecardAndCliTest and tools/corpus/test_merge_scorecards.py.",
   "cases": [
     {"threshold": 0.90, "stored": 0.9, "score": 0.899, "retained": true},
     {"threshold": 0.90, "stored": 0.9, "score": 0.8999, "retained": true},
@@ -32,6 +32,12 @@
     {"threshold": 0.905, "stored": 0.905, "score": 0.904, "retained": true},
     {"threshold": 0.905, "stored": 0.905, "score": 0.9039, "retained": false},
     {"threshold": 1.0E-4, "stored": 1.0E-4, "score": 0.0, "retained": true},
+    {"threshold": 1E-28, "stored": 1.0, "score": 0.0, "retained": false},
+    {"threshold": 1E-28, "stored": null, "score": 0.0, "retained": true},
+    {"threshold": 4.9E-324, "stored": 1.0, "score": 0.0, "retained": false},
+    {"threshold": 4.9E-324, "stored": null, "score": 0.0, "retained": true},
+    {"threshold": 0.9000000000001, "stored": 0.9000000000005, "score": 0.899, "retained": true},
+    {"threshold": 0.9000000000001, "stored": 0.9000000000005, "score": 0.8989999, "retained": false},
     {"threshold": 0.005, "stored": 0.0055, "score": 0.0045, "retained": true},
     {"threshold": 0.005, "stored": 0.0055, "score": 0.0044, "retained": false}
   ]

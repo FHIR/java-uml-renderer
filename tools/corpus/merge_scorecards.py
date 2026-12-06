@@ -80,7 +80,7 @@ Standard library only. Never runs the oracle.
 """
 import argparse
 import csv
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN, Decimal, localcontext
 import getpass
 import glob
 import json
@@ -101,6 +101,7 @@ HOSTS = os.path.join(CORPUS, "baseline", "hosts")
 HOST_ID = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}$")
 TIERS = ("t0", "t1", "t2", "t3")
 T3_SCORE_DECIMALS = 4
+T3_MAX_DECIMALS = 12
 T3_BAND = Decimal("0.001")
 
 
@@ -112,8 +113,11 @@ def t3_band():
 
 def t3_decimals(threshold):
     """The decimal places a T3 score is stored with under a pass threshold (Scorecard.t3Decimals in Java): four, or
-    the threshold's own if it has more; trailing zeros do not count (`1e-04`, `0.0001`, `0.00010` alike)."""
-    return max(T3_SCORE_DECIMALS, -Decimal(repr(float(threshold))).normalize().as_tuple().exponent)
+    the threshold's own if it has more, at most twelve; trailing zeros do not count (`1e-04`, `0.0001`, `0.00010`
+    alike). Beyond twelve places Java's Double.toString and repr can disagree on a threshold's digits (4.9E-324 and
+    5e-324), so both tools cap the grid identically (decision 1428)."""
+    places = -Decimal(repr(float(threshold))).normalize().as_tuple().exponent
+    return min(T3_MAX_DECIMALS, max(T3_SCORE_DECIMALS, places))
 
 
 def t3_floor(baseline, threshold):
@@ -124,8 +128,12 @@ def t3_floor(baseline, threshold):
     fall on the same side of it (a baseline score of 0.90015 anchors at 0.9001)."""
     score = baseline.get("t3Score")
     anchor = score if type(score) in (int, float) and threshold <= score <= 1 else threshold
-    grid = Decimal(1).scaleb(-t3_decimals(threshold))
-    return float(Decimal(repr(float(anchor))).quantize(grid, rounding=ROUND_DOWN) - t3_band())
+    places = t3_decimals(threshold)
+    value = Decimal(repr(float(anchor)))
+    with localcontext() as ctx:
+        # enough digits for the anchor on the grid, whatever the threshold (Java's BigDecimal is unbounded)
+        ctx.prec = max(ctx.prec, value.adjusted() + places + 3)
+        return float(value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN) - t3_band())
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.

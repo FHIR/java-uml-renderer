@@ -135,8 +135,9 @@ Reading a T3 result:
   (decision 1398 records an example).
 - **T3 is host-specific.** Scores are only compared on the documented raster host (operating system and version,
   architecture, JDK, Batik version and installed fonts). A score on another machine is reported as not comparable.
-- On comparable hosts, a measured score below 0.90 retains a stored pass only if it reaches the stored score
-  minus 0.001. A pass stored at 0.9000 is kept down to 0.8990, one stored at 0.9005 down to 0.8995, and one
+- On comparable hosts, a measured score below 0.90 retains a stored pass only if it reaches the stored score,
+  first rounded down to the scorecard's grid (four decimals, or the threshold's own if it has more, at most
+  twelve), minus 0.001. A pass stored at 0.9000 is kept down to 0.8990, one stored at 0.9005 down to 0.8995, and one
   stored at 0.9010 or higher keeps no below-threshold score; for a legacy pass without a valid stored score, the
   floor is 0.8990. The band tolerates a small rasteriser difference, such as a font rasteriser update, on the same
   host. A retained near-miss remains a raw T3 failure. Approving it with the corpus

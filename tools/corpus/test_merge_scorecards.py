@@ -510,6 +510,17 @@ class T3RatchetTolerance(unittest.TestCase):
         self.assertEqual(5, m.t3_decimals(0.90005))
         self.assertEqual(4, m.t3_decimals(1.0E-4))
         self.assertEqual(5, m.t3_decimals(1E-5))
+        # the grid is capped at twelve places in both tools: extreme thresholds never raise and agree with Java
+        for threshold in (1e-28, 5e-324, 0.9000000000001, 0.1234567890123456):
+            with self.subTest(threshold=threshold):
+                self.assertEqual(12, m.t3_decimals(threshold))
+        self.assertEqual(12, m.t3_decimals(0.123456789012))
+        self.assertEqual(0.999, m.t3_floor({"t3Score": 1.0}, 1e-28))
+        self.assertEqual(-0.001, m.t3_floor({}, 5e-324))
+        self.assertEqual(1e30 - 0.001, m.t3_floor({}, 1e30))
+        old = dict(case(), images=1, t3Status="scored", t3Score=1.0)
+        new = dict(case(t3=False), images=1, t3Status="scored", t3Score=0.0)
+        self.assertEqual(["x dropped T3"], m.case_ratchet({"x": old}, {"x": new}, 1e-28))
 
     def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
         single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)

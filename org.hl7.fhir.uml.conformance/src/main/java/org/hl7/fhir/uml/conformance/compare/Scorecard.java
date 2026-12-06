@@ -43,6 +43,7 @@ public final class Scorecard {
 
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
+  private static final int T3_MAX_DECIMALS = 12;
   private static final BigDecimal T3_BAND = new BigDecimal("0.001");
   private static final java.util.Set<Path> NOTED_BASELINES = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static final List<Integer> ALL_TIERS = List.of(0, 1, 2, 3);
@@ -229,10 +230,13 @@ public final class Scorecard {
   /**
    * The decimal places a T3 score is stored with under a pass threshold: four, or more if the threshold has more
    * significant decimals. Trailing zeros do not count, so {@code 1.0E-4}, {@code 0.0001} and {@code 0.00010} give the
-   * same places (review of decision 1422).
+   * same places (review of decision 1422). At most twelve (decision 1428): beyond that {@code Double.toString} and
+   * Python's {@code repr} can disagree on the digits of a threshold, so both tools cap the grid identically
+   * ({@code t3_decimals} in {@code merge_scorecards.py}).
    */
   private static int t3Decimals(double threshold) {
-    return Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).stripTrailingZeros().scale());
+    return Math.min(T3_MAX_DECIMALS,
+        Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).stripTrailingZeros().scale()));
   }
 
   /**

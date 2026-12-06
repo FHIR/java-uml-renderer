@@ -37,7 +37,8 @@ on both sides. See the measured scorecard and [decision 1398](decisions/1398-t3-
 The image score is the lowest of ink, canvas size and colour ([decision 1393](decisions/1393-t3-canvas-and-colour.md)); it
 replaced the ink-only score, under which 1,212 of 1,699 cases passed. All cases: 1,014 of 1,699. T3 is a tracked ratchet,
 not a gate (owner decision [1392](decisions/1392-owner-answers-after-m5-round-3.md) §2): a baseline pass is kept by a
-score of at least the stored score minus 0.001, reported as a retained near-miss, and the
+score of at least the stored score (rounded down to the scorecard's four-decimal grid, or the threshold's own) minus
+0.001, reported as a retained near-miss, and the
 ratchet is bound to the scorecard's threshold ([1403](decisions/1403-t3-ratchet-semantics.md),
 [1408](decisions/1408-t3-raster-normalisation-and-threshold-binding.md), [1428](decisions/1428-t3-near-miss-band-0001.md)).
 

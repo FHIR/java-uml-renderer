@@ -176,21 +176,29 @@ class ScorecardAndCliTest {
           run.regressions(baseline, false), c.toString());
     }
     assertEquals(new java.math.BigDecimal("0.001"), Scorecard.t3Band());
-    // a baseline stored with more decimals than a run writes: the live score at the floor and its written,
-    // rounded-down value are both retained, as in the merge (review of decision 1428)
-    Scorecard baseline = new Scorecard("corpus", Map.of(), 0.90);
+    // a baseline stored with more decimals than a run writes: a live score just above the floor and its written,
+    // rounded-down value (the floor itself) are both retained, as in the merge (review of decision 1428)
+    assertRoundTripKeepsTheNearMiss(0.90, 0.90015, 0.89915, 0.8991, 0.89909);
+    assertRoundTripKeepsTheNearMiss(0.90005, 0.900057, 0.899051, 0.89905, 0.899049);
+  }
+
+  private void assertRoundTripKeepsTheNearMiss(double threshold, double storedScore, double liveScore,
+      double writtenScore, double droppedScore) throws Exception {
+    Scorecard baseline = new Scorecard("corpus", Map.of(), threshold);
     baseline.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true,
-        "t3Status", "scored", "t3Score", 0.90015)));
-    Scorecard live = new Scorecard("corpus", Map.of(), 0.90);
+        "t3Status", "scored", "t3Score", storedScore)));
+    Scorecard live = new Scorecard("corpus", Map.of(), threshold);
     live.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", false,
-        "t3Status", "scored", "t3Score", 0.89915)));
+        "t3Status", "scored", "t3Score", liveScore)));
     assertEquals(List.of(), live.regressions(baseline, false));
-    Path written = tmp.resolve("near-miss-band-written.json");
-    live.write(written, Tolerances.defaults());
+    Path properties = tmp.resolve("near-miss-band-" + threshold + ".properties");
+    Files.writeString(properties, "t3Pass=" + threshold + "\n");
+    Path written = tmp.resolve("near-miss-band-written-" + threshold + ".json");
+    live.write(written, Tolerances.load(properties));
     Scorecard stored = Scorecard.read(written);
-    assertEquals(0.8991, stored.cases.get("a").get("t3Score"));
+    assertEquals(writtenScore, stored.cases.get("a").get("t3Score"));
     assertEquals(List.of(), stored.regressions(baseline, false));
-    live.cases.get("a").put("t3Score", 0.89909);
+    live.cases.get("a").put("t3Score", droppedScore);
     assertEquals(List.of("a: dropped T3"), live.regressions(baseline, false));
   }
 

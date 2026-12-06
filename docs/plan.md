@@ -230,7 +230,8 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
   each of its ink, canvas and colour similarities reaches 0.90.
   The T3 ratchet protects measured pass flags per file, image and family row on comparable hosts.
   A raw pass at 0.90 or higher always retains the pass. Below 0.90, a measured score retains a pass
-  only if it reaches the stored baseline score (or 0.90 without one) minus 0.001: 0.8990 for a pass
+  only if it reaches the stored baseline score (or 0.90 without one), first rounded down to the scorecard's
+  grid (four decimals, or the threshold's own if more, at most twelve), minus 0.001: 0.8990 for a pass
   stored at 0.9000, and no below-threshold score for one stored at 0.9010 or higher.
   It still counts as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
   The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md),
