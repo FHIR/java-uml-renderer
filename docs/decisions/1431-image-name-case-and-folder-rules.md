@@ -13,10 +13,12 @@ prediction that a feature case tests. Unchanged: last wins within a source (1427
 1. **Flat name (spec 8.1).**
    - Trim the name and treat `\` as `/`.
    - A name that is empty or ends in a separator is folder-only, so it has no name (item 5).
-   - Strip one `.svg` or `.png` from the last segment. If that segment is then empty, `.` or `..`, the name is
-     folder-only too. This check comes after the suffix is removed and before the folder part is normalised.
-   - Normalise the folder segments. A drive (`C:`) is dropped only as the very first segment of the name. Empty
-     segments and `.` segments are dropped, and `..` removes the segment before it, or is dropped if none is left.
+   - Strip one `.svg` or `.png` from the last segment, ignoring ASCII case. If that segment is then empty, `.` or
+     `..`, the name is folder-only too. This check comes after the suffix is removed and before the folder part is
+     normalised.
+   - Normalise the folder segments. A drive (`C:`) is dropped only as the first folder segment, at the very start of
+     the name; a bare `C:` is the file part and stays (`C:.svg`). Empty segments and `.` segments are dropped, and
+     `..` removes the segment before it, or is dropped if none is left.
    - Replace control characters with `_`, as today, and join the segments with `_`.
 
    So `a/x` gives `a_x`, `C:\d\x` gives `d_x`, `/C:/x` gives `C:_x`, and `x` stays `x`. The flat name depends only on
@@ -29,8 +31,9 @@ prediction that a feature case tests. Unchanged: last wins within a source (1427
    - a name that, parsed on its own, is not exactly one name element with no root. On Windows that refuses `C:x.svg`
      and `C:_x.svg`;
    - a name that does not resolve to a direct child of `-o` with the same name, up to canonical Unicode equivalence;
-   - a Windows device name on every host: Microsoft's list (`CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to
-     `LPT9`, and the superscript forms), plus `CONIN$` and `CONOUT$`.
+   - a Windows device name on every host, by the CLI's own denylist: Microsoft's reserved names (`CON`, `PRN`, `AUX`,
+     `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, and the superscript forms), plus `COM0`, `LPT0`, `CONIN$` and
+     `CONOUT$`.
 3. **One name space (spec 8.2).** The name key is `NFC(lower(NFC(name)))`, with `lower` = `toLowerCase(Locale.ROOT)`.
    Written names keep their spelling. Two images with equal keys clash, whether a name was declared, derived from
    folders or generated from the stem. NFC is included because APFS treats composed and decomposed forms as one file.
@@ -58,25 +61,39 @@ prediction that a feature case tests. Unchanged: last wins within a source (1427
    - **Sources** are the same when `Files.isSameFile` says so. If that throws, the CLI compares the normalised
      absolute paths. Stems and diagnostics keep the argument's spelling.
    - **Ownership.** One entry per name key records the latest successful write: its spelling, source, SHA-256, the
-     file key where the platform gives one (read from the final path after the commit, and after a restore), and a
-     state (at its name, or kept aside). A path is owned when it is a regular file (`NOFOLLOW_LINKS`) with that SHA-256
-     and, where available, that key. On Windows `fileKey()` is null, so a same-byte file swapped in by someone else
-     could be moved and deleted. That loses nothing, and the trust model accepts it.
+     file key where the platform gives one (read from the final path after the commit; a restore keeps the recorded
+     key), and a state (at its name, or kept aside). A path is owned when it is a regular file (`NOFOLLOW_LINKS`)
+     with that SHA-256 and, where available, that key. On Windows `fileKey()` is null, so a same-byte file swapped in
+     by someone else could be moved and deleted. That loses nothing, and the trust model accepts it.
    - **Staged write.**
-     1. Check the target: refuse a directory or another entry that is not a regular file.
-     2. Check the earlier spelling: refuse it if it is not owned. A missing file is not a failure, and I/O errors
-        here are write errors with nothing staged.
+     1. Check the target. Refuse an entry at the final name that is neither a regular file nor a symbolic link. A
+        regular file or a link is replaced by the commit, and a link is never followed.
+     2. Check the earlier spelling. Refuse it if it is not owned. A missing file is not a failure. I/O errors here are
+        write errors with nothing staged. An entry kept aside skips this step, though the commit may still land on that
+        name where the file system resolves the final name to it.
      3. Write the bytes to `T` (`.uml-render-<random>.tmp`, created with `CREATE_NEW`, so it gets the default mode).
-     4. Reserve an empty placeholder `B`, check again that both `Q` and `B` are still as expected, and move the owned
-        earlier spelling `Q` onto `B` atomically.
-     5. Move `T` atomically onto the final name; a link there is replaced, never followed.
-     6. Check that `B` is still owned and delete it. If it is not owned, try to move it back without replacing, and
-        warn.
-   - **Failure handling.** On a failure in steps 3 to 5, the CLI deletes `T` and the placeholder, and restores `Q`
-     with `Files.move(B, Q)` without `REPLACE_EXISTING`. It reports `cannot write <name>: <reason naming the path>`
-     and exits with status 1. The entry stays the earlier image. If the restore fails, a second error names `B`, and
-     the entry is marked as kept aside: later writes to that key leave `B` alone. If deleting `B` fails after a
-     successful commit, the CLI prints a warning and exits with status 0.
+     4. Reserve an empty placeholder `B`, check again that both `Q` and `B` are still as expected (otherwise
+        `<Q> was changed after this run wrote it`, or the placeholder error), and move the owned earlier spelling `Q`
+        onto `B` atomically.
+     5. Commit: move `T` atomically onto the final name. The commit ends at that successful move. A file that was
+        there before the run, under exactly that name, is replaced, as rule 5 permits; on a case-sensitive volume
+        this happens even after an earlier spelling has been set aside. A failed read of the file key afterwards is
+        a warning, and the entry is then recorded without a key.
+     6. Check that `B` is owned and delete it. If `B` is not owned, or the check fails with an I/O error, it is left
+        in place with a warning. A failed delete is a warning too. The new entry is recorded in every case.
+   - **Failure handling.**
+     - A failed delete of `T` or of the placeholder is a warning. It never skips the restore and never replaces the
+       original error.
+     - The placeholder is deleted only while it is still the empty file this run created.
+     - After a failed commit, `Q` is restored with `Files.move(B, Q)` without `REPLACE_EXISTING`. The restore ends at
+       that successful move: the entry is unchanged and keeps its key.
+     - The CLI reports `cannot write <name>: <reason naming the path>` and exits with status 1.
+     - If the restore fails, a second error names `B`, and the entry is marked as kept aside: later writes to that key
+       leave `B` alone.
+     - Warnings after a successful commit (the key read, and step 6) never change the exit status. It stays 0 unless
+       an error occurred earlier in the run, and an earlier error's status 1 is kept.
+     - Spec 8.4 gives a table of every transition: the files, the entry, the diagnostics, the exit status and the
+       temporary files.
    - **Rule 5.** The only replacement of a file this run did not write is the atomic commit under exactly the name
      being written. That covers files that were in `-o` before the run, including, on a file system that ignores
      case, one whose name differs only in case: its spelling is left to the file system, and it is exempt from the

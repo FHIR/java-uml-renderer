@@ -411,7 +411,8 @@ the stem, 4.3) or the block's **flat name**, which numbering then uses as its ba
 
 So `a/x` gives `a_x`, `a/x` with two pages gives `a_x.svg` and `a_x_001.svg`, `C:\diagrams\flow` gives
 `diagrams_flow`, and a name without a separator is unchanged (`flow`, and `x.png` gives `x`). A drive is recognised
-only at the very start of the name, as in a Windows path. So `C:x` stays `C:x`, `/C:/x` gives `C:_x` and `a/C:/x`
+only at the very start of the name, as in a Windows path, and only as a folder segment. So a bare `C:` stays `C:`
+(`C:.svg`), `C:x` stays `C:x`, `/C:/x` gives `C:_x` and `a/C:/x`
 gives `a_C:_x`. The flat name depends only on the declared name, never on other blocks or files. The source stem
 (`ImageNames.stem`) is not affected: a source file's own folder is never part of a name.
 
@@ -544,7 +545,8 @@ key. An entry holds:
 
 A path is **owned** under an entry when it is a regular file (read with `NOFOLLOW_LINKS`), its content (opened with
 `NOFOLLOW_LINKS`) has the entry's SHA-256, and, where a key is recorded and the platform gives one for the path, the
-keys are equal. The key is read from `P` after the commit, and from `Q` after a restore, never from a temporary file.
+keys are equal. The key is read from `P` after the commit, never from a temporary file. A restore keeps the recorded
+key (recovery, below).
 Where the platform gives no file key (Windows: `fileKey()` is null), ownership rests on the content alone. A file with
 the same bytes, swapped in by someone else, could then be moved and deleted. Nothing is lost, because its bytes are
 the image the run wrote, and the trust model accepts this. Files that were in `out` before the run never have an
@@ -555,55 +557,90 @@ entry.
 (0666 less the umask), not the 0600 of `Files.createTempFile`. On `FileAlreadyExistsException` it draws a new name, up
 to 10 times. After that it reports a write error.
 
-**Writing an image** with written name `N` at `P = out.resolve(N)`:
+**Writing an image** with written name `N` at `P = out.resolve(N)`. Two message forms recur below: a **write error**,
+`<file>: error: cannot write <N>: <reason>`, which sets the exit status to 1, and the **cleanup warning**,
+`<file>: warning: cannot remove the temporary file <path>: <reason>`. A failed delete gives the cleanup warning. It
+never skips a later recovery step and never replaces the original error. On a failure, the write error is printed
+first, then any second error and the warnings, in the order they occurred.
 
 1. *Check the target.* `N` must pass the name check. If an entry exists at `P` (read with `NOFOLLOW_LINKS`) and is
    neither a regular file nor a symbolic link, the CLI refuses: `<P> is a directory`, or `<P> is not a regular file`.
+   A regular file or a symbolic link at `P` is accepted. Step 5 replaces it, and never follows a link.
 2. *Check the earlier spelling.* Let `E` be the entry for `N`'s key.
    - If `E` is at its name and its spelling differs from `N`, let `Q = out.resolve(E's spelling)`, which must pass
      the name check. If `Q` does not exist (read with `NOFOLLOW_LINKS`), there is nothing to set aside; a missing
      file is not a failure. If `Q` exists but is not owned, the CLI refuses: `<Q> was changed after this run wrote
      it`.
-   - If `E` is kept aside at `B`, the CLI treats the key as having no owned file at `Q`. It touches neither `B` nor
-     `Q`.
+   - If `E` is kept aside at `B`, the CLI skips the earlier-spelling step: it sets nothing aside and touches neither
+     `B` nor `Q`. The commit in step 5 still goes to `P`. On a file system that ignores case, `P` may resolve to the
+     file at `Q`, which the commit then replaces, as rule 5 permits.
 
-   An I/O error in steps 1 and 2 (reading attributes, hashing `Q`) is a write error naming the path. Nothing has been
-   staged yet.
-3. *Stage.* The CLI creates a temporary file `T` and writes the bytes to it.
-4. *Set aside* (only if step 2 found an owned `Q`). The CLI creates an empty temporary file `B` as a placeholder. Just
-   before the move, it checks again that `Q` is owned and that `B` is still its empty placeholder (a regular file of
-   size 0, with the same file key where the platform gives one). Then it moves `Q` onto `B` with `ATOMIC_MOVE`, and
-   records that `Q` has reached `B`. If this step fails before `Q` has reached `B`, the CLI deletes the placeholder.
-5. *Commit.* It moves `T` onto `P` with `ATOMIC_MOVE`. After a set-aside, `P` is vacant on case-sensitive and
-   case-insensitive file systems alike, because moving `Q` away cleared both spellings. Otherwise `P` may hold a
-   regular file or a symbolic link, which the move replaces. A link is replaced, never followed, so the linked file is
-   not changed. Then the CLI reads `P`'s file key.
-6. *Finish.* If `Q` reached `B`, the CLI checks that `B` is owned under `E`.
-   - If it is, the CLI deletes `B`. If that delete fails, it prints
-     `<file>: warning: cannot remove the temporary file <B>: <reason>`; the exit status is not affected.
-   - If it is not, the CLI does not delete `B`. It tries `Files.move(B, Q)` without `REPLACE_EXISTING` and prints
-     `<file>: warning: <B> changed while this run held it; it was moved back to <Q>`, or
-     `...; it is left at <B>` if that move fails.
+   An I/O error in steps 1 and 2 (reading attributes, hashing `Q`) is a write error naming the path.
+3. *Stage.* The CLI creates a temporary file `T` (up to 10 names, see above) and writes the bytes to it.
+4. *Set aside* (only if step 2 found an owned `Q`):
+   1. Create an empty temporary file `B` as a placeholder.
+   2. Check again that `Q` is owned (on failure: `<Q> was changed after this run wrote it`) and that `B` is still the
+      placeholder: a regular file of size 0, with the same file key where the platform gives one (on failure:
+      `<B> is no longer the placeholder this run created`).
+   3. Move `Q` onto `B` with `ATOMIC_MOVE`. From the moment this move succeeds, **`Q` has reached `B`**.
+5. *Commit.* The CLI moves `T` onto `P` with `ATOMIC_MOVE`. The commit **ends at the successful move**: from then on,
+   the image is written, and nothing that follows is a commit failure.
 
-   The entry for `N`'s key becomes this write (at its name). Then, if the old entry came from **another source**, the
-   CLI prints one warning, the replacement warning in two forms:
+   Before the move, `P` can be in one of three states:
+   - After a set-aside on a file system that ignores case, `P` is vacant, because moving `Q` away cleared both
+     spellings.
+   - On a case-sensitive file system, `P` may still hold a file under exactly the name `N` that the run did not
+     write: for example a `flow.svg` that was there before the run, when `Flow.svg` has just been set aside (C18).
+     The commit replaces it. That is the exact-name replacement rule 5 permits.
+   - Without a set-aside, `P` may hold a regular file or a symbolic link. The commit replaces it, and a link is never
+     followed.
+
+   After the move, the CLI reads `P`'s file key. If that read fails, it prints
+   `<file>: warning: cannot read the file key of <P>: <reason>` and records the entry without a key, so ownership
+   rests on the SHA-256 alone.
+6. *Finish* (only after a successful commit). If `Q` reached `B`, the CLI checks that `B` is owned under `E`:
+   - owned: it deletes `B`. If the delete fails, it prints the cleanup warning for `B`;
+   - not owned: it leaves `B` in place, because it is not the run's to touch, and prints
+     `<file>: warning: <B> changed while this run held it; it is left in place`;
+   - an I/O error while checking: it leaves `B` in place and prints
+     `<file>: warning: cannot check the temporary file <B>: <reason>; it is left in place`.
+
+   In every case the entry for `N`'s key becomes this write, at its name, with or without a key. Then, if the old
+   entry came from **another source**, the CLI prints one warning, the replacement warning in two forms:
    - same spelling: `<file>: warning: <name> replaces the image of the same name from <earlier file>` (unchanged);
    - different spelling: `<file>: warning: <name> replaces <earlier name> from <earlier file>; the names differ only
      in case or Unicode normalisation`.
 
-**On a failure in steps 3 to 5**, the CLI:
+**Recovery.**
 
-- deletes `T` if it exists;
-- deletes `B` if it is still only the placeholder;
-- if `Q` reached `B`, restores it with `Files.move(B, Q)` without `REPLACE_EXISTING` or `ATOMIC_MOVE`, so that a file
-  which has appeared at `Q` is not destroyed, and then re-reads `Q`'s file key into the entry;
-- prints `<file>: error: cannot write <N>: <reason>`, where the reason names the path that failed (for example
-  `cannot move <T> to <P>: <message>`), and sets the exit status to 1.
+- *After a failure in step 3.* The CLI deletes `T` if this run created it.
+- *After a failure in step 4, before `Q` reached `B`.* The CLI deletes `T`. It deletes `B` only if `B` is positively
+  still the empty placeholder this run created: a regular file of size 0, with the same file key where the platform
+  gives one. Otherwise it leaves `B` and prints `<file>: warning: <B> is no longer the empty placeholder; it is left
+  in place`. `Q` was never moved.
+- *After a failed commit (step 5).* The CLI deletes `T`. Then, if `Q` reached `B`, it **restores**: `Files.move(B,
+  Q)` without `REPLACE_EXISTING` or `ATOMIC_MOVE`, so a file that has appeared at `Q` is not destroyed. The restore
+  **ends at the successful move**: the earlier image is back under its name, and the entry is unchanged, keeping its
+  recorded file key. A rename within one folder keeps the file's identity, so the key is not read again. If the move
+  fails, the CLI prints a second error, `<file>: error: the earlier image <E's spelling> is kept in <B>: <reason>`,
+  and the entry's state becomes **kept aside at `B`**. A failed delete of `T` does not skip the restore.
 
-The entry keeps its old spelling, so the earlier image stays the winner. If the restore fails, the CLI also prints
-`<file>: error: the earlier image <E's spelling> is kept in <B>: <reason>`, and the entry's state becomes **kept
-aside at `B`**. A later write to that key then sets nothing aside and leaves `B` alone (step 2). No replacement
-warning is printed for a write that failed.
+No replacement warning is printed for a write that failed. The warnings of steps 5 and 6 never change the exit status:
+it stays 0 unless an error occurred earlier in the run, and an earlier error's status 1 is kept.
+
+**Transitions.** "Entry" is the run's entry for `N`'s key. "Unchanged" means as it was before this write.
+
+| Point reached | Files in `out` | Entry | Diagnostics | Exit status | Temporary files |
+|-|-|-|-|-|-|
+| failure in step 1 or 2 | unchanged | unchanged | write error | 1 | none created |
+| failure in step 3 | unchanged | unchanged | write error; cleanup warning if `T` cannot be deleted | 1 | `T` deleted if created |
+| failure in step 4, before `Q` reached `B` | unchanged; `Q` at its name | unchanged | write error; cleanup or placeholder warnings | 1 | `T` deleted; `B` deleted only if still the empty placeholder, otherwise left with a warning |
+| commit fails, no set-aside | unchanged | unchanged | write error | 1 | `T` deleted |
+| commit fails, restore succeeds | unchanged; `Q` back at its name with the earlier image | unchanged (recorded key kept) | write error | 1 | `T` deleted; none left |
+| commit fails, restore fails | the earlier image in `B`; `P` not written by this attempt | kept aside at `B` | write error, then "kept in `<B>`" error | 1 | `B` left on purpose; `T` deleted |
+| commit succeeds | the new image at `P` | this write, at its name (no key if the key read failed) | replacement warning if from another source; key warning if the read failed | unaffected | step 6 handles `B` |
+| step 6: `B` owned | `B` deleted | this write | cleanup warning if the delete fails | unaffected | none, or `B` with the warning |
+| step 6: `B` not owned, or an I/O error while checking | `B` left in place | this write | the warning naming `B` | unaffected | `B` left |
 
 **What the protocol relies on.**
 
@@ -711,6 +748,7 @@ CLI examples (`render <files> -o out`). Each file holds the blocks shown, and th
 | C15 | `one.puml` (`same`), with `out/same.svg` a directory | the directory, unchanged | `one.puml: error: cannot write same.svg: out/same.svg is a directory`; 1 | step 1 |
 | C16 | `first.puml` (u), then `FIRST.puml`, the same file, on a volume that ignores case | `FIRST.svg` only | none; 0 | one source by `Files.isSameFile`; steps 2 to 6 |
 | C17 | `one.puml` (`\u00e9`), `two.puml` (`e\u0301`) | one file whose name has the key of `\u00e9.svg`, with two's image | `two.puml: warning: e\u0301.svg replaces \u00e9.svg from one.puml; ...`; 0 | 8.2 key; disk guarantee up to the stored Unicode form |
+| C18 | `one.puml` (`Flow`), `two.puml` (`flow`), with `flow.svg` already in `out/` before the run, on a case-sensitive volume | after one: `flow.svg` (old) and `Flow.svg`=one's; after two: exactly `flow.svg`=two's (the old `flow.svg` replaced by the commit, `Flow.svg` set aside and deleted) | `two.puml: warning: flow.svg replaces Flow.svg from one.puml; ...`; 0 | step 5, rule 5 (exact-name replacement) |
 
 ### 8.6 Feature cases and tests to add or change
 
@@ -789,21 +827,47 @@ New tests:
     nothing the run did not write is moved or deleted. C16 runs only where the probe shows a folder that ignores
     case.
   - C11 is skipped where symbolic links cannot be made. C14 runs on every host.
-- `MainTest`, through the file-operations seam:
+- `MainTest`, through the file-operations seam. Each test asserts the bytes and paths on disk (a directory listing
+  of `out`, temporary files included), the diagnostics in order, and the exit status. It also checks the entry's state
+  through a following write to the same key: what that write sets aside and which file its replacement warning names.
+  - **step 1 or 2 I/O error**: reading `P`'s attributes fails, and in a second test hashing `Q` fails. A write error
+    names the path, no temporary file is created, `out` is unchanged, and the exit status is 1. The next write
+    to the key still sets `Q` aside.
+  - **step 3 failures**: creating `T` fails; writing `T` fails; all 10 `CREATE_NEW` attempts collide. Each gives a write
+    error and exit status 1, leaves no temporary file (`T` deleted where it was created) and leaves the entry unchanged.
+  - **placeholder creation fails** (step 4.1): a write error, `T` deleted, `Q` intact at its name, entry unchanged.
+  - **step 4 re-check fails**: in one test `Q` changes, which gives `<Q> was changed after this run wrote it`. In a
+    second test `B` gains a byte, which gives the placeholder error. In the first, `B` is deleted. In the second, `B`
+    is left in place with its warning.
   - **failed set-aside**: the move of `Q` onto `B` fails. The placeholder and `T` are deleted, `Flow.svg` is intact,
-    there is an error, and the exit status is 1.
-  - **C13, failed commit**: fail only the second commit, after checking that `B` holds the first image's bytes. The
-    restore puts `Flow.svg` back, no temporary file is left, and a third commit (`FLOW`) then runs normally and names
-    `Flow.svg` from `one.puml`.
+    there is a write error, and the exit status is 1.
+  - **C13, failed commit, successful restore**: fail only the second commit, after checking that `B` holds the first
+    image's bytes. The restore puts `Flow.svg` back with its bytes, no `.tmp` file is left, and the entry is
+    unchanged. A third commit (`FLOW`) then runs normally, sets `Flow.svg` aside and names `Flow.svg` from `one.puml`.
+  - **cleanup failure, then a successful restore**: the commit fails and deleting `T` fails. The restore still runs,
+    and `Flow.svg` is back. The write error is printed first, then the cleanup warning naming `T`. `T` is left, and
+    the exit status is 1.
   - **failed restore with `Q` occupied**: the seam fails the commit and creates a file at `Q` before the restore. The
-    file at `Q` is intact, `B` holds the earlier image, and both errors are printed, one of them naming `B`. A later
-    write to the key leaves `B` untouched.
-  - **failed delete of `B` after the commit**: the warning, exit status 0; the listing holds the new image and `B`.
+    file at `Q` is intact, `B` holds the earlier image, and both errors are printed, the second naming `B`. A later
+    write to the key sets nothing aside and leaves `B` untouched.
+  - **key read fails after the commit**: a warning names `P`, the exit status is 0, the new image is at `P`, step 6
+    deletes `B`, and the entry is recorded without a key. The next write to the key sets the file aside on the
+    SHA-256 alone.
+  - **key read after a restore**: not applicable. The key is not read again after a restore (recovery). A test checks
+    that no attribute read follows the restore move.
+  - **failed delete of `B` after the commit**: the cleanup warning, exit status 0; the listing holds the new image and
+    `B`.
+  - **I/O error while checking `B` in step 6**: hashing `B` fails. `B` is left, a warning names it, the exit status is
+    0, and the new entry is recorded.
+  - **`B` no longer owned at step 6**: the seam changes `B` after the set-aside. `B` is left in place with its
+    changed bytes, nothing is moved back to `Q`, the warning names `B`, the exit status is 0, and the new entry is
+    recorded.
   - **same-byte swap without file keys**: the seam reports no file key and swaps `Q` for a file with the same bytes
     before step 4. It is moved and deleted, and the listing holds only the new image.
-  - **`B` no longer owned at step 6**: the seam changes `B` after the set-aside. `B` is not deleted, it is moved back
-    to `Q` or left in place, and the warning is printed.
   - **C12**: the seam changes `Flow.svg` before step 2 of the second write, instead of the `PrintStream` hook.
+  - **C18**: on a folder the probe shows to be case-sensitive, a `flow.svg` that was there before the run is replaced
+    by the commit of `two.puml`. Exactly `flow.svg` is left, with two's bytes. On a folder that ignores case, the test
+    expects one file with two's bytes, its spelling up to the file system.
 - Name-check unit test, with per-host expectations:
   - refused on every host: `a/b.svg`, `../x.svg`, `con.svg`, `Con .txt.svg`, `com¹.svg`, `COM0.svg`, `lpt0.svg`,
     `conin$.svg`, `CONOUT$.svg`;
