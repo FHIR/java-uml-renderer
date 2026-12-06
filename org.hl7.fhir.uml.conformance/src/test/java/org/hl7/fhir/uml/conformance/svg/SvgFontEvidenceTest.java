@@ -134,7 +134,7 @@ class SvgFontEvidenceTest {
     baseline.write(baselineFile, Tolerances.defaults());
     var scorecard = new Scorecard("corpus", Map.of());
     var failed = rasterCase("dropped", 0.88);
-    var retained = rasterCase("retained", 0.8999);
+    var retained = rasterCase("retained", 0.899);
     scorecard.add(failed);
     scorecard.add(retained);
     var run = new SuiteRunner.Run(scorecard, List.of(failed, retained), List.of(), directory, directory);
@@ -144,7 +144,7 @@ class SvgFontEvidenceTest {
     var evidence = SvgFontEvidence.ratchetImages(run, drops);
     assertEquals(1, evidence.size());
     assertEquals("dropped/a.svg", evidence.keySet().iterator().next().name());
-    assertEquals("tier=T3 rasterScore=0.88 rawPassThreshold=0.9 ratchetFloor=0.9699 baselineScore=0.97",
+    assertEquals("tier=T3 rasterScore=0.88 rawPassThreshold=0.9 ratchetFloor=0.969 baselineScore=0.97",
         evidence.values().iterator().next());
   }
 

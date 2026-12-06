@@ -43,6 +43,7 @@ public final class Scorecard {
 
   public static final int SCHEMA = 1;
   private static final int T3_SCORE_DECIMALS = 4;
+  private static final BigDecimal T3_BAND = new BigDecimal("0.001");
   private static final java.util.Set<Path> NOTED_BASELINES = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static final List<Integer> ALL_TIERS = List.of(0, 1, 2, 3);
 
@@ -228,21 +229,22 @@ public final class Scorecard {
   /**
    * The decimal places a T3 score is stored with under a pass threshold: four, or more if the threshold has more
    * significant decimals. Trailing zeros do not count, so {@code 1.0E-4}, {@code 0.0001} and {@code 0.00010} give the
-   * same places as {@code t3_band} in {@code merge_scorecards.py} (review of decision 1422).
+   * same places (review of decision 1422).
    */
   private static int t3Decimals(double threshold) {
     return Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).stripTrailingZeros().scale());
   }
 
   /**
-   * The T3 near-miss band under a pass threshold (decision 1422): one unit in the last decimal place a score is
-   * stored with, 0.0001 at the corpus threshold of 0.90. Repeated corpus runs on the documented raster host
-   * reproduced every stored score exactly, so the band only absorbs a last-bit difference that moves a score across
-   * a stored decimal. Other hosts are compared with their own baselines. {@code t3_band} in
+   * The T3 near-miss band (decision 1428, owner decision 1427 item 13): a fixed 0.001, whatever the pass threshold.
+   * A baseline T3 pass is kept by a below-threshold score that reaches its stored score (or the threshold, without
+   * one) minus the band. The floor is computed in decimal from the stored score's shortest representation, so it is
+   * exact ({@code 0.9 - 0.001} is {@code 0.899}, not the binary difference); scores are stored rounded down, which
+   * keeps an in-memory comparison and one against the stored file on the same side of that floor. {@code t3_band} in
    * {@code merge_scorecards.py}.
    */
-  public static BigDecimal t3Band(double threshold) {
-    return BigDecimal.ONE.movePointLeft(t3Decimals(threshold));
+  public static BigDecimal t3Band() {
+    return T3_BAND;
   }
 
   private static Map<?, ?> quantizeT3(Map<?, ?> record, int decimals) {
@@ -280,8 +282,8 @@ public final class Scorecard {
   /**
    * Ratchet: every case present in both must not drop a tier it passed in the baseline. A case that is
    * in the baseline but absent from this run counts as a regression only when {@code complete} is true
-   * (the run covered the whole suite). A measured T3 pass is kept by a score one stored decimal below the threshold
-   * or its stored score (decision 1422), reported as a retained near-miss by the merge.
+   * (the run covered the whole suite). A measured T3 pass is kept by a score down to 0.001 below the threshold or its
+   * stored score (decision 1428), reported as a retained near-miss by the merge.
    *
    * <p>T0 and T1 do not depend on the host and are always compared. T2 and T3 are compared only when the baseline
    * was recorded on the same host ({@link #sameHost}, decision 1397), T3 also only on a comparable raster host
@@ -438,7 +440,7 @@ public final class Scorecard {
         && score.doubleValue() <= 1) {
       anchor = score.doubleValue();
     }
-    return BigDecimal.valueOf(anchor).subtract(t3Band(threshold)).doubleValue();
+    return BigDecimal.valueOf(anchor).subtract(t3Band()).doubleValue();
   }
 
   private static boolean measuredAtLeast(Map<?, ?> image, double floor) {
@@ -649,7 +651,7 @@ public final class Scorecard {
   /**
    * Whether T3 is comparable (decision 1391; {@code comparable_raster} in the merge): the same raster host fields
    * and, when both sides record it, the same Java vendor. A JDK of another vendor with the same version string can
-   * rasterise differently enough to cross the one-decimal near-miss band (review of decision 1422).
+   * rasterise differently enough to cross the near-miss band (review of decision 1422).
    */
   private static boolean comparableRaster(Map<String, Object> baseline, Map<String, Object> run) {
     List<Object> vendors = javaVendors(baseline, run);

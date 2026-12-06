@@ -238,8 +238,8 @@ from the reactor ([0001](../decisions/0001-build-scaffold.md)).
   state that the oracle was not run; [1420](../decisions/1420-implement-image-name-clash-handling.md) worked from the
   spec and its stored official output only. [1424](../decisions/1424-diagnostic-wording.md) compared our messages with
   the stored `oracle.json` error fields and stored corpus results, without running the oracle.
-  [1415](../decisions/1415-comparator-and-merge-gap-fixes.md), [1421](../decisions/1421-platform-information-in-the-baseline.md)
-  and [1422](../decisions/1422-t3-near-miss-band.md) are tooling records that ran our renderer and comparator only;
+  [1415](../decisions/1415-comparator-and-merge-gap-fixes.md), [1421](../decisions/1421-platform-information-in-the-baseline.md),
+  [1422](../decisions/1422-t3-near-miss-band.md) and [1428](../decisions/1428-t3-near-miss-band-0001.md) are tooling records that ran our renderer and comparator only;
   [1418](../decisions/1418-pom-licences-and-crash-report-svg.md) edited one stored oracle output (above) and
   [1425](../decisions/1425-rename-path-and-sprite-reader-classes.md) renamed two classes.
 

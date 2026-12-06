@@ -38,10 +38,9 @@ Checks (exit status 1 when any fails; nothing is written unless --approve):
   * ratchet: no baseline case may be missing from the union or drop a tier. Images are matched by name, or by
     position for legacy records without names. Added and removed names are reported. Drops at T2 or T3 on a matched
     image, missing baseline images and fewer passes in a T2 or T3 family row fail the ratchet. A raw T3 pass
-    retains a baseline pass regardless of score drift. Below threshold the score may fall at most one stored
-    decimal (0.0001 at the 0.90 threshold) below its stored score and the pass threshold. A retained near-miss
-    remains a raw failure. Approval requires --retire-near-miss KEY for each such case or image (decisions 1403,
-    1404 and 1422).
+    retains a baseline pass regardless of score drift. Below threshold the score may fall at most 0.001 below
+    its stored score and the pass threshold. A retained near-miss remains a raw failure. Approval requires
+    --retire-near-miss KEY for each such case or image (decisions 1403, 1404, 1422 and 1428).
   * a different raster host (OS/version, architecture, JDK version, Batik or font fingerprint, and the JDK vendor when
     both sides record a host block) makes T3 NON-COMPARABLE.
     The report shows both hosts and flags T3 drops without failing on them.
@@ -101,24 +100,23 @@ TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conforman
 HOSTS = os.path.join(CORPUS, "baseline", "hosts")
 HOST_ID = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}$")
 TIERS = ("t0", "t1", "t2", "t3")
-T3_SCORE_DECIMALS = 4
+T3_BAND = Decimal("0.001")
 
 
-def t3_band(threshold):
-    """The T3 near-miss band under a pass threshold (decision 1422; Scorecard.t3Band in Java): one unit in the last
-    decimal place a score is stored with, four places or the threshold's own if it has more (0.0001 at 0.90). Repeated
-    corpus runs on the documented raster host reproduced every stored score exactly, so the band only absorbs a
-    last-bit difference that moves a score across a stored decimal. Other hosts use their own baselines."""
-    # trailing zeros do not count (`1e-04`, `0.0001`, `0.00010` alike), as BigDecimal.stripTrailingZeros in Java
-    return Decimal(1).scaleb(-max(T3_SCORE_DECIMALS, -Decimal(str(threshold)).normalize().as_tuple().exponent))
+def t3_band():
+    """The T3 near-miss band (decision 1428, owner decision 1427 item 13; Scorecard.t3Band in Java): a fixed 0.001,
+    whatever the pass threshold. Other hosts use their own baselines."""
+    return T3_BAND
 
 
 def t3_floor(baseline, threshold):
-    band = t3_band(threshold)
+    """The lowest below-threshold score that keeps a baseline T3 pass: the stored score (or the threshold, without
+    one) minus the band. Computed in decimal from the shortest representation of the float, as Java's
+    BigDecimal.valueOf, so 0.9 - 0.001 is exactly 0.899 in both languages."""
     score = baseline.get("t3Score")
     if type(score) in (int, float) and threshold <= score <= 1:
         threshold = score
-    return float(Decimal(str(threshold)) - band)
+    return float(Decimal(repr(float(threshold))) - t3_band())
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.
@@ -176,7 +174,7 @@ def java_vendors(baseline_oracle, run_oracle):
 def comparable_raster(baseline_oracle, run_oracle):
     """Whether T3 is comparable (decision 1391; Scorecard.comparableRaster in Java): the same raster host fields and,
     when both sides record it, the same Java vendor. A JDK of another vendor with the same version string rasterises
-    differently enough to cross the one-decimal near-miss band (review of decision 1422)."""
+    differently enough to cross the near-miss band (review of decision 1422)."""
     vendors = java_vendors(baseline_oracle, run_oracle)
     return comparable_t3_hosts((baseline_oracle or {}).get("t3Host") or {}, (run_oracle or {}).get("t3Host") or {}) \
         and (vendors is None or bool(vendors[0]) and vendors[0] == vendors[1])

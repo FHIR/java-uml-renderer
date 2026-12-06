@@ -1,5 +1,8 @@
 # 1422 Narrow the T3 near-miss band to one stored decimal
 
+**Replaced by [1428](1428-t3-near-miss-band-0001.md):** owner decision 1427 item 13 widened the band to a fixed
+0.001. The evidence, the locale pin and the review fixes below still hold.
+
 Date: 2026-12-05. This implements item 7 of [1414](1414-owner-answers-after-m7.md) (question 7 of
 [1409](1409-m7-hardening-round-status.md#owner-decisions-needed)). It amends the band of
 [1404](1404-t3-ratchet-parity-and-drift-band.md) and [1408](1408-t3-raster-normalisation-and-threshold-binding.md).

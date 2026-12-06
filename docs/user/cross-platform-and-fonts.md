@@ -140,12 +140,12 @@ leaves the committed files alone; only an approval by the maintainers (`--approv
 platform information names no user, home directory or machine.
 
 The appearance score (T3) is compared only on the same raster host: the same operating system and version,
-architecture, Java version and vendor, Batik version and installed font families. Its tolerance is one stored decimal
-(decision 1422), because repeated runs on one machine give identical scores. What the raster host does not record is
+architecture, Java version and vendor, Batik version and installed font families. Its tolerance is a fixed 0.001 below
+the stored score (decision 1428); repeated runs on one machine give identical scores. What the raster host does not record is
 the system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
 corpus check fails with `dropped T3` on that host's own baseline while our SVG digests are unchanged. That signature
 means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review, or
-widen the tolerance for it as decision 1422 describes.
+widen the tolerance for it as decisions 1422 and 1428 describe.
 
 ## Which mode to use
 

@@ -462,7 +462,7 @@ class FinalReviewImageRatchet(unittest.TestCase):
 class T3RatchetTolerance(unittest.TestCase):
     def test_near_miss_retains_baseline_pass_for_all_ratchets_but_is_still_a_raw_failure(self):
         base = dict(case(), name="diagram.svg", images=1, t3Status="scored", t3Score=0.9)
-        new = dict(base, t3=False, t3Score=0.8999)  # one stored decimal below (decision 1422)
+        new = dict(base, t3=False, t3Score=0.8999)  # within 0.001 of the stored score (decision 1428)
         old_cases, new_cases = {"x": base}, {"x": new}
         self.assertEqual([], m.case_ratchet(old_cases, new_cases))
         self.assertEqual([], m.family_ratchet(old_cases, new_cases))
@@ -476,15 +476,15 @@ class T3RatchetTolerance(unittest.TestCase):
         del legacy["name"]
         self.assertEqual([], m.family_ratchet({"x": legacy}, new_cases))
 
-        for changed in (dict(new, t3Score=0.8998), dict(new, t3Score=0.8949), dict(new, t3Status="raster-error"),
+        for changed in (dict(new, t3Score=0.8989), dict(new, t3Score=0.8949), dict(new, t3Status="raster-error"),
                         dict(new, t0=False)):
             with self.subTest(changed=changed):
                 self.assertIn("x dropped T3", m.case_ratchet(old_cases, {"x": changed}))
                 self.assertTrue(any(p.startswith("T3 image") for p in m.family_ratchet(old_cases, {"x": changed})))
                 self.assertTrue(any(p.startswith("T3 family") for p in m.family_ratchet(old_cases, {"x": changed})))
 
-    def test_the_band_is_one_stored_decimal_and_agrees_with_the_java_scorecard(self):
-        # decision 1422; the same fixture drives ScorecardAndCliTest.theNearMissBandIsOneStoredDecimalAndAgreesWithTheMerge
+    def test_the_band_is_a_fixed_thousandth_and_agrees_with_the_java_scorecard(self):
+        # decision 1428; the same fixture drives ScorecardAndCliTest.theNearMissBandIsAFixedThousandthAndAgreesWithTheMerge
         fixture = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "test", "resources",
                                "t3-near-miss-band.json")
         with open(fixture, encoding="utf-8") as fh:
@@ -498,10 +498,11 @@ class T3RatchetTolerance(unittest.TestCase):
                 new = dict(case(t3=score >= threshold), images=1, t3Status="scored", t3Score=score)
                 self.assertEqual([] if row["retained"] else ["x dropped T3"],
                                  m.case_ratchet({"x": old}, {"x": new}, threshold))
-        self.assertEqual(Decimal("0.0001"), m.t3_band(0.9))
-        self.assertEqual(Decimal("0.00001"), m.t3_band(0.90005))
-        self.assertEqual(Decimal("0.0001"), m.t3_band(1.0E-4))
-        self.assertEqual(Decimal("0.00001"), m.t3_band(1E-5))
+        self.assertEqual(Decimal("0.001"), m.t3_band())
+        self.assertEqual(0.899, m.t3_floor({}, 0.9))
+        self.assertEqual(0.899, m.t3_floor({"t3Score": 0.9}, 0.9))
+        self.assertEqual(0.8997, m.t3_floor({"t3Score": 0.9007}, 0.9))  # the binary difference is 0.8996999999999999
+        self.assertEqual(0.89905, m.t3_floor({"t3Score": 0.90005}, 0.90005))
 
     def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
         single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)
@@ -618,8 +619,8 @@ class T3RatchetTolerance(unittest.TestCase):
             stored, _ = run(at_score(score))
             self.assertTrue(stored["cases"]["x/single"]["t3"])
             self.assertTrue(stored["cases"]["x/multi"]["perImage"][1]["t3"])
-        # one stored decimal (decision 1422): from 0.9001 no score below 0.90 is retained, from 0.9000 only 0.8999
-        run(at_score(0.8999), rejection="ratchet fails")
+        # 0.001 below the stored score (decision 1428): from 0.9001 down to 0.8991, from 0.9000 down to 0.8990
+        run(at_score(0.899), rejection="ratchet fails")
         stored, _ = run(at_score(0.9))
         self.assertTrue(stored["cases"]["x/single"]["t3"])
         near = at_score(0.8999)
@@ -627,7 +628,7 @@ class T3RatchetTolerance(unittest.TestCase):
         self.assertIn("RETAINED-NEAR-MISS x/single: T3 0.9 -> 0.8999", out)
         self.assertIn("RETAINED-NEAR-MISS x/multi#0.svg: T3 0.9 -> 0.8999", out)
         run(near, "--force", "--retire-near-miss", "x/single", rejection="x/multi#0.svg")
-        run(at_score(0.8998), rejection="ratchet fails")
+        run(at_score(0.8989), rejection="ratchet fails")
         stored, _ = run(near, "--retire-near-miss", "x/single", "--retire-near-miss", "x/multi#0.svg")
         self.assertFalse(stored["cases"]["x/single"]["t3"])
         self.assertFalse(stored["cases"]["x/multi"]["perImage"][1]["t3"])
@@ -1073,7 +1074,7 @@ class OtherHost(HostRun):
         host_file = os.path.join(self.hosts, LINUX + ".json")
         with open(self.baseline, encoding="utf-8") as fh:
             committed = fh.read()
-        # within one stored decimal of the stored score (decision 1422): retained, a raw failure, reported
+        # within 0.001 of the stored score (decision 1428): retained, a raw failure, reported
         code, out = self.main({"x": self.scored(0.8999), "y": y}, self.run_)
         self.assertEqual(0, code, out)
         self.assertIn("RETAINED-NEAR-MISS x: T3 0.9 -> 0.8999 (per-host baseline)", out)

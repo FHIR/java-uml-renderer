@@ -230,12 +230,13 @@ The tolerances are starting values. WP-0.4 calibrates them by comparing the orac
   each of its ink, canvas and colour similarities reaches 0.90.
   The T3 ratchet protects measured pass flags per file, image and family row on comparable hosts.
   A raw pass at 0.90 or higher always retains the pass. Below 0.90, a measured score retains a pass
-  only if it reaches the stored baseline score (or 0.90 without one) minus one unit in the last stored
-  decimal place: 0.8999 for a pass stored at 0.9000, and no below-threshold score for one stored higher.
+  only if it reaches the stored baseline score (or 0.90 without one) minus 0.001: 0.8990 for a pass
+  stored at 0.9000, and no below-threshold score for one stored at 0.9010 or higher.
   It still counts as a raw failure, and approval requires `--retire-near-miss KEY` to retire that baseline pass.
   The release review remains human. [Decision 1393](decisions/1393-t3-canvas-and-colour.md),
   [decision 1404](decisions/1404-t3-ratchet-parity-and-drift-band.md) and
-  [decision 1422](decisions/1422-t3-near-miss-band.md) (the band, from repeated corpus runs).
+  [decision 1422](decisions/1422-t3-near-miss-band.md) (repeated corpus runs) and
+  [decision 1428](decisions/1428-t3-near-miss-band-0001.md) (the band, owner decision 1427 item 13).
 
 **Ratchet.** The committed scorecard only moves forward. A change that makes any file drop a tier fails the build unless the same change edits the baseline and says why.
 
@@ -417,7 +418,7 @@ The rasterizer removes trailing zero-width spaces from plain text runs with a fi
 length before Batik lays them out.
 The scorecard stores scores rounded down to four decimal places. The merge check prints
 `RETAINED-NEAR-MISS` with the old and new scores when a raw failure still retains a baseline pass
-at or above the floor in §5 (the stored score, or 0.90, minus one stored decimal; decision 1422).
+at or above the floor in §5 (the stored score, or 0.90, minus 0.001; decision 1428).
 Both ratchet implementations require the same pass threshold in the run and the baseline.
 They identify legacy ordinal image matches as positional in regression reports.
 On a comparable host, pass loss during approval requires an explicit

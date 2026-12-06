@@ -179,7 +179,7 @@ records its host id; on another host than the committed baseline's, T0 and T1 mu
 committed baseline carries the full platform of the macOS reference host (`oracle.host`, re-approved at `f0d703f3`), so
 host ids decide; `--approve` and `--approve-host` refuse a run with incomplete platform information, and only a baseline
 approved before decision 1397 is matched the legacy way, with a `BASELINE-WITHOUT-PLATFORM` note (decision 1421). The
-T3 near-miss band is one unit in the last stored decimal, 0.0001 at 0.90 (decision 1422). The
+T3 near-miss band is a fixed 0.001 below the stored score, or the threshold without one (decision 1428). The
 built-in font metrics corpus report (`-Dconformance.builtInFontMetrics=true`, decision 1396) writes its scorecards and
 digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builtin`; it is never ratcheted or approved
 (`merge_scorecards.py --target` on that folder checks coverage only), and `compare_hosts.py` compares two runs of the same mode only (byte differences expected for `jdk`, none allowed for
