@@ -776,4 +776,124 @@ class MainStagedWriteTest {
     assertEquals(List.of("Flow.svg"), listing(out), "T is deleted");
     assertFlowIntact();
   }
+
+  @Test
+  void aRuntimeFailureDeletingTDoesNotSkipTheRestore() throws IOException {
+    after(c -> {
+    });
+    ops.before = c -> {
+      if (c.is("move", "T", "flow.svg")) {
+        throw injected();
+      }
+      if (c.is("delete", "T", null) && !c.a().equals(placeholder.get())) {
+        throw new SecurityException("no delete");
+      }
+    };
+    Outcome r = render(one, two);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot move out/" + TEMPORARY
+        + " to out/flow.svg: injected", "two.puml: warning: cannot remove the temporary file out/" + TEMPORARY
+        + ": java.lang.SecurityException: no delete"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of(TEMPORARY, "Flow.svg"), listing(out));
+    assertFlowIntact();
+  }
+
+  @Test
+  void aRuntimeFailureOfTheRestoreKeepsTheImageInThePlaceholder() throws IOException {
+    after(c -> {
+    });
+    ops.before = c -> {
+      if (c.is("move", "T", "flow.svg") && ops.count("move", "T", "flow.svg") == 1) {
+        throw injected();
+      }
+      if (c.is("move", "T", "Flow.svg") && c.a().equals(placeholder.get())) {
+        throw new SecurityException("no restore");
+      }
+    };
+    Path three = source(dir, "three.puml", "flow");
+    Outcome r = render(one, two, three);
+    Path b = placeholder.get();
+    String shortB = CliFiles.shorten(dir, b.toString());
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot move out/" + TEMPORARY
+        + " to out/flow.svg: injected",
+        "two.puml: error: the earlier image Flow.svg is kept in " + shortB + ": cannot move " + shortB
+            + " to out/Flow.svg: java.lang.SecurityException: no restore",
+        "three.puml: warning: flow.svg " + REPLACES_FLOW), r.lines());
+    assertEquals(1, r.status());
+    // the entry is kept aside: three sets nothing aside and leaves the placeholder alone
+    assertEquals(1, ops.count("move", "Flow.svg", "T"));
+    assertArrayEquals(oneBytes.get(), Files.readAllBytes(b));
+    assertEquals(List.of(TEMPORARY, "flow.svg"), listing(out));
+    assertEquals("image of three 1", images(out.resolve("flow.svg")));
+  }
+
+  @Test
+  void aRuntimeFailureReadingTheKeyAfterTheCommitIsAWarning() throws IOException {
+    AtomicBoolean committed = new AtomicBoolean();
+    after(c -> {
+      if (c.is("move", "T", "flow.svg")) {
+        committed.set(true);
+      }
+    });
+    ops.before = c -> {
+      if (c.is("readAttributes", "flow.svg", null) && committed.getAndSet(false)) {
+        throw new SecurityException(INJECTED);
+      }
+    };
+    Path three = source(dir, "three.puml", "FLOW");
+    Outcome r = render(one, two, three);
+    assertEquals(List.of("two.puml: warning: cannot read the file key of out/flow.svg:"
+        + " java.lang.SecurityException: injected", "two.puml: warning: flow.svg " + REPLACES_FLOW,
+        "three.puml: warning: FLOW.svg replaces flow.svg from two.puml;"
+            + " the names differ only in case or Unicode normalisation"), r.lines());
+    assertEquals(0, r.status());
+    // step 6 ran (two's placeholder deleted) and the entry is two's, recorded without a key
+    assertEquals(1, ops.count("move", "flow.svg", "T"));
+    assertEquals(List.of("FLOW.svg"), listing(out));
+    assertEquals("image of three 1", images(out.resolve("FLOW.svg")));
+  }
+
+  /** Fails the given reads (1-based) of two's placeholder's attributes. */
+  private Outcome placeholderReadsFail(int... reads) throws IOException {
+    AtomicReference<Path> created = new AtomicReference<>();
+    int[] count = {0};
+    after(c -> {
+      if (c.is("createNew", "T", null) && ops.count("createNew", "T", null) == 3) {
+        created.set(c.a());
+      }
+    });
+    ops.before = c -> {
+      if (c.is("readAttributes", "T", null) && c.a().equals(created.get())) {
+        int n = ++count[0];
+        for (int read : reads) {
+          if (n == read) {
+            throw injected();
+          }
+        }
+      }
+    };
+    return render(one, two);
+  }
+
+  @Test
+  void theRecheckOfThePlaceholderFailsWithAnIoError() throws IOException {
+    // read 1 is the key, right after creating B; read 2 is the re-check before the move; read 3 is recovery's
+    Outcome r = placeholderReadsFail(2);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot read the attributes of out/" + TEMPORARY
+        + ": injected"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of("Flow.svg"), listing(out), "recovery found the empty placeholder and deleted it");
+    assertFlowIntact();
+  }
+
+  @Test
+  void aPlaceholderRecoveryCannotCheckIsLeftWithTheCause() throws IOException {
+    Outcome r = placeholderReadsFail(2, 3);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot read the attributes of out/" + TEMPORARY
+        + ": injected", "two.puml: warning: cannot check the temporary file out/" + TEMPORARY
+        + ": injected; it is left in place"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of(TEMPORARY, "Flow.svg"), listing(out));
+    assertFlowIntact();
+  }
 }

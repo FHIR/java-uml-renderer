@@ -174,8 +174,14 @@ final class ImageWriter {
     return Normalizer.normalize(s, Normalizer.Form.NFC);
   }
 
-  /** The cause of a failed file operation, for a message that already names the paths. */
-  static String detail(IOException e) {
+  /**
+   * The cause of a failed file operation, for a message that already names the paths. A runtime exception (a
+   * {@code SecurityException}, for example) is given as it prints.
+   */
+  static String detail(Exception x) {
+    if (!(x instanceof IOException e)) {
+      return x.toString();
+    }
     if (e instanceof FileSystemException f && f.getReason() != null) {
       return f.getReason();
     }
@@ -285,8 +291,7 @@ final class ImageWriter {
       try {
         files.move(staged, target, StandardCopyOption.ATOMIC_MOVE);
       } catch (IOException | RuntimeException e) {
-        String reason = "cannot move " + staged + " to " + target + ": "
-            + (e instanceof IOException io ? detail(io) : e.toString());
+        String reason = "cannot move " + staged + " to " + target + ": " + detail(e);
         deleteTemporary(staged);
         if (setAside) {
           restore();
@@ -313,7 +318,7 @@ final class ImageWriter {
           case KEY_UNKNOWN -> warn("cannot check the temporary file " + placeholder
               + ": its file key could not be read; it is left in place");
         }
-      } catch (IOException e) {
+      } catch (IOException | RuntimeException e) {
         warn("cannot check the temporary file " + placeholder + ": " + detail(e) + "; it is left in place");
       }
     }
@@ -433,7 +438,7 @@ final class ImageWriter {
     private void restore() {
       try {
         files.move(placeholder, spelling);
-      } catch (IOException e) {
+      } catch (IOException | RuntimeException e) {
         later.add(argument + ": error: the earlier image " + earlier.spelling() + " is kept in " + placeholder
             + ": cannot move " + placeholder + " to " + spelling + ": " + detail(e));
         entries.put(key, new Entry(earlier.spelling(), earlier.argument(), earlier.source(), earlier.sha256(),
@@ -446,7 +451,7 @@ final class ImageWriter {
       Object fileKey = null;
       try {
         fileKey = files.readAttributes(target).fileKey();
-      } catch (IOException e) {
+      } catch (IOException | RuntimeException e) {
         warn("cannot read the file key of " + target + ": " + detail(e));
       }
       if (setAside) {
@@ -456,7 +461,7 @@ final class ImageWriter {
           } else {
             warn(placeholder + " changed while this run held it; it is left in place");
           }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
           warn("cannot check the temporary file " + placeholder + ": " + detail(e) + "; it is left in place");
         }
       }
@@ -523,7 +528,7 @@ final class ImageWriter {
     private void deleteTemporary(Path path) {
       try {
         files.delete(path);
-      } catch (IOException e) {
+      } catch (IOException | RuntimeException e) {
         warn("cannot remove the temporary file " + path + ": " + detail(e));
       }
     }

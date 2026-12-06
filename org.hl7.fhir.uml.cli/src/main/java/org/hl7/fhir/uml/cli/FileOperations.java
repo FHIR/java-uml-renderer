@@ -47,7 +47,10 @@ interface FileOperations {
    */
   WritableByteChannel createNew(Path path) throws IOException;
 
-  /** Moves a file, as {@link Files#move} does with these options. */
+  /**
+   * Moves a file, as {@link Files#move} does with these options. The image writer's recovery relies on a move either
+   * taking effect and returning, or throwing without taking effect; a wrapper must keep that contract.
+   */
   void move(Path source, Path target, CopyOption... options) throws IOException;
 
   /** Deletes a file. */

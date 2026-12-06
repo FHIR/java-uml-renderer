@@ -53,10 +53,17 @@ official output only. The oracle was not run.
   restrictive umask) does not stop the write, as with the old single `Files.write`. The path is recorded as `T` or
   `B` as soon as the file exists. A failed write or close (`cannot close <p>: <cause>`) is a step-3 or step-4
   failure, and recovery removes the file.
-- **Unexpected runtime exceptions.** A `RuntimeException` before the commit runs the same recovery and is reported as
-  a write error (`unexpected error: <exception>`). One thrown by the commit move is handled like a failed commit.
+- **Unexpected runtime exceptions.** A `RuntimeException` (a `SecurityException`, for example) counts as an I/O failure
+  wherever the protocol handles one. Before the commit it runs the same recovery and is reported as a write error
+  (`unexpected error: <exception>`). From the commit move, it is a failed commit. From deleting a temporary file,
+  from the restore, from checking the placeholder or from reading the new file's key, it gives that step's warning or
+  error, with the exception as printed as its cause, and every later step still runs. A failed restore is recorded as
+  kept aside. The `FileOperations` contract says a move either takes effect and returns, or throws without taking
+  effect. Recovery relies on that.
 
-No behaviour was invented beyond these points, and no spec rule was changed.
+No behaviour was invented beyond these points. One spec rule was refined: the recovery after a step-4 failure and its
+row in the 8.4 transition table now name the "cannot check the temporary file" warnings above, beside the spec's "no
+longer the empty placeholder" warning. Spec 8.4 says so where it applies.
 
 ## Known limitation: file keys across a rename
 
@@ -77,10 +84,11 @@ warning. Both are warnings or errors with every image still on disk. Neither los
   C14, C15, C16 (only where the test folder ignores case), C17 (skipped where the host's file-name encoding cannot
   hold the characters) and the name-check unit test with per-host expectations. C9, C16, C18 and the failed-restore
   test branch on a probe of the test folder's case behaviour, not on the OS name. The new `MainStagedWriteTest`
-  drives each failure path of 8.6 through the seam (27 tests). After review it also covers a failed close of `T` and
+  drives each failure path of 8.6 through the seam (32 tests). After review it also covers a failed close of `T` and
   of `B`, a temporary file whose mode forbids writing, a failed commit with nothing set aside over a file that was
-  there before, a step-3 failure whose `T` cannot be deleted, a failed read of the placeholder's key, and an
-  unexpected runtime exception. Each test checks the listing of `out` (temporary files
+  there before, a step-3 failure whose `T` cannot be deleted, a failed read of the placeholder's key, an
+  unexpected runtime exception, runtime failures when deleting `T` after a failed commit, during the restore and when
+  reading the key after the commit, and failed attribute reads at the placeholder's re-check and in recovery. Each test checks the listing of `out` (temporary files
   included), the diagnostics in order and the exit status. It checks the entry's state through a further write to the
   same key. Shared helpers are in `CliFiles`.
 - Feature cases: `SRC-02-named-blocks` now expects `sub_folder_picture.svg`, and the new source case
