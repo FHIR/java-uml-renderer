@@ -20,8 +20,14 @@ if [ ! -d "$M/jdk/conformance" ] || [ ! -d "$M/builtin/conformance/built-in-font
   exit 2
 fi
 
-commit_of() {  # the commit a results folder's versions.txt records
-  sed -n 's/^commit \([0-9a-f]*\).*/\1/p' "$1/versions.txt" 2>/dev/null | head -1
+commit_of() {  # the commit a results folder's versions.txt records (UTF-16 from Windows PowerShell 5.1, or UTF-8)
+  python3 - "$1/versions.txt" <<'PY' 2>/dev/null || true
+import re, sys
+b = open(sys.argv[1], "rb").read()
+t = b.decode("utf-16") if b[:2] in (b"\xff\xfe", b"\xfe\xff") else b.decode("utf-8", "replace")
+m = re.search(r"^commit ([0-9a-f]+)", t.lstrip("\ufeff"), re.M)
+print(m.group(1) if m else "")
+PY
 }
 ref_commit=$(commit_of "$M")
 [ -n "$ref_commit" ] || { echo "compare.sh: $M/versions.txt records no commit" >&2; exit 2; }
