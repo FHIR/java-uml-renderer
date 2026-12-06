@@ -71,8 +71,8 @@ line has the same place and length as PlantUML's, its text differs; decision 143
 
 | Input | Image text |
 |-|-|
-| JSON that is truncated, has two top-level values, or is not JSON | `These lines cannot be read as JSON data` |
-| YAML with a `---` document marker or a block scalar (`a: |`, `a: >`) | `These lines cannot be read as YAML data` |
+| JSON that is truncated, has two top-level values, or is not JSON | `The block cannot be parsed as JSON data` |
+| YAML with a `---` document marker or a block scalar (`a: |`, `a: >`) | `The block cannot be parsed as YAML data` |
 
 ```plantuml
 @startjson

@@ -110,7 +110,7 @@ class ClassRendererTest {
   void handwrittenAddsTheDeprecationBanner() {
     String s = svg("skinparam handwritten true", "class A");
     assertTrue(s.contains("fill=\"#FFC\" style=\"stroke:#FD8;stroke-width:3;\""), s);
-    assertTrue(s.contains("font-family=\"monospace\">skinparam\u00A0handwritten\u00A0is\u00A0retired"), s);
+    assertTrue(s.contains("font-family=\"monospace\">Use\u00A0a\u00A0'!option\u00A0handwritten\u00A0true'\u00A0line"), s);
   }
 
   @Test

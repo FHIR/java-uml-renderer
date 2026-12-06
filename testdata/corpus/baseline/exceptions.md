@@ -51,7 +51,8 @@ the viewer marks it `partial`, and the entry goes stale like any other once the 
 ## Scored files with an accepted failing tier (per-tier entries)
 
 The file is in the scorecard and fails the tier; the cause is outside the library's control and the owners accepted it
-(decision 1348 sections 2 and 7).
+(decision 1348 sections 2 and 7). The one exception is the T1 subsection "Drawn warning banners in our own words": there
+the difference is chosen, by owner decision 1427 item 6.
 
 ### T1
 
@@ -118,8 +119,9 @@ with the `skinparam handwritten` notice. An entry goes stale, and must be delete
 - `hl7-eu/imaging-r4/input/images-source/example-unstructured.plantuml` — T1: the oracle's `skinparam handwritten` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
 
 Generated note ids (decision 1348 section 7 expected three files): no entry. Decision 1342 item 6 made a note on a link take no
-entity number, and none of the 14 files that fail T1 now fails on a note name (`GMN`, `GN`; checked in the stored diffs, decision
-1353). An entry for a file that passes the tier is a stale exception and `merge_scorecards.py` rejects it. If a file turns up that
+entity number, and none of the 14 files that failed T1 at decision 1353 failed on a note name (`GMN`, `GN`; checked in the stored diffs, decision
+1353). Of the 52 files that fail T1 now, 49 are the banner files listed above and 3 the width-fit files
+(decision 1434). An entry for a file that passes the tier is a stale exception and `merge_scorecards.py` rejects it. If a file turns up that
 fails on generated note ids, list it here.
 
 ### T2 (graph)

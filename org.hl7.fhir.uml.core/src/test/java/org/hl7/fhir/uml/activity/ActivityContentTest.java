@@ -93,7 +93,7 @@ class ActivityContentTest {
   @Test
   void participantPaddingDrawsTheStyleNotice() {
     String s = svg("skinparam ParticipantPadding 50\nstart\n:A;\nstop");
-    assertTrue(s.contains("has\u00A0no\u00A0effect"), s);
+    assertTrue(s.contains("ParticipantPadding\u00A0is\u00A0ignored"), s);
     assertTrue(s.contains("#FFC"), s);
   }
 

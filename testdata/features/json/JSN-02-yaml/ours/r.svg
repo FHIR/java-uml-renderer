@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="YAML" style="width:360px;height:41px;background:#FFF;" width="360px" height="41px" viewBox="0 0 360 41" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<text x="15" y="24.995" fill="#000" font-size="14" textLength="328.72" font-family="monospace">These lines cannot be read as YAML data</text>
+<text x="15" y="24.995" fill="#000" font-size="14" textLength="328.72" font-family="monospace">The block cannot be parsed as YAML data</text>
 </g>
 </svg>

@@ -1214,8 +1214,8 @@ public final class ActivityParser {
       f.color = color;
       f.braced = m.group(3) != null;
       if (!f.braced) {
-        banner.add("Braces needed: open with '" + kind + " " + shownTitle + " {', end with a '}'");
-        banner.add("Old closing line 'end " + kind + "': end the " + kind + " with a '}' line");
+        banner.add("A '{' after '" + kind + " " + shownTitle + "' and a closing '}' are required");
+        banner.add("A '}' now ends a " + kind + "; the 'end " + kind + "' line is an old form");
       }
       push(f);
     }

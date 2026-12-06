@@ -120,11 +120,11 @@ public final class DescriptionRenderer {
       Body body = org.hl7.fhir.uml.text.WrapContext.with(wrap, scene::build);
       LayoutClock.check(deadline);
       if (sp.get("handwritten").isPresent()) {
-        body = ClassRenderer.withBanner(body, "skinparam handwritten is retired; a '!option handwritten "
-            + sp.get("handwritten").get().strip() + "' line replaces it", measurer);
+        body = ClassRenderer.withBanner(body, "Use a '!option handwritten "
+            + sp.get("handwritten").get().strip() + "' line; skinparam handwritten is outdated syntax", measurer);
       }
       if (sp.get("participantpadding").isPresent()) {
-        body = ClassRenderer.withBanner(body, List.of("skinparam ParticipantPadding has no effect; set it in a style:",
+        body = ClassRenderer.withBanner(body, List.of("Pad participants with a style (ParticipantPadding is ignored):",
             "<style>", "participant {", "  Padding " + sp.get("participantpadding").get(), "}", "</style>"), measurer);
       }
       issues.addAll(scene.issues(file));

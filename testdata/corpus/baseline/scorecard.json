@@ -4165,7 +4165,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9961,
+      "t3Score": 0.9962,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/state-diagram.plantuml": {
@@ -4221,7 +4221,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.956,
+      "t3Score": 0.9563,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/use-case-2.plantuml": {
@@ -4235,7 +4235,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9355,
+      "t3Score": 0.9357,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/use-case-3-b.plantuml": {
@@ -4263,7 +4263,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9415,
+      "t3Score": 0.9418,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/use-case-4.plantuml": {
@@ -4277,7 +4277,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9437,
+      "t3Score": 0.944,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/use-case-5.plantuml": {
@@ -4291,7 +4291,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9538,
+      "t3Score": 0.954,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/use-case-6.plantuml": {
@@ -4305,7 +4305,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9535,
+      "t3Score": 0.9537,
       "t3Status": "scored"
     },
     "HL7/fhir-patient-correction/input/images-source/workflow-basic.plantuml": {
@@ -4344,7 +4344,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9973,
+      "t3Score": 0.9971,
       "t3Status": "scored"
     },
     "HL7/fhir-radiation-dose-summary-ig/input/images-source/actors.plantuml": {
@@ -5570,7 +5570,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9109,
+      "t3Score": 0.9111,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/channel-messaging.plantuml": {
@@ -5584,7 +5584,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8897,
+      "t3Score": 0.8898,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/channel-rest-hook.plantuml": {
@@ -5598,7 +5598,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9016,
+      "t3Score": 0.9018,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/channel-websocket.plantuml": {
@@ -5626,7 +5626,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9047,
+      "t3Score": 0.9048,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/error-no-communication.plantuml": {
@@ -5640,7 +5640,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8837,
+      "t3Score": 0.8839,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/payload-comparison.plantuml": {
@@ -5654,7 +5654,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9909,
+      "t3Score": 0.9911,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/publish.plantuml": {
@@ -5668,7 +5668,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.966,
+      "t3Score": 0.9662,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/time-shifted-services.plantuml": {
@@ -5682,7 +5682,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9893,
+      "t3Score": 0.9897,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/unstandardized-query.plantuml": {
@@ -5696,7 +5696,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9723,
+      "t3Score": 0.9725,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/workflow-overview.plantuml": {
@@ -5710,7 +5710,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9806,
+      "t3Score": 0.9822,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4.plantuml": {
@@ -5724,7 +5724,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9288,
+      "t3Score": 0.9287,
       "t3Status": "scored"
     },
     "HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4b.plantuml": {
@@ -5738,7 +5738,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9816,
+      "t3Score": 0.9815,
       "t3Status": "scored"
     },
     "HL7/fhir-symptoms-ig/input/images-source/SymptomDiagnosis.plantuml": {
@@ -6382,7 +6382,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9364,
+      "t3Score": 0.9366,
       "t3Status": "scored"
     },
     "HL7/fhircast-docs/input/images-source/EventNotificationErrorSequence.plantuml": {
@@ -9066,7 +9066,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9855,
+      "t3Score": 0.9859,
       "t3Status": "scored"
     },
     "IHE/ITI.PDQm/input/images-source/PDQm-Actor-Diagram.plantuml": {
@@ -9080,7 +9080,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.799,
+      "t3Score": 0.8015,
       "t3Status": "scored"
     },
     "IHE/ITI.PDQm/input/images-source/Search-Process-Flow-in-PDQm-Profile.plantuml": {
@@ -9094,7 +9094,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9856,
+      "t3Score": 0.986,
       "t3Status": "scored"
     },
     "IHE/ITI.PIXm/input/images-source/ActorsAndTransactions.plantuml": {
@@ -17857,7 +17857,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.6182,
+      "t3Score": 0.6176,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/data-format-section-structured.plantuml": {
@@ -17871,7 +17871,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.4627,
+      "t3Score": 0.4618,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml": {
@@ -17885,7 +17885,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.2427,
+      "t3Score": 0.2423,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/example-semi-structured.plantuml": {
@@ -17983,7 +17983,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.5644,
+      "t3Score": 0.5636,
       "t3Status": "scored"
     },
     "hl7-eu/imaging-r4/input/images-source/mado-volume1-eu2-report-driven-retrieval.plantuml": {
@@ -22411,7 +22411,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9115,
+      "t3Score": 0.9116,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/api-logical-overview.plantuml": {
@@ -22450,7 +22450,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9551,
+      "t3Score": 0.9552,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml": {
@@ -22495,7 +22495,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9213,
+      "t3Score": 0.9212,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/nhi-change-sequence.puml": {
@@ -22537,7 +22537,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9593,
+      "t3Score": 0.9592,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsrecordwithheld.plantuml": {
@@ -22551,7 +22551,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9567,
+      "t3Score": 0.9565,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/participate-sequence-with-enrolment-simplified.plantuml": {
@@ -22565,7 +22565,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9456,
+      "t3Score": 0.9458,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/patient-historic-load-activity-diagram.puml": {
@@ -22593,7 +22593,7 @@
       "t1": false,
       "t2": true,
       "t3": false,
-      "t3Score": 0.8883,
+      "t3Score": 0.8882,
       "t3Status": "scored"
     },
     "tewhatuora/fhir-sdhr/input/images-source/practice-hostoric-load-activity-diagram.puml": {
@@ -22663,7 +22663,7 @@
       "t1": false,
       "t2": true,
       "t3": true,
-      "t3Score": 0.9492,
+      "t3Score": 0.9491,
       "t3Status": "scored"
     },
     "uzinfocom-org/digital-health-ig/input/images-source/immunization-flow.plantuml": {

@@ -107,7 +107,7 @@ decision 1434). The image is produced and no issue is reported:
 |-|-|
 | `#palegreen:Done;` | `Colour not drawn: '#palegreen:Done;' is an old form. To colour this action, write it as ':Done; <<#palegreen>>'` (the colour is not applied) |
 | `#palegreen:Done` over several lines, `;` on a later line | `Old colour prefix on a multiline action: remove it and put <<#palegreen>> after the last ';'` |
-| `group Intake` ... `end group` | `Braces needed: open with 'group Intake {', end with a '}'` and `Old closing line 'end group': end the group with a '}' line` |
+| `group Intake` ... `end group` | `A '{' after 'group Intake' and a closing '}' are required` and `A '}' now ends a group; the 'end group' line is an old form` |
 
 Write the modern form to avoid the banner.
 
