@@ -244,10 +244,11 @@ public final class CaseComparator {
       write(cr, im, diffDir);
       return im;
     }
-    im.t1 = models.content(off, ours);
+    LayoutUnit.Hints units = LayoutUnit.forCase(officialDir, name);
+    im.t1 = models.content(off, ours, units);
     im.t2 = models.geometry(im.family, off, ours,
         im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null,
-        im.family == Family.GRAPH ? LayoutUnit.forCase(officialDir, name) : LayoutUnit.Hints.NONE);
+        units);
     im.t3 = new TierResult("T3");
     if (raster == RasterMode.MEASURE) {
       SvgModel ourModel = ours;

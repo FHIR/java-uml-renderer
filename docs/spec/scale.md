@@ -21,8 +21,8 @@ Older statements about `scale` in activity.md 16, state.md 9a and mindmap.md are
    integer canvas is `floor(X) + 1`. Where the drawing has a link crossing a composite state's border, the written canvas is a further
    5 wider than that (section 3.3).
 5. The consequence for text: a font size is `base size x N / X`, so it is a function of the **layout width** of the diagram. Two
-   layouts whose widths differ by 1 % give sizes that differ by 1 %. The T1 comparator rounds a size to 0.1, which is the only
-   slack there is (section 7).
+   layouts whose widths differ by 1 % give sizes that differ by 1 %. T1 can account for one common scale ratio
+   when it compares font sizes and dash lengths (section 7).
 
 ## 2. The statement
 
@@ -190,8 +190,9 @@ Reading the table:
   **-1.5 %** (`microbiology-workflow`), **+43 %** (`concept-mappings`: ours natural 730 against 1046; with `max 800` it only starts
   to scale once ours is above 800, and then `f` = 800 / `X`), **-0.3 %** (`2023genderharmony`, 1 to 2 px), **-0.7 %**
   (`gfe_coordination`).
-- The windows are narrow because T1 compares the size at 0.1 (a 12 px base: +-0.4 % of `f`; a 23 px size: +-0.2 %). Each file has
-  several sizes and all must round the same way; the window is their intersection.
+- These historical windows used the original T1 rule, which compared the size at 0.1 (a 12 px base: +-0.4 % of `f`;
+  a 23 px size: +-0.2 %). Each file has several sizes, and the window is the intersection of the ranges that let
+  each size round the same way.
 - `2023genderharmony`: ours `Y` is 503.0, an integer equal to the written canvas height. If our layout is integral there and the
   oracle's convention (section 3.1: `canvas = floor(Y) + 1`) is applied, `Y` becomes 502, still above the 501.96 bound; it needs the
   layout 1 px lower as well. It is the only one of the seven where the rule's rounding is of the same size as the gap.
@@ -200,7 +201,8 @@ Reading the table:
 
 ## 7. For the implementer (what to change, what cannot be changed)
 
-Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1 to 3 are implemented; item 4 stands.
+Decision [1356](../decisions/1356-scale-fit-implementation.md) implemented items 1 to 3. Item 4 records the layout
+targets under the original comparator. Item 6 describes the current T1 rule.
 
 1. **Cap the plain factor at 4.** Done: `ScaleSpec.factor` caps every form (`scale 5`, `scale 8/2`, `*-plain-5`, `-ratio-8-2` and the dpi
    combinations of section 3.2 now equal the oracle). No corpus file is affected (the largest plain factor is 0.9 and 2/3 in the corpus).
@@ -228,6 +230,16 @@ Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1
    oracle reports the line after the statement (a class-mixing message at the `state` line, COM-10 err-negative), ours reports the statement
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
    **Implemented in decision [1364](../decisions/1364-non-graph-rules-implementation.md) (rules 6 and 7).** **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
+
+6. **T1 comparison for scaled diagrams.** A fit may change with font metrics. T1 accepts font sizes and dash
+   lengths if one ratio between the SVGs accounts for every matched value within the rounding of both SVG writers
+   (0.0005 on each side). The reported cross-host differences showed ratios of about 0.936 to 1.093.
+   T1 allows ratios from `1 / 1.10` to `1.10` on that evidence. Replaying the same files in the Windows built-in
+   archive found ratios as low as 0.854. T1 allows up to `1.18` and down to `1 / 1.18` when the most common
+   positive visible stroke width on each side corroborates that ratio within SVG rounding. A declared fixed
+   factor or a `max` fit that constrains neither drawing uses a ratio of 1. Text, colours, styles, weights,
+   decorations, links and objects still use exact matching. T1 retains its original tenth-unit text comparison
+   and literal dash comparison for unscaled diagrams. Canvas and layout remain T2 checks.
 
 ## 8. Not measured, not derived
 

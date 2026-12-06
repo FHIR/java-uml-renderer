@@ -3,9 +3,7 @@
 # Review page: scale
 # Owner review (decisions 1370 and 1375).
 
-# width-fit T1 failures: 3 files
-# sample.plantuml: fails T1 T3
-testdata/corpus/src/TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml
+# width-fit T1 failures: 2 files
 # concept-mappings.plantuml: fails T1 T3
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml
 # fhir-sdhr-resource-model.plantuml: fails T1 T2 T3, exception T1 T2 (partial: T1)

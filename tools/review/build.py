@@ -38,11 +38,8 @@ TIER_NAMES = ("t0", "t1", "t2", "t3")
 REVIEW_HEADER = "# Review page: "
 # The owner's seven width-fit cases (decision 1370 §4) that still fail T1; see decision 1375 for the SVG evidence.
 # Four have since been fixed and left the list: cgm flow (1385), order-statuses (1384), microbiology-workflow (1389),
-# gfe_coordination (1379).
+# gfe_coordination (1379). The scale-aware T1 comparison clears the TEHIK-EE sample.
 SCALE_CASES = {
-    "TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml":
-        ("scale 600 width", "State1 shifts to the left of the composite and State2 straddles its right edge. "
-                            "The oracle puts both states to the right, where a curve sets the fit width."),
     "hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml":
         ("scale max 800 width", "The URL labels and the ranks of the opposing links occupy less width in ours, "
                                 "so our natural drawing stays below the fit cap."),
