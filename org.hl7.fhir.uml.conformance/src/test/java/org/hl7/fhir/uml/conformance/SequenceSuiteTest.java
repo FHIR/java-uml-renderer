@@ -139,7 +139,9 @@ class SequenceSuiteTest {
     SuiteRunner.Run run = SequenceSuite.compare("features-sequence", root, ours, OUT, false);
     assertSnapshots(root, ours);
     assertTrue(total(run, "t0") >= 116, "T0 " + run.scorecard().totals());
-    assertTrue(total(run, "t1") >= 114, "T1 " + run.scorecard().totals());
+    // 110 since decision 1434: SEQ-16-create-head-offset, SEQ-22-note-variants, SEQ-33-padding and
+    // SEQ-33-participant-padding-lane draw the oracle's banners in our own words (decision 1427 item 6)
+    assertTrue(total(run, "t1") >= 110, "T1 " + run.scorecard().totals());
     assertTrue(FontEvidence.atLeast("T2", total(run, "t2"), 108), "T2 " + run.scorecard().totals());
     assertEquals(true, run.scorecard().cases.get("SEQ-10-outgoing-bare").get("t2"));
     assertEquals(true, run.scorecard().cases.get("SEQ-24-divider-theme-plain").get("t2"));

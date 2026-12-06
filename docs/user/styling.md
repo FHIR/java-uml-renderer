@@ -136,8 +136,8 @@ Result: `diagram.puml:2: error: Theme 'cerulean' is unavailable` and no image.
 |-|-|
 | `skinparam` with a name and no value | Error `Syntax Error?` at that line (ERR-10). |
 | `skinparam monochrome true` | Only the class spot of a class diagram turns grey; every other colour is unchanged; no message (STY-11). |
-| `skinparam handwritten true` | Lines are not jittered. Class, object and description (component, deployment, use case) diagrams show, inside the image, the banner PlantUML shows: `'skinparam handwritten' is deprecated: write '!option handwritten true' instead`; other types ignore it. No issue is reported (STY-12). |
-| `skinparam participantPadding` | Ignored; the sequence image shows a banner about it, as PlantUML's does. |
+| `skinparam handwritten true` | Lines are not jittered. Class, object and description (component, deployment, use case) diagrams show, inside the image, a banner where PlantUML shows one, in this renderer's words (decision 1434): `skinparam handwritten is retired; a '!option handwritten true' line replaces it`; other types ignore it. No issue is reported (STY-12). |
+| `skinparam participantPadding` | Ignored; the sequence image shows a banner about it where PlantUML's does, in this renderer's words (`skinparam ParticipantPadding has no effect; set it in a style:` and the `<style>` rule to write; decision 1434). |
 | A `<style>` rule for an element or property not listed above | Ignored, no message. |
 
 ## Evidence

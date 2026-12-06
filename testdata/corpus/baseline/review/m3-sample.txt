@@ -3,24 +3,24 @@
 # Gate M3 visual review sample (plan section 8). Seed 1366.
 
 # class, pool of 354: 30 files
-# prescription.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml
+# data-format-basic-metadata.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/data-format-basic-metadata.plantuml
 # post-enforcement-searchset.plantuml: fails T3
 testdata/corpus/src/IHE/ITI.PCF/input/images-source/post-enforcement-searchset.plantuml
-# blood-service-model-ru.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml
+# prescription.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/ansforge/interop-ig-fhir-ePrescription/input/images-source/prescription.plantuml
 # SactConceptualModel.plantuml: fails T3
 testdata/corpus/src/hl7-eu/phoenix-sact/input/images-source/SactConceptualModel.plantuml
-# fhir-henvisning-logisk-model.puml: fails T2 T3, exception T2
-testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml
+# blood-service-model-ru.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-ru.plantuml
 # model_logicalmodel.plantuml: fails T3
 testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_logicalmodel.plantuml
-# GatewayModel.puml: fails T2 T3, exception T2
-testdata/corpus/src/hl7dk/kl-gateway/puml/GatewayModel.puml
+# fhir-henvisning-logisk-model.puml: fails T2 T3, exception T2
+testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-logisk-model.puml
 # imgOrderHead-map-cs.plantuml: fails T3
 testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderHead-map-cs.plantuml
-# base_model.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/frankoemig/bloodpressure/input/images-source/base_model.plantuml
+# GatewayModel.puml: fails T2 T3, exception T2
+testdata/corpus/src/hl7dk/kl-gateway/puml/GatewayModel.puml
 # lab-references.plantuml: fails T3
 testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/lab-references.plantuml
 # SactFhirModel.plantuml: passes

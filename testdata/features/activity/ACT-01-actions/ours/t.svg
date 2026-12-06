@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="13" y="13" width="702.358" height="16.641" fill="#FFC" style="stroke:#FD8;stroke-width:3;" rx="2.5" ry="2.5"/>
-<text x="20" y="23.641" fill="#000" font-size="10" textLength="692.358" font-family="monospace">This syntax is deprecated and the color is ignored: write ':A; &lt;&lt;#lightblue/pink&gt;&gt;' instead of '#lightblue/pink:A;'</text>
+<text x="20" y="23.641" fill="#000" font-size="10" textLength="692.358" font-family="monospace">Colour not drawn: '#lightblue/pink:A;' is an old form. To colour this action, write it as ':A; &lt;&lt;#lightblue/pink&gt;&gt;'</text>
 <rect x="16" y="37.641" width="28.279" height="34.133" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="12.5" ry="12.5"/>
 <text x="26" y="59.243" fill="#000" font-size="12">A</text>
 </g>

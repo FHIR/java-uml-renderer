@@ -92,6 +92,8 @@ Three inputs are accepted but the oracle draws a notice at the top of the image:
   (SEQ-33/b, d, e, f, h, j). Participant spacing is unchanged.
 - A note written with a leading `/` (`/ note right of B : x`): one line, `The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.`
   The note is placed on the previous note's row (section 8.2). SEQ-22/d, h.
+- The two texts above are the oracle's; the renderer draws both banners in its own words, with the same number of
+  characters per line (the five style lines are unchanged; decision 1434).
 
 ## 2. Participants (SEQ-01 to SEQ-06)
 

@@ -3,7 +3,7 @@
 # Gate M2: files failing T3 (accepted exceptions marked).
 
 # activity failing T3: 3 files
-# single-member-match-consent-decision-flow.plantuml: fails T3
+# single-member-match-consent-decision-flow.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/HL7/davinci-epdx/input/images-source/pdex/single-member-match-consent-decision-flow.plantuml
 # flowchart-debugging.plantuml: fails T3
 testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/flowchart-debugging.plantuml

@@ -98,7 +98,7 @@ class DiagramLimits1430Test {
   @MethodSource("elementCases")
   void dataCountsEverySourceValueOnce(String kind, String body, int elements) {
     String expected = svg(render(kind, body, DEFAULTS));
-    assertFalse(expected.replace('\u00A0', ' ').contains("does not sound like"));
+    assertFalse(expected.replace('\u00A0', ' ').contains("cannot be read as"));
     assertEquals(expected, svg(render(kind, body, DEFAULTS.withMaxElements(elements))));
     assertError(render(kind, body, DEFAULTS.withMaxElements(elements - 1)), 1,
         "The diagram has more than " + (elements - 1) + " elements");
@@ -116,7 +116,7 @@ class DiagramLimits1430Test {
   @MethodSource("invalidCases")
   void invalidDataKeepsTheBannerEvenWhenTheValueBudgetIsUsedUp(String kind, String body, String language, int elements) {
     String drawing = svg(render(kind, body, DEFAULTS.withMaxElements(elements))).replace('\u00A0', ' ');
-    assertTrue(drawing.contains("Your data does not sound like " + language + " data"));
+    assertTrue(drawing.contains("These lines cannot be read as " + language + " data"));
   }
 
   @Test
@@ -145,7 +145,7 @@ class DiagramLimits1430Test {
   @Test
   void invalidYamlIndentationIsFoundBeforeTheValueLimit() {
     String drawing = svg(render("yaml", "a: 1\nb: 2\n\tbad", DEFAULTS.withMaxElements(2))).replace('\u00A0', ' ');
-    assertTrue(drawing.contains("Your data does not sound like YAML data"));
+    assertTrue(drawing.contains("These lines cannot be read as YAML data"));
   }
 
   @Test

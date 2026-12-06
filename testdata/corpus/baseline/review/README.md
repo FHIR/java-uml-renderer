@@ -8,8 +8,10 @@ comment line above it giving the file's tier result and exception.
 |-|-|-|
 | `m3-sample.txt` | M3 | 30 class and 15 object files (stratified, see below) |
 | `m4-sample.txt` | M4 | 30 component files (survey type `component`, pool 206) and all 15 state files |
-| `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 40 scored files with per-tier entries (40 graph T2, one of them also T1 `%date`, a partial exception) and the Salt file the oracle renders and we do not (41 files) |
+| `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 89 scored files with per-tier entries (40 graph T2, one of them also T1 `%date`, a partial exception; 49 T1 for the drawn warning banners in our own words, decision 1434) and the Salt file the oracle renders and we do not (90 files) |
+| `m1-failing-t1.txt` | M1 | the sequence files failing T1 (33, all with the T1 banner exception of decision 1434) |
 | `m1-failing-t3.txt` | M1 | the sequence files failing T3 (116) |
+| `m2-failing-t1.txt` | M2 | the activity files failing T1 (11, all with the T1 banner exception of decision 1434) |
 | `m2-failing-t2.txt` | M2 | the JSON file failing T2 (`HL7/fhir-pacio-adi` `structure`; no activity file fails T2) |
 | `m2-failing-t3.txt` | M2 | the 3 activity files and 1 JSON file failing T3 (mindmap, WBS and YAML pass every tier) |
 | `direction.txt` | owner | graph files with an axis-sensitive T2 result or a same-rank failure |

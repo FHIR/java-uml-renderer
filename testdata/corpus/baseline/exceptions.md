@@ -57,6 +57,66 @@ The file is in the scorecard and fails the tier; the cause is outside the librar
 
 - `tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml` — T1: `%date('dd/MM/yyyy')` prints the day the oracle ran (`02/12/2026`), so the text can match only on that day (the clock is injectable and read once per render, UTC) (partial: also fails for font sizes that follow the layout width under `scale max 340 width`, decision 1341 owner decision 1, which the owners asked to be fixed and not excepted) — decision 1346, decision 1368
 
+#### Drawn warning banners in our own words (49 files)
+
+The owners chose to reword the warning banners the oracle draws inside the image (decision 1427 item 6), so these
+files fail T1 by decision, not for a cause outside the library's control: T1 compares the words of every text, and
+the banner's words now differ. Each new banner line has as many characters as the oracle's, so the banner and the
+layout keep their size, and no T0, T2 or T3 result changed (decision 1434 gives the measurement). These are exactly the
+49 scored corpus files whose stored oracle SVG carries one of the reworded banners: 35 with the `skinparam
+ParticipantPadding` notice, 8 with the legacy activity colour notice, 1 with its multi-line form, 1 with both, and 4
+with the `skinparam handwritten` notice. An entry goes stale, and must be deleted, if the file passes T1 again.
+
+- `HL7/fhir-patient-correction/input/images-source/actor-sequence.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/restful-minimal.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-1.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-2.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-3.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-4.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-5.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/use-case-6.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-patient-correction/input/images-source/workflow.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/channel-email.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/channel-messaging.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/channel-rest-hook.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/channel-websocket.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/error-missing-event.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/error-no-communication.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/payload-comparison.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/publish.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/time-shifted-services.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/unstandardized-query.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/workflow-overview.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4b.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/fhircast-docs/input/images-source/DeniedSubscriptionSequence.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `IHE/ITI.PDQm/input/images-source/MPI-Based-Process-Flow-in-PDQm-Profile.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `IHE/ITI.PDQm/input/images-source/PDQm-Actor-Diagram.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `IHE/ITI.PDQm/input/images-source/Search-Process-Flow-in-PDQm-Profile.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/access-information-workflow.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/contribute-write-workflow.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/initial-facility-historical-load.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/participate-sequence-hnzoptoff.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsoptoff.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsrecordwithheld.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/participate-sequence-with-enrolment-simplified.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/patient-historical-reload.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/verification-workflow-overview.plantuml` — T1: the oracle's `skinparam ParticipantPadding` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-results.plantuml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-status.plantuml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-submit.plantuml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `WorldHealthOrganization/smart-ig-starter-kit/input/images-source/authoring_sequence.plantuml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `WorldHealthOrganization/smart-ig-starter-kit/input/images-source/publication.plantuml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/patient-historic-load-activity-diagram.puml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/practice-hostoric-load-activity-diagram.puml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `tewhatuora/fhir-sdhr/input/images-source/push-onboarding-flow.puml` — T1: the oracle's legacy activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/davinci-epdx/input/images-source/pdex/single-member-match-consent-decision-flow.plantuml` — T1: the oracle's multi-line activity colour banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `HL7/davinci-epdx/input/images-source/member-match-consent-decision-flow.plantuml` — T1: the oracle's legacy activity colour banners (one-line and multi-line forms) are drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `hl7-eu/imaging-r4/input/images-source/data-format-basic-metadata.plantuml` — T1: the oracle's `skinparam handwritten` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `hl7-eu/imaging-r4/input/images-source/data-format-section-structured.plantuml` — T1: the oracle's `skinparam handwritten` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml` — T1: the oracle's `skinparam handwritten` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+- `hl7-eu/imaging-r4/input/images-source/example-unstructured.plantuml` — T1: the oracle's `skinparam handwritten` banner is drawn in our own words, at the same size — decision 1427 item 6, decision 1434
+
 Generated note ids (decision 1348 section 7 expected three files): no entry. Decision 1342 item 6 made a note on a link take no
 entity number, and none of the 14 files that fail T1 now fails on a note name (`GMN`, `GN`; checked in the stored diffs, decision
 1353). An entry for a file that passes the tier is a stale exception and `merge_scorecards.py` rejects it. If a file turns up that

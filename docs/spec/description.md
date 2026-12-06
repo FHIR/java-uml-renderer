@@ -470,7 +470,7 @@ use-case and actor targets in LTR follow the visual-side rule of 17.6 (LAY-29/e)
 | `skinparam backgroundColor #EEEEFF` | root `style` `background:#EEEEFF;` and one full canvas `rect` | CMP-17/p |
 | `skinparam rectangle<<this>> { BackgroundColor pink, BorderThickness 3 }` | only elements with that stereotype; the `«this»` line is still shown | CMP-17/h |
 | `<style> agent { BackgroundColor pink; LineColor red; FontColor blue; RoundCorner 15 } </style>` | same as skinparam; `rx` 7.5 | CMP-17/v |
-| `skinparam handwritten true` | **deprecated banner** drawn on the canvas (monospace 10 px `'skinparam handwritten' is deprecated: write '!option handwritten true' instead`) and wobbly outlines (polygons) | CMP-17/q |
+| `skinparam handwritten true` | **deprecated banner** drawn on the canvas (monospace 10 px `'skinparam handwritten' is deprecated: write '!option handwritten true' instead`; the renderer draws this banner in its own words, with the same number of characters per line (decision 1434)) and wobbly outlines (polygons) | CMP-17/q |
 | `skinparam svgDimensionStyle false` | root `svg` without `width`/`height`/`style` size (only `viewBox`) | CMP-17/r |
 | `skinparam defaultTextAlignment left` (default), `center`, `right` | alignment of the lines of a multi-line label inside one element; **left is the default**; last assignment in the file wins for the whole diagram; `agentTextAlignment` is ignored | CMP-17/s1-s5 |
 | `skinparam linetype ortho`/`polyline`, `shadowing true`, `agentPadding`, `agentMargin`, `minClassWidth 100`, `nodesep`, `ranksep` | see 7.2/7.4; shadowing, agentPadding, agentMargin have no effect; `minClassWidth 100` makes agent and rectangle boxes 120 wide (`max(tw, 100) + 20`) | CMP-17/g, i, j, k, l, u |

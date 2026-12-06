@@ -62,7 +62,7 @@ Related: [defaults.md](defaults.md), [oracle-svg-structure.md](oracle-svg-struct
 ## 4. Messages instead of diagrams
 
 Invalid data within the resource limits draws one line of 14 px text, no box, at x = 15, baseline y = 24.995: `Your data does not sound like JSON data` or `... like YAML data` (words separated by no-break spaces, so `textLength` covers the whole line: 328.72);
-canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r).
+canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r). The message is the oracle's; the renderer draws it in its own words, with the same number of characters (decision 1434).
 
 The renderer reports an error and produces no SVG if the reader exceeds `maxElements` or `maxNestingDepth`, or
 the complete SVG exceeds `maxOutputChars`. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md)

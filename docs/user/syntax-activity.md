@@ -100,12 +100,14 @@ stop
 ### Forms that draw a banner instead of failing
 
 PlantUML draws some outdated forms with a warning banner at the top of the image rather than rejecting them, and so
-does this renderer. The image is produced and no issue is reported:
+does this renderer, in its own words (the banner has the same place and size as PlantUML's, its text differs;
+decision 1434). The image is produced and no issue is reported:
 
 | Written as | Banner text |
 |-|-|
-| `#palegreen:Done;` | `This syntax is deprecated and the color is ignored: write ':Done; <<#palegreen>>' instead of '#palegreen:Done;'` (the colour is not applied) |
-| `group Intake` ... `end group` | `Missing '{': write 'group Intake {' and close it with '}'` and `'end group' is deprecated: close the group with '}' instead` |
+| `#palegreen:Done;` | `Colour not drawn: '#palegreen:Done;' is an old form. To colour this action, write it as ':Done; <<#palegreen>>'` (the colour is not applied) |
+| `#palegreen:Done` over several lines, `;` on a later line | `Old colour prefix on a multiline action: remove it and put <<#palegreen>> after the last ';'` |
+| `group Intake` ... `end group` | `Braces needed: open with 'group Intake {', end with a '}'` and `Old closing line 'end group': end the group with a '}' line` |
 
 Write the modern form to avoid the banner.
 

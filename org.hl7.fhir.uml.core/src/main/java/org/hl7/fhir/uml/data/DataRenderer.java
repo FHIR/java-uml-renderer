@@ -102,7 +102,7 @@ public final class DataRenderer {
     double naturalW;
     double naturalH;
     if (block.value() == null) {
-      String msg = "Your data does not sound like " + type + " data";
+      String msg = "These lines cannot be read as " + type + " data";
       String nb = msg.replace(' ', ' ');
       double w = measurer.width(nb, new FontSpec("monospace", 14, false, false));
       elements.add(new TextRun(MESSAGE_X, MESSAGE_BASELINE, nb, "monospace", 14,

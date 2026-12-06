@@ -11,7 +11,9 @@ the publisher switches renderers.
   sources, including `actor-sequence.plantuml`, render through the direct sequence suite while the public renderer
   reports a syntax error. See the [accepted losses](accepted-losses.md) and the [image-name differences](#image-names)
   for other differences.
-- **The same content.** Every text run, link, element, connection, colour and font style is there.
+- **The same content.** Every text run, link, element, connection, colour and font style is there. The one exception
+  is the [warning banners](#warning-banners) that outdated forms draw inside the image: the same banner, in other
+  words.
 - **Rule-based diagrams look the same.** Sequence, current-syntax activity, mindmap, WBS, JSON and YAML diagrams are
   laid out by fixed rules, and the renderer reproduces them: element order, positions within 2 px and canvas size
   within 2%, given the same fonts.
@@ -216,6 +218,15 @@ These are the open ones that affect output:
   (decision 1386; spec data.md §9).
 - **Two activity layouts** still differ on purpose-written cases, with no corpus file affected: a `switch` inside an
   `if` branch, and a `switch` with a single `case` (decision 1385, probe questions 5).
+
+## Warning banners
+
+Some outdated forms make PlantUML draw a warning banner inside the image (legacy activity colours, `group` without
+braces, `skinparam ParticipantPadding`, `skinparam handwritten`, a sequence note starting with `/`, JSON or YAML that
+cannot be read). This renderer draws the banner in the same place, with the same number of characters on each line
+and so the same size, but in its own words (decision 1434). The syntax pages quote each text. A tool that searches
+the SVG for PlantUML's banner wording will not find it; the comparison's T1 tier reports these images as text
+differences, and the maintainers record them as accepted.
 
 ## Output structure consumers should know
 

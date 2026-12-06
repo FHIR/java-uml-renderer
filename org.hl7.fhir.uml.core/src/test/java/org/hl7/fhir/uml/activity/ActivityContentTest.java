@@ -64,14 +64,14 @@ class ActivityContentTest {
   @Test
   void repeatedColourNoticesAreDrawnOnce() {
     String s = svg("start\n#pink:one;\n#pink:one;\nstop");
-    assertEquals(1, count(s, "This"), s);
+    assertEquals(1, count(s, "Colour\u00A0not\u00A0drawn"), s);
   }
 
   @Test
   void multiLineColourActionGetsTheShortNotice() {
     String s = svg("start\n#pink:first\nsecond;\nstop");
-    assertTrue(s.contains("you"), s);
-    assertTrue(s.contains("must"), s);
+    assertTrue(s.contains("multiline\u00A0action"), s);
+    assertFalse(s.contains("Colour\u00A0not\u00A0drawn"), s);
   }
 
   @Test
@@ -93,7 +93,7 @@ class ActivityContentTest {
   @Test
   void participantPaddingDrawsTheStyleNotice() {
     String s = svg("skinparam ParticipantPadding 50\nstart\n:A;\nstop");
-    assertTrue(s.contains("ignored"), s);
+    assertTrue(s.contains("has\u00A0no\u00A0effect"), s);
     assertTrue(s.contains("#FFC"), s);
   }
 

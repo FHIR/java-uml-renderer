@@ -183,7 +183,7 @@ class DataDiagramsTest {
   void invalidDataIsAMessageNotAnError() {
     RenderResult j = render("@startjson\n{ \"a\": 1,\n@endjson\n");
     assertFalse(j.hasErrors(), j.issues().toString());
-    assertTrue(j.images().get(0).svg().contains("Your\u00A0data\u00A0does\u00A0not\u00A0sound\u00A0like\u00A0JSON\u00A0data"));
+    assertTrue(j.images().get(0).svg().contains("These\u00A0lines\u00A0cannot\u00A0be\u00A0read\u00A0as\u00A0JSON\u00A0data"));
     RenderResult y = render("@startyaml\n---\na: 1\n@endyaml\n");
     assertFalse(y.hasErrors());
     assertTrue(y.images().get(0).svg().contains("YAML\u00A0data"));

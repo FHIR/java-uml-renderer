@@ -143,8 +143,8 @@ public final class ClassRenderer {
         return budgetExceeded(file, line);
       }
       if (sp.get("handwritten").isPresent()) {
-        body = withBanner(body, "'skinparam handwritten' is deprecated: write '!option handwritten "
-            + sp.get("handwritten").get().strip() + "' instead", measurer);
+        body = withBanner(body, "skinparam handwritten is retired; a '!option handwritten "
+            + sp.get("handwritten").get().strip() + "' line replaces it", measurer);
       }
       issues.addAll(scene.issues(file));
       FurnitureResult fr = FurnitureComposer.compose("CLASS", body, commands, settings, style, measurer,

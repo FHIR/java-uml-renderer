@@ -66,12 +66,13 @@ valueQuantity:
 
 ## Data that is not understood
 
-Invalid data within the configured limits draws a one-line banner, as in PlantUML.
+Invalid data within the configured limits draws a one-line banner, as in PlantUML, in this renderer's own words (the
+line has the same place and length as PlantUML's, its text differs; decision 1434).
 
 | Input | Image text |
 |-|-|
-| JSON that is truncated, has two top-level values, or is not JSON | `Your data does not sound like JSON data` |
-| YAML with a `---` document marker or a block scalar (`a: |`, `a: >`) | `Your data does not sound like YAML data` |
+| JSON that is truncated, has two top-level values, or is not JSON | `These lines cannot be read as JSON data` |
+| YAML with a `---` document marker or a block scalar (`a: |`, `a: >`) | `These lines cannot be read as YAML data` |
 
 ```plantuml
 @startjson
