@@ -23929,6 +23929,22 @@
   },
   "oracle": {
     "fontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+    "host": {
+      "arch": "aarch64",
+      "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691",
+      "fontMetrics": "jdk",
+      "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8",
+      "id": "macosx-aarch64-bb6b15a7138c",
+      "javaVendor": "Microsoft",
+      "javaVersion": "21.0.6+7-LTS",
+      "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2",
+      "oracleJava": "21.0.6",
+      "oracleOs": "Darwin",
+      "oracleOsDetail": "Darwin 27.2.0 (arm64)",
+      "oracleVersion": "1.2026.10",
+      "os": "Mac OS X",
+      "osVersion": "27.2.1"
+    },
     "layoutEngine": "smetana",
     "t3Host": {
       "arch": "aarch64",
