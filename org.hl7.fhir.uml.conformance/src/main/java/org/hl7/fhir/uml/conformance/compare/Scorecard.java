@@ -238,9 +238,11 @@ public final class Scorecard {
   /**
    * The T3 near-miss band (decision 1428, owner decision 1427 item 13): a fixed 0.001, whatever the pass threshold.
    * A baseline T3 pass is kept by a below-threshold score that reaches its stored score (or the threshold, without
-   * one) minus the band. The floor is computed in decimal from the stored score's shortest representation, so it is
-   * exact ({@code 0.9 - 0.001} is {@code 0.899}, not the binary difference); scores are stored rounded down, which
-   * keeps an in-memory comparison and one against the stored file on the same side of that floor. {@code t3_band} in
+   * one) minus the band. The floor is computed in decimal from {@code Double.toString} of the stored score (shortest
+   * for the stored scores, also on JDK 17), so it is exact ({@code 0.9 - 0.001} is {@code 0.899}, not the binary
+   * difference). The anchor is first rounded down to the stored-decimal grid, so the floor lies on the grid a run's
+   * scores are written with: a live score and its rounded-down stored value fall on the same side of it, and the
+   * merge agrees with this ratchet (a baseline score of 0.90015 anchors at 0.9001). {@code t3_band} in
    * {@code merge_scorecards.py}.
    */
   public static BigDecimal t3Band() {
@@ -440,7 +442,8 @@ public final class Scorecard {
         && score.doubleValue() <= 1) {
       anchor = score.doubleValue();
     }
-    return BigDecimal.valueOf(anchor).subtract(t3Band()).doubleValue();
+    return BigDecimal.valueOf(anchor).setScale(t3Decimals(threshold), RoundingMode.DOWN).subtract(t3Band())
+        .doubleValue();
   }
 
   private static boolean measuredAtLeast(Map<?, ?> image, double floor) {

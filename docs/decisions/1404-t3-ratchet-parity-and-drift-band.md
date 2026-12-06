@@ -17,7 +17,8 @@ the images were matched by position. Named matches still use names.
 ## Drift band
 
 **Amended by [1422](1422-t3-near-miss-band.md):** the band is now one unit in the last stored decimal
-place (0.0001 at 0.90), set from repeated corpus runs.
+place (0.0001 at 0.90), set from repeated corpus runs; then replaced by
+[1428](1428-t3-near-miss-band-0001.md): a fixed 0.001.
 
 At the corpus threshold of 0.90, a below-threshold measurement retains
 an existing pass if it reaches the greater of 0.895 and the stored

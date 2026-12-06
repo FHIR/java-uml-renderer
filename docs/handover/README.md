@@ -35,7 +35,7 @@ of [decision 1414](../decisions/1414-owner-answers-after-m7.md) (records 1415 to
 [1426](../decisions/1426-owner-answers-pass-summary.md)): the layout-budget error for the other graph families and
 `Limits.maxIdChars`, the command line's image numbering and the clash warnings ([spec/image-names.md](../spec/image-names.md)),
 the font-evidence test diagnostics and the shared `tools/java-test-support/`, the platform in the committed baseline,
-the narrowed T3 band, CLI options, the POM's four licences, the reduced crash report, the error wording policy and the
+the narrowed T3 band (widened to 0.001 by decision 1428), CLI options, the POM's four licences, the reduced crash report, the error wording policy and the
 renamed `PathSegments` and `SpriteMarkupReader`. Still open outside the code: the owner action of decision 1397 (the
 Linux and Windows corpus runs, which close WP-7.3 and the WP-7.4 cross-host gate; Linux CI stays red until that
 work, decision 1414 item 5), and the owner confirmations listed in decision 1426, among them the drawn warning texts

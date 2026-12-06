@@ -80,7 +80,7 @@ Standard library only. Never runs the oracle.
 """
 import argparse
 import csv
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 import getpass
 import glob
 import json
@@ -100,6 +100,7 @@ TARGET = os.path.join(ROOT, "org.hl7.fhir.uml.conformance", "target", "conforman
 HOSTS = os.path.join(CORPUS, "baseline", "hosts")
 HOST_ID = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[0-9a-f]{12}$")
 TIERS = ("t0", "t1", "t2", "t3")
+T3_SCORE_DECIMALS = 4
 T3_BAND = Decimal("0.001")
 
 
@@ -109,14 +110,22 @@ def t3_band():
     return T3_BAND
 
 
+def t3_decimals(threshold):
+    """The decimal places a T3 score is stored with under a pass threshold (Scorecard.t3Decimals in Java): four, or
+    the threshold's own if it has more; trailing zeros do not count (`1e-04`, `0.0001`, `0.00010` alike)."""
+    return max(T3_SCORE_DECIMALS, -Decimal(repr(float(threshold))).normalize().as_tuple().exponent)
+
+
 def t3_floor(baseline, threshold):
-    """The lowest below-threshold score that keeps a baseline T3 pass: the stored score (or the threshold, without
-    one) minus the band. Computed in decimal from the shortest representation of the float, as Java's
-    BigDecimal.valueOf, so 0.9 - 0.001 is exactly 0.899 in both languages."""
+    """The lowest below-threshold score that keeps a baseline T3 pass (decision 1428): the stored score (or the
+    threshold, without one), rounded down to the stored-decimal grid, minus the band. Computed in decimal from the
+    float's repr, as Java's BigDecimal.valueOf (Double.toString), so 0.9 - 0.001 is exactly 0.899 in both languages.
+    The floor stays on the grid a run's scores are written with, so a live score and its rounded-down stored value
+    fall on the same side of it (a baseline score of 0.90015 anchors at 0.9001)."""
     score = baseline.get("t3Score")
-    if type(score) in (int, float) and threshold <= score <= 1:
-        threshold = score
-    return float(Decimal(repr(float(threshold))) - t3_band())
+    anchor = score if type(score) in (int, float) and threshold <= score <= 1 else threshold
+    grid = Decimal(1).scaleb(-t3_decimals(threshold))
+    return float(Decimal(repr(float(anchor))).quantize(grid, rounding=ROUND_DOWN) - t3_band())
 
 # One per-tier entry: "- `repo/path` — T1[, T2]: cause — reference[, reference]" (an em dash, " -- " or " - " between the
 # parts). The tier tokens are case-insensitive (`t2` is T2) here and in the review viewer, which imports parse_entry.

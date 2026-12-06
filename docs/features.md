@@ -57,7 +57,7 @@ activity diagrams and `Limits.maxIdChars` (SEC-02, [1416](decisions/1416-layout-
 command line's image numbering and the clash warnings (SRC-02 to SRC-04, SRC-12, ERR-06,
 [1417](decisions/1417-image-name-clash-spec.md), [1420](decisions/1420-implement-image-name-clash-handling.md)),
 CLI options (API-06, [1423](decisions/1423-cli-font-metrics-limits-clock-options.md)), longer diagnostics in our own
-words ([1424](decisions/1424-diagnostic-wording.md)), the narrowed T3 band ([1422](decisions/1422-t3-near-miss-band.md))
+words ([1424](decisions/1424-diagnostic-wording.md)), the narrowed T3 band ([1422](decisions/1422-t3-near-miss-band.md); widened to 0.001 by [1428](decisions/1428-t3-near-miss-band-0001.md))
 and the platform in the committed baseline ([1421](decisions/1421-platform-information-in-the-baseline.md)). Corpus
 unchanged: T0 1,699, T1 1,696, T2 1,658 plus 40 accepted, T3 1,014 of 1,699, every SVG digest identical.
 

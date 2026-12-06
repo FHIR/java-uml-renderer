@@ -144,8 +144,8 @@ architecture, Java version and vendor, Batik version and installed font families
 the stored score (decision 1428); repeated runs on one machine give identical scores. What the raster host does not record is
 the system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
 corpus check fails with `dropped T3` on that host's own baseline while our SVG digests are unchanged. That signature
-means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review, or
-widen the tolerance for it as decisions 1422 and 1428 describe.
+means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review. The
+band is the same on every host; the fixed 0.001 band of decision 1428 already absorbs a drift of up to 0.001.
 
 ## Which mode to use
 

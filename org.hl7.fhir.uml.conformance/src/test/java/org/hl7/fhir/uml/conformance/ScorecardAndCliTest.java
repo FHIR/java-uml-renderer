@@ -115,7 +115,7 @@ class ScorecardAndCliTest {
   }
 
   @Test
-  void t3RatchetRejectsDropsBelowTheStoredPassMinusEpsilon() throws Exception {
+  void t3RatchetRejectsDropsMoreThanTheBandBelowTheStoredPass() throws Exception {
     Scorecard baseline = card("a", new boolean[] {true, true, true, true});
     Scorecard run = card("a", new boolean[] {true, true, true, false});
     Map<String, Object> before = baseline.cases.get("a");
@@ -176,6 +176,22 @@ class ScorecardAndCliTest {
           run.regressions(baseline, false), c.toString());
     }
     assertEquals(new java.math.BigDecimal("0.001"), Scorecard.t3Band());
+    // a baseline stored with more decimals than a run writes: the live score at the floor and its written,
+    // rounded-down value are both retained, as in the merge (review of decision 1428)
+    Scorecard baseline = new Scorecard("corpus", Map.of(), 0.90);
+    baseline.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", true,
+        "t3Status", "scored", "t3Score", 0.90015)));
+    Scorecard live = new Scorecard("corpus", Map.of(), 0.90);
+    live.cases.put("a", new LinkedHashMap<>(Map.of("t0", true, "t1", true, "t2", true, "t3", false,
+        "t3Status", "scored", "t3Score", 0.89915)));
+    assertEquals(List.of(), live.regressions(baseline, false));
+    Path written = tmp.resolve("near-miss-band-written.json");
+    live.write(written, Tolerances.defaults());
+    Scorecard stored = Scorecard.read(written);
+    assertEquals(0.8991, stored.cases.get("a").get("t3Score"));
+    assertEquals(List.of(), stored.regressions(baseline, false));
+    live.cases.get("a").put("t3Score", 0.89909);
+    assertEquals(List.of("a: dropped T3"), live.regressions(baseline, false));
   }
 
   @Test

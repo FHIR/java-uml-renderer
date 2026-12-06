@@ -503,6 +503,13 @@ class T3RatchetTolerance(unittest.TestCase):
         self.assertEqual(0.899, m.t3_floor({"t3Score": 0.9}, 0.9))
         self.assertEqual(0.8997, m.t3_floor({"t3Score": 0.9007}, 0.9))  # the binary difference is 0.8996999999999999
         self.assertEqual(0.89905, m.t3_floor({"t3Score": 0.90005}, 0.90005))
+        # the anchor is rounded down to the stored grid: a baseline of 0.90015 anchors at 0.9001 (review of 1428)
+        self.assertEqual(0.8991, m.t3_floor({"t3Score": 0.90015}, 0.9))
+        self.assertEqual(0.89905, m.t3_floor({"t3Score": 0.900057}, 0.90005))
+        self.assertEqual(4, m.t3_decimals(0.9))
+        self.assertEqual(5, m.t3_decimals(0.90005))
+        self.assertEqual(4, m.t3_decimals(1.0E-4))
+        self.assertEqual(5, m.t3_decimals(1E-5))
 
     def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
         single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)
