@@ -247,12 +247,11 @@ public final class SequenceParser {
         }
         statement(t, sl);
         if (pcId != null && !(messageAdded && pcId.equals(lastMessageTo))) {
-          throw new Fail("The next message must go to the newly created participant \"" + pcId + "\"", sl, false);
+          throw missingCreateMessage(pcId, sl);
         }
       }
       if (pendingCreateId != null) {
-        throw new Fail("The next message must go to the newly created participant \"" + pendingCreateId + "\"",
-            pendingCreateLine, false);
+        throw missingCreateMessage(pendingCreateId, pendingCreateLine);
       }
       if (!decided && delaySeen) {
         throw Fail.foreign();
@@ -746,6 +745,10 @@ public final class SequenceParser {
         pendingCreateLine = sl;
         append(new Item.Lifecycle(LifecycleAction.CREATE, pb.id, null, sl));
       }
+    }
+
+    private Fail missingCreateMessage(String id, SourceLine at) {
+      return new Fail("Put a message to \"" + id + "\" immediately after its create command", at, false);
     }
 
     private void create(String rest, SourceLine sl) {

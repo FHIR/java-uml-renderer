@@ -51,8 +51,10 @@ and 10 no-diagram files (5 `cqf-measures`, 3 `imaging-service-request-ig` incl. 
 
 Our renderer on the 41 files: status equal on 41 of 41; first error line equal on 22 of 23 error files. The exception is
 `tewhatuora/fhir-sdhr/.../api-logical-overview.plantuml`: the oracle reports line 26 (the first URL include), we report line 25
-(`!include <C4/C4_Container>`, section 5). T0 does not compare lines (the comparator checks status and image names), so no
-scorecard entry shows this. Since decision 1332 the line is 26 (the C4 error is reported after the URL error) and `ErrorSuiteTest` asserts equal first lines on all 23 error files.
+(`!include <C4/C4_Container>`, section 5). At the time, T0 checked status and image names only, so the
+scorecard did not show the difference. Decision 1332 corrected the line to 26 by reporting the C4 error after the URL
+error. `ErrorSuiteTest` asserts equal first lines on all 23 error files. Decision 1353 also added the first-line check to
+T0 (section 8).
 
 ## 3. What makes a block (and what "no-diagram" is)
 

@@ -410,7 +410,8 @@ public final class StateParser {
       }
       int dot = name.indexOf('.');
       if (dot > 0 && fromTransition && !introduced.contains(name.substring(0, dot))) {
-        throw new GraphFail("State '" + name + "' is unavailable in this scope", cur.current());
+        throw new GraphFail("Declare a dotted state under '" + name.substring(0, dot)
+            + "' to reference '" + name + "'", cur.current());
       }
       return create(name);
     }
