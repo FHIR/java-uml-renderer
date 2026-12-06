@@ -1,0 +1,113 @@
+name: Corpus host runs
+
+# The Linux and Windows corpus runs of decisions 1397 and 1435 on GitHub-hosted runners: each job runs
+# tools/corpus/host-runs/run-host.sh or run-host.ps1 on the pushed commit and uploads results-<host>.tgz, which
+# compare.sh reads next to the macOS reference run (decision 1436). The oracle (PlantUML 1.2026.10, the committed
+# baseline's version) is downloaded from Maven Central, checked against a pinned SHA-1 and run as a separate process
+# by tools/oracle/run; it never enters the Maven reactor.
+#
+# Runs on a push to the branch corpus-host-runs (`git push -f origin <commit>:corpus-host-runs`), and by hand once
+# this file is on the default branch. Hours long; not part of CI.
+on:
+  push:
+    branches: [corpus-host-runs]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corpus-host-runs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLANTUML_VERSION: 1.2026.10
+  PLANTUML_SHA1: 448b84da8e2288e380b43748bea9a7bd285c9a59
+  # Maven 3.9 reads MAVEN_ARGS: plain logs without download progress.
+  MAVEN_ARGS: --batch-mode --no-transfer-progress
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download PlantUML
+        shell: bash
+        run: |
+          jar=$RUNNER_TEMP/plantuml/plantuml-$PLANTUML_VERSION.jar
+          mkdir -p "$(dirname "$jar")"
+          curl -fsSL --retry 3 -o "$jar" \
+            "https://repo1.maven.org/maven2/net/sourceforge/plantuml/plantuml/$PLANTUML_VERSION/plantuml-$PLANTUML_VERSION.jar"
+          echo "$PLANTUML_SHA1  $jar" | sha1sum -c -
+          echo "PLANTUML_JAR=$jar" >> "$GITHUB_ENV"
+      - name: Corpus runs
+        shell: bash
+        run: bash tools/corpus/host-runs/run-host.sh
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-linux
+          path: scratch/1206-99/results-linux.tgz
+          if-no-files-found: error
+          compression-level: 0
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The deepest corpus paths are about 250 characters below the repository root, so the run uses a clone at
+      # C:\jur, as run-host.ps1 requires.
+      - name: Clone to a short path
+        shell: pwsh
+        run: |
+          git clone --quiet --no-hardlinks "$env:GITHUB_WORKSPACE" C:\jur
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git -C C:\jur checkout --quiet --detach $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git -C C:\jur log --oneline -1
+      - name: Download PlantUML
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\tools | Out-Null
+          $jar = "C:\tools\plantuml-$env:PLANTUML_VERSION.jar"
+          Invoke-WebRequest -UseBasicParsing -OutFile $jar `
+            "https://repo1.maven.org/maven2/net/sourceforge/plantuml/plantuml/$env:PLANTUML_VERSION/plantuml-$env:PLANTUML_VERSION.jar"
+          $sha1 = (Get-FileHash -Algorithm SHA1 $jar).Hash.ToLowerInvariant()
+          if ($sha1 -ne $env:PLANTUML_SHA1) { throw "PlantUML jar SHA-1 $sha1, expected $env:PLANTUML_SHA1" }
+          "PLANTUML_JAR=$jar" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      # Windows PowerShell 5.1, as an owner would run it.
+      - name: Corpus runs
+        shell: pwsh
+        working-directory: C:\jur
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\corpus\host-runs\run-host.ps1
+          exit $LASTEXITCODE
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-windows
+          path: C:\jur\scratch\1206-99\results-windows.tgz
+          if-no-files-found: error
+          compression-level: 0

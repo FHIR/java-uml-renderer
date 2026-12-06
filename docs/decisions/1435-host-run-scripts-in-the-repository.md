@@ -65,7 +65,7 @@ What changed from the 1426 scripts:
   archive when its folder is absent and refuses a folder older than its archive, and exits 0 only when both Linux and
   Windows are present, every comparison passes and both built-in comparisons report the WP-7.4 gate.
 
-The 1426 scripts stay in that record as written, superseded by these.
+The 1426 scripts stay in that record as written, superseded by these. The Linux and Windows runs can also run on GitHub-hosted runners ([1436](1436-host-runs-on-github-runners.md)).
 
 ## Verification
 
