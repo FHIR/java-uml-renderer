@@ -27,10 +27,10 @@ testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/lab-refe
 testdata/corpus/src/hl7-eu/phoenix-sact/input/images-source/SactFhirModel.plantuml
 # model_scenario.plantuml: passes
 testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/model_scenario.plantuml
-# ClassSbdhScope.plantuml: passes
-testdata/corpus/src/medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhScope.plantuml
-# HospitalNotificationAdmitTwoEOCid.puml: passes
-testdata/corpus/src/medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationAdmitTwoEOCid.puml
+# ClassSbdhBusinessScopeComplex.plantuml: passes
+testdata/corpus/src/medcomdk/dk-ehmi-sbdh/images-source/ClassSbdhBusinessScopeComplex.plantuml
+# HospitalNotificationEncounter.puml: passes
+testdata/corpus/src/medcomdk/dk-medcom-hospitalnotification/puml/HospitalNotificationEncounter.puml
 # childrecordmodel.plantuml: passes
 testdata/corpus/src/hl7-be/childrecord/input/images-source/childrecordmodel.plantuml
 # BeModelMedicationPrescription.plantuml: passes
@@ -39,20 +39,14 @@ testdata/corpus/src/hl7-be/medication/input/images-source/BeModelMedicationPresc
 testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/bloc_PresenceAbsence_repas.plantuml
 # LabelerCodeRequestLogicalModel.plantuml: passes
 testdata/corpus/src/HL7/fhir-spl/input/images-source/LabelerCodeRequestLogicalModel.plantuml
-# group-groupedrequests.plantuml: passes
-testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/group-groupedrequests.plantuml
 # HospitalDischargeReport-map.plantuml: passes
 testdata/corpus/src/HL7-cz/hdr/input/images-source/HospitalDischargeReport-map.plantuml
-# forms-vol08-structure-ru.plantuml: passes
-testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/forms-vol08-structure-ru.plantuml
 # HealthMeasure-map.plantuml: passes
 testdata/corpus/src/hl7-eu/oah/input/images-source/HealthMeasure-map.plantuml
-# terms1.plantuml: passes
-testdata/corpus/src/hl7-eu/medtechlabel-wp2-im/input/images-source/terms1.plantuml
+# std2dle.plantuml: passes
+testdata/corpus/src/hl7-eu/medtechlabel-wp2-im/input/images-source/std2dle.plantuml
 # FT-Attachment-map.plantuml: passes
 testdata/corpus/src/HL7-cz/k-order/input/images-source/FT-Attachment-map.plantuml
-# AcknowledgementOK.puml: passes
-testdata/corpus/src/medcomdk/dk-medcom-acknowledgement/puml/AcknowledgementOK.puml
 # explanation.plantuml: passes
 testdata/corpus/src/IHE-Germany/ITI.XDS.VS/input/images-source/explanation.plantuml
 # AdverseEvent-map.plantuml: passes
@@ -63,6 +57,12 @@ testdata/corpus/src/hl7-be/referral/input/images-source/hier-requestgroup.plantu
 testdata/corpus/src/frankoemig/bodyheight/input/images-source/body_height_im.plantuml
 # average_model.plantuml: passes
 testdata/corpus/src/frankoemig/bloodpressure/input/images-source/average_model.plantuml
+# PS_Alerts-map.plantuml: passes
+testdata/corpus/src/HL7-cz/ps/input/images-source/PS_Alerts-map.plantuml
+# def-ref.plantuml: passes
+testdata/corpus/src/HL7/Vulcan-schedule-ig/input/images-source/def-ref.plantuml
+# dm-medication.plantuml: passes
+testdata/corpus/src/IHE/pharm-mm/input/images-source/dm-medication.plantuml
 
 # object, pool of 79: 15 files
 # donnees_admin.plantuml: fails T2 T3, exception T2
@@ -81,17 +81,17 @@ testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/im
 testdata/corpus/src/IHE/ITI.mCSD/input/images-source/dir-org-specific-endpoint-parent.plantuml
 # hsCharacteristics-bestpractice.plantuml: passes
 testdata/corpus/src/servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-bestpractice.plantuml
-# profile_hierarchy3.plantuml: passes
-testdata/corpus/src/frankoemig/vital-signs-demo/input/images-source/profile_hierarchy3.plantuml
 # uc_1_domains.plantuml: passes
 testdata/corpus/src/IHE/ITI.PIXm/input/images-source/uc_1_domains.plantuml
 # Ndh-update-usecase-actor.plantuml: passes
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/Ndh-update-usecase-actor.plantuml
-# 4_6_imaging_measurement_mapping.plantuml: passes
-testdata/corpus/src/HL7/dicom-sr/input/images-source/4_6_imaging_measurement_mapping.plantuml
 # composition.plantuml: passes
 testdata/corpus/src/hl7-pt/obs-neonat-ig/input/images-source/composition.plantuml
-# example3.plantuml: passes
-testdata/corpus/src/HL7/fhir-radiation-dose-summary-ig/input/images-source/example3.plantuml
 # immunization-administration-document-aggregation.plantuml: passes
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/immunization-administration-document-aggregation.plantuml
+# mapping_TDDUITaskBilan.plantuml: passes
+testdata/corpus/src/ansforge/IG-fhir-medicosocial-transfert-donnees-dui/input/images-source/mapping_TDDUITaskBilan.plantuml
+# usecase6-diagram.plantuml: passes
+testdata/corpus/src/IHE/ITI.mCSD/input/images-source/usecase6-diagram.plantuml
+# hsCharacteristics-nowState.plantuml: passes
+testdata/corpus/src/servicewell/servicewell.fhir.se.frenda-wof-connect-flc/input/pagecontent/hsCharacteristics-nowState.plantuml

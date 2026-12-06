@@ -3,5 +3,5 @@
 # Gate M2: files failing T2 (accepted exceptions marked).
 
 # json failing T2: 1 files
-# structure.plantuml: fails T2
+# structure.plantuml: fails T2 T3
 testdata/corpus/src/HL7/fhir-pacio-adi/input/images-source/structure.plantuml

@@ -27,30 +27,14 @@ testdata/corpus/src/IHE/PCC.mAPS/input/images-source/docSharing.plantuml
 testdata/corpus/src/IHE/ITI.MHDS/input/images-source/ActorsAndTransactions.plantuml
 # PDQm_actor_diagram.plantuml: passes
 testdata/corpus/src/ehealthsuisse/ch-epr-fhir/input/images-source/PDQm_actor_diagram.plantuml
-# kdl.plantuml: passes
-testdata/corpus/src/IHE-Germany/ITI.XDS.VS.mappings/input/images-source/kdl.plantuml
-# acc-diagramme-paquetage.plantuml: passes
-testdata/corpus/src/ansforge/interop-ig-portabilite/input/images-source/acc-diagramme-paquetage.plantuml
-# patient-selection.plantuml: passes
-testdata/corpus/src/HL7/fhir-cow-ig/input/images-source/patient-selection.plantuml
-# ActorsAndTransactions.plantuml: passes
-testdata/corpus/src/IHE/ITI.PMIR/input/images-source/ActorsAndTransactions.plantuml
 # usecase3-diagram.plantuml: passes
 testdata/corpus/src/IHE/ITI.mCSD/input/images-source/usecase3-diagram.plantuml
 # guide_languages.plantuml: passes
 testdata/corpus/src/frankoemig/vital-signs-demo/input/images-source/guide_languages.plantuml
 # ActorsAndTransactions.plantuml: passes
 testdata/corpus/src/IHE/datatypes/input/images-source/ActorsAndTransactions.plantuml
-# ActorsAndTransactions.plantuml: passes
-testdata/corpus/src/IHE/ITI.PIXm/input/images-source/ActorsAndTransactions.plantuml
 # ATNA_actor_diagram.plantuml: passes
 testdata/corpus/src/HL7-cz/HIE/input/images-source/ATNA_actor_diagram.plantuml
-# trust_interaction.plantuml: passes
-testdata/corpus/src/IHE/ITI.VHL/input/images-source/trust_interaction.plantuml
-# dependencies-profiles.plantuml: passes
-testdata/corpus/src/hl7ch/ch-core/input/images-source/dependencies-profiles.plantuml
-# QueryActors.plantuml: passes
-testdata/corpus/src/IHE/ITI.MHD/input/images-source/QueryActors.plantuml
 # PractitionerRoleSolo.plantuml: passes
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/PractitionerRoleSolo.plantuml
 # transaction-5-uc.plantuml: passes
@@ -61,8 +45,24 @@ testdata/corpus/src/hl7-eu/xshare-ips-plus/input/images-source/bdat.plantuml
 testdata/corpus/src/ehealthsuisse/ch-health-dossier/input/images-source/PIXm_actor_diagram.plantuml
 # basic-structure.plantuml: passes
 testdata/corpus/src/HL7/Vulcan-schedule-ig/input/images-source/basic-structure.plantuml
-# document.plantuml: passes
-testdata/corpus/src/hl7ch/ch-emr/input/images-source/document.plantuml
+# ActorsAndTransactions.plantuml: passes
+testdata/corpus/src/IHE/PCC.PCS/input/images-source/ActorsAndTransactions.plantuml
+# ActorsAndTransactions.plantuml: passes
+testdata/corpus/src/IHE/PCC.QEDm/input/images-source/ActorsAndTransactions.plantuml
+# actors_and_transactions.plantuml: passes
+testdata/corpus/src/IHE/pharm-medo/input/images-source/actors_and_transactions.plantuml
+# transaction-RRSD-uc.plantuml: passes
+testdata/corpus/src/HL7/fhir-registry-protocols-ig/input/images-source/transaction-RRSD-uc.plantuml
+# ActorsAndTransactions.plantuml: passes
+testdata/corpus/src/IHE/ITI.NPFS/input/images-source/ActorsAndTransactions.plantuml
+# ActorsAndTransactions.plantuml: passes
+testdata/corpus/src/IHE/QRPH.QORE/input/images-source/ActorsAndTransactions.plantuml
+# ActorsAndTransactions.plantuml: passes
+testdata/corpus/src/IHE/PCC.SDOH.RSQ/input/images-source/ActorsAndTransactions.plantuml
+# ATNA_actor_diagram.plantuml: passes
+testdata/corpus/src/ehealthsuisse/ch-epr-fhir/input/images-source/ATNA_actor_diagram.plantuml
+# PractitionerRolePractitioner2Address.plantuml: passes
+testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/PractitionerRolePractitioner2Address.plantuml
 
 # state, all of 15: 15 files
 # state-diagram2.plantuml: fails T2 T3, exception T2
@@ -75,6 +75,8 @@ testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/referral
 testdata/corpus/src/RIVO-Noord/zorgviewer-ig/input/images-source/Review-Workflow.plantuml
 # state-processing.plantuml: fails T3
 testdata/corpus/src/JohnMoehrke/testMermaid/input/images-source/state-processing.plantuml
+# workflow.plantuml: fails T3
+testdata/corpus/src/IHE-Germany/ITI.XDS.VS/input/images-source/workflow.plantuml
 # servicerequeststatus.plantuml: fails T3
 testdata/corpus/src/hl7-be/referral/input/images-source/servicerequeststatus.plantuml
 # state-diagram.plantuml: fails T3
@@ -93,5 +95,3 @@ testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan.plan
 testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ_bckp.plantuml
 # identifiability-levels.plantuml: passes
 testdata/corpus/src/IHE/ITI.DeIdHandbook/input/images-source/identifiability-levels.plantuml
-# workflow.plantuml: passes
-testdata/corpus/src/IHE-Germany/ITI.XDS.VS/input/images-source/workflow.plantuml

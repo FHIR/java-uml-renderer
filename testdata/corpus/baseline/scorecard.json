@@ -1212,7 +1212,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.0024,
+      "t3Score": 0.4381,
       "t3Status": "scored"
     },
     "HL7-cz/img-order/input/images-source/imgOrderAttach-map.plantuml": {
@@ -1226,7 +1226,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.0031,
+      "t3Score": 0.7755,
       "t3Status": "scored"
     },
     "HL7-cz/img-order/input/images-source/imgOrderBody-map-cs.plantuml": {
@@ -1380,7 +1380,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3241,
+      "t3Score": 0.3216,
       "t3Status": "scored"
     },
     "HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ_bckp.plantuml": {
@@ -1408,7 +1408,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.3189,
+      "t3Score": 0.3186,
       "t3Status": "scored"
     },
     "HL7-cz/img/input/images-source/imgReportAttach-map-cs.plantuml": {
@@ -1422,7 +1422,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.0033,
+      "t3Score": 0.5561,
       "t3Status": "scored"
     },
     "HL7-cz/img/input/images-source/imgReportAttach-map.plantuml": {
@@ -1436,7 +1436,7 @@
       "t1": true,
       "t2": true,
       "t3": false,
-      "t3Score": 0.0046,
+      "t3Score": 0.3698,
       "t3Status": "scored"
     },
     "HL7-cz/img/input/images-source/imgReportBody-map-cs.plantuml": {

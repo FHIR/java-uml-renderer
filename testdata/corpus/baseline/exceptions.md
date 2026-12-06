@@ -64,8 +64,9 @@ fails on generated note ids, list it here.
 
 ### T2 (graph)
 
-Every graph file that fails T2 after the burn-down of decisions 1352 to 1365 (42 of 758; decision 1366 lists them, decision 1368
-removed `fhir-henvisning-use-cases-claude`, whose failing image is a sequence diagram; the owners authorised graph T2 exceptions in
+Every graph file that fails T2 after the burn-down of decisions 1352 to 1365 (42 of 758 at decision 1366, which lists them; decision 1368
+removed `fhir-henvisning-use-cases-claude`, whose failing image is a sequence diagram, and later fixes removed the stale entries,
+leaving 40: 30 O, 5 N and 5 others; the owners authorised graph T2 exceptions in
 decision 1348 sections 2 and 7). Each was given one bounded attempt per cause (D15); the causes are
 the ones the decisions and specs record, grouped by the cause codes of decisions 1360 and 1365. The comparator's issue text names the
 pair, edge or note. An entry goes stale, and must be deleted, the day the file passes.
@@ -107,7 +108,7 @@ other invariant is broken. The order within a rank is the crossing tie-break, wh
 - `FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml` — T2: one same-rank pair (svg, page): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
 - `ansforge/IG-fhir-annuaire/input/images-source/mapping-mos.plantuml` — T2: one same-rank pair (eg, dsa): order inside a rank — decision 1365, docs/spec/graph-layout.md section 19.3
 
-#### N: notes placed by the order inside a rank (7 files)
+#### N: notes placed by the order inside a rank (5 files)
 
 - `uzinfocom-org/digital-health-integration/input/images-source/screening-model-en.plantuml` — T2: the floating note N1 sits between Condition and VitalSigns in ours (I6 twice, I8, I9); its rank is pinned (R-N4) but its place within the column is crossing order — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)
 - `uzinfocom-org/digital-health-integration/input/images-source/screening-model-ru.plantuml` — T2: as screening-model-en: N1 between Condition and VitalSigns (I6, I8, I9), place within the column not derivable — decision 1365, docs/spec/graph-layout.md section 20.4 (round 3A)

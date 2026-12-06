@@ -2,28 +2,20 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Review page: direction
 # Owner review (decisions 1370 and 1375).
-# Opposite axis: 95 changes. Undeclared means TB: 26 gains, 8 losses.
+# Opposite axis: 91 changes. Undeclared means TB: 26 gains, 4 losses.
 # Same-rank failures under the scored axis: 31.
 
-# axis-sensitive or same-rank failure: 99 files
+# axis-sensitive or same-rank failure: 95 files
 # how_plantuml_is_used.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml
 # elpBody-map-cs.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7-cz/elp/input/images-source/elpBody-map-cs.plantuml
-# imgOrderAttach-map-cs.plantuml: fails T3
-testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderAttach-map-cs.plantuml
-# imgOrderAttach-map.plantuml: fails T3
-testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderAttach-map.plantuml
 # imgOrderHead-map-cs.plantuml: fails T3
 testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrderHead-map-cs.plantuml
 # imgOrder_StatusMan-CZ.plantuml: fails T3
 testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan-CZ.plantuml
 # imgOrder_StatusMan.plantuml: fails T3
 testdata/corpus/src/HL7-cz/img-order/input/images-source/imgOrder_StatusMan.plantuml
-# imgReportAttach-map-cs.plantuml: fails T3
-testdata/corpus/src/HL7-cz/img/input/images-source/imgReportAttach-map-cs.plantuml
-# imgReportAttach-map.plantuml: fails T3
-testdata/corpus/src/HL7-cz/img/input/images-source/imgReportAttach-map.plantuml
 # PS_Header-map.plantuml: fails T3
 testdata/corpus/src/HL7-cz/ps/input/images-source/PS_Header-map.plantuml
 # data-modelIDCO.plantuml: fails T2 T3, exception T2
@@ -56,7 +48,7 @@ testdata/corpus/src/HL7/dicom-sr/input/images-source/tid_1500_measurement_report
 testdata/corpus/src/HL7/ehrsfm-ig/input/images-source/relationships.plantuml
 # usecases.plantuml: fails T3
 testdata/corpus/src/HL7/fhir-consent-management/input/images-source/usecases.plantuml
-# 2023genderharmony.plantuml: passes
+# 2023genderharmony.plantuml: fails T3
 testdata/corpus/src/HL7/fhir-gender-harmony/input/images-source/2023genderharmony.plantuml
 # state-diagram2.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml
@@ -156,7 +148,7 @@ testdata/corpus/src/hl7-eu/medtechlabel-wp2-im/input/images-source/notation.plan
 testdata/corpus/src/hl7-eu/phoenix-sact/input/images-source/SactConceptualModel.plantuml
 # protect-child-model-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/protect-child/input/images-source/protect-child-model-overview.plantuml
-# document.plantuml: passes
+# document.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-emr/input/images-source/document.plantuml
 # chvacd-chips-document-relations.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/chvacd-chips-document-relations.plantuml
@@ -164,11 +156,11 @@ testdata/corpus/src/hl7ch/ch-vacd/input/images-source/chvacd-chips-document-rela
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml
 # ig-dependencies.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/ig-dependencies.plantuml
-# immunization-recommendation-request-message-elements.plantuml: passes
+# immunization-recommendation-request-message-elements.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/immunization-recommendation-request-message-elements.plantuml
-# immunization-recommendation-response-message-elements.plantuml: passes
+# immunization-recommendation-response-message-elements.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/immunization-recommendation-response-message-elements.plantuml
-# vaccination-record-document-elements.plantuml: passes
+# vaccination-record-document-elements.plantuml: fails T3
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/vaccination-record-document-elements.plantuml
 # GatewayModel.puml: fails T2 T3, exception T2
 testdata/corpus/src/hl7dk/kl-gateway/puml/GatewayModel.puml

@@ -8,8 +8,10 @@ comment line above it giving the file's tier result and exception.
 |-|-|-|
 | `m3-sample.txt` | M3 | 30 class and 15 object files (stratified, see below) |
 | `m4-sample.txt` | M4 | 30 component files (survey type `component`, pool 206) and all 15 state files |
-| `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 42 scored files with per-tier entries (42 graph T2, one of them also T1 `%date`, a partial exception) and the Salt file the oracle renders and we do not (43 files) |
-| `m2-failing-t2.txt` | M2 | the 17 activity files and 1 JSON file failing T2 (mindmap, WBS and YAML pass every tier) |
+| `exceptions.txt` | all | every file with an exception in `../exceptions.md`, once each: 40 scored files with per-tier entries (40 graph T2, one of them also T1 `%date`, a partial exception) and the Salt file the oracle renders and we do not (41 files) |
+| `m1-failing-t3.txt` | M1 | the sequence files failing T3 (116) |
+| `m2-failing-t2.txt` | M2 | the JSON file failing T2 (`HL7/fhir-pacio-adi` `structure`; no activity file fails T2) |
+| `m2-failing-t3.txt` | M2 | the 3 activity files and 1 JSON file failing T3 (mindmap, WBS and YAML pass every tier) |
 | `direction.txt` | owner | graph files with an axis-sensitive T2 result or a same-rank failure |
 | `scale.txt` | owner | the width-fit T1 failures of the owners' seven that still fail (three after decision 1389), including the SDHR file with a partial clock exception |
 | `m1-m2-summary.md` | M1, M2 | the failing files of M1 and M2 with their known causes, for the owner |
@@ -75,4 +77,6 @@ Both pages show the corresponding SVGs and the current tier and exception status
 for the comparison results and the scale diagnoses.
 
 
-The lists `m1-failing-t2.txt` (sequence T2), `m1-failing-t3.txt`, `m2-failing-t1.txt` and `m2-failing-t3.txt` are no longer generated: after decisions 1385 to 1389 no sequence image fails T2 or T3 and no M2 file fails T1 (the generator drops an empty list).
+The lists `m1-failing-t2.txt` (sequence T2) and `m2-failing-t1.txt` are not generated: no sequence image fails T2 and no M2 file
+fails T1 (the generator drops an empty list). The T3 lists came back once T3 was measured on every corpus image (Batik on the
+conformance classpath): a file failing T3 is also in the failing stratum of the M3 and M4 samples, which changed their selection.
