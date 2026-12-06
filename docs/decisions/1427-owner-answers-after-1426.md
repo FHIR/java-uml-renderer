@@ -5,7 +5,7 @@ Date: 2026-12-06. Owner answers to items 1 to 9 and 11 to 14 of
 Windows corpus runs) and items 15 and 16 (the clean-room analysis and the licence questions) are owner actions, not
 questions, and stay open. Each answer names what the implementing work must do.
 
-**Implementation status:** item 11 by [1429](1429-ci-evidence-and-gate.md), item 13 by [1428](1428-t3-near-miss-band-0001.md); items 3 and 4 by [1431](1431-image-name-case-and-folder-rules.md) (spec) and [1432](1432-implement-image-name-case-and-folder-rules.md); the others are in progress.
+**Implementation status:** item 11 by [1429](1429-ci-evidence-and-gate.md), item 13 by [1428](1428-t3-near-miss-band-0001.md); items 3 and 4 by [1431](1431-image-name-case-and-folder-rules.md) (spec) and [1432](1432-implement-image-name-case-and-folder-rules.md); item 12 by [1433](1433-font-metrics-sidecar.md) (re-measured sidecars, an owner-approved change, 2026-12-06); the others are in progress.
 
 Context: answered on dev `ad8c241e` ("Render Creole backgrounds and improve class member ranking"), after a macOS
 corpus run of that commit with unchanged tiers (T0 1,699, T1 1,696, T2 1,658 plus 40 accepted, T3 1,014).
