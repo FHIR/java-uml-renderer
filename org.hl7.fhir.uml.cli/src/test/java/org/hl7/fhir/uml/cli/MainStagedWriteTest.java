@@ -34,12 +34,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -378,11 +382,14 @@ class MainStagedWriteTest {
     };
     Path three = source(dir, "three.puml", "flow");
     AtomicReference<List<String>> afterTwo = new AtomicReference<>();
+    AtomicReference<String> intruderAtThree = new AtomicReference<>();
     Ops.Hook inner = ops.before;
     int[] flowReads = {0};
     ops.before = c -> {
       if (c.is("readAttributes", "flow.svg", null) && ++flowReads[0] == 2) {
         afterTwo.set(listing(out));
+        // the restore did not replace the file that appeared at Q, also where the volume ignores case
+        intruderAtThree.set(Files.readString(out.resolve("Flow.svg")));
       }
       inner.run(c);
     };
@@ -396,6 +403,7 @@ class MainStagedWriteTest {
         "three.puml: warning: flow.svg " + REPLACES_FLOW), r.lines());
     assertEquals(1, r.status());
     assertEquals(List.of(TEMPORARY, "Flow.svg"), afterTwo.get());
+    assertEquals("intruder", intruderAtThree.get());
     assertArrayEquals(oneBytes.get(), Files.readAllBytes(b), "the placeholder keeps one's image");
     // three's write sets nothing aside and leaves the placeholder alone
     assertEquals(1, ops.count("move", "Flow.svg", "T"));
@@ -607,5 +615,165 @@ class MainStagedWriteTest {
       assertEquals("image of two 1", images(out.resolve("flow.svg")));
     }
     assertNotNull(oneBytes.get());
+  }
+
+  @Test
+  void closingTheTemporaryFileFails() throws IOException {
+    AtomicBoolean failed = new AtomicBoolean();
+    after(c -> {
+      // the channel is closed; only the report of the close fails
+      if (c.is("close", "T", null) && oneBytes.get() != null && !failed.getAndSet(true)) {
+        throw injected();
+      }
+    });
+    Path three = source(dir, "three.puml", "flow");
+    List<String> afterTwo = snapshotBeforeThree(three);
+    Outcome r = render(one, two, three);
+    assertEquals("two.puml: error: cannot write flow.svg: cannot close out/" + TEMPORARY + ": injected",
+        r.lines().get(0));
+    assertEquals(1, r.status());
+    assertEquals(List.of("Flow.svg"), afterTwo, "T is deleted");
+    assertArrayEquals(oneBytes.get(), flowBeforeThree.get(), "Flow.svg is intact");
+    assertEntryStillOnes(r, 1);
+    assertEquals(2, r.lines().size(), r.lines().toString());
+  }
+
+  @Test
+  void closingThePlaceholderFails() throws IOException {
+    AtomicReference<Path> created = new AtomicReference<>();
+    after(c -> {
+      if (c.is("createNew", "T", null) && ops.count("createNew", "T", null) == 3) {
+        created.set(c.a());
+      }
+      if (c.is("close", "T", null) && c.a().equals(created.get())) {
+        throw injected();
+      }
+    });
+    Path three = source(dir, "three.puml", "flow");
+    List<String> afterTwo = snapshotBeforeThree(three);
+    Outcome r = render(one, two, three);
+    assertEquals("two.puml: error: cannot write flow.svg: cannot close out/" + TEMPORARY + ": injected",
+        r.lines().get(0));
+    assertEquals(1, r.status());
+    assertEquals(List.of("Flow.svg"), afterTwo, "T and the placeholder are deleted");
+    assertArrayEquals(oneBytes.get(), flowBeforeThree.get(), "Flow.svg is intact");
+    assertEntryStillOnes(r, 1);
+    assertEquals(2, r.lines().size(), r.lines().toString());
+  }
+
+  @Test
+  void aTemporaryFileWhoseModeForbidsWritingIsStillWritten() throws IOException {
+    // as under umask 0222: the staged file is written through the channel that created it, never reopened
+    assumeTrue(Files.getFileStore(dir).supportsFileAttributeView(PosixFileAttributeView.class), "no POSIX modes");
+    after(c -> {
+      if (c.is("createNew", "T", null)) {
+        Files.setPosixFilePermissions(c.a(), PosixFilePermissions.fromString("r--r--r--"));
+      }
+    });
+    Outcome r = render(one, two);
+    assertEquals(List.of("two.puml: warning: flow.svg " + REPLACES_FLOW), r.lines());
+    assertEquals(0, r.status());
+    assertEquals(List.of("flow.svg"), listing(out));
+    assertEquals("image of two 1", images(out.resolve("flow.svg")));
+    assertEquals(PosixFilePermissions.fromString("r--r--r--"), Files.getPosixFilePermissions(out.resolve("flow.svg")));
+  }
+
+  @Test
+  void aFailedCommitWithNothingSetAsideKeepsTheFileThatWasThere() throws IOException {
+    Files.createDirectories(out);
+    Files.writeString(out.resolve("same.svg"), "old same");
+    after(c -> {
+    });
+    ops.before = c -> {
+      if (c.is("move", "T", "same.svg")) {
+        throw injected();
+      }
+    };
+    Outcome r = render(source(dir, "one.puml", "same"));
+    assertEquals(List.of("one.puml: error: cannot write same.svg: cannot move out/" + TEMPORARY
+        + " to out/same.svg: injected"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of("same.svg"), listing(out), "T is deleted");
+    assertEquals("old same", Files.readString(out.resolve("same.svg")));
+  }
+
+  @Test
+  void aStepThreeFailureWhoseTemporaryFileCannotBeDeletedWarns() throws IOException {
+    after(c -> {
+    });
+    ops.before = c -> {
+      if (c.is("write", "T", null) && oneBytes.get() != null) {
+        throw injected();
+      }
+      if (c.is("delete", "T", null)) {
+        throw new IOException("delete " + INJECTED);
+      }
+    };
+    Outcome r = render(one, two);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot write out/" + TEMPORARY + ": injected",
+        "two.puml: warning: cannot remove the temporary file out/" + TEMPORARY + ": delete injected"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of(TEMPORARY, "Flow.svg"), listing(out));
+    assertFlowIntact();
+  }
+
+  @Test
+  void readingThePlaceholdersKeyFails() throws IOException {
+    AtomicReference<Path> created = new AtomicReference<>();
+    AtomicBoolean failed = new AtomicBoolean();
+    after(c -> {
+      if (c.is("createNew", "T", null) && ops.count("createNew", "T", null) == 3) {
+        created.set(c.a());
+      }
+    });
+    ops.before = c -> {
+      if (c.is("readAttributes", "T", null) && c.a().equals(created.get()) && !failed.getAndSet(true)) {
+        throw injected();
+      }
+    };
+    Path three = source(dir, "three.puml", "flow");
+    List<String> afterTwo = snapshotBeforeThree(three);
+    Outcome r = render(one, two, three);
+    assertEquals("two.puml: error: cannot write flow.svg: cannot read the attributes of out/" + TEMPORARY
+        + ": injected", r.lines().get(0));
+    assertEquals(1, r.status());
+    boolean keys = Files.readAttributes(dir, BasicFileAttributes.class).fileKey() != null;
+    if (keys) {
+      // a key that was never recorded cannot be matched, so the placeholder is left, without saying it changed
+      assertEquals("two.puml: warning: cannot check the temporary file out/" + TEMPORARY
+          + ": its file key could not be read; it is left in place", r.lines().get(1));
+      assertEquals(List.of(TEMPORARY, "Flow.svg"), afterTwo);
+      assertEquals(0, Files.size(created.get()));
+    } else {
+      assertEquals(List.of("Flow.svg"), afterTwo);
+    }
+    assertArrayEquals(oneBytes.get(), flowBeforeThree.get(), "Flow.svg is intact");
+    if (keys) {
+      // three sets Flow.svg aside (the entry is still one's) and leaves two's placeholder alone
+      assertEquals("three.puml: warning: flow.svg " + REPLACES_FLOW, r.lines().get(2));
+      assertEquals(1, ops.count("move", "Flow.svg", "T"));
+      assertEquals(List.of(TEMPORARY, "flow.svg"), listing(out));
+      assertTrue(Files.exists(created.get()));
+      assertEquals("image of three 1", images(out.resolve("flow.svg")));
+    } else {
+      assertEntryStillOnes(r, 1);
+    }
+  }
+
+  @Test
+  void anUnexpectedRuntimeFailureStillCleansUp() throws IOException {
+    after(c -> {
+    });
+    ops.before = c -> {
+      if (c.is("write", "T", null) && oneBytes.get() != null) {
+        throw new IllegalStateException("boom");
+      }
+    };
+    Outcome r = render(one, two);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: unexpected error:"
+        + " java.lang.IllegalStateException: boom"), r.lines());
+    assertEquals(1, r.status());
+    assertEquals(List.of("Flow.svg"), listing(out), "T is deleted");
+    assertFlowIntact();
   }
 }

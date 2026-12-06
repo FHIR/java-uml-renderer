@@ -35,7 +35,11 @@ the publisher switches renderers.
 - **Other host aliasing is not detected.** File systems compare names with their own tables. NTFS and APFS fold case
   in their own ways (the dotless `ı` and `I` are two names here), and NTFS volumes with short names can treat
   `LONGNA~1` as another name for a long one. Two such names are two images in the result, and when the CLI writes
-  them the later file replaces the earlier one without a warning, under a spelling the file system chooses. No corpus
+  them the later file replaces the earlier one without a warning, under a spelling the file system chooses. A
+  later write can then also be refused with `<path> was changed after this run wrote it`, because the file under an
+  earlier spelling now holds another image. On macOS, `ΟΣ.svg`, `ος.svg` and `οσ.svg` written in that order show
+  both: the second silently replaces the first (final and medial sigma are two names to the key, one to the file
+  system), and the third, which has the first's key, is refused. No corpus
   name is affected.
 - **Clashes across CLI inputs.** The last file on the command line wins and the CLI warns. PlantUML's default
   parallel processing can leave either file's image. Its `--threads 1` setting also keeps the last file's image.

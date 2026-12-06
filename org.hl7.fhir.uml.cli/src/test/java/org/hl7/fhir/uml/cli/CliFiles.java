@@ -28,6 +28,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.CopyOption;
 import java.nio.file.Files;
@@ -176,20 +178,29 @@ final class CliFiles {
       return result;
     }
 
+    /** The channel records its writes and its close as calls {@code write} and {@code close} on the file. */
     @Override
-    public void createNew(Path path) throws IOException {
-      call("createNew", path, null, () -> {
-        SYSTEM.createNew(path);
-        return null;
-      });
-    }
+    public WritableByteChannel createNew(Path path) throws IOException {
+      WritableByteChannel channel = call("createNew", path, null, () -> SYSTEM.createNew(path));
+      return new WritableByteChannel() {
+        @Override
+        public int write(ByteBuffer src) throws IOException {
+          return call("write", path, null, () -> channel.write(src));
+        }
 
-    @Override
-    public void write(Path path, byte[] bytes) throws IOException {
-      call("write", path, null, () -> {
-        SYSTEM.write(path, bytes);
-        return null;
-      });
+        @Override
+        public boolean isOpen() {
+          return channel.isOpen();
+        }
+
+        @Override
+        public void close() throws IOException {
+          call("close", path, null, () -> {
+            channel.close();
+            return null;
+          });
+        }
+      };
     }
 
     @Override

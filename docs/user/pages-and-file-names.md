@@ -139,7 +139,10 @@ Each image is first written to a temporary file named `.uml-render-<16 hex digit
 renamed to its name, so a reader never sees half an image. A file that was in the folder before the run is replaced
 only under exactly the name being written. On a file system that ignores case, a file whose name differs only in case
 is the same file to the system, so it is replaced and its spelling is up to the file system. Files the run did not
-write are never moved or deleted. A symbolic link at the name is replaced by the image; the linked file is not
+write are never moved or deleted, as far as the CLI can tell: it recognises its own files by their content and, where
+the system gives one, their file identity. Windows gives none, so there a file someone else put in place with exactly
+the bytes the run wrote is treated as the run's own and can be moved and deleted; nothing is lost, because it holds the
+same image. A symbolic link at the name is replaced by the image; the linked file is not
 changed.
 
 The CLI refuses to write, as an error with exit status 1 that does not stop the run:
@@ -151,8 +154,14 @@ The CLI refuses to write, as an error with exit status 1 that does not stop the 
 | A name at which the output folder holds a directory or another non-file | `<path> is a directory`, or `<path> is not a regular file` |
 | An earlier spelling this run wrote that has since been changed by someone else | `<path> was changed after this run wrote it` |
 
-When a write fails, the earlier image of that name stays in place, and the temporary files are removed. If a
-temporary file cannot be removed, or the earlier image could not be put back, the CLI says which file holds what.
+When a write fails, the earlier image of that name stays in place, and the temporary files are removed, with these
+exceptions, each named in a message:
+
+- a temporary file that cannot be removed is left;
+- if the earlier image cannot be put back under its name (for example because a file has appeared there), it stays in
+  its `.uml-render-*.tmp` placeholder, which the CLI names in a second error; later writes of that name leave it
+  alone;
+- a placeholder that someone else changed while the run held it is left in place, as is one the CLI cannot check.
 
 See [Known differences](differences.md#image-names) for PlantUML's behaviour and the limits of the name comparison.
 

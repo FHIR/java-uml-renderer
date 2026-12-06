@@ -26,6 +26,8 @@ package org.hl7.fhir.uml.cli;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.WritableByteChannel;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileAlreadyExistsException;
@@ -216,6 +218,16 @@ final class ImageWriter {
     }
   }
 
+  private enum PlaceholderState { EMPTY, CHANGED, KEY_UNKNOWN }
+
+  private static void closeQuietly(WritableByteChannel channel) {
+    try {
+      channel.close();
+    } catch (IOException | RuntimeException e) {
+      // the write has already failed; recovery deletes the file
+    }
+  }
+
   /** One image's write: the steps of the staged write and its recovery. */
   private final class Attempt {
     private final String argument;
@@ -261,23 +273,20 @@ final class ImageWriter {
           setAside();
         }
       } catch (Refused r) {
-        if (staged != null) {
-          deleteTemporary(staged);
-        }
-        if (placeholder != null) {
-          if (stillPlaceholder()) {
-            deleteTemporary(placeholder);
-          } else {
-            warn(placeholder + " is no longer the empty placeholder; it is left in place");
-          }
-        }
+        recoverBeforeCommit();
         report(r.getMessage());
+        return false;
+      } catch (RuntimeException e) {
+        // not a failure the protocol expects; clean up as for any failure before the commit, and report it
+        recoverBeforeCommit();
+        report("unexpected error: " + e);
         return false;
       }
       try {
         files.move(staged, target, StandardCopyOption.ATOMIC_MOVE);
-      } catch (IOException e) {
-        String reason = "cannot move " + staged + " to " + target + ": " + detail(e);
+      } catch (IOException | RuntimeException e) {
+        String reason = "cannot move " + staged + " to " + target + ": "
+            + (e instanceof IOException io ? detail(io) : e.toString());
         deleteTemporary(staged);
         if (setAside) {
           restore();
@@ -287,6 +296,26 @@ final class ImageWriter {
       }
       finish();
       return true;
+    }
+
+    /** After a failure before the commit: {@code T} deleted, {@code B} deleted only while it is the empty placeholder. */
+    private void recoverBeforeCommit() {
+      if (staged != null) {
+        deleteTemporary(staged);
+      }
+      if (placeholder == null) {
+        return;
+      }
+      try {
+        switch (placeholderState()) {
+          case EMPTY -> deleteTemporary(placeholder);
+          case CHANGED -> warn(placeholder + " is no longer the empty placeholder; it is left in place");
+          case KEY_UNKNOWN -> warn("cannot check the temporary file " + placeholder
+              + ": its file key could not be read; it is left in place");
+        }
+      } catch (IOException e) {
+        warn("cannot check the temporary file " + placeholder + ": " + detail(e) + "; it is left in place");
+      }
     }
 
     /** Step 1: the name check, and no directory or other non-file at the target. */
@@ -331,24 +360,46 @@ final class ImageWriter {
       spelling = q;
     }
 
-    /** Step 3: the bytes in a new temporary file. */
+    /** Step 3: the bytes in a new temporary file, written through the channel that created it. */
     private void stage() throws Refused {
-      staged = createTemporary();
+      WritableByteChannel channel = createTemporary(false);
       try {
-        files.write(staged, bytes);
+        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+        while (buffer.hasRemaining()) {
+          channel.write(buffer);
+        }
       } catch (IOException e) {
+        closeQuietly(channel);
         throw new Refused("cannot write " + staged + ": " + detail(e));
+      } catch (RuntimeException e) {
+        closeQuietly(channel);
+        throw e;
+      }
+      try {
+        channel.close();
+      } catch (IOException e) {
+        throw new Refused("cannot close " + staged + ": " + detail(e));
       }
     }
 
     /** Step 4: the owned earlier spelling moved onto a new placeholder. */
     private void setAside() throws Refused {
-      placeholder = createTemporary();
+      WritableByteChannel channel = createTemporary(true);
+      // the key is read while the placeholder is open, so a failed close still leaves a placeholder recovery knows
       try {
         placeholderKey = files.readAttributes(placeholder).fileKey();
         placeholderKeyKnown = true;
       } catch (IOException e) {
+        closeQuietly(channel);
         throw new Refused("cannot read the attributes of " + placeholder + ": " + detail(e));
+      } catch (RuntimeException e) {
+        closeQuietly(channel);
+        throw e;
+      }
+      try {
+        channel.close();
+      } catch (IOException e) {
+        throw new Refused("cannot close " + placeholder + ": " + detail(e));
       }
       boolean owned;
       try {
@@ -361,7 +412,13 @@ final class ImageWriter {
       if (!owned) {
         throw new Refused(spelling + " was changed after this run wrote it");
       }
-      if (!stillPlaceholder()) {
+      PlaceholderState state;
+      try {
+        state = placeholderState();
+      } catch (IOException e) {
+        throw new Refused("cannot read the attributes of " + placeholder + ": " + detail(e));
+      }
+      if (state != PlaceholderState.EMPTY) {
         throw new Refused(placeholder + " is no longer the placeholder this run created");
       }
       try {
@@ -413,8 +470,11 @@ final class ImageWriter {
       later.forEach(err::println);
     }
 
-    /** A new empty temporary file in the folder, under up to {@link #TEMPORARY_ATTEMPTS} random names. */
-    private Path createTemporary() throws Refused {
+    /**
+     * A new temporary file in the folder, under up to {@link #TEMPORARY_ATTEMPTS} random names, recorded as {@code T}
+     * or {@code B} as soon as it exists, so that recovery knows it whatever fails next. Returns its open channel.
+     */
+    private WritableByteChannel createTemporary(boolean isPlaceholder) throws Refused {
       for (int i = 0; i < TEMPORARY_ATTEMPTS; i++) {
         String n = TEMPORARY_PREFIX + String.format(Locale.ROOT, "%016x", random.nextLong()) + TEMPORARY_SUFFIX;
         String problem = checkName(out, n);
@@ -422,28 +482,42 @@ final class ImageWriter {
           throw new Refused(problem);
         }
         Path candidate = out.resolve(n);
+        WritableByteChannel channel;
         try {
-          files.createNew(candidate);
-          return candidate;
+          channel = files.createNew(candidate);
         } catch (FileAlreadyExistsException e) {
-          // draw another name
+          continue;
         } catch (IOException e) {
           throw new Refused("cannot create " + candidate + ": " + detail(e));
         }
+        if (isPlaceholder) {
+          placeholder = candidate;
+        } else {
+          staged = candidate;
+        }
+        return channel;
       }
       throw new Refused("cannot create a temporary file in " + out + ": " + TEMPORARY_ATTEMPTS
           + " random names were all taken");
     }
 
-    /** Whether the placeholder is positively still the empty file this run created. */
-    private boolean stillPlaceholder() {
-      try {
-        BasicFileAttributes a = files.readAttributes(placeholder);
-        Object k = a.fileKey();
-        return a.isRegularFile() && a.size() == 0 && (k == null || placeholderKeyKnown && k.equals(placeholderKey));
-      } catch (IOException e) {
-        return false;
+    /**
+     * Whether the placeholder is still the empty file this run created: a regular file of size 0 with the recorded
+     * file key where the platform gives one ({@code KEY_UNKNOWN} when it gives one but none was recorded).
+     */
+    private PlaceholderState placeholderState() throws IOException {
+      BasicFileAttributes a = files.readAttributes(placeholder);
+      if (!a.isRegularFile() || a.size() != 0) {
+        return PlaceholderState.CHANGED;
       }
+      Object k = a.fileKey();
+      if (k == null) {
+        return PlaceholderState.EMPTY;
+      }
+      if (!placeholderKeyKnown) {
+        return PlaceholderState.KEY_UNKNOWN;
+      }
+      return k.equals(placeholderKey) ? PlaceholderState.EMPTY : PlaceholderState.CHANGED;
     }
 
     private void deleteTemporary(Path path) {

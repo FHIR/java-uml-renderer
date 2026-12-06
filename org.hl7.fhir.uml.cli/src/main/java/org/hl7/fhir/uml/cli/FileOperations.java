@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.cli;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.WritableByteChannel;
 import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -39,11 +40,12 @@ import java.nio.file.attribute.BasicFileAttributes;
  */
 interface FileOperations {
 
-  /** Creates an empty file that must not exist yet ({@code CREATE_NEW}), with the default mode. */
-  void createNew(Path path) throws IOException;
-
-  /** Writes the bytes to an existing file, replacing its content, without following a link. */
-  void write(Path path, byte[] bytes) throws IOException;
+  /**
+   * Creates a file that must not exist yet ({@code CREATE_NEW}), with the default mode, and returns the channel to
+   * write it through. The file is never opened for writing again, so a mode that forbids writing (a restrictive umask)
+   * does not stop the write.
+   */
+  WritableByteChannel createNew(Path path) throws IOException;
 
   /** Moves a file, as {@link Files#move} does with these options. */
   void move(Path source, Path target, CopyOption... options) throws IOException;
@@ -60,14 +62,8 @@ interface FileOperations {
   /** The operations of {@link Files}. */
   FileOperations SYSTEM = new FileOperations() {
     @Override
-    public void createNew(Path path) throws IOException {
-      Files.newByteChannel(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).close();
-    }
-
-    @Override
-    public void write(Path path, byte[] bytes) throws IOException {
-      Files.write(path, bytes, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING,
-          LinkOption.NOFOLLOW_LINKS);
+    public WritableByteChannel createNew(Path path) throws IOException {
+      return Files.newByteChannel(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
     }
 
     @Override

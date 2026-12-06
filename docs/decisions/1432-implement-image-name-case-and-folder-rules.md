@@ -42,10 +42,28 @@ official output only. The oracle was not run.
   taken`. The restore error's reason is the failed move: `... is kept in <B>: cannot move <B> to <Q>: <cause>`.
 - **Step 4.2 when `Q` has vanished.** This gives `<Q> was changed after this run wrote it`. Another I/O error there is
   a write error with its own reason. In both cases recovery follows the "before `Q` reached `B`" row.
-- **The placeholder's key.** If the key cannot be read after `B` is created, the write fails at step 4. Recovery then
-  deletes `B` only when the platform gives no key, because a key that was never recorded cannot be matched.
+- **The placeholder's key.** The key is read while `B` is still open, right after it is created. If that read fails,
+  the write fails at step 4. Recovery then deletes `B` only when the platform gives no key, because a key that was
+  never recorded cannot be matched. Otherwise `B` is left, with `cannot check the temporary file <B>: its file key
+  could not be read; it is left in place`, which does not claim that `B` changed. An I/O error while recovery checks
+  `B` gives the same warning with its cause. Only a `B` that is positively not the empty placeholder gives the spec's
+  "no longer the empty placeholder" warning.
+- **Writing and closing the temporary files.** `FileOperations.createNew` returns the `CREATE_NEW` channel, and the
+  bytes are written through it. The file is never opened again for writing, so a mode that forbids writing (a
+  restrictive umask) does not stop the write, as with the old single `Files.write`. The path is recorded as `T` or
+  `B` as soon as the file exists. A failed write or close (`cannot close <p>: <cause>`) is a step-3 or step-4
+  failure, and recovery removes the file.
+- **Unexpected runtime exceptions.** A `RuntimeException` before the commit runs the same recovery and is reported as
+  a write error (`unexpected error: <exception>`). One thrown by the commit move is handled like a failed commit.
 
 No behaviour was invented beyond these points, and no spec rule was changed.
+
+## Known limitation: file keys across a rename
+
+Ownership assumes that a rename within the output folder keeps `fileKey()`, as it does on the Unix file systems where
+Java gives a key. Where a file system gives a key that a rename changes (some FAT-family volumes, for example), a
+later write can be refused with `<Q> was changed after this run wrote it`, or `B` can be left with the step-6
+warning. Both are warnings or errors with every image still on disk. Neither loses data.
 
 ## Tests
 
@@ -59,7 +77,10 @@ No behaviour was invented beyond these points, and no spec rule was changed.
   C14, C15, C16 (only where the test folder ignores case), C17 (skipped where the host's file-name encoding cannot
   hold the characters) and the name-check unit test with per-host expectations. C9, C16, C18 and the failed-restore
   test branch on a probe of the test folder's case behaviour, not on the OS name. The new `MainStagedWriteTest`
-  drives each failure path of 8.6 through the seam (20 tests). Each test checks the listing of `out` (temporary files
+  drives each failure path of 8.6 through the seam (27 tests). After review it also covers a failed close of `T` and
+  of `B`, a temporary file whose mode forbids writing, a failed commit with nothing set aside over a file that was
+  there before, a step-3 failure whose `T` cannot be deleted, a failed read of the placeholder's key, and an
+  unexpected runtime exception. Each test checks the listing of `out` (temporary files
   included), the diagnostics in order and the exit status. It checks the entry's state through a further write to the
   same key. Shared helpers are in `CliFiles`.
 - Feature cases: `SRC-02-named-blocks` now expects `sub_folder_picture.svg`, and the new source case
