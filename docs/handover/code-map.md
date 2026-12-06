@@ -9,7 +9,7 @@ commit; they will drift.
 | Module | Purpose | Main code | Tests | Dependencies |
 |-|-|-|-|-|
 | `org.hl7.fhir.uml.core` | The library: PlantUML-subset text in, SVG out. The only shipped artifact that matters. | 266 files, 62,071 lines | 115 files, 24,641 lines | none beyond the JDK at runtime (plan §1, enforced by review); JUnit 5 at test scope |
-| `org.hl7.fhir.uml.cli` | A thin command-line runner (`render <file…>`), decision [0017](../decisions/0017-public-api-and-cli.md) | 2 files, 520 lines | 3 files, 707 lines (`MainTest`; `MainOptionsTest` for the options of decision [1423](../decisions/1423-cli-font-metrics-limits-clock-options.md); `CoreJarContentsTest` checks the packaged core jar's contents, decision [1405](../decisions/1405-font-metrics-review-fixes-2.md)) | core |
+| `org.hl7.fhir.uml.cli` | A thin command-line runner (`render <file…>`), decision [0017](../decisions/0017-public-api-and-cli.md) | 4 files, 1,065 lines | 5 files, 1,778 lines (`MainTest`; `MainStagedWriteTest` drives every failure path of the staged write through the file-operations seam, decision [1432](../decisions/1432-implement-image-name-case-and-folder-rules.md); `MainOptionsTest` for the options of decision [1423](../decisions/1423-cli-font-metrics-limits-clock-options.md); `CoreJarContentsTest` checks the packaged core jar's contents, decision [1405](../decisions/1405-font-metrics-review-fixes-2.md)) | core |
 | `org.hl7.fhir.uml.conformance` | The comparator (tiers T0 to T3), scorecards and the suite harnesses that run the feature, publisher and corpus cases against stored oracle output (plan §7.3, decisions [0002](../decisions/0002-comparator-design.md), [0003](../decisions/0003-comparator-tolerances.md), [1371](../decisions/1371-t3-rasterisation.md)) | 18 files, 4,158 lines, plus the shared `HostIdentity` (195 lines) from `tools/java-test-support/` | 46 files, 10,176 lines, plus the shared `FontEvidence` extension (498 lines) | core; Apache Batik at test scope (T3 rasterisation, decision 1370) |
 
 Build: the parent [pom.xml](../../pom.xml) pins Java 17 and bans `net.sourceforge.plantuml:*` through the Maven enforcer;
@@ -40,7 +40,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **For:** the library's public surface (plan §6.6): `UmlRenderer` (builder, `render`, family dispatch), `RenderRequest`,
   `RenderResult`, `RenderedImage`, `Issue`, `IncludeResolver`, `Limits`, `Version`.
 - **Main classes:** [UmlRenderer](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java) (about 700
-  lines: `render`, `renderAll` with the image counter and `keepImage`, the clash step of decision 1420, `renderBlock`,
+  lines: `render`, `renderAll` with the image counter and `keepImage`, the clash step of decisions 1420 and 1432 (one
+  image per name key, the later wins under its own spelling), `renderBlock`,
   the `*Block` dispatch methods with the block deadline passed to every family since decision 1416, `KNOWN_KINDS`),
   [Limits](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/Limits.java) (eleven settings; `maxIdChars`
   since decision [1416](../decisions/1416-layout-budget-and-limits.md)),
@@ -49,16 +50,19 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **Drove it:** plan §6.6, decisions [0017](../decisions/0017-public-api-and-cli.md), [1332](../decisions/1332-error-parity-implementation.md),
   [1336](../decisions/1336-start-kind-provenance.md), [1346](../decisions/1346-date-builtin-clock.md) (clock),
   [1395](../decisions/1395-font-metrics-design.md), [1416](../decisions/1416-layout-budget-and-limits.md),
-  [1420](../decisions/1420-implement-image-name-clash-handling.md), [1424](../decisions/1424-diagnostic-wording.md)
-  (message wording); specs [errors.md](../spec/errors.md), [image-names.md](../spec/image-names.md).
+  [1420](../decisions/1420-implement-image-name-clash-handling.md), [1432](../decisions/1432-implement-image-name-case-and-folder-rules.md),
+  [1424](../decisions/1424-diagnostic-wording.md) (message wording); specs [errors.md](../spec/errors.md), [image-names.md](../spec/image-names.md).
 
-### `.source` — blocks and line origins (5 files, 463 lines)
+### `.source` — blocks and line origins (5 files, 532 lines)
 
 - **For:** decoding (UTF-8, BOM, line endings), splitting `@start…`/`@end…` blocks (the start token runs to the first
-  space or tab), image names (`name`, `_001`; the per-source `ImageNames.Counter` counts images, pages included), line
+  space or tab), image names (`name`, `_001`; the per-source `ImageNames.Counter` counts images, pages included;
+  `ImageNames.fromDeclared` derives the flat name, folders joined with `_`, and `ImageNames.key` is the name key
+  `NFC(lower(NFC(name)))` that the library's clash step and the CLI compare, spec image-names.md 8.1 and 8.2), line
   origins. **Main classes:** `BlockSplitter`, `ImageNames`, `SourceText`, `SourceLine`, `SourceBlock`.
 - **Drove it:** decision [0007](../decisions/0007-source-layer.md) (its heading says "0004", an old number), decisions
-  [1417](../decisions/1417-image-name-clash-spec.md) and [1420](../decisions/1420-implement-image-name-clash-handling.md);
+  [1417](../decisions/1417-image-name-clash-spec.md), [1420](../decisions/1420-implement-image-name-clash-handling.md),
+  [1431](../decisions/1431-image-name-case-and-folder-rules.md) and [1432](../decisions/1432-implement-image-name-case-and-folder-rules.md);
   specs [errors.md](../spec/errors.md) section 3, [image-names.md](../spec/image-names.md).
 
 ### `.preproc` — preprocessor and standard library (4 files, 2,113 lines)
@@ -266,7 +270,7 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 
 | Package | Files / lines | For |
 |-|-|-|
-| `org.hl7.fhir.uml.cli` | 2 / 520 | `Main` (argument handling in `parseRender`, with `--built-in-font-metrics`, `--clock` and one option per `Limits` setting, decision 1423; render to files in argument order, with a warning when a later file's image takes a name already written, decision 1420; exit codes; an image name the file system refuses is a per-image error, decision 1397), `FolderIncludeResolver` (includes confined to a folder). Decision 0017. Tests: `MainTest`, `MainOptionsTest`. |
+| `org.hl7.fhir.uml.cli` | 4 / 1,065 | `Main` (argument handling in `parseRender`, with `--built-in-font-metrics`, `--clock` and one option per `Limits` setting, decision 1423; renders the files in argument order and prints each image's write diagnostics, then the file's issues; exit codes), `ImageWriter` (the CLI write path, spec image-names.md 8.4 and decision 1432: one entry per name key for the run; the name check with the device-name denylist; the staged write through a `.uml-render-<16 hex>.tmp` file, the set-aside of an owned earlier spelling onto a placeholder, the atomic commit, the restore after a failed commit and the step-6 cleanup; the replacement warnings; an image name the file system refuses is a per-image error, decision 1397), `FileOperations` (the package-private file-operations seam the tests wrap), `FolderIncludeResolver` (includes confined to a folder). Decision 0017. Tests: `MainTest`, `MainStagedWriteTest` (with the shared helpers in `CliFiles`), `MainOptionsTest`. |
 | `org.hl7.fhir.uml.conformance` | 2 / 295 | `Json` (a small JSON writer and reader for scorecards). |
 | `….conformance.svg` | 3 / 733 | `SvgExtractor`, `SvgModel`: reads an SVG (ours or the oracle's) into a comparable model (spec oracle-svg-structure.md). |
 | `….conformance.compare` | 9 / 2,479, plus the shared `HostIdentity` (195) | `ModelComparator`, `LayoutUnit`, `Scorecard`, `DeclaredDirection`, `CaseResult`, `Tolerances`, `TierResult`, `Family`: the tiers T0 to T2 and the scorecard ratchet (decisions 0002, 0003, 1316, 1348, 1353, 1403, 1404, 1408); `CaseResult` and `Scorecard` write the raw T1 to T3 flags independently (decision 1415); `Scorecard.t3Band`, the fixed 0.001 T3 near-miss band (decision 1428), and `comparableRaster`, which also compares the JDK vendor (decision 1422); the legacy-baseline note (decision 1421). `DigestManifest` (SHA-256 of every SVG a corpus run produces), decision 1397. `HostIdentity` (the host id and platform block a corpus scorecard records: OS name and version, architecture, Java vendor and version, Java font fingerprint, font metrics mode and the oracle's facts; `PLATFORM_FIELDS`, decision 1421) is in the same package but lives in `tools/java-test-support/src/main/java/` since decision 1419, compiled into conformance's main classes and core's test classes. T3 rasterisation lives in the test tree (`compare/Raster`, Batik; the composite ink, canvas and colour score of decisions 1393 and 1398, the U+200B normalisation of 1408; `RasterWorkers` pins the worker JVM's locale, decision 1422). The Java and Python band tests share the fixture `org.hl7.fhir.uml.conformance/src/test/resources/t3-near-miss-band.json`. |

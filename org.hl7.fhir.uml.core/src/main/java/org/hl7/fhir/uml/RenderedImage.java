@@ -31,7 +31,8 @@ import java.util.Objects;
  * the {@code File}, which the caller already knows from the request.
  *
  * @param name the file name to write, for example {@code sequence.svg} or {@code flow_001.svg}. Names are
- *             case-sensitive and unique within a {@link UmlRenderer} result.
+ *             unique within a {@link UmlRenderer} result by their name key ({@code ImageNames.key}: ignoring case
+ *             and Unicode normalisation), and keep the spelling of the image that won a clash.
  * @param svg  the SVG document
  */
 public record RenderedImage(String name, String svg) {

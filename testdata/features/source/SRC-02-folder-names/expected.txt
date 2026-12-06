@@ -1,0 +1,28 @@
+# docs/spec/image-names.md 8.1 and 8.6: a declared name is read as a relative path below the output folder.
+# Folder segments are kept and joined with _; \ is a separator; empty and . segments are dropped and .. removes the
+# segment before it; a drive is dropped only as the first folder segment; one .svg or .png is dropped from the file
+# part only; a name that ends in a separator, or whose file part is empty, . or .., names only a folder and takes the
+# source name. The library refuses no name (con is refused by the CLI) and the source stage reports no issue: clashes
+# between these names are UmlRenderer's (8.3).
+block uml 1-3 a_x.svg
+block uml 4-6 b_x.svg
+block uml 7-9 x.svg
+block uml 10-12 a_x.svg
+block uml 13-15 a_x.svg
+block uml 16-18 x.svg
+block uml 19-21 x.svg
+block uml 22-24 x.svg
+block uml 25-27 a_b_x.svg
+block uml 28-30 a.svg_x.svg
+block uml 31-33 A_X.svg
+block uml 34-36 a_b_x.svg
+block uml 37-39 a_b_x.svg
+block uml 40-42 d_x.svg
+block uml 43-45 C:x.svg
+block uml 46-48 C:_x.svg
+block uml 49-51 con.svg
+block uml 52-54 case.svg
+block uml 55-57 case_001.svg
+block uml 58-60 case_002.svg
+block uml 61-63 case_003.svg
+block uml 64-66 UseCase 1: ePRO.svg

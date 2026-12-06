@@ -66,12 +66,13 @@ class ErrorSuiteTest {
   private static final int CORPUS_T0 = 18;
 
   /**
-   * Feature-case floors after image naming (decision 1420): 119 cases with at least 109 passing T0.
+   * Feature-case floors after the image-name case and folder rules (decisions 1431 and 1432): 122 cases with at least
+   * 112 passing T0.
    * The ten known differences are the C4 include, eight undrawn kinds, and the first error line of the DOT case
    * (decision 1332 and docs/spec/errors.md section 3).
    */
-  private static final int CASES_T0 = 109;
-  private static final int CASES = 119;
+  private static final int CASES_T0 = 112;
+  private static final int CASES = 122;
 
   /** Cases whose status or first line differs from the oracle's on purpose (listed in docs/spec/errors.md and decision 1332). */
   private static final Set<String> KNOWN_DIFFERENT = Set.of("ERR-07-c4-include-only",

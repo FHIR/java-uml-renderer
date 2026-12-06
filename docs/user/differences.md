@@ -23,16 +23,29 @@ the publisher switches renderers.
 
 ## Image names
 
-- **Directories in names.** PlantUML can write `a/x.svg` and `b/x.svg` into different folders. This renderer
-  takes the last segment of each name, so both give `x.svg` and the later image wins with a warning. A folder-only
-  name uses the shared unnamed counter. PlantUML uses the stem within the requested folder and advances the
-  shared counter by the number of additional pages.
-- **Case-only clashes.** The library keeps both images and warns. On a case-insensitive file system, writing
-  both leaves the last image's content. Exact repeats within one source keep the last image, as PlantUML does,
-  and the library reports a warning for each replacement.
-- **Clashes across CLI inputs.** For an exact repeat, the last file on the command line wins and the CLI warns.
-  PlantUML's default parallel processing can leave either file's image. Its `--threads 1` setting also keeps the
-  last file's image.
+- **Folders in names.** PlantUML can write `a/x.svg` and `b/x.svg` into subfolders. This renderer keeps the output
+  flat and joins the folders with `_`: `a_x.svg` and `b_x.svg`. Two different declared names can then give the same
+  file name (`a_x` and `a/x`, or `a_b/x` and `a/b/x`), and the later image wins with a warning. A folder-only name
+  uses the shared unnamed counter. PlantUML uses the stem within the requested folder and advances the shared
+  counter by the number of additional pages.
+- **Names equal ignoring case or Unicode form are one name, on every host.** The later image wins, under its own
+  spelling, with a warning. PlantUML writes both names, so the result depends on the file system: on a volume that
+  ignores case, `Flow` then `flow` leaves `Flow.svg` with the second block's content, where this renderer gives
+  `flow.svg`. When the first and last spellings agree, the two match.
+- **Other host aliasing is not detected.** File systems compare names with their own tables. NTFS and APFS fold case
+  in their own ways (the dotless `ı` and `I` are two names here), and NTFS volumes with short names can treat
+  `LONGNA~1` as another name for a long one. Two such names are two images in the result, and when the CLI writes
+  them the later file replaces the earlier one without a warning, under a spelling the file system chooses. No corpus
+  name is affected.
+- **Clashes across CLI inputs.** The last file on the command line wins and the CLI warns. PlantUML's default
+  parallel processing can leave either file's image. Its `--threads 1` setting also keeps the last file's image.
+- **How the CLI replaces a file.** The CLI writes each image to a temporary file and renames it over the target. A
+  symbolic link at the target is replaced by the image rather than written through, so the linked file is unchanged.
+  A replaced file does not keep its permissions, access control lists, extended attributes or hard links: the new
+  file gets the default permissions of a new file. On Windows, an antivirus or indexing service holding the file open can
+  make a rename fail for a moment; that is a write error, and the earlier image is kept. If the run is killed
+  between setting an earlier spelling aside and writing the new image, the earlier image is left only in a
+  `.uml-render-*.tmp` file in the output folder.
 
 See [Blocks, pages and output file names](pages-and-file-names.md) for the naming and warning rules.
 

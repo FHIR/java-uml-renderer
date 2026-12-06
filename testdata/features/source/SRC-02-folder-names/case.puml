@@ -1,0 +1,66 @@
+@startuml a/x
+a -> b
+@enduml
+@startuml b/x
+a -> b
+@enduml
+@startuml x
+a -> b
+@enduml
+@startuml a\x
+a -> b
+@enduml
+@startuml ./a//x
+a -> b
+@enduml
+@startuml /x
+a -> b
+@enduml
+@startuml ../x
+a -> b
+@enduml
+@startuml a/../x
+a -> b
+@enduml
+@startuml a/./b//x.png
+a -> b
+@enduml
+@startuml a.svg/x
+a -> b
+@enduml
+@startuml A/X
+a -> b
+@enduml
+@startuml a_b/x
+a -> b
+@enduml
+@startuml a/b/x
+a -> b
+@enduml
+@startuml C:\d\x
+a -> b
+@enduml
+@startuml C:x
+a -> b
+@enduml
+@startuml /C:/x
+a -> b
+@enduml
+@startuml con
+a -> b
+@enduml
+@startuml a/.
+a -> b
+@enduml
+@startuml a/..
+a -> b
+@enduml
+@startuml a//
+a -> b
+@enduml
+@startuml a\
+a -> b
+@enduml
+@startuml UseCase 1: ePRO
+a -> b
+@enduml

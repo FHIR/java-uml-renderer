@@ -26,11 +26,8 @@ package org.hl7.fhir.uml;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import org.hl7.fhir.uml.activity.ActivityParser;
@@ -207,7 +204,6 @@ public final class UmlRenderer {
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     ImageNames.Counter names = new ImageNames.Counter(name);
-    Map<String, LinkedHashSet<String>> spellings = new HashMap<>();
     List<RenderedImage> blockImages = new ArrayList<>();
     Preprocessor pre = new Preprocessor(name, resolver, lim, start, now);
     for (SourceBlock block : split.blocks()) {
@@ -219,28 +215,29 @@ public final class UmlRenderer {
       }
       names.advance(blockName, blockImages.size());
       for (RenderedImage image : blockImages) {
-        keepImage(block, image, images, spellings, issues);
+        keepImage(block, image, images, issues);
       }
       blockImages.clear();
     }
   }
 
+  /**
+   * Keeps the block's image, removing a kept image with the same name key (docs/spec/image-names.md 8.3): the later
+   * image wins under its own spelling, and the warning names the image it replaces.
+   */
   private static void keepImage(SourceBlock block, RenderedImage image, Map<String, BlockImage> images,
-      Map<String, LinkedHashSet<String>> spellings, List<Issue> issues) {
+      List<Issue> issues) {
     String name = image.name();
-    BlockImage previous = images.remove(name);
-    LinkedHashSet<String> matchingSpellings = spellings.computeIfAbsent(name.toLowerCase(Locale.ROOT),
-        key -> new LinkedHashSet<>());
+    String key = ImageNames.key(name);
+    BlockImage previous = images.remove(key);
     if (previous != null) {
-      issues.add(Issue.warning(block.file(), block.startLine(), "The image name \"" + name
-          + "\" is used again; the image from the block at line " + previous.startLine() + " is replaced"));
-      matchingSpellings.remove(name);
-    } else if (!matchingSpellings.isEmpty()) {
-      issues.add(Issue.warning(block.file(), block.startLine(), "The image names \"" + matchingSpellings.iterator().next()
-          + "\" and \"" + name + "\" differ only in case; on a case-insensitive file system one replaces the other"));
+      String earlier = previous.image().name();
+      String clash = earlier.equals(name) ? " is used again"
+          : " equals \"" + earlier + "\" ignoring case and Unicode normalisation";
+      issues.add(Issue.warning(block.file(), block.startLine(), "The image name \"" + name + "\"" + clash
+          + "; the image from the block at line " + previous.startLine() + " is replaced"));
     }
-    matchingSpellings.add(name);
-    images.put(name, new BlockImage(image, block.startLine()));
+    images.put(key, new BlockImage(image, block.startLine()));
   }
 
   private void renderBlock(SourceBlock block, ImageNames.BlockName name, Preprocessor pre, Limits lim, long start,

@@ -23,12 +23,16 @@
  */
 package org.hl7.fhir.uml.source;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
  * Output file names follow the command line's image-count rule. Unnamed blocks share the source stem and a
  * counter. Named blocks start their own numbering at zero and advance the shared counter by their extra pages.
- * Directory segments and trailing {@code .svg} or {@code .png} are stripped from declared names.
+ * A declared name's folder segments are kept, joined with {@code _}, and a trailing {@code .svg} or {@code .png} is
+ * stripped (docs/spec/image-names.md 8.1). Names are compared by their {@link #key}.
  */
 public final class ImageNames {
 
@@ -94,7 +98,14 @@ public final class ImageNames {
     return b == null ? s : b.toString();
   }
 
-  /** The usable name in what follows {@code @startuml}, or null if the source file's name is to be used. */
+  /**
+   * The flat name of what follows {@code @startuml}, or null if the block is unnamed and takes the source stem
+   * (docs/spec/image-names.md 8.1). The name is read as a relative path: {@code \} equals {@code /}, a name ending
+   * in a separator or whose file part is empty, {@code .} or {@code ..} names only a folder, one {@code .svg} or
+   * {@code .png} is dropped from the file part, a leading drive, empty and {@code .} folder segments are dropped and
+   * {@code ..} removes the folder segment before it. The kept segments are joined with {@code _}. Control characters
+   * become {@code _}; no other character changes.
+   */
   static String fromDeclared(String s) {
     if (s == null) {
       return null;
@@ -103,13 +114,71 @@ public final class ImageNames {
     if (s.isEmpty() || s.endsWith("/")) {
       return null;
     }
-    s = s.substring(s.lastIndexOf('/') + 1);
+    String[] segments = s.split("/", -1);
+    String file = segments[segments.length - 1];
     // the publisher's code strips only .svg, but the command line it stands in for (and so the stored oracle output)
     // also replaces .png, which one corpus file uses
-    String lower = s.toLowerCase(Locale.ROOT);
-    if (lower.endsWith(".svg") || lower.endsWith(".png")) {
-      s = s.substring(0, s.length() - 4);
+    if (endsWithAsciiIgnoringCase(file, ".svg") || endsWithAsciiIgnoringCase(file, ".png")) {
+      file = file.substring(0, file.length() - 4);
     }
-    return s.isEmpty() || s.equals(".") || s.equals("..") ? null : clean(s);
+    if (file.isEmpty() || file.equals(".") || file.equals("..")) {
+      return null;
+    }
+    List<String> folders = new ArrayList<>();
+    for (int i = 0; i < segments.length - 1; i++) {
+      String segment = segments[i];
+      if (i == 0 && isDrive(segment)) {
+        continue;
+      }
+      if (segment.isEmpty() || segment.equals(".")) {
+        continue;
+      }
+      if (segment.equals("..")) {
+        if (!folders.isEmpty()) {
+          folders.remove(folders.size() - 1);
+        }
+        continue;
+      }
+      folders.add(clean(segment));
+    }
+    folders.add(clean(file));
+    return String.join("_", folders);
+  }
+
+  /** One ASCII letter and a colon, as in {@code C:}. */
+  private static boolean isDrive(String segment) {
+    if (segment.length() != 2 || segment.charAt(1) != ':') {
+      return false;
+    }
+    char c = segment.charAt(0);
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+  }
+
+  /** Whether {@code s} ends with the lower-case ASCII {@code suffix}, comparing ASCII letters ignoring case only. */
+  private static boolean endsWithAsciiIgnoringCase(String s, String suffix) {
+    int start = s.length() - suffix.length();
+    if (start < 0) {
+      return false;
+    }
+    for (int i = 0; i < suffix.length(); i++) {
+      char c = s.charAt(start + i);
+      if (c >= 'A' && c <= 'Z') {
+        c = (char) (c + ('a' - 'A'));
+      }
+      if (c != suffix.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * The name key of a written name (docs/spec/image-names.md 8.2): {@code NFC(lower(NFC(name)))}, with {@code lower}
+   * the {@link Locale#ROOT} lower case. Two images with equal keys have the same name; written names keep their own
+   * spelling.
+   */
+  public static String key(String name) {
+    String lower = Normalizer.normalize(name, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+    return Normalizer.normalize(lower, Normalizer.Form.NFC);
   }
 }

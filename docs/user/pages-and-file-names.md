@@ -27,14 +27,17 @@ The source text is UTF-8 (a byte-order mark is dropped) with any line endings (S
 |-|-|
 | A block with a name after a space or tab (`@startuml order-flow`) | `order-flow.svg` (SRC-02). Quotes around a name are removed, so `@startuml "order flow"` gives `order flow.svg`. |
 | Text attached to the start keyword | `@startuml(id=foo)` is unnamed and `@startuml(id=foo) named` gives `named.svg`. A space before the parentheses makes them the name, so `@startuml (id=foo)` gives `(id=foo).svg`. |
-| A name with directories or an extension (`@startuml images/flow.png`) | Only the last segment is used. A trailing `.svg` or `.png` is dropped, giving `flow.svg`. |
-| A folder-only name (`@startuml images/`) | Uses the same names as an unnamed block. |
+| A name with an extension (`@startuml flow.png`) | One trailing `.svg` or `.png` is dropped, ignoring case, giving `flow.svg`. |
+| A name with folders (`@startuml images/flow`) | The folders are kept and joined with `_`, giving `images_flow.svg`. See [Folders in names](#folders-in-names). |
+| A folder-only name (`@startuml images/`, `images/.`, `images/..`) | Uses the same names as an unnamed block. |
 | Blocks without a name | Take the source stem and share one counter per source, starting at zero. For `flow.plantuml`, counter 0 gives `flow.svg`, then 1 gives `flow_001.svg`, and so on (SRC-03). |
 | Pages of an unnamed block | Each page takes the next number in the shared counter (SRC-04). |
 | Pages of a named block | Use the declared name with no suffix on the first page, followed by `_001`, `_002`, and so on. Each additional page advances the shared counter by one (SRC-04). |
 | A complete block that fails | Counts as one image for numbering. If the middle of three unnamed blocks fails, the images are `flow.svg` and `flow_002.svg`. A failing named block leaves the shared counter where it was (ERR-06). |
 
-Control characters in a name become underscores. With the Java API the source name is `RenderRequest.sourceName(...)`
+Control characters in a name become underscores. No other character is changed: `@startuml UseCase 1: ePRO` gives
+`UseCase 1: ePRO.svg`, which the library returns as it is (the CLI refuses some names, see
+[Writing the files](#writing-the-files)). With the Java API the source name is `RenderRequest.sourceName(...)`
 (default `diagram.puml`); the CLI uses the file name.
 
 ```plantuml
@@ -76,20 +79,82 @@ The renderer reports `Syntax Error?` for `newpage` between class declarations. I
 image with only the classes before `newpage`. An activity diagram reports a syntax error at the `newpage` line in both
 renderers. See the [observed class and activity examples](../spec/image-names.md#27-a-side-observation-not-naming).
 
+## Folders in names
+
+A declared name is read as a path below the output folder, and the output stays flat: the folder segments are kept and
+joined with `_`. `\` and `/` are both separators. Spellings of the same path are one name: empty and `.` segments are
+dropped, `..` removes the segment before it (or is dropped when there is none), and a drive such as `C:` is dropped
+when it is the first folder segment. The image name depends only on the declared name, never on other blocks.
+
+| Declared name | Image |
+|-|-|
+| `a/x`, `a\x`, `./a//x` | `a_x.svg` |
+| `x`, `./x`, `/x`, `../x`, `a/../x` | `x.svg` |
+| `a/./b//x.png` | `a_b_x.svg` (the suffix is dropped from the last segment only: `a.svg/x` gives `a.svg_x.svg`) |
+| `C:\diagrams\flow` | `diagrams_flow.svg` |
+| `C:x`, `/C:/x` | `C:x.svg`, `C:_x.svg` (a drive counts only at the very start, as a folder) |
+
+So `a/x` and `b/x` give two images, `a_x.svg` and `b_x.svg`, and a plain `x` keeps `x.svg` next to `a_x.svg`.
+
 ## Name clashes
 
-Within one source, the last image with an exact name wins. The renderer reports a warning at the later block's start
-line and identifies the line of the block whose image was replaced. This also applies to generated names. For
-example, naming a block `flow_001` can replace the second page of a block named `flow`.
+Two images have the same name when their names are equal ignoring case and Unicode normalisation (the composed `é`
+and `e` followed by a combining accent are one name). That holds whether a name was declared, derived from folders or
+generated from the source stem, and on every host. Within one source, the later image wins: the earlier one is
+removed, and the later one keeps its own spelling. The renderer reports a warning at the later block's start line
+that names the image it replaces and the line of that block:
 
-The library keeps images whose names differ only in case and warns at the later block's start line, naming the first
-retained image with a case-insensitive match. The CLI writes both. On a case-insensitive file system the later
-write replaces the earlier one. Exact repeats and case-only clashes leave the render status unchanged.
+| Blocks in `case.puml` | Images | Warning |
+|-|-|-|
+| `Flow`, then `flow` | `flow.svg` with the second block | line 4: `The image name "flow.svg" equals "Flow.svg" ignoring case and Unicode normalisation; the image from the block at line 1 is replaced` |
+| `same`, then `same` | `same.svg` with the second block | line 4: `The image name "same.svg" is used again; the image from the block at line 1 is replaced` |
+| `a/x`, then `b/x` | `a_x.svg` and `b_x.svg` | none |
+| `x`, then `a/x` | `x.svg` and `a_x.svg` | none |
+| `a_x`, then `a/x` | `a_x.svg` with the second block | line 4: the "is used again" warning |
+| `a_b/x`, then `a/b/x` | `a_b_x.svg` with the second block | line 4: the "is used again" warning |
 
-The CLI processes files in argument order. After a successful write, it warns if that name was written earlier
-from another source, either exactly or ignoring case, and names both sources. An exact match takes precedence
-and replaces the earlier file's image. The CLI reports same-source warnings from the renderer and keeps the same exit status it would have without
-the warnings. See [Known differences](differences.md#image-names) for PlantUML's behaviour.
+The last two rows are accepted collisions: joining folders with `_` can give two different declared names the same
+image name, and the later image wins with the warning. Generated names take part too: naming a block `flow_001` can
+replace the second page of a block named `flow`, and `a/x` with two pages gives `a_x_001.svg`, which a later `a_x_001`
+replaces. With `Flow`, `flow`, `FLOW`, the second block replaces the first and the third replaces the second, so only
+`FLOW.svg` is left, with two warnings. Warnings leave the render status unchanged.
+
+## Writing the files
+
+The CLI writes each file's images in argument order. After each image it prints that image's write error or warning,
+then the file's own issues. A later image replaces an earlier one with the same name (ignoring case and Unicode
+normalisation, as above), and the output folder ends up with one file per name under the last spelling. When the
+earlier image came from another file, the CLI warns:
+
+```text
+two.puml: warning: same.svg replaces the image of the same name from one.puml
+two.puml: warning: flow.svg replaces Flow.svg from one.puml; the names differ only in case or Unicode normalisation
+```
+
+The source file's own folder is never part of a name, so `a/case.puml` and `b/case.puml`, both unnamed, both write
+`case.svg`, and the later wins with the warning. The same file given twice under two spellings is one source, and gets
+no warning.
+
+Each image is first written to a temporary file named `.uml-render-<16 hex digits>.tmp` in the output folder and then
+renamed to its name, so a reader never sees half an image. A file that was in the folder before the run is replaced
+only under exactly the name being written. On a file system that ignores case, a file whose name differs only in case
+is the same file to the system, so it is replaced and its spelling is up to the file system. Files the run did not
+write are never moved or deleted. A symbolic link at the name is replaced by the image; the linked file is not
+changed.
+
+The CLI refuses to write, as an error with exit status 1 that does not stop the run:
+
+| Name | Error |
+|-|-|
+| A Windows device name, on every host: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9` (also with `¹`, `²`, `³`), `CONIN$`, `CONOUT$`, compared before the first dot, ignoring case and trailing spaces | `con.svg is a device name on Windows` |
+| A name the host cannot store as one plain file name in the output folder (on Windows, `UseCase 1: ePRO.svg` or `C:x.svg`; anywhere, a name holding NUL) | the host's reason, or `<path> is not a plain file name in <folder>` |
+| A name at which the output folder holds a directory or another non-file | `<path> is a directory`, or `<path> is not a regular file` |
+| An earlier spelling this run wrote that has since been changed by someone else | `<path> was changed after this run wrote it` |
+
+When a write fails, the earlier image of that name stays in place, and the temporary files are removed. If a
+temporary file cannot be removed, or the earlier image could not be put back, the CLI says which file holds what.
+
+See [Known differences](differences.md#image-names) for PlantUML's behaviour and the limits of the name comparison.
 
 ## Evidence
 
