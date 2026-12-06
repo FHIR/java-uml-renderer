@@ -99,6 +99,15 @@ public final class CreoleParser {
     return parse(source, true);
   }
 
+  /** Bounded fallback for data furniture: keep line breaks and alignments and draw markup literally. */
+  public static RichText literal(String source) {
+    List<RichText.Block> lines = new ArrayList<>();
+    for (Segment segment : split(source)) {
+      lines.add(new RichText.Line(List.of(new Run(segment.text(), TextStyle.PLAIN)), segment.align()));
+    }
+    return new RichText(lines);
+  }
+
   private static final Pattern STYLE_TAG = Regex.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>");
 
   /**
@@ -158,8 +167,14 @@ public final class CreoleParser {
   private static RichText parse(String source, boolean blocks, Inline inline) {
     List<Segment> segs = split(source == null ? "" : source);
     boolean[] closeAhead = new boolean[segs.size() + 1];
+    int[] rowEnds = blocks ? new int[segs.size() + 1] : null;
     for (int k = segs.size() - 1; k >= 0; k--) {
-      closeAhead[k] = closeAhead[k + 1] || segs.get(k).text().contains("]]");
+      Segment segment = segs.get(k);
+      closeAhead[k] = closeAhead[k + 1] || segment.text().contains("]]");
+      if (rowEnds != null) {
+        rowEnds[k] = segment.text().stripTrailing().endsWith("|") ? k + 1
+            : segment.brk() ? rowEnds[k + 1] : 0;
+      }
     }
     List<RichText.Block> out = new ArrayList<>();
     int i = 0;
@@ -173,7 +188,7 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        int rowEnd = tableRowEnd(segs, i);
+        int rowEnd = tableRowEnd(segs, rowEnds, i);
         if (rowEnd > i) {
           List<RichText.Row> rows = new ArrayList<>();
           while (rowEnd > i) {
@@ -184,7 +199,7 @@ public final class CreoleParser {
             }
             rows.add(tableRow(sb.toString(), inline));
             i = rowEnd;
-            rowEnd = tableRowEnd(segs, i);
+            rowEnd = tableRowEnd(segs, rowEnds, i);
           }
           out.add(new RichText.Table(rows));
           continue;
@@ -264,20 +279,8 @@ public final class CreoleParser {
    * line is not a table row. A row starts with a bar (or a colour tag and a bar) and ends with a bar; a real line
    * break ends it, only the {@code \n} escape lets a cell run on (spec/creole-tables.md 1).
    */
-  private static int tableRowEnd(List<Segment> segs, int from) {
-    if (from >= segs.size() || !isTableStart(segs.get(from).text())) {
-      return from;
-    }
-    int k = from;
-    while (true) {
-      if (segs.get(k).text().stripTrailing().endsWith("|")) {
-        return k + 1;
-      }
-      if (!segs.get(k).brk() || k + 1 >= segs.size()) {
-        return from;
-      }
-      k++;
-    }
+  private static int tableRowEnd(List<Segment> segs, int[] rowEnds, int from) {
+    return rowEnds[from] > from && isTableStart(segs.get(from).text()) ? rowEnds[from] : from;
   }
 
   private static boolean isTableStart(String text) {

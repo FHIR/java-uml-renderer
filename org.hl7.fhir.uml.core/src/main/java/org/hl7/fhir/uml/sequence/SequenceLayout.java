@@ -34,6 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
@@ -131,6 +132,7 @@ final class SequenceLayout {
   private long[] numbers = {1};
   private long numberStep = 1;
   private String numberFormat;
+  private String numberPattern;
   private boolean numbering;
   private long lastNumber;
   private double headBottom;
@@ -228,7 +230,7 @@ final class SequenceLayout {
 
   /** The deadline for a layout that starts now. */
   static long deadlineFor(Limits limits) {
-    return System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget());
+    return LayoutClock.after(limits.layoutBudget());
   }
 
   /**
@@ -296,7 +298,7 @@ final class SequenceLayout {
   // ---------------------------------------------------------------------------------------------- setup
 
   private void checkBudget() {
-    if (System.nanoTime() > deadline) {
+    if (LayoutClock.passed(deadline)) {
       throw new LayoutTimeout();
     }
   }
@@ -1213,7 +1215,7 @@ final class SequenceLayout {
       case RESUME -> {
         numbering = true;
         if (an.format() != null) {
-          numberFormat = an.format();
+          setNumberFormat(an.format());
         }
         if (an.step() != null) {
           numberStep = an.step();
@@ -1246,9 +1248,29 @@ final class SequenceLayout {
         }
         numbers = start;
         numberStep = an.step() == null ? 1 : an.step();
-        numberFormat = an.format();
+        setNumberFormat(an.format());
       }
     }
+  }
+
+  private void setNumberFormat(String format) {
+    numberFormat = format;
+    numberPattern = format == null ? null : withoutFormatTags(format);
+  }
+
+  /** Removes a tag from the first opening bracket through the next closing bracket. */
+  private static String withoutFormatTags(String format) {
+    int start = 0;
+    StringBuilder plain = new StringBuilder();
+    for (int open = format.indexOf('<'); open >= 0; open = format.indexOf('<', start)) {
+      int close = format.indexOf('>', open + 1);
+      if (close < 0) {
+        break;
+      }
+      plain.append(format, start, open);
+      start = close + 1;
+    }
+    return start == 0 ? format : plain.append(format, start, format.length()).toString();
   }
 
   private String nextNumber() {
@@ -1290,7 +1312,7 @@ final class SequenceLayout {
     if (numberFormat == null) {
       return Long.toString(v);
     }
-    String f = Regex.replaceAll(numberFormat, "<[^>]*>", "");
+    String f = numberPattern;
     int s = -1;
     int e = -1;
     for (int i = 0; i < f.length(); i++) {

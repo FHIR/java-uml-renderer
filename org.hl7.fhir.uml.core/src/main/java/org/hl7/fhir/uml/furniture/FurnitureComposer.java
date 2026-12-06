@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.furniture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
+import java.util.function.Function;
 import org.hl7.fhir.uml.draw.DisplayList;
 import org.hl7.fhir.uml.draw.DisplayTransform;
 import org.hl7.fhir.uml.draw.Element;
@@ -48,6 +49,7 @@ import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.LayoutOptions;
+import org.hl7.fhir.uml.text.RichText;
 import org.hl7.fhir.uml.text.TextBlockLayout;
 import org.hl7.fhir.uml.text.TextLayout;
 import org.hl7.fhir.uml.text.TextMeasurer;
@@ -90,6 +92,19 @@ public final class FurnitureComposer {
   public static FurnitureResult compose(String diagramType, Body body, CommonCommands commands,
       CommonSettings settings, StyleResolver style, TextMeasurer measurer,
       FurnitureMetrics metrics) {
+    return compose(diagramType, body, commands, settings, style, measurer, metrics, CreoleParser::parse);
+  }
+
+  /** Composes data furniture with literal text when its markup has used up the drawing budget. */
+  public static FurnitureResult composePlainData(String diagramType, Body body, CommonCommands commands,
+      StyleResolver style, TextMeasurer measurer) {
+    return compose(diagramType, body, commands, CommonSettings.defaults(), style, measurer, FurnitureMetrics.DATA,
+        CreoleParser::literal);
+  }
+
+  private static FurnitureResult compose(String diagramType, Body body, CommonCommands commands,
+      CommonSettings settings, StyleResolver style, TextMeasurer measurer, FurnitureMetrics metrics,
+      Function<String, RichText> markup) {
     double inset = metrics.inset();
     FurnitureText title = commands.title();
     FurnitureText header = commands.header();
@@ -118,15 +133,15 @@ public final class FurnitureComposer {
       Align headerAlign = align(header == null ? null : header.align(), Align.RIGHT);
       Align footerAlign = align(footer == null ? null : footer.align(), Align.CENTER);
       TextLayout tl = title == null ? null
-          : layout(blankLastLine(title.text()), titleLook.font, Align.CENTER, measurer);
+          : layout(markup.apply(blankLastLine(title.text())), titleLook.font, Align.CENTER, measurer);
       TextLayout hl = header == null ? null
-          : layout(header.text(), headerLook.font, headerAlign, measurer);
+          : layout(markup.apply(header.text()), headerLook.font, headerAlign, measurer);
       TextLayout fl = footer == null ? null
-          : layout(footer.text(), footerLook.font, footerAlign, measurer);
+          : layout(markup.apply(footer.text()), footerLook.font, footerAlign, measurer);
       TextLayout cl = caption == null ? null
-          : layout(caption.text(), captionLook.font, Align.CENTER, measurer);
+          : layout(markup.apply(caption.text()), captionLook.font, Align.CENTER, measurer);
       TextLayout ll = legend == null ? null
-          : layout(blankLines(legend.text()), legendLook.font, Align.LEFT, measurer);
+          : layout(markup.apply(blankLines(legend.text())), legendLook.font, Align.LEFT, measurer);
       double legendW = ll == null ? 0 : ll.width() + 2 * metrics.legendPad();
       double legendH = ll == null ? 0 : ll.height() + 2 * metrics.legendPad();
 
@@ -380,8 +395,8 @@ public final class FurnitureComposer {
     return out;
   }
 
-  private static TextLayout layout(String text, FontSpec font, Align align, TextMeasurer m) {
-    return TextBlockLayout.layout(CreoleParser.parse(text), m, LayoutOptions.of(font, align));
+  private static TextLayout layout(RichText text, FontSpec font, Align align, TextMeasurer m) {
+    return TextBlockLayout.layout(text, m, LayoutOptions.of(font, align));
   }
 
   private static Group group(String cssClass, int line, List<Element> children) {

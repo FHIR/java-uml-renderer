@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.layout;
 
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,8 +36,8 @@ public final class Regex {
   }
 
   /**
-   * The block deadline expired inside a regex. This signal goes to the renderer's block boundary past the
-   * intermediate syntax and internal-error handlers.
+   * The active deadline expired inside a regex. This signal goes to the owning phase past the intermediate syntax
+   * and internal-error handlers.
    */
   public static final class Expired extends Error {
     private static final long serialVersionUID = 1L;
@@ -48,10 +49,18 @@ public final class Regex {
 
   /** Shares one absolute deadline and sampling counter across matches in this thread's render phase. */
   public static void within(long deadline, Runnable task) {
+    within(deadline, () -> {
+      task.run();
+      return null;
+    });
+  }
+
+  /** Shares a deadline across matches and returns the phase's result. */
+  public static <T> T within(long deadline, Supplier<T> task) {
     Budget previous = CURRENT.get();
     CURRENT.set(deadline == LayoutClock.NO_DEADLINE ? null : new Budget(deadline));
     try {
-      task.run();
+      return task.get();
     } finally {
       if (previous == null) {
         CURRENT.remove();

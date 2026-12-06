@@ -65,22 +65,36 @@ public sealed interface Fill permits Fill.Solid, Fill.Gradient {
     if (single.isPresent()) {
       return Optional.of(new Solid(single.get()));
     }
-    // Find a separator run between two colour tokens.
-    for (int i = 1; i < s.length() - 1; i++) {
+    // The trimmed left token can only get longer. Skip whole backslash runs since a colour cannot contain one.
+    int leftEnd = 1;
+    for (int i = 1; i < s.length() - 1 && leftEnd <= Color.MAX_TOKEN_CHARS; i++) {
       char c = s.charAt(i);
       Direction d = direction(c);
       if (d == null) {
+        if (!Character.isWhitespace(c)) {
+          leftEnd = i + 1;
+        }
         continue;
       }
       int j = i + 1;
-      while (j < s.length() && s.charAt(j) == c && c == '\\') {
+      while (c == '\\' && j < s.length() && s.charAt(j) == c) {
         j++; // a doubled backslash is one separator
       }
-      Optional<Color> left = Color.parse(s.substring(0, i));
-      Optional<Color> right = Color.parse(s.substring(j));
-      if (left.isPresent() && right.isPresent()) {
-        return Optional.of(new Gradient(left.get(), right.get(), d));
+      Optional<Color> left = Color.parse(s.substring(0, leftEnd));
+      if (left.isPresent()) {
+        int rightStart = j;
+        while (rightStart < s.length() && Character.isWhitespace(s.charAt(rightStart))) {
+          rightStart++;
+        }
+        if (s.length() - rightStart <= Color.MAX_TOKEN_CHARS) {
+          Optional<Color> right = Color.parse(s.substring(rightStart));
+          if (right.isPresent()) {
+            return Optional.of(new Gradient(left.get(), right.get(), d));
+          }
+        }
       }
+      i = j - 1;
+      leftEnd = j;
     }
     return Optional.empty();
   }

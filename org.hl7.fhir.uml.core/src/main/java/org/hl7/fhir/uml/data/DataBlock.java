@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
@@ -80,19 +81,12 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
         inStyle = true;
         continue;
       }
-      Matcher h = Regex.on(HIGHLIGHT, t);
-      if (h.matches()) {
-        highlights.add(path(h.group(1)));
-        continue;
+      // Data reading has no cumulative layout deadline. Still bound an individual directive scan.
+      switch (Regex.within(LayoutClock.after(limits.layoutBudget()), () -> directive(sl, highlights, reader, common))) {
+        case DATA -> data.add(t);
+        case QUOTED_TITLE -> quotedTitle = true;
+        case OTHER -> { }
       }
-      if (stripped.startsWith("!")) {
-        continue;
-      }
-      if (reader.accept(sl.line(), t) || common.accept(sl.line(), t)) {
-        quotedTitle |= Regex.on(QUOTED_TITLE, t).matches();
-        continue;
-      }
-      data.add(t);
     }
     reader.finish();
     common.finish();
@@ -108,6 +102,25 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
           cc.header(), cc.footer(), cc.caption(), cc.legend(), cc.scale(), cc.visibilities());
     }
     return new DataBlock(yaml, v.orElse(null), highlights, DataStyle.read(styleLines, yaml), sp, cc);
+  }
+
+  private enum LineKind { DATA, OTHER, QUOTED_TITLE }
+
+  private static LineKind directive(SourceLine line, List<List<String>> highlights, SkinparamReader reader,
+      CommonCommandParser common) {
+    String text = line.text();
+    Matcher h = Regex.on(HIGHLIGHT, text);
+    if (h.matches()) {
+      highlights.add(path(h.group(1)));
+      return LineKind.OTHER;
+    }
+    if (text.stripLeading().startsWith("!")) {
+      return LineKind.OTHER;
+    }
+    if (reader.accept(line.line(), text) || common.accept(line.line(), text)) {
+      return Regex.on(QUOTED_TITLE, text).matches() ? LineKind.QUOTED_TITLE : LineKind.OTHER;
+    }
+    return LineKind.DATA;
   }
 
   private static List<String> path(String text) {

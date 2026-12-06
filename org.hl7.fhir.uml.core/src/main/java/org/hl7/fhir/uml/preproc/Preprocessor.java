@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceLine;
@@ -147,16 +148,18 @@ public final class Preprocessor {
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
-    this.deadline = startNanos + org.hl7.fhir.uml.layout.LayoutClock.nanos(this.limits.layoutBudget());
+    this.deadline = startNanos + LayoutClock.nanos(this.limits.layoutBudget());
   }
 
-  /** Preprocesses one block. Never throws; problems are in the result's issues. */
+  /** Preprocesses one block. Syntax, resource limits and deadline expiry are reported in the result's issues. */
   public PreprocessResult preprocess(SourceBlock block) {
     Run run = new Run();
     try {
-      run.process(block.lines(), 0);
+      Regex.within(deadline, () -> run.process(block.lines(), 0));
     } catch (Stop stop) {
       // the issue is already recorded
+    } catch (Regex.Expired e) {
+      run.reportTimeout();
     } catch (StackOverflowError e) {
       run.issues.add(run.current.report(Issue.Severity.ERROR, diagramFile,
           "The macros are nested too deeply to be run"));
@@ -354,10 +357,14 @@ public final class Preprocessor {
       }
       if (steps >= nextClock) {
         nextClock = steps + CLOCK_EVERY;
-        if (System.nanoTime() - deadline > 0) {
-          throw fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
+        if (LayoutClock.passed(deadline)) {
+          throw reportTimeout();
         }
       }
+    }
+
+    Stop reportTimeout() {
+      return fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
     }
 
     @Override
@@ -605,6 +612,10 @@ public final class Preprocessor {
     // ---------------------------------------------------------------- text, defines, variables
 
     void textLine(SourceLine sl, int depth) {
+      if (!materialCommon && procedures.isEmpty()) {
+        emitText(sl);
+        return;
+      }
       String lead = sl.text().stripLeading();
       if (materialCommon && lead.startsWith("MA_") && materialCall(sl, lead)) {
         return;
@@ -953,6 +964,9 @@ public final class Preprocessor {
       callDepth++;
       try {
         process(m.body(), depth, at);
+      } catch (Regex.Expired e) {
+        // Report the actual call line before unwinding its source context.
+        throw reportTimeout();
       } finally {
         frame = saved;
         current = savedCurrent;

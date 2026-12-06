@@ -42,8 +42,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.hl7.fhir.uml.style.Color;
+import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.text.CreoleParser;
+import org.hl7.fhir.uml.text.RichText;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -205,6 +208,40 @@ class LongParseLines1430Test {
       RenderResult result = worker.renderBody(("[H]".repeat(5_300) + "\u0085x\n").repeat(15) + "state A");
       assertTrue(result.images().isEmpty());
       assertEquals(List.of(Issue.error(SOURCE_NAME, 2, "Syntax Error?")), result.issues());
+    }
+  }
+
+  @Test
+  void longColourSeparatorsKeepTheValidGradientAndRejectInvalidColours() throws Exception {
+    try (var worker = new TestThread()) {
+      String slashes = "\\".repeat(65_000);
+      assertTrue(worker.quickly(() -> Fill.parse("##" + slashes)).isEmpty());
+      assertEquals(new Fill.Gradient(Color.rgb(255, 0, 0), Color.rgb(0, 0, 255), Fill.Direction.DIAGONAL_DOWN),
+          worker.quickly(() -> Fill.parse("red " + slashes + " blue")).orElseThrow());
+    }
+  }
+
+  @Test
+  void longAutonumberFormatsAndActionStereotypeTailsRender() throws Exception {
+    try (var worker = new TestThread()) {
+      RenderResult number = worker.renderBody("autonumber \"<b>00</b>" + "<".repeat(64_000)
+          + "\"\nAlice -> Bob : closing-marker");
+      assertRenderedMarker(number);
+      assertTrue(number.images().get(0).svg().contains("01&lt;&lt;"));
+      assertRenderedMarker(worker.renderBody("start\n:closing-marker;" + "<<tag>>".repeat(9_000) + "\nstop"));
+    }
+  }
+
+  @Test
+  void escapedTableRowsFindACloserOnlyInTheSameLogicalLine() throws Exception {
+    try (var worker = new TestThread()) {
+      String prefixes = "|x\\n".repeat(16_000);
+      var unfinished = worker.quickly(() -> CreoleParser.parse(prefixes + "tail"));
+      assertEquals(16_001, unfinished.blocks().size());
+      assertTrue(unfinished.blocks().stream().allMatch(RichText.Line.class::isInstance));
+      var closed = worker.quickly(() -> CreoleParser.parse(prefixes + "tail|"));
+      assertEquals(1, closed.blocks().size());
+      assertTrue(closed.blocks().get(0) instanceof RichText.Table);
     }
   }
 

@@ -73,8 +73,8 @@ import org.hl7.fhir.uml.tree.TreeRenderer;
  * <p>
  * The pipeline per source: split into blocks, preprocess each (includes through the {@link IncludeResolver}),
  * detect the diagram type, render. {@link #render} never throws, never prints, and touches no file, network or system
- * property; the only static state is caches of bundled resources and a per-render sprite scope that is left before
- * {@code render} returns (decision 1317); every problem, including an unexpected internal failure, is an {@link Issue}. A
+ * property; the only static state is caches of bundled resources and per-render sprite and regex scopes that are left
+ * before {@code render} returns (decisions 1317 and 1430). Every problem, including an unexpected internal failure, is an {@link Issue}. A
  * block with an error produces no image; the other blocks are still rendered.
  */
 public final class UmlRenderer {
@@ -182,6 +182,11 @@ public final class UmlRenderer {
   /** Renders every diagram block of the request's source. Never throws for any input. */
   public RenderResult render(RenderRequest request) {
     Objects.requireNonNull(request, "request");
+    // Request setup may load font metrics, even when called from another render's include resolver.
+    return Regex.within(LayoutClock.NO_DEADLINE, () -> renderRequest(request));
+  }
+
+  private RenderResult renderRequest(RenderRequest request) {
     Map<String, BlockImage> images = new LinkedHashMap<>();
     List<Issue> issues = new ArrayList<>();
     String name = request.sourceName();
@@ -218,9 +223,9 @@ public final class UmlRenderer {
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
       try {
-        // Data renderers have a separate allowance, as they do for their layout.
-        long budgetStart = block.kind().equals("json") || block.kind().equals("yaml") ? System.nanoTime() : start;
-        Regex.within(budgetStart + LayoutClock.nanos(lim.layoutBudget()),
+        boolean data = block.kind().equals("json") || block.kind().equals("yaml");
+        long deadline = data ? LayoutClock.NO_DEADLINE : start + LayoutClock.nanos(lim.layoutBudget());
+        Regex.within(deadline,
             () -> renderBlock(block, blockName, pre, lim, start, blockImages, issues));
       } catch (Regex.Expired e) {
         blockImages.clear();
@@ -264,12 +269,17 @@ public final class UmlRenderer {
     }
     PreprocessResult pr = pre.preprocess(block);
     issues.addAll(pr.issues());
-    if (pr.hasErrors() || themeError(pr, block, issues)) {
+    if (pr.hasErrors()) {
       return;
     }
     if (block.kind().equals("json") || block.kind().equals("yaml")) {
       // data blocks have no sprites: their lines are data, whatever they start with
-      renderParsed(block, name, pr, lim, start, images, issues);
+      if (!themeError(pr, block, issues, lim)) {
+        renderData(block, name, pr, lim, images, issues);
+      }
+      return;
+    }
+    if (themeError(pr, block, issues, null)) {
       return;
     }
     // the sprites of the diagram are known before any family parser runs (decision 1315); reading them is bounded
@@ -330,10 +340,6 @@ public final class UmlRenderer {
 
   private void renderParsed(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
-    if (block.kind().equals("json") || block.kind().equals("yaml")) {
-      renderData(block, name, pr, lim, images, issues);
-      return;
-    }
     if (TreeRenderer.handles(block.kind())) {
       renderTree(block, name, pr, lim, start, images, issues);
       return;
@@ -428,13 +434,14 @@ public final class UmlRenderer {
    * the diagram has no image (docs/spec/themes.md sections 2 and 7; nothing is read from a directory). Reports the
    * first such line and returns true.
    */
-  private static boolean themeError(PreprocessResult pr, SourceBlock block, List<Issue> issues) {
+  private static boolean themeError(PreprocessResult pr, SourceBlock block, List<Issue> issues, Limits dataLimits) {
     for (var sl : pr.lines()) {
       if (!Themes.isThemeLine(sl.text())) {
         continue;
       }
       Regex.checkDeadline();
-      var ref = Themes.parse(sl.text());
+      var ref = dataLimits == null ? Themes.parse(sl.text())
+          : Regex.within(LayoutClock.after(dataLimits.layoutBudget()), () -> Themes.parse(sl.text()));
       var problem = ref.flatMap(Themes::problem);
       if (problem.isPresent()) {
         issues.add(sl.report(Issue.Severity.ERROR, block.file(), problem.get()));
@@ -456,7 +463,7 @@ public final class UmlRenderer {
   /** Mindmap and WBS blocks (the tree family). */
   private void renderTree(SourceBlock block, ImageNames.BlockName name, PreprocessResult pr, Limits lim, long start,
       List<RenderedImage> images, List<Issue> issues) {
-    long left = LayoutClock.nanos(lim.layoutBudget()) - (System.nanoTime() - start);
+    long left = LayoutClock.nanos(lim.layoutBudget()) - (LayoutClock.nanoTime() - start);
     if (left <= 0) {
       issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
       return;

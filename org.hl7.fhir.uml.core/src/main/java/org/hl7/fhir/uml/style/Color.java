@@ -47,6 +47,10 @@ public record Color(int r, int g, int b, int a) {
     return new Color(r, g, b, 255);
   }
 
+  private static final int MAX_NAME_CHARS = 32;
+  /** Maximum length of a trimmed colour token, including its optional hash. */
+  static final int MAX_TOKEN_CHARS = MAX_NAME_CHARS + 1;
+
   /**
    * Parses a colour. The leading {@code #} is optional for names and for hex digits. Returns empty
    * for anything that is not a colour (never throws on untrusted input).
@@ -59,7 +63,7 @@ public record Color(int r, int g, int b, int a) {
     if (s.startsWith("#")) {
       s = s.substring(1);
     }
-    if (s.isEmpty() || s.length() > 32) {
+    if (s.isEmpty() || s.length() > MAX_NAME_CHARS) {
       return Optional.empty();
     }
     String lower = s.toLowerCase(Locale.ROOT);

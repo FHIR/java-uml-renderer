@@ -165,16 +165,30 @@ against the previous patterns and the former class and object stereotype rule wi
 
 ## Guarded regexes
 
-Core compiles and executes regular expressions through `Regex`. The source audit parses the Java syntax and
-rejects direct regex construction and matching, including the regex methods on `String` and method references.
-Outside a render scope the matcher receives its original input. Inside it, matchers share a counter and poll the
+Core compiles and executes regular expressions through `Regex`. The source audit resolves the Java declarations
+behind calls and method references. It rejects direct JDK `Pattern` execution, matcher input replacement, the
+regex methods on `String`, `Scanner`, and `FileSystem.getPathMatcher`. The check covers these named APIs.
+Outside a deadline scope the matcher receives its original input. Inside it, matchers share a counter and poll the
 deadline every 4,096 character reads, including reads from subsequences and replacement or split operations.
-The single-character literal split uses the JDK's linear fast path.
+A match can finish between samples. The single-character literal split uses the JDK's linear fast path.
 
-The guard covers the facade's source phase, preprocessing, theme recognition, family probes, parsing and drawing.
-The block boundary translates regex expiry to the existing budget error and discards that block's images.
-JSON and YAML use a fresh regex allowance for each block. Theme recognition also checks the clock before parsing
-each theme reference. The existing polls still govern other work.
+Request setup starts outside the caller's scope, including a cold load of the built-in fonts from a render in an
+include resolver. The caller's scope resumes when the nested render returns. Source dispatch, ordinary block
+recognition and graph rendering share the source deadline. Theme recognition checks the clock before each
+reference in a block with a shared deadline. Tree rendering uses the same source deadline and reports expiry at
+the opening line. Code outside regex matching checks time at its explicit phase and algorithm polls.
+
+Preprocessing uses the whole-source macro deadline. Its step counter and regex guard both report the same timeout
+at the current source line and retain warnings already collected. Activity and sequence check the block deadline
+before drawing. Activity uses its remaining render allowance, with the same line-free diagnostic for a regex or
+layout timeout. Sequence layout starts its own deadline after styling and shares it across pages and furniture.
+Its drawing timeout uses the opening line.
+
+JSON and YAML have no cumulative layout deadline while reading. A directive or theme scan has its own allowance.
+Data layout starts a fresh deadline after reading, shared by the placement solver and regexes used in drawing.
+The solver retains its sweep fallback when it expires. If a cell regex expires, remaining cells are drawn
+literally. Furniture retries with literal text when its markup parsing expires. Reading failures still use
+the opening line.
 
 The revised theme tail, three activity condition forms and `elseif`, dotted legacy arrow, map anchor and state
 history probes each process their candidate positions in linear time. Creole scans style tags only through the
@@ -185,24 +199,47 @@ guard stops further matching at the first sample after the active deadline.
 
 | Input | Before (ms) | After (ms) |
 |-|-:|-:|
-| Theme `from` tail | 8,971.056 | 8.589 |
-| Fifteen theme lines with a 100 ms budget | 1,023.222 | 5.050 |
-| Activity `if` | 2,029.335 | 6.977 |
-| Activity `while` | 3,335.590 | 1.591 |
-| Activity `repeat while` | 3,995.943 | 1.339 |
-| Legacy dotted name | 846.656 | 6.733 |
-| Map anchors | 9,278.018 | 10.341 |
-| State history evidence | 1,310.334 | 4.556 |
-| Creole `closeTags` directly | 1,184.644 | 1.606 |
-| Creole `closeTags` in a rendered class member | 1,855.524 | 31.827 |
-| Creole font attributes | 27,338.481 | 10.978 |
-| Creole link openers | 490.389 | 4.846 |
+| `!theme plain from ` + 65,000 `a`s + `\u0085x\u0085y` | 8,971.056 | 8.589 |
+| Fifteen of those theme lines with 8,000 `a`s each, 100 ms budget | 1,023.222 | 5.050 |
+| `if (x` + 8,000 repetitions of `) then (` + `z `, after `start` | 2,029.335 | 6.977 |
+| `while (x` + 10,800 repetitions of `) is (` + `z `, after `start` | 3,335.590 | 1.591 |
+| `repeat while (x` with the same suffix, after `start` and `repeat` | 3,995.943 | 1.339 |
+| `A` + 32,000 dots + ` B`, before a quoted activity link | 846.656 | 6.733 |
+| Map row of 21,500 `*->` tokens + `\u0085x` | 9,278.018 | 10.341 |
+| Fifteen lines of 5,300 `[H]` tokens + `\u0085x`, then `state A` | 1,310.334 | 4.556 |
+| Direct `closeTags` on 21,500 `<b ` prefixes + `unfinished` | 1,184.644 | 1.606 |
+| Class member with 21,000 `<b ` prefixes + `x\named-marker` | 1,855.524 | 31.827 |
+| Note with `<font =` + 65,000 `a`s + `>` | 27,338.481 | 10.978 |
+| Note with 32,500 `[[` openers and no closer | 490.389 | 4.846 |
 
 One million generated comparisons matched the previous captures or output at the rewritten sites. A batch of 96
 feature inputs returned identical SVG bytes and issues. In nine alternating warm measurements of that batch,
 the median went from 88.51 ms to 89.62 ms. A second comparison used the revised code on both sides and disabled only
 the input wrapper in the control. The same 96 inputs matched byte for byte and the median went from 89.68 ms without
 the wrapper to 90.57 ms with it.
+
+The next round bounded both sides of a fill separator by the colour-token limit and skipped complete backslash
+runs. Sequence autonumber removes format tags once per assigned format. Creole computes possible table-row ends
+once per escaped line, and activity scans stereotype tails by index. Local timings compare `49264124` with the
+revised code, with a 1 MiB requested stack.
+
+| Input | Before (ms) | After (ms) |
+|-|-:|-:|
+| `state A ##` + 65,000 backslashes | 10,053.641 | 33.316 |
+| `state A #` + 65,000 backslashes | 4,266.040 | 4.554 |
+| `class A #` + 65,000 backslashes | 5,278.457 | 10.441 |
+| `autonumber "<b>00</b>` + 64,000 unmatched `<`s + closing quote, then one message | 11,709.520 | 11.757 |
+| Direct Creole parse of 16,000 `\|x\n` segments + `tail`, without a closing bar | 280.409 | 17.327 |
+| `:phase-action;` + 9,000 `<<tag>>` stereotypes between `start` and `stop` | 25.078 | 13.270 |
+
+With a 10 ms layout budget, a 2,000-key JSON object and a 2,000-key YAML mapping each produced an image with
+a title of `<font =` + 12,000 `a`s + `> phase-title`. Before, both reported the layout-budget error with that budget.
+Both versions drew these two timing inputs with 40 ms and 160 ms budgets.
+Generated comparison matched 100,000 inputs per operation for fill parsing, Creole parsing, activity action ends
+and autonumber tag removal. A separate sample of 96 feature inputs returned identical SVG bytes and issues.
+For the 60-level binary macro call tree with a 200 ms budget, the revised render reported the macro timeout at
+line 244 in five of five runs, at 200.131–205.765 ms. The earlier revision reported the block-budget error in one
+of its five runs and the macro error in the other four. The tests independently force both clock paths.
 
 ## Verification
 
@@ -243,3 +280,9 @@ The regex guard and linear scans based on `9d335ed7` passed the focused command
 with 115 tests and none skipped. The core module verify and full `./mvnw verify` both passed with 1,299 core tests
 (17 skipped). The full reactor also passed 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
 Feature snapshots passed without approval or changes. The corpus was unavailable in the implementation worktree.
+
+The phase-deadline fixes based on `49264124` passed 97 focused tests in core with none skipped. The cold include
+reproduction returned a budget error for the inner render on that revision and an image for both renders after
+the fix. The core module verify and full `./mvnw verify` both passed with 1,309 core tests (17 skipped). The full
+reactor also passed 49 CLI tests (none skipped) and 155 conformance tests (12 skipped). Feature snapshots passed
+without approval or changes. The corpus was unavailable in the implementation worktree.

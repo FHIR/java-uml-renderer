@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.data;
 
 import java.util.Arrays;
+import org.hl7.fhir.uml.layout.LayoutClock;
 
 /**
  * Finds the positions that minimise the total length of the links of a layered drawing: minimise
@@ -117,7 +118,7 @@ final class LinkLengthSolver {
     int[] pred = new int[n];
     int guard = 0;
     while (true) {
-      if (System.nanoTime() > deadline || ++guard > 200_000) {
+      if (LayoutClock.passed(deadline) || ++guard > 200_000) {
         return false;
       }
       Arrays.fill(dist, 0);

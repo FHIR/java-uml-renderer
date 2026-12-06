@@ -868,22 +868,17 @@ public final class ActivityParser {
 
     /** Index of the {@code ;} that ends the action (the last one before an optional stereotype tail), or -1. */
     private static int actionEnd(String all) {
-      String s = all.stripTrailing();
-      if (s.endsWith(";")) {
-        return s.length() - 1;
-      }
-      if (s.endsWith(">>")) {
-        int open = s.lastIndexOf("<<");
-        while (open > 0) {
-          String before = s.substring(0, open).stripTrailing();
-          if (before.endsWith(">>")) {
-            open = before.lastIndexOf("<<");
-            continue;
-          }
-          if (before.endsWith(";")) {
-            return before.length() - 1;
-          }
-          break;
+    int end = all.length();
+    while (end > 0) {
+      int cp = all.codePointBefore(end);
+      if (Character.isWhitespace(cp)) {
+        end -= Character.charCount(cp);
+      } else if (cp == ';') {
+        return end - 1;
+      } else if (end >= 2 && all.startsWith(">>", end - 2)) {
+        end = all.lastIndexOf("<<", end - 2);
+      } else {
+        break;
         }
       }
       return -1;

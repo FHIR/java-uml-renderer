@@ -82,6 +82,16 @@ public final class TreeRenderer {
 
   /** Renders a preprocessed block of kind {@code mindmap} or {@code wbs}. */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    try {
+      return renderTree(pre, limits, measurer);
+    } catch (Regex.Expired e) {
+      String file = pre.block() == null ? "" : pre.block().file();
+      int line = pre.block() == null ? 0 : pre.block().startLine();
+      return new Result("", List.of(Issue.error(file, line, e.getMessage())));
+    }
+  }
+
+  private static Result renderTree(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
     String file = pre.block() == null ? "" : pre.block().file();
     TreeDiagram.Kind kind = pre.block() != null && "wbs".equals(pre.block().kind()) ? TreeDiagram.Kind.WBS
         : TreeDiagram.Kind.MINDMAP;

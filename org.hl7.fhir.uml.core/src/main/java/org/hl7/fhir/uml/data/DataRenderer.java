@@ -34,6 +34,8 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.style.StyleResolver;
@@ -80,40 +82,9 @@ public final class DataRenderer {
     int line = pre.block() == null ? 0 : pre.block().startLine();
     try {
       DataBlock block = DataBlock.read(pre, yaml, limits);
-      String type = yaml ? "YAML" : "JSON";
-      List<Element> elements = new ArrayList<>();
-      double naturalW;
-      double naturalH;
-      if (block.value() == null) {
-        String msg = "Your data does not sound like " + type + " data";
-        String nb = msg.replace(' ', ' ');
-        double w = measurer.width(nb, new FontSpec("monospace", 14, false, false));
-        elements.add(new TextRun(MESSAGE_X, MESSAGE_BASELINE, nb, "monospace", 14,
-            org.hl7.fhir.uml.draw.Paint.BLACK, false, false, org.hl7.fhir.uml.draw.Decoration.NONE, w));
-        naturalW = MESSAGE_X + w + MESSAGE_X;
-        naturalH = MESSAGE_HEIGHT;
-      } else {
-        DataLayout layout = new DataLayout(block.value(), yaml, block.highlights(), measurer,
-            limits.maxElements(), System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget()));
-        elements.addAll(DataDrawing.draw(layout, block.style(), measurer));
-        naturalW = layout.maxRight + DataLayout.MARGIN;
-        naturalH = layout.maxBottom + DataLayout.MARGIN;
-      }
-      StyleResolver style = StyleResolver.withDefaults(null, block.skinparams());
-      Body body = new Body(elements, naturalW + 1, naturalH + 1, naturalW, naturalH);
-      FurnitureResult fr = FurnitureComposer.compose(type, body, block.commands(), CommonSettings.defaults(), style,
-          measurer, FurnitureMetrics.DATA);
-      DisplayList l = fr.list();
-      // without furniture the composer hands the body size back unrounded: the canvas is the next whole number above natural + 1
-      DisplayList whole = new DisplayList(l.diagramType(), Math.ceil(l.width() - 1e-6),
-          Math.ceil(l.height() - 1e-6), l.background(), l.elements(), l.exactWidth(), l.exactHeight());
-      SvgDocument doc = SvgWriter.write(whole, fr.options(""));
-      if (doc.text().length() > limits.maxOutputChars()) {
-        return new Result(null, List.of(Issue.error(file, 0,
-            "the drawing is too large (more than " + limits.maxOutputChars() + " characters)")));
-      }
-      return new Result(doc.text(), List.of());
-    } catch (DataReadBudget.Exceeded e) {
+      long deadline = LayoutClock.after(limits.layoutBudget());
+      return Regex.within(deadline, () -> draw(block, yaml, limits, measurer, file, deadline));
+    } catch (Regex.Expired | DataReadBudget.Exceeded e) {
       return new Result(null, List.of(Issue.error(file, line, e.getMessage())));
     } catch (DataLayout.TooLarge e) {
       return new Result(null, List.of(Issue.error(file, line,
@@ -122,5 +93,48 @@ public final class DataRenderer {
       return new Result(null, List.of(Issue.error(file, 0, e instanceof StackOverflowError
           ? "The data is nested too deeply to draw" : "Internal error while drawing the data diagram: " + e)));
     }
+  }
+
+  private static Result draw(DataBlock block, boolean yaml, Limits limits, TextMeasurer measurer, String file,
+      long deadline) {
+    String type = yaml ? "YAML" : "JSON";
+    List<Element> elements = new ArrayList<>();
+    double naturalW;
+    double naturalH;
+    if (block.value() == null) {
+      String msg = "Your data does not sound like " + type + " data";
+      String nb = msg.replace(' ', ' ');
+      double w = measurer.width(nb, new FontSpec("monospace", 14, false, false));
+      elements.add(new TextRun(MESSAGE_X, MESSAGE_BASELINE, nb, "monospace", 14,
+          org.hl7.fhir.uml.draw.Paint.BLACK, false, false, org.hl7.fhir.uml.draw.Decoration.NONE, w));
+      naturalW = MESSAGE_X + w + MESSAGE_X;
+      naturalH = MESSAGE_HEIGHT;
+    } else {
+      DataLayout layout = new DataLayout(block.value(), yaml, block.highlights(), measurer,
+          limits.maxElements(), deadline);
+      elements.addAll(DataDrawing.draw(layout, block.style(), measurer));
+      naturalW = layout.maxRight + DataLayout.MARGIN;
+      naturalH = layout.maxBottom + DataLayout.MARGIN;
+    }
+    StyleResolver style = StyleResolver.withDefaults(null, block.skinparams());
+    Body body = new Body(elements, naturalW + 1, naturalH + 1, naturalW, naturalH);
+    FurnitureResult fr;
+    try {
+      fr = FurnitureComposer.compose(type, body, block.commands(), CommonSettings.defaults(), style,
+          measurer, FurnitureMetrics.DATA);
+    } catch (Regex.Expired e) {
+      fr = Regex.within(LayoutClock.NO_DEADLINE,
+          () -> FurnitureComposer.composePlainData(type, body, block.commands(), style, measurer));
+    }
+    DisplayList l = fr.list();
+    // without furniture the composer hands the body size back unrounded: the canvas is the next whole number above natural + 1
+    DisplayList whole = new DisplayList(l.diagramType(), Math.ceil(l.width() - 1e-6),
+        Math.ceil(l.height() - 1e-6), l.background(), l.elements(), l.exactWidth(), l.exactHeight());
+    SvgDocument doc = SvgWriter.write(whole, fr.options(""));
+    if (doc.text().length() > limits.maxOutputChars()) {
+      return new Result(null, List.of(Issue.error(file, 0,
+          "the drawing is too large (more than " + limits.maxOutputChars() + " characters)")));
+    }
+    return new Result(doc.text(), List.of());
   }
 }

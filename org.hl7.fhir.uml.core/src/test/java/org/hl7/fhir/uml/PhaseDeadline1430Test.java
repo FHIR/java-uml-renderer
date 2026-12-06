@@ -1,0 +1,213 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 java-uml-renderer contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.hl7.fhir.uml;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.TextMeasurer;
+import org.junit.jupiter.api.Test;
+
+class PhaseDeadline1430Test {
+  private static final StackWalker STACK = StackWalker.getInstance();
+  private static final Limits LIMITS = Limits.defaults().withLayoutBudget(Duration.ofMinutes(1));
+  private static final long PAST = Duration.ofMinutes(2).toNanos();
+  private static final String FILE = "phase.puml";
+  private static final String LONG_TITLE = "title <font =" + "a".repeat(12_000) + "> phase-title";
+  private static final String BLOCK_BUDGET = "The layout time budget was exceeded";
+
+  @Test
+  void aColdRenderFromAnIncludeResolverUsesItsOwnScope() throws Exception {
+    // The metrics singleton must be unloaded regardless of what other suites have already drawn.
+    URL core = UmlRenderer.class.getProtectionDomain().getCodeSource().getLocation();
+    URL tests = getClass().getProtectionDomain().getCodeSource().getLocation();
+    try (var isolated = new URLClassLoader(new URL[] {core, tests}, ClassLoader.getPlatformClassLoader())) {
+      Class<?> test = isolated.loadClass(ColdRender.class.getName());
+      assertEquals(List.of(1, 0, 1, 0, true), test.getMethod("run").invoke(null));
+    }
+  }
+
+  public static final class ColdRender {
+    public static List<Object> run() throws ReflectiveOperationException {
+      UmlRenderer renderer = UmlRenderer.builder().limits(LIMITS).build();
+      var loader = ColdRender.class.getClassLoader();
+      var metrics = loader.loadClass("org.hl7.fhir.uml.text.BuiltInTextMeasurer").getDeclaredField("data");
+      metrics.setAccessible(true);
+      if (metrics.get(null) != null) {
+        throw new IllegalStateException("expected a cold metrics cache");
+      }
+      RenderResult[] nested = new RenderResult[1];
+      RenderRequest request = RenderRequest.of("@startuml\n!include inner\n@enduml\n")
+          .includeResolver((from, target) -> {
+            // Only a read made during cold setup sees the caller's budget as spent.
+            var spent = new AtomicBoolean();
+            nested[0] = LayoutClock.with(() -> {
+              if (inside("FontMetricsData", "parseOutlines")) {
+                spent.set(true);
+              }
+              return System.nanoTime() + (spent.get() ? PAST : 0);
+            }, () -> renderer.render(RenderRequest.of("@startuml\nclass Nested\n@enduml\n").builtInFontMetrics(true)));
+            return IncludeResolver.Result.found(target, "class Outer");
+          });
+      RenderResult result = renderer.render(request);
+      return List.of(result.images().size(), result.issues().size(), nested[0].images().size(),
+          nested[0].issues().size(), metrics.get(null) != null);
+    }
+  }
+
+  @Test
+  void sequenceDrawingCanOutliveTheBlockDeadline() {
+    var offset = new AtomicLong();
+    var entered = new AtomicBoolean();
+    JdkTextMeasurer base = new JdkTextMeasurer();
+    TextMeasurer measurer = new TextMeasurer() {
+      @Override
+      public double width(String text, FontSpec font) {
+        if (text.equals("phase-trigger")) {
+          entered.set(true);
+          offset.set(Duration.ofSeconds(61).toNanos());
+        }
+        return base.width(text, font);
+      }
+
+      @Override
+      public double lineHeight(FontSpec font) {
+        return base.lineHeight(font);
+      }
+
+      @Override
+      public double ascent(FontSpec font) {
+        return base.ascent(font);
+      }
+    };
+    RenderResult r = LayoutClock.with(() -> {
+      if (inside("SequenceLayout", "deadlineFor")) {
+        offset.set(Duration.ofSeconds(45).toNanos());
+      }
+      return System.nanoTime() + offset.get();
+    }, () -> UmlRenderer.builder().limits(LIMITS).textMeasurer(measurer).build().render(request("uml",
+        "Alice -> Bob : phase-trigger\n" + LONG_TITLE)));
+    assertTrue(entered.get());
+    assertImage(r, "phase-title");
+  }
+
+  @Test
+  void expiredRegexesDuringActivityAndSequenceDrawingUseTheirOwnDiagnostics() {
+    for (String body : List.of("start\n:Action;\nstop", "Alice -> Bob : hi")) {
+      RenderResult r = expire(() -> inside("FurnitureComposer", "compose") && inRegex(),
+          request("uml", body + "\n" + LONG_TITLE));
+      assertTrue(r.images().isEmpty());
+      assertEquals(List.of(body.startsWith("start") ? Issue.error(FILE, 0, "layout budget exceeded")
+          : Issue.error(FILE, 2, BLOCK_BUDGET)), r.issues());
+    }
+  }
+
+  @Test
+  void dataPlacementAndFurnitureSimplifyAfterTheirDeadline() {
+    for (String kind : List.of("json", "yaml")) {
+      String body = kind.equals("json") ? "{\"phase-key\":{\"child\":7},\"other\":{}}"
+          : "phase-key:\n  child: 7\nother: {}";
+      RenderResult r = expire(() -> inside("LinkLengthSolver", "cancelCycles"), request(kind, LONG_TITLE + "\n" + body));
+      assertImage(r, "phase-key");
+      assertTrue(r.images().get(0).svg().contains("&lt;font ="), "the title should fall back to literal text");
+
+      RenderResult cells = expire(() -> inside("DataLayout", "cell") && inRegex(), request(kind,
+          kind.equals("json") ? "{\"phase-key\":\"" + LONG_TITLE.substring(6) + "\"}"
+              : "phase-key: '" + LONG_TITLE.substring(6) + "'"));
+      assertImage(cells, "phase-title");
+    }
+  }
+
+  @Test
+  void macroExpiryAtEitherPollReportsTheMacroLineAndKeepsWarnings() {
+    record Case(String body, String poll, boolean regex) {}
+    String header = "!procedure bench(" + "a".repeat(12_000) + ")\n!endprocedure";
+    var cases = List.of(new Case(header, "defineMacro", true),
+        new Case("!include source", "spend", false));
+    for (Case c : cases) {
+      var req = request("uml", "!pragma unknown value\n" + c.body + "\nclass A");
+      if (!c.regex()) {
+        req = req.includeResolver((from, target) -> IncludeResolver.Result.found("source",
+            ("'".repeat(60_000) + "\n").repeat(3)));
+      }
+      RenderResult r = expire(() -> inside("Preprocessor$Run", c.poll())
+          && (c.regex() ? inRegex() : inside("Preprocessor$Run", "include")), req);
+      assertTrue(r.images().isEmpty());
+      assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"),
+          Issue.error(FILE, 4, "The macros ran for longer than the time budget of PT1M")), r.issues());
+    }
+  }
+
+  @Test
+  void treeExpiryKeepsTheOpeningLineAndPreprocessingWarnings() {
+    for (String kind : List.of("mindmap", "wbs")) {
+      RenderResult r = expire(() -> inside("TreeRenderer", "render") && inRegex(),
+          request(kind, "!pragma unknown value\n* root\n" + LONG_TITLE));
+      assertTrue(r.images().isEmpty());
+      assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.error(FILE, 2, BLOCK_BUDGET)),
+          r.issues());
+    }
+  }
+
+  private static boolean inside(String type, String method) {
+    return STACK.walk(frames -> frames.anyMatch(f -> f.getClassName().endsWith("." + type)
+        && f.getMethodName().equals(method)));
+  }
+
+  private static boolean inRegex() {
+    return inside("Regex$Checked", "charAt");
+  }
+
+  private static RenderRequest request(String kind, String body) {
+    return RenderRequest.of("\n@start" + kind + "\n" + body + "\n@end" + kind + "\n").sourceName(FILE);
+  }
+
+  private static RenderResult expire(BooleanSupplier trigger, RenderRequest request) {
+    var expired = new AtomicBoolean();
+    RenderResult result = LayoutClock.with(() -> {
+      if (!expired.get() && trigger.getAsBoolean()) {
+        expired.set(true);
+      }
+      return System.nanoTime() + (expired.get() ? PAST : 0);
+    }, () -> UmlRenderer.builder().limits(LIMITS).build().render(request));
+    assertTrue(expired.get(), "the requested phase never checked the clock");
+    return result;
+  }
+
+  private static void assertImage(RenderResult result, String text) {
+    assertEquals(List.of(), result.issues());
+    assertEquals(1, result.images().size());
+    assertTrue(result.images().get(0).svg().contains(text));
+  }
+}

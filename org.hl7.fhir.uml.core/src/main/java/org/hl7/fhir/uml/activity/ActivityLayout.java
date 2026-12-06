@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Shadowed;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
@@ -149,11 +150,11 @@ final class ActivityLayout {
   }
 
   ActivityLayout(ActStyle style, TextMeasurer measurer, Duration budget) {
-    this(style, measurer, System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(budget));
+    this(style, measurer, LayoutClock.after(budget));
   }
 
   /** A layout that ends at the given {@code System.nanoTime()} deadline (the swimlane re-layout keeps its caller's). */
-  private ActivityLayout(ActStyle style, TextMeasurer measurer, long deadline) {
+  ActivityLayout(ActStyle style, TextMeasurer measurer, long deadline) {
     this.st = style;
     this.m = measurer;
     this.deadline = deadline;
@@ -830,7 +831,7 @@ final class ActivityLayout {
   }
 
   void tick() {
-    if (System.nanoTime() > deadline) {
+    if (LayoutClock.passed(deadline)) {
       throw new Timeout();
     }
   }
