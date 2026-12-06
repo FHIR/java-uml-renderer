@@ -579,14 +579,25 @@ class Hosts(unittest.TestCase):
             a = self.side("mac-%s" % t0, "mac-id", records, {}, mode="builtin")
             b = self.side("linux-%s" % t0, "linux-id", records, {}, mode="builtin")
             merged = self.merged_scorecard(records, "mac-id")
-            for name in ("", ".svg", "img.png", "folder/A.svg", r"folder\A.svg", "A..B.svg",
-                         r"C:A.svg", " A.svg", "A.svg ", "A\0.svg"):
+            for name in ("", ".svg", "img.png", "folder/A.svg", r"folder\A.svg",
+                         " A.svg", "A.svg ", "A\0.svg"):
                 for side in (a, b):
                     self.rewrite_manifest(side, images={key: {name: sha(1)}})
                 for inputs in ((a, b), (merged, b, "--digests-a", a)):
                     with self.subTest(t0=t0, name=name, inputs=inputs):
                         self.assertRefused(*self.run_main(*inputs, "--expected-cases", expected),
                                            "corpus: %s: invalid digest image name %r" % (key, name))
+
+    def test_dots_and_colons_inside_a_digest_image_name_are_valid(self):
+        # final review: the library names an image from `@startuml report..draft` or `@startuml a:b` literally, so
+        # these names are valid renderer output and must not make a bundle REFUSED
+        record = {"t0": True, "images": 3, "name": None}
+        digests = {"report..draft.svg": sha(1), "a:b.svg": sha(2), "..svg": sha(3)}
+        problems = [p for p in c.coverage_problems("x", record, digests) if "invalid digest image name" in p]
+        self.assertEqual([], problems)
+        for name in ("a/b.svg", "a\\b.svg", "", ".svg"):
+            self.assertTrue([p for p in c.coverage_problems("x", record, {name: sha(1)})
+                             if "invalid digest image name" in p], name)
 
     def assertRefused(self, code, out, err, *phrases):
         self.assertEqual(2, code, out + err)

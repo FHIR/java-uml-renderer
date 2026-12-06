@@ -903,11 +903,13 @@ class LegacyBaselineHost(HostRun):
     def test_platform_field_lists_agree_with_the_java_host_identity(self):
         # review of 1422: PLATFORM_FIELDS / HOST_FIELDS / T2_DETERMINANTS here, the same lists in HostIdentity.java,
         # and T3_HOST_FIELDS in Scorecard.java
-        java = os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", "src", "main", "java", "org", "hl7", "fhir",
-                            "uml", "conformance", "compare")
+        compare = ("src", "main", "java", "org", "hl7", "fhir", "uml", "conformance", "compare")
+        # HostIdentity moved to the shared test-support module with decision 1419; Scorecard stays in conformance
+        java_dirs = {"HostIdentity.java": os.path.join(m.ROOT, "tools", "java-test-support", *compare),
+                     "Scorecard.java": os.path.join(m.ROOT, "org.hl7.fhir.uml.conformance", *compare)}
 
         def java_list(file, name):
-            with open(os.path.join(java, file), encoding="utf-8") as fh:
+            with open(os.path.join(java_dirs[file], file), encoding="utf-8") as fh:
                 text = fh.read()
             found = re.search(r"\b%s\s*=\s*List\.of\(([^)]*)\)" % name, text)
             self.assertIsNotNone(found, name)

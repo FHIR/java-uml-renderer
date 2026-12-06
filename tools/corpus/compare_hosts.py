@@ -259,7 +259,7 @@ def coverage_problems(key, record, digests):
     out = []
     for name, digest in sorted(digests.items()):
         if (len(name) <= len(".svg") or not name.endswith(".svg") or name != name.strip()
-                or ".." in name or any(c in name for c in "/\\:\0")):
+                or any(c in name for c in "/\\\0")):
             out.append("%s: invalid digest image name %r (expected a plain .svg basename)" % (key, name))
         if not isinstance(digest, str) or not SHA256_HEX.fullmatch(digest):
             out.append("%s#%s: no SHA-256 digest" % (key, name))
