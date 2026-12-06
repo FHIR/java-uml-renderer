@@ -11,6 +11,10 @@ publisher's code and the corpus, which has no file that tells the two rules apar
 [errors.md](errors.md) section 1 (a failing block uses up its number) and [sequence.md](sequence.md) section 8 (page
 names). A spec of its own keeps the contract in one place. Section 4 replaces the counting rule of decision 0007.
 
+Section 8 (owner decision [1427](../decisions/1427-owner-answers-after-1426.md) items 3 and 4, specified in
+[decision 1431](../decisions/1431-image-name-case-and-folder-rules.md)) replaces the case and folder rules of
+sections 4.2, 4.4, 4.5 and 4.6. Where section 8 and an earlier section disagree, section 8 wins.
+
 ## 1. Oracle and invocation
 
 Oracle: PlantUML 1.2026.10 (`a00edda`, built 2026-11-11), `/opt/homebrew/bin/plantuml`, macOS Darwin 27.2.0 arm64,
@@ -207,7 +211,7 @@ stripped, whether or not white space separates it, and any other attached text i
 
 `ImageNames.fromDeclared` is unchanged: only the last path segment counts, a trailing `.svg` or `.png` is dropped
 (case-insensitively), control characters become `_`, and an empty, `.`, `..` or folder-only (`x/`) name means "no
-name".
+name". *Superseded by section 8.1: folder segments are now kept, joined with `_`.*
 
 ### 4.3 Numbering
 
@@ -225,6 +229,8 @@ The first image number of a block depends only on earlier blocks, so it is known
 once the block's image count is known.
 
 ### 4.4 Clashes inside one source
+
+*The case-only rule below is superseded by section 8.3: names that differ only in case now clash like exact repeats.*
 
 After numbering, the images are taken in source order (block, then page). Each is compared with the images kept so
 far, and gets **at most one** warning. The names in warning messages are the full file names, including `.svg`.
@@ -249,6 +255,9 @@ After this step no two images of one `RenderResult` have the same name.
 
 ### 4.5 Folders in names
 
+*Superseded by section 8.1 and 8.2: folder segments are kept in the flat name, so `a/x` and `b/x` no longer clash. The
+folder-only rule (unnamed) is unchanged.*
+
 Names are file names only (decision 0007, kept). `@startuml a/x` and `@startuml b/x` both give `x.svg`, which is an
 exact clash under 4.4. The oracle writes `a/x.svg` and `b/x.svg` (E12). A folder-only name gives the stem as an unnamed
 block (4.3). The oracle writes `some/folder/case.svg` and does not move the unnamed counter (F07, G07). Under our
@@ -258,6 +267,9 @@ image (`a/x` then `b/x` keeps only `b/x`'s, with the warning of 4.4). Both depar
 owner confirmation in decision 1417. The oracle runner flattens such output as well (section 6).
 
 ### 4.6 Across sources, and the CLI
+
+*The warning rules below are superseded by section 8.4: one key per name ignoring case, the case-only warning
+replaced by the ordinary replacement warning, and the winner's spelling on disk.*
 
 The library sees one source per call, so clashes between files are its callers' concern. The oracle's result across
 files is a race (section 2.6), so there is no oracle behaviour to copy. The CLI (`org.hl7.fhir.uml.cli.Main`,
@@ -292,8 +304,9 @@ replacing. That choice is listed for owner confirmation in decision 1417.
 | `flow` (3p), u, u (G02) | `case_002`, `case_003` | `case`, `case_001` | as the oracle |
 | u, u (2p) failing, u (F01) | `case`, `case_002` | `case`, `case_002` | the same |
 | `same`, `same` (E06) | `same.svg` = 2nd | two images named `same.svg` in the result, no warning | one image (2nd), warning |
-| `Flow`, `flow` (E10) | host-dependent: one file on macOS | two images | two images, warning |
-| `Flow`, `flow`, `FLOW` (K02) | host-dependent: one file on macOS (`Flow.svg` = 3rd) | three images | three images, two warnings |
+| `Flow`, `flow` (E10) | host-dependent: one file on macOS | two images | one image, `flow.svg` = 2nd, warning (section 8) |
+| `Flow`, `flow`, `FLOW` (K02) | host-dependent: one file on macOS (`Flow.svg` = 3rd) | three images | one image, `FLOW.svg` = 3rd, two warnings (section 8) |
+| `a/x`, `b/x` (E12) | `a/x.svg`, `b/x.svg` in subfolders | `x.svg` twice | `a_x.svg`, `b_x.svg`, no warning (section 8) |
 | `@startuml-dash`, `_us`, `:colon`, `"q"` (K01) | unnamed | `-dash.svg`, `_us.svg`, `:colon.svg`, `q.svg` | as the oracle |
 | `@startuml(foo)` (H01) | unnamed | unnamed | the same |
 | `@startuml (id=bar)` (H01) | `(id=bar).svg` | unnamed: `case_NNN` | as the oracle |
@@ -314,8 +327,8 @@ are listed for owner confirmation in decision 1417. Nothing changes in the publi
 
 - Several pages are produced only by sequence diagrams (`newpage`; [sequence.md](sequence.md) section 8). The rule
   depends only on image counts, so it holds for any family that produces several.
-- Case-only clashes depend on the host (E10). Linux was not observed. There is no feature case. A unit test covers
-  the contract.
+- Case-only clashes depend on the host (E10). Linux was not observed. Since section 8 our result does not depend on
+  the host. Only a case whose first and last spellings agree matches the macOS output at T0; section 8.6 lists it.
 - The oracle runner (`tools/oracle/oracle_common.py`) collects output by base name. A source that writes the same
   base name into two subfolders (E12, F07) gives a duplicate entry in `oracle.json` `images`, and whichever file is
   copied last ends up in `official/`. No corpus file does this. Follow-up: the runner should refuse, or report, two
@@ -350,5 +363,233 @@ Official output by `tools/oracle/run <case dir>`, PlantUML 1.2026.10. Each case 
 | `SRC-12-generated-name-then-named-pages` | E05 | passes (file level) |
 | `SRC-12-svg-png-suffix-same` | E11 | passes (file level) |
 
+Section 8.6 lists the cases that section 8 adds or changes.
+
 "Passes (file level)": the suite writes our images in order, so the last one wins on disk as in the oracle. Today's
 result list still holds both images and no warning, which 4.4 changes.
+
+## 8. Case and folder rules (decided by decision 1427)
+
+Owner decision [1427](../decisions/1427-owner-answers-after-1426.md) items 3 and 4 reverse two proposals of decision
+1417. This section gives the exact rules. The design is ours, not oracle behaviour, and was written without running
+the oracle; the choices are recorded in [decision 1431](../decisions/1431-image-name-case-and-folder-rules.md).
+Unchanged: last wins within a source (item 2) and across CLI inputs (item 1), a folder-only name counts as unnamed
+(item 5), the start token (4.2), image counts (4.1) and numbering (4.3).
+
+### 8.1 The flat name of a declared name
+
+Replaces the `fromDeclared` paragraph of 4.2 and the first sentence of 4.5. The input is the declared name that
+`BlockSplitter` gives (4.2, quotes already removed). The output is either "no name" (the block is unnamed and takes
+the stem, 4.3) or the block's **flat name**, which numbering then uses as its base `b`.
+
+1. Trim the name, then replace every `\` with `/`. Below, "separator" means `/`.
+2. If the name is empty, or its last character is a separator, there is no name. A name ending in a separator names
+   only a folder (item 5): `some/folder/`, `a//`, `./`.
+3. Split the name at every separator. The last segment is the **file part**; the segments before it are the
+   **folder part**.
+4. Drop one trailing `.svg` or `.png` from the file part, ignoring ASCII case. If the file part is then empty, `.` or
+   `..`, there is no name: `a/.`, `a/..` and `a/.svg` name a folder too.
+5. Normalise the folder part from left to right. Empty segments (from a leading separator or repeated separators)
+   and `.` segments are dropped. A `..` segment removes the nearest kept segment before it, or is dropped if there is
+   none.
+6. In every remaining segment, control characters become `_`, as today. No other character changes.
+7. The flat name is the kept folder segments followed by the file part, joined with `_`.
+
+So `a/x` gives `a_x`, `a/x` with two pages gives `a_x.svg` and `a_x_001.svg`, and a name without a separator is
+unchanged (`flow`, `x.png` gives `x`). The flat name depends only on the declared name, never on other blocks or
+files. The source stem (`ImageNames.stem`) is not affected: a source file's own folder is never part of a name.
+
+Why each step:
+
+- **`_` as the joiner.** The owners' example (`a_x.svg`) uses it. It is the character page suffixes already use, it
+  is valid in file names on every host, and no new character enters names.
+- **`\` equals `/`.** That is today's rule. Sources written on Windows use either.
+- **A trailing separator, or a file part of `.`, `..` or nothing, means a folder-only name.** This keeps item 5. The
+  test is on the raw last segment, before step 5, so `a/.` and `a/..` stay unnamed instead of becoming `a` or nothing.
+- **Lexical normalisation of the folder part.** Two declared names that denote the same path below the output folder
+  (`x`, `./x`, `a/../x`, `/x`) are the same name. They are the names that the command line writes to the same file,
+  so treating them as one name keeps "identical names, last wins" meaningful. A leading `..` cannot leave a flat
+  folder, so it is dropped.
+- **No other character is replaced.** Corpus sources declare names such as `"UseCase 1: ePRO Collection"`, which the
+  command line writes unchanged and IG pages include by that name. Replacing `:` and the other characters Windows
+  forbids (`< > " | ? *`) would rename those images. A name the host cannot store fails when it is written; the CLI
+  prints its existing `cannot write` error. Windows device names (`con`, `nul`, ...) are not changed either.
+- **No Unicode normalisation.** Names that differ only in their Unicode normalisation form are different names.
+
+### 8.2 One name space, compared ignoring case
+
+Every image in a result has a **written name**: the flat name or the stem, with the page or counter suffix and
+`.svg` (4.3). Two images have **the same name** when their written names are equal after `toLowerCase(Locale.ROOT)`.
+No other folding is applied. It makes no difference whether the spellings match exactly or only ignoring case, or
+whether a name was declared, derived from folders or generated from the stem.
+
+Consequences:
+
+- **Names differing only in their folder part coexist.** `a/x` and `b/x` are `a_x.svg` and `b_x.svg`. A plain `x`
+  and `a/x` are `x.svg` and `a_x.svg`: the image without a folder keeps `x`, because no flat name ever depends on
+  another block.
+- **Names identical including folders clash** and the last wins (items 1 and 2), also when they are written
+  differently but normalise to the same path: `a/x`, `a\x`, `./a//x`.
+- **Case folding applies to derived names** (item 3): `A/x` and `a/x` clash.
+- **A derived name that equals a literal one clashes.** `a/x` and a literal `a_x` both give `a_x.svg`, and the last
+  wins with the clash warning, which names the replaced block's line. The same holds for two derived names
+  (`a/b_c` and `a_b/c`) and for a derived name that equals a generated page name (`a/x` with two pages, and a literal
+  `a_x_001`; compare E05). This is the only way that two different declared names can lose an image, and a warning
+  always reports it. Every rule that would avoid it is worse. An escape that makes the derivation one-to-one would
+  rename literal names that already contain `_` (`flow_001`, and many corpus names). Renaming on a collision would
+  make a name depend on other blocks, which decision 1417 rejected because IG pages include images by name. No corpus
+  file declares a folder.
+
+### 8.3 Clashes inside one source
+
+Replaces 4.4. After numbering, the images are taken in source order (block, then page). Each is compared with the
+images kept so far, using 8.2. At most one kept image can have the same name. If one does, it is **removed** from the
+result. The later image is kept in its own position and under its own spelling, so the written file name is the
+winner's spelling. A warning is added at the later block's start line, in that block's file. `<L>` is the start line
+of the block whose image is removed, and both names are full file names, including `.svg`:
+
+- same spelling: `The image name "<name>" is used again; the image from the block at line <L> is replaced`
+  (the 1420 text, unchanged);
+- spelling differs (only in case, by 8.2): `The image name "<name>" equals "<earlier>" ignoring case; the image from
+  the block at line <L> is replaced`.
+
+Each removed image gives one warning. The warning names the image it replaces directly, so `Flow`, `flow`, `FLOW`
+gives two warnings: the second block replaces the first, then the third replaces the second. The case-only warning of
+decision 1420 ("differ only in case; on a case-insensitive file system one replaces the other") is removed. Warnings
+never change the status. Afterwards no two images in one `RenderResult` have the same name, even ignoring case.
+
+The counter is unchanged. Every block's names are numbered from the images it produced before clash handling (4.3),
+so a replaced image still moves `U`, and folder-derived names are named blocks: `a/x` (2p), u, u gives `a_x.svg`,
+`a_x_001.svg`, `case_001.svg`, `case_002.svg` (compare G02).
+
+### 8.4 Across sources, and the CLI
+
+Replaces the warning bullets of 4.6. The CLI still writes each file's images in argument order, and a later image
+replaces an earlier one (item 1).
+
+1. For the run, the CLI keeps one entry per name ignoring case (`toLowerCase(Locale.ROOT)` of the written name): the
+   latest successful write, with its spelling, the argument as given, and the source's normalised absolute path.
+2. Before it writes an image whose entry has a **different spelling**, it deletes the file written under that
+   spelling. Otherwise, on a file system that ignores case, the old directory entry would keep the old spelling with
+   the new content. On a case-sensitive one, both files would stay. If the delete fails, the CLI does not write the
+   image. It prints the existing `<file>: error: cannot write <name>: <reason>`, leaves the entry unchanged and sets
+   the exit status to 1.
+3. After a successful write, if the entry came from **another source**, the CLI prints one warning:
+   - same spelling: `<file>: warning: <name> replaces the image of the same name from <earlier file>` (unchanged);
+   - spelling differs: `<file>: warning: <name> replaces <earlier name> from <earlier file>; the names differ only in case`.
+
+   Then the entry becomes this write. The case-only CLI warning of decision 1420 is removed.
+4. Within one source the library has already resolved clashes (8.3), so the CLI writes only the winners and adds no
+   warning of its own. Rule 2 still applies when the same file is given twice.
+5. The CLI tracks only files it writes in the current run. It never deletes any other file. A file already in the
+   output folder is overwritten as today, so a file whose name differs only in case keeps its old spelling on a file
+   system that ignores case, and stays alongside the new file on a case-sensitive one.
+6. Two sources in different folders with the same stem (`a/case.puml`, `b/case.puml`, both unnamed) still both write
+   `case.svg`. Item 4 concerns declared names, not source paths, so the later file wins, with the warning.
+
+A warning never changes the exit status.
+
+### 8.5 Worked examples
+
+The library examples use one source, `case.puml`. Each block has three lines (start, one message, end), so blocks
+start at lines 1, 4, 7, ... A block with two pages (`2p`) has five lines. `mBpP` is the message of block B, page P.
+Warnings are given as **E(L)** (same spelling, replaces the block at line L) or **C(n, L)** (different spelling,
+equals `n` ignoring case, replaces the block at line L), each at the later block's start line. Files are listed in
+result order.
+
+| # | Blocks | Written files = content | Warnings | Rule |
+|-|-|-|-|-|
+| 1 | `Flow`, `flow` | `flow.svg`=m2p1 | line 4: C(`Flow.svg`, 1), in full: `The image name "flow.svg" equals "Flow.svg" ignoring case; the image from the block at line 1 is replaced` | 8.2, 8.3 |
+| 2 | `Flow`, `flow`, `FLOW` | `FLOW.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: C(`flow.svg`, 4) | 8.3 |
+| 3 | `Flow`, `flow`, `Flow` | `Flow.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: C(`flow.svg`, 4) | 8.3 |
+| 4 | `Flow`, `flow`, `flow` | `flow.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: E(4) | 8.3 |
+| 5 | `Flow` (2p), `flow` | `Flow_001.svg`=m1p2, `flow.svg`=m2p1 | line 6: C(`Flow.svg`, 1) | 8.3 |
+| 6 | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 | line 6: C(`Flow.svg`, 1); line 9: C(`flow.svg`, 6) | 8.3 |
+| 7 | `x.svg`, `X.png` | `X.svg`=m2p1 | line 4: C(`x.svg`, 1) | 8.1 step 4, 8.3 |
+| 8 | u, `CASE` | `CASE.svg`=m2p1 | line 4: C(`case.svg`, 1) | stem and declared names share one name space |
+| 9 | `same`, `same` | `same.svg`=m2p1 | line 4: E(1), in full: `The image name "same.svg" is used again; the image from the block at line 1 is replaced` | unchanged (E06) |
+| 10 | `a/x`, `b/x` | `a_x.svg`=m1p1, `b_x.svg`=m2p1 | none | 8.1, 8.2 |
+| 11 | `x`, `a/x` | `x.svg`=m1p1, `a_x.svg`=m2p1 | none | 8.2 |
+| 12 | `a/x`, `x` | `a_x.svg`=m1p1, `x.svg`=m2p1 | none | 8.2 |
+| 13 | `a/x`, `a/x` | `a_x.svg`=m2p1 | line 4: E(1) | items 1 and 2 |
+| 14 | `a/x`, `a\x`, `./a//x` | `a_x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 steps 1 and 5 |
+| 15 | `a/x`, `A/X` | `A_X.svg`=m2p1 | line 4: C(`a_x.svg`, 1) | 8.2 (case folding of derived names) |
+| 16 | `a_x`, `a/x` | `a_x.svg`=m2p1 | line 4: E(1) | 8.2 (derived equals literal) |
+| 17 | `a/x`, `a_x` | `a_x.svg`=m2p1 | line 4: E(1) | 8.2 |
+| 18 | `a/b_c`, `a_b/c` | `a_b_c.svg`=m2p1 | line 4: E(1) | 8.2 |
+| 19 | `a/x` (2p), `a_x_001` | `a_x.svg`=m1p1, `a_x_001.svg`=m2p1 | line 6: E(1) | 8.2 (derived equals generated) |
+| 20 | `a/x` (2p), u, u | `a_x.svg`=m1p1, `a_x_001.svg`=m1p2, `case_001.svg`=m2p1, `case_002.svg`=m3p1 | none | 8.3 (counter) |
+| 21 | `../x`, `a/../x`, `x` | `x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 step 5 |
+| 22 | `/x` | `x.svg`=m1p1 | none | 8.1 step 5 |
+| 23 | `a/./b//x.png` (2p) | `a_b_x.svg`=m1p1, `a_b_x_001.svg`=m1p2 | none | 8.1 steps 4 and 5 |
+| 24 | `a.svg/x` | `a.svg_x.svg`=m1p1 | none | 8.1 step 4 (file part only) |
+| 25 | `some/folder/`, u | `case.svg`=m1p1, `case_001.svg`=m2p1 | none | item 5, unchanged (F07) |
+| 26 | `a/.`, `a/..`, `a/.svg`, `a//` | `case.svg`, `case_001.svg`, `case_002.svg`, `case_003.svg` = m1p1..m4p1 | none | 8.1 steps 2 and 4 (folder-only) |
+| 27 | `sub/folder/picture.svg` | `sub_folder_picture.svg`=m1p1 | none | 8.1 (was `picture.svg`) |
+| 28 | `UseCase 1: ePRO` | `UseCase 1: ePRO.svg`=m1p1 | none | 8.1 step 6 (no character replaced) |
+
+CLI examples (`render <files> -o out`). Each file holds the blocks shown, and the warnings are the CLI's own lines.
+
+| # | Files in argument order | Files in `out/` = content | CLI warnings | Rule |
+|-|-|-|-|-|
+| C1 | `one.puml` (`Flow`), `two.puml` (`flow`) | `flow.svg`=two's; `Flow.svg` is deleted before the write | `two.puml: warning: flow.svg replaces Flow.svg from one.puml; the names differ only in case` | 8.4 rules 2 and 3 |
+| C2 | `one.puml` (`same`), `two.puml` (`same`) | `same.svg`=two's | `two.puml: warning: same.svg replaces the image of the same name from one.puml` | unchanged (item 1) |
+| C3 | `one.puml` (`a/x`), `two.puml` (`b/x`) | `a_x.svg`=one's, `b_x.svg`=two's | none | 8.2 |
+| C4 | `one.puml` (`x`), `two.puml` (`a/x`) | `x.svg`=one's, `a_x.svg`=two's | none | 8.2 |
+| C5 | `one.puml` (`a_x`), `two.puml` (`a/x`) | `a_x.svg`=two's | `two.puml: warning: a_x.svg replaces the image of the same name from one.puml` | 8.2 |
+| C6 | `one.puml` (`Flow`, `flow`) | `flow.svg`=block 2 | none from the CLI; the library's `one.puml:4: warning: The image name "flow.svg" equals "Flow.svg" ignoring case; ...` | 8.4 rule 4 |
+| C7 | `a/case.puml` (u), `b/case.puml` (u) | `case.svg`=b's | `b/case.puml: warning: case.svg replaces the image of the same name from a/case.puml` | 8.4 rule 6 |
+| C8 | `one.puml` (`flow`), with `Flow.svg` already in `out/` before the run | ignoring case: one file with one's content, possibly still spelled `Flow.svg`; case-sensitive: `Flow.svg` (old) and `flow.svg` | none | 8.4 rule 5 |
+
+### 8.6 Feature cases and tests to add or change
+
+Not created by the spec addendum. Error-suite cases need official output, which a spec session records with
+`tools/oracle/run testdata/features/errors/<case>` (implementation sessions never run the oracle). The predicted
+oracle results below are predictions from E10, K02 and E06; a case whose recorded output differs from the prediction
+is dropped, and its unit test covers the rule instead.
+
+`testdata/features/errors/` (scored at T0 for names and T1 to T3 for content against the stored macOS output):
+
+| Case | Source (blocks, messages `mBpP`) | Ours, expected | Oracle on the macOS reference host, predicted | Expected result |
+|-|-|-|-|-|
+| `SRC-12-case-only-names` (add) | `Flow`, `flow`, `Flow` | one image, `Flow.svg`=m3p1 (example 3) | `Flow.svg`=m3p1: the volume ignores case, so the first spelling stays with the last content (as K02) | T0 and T1 pass |
+| `SRC-12-case-only-pages` (add) | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 (example 6) | the same two files and content | T0 and T1 pass |
+| `SRC-12-dot-folder-same-name` (add) | `./x`, `x` | one image, `x.svg`=m2p1 (8.1 step 5) | `x.svg`=m2p1: both blocks write `out/./x.svg`, the same file | T0 and T1 pass |
+
+Each case gets a `case.md` that names this section and decision 1427 and says that the first and last spellings
+agree on purpose. The 16 existing naming cases (section 7) use neither case-only names nor folders, so none of them
+changes. Deliberately not added:
+
+- **Case-only names with different first and last spellings** (E10 `Flow`, `flow`). On macOS the oracle leaves
+  `Flow.svg`, while ours writes `flow.svg`. The T0 difference would measure only the reference host's file system.
+- **Names with a real folder** (`a/x`, `b/x`, `sub/x`, `x` with `a/x`) and folder-only names. The oracle writes
+  subfolders, which the oracle runner flattens by base name (section 6), so the stored output cannot show our flat
+  names. Source-stage cases and unit tests cover them.
+
+`testdata/features/source/` (hand-written `expected.txt`, checked by `FeatureCaseTest` in core; each block's first
+image name before clash handling; no oracle):
+
+- **Change `SRC-02-named-blocks`**: `block uml 10-12 picture.svg` becomes `block uml 10-12 sub_folder_picture.svg`.
+  The comment "directories dropped" becomes "folders kept, joined with `_`". Its `official/` folder stays as
+  recorded. That output has been flattened by the runner and is not compared at this stage.
+- **Add `SRC-02-folder-names`**: one block each, in this order, for `a/x`, `b/x`, `x`, `a\x`, `./a//x`, `/x`,
+  `../x`, `a/../x`, `a/./b//x.png`, `a.svg/x`, `A/X`, `a/.`, `a/..`, `a//`, `UseCase 1: ePRO`. Expected first
+  images: `a_x.svg`, `b_x.svg`, `x.svg`, `a_x.svg`, `a_x.svg`, `x.svg`, `x.svg`, `x.svg`, `a_b_x.svg`,
+  `a.svg_x.svg`, `A_X.svg`, then `case.svg`, `case_001.svg`, `case_002.svg` for the three folder-only names, then
+  `UseCase 1: ePRO.svg`. The source stage reports no issue; the clash warnings belong to `UmlRenderer`.
+
+Unit tests (the implementing package; each must fail before the change):
+
+- `ImageNamesTest`: every step of 8.1, using the flat names of examples 10 to 28 and of `SRC-02-folder-names`.
+- `ImageNameClashTest`: `Flow`/`flow` now gives one image and the new warning, and `a/x`, `b/x` now gives two images
+  and no warning. Both are inversions of 1420 tests. Add examples 2, 4, 5, 8, 15, 16, 19 and 20 with exact texts and
+  lines. F07 is unchanged.
+- `MainTest` (cli): C1 checks the spelling in a directory listing, because `Files.exists` ignores case on macOS, and
+  checks that one file is left. C3, C5 and C6 replace the 1420 case-only tests. Add a delete-failure test for rule 2 if
+  the file system can be made to refuse the delete.
+- `ErrorSuiteTest`: `CASES` 119 to 122 and `CASES_T0` 109 to 112 once the three error cases are recorded.
+
+User docs in the same package (plan §10): [pages-and-file-names.md](../user/pages-and-file-names.md) (case-only
+names and folders, with examples 1, 10, 11 and 16) and [differences.md](../user/differences.md) (folders are joined
+with `_` rather than written as subfolders; case-only names are one name on every host). `docs/features.md` SRC-12
+names the three new cases.
