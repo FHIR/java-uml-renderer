@@ -524,6 +524,8 @@ final class ClassScene {
       }
     }
     LayoutGraph.Builder gb = LayoutGraph.builder();
+    Set<String> attachmentItems = new HashSet<>();
+    boolean topToBottomClass = !objects && !d.leftToRight();
     // declaration order: packages and entities interleaved by creation number
     List<String> order = new ArrayList<>(numbers.keySet());
     order.removeIf(k -> !k.startsWith("g:") && !k.startsWith("e:") && !k.startsWith("n:"));
@@ -548,6 +550,9 @@ final class ClassScene {
           boolean untitled = ANON_TAIL.matcher(g.id()).find() && g.display().isBlank();
           gb.cluster(new ClusterSpec("g:" + g.id(), parent, untitled ? 16 : tab + 20.5, 16, 16, 16,
               untitled ? 0 : t.width() + 24, 0));
+          if (topToBottomClass && g.kind() == GroupKind.PACKAGE) {
+            attachmentItems.add(k);
+          }
         } else if (!g.hasBody()) {
           // a package without braces is a node of its own
           gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
@@ -567,6 +572,9 @@ final class ClassScene {
         gb.node(new NodeSpec("e:" + id, b.width, b.height,
             entities.get(id).kind() == EntityKind.PORT ? org.hl7.fhir.uml.layout.NodeShape.PORT : b.shape(),
             clusterOf(entities.get(id).group())));
+        if (topToBottomClass && entities.get(id).kind() == EntityKind.CLASS) {
+          attachmentItems.add(k);
+        }
       } else {
         int idx = Integer.parseInt(k.substring(2));
         NoteBox nb = noteBoxes.get(idx);
@@ -656,7 +664,7 @@ final class ClassScene {
     LayoutOptions opt = LayoutOptions.defaults()
         .withDirection(d.leftToRight() ? Direction.LEFT_TO_RIGHT : Direction.TOP_TO_BOTTOM);
     if (!objects) {
-      opt = opt.withLabelledRankGaps();
+      opt = opt.withLabelledRankGaps().withClassMemberRanking();
     }
     double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
     if (nodesep >= 1) {
@@ -673,7 +681,7 @@ final class ClassScene {
       }
       opt = opt.withBudget(java.time.Duration.ofNanos(left));
     }
-    LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt);
+    LayoutResult lr = new LayeredLayoutEngine().layout(graph, opt, attachmentItems);
     // a layout that ran out of time is the budget error with no image, as on the class fallback (decision 1394); what
     // degrades within the budget (a size cap, a step's own time slice, a step that failed) is still drawn simply and
     // warned about

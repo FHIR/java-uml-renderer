@@ -26,6 +26,9 @@ package org.hl7.fhir.uml.graph.clazz;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
@@ -35,6 +38,9 @@ import org.junit.jupiter.api.Test;
 class ClassRendererTest {
 
   private static final UmlRenderer R = UmlRenderer.builder().build();
+  private static final String[] ATTACHMENT_LINKS = {
+      "A -- B", "A <|. C", "B <|. D", "A -r[hidden]-> B", "B -d[hidden]-> D"
+  };
 
   private static String svg(String... lines) {
     RenderResult r = R.render(RenderRequest.of("@startuml\n" + String.join("\n", lines) + "\n@enduml\n"));
@@ -112,5 +118,68 @@ class ClassRendererTest {
     String[] src = { "package p {", "class A {", "  +x : int", "}", "}", "class B", "A \"1\" *-- \"many\" B : has",
         "note left of B : n" };
     assertEquals(svg(src), svg(src));
+  }
+
+  @Test
+  void aSingletonPackageFollowsTheRootsOnTheAttachmentRow() {
+    for (String[] extra : new String[][] { {}, {"A -d[hidden]-> C"} }) {
+      String s = attachment(true, extra);
+      assertRow(s, "A", "B", "D", "P.C");
+      assertEquals(3, count(s, "class=\"link\""), s);
+    }
+  }
+
+  @Test
+  void aFlatHintFromAMemberKeepsTheSingletonPackageAfterTheRoots() {
+    String s = svg("hide circle", "hide members", "class A", "class B", "package P {\nclass C\n}", "class D",
+        "C -r-> A", "A -r-> B", "B -r-> D");
+    assertRow(s, "A", "B", "D", "P.C");
+  }
+
+  @Test
+  void theAttachmentPreferenceLeavesAllRootAndMultiRowOrdersAlone() {
+    assertRow(attachment(false, "A -d[hidden]-> C"), "A", "C", "B", "D");
+    String s = attachment(true, "A -d[hidden]-> C", "A --> W", "C --> X", "B --> Y", "D --> Z",
+        "W -r[hidden]-> X", "X -r[hidden]-> Y", "Y -r[hidden]-> Z");
+    assertRow(s, "A", "P.C", "B", "D");
+    assertRow(s, "W", "X", "Y", "Z");
+    assertTrue(topLeft(s, "A")[1] < topLeft(s, "W")[1], s);
+  }
+
+  @Test
+  void aFlatPackageLinkCannotReverseADirectedMemberLink() {
+    String s = svg("class A", "package P {\nclass C\n}", "A -r-> P", "C -d-> A");
+    assertTrue(topLeft(s, "P.C")[1] < topLeft(s, "A")[1], s);
+  }
+
+  @Test
+  void aFlatLinkCannotReverseADirectedLinkFromAnotherMemberOfTheSameRow() {
+    String s = svg("class A", "package P {\nclass C\nclass D\nC -r[hidden]-> D\n}",
+        "A -r-> C", "D -d-> A");
+    assertRow(s, "P.C", "P.D");
+    assertTrue(topLeft(s, "P.D")[1] < topLeft(s, "A")[1], s);
+  }
+
+  private static String attachment(boolean packaged, String... extra) {
+    String[] declarations = { "hide circle", "hide members", "class A", "class B",
+        packaged ? "package P {\nclass C\n}" : "class C", "class D" };
+    return svg(Stream.of(declarations, ATTACHMENT_LINKS, extra).flatMap(Arrays::stream).toArray(String[]::new));
+  }
+
+  private static void assertRow(String svg, String... names) {
+    double[] previous = topLeft(svg, names[0]);
+    for (int i = 1; i < names.length; i++) {
+      double[] current = topLeft(svg, names[i]);
+      assertEquals(previous[1], current[1], 1e-3, names[i]);
+      assertTrue(previous[0] < current[0], names[i - 1] + " must precede " + names[i]);
+      previous = current;
+    }
+  }
+
+  private static double[] topLeft(String svg, String name) {
+    var box = Pattern.compile("data-qualified-name=\"" + Pattern.quote(name)
+        + "\"[^>]*>\\s*<rect x=\"([0-9.]+)\" y=\"([0-9.]+)\"").matcher(svg);
+    assertTrue(box.find(), name);
+    return new double[] {Double.parseDouble(box.group(1)), Double.parseDouble(box.group(2))};
   }
 }

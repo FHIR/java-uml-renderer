@@ -129,6 +129,11 @@ public final class CreoleParser {
     return parse(source, false);
   }
 
+  /** Parses a label whose background tags recognise only six-digit hex colours (state transitions). */
+  public static RichText parseLabelWithHexBackgrounds(String source) {
+    return parse(source, false, new Inline(true));
+  }
+
   /** Parses one line of inline markup into runs (no line splitting). */
   public static List<Run> parseInline(String line) {
     return new Inline().line(line, 0);
@@ -142,12 +147,15 @@ public final class CreoleParser {
   }
 
   private static RichText parse(String source, boolean blocks) {
+    return parse(source, blocks, new Inline());
+  }
+
+  private static RichText parse(String source, boolean blocks, Inline inline) {
     List<Segment> segs = split(source == null ? "" : source);
     boolean[] closeAhead = new boolean[segs.size() + 1];
     for (int k = segs.size() - 1; k >= 0; k--) {
       closeAhead[k] = closeAhead[k + 1] || segs.get(k).text().contains("]]");
     }
-    Inline inline = new Inline();
     List<RichText.Block> out = new ArrayList<>();
     int i = 0;
     while (i < segs.size()) {
@@ -389,12 +397,23 @@ public final class CreoleParser {
 
   /** Inline parser; keeps open tags across lines of one parse. */
   private static final class Inline {
+    private static final String LITERAL_BACK = "literal-back";
+
+    private final boolean hexBackgroundsOnly;
     private TextStyle cur = TextStyle.PLAIN;
     private final Deque<Object[]> tags = new ArrayDeque<>();
     /** Whether a later line of the text holds a {@code ]]}; a link may then run over several lines. */
     boolean laterClose;
     /** The style to restore when a link that spans lines closes; null when no such link is open. */
     private TextStyle openLinkSaved;
+
+    Inline() {
+      this(false);
+    }
+
+    Inline(boolean hexBackgroundsOnly) {
+      this.hexBackgroundsOnly = hexBackgroundsOnly;
+    }
 
     List<Run> line(String s, int depth) {
       List<Run> out = new ArrayList<>();
@@ -645,7 +664,7 @@ public final class CreoleParser {
         }
         Object[] found = null;
         for (Object[] t : tags) {
-          if (t[0].equals(name)) {
+          if (t[0].equals(name) || name.equals("back") && LITERAL_BACK.equals(t[0])) {
             found = t;
             break;
           }
@@ -653,9 +672,20 @@ public final class CreoleParser {
         if (found == null) {
           return false;
         }
+        if (LITERAL_BACK.equals(found[0])) {
+          // This close belongs to a literal opening tag, even inside a coloured span.
+          tags.remove(found);
+          buf.append(m.group());
+          return true;
+        }
         flush(out, buf);
-        while (!tags.isEmpty()) {
-          Object[] top = tags.pop();
+        for (var entries = tags.iterator(); entries.hasNext();) {
+          Object[] top = entries.next();
+          if (LITERAL_BACK.equals(top[0])) {
+            // Literal background pairs do not participate in style unwinding.
+            continue;
+          }
+          entries.remove();
           if (top == found) {
             cur = (TextStyle) top[1];
             break;
@@ -690,6 +720,13 @@ public final class CreoleParser {
           next = arg == null ? null : colorOf(arg).map(cur::withColor).orElse(null);
           break;
         case "back":
+          if (hexBackgroundsOnly && (arg == null || !HEX6.matcher(arg.strip()).matches())) {
+            if (tags.size() < 256) {
+              tags.push(new Object[] {LITERAL_BACK, cur});
+            }
+            buf.append(m.group());
+            return true;
+          }
           next = arg == null ? null : backColourOf(arg).map(cur::withBackground).orElse(null);
           break;
         case "size":

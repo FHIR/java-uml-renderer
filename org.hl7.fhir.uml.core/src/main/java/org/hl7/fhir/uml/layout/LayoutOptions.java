@@ -33,7 +33,7 @@ import java.util.Objects;
 public final class LayoutOptions {
 
   private static final LayoutOptions DEFAULTS = new LayoutOptions(Direction.TOP_TO_BOTTOM, 18, 36,
-      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24}, false, false, false, StatePlacement.NONE);
+      Duration.ofSeconds(30), new double[] {6, 12, 16, 16}, new double[] {14, 4, 8, 24}, false, false, false, StatePlacement.NONE, false);
 
   private final Direction direction;
   private final double nodeSep;
@@ -46,10 +46,11 @@ public final class LayoutOptions {
   private final boolean labelledRankGaps;
   private enum StatePlacement { NONE, TOP_LEVEL, COMPOSITE }
   private final StatePlacement statePlacement;
+  private final boolean rankClassMembers;
 
   private LayoutOptions(Direction direction, double nodeSep, double rankSep, Duration budget, double[] nodeMargins,
       double[] clusterMargins, boolean unlinkedRanked, boolean longestPair, boolean labelledRankGaps,
-      StatePlacement statePlacement) {
+      StatePlacement statePlacement, boolean rankClassMembers) {
     this.direction = direction;
     this.nodeSep = nodeSep;
     this.rankSep = rankSep;
@@ -60,6 +61,7 @@ public final class LayoutOptions {
     this.longestPair = longestPair;
     this.labelledRankGaps = labelledRankGaps;
     this.statePlacement = statePlacement;
+    this.rankClassMembers = rankClassMembers;
   }
 
   public static LayoutOptions defaults() {
@@ -100,27 +102,27 @@ public final class LayoutOptions {
 
   public LayoutOptions withDirection(Direction d) {
     return new LayoutOptions(Objects.requireNonNull(d, "direction"), nodeSep, rankSep, budget, nodeMargins,
-        clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement);
+        clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers);
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withNodeSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement)
+        ? new LayoutOptions(direction, v, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers)
         : this;
   }
 
   /** Non-finite or negative values are ignored (the current value is kept). */
   public LayoutOptions withRankSep(double v) {
     return Double.isFinite(v) && v >= 0 && v <= 100_000
-        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement)
+        ? new LayoutOptions(direction, nodeSep, v, budget, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers)
         : this;
   }
 
   /** Zero or negative durations are ignored. */
   public LayoutOptions withBudget(Duration d) {
     return d != null && !d.isNegative() && !d.isZero()
-        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement)
+        ? new LayoutOptions(direction, nodeSep, rankSep, d, nodeMargins, clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers)
         : this;
   }
 
@@ -135,7 +137,7 @@ public final class LayoutOptions {
 
   /** Selects ranking of unlinked nodes (see {@link #unlinkedRanked()}). */
   public LayoutOptions withUnlinkedRanked(boolean v) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, v, longestPair, labelledRankGaps, statePlacement);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, v, longestPair, labelledRankGaps, statePlacement, rankClassMembers);
   }
 
   /**
@@ -148,13 +150,23 @@ public final class LayoutOptions {
 
   /** Selects the parallel-link rule (see {@link #longestPair()}). */
   public LayoutOptions withLongestPair(boolean v) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, v, labelledRankGaps, statePlacement);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked, v, labelledRankGaps, statePlacement, rankClassMembers);
+  }
+
+  /** Reduces parallel class member links by their original endpoints in top-to-bottom layouts. */
+  public LayoutOptions withClassMemberRanking() {
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked,
+        longestPair, labelledRankGaps, statePlacement, true);
+  }
+
+  boolean rankClassMembers() {
+    return rankClassMembers;
   }
 
   /** Applies the labelled rank grid measured in the state, description and class probes (width-fit.md G1). */
   public LayoutOptions withLabelledRankGaps() {
     return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked,
-        longestPair, true, statePlacement);
+        longestPair, true, statePlacement, rankClassMembers);
   }
 
   boolean labelledRankGaps() {
@@ -164,7 +176,8 @@ public final class LayoutOptions {
   /** Selects the midpoint label slots verified for state diagrams (width-fit.md L1). */
   public LayoutOptions forStateDiagram(boolean topLevel) {
     return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, clusterMargins, unlinkedRanked,
-        longestPair, labelledRankGaps, topLevel ? StatePlacement.TOP_LEVEL : StatePlacement.COMPOSITE);
+        longestPair, labelledRankGaps, topLevel ? StatePlacement.TOP_LEVEL : StatePlacement.COMPOSITE,
+        rankClassMembers);
   }
 
   boolean stateLayout() {
@@ -176,11 +189,11 @@ public final class LayoutOptions {
   }
 
   public LayoutOptions withNodeMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, margins(left, top, right, bottom), clusterMargins, unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers);
   }
 
   public LayoutOptions withClusterMargins(double left, double top, double right, double bottom) {
-    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom), unlinkedRanked, longestPair, labelledRankGaps, statePlacement);
+    return new LayoutOptions(direction, nodeSep, rankSep, budget, nodeMargins, margins(left, top, right, bottom), unlinkedRanked, longestPair, labelledRankGaps, statePlacement, rankClassMembers);
   }
 
   private static double[] margins(double l, double t, double r, double b) {

@@ -64,7 +64,8 @@ public final class SvgWriter {
   private final StringBuilder out = new StringBuilder(4096);
   private final List<String> warnings = new ArrayList<>();
   private final java.util.Map<String, String> gradientIds = new java.util.LinkedHashMap<>();
-  private final StringBuilder gradients = new StringBuilder();
+  private final java.util.Map<Paint, String> textBackgroundIds = new java.util.LinkedHashMap<>();
+  private final StringBuilder definitions = new StringBuilder();
   /** Id of the shared drop-shadow filter once registered, else null. */
   private String shadowId;
   /** Set while a {@link Shadowed} shape is written: the shape adds the filter reference. */
@@ -124,7 +125,7 @@ public final class SvgWriter {
       element(e, 0);
     }
     out.append("</g>\n</svg>");
-    out.insert(headEnd, gradients.length() == 0 ? "<defs/>\n" : "<defs>" + gradients + "</defs>\n");
+    out.insert(headEnd, definitions.length() == 0 ? "<defs/>\n" : "<defs>" + definitions + "</defs>\n");
   }
 
   private double size(double v, String what) {
@@ -198,7 +199,7 @@ public final class SvgWriter {
     if (shadowId == null) {
       shadowId = options.idPrefix() + "f1";
       // blur 2, 40% black, offset 4 right and down, the shape drawn over it (spec defaults.md, ACT-15/p)
-      gradients.append("<filter id=\"").append(Xml.attribute(shadowId))
+      definitions.append("<filter id=\"").append(Xml.attribute(shadowId))
           .append("\" x=\"-1\" y=\"-1\" width=\"300%\" height=\"300%\">")
           .append("<feGaussianBlur result=\"blurOut\" stdDeviation=\"2\"/>")
           .append("<feColorMatrix type=\"matrix\" in=\"blurOut\" result=\"blurOut2\" ")
@@ -305,7 +306,26 @@ public final class SvgWriter {
     if (!family.isEmpty()) {
       rawAttr("font-family", family); // sanitised to letters, digits and a few marks; the quotes are written raw
     }
+    if (!t.background().isNone()) {
+      attr("filter", "url(#" + textBackgroundId(t.background()) + ")");
+    }
     out.append('>').append(Xml.text(blankAsNbsp(t.text()))).append("</text>\n");
+  }
+
+  /** A fill over the text's object bounds, composited behind the glyphs. */
+  private String textBackgroundId(Paint paint) {
+    return textBackgroundIds.computeIfAbsent(paint, colour -> {
+      String id = options.idPrefix() + "text-bg-" + (textBackgroundIds.size() + 1);
+      definitions.append("<filter id=\"").append(Xml.attribute(id))
+          .append("\" x=\"0\" y=\"0\" width=\"1\" height=\"1\"><feFlood flood-color=\"")
+          .append(Xml.attribute(colour.text())).append('"');
+      if (colour.opacity() < 1) {
+        definitions.append(" flood-opacity=\"").append(Numbers.format(colour.opacity())).append('"');
+      }
+      definitions.append(" result=\"background\"/>")
+          .append("<feComposite in=\"SourceGraphic\" in2=\"background\" operator=\"over\"/></filter>");
+      return id;
+    });
   }
 
   /**
@@ -415,7 +435,7 @@ public final class SvgWriter {
         case '\\' -> "x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"";
         default -> "x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\"";
       };
-      gradients.append("<linearGradient ").append(coords).append(" id=\"").append(id)
+      definitions.append("<linearGradient ").append(coords).append(" id=\"").append(id)
           .append("\"><stop stop-color=\"").append(p.text()).append("\" offset=\"0%\"/><stop stop-color=\"")
           .append(p.gradientTo().text()).append("\" offset=\"100%\"/></linearGradient>");
     }

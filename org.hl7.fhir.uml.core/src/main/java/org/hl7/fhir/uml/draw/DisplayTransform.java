@@ -74,7 +74,7 @@ public final class DisplayTransform {
       return new ImageShape(im.x() + dx, im.y() + dy, im.width(), im.height(), im.href());
     } else if (e instanceof TextRun t) {
       return new TextRun(t.x() + dx, t.y() + dy, t.text(), t.fontFamily(), t.fontSize(), t.fill(),
-          t.bold(), t.italic(), t.decoration(), t.textLength());
+          t.bold(), t.italic(), t.decoration(), t.textLength(), t.background());
     } else if (e instanceof Group g) {
       return new Group(g.markers(), g.tooltip(), translate(g.children(), dx, dy));
     } else if (e instanceof Anchor a) {
@@ -106,7 +106,7 @@ public final class DisplayTransform {
       return new ImageShape(im.x() * f, im.y() * f, im.width() * f, im.height() * f, im.href());
     } else if (e instanceof TextRun t) {
       return new TextRun(t.x() * f, t.y() * f, t.text(), t.fontFamily(), t.fontSize() * f, t.fill(),
-          t.bold(), t.italic(), t.decoration(), t.textLength() * f);
+          t.bold(), t.italic(), t.decoration(), t.textLength() * f, t.background());
     } else if (e instanceof Group g) {
       return new Group(g.markers(), g.tooltip(), scale(g.children(), f));
     } else if (e instanceof Anchor a) {

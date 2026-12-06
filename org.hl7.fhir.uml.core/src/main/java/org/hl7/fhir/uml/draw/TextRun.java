@@ -30,14 +30,23 @@ package org.hl7.fhir.uml.draw;
  * @param fontFamily family when it differs from the group default, else null
  * @param textLength measured width, or NaN when unknown (the attribute is then not written). The
  *     writer also leaves it out for single-character runs, as the reference output does.
+ * @param background solid paint behind the text bounds, or {@link Paint#NONE}
  */
 public record TextRun(double x, double y, String text, String fontFamily, double fontSize, Paint fill,
-    boolean bold, boolean italic, Decoration decoration, double textLength) implements Element {
+    boolean bold, boolean italic, Decoration decoration, double textLength, Paint background) implements Element {
+
+  public TextRun(double x, double y, String text, String fontFamily, double fontSize, Paint fill,
+      boolean bold, boolean italic, Decoration decoration, double textLength) {
+    this(x, y, text, fontFamily, fontSize, fill, bold, italic, decoration, textLength, Paint.NONE);
+  }
 
   /** Canonical constructor: rejects nulls. */
   public TextRun {
     if (text == null || fill == null || decoration == null) {
       throw new IllegalArgumentException("null text, fill or decoration");
+    }
+    if (background == null || background.isGradient()) {
+      throw new IllegalArgumentException("text background must be a solid paint or none");
     }
   }
 

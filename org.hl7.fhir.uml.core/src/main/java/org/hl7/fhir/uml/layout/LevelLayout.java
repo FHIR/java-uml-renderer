@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.layout;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -62,6 +63,9 @@ final class LevelLayout {
      */
     final double atU;
     final double atV;
+    /** Original endpoints when the class member pair has been projected onto a cluster. */
+    final int memberU;
+    final int memberV;
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH) {
       this(u, v, minLength, hint, hidden, labelW, labelH, false, 0, 0);
@@ -78,6 +82,11 @@ final class LevelLayout {
 
     LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
         int offU, int offV, double atU, double atV) {
+      this(u, v, minLength, hint, hidden, labelW, labelH, note, offU, offV, atU, atV, -1, -1);
+    }
+
+    LevelEdge(int u, int v, int minLength, Hint hint, boolean hidden, double labelW, double labelH, boolean note,
+        int offU, int offV, double atU, double atV, int memberU, int memberV) {
       this.offU = offU;
       this.offV = offV;
       this.atU = atU;
@@ -90,6 +99,8 @@ final class LevelLayout {
       this.labelW = labelW;
       this.labelH = labelH;
       this.note = note;
+      this.memberU = memberU;
+      this.memberV = memberV;
     }
 
     boolean hasLabel() {
@@ -106,11 +117,25 @@ final class LevelLayout {
     int loopIndex;
   }
 
-  /** The key of a constraint between two nodes: an item pair with the rank offsets of the nodes inside them. */
+  /** An item pair and its offsets, or an original endpoint pair (marked by offsets of -1). */
   private record PairKey(int a, int offA, int b, int offB) {
     static PairKey of(int u, int offU, int v, int offV) {
       return u <= v ? new PairKey(u, offU, v, offV) : new PairKey(v, offV, u, offU);
     }
+
+    static PairKey ofMembers(LevelEdge edge) {
+      return of(edge.memberU, -1, edge.memberV, -1);
+    }
+
+    boolean originalMembers() {
+      return offA == -1;
+    }
+  }
+
+  private static boolean isFlat(LevelEdge edge) {
+    Hint hint = edge.hint;
+    return hint == Hint.LEFT || hint == Hint.RIGHT || hint == Hint.SAME_RANK
+        || (hint == Hint.NONE && edge.minLength == 0);
   }
 
   /** Tunables taken from the options and the spec. */
@@ -171,6 +196,8 @@ final class LevelLayout {
   boolean[] junction;
   boolean[] compositeState;
   boolean depthFirstOrder;
+  /** Ordinary classes and singleton packages eligible for the one-row attachment preference. */
+  BitSet attachmentItems;
 
   /** Distance from an item's top to the line it aligns on within its rank band; NaN means its centre. */
   double[] anchor;
@@ -311,6 +338,7 @@ final class LevelLayout {
     IntList dH = new IntList();
     IntList dL = new IntList();
     IntList dO = new IntList(); // the member-offset part of each length: a reversed constraint takes it the other way
+    BitSet memberPreferences = new BitSet();
     List<int[]> inserts = new ArrayList<>(); // {x, y, left?1:0, plain?1:0, offX, offY}
     boolean[] linked = new boolean[n];
     for (int i = 0; i < n; i++) {
@@ -320,12 +348,21 @@ final class LevelLayout {
     // all of them, flat ones included, breaks the cycles (20.1, R-D1: `Ranking`), and parallel links of a pair collapse
     // to one: to the longest in description and state diagrams, a pair being flat only when every link is (R-D2); in
     // the class family any flat link makes the whole pair flat (16.3). A flat link that reaches a cluster is weak
-    // (4.3) and loses to a directed link of the pair. Flat edges stay preferences (16.1): a directed constraint of
-    // length 0 in the network simplex. Notes enter as hidden hint edges (17.3). An end that sits inside a cluster item
+    // (4.3) unless a flat and a directed TB class link share the same original member pair. Flat edges stay preferences
+    // (16.1): a constraint of length 0 in the network simplex. Notes enter as hidden hint edges (17.3). An end
+    // that sits inside a cluster item
     // is at the rank offset of its member: rank(head) + offHead >= rank(tail) + offTail + len, so a cluster is one rigid
     // block on the global rank grid (19.2, R-C1).
     Map<PairKey, int[]> pairs = new java.util.LinkedHashMap<>(); // {tail, head, len, flat?1:0, flatTail, flatHead, weak?1:0, offT, offH}
     Map<PairKey, int[]> pairInsert = new java.util.HashMap<>();
+    java.util.Set<PairKey> mixedMemberPairs = new java.util.HashSet<>();
+    java.util.Set<PairKey> directedMemberPairs = new java.util.HashSet<>();
+    for (LevelEdge edge : edges) {
+      if (edge.memberU >= 0 && edge.u != edge.v) {
+        (isFlat(edge) ? mixedMemberPairs : directedMemberPairs).add(PairKey.ofMembers(edge));
+      }
+    }
+    mixedMemberPairs.retainAll(directedMemberPairs);
     List<int[]> cons = new ArrayList<>(); // {tail, head, len incl. offsets, flat?1:0, weak?1:0}, in statement order
     List<PairKey> consKeys = new ArrayList<>();
     for (int e = 0; e < edges.size(); e++) {
@@ -341,8 +378,7 @@ final class LevelLayout {
         continue;
       }
       Hint hint = le.hint;
-      boolean flat = hint == Hint.LEFT || hint == Hint.RIGHT || hint == Hint.SAME_RANK
-          || (hint == Hint.NONE && le.minLength == 0);
+      boolean flat = isFlat(le);
       int tail;
       int head;
       int len;
@@ -378,8 +414,10 @@ final class LevelLayout {
           len = flat ? 0 : le.minLength;
         }
       }
-      PairKey key = PairKey.of(le.u, le.offU, le.v, le.offV);
-      boolean weak = flat && (isCluster[le.u] || isCluster[le.v]);
+      PairKey original = le.memberU >= 0 ? PairKey.ofMembers(le) : null;
+      boolean memberPair = original != null && mixedMemberPairs.contains(original);
+      PairKey key = memberPair ? original : PairKey.of(le.u, le.offU, le.v, le.offV);
+      boolean weak = flat && !memberPair && (isCluster[le.u] || isCluster[le.v]);
       int[] cur = pairs.get(key);
       if (cur == null) {
         cur = new int[] {0, 0, -1, 0, 0, 0, 0, 0, 0};
@@ -409,11 +447,15 @@ final class LevelLayout {
     // a pair is flat when it has a flat link that is not weak (or has no directed link): in the class family any flat
     // link decides, in description and state only a pair without a directed link is (R-D2)
     java.util.Set<PairKey> flatPairs = new java.util.HashSet<>();
+    java.util.Set<PairKey> reducedMemberPairs = new java.util.HashSet<>();
     for (Map.Entry<PairKey, int[]> en : pairs.entrySet()) {
       int[] c = en.getValue();
       boolean pairFlat = p.longestPair ? c[3] == 1 && c[2] < 0 : c[3] == 1 && (c[6] == 0 || c[2] < 0);
       if (pairFlat) {
         flatPairs.add(en.getKey());
+        if (c[2] >= 0 && en.getKey().originalMembers()) {
+          reducedMemberPairs.add(en.getKey());
+        }
         c[0] = c[4];
         c[1] = c[5];
         c[2] = 0;
@@ -435,6 +477,9 @@ final class LevelLayout {
         }
         int[] c = pairs.get(key);
         // the first flat link's direction and offsets
+        if (reducedMemberPairs.contains(key)) {
+          memberPreferences.set(dT.size());
+        }
         dT.add(c[4]);
         dH.add(c[5]);
         dL.add(c[7] - c[8]);
@@ -451,7 +496,7 @@ final class LevelLayout {
     }
     // 2. ranks
     Ranking rk = preRank != null && preRank.rank.length == n ? preRank
-        : Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dO.toArray(), deadline);
+        : Ranking.compute(n, dT.toArray(), dH.toArray(), dL.toArray(), dO.toArray(), memberPreferences, deadline);
     rankResult = rk;
     degraded |= rk.degraded;
     System.arraycopy(rk.rank, 0, rank, 0, n);
@@ -837,6 +882,9 @@ final class LevelLayout {
       g.freeze();
       if (!Ordering.run(g, deadline, 24)) {
         degraded = true;
+      }
+      if (cmax == 0 && c.size() == 4 && attachmentItems != null) {
+        orderSingletonPackageLast(g);
       }
       orderColumns(g, chainV, c);
       final Layers gg = g;
@@ -1384,6 +1432,30 @@ final class LevelLayout {
     }
     System.arraycopy(start, 0, xs, 0, xs.length); // the order left a cycle: keep the straight columns, accept overlaps
     degraded = true;
+  }
+
+  /** Prefer the outside package position on the attachment row, preserving the established order of the roots. */
+  private void orderSingletonPackageLast(Layers g) {
+    int[] row = g.order[0];
+    int packageAt = -1;
+    for (int i = 0; i < row.length; i++) {
+      int item = g.item[row[i]];
+      if (!attachmentItems.get(item)) {
+        return;
+      }
+      if (isCluster[item]) {
+        if (packageAt >= 0) {
+          return;
+        }
+        packageAt = i;
+      }
+    }
+    if (packageAt >= 0 && packageAt < row.length - 1) {
+      int vertex = row[packageAt];
+      System.arraycopy(row, packageAt + 1, row, packageAt, row.length - packageAt - 1);
+      row[row.length - 1] = vertex;
+      g.setOrder(g.order);
+    }
   }
 
   /**

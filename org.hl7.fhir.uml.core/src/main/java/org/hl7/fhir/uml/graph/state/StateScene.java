@@ -491,16 +491,9 @@ final class StateScene {
     return opt;
   }
 
-  private static final java.util.regex.Pattern HEX_BACK =
-      java.util.regex.Pattern.compile("<back:#[0-9A-Fa-f]{6}>");
-
-  /** A link label: Creole, except that the background tag is shown as written (probe STA-03/j). */
+  /** A link label: Creole with hex-only background tags (spec/state.md §9a). */
   private TextLayout labelText(String text) {
-    String t = text.replace("\\n", "\n");
-    if (t.contains("<back") && !HEX_BACK.matcher(t).find()) {
-      t = t.replace("<back", "~<back").replace("</back>", "~</back>");
-    }
-    return TextBlockLayout.layout(CreoleParser.parseLabel(t), m,
+    return TextBlockLayout.layout(CreoleParser.parseLabelWithHexBackgrounds(text.replace("\\n", "\n")), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(look.arrowFont(13), Align.CENTER));
   }
 
@@ -671,12 +664,14 @@ final class StateScene {
       double ny = above ? Math.round(lb.y() + 2.3) : Math.round(lb.bottom() - 3 - note.height);
       if (!t.label().isEmpty()) {
         TextLayout tl = labelText(t.label());
-        els.addAll(TextDrawing.draw(tl, nx + (note.width - tl.width()) / 2, lb.y(), look.arrowFontColour(), m));
+        els.addAll(TextDrawing.drawWithRunBackgrounds(tl, nx + (note.width - tl.width()) / 2, lb.y(),
+            look.arrowFontColour(), m));
       }
       els.addAll(note.draw(new Box(nx, ny, nw, Math.floor(note.height)), null, false));
     } else if (!t.label().isEmpty() && route.label() != null) {
       TextLayout tl = labelText(t.label());
-      els.addAll(TextDrawing.draw(tl, route.label().x(), route.label().y(), look.arrowFontColour(), m));
+      els.addAll(TextDrawing.drawWithRunBackgrounds(tl, route.label().x(), route.label().y(),
+          look.arrowFontColour(), m));
     }
     return new org.hl7.fhir.uml.draw.Group(mk, null, els);
   }

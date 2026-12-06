@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.layout;
 
 import java.util.Arrays;
+import java.util.BitSet;
 
 /**
  * Rank assignment for one cluster level.
@@ -60,12 +61,17 @@ final class Ranking {
    * cycle keeps the members' distance, so it is {@code base - dOff} from the old head to the old tail (decision 1367).
    */
   static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, int[] dOff, Deadline deadline) {
+    return compute(n, dTail, dHead, dLen, dOff, new BitSet(), deadline);
+  }
+
+  static Ranking compute(int n, int[] dTail, int[] dHead, int[] dLen, int[] dOff, BitSet memberPreferences,
+      Deadline deadline) {
     int nd = dTail.length;
     dLen = dLen.clone();
     Ranking r = new Ranking(n, nd);
     int[] t0 = dTail.clone();
     int[] h0 = dHead.clone();
-    breakCycles(n, adjacency(n, t0, nd), t0, h0, r.reversed);
+    breakCycles(n, adjacency(n, t0, nd), h0, r.reversed, memberPreferences);
     for (int e = 0; e < nd; e++) {
       if (r.reversed[e]) {
         int x = t0[e];
@@ -188,10 +194,12 @@ final class Ranking {
   }
 
   /** Iterative DFS in index order; marks edges to a node on the stack (and self loops) as reversed. */
-  private static void breakCycles(int n, int[][] out, int[] tail, int[] head, boolean[] reversed) {
+  private static void breakCycles(int n, int[][] out, int[] head, boolean[] reversed, BitSet memberPreferences) {
     int[] state = new int[n];
     int[] it = new int[n];
     int[] stack = new int[n];
+    int[] finished = memberPreferences.isEmpty() ? null : new int[n];
+    int count = 0;
     for (int s = 0; s < n; s++) {
       if (state[s] != 0) {
         continue;
@@ -203,6 +211,9 @@ final class Ranking {
         int v = stack[sp - 1];
         if (it[v] < out[v].length) {
           int e = out[v][it[v]++];
+          if (memberPreferences.get(e)) {
+            continue;
+          }
           int u = head[e];
           if (state[u] == 1) {
             reversed[e] = true;
@@ -212,7 +223,20 @@ final class Ranking {
           }
         } else {
           state[v] = 2;
+          if (finished != null) {
+            finished[v] = count++;
+          }
           sp--;
+        }
+      }
+    }
+    if (finished != null) {
+      // Orient these preferences in topological order so they cannot reverse an independent directed path.
+      for (int u = 0; u < n; u++) {
+        for (int e : out[u]) {
+          if (memberPreferences.get(e)) {
+            reversed[e] = finished[u] < finished[head[e]];
+          }
         }
       }
     }

@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.regex.Pattern;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
@@ -65,6 +66,45 @@ class StateRendererTest {
     assertTrue(s.contains(link(1, 2, 3)), s);
     assertTrue(s.contains(link(2, 4, 5)), s);
     assertTrue(s.contains("data-qualified-name=\"GMN6\" id=\"ent0007\""), s);
+  }
+
+  @Test
+  void transitionLabelBackgroundsFollowThePositionedTextRuns() {
+    String s = svg("scale 2", "state A", "state B", "A --> B : <back:#EEEEAE> Revoked </back>",
+        "B --> A : <back:#FF7E70> Error </back>", "note on link : reason");
+    assertTextBackground(s, "#EEEEAE", "Revoked");
+    assertTextBackground(s, "#FF7E70", "Error");
+  }
+
+  @Test
+  void namedAndThemeBackgroundTagsStayLiteralBesideHexBackgrounds() {
+    String s = svg("state A", "state B",
+        "A --> B : <back:yellow> Named </back> <back:#EEEEAE> Revoked </back> <back:#TECHNOLOGY> Theme </back>");
+    assertTextBackground(s, "#EEEEAE", "Revoked");
+    assertTrue(s.contains("&lt;back:yellow&gt; Named &lt;/back&gt;"), s);
+    assertTrue(s.contains("&lt;back:#TECHNOLOGY&gt; Theme &lt;/back&gt;"), s);
+    assertEquals(1, s.split("filter=\"url\\(#", -1).length - 1, s);
+  }
+
+  @Test
+  void closingBoldPreservesLiteralBackgroundPairingInsideHexSpan() {
+    String s = svg("state A", "state B",
+        "A --> B : <back:#EEEEAE><b><back:yellow>one</b> two</back> three</back> tail",
+        "B --> A : ~<back:#FF7E70>escaped~</back>");
+    assertTextBackground(s, "#EEEEAE", "&lt;back:yellow&gt;one");
+    assertTextBackground(s, "#EEEEAE", "two&lt;/back&gt; three");
+    assertTrue(Pattern.compile("<text (?![^>]*filter=)[^>]*>tail</text>").matcher(s).find(), s);
+    assertTrue(s.contains("&lt;back:#FF7E70&gt;escaped&lt;/back&gt;"), s);
+    assertFalse(s.contains("flood-color=\"#FF7E70\""), s);
+  }
+
+  private static void assertTextBackground(String svg, String colour, String label) {
+    var filter = Pattern.compile("<filter id=\"([^\"]+)\" x=\"0\" y=\"0\" width=\"1\" height=\"1\">"
+        + "<feFlood flood-color=\"" + colour + "\" result=\"background\"/>"
+        + "<feComposite in=\"SourceGraphic\" in2=\"background\" operator=\"over\"/></filter>").matcher(svg);
+    assertTrue(filter.find(), svg);
+    assertTrue(Pattern.compile("<text [^>]* filter=\"url\\(#" + Pattern.quote(filter.group(1)) + "\\)\">"
+        + label + "</text>").matcher(svg).find(), svg);
   }
 
   @Test
@@ -133,7 +173,7 @@ class StateRendererTest {
   }
 
   private static double textX(String svg, String text) {
-    var m = java.util.regex.Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
+    var m = Pattern.compile("<text x=\"([0-9.]+)\"[^>]*>" + text + "</text>").matcher(svg);
     assertTrue(m.find(), svg);
     return Double.parseDouble(m.group(1));
   }

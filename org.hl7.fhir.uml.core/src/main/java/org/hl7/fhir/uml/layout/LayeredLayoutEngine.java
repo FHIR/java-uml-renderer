@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.layout;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,12 +49,17 @@ public final class LayeredLayoutEngine implements LayoutEngine {
 
   @Override
   public LayoutResult layout(LayoutGraph graph, LayoutOptions options) {
+    return layout(graph, options, Set.of());
+  }
+
+  /** The given class and package IDs can use the single-row attachment ordering preference. */
+  public LayoutResult layout(LayoutGraph graph, LayoutOptions options, Set<String> attachmentItems) {
     LayoutOptions opts = options == null ? LayoutOptions.defaults() : options;
     if (graph == null) {
       graph = LayoutGraph.builder().build();
     }
     try {
-      return new Run(graph, opts).execute();
+      return new Run(graph, opts, attachmentItems).execute();
     } catch (RuntimeException | StackOverflowError e) {
       return fallback(graph, opts, e);
     }
@@ -114,6 +120,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
   private static final class Run {
     final LayoutGraph graph;
     final LayoutOptions opts;
+    final Set<String> attachmentItems;
     final boolean ltr;
     final Deadline deadline;
     final List<String> issues = new ArrayList<>();
@@ -149,9 +156,10 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     int[] edgeSlot;
     int[] edgeKindOverride;
 
-    Run(LayoutGraph graph, LayoutOptions opts) {
+    Run(LayoutGraph graph, LayoutOptions opts, Set<String> attachmentItems) {
       this.graph = graph;
       this.opts = opts;
+      this.attachmentItems = attachmentItems;
       this.ltr = opts.direction() == Direction.LEFT_TO_RIGHT;
       this.deadline = new Deadline(opts.budget());
       issues.addAll(graph.issues());
@@ -600,11 +608,26 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       List<LevelLayout.LevelEdge> le = new ArrayList<>();
       for (Pending pe : pending.get(l)) {
+        boolean memberPair = opts.rankClassMembers() && !ltr && !pe.note() && pe.eu() < nn && pe.ev() < nn
+            && (pe.eu() != pe.iu() || pe.ev() != pe.iv());
         le.add(new LevelLayout.LevelEdge(slotOf[pe.iu()], slotOf[pe.iv()], pe.minLength(), pe.hint(), pe.hidden(),
             pe.labelW(), pe.labelH(), pe.note(), memberRank(pe.eu(), pe.iu()), memberRank(pe.ev(), pe.iv()),
-            attachX(pe.eu(), pe.iu()), attachX(pe.ev(), pe.iv())));
+            attachX(pe.eu(), pe.iu()), attachX(pe.ev(), pe.iv()), memberPair ? pe.eu() : -1, memberPair ? pe.ev() : -1));
       }
       LevelLayout lv = new LevelLayout(w, h, isCl, linked, names, le, params, deadline);
+      if (l == root && !ltr && opts.rankClassMembers() && !attachmentItems.isEmpty()) {
+        lv.attachmentItems = new BitSet(items.length);
+        for (int k = 0; k < items.length; k++) {
+          if (!attachmentItems.contains(names[k])) {
+            continue;
+          }
+          int c = items[k] - nn;
+          if (c < 0 || levelItems[c].length == 1 && levelItems[c][0] < nn && natural[c].bandCount == 1
+              && attachmentItems.contains(ids[levelItems[c][0]])) {
+            lv.attachmentItems.set(k);
+          }
+        }
+      }
       lv.depthFirstOrder = l == root && opts.stateTopLevel();
       lv.solo = new boolean[items.length];
       for (int k = 0; k < items.length; k++) {

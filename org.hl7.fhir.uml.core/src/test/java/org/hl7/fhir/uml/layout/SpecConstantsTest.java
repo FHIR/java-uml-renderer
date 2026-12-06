@@ -406,6 +406,51 @@ class SpecConstantsTest {
   }
 
   @Test
+  void parallelClassLinksUseTheMembersRowInsideItsPackage() {
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("B", WB, 48).inCluster("P")).node(NodeSpec.of("C", WB, 48).inCluster("P"))
+        .edge(EdgeSpec.of("internal", "B", "C"))
+        .edge(EdgeSpec.of("long", "A", "C").withHidden(true))
+        .edge(EdgeSpec.of("flat", "C", "A").withMinLength(0)).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withClassMemberRanking());
+    assertEquals(r.nodes().get("A").centerY(), r.nodes().get("C").centerY(), 1);
+    assertTrue(r.nodes().get("B").bottom() < r.nodes().get("C").y());
+    assertTrue(r.edges().get("long").hidden());
+  }
+
+  @Test
+  void classLinksToDifferentMembersKeepTheirOwnRankConstraints() {
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("B", WB, 48).inCluster("P")).node(NodeSpec.of("C", WB, 48).inCluster("P"))
+        .edge(EdgeSpec.of("flat", "A", "B").withMinLength(0))
+        .edge(EdgeSpec.of("long", "A", "C").withHidden(true)).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withClassMemberRanking());
+    assertTrue(r.nodes().get("A").bottom() < r.nodes().get("C").y());
+  }
+
+  @Test
+  void standaloneFlatMemberLinkYieldsToADirectedPackageAnchor() {
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("C", WB, 48).inCluster("P"))
+        .edge(EdgeSpec.of("member", "A", "C").withMinLength(0))
+        .edge(EdgeSpec.of("anchor", "P", "A")).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withClassMemberRanking());
+    assertTrue(r.nodes().get("C").bottom() < r.nodes().get("A").y());
+  }
+
+  @Test
+  void reducedClassMemberPairCannotReverseAnIndependentDirectedPath() {
+    LayoutGraph g = LayoutGraph.builder().node("A", WA, 48).cluster(ClusterSpec.of("P", null))
+        .node(NodeSpec.of("B", WB, 48).inCluster("P")).node("X", WA, 48)
+        .edge(EdgeSpec.of("flat", "A", "B").withMinLength(0))
+        .edge(EdgeSpec.of("long", "B", "A").withHidden(true))
+        .edge(EdgeSpec.of("first", "B", "X")).edge(EdgeSpec.of("second", "X", "A")).build();
+    LayoutResult r = run(g, LayoutOptions.defaults().withClassMemberRanking());
+    assertTrue(r.nodes().get("B").bottom() < r.nodes().get("X").y());
+    assertTrue(r.nodes().get("X").bottom() < r.nodes().get("A").y());
+  }
+
+  @Test
   void ranksFollowCreationOrderAndChildrenAlignUnderTheirParent() { // LAY-19/a, LAY-20/b
     LayoutGraph g = LayoutGraph.builder().node("P", 40, 48).node("X", 40, 48).node("Y", 40, 48)
         .edge(EdgeSpec.of("1", "P", "Y")).edge(EdgeSpec.of("2", "P", "X")).build();
