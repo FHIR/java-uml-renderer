@@ -97,7 +97,7 @@ public final class Limits {
     return maxIncludeDepth;
   }
 
-  /** Most elements (participants, classes, messages, ...) one diagram may hold. */
+  /** Most elements in one diagram. In JSON and YAML this counts each source value, including the root. */
   public int maxElements() {
     return maxElements;
   }
@@ -108,13 +108,15 @@ public final class Limits {
   }
 
   /**
-   * Deepest nesting of packages, groups, composite states and the like in one diagram (a deeper one is an error).
+   * Deepest nesting of diagram structures. Mindmap and WBS roots and top-level JSON and YAML collections count
+   * as level one, and data scalars add no level. Data readers also have lower stack-safety ceilings when this
+   * setting is raised above them.
    */
   public int maxNestingDepth() {
     return maxNestingDepth;
   }
 
-  /** Most characters one drawn image may have; a larger drawing is refused instead of returned. */
+  /** Most characters in one complete SVG image, including furniture and banners. */
   public int maxOutputChars() {
     return maxOutputChars;
   }

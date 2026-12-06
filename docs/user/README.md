@@ -199,17 +199,18 @@ before these options existed.
 | `--max-expanded-chars <n>` | `Limits.maxExpandedChars` |
 | `--max-id-chars <n>` | `Limits.maxIdChars` |
 | `--max-include-depth <n>` | `Limits.maxIncludeDepth` |
-| `--max-elements <n>` | `Limits.maxElements` |
-| `--max-nesting-depth <n>` | `Limits.maxNestingDepth` |
+| `--max-elements <n>` | `Limits.maxElements`, including JSON and YAML values |
+| `--max-nesting-depth <n>` | `Limits.maxNestingDepth` for each supported diagram family |
 | `--max-macro-depth <n>` | `Limits.maxMacroDepth` |
 | `--max-macro-steps <n>` | `Limits.maxMacroSteps` |
-| `--max-output-chars <n>` | `Limits.maxOutputChars` |
+| `--max-output-chars <n>` | `Limits.maxOutputChars` for each complete SVG |
 | `--layout-budget <duration>` | `Limits.layoutBudget` |
 
-Each limit option changes that one setting of `Limits.defaults()` and keeps the others; the
-[error model](error-model.md#limits) gives the defaults, the error each limit gives, and the diagram types that
-do not read a limit or draw an image over it (a JSON or YAML block over `--max-elements`, for example, is drawn as
-`Your data does not sound like JSON data`, with no error). The values:
+Each limit option changes the corresponding setting of `Limits.defaults()`. The
+[error model](error-model.md#limits) gives the defaults, the error messages and how the limits apply to each
+diagram family. For example, a JSON or YAML block over `--max-elements` produces an error and no SVG.
+
+Accepted option values are listed below.
 
 - `<n>`: decimal digits only, for a number from 1 to 2,147,483,647. Leading zeros are allowed (`0010` is 10); a
   sign, a separator, a decimal point or an exponent is not.

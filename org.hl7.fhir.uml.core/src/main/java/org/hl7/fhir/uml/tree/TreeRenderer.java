@@ -118,6 +118,11 @@ public final class TreeRenderer {
           measurer, treeMetrics(d));
       DisplayList list = withBackgroundRect(fr.list(), ts.rootBackground(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      if (doc.text().length() > limits.maxOutputChars()) {
+        issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+            + " characters)"));
+        return new Result("", issues);
+      }
       return new Result(doc.text(), issues);
     } catch (RuntimeException e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the diagram: " + e));

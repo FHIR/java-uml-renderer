@@ -96,7 +96,8 @@ public final class ActivityRenderer {
   /**
    * Renders a preprocessed block whose probe and parse poll the block's absolute {@code deadline}
    * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416). A probe or parse stopped by it is
-   * the budget error at the block's first line, marked {@link Result#timedOut()} so that no other diagram type is
+   * the budget error at the block's first line, as is an accepted parse with no time left before drawing
+   * (decision 1430). Both are marked {@link Result#timedOut()} so that no other diagram type is
    * tried; a rejection the parse completed is returned as it is, whenever the deadline passes, and the caller decides
    * (decision 1374 F3). The layout keeps its own budget from {@code limits}.
    */
@@ -104,10 +105,7 @@ public final class ActivityRenderer {
     long start = System.nanoTime();
     ActivityParser.Result pr = ActivityParser.parse(pre, limits, deadline);
     if (pr.timedOut()) {
-      String file = pre.block() == null ? "" : pre.block().file();
-      int line = pre.block() == null ? 0 : pre.block().startLine();
-      return new Result(ActivityParser.Outcome.ERROR, List.of(),
-          List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
+      return budgetExceeded(pre);
     }
     if (pr.outcome() != ActivityParser.Outcome.ACTIVITY || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
@@ -116,6 +114,7 @@ public final class ActivityRenderer {
     List<Issue> issues = new ArrayList<>(pr.issues());
     String file = pre.block() == null ? "" : pre.block().file();
     try {
+      LayoutClock.check(deadline);
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
@@ -198,7 +197,15 @@ public final class ActivityRenderer {
           cut > 0 ? FurnitureMetrics.ACTIVITY.withTitleRaise(cut) : FurnitureMetrics.ACTIVITY);
       DisplayList list = withBackgroundRect(fr.list(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      if (limits != null && doc.text().length() > limits.maxOutputChars()) {
+        issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+            + " characters)"));
+        // A parsed activity that exceeds the SVG limit needs no class fallback.
+        return new Result(ActivityParser.Outcome.ACTIVITY, List.of(), issues);
+      }
       return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
+    } catch (LayoutClock.Expired e) {
+      return budgetExceeded(pre);
     } catch (ActivityLayout.Timeout e) {
       issues.add(Issue.error(file, 0, "layout budget exceeded"));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues, true);
@@ -207,6 +214,13 @@ public final class ActivityRenderer {
           : "internal error while drawing the activity diagram: " + e));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues);
     }
+  }
+
+  private static Result budgetExceeded(PreprocessResult pre) {
+    String file = pre.block() == null ? "" : pre.block().file();
+    int line = pre.block() == null ? 0 : pre.block().startLine();
+    return new Result(ActivityParser.Outcome.ERROR, List.of(),
+        List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
   }
 
   /** What is left of {@code budget} since {@code start} (never negative); null stays null (no limit). */

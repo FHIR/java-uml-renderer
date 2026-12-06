@@ -361,3 +361,9 @@ Same bullet syntax as the mindmap (`*`, `**`, `+`, `-`, `_` boxless, `[#c]` colo
   themes; `skinparam monochrome` on mindmaps (no change observed); `!option`.
 - WBS: boxless children layout; deep trees beyond three levels; width of a root wider than its children row (centring only
   measured with the root narrower, WBS-01/b is the only wide-root probe and is fitted by the same bus rule).
+
+## 14. Renderer limits
+
+Mindmap and WBS count each root as nesting level one. Each child adds one level along its actual path from the
+root. Exceeding `maxNestingDepth` reports an error at the offending node. An SVG longer than `maxOutputChars`
+is refused with an error. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).

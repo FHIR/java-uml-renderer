@@ -338,9 +338,9 @@ public final class UmlRenderer {
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
-    // the block's one absolute deadline: the family probes and parsers poll it, the class, object, description, state
-    // and legacy activity renderers and the class fallback all end at it, so the time spent before a renderer starts
-    // counts against the budget (decisions 1374 F3, 1400, 1416)
+    // the block's one absolute deadline: the family probes and parsers poll it, and it is checked before drawing.
+    // The class, object, description, state and legacy activity renderers also stop during drawing when it expires
+    // (decisions 1374 F3, 1400, 1416, 1430).
     long end = start + LayoutClock.nanos(lim.layoutBudget());
     if (startsWithScaleLink(pr)
         && (descriptionBlock(pr, blockLimits, end, block, name, images, issues)
@@ -374,8 +374,8 @@ public final class UmlRenderer {
     }
     SequenceRenderer.Result r = SequenceRenderer.render(pr, blockLimits, measurer, end);
     if (r.outcome() != ParseResult.Outcome.SEQUENCE && LayoutClock.passed(end)) {
-      // the sequence probe, or the sequence layout, ended after the block's deadline: no other family is tried
-      // (decision 1416)
+      // the sequence probe or layout ended after the block deadline, or drawing had no time left to start.
+      // No other family is tried (decisions 1416, 1430).
       budgetExceeded(block, issues);
       return;
     }

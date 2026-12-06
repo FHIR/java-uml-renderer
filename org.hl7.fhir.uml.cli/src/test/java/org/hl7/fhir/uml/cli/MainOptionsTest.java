@@ -163,20 +163,25 @@ class MainOptionsTest {
   }
 
   @Test
-  void jsonAndYamlBlocksDrawOverTheElementLimitAndTheLayoutBudget(@TempDir Path dir) throws IOException {
-    // pinned library behaviour that the user guide and the usage describe: these limits do not fail data blocks
-    String json = "@startjson\n{\"a\": 1, \"b\": [1, 2, 3]}\n@endjson\n";
-    String yaml = "@startyaml\na: 1\nb:\n  - 1\n  - 2\n@endyaml\n";
-    // the drawn text keeps its spaces as U+00A0
-    String overJson = new String(renderWith(dir, "j.puml", json, "--max-elements", "1"), StandardCharsets.UTF_8)
-        .replace('\u00A0', ' ');
-    assertTrue(overJson.contains("Your data does not sound like JSON data"), overJson);
-    String overYaml = new String(renderWith(dir, "y.puml", yaml, "--max-elements", "1"), StandardCharsets.UTF_8)
-        .replace('\u00A0', ' ');
-    assertTrue(overYaml.contains("Your data does not sound like YAML data"), overYaml);
-    String timed = new String(renderWith(dir, "j.puml", json, "--layout-budget", "PT0.000000001S"),
-        StandardCharsets.UTF_8).replace('\u00A0', ' ');
-    assertFalse(timed.contains("does not sound like"), timed);
+  void jsonAndYamlOverTheElementLimitFailWithoutWritingSvg(@TempDir Path dir) throws IOException {
+    Path json = Files.writeString(dir.resolve("j.puml"), "@startjson\n{\"a\": 1}\n@endjson\n");
+    Path yaml = Files.writeString(dir.resolve("y.puml"), "@startyaml\na: 1\n@endyaml\n");
+    Path out = dir.resolve("out");
+    Outcome r = run("render", json.toString(), yaml.toString(), "--max-elements", "1", "-o", out.toString());
+    assertEquals(1, r.status(), r.err());
+    for (String name : List.of("j", "y")) {
+      assertTrue(r.err().contains(name + ".puml:1: error: The diagram has more than 1 elements"), r.err());
+      assertFalse(Files.exists(out.resolve(name + ".svg")));
+    }
+  }
+
+  @Test
+  void jsonAndYamlBlocksDrawOverTheWholeSourceLayoutBudget(@TempDir Path dir) throws IOException {
+    for (String source : List.of("@startjson\n{\"a\": 1}\n@endjson\n", "@startyaml\na: 1\n@endyaml\n")) {
+      String timed = new String(renderWith(dir, "data.puml", source, "--layout-budget", "PT0.000000001S"),
+          StandardCharsets.UTF_8);
+      assertFalse(timed.replace('\u00A0', ' ').contains("does not sound like"), timed);
+    }
   }
 
   @Test

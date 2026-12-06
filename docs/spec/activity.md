@@ -62,8 +62,10 @@ empty `while`, `repeat` or `case` (ACT-04/j; ACT-05/l; ACT-06/i); a goto to an u
 the line that opens the deepest one; more than `maxElements` elements (every statement node, every closed frame, the first action of a `repeat` and a
 `backward` action) is `Too many elements in the diagram (limit N)`. A layout that ends after its budget is `layout budget exceeded`, never a late
 image (decision 1390). The probe that decides whether a block is an activity diagram, and the parse, poll the block's deadline at every
-line; one that passes it is `The layout time budget was exceeded` at the block's `@start` line, and no other family is tried (decision
-[1416](../decisions/1416-layout-budget-and-limits.md), errors.md 11).
+line. The renderer also checks the deadline after a successful parse, before drawing. If it has passed, the block
+reports `The layout time budget was exceeded` at its `@start` line and no other family is tried. An SVG longer than
+`maxOutputChars` is refused with `the drawing is too large (more than N characters)`. See
+[decision 1416](../decisions/1416-layout-budget-and-limits.md) and [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).
 
 ### 1.3 Colour prefix syntax is ignored with a banner
 

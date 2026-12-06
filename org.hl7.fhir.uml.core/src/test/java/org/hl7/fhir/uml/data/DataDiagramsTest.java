@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
+import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
@@ -217,16 +218,14 @@ class DataDiagramsTest {
   @Test
   void theElementLimitIsAnErrorNotACrash() {
     RenderResult r = R.render(RenderRequest.of("@startjson\n[[1],[2],[3],[4],[5],[6]]\n@endjson\n")
-        .limits(Limits.defaults().withMaxElements(4)));
-    assertTrue(r.hasErrors() || r.images().get(0).svg().contains("Your"), r.issues().toString());
-    assertTrue(r.images().isEmpty() || r.images().get(0).svg().contains("sound"));
+        .sourceName("d.puml").limits(Limits.defaults().withMaxElements(4)));
+    assertEquals(List.of(Issue.error("d.puml", 1, "The diagram has more than 4 elements")), r.issues());
+    assertTrue(r.images().isEmpty());
   }
 
   @Test
   @Timeout(30)
   void hostileInputsNeverThrow() {
-    String deep = "[".repeat(50_000) + "]".repeat(50_000);
-    assertFalse(render("@startjson\n" + deep + "\n@endjson\n").images().isEmpty());
     StringBuilder wide = new StringBuilder("[");
     for (int i = 0; i < 3000; i++) {
       wide.append(i == 0 ? "" : ",").append("{\"k\":[").append(i).append("]}");
@@ -235,12 +234,15 @@ class DataDiagramsTest {
     RenderResult r = render("@startjson\n" + wide + "\n@endjson\n");
     assertFalse(r.images().isEmpty() && !r.hasErrors());
     StringBuilder chain = new StringBuilder();
-    for (int i = 0; i < 150; i++) {
+    for (int i = 0; i < 100; i++) {
       chain.append("{\"k\":");
     }
-    chain.append('1').append("}".repeat(150));
+    chain.append('1').append("}".repeat(100));
     assertFalse(render("@startjson\n" + chain + "\n@endjson\n").images().isEmpty());
-    assertFalse(render("@startyaml\n" + "- ".repeat(300) + "x\n@endyaml\n").images().isEmpty());
+    RenderResult deepYaml = render("@startyaml\n" + "- ".repeat(300) + "x\n@endyaml\n");
+    assertTrue(deepYaml.images().isEmpty());
+    assertEquals(List.of(Issue.error("d.puml", 1, "The diagram is nested too deeply (more than 100 levels)")),
+        deepYaml.issues());
   }
 
   @Test

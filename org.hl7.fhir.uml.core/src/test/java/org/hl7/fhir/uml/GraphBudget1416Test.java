@@ -652,14 +652,8 @@ class GraphBudget1416Test {
     assertEquals(List.of(Issue.error("f.puml", 11, "The layout time budget was exceeded")), r.issues());
   }
 
-  /**
-   * The known bound of decision 1416 (second review round): an activity or sequence parse that accepts the block inside
-   * the budget, with the clock past the deadline from the end of the parse on, is drawn under the family's own layout
-   * budget and returned with its image: nothing reads the block's deadline between that parse and the result (the one
-   * read counted is the test's own, after the render). Owner confirmation is possible.
-   */
   @Test
-  void anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline() {
+  void anActivityOrSequenceParsedInTimeDoesNotStartDrawingAfterTheDeadline() {
     StackWalker walker = StackWalker.getInstance();
     record Case(String parser, String body) {
     }
@@ -667,30 +661,21 @@ class GraphBudget1416Test {
         new Case("org.hl7.fhir.uml.sequence.SequenceParser", "Alice -> Bob : hi\n"))) {
       boolean[] parsed = {false};
       boolean[] past = {false};
-      int[] readsAfter = {0};
       LongSupplier clock = () -> {
-        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(c.parser())));
+        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().equals(c.parser())));
         if (inside) {
           parsed[0] = true;
         } else if (parsed[0]) {
           past[0] = true;
-          readsAfter[0]++;
         }
         return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
       };
-      long before = System.nanoTime();
-      long[] after = {0};
-      RenderResult r = LayoutClock.with(clock, () -> {
-        RenderResult res = render("@startuml\n" + c.body() + "@enduml\n", budget(BUDGET_MS), FIXED);
-        after[0] = LayoutClock.nanoTime();
-        return res;
-      });
+      Counting measurer = new Counting();
+      RenderResult r = render(c.body(), clock, measurer);
       assertTrue(parsed[0], c.parser());
-      // the clock is past the deadline from the end of the parse on: nothing in the render reads it there
-      assertEquals(1, readsAfter[0], c.parser() + ": the clock was read between the parse and the result");
-      assertTrue(after[0] - before > BUDGET_NS, c.parser());
-      assertEquals(1, r.images().size(), c.parser() + " " + r.issues());
-      assertEquals(List.of(), r.issues(), c.parser());
+      assertTrue(past[0], c.parser() + ": the clock was read after parsing");
+      assertEquals(0, measurer.calls, c.parser());
+      assertBudgetError(r, c.parser());
     }
   }
 

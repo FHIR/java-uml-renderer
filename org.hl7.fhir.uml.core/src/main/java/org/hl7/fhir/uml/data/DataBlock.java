@@ -55,7 +55,7 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
   private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]++|\\\\.)*)\"");
 
-  /** Reads a block. {@code yaml} says which language the body is. Never throws. */
+  /** Reads a block or throws a data limit error. {@code yaml} says which language the body is. */
   public static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
     SkinparamStore sp = new SkinparamStore();
     SkinparamReader reader = new SkinparamReader(sp);
@@ -96,9 +96,10 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
     }
     reader.finish();
     common.finish();
-    int maxValues = Math.max(1, limits.maxElements());
-    Optional<DataValue> v = yaml ? YamlReader.read(data, maxValues)
-        : JsonReader.read(String.join("\n", data), maxValues);
+    int maxValues = limits.maxElements();
+    int maxDepth = limits.maxNestingDepth();
+    Optional<DataValue> v = yaml ? YamlReader.read(data, maxValues, maxDepth)
+        : JsonReader.read(String.join("\n", data), maxValues, maxDepth);
     CommonCommands cc = common.build();
     if (quotedTitle && cc.title() != null) {
       // unlike the other diagram types, a data diagram keeps the quotes of a quoted title

@@ -31,39 +31,41 @@ import java.util.Optional;
  * Reads the YAML subset the diagrams use: block mappings and sequences by indentation, inline sequences of plain
  * items, quoted and plain scalars, {@code #} comments. Every scalar is text (a mapping or inline map written in flow
  * style stays text). Document markers ({@code ---}), block scalars ({@code |}, {@code >}), tabs in the indentation and
- * anything else outside the subset give no result. A repeated key replaces the earlier value in place. Bounded in
- * depth and value count; never throws.
+ * anything else outside the subset give no result. A repeated key replaces the earlier value in place. Counts every
+ * value and bounds collection nesting.
  */
 public final class YamlReader {
 
-  /** Deepest nesting accepted. */
+  /** Zero-based safety ceiling from the original reader. */
   public static final int MAX_DEPTH = 100;
 
   private record Line(int indent, String text) {
   }
 
   private final List<Line> lines = new ArrayList<>();
-  private int budget;
+  private final DataReadBudget budget;
 
-  private YamlReader(int maxValues) {
-    this.budget = maxValues;
+  private YamlReader(int maxValues, int maxDepth) {
+    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH + 1));
   }
 
-  /** Reads the lines of a YAML body; empty when they are not in the subset. */
+  /** Reads the lines of a YAML body; empty when they are invalid or exceed the reader's limits. */
   public static Optional<DataValue> read(List<String> source, int maxValues) {
     try {
-      YamlReader r = new YamlReader(maxValues);
-      if (!r.prepare(source)) {
-        return Optional.empty();
-      }
-      DataValue v = r.block(0, 0, 0);
-      if (v == null || r.pos != r.lines.size()) {
-        return Optional.empty();
-      }
-      return Optional.of(v);
-    } catch (StackOverflowError e) {
+      return read(source, maxValues, MAX_DEPTH + 1);
+    } catch (DataReadBudget.Exceeded e) {
       return Optional.empty();
     }
+  }
+
+  /** Reads a YAML body, distinguishing invalid syntax from an exceeded limit. */
+  static Optional<DataValue> read(List<String> source, int maxValues, int maxDepth) {
+    YamlReader r = new YamlReader(maxValues, maxDepth);
+    if (!r.prepare(source)) {
+      return Optional.empty();
+    }
+    DataValue v = r.block(0, 0, 1);
+    return r.pos == r.lines.size() ? Optional.ofNullable(v) : Optional.empty();
   }
 
   private int pos;
@@ -112,7 +114,7 @@ public final class YamlReader {
   }
 
   private DataValue block(int at, int minIndent, int depth) {
-    if (at >= lines.size() || depth > MAX_DEPTH || --budget < 0) {
+    if (at >= lines.size()) {
       return null;
     }
     Line l = lines.get(at);
@@ -126,7 +128,7 @@ public final class YamlReader {
       return mapping(at, l.indent, depth);
     }
     pos = at + 1;
-    return scalar(l.text);
+    return scalar(l.text, depth);
   }
 
   private static boolean isItem(String t) {
@@ -134,6 +136,7 @@ public final class YamlReader {
   }
 
   private DataValue sequence(int at, int indent, int depth) {
+    budget.collection(depth);
     List<DataValue> items = new ArrayList<>();
     int i = at;
     while (i < lines.size() && lines.get(i).indent == indent && isItem(lines.get(i).text)) {
@@ -152,7 +155,7 @@ public final class YamlReader {
           }
           i = pos;
         } else {
-          item = new DataValue.Scalar(DataValue.Kind.TEXT, "");
+          item = text("");
           i++;
         }
       } else if (isItem(rest) || keyEnd(rest) >= 0) {
@@ -164,14 +167,11 @@ public final class YamlReader {
         }
         i = pos;
       } else {
-        item = scalar(rest);
+        item = scalar(rest, depth + 1);
         if (item == null) {
           return null;
         }
         i++;
-      }
-      if (--budget < 0) {
-        return null;
       }
       items.add(item);
     }
@@ -180,6 +180,7 @@ public final class YamlReader {
   }
 
   private DataValue mapping(int at, int indent, int depth) {
+    budget.collection(depth);
     List<DataValue.Member> members = new ArrayList<>();
     int i = at;
     while (i < lines.size() && lines.get(i).indent == indent) {
@@ -205,18 +206,15 @@ public final class YamlReader {
           }
           i = pos;
         } else {
-          v = new DataValue.Scalar(DataValue.Kind.TEXT, "");
+          v = text("");
           i++;
         }
       } else {
-        v = scalar(rest);
+        v = scalar(rest, depth + 1);
         if (v == null) {
           return null;
         }
         i++;
-      }
-      if (--budget < 0) {
-        return null;
       }
       put(members, key, v);
     }
@@ -271,27 +269,27 @@ public final class YamlReader {
     return s;
   }
 
-  private DataValue scalar(String t) {
+  private DataValue scalar(String t, int depth) {
     if (t.equals("|") || t.equals(">") || t.startsWith("|-") || t.startsWith(">-") || t.startsWith("|+")
         || t.startsWith(">+")) {
       return null; // block scalars are outside the subset
     }
     if (t.charAt(0) == '[' && t.endsWith("]")) {
-      List<DataValue> items = new ArrayList<>();
+      budget.collection(depth);
       String inner = t.substring(1, t.length() - 1).strip();
-      if (!inner.isEmpty()) {
-        for (String part : splitFlow(inner)) {
-          items.add(new DataValue.Scalar(DataValue.Kind.TEXT, unquote(part.strip())));
-        }
-      }
-      return new DataValue.Arr(items);
+      return new DataValue.Arr(inner.isEmpty() ? List.of() : flowItems(inner));
     }
-    return new DataValue.Scalar(DataValue.Kind.TEXT, unquote(t));
+    return text(unquote(t));
   }
 
-  private static List<String> splitFlow(String s) {
-    List<String> out = new ArrayList<>();
-    StringBuilder cur = new StringBuilder();
+  private DataValue.Scalar text(String value) {
+    budget.element();
+    return new DataValue.Scalar(DataValue.Kind.TEXT, value);
+  }
+
+  private List<DataValue> flowItems(String s) {
+    List<DataValue> items = new ArrayList<>();
+    int start = 0;
     char quote = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
@@ -299,18 +297,14 @@ public final class YamlReader {
         if (c == quote) {
           quote = 0;
         }
-        cur.append(c);
       } else if (c == '"' || c == '\'') {
         quote = c;
-        cur.append(c);
       } else if (c == ',') {
-        out.add(cur.toString());
-        cur.setLength(0);
-      } else {
-        cur.append(c);
+        items.add(text(unquote(s.substring(start, i).strip())));
+        start = i + 1;
       }
     }
-    out.add(cur.toString());
-    return out;
+    items.add(text(unquote(s.substring(start).strip())));
+    return items;
   }
 }

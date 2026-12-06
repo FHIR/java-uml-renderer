@@ -377,6 +377,9 @@ public final class TreeParser {
         stackSkipped.clear();
       }
       int level = parent == null ? 0 : parent.level + 1;
+      if (level >= limits.maxNestingDepth()) {
+        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", sl);
+      }
       TreeNode n = new TreeNode(spec.text(), spec.boxless(), spec.colour(), spec.stereotypes(), level, sl.line());
       if (parent == null) {
         roots.add(n);

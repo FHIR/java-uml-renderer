@@ -45,8 +45,8 @@ import org.hl7.fhir.uml.text.TextMeasurer;
 
 /**
  * Renders one preprocessed {@code @startjson} or {@code @startyaml} block: read the data, build and place the boxes,
- * draw, add furniture, write SVG. Never throws; every problem is an {@link Issue}. Text that is not data of the
- * language is not an error: the diagram is a one-line message, as the reference output draws it.
+ * draw, add furniture, write SVG. Never throws; failures are {@link Issue}s. Invalid data within the limits is drawn
+ * as a one-line message.
  */
 public final class DataRenderer {
 
@@ -93,7 +93,7 @@ public final class DataRenderer {
         naturalH = MESSAGE_HEIGHT;
       } else {
         DataLayout layout = new DataLayout(block.value(), yaml, block.highlights(), measurer,
-            Math.max(1, limits.maxElements()), System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget()));
+            limits.maxElements(), System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget()));
         elements.addAll(DataDrawing.draw(layout, block.style(), measurer));
         naturalW = layout.maxRight + DataLayout.MARGIN;
         naturalH = layout.maxBottom + DataLayout.MARGIN;
@@ -107,9 +107,17 @@ public final class DataRenderer {
       DisplayList whole = new DisplayList(l.diagramType(), Math.ceil(l.width() - 1e-6),
           Math.ceil(l.height() - 1e-6), l.background(), l.elements(), l.exactWidth(), l.exactHeight());
       SvgDocument doc = SvgWriter.write(whole, fr.options(""));
+      if (doc.text().length() > limits.maxOutputChars()) {
+        return new Result(null, List.of(Issue.error(file, 0,
+            "the drawing is too large (more than " + limits.maxOutputChars() + " characters)")));
+      }
       return new Result(doc.text(), List.of());
+    } catch (DataReadBudget.Exceeded e) {
+      int line = pre.block() == null ? 0 : pre.block().startLine();
+      return new Result(null, List.of(Issue.error(file, line, e.getMessage())));
     } catch (DataLayout.TooLarge e) {
-      return new Result(null, List.of(Issue.error(file, 0, "The diagram has too many elements")));
+      return new Result(null, List.of(Issue.error(file, 0,
+          "The diagram has more than " + limits.maxElements() + " elements")));
     } catch (RuntimeException | StackOverflowError e) {
       return new Result(null, List.of(Issue.error(file, 0, e instanceof StackOverflowError
           ? "The data is nested too deeply to draw" : "Internal error while drawing the data diagram: " + e)));

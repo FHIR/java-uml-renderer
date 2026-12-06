@@ -87,9 +87,9 @@ public final class SequenceRenderer {
   }
 
   /**
-   * {@link #render(PreprocessResult, Limits, TextMeasurer)} whose parse polls the block's absolute {@code deadline}
-   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416): a parse that passes it ends with
-   * the budget error, and the caller reports the block's. The layout keeps its own budget from {@code limits}.
+   * {@link #render(PreprocessResult, Limits, TextMeasurer)} with the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}). The parse polls it and the renderer checks
+   * it before drawing (decisions 1416, 1430). The layout keeps its own budget from {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
     if (SpriteSet.inScope()) {
@@ -115,8 +115,8 @@ public final class SequenceRenderer {
     return new Result(r.outcome(), r.pages(), all);
   }
 
-  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long parseDeadline) {
-    ParseResult pr = SequenceParser.parse(pre, limits, parseDeadline);
+  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long blockDeadline) {
+    ParseResult pr = SequenceParser.parse(pre, limits, blockDeadline);
     if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
     }
@@ -124,6 +124,7 @@ public final class SequenceRenderer {
     SequenceDiagram d = pr.diagram().get();
     List<SvgDocument> docs = new ArrayList<>();
     try {
+      LayoutClock.check(blockDeadline);
       SkinparamStore sp = new SkinparamStore();
       SkinparamReader reader = new SkinparamReader(sp);
       CommonCommandParser common = new CommonCommandParser();
@@ -205,6 +206,11 @@ public final class SequenceRenderer {
         }
         docs.add(doc);
       }
+    } catch (LayoutClock.Expired e) {
+      String file = pre.block() == null ? "" : pre.block().file();
+      int line = pre.block() == null ? 0 : pre.block().startLine();
+      return new Result(ParseResult.Outcome.ERROR, List.of(),
+          List.of(Issue.error(file, line, "The layout time budget was exceeded")));
     } catch (SequenceLayout.LayoutTimeout e) {
       issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0, "layout budget exceeded"));
       return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
