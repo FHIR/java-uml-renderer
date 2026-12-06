@@ -141,8 +141,9 @@ platform information names no user, home directory or machine.
 
 The appearance score (T3) is compared only on the same raster host: the same operating system and version,
 architecture, Java version and vendor, Batik version and installed font families. Its tolerance is a fixed 0.001 below
-the stored score, rounded down first to the scorecard's grid of four decimals or the threshold's own (decision 1428);
-repeated runs on one machine give identical scores. What the raster host does not record is the system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
+the stored score, rounded down first to the scorecard's grid of four decimals or the threshold's own, at most twelve
+(decision 1428); repeated runs on one machine give identical scores. What the raster host does not record is the
+system's font rasteriser itself (on Linux, for example, a FreeType or hinting update). After such an update the
 corpus check fails with `dropped T3` on that host's own baseline while our SVG digests are unchanged. That signature
 means the rasteriser changed, not the renderer: the maintainers then re-approve that host's baseline after review. The
 band is the same on every host; the fixed 0.001 band of decision 1428 already absorbs a drift of up to 0.001.

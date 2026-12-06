@@ -36,8 +36,16 @@ threshold binding of [1404](1404-t3-ratchet-parity-and-drift-band.md) and
   `repr` can disagree on a threshold's digits (the smallest double is `4.9E-324` in Java, 325 places, and `5e-324`
   in Python, 324), so an uncapped grid could split the tools on an extreme custom threshold. A threshold with more
   than twelve decimals stores scores and computes the floor on a twelve-decimal grid; the corpus threshold of 0.90
-  is unaffected. The merge sizes its decimal context to the anchor and the grid, so it never raises for a finite
+  is unaffected. The merge sizes its decimal context to the anchor and the grid, so it never raises for a valid
   threshold (a threshold of 1E-28 used to raise `decimal.InvalidOperation`; it now reports the same drop as Java).
+- **The valid thresholds are (0, 1].** T3 scores are similarities, so the pass threshold must be a finite number
+  greater than 0 and at most 1. Java refuses anything else with an `IllegalArgumentException`
+  (`Tolerances.requireT3Pass`: the `Tolerances` record, `Tolerances.load`, the `Scorecard` constructor,
+  `t3Decimals` and `t3Floor`) and `Scorecard.read` with an `IOException` naming the file and the value. The merge
+  refuses it with a `ValueError` (`require_t3_pass`, in `t3_decimals` and `t3_floor`), a `FAIL <file>: ...` exit for
+  the committed baseline and an error line for a suite scorecard; a non-number (string, boolean, missing) is refused
+  the same way. Without the bound, JDK 17's `Double.toString`, which is not shortest for some large doubles, put a
+  threshold such as 1.803024996877095E16 one ULP away from Python's floor.
 - **Stored precision is unchanged** for thresholds of up to twelve decimals. Scores are still stored rounded down to
   four decimals, or the threshold's own if it has more. `Scorecard.t3Band()` and `merge_scorecards.t3_band()` no
   longer take the threshold.
@@ -66,7 +74,8 @@ below the threshold, and the committed runs reproduce every T3 pass (1422). The 
 | `ScorecardAndCliTest.theNearMissBandIsAFixedThousandthAndAgreesWithTheMerge`, `test_the_band_is_a_fixed_thousandth_and_agrees_with_the_java_scorecard` | the shared fixture in both languages: exactly 0.001 below the stored score retained, 0.0011 below and the next double below the floor dropped, no stored score, stored scores above the threshold (0.9001, 0.9007, 0.9009, 0.9047, 0.99), stored scores with more decimals than the grid (0.90015, 0.90019999; 0.900057 at 0.90005), the thresholds 0.85, 0.90005, 0.905, 1.0E-4 and 0.005, and the capped grid at the extreme thresholds 1E-28, 4.9E-324 and 0.9000000000001; in Java also the written round trips (live 0.89915 and stored 0.8991 both retained from 0.90015; live 0.899051 and stored 0.89905 from 0.900057 at 0.90005) |
 | `ScorecardAndCliTest.t3RatchetToleratesNearMisses...`, `...RejectsDropsMoreThanTheBandBelowTheStoredPass` | 0.899 kept from 0.9000, 0.89899 and 0.8989 dropped; 0.8993 kept and 0.8992 dropped from 0.9003; 0.898 and 0.8999 dropped from 0.903 |
 | `HostIdentityTest.thePerHostT3RatchetKeepsTheNearMissBandAndTheThresholdCheck` | the same band against a per-host baseline |
-| Python `T3RatchetTolerance` and per-host tests | reports, family rows, `--retire-near-miss` and successive approvals at the new band; the decimal floor on the stored grid; the twelve-place cap and no exception for thresholds of 1E-28, 5e-324 or 1E30 |
+| Python `T3RatchetTolerance` and per-host tests | reports, family rows, `--retire-near-miss` and successive approvals at the new band; the decimal floor on the stored grid; the twelve-place cap and no exception for thresholds of 1E-28 or 5e-324 |
+| `ScorecardAndCliTest.aT3PassThresholdOutsideZeroToOneIsRefusedAsInTheMerge`, `test_a_t3_pass_threshold_outside_zero_to_one_is_refused_as_in_java`, `test_the_merge_refuses_a_baseline_threshold_outside_zero_to_one`, the threshold-binding fixture (`t3-threshold-scorecards.json`: zero, negative, above 1) | 0, −0, negative, above 1, 1E30, NaN and infinities refused in both languages; a baseline threshold outside (0, 1] is a `FAIL` line of the merge, a suite one an error line |
 
 Run on the macOS development host (JDK 21, Python 3):
 

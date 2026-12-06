@@ -23,6 +23,9 @@
     "missing": {},
     "string": {"t3Pass": "0.90"},
     "null": {"t3Pass": null},
-    "boolean": {"t3Pass": true}
+    "boolean": {"t3Pass": true},
+    "zero": {"t3Pass": 0},
+    "negative": {"t3Pass": -0.5},
+    "above": {"t3Pass": 1.5}
   }
 }

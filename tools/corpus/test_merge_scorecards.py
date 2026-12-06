@@ -517,10 +517,23 @@ class T3RatchetTolerance(unittest.TestCase):
         self.assertEqual(12, m.t3_decimals(0.123456789012))
         self.assertEqual(0.999, m.t3_floor({"t3Score": 1.0}, 1e-28))
         self.assertEqual(-0.001, m.t3_floor({}, 5e-324))
-        self.assertEqual(1e30 - 0.001, m.t3_floor({}, 1e30))
         old = dict(case(), images=1, t3Status="scored", t3Score=1.0)
         new = dict(case(t3=False), images=1, t3Status="scored", t3Score=0.0)
         self.assertEqual(["x dropped T3"], m.case_ratchet({"x": old}, {"x": new}, 1e-28))
+
+    def test_a_t3_pass_threshold_outside_zero_to_one_is_refused_as_in_java(self):
+        # decision 1428: a threshold is a similarity, a finite number in (0, 1] (Tolerances.requireT3Pass in Java)
+        for good in (1, 1.0, 0.9, 1e-28, 5e-324):
+            with self.subTest(good=good):
+                self.assertTrue(m.valid_t3_pass(good))
+                self.assertEqual(good, m.require_t3_pass(good))
+        for bad in (0, 0.0, -0.0, -0.5, 1.0000001, 1.5, 1e30, float("nan"), float("inf"), float("-inf"), True, "0.9",
+                    None):
+            with self.subTest(bad=bad):
+                self.assertFalse(m.valid_t3_pass(bad))
+                for call in (m.require_t3_pass, m.t3_decimals, lambda t: m.t3_floor({"t3Score": 0.95}, t)):
+                    with self.assertRaisesRegex(ValueError, r"must be a finite number in \(0, 1\]"):
+                        call(bad)
 
     def test_unnamed_singleton_and_multi_image_pairings_are_reported_as_positional(self):
         single = dict(case(), images=1, t2=False, t3Status="scored", t3Score=0.99)
@@ -727,6 +740,19 @@ class HostRun(unittest.TestCase):
             except SystemExit as exc:
                 code = exc.code
         return code, out.getvalue()
+
+
+class InvalidBaselineThreshold(HostRun):
+    def test_the_merge_refuses_a_baseline_threshold_outside_zero_to_one(self):
+        # decision 1428: a FAIL line naming the file and the value, never a decimal exception
+        for bad in (0, -0.5, 1.5, 1e30, "0.9", None):
+            with self.subTest(bad=bad):
+                with open(self.baseline, "w", encoding="utf-8") as fh:
+                    json.dump({"oracle": {}, "cases": {}, "totals": {}, "tolerances": {"t3Pass": bad}}, fh)
+                code, _ = self.main({}, {})
+                self.assertIsInstance(code, str)
+                self.assertIn("FAIL ", code)
+                self.assertIn("tolerances.t3Pass must be a finite number in (0, 1]: %r" % (bad,), code)
 
 
 class ForeignRasterHost(HostRun):
@@ -1374,7 +1400,9 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     with open(os.path.join(target, "scorecard-corpus-class.json"), "w", encoding="utf-8") as f:
                         json.dump(card, f)
                     _, _, errors = m.load_union(target, thresholds["default"]["t3Pass"])
-                    expected = [] if name == "default" else ["corpus-class: T3 pass threshold differs from baseline"]
+                    expected = {"default": [], "lower": ["corpus-class: T3 pass threshold differs from baseline"]}.get(
+                        name, ["corpus-class: tolerances.t3Pass must be a finite number in (0, 1]: %r"
+                               % (tolerances.get("t3Pass"),)])
                     self.assertEqual(expected, errors)
                     if name == "lower":
                         self.assertEqual([], m.load_union(target, tolerances["t3Pass"])[2])

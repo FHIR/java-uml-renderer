@@ -46,6 +46,25 @@ public record Tolerances(
     double t3Pass,
     boolean requireMarkers) {
 
+  public Tolerances {
+    requireT3Pass(t3Pass);
+  }
+
+  /**
+   * The T3 pass threshold is a similarity: a finite number in (0, 1] (decision 1428). Anything else is refused here,
+   * by {@link Scorecard} and by {@code require_t3_pass} in {@code merge_scorecards.py}.
+   */
+  public static double requireT3Pass(double t3Pass) {
+    if (!validT3Pass(t3Pass)) {
+      throw new IllegalArgumentException("T3 pass threshold must be a finite number in (0, 1]: " + t3Pass);
+    }
+    return t3Pass;
+  }
+
+  static boolean validT3Pass(double t3Pass) {
+    return Double.isFinite(t3Pass) && t3Pass > 0 && t3Pass <= 1;
+  }
+
   public static Tolerances defaults() {
     // rankPx 6 (was 2): graph same rank as in GraphInvariants.SAME_RANK, decision 0003 revision of 2026-12-02
     return new Tolerances(0.02, 2.0, 2.0, 0.6, 1.6, 1.0, 6.0, 0.1, 0.90, true);

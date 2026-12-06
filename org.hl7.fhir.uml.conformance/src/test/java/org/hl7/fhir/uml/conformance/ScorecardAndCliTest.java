@@ -254,6 +254,25 @@ class ScorecardAndCliTest {
   }
 
   @Test
+  void aT3PassThresholdOutsideZeroToOneIsRefusedAsInTheMerge() throws Exception {
+    // decision 1428: a threshold is a similarity, a finite number in (0, 1] (require_t3_pass in the merge)
+    for (double good : new double[] {1.0, 0.9, 1E-28, Double.MIN_VALUE}) {
+      assertEquals(good, Tolerances.requireT3Pass(good));
+      new Scorecard("corpus", Map.of(), good);
+    }
+    for (double bad : new double[] {0.0, -0.0, -0.5, 1.0000001, 1.5, 1E30, Double.NaN, Double.POSITIVE_INFINITY,
+        Double.NEGATIVE_INFINITY}) {
+      var refusal = assertThrows(IllegalArgumentException.class, () -> new Scorecard("corpus", Map.of(), bad),
+          String.valueOf(bad));
+      assertTrue(refusal.getMessage().contains("must be a finite number in (0, 1]"), refusal.getMessage());
+      assertThrows(IllegalArgumentException.class, () -> Tolerances.requireT3Pass(bad));
+    }
+    Path properties = tmp.resolve("invalid-threshold.properties");
+    Files.writeString(properties, "t3Pass=1.5\n");
+    assertThrows(IllegalArgumentException.class, () -> Tolerances.load(properties));
+  }
+
+  @Test
   @SuppressWarnings("unchecked")
   void t3ThresholdBindingAgreesWithThePythonMergeFixtures() throws Exception {
     Path fixture = Path.of(getClass().getResource("/t3-threshold-scorecards.json").toURI());

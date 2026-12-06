@@ -84,6 +84,7 @@ from decimal import ROUND_DOWN, Decimal, localcontext
 import getpass
 import glob
 import json
+import math
 import os
 import platform
 import re
@@ -111,12 +112,24 @@ def t3_band():
     return T3_BAND
 
 
+def valid_t3_pass(value):
+    """Whether a T3 pass threshold is a similarity: a finite number in (0, 1] (decision 1428; Tolerances.validT3Pass in
+    Java). Booleans are not numbers here."""
+    return type(value) in (int, float) and math.isfinite(value) and 0 < value <= 1
+
+
+def require_t3_pass(value):
+    if not valid_t3_pass(value):
+        raise ValueError("T3 pass threshold must be a finite number in (0, 1]: %r" % (value,))
+    return value
+
+
 def t3_decimals(threshold):
     """The decimal places a T3 score is stored with under a pass threshold (Scorecard.t3Decimals in Java): four, or
     the threshold's own if it has more, at most twelve; trailing zeros do not count (`1e-04`, `0.0001`, `0.00010`
     alike). Beyond twelve places Java's Double.toString and repr can disagree on a threshold's digits (4.9E-324 and
     5e-324), so both tools cap the grid identically (decision 1428)."""
-    places = -Decimal(repr(float(threshold))).normalize().as_tuple().exponent
+    places = -Decimal(repr(float(require_t3_pass(threshold)))).normalize().as_tuple().exponent
     return min(T3_MAX_DECIMALS, max(T3_SCORE_DECIMALS, places))
 
 
@@ -126,12 +139,13 @@ def t3_floor(baseline, threshold):
     float's repr, as Java's BigDecimal.valueOf (Double.toString), so 0.9 - 0.001 is exactly 0.899 in both languages.
     The floor stays on the grid a run's scores are written with, so a live score and its rounded-down stored value
     fall on the same side of it (a baseline score of 0.90015 anchors at 0.9001)."""
+    require_t3_pass(threshold)
     score = baseline.get("t3Score")
     anchor = score if type(score) in (int, float) and threshold <= score <= 1 else threshold
     places = t3_decimals(threshold)
     value = Decimal(repr(float(anchor)))
     with localcontext() as ctx:
-        # enough digits for the anchor on the grid, whatever the threshold (Java's BigDecimal is unbounded)
+        # enough digits for the anchor on the grid (Java's BigDecimal is unbounded)
         ctx.prec = max(ctx.prec, value.adjusted() + places + 3)
         return float(value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN) - t3_band())
 
@@ -398,7 +412,10 @@ def load_union(target, threshold):
             host = suite_host
         elif host != suite_host:
             errors.append(name + ": T3 raster host metadata differs between suites")
-        if card.get("tolerances", {}).get("t3Pass") != threshold:
+        suite_threshold = card.get("tolerances", {}).get("t3Pass")
+        if not valid_t3_pass(suite_threshold):
+            errors.append("%s: tolerances.t3Pass must be a finite number in (0, 1]: %r" % (name, suite_threshold))
+        elif suite_threshold != threshold:
             errors.append(name + ": T3 pass threshold differs from baseline")
         for key, case in card["cases"].items():
             if key in cases:
@@ -1028,7 +1045,10 @@ def main():
         ap.error("--retire-near-miss requires --approve or --approve-host")
 
     base = read_json(BASELINE)
-    threshold = base["tolerances"]["t3Pass"]
+    threshold = base.get("tolerances", {}).get("t3Pass")
+    if not valid_t3_pass(threshold):
+        sys.exit("FAIL %s: tolerances.t3Pass must be a finite number in (0, 1]: %r"
+                 % (os.path.relpath(BASELINE, ROOT), threshold))
     cases, run, problems = load_union(args.target, threshold)
     host = run.get("t3Host")
     base_oracle = base.get("oracle", {})

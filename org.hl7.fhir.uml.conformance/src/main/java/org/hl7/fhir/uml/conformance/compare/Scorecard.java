@@ -62,9 +62,7 @@ public final class Scorecard {
   }
 
   public Scorecard(String suite, Map<String, Object> oracle, double t3Pass) {
-    if (!Double.isFinite(t3Pass)) {
-      throw new IllegalArgumentException("T3 pass threshold must be finite");
-    }
+    Tolerances.requireT3Pass(t3Pass);
     this.suite = suite;
     this.oracle = oracle;
     this.t3Pass = t3Pass;
@@ -235,6 +233,7 @@ public final class Scorecard {
    * ({@code t3_decimals} in {@code merge_scorecards.py}).
    */
   private static int t3Decimals(double threshold) {
+    Tolerances.requireT3Pass(threshold);
     return Math.min(T3_MAX_DECIMALS,
         Math.max(T3_SCORE_DECIMALS, BigDecimal.valueOf(threshold).stripTrailingZeros().scale()));
   }
@@ -273,8 +272,9 @@ public final class Scorecard {
   public static Scorecard read(Path file) throws IOException {
     Map<String, Object> m = org.hl7.fhir.uml.conformance.Json.parseObject(Files.readString(file));
     if (!(m.get("tolerances") instanceof Map<?, ?> tolerances)
-        || !(tolerances.get("t3Pass") instanceof Number saved) || !Double.isFinite(saved.doubleValue())) {
-      throw new IOException(file + ": tolerances.t3Pass must be a finite number");
+        || !(tolerances.get("t3Pass") instanceof Number saved) || !Tolerances.validT3Pass(saved.doubleValue())) {
+      Object value = m.get("tolerances") instanceof Map<?, ?> given ? given.get("t3Pass") : null;
+      throw new IOException(file + ": tolerances.t3Pass must be a finite number in (0, 1]: " + value);
     }
     Scorecard s = new Scorecard(String.valueOf(m.get("suite")), (Map<String, Object>) m.getOrDefault("oracle", Map.of()),
         saved.doubleValue());
@@ -441,6 +441,7 @@ public final class Scorecard {
   }
 
   private static double t3Floor(Map<?, ?> baseline, double threshold) {
+    Tolerances.requireT3Pass(threshold);
     double anchor = threshold;
     if (baseline.get("t3Score") instanceof Number score && score.doubleValue() >= threshold
         && score.doubleValue() <= 1) {
