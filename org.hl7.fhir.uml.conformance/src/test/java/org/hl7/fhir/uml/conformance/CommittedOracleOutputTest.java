@@ -61,6 +61,7 @@ class CommittedOracleOutputTest {
     Path root = repoRoot();
     List<String> found = new ArrayList<>();
     int images = 0;
+    int records = 0;
     for (Path dir : List.of(root.resolve("testdata/features"), root.resolve("testdata/publisher"),
         root.resolve("org.hl7.fhir.uml.conformance/src/test/resources/fixtures"))) {
       if (!Files.isDirectory(dir)) {
@@ -77,14 +78,23 @@ class CommittedOracleOutputTest {
         if (FRAME.matcher(text).find() || text.contains(TOOL_PREFIX)) {
           found.add(root.relativize(svg).toString());
         }
-        Path meta = svg.getParent().resolve("oracle.json");
-        if (Files.isRegularFile(meta) && Files.readString(meta, StandardCharsets.UTF_8).contains(TOOL_PREFIX)
-            && !found.contains(root.relativize(meta).toString())) {
+      }
+      // every oracle.json of an official folder, also the ones without an image (error cases, probes)
+      List<Path> metadata;
+      try (Stream<Path> s = Files.walk(dir)) {
+        metadata = s.filter(p -> p.getFileName().toString().equals("oracle.json")
+            && p.getParent().getFileName().toString().equals("official")).sorted().toList();
+      }
+      for (Path meta : metadata) {
+        records++;
+        String text = Files.readString(meta, StandardCharsets.UTF_8);
+        if (FRAME.matcher(text).find() || text.contains(TOOL_PREFIX)) {
           found.add(root.relativize(meta).toString());
         }
       }
     }
     assertTrue(images > 1000, "official images found: " + images);
+    assertTrue(records > 500, "official oracle.json files found: " + records);
     assertTrue(found.isEmpty(), "official output holding stack frames or the reference tool's package name: " + found);
   }
 }
