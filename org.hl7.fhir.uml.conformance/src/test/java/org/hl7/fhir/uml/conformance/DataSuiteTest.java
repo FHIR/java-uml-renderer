@@ -30,7 +30,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -135,9 +138,33 @@ class DataSuiteTest {
     int cases = total(run, "cases");
     assertEquals(2, cases);
     assertEquals(cases, total(run, "t0"), run.scorecard().totals().toString());
-    assertEquals(cases, total(run, "t1"), run.scorecard().totals().toString());
-    assertEquals(cases, total(run, "t2"), run.scorecard().totals().toString());
+    // every image passes T1 and T2 except the invalid-data notices, which say the oracle's message in our own words
+    // (decision 1434, decision 1427 item 6): the one text differs, so T1 fails and T2 has no element to match
+    int images = 0;
+    Set<String> noticesSeen = new HashSet<>();
+    for (String c : List.of("JSN-01-json", "JSN-02-yaml")) {
+      for (Object o : (List<?>) run.scorecard().cases.get(c).get("perImage")) {
+        Map<?, ?> image = (Map<?, ?>) o;
+        String name = c + "/" + image.get("name");
+        boolean reworded = REWORDED_NOTICES.contains(name);
+        if (reworded) {
+          noticesSeen.add(name);
+        }
+        assertEquals(!reworded, image.get("t1"), c + " " + image);
+        assertEquals(!reworded, image.get("t2"), c + " " + image);
+        images++;
+      }
+    }
+    assertEquals(FEATURE_IMAGES, images, "images of JSN-01 and JSN-02");
+    assertEquals(REWORDED_NOTICES, noticesSeen);
   }
+
+  /** The images of JSN-01-json (26) and JSN-02-yaml (20): a new probe image changes this count on purpose. */
+  private static final int FEATURE_IMAGES = 46;
+
+  /** The feature images that draw the invalid-data notice (decision 1434). */
+  private static final Set<String> REWORDED_NOTICES = Set.of("JSN-01-json/j.svg", "JSN-01-json/y.svg",
+      "JSN-02-yaml/h.svg", "JSN-02-yaml/r.svg");
 
   @Test
   void corpusDataFilesStayAtTheirFloors() throws IOException {

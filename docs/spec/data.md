@@ -25,7 +25,7 @@ Related: [defaults.md](defaults.md), [oracle-svg-structure.md](oracle-svg-struct
 - One JSON value (object, array, string, number, `true`, `false`, `null`) is the whole body (JSN-01/a-e, l). Standard escapes are decoded (`\"` shows `"`, `\\` shows `\`, `é` shows `é`, JSN-01/i).
 - Text outside the value before it: `#highlight "key" / "key2"` lines (section 6), `title`, `header`, `footer`, `caption`, `legend` and `<style>` are read (JSN-01/n, o, p, q); a `skinparam` line is accepted and had no visible effect (`skinparam backgroundColor`, JSN-01/z).
 - Duplicate keys are both drawn (JSN-01/k). Keys are shown without quotes, in source order; a key with `\n` in it is a line break (JSN-01/t)
-- Two top level values, a truncated value (`{ "a": 1,`) or anything that is not JSON give the message `Your data does not sound like JSON data` (JSN-01/j, y).
+- Two top level values, a truncated value (`{ "a": 1,`) or anything that is not JSON give the message `Your data does not sound like JSON data` (JSN-01/j, y; the oracle's text: the renderer draws it in its own words, decision 1434).
 - Creole in strings: `<b>`, `**x**`, `//x//` and `[[url text]]` work in string values (JSN-01/m: the value `<b>bold</b> and **cr** //it//` is drawn bold, bold and italic; a link value is wrapped in the usual `<a>` with `#00F` underlined text, as in defaults.md section 1; the URL is the tooltip); `<b>List` is the corpus way to emphasise `resourceType`.
 
 ### 1.2 YAML (`@startyaml`)
@@ -62,7 +62,7 @@ Related: [defaults.md](defaults.md), [oracle-svg-structure.md](oracle-svg-struct
 ## 4. Messages instead of diagrams
 
 Invalid data within the resource limits draws one line of 14 px text, no box, at x = 15, baseline y = 24.995: `Your data does not sound like JSON data` or `... like YAML data` (words separated by no-break spaces, so `textLength` covers the whole line: 328.72);
-canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r).
+canvas `W = ceil(15 + 328.72 + 15)` = 359, `H` 41 (JSN-01/j, y; JSN-02/h, r). The message is the oracle's; the renderer draws it in its own words, with the same number of characters (decision 1434).
 
 The renderer reports an error and produces no SVG if the reader exceeds `maxElements` or `maxNestingDepth`, or
 the complete SVG exceeds `maxOutputChars`. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md)

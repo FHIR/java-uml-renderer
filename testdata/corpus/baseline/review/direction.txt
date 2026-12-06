@@ -124,15 +124,15 @@ testdata/corpus/src/hl7-eu/idea4rc/input/images-source/GeneticTestExpression-map
 testdata/corpus/src/hl7-eu/idea4rc/input/images-source/HnStage-map.plantuml
 # IDEA4RC_ModelOverview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml
-# data-format-basic-metadata.plantuml: fails T3
+# data-format-basic-metadata.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/data-format-basic-metadata.plantuml
-# ehds-actors-usecases.plantuml: fails T3
+# ehds-actors-usecases.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml
 # example-semi-structured.plantuml: fails T3
 testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/example-semi-structured.plantuml
 # example-structured.plantuml: fails T3
 testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/example-structured.plantuml
-# example-unstructured.plantuml: fails T3
+# example-unstructured.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/example-unstructured.plantuml
 # document-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/laboratory/input/images-source/document-overview.plantuml

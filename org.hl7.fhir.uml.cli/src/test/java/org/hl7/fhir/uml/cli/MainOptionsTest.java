@@ -180,7 +180,7 @@ class MainOptionsTest {
     for (String source : List.of("@startjson\n{\"a\": 1}\n@endjson\n", "@startyaml\na: 1\n@endyaml\n")) {
       String timed = new String(renderWith(dir, "data.puml", source, "--layout-budget", "PT0.000000001S"),
           StandardCharsets.UTF_8);
-      assertFalse(timed.replace('\u00A0', ' ').contains("does not sound like"), timed);
+      assertFalse(timed.replace('\u00A0', ' ').contains("cannot be parsed as"), timed);
     }
   }
 

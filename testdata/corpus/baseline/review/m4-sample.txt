@@ -11,16 +11,16 @@ testdata/corpus/src/IHE/ITI.PCF/input/images-source/ActorsAndTransactions.plantu
 testdata/corpus/src/hl7-eu/gravitate-health/input/images-source/overview.plantuml
 # DocumentRegistryActor.plantuml: fails T3
 testdata/corpus/src/IHE/ITI.MHDS/input/images-source/DocumentRegistryActor.plantuml
-# relationships.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
+# PDQm-Actor-Diagram.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/IHE/ITI.PDQm/input/images-source/PDQm-Actor-Diagram.plantuml
 # architecture.plantuml: fails T3
 testdata/corpus/src/jgsuess/au-core-tests/input/images-source/architecture.plantuml
-# how_plantuml_is_used.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml
+# relationships.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # MHD_actor_diagram.plantuml: fails T3
 testdata/corpus/src/ehealthsuisse/ch-epr-fhir/input/images-source/MHD_actor_diagram.plantuml
-# OrganizationAffiliationPharm.plantuml: fails T2 T3, exception T2
-testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationPharm.plantuml
+# how_plantuml_is_used.plantuml: fails T2 T3, exception T2
+testdata/corpus/src/FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml
 # docSharing.plantuml: fails T3
 testdata/corpus/src/IHE/PCC.mAPS/input/images-source/docSharing.plantuml
 # ActorsAndTransactions.plantuml: passes

@@ -11,7 +11,10 @@ the publisher switches renderers.
   sources, including `actor-sequence.plantuml`, render through the direct sequence suite while the public renderer
   reports a syntax error. See the [accepted losses](accepted-losses.md) and the [image-name differences](#image-names)
   for other differences.
-- **The same content.** Every text run, link, element, connection, colour and font style is there.
+- **The same content.** Every text run, link, element, connection, colour and font style is there, with two
+  exceptions: the [warning banners](#warning-banners) that outdated forms draw inside the image (the same banner, in
+  other words; 49 corpus files), and three graph diagrams scaled to a maximum width whose font sizes differ (the
+  [width-fit files](#open-causes-the-maintainers-stopped-on)).
 - **Rule-based diagrams look the same.** Sequence, current-syntax activity, mindmap, WBS, JSON and YAML diagrams are
   laid out by fixed rules, and the renderer reproduces them: element order, positions within 2 px and canvas size
   within 2%, given the same fonts.
@@ -72,7 +75,7 @@ an image and 41 are cases where PlantUML itself reports an error or draws nothin
 | Tier | Result |
 |-|-|
 | T0 | 1,699 of 1,699 |
-| T1 | 1,696 of 1,699; the three others are the [width-fit files](#open-causes-the-maintainers-stopped-on) |
+| T1 | 1,647 of 1,699; 49 others are accepted: they draw a [warning banner](#warning-banners) in this renderer's own words (decision 1434); the last three are the [width-fit files](#open-causes-the-maintainers-stopped-on) |
 | T2, rule-based | 900 of 901 (the release bar is 95%); the other is the [JSON file](#open-causes-the-maintainers-stopped-on) |
 | T2, graph | 718 pass and 40 are listed exceptions, of 758 |
 | T3 | 973 of 1,658 files with an image (graph 193 of 758, rule-based 780 of 901, counted by the file's first image) |
@@ -81,14 +84,14 @@ Per diagram type:
 
 | Diagram type | Files with an image | T1 | T2 | T3 |
 |-|-:|-:|-:|-:|
-| Sequence | 761 | 761 | 761 | 645 |
-| Activity, current syntax | 42 | 42 | 42 | 39 |
+| Sequence | 761 | 728 (+33 banner exceptions) | 761 | 645 |
+| Activity, current syntax | 42 | 31 (+11 banner exceptions) | 42 | 39 |
 | Mindmap | 91 | 91 | 91 | 91 |
 | WBS | 1 | 1 | 1 | 1 |
 | JSON | 4 | 4 | 3 | 3 |
 | YAML | 1 | 1 | 1 | 1 |
-| Class and object | 484 | 483 | 460 (+24 listed exceptions) | 151 |
-| Description | 248 | 247 | 233 (+15 listed exceptions) | 41 |
+| Class and object | 484 | 480 (+3 banner exceptions) | 460 (+24 listed exceptions) | 151 |
+| Description | 248 | 245 (+2 banner exceptions) | 233 (+15 listed exceptions) | 41 |
 | State | 15 | 14 | 14 (+1 listed exception) | 1 |
 | Activity, legacy syntax | 11 | 11 | 11 | 0 |
 
@@ -181,6 +184,9 @@ the reference machine. The maintainers measured the whole corpus both ways on th
 | T2 | 1,658 | 836 |
 | T3 | 1,010 | 175 |
 
+These figures were measured before decision 1434 reworded the drawn warning banners; the default mode's T1 has been
+1,647 since (49 banner files accepted).
+
 Graph T2 is almost unaffected (718 against 717 of 758), because constraints do not depend on exact widths.
 Rule-based T2 drops from 900 to 79 of 901, because it compares positions within 2 px and any width change moves
 them. Use the default for parity with PlantUML and the built-in mode for reproducible builds;
@@ -216,6 +222,15 @@ These are the open ones that affect output:
   (decision 1386; spec data.md §9).
 - **Two activity layouts** still differ on purpose-written cases, with no corpus file affected: a `switch` inside an
   `if` branch, and a `switch` with a single `case` (decision 1385, probe questions 5).
+
+## Warning banners
+
+Some outdated forms make PlantUML draw a warning banner inside the image (legacy activity colours, `group` without
+braces, `skinparam ParticipantPadding`, `skinparam handwritten`, a sequence note starting with `/`, JSON or YAML that
+cannot be read). This renderer draws the banner in the same place, with the same number of characters on each line
+and so the same size, but in its own words (decision 1434). The syntax pages quote each text. A tool that searches
+the SVG for PlantUML's banner wording will not find it; the comparison's T1 tier reports these images as text
+differences, and the maintainers record them as accepted.
 
 ## Output structure consumers should know
 

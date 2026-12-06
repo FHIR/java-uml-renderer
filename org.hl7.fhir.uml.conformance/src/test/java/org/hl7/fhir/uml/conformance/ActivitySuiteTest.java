@@ -79,10 +79,12 @@ class ActivitySuiteTest {
    * tier: its image i (a switch without a case) is a crash dump in the oracle and an error without an image here.
    * Decision 1377 (placement model, bullet actions) raised them from 15 / 14 / 8 to the achieved 29 / 29 / 20,
    * decision 1383 (placement round 2: fonts, notes, fork, repeat, partitions) to the achieved 34 / 34 / 27, decision
-   * 1385 (placement round 3, eight more probe case files: 43 in all) to the achieved 42 / 42 / 36.
+   * 1385 (placement round 3, eight more probe case files: 43 in all) to the achieved 42 / 42 / 36. Decision 1434 (the
+   * drawn warning banners in our own words, decision 1427 item 6) lowers T1 to 39: ACT-03-if (u), ACT-08-placement-lanes
+   * (banner) and ACT-09-partition-group (c, m) draw the oracle's banners with other words, at the same size.
    */
   private static final int FLOOR_T0 = 42;
-  private static final int FLOOR_T1 = 42;
+  private static final int FLOOR_T1 = 39;
   private static final int FLOOR_T2 = 36;
 
   @Test

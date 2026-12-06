@@ -2,8 +2,8 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="13" y="13" width="365.21" height="38.281" fill="#FFC" style="stroke:#FD8;stroke-width:3;" rx="2.5" ry="2.5"/>
-<text x="20" y="23.641" fill="#000" font-size="10" textLength="313.066" font-family="monospace">Missing '{': write 'group G {' and close it with '}'</text>
-<text x="20" y="45.281" fill="#000" font-size="10" textLength="355.21" font-family="monospace">'end group' is deprecated: close the group with '}' instead</text>
+<text x="20" y="23.641" fill="#000" font-size="10" textLength="313.066" font-family="monospace">A '{' after 'group G' and a closing '}' are required</text>
+<text x="20" y="45.281" fill="#000" font-size="10" textLength="355.21" font-family="monospace">A '}' now ends a group; the 'end group' line is an old form</text>
 <ellipse cx="40.14" cy="68.281" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <rect x="16" y="88.281" width="48.279" height="82.621" fill="none" style="stroke:#000;stroke-width:1.5;"/>
 <path d="M36.117,88.281 L36.117,97.769 L26.117,107.769 L16,107.769" fill="none" style="stroke:#000;stroke-width:1.5;"/>

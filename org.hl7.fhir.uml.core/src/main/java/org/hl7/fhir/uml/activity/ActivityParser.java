@@ -834,11 +834,11 @@ public final class ActivityParser {
       if (deprecatedPrefix != null) {
         String shown = Regex.split(body, "\n", -1)[0];
         if (body.indexOf('\n') >= 0) {
-          addBanner("This syntax is deprecated, you must add <<" + deprecatedPrefix
-              + ">> at the end of the line, after the ';'");
+          addBanner("Old colour prefix on a multiline action: remove it and put <<" + deprecatedPrefix
+              + ">> after the last ';'");
         } else {
-          addBanner("This syntax is deprecated and the color is ignored: write ':" + shown + "; <<"
-              + deprecatedPrefix + ">>' instead of '" + deprecatedPrefix + ":" + shown + ";'");
+          addBanner("Colour not drawn: '" + deprecatedPrefix + ":" + shown
+              + ";' is an old form. To colour this action, write it as ':" + shown + "; <<" + deprecatedPrefix + ">>'");
         }
       }
       if (body.indexOf('\n') >= 0) {
@@ -1214,8 +1214,8 @@ public final class ActivityParser {
       f.color = color;
       f.braced = m.group(3) != null;
       if (!f.braced) {
-        banner.add("Missing '{': write '" + kind + " " + shownTitle + " {' and close it with '}'");
-        banner.add("'end " + kind + "' is deprecated: close the " + kind + " with '}' instead");
+        banner.add("A '{' after '" + kind + " " + shownTitle + "' and a closing '}' are required");
+        banner.add("A '}' now ends a " + kind + "; the 'end " + kind + "' line is an old form");
       }
       push(f);
     }

@@ -160,7 +160,7 @@ public final class ActivityRenderer {
     List<String> skin = new ArrayList<>();
     var pad = sp.get("participantpadding");
     if (pad.isPresent()) {
-      skin.add("'skinparam ParticipantPadding' is ignored: use a style instead");
+      skin.add("Pad participants with a style (ParticipantPadding is ignored):");
       skin.add("<style>");
       skin.add("participant {");
       skin.add("  Padding " + pad.get());

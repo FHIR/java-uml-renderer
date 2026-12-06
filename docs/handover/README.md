@@ -38,8 +38,9 @@ the font-evidence test diagnostics and the shared `tools/java-test-support/`, th
 the narrowed T3 band (widened to 0.001 by decision 1428), CLI options, the POM's four licences, the reduced crash report, the error wording policy and the
 renamed `PathSegments` and `SpriteMarkupReader`. Still open outside the code: the owner action of decision 1397 (the
 Linux and Windows corpus runs, which close WP-7.3 and the WP-7.4 cross-host gate; Linux CI stays red until that
-work, decision 1414 item 5), and the owner confirmations listed in decision 1426, among them the drawn warning texts
-of [disclosures.md §4](disclosures.md#4-reference-tool-output-reproduced-in-code-and-data).
+work, decision 1414 item 5), and the owner confirmations listed in decision 1426 that decision 1427 did not settle
+(the drawn warning texts of [disclosures.md §4](disclosures.md#4-reference-tool-output-reproduced-in-code-and-data) are
+reworded in our own words by decision 1434, under 1427 item 6).
 
 The code is described at package and class granularity, with method names and line anchors at the base commit, so
 that small changes do not invalidate the map; line anchors are the first thing to go stale.

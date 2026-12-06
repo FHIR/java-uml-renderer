@@ -76,7 +76,7 @@ and a warning banner at the top of the image (ACT-01/f, t, u, v; ACT-03/u; ACT-0
 `&lt;`, the user's own colour spelling is copied). Banner geometry: `rect` at (13, 13), `fill #FFC`, `stroke:#FD8;stroke-width:3`, `rx=ry=2.5`, width = widest
 line + 10 (606.03 for a 596.03 wide line); each line is a 10 px `monospace` text at x = 20, first baseline y = 23.641, pitch 21.64; height
 16.641 for one line and 38.281 for two. Everything else is shifted down by the banner height + 5 (ACT-01/f: first action at y = 59.281). The canvas
-width is banner right edge + 17.97 (`ACT-01/f` 637).
+width is banner right edge + 17.97 (`ACT-01/f` 637). The text above is the oracle's; the renderer draws this banner in its own words, with the same number of characters per line (decision 1434).
 
 The accepted way to colour an action is the stereotype form (ACT-01/w):
 
@@ -293,7 +293,7 @@ Positions below are relative to the hexagon: `axis` its centre x, `hb` its botto
   element inside the innermost one, and the edge leaving starts at the bottom of the last element inside the innermost
   one (a merge diamond for a frame ending in an `if`), crossing every frame border (ACT-09/g, h; decision 0362).
 - Elements after the partition are 20 below the frame bottom (ACT-09/b).
-- Keywords: `group` is the same shape and a banner `Missing '{': write 'group G {' and close it with '}'` + `'end group' is deprecated: close the group with '}' instead` when written with `end group` (ACT-09/c); `package` draws a folder:
+- Keywords: `group` is the same shape and a banner `Missing '{': write 'group G {' and close it with '}'` + `'end group' is deprecated: close the group with '}' instead` when written with `end group` (ACT-09/c; the renderer draws this banner in its own words, with the same number of characters per line (decision 1434)); `package` draws a folder:
   polygon `25,45 46.921,45 53.921,67.488 73.279,67.488 73.279,135.621 25,135.621` with a line under the tab (`25,67.488` to `53.921,67.488`, the tab's slanted end), content offset 10 further right (ACT-09/d); `rectangle` draws a plain frame with the title centred at the top (no tab, height +8, ACT-09/e); `card` draws
   a frame with a line under a centred title (ACT-09/k).
 - Colour: `partition #pink P {` fills the frame; `partition "P" #lightblue {` also accepted; `#pink;line:red` was not an error (ACT-09/f, l, q; q renders).
@@ -384,7 +384,7 @@ Measured on the stored official output of the 47 corpus files; each point names 
 
 - Colour notice: one line per distinct message; for an action written over several source lines the message is
   `This syntax is deprecated, you must add <<#pink>> at the end of the line, after the ';'` (`member-match-consent-decision-flow`,
-  `single-member-match-consent-decision-flow`). Banner lines of the ParticipantPadding notice use pitch 11.64, colour notices 21.64.
+  `single-member-match-consent-decision-flow`; the renderer draws this banner in its own words, with the same number of characters per line (decision 1434)). Banner lines of the ParticipantPadding notice use pitch 11.64, colour notices 21.64.
 - `skinparam ParticipantPadding N` prints the six-line style notice (`workflow-overview`), as in sequence.md 1.4.
 - In an action over several source lines a written `\n` is literal text (`overview-visit`).
 - `title: text` is a title (`tewhatuora`); the title stays 14 px bold under `defaultFontSize 16` (`push-onboarding-flow`).

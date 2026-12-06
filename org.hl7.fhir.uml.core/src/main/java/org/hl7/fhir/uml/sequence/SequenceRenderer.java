@@ -280,14 +280,14 @@ public final class SequenceRenderer {
     List<String> lines = new ArrayList<>();
     var pad = sp.get("participantpadding");
     if (pad.isPresent()) {
-      lines.add("'skinparam ParticipantPadding' is ignored: use a style instead");
+      lines.add("Pad participants with a style (ParticipantPadding is ignored):");
       lines.add("<style>");
       lines.add("participant {");
       lines.add("  Padding " + pad.get());
       lines.add("}");
       lines.add("</style>");
     } else if (hasLegacySlashNote(d.items())) {
-      lines.add("The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.");
+      lines.add("Beginning a note with '/' joins it to the previous note's row; that form is old, so use '&' now.");
     }
     return lines;
   }

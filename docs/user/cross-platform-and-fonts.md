@@ -110,6 +110,9 @@ rendered the whole corpus both ways on the same host (decision 1396):
 | T3, appearance | 1,010 | 175 |
 | Mean appearance score | 0.809 | 0.652 |
 
+These figures were measured before decision 1434 reworded the drawn warning banners; the default mode's T1 has been
+1,647 since (49 banner files accepted).
+
 - **Graph diagrams** (class, object, component, state and the like) keep their geometry result (T2 718 against 717 of
   758): their layout is checked on constraints, which do not depend on exact widths.
 - **Rule-based diagrams** (sequence, activity, mindmap, JSON and YAML) almost all lose T2 (900 against 79 of 901),

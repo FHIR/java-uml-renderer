@@ -2,33 +2,99 @@
 # Open: python3 tools/review/build.py --suite corpus --list <this file> --out target/review/<name>.html
 # Every file with an exception in testdata/corpus/baseline/exceptions.md, once each.
 
-# per-tier exception (scored): 40 files
+# per-tier exception (scored): 89 files
+# AsyncBatchExportActivityDiagram-results.plantuml: fails T1, exception T1
+testdata/corpus/src/AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-results.plantuml
+# AsyncBatchExportActivityDiagram-status.plantuml: fails T1, exception T1
+testdata/corpus/src/AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-status.plantuml
+# AsyncBatchExportActivityDiagram-submit.plantuml: fails T1, exception T1
+testdata/corpus/src/AuDigitalHealth/HCPD/input/images-source/AsyncBatchExportActivityDiagram-submit.plantuml
 # how_plantuml_is_used.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/FHIR/ig-guidance/input/images-source/how_plantuml_is_used.plantuml
 # elpBody-map-cs.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7-cz/elp/input/images-source/elpBody-map-cs.plantuml
 # data-modelIDCO.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/CardX-CIED/input/images-source/data-modelIDCO.plantuml
+# member-match-consent-decision-flow.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/davinci-epdx/input/images-source/member-match-consent-decision-flow.plantuml
+# single-member-match-consent-decision-flow.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/HL7/davinci-epdx/input/images-source/pdex/single-member-match-consent-decision-flow.plantuml
 # aeob.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/davinci-pct/input/images-source/aeob.plantuml
+# actor-sequence.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/actor-sequence.plantuml
+# restful-minimal.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/restful-minimal.plantuml
 # state-diagram2.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/state-diagram2.plantuml
+# use-case-1.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-1.plantuml
+# use-case-2.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-2.plantuml
+# use-case-3.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-3.plantuml
+# use-case-4.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-4.plantuml
+# use-case-5.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-5.plantuml
+# use-case-6.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/use-case-6.plantuml
+# workflow.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/workflow.plantuml
 # datasources.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-registry-protocols-ig/input/images-source/datasources.plantuml
+# channel-email.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-email.plantuml
+# channel-messaging.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-messaging.plantuml
+# channel-rest-hook.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-rest-hook.plantuml
+# channel-websocket.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-websocket.plantuml
+# error-missing-event.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/error-missing-event.plantuml
+# error-no-communication.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/error-no-communication.plantuml
+# payload-comparison.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/payload-comparison.plantuml
+# publish.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/publish.plantuml
+# time-shifted-services.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/time-shifted-services.plantuml
+# unstandardized-query.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/unstandardized-query.plantuml
+# workflow-overview.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/workflow-overview.plantuml
+# workflow-r4.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4.plantuml
+# workflow-r4b.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/workflow-r4b.plantuml
 # OrganizationAffiliationIHE3.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationIHE3.plantuml
 # OrganizationAffiliationPharm.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/fhir-us-ndh/input/images-source/OrganizationAffiliationPharm.plantuml
+# DeniedSubscriptionSequence.plantuml: fails T1, exception T1
+testdata/corpus/src/HL7/fhircast-docs/input/images-source/DeniedSubscriptionSequence.plantuml
 # relationships.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/phrsfm-ig/input/images-source/relationships.plantuml
 # document-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/uv-lab-rep-ig/input/images-source/document-overview.plantuml
 # links-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/HL7/uv-lab-rep-ig/input/images-source/links-overview.plantuml
+# MPI-Based-Process-Flow-in-PDQm-Profile.plantuml: fails T1, exception T1
+testdata/corpus/src/IHE/ITI.PDQm/input/images-source/MPI-Based-Process-Flow-in-PDQm-Profile.plantuml
+# PDQm-Actor-Diagram.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/IHE/ITI.PDQm/input/images-source/PDQm-Actor-Diagram.plantuml
+# Search-Process-Flow-in-PDQm-Profile.plantuml: fails T1, exception T1
+testdata/corpus/src/IHE/ITI.PDQm/input/images-source/Search-Process-Flow-in-PDQm-Profile.plantuml
 # actors-transactions-prescription.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/IHE/pharm-mm/input/images-source/actors-transactions-prescription.plantuml
 # test123.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/TEHIK-EE/ig-ee-medication-scheme/input/images-source/test123.plantuml
+# authoring_sequence.plantuml: fails T1, exception T1
+testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/authoring_sequence.plantuml
+# publication.plantuml: fails T1, exception T1
+testdata/corpus/src/WorldHealthOrganization/smart-ig-starter-kit/input/images-source/publication.plantuml
 # mapping-mos.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/ansforge/IG-fhir-annuaire/input/images-source/mapping-mos.plantuml
 # donnees_admin.plantuml: fails T2 T3, exception T2
@@ -47,6 +113,14 @@ testdata/corpus/src/hl7-eu/gravitate-health/input/images-source/overview.plantum
 testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_DATAMODEL.plantuml
 # IDEA4RC_ModelOverview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/idea4rc/input/images-source/IDEA4RC_ModelOverview.plantuml
+# data-format-basic-metadata.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/data-format-basic-metadata.plantuml
+# data-format-section-structured.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/data-format-section-structured.plantuml
+# ehds-actors-usecases.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/ehds-actors-usecases.plantuml
+# example-unstructured.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/hl7-eu/imaging-r4/input/images-source/example-unstructured.plantuml
 # document-overview.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/hl7-eu/laboratory/input/images-source/document-overview.plantuml
 # links-overview.plantuml: fails T2 T3, exception T2
@@ -65,8 +139,32 @@ testdata/corpus/src/medcomdk/dk-medcom-ref-lm/input/plantuml/fhir-henvisning-log
 testdata/corpus/src/medizininformatik-initiative/kerndatensatzmodul-proms/input/Images/MII-PRO-Terminologie-Vergleichsmatrix.plantuml
 # authorization-model-layer2.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/nuts-foundation/nl-generic-functions-ig/input/images-source/authorization-model-layer2.plantuml
+# access-information-workflow.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/access-information-workflow.plantuml
+# contribute-write-workflow.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/contribute-write-workflow.plantuml
 # fhir-sdhr-resource-model.plantuml: fails T1 T2 T3, exception T1 T2 (partial: T1)
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml
+# initial-facility-historical-load.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/initial-facility-historical-load.plantuml
+# participate-sequence-hnzoptoff.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/participate-sequence-hnzoptoff.plantuml
+# participate-sequence-pmsoptoff.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsoptoff.plantuml
+# participate-sequence-pmsrecordwithheld.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/participate-sequence-pmsrecordwithheld.plantuml
+# participate-sequence-with-enrolment-simplified.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/participate-sequence-with-enrolment-simplified.plantuml
+# patient-historic-load-activity-diagram.puml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/patient-historic-load-activity-diagram.puml
+# patient-historical-reload.plantuml: fails T1 T3, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/patient-historical-reload.plantuml
+# practice-hostoric-load-activity-diagram.puml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/practice-hostoric-load-activity-diagram.puml
+# push-onboarding-flow.puml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/push-onboarding-flow.puml
+# verification-workflow-overview.plantuml: fails T1, exception T1
+testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/verification-workflow-overview.plantuml
 # blood-service-model-en.plantuml: fails T2 T3, exception T2
 testdata/corpus/src/uzinfocom-org/digital-health-integration/input/images-source/blood-service-model-en.plantuml
 # blood-service-model-ru.plantuml: fails T2 T3, exception T2

@@ -136,8 +136,8 @@ Result: `diagram.puml:2: error: Theme 'cerulean' is unavailable` and no image.
 |-|-|
 | `skinparam` with a name and no value | Error `Syntax Error?` at that line (ERR-10). |
 | `skinparam monochrome true` | Only the class spot of a class diagram turns grey; every other colour is unchanged; no message (STY-11). |
-| `skinparam handwritten true` | Lines are not jittered. Class, object and description (component, deployment, use case) diagrams show, inside the image, the banner PlantUML shows: `'skinparam handwritten' is deprecated: write '!option handwritten true' instead`; other types ignore it. No issue is reported (STY-12). |
-| `skinparam participantPadding` | Ignored; the sequence image shows a banner about it, as PlantUML's does. |
+| `skinparam handwritten true` | Lines are not jittered. Class, object and description (component, deployment, use case) diagrams show, inside the image, a banner where PlantUML shows one, in this renderer's words (decision 1434): `Use a '!option handwritten true' line; skinparam handwritten is outdated syntax`; other types ignore it. No issue is reported (STY-12). The banner names PlantUML's replacement: this renderer ignores `!option handwritten` too, with the warning `!option handwritten is ignored`, and jitters no lines either way. |
+| `skinparam participantPadding` | Ignored. Sequence, current-syntax activity and description images show a banner about it where PlantUML's do, in this renderer's words: `Pad participants with a style (ParticipantPadding is ignored):` followed by the `<style>` rule (`participant {`, `Padding N`, `}`) PlantUML honours instead (decision 1434). This renderer ignores that style rule in sequence diagrams as well ([Style blocks](#style-blocks)), so participant spacing is unchanged either way. |
 | A `<style>` rule for an element or property not listed above | Ignored, no message. |
 
 ## Evidence

@@ -2,7 +2,7 @@
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <rect x="13" y="13" width="581.948" height="16.641" fill="#FFC" style="stroke:#FD8;stroke-width:3;" rx="2.5" ry="2.5"/>
-<text x="20" y="23.641" fill="#000" font-size="10" textLength="571.948" font-family="monospace">This syntax is deprecated and the color is ignored: write ':A; &lt;&lt;#pink&gt;&gt;' instead of '#pink:A;'</text>
+<text x="20" y="23.641" fill="#000" font-size="10" textLength="571.948" font-family="monospace">Colour not drawn: '#pink:A;' is an old form. To colour this action, write it as ':A; &lt;&lt;#pink&gt;&gt;'</text>
 <ellipse cx="68.519" cy="46.641" rx="10" ry="10" fill="#222" style="stroke:#222;stroke-width:1;"/>
 <polygon points="52.14,76.641,84.898,76.641,96.898,88.641,84.898,100.641,52.14,100.641,40.14,88.641,52.14,76.641" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;stroke-linejoin:miter;stroke-miterlimit:10;"/>
 <text x="52.14" y="92.798" fill="#000" font-size="11" textLength="32.758">Cond?</text>

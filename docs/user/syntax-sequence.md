@@ -232,8 +232,8 @@ Title, header, footer, caption and legend work as in every diagram ([Text and Cr
 | A line that is not a sequence statement (for example `this is not a statement`) | Error `Syntax Error?` at that line; no image. |
 | `end` or `else` with no open group | Error `Cannot create group` at that line. |
 | `<style>` rules for sequence elements | Ignored without a message, except `HorizontalAlignment` of `note`. Use `skinparam` instead. PlantUML honours `participant`, `lifeLine`, `group` and furniture rules here, so this is a known difference. |
-| `skinparam participantPadding 20` | Accepted; the image carries a banner saying the setting is ignored and suggesting a `<style>` rule, as PlantUML's does. |
-| A note row joined with a leading `/` | Drawn, with a banner saying the form is deprecated and `&` should be used. |
+| `skinparam participantPadding 20` | Accepted and ignored; the image carries a banner, where PlantUML's does, pointing to the `<style>` rule PlantUML honours instead: `Pad participants with a style (ParticipantPadding is ignored):` and the rule. The words are this renderer's own (decision 1434). This renderer ignores that `participant { Padding … }` rule too (see `<style>` rules above), so participant spacing does not change either way. |
+| A note row joined with a leading `/` | Drawn, with a banner saying the form is old and `&` should be written instead: `Beginning a note with '/' joins it to the previous note's row; that form is old, so use '&' now.` (decision 1434). |
 | `mainframe` | Accepted, the frame is not drawn (COM-11). |
 | `skinparam monochrome`, `skinparam handwritten` | Accepted and ignored, no message (STY-11, STY-12 not built). |
 

@@ -33,11 +33,11 @@ testdata/corpus/src/HL7/fhir-mCODE-ig/input/images-source/patients-with-cancer-c
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/comm-push-request.plantuml
 # comm-rest-request.plantuml: fails T3
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/comm-rest-request.plantuml
-# channel-messaging.plantuml: fails T3
+# channel-messaging.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-messaging.plantuml
-# channel-websocket.plantuml: fails T3
+# channel-websocket.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/channel-websocket.plantuml
-# error-no-communication.plantuml: fails T3
+# error-no-communication.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/HL7/fhir-subscription-backport-ig/input/images-source/error-no-communication.plantuml
 # ContentExchangeBasic.plantuml: fails T3
 testdata/corpus/src/HL7/fhircast-docs/input/images-source/ContentExchangeBasic.plantuml
@@ -225,7 +225,7 @@ testdata/corpus/src/omnifhir/lars/input/images-source/index-lars-monthlyReport.p
 testdata/corpus/src/sfaassn2025-source/VFS-IG/input/images-source/sequence-cra.plantuml
 # nhi-change-sequence.puml: fails T3
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/nhi-change-sequence.puml
-# patient-historical-reload.plantuml: fails T3
+# patient-historical-reload.plantuml: fails T1 T3, exception T1
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/patient-historical-reload.plantuml
 # practitioner-certificate-sequence.plantuml: fails T3
 testdata/corpus/src/uzinfocom-org/digital-health-ig/input/images-source/practitioner-certificate-sequence.plantuml
