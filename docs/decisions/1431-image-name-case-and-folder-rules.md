@@ -15,51 +15,83 @@ prediction that a feature case tests. Unchanged: last wins within a source (1427
    - A name that is empty or ends in a separator is folder-only, so it has no name (item 5).
    - Strip one `.svg` or `.png` from the last segment. If that segment is then empty, `.` or `..`, the name is
      folder-only too. This check comes after the suffix is removed and before the folder part is normalised.
-   - Normalise the folder segments: drop a leading drive (`C:`), empty segments and `.` segments, and let `..` remove
-     the segment before it, or drop it if none is left.
+   - Normalise the folder segments. A drive (`C:`) is dropped only as the very first segment of the name. Empty
+     segments and `.` segments are dropped, and `..` removes the segment before it, or is dropped if none is left.
    - Replace control characters with `_`, as today, and join the segments with `_`.
 
-   So `a/x` gives `a_x`, `C:\d\x` gives `d_x`, and `x` stays `x`. The flat name depends only on the declared name.
-   Why: `_` is the owners' example and the page-suffix character, and it is valid on every host. Normalising is our
-   own design: a declared name is read as a relative path below the output folder, so spellings of one path are one
-   name. A flat name can never hold a drive or `..`.
+   So `a/x` gives `a_x`, `C:\d\x` gives `d_x`, `/C:/x` gives `C:_x`, and `x` stays `x`. The flat name depends only on
+   the declared name, and never holds a separator or a `..` segment. Why: `_` is the owners' example and the
+   page-suffix character, and it is valid on every host. Normalising is our own design: a declared name is read as a
+   relative path below the output folder, so spellings of one path are one name.
 2. **No other character is replaced in names.** Corpus sources declare names with `:` (`"UseCase 1: ePRO
-   Collection"`), and IG pages include those images by that name. The library returns every name. The CLI refuses,
-   as a write error, names its host cannot store as a plain file name in the output folder. It also refuses Windows
-   device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, and `COM`/`LPT` with `¹²³`, in any
-   case and with any extension) on every host, so its result does not depend on the host.
-3. **One name space (spec 8.2).** The name key is the written file name in NFC, lower-cased with
-   `toLowerCase(Locale.ROOT)`. Written names keep their spelling. Two images with equal keys clash, whether a name was
-   declared, derived from folders or generated from the stem. NFC is included because APFS treats composed and
-   decomposed forms as one file. Other host aliasing (NTFS and APFS case tables, for example `ı` and `I`) is a known
-   limitation (spec section 6). So `a/x` and `b/x` coexist as `a_x.svg` and `b_x.svg`, and a plain `x` keeps `x.svg`
-   beside `a_x.svg`. `A/x` and `a/x` clash (item 3 applied to derived names). Identical names, including normalised
-   folders, follow last wins.
+   Collection"`), and IG pages include those images by that name. The library returns every name. The CLI's name
+   check (spec 8.4) refuses three kinds of name:
+   - a name that, parsed on its own, is not exactly one name element with no root. On Windows that refuses `C:x.svg`
+     and `C:_x.svg`;
+   - a name that does not resolve to a direct child of `-o` with the same name, up to canonical Unicode equivalence;
+   - a Windows device name on every host: Microsoft's list (`CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to
+     `LPT9`, and the superscript forms), plus `CONIN$` and `CONOUT$`.
+3. **One name space (spec 8.2).** The name key is `NFC(lower(NFC(name)))`, with `lower` = `toLowerCase(Locale.ROOT)`.
+   Written names keep their spelling. Two images with equal keys clash, whether a name was declared, derived from
+   folders or generated from the stem. NFC is included because APFS treats composed and decomposed forms as one file.
+   The inner NFC makes `İ` and `I` + U+0307 equal. Other host aliasing is a known limitation (spec section 6): NTFS
+   and APFS case tables (`ı` and `I`), and NTFS 8.3 short names (`LONGNA~1`). Such aliases are replaced without a
+   warning. So `a/x` and `b/x` coexist as `a_x.svg` and `b_x.svg`, and a plain `x` keeps `x.svg` beside `a_x.svg`.
+   `A/x` and `a/x` clash (item 3 applied to derived names). Identical names, including normalised folders, follow
+   last wins.
 4. **Within one source (spec 8.3)**, a later image with an equal key removes the earlier one and keeps its own
-   position and spelling, so the written file has the winner's spelling. When the spellings are identical, the 1420
-   warning is kept word for word. Otherwise the warning is `The image name "<name>" equals "<earlier>" ignoring case
-   and Unicode normalisation; the image from the block at line <L> is replaced`. Each warning names the image it
-   replaces directly. The 1420 case-only warning is removed, and the counter is unchanged.
-5. **CLI (spec 8.4).**
-   - Two arguments are the same source when their `toRealPath()` values are equal.
-   - The run keeps one entry per name key: the latest successful write, with its spelling, source, SHA-256 and file
-     key. A file is owned only while it still matches its entry.
-   - Every write is staged. The bytes go to a temporary file in `-o`. An owned file under an earlier spelling is moved
-     aside, and the temporary file is moved atomically onto the final name; a symbolic link there is replaced, never
-     followed. Then the set-aside file is deleted.
-   - On any failure, the temporary file is removed and the set-aside file is moved back. The CLI prints
-     `cannot write <name>: <reason naming the path>` and exits with status 1, and the entry, and so the winner,
-     stays the earlier image.
-   - The CLI refuses to write over a directory or another entry that is not a regular file. It refuses an
-     earlier-spelling file that changed after the run wrote it. Every final, temporary and set-aside path must be a
-     direct child of `-o` whose file name equals the name exactly.
-   - Apart from replacing the entry under exactly the name it writes, the CLI never deletes or replaces a file whose
-     content this run did not write.
-   - Files that were in `-o` before the run are exempt from the winner-spelling guarantee: the CLI does not look for
-     them, and a file system that ignores case may keep their spelling.
-   - After a replacement from another source, the CLI prints the 1420 warning when the spellings are identical, and
-     otherwise `<name> replaces <earlier name> from <earlier file>; the names differ only in case or Unicode
-     normalisation`. Each warning names the write it replaced directly.
+   position and spelling. The warning names the image it replaces directly.
+5. **Warning wording.** 1427 item 3 asks for "the ordinary clash warning" in place of the 1420 case-only warning. We
+   read that as the existing replacement warning in two forms. When the spellings are identical, the 1420 text is kept
+   word for word. When they differ, the same warning names both spellings:
+   - library: `The image name "<name>" equals "<earlier>" ignoring case and Unicode normalisation; the image from the
+     block at line <L> is replaced`;
+   - CLI: `<name> replaces <earlier name> from <earlier file>; the names differ only in case or Unicode normalisation`.
+
+   The 1420 case-only warnings are removed.
+6. **CLI (spec 8.4).**
+   - **Trust model.** The output folder and its ancestors are controlled by the user who runs the CLI. Other writers
+     to `-o` during a run are not supported, and the CLI does not defend against concurrent or hostile changes beyond
+     what the spec states. Its goals: never follow a link at a target, never replace a directory, never write outside
+     `-o`, never delete or move a file this run did not write (as far as it can tell), and never lose the earlier
+     image of a replacement because of an I/O failure it observes.
+   - **Sources** are the same when `Files.isSameFile` says so. If that throws, the CLI compares the normalised
+     absolute paths. Stems and diagnostics keep the argument's spelling.
+   - **Ownership.** One entry per name key records the latest successful write: its spelling, source, SHA-256, the
+     file key where the platform gives one (read from the final path after the commit, and after a restore), and a
+     state (at its name, or kept aside). A path is owned when it is a regular file (`NOFOLLOW_LINKS`) with that SHA-256
+     and, where available, that key. On Windows `fileKey()` is null, so a same-byte file swapped in by someone else
+     could be moved and deleted. That loses nothing, and the trust model accepts it.
+   - **Staged write.**
+     1. Check the target: refuse a directory or another entry that is not a regular file.
+     2. Check the earlier spelling: refuse it if it is not owned. A missing file is not a failure, and I/O errors
+        here are write errors with nothing staged.
+     3. Write the bytes to `T` (`.uml-render-<random>.tmp`, created with `CREATE_NEW`, so it gets the default mode).
+     4. Reserve an empty placeholder `B`, check again that both `Q` and `B` are still as expected, and move the owned
+        earlier spelling `Q` onto `B` atomically.
+     5. Move `T` atomically onto the final name; a link there is replaced, never followed.
+     6. Check that `B` is still owned and delete it. If it is not owned, try to move it back without replacing, and
+        warn.
+   - **Failure handling.** On a failure in steps 3 to 5, the CLI deletes `T` and the placeholder, and restores `Q`
+     with `Files.move(B, Q)` without `REPLACE_EXISTING`. It reports `cannot write <name>: <reason naming the path>`
+     and exits with status 1. The entry stays the earlier image. If the restore fails, a second error names `B`, and
+     the entry is marked as kept aside: later writes to that key leave `B` alone. If deleting `B` fails after a
+     successful commit, the CLI prints a warning and exits with status 0.
+   - **Rule 5.** The only replacement of a file this run did not write is the atomic commit under exactly the name
+     being written. That covers files that were in `-o` before the run, including, on a file system that ignores
+     case, one whose name differs only in case: its spelling is left to the file system, and it is exempt from the
+     winner-spelling guarantee. Moving an earlier spelling aside happens only to an owned file.
+   - **On disk.** For files the run writes, `-o` holds one file per name key, with the winner's spelling up to the
+     Unicode form the file system stores.
+   - **Limits, stated in the spec.** Replacing a target with `ATOMIC_MOVE` is provider-specific (`rename(2)`;
+     `MoveFileEx` with `MOVEFILE_REPLACE_EXISTING`). The protocol relies on it only for the exact-name commit and the
+     move onto its own placeholder. An interruption between steps 4 and 5 leaves the earlier image only in a
+     `.uml-render-*.tmp`. On Windows, antivirus and indexers can make a rename fail for a moment.
+   - **Behaviour changes for the user docs.** Today `Files.write` writes through a link at the target; the protocol
+     replaces the link. Replacing by rename drops the old file's mode, ACLs and extended attributes, and splits hard
+     links.
+   - **Test seam.** The file operations go through a small package-private interface (create, write, move, delete,
+     read attributes, open for reading), so that tests can make every failure path deterministic.
 
 ## Accepted exceptions to item 4's wording (owner, 2026-12-06)
 
@@ -69,14 +101,15 @@ the last wins, and the ordinary clash warning names the replaced block's line.
 
 - **Derived and derived:** `a_b/x` and `a/b/x` both give `a_b_x.svg`.
 - **Derived and literal:** `a/x` and a literal `a_x` both give `a_x.svg`.
-- **Derived and generated:** `a/x` with two pages gives `a_x_001.svg`, which a literal `a_x_001` also gives.
+- **With a generated page name:** `a/x` with two pages gives `a_x_001.svg`, which a literal `a_x_001` also gives.
+  Likewise, `a_x` with two pages and a derived `a/x_001` both give `a_x_001.svg`.
 
 Reason: any rule that avoids these collisions is worse. An escape that makes the derivation one-to-one would rename
 literal names that already contain `_`, which are common (`flow_001`, and many corpus names). Renaming on a collision
 would make a name depend on other blocks, the renaming that 1417 rejected because IG pages include images by name.
 Corpus evidence: no corpus file declares a folder in a name (spec section 3), so no corpus image is affected. Besides
-these, names merge only when they are equal by the name key (case, Unicode form) or spell the same path. Both are
-intended, and both are warned.
+these, names merge when they are equal by the name key (case, Unicode form) or spell the same path. Both are
+intended, and both are warned. Host aliasing that the key does not capture is not warned (decision 3).
 
 ## Feature cases (spec 8.6)
 
@@ -93,23 +126,28 @@ intended, and both are warned.
 - **Source suite, change:** in `testdata/features/source/SRC-02-named-blocks/expected.txt`, `picture.svg` becomes
   `sub_folder_picture.svg`.
 - **Source suite, add:** `testdata/features/source/SRC-02-folder-names`, with a hand-written `expected.txt` that
-  covers every step of the flat name, the drive, `a_b/x` against `a/b/x`, and the device name (which the library
-  keeps).
+  covers every step of the flat name, the drive (`C:\d\x`, `C:x`, `/C:/x`), `a_b/x` against `a/b/x`, and the device
+  name (which the library keeps).
 - **No new case:** no existing error-suite naming case changes. Case-only names whose first and last spellings
   differ, and names with real folders, get no error-suite case. The stored macOS output (a case-insensitive volume,
   subfolders flattened by the runner) cannot show our names.
 - **Test fates:** spec 8.6 lists every existing `ImageNameClashTest` and `MainTest` test with its fate (three
-  rewritten or split and four kept in core; five rewritten and three kept in the CLI). It also lists the new tests: the
-  three-spelling chain, files that were there before the run, a file changed since the write, a failure after
-  staging, a symbolic link at the target, device names, and the name check.
+  rewritten or split and four kept in core; six rewritten and three kept in the CLI).
+- **New tests:** spec 8.6 also lists them:
+  - the three-spelling chain and NFC against NFD;
+  - files that were in `-o` before the run, and the case-folding probe;
+  - the failure paths through the seam: a failed set-aside, a failed commit, a failed restore, a failed delete, a
+    same-byte swap without file keys, and `B` changing;
+  - a symbolic link at the target, device names, and the name check with per-host expectations.
 
 ## Follow-ups for the implementing package
 
-- `ImageNames.fromDeclared` (the flat name), the NFC and `Locale.ROOT` key and the clash step in `UmlRenderer`, and
-  the CLI's entries, staged write, name check and `toRealPath()` sources in `Main`. Update the
+- In core: `ImageNames.fromDeclared` (the flat name), the name key and the clash step in `UmlRenderer`. Update the
   `RenderResult`/`RenderedImage` javadoc: names are unique by the key.
+- In the CLI's `Main`: the entries, the staged write, the name check, the file-operations seam and
+  `Files.isSameFile` sources.
 - User docs: [pages-and-file-names.md](../user/pages-and-file-names.md), and
-  [differences.md](../user/differences.md), including the host-aliasing limitation. Also the `docs/features.md`
-  SRC-12 row.
+  [differences.md](../user/differences.md), including the host-aliasing limitation, link replacement and the loss of
+  file metadata on replacement. Also the `docs/features.md` SRC-12 row.
 - The publisher keeps the first image of a name ignoring case. The library and CLI keep the last. That difference is
   unchanged and is raised at integration (D14).
