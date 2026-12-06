@@ -754,21 +754,27 @@ CLI examples (`render <files> -o out`). Each file holds the blocks shown, and th
 
 The spec addendum creates no cases. Error-suite cases need official output, which a spec session records with
 `tools/oracle/run testdata/features/errors/<case>`. Implementation sessions never run the oracle. The oracle results
-below are predictions from E10, K02 and E06. A case whose recorded output differs from the prediction is dropped, and
-its unit test covers the rule instead.
+were first predicted from E10, K02 and E06; a case whose recorded output differed from the prediction was to be
+dropped, and its unit test would cover the rule instead. A spec session recorded all three cases on 2026-12-06 with
+PlantUML 1.2026.10 on the macOS reference host (Darwin 27.2.0, arm64; the runner's temporary output folder and the
+checkout are both on a volume that ignores case). Each recorded output equals the prediction, so all three are kept.
+The column below gives what the oracle wrote: the file names in `official/` and in `oracle.json` agree, `status` is
+`ok` with no errors, and the message in each SVG identifies the block.
 
 `testdata/features/errors/` (scored at T0 for names and at T1 to T3 for content against the stored macOS output):
 
-| Case | Source (blocks, messages `mBpP`) | Ours, expected | Oracle on the macOS reference host, predicted | T0 today | Expected after the change |
+| Case | Source (blocks, messages `mBpP`) | Ours, expected | Oracle on the macOS reference host, observed 2026-12-06 (1.2026.10) | T0 today | Expected after the change |
 |-|-|-|-|-|-|
-| `SRC-12-case-only-names` (add) | `Flow`, `flow`, `Flow` | one image, `Flow.svg`=m3p1 (example 3) | `Flow.svg`=m3p1: the volume ignores case, so the first spelling stays with the last content (as K02) | fails: today's result is `flow.svg`, `Flow.svg`, which the suite writes in order, leaving one file spelled `flow.svg` | T0 and T1 pass |
-| `SRC-12-case-only-pages` (add) | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 (example 6) | the same two files and content | fails, for the same reason (`flow.svg` on disk) | T0 and T1 pass |
-| `SRC-12-dot-folder-same-name` (add) | `./x`, `x` | one image, `x.svg`=m2p1 (8.1 step 5) | `x.svg`=m2p1, if both blocks write the same file | passes: today only the last segment counts | T0 and T1 pass. It guards step 5 against a derivation that would give `._x` or keep a `.` segment |
+| `SRC-12-case-only-names` (add) | `Flow`, `flow`, `Flow` | one image, `Flow.svg`=m3p1 (example 3) | `Flow.svg`=m3p1, the only image, as predicted: the volume ignores case, so the first spelling stays with the last content (as K02) | fails, confirmed: `official [Flow.svg], ours [flow.svg]`. Today's result is `flow.svg`, `Flow.svg`, which the suite writes in order, leaving one file spelled `flow.svg` | T0 and T1 pass |
+| `SRC-12-case-only-pages` (add) | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 (example 6) | `Flow.svg`=m3p1 and `Flow_001.svg`=m1p2, as predicted | fails, confirmed: `official [Flow.svg, Flow_001.svg], ours [Flow_001.svg, flow.svg]` | T0 and T1 pass |
+| `SRC-12-dot-folder-same-name` (add) | `./x`, `x` | one image, `x.svg`=m2p1 (8.1 step 5) | `x.svg`=m2p1, the only image, as predicted: both blocks write the same file | passes, confirmed (T0 to T2 pass; T3 is recorded as skipped): today only the last segment counts | T0 and T1 pass. It guards step 5 against a derivation that would give `._x` or keep a `.` segment |
 
 Each case gets a `case.md` that names this section and decision 1427. For the two case-only cases it also says that
 the first and last spellings agree on purpose. `ErrorSuiteTest` raises `CASES` by the number of these cases that are
-kept, and `CASES_T0` by the number of kept cases that pass T0 after the implementation, from 119 and 109 today. The 16
-existing naming cases (section 7) use neither case-only names nor folders, so none of them changes. Deliberately not
+kept, and `CASES_T0` by the number of kept cases that pass T0 after the implementation, from 119 and 109 today. All
+three are kept, so the floors become 122 and 112. With the cases recorded and the floors unchanged, the suite reports
+122 cases and 110 at T0 today (only `SRC-12-dot-folder-same-name` of the three passes), which the current floors
+accept. The 16 existing naming cases (section 7) use neither case-only names nor folders, so none of them changes. Deliberately not
 added:
 
 - **Case-only names with different first and last spellings** (E10 `Flow`, `flow`). On macOS the oracle leaves
