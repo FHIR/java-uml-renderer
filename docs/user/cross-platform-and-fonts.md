@@ -166,8 +166,8 @@ Each affected module writes details under `target/font-evidence/`. See
 [decision 1419](../decisions/1419-font-dependent-test-evidence.md) for the log format.
 
 The repository's CI keeps testing every module after a failed test, so its log holds the `FONT-EVIDENCE ` lines of the
-core, CLI and conformance modules. Each run uploads the modules' surefire reports and `target/font-evidence/` folders as
-the `test-evidence-attempt-<n>` workflow artifact, and still fails when any test fails. CI on Linux fails until the
+core, CLI and conformance modules. Each run uploads the Maven log and the modules' surefire reports and
+`target/font-evidence/` folders as the `test-evidence-attempt-<n>` workflow artifact, and still fails when any test fails. CI on Linux fails until the
 cross-platform work is done, because the expected values were measured on macOS. See
 [decision 1429](../decisions/1429-ci-evidence-and-gate.md).
 
