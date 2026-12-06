@@ -17,5 +17,43 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      # Test failures do not stop the reactor, so every module runs its tests
+      # (decision 1429). A build error (compilation, enforcer, licence header)
+      # still fails this step; test failures fail the "Check test results" step
+      # below, which also reads this step's log. Test output goes to
+      # target/surefire-reports/*-output.txt, so tests cannot print lookalike
+      # Maven lines into the log the gate reads.
+      # `shell: bash` runs with -o pipefail, so tee keeps Maven's exit status.
       - name: Build and test
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+        id: build
+        shell: bash
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress verify
+          -Dmaven.test.failure.ignore=true -Dmaven.test.redirectTestOutputToFile=true
+          2>&1 | tee maven.log
+      # The FONT-EVIDENCE lines of every module (decision 1419), from the
+      # redirected test output into this job's log.
+      - name: Show font evidence
+        if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(*/target/surefire-reports/*-output.txt)
+          if [ ${#files[@]} -gt 0 ]; then grep -h 'FONT-EVIDENCE ' "${files[@]}" || true; fi
+      # always(), so it would run even after a failing gate; it is placed first so
+      # the evidence is uploaded before the job is marked failed.
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-attempt-${{ github.run_attempt }}
+          path: |
+            maven.log
+            */target/surefire-reports/
+            */target/font-evidence/
+          if-no-files-found: warn
+      - name: Check test results
+        if: ${{ !cancelled() }}
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: python3 tools/ci/check_surefire.py --log maven.log --build-outcome "$BUILD_OUTCOME"

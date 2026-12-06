@@ -193,6 +193,9 @@ only in case.
 
 ## Owner decision: Linux CI is red
 
+*Since [decision 1429](1429-ci-evidence-and-gate.md) CI runs every module and gates on the surefire reports and the
+Maven log summary.*
+
 `ubuntu-latest` CI fails `org.hl7.fhir.uml.core` (run 47455185016), so the CLI and conformance modules never run
 there. The tests below pin a value only the macOS JDK fonts produce. The counts were measured on this branch by
 simulation, because no Linux machine is available: `JdkTextMeasurer` was temporarily patched (never committed) to scale
@@ -214,6 +217,7 @@ glyph, not by one ratio, so it can add a few tests that happen to survive a unif
 | CLI | cli | none | 0 of 6 |
 
 On CI the core failures stop the reactor, so the conformance failures never show there today.
+*Since [decision 1429](1429-ci-evidence-and-gate.md) they no longer stop it: every module's failures reach the CI log.*
 
 The options, for the owners. None is implemented here.
 

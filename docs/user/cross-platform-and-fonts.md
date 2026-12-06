@@ -166,6 +166,14 @@ record the host fingerprints and the measured values alongside their asserted ge
 Each affected module writes details under `target/font-evidence/`. See
 [decision 1419](../decisions/1419-font-dependent-test-evidence.md) for the log format.
 
+The repository's CI keeps testing every module after a failed test. It writes test output to files rather than to the
+Maven log, and a separate step, "Show font evidence", prints the `FONT-EVIDENCE ` lines of the core, CLI and conformance
+modules from those files into the job log; search the CI log for that string. Each run uploads the Maven log and the
+modules' surefire reports (including the test output files) and `target/font-evidence/` folders as the
+`test-evidence-attempt-<n>` workflow artifact, and still fails when any test fails. CI on Linux fails until the
+cross-platform work is done, because the expected values were measured on macOS. See [decision
+1429](../decisions/1429-ci-evidence-and-gate.md).
+
 Work package 7.4 and D7 in [plan.md](../plan.md);
 [spec/font-metrics.md](../spec/font-metrics.md) sections 1 to 4 and 6;
 [decision 1395](../decisions/1395-font-metrics-design.md), [decision 1396](../decisions/1396-font-metrics-implementation.md)
