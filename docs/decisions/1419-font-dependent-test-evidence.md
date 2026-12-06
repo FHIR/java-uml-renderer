@@ -145,6 +145,13 @@ specifications have no new rendering behavior to record.
   differs from the nominal metrics. Outlined letters and embedded symbols with no `text` element have no
   recoverable text metrics from SVG geometry alone.
 
+*Approved by [decision 1427](1427-owner-answers-after-1426.md) item 12 and implemented by
+[decision 1433](1433-font-metrics-sidecar.md): `official/font-metrics.json` beside each official folder's SVGs. Where
+it is bound to the stored SVG's digest, the advance and the vertical metrics are reported from it, and each failure
+with references gets a `fontClassification=` verdict with its coverage (`defect` only when every measurement used has
+a matching reference). The owners accepted re-measured values checked against each run's `textLength` instead of an
+oracle re-run (2026-12-06). Assertions are unchanged.*
+
 The owners can approve a sidecar format and location in a decision record. The sidecar would measure the stored
 SVG text runs with the JDK and fonts on the oracle host. It would store width, line height and ascent per text
 run and bind them to the SVG digest and the host and font fingerprints. Measuring text with the JDK is within

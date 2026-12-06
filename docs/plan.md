@@ -125,7 +125,8 @@ testdata/
 │       ├── case.md                       optional: doc page it was derived from, what to look at
 │       ├── official/                     committed
 │       │   ├── <image>.svg               oracle output, one per image
-│       │   └── oracle.json               oracle status, errors, version, config, source hash
+│       │   ├── oracle.json               oracle status, errors, version, config, source hash
+│       │   └── font-metrics.json         JDK text metrics of the stored runs (decision 1433)
 │       └── ours/
 │           └── <image>.svg               approved snapshot of our output (committed)
 │
@@ -144,7 +145,8 @@ testdata/
     │                                                 so that relative !include works unchanged
     ├── official/<owner>/<repo>/<path-in-repo>/       GIT-IGNORED. Produced locally by
     │   ├── <image>.svg                               tools/oracle/run; a folder named after
-    │   └── oracle.json                               the source file
+    │   ├── oracle.json                               the source file
+    │   └── font-metrics.json                         (sidecar, decision 1433)
     └── baseline/scorecard.json           committed. Last accepted result of our renderer, per
                                           file and tier, and the oracle and platform it was scored on
 
