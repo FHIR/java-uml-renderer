@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 244, "checked": 110, "agreed": 110, "multiLine": 0, "emFraction": 0, "noTextLength": 134}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": true, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "f-inside-wide.svg", "sha256": "e0bc12ba7ea62c43e1987f5a14a371092c8412c8e8a1b2a47a2fbc800751aece", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "f-inside.svg", "sha256": "94c9ec5c67b853c331aed30951ce0657fd5155dc01f94c82a5d6126cef7ee9df", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["m", 3, 12.13671875],
+      ["hi", 3, 11.82568359375]
+    ]},
+    {"name": "f-long-label.svg", "sha256": "e767e4db8a27bada503e2418e307a587ab9909862310a882393fde41e6b0a4e2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["hi", 3, 11.82568359375],
+      ["a rather long message label here", 3, 206.806640625]
+    ]},
+    {"name": "f-lshort.svg", "sha256": "12239fe6b68d7732d91e85a8a6fbaa8a581af15cb385ff88ae2748921f2c998a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["hi", 3, 11.82568359375],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "f-nested.svg", "sha256": "95c2d3e6da9da2efeda0a4d3e7095a159c983a4cf2eccfc24d443dc7e6cd555b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["hi", 3, 11.82568359375],
+      ["alt", 1, 17.138671875],
+      ["[y]", 2, 14.56640625],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "f-nonote-wide.svg", "sha256": "779c948d39cd8ebfc86f759a6bf74e3b63eea85a43928feda24d5f8ee0520558", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["m", 3, 12.13671875],
+      ["this note is rather wide for the lane to hold ok", 3, 291.10986328125]
+    ]},
+    {"name": "f-short.svg", "sha256": "3cacfa89f4720f9f34e864c5e7f8c45e80c2fb850399e9b493f3c58078af686a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["hi", 3, 11.82568359375],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "l-after-end.svg", "sha256": "2adead691a0b570171de5c1faacbf44395a5c0afd166403c5cdd7789f362d627", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "l-rl.svg", "sha256": "3b08afe8fe19a24a870d3a445e221c3d3f967acda7b3b53b716e149c6dbb08ab", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "l-self.svg", "sha256": "e869a66d926cfac43033d0e4a8991a372cfcb6cd6c799218ce98120579e4462c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["self", 3, 22.4072265625],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left-ml.svg", "sha256": "3b731826386a4b8f751ea1bb44fe80c2bf8a1230f90f6ef70a8650acff5431cd", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625],
+      ["second line", 3, 71.703125]
+    ]},
+    {"name": "n-left-nopart.svg", "sha256": "58525832fecf0d822eb98e4f669de46b12802a965bbc7f456f0033ef7892f0f6", "runs": [
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left-of.svg", "sha256": "46681e3726d963e7a5b2198d5a0dff43cc9a2ec2561722bbce9c75305a68d2f1", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left-self.svg", "sha256": "7db1e14fe1843c56e8d8fa099e41a16f411d07d36f88cdee29502ac8868f330e", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left-short.svg", "sha256": "e5a4f7a5092d31335966e919a2fdaab04039c93927a408dc9edc3442628d15e3", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "n-left.svg", "sha256": "8e7956457f3227bed106a982758d1ed42bea884c210e1a605d734e5ca932930c", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left2.svg", "sha256": "8f421d24723ce288c4580311c7f0b8c53596232ae9b7ea00c11be4e2f99212ed", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-left3.svg", "sha256": "f1492595668f3683988fd805f7ed46c7ee37be0ebacf8907708bb20726fd43fa", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-right-nopart.svg", "sha256": "a37d705fb15cbd5edaa68a45a03617bdcc4ee85a514c65ae63ca17be300f07e5", "runs": [
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "n-right.svg", "sha256": "5f97e7f476219817987587a1f7741898fb6b559407bd02d5c6e07725a5217bc4", "runs": [
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["MA", 0, 21.7177734375],
+      ["Provider", 0, 55.69921875],
+      ["Payer", 0, 36.3125],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "r-after-end.svg", "sha256": "5f1d7b59cbe1d6a747091a87684f2e3eb6c983930c80aea8da1b93f900f7c221", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "r-after-end2.svg", "sha256": "893ac7e4e86c29af4abfb2a746b2b59ed6cbe34d4b8f67b6d1041bb7ee32bd00", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["loop", 1, 29.44677734375],
+      ["[x]", 2, 14.65234375],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "r-lr.svg", "sha256": "2fe18d5143e8be75ff0a995f3ae3b160ad7381a09f793a0873acdaa51fc884f6", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "r-ret.svg", "sha256": "7c247e0fa595f1c822fd9f766ed304d12718d75d86b2d2afea51a0edcc36b08b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["m", 3, 12.13671875],
+      ["ret", 3, 17.42431640625],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "r-rl.svg", "sha256": "18b61d6d9d449554e86576da7b86c5e782d70c1891c5cf44e88e57d5101c2460", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["m", 3, 12.13671875],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "r-self-first.svg", "sha256": "d7f1e700f66e0b7d5a873b4bd7dee030e40a1c74ff30bec90808187a3ee54e53", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["self", 3, 22.4072265625],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625],
+      ["m", 3, 12.13671875]
+    ]},
+    {"name": "r-self-last.svg", "sha256": "b9fca9fe6e98c8ff757bf3697205b6d5f2993d0bdf8fe88ae5e908f7a9fa9c0b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 3, 7.97265625],
+      ["self", 3, 22.4072265625],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]},
+    {"name": "r-self.svg", "sha256": "e64eb9be793f0d61e5f70825f276727760584a0f0dc6aa321a8cb46b6f2cf53d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["self", 3, 22.4072265625],
+      ["a note text that is rather wide for the lanes", 3, 270.97509765625]
+    ]}
+  ]
+}

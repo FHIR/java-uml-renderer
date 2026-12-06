@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 30, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 18}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "a.svg", "sha256": "0511b8c451da0b1c85c02dfc5188fe87a3ea7593a292dd10aaaac297a8937318", "runs": [
+      ["A|", 0, 12.76171875],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "b.svg", "sha256": "f3fac97aed9c327e7beb18830fa87b7eb0c48ddcb9d37e965f00cdf2efd53cad", "runs": [
+      ["A<", 0, 17.818359375],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "c.svg", "sha256": "9e84966945312ca2e52509a441007daeddec9eea85f9de2e781942ed428151aa", "runs": [
+      ["A>", 0, 17.818359375],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "d.svg", "sha256": "a9dd55ba019eab9a93e7187f6ca72b73237f464f806c9223c95b84b5453e8b6f", "runs": [
+      ["A/", 0, 14.572265625],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "e.svg", "sha256": "c109285d5dc8b59388504147ce1392060211b06b2348a73b2e0f349ef1073efa", "runs": [
+      ["A]", 0, 12.181640625],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "f.svg", "sha256": "0ad0cb271884987ec42fcfdb7fe8a917362198beefee1d4e763e3ac2856d96aa", "runs": [
+      ["A}", 0, 12.181640625],
+      [":B", 0, 10.69921875]
+    ]},
+    {"name": "i.svg", "sha256": "1f114433766a26e45aefc559ad5815349186da414102c2de7a26058e50343594", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["C", 0, 8.302734375],
+      ["D", 0, 8.98828125],
+      ["E", 0, 6.50390625],
+      ["F", 0, 6.43359375],
+      ["G", 0, 8.671875]
+    ]},
+    {"name": "j.svg", "sha256": "f80baa5d409b3516ade2bd68855209255a14d25b5e88ecd4cf9f61ab9cf1bed1", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "k.svg", "sha256": "ea722cbc32d91d5e5c25668b674c8add406d72a6f412b26526ea23a0c470df3c", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "l.svg", "sha256": "6fa47e53f9a016a74f215422d8642af73c757dd6165b68ca4aeecd1711b25754", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "m.svg", "sha256": "bf23df5e292ab6ec6130ff1b5dd5830717ad3d4b5681607e24002a495e235d26", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "n.svg", "sha256": "ecc975b99df298ae0d70f57e6980e68bf151259af845d31ce20dec54fe85514e", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "o.svg", "sha256": "4b52304fdcf6193a6eb3de2a4c543d4ed93e19987adec91d4e957dafe99f776e", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "p.svg", "sha256": "5b6f4672dab2362b7bd45d26840a56a1c2129a5e28ad36901ed6604af433b62d", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "q.svg", "sha256": "7e684ed7349afc9d2f85d263d183c9d44f0f1e8dd83c49f199702095c81e095b", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "r.svg", "sha256": "f80baa5d409b3516ade2bd68855209255a14d25b5e88ecd4cf9f61ab9cf1bed1", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "s.svg", "sha256": "d4c467049881ab708cef419bb7fa474a7b2ccf29087eeec72d21117559a2076d", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375]
+    ]}
+  ]
+}

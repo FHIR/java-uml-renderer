@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 97, "checked": 50, "agreed": 50, "multiLine": 0, "emFraction": 0, "noTextLength": 47}},
+  "fonts": [
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": true, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625}
+  ],
+  "images": [
+    {"name": "a_anchor_rtl.svg", "sha256": "98a012f34bab00d2a6302604ce8e5217e8a4c8b74bf96e08693bae7c0fbea5dd", "runs": [
+      ["span", 0, 30.05615234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["first", 0, 25.34619140625],
+      ["mid", 0, 24.07666015625],
+      ["last", 0, 22.42626953125],
+      ["span", 0, 30.05615234375]
+    ]},
+    {"name": "b_anchor_self.svg", "sha256": "eea10c1888935de3952041b0cb01a41025ce9ee88296779f9ae8cd297ceee934", "runs": [
+      ["span", 0, 30.05615234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["self1", 0, 30.62744140625],
+      ["mid", 0, 24.07666015625],
+      ["self2", 0, 30.62744140625],
+      ["span", 0, 30.05615234375]
+    ]},
+    {"name": "c_anchor_multiline.svg", "sha256": "78150b7750c6a472e7117a13724e2d79387cf0f5d619b457bae82969409a1777", "runs": [
+      ["span", 0, 30.05615234375],
+      ["line2", 0, 31.04638671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["first", 0, 25.34619140625],
+      ["line2", 0, 31.04638671875],
+      ["mid", 0, 24.07666015625],
+      ["last", 0, 22.42626953125],
+      ["span", 0, 30.05615234375],
+      ["line2", 0, 31.04638671875]
+    ]},
+    {"name": "d_anchor_same_row.svg", "sha256": "43b6060b65292730e14563043f3cf253e9b800471722e3f23ca09b68739acdba", "runs": [
+      ["span", 0, 30.05615234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["first", 0, 25.34619140625],
+      ["second", 0, 44.763671875],
+      ["span", 0, 30.05615234375]
+    ]},
+    {"name": "e_anchor_two_pairs.svg", "sha256": "02f0c816c78529db46e45590c3b355c5f03e755e8801f13c7b8ea35cf3de7fc7", "runs": [
+      ["first span", 0, 59.515625],
+      ["second span", 0, 78.93310546875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["one", 0, 23.2958984375],
+      ["two", 0, 22.8642578125],
+      ["three", 0, 32.73486328125],
+      ["four", 0, 26.15234375],
+      ["five", 0, 22.5087890625],
+      ["first span", 0, 59.515625],
+      ["second span", 0, 78.93310546875]
+    ]},
+    {"name": "f_anchor_no_label.svg", "sha256": "82bdbb9c389fc6dd94f2ea8a3f9ad6555853938094a9fb9b6035a3f75f7a9f57", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["first", 0, 25.34619140625],
+      ["mid", 0, 24.07666015625],
+      ["last", 0, 22.42626953125]
+    ]},
+    {"name": "g_anchor_in_group.svg", "sha256": "707eaf3991526081a572e8c587e3191d40c1ff29c0e12c21afe7e89fbb609c73", "runs": [
+      ["span", 0, 30.05615234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["alt", 2, 17.138671875],
+      ["[cond]", 3, 35.5458984375],
+      ["first", 0, 25.34619140625],
+      ["mid", 0, 24.07666015625],
+      ["last", 0, 22.42626953125],
+      ["span", 0, 30.05615234375]
+    ]},
+    {"name": "h_anchor_notes.svg", "sha256": "c217fe41e542d4e0062ef0b3669cb8e795e4c46d06af9a9804ca9956cb4b6dd1", "runs": [
+      ["span", 0, 30.05615234375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["first", 0, 25.34619140625],
+      ["n", 0, 8.06787109375],
+      ["last", 0, 22.42626953125],
+      ["span", 0, 30.05615234375]
+    ]},
+    {"name": "j_anchor_right_label.svg", "sha256": "bc3803dbd15c7faf540898755aa987a069d2a7e5fe6418d0db247dad2931a34e", "runs": [
+      ["span label that is very long indeed", 0, 216.88671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["D", 1, 10.486328125],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C", 1, 9.6865234375],
+      ["D", 1, 10.486328125],
+      ["first", 0, 25.34619140625],
+      ["last", 0, 22.42626953125],
+      ["after", 0, 29.38330078125],
+      ["span label that is very long indeed", 0, 216.88671875]
+    ]}
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 94, "checked": 26, "agreed": 26, "multiLine": 0, "emFraction": 0, "noTextLength": 68}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": true, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": true, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-group-label.svg", "sha256": "d63d4e6d4f095a2d8a0a74fa36117ecc829db5bf1250b3f8988ae05e4f718b6d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Title", 1, 30.31005859375],
+      ["[secondary label]", 2, 97.07177734375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "b-group-link.svg", "sha256": "2cdacbeb2e41b72ffa3555ed97e4f2e74dde10c00df52c10865c488432b57b32", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["link text", 2, 46.8251953125],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "c-alt-link.svg", "sha256": "d5baca4a8a401c0d848935bd80179864ff929e64519b0862734c156fa8cb9497", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["alt", 1, 17.138671875],
+      ["[", 2, 4.07666015625],
+      ["https://example.org/a", 2, 126.88134765625],
+      ["cond]", 2, 31.46923828125],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "d-group-only-secondary.svg", "sha256": "6496ec0b05d8cb4f1cb98089cbceb739993eb09e6ac59e1c3008553e424e70ee", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["[just secondary]", 2, 91.28173828125],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "e-group-link-secondary.svg", "sha256": "b6f5aae2b2a9941363cf3fb2109631207c2cd6dcc49c4e78d4c6e35714dd1962", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Title", 1, 30.31005859375],
+      ["[", 2, 4.07666015625],
+      ["label", 2, 27.35498046875],
+      ["]", 2, 4.07666015625],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "f-alt-brackets.svg", "sha256": "8ac365733349f66eab3b571db5100194b48ea1773e96c5f770fea55a7ed5cb77", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["alt", 1, 17.138671875],
+      ["cond", 2, 27.392578125],
+      ["x", 3, 7.97265625],
+      ["other", 2, 30.1533203125],
+      ["y", 3, 6.7919921875]
+    ]},
+    {"name": "g-loop-label-colour.svg", "sha256": "5cce3130a71d0372d8b815c65d7546f37b6d98f854a3c15d05571158b1ae03fc", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["loop", 1, 29.44677734375],
+      ["[3 times]", 2, 50.40234375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "h-group-title-creole.svg", "sha256": "4fb22a9368b19a84ca7fe67a64019e1de635b410f21ff032713851d41b596934", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["bold", 1, 29.7578125],
+      ["and", 1, 24.7939453125],
+      ["it", 4, 9.49609375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "i-group-color.svg", "sha256": "a107b1145c53a222f5b0ba590d8e557596cf179fadef6fea00242960e6265817", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "j-publisher-group.svg", "sha256": "b1ed58ba035a72b16807f1fedb69bc38eadb1773523f1e0ecff7b5ad00fab62d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Order", 1, 38.75244140625],
+      ["details", 2, 38.03271484375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "k-publisher-group-long.svg", "sha256": "3499ae0c0ecdf4b93e4298a4f589cf8561aa5ffd114d5c834ee0ef13bee9ed0e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Long exchange (with parentheses, commas)", 1, 292.830078125],
+      ["details", 2, 38.03271484375],
+      ["x", 3, 7.97265625]
+    ]},
+    {"name": "l-alt-publisher-link.svg", "sha256": "bacdb4056a68d8d5ca50c2098b2091d885f8ee86a1de3f218ebae4c1d67f2d84", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["alt", 1, 17.138671875],
+      ["[Cond", 2, 33.451171875],
+      ["details", 2, 38.03271484375],
+      ["]", 2, 4.07666015625],
+      ["x", 3, 7.97265625],
+      ["[Other", 2, 36.26025390625],
+      ["more", 2, 29.13818359375],
+      ["]", 2, 4.07666015625],
+      ["y", 3, 6.7919921875]
+    ]}
+  ]
+}

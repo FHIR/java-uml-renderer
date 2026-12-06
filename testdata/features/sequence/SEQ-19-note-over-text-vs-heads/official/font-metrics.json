@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 119, "checked": 56, "agreed": 56, "multiLine": 0, "emFraction": 0, "noTextLength": 63}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "fr_t01.svg", "sha256": "587a53657a7514b0cbf25e93066e123447ebdb1ed8625d6f36d162e28b6ec58b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789", 2, 82.2021484375]
+    ]},
+    {"name": "fr_t02.svg", "sha256": "2d20a94621dcf5bd40ae7e0e560e48d8f4ae314d90205796461d157cea9db656", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789", 2, 168.517578125]
+    ]},
+    {"name": "fr_t03.svg", "sha256": "961216823a792d4fb877d357773f173284afa955d02cba41616eaf93db947e73", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789", 2, 254.8330078125]
+    ]},
+    {"name": "fr_t04.svg", "sha256": "e6aa18bd5522933082db3af3643cf21edcc7d4c1c58adf288af584deecef583b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789", 2, 341.1484375]
+    ]},
+    {"name": "fr_t05.svg", "sha256": "9e031262ace3e502b0bfbcdc55a637e0130db6a0bf41459d2f6b2e134811351e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789", 2, 427.4638671875]
+    ]},
+    {"name": "fr_t06.svg", "sha256": "0ea3674b7c671f71be78acf9a8fcf70d727632059de91b3ecf99d31101d544ea", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 513.779296875]
+    ]},
+    {"name": "fr_t08.svg", "sha256": "e2c52512e053ab7d3fa7f2860987241bc66ebb7427070d1e3c7862bc68a8db14", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 686.41015625]
+    ]},
+    {"name": "fr_twoline.svg", "sha256": "df06faa7cd4368574421dc2396399a5d331e4337db15ddc4dd634bbf3c87a0a4", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789", 2, 168.517578125],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789", 2, 427.4638671875]
+    ]},
+    {"name": "fr_wide_label.svg", "sha256": "7079ede9950ce49ba77d250d6a6af926d882303302028afe1eecb02ec47f751b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["g", 1, 8.57568359375],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 1722.1953125],
+      ["s", 2, 6.626953125]
+    ]},
+    {"name": "nf_t01.svg", "sha256": "b20ec695f9fc100b99253bc9706bc35bde1eb75e0fbce5458222860aaff1f99c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789", 2, 82.2021484375]
+    ]},
+    {"name": "nf_t02.svg", "sha256": "e4ee9bb86865eb242d6c91af9a6f1207bcb35e1052b0b2df4b1eb469dbc45c2f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789", 2, 168.517578125]
+    ]},
+    {"name": "nf_t03.svg", "sha256": "2fdc2e2b15e22f8302c1c68139bfd56f4e8a84a7c9d885372716003c5f4cebc5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789", 2, 254.8330078125]
+    ]},
+    {"name": "nf_t04.svg", "sha256": "2d571c169918b16865d50a27fe0014fafca6dc17d7587a29f8af0c1dbfcff3e5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789", 2, 341.1484375]
+    ]},
+    {"name": "nf_t05.svg", "sha256": "91d63944a6a69d09df52395b6d8beb6afd34a3231fec690a79fa0ed4db335c2f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789", 2, 427.4638671875]
+    ]},
+    {"name": "nf_t06.svg", "sha256": "e5669b0946e4cbe69e92a6638d0055c01e02a8b870f29cee08749e22597bc05d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 513.779296875]
+    ]},
+    {"name": "nf_t08.svg", "sha256": "73af373fbd32249c7c7609bc01f31bcf33368d219ee0e581deeaac8473dbf989", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 686.41015625]
+    ]},
+    {"name": "nf_twoline.svg", "sha256": "781e21ccedcc4edf2228e64b96411c9b55012545f7b58fcf90ea8b4e68613ff5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["m", 2, 12.13671875],
+      ["0123456789 0123456789", 2, 168.517578125],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789", 2, 427.4638671875]
+    ]},
+    {"name": "nf_wide_label.svg", "sha256": "559472b1acd07006fd6e4d9f1d2f15772d6e1ec7f26a27af533f28cacda717a7", "runs": [
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["A", 0, 9.6591796875],
+      ["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", 0, 260.654296875],
+      ["0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789", 2, 1722.1953125],
+      ["s", 2, 6.626953125]
+    ]}
+  ]
+}

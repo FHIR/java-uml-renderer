@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 92, "checked": 38, "agreed": 38, "multiLine": 0, "emFraction": 0, "noTextLength": 54}},
+  "fonts": [
+    {"family": "sans-serif", "size": 20.0, "bold": false, "italic": false, "lineHeight": 23.5546875, "ascent": 19.3359375},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "center-font-20.svg", "sha256": "2157a0383ad7405a1d77cb8055521b505927c885d032162aa0db869393608f10", "runs": [
+      ["A", 0, 13.798828125],
+      ["B", 0, 11.50390625],
+      ["A", 0, 13.798828125],
+      ["B", 0, 11.50390625],
+      ["First line of the note", 0, 196.787109375],
+      ["short", 0, 50.556640625],
+      ["m", 0, 18.671875],
+      ["Another note line here", 0, 218.017578125]
+    ]},
+    {"name": "default-center.svg", "sha256": "eaf3a12c57e079922b2f23d0409853336d670f09dad0342f4835a06e9ce5fbc9", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["First line of the note", 2, 127.91162109375],
+      ["short", 2, 32.86181640625],
+      ["m", 2, 12.13671875],
+      ["Another note line here", 2, 141.71142578125]
+    ]},
+    {"name": "default-right.svg", "sha256": "b619ed2f0014ca1bd7b3cf8fdf4463ee92ab0f31dd0436b84017e6f2f77bab69", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["First line of the note", 2, 127.91162109375],
+      ["short", 2, 32.86181640625],
+      ["m", 2, 12.13671875],
+      ["Another note line here", 2, 141.71142578125]
+    ]},
+    {"name": "label-cross.svg", "sha256": "d5f89cc0a4196f2bc99ede3e6e0366e01e43735220413f594f15c77402f3e8c7", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["a label in the middle of two lanes", 2, 209.853515625]
+    ]},
+    {"name": "label-left.svg", "sha256": "a5fe4d11100bbf4578502b397c65d7de018d37af016baf774a442fef16064730", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["a label in the middle", 2, 129.009765625]
+    ]},
+    {"name": "label-right.svg", "sha256": "f02e3a85606361eb90be8fa7ae1946b00a66ceb6aa76bff736d85e5b751f0cc4", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["a label in the middle of two lanes", 2, 209.853515625]
+    ]},
+    {"name": "label-self.svg", "sha256": "7f240b551bfbce07e4709ed2a827aee4946ea65c722e202c355f877388ad9468", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["self label here", 2, 88.6259765625]
+    ]},
+    {"name": "label-two-lines-left.svg", "sha256": "e2340878a17c7d3d7ac2eaaffdaebb643ea5405764ff79969eecdc5e21486c15", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["first line", 2, 52.28564453125],
+      ["a second line that is wider", 2, 165.21044921875]
+    ]},
+    {"name": "label-two-lines.svg", "sha256": "eefbc669dbcf6f9abea39e2ea900fc3591ede03e4f300c7590a55a34bbcf399e", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["C with a long name", 1, 131.25],
+      ["first line", 2, 52.28564453125],
+      ["a second line that is wider", 2, 165.21044921875]
+    ]},
+    {"name": "note-center.svg", "sha256": "ef37334840bde90cabd3e40d61e06ab5bb2a20dd5748f4f73e36ffdc94a58def", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["First line of the note", 2, 127.91162109375],
+      ["short", 2, 32.86181640625],
+      ["m", 2, 12.13671875],
+      ["Another note line here", 2, 141.71142578125]
+    ]},
+    {"name": "plain.svg", "sha256": "796f3f6ad8e743fc6468d22ff2bcf3dd0e88b15c2f4808276914766bda9d2053", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["First line of the note", 2, 127.91162109375],
+      ["short", 2, 32.86181640625],
+      ["m", 2, 12.13671875],
+      ["Another note line here", 2, 141.71142578125]
+    ]},
+    {"name": "style-center.svg", "sha256": "ab8f1447de484fdf121614b1f63b675e8037b273bcd68069753b4d4c039c0180", "runs": [
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["First line of the note", 2, 127.91162109375],
+      ["short", 2, 32.86181640625],
+      ["m", 2, 12.13671875],
+      ["Another note line here", 2, 141.71142578125]
+    ]}
+  ]
+}

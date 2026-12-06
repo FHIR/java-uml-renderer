@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 61, "checked": 40, "agreed": 40, "multiLine": 0, "emFraction": 0, "noTextLength": 21}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_plain_blanks.svg", "sha256": "e0dd0658215b6ba3fe530d6ef2a624e92edf919daabc46f0313c65b774025ab9", "runs": [
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "b_link_blanks.svg", "sha256": "221daaab745569095fb7b3ec0675c1b94600315acca8deb1479f0db0deb8b70e", "runs": [
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "c_link_noblanks.svg", "sha256": "e1aa277d47bfcd37dee28839f3b66edf53e5de1536517f8b5aed81aff6525dca", "runs": [
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "d_collections_link_blanks.svg", "sha256": "a4b3778424353ed25f4e7820b768dbf2f30671348d72c7d142a535809474f367", "runs": [
+      ["WP2", 0, 28.5673828125],
+      ["Deliverable:", 0, 79.9736328125],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["WP2", 0, 28.5673828125],
+      ["Deliverable:", 0, 79.9736328125],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "e_collections_plain_blanks.svg", "sha256": "2c48e33ad7f33d2d2f008a8d7139409eec5af7c8d5dc03f10837135d220c33a3", "runs": [
+      ["WP2", 0, 28.5673828125],
+      ["Deliverable:", 0, 79.9736328125],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["WP2", 0, 28.5673828125],
+      ["Deliverable:", 0, 79.9736328125],
+      ["Information", 0, 79.5703125],
+      ["Model", 0, 41.31640625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "f_link_three_lines.svg", "sha256": "0e3f64a4f1fba2e91a20d6b236b8f9effb4a1583eaed60212b227a0520ca10e3", "runs": [
+      ["Glossary", 0, 57.8115234375],
+      ["of", 0, 13.7470703125],
+      ["Terms", 0, 42.587890625],
+      ["B", 0, 8.052734375],
+      ["Glossary", 0, 57.8115234375],
+      ["of", 0, 13.7470703125],
+      ["Terms", 0, 42.587890625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "g_plain_three_lines.svg", "sha256": "b3a6eef37ea18b665633c1d7b405fda497cfa62cfd3427def9a82f3ab556f0a9", "runs": [
+      ["Glossary", 0, 57.8115234375],
+      ["of", 0, 13.7470703125],
+      ["Terms", 0, 42.587890625],
+      ["B", 0, 8.052734375],
+      ["Glossary", 0, 57.8115234375],
+      ["of", 0, 13.7470703125],
+      ["Terms", 0, 42.587890625],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]}
+  ]
+}

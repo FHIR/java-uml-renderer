@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 22, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 10}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-notes.svg", "sha256": "fdf241f6c4b20591f00d8292a88a76d637832235da65c433e667bc390c1ffeb5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["m", 1, 12.13671875],
+      ["left note", 1, 52.9140625],
+      ["right note", 1, 62.384765625],
+      ["over one", 1, 54.68505859375],
+      ["over two", 1, 54.25341796875],
+      ["across", 1, 40.396484375],
+      ["hexagon", 1, 54.62158203125],
+      ["rect", 1, 24.0830078125],
+      ["multi", 1, 32.58251953125],
+      ["line", 1, 22.826171875],
+      ["coloured", 1, 55.19921875]
+    ]},
+    {"name": "b-note-link.svg", "sha256": "afac7dc25040f52bc7260fa9963e43fa3396fbc9ea5b2451d40d78e7468d9478", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["m", 1, 12.13671875],
+      ["see", 1, 21.1123046875],
+      ["label", 1, 30.11962890625]
+    ]}
+  ]
+}

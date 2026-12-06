@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 22, "checked": 15, "agreed": 15, "multiLine": 0, "emFraction": 0, "noTextLength": 7}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-actor.svg", "sha256": "8843f32ffcd9c1b21c6ba8f7237eb326baf29082c4b8c52bd456f41119a4f276", "runs": [
+      ["User", 0, 30.365234375],
+      ["System", 0, 48.09765625],
+      ["User", 0, 30.365234375],
+      ["System", 0, 48.09765625],
+      ["login", 1, 31.6748046875]
+    ]},
+    {"name": "b-actor-alias.svg", "sha256": "63aeaf03c6fbff2cc8cb890bd8a4571a70181df53f3f1e1a1996400f1e07e976", "runs": [
+      ["End User", 0, 59.8828125],
+      ["Admin", 0, 44.2763671875],
+      ["End User", 0, 59.8828125],
+      ["Admin", 0, 44.2763671875],
+      ["ask", 1, 21.404296875]
+    ]},
+    {"name": "c-actor-colour.svg", "sha256": "68efce4a33a87d245b3c3bc8280e9c4727a6d42b1f710300fe89319da0cd40a3", "runs": [
+      ["U", 0, 9.7001953125],
+      ["V", 0, 9.1533203125],
+      ["U", 0, 9.7001953125],
+      ["V", 0, 9.1533203125],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "d-actor-multiline.svg", "sha256": "e6055434a5714507ead6c0119dbaf41267e5df470c9c131a0e1193e1017bb621", "runs": [
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["self", 1, 22.4072265625]
+    ]},
+    {"name": "e-actor-only.svg", "sha256": "8d0a88d3c6be2b74246ea0bbe4c57ff0e4fbb25749e256c0000f4d9af42fbe0c", "runs": [
+      ["U", 0, 9.7001953125],
+      ["U", 0, 9.7001953125]
+    ]}
+  ]
+}

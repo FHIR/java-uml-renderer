@@ -31,11 +31,13 @@ import java.nio.file.StandardOpenOption;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
@@ -56,17 +58,26 @@ import org.opentest4j.TestAbortedException;
 /** Failure-only reporting in the test worker, while Surefire can still capture the test's console output. */
 public final class FontEvidence implements BeforeEachCallback, AfterEachCallback, InvocationInterceptor {
   private static final int SAMPLE_LIMIT = 12;
+  private static final int UNSAMPLED_DISTINCT = 4096;
   private static final int DETAIL_LIMIT = 3;
   private static final String PREFIX = "FONT-EVIDENCE ";
-  private static final Output DEFAULT_OUTPUT = new Output(Path.of("target", "font-evidence"), Host::describe);
+  private static final Output DEFAULT_OUTPUT = new Output(Path.of("target", "font-evidence"), Host::describe,
+      FontMetricsSidecar.References::committed);
   private final Output output;
 
   public FontEvidence() {
     output = DEFAULT_OUTPUT;
   }
 
+  /** Without font-metrics sidecar references. */
   FontEvidence(Path directory, Function<Boolean, String> hostProbe) {
-    output = new Output(directory, hostProbe);
+    this(directory, hostProbe, () -> FontMetricsSidecar.References.NONE);
+  }
+
+  /** With the sidecar references (decision 1433) read on the first failure. */
+  FontEvidence(Path directory, Function<Boolean, String> hostProbe,
+      Supplier<FontMetricsSidecar.References> references) {
+    output = new Output(directory, hostProbe, references);
   }
 
   private record Key(String text, FontSpec font, TextMeasurer measurer) {
@@ -89,21 +100,44 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     final List<Consumer<Report>> comparisons = new ArrayList<>();
     int widthBudget = 256;
     int verticalBudget = 256;
+    /**
+     * Distinct JDK measurements (text and font, or font alone) the bounded sample did not keep: the verdict cannot
+     * claim full coverage when non-zero. Distinct up to {@code UNSAMPLED_DISTINCT} keys, then every further one.
+     */
+    int unsampled;
+    final Set<Key> unsampledKeys = new HashSet<>();
+
+    void unsampled(Key key) {
+      if (unsampledKeys.size() < UNSAMPLED_DISTINCT ? unsampledKeys.add(key) : !unsampledKeys.contains(key)) {
+        unsampled++;
+      }
+    }
 
     @Override
     public void measured(TextMeasurer measurer, String text, FontSpec font, Metric metric, double value) {
       if (metric == Metric.WIDTH) {
+        Key key = new Key(text, font, measurer); // the full text: only the evidence line shortens it
         if (widthBudget > 0 && widths.size() < SAMPLE_LIMIT) {
           widthBudget--;
-          widths.putIfAbsent(new Key(text.length() <= 320 ? text : text.substring(0, 320), font, measurer), value);
+          widths.putIfAbsent(key, value);
+        } else if (measurer instanceof JdkTextMeasurer && !widths.containsKey(key)) {
+          unsampled(key);
         }
-      } else if (verticalBudget > 0) {
-        verticalBudget--;
+      } else {
         Key key = new Key(null, font, measurer);
         Vertical observed = vertical.get(key);
+        if (verticalBudget <= 0) {
+          if (observed == null && measurer instanceof JdkTextMeasurer) {
+            unsampled(key);
+          }
+          return;
+        }
+        verticalBudget--;
         if (observed == null && vertical.size() < SAMPLE_LIMIT) {
           observed = new Vertical();
           vertical.put(key, observed);
+        } else if (observed == null && measurer instanceof JdkTextMeasurer) {
+          unsampled(key);
         }
         if (observed != null) {
           Set<Double> values = metric == Metric.HEIGHT ? observed.heights : observed.ascents;
@@ -185,7 +219,8 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
         return capture.widths.entrySet().stream()
             .sorted(Comparator.comparing(entry -> sameWidth(entry, other)))
             .limit(SAMPLE_LIMIT / 2)
-            .map(entry -> reading(capture, entry.getKey(), entry.getValue(), expected)).toList();
+            .map(entry -> reading(capture, entry.getKey(), entry.getValue(), expected,
+                FontMetricsSidecar.References.NONE)).toList();
       } catch (Throwable problem) {
         return List.of(diagnostic("sample", problem));
       }
@@ -279,7 +314,8 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     return "diagnosticError=" + problem.getClass().getSimpleName() + " stage=" + stage;
   }
 
-  private static String reading(Capture capture, Key key, Double width, boolean expected) {
+  private static String reading(Capture capture, Key key, Double width, boolean expected,
+      FontMetricsSidecar.References references) {
     Vertical vertical = capture.vertical.get(new Key(null, key.font(), key.measurer()));
     String height = metricValue(vertical == null ? Set.of() : vertical.heights,
         () -> key.measurer().lineHeight(key.font()));
@@ -288,7 +324,25 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
     String widthValue = width == null ? "notMeasured(reason: test measured vertical metrics only)" : width.toString();
     String text = key.text() == null ? "" : "text=" + quoted(key.text()) + " ";
     return text + font(key.font()) + (expected ? " expected" : " measured") + " width=" + widthValue
-        + " height=" + height + " ascent=" + ascent;
+        + " height=" + height + " ascent=" + ascent + referenceSuffix(key, width != null, references);
+  }
+
+  /** The sidecar reference for a JDK measurement, or nothing (the line then reads as before decision 1433). */
+  private static String referenceSuffix(Key key, boolean withWidth, FontMetricsSidecar.References references) {
+    return reference(key, withWidth, references).map(r -> " " + FontMetricsSidecar.referenceFields(r, withWidth))
+        .orElse("");
+  }
+
+  private static Optional<FontMetricsSidecar.References.Reference> reference(Key key, boolean withWidth,
+      FontMetricsSidecar.References references) {
+    if (!(key.measurer() instanceof JdkTextMeasurer)) {
+      return Optional.empty();
+    }
+    if (withWidth && key.text() != null) {
+      return references.width(key.text(), key.font());
+    }
+    return references.vertical(key.font()).map(r -> new FontMetricsSidecar.References.Reference(null, r.font(),
+        r.metrics(), r.sidecar(), r.image()));
   }
 
   private static String metricValue(Set<Double> observed, DoubleSupplier remeasure) {
@@ -301,12 +355,29 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
   private static final class Output {
     final Path directory;
     final Function<Boolean, String> hostProbe;
+    final Supplier<FontMetricsSidecar.References> referenceSource;
     final Map<Boolean, String> hostReferences = new LinkedHashMap<>();
+    FontMetricsSidecar.References references;
     Path file;
 
-    Output(Path directory, Function<Boolean, String> hostProbe) {
+    Output(Path directory, Function<Boolean, String> hostProbe,
+        Supplier<FontMetricsSidecar.References> referenceSource) {
       this.directory = directory;
       this.hostProbe = hostProbe;
+      this.referenceSource = referenceSource;
+    }
+
+    /** The sidecar references, read once; none when they cannot be read. */
+    FontMetricsSidecar.References references(Report report) {
+      if (references == null) {
+        try {
+          references = referenceSource.get();
+        } catch (Throwable problem) {
+          references = FontMetricsSidecar.References.NONE;
+          report.line(diagnostic("sidecar", problem));
+        }
+      }
+      return references;
     }
 
     synchronized void write(String test, Capture capture, Throwable failure) {
@@ -350,6 +421,7 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
             report.line(diagnostic("suite", problem));
           }
         }
+        FontMetricsSidecar.References refs = references(report);
         if (!report.hasDetails && capture.comparedMeasurements.isEmpty()) {
           List<Key> keys = new ArrayList<>();
           for (Key key : capture.vertical.keySet()) {
@@ -361,11 +433,16 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
           keys.addAll(capture.widths.keySet());
           for (Key key : keys.subList(0, Math.min(keys.size(), SAMPLE_LIMIT))) {
             try {
-              report.line(reading(capture, key, capture.widths.get(key), false));
+              report.line(reading(capture, key, capture.widths.get(key), false, refs));
             } catch (Throwable problem) {
               report.line(diagnostic("measurement", problem));
             }
           }
+        }
+        try {
+          classify(report, capture, refs);
+        } catch (Throwable problem) {
+          report.line(diagnostic("classification", problem));
         }
         if (writer != null && writer.checkError()) {
           report.console("evidence=incomplete diagnosticError=IOException stage=file-write");
@@ -386,6 +463,52 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
       } catch (Throwable problem) {
         report.line(diagnostic("host", problem));
       }
+    }
+
+    /**
+     * The verdict over the test's JDK measurements that have a sidecar reference (decision 1433); nothing when none
+     * has, so a run without sidecars reads as before.
+     */
+    void classify(Report report, Capture capture, FontMetricsSidecar.References refs) {
+      List<FontMetricsSidecar.Comparison.Pair> pairs = new ArrayList<>();
+      int unreferenced = capture.unsampled;
+      for (Map.Entry<Key, Double> entry : capture.widths.entrySet()) {
+        Key key = entry.getKey();
+        Optional<FontMetricsSidecar.References.Reference> ref = reference(key, true, refs);
+        if (ref.isPresent()) {
+          pairs.add(new FontMetricsSidecar.Comparison.Pair(ref.get(), new FontMetricsSidecar.Metrics(entry.getValue(),
+              vertical(capture, key, true), vertical(capture, key, false))));
+        } else if (key.measurer() instanceof JdkTextMeasurer) {
+          unreferenced++;
+        }
+      }
+      for (Key key : capture.vertical.keySet()) {
+        if (capture.widths.keySet().stream().anyMatch(width -> width.font().equals(key.font())
+            && width.measurer() == key.measurer())) {
+          continue; // its width keys compared the vertical metrics already
+        }
+        Optional<FontMetricsSidecar.References.Reference> ref = reference(key, false, refs);
+        if (ref.isPresent()) {
+          pairs.add(new FontMetricsSidecar.Comparison.Pair(ref.get(), new FontMetricsSidecar.Metrics(
+              ref.get().metrics().width(), vertical(capture, key, true), vertical(capture, key, false))));
+        } else if (key.measurer() instanceof JdkTextMeasurer) {
+          unreferenced++;
+        }
+      }
+      FontMetricsSidecar.Comparison comparison = FontMetricsSidecar.Comparison.of(pairs, unreferenced, false);
+      if (comparison != null) {
+        report.line(comparison.describe());
+      }
+    }
+
+    /** The line height (or ascent) the test observed for the key's font when it observed one value, else remeasured. */
+    private static double vertical(Capture capture, Key key, boolean height) {
+      Vertical observed = capture.vertical.get(new Key(null, key.font(), key.measurer()));
+      Set<Double> values = observed == null ? Set.of() : height ? observed.heights : observed.ascents;
+      if (values.size() == 1) {
+        return values.iterator().next();
+      }
+      return height ? key.measurer().lineHeight(key.font()) : key.measurer().ascent(key.font());
     }
   }
 
@@ -436,9 +559,16 @@ public final class FontEvidence implements BeforeEachCallback, AfterEachCallback
   }
 
   public static String measurement(String text, FontSpec font, TextMeasurer measurer, String width) {
+    return measurement(text, font, measurer, width, FontMetricsSidecar.References.committed());
+  }
+
+  /** As {@link #measurement(String, FontSpec, TextMeasurer, String)} with these sidecar references (decision 1433). */
+  public static String measurement(String text, FontSpec font, TextMeasurer measurer, String width,
+      FontMetricsSidecar.References references) {
     return "text=" + quoted(text) + " " + font(font) + " measured width=" + width
         + " height=" + metricValue(Set.of(), () -> measurer.lineHeight(font))
-        + " ascent=" + metricValue(Set.of(), () -> measurer.ascent(font));
+        + " ascent=" + metricValue(Set.of(), () -> measurer.ascent(font))
+        + referenceSuffix(new Key(text, font, measurer), true, references);
   }
 
   /** Keep a record on one bounded line, even for markup, control characters or a source with long labels. */

@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 81, "checked": 47, "agreed": 47, "multiLine": 0, "emFraction": 0, "noTextLength": 34}},
+  "fonts": [
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_actor_last_2line.svg", "sha256": "0ebb8f674665e22cad5d8dfabad089e16900adbc276bdf9541fdfa890a8bd6d9", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "b_actor_first_2line.svg", "sha256": "10a0f976d1f273b598b53cf69534f20c1c9cbeed3c247bad7c0e7d9e2ab0182d", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "c_actor_last_1line.svg", "sha256": "0abd6b90bb0567859d65702473b811031082eaeba48528c073c684eec45e9858", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "d_actor_first_1line.svg", "sha256": "a9061a8bd11d3ecbd99d2ef42bdd35f1dccc5b7b2c4ac3313212b9c51fcbdaa0", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["B", 1, 8.052734375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "e_actor_only.svg", "sha256": "ba95fb08cd06a302a1e92ed1d2ddc2a1635e5b877ff77ff015e5659424a8f0e8", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "f_actor_both_ends.svg", "sha256": "fa66b2edbedcc3be752ff467689a956fa03979c045ca174f7987c13d792a8422", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["M", 1, 12.05859375],
+      ["Other long name", 1, 114.54296875],
+      ["(more)", 1, 44.3037109375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["M", 1, 12.05859375],
+      ["Other long name", 1, 114.54296875],
+      ["(more)", 1, 44.3037109375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "g_actor_last_short.svg", "sha256": "b478632d4bdb1529ef88490de419d089e74d98fd20845aebd0ffaa3bd10f266e", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "h_actor_nobox_first.svg", "sha256": "e2ea5506212efe0b1100a1c9d9cb179d2c29c412c5c66e37c4c82a60b69d376c", "runs": [
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "i_actor_nobox_last.svg", "sha256": "600bed60139d106a880d9efc8a96025edf894c1338c29a0e94d191cd4ca8cc72", "runs": [
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "j_actor_in_box_mid.svg", "sha256": "96f92b842d3a6f176fea028ec88f815eb772014c3926b23aac25ea3da5d68bb7", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "k_actor_strictuml.svg", "sha256": "4cfff61eeabe7856977d8624395e4162b8102ab357d330f6295ecad0536eb3c8", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]}
+  ]
+}

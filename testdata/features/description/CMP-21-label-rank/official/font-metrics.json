@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 49, "checked": 23, "agreed": 23, "multiLine": 0, "emFraction": 0, "noTextLength": 26}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-skip-label.svg", "sha256": "c6cb0ddfcee8d0f6e3a7ad53ce488b63020d640b90b1f6247501d653a27f8917", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["skip label", 1, 60.39794921875]
+    ]},
+    {"name": "b-skip-label-reversed.svg", "sha256": "381ea562825973aa86d108851be0eba7fb1bce62216ca91a4bd9653d08eeb3ed", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["back label", 1, 63.85107421875]
+    ]},
+    {"name": "c-skip-three.svg", "sha256": "b2f07cf46210c3c6277dbc7cd12ae199bb8fd2bf4136ccbbf3a71ea0860b1a26", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["long label", 1, 62.14990234375]
+    ]},
+    {"name": "d-skip-both-ways.svg", "sha256": "7876b60a143a88fc38743189f5649e4b5e389f255a027ed7913b648e064adb14", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["ab", 1, 15.361328125],
+      ["bc", 1, 14.8408203125],
+      ["skip label", 1, 60.39794921875],
+      ["back label", 1, 63.85107421875]
+    ]},
+    {"name": "e-three-skips.svg", "sha256": "a8d326c7a6ae1de7f81851e4134f8fc1f9d73618c33fc3ac305ffcfdf5deb6d3", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["ab", 1, 15.361328125],
+      ["bc", 1, 14.8408203125],
+      ["cd", 1, 14.8408203125],
+      ["ac label", 1, 48.07080078125],
+      ["bd label", 1, 50.59716796875],
+      ["ad label", 1, 49.59423828125]
+    ]},
+    {"name": "f-gap-labelled.svg", "sha256": "c2374c90f425d18b9449ebd5e296aba5500ffc3f488b45f39b6fee5c9d1f0f03", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["E", 0, 7.587890625],
+      ["lk", 1, 11.35595703125]
+    ]},
+    {"name": "g-link-text-same-size.svg", "sha256": "f06eab3d600e8b1cb7de69bed7cb57c2e326c316a4357da8755d04bce9a5c485", "runs": [
+      ["Some words here", 0, 116.94921875],
+      ["x", 0, 8.5859375]
+    ]},
+    {"name": "h-label-term.svg", "sha256": "a237e473eeaa638aaeca3b9e1d0112c6ff3d683c136cf96d8fd1558f99eb7c23", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["short", 1, 32.86181640625]
+    ]},
+    {"name": "i-left-detour-shift.svg", "sha256": "df2a9df96375b0805bf1629f78b910ac24b6ba18c61b5bac93004b27a7af5724", "runs": [
+      ["Wide upper box here", 0, 141.77734375],
+      ["Wide lower box here", 0, 138.8994140625],
+      ["T", 0, 8.8525390625],
+      ["first label", 1, 59.5791015625],
+      ["second line", 1, 71.703125],
+      ["third line here", 1, 89.11474609375],
+      ["back label", 1, 63.85107421875],
+      ["second line", 1, 71.703125]
+    ]}
+  ]
+}

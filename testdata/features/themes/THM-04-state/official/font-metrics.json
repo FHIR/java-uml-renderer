@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 30, "checked": 25, "agreed": 25, "multiLine": 0, "emFraction": 0, "noTextLength": 5}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "Verdana", "size": 22.0, "bold": true, "italic": false, "lineHeight": 26.7373046875, "ascent": 22.1181640625},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 20.833, "bold": true, "italic": false, "lineHeight": 25.319013595581055, "ascent": 20.944896697998047},
+    {"family": "Verdana", "size": 11.458, "bold": false, "italic": false, "lineHeight": 13.925273895263672, "ascent": 11.51954174041748},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875}
+  ],
+  "images": [
+    {"name": "default.svg", "sha256": "5af1d99e770a1be8b870c15e20b8eb56c48ad177ebab05ad951631b2324e23e5", "runs": [
+      ["T", 0, 9.6591796875],
+      ["S1", 1, 16.392578125],
+      ["desc", 1, 30.9189453125],
+      ["S2", 1, 16.392578125],
+      ["In", 1, 12.7216796875],
+      ["go", 2, 16.09130859375]
+    ]},
+    {"name": "plain.svg", "sha256": "3a981c8cb4fa85ee16aa69106ba2f0c59ff8325d1d306f80cd2c623a9c86ed0d", "runs": [
+      ["T", 3, 14.99609375],
+      ["S1", 4, 18.470703125],
+      ["desc", 4, 31.650390625],
+      ["S2", 4, 18.470703125],
+      ["In", 4, 14.751953125],
+      ["go", 5, 15.98974609375]
+    ]},
+    {"name": "spacelab.svg", "sha256": "e3eaaa115460e5d9e6e720b61ddd56fff7bbba2f20a5672becd2338ec1363821", "runs": [
+      ["T", 6, 14.2006196975708],
+      ["S1", 7, 15.116950988769531],
+      ["desc", 7, 25.90358543395996],
+      ["S2", 7, 15.116950988769531],
+      ["In", 7, 12.073419570922852],
+      ["go", 8, 15.374755859375]
+    ]},
+    {"name": "toy.svg", "sha256": "67639ef5a6898defba73cd7cbf86d24a204c8219ee577632c8dfeb12fcd19216", "runs": [
+      ["T", 0, 9.6591796875],
+      ["S1", 1, 16.392578125],
+      ["desc", 1, 30.9189453125],
+      ["S2", 1, 16.392578125],
+      ["In", 1, 12.7216796875],
+      ["go", 2, 16.09130859375]
+    ]},
+    {"name": "vibrant.svg", "sha256": "549a8ad624e5495ca0dfa73e5e96771abe0207e7d653df29f052ce4cafc6dae1", "runs": [
+      ["T", 0, 9.6591796875],
+      ["S1", 1, 16.392578125],
+      ["desc", 1, 30.9189453125],
+      ["S2", 1, 16.392578125],
+      ["In", 1, 12.7216796875],
+      ["go", 2, 16.09130859375]
+    ]}
+  ]
+}

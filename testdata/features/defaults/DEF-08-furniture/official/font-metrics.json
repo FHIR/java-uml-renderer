@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 28, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 16}},
+  "fonts": [
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-seq-furniture.svg", "sha256": "db4f54d44c52c9b504d1cdfa23250c7f51f645ffc9d8dd4d1c387b30df8ed77b", "runs": [
+      ["My Header", 0, 51.4013671875],
+      ["My Title", 1, 58.1259765625],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["m", 3, 12.13671875],
+      ["Legend text", 2, 80.58203125],
+      ["second line", 2, 77.21875],
+      ["My Caption", 2, 76.603515625],
+      ["My Footer", 0, 48.0517578125]
+    ]},
+    {"name": "b-seq-furniture-aligned.svg", "sha256": "57f420105379156fb4adcf2db33847ec30cbfc4c1e88d2673eca76a1d3966da7", "runs": [
+      ["rheader", 0, 37.3486328125],
+      ["Bold", 1, 31.5888671875],
+      ["Title", 1, 32.6416015625],
+      ["second line", 1, 82.099609375],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["m", 3, 12.13671875],
+      ["Legend L", 2, 61.1884765625],
+      ["lfooter", 0, 32.255859375]
+    ]},
+    {"name": "c-class-furniture.svg", "sha256": "36954be82b394a315a86ed18858e30cb5c425f64cf1f2292a8c1c36b33330b3c", "runs": [
+      ["H", 0, 7.3486328125],
+      ["T", 1, 9.6591796875],
+      ["X", 2, 8.763671875],
+      ["L", 2, 7.46484375],
+      ["C", 2, 9.6865234375],
+      ["F", 0, 5.361328125]
+    ]}
+  ]
+}

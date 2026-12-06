@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 98, "checked": 53, "agreed": 53, "multiLine": 0, "emFraction": 0, "noTextLength": 45}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "monospace", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.640625, "ascent": 9.2822265625},
+    {"family": "sans-serif", "size": 20.0, "bold": false, "italic": false, "lineHeight": 23.5546875, "ascent": 19.3359375},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875}
+  ],
+  "images": [
+    {"name": "a_base.svg", "sha256": "0c800e1a4c78c1d83287cd1cf3b04b9a177c3d1517b0d32b1def11e569838c19", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "b_pad20.svg", "sha256": "d9e91900508caada91aa02d3ff33397f77e9d3115463c6619df61203a81be6cb", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 20", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "c_pad40.svg", "sha256": "5545ff4846511c7ffa58af280bcfb3aff8b3725dcd8b4de854f54a3c111e5fbb", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 40", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "d_pad40_longlabel.svg", "sha256": "2f410be23a388c44caf4aed13215522d694a87c541a01817b1c25144e9d692c9", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 40", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["a considerably longer label for the message", 1, 275.6279296875]
+    ]},
+    {"name": "e_fs20.svg", "sha256": "3b2ab929f6f12a57e9ff2a1756c991c832280e4b4020596303a64e71c018ea9a", "runs": [
+      ["A", 3, 13.798828125],
+      ["B", 3, 11.50390625],
+      ["A", 3, 13.798828125],
+      ["B", 3, 11.50390625],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "f_fs20_long.svg", "sha256": "b1a15b5a163e02e92b8d94601bcdac9eb1db706aab03bf18fe4a9a7911059dc1", "runs": [
+      ["Alpha long name", 3, 164.501953125],
+      ["Beta", 3, 41.171875],
+      ["Alpha long name", 3, 164.501953125],
+      ["Beta", 3, 41.171875],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "g_two_line_names.svg", "sha256": "af4beeba9342e4c6c3130a3896676f4186117834b7fbf2e1b7d56533d73bdb98", "runs": [
+      ["Alpha long", 0, 73.431640625],
+      ["name here", 0, 71.736328125],
+      ["Beta", 0, 28.8203125],
+      ["two", 0, 24.623046875],
+      ["Alpha long", 0, 73.431640625],
+      ["name here", 0, 71.736328125],
+      ["Beta", 0, 28.8203125],
+      ["two", 0, 24.623046875],
+      ["hello", 1, 30.8115234375]
+    ]},
+    {"name": "h_pad40_three.svg", "sha256": "3c689a0ef5fb0e9a3e3e7e59f6eb999f37fbd46da07308250aa7286bf7aa00a8", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 40", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["hello", 1, 30.8115234375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "i_pad_neg_self.svg", "sha256": "e7b39cfb52fb878ca7503b4f0181014b6e55f3d1639992e312b5494838f36d25", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 30", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["self", 1, 22.4072265625]
+    ]},
+    {"name": "j_theme.svg", "sha256": "ec6f9492f533a97a22b06281098c4c06b880660ceb0bd55186af1c6b79e296b5", "runs": [
+      ["A", 4, 9.5703125],
+      ["B", 4, 9.59765625],
+      ["A", 4, 9.5703125],
+      ["B", 4, 9.59765625],
+      ["hello", 5, 30.99560546875]
+    ]},
+    {"name": "k_theme_pad.svg", "sha256": "7765f9cbb08462deda27ef03e53601ff75677240fa194e86022fd8a4be6714e0", "runs": [
+      ["'skinparam ParticipantPadding' is ignored: use a style instead", 2, 373.271484375],
+      ["<style>", 2, 42.1435546875],
+      ["participant {", 2, 78.2666015625],
+      ["Padding 30", 2, 60.205078125],
+      ["}", 2, 6.0205078125],
+      ["</style>", 2, 48.1640625],
+      ["A", 4, 9.5703125],
+      ["B", 4, 9.59765625],
+      ["A", 4, 9.5703125],
+      ["B", 4, 9.59765625],
+      ["hello", 5, 30.99560546875]
+    ]}
+  ]
+}

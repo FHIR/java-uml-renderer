@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 19, "checked": 17, "agreed": 17, "multiLine": 0, "emFraction": 0, "noTextLength": 2}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 18.0, "bold": false, "italic": false, "lineHeight": 21.19921875, "ascent": 17.40234375}
+  ],
+  "images": [
+    {"name": "a-activity.svg", "sha256": "ebefc9416ffc73b7d06c30d9e8892afc094e75028bec923156f2d42d32f9d322", "runs": [
+      ["first action", 0, 62.7421875],
+      ["cond?", 1, 30.78173828125],
+      ["yes", 1, 17.48291015625],
+      ["no", 1, 13.58349609375],
+      ["yes branch", 0, 63.0],
+      ["no branch", 0, 58.74609375],
+      ["loop body", 0, 58.306640625],
+      ["yes", 1, 17.48291015625],
+      ["more?", 1, 32.29638671875],
+      ["no", 1, 13.58349609375],
+      ["par1", 0, 26.677734375],
+      ["par2", 0, 26.677734375],
+      ["Part", 2, 26.4345703125],
+      ["an note", 3, 47.5185546875],
+      ["in partition", 0, 64.53515625]
+    ]},
+    {"name": "b-activity-swimlanes.svg", "sha256": "9da24f1715c9638b4d14133e026af45914b60e1474ff78c5074d541b7e7d8aa1", "runs": [
+      ["a", 0, 6.626953125],
+      ["b", 0, 7.552734375],
+      ["Lane1", 4, 52.119140625],
+      ["Lane2", 4, 52.119140625]
+    ]}
+  ]
+}

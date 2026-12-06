@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 45, "checked": 25, "agreed": 25, "multiLine": 0, "emFraction": 0, "noTextLength": 20}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "Verdana", "size": 22.0, "bold": true, "italic": false, "lineHeight": 26.7373046875, "ascent": 22.1181640625},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": true, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 20.833, "bold": true, "italic": false, "lineHeight": 25.319013595581055, "ascent": 20.944896697998047},
+    {"family": "Verdana", "size": 11.458, "bold": false, "italic": false, "lineHeight": 13.925273895263672, "ascent": 11.51954174041748},
+    {"family": "Verdana", "size": 11.458, "bold": false, "italic": true, "lineHeight": 13.925273895263672, "ascent": 11.51954174041748},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875}
+  ],
+  "images": [
+    {"name": "default.svg", "sha256": "5e6a96de63bc1a5cc800fb02047fd5d968b37ff1b914b94163cf4438c728f660", "runs": [
+      ["T", 0, 9.6591796875],
+      ["A", 1, 9.6591796875],
+      ["x : int", 1, 39.8466796875],
+      ["foo()", 1, 31.4521484375],
+      ["I", 2, 4.033203125],
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["a note", 3, 39.45068359375],
+      ["uses", 3, 28.564453125]
+    ]},
+    {"name": "plain.svg", "sha256": "576e799621fc2854a00d0a5553bf90893f5ed48d0e0ae3fb8d277cfee60054c7", "runs": [
+      ["T", 4, 14.99609375],
+      ["A", 5, 9.5703125],
+      ["x : int", 5, 42.7041015625],
+      ["foo()", 5, 34.630859375],
+      ["I", 6, 5.892578125],
+      ["E", 5, 8.8525390625],
+      ["ONE", 5, 30.3447265625],
+      ["a note", 7, 41.361328125],
+      ["uses", 7, 29.5166015625]
+    ]},
+    {"name": "spacelab.svg", "sha256": "c6606214fff2f1312afcf2da4b44fb458765b004060115681d1f521f1f83da4e", "runs": [
+      ["T", 8, 14.2006196975708],
+      ["A", 9, 7.832617282867432],
+      ["x : int", 9, 34.95025634765625],
+      ["foo()", 9, 28.342885971069336],
+      ["I", 10, 4.8226542472839355],
+      ["E", 9, 7.245171070098877],
+      ["ONE", 9, 24.834991455078125],
+      ["a note", 11, 39.7705078125],
+      ["uses", 11, 28.38134765625]
+    ]},
+    {"name": "toy.svg", "sha256": "61894747fd33b4c83e1b2fcdfa90b12132cbaec4cfe83708e48266c9cd9720ca", "runs": [
+      ["T", 0, 9.6591796875],
+      ["A", 1, 9.6591796875],
+      ["x : int", 1, 39.8466796875],
+      ["foo()", 1, 31.4521484375],
+      ["I", 2, 4.033203125],
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["a note", 3, 39.45068359375],
+      ["uses", 3, 28.564453125]
+    ]},
+    {"name": "vibrant.svg", "sha256": "f730db65b86331efba5dea9150d57670f091d548ce8b2251c0908d12b8a37d7a", "runs": [
+      ["T", 0, 9.6591796875],
+      ["A", 1, 9.6591796875],
+      ["x : int", 1, 39.8466796875],
+      ["foo()", 1, 31.4521484375],
+      ["I", 2, 4.033203125],
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["a note", 3, 39.45068359375],
+      ["uses", 3, 28.564453125]
+    ]}
+  ]
+}

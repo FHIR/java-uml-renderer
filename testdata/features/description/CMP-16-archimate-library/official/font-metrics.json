@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 29, "checked": 25, "agreed": 25, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "Verdana", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.583984375, "ascent": 12.064453125},
+    {"family": "Verdana", "size": 12.0, "bold": false, "italic": true, "lineHeight": 14.583984375, "ascent": 12.064453125},
+    {"family": "Verdana", "size": 12.0, "bold": true, "italic": false, "lineHeight": 14.583984375, "ascent": 12.064453125},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-lib-then-keyword.svg", "sha256": "04d7c9025ce101ed9458ca87135607f4bd9ee23bb37c1d675407ad5f990c55cc", "runs": [
+      ["A", 0, 8.203125]
+    ]},
+    {"name": "b-lib-rectangle-stereotype.svg", "sha256": "9b97c3051e676b28549cb12fe356dfa91e29461aed21f6d8e6c9459e4868f460", "runs": [
+      ["«business-actor»", 1, 103.37109375],
+      ["R", 0, 8.34375]
+    ]},
+    {"name": "c-lib-plain-rectangle-and-package.svg", "sha256": "164cb9e0e067b43706fb6f8feee20faeb551a818b6ec5ea4d1f3dac6a97594d9", "runs": [
+      ["Pkg", 2, 25.236328125],
+      ["Plain", 0, 28.623046875],
+      ["Nd", 0, 16.453125],
+      ["Inner", 0, 32.5078125]
+    ]},
+    {"name": "d-lib-cloud-folder-frame.svg", "sha256": "a4ae8298c9c841f929ad2586132059b16cc8e4ab6543263b84b97e5a14ec8175", "runs": [
+      ["Fld", 2, 20.296875],
+      ["Frm", 2, 26.466796875],
+      ["C1", 0, 16.0078125],
+      ["F1", 0, 14.525390625],
+      ["G1", 0, 16.93359375]
+    ]},
+    {"name": "e-keyword-two-line-label.svg", "sha256": "e2cca609b11c47ea501003809b2d7cc4e11bf66c4ab0360a7f0dc4f8bd88c655", "runs": [
+      ["Two", 3, 28.2392578125],
+      ["Lines", 3, 35.13671875]
+    ]},
+    {"name": "f-lib-two-line-label.svg", "sha256": "bb274eb8a4ce3d1ddf1accd11bfa2f42ceb672193fc22d515cb6826ba017ef97", "runs": [
+      ["Two", 0, 24.498046875],
+      ["Lines", 0, 30.966796875]
+    ]},
+    {"name": "g-keyword-wide-label.svg", "sha256": "ec7d25deaf452d7e286a4a03e055efb450a8fc0a6a3efa4882f7ccc5ce6e50f8", "runs": [
+      ["A rather long label here", 3, 160.80859375]
+    ]},
+    {"name": "h-lib-link-label.svg", "sha256": "20eb95e0c75a5f9bd502c032a94dce66ccab0331d95587fba8b1505682ad90a0", "runs": [
+      ["E1", 0, 15.216796875],
+      ["P1", 0, 14.865234375],
+      ["one", 0, 22.025390625],
+      [" ", 0, 4.21875],
+      ["two", 0, 21.83203125],
+      [" ", 0, 4.21875],
+      ["three", 0, 31.740234375]
+    ]},
+    {"name": "i-lib-nested-in-grouping.svg", "sha256": "a7cfd1767089cc1302ff8a23618d650fa16101d5a78e454e68241b7a1645ff46", "runs": [
+      ["Grp", 2, 24.087890625],
+      ["E2", 0, 15.216796875]
+    ]},
+    {"name": "j-keyword-no-stereotype.svg", "sha256": "2dc39271e391383b0ec9811c3e97625366984cda8a7c20218a1b71584776dd12", "runs": [
+      ["Plain archimate", 3, 103.8857421875]
+    ]},
+    {"name": "k-keyword-unknown-stereotype.svg", "sha256": "2e9060af8a8bddc977f822b19e904eb3760d45289f282e99cd54946276a984ae", "runs": [
+      ["«nonsense-thing»", 4, 122.6982421875],
+      ["Unknown st", 3, 80.1376953125]
+    ]}
+  ]
+}

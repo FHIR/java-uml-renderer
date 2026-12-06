@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 35, "checked": 31, "agreed": 31, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-regular-13.svg", "sha256": "04449981721b47bf3790971b88544b63a8bcaf8434ab46d4b5b99023189af7e2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["start", 1, 28.85009765625],
+      ["a a", 1, 18.4716796875],
+      ["a-a", 1, 21.88037109375],
+      ["a_a", 1, 20.8583984375],
+      ["a/a", 1, 21.17578125],
+      ["a~\\a", 1, 29.39599609375],
+      ["a\"a", 1, 19.21435546875],
+      ["a#a", 1, 22.57861328125],
+      ["a=a", 1, 24.6923828125],
+      ["a|a", 1, 19.21435546875],
+      ["a~~a", 1, 30.798828125],
+      ["a~`a", 1, 30.56396484375],
+      ["a*a", 1, 20.62353515625],
+      ["aéa", 1, 21.60107421875],
+      ["aüa", 1, 22.42626953125],
+      ["aña", 1, 22.42626953125],
+      ["a—a", 1, 27.3583984375],
+      ["a-a", 1, 21.88037109375],
+      ["a…a", 1, 27.3583984375],
+      ["a“a", 1, 19.525390625],
+      ["a”a", 1, 19.525390625],
+      ["a€a", 1, 22.57861328125],
+      ["a→a", 1, 27.3583984375],
+      ["a✓a", 1, 24.29248046875],
+      ["a°a", 1, 19.9951171875],
+      ["a©a", 1, 25.4794921875],
+      ["a×a", 1, 24.6923828125],
+      ["aµa", 1, 22.50244140625],
+      ["aßa", 1, 22.13427734375],
+      ["aΩa", 1, 24.69873046875],
+      ["a日a", 1, 27.3583984375]
+    ]}
+  ]
+}

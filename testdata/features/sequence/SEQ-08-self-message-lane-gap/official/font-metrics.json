@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 142, "checked": 97, "agreed": 97, "multiLine": 0, "emFraction": 0, "noTextLength": 45}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "s-0.svg", "sha256": "7f45c3e98892cc4400069c749f6612adc85292ca3e2a4a2545527279f8c7b989", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-1.svg", "sha256": "86caaf2bbb675b7c6436b6487102f64e287d3e47f2a52c0b66ecc46e59d3871d", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-2.svg", "sha256": "1372ca98c9467527fd92e83d513cc7cdc4541697203c06cfd7549f9de17efd6c", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-3.svg", "sha256": "2150ea2947b19051e8709841eeed28be0fd907271c16d02839bcebdab355e28b", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-4.svg", "sha256": "fcfb0caea8f0e2a44fdeffba1b9de9aa0b90186a1bf3b31a972f1a05e64502f7", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-5.svg", "sha256": "5a82deff0b6fb02c8da1a3f713b70586f88db178e900faf9bf99f90a8bcfbf8b", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-6.svg", "sha256": "fcbba0f15b35fd8c3172942651737ecc3ec84ce63efef675007759d00700d2dc", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-7.svg", "sha256": "d9f410028209cce01e7631bcf19d808cf929ab22f033def0af9e47d8a40df102", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["m", 1, 12.13671875]
+    ]},
+    {"name": "s-8.svg", "sha256": "a7522d28e0d4b2b299b2e55f5aa2080f54d70d654b293ed7d209d8aaba6058bb", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "s-9.svg", "sha256": "cbfaa4bb0f80e33f1a588e875f055376e02d130e582c027de256fe3c52be0878", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "t-1.svg", "sha256": "425bf7bd89f2125948683ab24e60d73c0ac31aac5e87d78ac812360146cd8af5", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["m", 1, 12.13671875]
+    ]},
+    {"name": "t-2.svg", "sha256": "452ddbb642ffa7c021d99cee9e795756566e39f9076a7c81313ccdc59332f3a5", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["m2", 1, 20.35693359375],
+      ["m3", 1, 20.35693359375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "t-3.svg", "sha256": "e59eca89e6c5002e967154b1c293b9a23e02a86e52cb4d34c3d2e274b55b5b05", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "t-4.svg", "sha256": "4be3d5653d9227410834472655a60df894fef7a509f96963f06c2dfb1afcf0ce", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "t-5.svg", "sha256": "f6220d1714bea0f0f6d99584e1e5556c71dcecb92c94f1c978025aaf668feead", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "t-6.svg", "sha256": "88bd282ee00ff833106991ded8bf8052d334e613769269bf17855c129131e774", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "t-7.svg", "sha256": "b385ac6305690cc99c1548a8c97f5de68bd657fafa5e619762b64be4ebde2d7b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["A", 0, 9.6591796875],
+      ["Special", 0, 47.1474609375],
+      ["Z", 0, 8.462890625],
+      ["z", 1, 7.4521484375],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "t-8.svg", "sha256": "529b6203eb4bd7ba94fc83f8c6c16b27dfe41c89d658db1269e00c464341ade9", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["short", 1, 32.86181640625]
+    ]},
+    {"name": "v-1.svg", "sha256": "966fb0e8a3c65381202c772cc0fcfb666dc65d03d1fd936402eb40b5ad227d26", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "v-2.svg", "sha256": "b867d5c8e30a699699563e8bf7f4f96d95959702996fd7e32462429422d6e99f", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]},
+    {"name": "v-3.svg", "sha256": "7b0b1c5f9b58bb174ead2516ecf6d84b2858f723a7a45a96add0128c08935bb2", "runs": [
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["Hub", 0, 27.7880859375],
+      ["Special", 0, 47.1474609375],
+      ["m", 1, 12.13671875],
+      ["m", 1, 12.13671875],
+      ["Close channel to Image Display, Report Creator and Evidence Creator", 1, 436.0458984375]
+    ]}
+  ]
+}

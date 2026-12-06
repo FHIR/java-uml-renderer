@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 44, "checked": 18, "agreed": 18, "multiLine": 0, "emFraction": 0, "noTextLength": 26}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 12.0, "bold": true, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "a.svg", "sha256": "59ba45e8ab713810e165a98356a5a2645058cfa9d0b57db280f90c718ee330fe", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "b.svg", "sha256": "0a35ae3be5663bc0df710c2b23a7e1d5c66bbaed442f736e7bc79f04a4cafe54", "runs": [
+      ["Krankenhaus", 0, 75.603515625],
+      ["Fachabteilung", 0, 81.322265625],
+      ["Zentrum", 0, 49.435546875],
+      ["Institut", 0, 41.40234375],
+      ["Krankenhausabteilung", 0, 130.271484375],
+      ["Träger", 0, 38.203125]
+    ]},
+    {"name": "c.svg", "sha256": "9e6fbb6e5549e96e3b04d1ad5f8d411aaf1d78f3ef96ae0840635600d38c27c0", "runs": [
+      ["A", 0, 8.279296875],
+      ["A1", 0, 15.8671875],
+      ["A2", 0, 15.8671875],
+      ["B", 0, 6.90234375],
+      ["B1", 0, 14.490234375],
+      ["B11", 0, 22.078125],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "d.svg", "sha256": "1329b02a33fc9814a17d2eece82215c56a01768ec04e773d4bd31ea5501bf472", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "f.svg", "sha256": "3f5268fefef1018366b52bacb9684b9cec732e6c8e38c5a407e0622dcade3cc6", "runs": [
+      ["B", 0, 6.90234375],
+      ["A", 0, 8.279296875],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "g.svg", "sha256": "04cb1308adf3ee4ec27cb9d27a0a7231bb565d730a07b36515c98cd16f6e27a3", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "h.svg", "sha256": "e3a9ad8a07f4b2eecb61d15ae5812fdb50def35b82ac647f496862a9a32e1f5e", "runs": [
+      ["A", 0, 8.279296875],
+      ["A1", 0, 15.8671875],
+      ["A2", 0, 15.8671875],
+      ["A3", 0, 15.8671875],
+      ["B", 0, 6.90234375],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "i.svg", "sha256": "3b09c0b1224ea9d75da2b5121bcab8d820fccede3a9b9bf8c765cefcf6ec08c8", "runs": [
+      ["Only", 0, 26.5078125]
+    ]},
+    {"name": "l.svg", "sha256": "5cb6435f64a3097f496ad67632c88572a9c9c4e53cbe2ac50281d3fcf285d298", "runs": [
+      ["A", 0, 8.279296875],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "m.svg", "sha256": "6c5413eb10acd64a2f0c762684f63ada09d936db9450d81bfff5157058d74ea7", "runs": [
+      ["multi", 0, 30.076171875],
+      ["line", 0, 21.0703125],
+      ["B", 0, 6.90234375],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "n.svg", "sha256": "e6ecee03305e68c5699ebfeba74ac2474ad992d301341033b72541127d91670a", "runs": [
+      ["T", 1, 9.6591796875],
+      ["A", 0, 8.279296875],
+      ["R", 0, 7.587890625]
+    ]},
+    {"name": "o.svg", "sha256": "cb12f404beb13e1c8f548bf3ecaba4cddc8ce9727570d5e7752e4eb9fe0bd20b", "runs": [
+      ["link", 0, 21.3984375],
+      ["bold", 2, 27.46875],
+      ["R", 0, 7.587890625]
+    ]}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 12, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 0}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "case.svg", "sha256": "4fd9f2dbabf0d05b6e7278a494751b788a890ab3934989975ca73555a43f050b", "runs": [
+      ["Pkg «Res»", 0, 73.0146484375],
+      ["«Tag»", 1, 39.9833984375],
+      ["Foo", 2, 24.705078125],
+      ["a : code «Spaced»", 2, 120.3671875],
+      ["b : code « Two »", 2, 110.6806640625],
+      ["c : x «A B» y", 2, 82.03125],
+      ["d : x « » y", 2, 65.9599609375],
+      ["e : « real » kept", 2, 104.384765625],
+      ["note «n» text", 3, 83.0146484375],
+      ["Name «sp3»", 2, 82.8447265625],
+      ["Inner", 2, 34.9384765625],
+      ["plain «sp2» label", 3, 105.9423828125]
+    ]}
+  ]
+}

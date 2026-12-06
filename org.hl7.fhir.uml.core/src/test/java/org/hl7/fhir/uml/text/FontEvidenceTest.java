@@ -190,6 +190,114 @@ class FontEvidenceTest {
     assertTrue(reference.measurementsAgainst(task.get(), true).get(0).contains("expected width=30.8"));
   }
 
+  private static final String ALICE_SVG = "<svg><text font-family=\"sans-serif\" font-size=\"14\">Alice</text></svg>";
+
+  private String sidecarEvidence(double widthDelta, List<String> host, boolean tamper) throws Exception {
+    return sidecarEvidence(widthDelta, host, tamper, () -> {});
+  }
+
+  private String sidecarEvidence(double widthDelta, List<String> host, boolean tamper, Runnable more)
+      throws Exception {
+    return sidecarEvidence(ALICE_SVG, widthDelta, host, tamper, more);
+  }
+
+  private String sidecarEvidence(String stored, double widthDelta, List<String> host, boolean tamper, Runnable more)
+      throws Exception {
+    Path root = Files.createTempDirectory(directory, "sidecar");
+    Path svg = FontMetricsSidecarFixture.write(root.resolve("official"), "a.svg", stored, widthDelta, host);
+    if (tamper) {
+      Files.writeString(svg, ALICE_SVG.replace("Alice", "Alicia"));
+    }
+    FontEvidence extension = new FontEvidence(Files.createTempDirectory(directory, "evidence"),
+        mode -> "host id=fixture fontMetrics=jdk", () -> FontMetricsSidecar.References.of(List.of(root)));
+    return console(() -> {
+      ExtensionContext context = context(new AssertionError("original"));
+      extension.beforeEach(context);
+      new JdkTextMeasurer().width("Alice", FontSpec.of(14));
+      more.run();
+      extension.afterEach(context);
+    });
+  }
+
+  @Test
+  void aSidecarFromAnotherFontEnvironmentClassifiesADifferentMeasurementAsAFontDifference() throws Exception {
+    String log = sidecarEvidence(1.5, FontMetricsSidecarFixture.OTHER_HOST, false);
+    double width = new JdkTextMeasurer().width("Alice", FontSpec.of(14));
+    assertTrue(log.contains("measured width=" + width + " ") && log.contains(" reference width=" + (width + 1.5)
+        + " height=") && log.contains("source=sidecar(provenance=remeasured host=fixture-host)"), log);
+    assertTrue(log.contains("fontClassification=font-difference measurements=1 referenced=1 unreferenced=0 "
+        + "differing=1 sameFontEnvironment=none referenceHost=fixture-host referenceFontFamiliesHash=other-families"),
+        log);
+    assertTrue(log.contains("reason=\"this host measures 1 of 1 referenced text runs differently"), log);
+    assertTrue(log.contains("difference text=\"Alice\" "), log);
+  }
+
+  @Test
+  void aSidecarThatThisHostMeasuresAlikeClassifiesTheFailureAsADefect() throws Exception {
+    String log = sidecarEvidence(0, FontMetricsSidecarFixture.OTHER_HOST, false);
+    assertTrue(log.contains("fontClassification=defect measurements=1 referenced=1 unreferenced=0 differing=0 "
+        + "sameFontEnvironment=none"), log);
+    log = sidecarEvidence(1.5, FontMetricsSidecar.thisHostFingerprints(), false);
+    assertTrue(log.contains("fontClassification=stale-reference measurements=1 referenced=1 unreferenced=0 "
+        + "differing=1 sameFontEnvironment=all"), log);
+  }
+
+  @Test
+  void aMeasurementWithoutAReferenceMakesAMatchingFailureInconclusiveNotADefect() throws Exception {
+    // the referenced run matches, but the test also measured text and a font no sidecar run covers
+    String log = sidecarEvidence(0, FontMetricsSidecarFixture.OTHER_HOST, false,
+        () -> new JdkTextMeasurer().width("Nobody stores this", new FontSpec("monospace", 11, false, false)));
+    assertTrue(log.contains("fontClassification=inconclusive measurements=2 referenced=1 unreferenced=1 differing=0"),
+        log);
+    assertTrue(log.contains("1 of 2 measurements had no reference: a font difference is not ruled out"), log);
+    // many measurements beyond the sample are counted as unreferenced, never silently dropped
+    log = sidecarEvidence(0, FontMetricsSidecarFixture.OTHER_HOST, false, () -> {
+      JdkTextMeasurer m = new JdkTextMeasurer();
+      for (int i = 0; i < 40; i++) {
+        m.width("text " + i, FontSpec.of(14));
+      }
+    });
+    assertTrue(log.contains("fontClassification=inconclusive measurements=41 referenced=1 unreferenced=40"), log);
+    // a differing referenced run still says font-difference, with its coverage
+    log = sidecarEvidence(1.5, FontMetricsSidecarFixture.OTHER_HOST, false,
+        () -> new JdkTextMeasurer().width("Nobody stores this", FontSpec.of(14)));
+    assertTrue(log.contains("fontClassification=font-difference measurements=2 referenced=1 unreferenced=1 "
+        + "differing=1"), log);
+  }
+
+  @Test
+  void aLongLabelIsOneMeasurementOfItsFullTextNotOfAPrefix() throws Exception {
+    // the sidecar stores a 320-character label; the test measures it and a longer label that shares the prefix
+    String label = "L".repeat(320);
+    String stored = "<svg><text font-family=\"sans-serif\" font-size=\"14\">" + label + "</text></svg>";
+    String log = sidecarEvidence(stored, 0, FontMetricsSidecarFixture.OTHER_HOST, false, () -> {
+      new JdkTextMeasurer().width(label, FontSpec.of(14));
+      new JdkTextMeasurer().width(label + "-and-more", FontSpec.of(14));
+    });
+    // "Alice" (measured by the helper) and the longer label have no reference; the stored label matches
+    assertTrue(log.contains("fontClassification=inconclusive measurements=3 referenced=1 unreferenced=2 differing=0"),
+        log);
+    // only the longer label measured: its width is never paired with the shorter label's reference
+    String longer = sidecarEvidence(stored, 0, FontMetricsSidecarFixture.OTHER_HOST, false,
+        () -> new JdkTextMeasurer().width(label + "-and-more", FontSpec.of(14)));
+    assertFalse(longer.contains("fontClassification=font-difference"), longer);
+  }
+
+  @Test
+  void withoutAUsableSidecarTheEvidenceReadsAsBefore() throws Exception {
+    for (String log : List.of(sidecarEvidence(1.5, FontMetricsSidecarFixture.OTHER_HOST, true),
+        console(() -> {
+          FontEvidence extension = extension(directory);
+          ExtensionContext context = context(new AssertionError("original"));
+          extension.beforeEach(context);
+          new JdkTextMeasurer().width("Alice", FontSpec.of(14));
+          extension.afterEach(context);
+        }))) {
+      assertTrue(log.contains("text=\"Alice\"") && log.contains("measured width="), log);
+      assertFalse(log.contains("reference") || log.contains("fontClassification") || log.contains("sidecar"), log);
+    }
+  }
+
   private static FontEvidence extension(Path path) {
     return new FontEvidence(path, mode -> "host id=fixture fontMetrics=jdk");
   }

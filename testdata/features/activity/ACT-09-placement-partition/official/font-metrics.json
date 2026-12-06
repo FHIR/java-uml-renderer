@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 22, "checked": 17, "agreed": 17, "multiLine": 0, "emFraction": 0, "noTextLength": 5}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "p1.svg", "sha256": "3d26c1ea273f3dc3797878819d5df7609d2e2f73eb69cfe15486502f39504812", "runs": [
+      ["Part", 0, 26.4345703125],
+      ["Inside", 1, 34.728515625]
+    ]},
+    {"name": "p2.svg", "sha256": "dd729578be93b156abdb2bfff4ee429682718480c15d50f645cdbfddc46ec5d9", "runs": [
+      ["First", 0, 29.654296875],
+      ["Inside", 1, 34.728515625],
+      ["Again", 1, 33.3046875]
+    ]},
+    {"name": "p3.svg", "sha256": "02bcc09fe9f0f1335a12005ba5352d4d209ecbaf09307764bca2cdbdebe536fb", "runs": [
+      ["Before", 1, 36.966796875],
+      ["A partition with a long title", 0, 182.8544921875],
+      ["X", 1, 7.51171875],
+      ["After", 1, 28.775390625]
+    ]},
+    {"name": "p4.svg", "sha256": "b9a495a5c47e66b6db47bd7bed1002683c33e5789d67c3888d3c4b9a80153fa9", "runs": [
+      ["Wide", 0, 32.634765625],
+      ["A very wide action inside the frame", 1, 204.837890625],
+      ["Two", 0, 28.2392578125],
+      ["Y", 1, 7.4765625]
+    ]},
+    {"name": "q1.svg", "sha256": "ebc73927a62d76a154bc2a656fd261655ee24db5613405a905f53510b8d13257", "runs": [
+      ["A partition with a long title", 0, 182.8544921875],
+      ["X", 1, 7.51171875]
+    ]},
+    {"name": "q2.svg", "sha256": "51a6ac77dcf5db90c105a8293190a29dd3f78f7ee2c23d9ed7ac421c6accaddc", "runs": [
+      ["A partition with an even much longer title text", 0, 314.37109375],
+      ["Some action", 1, 71.068359375]
+    ]},
+    {"name": "q3.svg", "sha256": "8c2527fca22a1097e1bfa70dc7042e3480c1f6745441912f77288fc82f0da090", "runs": [
+      ["A partition with a long title", 0, 182.8544921875],
+      ["X", 1, 7.51171875]
+    ]},
+    {"name": "q4.svg", "sha256": "bcbe7e637906132870ac7ce97c35b04a5c95e58e064ff364b5fa4435407a9062", "runs": [
+      ["A rather wide action above it all", 1, 184.599609375],
+      ["Long title of a partition", 0, 157.171875],
+      ["X", 1, 7.51171875]
+    ]}
+  ]
+}

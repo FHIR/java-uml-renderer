@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 11, "checked": 7, "agreed": 7, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-action.svg", "sha256": "46e75bdfd2a8fa70ce2d124514c41048bdf6ec36591e83d2e9c700d84697f448", "runs": [
+      ["action one", 0, 60.849609375],
+      ["two", 0, 21.10546875],
+      ["three", 0, 30.216796875]
+    ]},
+    {"name": "b-if-branch.svg", "sha256": "ba656a8ac9b72ed3e256d63814c8e36526335b2a58647c42c4375990e6aa082a", "runs": [
+      ["cond?", 1, 30.78173828125],
+      ["yes", 1, 17.48291015625],
+      ["no", 1, 13.58349609375],
+      ["a", 0, 6.626953125],
+      ["b", 0, 7.552734375]
+    ]},
+    {"name": "c-partition-note.svg", "sha256": "0e431904a95e86993049362d2d28432c85e9b19e1d5b8b6d0c1afbd130615ebc", "runs": [
+      ["Part", 2, 26.4345703125],
+      ["n", 3, 8.06787109375],
+      ["c", 0, 6.146484375]
+    ]}
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 31, "checked": 5, "agreed": 5, "multiLine": 0, "emFraction": 0, "noTextLength": 26}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": true, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-generic.svg", "sha256": "d3189bc73528e1b8ffc87d68ef478b994aa952708c93773b81568fbb40739404", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625]
+    ]},
+    {"name": "b-generic-two.svg", "sha256": "84b31e8ff36a7badf98580a23b2e7bc2c5efe7ba0b0cb9714180d49dc7cfab29", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T,U", 1, 19.69921875]
+    ]},
+    {"name": "c-generic-bound.svg", "sha256": "92fa71a1da25c7b7d6376d8b40f49a08d04e96728647282a1c61ba8f748cb9a7", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T extends B", 1, 68.419921875]
+    ]},
+    {"name": "d-interface-generic.svg", "sha256": "440d4e8596efde51b19cdde77535182a0f9aff747856220624ba6db789de2c69", "runs": [
+      ["I", 2, 4.033203125],
+      ["T", 1, 7.587890625]
+    ]},
+    {"name": "e-generic-in-relation.svg", "sha256": "f0b9ca066b5a5ed06cf221e5a0b820a4d91df8e3c151abef94084975d80790ce", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "g-implements.svg", "sha256": "0ca9d79b1c7bc5c3b855027489bf4f25dbcb70b6dc5010b9926013a7fc8a401a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["I", 2, 4.033203125],
+      ["J", 2, 4.3544921875]
+    ]},
+    {"name": "h-generic-quoted.svg", "sha256": "efe700ed41c6837d035632f69516fba76531c24a8e75b39f54cab3393702872c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625]
+    ]},
+    {"name": "i-generic-with-body.svg", "sha256": "b66a68174adc89b59e38d783cfd9acbf53eaa257a15b7c1d7b5b9058757dd41b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625],
+      ["get() : T", 0, 53.0126953125]
+    ]},
+    {"name": "j-generic-and-stereotype.svg", "sha256": "7007ba4f8413a32b1f7941b40516599730904933ca958ae233273acb8e3f7e50", "runs": [
+      ["«svc»", 1, 31.048828125],
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625]
+    ]},
+    {"name": "k-generic-wide.svg", "sha256": "5158e3496696132f4418eadbb2fff81869cb8cb31373960ca62da3f14aa937b6", "runs": [
+      ["A", 0, 9.6591796875],
+      ["KeyType, ValueType", 1, 116.6484375]
+    ]},
+    {"name": "l-extends-multiple.svg", "sha256": "e759c4947ad25b4fa46c22e939de2ed67066c48283700830039d94789303ca2e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "m-abstract-generic.svg", "sha256": "cbd1480e92ac5d075c34379c0641eabea9895cd23ff4be6bbe902bb174da36fd", "runs": [
+      ["A", 2, 9.6591796875],
+      ["T", 1, 7.587890625]
+    ]},
+    {"name": "n-generic-space.svg", "sha256": "63e332c03cde44607d70e9cfcf2789e4f13ddc522cb12f7b99ef2ac9498ffee3", "runs": [
+      ["A", 0, 9.6591796875],
+      ["T", 1, 7.587890625]
+    ]}
+  ]
+}

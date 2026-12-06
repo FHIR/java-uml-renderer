@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 52, "checked": 3, "agreed": 3, "multiLine": 0, "emFraction": 0, "noTextLength": 49}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875},
+    {"family": "Arial", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.0986328125, "ascent": 12.673828125},
+    {"family": "sans-serif", "size": 20.0, "bold": false, "italic": false, "lineHeight": 23.5546875, "ascent": 19.3359375},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "sans-serif", "size": 28.0, "bold": false, "italic": false, "lineHeight": 32.9765625, "ascent": 27.0703125},
+    {"family": "monospace", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.640625, "ascent": 9.2822265625}
+  ],
+  "images": [
+    {"name": "a.svg", "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "b.svg", "sha256": "34aa9b3b6e0ed9553c2ff5ac7844790f2ca55582b2f0cf18f71a04e235fd9559", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "c.svg", "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "d.svg", "sha256": "57b354fad7b5ed832612d576487ef696f8f178dcebde09b9b6ad2bb96839f343", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "e.svg", "sha256": "a47d35dd5dcfe71bcdfaf19049298c4e372fd206fd5f8e628cefddcd9d412839", "runs": [
+      ["My Title", 1, 58.1259765625],
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "f.svg", "sha256": "aa05ad07c1e1ad3d78f02351bbda97e4c86bdd1eb1557834e1f726328af8f3fb", "runs": [
+      ["H", 2, 7.3486328125],
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875],
+      ["C", 0, 9.6865234375],
+      ["F", 2, 5.361328125]
+    ]},
+    {"name": "g.svg", "sha256": "5feb62d38361aa8fb9c5e37960cb4d5170d9f31fc59a8a05180435a2a969ed80", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875],
+      ["Some legend", 0, 87.3154296875]
+    ]},
+    {"name": "h.svg", "sha256": "f0cab4aaf7305f0168caa6db4bcf2348f35eff1b3cfcb671b5c9629766586f45", "runs": [
+      ["R", 3, 10.1103515625],
+      ["A", 3, 9.337890625]
+    ]},
+    {"name": "i.svg", "sha256": "fbf64cc73546676804b11917003767e8f88673e6581937d413fb02e4b38a75f8", "runs": [
+      ["R", 4, 12.646484375],
+      ["A", 4, 13.798828125]
+    ]},
+    {"name": "j.svg", "sha256": "3b453eb5480a0638e52882462ba6a618e9f1986a78c543298e7ada474585bebf", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "k.svg", "sha256": "fecb8e6c23c391d161d656aa989258edab4e9da52850316f28334e5a8ac8c03a", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "l.svg", "sha256": "5cb07af9bdbcf05b49a924e8c8402e85406bdd64ef0a68a9549e044873918a13", "runs": [
+      ["R", 5, 8.69140625],
+      ["A", 5, 8.544921875]
+    ]},
+    {"name": "m.svg", "sha256": "949be44bc5d3c003900f3d8cc1814797cbc8ccd2eb561e78d599765ba8846f46", "runs": [
+      ["R", 6, 9.734375],
+      ["A", 6, 9.5703125]
+    ]},
+    {"name": "n.svg", "sha256": "a23446d8c8c77ccfe574ee104137abe0115e8be7b608b29abba9d94ebd93ddb0", "runs": [
+      ["R", 7, 17.705078125],
+      ["A", 7, 19.318359375]
+    ]},
+    {"name": "o.svg", "sha256": "3173b03840f4b371a0054201108aa124269c5567820b9f903086b2dbfec31898", "runs": [
+      ["'skinparam handwritten' is deprecated: write '!option handwritten true' instead", 8, 475.6201171875],
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "p.svg", "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "q.svg", "sha256": "2025ff496505bccc6fa13cc047b7d7f6a38017322b4e3ae070fe500cf9f8651f", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "r.svg", "sha256": "bae18d311153e61abcdf817e27d34dadcdca1289ea3393abdc11de5807488788", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "s.svg", "sha256": "5121eba27fdfdbab8f10750b310fc539435b18decaf975e3c94c5c1b5da12034", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "t.svg", "sha256": "1d94a9b3a4d05385032acbcf28edf056a6203bc8ae85c35c347e0deb758bb48f", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "u.svg", "sha256": "dc6d516f6273827e85fd738231208161b211a901553aa5609411e2d81b55a3b2", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "v.svg", "sha256": "e5e0df029ff27f934be1813e2ac30e36221433351bde96f207a906b4fef9f261", "runs": [
+      ["R", 4, 12.646484375],
+      ["A", 4, 13.798828125]
+    ]},
+    {"name": "w.svg", "sha256": "608e5e64aa3fe9fc316e97364eea4e86206f4dd6f745264351a4207be3aeb910", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875]
+    ]}
+  ]
+}

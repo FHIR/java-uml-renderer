@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 78, "checked": 48, "agreed": 48, "multiLine": 0, "emFraction": 0, "noTextLength": 30}},
+  "fonts": [
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_AB.svg", "sha256": "1796c37ac15727a86d310dc4bcd91bb3892a0585402538e6d44d8c014b9df84c", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "b_longlong.svg", "sha256": "3974ed4324b4b10388268b9c2b27d098f34cab28d69ad4a415d86aa279f1d3cd", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Afsender AP/VANS", 1, 126.6357421875],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Afsender AP/VANS", 1, 126.6357421875],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "c_long_short.svg", "sha256": "69a4874bdc7d075c3b9b879fc3e2f85db8e7b51adcad0a67b9863781559a85dc", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["B", 1, 8.052734375],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "d_short_long.svg", "sha256": "7b930dcfb03900a394422aa0a0bf2ae24caf72d3dc5ca1cf808dbc3898bdeb64", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["A", 1, 9.6591796875],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["A", 1, 9.6591796875],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "e_short_actor1.svg", "sha256": "35e302644a1290f4ae861ea296f8ee47f746d8e955ed8b1d0f56aff39dceb6c0", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "f_short_actor_long1.svg", "sha256": "621144d36a7c1b14a8e6e00b87f6b4f3fd204cb7b4cf32f5356a433de2b97bc4", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "g_short_actor_long2.svg", "sha256": "f3c48eacccbe2ae32e9889ca10d7282f1386718d92effdcb0ac7724a49fe1be4", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["A", 1, 9.6591796875],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "h_long_actor_long2.svg", "sha256": "9b4676a69829262b43c94f2e1b84e5a1e7fa71e956c198cbf48722b08c053f5a", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "i_actor_actor.svg", "sha256": "86c724b68e886be0b9195c79f31eb46694734c47e3026bfebc21a5912b42ce47", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager EUA", 1, 96.072265625],
+      ["Modtager EUA", 1, 96.072265625],
+      ["Modtager EUA", 1, 96.072265625],
+      ["Modtager EUA", 1, 96.072265625],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "j_two_line_plain.svg", "sha256": "1bc00e78ca7b252acf4b59064d6865fe8265b820f3c542d3c2e55ea17ea5b008", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["Modtager EUA", 1, 96.072265625],
+      ["(OIOXML)", 1, 63.177734375],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "k_long_one.svg", "sha256": "57c201f8beb5d28482cd10e37cee2d8e8a6c3084e2a5f06c8505d8b783bac1d5", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "l_three_long.svg", "sha256": "1bfe7abae52b05cc4dcb0e30b47b064a063d43f7ef28e7a65f4898538af1030f", "runs": [
+      ["A rather long box title that is wider than the heads inside it, really", 0, 444.54541015625],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["Modtager MSH + AP/VANS", 1, 180.4345703125],
+      ["x", 2, 7.97265625]
+    ]}
+  ]
+}

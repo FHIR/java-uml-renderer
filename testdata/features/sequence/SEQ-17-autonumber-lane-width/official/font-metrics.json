@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 46, "checked": 9, "agreed": 9, "multiLine": 0, "emFraction": 0, "noTextLength": 37}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_plain.svg", "sha256": "36f5f1352ed4e9cd33e0215bb54bf7d3a638efd2a1cc073c00c3ef0064aa9b8e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "b_auto.svg", "sha256": "fea03584c1bb9d1d96ea77f79025bc6c04aec435c2e638350e4cfbe30db9af35", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["1", 2, 8.57568359375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "c_auto_center.svg", "sha256": "057c5b354a62e2c5c4aea33a5be28fcc3f818b7b45d97b972ff7f8c536a3788a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["1", 2, 8.57568359375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "d_center.svg", "sha256": "57a3d2397b9e239fe2a4c1d9a65fa479645678cdf3fd5f46138fcf823ec1cb47", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "e_auto10.svg", "sha256": "9053a2dc4fb9e969ad00532f625d205aa37cb5bddb91d1823d221cc2b98daa35", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["10", 2, 17.1513671875],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "f_auto_right.svg", "sha256": "ba4d5a29cfa0940e73f56474ebdf30ef8209d8e282642d26788f3280ce42d767", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["1", 2, 8.57568359375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "g_auto_self.svg", "sha256": "d3f9ed4a70ca7e4ea0374eaf64df4acfd7fbf4f34417a51edfa684a72b7bafac", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["1", 2, 8.57568359375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]},
+    {"name": "h_auto_rev.svg", "sha256": "4425c66b0b93e409f19d1aa28e6c1d33ccc77dd2a330e5369a34870ecd8f032f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["1", 2, 8.57568359375],
+      ["Henter OIOXML i lokal postkasse", 1, 205.91796875]
+    ]}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 7, "checked": 7, "agreed": 7, "multiLine": 0, "emFraction": 0, "noTextLength": 0}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875}
+  ],
+  "images": [
+    {"name": "a-single.svg", "sha256": "732505f4491a31705ee99b5835110e62277f5908ab488654b8c74161ca0a000a", "runs": [
+      ["Hello", 0, 37.173828125]
+    ]},
+    {"name": "b-block.svg", "sha256": "434ae24bb2d7a42f8304a551af37f2f335ca7135dd16a05232d01f2d0abbb239", "runs": [
+      ["Line one", 0, 61.044921875],
+      ["Line two", 0, 61.400390625]
+    ]},
+    {"name": "c-escaped.svg", "sha256": "3f9fbe750a20a9a0d15221ab0df9ebad1572dea41783546100999f35775d1a8c", "runs": [
+      ["One", 0, 28.9228515625],
+      ["Two", 0, 30.6796875]
+    ]},
+    {"name": "d-with-header.svg", "sha256": "6dc378c22d789bbe5fd9177448b63cd2093f71b1724e66d9e45d45311a2b3db7", "runs": [
+      ["Top", 1, 18.759765625],
+      ["Hi", 0, 15.4765625]
+    ]}
+  ]
+}

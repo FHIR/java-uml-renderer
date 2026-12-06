@@ -14,7 +14,8 @@ Three suites, each case having a **source**, the oracle's **official** rendering
 <case>/
   case.puml          source (the only file the oracle reads)
   case.md            optional: the doc page it came from, what to look at
-  official/          oracle output: <image>.svg per image, plus oracle.json
+  official/          oracle output: <image>.svg per image, plus oracle.json; font-metrics.json
+                     (our JDK measurements of the stored text runs, decision 1433; never hand-edited)
   ours/              approved snapshot of our renderer's output (committed)
 ```
 
@@ -38,7 +39,11 @@ Three suites, each case having a **source**, the oracle's **official** rendering
 
 ## Refreshing official output
 
-Needs `plantuml` 1.2026.1 or later on the path (spec and oracle sessions only; implementation work never runs the oracle).
+Needs `plantuml` 1.2026.1 or later on the path (spec and oracle sessions only; implementation work never runs the oracle),
+and the core module's test classes for the font-metrics sidecar (`./mvnw -q -pl org.hl7.fhir.uml.core test-compile`, or
+pass `--no-font-metrics`). A render writes each folder's `font-metrics.json` with the images; commit it with them.
+`tools/oracle/run features --font-metrics-only` (or `publisher`) writes sidecars for stored output without running
+PlantUML, and `CommittedFontMetricsSidecarTest` fails when a committed one is stale (decision 1433).
 
 ```
 tools/oracle/run features                 # all feature cases

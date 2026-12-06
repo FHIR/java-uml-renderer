@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 35, "checked": 5, "agreed": 5, "multiLine": 0, "emFraction": 0, "noTextLength": 30}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "Verdana", "size": 22.0, "bold": true, "italic": false, "lineHeight": 26.7373046875, "ascent": 22.1181640625},
+    {"family": "Verdana", "size": 14.0, "bold": true, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 20.833, "bold": true, "italic": false, "lineHeight": 25.319013595581055, "ascent": 20.944896697998047},
+    {"family": "Verdana", "size": 12.5, "bold": true, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875}
+  ],
+  "images": [
+    {"name": "default.svg", "sha256": "d8575a91adbb8371bfe21b3c95d6d1460136a0ba817bc3f7380f1a50410d537e", "runs": [
+      ["T", 0, 9.6591796875],
+      ["R", 0, 9.6591796875],
+      ["U", 1, 9.7001953125],
+      ["Do it", 1, 32.798828125],
+      ["C", 1, 9.6865234375],
+      ["N", 1, 10.3427734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "plain.svg", "sha256": "1d7d5313a9d4efef31322a59f97846983aee77020b8be23c65ce21f8efe01648", "runs": [
+      ["T", 3, 14.99609375],
+      ["R", 4, 10.951171875],
+      ["U", 5, 10.2470703125],
+      ["Do it", 5, 33.564453125],
+      ["C", 5, 9.775390625],
+      ["N", 5, 10.47265625],
+      ["x", 6, 7.693359375]
+    ]},
+    {"name": "spacelab.svg", "sha256": "f9d1517a8e24388e009b13de98e63da6030eb71742528eea7e75f83b47337ffa", "runs": [
+      ["T", 7, 14.2006196975708],
+      ["R", 8, 9.77783203125],
+      ["U", 9, 9.149169921875],
+      ["Do it", 9, 29.96826171875],
+      ["C", 9, 8.72802734375],
+      ["N", 9, 9.3505859375],
+      ["x", 9, 7.3974609375]
+    ]},
+    {"name": "toy.svg", "sha256": "4fdbc070040bfcec262745d3d7e10d2be30b374f054a172faa1870bd34562a60", "runs": [
+      ["T", 0, 9.6591796875],
+      ["R", 0, 9.6591796875],
+      ["U", 1, 9.7001953125],
+      ["Do it", 1, 32.798828125],
+      ["C", 1, 9.6865234375],
+      ["N", 1, 10.3427734375],
+      ["x", 2, 7.97265625]
+    ]},
+    {"name": "vibrant.svg", "sha256": "682b7f703833a29b9997b6c0c01e5acc866e490648b0ee627203283327956ca6", "runs": [
+      ["T", 0, 9.6591796875],
+      ["R", 0, 9.6591796875],
+      ["U", 1, 9.7001953125],
+      ["Do it", 1, 32.798828125],
+      ["C", 1, 9.6865234375],
+      ["N", 1, 10.3427734375],
+      ["x", 2, 7.97265625]
+    ]}
+  ]
+}

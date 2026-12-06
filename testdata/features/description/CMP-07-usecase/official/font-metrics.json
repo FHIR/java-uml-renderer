@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 42, "checked": 36, "agreed": 36, "multiLine": 0, "emFraction": 0, "noTextLength": 6}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-widths.svg", "sha256": "f48e08bd0fa825b1d8fc2514e43e4060bffe2251b5b5ddf3c82c7c72216f477f", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["Medium", 0, 54.4755859375],
+      ["Longer label right here", 0, 155.1826171875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875]
+    ]},
+    {"name": "b-shorthand.svg", "sha256": "25af8f7b8c5a9a1ed967bdcdd41f3a147416cf9c137f72bf12c1f638ff7a8a66", "runs": [
+      ["Alone", 0, 38.7939453125],
+      ["Wide Use Case Name", 0, 141.859375],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "c-business.svg", "sha256": "01c758a145e54a3d6269e937e3195be26019e4d793e6e46cddd68dda0ddab20b", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["Biz", 0, 20.125],
+      ["Biz2", 0, 28.9775390625]
+    ]},
+    {"name": "d-stereotype.svg", "sha256": "9f26a263e5bbda964b86fea9cd91fe2727b495cb997a38d071f07c4f7421c6b1", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["«svc»", 1, 36.2236328125],
+      ["A", 0, 9.6591796875],
+      ["«svc»", 1, 36.2236328125],
+      ["Two", 0, 28.2392578125],
+      ["Line", 0, 28.0]
+    ]},
+    {"name": "e-colour.svg", "sha256": "481f7011f900a5ef7b04becfd443f921d476e33633ecb6d5912b819e32839dc0", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "f-quoted-as-paren.svg", "sha256": "7620bc5353f40fc93858e0d1b2a952c57f3c55fd82761ab94ef993b732854b6c", "runs": [
+      ["User", 0, 30.365234375],
+      ["Generate a report", 0, 119.396484375]
+    ]},
+    {"name": "g-body-brackets.svg", "sha256": "afca3788497d694f5372fbfb597bd48f54d36d478f218a5a9521335b52a7f675", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["first line", 0, 56.3076171875],
+      ["second longer line", 0, 125.2412109375]
+    ]},
+    {"name": "h-long-text.svg", "sha256": "2ffdb891ffb53e1bb018c35ae10cec0238c6de2aa787460a4b1e6c8146ac959b", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A use case with a rather long label text that goes on", 0, 355.05859375],
+      ["Short", 0, 35.79296875],
+      ["Mid length text", 0, 103.82421875]
+    ]},
+    {"name": "i-in-rectangle.svg", "sha256": "2fa0516ada8c09055e43197348fe32aa19f0d48b95d7598c705f0bf9770e145d", "runs": [
+      ["Sys", 2, 24.076171875],
+      ["U1", 0, 18.552734375],
+      ["U2", 0, 18.552734375]
+    ]}
+  ]
+}

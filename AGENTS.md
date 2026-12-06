@@ -51,12 +51,13 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `docs/decisions/` | One short record per design decision |
 | `docs/user/` | User documentation: supported syntax, known differences, how to report a problem (WP-7.6, decision 1401) |
 | `docs/handover/` | Hand-over package for the owners' clean-room analysis: disclosures, code map, traceability, licences (WP-7.5, decision 1407) |
+| `testdata/features/`, `testdata/publisher/` | Feature and publisher cases: `case.puml`, the committed oracle output in `official/` (SVGs and `oracle.json`) and, for each `official/` folder with images, its committed font-metrics sidecar `font-metrics.json` (the JDK's width, line height and ascent per stored text run, measured on the macOS reference host; decision 1433) |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
 | `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline, with the platform it was approved on, decision 1421), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
-| `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
+| `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output, with the runner's `font-metrics.json` sidecars beside it (decision 1433) — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `compare_hosts.py` (tests: `python3 tools/corpus/test_compare_hosts.py`), `corpus_common.py` (Python 3, stdlib only) |
-| `tools/java-test-support/` | Shared Java test support compiled into `core` and `conformance` from their POMs (not a module): `HostIdentity` (the corpus host id and platform block, moved here from conformance), the `FontEvidence` JUnit extension that logs `FONT-EVIDENCE ` lines when a font-dependent test fails (decision 1419) and its auto-detection resources |
-| `tools/oracle/` | Oracle runner script, outside the Maven reactor (process tests: `python3 tools/oracle/test_oracle_common.py`) |
+| `tools/java-test-support/` | Shared Java test support compiled into `core` and `conformance` from their POMs (not a module): `HostIdentity` (the corpus host id and platform block, moved here from conformance), the `FontEvidence` JUnit extension that logs `FONT-EVIDENCE ` lines when a font-dependent test fails (decision 1419) and its auto-detection resources; the font-metrics sidecar reader and verdict (`FontMetricsSidecar`), the probe the oracle runner measures with (`FontMetricsProbe`), the shared SVG text-run reading (`SvgTextRuns`) and a test fixture (decision 1433) |
+| `tools/oracle/` | Oracle runner script and the font-metrics sidecar writer `font_metrics.py` (decision 1433; `run <target> --font-metrics-only` writes sidecars for stored output without running PlantUML, and needs `./mvnw -q -pl org.hl7.fhir.uml.core test-compile` first), outside the Maven reactor (process tests: `python3 tools/oracle/test_oracle_common.py`; sidecar tests: `python3 tools/oracle/test_font_metrics.py`) |
 | `tools/ci/` | `check_surefire.py`, the CI test gate: fails when a module's Surefire XML reports or its Surefire results in the Maven log (the line after each execution's `Results:`) record a failure or error, when a module with tests has no report or no result, when the two disagree, or on a fork timeout or crash; trusts the log only with test output redirected to files (decision 1429; Python 3, stdlib only; tests: `python3 tools/ci/test_check_surefire.py`) |
 | `tools/review/` | `build.py` (static side-by-side review viewer, `--list` samples, failing/exception filter) and `make_sample.py` (regenerates `testdata/corpus/baseline/review/`); tests: `cd tools/review && python3 -m unittest` |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Built-in font metrics: `python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive A --liberation-archive B` (two local pinned release archives, never downloaded by the tool; decisions 1395, 1396). Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
@@ -132,7 +133,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1228 tests in `core`, 92 in `cli` and 156 in
+`FONT-EVIDENCE ` line, and shows 1245 tests in `core`, 92 in `cli` and 163 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 
@@ -143,8 +144,13 @@ the corpus setup:
   it and skips 1; `conformance` needs `UML_CORPUS_DIR` and still skips 12.
 - **`UML_CORPUS_DIR` set**: `core` 1 skipped, `conformance` 1 skipped.
 
-Counts as of `48d4a06c` (`UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
-the other setups as measured for decision 1426 at `f0d703f3` and `abc5aad3`); they grow
+On a host without the corpus baseline host's OS, architecture and JDK font
+families (any host but the macOS reference host), `core` skips one more test
+(decision 1433).
+
+Counts as of decision 1433 (no corpus, 2026-12-06; the `UML_CORPUS_DIR` counts
+as of `48d4a06c`, the skip counts of the other setups as measured for decision
+1426 at `f0d703f3` and `abc5aad3`); they grow
 with each work package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
@@ -196,6 +202,22 @@ present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (
 When a font-dependent test fails, the shared `FontEvidence` extension prints the measurements it saw next to the
 expected ones on lines containing `FONT-EVIDENCE ` (search the Maven output of a local run for that string), and
 writes a run file under `target/font-evidence/` of the failing module; a passing build prints none (decision 1419).
+Where a font-metrics sidecar (`official/font-metrics.json`, decision 1433) bound to the stored SVG's digest has the
+same text and font, the evidence adds the oracle host's reference measurements and a `fontClassification=` verdict
+with its coverage (`font-difference`, `defect` only when every measurement used has a matching reference and no raster
+tier failed, `inconclusive` or `stale-reference`); without one it reads as before. On a host whose fonts really differ,
+every failure reads `font-difference` or `inconclusive` (a gap left for decision 1414 item 5). Assertions stay
+unchanged on every host and are never skipped for a font difference. `CommittedFontMetricsSidecarTest` (core) fails
+when a committed sidecar no longer matches its SVG, its `oracle.json` or the committed baseline host, or (on a host
+with the baseline host's OS, architecture and font families; skipped elsewhere) this JDK's measurements; regenerate
+with `tools/oracle/run features --font-metrics-only --force` and `... publisher --font-metrics-only --force` after
+`./mvnw -q -pl org.hl7.fhir.uml.core test-compile` (after a `JdkTextMeasurer` change, re-approve the corpus baseline
+first). The writer refuses a folder with a run whose font cannot be read, a `textLength` that is not a non-negative
+number, or a width that disagrees with it (0.01 px; multi-line runs without their breaks, space-only runs per
+character). The check covers only runs with a `textLength`: 18,615 of 36,310 committed runs (51.3%) have none. A
+remeasure never replaces a valid `captured` sidecar without `--force`. Never run two oracle runner invocations on
+the same output folder at once (no locking; the re-read before publishing protects only a capture it sees, and one
+published after it can still be overwritten). Never hand-edit a sidecar.
 Assertions are unchanged. CI runs `./mvnw verify -Dmaven.test.failure.ignore=true
 -Dmaven.test.redirectTestOutputToFile=true`, so core's font-dependent failures on Linux no longer stop the reactor,
 and test output goes to `target/surefire-reports/*-output.txt` instead of the Maven log; the "Show font evidence" step

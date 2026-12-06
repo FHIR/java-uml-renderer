@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 21, "checked": 15, "agreed": 15, "multiLine": 0, "emFraction": 0, "noTextLength": 6}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": true, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625}
+  ],
+  "images": [
+    {"name": "case.svg", "sha256": "2279b6b19956090f8e20bafc9265e19a20e6d08cd0f8b359213a35a3bf17c1fc", "runs": [
+      ["Pauses", 0, 50.0458984375],
+      ["Nurse", 1, 39.6962890625],
+      ["Nurse's Tablet", 1, 96.947265625],
+      ["Nurse", 1, 39.6962890625],
+      ["Nurse's Tablet", 1, 96.947265625],
+      ["Wait", 2, 28.88818359375],
+      ["details", 3, 38.03271484375],
+      ["Start", 4, 29.224609375],
+      ["(", 4, 4.2275390625],
+      ["payload", 4, 49.2578125],
+      [")", 4, 4.2275390625],
+      ["time passes", 5, 63.12109375],
+      ["Remind", 4, 47.607421875],
+      ["(", 4, 4.2275390625],
+      ["payload", 4, 49.2578125],
+      [")", 4, 4.2275390625],
+      ["time passes", 5, 63.12109375],
+      ["Done", 4, 33.033203125],
+      ["(", 4, 4.2275390625],
+      ["payload", 4, 49.2578125],
+      [")", 4, 4.2275390625]
+    ]}
+  ]
+}

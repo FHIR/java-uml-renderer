@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 44, "checked": 31, "agreed": 31, "multiLine": 0, "emFraction": 0, "noTextLength": 13}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "actor-two-line-widened.svg", "sha256": "a30b5f14e94cfdf44f7a58f12cd66d6ed0eb4179ed80f8f4383787cae65e1857", "runs": [
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["(a second, longer line)", 0, 150.9375],
+      ["B long participant title", 0, 151.0126953125],
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["(a second, longer line)", 0, 150.9375],
+      ["B long participant title", 0, 151.0126953125],
+      ["a very long label that pushes the lane to the right", 1, 311.771484375],
+      ["G", 2, 9.69287109375],
+      ["a long label between the two lanes for spacing and more more more", 1, 431.48828125],
+      ["a short note", 1, 76.42578125]
+    ]},
+    {"name": "actor-widened.svg", "sha256": "26e005d6a21ad99d959b29f8ca22e060ab5a7448f42de17bdf7e5b7f8eedba6f", "runs": [
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["B long participant title", 0, 151.0126953125],
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["B long participant title", 0, 151.0126953125],
+      ["a very long label that pushes the lane to the right", 1, 311.771484375],
+      ["G", 2, 9.69287109375],
+      ["a long label between the two lanes for spacing", 1, 293.5537109375],
+      ["a short note", 1, 76.42578125]
+    ]},
+    {"name": "natural.svg", "sha256": "c22d99478853fc2ebb268970fb20fe964394802c9dc1efb6e1f4e71332f9171e", "runs": [
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["(a second, longer line)", 0, 150.9375],
+      ["B long participant title", 0, 151.0126953125],
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["(a second, longer line)", 0, 150.9375],
+      ["B long participant title", 0, 151.0126953125],
+      ["a very long label that pushes the lane to the right", 1, 311.771484375],
+      ["G", 2, 9.69287109375],
+      ["m", 1, 12.13671875],
+      ["a short note", 1, 76.42578125]
+    ]},
+    {"name": "participant-widened.svg", "sha256": "0d41f590ff504ea396bf2ec68ba6605e9258d86426ea1a6cc85411dede8f99d4", "runs": [
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["B long participant title", 0, 151.0126953125],
+      ["X", 0, 8.763671875],
+      ["Ab", 0, 18.470703125],
+      ["B long participant title", 0, 151.0126953125],
+      ["a very long label that pushes the lane to the right", 1, 311.771484375],
+      ["G", 2, 9.69287109375],
+      ["a long label between the two lanes for spacing", 1, 293.5537109375],
+      ["a short note", 1, 76.42578125]
+    ]}
+  ]
+}

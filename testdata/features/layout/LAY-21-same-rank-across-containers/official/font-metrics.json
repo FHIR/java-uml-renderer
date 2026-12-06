@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 55, "checked": 48, "agreed": 48, "multiLine": 0, "emFraction": 0, "noTextLength": 7}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-single-dash-two-packages.svg", "sha256": "d3768a22265e79ffb688be10dec511c2f2f4c1f90f55f87cf07f60e355d389f3", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375]
+    ]},
+    {"name": "b-right-hint-two-packages.svg", "sha256": "943f1296046ec08d6304432d445ad6450913ab1e6def527060848d8646a526c4", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375]
+    ]},
+    {"name": "c-chains-in-packages-aligned-on-second.svg", "sha256": "633b0dfce2b665520e44dd71314afa0bafd66c893cfbf383674501cabe23cf03", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B0", 1, 16.9052734375],
+      ["B1", 1, 16.9052734375]
+    ]},
+    {"name": "d-chains-in-packages-hint.svg", "sha256": "ae2d278431f9887ccdb7fa4d1bf7bedecc1c777496660a8014e4f3e2f83f19be", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B0", 1, 16.9052734375],
+      ["B1", 1, 16.9052734375]
+    ]},
+    {"name": "e-arrow-between-packages.svg", "sha256": "8476169ecc01b0598b8b647d5d196a3ec4432af979216067b792009d9a0da678", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["B0", 1, 16.9052734375],
+      ["B1", 1, 16.9052734375]
+    ]},
+    {"name": "f-package-and-outside-node.svg", "sha256": "9be043578b06c5cb06229b29c05bc22de9793a669eff40e40d5bd9808a106e06", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["X", 1, 8.763671875],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875]
+    ]},
+    {"name": "g-nested-packages.svg", "sha256": "092c074ed91e566301ab41d9395451304f07114f4a66d6743798d620a2219383", "runs": [
+      ["Outer", 0, 40.9609375],
+      ["In1", 0, 23.0712890625],
+      ["In2", 0, 23.0712890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["B0", 1, 16.9052734375]
+    ]},
+    {"name": "h-ltr-two-packages-right.svg", "sha256": "f8c7a6b09d5e555eaf117c33e0761b4e43c17d1205ceeadd33f4035a25d7d1fa", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375]
+    ]},
+    {"name": "i-ltr-chains-right.svg", "sha256": "8a7fb8f9ee70a4558ecc20826549336c56caca971574157fcd248553963a7ee4", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B0", 1, 16.9052734375],
+      ["B1", 1, 16.9052734375]
+    ]},
+    {"name": "j-ltr-same-column-single-dash.svg", "sha256": "1f59cc244d6852b08ceff5881af3986fe6a7d344a84dfc1845937a8e19b8f454", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A0", 1, 18.51171875],
+      ["A1", 1, 18.51171875],
+      ["B0", 1, 16.9052734375],
+      ["B1", 1, 16.9052734375]
+    ]}
+  ]
+}

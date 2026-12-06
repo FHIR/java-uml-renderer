@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 99, "checked": 30, "agreed": 30, "multiLine": 0, "emFraction": 0, "noTextLength": 69}},
+  "fonts": [
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_in_label_long.svg", "sha256": "46c9f7374af69473a1dabd40181f45f6bbe46b34cbdfcc8f5540f63f5cb5f062", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["a long label for the incoming message here", 2, 273.837890625],
+      ["short", 2, 32.86181640625]
+    ]},
+    {"name": "b_in_label_into_second.svg", "sha256": "dc0f0b6a1026f09cd6385cdb02cec02cbd0f882c39d13fcace0f65474353c6c3", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["a long label for the incoming message here", 2, 273.837890625],
+      ["short", 2, 32.86181640625]
+    ]},
+    {"name": "c_out_label_long.svg", "sha256": "4f21c78fe315dbb336076b419a48d4ace3c119f78bf2bad7a33f6acd6f4595dd", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["short", 2, 32.86181640625],
+      ["a long label for the outgoing message here", 2, 272.23828125]
+    ]},
+    {"name": "d_inner_label_long.svg", "sha256": "6c2a2cfd093ca9291b93098017842932b9278cdfa5b85f56e4db7b4422dd4095", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["a long label for the message inside the box", 2, 273.48876953125]
+    ]},
+    {"name": "e_note_right_wide.svg", "sha256": "23232986dbabd9af87e6a92a28d9bb6ffbe02e9e068ed91ae340a587c6648004", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["short", 2, 32.86181640625],
+      ["a wide note on the right of the last participant in the box", 2, 359.7470703125],
+      ["y", 2, 6.7919921875]
+    ]},
+    {"name": "f_note_left_wide.svg", "sha256": "dc5512bf3bd709b80ca4931e4c8a4b8dc30e5b210558ef40ad8f01f348a10c86", "runs": [
+      ["Title", 0, 30.31005859375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625],
+      ["a wide note on the left of the first participant in the box", 2, 353.1962890625],
+      ["short", 2, 32.86181640625]
+    ]},
+    {"name": "g_long_title_in_label.svg", "sha256": "4b9106cfe3c92436db4d3fd72803f5a74a0edf2a8b162079a7101adfdb3f4b9a", "runs": [
+      ["A rather long box title that is wider than the heads inside", 0, 386.064453125],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["a long label for the incoming message here", 2, 273.837890625],
+      ["short", 2, 32.86181640625]
+    ]},
+    {"name": "h_long_title_no_label.svg", "sha256": "bb80377d620b32d3625615dd91e45076ea76ebe5336c2d787ad042d9336fe377", "runs": [
+      ["A rather long box title that is wider than the heads inside", 0, 386.064453125],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625],
+      ["short", 2, 32.86181640625]
+    ]},
+    {"name": "i_long_title_inner_label.svg", "sha256": "d638448ab6fe2e7f3f22aca949e67f5f552480b690eb70aa02e5aae67dca9f47", "runs": [
+      ["A rather long box title that is wider than the heads inside", 0, 386.064453125],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["X", 1, 8.763671875],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["x", 2, 7.97265625],
+      ["a long label for the message inside the box", 2, 273.48876953125]
+    ]},
+    {"name": "j_long_title_out_label.svg", "sha256": "1aad9d440fa3afd5aa77b385a386aa4f99eef6cdeaae4d564ce381d2556eb248", "runs": [
+      ["A rather long box title that is wider than the heads inside", 0, 386.064453125],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["short", 2, 32.86181640625],
+      ["a long label for the outgoing message here", 2, 272.23828125]
+    ]},
+    {"name": "k_long_title_note_right.svg", "sha256": "8a8bf7d73a2b9111f00d37adb84e2a6a3120278ea6e3b27e20798f4aaec3c2ed", "runs": [
+      ["A rather long box title that is wider than the heads inside", 0, 386.064453125],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["A", 1, 9.6591796875],
+      ["B", 1, 8.052734375],
+      ["Y", 1, 8.72265625],
+      ["short", 2, 32.86181640625],
+      ["a wide note on the right of the last participant in the box", 2, 359.7470703125],
+      ["y", 2, 6.7919921875]
+    ]}
+  ]
+}

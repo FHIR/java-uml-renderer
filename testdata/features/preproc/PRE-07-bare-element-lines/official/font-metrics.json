@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 28, "checked": 26, "agreed": 26, "multiLine": 0, "emFraction": 0, "noTextLength": 2}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "actor-equivalent.svg", "sha256": "62e014a03996831ded4c6723823033acfd2d2b7ba848d2d0558c7de7b9580357", "runs": [
+      ["U", 0, 9.7001953125],
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-after-usecase.svg", "sha256": "3a8211856a505954526940f369ae7d27520f5ad9d4fdb030145eed8a6f947f51", "runs": [
+      ["U", 0, 9.7001953125],
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-colour-line.svg", "sha256": "eb3616e8d1df2b2afe2b8efe9480c157e5df464b724a687be4bdb2d20d1a8bbf", "runs": [
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-colour.svg", "sha256": "d5553623715a0ab78a017b6828eb9670890de7d99a982e68dce3ffd31da01f91", "runs": [
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-digit.svg", "sha256": "bd289dff0c89318d171968b98524e0723aa95c12019ceb75d8d489660ca0ceda", "runs": [
+      ["1x", 0, 17.4384765625]
+    ]},
+    {"name": "bare-dot.svg", "sha256": "e868892c80b3f2e7f913c34a5477568e7b77392760a52db4830f48cc8df3a333", "runs": [
+      ["foo", 0, 22.3466796875],
+      ["bar", 0, 22.271484375]
+    ]},
+    {"name": "bare-hyphen.svg", "sha256": "a71fd4ea9e8609650b0c123b79b45b7baacd61a567c5e89afa5f82dd5843a45a", "runs": [
+      ["Foo", 0, 24.705078125],
+      ["Bar", 0, 21.5126953125]
+    ]},
+    {"name": "bare-lower.svg", "sha256": "3e464a26cd2b4801f05d63517e4746111c29017f08fd002b60d992e5159b6edf", "runs": [
+      ["foo", 0, 22.3466796875]
+    ]},
+    {"name": "bare-quoted.svg", "sha256": "14bc37c0f3bdee96f75b5f1281c16b74faf9a2b792353034a0e57cd411c93893", "runs": [
+      ["A B", 0, 22.1416015625]
+    ]},
+    {"name": "bare-stereotype-colour.svg", "sha256": "2c6e41eab32b281353a416c03486a3cf9687bda4a9248bafef7ef3d2d404c359", "runs": [
+      ["Foo", 0, 24.705078125],
+      ["«s»", 1, 21.806640625]
+    ]},
+    {"name": "bare-stereotype.svg", "sha256": "f5204d08f7cd799aa294af468150917d26553b01b8647ddc7b8b08a6e3360008", "runs": [
+      ["Foo", 0, 24.705078125],
+      ["«s»", 1, 21.806640625]
+    ]},
+    {"name": "bare-tag-then-colour.svg", "sha256": "62929b890004f54cd30f6aaeb27d7757d0175467136552df254da6fd6edcdf52", "runs": [
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-tag.svg", "sha256": "f0856a30f055768ead4aae071fb9b329fc0a3e0d6498e34498dee5e4128023ca", "runs": [
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "bare-then-link.svg", "sha256": "fc6916eb4cfc551862e3b7babbb82f166623a5fc9d5063285227c56f62ab5ef4", "runs": [
+      ["Foo", 0, 24.705078125],
+      ["Bar", 0, 21.5126953125]
+    ]},
+    {"name": "bare-two-nodes.svg", "sha256": "4466cb786f923ac3ff5b165badeb4973d30b50180e25320ba512215b9ed824f0", "runs": [
+      ["Foo", 0, 24.705078125],
+      ["Bar", 0, 21.5126953125]
+    ]},
+    {"name": "bare-two-tags.svg", "sha256": "1163cbcabbc2fe948707fdc20db48cb559d1f176aea6b4d8c50ff1979c8d83ee", "runs": [
+      ["Foo", 0, 24.705078125]
+    ]},
+    {"name": "variables-as-in-case.svg", "sha256": "0153f16307042bda9ecd823313277d02d00c15c8edf243f149245c030209b21a", "runs": [
+      ["BackgroundColor", 0, 117.044921875],
+      ["FontColor", 0, 66.69140625],
+      ["BorderColor", 0, 81.3818359375],
+      ["BoxColor", 0, 61.8994140625]
+    ]}
+  ]
+}

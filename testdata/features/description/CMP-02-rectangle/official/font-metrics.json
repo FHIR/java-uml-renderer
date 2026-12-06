@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 36, "checked": 18, "agreed": 18, "multiLine": 0, "emFraction": 0, "noTextLength": 18}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 18.0, "bold": true, "italic": false, "lineHeight": 21.19921875, "ascent": 17.40234375},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "monospace", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.640625, "ascent": 9.2822265625}
+  ],
+  "images": [
+    {"name": "a-widths.svg", "sha256": "415d40c57e9945696343ebfef1aca433c479fa96ba45b6d0be7e43d894ed5c18", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Medium", 0, 54.4755859375],
+      ["Longer label right here", 0, 155.1826171875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875]
+    ]},
+    {"name": "b-stereotype.svg", "sha256": "42918f3a12e1f1a277b3471ac0bbc19c4e2ca8f458d11b989c5c86dcc7d513a3", "runs": [
+      ["«svc»", 1, 36.2236328125],
+      ["A", 0, 9.6591796875],
+      ["«svc»", 1, 36.2236328125],
+      ["Two", 0, 28.2392578125],
+      ["Line", 0, 28.0],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "c-colour.svg", "sha256": "38e2f726f6a40369bfcf3b3d4d193f8370dc56d1cb09c8df480864d9ee989785", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125]
+    ]},
+    {"name": "d-body.svg", "sha256": "f2a80d62006a5e3c177941a91f920cc6f9141a122cafbd880acfac31a9f1e0da", "runs": [
+      ["first line", 0, 56.3076171875],
+      ["second longer line", 0, 125.2412109375],
+      ["Title", 2, 41.9677734375],
+      ["text under rule", 0, 101.6982421875],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "e-container-simple.svg", "sha256": "414e795e35b72b588edc3b3d06e0a118076c6188e20848deac39fa7112803a72", "runs": [
+      ["R", 3, 9.6591796875],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "f-container-empty.svg", "sha256": "ae41d2416249bcb6cbe18becd46f74e6b338adbaa336c9e610cde719f699c279", "runs": [
+      ["R", 0, 8.8525390625],
+      ["Q", 0, 10.8759765625]
+    ]},
+    {"name": "g-container-colour-stereo.svg", "sha256": "150f5e022bc4b5601fd8e57700ca5cb4965885a704d41910955aabc23bb305a4", "runs": [
+      ["R", 3, 9.6591796875],
+      ["«svc»", 1, 36.2236328125],
+      ["S", 3, 7.998046875],
+      ["T", 3, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "h-colon-description-error.svg", "sha256": "8aa72e35205305115a77840640f1d5197f2197997651d05977e45c242c6bc454", "runs": [
+      ["Missing '{': write 'rectangle C : described {' and close it with '}'", 4, 409.39453125],
+      ["C : described", 0, 89.0927734375]
+    ]}
+  ]
+}

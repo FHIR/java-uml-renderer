@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 50, "checked": 0, "agreed": 0, "multiLine": 0, "emFraction": 0, "noTextLength": 50}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-hide.svg", "sha256": "39da2b7388da10de56286af278b20eb82079406b9c18c630160f1a3ec787472b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "b-show.svg", "sha256": "f0d52536578f4ec9597d3d95248dc794d3cc05d84eaee32e71eb5e5873d12fc8", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "c-hide-then-show.svg", "sha256": "073365361642cec252b4a7f9625190996e34544548bfe80a3af998e320c87ba2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "d-hide-late.svg", "sha256": "1517664f46a6293eb701f5792db76966b411acef1230b08570e3c94cfce5de13", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "e-hide-actor.svg", "sha256": "2bfc804a26919c8ecfa8e36ff13576ee6ae1c0db021de555bccaa07316e29ca4", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "f-hide-skinparam.svg", "sha256": "97ecd216df3ae5f622e6ae135cb6e944ff3c79ca98699765f9edfd842d671017", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "g-no-footbox-plain.svg", "sha256": "402bad4302e4533f9bc62b9ec42f71de7acf4478a7e76fccafec977fb71188c5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "h-hide-with-activation.svg", "sha256": "0205f828b40e122ffc3d3248b26b53332419ca009c5282145b077f33efc60bdb", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "i-hide-with-delay.svg", "sha256": "1d32528e6149a8d98b0e6448cdce1581142dd74d40a38abeeacf3d5db74e43e8", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "j-hide-with-destroy.svg", "sha256": "ee6e46579b4658cf73eff2f8dd73af2cc9b7ff5eda4cb914836275e78a5419b2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]}
+  ]
+}
