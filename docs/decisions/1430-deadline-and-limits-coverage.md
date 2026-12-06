@@ -173,18 +173,23 @@ deadline every 4,096 character reads, including reads from subsequences and repl
 A match can finish between samples. The single-character literal split uses the JDK's linear fast path.
 
 Request setup starts outside the caller's scope, including a cold load of the built-in fonts from a render in an
-include resolver. The caller's scope resumes when the nested render returns. Source dispatch, ordinary block
-recognition and graph rendering share the source deadline. Theme recognition checks the clock before each
-reference in a block with a shared deadline. Tree rendering uses the same source deadline and reports expiry at
-the opening line. Code outside regex matching checks time at its explicit phase and algorithm polls.
+include resolver. The caller's scope resumes when the nested render returns. The shared source start, deadline and
+time-left calculations use `LayoutClock`, including when the resolver has advanced the clock before a nested render.
+Source dispatch, ordinary block recognition, sprite collection and graph rendering share the source deadline.
+If it has expired at block entry, the renderer reports the budget error at the opening line. Theme recognition
+checks the clock before each reference in a block with a shared deadline. Tree rendering reports expiry at the
+opening line. Code outside regex matching checks time at its explicit phase and algorithm polls.
 
-Preprocessing uses the whole-source macro deadline. Its step counter and regex guard both report the same timeout
-at the current source line and retain warnings already collected. Activity and sequence check the block deadline
-before drawing. Activity uses its remaining render allowance, with the same line-free diagnostic for a regex or
-layout timeout. Sequence layout starts its own deadline after styling and shares it across pages and furniture.
-Its drawing timeout uses the opening line.
+Preprocessing shares the source deadline for ordinary blocks, and starts a separate deadline for each JSON or YAML
+block. The step limit and include history still span the source. Both the step clock and regex guard report macro
+expiry at the current source line during a call or include, and the block budget error at the opening line for
+top-level expiry. Warnings already collected stay. Activity and sequence check the block deadline before drawing.
+When a drawing poll detects expiry, activity reports its line-free error for a regex or layout timeout and
+sequence reports the budget error at the opening line. Sequence layout starts its own deadline after styling and
+shares it across pages and furniture. Short drawing work can finish between polls.
 
-JSON and YAML have no cumulative layout deadline while reading. A directive or theme scan has its own allowance.
+After preprocessing, JSON and YAML have no cumulative layout deadline while reading. A directive or theme scan has
+its own allowance.
 Data layout starts a fresh deadline after reading, shared by the placement solver and regexes used in drawing.
 The solver retains its sweep fallback when it expires. If a cell regex expires, remaining cells are drawn
 literally. Furniture retries with literal text when its markup parsing expires. Reading failures still use
@@ -233,13 +238,15 @@ revised code, with a 1 MiB requested stack.
 | `:phase-action;` + 9,000 `<<tag>>` stereotypes between `start` and `stop` | 25.078 | 13.270 |
 
 With a 10 ms layout budget, a 2,000-key JSON object and a 2,000-key YAML mapping each produced an image with
-a title of `<font =` + 12,000 `a`s + `> phase-title`. Before, both reported the layout-budget error with that budget.
+a title of `<font =` + 12,000 `a`s + `> phase-title`. Both failed with the layout-budget error on the first, cold
+renders on `49264124`.
 Both versions drew these two timing inputs with 40 ms and 160 ms budgets.
 Generated comparison matched 100,000 inputs per operation for fill parsing, Creole parsing, activity action ends
 and autonumber tag removal. A separate sample of 96 feature inputs returned identical SVG bytes and issues.
-For the 60-level binary macro call tree with a 200 ms budget, the revised render reported the macro timeout at
-line 244 in five of five runs, at 200.131–205.765 ms. The earlier revision reported the block-budget error in one
-of its five runs and the macro error in the other four. The tests independently force both clock paths.
+For the 60-level binary macro call tree with a 200 ms budget and `maxMacroSteps = Integer.MAX_VALUE`, the revised
+render reported the macro timeout at line 244 in five of five runs, at 200.131–205.765 ms. The earlier revision
+reported the block-budget error in one of its five runs and the macro error in the other four. The default step
+limit would stop this input first. The tests independently force both clock paths.
 
 ## Verification
 
@@ -286,3 +293,14 @@ reproduction returned a budget error for the inner render on that revision and a
 the fix. The core module verify and full `./mvnw verify` both passed with 1,309 core tests (17 skipped). The full
 reactor also passed 49 CLI tests (none skipped) and 155 conformance tests (12 skipped). Feature snapshots passed
 without approval or changes. The corpus was unavailable in the implementation worktree.
+
+The follow-up based on `3e6ba1b3` used a one-second source budget and advanced the test clock five seconds
+in the first class render. A following 2,000-key JSON object or 5,000-character YAML value each rendered after
+the fix. Both reported a macro timeout in preprocessing on `3e6ba1b3`. Short and long UML blocks instead both
+gave the block-budget error at their opening line after expiry. The cold nested render also drew when its include
+resolver advanced the caller's clock before invoking it. A separate comparison of 96 feature inputs matched
+SVG bytes and issues.
+The focused run passed 155 core tests with none skipped. The core module verify and full `./mvnw verify` both
+passed with 1,313 core tests (17 skipped). The full reactor also passed 49 CLI tests (none skipped) and 155
+conformance tests (12 skipped). Feature snapshots passed without approval or changes. The corpus was unavailable
+in the implementation worktree.

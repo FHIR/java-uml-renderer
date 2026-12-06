@@ -58,16 +58,17 @@ class ClassLayoutBudgetTest {
 
   /**
    * The layout clock of a test ({@link LayoutClock}): {@link System#nanoTime()} plus an offset the test controls. The
-   * offset grows by {@code onFirstRead} at the first read, by {@code step} after every read, and by {@link #advance}.
+   * offset grows by {@code afterStart} on the first read after recording the source start, by {@code step} after
+   * every read, and by {@link #advance}.
    */
   private static final class TestClock implements LongSupplier {
-    private final long onFirstRead;
+    private final long afterStart;
     private final long step;
     private long offset;
     private int reads;
 
-    TestClock(long onFirstRead, long step) {
-      this.onFirstRead = onFirstRead;
+    TestClock(long afterStart, long step) {
+      this.afterStart = afterStart;
       this.step = step;
     }
 
@@ -86,8 +87,8 @@ class ClassLayoutBudgetTest {
 
     @Override
     public long getAsLong() {
-      if (reads++ == 0) {
-        offset += onFirstRead;
+      if (reads++ == 1) {
+        offset += afterStart;
       }
       long now = System.nanoTime() + offset;
       offset += step;
@@ -272,7 +273,7 @@ class ClassLayoutBudgetTest {
 
   /**
    * The direct path ends at the block's absolute deadline, as the fallback does: the time spent before the scene starts
-   * counts. The clock moves 0.6 of the budget at its first read (in the class parse) and another 0.6 while the title is
+   * counts. The clock moves 0.6 of the budget at the block's first deadline check and another 0.6 while the title is
    * measured: together past the deadline, so no image. With 0.3 for the title the drawing is in time and returned.
    */
   @Test
@@ -344,10 +345,8 @@ class ClassLayoutBudgetTest {
   /**
    * A deadline already passed starts no drawing work: the class and object renderers return the budget error without
    * a single measurer call (the class renderer measured three texts first before decision 1406), and so does the
-   * public path when the clock is past the block's deadline from its first read. The activity probe polls the deadline
-   * since decision 1416, so the block with a rejected activity stops there too, with the budget error alone; before, the
-   * probe ran to its {@code Syntax Error?} and the fallback was skipped with that error before the budget error
-   * (decision 1374 F3, still the case when the deadline passes after the activity parse: GraphBudget1416Test).
+   * public path when the clock is past the source deadline at block entry. A deadline that passes after activity
+   * rejection is separately covered in GraphBudget1416Test.
    */
   @Test
   void anExpiredDeadlineMeasuresNothing() {

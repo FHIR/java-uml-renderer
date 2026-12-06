@@ -102,7 +102,7 @@ public final class SequenceRenderer {
       return renderParsed(pre, limits, measurer, deadline);
     }
     SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file(), limits,
-        SpriteSet.deadline(System.nanoTime(), limits));
+        SpriteSet.deadline(LayoutClock.nanoTime(), limits));
     if (sprites.set().isEmpty() && sprites.issues().isEmpty()) {
       return renderParsed(pre, limits, measurer, deadline);
     }

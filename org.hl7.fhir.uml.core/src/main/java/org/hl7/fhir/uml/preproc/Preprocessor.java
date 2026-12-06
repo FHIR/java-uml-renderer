@@ -114,7 +114,7 @@ public final class Preprocessor {
   /** The instant {@code %date()} formats. */
   private final java.time.Instant now;
   /** When the layout budget of the source runs out; the macros stop then, too. */
-  private final long deadline;
+  private final long sourceDeadline;
   /** The macro work done so far for the whole source file, in steps (see {@link Limits#maxMacroSteps()}). */
   private long steps;
   /** The clock is read at the first step of work (so a block that runs macros under a spent budget stops at once). */
@@ -128,7 +128,7 @@ public final class Preprocessor {
    * @param limits      resource limits; null means {@link Limits#defaults()}
    */
   public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits) {
-    this(diagramFile, resolver, limits, System.nanoTime());
+    this(diagramFile, resolver, limits, LayoutClock.nanoTime());
   }
 
   /**
@@ -148,18 +148,21 @@ public final class Preprocessor {
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
-    this.deadline = startNanos + LayoutClock.nanos(this.limits.layoutBudget());
+    this.sourceDeadline = startNanos + LayoutClock.nanos(this.limits.layoutBudget());
   }
 
   /** Preprocesses one block. Syntax, resource limits and deadline expiry are reported in the result's issues. */
   public PreprocessResult preprocess(SourceBlock block) {
-    Run run = new Run();
+    // Data blocks get their own time allowance and still share the source-wide step and include limits.
+    boolean data = block.kind().equals("json") || block.kind().equals("yaml");
+    long deadline = data ? LayoutClock.after(limits.layoutBudget()) : sourceDeadline;
+    Run run = new Run(deadline);
     try {
       Regex.within(deadline, () -> run.process(block.lines(), 0));
     } catch (Stop stop) {
       // the issue is already recorded
-    } catch (Regex.Expired e) {
-      run.reportTimeout();
+    } catch (Regex.Expired | LayoutClock.Expired e) {
+      run.issues.add(Issue.error(block.file(), block.startLine(), e.getMessage()));
     } catch (StackOverflowError e) {
       run.issues.add(run.current.report(Issue.Severity.ERROR, diagramFile,
           "The macros are nested too deeply to be run"));
@@ -243,6 +246,7 @@ public final class Preprocessor {
 
   /** The state of preprocessing one block. */
   private final class Run implements Expr.Env {
+    final long deadline;
     final List<SourceLine> out = new ArrayList<>();
     final List<Issue> issues = new ArrayList<>();
     final Map<String, String> pragmas = new LinkedHashMap<>();
@@ -267,6 +271,10 @@ public final class Preprocessor {
     /** The file the running statement was written in, when that is not the file of its line (a macro body). */
     String lexical;
     SourceLine current = new SourceLine("", diagramFile, 0);
+
+    Run(long deadline) {
+      this.deadline = deadline;
+    }
 
     Stop fail(SourceLine at, String message) {
       issues.add(at.report(Issue.Severity.ERROR, diagramFile, message));
@@ -357,13 +365,11 @@ public final class Preprocessor {
       }
       if (steps >= nextClock) {
         nextClock = steps + CLOCK_EVERY;
-        if (LayoutClock.passed(deadline)) {
-          throw reportTimeout();
-        }
+        LayoutClock.check(deadline);
       }
     }
 
-    Stop reportTimeout() {
+    Stop macroTimeout() {
       return fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
     }
 
@@ -583,8 +589,13 @@ public final class Preprocessor {
         case "endprocedure", "endfunction" -> {
           // a closing statement without its opening one is ignored
         }
-        case "include", "include_once", "include_many", "includesub", "includeurl" ->
-          include(sl, keyword, expand(sl, rest), depth);
+        case "include", "include_once", "include_many", "includesub", "includeurl" -> {
+          try {
+            include(sl, keyword, expand(sl, rest), depth);
+          } catch (Regex.Expired | LayoutClock.Expired e) {
+            throw macroTimeout();
+          }
+        }
         case "pragma" -> pragma(sl, expand(sl, rest));
         case "theme" -> emit(sl.withText(expand(sl, sl.text())));
         case "startsub", "endsub" -> {
@@ -937,8 +948,7 @@ public final class Preprocessor {
       if (m == null) {
         throw fail(at, "No matching function for " + name);
       }
-      Frame f = bind(at, m, args, false);
-      run(at, m, f, depth);
+      run(at, m, args, false, depth);
     }
 
     String callFunction(SourceLine at, String name, List<String> values) {
@@ -946,32 +956,33 @@ public final class Preprocessor {
       if (m == null) {
         throw fail(at, "No matching function for " + name);
       }
-      Frame f = bind(at, m, values, true);
-      run(at, m, f, 0);
-      return f.result;
+      return run(at, m, values, true, 0).result;
     }
 
-    void run(SourceLine at, Macro m, Frame f, int depth) {
-      if (callDepth >= limits.maxMacroDepth()) {
-        throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
-      }
-      tick();
+    Frame run(SourceLine at, Macro m, List<String> args, boolean evaluated, int depth) {
       Frame saved = frame;
       SourceLine savedCurrent = current;
       String savedLexical = lexical;
-      frame = f;
-      lexical = m.file();
-      callDepth++;
+      int savedDepth = callDepth;
       try {
+        Frame f = bind(at, m, args, evaluated);
+        if (callDepth >= limits.maxMacroDepth()) {
+          throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
+        }
+        tick();
+        frame = f;
+        lexical = m.file();
+        callDepth++;
         process(m.body(), depth, at);
-      } catch (Regex.Expired e) {
+        return f;
+      } catch (Regex.Expired | LayoutClock.Expired e) {
         // Report the actual call line before unwinding its source context.
-        throw reportTimeout();
+        throw macroTimeout();
       } finally {
         frame = saved;
         current = savedCurrent;
         lexical = savedLexical;
-        callDepth--;
+        callDepth = savedDepth;
       }
     }
 
@@ -1192,16 +1203,20 @@ public final class Preprocessor {
             FnDefine fn = word == null || value != null ? null : fnDefines.get(word);
             if (fn != null) {
               // a function-like macro is called as NAME(args), the parenthesis right after the name
-              int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
-              if (close >= 0) {
-                List<String> args = Expr.splitArgs(s.substring(j + 1, close));
-                if (args.size() != fn.params().size()) {
-                  throw fail(at, "No matching function for " + word);
+              try {
+                int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
+                if (close >= 0) {
+                  List<String> args = Expr.splitArgs(s.substring(j + 1, close));
+                  if (args.size() != fn.params().size()) {
+                    throw fail(at, "No matching function for " + word);
+                  }
+                  // what is already built plus the text before the call: the macro may use only the rest
+                  long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);
+                  value = applyDefine(at, fn, args, Math.max(0, room));
+                  callEnd = close + 1;
                 }
-                // what is already built plus the text before the call: the macro may use only the rest
-                long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);
-                value = applyDefine(at, fn, args, Math.max(0, room));
-                callEnd = close + 1;
+              } catch (LayoutClock.Expired e) {
+                throw macroTimeout();
               }
             }
             if (value != null) {

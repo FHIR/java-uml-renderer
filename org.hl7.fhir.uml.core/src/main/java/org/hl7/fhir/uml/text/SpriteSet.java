@@ -23,7 +23,6 @@
  */
 package org.hl7.fhir.uml.text;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,6 +34,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 
@@ -85,11 +85,11 @@ public final class SpriteSet {
 
     /** The bounds for the bundled library sprites, which are our own data: generous, and no clock. */
     static Budget trusted() {
-      return new Budget(System.nanoTime() + Long.MAX_VALUE / 4, 1000, Integer.MAX_VALUE);
+      return new Budget(LayoutClock.NO_DEADLINE, 1000, Integer.MAX_VALUE);
     }
 
     boolean timeUp() {
-      return System.nanoTime() - deadline > 0;
+      return deadline != LayoutClock.NO_DEADLINE && LayoutClock.passed(deadline);
     }
 
     int maxDepth() {
@@ -227,20 +227,13 @@ public final class SpriteSet {
 
   /** The clock reading at which {@code limits}' layout budget, started at {@code startNanos}, is used up. */
   public static long deadline(long startNanos, Limits limits) {
-    Duration d = limits.layoutBudget();
-    long nanos;
-    try {
-      nanos = d.toNanos();
-    } catch (ArithmeticException e) {
-      nanos = Long.MAX_VALUE / 4;
-    }
-    return startNanos + Math.min(nanos, Long.MAX_VALUE / 4);
+    return startNanos + LayoutClock.nanos(limits.layoutBudget());
   }
 
   /** {@link #collect(List, String, Limits, long)} with the default limits and a fresh clock. */
   public static Collected collect(List<SourceLine> lines, String file) {
     Limits lim = Limits.defaults();
-    return collect(lines, file, lim, deadline(System.nanoTime(), lim));
+    return collect(lines, file, lim, deadline(LayoutClock.nanoTime(), lim));
   }
 
   /**

@@ -119,7 +119,7 @@ limit, named after it (`--max-id-chars <n>`, `--layout-budget <duration>`, ...; 
 | `maxMacroDepth`: nested procedure and function calls | 64 | `Macros are nested more than N deep (<name>)` |
 | `maxMacroSteps`: preprocessor work for the whole source | 1,000,000 | `The macros ran for more than N steps` |
 | `maxOutputChars`: characters of one complete SVG, including furniture and banners | 33,554,432 | `the drawing is too large (more than N characters)` without a line number. |
-| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below). JSON and YAML drawing use a separate allowance |
+| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below). JSON and YAML blocks are drawn even when it is used up. |
 
 Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, `maxIdChars` and
 `maxMacroSteps` messages are quoted from the code (the names limit: decisions 1400 and 1411; its own field since
@@ -155,20 +155,20 @@ drawing is returned depend on the phase and diagram type.
 
 | Diagram type | When the budget runs out |
 |-|-|
+| A `@startuml`, `@startmindmap` or `@startwbs` block, when no source budget is left before it starts | Error `The layout time budget was exceeded` at the block's opening line. |
 | Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse (inside a multi-line statement such as a note or a `legend` block too), the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
 | Any `@startuml` block, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
-| Activity, sequence | If the block deadline has passed when drawing would begin, the block reports `The layout time budget was exceeded` at its `@start` line and produces no image (decision 1430). Once drawing begins, activity uses the allowance left after parsing and sequence starts its own layout clock. A drawing finished within its allowance is returned. Activity expiry during drawing reports `layout budget exceeded` without a line number. Sequence expiry reports `The layout time budget was exceeded` at the block's opening line. |
+| Activity, sequence | If the block deadline has passed when drawing would begin, the block reports `The layout time budget was exceeded` at its `@start` line and produces no image (decision 1430). Once drawing begins, activity uses the allowance left after parsing and sequence starts its own layout clock. If a drawing poll detects expiry, activity reports `layout budget exceeded` without a line number and sequence reports `The layout time budget was exceeded` at the block's opening line. A drawing can finish after expiry if its last poll was in time. |
 | Mindmap, WBS | If the budget has already expired before the tree renderer starts, or a regex poll detects expiry during the tree render, the block reports `The layout time budget was exceeded` at its opening line and produces no image. |
-| JSON, YAML | Reading data has no cumulative layout deadline. A single directive or theme scan can time out and report `The layout time budget was exceeded` at the opening line. Data layout gets a fresh allowance after reading, even when earlier blocks have used the whole-source budget. Placement falls back to simpler sweeps on timeout. A cell or furniture regex timeout falls back to literal text. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
-| Preprocessing and macros | A step-clock or regex-clock expiry reports `The macros ran for longer than the time budget of <duration>` at the current source line. Warnings already collected stay in the result. |
+| JSON, YAML | Each block gets a fresh preprocessing allowance, even when earlier blocks have used the whole-source budget. Reading data has no cumulative layout deadline. A single directive or theme scan can time out and report `The layout time budget was exceeded` at the opening line. Data layout gets another fresh allowance after reading. Placement falls back to simpler sweeps on timeout. A cell or furniture regex timeout falls back to literal text. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
+| Preprocessing and macros | If a poll detects expiry during a macro call or include, the error is `The macros ran for longer than the time budget of <duration>` at the current source line. A poll that detects expiry in top-level preprocessing reports `The layout time budget was exceeded` at the block's opening line. Warnings already collected stay in the result. |
 | Before a block is selected | A regex poll that detects expiry reports `The layout time budget was exceeded` without a line number. |
 
 A class, object, description, state or legacy activity layout that has to simplify **within** the budget (a size cap
 or a sub-step limit) is still drawn, with the warning `a step of the layout reached its limit; a simpler layout was
-used`. Because the budget is wall-clock
-time, a slow or heavily loaded machine can reach it where a fast one does not (a budget too long to count in
-nanoseconds, such as 200,000 days, is treated as about 73 years); the outcome is then an error, not a
-different picture. No corpus file comes near the default budget.
+used`. JSON and YAML can return a simplified image when a layout poll detects expiry. A slow or heavily loaded
+machine can reach the wall-clock deadline sooner in the render. A budget too long to count in nanoseconds, such as
+200,000 days, is treated as about 73 years. No corpus file comes near the default budget.
 
 ## Internal errors
 

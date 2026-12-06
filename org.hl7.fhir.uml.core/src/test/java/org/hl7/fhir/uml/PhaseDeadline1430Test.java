@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -49,17 +51,27 @@ class PhaseDeadline1430Test {
 
   @Test
   void aColdRenderFromAnIncludeResolverUsesItsOwnScope() throws Exception {
+    assertEquals(List.of(1, List.of(), 1, List.of(), true), coldRender(false));
+  }
+
+  @Test
+  void aColdNestedRenderStartsWithTheClockAlreadyAdvanced() throws Exception {
+    assertEquals(List.of(0, List.of(Issue.error(FILE, 1, BLOCK_BUDGET).toString()), 1, List.of(), true),
+        coldRender(true));
+  }
+
+  private Object coldRender(boolean advanceInResolver) throws Exception {
     // The metrics singleton must be unloaded regardless of what other suites have already drawn.
     URL core = UmlRenderer.class.getProtectionDomain().getCodeSource().getLocation();
     URL tests = getClass().getProtectionDomain().getCodeSource().getLocation();
     try (var isolated = new URLClassLoader(new URL[] {core, tests}, ClassLoader.getPlatformClassLoader())) {
       Class<?> test = isolated.loadClass(ColdRender.class.getName());
-      assertEquals(List.of(1, 0, 1, 0, true), test.getMethod("run").invoke(null));
+      return test.getMethod("run", boolean.class).invoke(null, advanceInResolver);
     }
   }
 
   public static final class ColdRender {
-    public static List<Object> run() throws ReflectiveOperationException {
+    public static List<Object> run(boolean advanceInResolver) throws ReflectiveOperationException {
       UmlRenderer renderer = UmlRenderer.builder().limits(LIMITS).build();
       var loader = ColdRender.class.getClassLoader();
       var metrics = loader.loadClass("org.hl7.fhir.uml.text.BuiltInTextMeasurer").getDeclaredField("data");
@@ -68,22 +80,49 @@ class PhaseDeadline1430Test {
         throw new IllegalStateException("expected a cold metrics cache");
       }
       RenderResult[] nested = new RenderResult[1];
+      var spent = new AtomicBoolean();
       RenderRequest request = RenderRequest.of("@startuml\n!include inner\n@enduml\n")
+          .sourceName(FILE)
           .includeResolver((from, target) -> {
-            // Only a read made during cold setup sees the caller's budget as spent.
-            var spent = new AtomicBoolean();
-            nested[0] = LayoutClock.with(() -> {
-              if (inside("FontMetricsData", "parseOutlines")) {
-                spent.set(true);
-              }
-              return System.nanoTime() + (spent.get() ? PAST : 0);
-            }, () -> renderer.render(RenderRequest.of("@startuml\nclass Nested\n@enduml\n").builtInFontMetrics(true)));
+            if (advanceInResolver) {
+              spent.set(true);
+            }
+            nested[0] = renderer.render(RenderRequest.of("@startuml\nclass Nested\n@enduml\n").builtInFontMetrics(true));
             return IncludeResolver.Result.found(target, "class Outer");
           });
-      RenderResult result = renderer.render(request);
-      return List.of(result.images().size(), result.issues().size(), nested[0].images().size(),
-          nested[0].issues().size(), metrics.get(null) != null);
+      RenderResult result = LayoutClock.with(() -> {
+        if (!advanceInResolver && inside("FontMetricsData", "parseOutlines")) {
+          spent.set(true);
+        }
+        return System.nanoTime() + (spent.get() ? PAST : 0);
+      }, () -> renderer.render(request));
+      return List.of(result.images().size(), result.issues().stream().map(Issue::toString).toList(),
+          nested[0].images().size(), nested[0].issues().stream().map(Issue::toString).toList(), metrics.get(null) != null);
     }
+  }
+
+  @Test
+  void largeDataBlocksStillPreprocessAfterTheSourceBudgetIsSpent() {
+    String json = IntStream.range(0, 2_000).mapToObj(i -> "\"phase-key" + i + "\":" + i)
+        .collect(Collectors.joining(",", "{", "}"));
+    String yaml = "phase-yaml: " + "x".repeat(5_000);
+    String source = "@startuml\nclass First\n@enduml\n@startjson\n" + json + "\n@endjson\n@startyaml\n"
+        + yaml + "\n@endyaml\n";
+    RenderResult r = expire(() -> inside("ClassRenderer", "render"), RenderRequest.of(source).sourceName(FILE));
+    assertEquals(List.of(Issue.error(FILE, 1, BLOCK_BUDGET)), r.issues());
+    assertEquals(2, r.images().size());
+    assertTrue(r.images().get(0).svg().contains("phase-key1999"));
+    assertTrue(r.images().get(1).svg().contains("phase-yaml"));
+  }
+
+  @Test
+  void smallAndLargeBlocksStartWithTheSameErrorAfterTheBudgetIsSpent() {
+    String source = "@startuml\nclass First\n@enduml\n@startuml\nclass Small\n@enduml\n@startuml\n"
+        + "note \"" + "x".repeat(10_000) + "\" as Note\n@enduml\n";
+    RenderResult r = expire(() -> inside("ClassRenderer", "render"), RenderRequest.of(source).sourceName(FILE));
+    assertTrue(r.images().isEmpty());
+    assertEquals(List.of(Issue.error(FILE, 1, BLOCK_BUDGET), Issue.error(FILE, 4, BLOCK_BUDGET),
+        Issue.error(FILE, 7, BLOCK_BUDGET)), r.issues());
   }
 
   @Test
@@ -151,10 +190,10 @@ class PhaseDeadline1430Test {
 
   @Test
   void macroExpiryAtEitherPollReportsTheMacroLineAndKeepsWarnings() {
-    record Case(String body, String poll, boolean regex) {}
-    String header = "!procedure bench(" + "a".repeat(12_000) + ")\n!endprocedure";
-    var cases = List.of(new Case(header, "defineMacro", true),
-        new Case("!include source", "spend", false));
+    record Case(String body, String poll, int line, boolean regex) {}
+    String call = "!procedure bench($arg)\n!endprocedure\nbench($arg=" + "a".repeat(12_000) + ")";
+    var cases = List.of(new Case(call, "bind", 6, true),
+        new Case("!include source", "spend", 4, false));
     for (Case c : cases) {
       var req = request("uml", "!pragma unknown value\n" + c.body + "\nclass A");
       if (!c.regex()) {
@@ -165,8 +204,18 @@ class PhaseDeadline1430Test {
           && (c.regex() ? inRegex() : inside("Preprocessor$Run", "include")), req);
       assertTrue(r.images().isEmpty());
       assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"),
-          Issue.error(FILE, 4, "The macros ran for longer than the time budget of PT1M")), r.issues());
+          Issue.error(FILE, c.line(), "The macros ran for longer than the time budget of PT1M")), r.issues());
     }
+  }
+
+  @Test
+  void topLevelPreprocessingExpiryReportsTheOpeningLineAndKeepsWarnings() {
+    String body = "!pragma unknown value\n!procedure bench(" + "a".repeat(12_000)
+        + ")\n!endprocedure\nclass A";
+    RenderResult r = expire(() -> inside("Preprocessor$Run", "defineMacro") && inRegex(), request("uml", body));
+    assertTrue(r.images().isEmpty());
+    assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.error(FILE, 2, BLOCK_BUDGET)),
+        r.issues());
   }
 
   @Test

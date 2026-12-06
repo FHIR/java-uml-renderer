@@ -382,8 +382,8 @@ class GraphBudget1416Test {
 
   /**
    * The activity fallback keeps decision 1374 F3 when the activity parse ends in time and the deadline passes before the
-   * class fallback starts: the activity's error, then the budget error. The clock is past from the first read made by
-   * the renderer itself outside every parser.
+   * class fallback starts: the activity's error, then the budget error. The clock expires when the renderer computes
+   * the time left for that fallback.
    */
   @Test
   void aRejectedActivityWhoseFallbackHasNoTimeKeepsItsError() {
@@ -391,8 +391,8 @@ class GraphBudget1416Test {
     boolean[] past = {false};
     LongSupplier clock = () -> {
       if (!past[0]) {
-        past[0] = walker.walk(st -> st.skip(2).findFirst()
-            .map(f -> f.getClassName().equals(UmlRenderer.class.getName())).orElse(false));
+        past[0] = walker.walk(st -> st.anyMatch(f -> f.getClassName().equals(UmlRenderer.class.getName())
+            && f.getMethodName().equals("until")));
       }
       return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
     };
