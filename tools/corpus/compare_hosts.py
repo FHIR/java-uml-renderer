@@ -33,7 +33,8 @@ Built-in mode needs a host id in the scorecards. Both modes refuse missing or ma
 (exit status 2, `VERDICT: REFUSED`). Zero compared images also cause a refusal unless a result fails an
 expected T0 pass. A verdict names the number of images compared.
 
-Reported: the two hosts and the mode; cases scored on one side only; T0/T1 differences (there must be none);
+Reported: the two hosts and the mode; cases scored on one side only; T0/T1 differences (there must be none,
+except the oracle-explained T1 differences of the built-in gate below, reported in their own section);
 T2 and T3 pass differences; and the images whose bytes differ. Tier differences include both case and image
 records. Case-level T2 differences indicate whether our SVGs are byte-identical on both hosts (then the
 difference comes from the oracle's output, else from our measurement). The last line is the verdict, by mode:
@@ -41,8 +42,14 @@ difference comes from the oracle's output, else from our measurement). The last 
   jdk      VERDICT: FAIL when T0/T1 differ, the scored cases differ, or two runs on the same host id differ in bytes
                     (the output must be deterministic); VERDICT: PASS otherwise. Byte differences between two hosts
                     are expected (their fonts differ) and reported, not failed.
-  builtin  VERDICT: FAIL when T0/T1 differ, the scored cases differ, or any image differs in bytes or exists on one
-                    side only, on any two hosts; VERDICT: PASS otherwise. A PASS between two
+  builtin  VERDICT: FAIL when T0 differs, T1 differs, the scored cases differ, or any image differs in bytes or exists
+                    on one side only, on any two hosts; VERDICT: PASS otherwise. Between two distinct hosts the gate
+                    is judged on the byte identity of our output and T0: a T1 difference in a case whose SVGs are
+                    byte-identical on both hosts does not fail. T1 compares our SVG with each host's own oracle
+                    output, so such a difference comes from the oracle (its fonts differ between hosts), not from
+                    us; it is reported as oracle-explained. A T1 difference in a case whose bytes differ, whose
+                    images exist on one side only, or whose T0 differs still fails, and a T0 difference always fails. On the same host
+                    id every T1 difference fails. A PASS between two
                     hosts is the WP-7.4 cross-host gate and requires all ten suites on both sides:
                     corpus, corpus-activity, corpus-class, corpus-data, corpus-description, corpus-errors,
                     corpus-object, corpus-oldactivity, corpus-state and corpus-tree. Each must contain at least one
@@ -53,7 +60,10 @@ difference comes from the oracle's output, else from our measurement). The last 
                     against an expected pass fails the gate even when both hosts record the failure.
                     For a merged scorecard, the manifests supply suite membership.
 
-The JSON report records the verdict, the expected-case scorecard's source and path, and whether the gate
+The JSON report records the verdict, `t0t1` (every T0/T1 difference, as before), `t1OracleExplained` (the
+subset tolerated as oracle-explained; empty unless the oracle-explained rule applied), `t0t1Failing` (the rest,
+which fail the verdict) and `t0t1Rule` (`strict`: every T0/T1 difference fails; `builtin-cross-host`: oracle-explained
+T1 differences are tolerated), the expected-case scorecard's source and path, and whether the gate
 applied it. The expected scorecard is read only for the distinct-host built-in gate, which also reports its
 SHA-256 and key count when available. An unused explicit override is announced in the console.
 Exit status 0 for PASS, 1 for FAIL, 2 for unusable input or refused evidence. Standard library only; never runs the oracle.
@@ -480,7 +490,17 @@ def compare(a, b, limit=40, expected_cases=None):
 
     fmt = lambda d: "%s%s: %s A %s, B %s" % (d[0], "#" + d[1] if d[1] else "", d[2].upper(), word(d[3]), word(d[4]))
     t01 = tier_differences(a, b, ("t0", "t1"))
-    show("T0/T1 differences (must be none)", t01, limit, fmt)
+    # Distinct-host builtin (WP-7.4): T1 compares our SVG with each host's own oracle output. When our SVGs of the case
+    # are byte-identical on both hosts, a T1 difference comes from the oracle, not from us, and does not fail.
+    rule = "builtin-cross-host" if builtin and not same_host else "strict"
+    t0_cases = {d[0] for d in t01 if d[2] == "t0"}
+    t1_oracle = [d for d in t01 if rule == "builtin-cross-host" and d[2] == "t1" and d[0] not in t0_cases
+                 and file_bytes_identical(a, b, d[0]) is True]
+    t01_failing = [d for d in t01 if d not in t1_oracle]
+    show("T0/T1 differences (must be none)", t01_failing, limit, fmt)
+    if rule == "builtin-cross-host":
+        show("T1 differences explained by the oracle's output (our SVGs identical on both hosts; not failed)",
+             t1_oracle, limit, fmt)
     expected_t0_failures = [
         (key, a.cases[key]["t0"], b.cases[key]["t0"])
         for key, names in sorted((expected_cases or {}).items())
@@ -521,8 +541,8 @@ def compare(a, b, limit=40, expected_cases=None):
             show("images on one side only", [*img_a, *img_b], limit, lambda d: "%s#%s" % d)
 
     reasons = []
-    if t01:
-        reasons.append("%d T0/T1 differences" % len(t01))
+    if t01_failing:
+        reasons.append("%d T0/T1 differences" % len(t01_failing))
     if expected_t0_failures:
         reasons.append("%d cases failed T0 against an expected pass" % len(expected_t0_failures))
     if only_a or only_b:
@@ -544,7 +564,8 @@ def compare(a, b, limit=40, expected_cases=None):
         "a": {"label": a.label, "hostId": a.host_id, "fontMetrics": a.mode},
         "b": {"label": b.label, "hostId": b.host_id, "fontMetrics": b.mode},
         "casesBoth": len(a.cases.keys() & b.cases.keys()), "casesOnlyA": only_a, "casesOnlyB": only_b,
-        "t0t1": [list(d) for d in t01], "t2": [list(d) for d in t2], "t2Images": [list(d) for d in t2_images],
+        "t0t1": [list(d) for d in t01], "t0t1Failing": [list(d) for d in t01_failing],
+        "t1OracleExplained": [list(d) for d in t1_oracle], "t0t1Rule": rule, "t2": [list(d) for d in t2], "t2Images": [list(d) for d in t2_images],
         "expectedT0Failures": [list(d) for d in expected_t0_failures],
         "t3": [list(d) for d in t3], "t3Images": [list(d) for d in t3_images],
         "t2OursDiffer": t2_ours, "t2OursIdentical": t2_oracle,
@@ -567,9 +588,15 @@ def compare(a, b, limit=40, expected_cases=None):
         tail = "%d images compared, %d differ in bytes%s" % (
             compared, len(raw[1]), " (expected with jdk font metrics on two font environments)"
             if raw[1] and not same_host else "")
-    verdict = ("VERDICT: PASS - T0/T1 identical on %d cases; T2 differs in %d files (%d where our SVGs differ, %d where "
+    if t1_oracle:
+        head = ("T0 identical on %d cases; %d T1 differences in %d cases explained by the oracle's output "
+                "(our SVGs identical), T1 identical otherwise" % (
+                    report["casesBoth"], len(t1_oracle), len({d[0] for d in t1_oracle})))
+    else:
+        head = "T0/T1 identical on %d cases" % report["casesBoth"]
+    verdict = ("VERDICT: PASS - %s; T2 differs in %d files (%d where our SVGs differ, %d where "
                "they are identical), T3 in %d files; %s" % (
-                   report["casesBoth"], len(t2), t2_ours, t2_oracle, len(t3), tail))
+                   head, len(t2), t2_ours, t2_oracle, len(t3), tail))
     return 0, report, verdict
 
 
