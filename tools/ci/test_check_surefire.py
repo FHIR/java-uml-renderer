@@ -34,13 +34,29 @@ def report(cls, cases, failures=None, errors=None, skipped=0, tests=None, extra=
                "\n".join(body), extra))
 
 
-def summary_block(artifact, tests, failures=0, errors=0, skipped=0):
-    level = "ERROR" if failures or errors else ("WARNING" if skipped else "INFO")
-    return ("[INFO] --- surefire:3.5.2:test (default-test) @ %s ---\n"
+def header(artifact, execution="default-test", goal="surefire:3.5.2:test"):
+    return "[INFO] --- %s (%s) @ %s ---\n" % (goal, execution, artifact)
+
+
+def run_lines(tests, failures=0, errors=0, skipped=0, output=""):
+    """The part of a Surefire execution before its Results block: banner, one class, its count line."""
+    return ("[INFO] \n[INFO] -------------------------------------------------------\n[INFO]  T E S T S\n"
+            "[INFO] -------------------------------------------------------\n[INFO] Running x.Y\n%s"
             "[INFO] Tests run: %d, Failures: %d, Errors: %d, Skipped: %d, Time elapsed: 0.1 s -- in x.Y\n"
-            "[INFO] \n[INFO] Results:\n[INFO] \n[%s] Tests run: %d, Failures: %d, Errors: %d, Skipped: %d\n"
-            "[INFO] \n[INFO] --- jar:3.4.2:jar (default-jar) @ %s ---\n"
-            % (artifact, tests, failures, errors, skipped, level, tests, failures, errors, skipped, artifact))
+            % (output, tests, failures, errors, skipped))
+
+
+def results(tests, failures=0, errors=0, skipped=0, flakes=None):
+    level = "ERROR" if failures or errors else ("WARNING" if skipped or flakes else "INFO")
+    detail = "[ERROR] Failures: \n[ERROR]   Y.two:33 expected: <1> but was: <2>\n[INFO] \n" if failures else ""
+    return ("[INFO] \n[INFO] Results:\n[INFO] \n%s[%s] Tests run: %d, Failures: %d, Errors: %d, Skipped: %d%s\n"
+            "[INFO] \n" % (detail, level, tests, failures, errors, skipped,
+                           "" if flakes is None else ", Flakes: %d" % flakes))
+
+
+def summary_block(artifact, tests, failures=0, errors=0, skipped=0, execution="default-test", output=""):
+    return (header(artifact, execution) + run_lines(tests, failures, errors, skipped, output)
+            + results(tests, failures, errors, skipped) + "[INFO] \n" + header(artifact, "default-jar", "jar:3.4.2:jar"))
 
 
 class GateTest(unittest.TestCase):
@@ -64,8 +80,9 @@ class GateTest(unittest.TestCase):
         path.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
         return path
 
-    def write_log(self, *blocks):
-        self.log.write_text("[INFO] Scanning for projects...\n" + "".join(blocks) + "[INFO] BUILD SUCCESS\n")
+    def write_log(self, *blocks, newline="\n"):
+        text = "[INFO] Scanning for projects...\n" + "".join(blocks) + "[INFO] Reactor Summary\n[INFO] BUILD SUCCESS\n"
+        self.log.write_bytes(text.replace("\n", newline).encode("utf-8"))
 
     def passing(self):
         """Both modules pass: core 2 tests in one class, cli 1 test."""
@@ -77,6 +94,8 @@ class GateTest(unittest.TestCase):
         out = io.StringIO()
         code = c.check(self.root, str(self.log) if log else None, outcome, out)
         return code, out.getvalue()
+
+    # Passing and failing results
 
     def test_passing_reports_and_log_pass(self):
         self.passing()
@@ -91,8 +110,10 @@ class GateTest(unittest.TestCase):
         self.write_log(summary_block("mod.core", 2, failures=1), summary_block("mod.cli", 1))
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("::error::a.CoreTest: 1 failed, 0 in error", out)
-        self.assertIn("    a.CoreTest#two (failure)", out)
+        self.assertIn("::error::mod.core: 1 test classes record failures or errors", out)
+        self.assertIn("::error::mod.core: Surefire's result reports 1 failed and 0 in error.", out)
+        self.assertIn("\na.CoreTest: 1 failed, 0 in error", out)
+        self.assertIn("\n    a.CoreTest#two (failure)", out)
 
     def test_error_is_reported(self):
         self.passing()
@@ -110,6 +131,23 @@ class GateTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("    b.CliTest (error)", out)
         self.assertNotIn("b.CliTest#", out)
+
+    def test_module_errors_print_before_case_lines_and_cases_are_not_annotations(self):
+        """GitHub shows ten annotations per step: the module-level errors come first, the cases are plain lines."""
+        cases = [("t%d" % i, "failure") for i in range(15)]
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", cases))
+        self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", None)]))
+        self.write_log(summary_block("mod.core", 15, failures=15), summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        lines = out.splitlines()
+        annotations = [i for i, line in enumerate(lines) if line.startswith("::")]
+        cases_at = lines.index("Failing test classes and cases:")
+        self.assertEqual(len(annotations), 2, out)
+        self.assertTrue(all(i < cases_at for i in annotations), out)
+        self.assertEqual(sum(1 for line in lines if line.startswith("    a.CoreTest#t")), 15)
+
+    # XML parsing
 
     def test_single_quotes_and_multi_line_opening_tag_are_parsed(self):
         self.passing()
@@ -166,6 +204,8 @@ class GateTest(unittest.TestCase):
         code, out = self.run_gate()
         self.assertEqual(code, 0, out)
 
+    # Reconciliation with the log
+
     def test_missing_module_report_fails(self):
         self.passing()
         (self.root / "mod.cli" / "target" / "surefire-reports" / "TEST-b.CliTest.xml").unlink()
@@ -180,36 +220,134 @@ class GateTest(unittest.TestCase):
         self.write_log(summary_block("mod.core", 3, failures=1), summary_block("mod.cli", 1))
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("::error::mod.core: Surefire's summary reports 1 failed and 0 in error.", out)
+        self.assertIn("::error::mod.core: Surefire's result reports 1 failed and 0 in error.", out)
         self.assertIn("::error::mod.core: the XML reports (tests 2, failures 0, errors 0, skipped 0) do not match "
-                      "Surefire's summary (tests 3, failures 1, errors 0, skipped 0)", out)
+                      "Surefire's result (tests 3, failures 1, errors 0, skipped 0)", out)
 
     def test_count_mismatch_without_failures_fails(self):
         self.passing()
         self.write_log(summary_block("mod.core", 2, skipped=1), summary_block("mod.cli", 1))
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("do not match Surefire's summary", out)
+        self.assertIn("do not match Surefire's result", out)
 
     def test_missing_summary_for_a_module_fails(self):
         self.passing()
         self.write_log(summary_block("mod.core", 2))
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("::error::mod.cli has tests but the Maven log has no Surefire result summary for mod.cli.",
-                      out)
+        self.assertIn("::error::mod.cli has tests but the Maven log has no Surefire result for mod.cli.", out)
 
-    def test_per_class_lines_and_other_plugins_are_not_summaries(self):
+    def test_count_line_without_results_block_is_not_a_result(self):
+        """An aggregate-shaped line outside a Results: block (here the only one) does not count."""
         self.passing()
-        self.log.write_text(
-            "[INFO] --- surefire:3.5.2:test (default-test) @ mod.core ---\n"
-            "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.1 s -- in a.CoreTest\n"
-            "[INFO] --- exec:3.1:exec (other) @ mod.cli ---\n"
-            "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0\n")
+        self.write_log(summary_block("mod.core", 2),
+                       header("mod.cli") + run_lines(1) + "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0\n")
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("no Surefire result summary for mod.core", out)
-        self.assertIn("no Surefire result summary for mod.cli", out)
+        self.assertIn("::error::mod.cli (surefire execution default-test) ran tests but the Maven log has no result "
+                      "line after its Results: block.", out)
+        self.assertIn("no Surefire result for mod.cli", out)
+
+    def test_count_line_in_test_output_is_not_double_counted(self):
+        self.passing()
+        noise = "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0\n"
+        self.write_log(summary_block("mod.core", 2, output=noise), summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_fake_results_block_in_test_output_is_superseded_by_the_real_one(self):
+        self.passing()
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", "failure")]))
+        fake = "[INFO] Results:\n[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0\n"
+        self.write_log(summary_block("mod.core", 2, failures=1, output=fake), summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("::error::mod.core: Surefire's result reports 1 failed and 0 in error.", out)
+        self.assertNotIn("do not match", out)
+
+    def test_two_executions_are_summed(self):
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", None)]))
+        self.put("mod.core", "a.SlowTest", report("a.SlowTest", [("three", None)]))
+        self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", None)]))
+        self.write_log(summary_block("mod.core", 2), summary_block("mod.core", 1, execution="slow-tests"),
+                       summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_second_execution_without_result_fails(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 2), header("mod.core", "slow-tests") + run_lines(1)
+                       + "[INFO] \n" + header("mod.core", "default-jar", "jar:3.4.2:jar"), summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("::error::mod.core (surefire execution slow-tests) ran tests but the Maven log has no result",
+                      out)
+
+    def test_execution_that_ran_no_tests_needs_no_result(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 2), header("mod.core", "none") + "[INFO] No tests to run.\n",
+                       summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_fork_problems_fail(self):
+        for diagnostic in ("[ERROR] There was a timeout in the fork",
+                           "[ERROR] ExecutionException The forked VM terminated without properly saying goodbye. "
+                           "VM crash or System.exit called?",
+                           "[ERROR] Crashed tests:",
+                           "[ERROR] org.apache.maven.surefire.booter.SurefireBooterForkException: There was an error "
+                           "in the forked process"):
+            with self.subTest(diagnostic=diagnostic):
+                self.passing()
+                block = summary_block("mod.cli", 1)
+                cut = block.index("[INFO] --- jar")
+                self.write_log(summary_block("mod.core", 2), block[:cut] + diagnostic + "\n" + block[cut:])
+                code, out = self.run_gate()
+                self.assertEqual(code, 1)
+                self.assertIn("::error::mod.cli (surefire execution default-test): Surefire reported a fork problem: "
+                              + diagnostic.replace("%", "%25"), out)
+
+    def test_fork_problem_text_without_a_maven_level_is_test_output(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 2, output="There was a timeout in the fork\n"),
+                       summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_per_class_lines_and_other_plugins_are_not_results(self):
+        self.passing()
+        self.log.write_text(
+            header("mod.core") + run_lines(2) + header("mod.cli", "other", "exec:3.1:exec") + results(1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("no Surefire result for mod.core", out)
+        self.assertIn("no Surefire result for mod.cli", out)
+
+    # Accepted log variants
+
+    def test_older_plugin_prefix_is_accepted(self):
+        self.passing()
+        old = lambda a, n: (header(a, goal="maven-surefire-plugin:2.22.2:test") + run_lines(n)  # noqa: E731
+                            + results(n))
+        self.write_log(old("mod.core", 2), old("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_flakes_count_is_accepted(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 2),
+                       header("mod.cli") + run_lines(1) + results(1, flakes=1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    def test_crlf_log_is_accepted(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 2), summary_block("mod.cli", 1), newline="\r\n")
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+
+    # Missing inputs and a failed build
 
     def test_missing_log_fails(self):
         self.passing()
@@ -232,22 +370,33 @@ class GateTest(unittest.TestCase):
         code, out = self.run_gate(outcome="failure")
         self.assertEqual(code, 1)
         self.assertEqual(out.count("::error::"), 1, out)
-        self.assertIn("::error::The Maven build step did not succeed (outcome: failure)", out)
+        self.assertTrue(out.startswith("::error::The Maven build step did not succeed (outcome: failure)"), out)
         self.assertIn("::warning::mod.core has tests but wrote no Surefire XML report.", out)
         self.assertIn("::warning::No Surefire XML report was found", out)
+
+    def test_maven_that_never_started_gives_only_the_build_error(self):
+        code, out = self.run_gate(outcome="failure", log=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("::error::"), 1, out)
+        self.assertIn("::warning::Maven console log not found", out)
 
     def test_failed_build_still_reports_test_failures_as_errors(self):
         self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("two", "failure")]))
         self.write_log(summary_block("mod.core", 1, failures=1))
         code, out = self.run_gate(outcome="failure")
         self.assertEqual(code, 1)
-        self.assertIn("::error::a.CoreTest: 1 failed", out)
+        self.assertIn("::error::mod.core: Surefire's result reports 1 failed", out)
+        self.assertIn("    a.CoreTest#two (failure)", out)
         self.assertIn("::warning::mod.cli has tests but wrote no Surefire XML report.", out)
+
+    # Output
 
     def test_annotation_messages_are_escaped(self):
         out = io.StringIO()
-        c.Gate(out).error("100% line1\nline2")
-        self.assertEqual(out.getvalue(), "::error::100%25 line1%0Aline2\n")
+        gate = c.Gate(out)
+        gate.error("100% line1\nline2")
+        gate.flush("done")
+        self.assertEqual(out.getvalue(), "::error::100%25 line1%0Aline2\ndone\n")
 
     def test_command_line_exit_code(self):
         self.passing()

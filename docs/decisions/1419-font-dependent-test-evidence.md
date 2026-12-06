@@ -40,8 +40,8 @@ configuration is unchanged.
 continues past failed tests. Owner action for a complete CI evidence run: change the Maven step to
 `./mvnw verify -Dmaven.test.failure.ignore=true`. The flag lets Maven exit successfully after test failures,
 so the workflow would need a separate failure check if the run still serves as a CI gate.
-*Superseded by [decision 1429](1429-ci-evidence-and-gate.md): CI now runs every module and gates on the surefire
-reports.*
+*Superseded by [decision 1429](1429-ci-evidence-and-gate.md): CI now runs every module and gates on the surefire reports
+and the Maven log summary.*
 
 ## Implementation
 

@@ -8,14 +8,28 @@ the gate from two independent sources:
 
 - the XML reports, ``<module>/target/surefire-reports/TEST-*.xml`` of every module directly under ``--root`` that has
   a ``pom.xml`` and ``src/test/java``;
-- Surefire's own aggregate line per module in the Maven console log (``Tests run: N, Failures: F, Errors: E,
-  Skipped: S`` after ``Results:``), attributed to a module by the preceding ``--- surefire:...:test ... @ <artifactId>
-  ---`` line.
+- the Maven console log. Each Surefire execution starts at its ``--- surefire:<version>:test (<execution id>) @
+  <artifactId> ---`` line (``maven-surefire-plugin:`` in older Maven) and ends at the next plugin line or the reactor
+  summary. Its result is the ``Tests run: N, Failures: F, Errors: E, Skipped: S`` line (optionally ``, Flakes: K``)
+  that follows its last ``Results:`` line; count lines anywhere else are ignored. A module's result is the sum over
+  its executions.
 
-It fails when no report exists, a report is unreadable, a report or an aggregate line records a failure or error, a
-module with tests has no report or no aggregate line, or a module's report totals differ from its aggregate line (a
-report Surefire could not write). It prints GitHub Actions annotations. When ``--build-outcome`` says the Maven step
-did not succeed, it says so once and reports modules without results as warnings; the exit code is still 1.
+It fails when:
+
+- no report exists, a report is unreadable, or a report records a failure or error;
+- a Surefire execution that ran tests (it printed the ``T E S T S`` banner or a ``Running`` line) has no result after
+  ``Results:``, or its section has a fork timeout or fork crash diagnostic;
+- a module with tests has no report or no result, a result records a failure or error, or the module's report totals
+  differ from its result (a report Surefire could not write).
+
+Module-level errors are printed first, as GitHub Actions annotations (GitHub shows only the first ten of a step), and
+the failing test cases follow as plain log lines. When ``--build-outcome`` says the Maven step did not succeed, the
+gate says so once and reports missing results (and a missing log) as warnings; the exit code is still 1.
+
+Limits: the build must run every test of every module (no -Dtest, no -DskipTests, no -T) from a clean ``target/``,
+as CI does; stale reports or filtered runs fail the reconciliation. Flaky-test reruns (rerunFailingTestsCount) are
+not enabled in this build; with them the XML header can count only the rerun while the console counts both, and the
+reconciliation would fail.
 
 Python 3 standard library only.
 """
@@ -24,37 +38,67 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Dict, List, Optional
 
 COUNT_KEYS = ("tests", "failures", "errors", "skipped")
 
-# "[INFO] --- surefire:3.5.2:test (default-test) @ org.hl7.fhir.uml.core ---" (older Maven: maven-surefire-plugin:...)
-PLUGIN_LINE = re.compile(r"^\[INFO\] --- (?P<goal>\S+)(?: \([^)]*\))? @ (?P<artifact>\S+) ---\s*$")
-# The aggregate line has no ", Time elapsed" part, unlike the per-class lines.
+PLUGIN_LINE = re.compile(r"^\[INFO\] --- (?P<goal>\S+)(?: \((?P<execution>[^)]*)\))? @ (?P<artifact>\S+) ---\s*$")
+SECTION_END = re.compile(r"^\[INFO\] (?:Reactor Summary|BUILD SUCCESS|BUILD FAILURE)")
+RESULTS_LINE = re.compile(r"^\[INFO\] Results:\s*$")
 AGGREGATE_LINE = re.compile(r"^\[(?:INFO|WARNING|ERROR)\] Tests run: (?P<tests>\d+), Failures: (?P<failures>\d+), "
                             r"Errors: (?P<errors>\d+), Skipped: (?P<skipped>\d+)(?:, Flakes: \d+)?\s*$")
+RAN_TESTS_LINE = re.compile(r"^\[INFO\] (?: T E S T S\s*$|Running \S)")
+FORK_PROBLEM_LINE = re.compile(r"^\[(?:ERROR|WARNING)\] .*(?:There was a timeout|timeout in the fork|"
+                               r"forked VM terminated|forked process timed out|Crashed tests:|"
+                               r"SurefireBooterForkException|Error occurred in starting fork)", re.IGNORECASE)
 POM_NS = re.compile(r"^\{[^}]*\}")
 
 
 class Gate:
-    """Collects annotations; ``failed`` turns true on the first error."""
+    """Collects messages; module-level errors print before per-class detail, which prints as plain lines."""
 
     def __init__(self, out):
         self.out = out
         self.failed = False
+        self.first = []   # build-step error
+        self.errors = []
+        self.warnings = []
+        self.details = []
 
     @staticmethod
     def _escape(message):
         return message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
-    def error(self, message):
+    def error(self, message, first=False):
         self.failed = True
-        print("::error::" + self._escape(message), file=self.out)
+        (self.first if first else self.errors).append("::error::" + self._escape(message))
 
     def warning(self, message):
-        print("::warning::" + self._escape(message), file=self.out)
+        self.warnings.append("::warning::" + self._escape(message))
 
-    def info(self, message):
-        print(message, file=self.out)
+    def detail(self, message):
+        self.details.append(message)
+
+    def flush(self, closing):
+        for line in self.first + self.errors + self.warnings:
+            print(line, file=self.out)
+        if self.details:
+            print("Failing test classes and cases:", file=self.out)
+            for line in self.details:
+                print(line, file=self.out)
+        print(closing, file=self.out)
+
+
+class Execution:
+    """One Surefire execution's section of the Maven log."""
+
+    def __init__(self, artifact, execution):
+        self.artifact = artifact
+        self.execution = execution or "?"
+        self.ran_tests = False
+        self.after_results = False
+        self.result: Optional[Dict[str, int]] = None
+        self.fork_problems: List[str] = []
 
 
 def artifact_id(pom):
@@ -108,22 +152,39 @@ def read_report(path):
 
 
 def read_log(log):
-    """{artifactId: summed aggregate counts} from a Maven console log."""
-    summaries = {}
-    current, surefire = None, False
+    """[Execution] of every Surefire execution in a Maven console log, in log order."""
+    executions = []
+    current = None
     with open(log, encoding="utf-8", errors="replace") as f:
         for line in f:
-            line = line.rstrip("\n")
+            line = line.rstrip("\r\n")
             m = PLUGIN_LINE.match(line)
             if m:
-                current, surefire = m.group("artifact"), "surefire" in m.group("goal")
+                current = None
+                if "surefire" in m.group("goal") and m.group("goal").endswith(":test"):
+                    current = Execution(m.group("artifact"), m.group("execution"))
+                    executions.append(current)
                 continue
-            m = AGGREGATE_LINE.match(line)
-            if m and current and surefire:
-                total = summaries.setdefault(current, dict.fromkeys(COUNT_KEYS, 0))
-                for key in COUNT_KEYS:
-                    total[key] += int(m.group(key))
-    return summaries
+            if SECTION_END.match(line):
+                current = None
+                continue
+            if current is None:
+                continue
+            if RESULTS_LINE.match(line):
+                # The last Results block of the execution is Surefire's own summary.
+                current.after_results, current.result = True, None
+                continue
+            if current.after_results and current.result is None:
+                m = AGGREGATE_LINE.match(line)
+                if m:
+                    current.result = {key: int(m.group(key)) for key in COUNT_KEYS}
+                    current.after_results = False
+                    continue
+            if RAN_TESTS_LINE.match(line):
+                current.ran_tests = True
+            if FORK_PROBLEM_LINE.match(line):
+                current.fork_problems.append(line)
+    return executions
 
 
 def describe(counts):
@@ -135,23 +196,38 @@ def check(root, log, build_outcome, out):
     build_failed = build_outcome not in (None, "", "success")
     if build_failed:
         gate.error("The Maven build step did not succeed (outcome: %s); see its log for the cause. Missing test "
-                   "results below are reported as warnings." % build_outcome)
+                   "results below are reported as warnings." % build_outcome, first=True)
     missing = gate.warning if build_failed else gate.error
 
+    executions = []
     if log is None or not Path(log).is_file():
-        gate.error("Maven console log not found: %s" % log)
-        summaries = {}
+        missing("Maven console log not found: %s" % log)
     else:
-        summaries = read_log(log)
+        executions = read_log(log)
+
+    summaries = {}
+    for ex in executions:
+        where = "%s (surefire execution %s)" % (ex.artifact, ex.execution)
+        for problem in ex.fork_problems[:3]:
+            gate.error("%s: Surefire reported a fork problem: %s" % (where, problem))
+        if ex.result is None:
+            if ex.ran_tests:
+                gate.error("%s ran tests but the Maven log has no result line after its Results: block." % where)
+            continue
+        total = summaries.setdefault(ex.artifact, dict.fromkeys(COUNT_KEYS, 0))
+        for key in COUNT_KEYS:
+            total[key] += ex.result[key]
 
     modules = modules_with_tests(root)
     report_count = 0
     tests = 0
     for directory, artifact in modules:
+        name = directory.name
         reports = sorted((directory / "target" / "surefire-reports").glob("TEST-*.xml"))
         report_count += len(reports)
         totals = dict.fromkeys(COUNT_KEYS, 0)
         readable = True
+        failing_classes = 0
         for report in reports:
             shown = report.relative_to(root)
             try:
@@ -163,33 +239,35 @@ def check(root, log, build_outcome, out):
             for key in COUNT_KEYS:
                 totals[key] += counts[key]
             if counts["failures"] or counts["errors"] or failing:
-                gate.error("%s: %d failed, %d in error (%s)" % (suite, counts["failures"], counts["errors"], shown))
+                failing_classes += 1
+                gate.detail("%s: %d failed, %d in error (%s)" % (suite, counts["failures"], counts["errors"], shown))
                 for label, kind in failing:
-                    gate.info("    %s (%s)" % (label, kind))
+                    gate.detail("    %s (%s)" % (label, kind))
+        if failing_classes:
+            gate.error("%s: %d test classes record failures or errors in their XML reports (listed in the log)."
+                       % (name, failing_classes))
         tests += totals["tests"]
-        name = directory.name
         summary = summaries.pop(artifact, None)
         if not reports:
             missing("%s has tests but wrote no Surefire XML report." % name)
         if summary is None:
-            missing("%s has tests but the Maven log has no Surefire result summary for %s." % (name, artifact))
+            missing("%s has tests but the Maven log has no Surefire result for %s." % (name, artifact))
             continue
         if summary["failures"] or summary["errors"]:
-            gate.error("%s: Surefire's summary reports %d failed and %d in error." % (name, summary["failures"],
-                                                                                     summary["errors"]))
+            gate.error("%s: Surefire's result reports %d failed and %d in error." % (name, summary["failures"],
+                                                                                    summary["errors"]))
         if reports and readable and totals != summary:
-            gate.error("%s: the XML reports (%s) do not match Surefire's summary (%s); a report is missing or "
+            gate.error("%s: the XML reports (%s) do not match Surefire's result (%s); a report is missing, stale or "
                        "incomplete." % (name, describe(totals), describe(summary)))
 
     for artifact, summary in sorted(summaries.items()):
         if summary["failures"] or summary["errors"]:
-            gate.error("%s: Surefire's summary reports %d failed and %d in error." % (artifact, summary["failures"],
-                                                                                     summary["errors"]))
+            gate.error("%s: Surefire's result reports %d failed and %d in error." % (artifact, summary["failures"],
+                                                                                    summary["errors"]))
 
     if report_count == 0:
-        (gate.warning if build_failed else gate.error)(
-            "No Surefire XML report was found under %s; see the Maven step's log for the cause." % root)
-    gate.info("Checked %d Surefire reports in %d modules, %d tests." % (report_count, len(modules), tests))
+        missing("No Surefire XML report was found under %s; see the Maven step's log for the cause." % root)
+    gate.flush("Checked %d Surefire reports in %d modules, %d tests." % (report_count, len(modules), tests))
     return 1 if gate.failed else 0
 
 

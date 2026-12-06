@@ -57,7 +57,7 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `compare_hosts.py` (tests: `python3 tools/corpus/test_compare_hosts.py`), `corpus_common.py` (Python 3, stdlib only) |
 | `tools/java-test-support/` | Shared Java test support compiled into `core` and `conformance` from their POMs (not a module): `HostIdentity` (the corpus host id and platform block, moved here from conformance), the `FontEvidence` JUnit extension that logs `FONT-EVIDENCE ` lines when a font-dependent test fails (decision 1419) and its auto-detection resources |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor (process tests: `python3 tools/oracle/test_oracle_common.py`) |
-| `tools/ci/` | `check_surefire.py`, the CI test gate: fails when a module's Surefire XML reports or its aggregate line in the Maven log record a failure or error, when a module with tests has no report or no aggregate line, or when the two disagree (decision 1429; Python 3, stdlib only; tests: `python3 tools/ci/test_check_surefire.py`) |
+| `tools/ci/` | `check_surefire.py`, the CI test gate: fails when a module's Surefire XML reports or its Surefire results in the Maven log (the line after each execution's `Results:`) record a failure or error, when a module with tests has no report or no result, when the two disagree, or on a fork timeout or crash (decision 1429; Python 3, stdlib only; tests: `python3 tools/ci/test_check_surefire.py`) |
 | `tools/review/` | `build.py` (static side-by-side review viewer, `--list` samples, failing/exception filter) and `make_sample.py` (regenerates `testdata/corpus/baseline/review/`); tests: `cd tools/review && python3 -m unittest` |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Built-in font metrics: `python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive A --liberation-archive B` (two local pinned release archives, never downloaded by the tool; decisions 1395, 1396). Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
@@ -197,9 +197,10 @@ When a font-dependent test fails, the shared `FontEvidence` extension prints the
 expected ones on lines containing `FONT-EVIDENCE ` (search the Maven or CI log for that string), and writes a run file
 under `target/font-evidence/` of the failing module; a passing build prints none (decision 1419). Assertions are
 unchanged. CI runs `./mvnw verify -Dmaven.test.failure.ignore=true`, so core's font-dependent failures on Linux no
-longer stop the reactor and the log holds the `FONT-EVIDENCE ` lines of core, CLI and conformance; the surefire reports
-and `target/font-evidence/` folders are uploaded as a workflow artifact, and `tools/ci/check_surefire.py` fails the job
-on any test failure or error (decision 1429). Linux CI stays red until the cross-platform work (decision 1414 item 5).
+longer stop the reactor and the log holds the `FONT-EVIDENCE ` lines of core, CLI and conformance; the surefire
+reports and `target/font-evidence/` folders are uploaded as a workflow artifact, and `tools/ci/check_surefire.py`
+fails the job on any test failure or error (decision 1429). Linux CI stays red until the cross-platform work (decision
+1414 item 5).
 
 ### Scoped — one module
 
