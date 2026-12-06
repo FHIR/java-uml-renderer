@@ -142,6 +142,9 @@ anchor points into a file changed between `f0d703f3` and `abc5aad3`.
 
 ## Owner confirmation / decisions still open
 
+**Answered 2026-12-06 in [decision 1427](1427-owner-answers-after-1426.md)** (items 1 to 9 and 11 to 14; items 10, 15 and 16
+stay open).
+
 Each item names the record that raised it. None blocks the Linux and Windows runs.
 
 **Image names** ([1417](1417-image-name-clash-spec.md#owner-confirmation-needed), implemented by
