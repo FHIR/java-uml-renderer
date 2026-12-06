@@ -60,8 +60,10 @@ if (-not (Test-Path -PathType Leaf $env:PLANTUML_JAR)) {
 }
 # The oracle runs each diagram from its own temporary folder, so the jar path must be absolute.
 $env:PLANTUML_JAR = (Resolve-Path $env:PLANTUML_JAR).Path
-Reset-Exit; $pv = (& java -jar $env:PLANTUML_JAR --version 2>&1 | Out-String); Check "java -jar PLANTUML_JAR --version"
-if ($pv -notmatch "[Vv]ersion\s+1\.2026\.10([^0-9]|$)") {
+# PlantUML's --version exits non-zero even when it works (the oracle runner ignores the status too), so only the
+# banner counts.
+$pv = (& java -jar $env:PLANTUML_JAR --version 2>&1 | Out-String)
+if ($pv -notmatch "PlantUML version 1\.2026\.10([^0-9]|$)") {
   throw "PlantUML $ExpectedPlantUml is needed (PLANTUML_JAR); found: $(($pv -split "`n")[0])"
 }
 

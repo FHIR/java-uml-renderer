@@ -46,7 +46,7 @@ What changed from the 1426 scripts:
   sidecars are measured on the reference host (1433). Scoring never reads them; the corpus font diagnostics use them
   when present, so on those hosts the diagnostics read without reference measurements.
 - **PlantUML check.** Linux and Windows make `PLANTUML_JAR` absolute (the oracle runs each diagram from its own
-  temporary folder) and stop unless `--version` succeeds and reports `version 1.2026.10`.
+  temporary folder) and stop unless `--version` prints `PlantUML version 1.2026.10` (its exit status is not used: PlantUML's `--version` exits non-zero even when it works, as the first GitHub run showed).
 - **The macOS reference run is the same script.** On macOS it regenerates nothing: it checks the corpus read-only
   (`fetch.py --check`), checks that every stored `oracle.json` records PlantUML 1.2026.10, and stops after run 1 when
   the merge check fails, since 1397 requires it to pass unchanged on the baseline's host.

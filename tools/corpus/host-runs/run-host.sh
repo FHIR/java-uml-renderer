@@ -66,8 +66,10 @@ if [ "$HOST" = linux ]; then
   else
     probe=(plantuml --version)
   fi
-  pv=$("${probe[@]}" 2>&1) || { echo "run-host.sh: '${probe[*]}' failed:" >&2; printf '%s\n' "$pv" | head -5 >&2; exit 2; }
-  if ! printf '%s\n' "$pv" | grep -Eq "[Vv]ersion[[:space:]]+1[.]2026[.]10([^0-9]|$)"; then
+  # PlantUML's --version exits non-zero even when it works (the oracle runner ignores the status too), so only the
+  # banner counts.
+  pv=$("${probe[@]}" 2>&1 || true)
+  if ! printf '%s\n' "$pv" | grep -Eq "PlantUML version 1[.]2026[.]10([^0-9]|$)"; then
     echo "run-host.sh: PlantUML $EXPECTED_PLANTUML is needed (set PLANTUML_JAR to its jar); found:" >&2
     printf '%s\n' "$pv" | head -3 >&2
     exit 2
