@@ -36,6 +36,7 @@ import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.ColouredText;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.SkinparamReader;
@@ -90,8 +91,7 @@ public final class ActivityParser {
   private static final Pattern PARTITION = Pattern.compile(
       "^(partition|group|package|rectangle|card)\\b\\s*(.*?)\\s*(\\{)?\\s*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern LANE = Pattern.compile("^\\|(?:(#[^|]*)\\|)?\\s*([^|]*?)\\s*\\|$");
-  private static final Pattern NOTE = Pattern.compile(
-      "^(floating\\s+)?note\\s*(left|right)?\\s*(#\\S+)?\\s*(?::(.*))?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE = Pattern.compile("^(floating\\s++)?note\\s*+(left|right)?", Pattern.CASE_INSENSITIVE);
   private static final Pattern ARROW = Pattern.compile("^-+(?:\\[([^\\]]*)\\])?-*>(.*)$");
   private static final Pattern DEPRECATED_COLOR = Pattern.compile("^#([^:;\\s]+)(:.*)$");
   private static final Pattern ACTOR_SHORTHAND = Pattern
@@ -770,9 +770,12 @@ public final class ActivityParser {
         add(l.startsWith("label") ? new Node.Label(name, sl) : new Node.Goto(name, sl));
         return;
       }
-      if ((l.startsWith("note") || l.startsWith("floating")) && (m = NOTE.matcher(t)).matches()) {
-        note(m, sl);
-        return;
+      if ((l.startsWith("note") || l.startsWith("floating")) && (m = NOTE.matcher(t)).lookingAt()) {
+        ColouredText tail = ColouredText.attached(t, m.end());
+        if (tail != null) {
+          note(m, tail, sl);
+          return;
+        }
       }
       if ((m = PARTITION.matcher(t)).matches() && (m.group(3) != null || l.startsWith("group")
           || l.startsWith("partition"))) {
@@ -970,14 +973,14 @@ public final class ActivityParser {
 
     // ---- notes
 
-    private void note(Matcher m, SourceLine sl) {
+    private void note(Matcher m, ColouredText tail, SourceLine sl) {
       boolean floating = m.group(1) != null;
       String side = m.group(2) == null ? "right" : m.group(2).toLowerCase(Locale.ROOT);
-      String color = m.group(3);
+      String color = tail.extra().isEmpty() ? null : tail.extra();
       if (color != null) {
         checkColor(color);
       }
-      String text = m.group(4);
+      String text = tail.text();
       String padded;
       if (text == null) {
         StringBuilder sb = new StringBuilder();

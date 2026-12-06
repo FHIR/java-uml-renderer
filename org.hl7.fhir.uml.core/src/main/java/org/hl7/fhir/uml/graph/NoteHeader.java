@@ -25,13 +25,13 @@ package org.hl7.fhir.uml.graph;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.source.ColouredText;
 
 /** Reads a graph note's target and the optional colours, links and inline text that follow it. */
 public final class NoteHeader {
   private static final Pattern TARGET = Pattern.compile("\"[^\"]*\"|(?:[^\\s:#\"]++|::)++");
   private static final Pattern WRAPPED = Pattern.compile("\\([^)]*\\)|\\[[^\\]]*\\]");
-  private static final Pattern END = Pattern.compile("\\s*(?::\\s*(.*))?$");
-  private static final Pattern SINGLE_COLOUR = Pattern.compile("((?:\\s+#\\S+)?)\\s*(?::\\s*(.*))?$");
+  private static final Pattern END = Pattern.compile("\\s*+(?::\\s*+(.*))?$");
 
   private NoteHeader() {
   }
@@ -73,9 +73,9 @@ public final class NoteHeader {
   }
 
   /** The description family accepts one colour before the inline text. */
-  private static Tail singleColour(String line, int from) {
-    Matcher m = SINGLE_COLOUR.matcher(line).region(from, line.length());
-    return m.matches() ? new Tail(m.group(1), m.group(2)) : null;
+  public static Tail singleColour(String line, int from) {
+    ColouredText parsed = ColouredText.separated(line, from);
+    return parsed == null ? null : new Tail(parsed.extra(), parsed.text());
   }
 
   /** The other graph families accept any number of colour and link tokens. */

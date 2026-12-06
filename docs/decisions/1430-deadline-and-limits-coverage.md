@@ -76,8 +76,7 @@ The stack-safety audit covered the shared graph grammar and the class, object, d
 state and legacy activity packages. Unbounded repetitions of qualified name parts, description decorations and
 arrow modifiers now use possessive quantifiers where the following grammar can consume no completed repetition.
 Class, object and state name patterns already used possessive repeats. Other graph repetitions are over individual
-characters or have fixed bounds. The description note's optional single colour and the shared floating note
-headers also have fixed bounds on the number of tokens.
+characters or have fixed bounds. The floating-note colour token sits at the end of the header.
 
 `NoteHeader` reads targets without recursive regex groups. A qualified target can still give back a `::`
 pair when the longest target leaves an invalid tail. For repeated graph note colours and links, the scanner
@@ -88,6 +87,31 @@ The sequence link probe checks adjacent arrow characters in one pass. Tree stere
 a final Java line terminator, including NEL, and colour validation runs before hierarchy validation.
 `GraphLineLimits1430Test` covers all ten reported regex sites with lines below the 65,536-character cap on the
 normal test stack, as well as note token boundaries and a long sequence arrow body with no endpoint.
+
+## Inline note and sequence group suffixes
+
+The core pattern audit checked optional colour tokens followed by inline text, including the description note forms,
+current-syntax activity notes and sequence group headers. The description and activity note suffixes now consume
+the full colour token and try its last eligible colon only if the full token leaves an invalid tail. The inline
+tail consumes its separator blanks possessively, so a mid-line terminator cannot trigger another scan of the
+same blank run. Sequence groups also consume the attached colour and title separator possessively. Each of these
+paths now takes linear time in the suffix length. Other graph colours at the end of a header have no following
+inline-text alternative.
+
+`ColourSuffix1430Test` compares the former note suffix captures with the new scanner. It also checks the previously
+slow headers and the shared graph note's inline blank run with a 500 ms bound on threads requesting a 1 MiB stack.
+
+Measured on the same host before and after the change:
+
+| Input | Before (ms) | After (ms) |
+|-|-:|-:|
+| Description `note left of` with colons in the colour token | 13,135 | 0.342 |
+| Description `note on link` with colons in the colour token | 13,591 | 0.299 |
+| Description `note left` with colons in the colour token | 13,639 | 0.297 |
+| Activity note with colons in the colour token | 14,664 | 0.368 |
+| Sequence group with colons in the colour token | 2 | 0.556 |
+| Sequence group with a long blank run before the title | 15,438 | 0.468 |
+| Shared graph note with a long blank run after the inline colon | 9,256 | 1.683 |
 
 ## Verification
 
@@ -110,3 +134,10 @@ The graph recheck reproduced all ten long-line graph failures on `aeddd3a2`. The
 100,000 generated short inputs. The full `./mvnw verify` passed with 1,257 core tests (17 skipped),
 49 CLI tests (none skipped) and 155 conformance tests (12 skipped). Feature snapshots passed without approval
 or changes. The corpus was unavailable in the implementation worktree.
+
+The colour suffix recheck reproduced five inputs taking over 13 seconds and a shared graph inline-blank input
+taking over 9 seconds on `9dab7964`. All seven timing inputs completed in under 2 ms in the final core run.
+Generated comparisons matched the former graph note, activity note and sequence group captures.
+`./mvnw verify -pl org.hl7.fhir.uml.core` passed with 1,265 tests (17 skipped). The full `./mvnw verify`
+passed with the same core counts, 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
+Feature snapshots passed without approval or changes.

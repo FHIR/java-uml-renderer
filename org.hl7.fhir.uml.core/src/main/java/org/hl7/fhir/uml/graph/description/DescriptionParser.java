@@ -65,12 +65,11 @@ public final class DescriptionParser {
   private static final Pattern NAME_CHAR_RE = Pattern.compile("[\\p{L}\\p{N}_]");
   private static final Pattern WORD = Pattern.compile("^(\\S+)");
   private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
-  private static final String NOTE_EXTRA = "((?:\\s+#\\S+)?)";
   private static final Pattern NOTE_OF = Pattern.compile(
       "^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
-      + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)" + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$",
+  private static final Pattern NOTE_ON_LINK = Pattern.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE_FLOAT_TEXT = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+\"([^\"]*)\"\\s+as\\s+(" + NAME_CHAR + "+)"
       + "((?:\\s+#\\S+)?)$", Pattern.CASE_INSENSITIVE);
@@ -1324,9 +1323,10 @@ public final class DescriptionParser {
         return true;
       }
       m = NOTE_ON_LINK.matcher(t);
-      if (m.matches()) {
-        addNote(m.group(1) == null ? "" : m.group(1).toLowerCase(Locale.ROOT), "", true, "", m.group(2), m.group(3), sl,
-            links.size() - 1);
+      NoteHeader.Tail tail = m.lookingAt() ? NoteHeader.singleColour(t, m.end()) : null;
+      if (tail != null) {
+        addNote(m.group(1) == null ? "" : m.group(1).toLowerCase(Locale.ROOT), "", true, "", tail.extras(), tail.text(),
+            sl, links.size() - 1);
         return true;
       }
       m = NOTE_FLOAT_TEXT.matcher(t);
@@ -1342,9 +1342,10 @@ public final class DescriptionParser {
         return true;
       }
       m = NOTE_LAST.matcher(t);
-      if (m.matches()) {
+      tail = m.lookingAt() ? NoteHeader.singleColour(t, m.end()) : null;
+      if (tail != null) {
         String last = lastElementId;
-        addNote(m.group(1).toLowerCase(Locale.ROOT), last, false, "", m.group(2), m.group(3), sl, -1);
+        addNote(m.group(1).toLowerCase(Locale.ROOT), last, false, "", tail.extras(), tail.text(), sl, -1);
         return true;
       }
       return false;

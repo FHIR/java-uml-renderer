@@ -57,7 +57,7 @@ import org.hl7.fhir.uml.text.OpenIconic;
  */
 public final class SequenceParser {
 
-  private static final Pattern GROUP = Pattern.compile("^(alt|opt|loop|group|par|break|critical)(#\\S+)?(?:\\s+(.*))?$",
+  private static final Pattern GROUP = Pattern.compile("^(alt|opt|loop|group|par|break|critical)(#\\S++)?(?:\\s++(.*))?$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE = Pattern.compile("^(note|hnote|rnote)\\s+(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern END_BLOCK = Pattern.compile("^end\\s*(\\w+)$", Pattern.CASE_INSENSITIVE);
