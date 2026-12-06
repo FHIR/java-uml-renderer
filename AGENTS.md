@@ -62,7 +62,7 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
 | `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423), conformance tooling (see plan §6.1) |
-| `.github/workflows/ci.yml` | CI: `./mvnw verify` on push and PR (Temurin 17) |
+| `.github/workflows/ci.yml` | CI on push and PR (Temurin 17): `./mvnw verify -Dmaven.test.failure.ignore=true` so every module runs its tests, uploads each module's `target/surefire-reports/` and `target/font-evidence/` as the `test-evidence-attempt-<n>` artifact, then fails the job when a surefire report records a failure or error, a module with tests wrote no report, or no report exists (decision 1429) |
 | `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
 
 Ignored by `.gitignore`: `target/`, `__pycache__/`, `.DS_Store`,
@@ -195,7 +195,10 @@ present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (
 When a font-dependent test fails, the shared `FontEvidence` extension prints the measurements it saw next to the
 expected ones on lines containing `FONT-EVIDENCE ` (search the Maven or CI log for that string), and writes a run file
 under `target/font-evidence/` of the failing module; a passing build prints none (decision 1419). Assertions are
-unchanged; Linux CI stays red until the cross-platform work (decision 1414 item 5).
+unchanged. CI runs `./mvnw verify -Dmaven.test.failure.ignore=true`, so core's font-dependent failures on Linux no
+longer stop the reactor and the log holds the `FONT-EVIDENCE ` lines of core, CLI and conformance; the surefire reports
+and `target/font-evidence/` folders are uploaded as a workflow artifact, and a separate step fails the job on any test
+failure or error (decision 1429). Linux CI stays red until the cross-platform work (decision 1414 item 5).
 
 ### Scoped — one module
 

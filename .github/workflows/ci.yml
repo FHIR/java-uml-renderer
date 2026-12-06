@@ -17,5 +17,60 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      # Test failures do not stop the reactor, so every module runs its tests and
+      # logs its FONT-EVIDENCE lines (decision 1429). A build error (compilation,
+      # enforcer, licence header) still fails this step; test failures fail the
+      # "Check test results" step below.
       - name: Build and test
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+        run: ./mvnw --batch-mode --no-transfer-progress verify -Dmaven.test.failure.ignore=true
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-attempt-${{ github.run_attempt }}
+          path: |
+            */target/surefire-reports/
+            */target/font-evidence/
+          if-no-files-found: warn
+      - name: Check test results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          reports=(*/target/surefire-reports/TEST-*.xml)
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "::error::No surefire reports found: the build stopped before any test ran."
+            exit 1
+          fi
+          status=0
+          for testdir in */src/test/java; do
+            module=${testdir%%/*}
+            found=("$module"/target/surefire-reports/TEST-*.xml)
+            if [ ${#found[@]} -eq 0 ]; then
+              echo "::error::$module has tests but wrote no surefire report."
+              status=1
+            fi
+          done
+          tests=0
+          for report in "${reports[@]}"; do
+            tag=$(grep -m1 -o '<testsuite [^>]*>' "$report" || true)
+            value() { printf '%s\n' "$tag" | sed -n "s/.* $1=\"\\([0-9]*\\)\".*/\\1/p"; }
+            name=$(printf '%s\n' "$tag" | sed -n 's/.* name="\([^"]*\)".*/\1/p')
+            count=$(value tests); failures=$(value failures); errors=$(value errors)
+            if [ -z "$tag" ] || [ -z "$count" ] || [ -z "$failures" ] || [ -z "$errors" ] \
+                || ! grep -q '</testsuite>' "$report"; then
+              echo "::error::Unreadable surefire report: $report"
+              status=1
+              continue
+            fi
+            tests=$((tests + count))
+            if [ "$failures" -ne 0 ] || [ "$errors" -ne 0 ]; then
+              echo "::error::${name:-$report}: $failures failed, $errors in error ($report)"
+              awk '/^[[:space:]]*<testcase / { match($0, / name="[^"]*"/); test = substr($0, RSTART + 7, RLENGTH - 8) }
+                   /^[[:space:]]*<(failure|error)[[:space:]>\/]/ { print "    " test }' "$report"
+              status=1
+            fi
+          done
+          echo "Checked ${#reports[@]} surefire reports, $tests tests."
+          exit $status
